@@ -1,6 +1,6 @@
 # Progress — active record
 
-_Last updated 2026-12-05 (session 4: bridge v2.1 corrections, requirements reconciliation, exp 005)._
+_Last updated 2026-12-05 (session 4: bridge v2.1, requirements P1–P14, exp 005, exp 006)._
 
 ## Current milestone: M0 — Feasibility and service selection (in progress)
 Project management decision (founder, session 4): exp 004 is accepted as **narrow infrastructure
@@ -27,6 +27,11 @@ authoritative file, `docs/VIDEO_REQUIREMENTS.md`. The constitution is unchanged.
   plausible-looking but wrong claims (misattributed numbers; frame indices called brightness).
   The automatic number-checker initially passed them, so it was tightened, but number-matching
   cannot catch misinterpretation.
+- **Exp 006 (local vision model `qwen3-vl:4b`, downloaded with founder approval): FAILED.**
+  Descriptions of synthetic frames were mostly accurate and nothing was invented, but category
+  accuracy was 62.5 % (needs 80 %), 2/24 answers were truncated, and the multi-image editor brief
+  never finished. This build cannot switch off "thinking", which makes it slow (~30 s per frame).
+  Two attempts are kept.
 - **No creative intelligence exists yet.** Everything so far is deterministic measurement and
   execution.
 
@@ -43,7 +48,7 @@ building block of P5.
 | 1a | Programmatic and manual edits coexist and export | Reduced (exp 002–004, synthetic) |
 | 1b | Unattended after one click per Resolve session | Reduced (exp 003–004) |
 | 1c | Works on real phone/camera footage | **Untested.** No founder footage exists (`~/Movies/CW-EXP004/media/` holds only synthetic fixtures) |
-| 2 | An authorised AI runtime capable of grounded creative interpretation | **BLOCKED.** Local text model failed R9. Options are in C2 |
+| 2 | An authorised AI runtime capable of grounded creative interpretation | **BLOCKED.** Local text model failed (exp 005 R9); local 4B vision model failed (exp 006). Options are in C2 |
 | 2b | Deterministic reference measurement is accurate on real adverts | **Untested.** Synthetic only; it degrades under compression |
 | 3 | Commercial demand for brand-aware video | Untested |
 | 4 | Work continues while the founder is absent | Deferred |
@@ -53,10 +58,10 @@ building block of P5.
 - 2026-12-05: exp 004 accepted as narrow feasibility; priority is creative intelligence (founder).
 
 ## Blockers and decisions for the founder
-1. **AI runtime (blocks P1, P3, P5-semantic, P6, P7, P10).** Choose one or both:
-   (a) approve a ~3 GB local vision model download (`qwen3-vl:4b` or `gemma3:4b`, licences to
-   check) for a free, on-device grounding test; (b) approve a capped Claude API key (or paid
-   Gemini) for client-grade quality. The Gemini free tier must not see client material.
+1. **AI runtime (blocks P1, P3, P5-semantic, P6, P7, P10).** Local models are now tested and
+   not fit (exp 005, 006). Decide: a capped Claude API key (recommended) or paid Gemini, then I
+   rerun exp 006 unchanged. Optional, weaker: approve `gemma3:4b` (~3.4 GB, non-thinking).
+   `qwen3-vl:4b` (3.3 GB) stays installed unless you want it removed.
 2. **Real reference videos.** 2–3 adverts or reels you are authorised to analyse (yours, or
    public ones you are allowed to use for internal study). Put them in
    `~/Movies/CW-REF/` or name a folder. Nothing else will be read.
@@ -69,14 +74,11 @@ building block of P5.
    `cw_bridge.py` in Resolve is **v2**, so reinstall v2.1 before the next live run.
 
 ## Next highest-value task
-**Exp 006: grounded visual interpretation of reference frames**, once blocker 1 is decided.
-Feed exp 005 evidence (frames, shots, pacing, colour) to an approved vision-capable model and
-score its claims against ground truth, using cited-record checks plus a blind human review of a
-sample. Use real authorised references if blocker 2 is met. Without an approved runtime, the
-fallback is running exp 005 on real references (blocker 2) to measure real-world cut accuracy.
-Live revalidation of bridge v2.1 follows the next time Resolve work is needed. It is not a
-priority on its own.
+**Rerun exp 006 with an approved capable runtime** (same frames, criteria and checkers; add real
+authorised references if blocker 2 is met). If that passes, extend it to frame-grounded editor
+briefs (pacing, colour, transitions), with blind human review of a sample. Without a runtime
+decision, the fallback is exp 005 on real references (blocker 2).
 
 ## Founder time this session
-About 2 minutes (brief). No approvals were requested; nothing was installed, downloaded or paid
-for.
+About 2 minutes (brief) plus one approval (local vision model download, 3.3 GB). Nothing was
+paid for, and no data left the machine.

@@ -39,7 +39,8 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 | Option | Access / restrictions | Cost | Privacy / commercial data | Text + image | Verdict |
 |--------|----------------------|------|---------------------------|--------------|---------|
 | **Local Ollama `qwen2.5-coder:7b`** (installed) | Apache-2.0; on-device | Free; ~4.7 GB RAM while loaded, ~28 s per answer on M4 | Nothing leaves the machine | Text only. Coding model | **Tested (exp 005 R9): FAILED.** Misattributed numbers and misread frame indices as brightness. Not fit for client interpretation |
-| Local vision models via Ollama (not installed) | `qwen3-vl:2b` 1.9 GB / `4b` 3.3 GB (needs Ollama ≥ 0.12.7; installed 0.40.15); `gemma3:4b` 3.4 GB (Gemma Terms of Use); `qwen2.5vl:3b` 3.2 GB; `llama3.2-vision:11b` 7.8 GB (too large to run alongside Resolve on 16 GB) | Free; **download needs founder approval** | On-device | Text + image | **Best no-cost next test.** Small models are unlikely to give agency-grade judgement, but they can test frame-level description grounded in evidence. Licence of each model must be checked before commercial use |
+| **Local `qwen3-vl:4b`** (downloaded 2026-12-05 with founder approval; Apache-2.0; 3.3 GB) | On-device; this build is a thinking variant and **ignores `think: false`** | Free; ~30 s per frame, ~3 min+ per multi-image brief on M4 | Nothing leaves the machine | Text + image | **Tested (exp 006): FAILED.** Descriptions of synthetic frames mostly accurate and nothing invented, but 62.5 % category accuracy, 2/24 truncated, the multi-image brief never finished, and one contradiction of its own evidence |
+| Other local vision models (not installed) | `qwen3-vl:2b` 1.9 GB; `gemma3:4b` 3.4 GB (Gemma Terms of Use); `qwen2.5vl:3b` 3.2 GB; `llama3.2-vision:11b` 7.8 GB (too large alongside Resolve) | Free; download needs approval | On-device | Text + image | A non-thinking model may fix the speed and truncation. Small models are not expected to reach client-grade judgement |
 | Claude API (Console key) | Separate Console account; **no free tier or free credits** ($5 minimum purchase) | Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10 per MTok in/out (≤100k-token prompts; batch −50 %) | Commercial API terms | Text + image (JPEG/PNG/GIF/WebP) | Viable and strong. Needs founder spend approval and a Console spend cap |
 | Gemini API | Free tier exists for current Flash models | Free tier; paid Flash from ~$0.30–0.75/MTok in (rising 2027) | **Unpaid: prompts and outputs used to improve Google products; human review; "do not submit confidential information".** Paid: not used for training, logged for abuse detection. EEA/UK/CH apps must use paid | Text + image | Free tier only for synthetic/public material. Paid tier is viable for client work with approval |
 | OpenAI API | Account + billing; no free API tier found | Pay per token | API data not used for training by default; abuse logs up to 30 days | Text + image | Viable with approval; not investigated further |
@@ -52,10 +53,10 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   legal.mistral.ai/terms/commercial-terms-of-service (effective 2026-09-25), docs.mistral.ai;
   docs.github.com/en/github-models; developers.openai.com/api/docs/guides/your-data;
   platform.claude.com/docs/en/about-claude/pricing and /build-with-claude/vision. Prices change.
-- **Recommendation:** (1) approve a ~3 GB local vision-model download (`qwen3-vl:4b` or
-  `gemma3:4b`) for a no-cost grounding test on synthetic and public frames; (2) in parallel, decide
-  on a capped Claude API key (or paid Gemini) for the quality bar client work needs. Local 2–4B
-  models are not expected to match it. Neither is approved yet.
+- **Recommendation (after exp 006):** local 4B vision models are not a client-work runtime on
+  this machine. Decide on a capped Claude API key (or paid Gemini) and rerun exp 006 against the
+  same criteria. A non-thinking local model (e.g. `gemma3:4b`, another ~3.4 GB download) is a
+  cheaper but weaker check.
 - **Grounding lesson (exp 005):** checking that numbers exist in the evidence is necessary but not
   sufficient. Claims must be checked against the *cited* records, and interpretation still needs
   review.

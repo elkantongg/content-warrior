@@ -1,0 +1,931 @@
+{
+ "kind": "model_inference",
+ "label": "NOT creative judgement; checked against synthetic ground truth",
+ "model": "qwen3-vl:4b",
+ "runtime": "Ollama local",
+ "limits": {
+  "timeout_s": 180,
+  "num_predict": 400,
+  "brief_num_predict": 900,
+  "seed": 1
+ },
+ "source_run": "run-20261205-013748",
+ "summary": {
+  "calls": 24,
+  "valid": 7,
+  "V1_category_acc": 0.208,
+  "V2_colour_acc": 0.5,
+  "V3_flag_all_false": false,
+  "V4_grounded": 0.292,
+  "V5_strict": null,
+  "V6_valid_rate": 0.292,
+  "V7": {
+   "total_s": 424.4,
+   "max_call_s": 19.03,
+   "mean_call_s": 17.54
+  }
+ },
+ "task_a": [
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot01",
+   "frame": 25,
+   "evidence": {
+    "id": "E0013",
+    "type": "shot",
+    "t_start": 0.0,
+    "t_end": 2.0,
+    "value": {
+     "id": "shot01",
+     "duration_s": 2.0,
+     "mean_rgb": [
+      121.73,
+      128.95,
+      125.66
+     ],
+     "mean_luma": 127.18,
+     "frame_luma_min": 126.82,
+     "frame_luma_max": 127.45
+    }
+   },
+   "truth": {
+    "gt_shot": "s1",
+    "kind": "testsrc2",
+    "category": "test_pattern",
+    "colour": null
+   },
+   "seconds": 19.03,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot02",
+   "frame": 61,
+   "evidence": {
+    "id": "E0014",
+    "type": "shot",
+    "t_start": 2.0,
+    "t_end": 2.92,
+    "value": {
+     "id": "shot02",
+     "duration_s": 0.92,
+     "mean_rgb": [
+      189.64,
+      46.6,
+      47.07
+     ],
+     "mean_luma": 77.04,
+     "frame_luma_min": 77.02,
+     "frame_luma_max": 77.05
+    }
+   },
+   "truth": {
+    "gt_shot": "s2",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "red"
+   },
+   "seconds": 13.35,
+   "raw": "{\"category\": \"solid_colour\", \"dominant_colour\": \"red\", \"description\": \"A uniform red frame with no visible variations or details.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0014\"], \"timestamps\": [2.0]}",
+   "valid": true,
+   "answer": {
+    "category": "solid_colour",
+    "dominant_colour": "red",
+    "description": "A uniform red frame with no visible variations or details.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0014"
+    ],
+    "timestamps": [
+     2.0
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": true,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot03",
+   "frame": 110,
+   "evidence": {
+    "id": "E0015",
+    "type": "shot",
+    "t_start": 2.92,
+    "t_end": 5.92,
+    "value": {
+     "id": "shot03",
+     "duration_s": 3.0,
+     "mean_rgb": [
+      171.17,
+      129.7,
+      163.79
+     ],
+     "mean_luma": 140.98,
+     "frame_luma_min": 136.94,
+     "frame_luma_max": 142.56
+    }
+   },
+   "truth": {
+    "gt_shot": "s3",
+    "kind": "mandel",
+    "category": "fractal",
+    "colour": null
+   },
+   "seconds": 18.15,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot04",
+   "frame": 154,
+   "evidence": {
+    "id": "E0016",
+    "type": "shot",
+    "t_start": 5.92,
+    "t_end": 6.4,
+    "value": {
+     "id": "shot04",
+     "duration_s": 0.48,
+     "mean_rgb": [
+      47.02,
+      95.67,
+      190.31
+     ],
+     "mean_luma": 92.16,
+     "frame_luma_min": 92.14,
+     "frame_luma_max": 92.18
+    }
+   },
+   "truth": {
+    "gt_shot": "s4",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "blue"
+   },
+   "seconds": 13.99,
+   "raw": "{\"category\": \"solid_colour\", \"dominant_colour\": \"blue\", \"description\": \"The frame is entirely filled with a solid blue color. There are no variations or additional elements visible.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0016\"], \"timestamps\": [5.92]}",
+   "valid": true,
+   "answer": {
+    "category": "solid_colour",
+    "dominant_colour": "blue",
+    "description": "The frame is entirely filled with a solid blue color. There are no variations or additional elements visible.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0016"
+    ],
+    "timestamps": [
+     5.92
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": true,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot05",
+   "frame": 180,
+   "evidence": {
+    "id": "E0017",
+    "type": "shot",
+    "t_start": 6.4,
+    "t_end": 8.0,
+    "value": {
+     "id": "shot05",
+     "duration_s": 1.6,
+     "mean_rgb": [
+      18.28,
+      37.26,
+      35.63
+     ],
+     "mean_luma": 33.11,
+     "frame_luma_min": 28.13,
+     "frame_luma_max": 36.58
+    }
+   },
+   "truth": {
+    "gt_shot": "s5",
+    "kind": "life",
+    "category": "noisy_texture",
+    "colour": null
+   },
+   "seconds": 18.11,
+   "raw": "{\"category\": \"noisy_texture\", \"dominant_colour\": \"green\", \"description\": \"A dense field of small, glowing green particles scattered across a dark background. The pattern appears random and uniform.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0017\"], \"timestamps\": [6.4]}",
+   "valid": true,
+   "answer": {
+    "category": "noisy_texture",
+    "dominant_colour": "green",
+    "description": "A dense field of small, glowing green particles scattered across a dark background. The pattern appears random and uniform.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0017"
+    ],
+    "timestamps": [
+     6.4
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot06",
+   "frame": 250,
+   "evidence": {
+    "id": "E0018",
+    "type": "shot",
+    "t_start": 8.0,
+    "t_end": 12.0,
+    "value": {
+     "id": "shot06",
+     "duration_s": 4.0,
+     "mean_rgb": [
+      247.16,
+      52.11,
+      57.73
+     ],
+     "mean_luma": 93.98,
+     "frame_luma_min": 92.13,
+     "frame_luma_max": 95.5
+    }
+   },
+   "truth": {
+    "gt_shot": "s6",
+    "kind": "grad",
+    "category": "smooth_gradient",
+    "colour": null
+   },
+   "seconds": 18.43,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot07",
+   "frame": 315,
+   "evidence": {
+    "id": "E0019",
+    "type": "shot",
+    "t_start": 12.0,
+    "t_end": 13.24,
+    "value": {
+     "id": "shot07",
+     "duration_s": 1.24,
+     "mean_rgb": [
+      62.16,
+      158.68,
+      61.88
+     ],
+     "mean_luma": 131.17,
+     "frame_luma_min": 131.14,
+     "frame_luma_max": 131.18
+    }
+   },
+   "truth": {
+    "gt_shot": "s7",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "green"
+   },
+   "seconds": 14.05,
+   "raw": "{\"category\": \"solid_colour\", \"dominant_colour\": \"green\", \"description\": \"A uniform green frame with no visible variations or details.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0019\"], \"timestamps\": [12.0]}",
+   "valid": true,
+   "answer": {
+    "category": "solid_colour",
+    "dominant_colour": "green",
+    "description": "A uniform green frame with no visible variations or details.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0019"
+    ],
+    "timestamps": [
+     12.0
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": true,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot08",
+   "frame": 335,
+   "evidence": {
+    "id": "E0020",
+    "type": "shot",
+    "t_start": 13.24,
+    "t_end": 13.56,
+    "value": {
+     "id": "shot08",
+     "duration_s": 0.32,
+     "mean_rgb": [
+      100.32,
+      104.26,
+      101.95
+     ],
+     "mean_luma": 103.25,
+     "frame_luma_min": 103.24,
+     "frame_luma_max": 103.28
+    }
+   },
+   "truth": {
+    "gt_shot": "s8",
+    "kind": "bars",
+    "category": "colour_bars_or_stripes",
+    "colour": null
+   },
+   "seconds": 18.5,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot09",
+   "frame": 369,
+   "evidence": {
+    "id": "E0021",
+    "type": "shot",
+    "t_start": 13.56,
+    "t_end": 15.96,
+    "value": {
+     "id": "shot09",
+     "duration_s": 2.4,
+     "mean_rgb": [
+      126.33,
+      126.33,
+      126.33
+     ],
+     "mean_luma": 126.33,
+     "frame_luma_min": 126.27,
+     "frame_luma_max": 126.4
+    }
+   },
+   "truth": {
+    "gt_shot": "s9",
+    "kind": "cells",
+    "category": "noisy_texture",
+    "colour": null
+   },
+   "seconds": 18.52,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot10",
+   "frame": 421,
+   "evidence": {
+    "id": "E0022",
+    "type": "shot",
+    "t_start": 15.96,
+    "t_end": 17.76,
+    "value": {
+     "id": "shot10",
+     "duration_s": 1.8,
+     "mean_rgb": [
+      158.11,
+      157.92,
+      158.18
+     ],
+     "mean_luma": 157.98,
+     "frame_luma_min": 157.95,
+     "frame_luma_max": 158.0
+    }
+   },
+   "truth": {
+    "gt_shot": "s10",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "grey"
+   },
+   "seconds": 18.46,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot11",
+   "frame": 456,
+   "evidence": {
+    "id": "E0023",
+    "type": "shot",
+    "t_start": 17.76,
+    "t_end": 18.76,
+    "value": {
+     "id": "shot11",
+     "duration_s": 1.0,
+     "mean_rgb": [
+      42.18,
+      42.42,
+      42.43
+     ],
+     "mean_luma": 42.37,
+     "frame_luma_min": 42.33,
+     "frame_luma_max": 42.39
+    }
+   },
+   "truth": {
+    "gt_shot": "s11",
+    "kind": "rgb",
+    "category": "colour_bars_or_stripes",
+    "colour": null
+   },
+   "seconds": 18.49,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot12",
+   "frame": 504,
+   "evidence": {
+    "id": "E0024",
+    "type": "shot",
+    "t_start": 18.76,
+    "t_end": 21.56,
+    "value": {
+     "id": "shot12",
+     "duration_s": 2.8,
+     "mean_rgb": [
+      102.33,
+      107.43,
+      106.1
+     ],
+     "mean_luma": 106.25,
+     "frame_luma_min": 91.66,
+     "frame_luma_max": 126.96
+    }
+   },
+   "truth": {
+    "gt_shot": "s12",
+    "kind": "spin",
+    "category": "test_pattern",
+    "colour": null
+   },
+   "seconds": 18.5,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot01",
+   "frame": 18,
+   "evidence": {
+    "id": "E0011",
+    "type": "shot",
+    "t_start": 0.0,
+    "t_end": 1.96,
+    "value": {
+     "id": "shot01",
+     "duration_s": 1.96,
+     "mean_rgb": [
+      121.69,
+      129.0,
+      125.57
+     ],
+     "mean_luma": 127.2,
+     "frame_luma_min": 126.93,
+     "frame_luma_max": 127.46
+    }
+   },
+   "truth": {
+    "gt_shot": "A",
+    "kind": "testsrc2",
+    "category": "test_pattern",
+    "colour": null
+   },
+   "seconds": 18.55,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot02",
+   "frame": 78,
+   "evidence": {
+    "id": "E0012",
+    "type": "shot",
+    "t_start": 1.96,
+    "t_end": 3.8,
+    "value": {
+     "id": "shot02",
+     "duration_s": 1.84,
+     "mean_rgb": [
+      171.17,
+      129.87,
+      163.86
+     ],
+     "mean_luma": 141.1,
+     "frame_luma_min": 139.32,
+     "frame_luma_max": 142.3
+    }
+   },
+   "truth": {
+    "gt_shot": "B",
+    "kind": "mandel",
+    "category": "fractal",
+    "colour": null
+   },
+   "seconds": 18.72,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot03",
+   "frame": 123,
+   "evidence": {
+    "id": "E0013",
+    "type": "shot",
+    "t_start": 3.8,
+    "t_end": 6.44,
+    "value": {
+     "id": "shot03",
+     "duration_s": 2.64,
+     "mean_rgb": [
+      100.31,
+      104.27,
+      101.95
+     ],
+     "mean_luma": 103.26,
+     "frame_luma_min": 103.23,
+     "frame_luma_max": 103.29
+    }
+   },
+   "truth": {
+    "gt_shot": "C",
+    "kind": "bars",
+    "category": "colour_bars_or_stripes",
+    "colour": null
+   },
+   "seconds": 18.53,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot04",
+   "frame": 174,
+   "evidence": {
+    "id": "E0014",
+    "type": "shot",
+    "t_start": 6.44,
+    "t_end": 7.48,
+    "value": {
+     "id": "shot04",
+     "duration_s": 1.04,
+     "mean_rgb": [
+      0.78,
+      0.79,
+      0.92
+     ],
+     "mean_luma": 0.8,
+     "frame_luma_min": 0.0,
+     "frame_luma_max": 8.36
+    }
+   },
+   "truth": {
+    "gt_shot": "K",
+    "kind": "color",
+    "category": "black",
+    "colour": "black"
+   },
+   "seconds": 18.59,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot05",
+   "frame": 211,
+   "evidence": {
+    "id": "E0015",
+    "type": "shot",
+    "t_start": 7.48,
+    "t_end": 9.12,
+    "value": {
+     "id": "shot05",
+     "duration_s": 1.64,
+     "mean_rgb": [
+      146.7,
+      146.7,
+      146.7
+     ],
+     "mean_luma": 146.7,
+     "frame_luma_min": 146.47,
+     "frame_luma_max": 146.83
+    }
+   },
+   "truth": {
+    "gt_shot": "D",
+    "kind": "cells",
+    "category": "noisy_texture",
+    "colour": null
+   },
+   "seconds": 15.43,
+   "raw": "{\"category\": \"fractal\", \"dominant_colour\": \"grey\", \"description\": \"A repeating pattern of black triangles and dots forms a fractal-like structure on a light gray background.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0015\"], \"timestamps\": [7.48]}",
+   "valid": true,
+   "answer": {
+    "category": "fractal",
+    "dominant_colour": "grey",
+    "description": "A repeating pattern of black triangles and dots forms a fractal-like structure on a light gray background.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0015"
+    ],
+    "timestamps": [
+     7.48
+    ]
+   },
+   "category_ok": false,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot06",
+   "frame": 248,
+   "evidence": {
+    "id": "E0016",
+    "type": "shot",
+    "t_start": 9.12,
+    "t_end": 10.72,
+    "value": {
+     "id": "shot06",
+     "duration_s": 1.6,
+     "mean_rgb": [
+      59.11,
+      58.92,
+      59.18
+     ],
+     "mean_luma": 58.98,
+     "frame_luma_min": 58.96,
+     "frame_luma_max": 59.0
+    }
+   },
+   "truth": {
+    "gt_shot": "E1",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "grey"
+   },
+   "seconds": 17.21,
+   "raw": "{\"category\": \"black\", \"dominant_colour\": \"black\", \"description\": \"A uniform black frame with no visible details or variations.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0016\"], \"timestamps\": [9.12]}",
+   "valid": true,
+   "answer": {
+    "category": "black",
+    "dominant_colour": "black",
+    "description": "A uniform black frame with no visible details or variations.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0016"
+    ],
+    "timestamps": [
+     9.12
+    ]
+   },
+   "category_ok": false,
+   "colour_ok": false,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot07",
+   "frame": 288,
+   "evidence": {
+    "id": "E0017",
+    "type": "shot",
+    "t_start": 10.72,
+    "t_end": 12.32,
+    "value": {
+     "id": "shot07",
+     "duration_s": 1.6,
+     "mean_rgb": [
+      73.11,
+      72.92,
+      73.18
+     ],
+     "mean_luma": 72.98,
+     "frame_luma_min": 72.95,
+     "frame_luma_max": 73.0
+    }
+   },
+   "truth": {
+    "gt_shot": "E2",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "grey"
+   },
+   "seconds": 12.91,
+   "raw": "{\"category\": \"solid_colour\", \"dominant_colour\": \"grey\", \"description\": \"A uniform dark grey frame with consistent color throughout the entire frame.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0017\"], \"timestamps\": [10.72]}",
+   "valid": true,
+   "answer": {
+    "category": "solid_colour",
+    "dominant_colour": "grey",
+    "description": "A uniform dark grey frame with consistent color throughout the entire frame.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0017"
+    ],
+    "timestamps": [
+     10.72
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": true,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot08",
+   "frame": 345,
+   "evidence": {
+    "id": "E0018",
+    "type": "shot",
+    "t_start": 12.32,
+    "t_end": 15.32,
+    "value": {
+     "id": "shot08",
+     "duration_s": 3.0,
+     "mean_rgb": [
+      101.63,
+      106.68,
+      105.49
+     ],
+     "mean_luma": 105.52,
+     "frame_luma_min": 91.66,
+     "frame_luma_max": 126.97
+    }
+   },
+   "truth": {
+    "gt_shot": "F",
+    "kind": "spin",
+    "category": "test_pattern",
+    "colour": null
+   },
+   "seconds": 18.49,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot09",
+   "frame": 403,
+   "evidence": {
+    "id": "E0019",
+    "type": "shot",
+    "t_start": 15.32,
+    "t_end": 16.92,
+    "value": {
+     "id": "shot09",
+     "duration_s": 1.6,
+     "mean_rgb": [
+      192.9,
+      112.34,
+      67.7
+     ],
+     "mean_luma": 126.24,
+     "frame_luma_min": 125.55,
+     "frame_luma_max": 128.03
+    }
+   },
+   "truth": {
+    "gt_shot": "G",
+    "kind": "grad",
+    "category": "smooth_gradient",
+    "colour": null
+   },
+   "seconds": 18.5,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t3_portrait_30",
+   "shot": "shot01",
+   "frame": 22,
+   "evidence": {
+    "id": "E0004",
+    "type": "shot",
+    "t_start": 0.0,
+    "t_end": 1.5,
+    "value": {
+     "id": "shot01",
+     "duration_s": 1.5,
+     "mean_rgb": [
+      194.38,
+      16.49,
+      151.41
+     ],
+     "mean_luma": 64.05,
+     "frame_luma_min": 63.58,
+     "frame_luma_max": 64.21
+    }
+   },
+   "truth": {
+    "gt_shot": "p1",
+    "kind": "grad",
+    "category": "smooth_gradient",
+    "colour": null
+   },
+   "seconds": 18.77,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  },
+  {
+   "fixture": "t3_portrait_30",
+   "shot": "shot02",
+   "frame": 60,
+   "evidence": {
+    "id": "E0005",
+    "type": "shot",
+    "t_start": 1.5,
+    "t_end": 2.5,
+    "value": {
+     "id": "shot02",
+     "duration_s": 1.0,
+     "mean_rgb": [
+      206.82,
+      126.74,
+      30.71
+     ],
+     "mean_luma": 136.83,
+     "frame_luma_min": 136.79,
+     "frame_luma_max": 136.85
+    }
+   },
+   "truth": {
+    "gt_shot": "p2",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "orange"
+   },
+   "seconds": 18.8,
+   "raw": "{\"category\": \"solid_colour\", \"dominant_colour\": \"orange\", \"description\": \"A uniform orange color fills the entire frame. No variations or patterns are visible.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0005\"], \"timestamps\": [1.5",
+   "valid": false,
+   "error": "JSONDecodeError(\"Expecting ',' delimiter: line 1 column 250 (char 249)\")"
+  },
+  {
+   "fixture": "t3_portrait_30",
+   "shot": "shot03",
+   "frame": 105,
+   "evidence": {
+    "id": "E0006",
+    "type": "shot",
+    "t_start": 2.5,
+    "t_end": 4.5,
+    "value": {
+     "id": "shot03",
+     "duration_s": 2.0,
+     "mean_rgb": [
+      121.74,
+      128.96,
+      125.64
+     ],
+     "mean_luma": 127.19,
+     "frame_luma_min": 126.85,
+     "frame_luma_max": 127.46
+    }
+   },
+   "truth": {
+    "gt_shot": "p3",
+    "kind": "testsrc2",
+    "category": "test_pattern",
+    "colour": null
+   },
+   "seconds": 18.77,
+   "raw": "",
+   "valid": false,
+   "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+  }
+ ],
+ "task_b": {
+  "input": "t2_hard_25 evidence + 9 frames",
+  "error": "<HTTPError 400: 'Bad Request'>"
+ }
+}
