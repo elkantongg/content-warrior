@@ -1,84 +1,74 @@
 # Progress — active record
 
-_Last updated 2026-12-04 (session 2, exp 002 + exp 003)._
+_Last updated 2026-12-05 (session 3, exp 004)._
 
 ## Current milestone: M0 — Feasibility and service selection (in progress)
-
-## Direction change (founder, session 2)
-**Brand-aware video creation is now the immediate product priority.** The static Campaign Launch
-Kit is no longer the primary development direction. It stays a documented fallback, and C1 still
-stands. The founding constitution (`docs/SPECIFICATION.md`) is unchanged. This is a
-prioritisation within M0, not a change of vision.
+Brand-aware video is the priority (founder, session 2). The video workflow requirements and the
+source-of-truth contract are in `docs/VIDEO_REQUIREMENTS.md`. The constitution
+(`docs/SPECIFICATION.md`) is unchanged.
 
 ## Verified state
-- Exp 001 (static assets): 8/8 on its final run. See C1.
-- **Exp 002 (editable video round-trip): 9/10.** Run `20261204-180505`, details in
-  `experiments/002-editable-video-roundtrip/README.md`.
-  - **G0 FAIL:** the installed DaVinci Resolve 21.0.3 is the **Mac App Store sandboxed free
-    build**. External Python scripting cannot connect (`scriptapp` → `None`).
-  - **V1–V9 PASS** via in-app scripts (Workspace ▸ Scripts). Clips were imported and a timeline
-    built. A GUI ripple trim was made and saved, and it survived reload. A programmatic targeted
-    append then left the GUI edit intact. A 1920×1080 H.264 MP4 rendered, with ffprobe and
-    per-segment pixel checks frame-exact. The project reopened intact after an app restart and a
-    `.drp` round trip.
-  - **Caveats:** the "manual" edit was made by the agent via computer-use, not by a human. Every
-    script step needed a Scripts-menu click, so this is **not unattended**. The GUI trim left a
-    gap first. Defect: one off-by-one, an end card 49 frames instead of 50 (`endFrame` is
-    exclusive). One failed render attempt (a script bug) is kept.
+- Exp 001 (static assets): 8/8. See C1.
+- Exp 002 (editable round trip, Resolve in-app scripts): 9/10, G0 failed (sandboxed App Store
+  build, no external scripting). Narrow feasibility only.
+- Exp 003 (loopback bridge v1): 9/9. Narrow feasibility. Its code was independently reviewed and
+  the findings were confirmed (see the exp 004 README table). **Do not reuse exp 003's
+  `verify_mp4.py`**: it exits 0 on failure.
+- **Exp 004 (bridge v2 + heterogeneous footage): 13/13 criteria pass on the final attempts.**
+  Run `20261204-184114`. Five failed attempts are kept. Details are in
+  `experiments/004-real-footage/README.md`.
+  - Fixed: project isolation (registry ids, no name access, no switching away from unregistered
+    projects), expected-revision 409s, request-id replay, schema/size/timeout bounds,
+    render-step enforcement, staging plus verified atomic publish, an exit-code verifier, wider
+    snapshots, derived paths.
+  - Found: `GetIsTrackEnabled` misreports non-current timelines. The bridge falsely flagged a
+    conflict (fail-safe) until fixed, and the fix needed a second click in one session. A
+    cancelled render can be a **playable partial MP4**, so only frame-count checks reject it. VFR
+    is read as constant 24 fps (sync untested). Rotation metadata is honoured.
+  - **Media was SYNTHETIC** (no founder footage existed), and the GUI edit was made by the agent.
+    The rough cut is a deterministic rule, not AI editing. 9:16 is fit/letterbox, not a reframe.
+- Cancellation during render: implemented by polling a file in the bridge thread (no concurrent
+  API calls). HTTP requests still block during renders. This is documented and was not worked
+  around.
 
-- **Exp 003 (unattended bridge): 9/9 PASS.** Run `20261204-181620`, details in
-  `experiments/003-resolve-bridge/README.md`. **One Scripts-menu click per Resolve session**
-  starts an in-app loopback bridge (token auth, 127.0.0.1 only, op whitelist, path
-  confinement). An external process then ran build, targeted append (now exactly 50 frames),
-  9:16 derivation, 6 renders, save and stop with zero GUI triggers. The UI stayed usable for a
-  GUI edit, which the bridge read live. 16:9 and 9:16 renders were verified frame-exact. A
-  cancelled render leaves a stub at the final filename; FFmpeg catches it. Caveats: one click is
-  needed again after every Resolve restart; the first interruption attempt didn't interrupt
-  (kept); synthetic media; 9:16 is letterbox only.
-
-## Recommended architecture (from exp 002, proposed, not yet decided)
-**Hybrid.** Resolve is the editing and render engine, and the Resolve project/`.drp` is the
-editable deliverable. Content Warrior keeps its own record of every state as OTIO read-back
-snapshots (JSON, stdlib-parseable) and makes **targeted** edits, never blind rebuilds. FFmpeg
-verifies every export. A native CW editor is rejected: it means rebuilding an NLE (spec §16).
-Pure integration is rejected: there is no independent record or verification. Comparison table
-in the exp 002 README.
+## Architecture (provisional)
+Hybrid: Resolve is authoritative for the editable timeline. CW holds workflow state (registry,
+journal, job records) and verified snapshots, and FFmpeg verifies exports. A native CW editing
+interface is **not rejected**; it is deferred. A full native NLE is out of scope.
 
 ## Assumption ranking
 | # | Assumption | Status |
 |---|------------|--------|
-| 1a | Editable video: programmatic + manual edits coexist on a real NLE timeline and export | **Reduced** by exp 002 (synthetic media, one run). |
-| 1b | That workflow runs **unattended** | **Reduced** by exp 003: unattended after one click per Resolve session. Not headless. |
-| 2 | Programmatic LLM runtime access and cost | **BLOCKED.** No API key. Needs a founder spend decision. |
-| 3 | Commercial demand for brand-aware video | **Untested.** Needs founder conversations. |
-| 4 | Work continues while the founder is absent (hosted execution) | Deferred. Resolve is a local GUI app. |
+| 1a | Programmatic and manual edits coexist and export | Reduced (exp 002–004, synthetic media, agent-made GUI edits) |
+| 1b | Unattended after one click per Resolve session | Reduced (exp 003–004) |
+| 1c | Works on real phone/camera footage | **Untested.** Synthetic fixtures only; HDR/HLG, real VFR sync and large files are the main risks |
+| 2 | Programmatic LLM runtime access and cost | **BLOCKED.** Investigated (see C2): the Console API key with a spend cap is the only viable path for client work |
+| 3 | Commercial demand for brand-aware video | Untested |
+| 4 | Work continues while the founder is absent | Deferred (Resolve is a local GUI app) |
 
 ## Decisions taken
-- **2026-12-04 — Resolve operating model: one click per Resolve session (founder).** After
-  opening Resolve, the founder (or computer-use) runs Workspace ▸ Scripts ▸ cw_bridge once.
-  Everything else is driven by Content Warrior through the bridge. Rationale: zero cost,
-  verified by exp 003. The App Store free build stays. No direct-download Resolve install and no
-  Studio purchase for now. Revisit if the click becomes a real bottleneck or a headless or
-  hosted run is needed.
+- 2026-12-04: one Scripts click per Resolve session; the App Store free build stays (founder).
 
 ## Blockers and decisions for the founder
-1. **LLM runtime.** Unchanged: an API key with a spend limit, or defer. Needed for any brand-aware
-   or creative decisions; everything so far is deterministic.
-2. **Real footage.** About 5 short clips of your own (phone or camera, any codec). This is now
-   the highest technical risk (VFR, HEVC, rotation, mixed frame rates, colour), all untested.
-3. **Demand evidence.** About 5 prospect conversations about brand-aware short-form video.
-4. **Housekeeping.** Your Resolve local database now holds 3 test projects
-   (`CW-EXP002-20261204-180505`, `…-reimport`, `CW-EXP003-20261204-181620`), and test media and
-   renders are in `~/Movies/CW-EXP002/` and `~/Movies/CW-EXP003/`. They were not deleted
-   without asking.
+1. **Real footage (highest technical risk).** About 5 short clips of your own: ideally one HDR
+   iPhone clip, one portrait, one with a different frame rate, one with no audio. Put them in
+   `~/Movies/CW-EXP004/media/` (or tell me another folder). Nothing else will be read.
+2. **LLM runtime.** Create a Console API key with a monthly spend limit, or keep deferring. A
+   Claude Pro/Max subscription is not usable as the agency runtime. The Gemini free tier is
+   unsuitable for client data.
+3. **Demand evidence.** About 5 prospect conversations.
+4. **Housekeeping (not deleted without asking).** Resolve projects `CW-EXP002-*` (2),
+   `CW-EXP003-*`, `CW-EXP004-20261204-184114`, `…-other`, and `CW-EXP004-gui-start`. Test media
+   and renders are in `~/Movies/CW-EXP002/`, `CW-EXP003/` and `CW-EXP004/` (about 15 MB in
+   total). `cw_bridge.py` is installed in Resolve's Scripts/Utility folders.
 
 ## Next highest-value task
-**Exp 004: real footage through the bridge**, once decision 3 delivers clips. Ingest
-heterogeneous camera/phone clips, auto-conform them to a 25 fps (or chosen) timeline, run a
-rough-cut plus targeted revision, and do 16:9 and 9:16 renders with FFmpeg verification. Set
-criteria before the run. If no footage is available, the alternative is
-promoting the bridge and verifier into a small module with persistent job/state records
-(SQLite), with an interrupted-run recovery test.
+**Rerun exp 004 on founder footage** (same criteria, `run.py` phases, new fixture colour checks
+replaced by frame-difference/sync checks, since real clips have no flat colours). Add an A/V sync
+check for VFR and HDR handling. If footage does not arrive, the fallback is promoting the bridge
+v2, `verify_export.py` and `publish.py` into a small `cw/` module with a SQLite job record and an
+interrupted-render recovery test.
 
 ## Founder time this session
-About 1 minute: pasted the brief, then approved exp 003. No approvals were requested mid-run.
+About 1 minute (brief), plus one full-screen-control approval. Resolve ran in full-screen
+control for the GUI steps.

@@ -2,6 +2,11 @@
 
 Status: see "Results". Results are filled in only from files under `out/`.
 
+> **Superseded by exp 004 (bridge v2).** An independent review of this code was confirmed: name-based
+> project access, no revision or retry contract, unchecked render steps, and `verify_mp4.py` exits 0
+> even when `valid` is false. This code is kept as historical evidence only. Use
+> `experiments/004-real-footage/`.
+
 ## Assumption under test
 Exp 002 showed that the editable round trip works, but every step needed a Scripts-menu click.
 The App Store sandboxed free Resolve rejects external scripting. The hypothesis here: **one**

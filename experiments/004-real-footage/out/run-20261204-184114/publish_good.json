@@ -1,0 +1,60 @@
+{
+ "16x9": [
+  0,
+  {
+   "name": "cw004_main_16x9",
+   "result": "/Users/elkantongg/Desktop/Personal Projects/One-man Marketing/experiments/004-real-footage/out/run-20261204-184114/render_r16-20261204-184114.json",
+   "t": "2026-12-05T01:05:57",
+   "render": {
+    "completed": true,
+    "stop_reason": null,
+    "status": {
+     "CompletionPercentage": 100,
+     "JobStatus": "Complete",
+     "TimeTakenToRenderInMs": 2726
+    },
+    "rendered_revision": "93e370447b98d98138c41d052c6ccdc20469f85b6050c4d3eabc8e40a69a3668",
+    "revision_changed_during_render": false,
+    "staging_dir": "/Users/elkantongg/Movies/CW-EXP004/staging/r16-20261204-184114",
+    "files": [
+     "main_16x9.mp4"
+    ]
+   },
+   "verify_rc": 0,
+   "verify": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/r16-20261204-184114/main_16x9.mp4\", \"checks\": {\"exists\": true, \"non_empty\": true, \"ffprobe_rc0\": true, \"one_video_stream\": true, \"codec\": true, \"dimensions\": true, \"fps\": true, \"frame_count\": true, \"duration_consistent\": true, \"audio\": true, \"decode_clean\": true}, \"bytes\": 1608203, \"ffprobe_stderr\": \"\", \"codec\": \"h264\", \"width\": 1920, \"height\": 1080, \"fps\": 25.0, \"frames\": 426, \"expected_frames\": 426, \"duration\": 17.109333, \"audio_streams\": 1, \"decode_stderr\": \"\", \"valid\": true}",
+   "content_rc": 0,
+   "content": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/r16-20261204-184114/main_16x9.mp4\", \"size\": [1920, 1080], \"samples\": 30, \"failed\": [], \"fit\": \"scale-to-fit (letterbox/pillarbox), not a reframe\", \"valid\": true}",
+   "sha256": "a8befb7a6f4abc6cc97107f5d3df9f75c41739fdaf98aaa2ee1d6f80369254ee",
+   "published": true,
+   "refused": null
+  }
+ ],
+ "9x16": [
+  0,
+  {
+   "name": "cw004_main_9x16",
+   "result": "/Users/elkantongg/Desktop/Personal Projects/One-man Marketing/experiments/004-real-footage/out/run-20261204-184114/render_r9-20261204-184114.json",
+   "t": "2026-12-04T18:48:18",
+   "render": {
+    "completed": true,
+    "stop_reason": null,
+    "status": {
+     "CompletionPercentage": 100,
+     "JobStatus": "Complete",
+     "TimeTakenToRenderInMs": 2855
+    },
+    "rendered_revision": "14881c10f43ff6a085c5f9ac0f0a72f062eb9930654f75105b32482baf89531a",
+    "revision_changed_during_render": false,
+    "staging_dir": "/Users/elkantongg/Movies/CW-EXP004/staging/r9-20261204-184114",
+    "files": [
+     "main_9x16.mp4"
+    ]
+   },
+   "verify_rc": 0,
+   "verify": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/r9-20261204-184114/main_9x16.mp4\", \"checks\": {\"exists\": true, \"non_empty\": true, \"ffprobe_rc0\": true, \"one_video_stream\": true, \"codec\": true, \"dimensions\": true, \"fps\": true, \"frame_count\": true, \"duration_consistent\": true, \"audio\": true, \"decode_clean\": true}, \"bytes\": 1460131, \"ffprobe_stderr\": \"\", \"codec\": \"h264\", \"width\": 1080, \"height\": 1920, \"fps\": 25.0, \"frames\": 426, \"expected_frames\": 426, \"duration\": 17.109333, \"audio_streams\": 1, \"decode_stderr\": \"\", \"valid\": true}",
+   "content_rc": 0,
+   "content": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/r9-20261204-184114/main_9x16.mp4\", \"size\": [1080, 1920], \"samples\": 36, \"failed\": [], \"fit\": \"scale-to-fit (letterbox/pillarbox), not a reframe\", \"valid\": true}",
+   "sha256": "d6aeb8a58d2571417fd20f69815798b9926e78a287baaa5042261f39da0e45cf"
+  }
+ ]
+}

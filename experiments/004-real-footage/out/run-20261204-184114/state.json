@@ -1,0 +1,162 @@
+{
+ "t1d_blocked": true,
+ "t1": {
+  "a_unregistered_id": 403,
+  "b_legacy_name_field": 400,
+  "b2_name_as_project_id": 403,
+  "c_op_on_non_open_project": 409,
+  "c_current_after": "CW-EXP004-20261204-184114-other",
+  "c_unchanged": true,
+  "reopen_main": 200,
+  "registered_other_name": "CW-EXP004-20261204-184114-other"
+ },
+ "pid": "p_721462fb82f2cec1",
+ "project_name": "CW-EXP004-20261204-184114",
+ "resolve_clip_props": {
+  "F1": {
+   "File Name": "F1_land25_h264.mp4",
+   "FPS": 25.0,
+   "Resolution": "1920x1080",
+   "Frames": "100",
+   "Duration": "00:00:04:00",
+   "Video Codec": "H.264 High L4.0",
+   "Audio Codec": "AAC",
+   "Audio Ch": "1",
+   "Format": "QuickTime",
+   "Type": "Video + Audio",
+   "Start TC": "00:00:00:00",
+   "Field Dominance": "Auto"
+  },
+  "F2": {
+   "File Name": "F2_land2997_hevc.mp4",
+   "FPS": 29.97,
+   "Resolution": "1920x1080",
+   "Frames": "120",
+   "Duration": "00:00:04:00",
+   "Video Codec": "H.265 Main L4.0",
+   "Audio Codec": "AAC",
+   "Audio Ch": "1",
+   "Format": "QuickTime",
+   "Type": "Video + Audio",
+   "Start TC": "00:00:00:00",
+   "Field Dominance": "Auto"
+  },
+  "F3": {
+   "File Name": "F3_port30_h264_noaudio.mp4",
+   "FPS": 30.0,
+   "Resolution": "1080x1920",
+   "Frames": "120",
+   "Duration": "00:00:04:00",
+   "Video Codec": "H.264 High L4.0",
+   "Audio Codec": "",
+   "Audio Ch": "0",
+   "Format": "QuickTime",
+   "Type": "Video",
+   "Start TC": "00:00:00:00",
+   "Field Dominance": "Auto"
+  },
+  "F4": {
+   "File Name": "F4_land_vfr_h264.mp4",
+   "FPS": 24.0,
+   "Resolution": "1920x1080",
+   "Frames": "96",
+   "Duration": "00:00:04:00",
+   "Video Codec": "H.264 High L4.0",
+   "Audio Codec": "AAC",
+   "Audio Ch": "1",
+   "Format": "QuickTime",
+   "Type": "Video + Audio",
+   "Start TC": "00:00:00:00",
+   "Field Dominance": "Auto"
+  },
+  "F5": {
+   "File Name": "F5_rot90_50_hevc.mp4",
+   "FPS": 50.0,
+   "Resolution": "1080x1920",
+   "Frames": "200",
+   "Duration": "00:00:04:00",
+   "Video Codec": "H.265 Main L4.1",
+   "Audio Codec": "AAC",
+   "Audio Ch": "1",
+   "Format": "QuickTime",
+   "Type": "Video + Audio",
+   "Start TC": "00:00:00:00",
+   "Field Dominance": "Auto"
+  },
+  "F6": {
+   "File Name": "F6_endcard25_h264.mp4",
+   "FPS": 25.0,
+   "Resolution": "1920x1080",
+   "Frames": "50",
+   "Duration": "00:00:02:00",
+   "Video Codec": "H.264 High L4.0",
+   "Audio Codec": "AAC",
+   "Audio Ch": "1",
+   "Format": "QuickTime",
+   "Type": "Video + Audio",
+   "Start TC": "00:00:00:00",
+   "Field Dominance": "Auto"
+  }
+ },
+ "rough_cut_rule": "F1..F5 in order; each source [0.5 s, 3.5 s) at Resolve-reported clip FPS",
+ "segments": [
+  {
+   "asset_id": "F1",
+   "src_in": 12,
+   "src_out": 88
+  },
+  {
+   "asset_id": "F2",
+   "src_in": 15,
+   "src_out": 105
+  },
+  {
+   "asset_id": "F3",
+   "src_in": 15,
+   "src_out": 105
+  },
+  {
+   "asset_id": "F4",
+   "src_in": 12,
+   "src_out": 84
+  },
+  {
+   "asset_id": "F5",
+   "src_in": 25,
+   "src_out": 175
+  }
+ ],
+ "rev_S1": "4bbadd1f205461c0b5ddbc29bbbb59c5ccd33f19dfe131b19b0b155468450d36",
+ "other_pid": "p_318673158df1fde6",
+ "rev_S2": "016ba89f979528567e7eb7a1adc7adf66bf815f34e416b1486032c19221c9114",
+ "rev_S3": "93e370447b98d98138c41d052c6ccdc20469f85b6050c4d3eabc8e40a69a3668",
+ "rev_V": "14881c10f43ff6a085c5f9ac0f0a72f062eb9930654f75105b32482baf89531a",
+ "derive_source_unchanged": false,
+ "final_rev_main": "93e370447b98d98138c41d052c6ccdc20469f85b6050c4d3eabc8e40a69a3668",
+ "final_rev_9x16": "14881c10f43ff6a085c5f9ac0f0a72f062eb9930654f75105b32482baf89531a",
+ "final_item_ids_main": {
+  "V1": [
+   "91bf7241-d545-4dec-af43-3e69c98d6376",
+   "620ab86d-6d3c-4854-adc3-1158bb4847d6",
+   "6870d2a2-23d0-463a-a36e-90be6a1f5ebb",
+   "5b42d618-27b1-4429-88a7-946da00eb2c5",
+   "690fec0a-d49f-4dc3-88eb-0bbfb4ab5e8b",
+   "1a3d46c7-ba72-4e09-90d9-6f7be8ac2a07"
+  ],
+  "A1": [
+   "acf95f81-806f-4b5e-aa93-aa27f799f4b7",
+   "78ea0d14-99d5-47d2-8260-f374cca5a7a3",
+   "f4cab83a-73c8-465e-9c88-f3cf71783e8c",
+   "f2678540-cbd2-4f11-b1da-0b1390913079",
+   "241746fb-f53a-4fd1-925e-294d30a77f28"
+  ]
+ },
+ "metrics_phase2": {
+  "render_16x9_s": 2.86,
+  "render_9x16_s": 3.0,
+  "rss_samples": 10,
+  "resolve_rss_peak_mb": 809,
+  "resolve_rss_min_mb": 467
+ },
+ "phase2b_revisions_match": true
+}

@@ -1,0 +1,523 @@
+{
+ "file": "/Users/elkantongg/Movies/CW-EXP004/staging/r16-20261204-184114/main_16x9.mp4",
+ "size": [
+  1920,
+  1080
+ ],
+ "samples": 30,
+ "failed": [],
+ "fit": "scale-to-fit (letterbox/pillarbox), not a reframe",
+ "all": [
+  {
+   "asset": "F1",
+   "file": "F1_land25_h264.mp4",
+   "frame": 2,
+   "point": "centre",
+   "expected": [
+    200,
+    29,
+    30
+   ],
+   "got": [
+    214,
+    45,
+    27
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F1",
+   "file": "F1_land25_h264.mp4",
+   "frame": 38,
+   "point": "centre",
+   "expected": [
+    200,
+    29,
+    30
+   ],
+   "got": [
+    214,
+    45,
+    27
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F1",
+   "file": "F1_land25_h264.mp4",
+   "frame": 73,
+   "point": "centre",
+   "expected": [
+    200,
+    29,
+    30
+   ],
+   "got": [
+    214,
+    45,
+    27
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F2",
+   "file": "F2_land2997_hevc.mp4",
+   "frame": 78,
+   "point": "centre",
+   "expected": [
+    30,
+    160,
+    59
+   ],
+   "got": [
+    19,
+    141,
+    56
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F2",
+   "file": "F2_land2997_hevc.mp4",
+   "frame": 107,
+   "point": "centre",
+   "expected": [
+    30,
+    160,
+    59
+   ],
+   "got": [
+    19,
+    141,
+    56
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F2",
+   "file": "F2_land2997_hevc.mp4",
+   "frame": 136,
+   "point": "centre",
+   "expected": [
+    30,
+    160,
+    59
+   ],
+   "got": [
+    19,
+    141,
+    56
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F3",
+   "file": "F3_port30_h264_noaudio.mp4",
+   "frame": 141,
+   "point": "centre",
+   "expected": [
+    30,
+    71,
+    200
+   ],
+   "got": [
+    25,
+    74,
+    206
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F3",
+   "file": "F3_port30_h264_noaudio.mp4",
+   "frame": 141,
+   "point": "bar_left",
+   "expected": [
+    0,
+    0,
+    0
+   ],
+   "got": [
+    0,
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F3",
+   "file": "F3_port30_h264_noaudio.mp4",
+   "frame": 182,
+   "point": "centre",
+   "expected": [
+    30,
+    71,
+    200
+   ],
+   "got": [
+    25,
+    74,
+    206
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F3",
+   "file": "F3_port30_h264_noaudio.mp4",
+   "frame": 182,
+   "point": "bar_left",
+   "expected": [
+    0,
+    0,
+    0
+   ],
+   "got": [
+    0,
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F3",
+   "file": "F3_port30_h264_noaudio.mp4",
+   "frame": 223,
+   "point": "centre",
+   "expected": [
+    30,
+    71,
+    200
+   ],
+   "got": [
+    25,
+    74,
+    206
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F3",
+   "file": "F3_port30_h264_noaudio.mp4",
+   "frame": 223,
+   "point": "bar_left",
+   "expected": [
+    0,
+    0,
+    0
+   ],
+   "got": [
+    0,
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F4",
+   "file": "F4_land_vfr_h264.mp4",
+   "frame": 228,
+   "point": "centre",
+   "expected": [
+    230,
+    131,
+    30
+   ],
+   "got": [
+    240,
+    134,
+    24
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F4",
+   "file": "F4_land_vfr_h264.mp4",
+   "frame": 263,
+   "point": "centre",
+   "expected": [
+    230,
+    131,
+    30
+   ],
+   "got": [
+    240,
+    134,
+    24
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F4",
+   "file": "F4_land_vfr_h264.mp4",
+   "frame": 298,
+   "point": "centre",
+   "expected": [
+    230,
+    131,
+    30
+   ],
+   "got": [
+    240,
+    134,
+    24
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 303,
+   "point": "centre",
+   "expected": [
+    30,
+    190,
+    190
+   ],
+   "got": [
+    17,
+    174,
+    193
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 303,
+   "point": "bar_left",
+   "expected": [
+    0,
+    0,
+    0
+   ],
+   "got": [
+    0,
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 303,
+   "point": "upright_top",
+   "expected": [
+    220,
+    220,
+    220
+   ],
+   "got": [
+    220,
+    220,
+    220
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 303,
+   "point": "upright_bottom",
+   "expected": [
+    200,
+    40,
+    201
+   ],
+   "got": [
+    211,
+    64,
+    205
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 338,
+   "point": "centre",
+   "expected": [
+    30,
+    190,
+    190
+   ],
+   "got": [
+    17,
+    174,
+    193
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 338,
+   "point": "bar_left",
+   "expected": [
+    0,
+    0,
+    0
+   ],
+   "got": [
+    0,
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 338,
+   "point": "upright_top",
+   "expected": [
+    220,
+    220,
+    220
+   ],
+   "got": [
+    220,
+    220,
+    220
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 338,
+   "point": "upright_bottom",
+   "expected": [
+    200,
+    40,
+    201
+   ],
+   "got": [
+    211,
+    64,
+    205
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 373,
+   "point": "centre",
+   "expected": [
+    30,
+    190,
+    190
+   ],
+   "got": [
+    17,
+    174,
+    193
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 373,
+   "point": "bar_left",
+   "expected": [
+    0,
+    0,
+    0
+   ],
+   "got": [
+    0,
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 373,
+   "point": "upright_top",
+   "expected": [
+    220,
+    220,
+    220
+   ],
+   "got": [
+    220,
+    220,
+    220
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F5",
+   "file": "F5_rot90_50_hevc.mp4",
+   "frame": 373,
+   "point": "upright_bottom",
+   "expected": [
+    200,
+    40,
+    201
+   ],
+   "got": [
+    211,
+    64,
+    205
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F6",
+   "file": "F6_endcard25_h264.mp4",
+   "frame": 378,
+   "point": "centre",
+   "expected": [
+    230,
+    200,
+    30
+   ],
+   "got": [
+    234,
+    193,
+    23
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F6",
+   "file": "F6_endcard25_h264.mp4",
+   "frame": 401,
+   "point": "centre",
+   "expected": [
+    230,
+    200,
+    30
+   ],
+   "got": [
+    234,
+    193,
+    23
+   ],
+   "ok": true
+  },
+  {
+   "asset": "F6",
+   "file": "F6_endcard25_h264.mp4",
+   "frame": 423,
+   "point": "centre",
+   "expected": [
+    230,
+    200,
+    30
+   ],
+   "got": [
+    234,
+    193,
+    23
+   ],
+   "ok": true
+  }
+ ],
+ "valid": true
+}

@@ -1,0 +1,20 @@
+{
+ "ok": true,
+ "op": "render",
+ "result": {
+  "completed": false,
+  "status": {
+   "CompletionPercentage": 33,
+   "JobStatus": "Cancelled"
+  },
+  "stop_reason": "cancel_file",
+  "seconds": 1.3,
+  "peak_percent": 0,
+  "staging_dir": "/Users/elkantongg/Movies/CW-EXP004/staging/rc-20261204-184114",
+  "files": [
+   "cancelled_16x9.mp4"
+  ],
+  "rendered_revision": "93e370447b98d98138c41d052c6ccdc20469f85b6050c4d3eabc8e40a69a3668",
+  "revision_changed_during_render": false
+ }
+}

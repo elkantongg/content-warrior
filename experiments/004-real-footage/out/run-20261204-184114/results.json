@@ -1,0 +1,864 @@
+{
+ "T0": {
+  "attempts": [
+   {
+    "probe": {
+     "ok": true,
+     "op": "probe",
+     "result": {
+      "product": "DaVinci Resolve",
+      "version": "21.0.3.7",
+      "root": "/Users/elkantongg/Movies/CW-EXP004",
+      "current_project": "CW-EXP004-gui-start",
+      "project_uid_supported": true,
+      "uptime_s": 1.0
+     }
+    },
+    "passed": true,
+    "t": "18:47:11"
+   },
+   {
+    "probe": {
+     "ok": true,
+     "op": "probe",
+     "result": {
+      "product": "DaVinci Resolve",
+      "version": "21.0.3.7",
+      "root": "/Users/elkantongg/Movies/CW-EXP004",
+      "current_project": "Untitled Project",
+      "project_uid_supported": true,
+      "uptime_s": 18.6
+     }
+    },
+    "passed": true,
+    "t": "18:47:28"
+   }
+  ],
+  "passed": true
+ },
+ "T2": {
+  "attempts": [
+   {
+    "cases": [
+     {
+      "case": "wrong token",
+      "expect": 403,
+      "got": 403,
+      "ok": true,
+      "error": "forbidden"
+     },
+     {
+      "case": "missing token",
+      "expect": 403,
+      "got": 403,
+      "ok": true,
+      "error": "forbidden"
+     },
+     {
+      "case": "token in body only",
+      "expect": 403,
+      "got": 403,
+      "ok": true,
+      "error": "forbidden"
+     },
+     {
+      "case": "non-json",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "bad json"
+     },
+     {
+      "case": "json array",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "request must be {op, args}"
+     },
+     {
+      "case": "unknown top-level field",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "request must be {op, args}"
+     },
+     {
+      "case": "unknown op exec_python",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "unknown op"
+     },
+     {
+      "case": "unknown arg field",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: unknown ['x'] missing []"
+     },
+     {
+      "case": "wrong type",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid project_id"
+     },
+     {
+      "case": "missing content-length",
+      "expect": 411,
+      "got": 411,
+      "ok": true,
+      "error": "length required"
+     },
+     {
+      "case": "oversize body",
+      "expect": 413,
+      "got": 413,
+      "ok": true,
+      "error": "body too large"
+     },
+     {
+      "case": "GET",
+      "expect": 405,
+      "got": 405,
+      "ok": true,
+      "error": "method not allowed"
+     },
+     {
+      "case": "output_name '../x'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name 'a/b'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name ''",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name '.hidden'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name 'x.mp4'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name 'nul\\x00x'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name '~root'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name 'x y'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "width 0",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid width"
+     },
+     {
+      "case": "height 99999",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid height"
+     },
+     {
+      "case": "max_seconds 0",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid max_seconds"
+     },
+     {
+      "case": "media file escape",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid assets"
+     },
+     {
+      "case": "stalled connection dropped <=15s, then probe ok",
+      "got": 10.0,
+      "ok": true
+     }
+    ],
+    "passed": true,
+    "t": "18:47:21"
+   },
+   {
+    "cases": [
+     {
+      "case": "wrong token",
+      "expect": 403,
+      "got": 403,
+      "ok": true,
+      "error": "forbidden"
+     },
+     {
+      "case": "missing token",
+      "expect": 403,
+      "got": 403,
+      "ok": true,
+      "error": "forbidden"
+     },
+     {
+      "case": "token in body only",
+      "expect": 403,
+      "got": 403,
+      "ok": true,
+      "error": "forbidden"
+     },
+     {
+      "case": "non-json",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "bad json"
+     },
+     {
+      "case": "json array",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "request must be {op, args}"
+     },
+     {
+      "case": "unknown top-level field",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "request must be {op, args}"
+     },
+     {
+      "case": "unknown op exec_python",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "unknown op"
+     },
+     {
+      "case": "unknown arg field",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: unknown ['x'] missing []"
+     },
+     {
+      "case": "wrong type",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid project_id"
+     },
+     {
+      "case": "missing content-length",
+      "expect": 411,
+      "got": 411,
+      "ok": true,
+      "error": "length required"
+     },
+     {
+      "case": "oversize body",
+      "expect": 413,
+      "got": 413,
+      "ok": true,
+      "error": "body too large"
+     },
+     {
+      "case": "GET",
+      "expect": 405,
+      "got": 405,
+      "ok": true,
+      "error": "method not allowed"
+     },
+     {
+      "case": "output_name '../x'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name 'a/b'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name ''",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name '.hidden'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name 'x.mp4'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name 'nul\\x00x'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name '~root'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "output_name 'x y'",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid output_name"
+     },
+     {
+      "case": "width 0",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid width"
+     },
+     {
+      "case": "height 99999",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid height"
+     },
+     {
+      "case": "max_seconds 0",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid max_seconds"
+     },
+     {
+      "case": "media file escape",
+      "expect": 400,
+      "got": 400,
+      "ok": true,
+      "error": "schema: invalid assets"
+     },
+     {
+      "case": "stalled connection dropped <=15s, then probe ok",
+      "got": 10.0,
+      "ok": true
+     }
+    ],
+    "passed": true,
+    "t": "18:47:38"
+   }
+  ],
+  "passed": true
+ },
+ "T1": {
+  "attempts": [
+   {
+    "note": "partial: (d) exercised; close the open project in the GUI, rerun phase1",
+    "a_unregistered_id": 403,
+    "b_legacy_name_field": 400,
+    "b2_name_as_project_id": 403,
+    "d_switch_away_from_unregistered": 409,
+    "d_current_after": "CW-EXP004-gui-start",
+    "passed": false,
+    "t": "18:47:21"
+   },
+   {
+    "a_unregistered_id": 403,
+    "b_legacy_name_field": 400,
+    "b2_name_as_project_id": 403,
+    "c_op_on_non_open_project": 409,
+    "c_current_after": "CW-EXP004-20261204-184114-other",
+    "c_unchanged": true,
+    "reopen_main": 200,
+    "registered_other_name": "CW-EXP004-20261204-184114-other",
+    "passed": true,
+    "t": "18:47:43"
+   }
+  ],
+  "passed": true
+ },
+ "T4": {
+  "attempts": [
+   {
+    "gui_changed": true,
+    "http": 409,
+    "error": "revision mismatch: expected 4bbadd1f2054, current 016ba89f9795",
+    "revision_unchanged": true,
+    "passed": true,
+    "t": "18:48:14"
+   }
+  ],
+  "passed": true
+ },
+ "T9": {
+  "attempts": [
+   {
+    "http": 200,
+    "new_item": [
+     {
+      "name": "F6_endcard25_h264.mp4",
+      "start": 376,
+      "end": 426,
+      "duration": 50,
+      "source_start": 0,
+      "source_end": 49,
+      "left_offset": 0,
+      "right_offset": 0,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "08c6d945-c954-4306-a3a3-53ea8ae93d3f",
+      "asset_id": "F6",
+      "properties": {
+       "AnchorPointX": 0.0,
+       "AnchorPointY": 0.0,
+       "CompositeMode": 0,
+       "CropBottom": 0.0,
+       "CropLeft": 0.0,
+       "CropRetain": false,
+       "CropRight": 0.0,
+       "CropSoftness": 0.0,
+       "CropTop": 0.0,
+       "Distortion": 0.0,
+       "DynamicZoomEase": 0,
+       "FlipX": false,
+       "FlipY": false,
+       "MotionEstimation": 0,
+       "Opacity": 100.0,
+       "Pan": 0.0,
+       "Pitch": 0.0,
+       "ResizeFilter": 0,
+       "RetimeProcess": 0,
+       "RotationAngle": 0.0,
+       "Scaling": 0,
+       "Tilt": 0.0,
+       "Yaw": 0.0,
+       "ZoomGang": true,
+       "ZoomX": 1.0,
+       "ZoomY": 1.0
+      },
+      "markers": {}
+     }
+    ],
+    "prior_v1_identical": true,
+    "prior_a1_identical": true,
+    "bridge_says_preserved": true,
+    "passed": true,
+    "t": "18:48:14"
+   }
+  ],
+  "passed": true
+ },
+ "T3": {
+  "attempts": [
+   {
+    "replay_http": 200,
+    "replayed": true,
+    "v1_count_after_replay": 6,
+    "diff_args_http": 409,
+    "new_id_stale_rev_http": 409,
+    "revision_unchanged": true,
+    "passed": true,
+    "t": "18:48:14"
+   }
+  ],
+  "passed": true
+ },
+ "T10": {
+  "attempts": [
+   {
+    "publish_16x9_rc": 1,
+    "publish_9x16_rc": 0,
+    "refused": [
+     "render not completed",
+     null
+    ],
+    "verify_16x9": "",
+    "verify_9x16": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/r9-20261204-184114/main_9x16.mp4\", \"checks\": {\"exists\": true, \"non_empty\": true, \"ffprobe_rc0\": true, \"one_video_stream\": true, \"codec\": true, \"dimensions\": true, \"fps\": true, \"frame_count\": true, \"duration_consistent\": true, \"audio\": true, \"decode_clean\": true}, \"bytes\": 1460131, \"ffprobe_stderr\": \"\", \"codec\": \"h264\", \"width\": 1080, \"height\": 1920, \"fps\": 25.0, \"frames\": 426, \"expected_frames\": 426, \"duration\": 17.109333, \"audio_streams\": 1, \"decode_stderr\": \"\", \"valid\": true}",
+    "content_16x9": "",
+    "content_9x16": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/r9-20261204-184114/main_9x16.mp4\", \"size\": [1080, 1920], \"samples\": 36, \"failed\": [], \"fit\": \"scale-to-fit (letterbox/pillarbox), not a reframe\", \"valid\": true}",
+    "passed": false,
+    "t": "18:48:21"
+   },
+   {
+    "publish_16x9_rc": 0,
+    "publish_9x16_rc": 0,
+    "refused": [
+     null,
+     null
+    ],
+    "verify_16x9": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/r16-20261204-184114/main_16x9.mp4\", \"checks\": {\"exists\": true, \"non_empty\": true, \"ffprobe_rc0\": true, \"one_video_stream\": true, \"codec\": true, \"dimensions\": true, \"fps\": true, \"frame_count\": true, \"duration_consistent\": true, \"audio\": true, \"decode_clean\": true}, \"bytes\": 1608203, \"ffprobe_stderr\": \"\", \"codec\": \"h264\", \"width\": 1920, \"height\": 1080, \"fps\": 25.0, \"frames\": 426, \"expected_frames\": 426, \"duration\": 17.109333, \"audio_streams\": 1, \"decode_stderr\": \"\", \"valid\": true}",
+    "verify_9x16": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/r9-20261204-184114/main_9x16.mp4\", \"checks\": {\"exists\": true, \"non_empty\": true, \"ffprobe_rc0\": true, \"one_video_stream\": true, \"codec\": true, \"dimensions\": true, \"fps\": true, \"frame_count\": true, \"duration_consistent\": true, \"audio\": true, \"decode_clean\": true}, \"bytes\": 1460131, \"ffprobe_stderr\": \"\", \"codec\": \"h264\", \"width\": 1080, \"height\": 1920, \"fps\": 25.0, \"frames\": 426, \"expected_frames\": 426, \"duration\": 17.109333, \"audio_streams\": 1, \"decode_stderr\": \"\", \"valid\": true}",
+    "content_16x9": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/r16-20261204-184114/main_16x9.mp4\", \"size\": [1920, 1080], \"samples\": 30, \"failed\": [], \"fit\": \"scale-to-fit (letterbox/pillarbox), not a reframe\", \"valid\": true}",
+    "content_9x16": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/r9-20261204-184114/main_9x16.mp4\", \"size\": [1080, 1920], \"samples\": 36, \"failed\": [], \"fit\": \"scale-to-fit (letterbox/pillarbox), not a reframe\", \"valid\": true}",
+    "passed": true,
+    "t": "01:05:59"
+   }
+  ],
+  "passed": true
+ },
+ "T5": {
+  "attempts": [
+   {
+    "render_http": 409,
+    "completed": null,
+    "stop_reason": null,
+    "status": null,
+    "staging_files": null,
+    "publish_rc": 1,
+    "publish_refused": "render not completed",
+    "passed": false,
+    "t": "18:48:21"
+   },
+   {
+    "render_http": 200,
+    "completed": false,
+    "stop_reason": "cancel_file",
+    "status": {
+     "CompletionPercentage": 33,
+     "JobStatus": "Cancelled"
+    },
+    "staging_files": [
+     "cancelled_16x9.mp4"
+    ],
+    "publish_rc": 1,
+    "publish_refused": "render not completed",
+    "passed": true,
+    "t": "01:06:03"
+   }
+  ],
+  "passed": true
+ },
+ "T7": {
+  "attempts": [
+   {
+    "before": {
+     "cw004_main_9x16.json": "e7570464687ead645602f0ac133a84752edb862d96744dca33322211e5fe687a",
+     "cw004_main_9x16.mp4": "d6aeb8a58d2571417fd20f69815798b9926e78a287baaa5042261f39da0e45cf"
+    },
+    "after": {
+     "cw004_main_9x16.json": "e7570464687ead645602f0ac133a84752edb862d96744dca33322211e5fe687a",
+     "cw004_main_9x16.mp4": "d6aeb8a58d2571417fd20f69815798b9926e78a287baaa5042261f39da0e45cf"
+    },
+    "overwrite_rc": 1,
+    "overwrite_refused": "render not completed",
+    "passed": false,
+    "t": "18:48:21"
+   },
+   {
+    "before": {
+     "cw004_main_16x9.json": "763a98a086a5596bb0f155d8b8c7f636ffe427563ee860272ba22b898d5045cc",
+     "cw004_main_16x9.mp4": "a8befb7a6f4abc6cc97107f5d3df9f75c41739fdaf98aaa2ee1d6f80369254ee",
+     "cw004_main_9x16.json": "e7570464687ead645602f0ac133a84752edb862d96744dca33322211e5fe687a",
+     "cw004_main_9x16.mp4": "d6aeb8a58d2571417fd20f69815798b9926e78a287baaa5042261f39da0e45cf"
+    },
+    "after": {
+     "cw004_main_16x9.json": "763a98a086a5596bb0f155d8b8c7f636ffe427563ee860272ba22b898d5045cc",
+     "cw004_main_16x9.mp4": "a8befb7a6f4abc6cc97107f5d3df9f75c41739fdaf98aaa2ee1d6f80369254ee",
+     "cw004_main_9x16.json": "e7570464687ead645602f0ac133a84752edb862d96744dca33322211e5fe687a",
+     "cw004_main_9x16.mp4": "d6aeb8a58d2571417fd20f69815798b9926e78a287baaa5042261f39da0e45cf"
+    },
+    "overwrite_rc": 1,
+    "overwrite_refused": "deliverable exists; refusing to overwrite",
+    "passed": true,
+    "t": "01:06:03"
+   }
+  ],
+  "passed": true
+ },
+ "T6": {
+  "attempts": [
+   {
+    "cases": [
+     {
+      "case": "missing",
+      "rc": 1,
+      "expect": 1,
+      "ok": true,
+      "out": "{\"file\": \"/Users/elkantongg/Desktop/Personal Projects/One-man Marketing/experiments/004-real-footage/out/run-20261204-184114/t6_scratch/nope.mp4\", \"checks\": {\"exists\": false, \"non_empty\": false}, \"valid\": false}"
+     },
+     {
+      "case": "zero-byte",
+      "rc": 1,
+      "expect": 1,
+      "ok": true,
+      "out": "{\"file\": \"/Users/elkantongg/Desktop/Personal Projects/One-man Marketing/experiments/004-real-footage/out/run-20261204-184114/t6_scratch/empty.mp4\", \"checks\": {\"exists\": true, \"non_empty\": false}, \"valid\": false}"
+     },
+     {
+      "case": "truncated",
+      "rc": 1,
+      "expect": 1,
+      "ok": true,
+      "out": "{\"file\": \"/Users/elkantongg/Desktop/Personal Projects/One-man Marketing/experiments/004-real-footage/out/run-20261204-184114/t6_scratch/truncated.mp4\", \"checks\": {\"exists\": true, \"non_empty\": false}, \"valid\": false}"
+     },
+     {
+      "case": "wrong dims",
+      "rc": 1,
+      "expect": 1,
+      "ok": true,
+      "out": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/deliverables/cw004_main_16x9.mp4\", \"checks\": {\"exists\": false, \"non_empty\": false}, \"valid\": false}"
+     },
+     {
+      "case": "good",
+      "rc": 1,
+      "expect": 0,
+      "ok": false,
+      "out": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/deliverables/cw004_main_16x9.mp4\", \"checks\": {\"exists\": false, \"non_empty\": false}, \"valid\": false}"
+     },
+     {
+      "case": "usage error",
+      "rc": 2,
+      "expect": 2,
+      "ok": true
+     }
+    ],
+    "cancelled_stub_present": false,
+    "passed": false,
+    "t": "18:48:21"
+   },
+   {
+    "cases": [
+     {
+      "case": "missing",
+      "rc": 1,
+      "expect": 1,
+      "ok": true,
+      "out": "{\"file\": \"/Users/elkantongg/Desktop/Personal Projects/One-man Marketing/experiments/004-real-footage/out/run-20261204-184114/t6_scratch/nope.mp4\", \"checks\": {\"exists\": false, \"non_empty\": false}, \"valid\": false}"
+     },
+     {
+      "case": "zero-byte",
+      "rc": 1,
+      "expect": 1,
+      "ok": true,
+      "out": "{\"file\": \"/Users/elkantongg/Desktop/Personal Projects/One-man Marketing/experiments/004-real-footage/out/run-20261204-184114/t6_scratch/empty.mp4\", \"checks\": {\"exists\": true, \"non_empty\": false}, \"valid\": false}"
+     },
+     {
+      "case": "cancelled stub",
+      "rc": 1,
+      "expect": 1,
+      "ok": true,
+      "out": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/staging/rc-20261204-184114/cancelled_16x9.mp4\", \"checks\": {\"exists\": true, \"non_empty\": true, \"ffprobe_rc0\": true, \"one_video_stream\": true, \"codec\": true, \"dimensions\": true, \"fps\": true, \"frame_count\": false, \"duration_consistent\": false, \"audio\": true,"
+     },
+     {
+      "case": "truncated",
+      "rc": 1,
+      "expect": 1,
+      "ok": true,
+      "out": "{\"file\": \"/Users/elkantongg/Desktop/Personal Projects/One-man Marketing/experiments/004-real-footage/out/run-20261204-184114/t6_scratch/truncated.mp4\", \"checks\": {\"exists\": true, \"non_empty\": true, \"ffprobe_rc0\": false, \"one_video_stream\": false}, \"bytes\": 804101, \"ffprobe_stderr\": \"[mov,mp4,m4a,3gp"
+     },
+     {
+      "case": "wrong dims",
+      "rc": 1,
+      "expect": 1,
+      "ok": true,
+      "out": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/deliverables/cw004_main_16x9.mp4\", \"checks\": {\"exists\": true, \"non_empty\": true, \"ffprobe_rc0\": true, \"one_video_stream\": true, \"codec\": true, \"dimensions\": false, \"fps\": true, \"frame_count\": true, \"duration_consistent\": true, \"audio\": true, \"decode_clean"
+     },
+     {
+      "case": "good",
+      "rc": 0,
+      "expect": 0,
+      "ok": true,
+      "out": "{\"file\": \"/Users/elkantongg/Movies/CW-EXP004/deliverables/cw004_main_16x9.mp4\", \"checks\": {\"exists\": true, \"non_empty\": true, \"ffprobe_rc0\": true, \"one_video_stream\": true, \"codec\": true, \"dimensions\": true, \"fps\": true, \"frame_count\": true, \"duration_consistent\": true, \"audio\": true, \"decode_clean\""
+     },
+     {
+      "case": "usage error",
+      "rc": 2,
+      "expect": 2,
+      "ok": true
+     }
+    ],
+    "cancelled_stub_present": true,
+    "passed": true,
+    "t": "01:06:05"
+   }
+  ],
+  "passed": true
+ },
+ "T11": {
+  "attempts": [
+   {
+    "probe": {
+     "product": "DaVinci Resolve",
+     "version": "21.0.3.7",
+     "root": "/Users/elkantongg/Movies/CW-EXP004",
+     "current_project": "CW-EXP004-20261204-184114-other",
+     "project_uid_supported": true,
+     "uptime_s": 1.0
+    },
+    "open_http": 200,
+    "main_equal": true,
+    "vertical_equal": true,
+    "item_unique_ids_stable_across_restart": true,
+    "passed": true,
+    "t": "01:07:04"
+   }
+  ],
+  "passed": true
+ },
+ "T8": {
+  "attempts": [
+   {
+    "files": [
+     "F1_land25_h264.mp4",
+     "F2_land2997_hevc.mp4",
+     "F3_port30_h264_noaudio.mp4",
+     "F4_land_vfr_h264.mp4",
+     "F5_rot90_50_hevc.mp4",
+     "F6_endcard25_h264.mp4"
+    ],
+    "identical": {
+     "F1_land25_h264.mp4": true,
+     "F2_land2997_hevc.mp4": true,
+     "F3_port30_h264_noaudio.mp4": true,
+     "F4_land_vfr_h264.mp4": true,
+     "F5_rot90_50_hevc.mp4": true,
+     "F6_endcard25_h264.mp4": true
+    },
+    "extra_files_in_media": [],
+    "passed": true,
+    "t": "01:07:05"
+   }
+  ],
+  "passed": true
+ },
+ "T12": {
+  "attempts": [
+   {
+    "render_16x9_s": 2.86,
+    "render_9x16_s": 3.0,
+    "rss_samples": 10,
+    "resolve_rss_peak_mb": 809,
+    "resolve_rss_min_mb": 467,
+    "op_latency_s": {
+     "probe": {
+      "n": 7,
+      "max": 0.007,
+      "median": 0.004
+     },
+     "create_project": {
+      "n": 2,
+      "max": 1.276,
+      "median": 1.276
+     },
+     "import_assets": {
+      "n": 1,
+      "max": 0.425,
+      "median": 0.425
+     },
+     "build_timeline": {
+      "n": 1,
+      "max": 1.039,
+      "median": 1.039
+     },
+     "open_project": {
+      "n": 2,
+      "max": 0.91,
+      "median": 0.91
+     },
+     "snapshot": {
+      "n": 15,
+      "max": 0.759,
+      "median": 0.035
+     },
+     "append": {
+      "n": 2,
+      "max": 0.204,
+      "median": 0.204
+     },
+     "derive_vertical": {
+      "n": 1,
+      "max": 0.44,
+      "median": 0.44
+     },
+     "render": {
+      "n": 3,
+      "max": 4.064,
+      "median": 4.002
+     },
+     "save": {
+      "n": 3,
+      "max": 0.13,
+      "median": 0.06
+     },
+     "stop": {
+      "n": 2,
+      "max": 0.008,
+      "median": 0.008
+     }
+    },
+    "bytes": {
+     "media": 1310434,
+     "staging": 3435145,
+     "deliverables": 3071560,
+     "state": 37663
+    },
+    "requests_total": 52,
+    "passed": true,
+    "t": "01:07:05"
+   }
+  ],
+  "passed": true
+ }
+}

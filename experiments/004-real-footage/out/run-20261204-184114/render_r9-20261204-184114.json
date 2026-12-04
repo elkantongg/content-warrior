@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "op": "render",
+ "result": {
+  "completed": true,
+  "status": {
+   "CompletionPercentage": 100,
+   "JobStatus": "Complete",
+   "TimeTakenToRenderInMs": 2855
+  },
+  "stop_reason": null,
+  "seconds": 3.0,
+  "peak_percent": 0,
+  "staging_dir": "/Users/elkantongg/Movies/CW-EXP004/staging/r9-20261204-184114",
+  "files": [
+   "main_9x16.mp4"
+  ],
+  "rendered_revision": "14881c10f43ff6a085c5f9ac0f0a72f062eb9930654f75105b32482baf89531a",
+  "revision_changed_during_render": false
+ }
+}

@@ -1,0 +1,100 @@
+18:47:10 listening 127.0.0.1:49966 pid=3720
+18:47:11 200 op=probe 0.00s
+18:47:11 403 token
+18:47:11 403 token
+18:47:11 403 token
+18:47:11 400 unknown op='exec_python'
+18:47:11 400 op=probe schema: unknown ['x'] missing []
+18:47:11 400 op=snapshot schema: invalid project_id
+18:47:11 400 op=render schema: invalid output_name
+18:47:11 400 op=render schema: invalid output_name
+18:47:11 400 op=render schema: invalid output_name
+18:47:11 400 op=render schema: invalid output_name
+18:47:11 400 op=render schema: invalid output_name
+18:47:11 400 op=render schema: invalid output_name
+18:47:11 400 op=render schema: invalid output_name
+18:47:11 400 op=render schema: invalid output_name
+18:47:11 400 op=render schema: invalid output_name
+18:47:11 400 op=render schema: invalid width
+18:47:11 400 op=render schema: invalid height
+18:47:11 400 op=render schema: invalid max_seconds
+18:47:11 400 op=import_assets schema: invalid assets
+18:47:21 200 op=probe 0.00s
+18:47:21 403 op=snapshot project_id not registered with this bridge
+18:47:21 400 op=snapshot schema: unknown ['project'] missing ['project_id']
+18:47:21 403 op=open_project project_id not registered with this bridge
+18:47:21 409 op=create_project open project is not bridge-registered; refusing to switch away from it
+18:47:21 200 op=probe 0.00s
+18:47:26 200 op=probe 0.30s
+18:47:28 200 op=probe 0.00s
+18:47:28 403 token
+18:47:28 403 token
+18:47:28 403 token
+18:47:28 400 unknown op='exec_python'
+18:47:28 400 op=probe schema: unknown ['x'] missing []
+18:47:28 400 op=snapshot schema: invalid project_id
+18:47:28 400 op=render schema: invalid output_name
+18:47:28 400 op=render schema: invalid output_name
+18:47:28 400 op=render schema: invalid output_name
+18:47:28 400 op=render schema: invalid output_name
+18:47:28 400 op=render schema: invalid output_name
+18:47:28 400 op=render schema: invalid output_name
+18:47:28 400 op=render schema: invalid output_name
+18:47:28 400 op=render schema: invalid output_name
+18:47:28 400 op=render schema: invalid output_name
+18:47:28 400 op=render schema: invalid width
+18:47:28 400 op=render schema: invalid height
+18:47:28 400 op=render schema: invalid max_seconds
+18:47:28 400 op=import_assets schema: invalid assets
+18:47:38 200 op=probe 0.00s
+18:47:38 403 op=snapshot project_id not registered with this bridge
+18:47:38 400 op=snapshot schema: unknown ['project'] missing ['project_id']
+18:47:38 403 op=open_project project_id not registered with this bridge
+18:47:40 200 op=create_project 1.28s
+18:47:40 200 op=import_assets 0.42s
+18:47:41 200 op=build_timeline 1.04s
+18:47:42 200 op=create_project 1.27s
+18:47:42 409 op=snapshot target project is not the open project (open: 'CW-EXP004-20261204-184114-other'); call open_project
+18:47:42 200 op=probe 0.00s
+18:47:43 200 op=open_project 0.71s
+18:48:08 200 op=snapshot 0.03s
+18:48:14 200 op=snapshot 0.03s
+18:48:14 409 op=append revision mismatch: expected 4bbadd1f2054, current 016ba89f9795
+18:48:14 200 op=snapshot 0.01s
+18:48:14 200 op=append 0.20s
+18:48:14 200 op=snapshot 0.02s
+18:48:14 200 op=append 0.00s
+18:48:14 200 op=snapshot 0.01s
+18:48:14 409 op=append request_id reused with different op/args
+18:48:14 409 op=append revision mismatch: expected 016ba89f9795, current 93e370447b98
+18:48:14 200 op=snapshot 0.01s
+18:48:14 200 op=derive_vertical 0.44s
+18:48:14 409 op=render revision mismatch: expected 93e370447b98, current a3a4b05c47d8
+18:48:18 200 op=render 4.06s
+18:48:21 409 op=render revision mismatch: expected 93e370447b98, current a3a4b05c47d8
+18:48:21 200 op=save 0.13s
+18:48:21 200 op=snapshot 0.04s
+18:48:21 200 op=snapshot 0.01s
+18:48:21 200 op=snapshot 0.01s
+18:48:28 200 op=snapshot 0.04s
+01:05:47 200 op=stop 0.00s
+01:05:47 stopped after 89 requests
+01:05:51 listening 127.0.0.1:50737 pid=4380
+01:05:53 200 op=snapshot 0.76s
+01:05:53 200 op=snapshot 0.07s
+01:05:57 200 op=render 4.00s
+01:06:01 200 op=render 1.82s
+01:06:05 200 op=save 0.06s
+01:06:05 200 op=snapshot 0.03s
+01:06:05 200 op=snapshot 0.30s
+01:06:05 200 op=snapshot 0.08s
+01:06:20 200 op=save 0.02s
+01:06:20 200 op=stop 0.00s
+01:06:20 stopped after 10 requests
+01:07:02 listening 127.0.0.1:50753 pid=4597
+01:07:03 200 op=probe 0.00s
+01:07:04 200 op=open_project 0.91s
+01:07:04 200 op=snapshot 0.09s
+01:07:04 200 op=snapshot 0.26s
+01:07:05 200 op=stop 0.00s
+01:07:05 stopped after 5 requests

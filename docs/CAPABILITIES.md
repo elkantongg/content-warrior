@@ -2,6 +2,9 @@
 
 Maturity: planned → experimental → technically verified → production-ready.
 "Verified" means verified by an experiment in this repo. Vendor documentation does not count.
+Evidence labels: **experimentally verified** (an experiment in this repo, with evidence) ·
+**independently reviewed** (an outside review read the code/evidence) · **untested** ·
+**blocked** · **proposed**. None of them implies production readiness.
 
 ## C1 — Static multi-format asset rendering (HTML/CSS → headless Chrome)
 - **Maturity:** technically verified, narrowly. One template, one fictional brief, synthetic photo.
@@ -25,14 +28,28 @@ Maturity: planned → experimental → technically verified → production-ready
   imagery; licensing of the macOS system fonts in delivered files; interrupted-render recovery;
   layout rules per format (the 9:16 subhead is too small).
 
-## C2 — LLM runtime (Claude API)
-- **Maturity:** planned, **BLOCKED**. There is no API key on this machine. `ANTHROPIC_BASE_URL`
-  belongs to the Claude Code harness and is not agency runtime access. A Claude Code or claude.ai
-  subscription does not provide programmatic runtime access for the agency.
-- **Needs:** founder-created API key, a spend limit set in the Anthropic console, `.env` (gitignored).
+## C2 — LLM runtime (operational AI access)
+- **Maturity:** planned, **BLOCKED** on a founder spend decision. Nothing is implemented.
+- **Investigation (2026-12-05, docs only, no sign-ups, no spend, no data sent):**
+
+| Option | Access condition | Cost | Privacy | Verdict |
+|--------|------------------|------|---------|---------|
+| Claude API (Console key) | Separate Console account and API key; prepaid credits; usage tiers with a monthly spend cap, plus optional per-workspace spend limits | Pay per token (cached skill table 2026-11-03: Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 per MTok in/out; verify live before spending) | Commercial API terms | **Viable, recommended path.** Needs a founder key and a cap |
+| Claude Pro/Max subscription | A subscription does **not** include API/Console access. Third-party apps (including Agent SDK products) may not use claude.ai login or subscription limits | n/a | n/a | **Not a runtime.** The dev harness's credentials must not be reused |
+| Gemini API free tier | Google account; low rate limits | Free | **Free-tier prompts and outputs may be used to improve Google products, and humans may review them**, so it is unsuitable for client material | Only for non-confidential tests; enabling billing changes the data terms |
+| Local Ollama `qwen2.5-coder:7b` | Installed | Free | On-device | A coding model. Not fit for creative or strategy work. Larger local models need a download (approval) and 16 GB RAM limits size |
+| Deterministic code | n/a | Free | Local | Covers everything built so far (rough cut, verification) |
+
+  Sources: Claude Help Center article 9876003 (subscription vs API billing); Claude Code
+  legal-and-compliance and Agent SDK overview (no subscription login for third-party products);
+  Claude platform rate-limits and spend-limits docs; Gemini API Additional Terms (unpaid-service
+  data use). Policy pages change, so re-check before deciding.
+- **Needs:** a founder-created Console API key, a monthly spend limit set in the Console, and
+  `.env` (gitignored). Enforce per-task token/time/retry limits in code. The Console cap is the
+  only hard cap; code limits are best-effort.
 
 ## C3 — Editable video timeline round-trip (DaVinci Resolve free + in-app scripts + FFmpeg)
-- **Maturity:** experimental, narrowly verified. Exp 002 (run `20261204-180505`), synthetic
+- **Maturity:** experimental, experimentally verified (narrow), independently reviewed (the review led to C4 v2). Exp 002 (run `20261204-180505`), synthetic
   media, one run, 9/10 (G0 failed).
 - **Executed and verified:** import clips; build a timeline (API); a GUI trim and delete-gaps
   edit persists across save, close/reload and an app restart; a targeted API append keeps prior
@@ -48,29 +65,42 @@ Maturity: planned → experimental → technically verified → production-ready
   rather than rippling. Mouse drags via background computer-use did not register; menu commands
   did. The colour pipeline is unmanaged (≈19/channel drift on flat colours).
 - **Update:** unattended control and 9:16 export are now covered by C4 (exp 003).
-- **Not verified:** real footage (VFR/HEVC/rotation),
+- **Not verified:** real footage (synthetic VFR/HEVC/rotation fixtures covered by exp 004),
   titles, graphics, audio mix, colour, interrupted render, a human editor's workflow, FCPXML
   import, performance at real scale.
 
-## C4 — Unattended Resolve control via in-app loopback bridge
-- **Maturity:** experimental, verified once. Exp 003 (run `20261204-181620`), 9/9, synthetic media.
-- **Verified:** one Scripts-menu click per Resolve session starts `cw_bridge.py`. After that an
-  external stdlib client drives build, targeted append, a 9:16 derived timeline, renders, save
-  and stop with no GUI triggers. Token auth, 127.0.0.1 only, op whitelist and media-path
-  confinement are enforced in code and tested with negative requests. Resolve's UI stays usable
-  for GUI edits while the bridge runs, and the bridge reads them live. 16:9 and 9:16 H.264 renders
-  are verified frame-exact. A controlled `StopRendering` is reported as `Cancelled`, and its
-  leftover stub is detected and rejected.
-- **Limits:** a new click is needed after every Resolve restart; the bridge is single-threaded
-  (blocked during renders); 9:16 is letterbox only; a cancelled render leaves a stub at the final
-  filename; renders are not byte-reproducible.
-- **Not verified:** crash or power-loss recovery, real footage, long renders, concurrent
-  clients, titles, graphics and brand overlays.
+## C4 — Resolve bridge (unattended control after one click per session), v2
+- **Maturity:** experimental, **experimentally verified** by exp 003 (v1, 9/9) and exp 004
+  (v2, 13/13 on final attempts, 5 failed attempts kept). The v1 code was **independently
+  reviewed**, and its findings were fixed in v2 (`experiments/004-real-footage/cw_bridge.py`).
+  Media is synthetic in both experiments.
+- **Verified (v2):** one Scripts click per Resolve session; loopback only; header token checked
+  before reading the body; per-op schema, 64 KiB body limit, 411/413/405 handling, stalled
+  sockets dropped after 10 s; **project registry** (bridge-issued ids, no name-based access, never
+  switches away from a project it did not create); **expected-revision conflict detection**
+  (409); **request-id journal** (identical retries replay; the revision check is the backstop);
+  render enforcement (each API step checked, `completed` only on Complete/100 %, timeline
+  re-checked after render); **staging-only output**, with `publish.py` promoting a file only after
+  `verify_export.py` (exit-code contract) and fixture content checks pass, atomically and with no
+  overwrite; file-polled cancel and `max_seconds` inside the single thread. Survives a GUI project
+  close and reopens by registry identity after a Resolve restart.
+- **Heterogeneous fixtures (synthetic):** 25p/29.97p/30p/50p, HEVC, portrait, rotation metadata
+  (honoured upright), no audio, VFR (read as 24 fps CFR; sync unverified). 16:9 and 9:16 are
+  fit/letterbox, not reframes.
+- **Limits:** a click is needed after every Resolve restart (and after a bridge code change);
+  HTTP requests wait during a render; revision coverage excludes grades, Fusion, transitions,
+  audio levels and effects; there is a small check-to-mutate race window; same-user processes can
+  read the token or cancel renders; `GetIsTrackEnabled` is wrong on non-current timelines (worked
+  around).
+- **Untested:** real founder footage, HDR/HLG/Dolby Vision, real VFR sync, long renders,
+  crash or power-loss recovery, concurrent clients, titles, graphics, brand overlays, smart
+  reframing, a human editor (all GUI edits so far were made by the agent via computer-use).
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's
   Scripts folder already holds third-party "resolve_bridge" scripts from an earlier project
-  (2026-08-03). They are unverified and were not used.
+  (2026-08-03). They are unverified and were not used. `cw_bridge.py` (v2) is now installed in
+  both container Scripts/Utility folders.
 - **CapCut 9.0, iMovie 10.4.3** are installed. No scripting interface is known; they were not
   tested.
 - **Ollama** with `qwen2.5-coder:7b` (a coding model). It is not suitable for creative or
