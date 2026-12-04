@@ -1,0 +1,138 @@
+{
+  "spec": "v3.json",
+  "spec_sha256": "4c0afe765dae0ee330809d66b0dc72fac6706e147508a0663198f70b4fc18bf6",
+  "assets": [
+    {
+      "id": "feed-4x5",
+      "w": 1080,
+      "h": 1350,
+      "png": "feed-4x5.png",
+      "png_sha256": "9f58a3f1cdb1de20bb1230794a14677a579f9eb15e2c633519689ac00c44e09c",
+      "pdf": "feed-4x5.pdf",
+      "pdf_sha256": "79b903b4c8d68e5e0efb06279a468cc505673f9e688f0394e636b279316ee5d3",
+      "layout": {
+        "slots": {
+          "photo": {
+            "x": 0,
+            "y": 0,
+            "w": 1080,
+            "h": 1350,
+            "lines": null,
+            "overflow": false
+          },
+          "wordmark": {
+            "x": 80,
+            "y": 72,
+            "w": 228,
+            "h": 43,
+            "lines": null,
+            "overflow": false
+          },
+          "kicker": {
+            "x": 669,
+            "y": 84,
+            "w": 331,
+            "h": 27,
+            "lines": null,
+            "overflow": false
+          },
+          "headline": {
+            "x": 80,
+            "y": 686,
+            "w": 920,
+            "h": 343,
+            "lines": 6,
+            "overflow": true
+          },
+          "sub": {
+            "x": 80,
+            "y": 1107,
+            "w": 820,
+            "h": 84,
+            "lines": null,
+            "overflow": false
+          },
+          "cta": {
+            "x": 80,
+            "y": 1227,
+            "w": 920,
+            "h": 27,
+            "lines": null,
+            "overflow": false
+          }
+        },
+        "photo_loaded": true,
+        "fonts": {
+          "Didot": true,
+          "Avenir Next": true
+        }
+      }
+    },
+    {
+      "id": "story-9x16",
+      "w": 1080,
+      "h": 1920,
+      "png": "story-9x16.png",
+      "png_sha256": "fe60aa4f196eb5ebfae66e8d20fe57d22b3065224031eca58baa62b4484ac57b",
+      "pdf": "story-9x16.pdf",
+      "pdf_sha256": "e2f4715cf6694774edba2745ec10f658f914db051d3d949e0ba5659232ee2c5b",
+      "layout": {
+        "slots": {
+          "photo": {
+            "x": 0,
+            "y": 0,
+            "w": 1080,
+            "h": 1920,
+            "lines": null,
+            "overflow": false
+          },
+          "wordmark": {
+            "x": 80,
+            "y": 72,
+            "w": 228,
+            "h": 43,
+            "lines": null,
+            "overflow": false
+          },
+          "kicker": {
+            "x": 669,
+            "y": 84,
+            "w": 331,
+            "h": 27,
+            "lines": null,
+            "overflow": false
+          },
+          "headline": {
+            "x": 80,
+            "y": 1329,
+            "w": 920,
+            "h": 270,
+            "lines": 2,
+            "overflow": false
+          },
+          "sub": {
+            "x": 80,
+            "y": 1677,
+            "w": 820,
+            "h": 84,
+            "lines": null,
+            "overflow": false
+          },
+          "cta": {
+            "x": 80,
+            "y": 1797,
+            "w": 920,
+            "h": 27,
+            "lines": null,
+            "overflow": false
+          }
+        },
+        "photo_loaded": true,
+        "fonts": {
+          "Didot": true,
+          "Avenir Next": true
+        }
+      }
+    }
+  ]
+}

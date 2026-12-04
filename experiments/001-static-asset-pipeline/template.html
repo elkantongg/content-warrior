@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --w: 1080px; --h: 1350px; --ink: #f4efe6; --accent: #c9a36a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: var(--w); height: var(--h); background: #111; overflow: hidden; }
+  @page { size: var(--w) var(--h); margin: 0; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .canvas { position: relative; width: var(--w); height: var(--h); color: var(--ink); font-family: "Avenir Next", sans-serif; }
+  .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,8,6,.55) 0%, rgba(10,8,6,0) 28%, rgba(10,8,6,0) 45%, rgba(10,8,6,.86) 100%); }
+  .top { position: absolute; top: 72px; left: 80px; right: 80px; display: flex; justify-content: space-between; align-items: baseline; }
+  .wordmark { font-family: "Didot", serif; font-size: 34px; letter-spacing: .02em; }
+  .kicker { font-size: 20px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+  .bottom { position: absolute; left: 80px; right: 80px; bottom: 96px; }
+  .headline { font-family: "Didot", serif; font-weight: 400; font-size: var(--hs); line-height: 1.02; letter-spacing: -.01em;
+              max-height: calc(var(--hs) * 1.02 * var(--lines)); overflow: hidden; }
+  .rule { width: 96px; height: 2px; background: var(--accent); margin: 44px 0 32px; }
+  .sub { font-size: 30px; line-height: 1.4; max-width: 820px; opacity: .92; }
+  .cta { margin-top: 36px; font-size: 20px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <img class="photo" data-slot="photo" alt="">
+  <div class="scrim"></div>
+  <div class="top"><div class="wordmark" data-slot="wordmark"></div><div class="kicker" data-slot="kicker"></div></div>
+  <div class="bottom">
+    <h1 class="headline" data-slot="headline"></h1>
+    <div class="rule"></div>
+    <p class="sub" data-slot="sub"></p>
+    <p class="cta" data-slot="cta"></p>
+  </div>
+</div>
+<script id="layout" type="application/json">{}</script>
+<script>
+  const S = /*SPEC*/null;
+  const root = document.documentElement.style;
+  root.setProperty("--w", S.w + "px"); root.setProperty("--h", S.h + "px");
+  root.setProperty("--hs", S.headline_size + "px"); root.setProperty("--lines", S.headline_max_lines);
+  root.setProperty("--ink", S.ink); root.setProperty("--accent", S.accent);
+  const photo = document.querySelector('[data-slot="photo"]');
+  photo.src = S.photo; photo.style.objectPosition = S.focal_point;
+  for (const k of ["wordmark", "kicker", "headline", "sub", "cta"]) document.querySelector(`[data-slot="${k}"]`).textContent = S[k];
+
+  // Font guard: compare glyph widths against the generic fallback.
+  function resolved(family, generic) {
+    const c = document.createElement("canvas").getContext("2d"), t = "Hamburgefontsiv 0123456789";
+    c.font = `40px ${generic}`; const a = c.measureText(t).width;
+    c.font = `40px "${family}", ${generic}`; return c.measureText(t).width !== a;
+  }
+  function measure() {
+    const slots = {};
+    for (const el of document.querySelectorAll("[data-slot]")) {
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      // Overflow = rendered line count exceeds the clamp. scrollHeight is unusable: glyph
+      // descenders ink past the line box and trigger false positives (run-20261204-172252).
+      let lines = null, overflow = false;
+      if (cs.maxHeight !== "none") {
+        const lh = parseFloat(cs.lineHeight), clamp = el.style.maxHeight;
+        el.style.maxHeight = "none";
+        lines = Math.round(el.getBoundingClientRect().height / lh);
+        el.style.maxHeight = clamp;
+        overflow = lines > Math.round(parseFloat(cs.maxHeight) / lh);
+      }
+      slots[el.dataset.slot] = { x: Math.floor(r.left), y: Math.floor(r.top), w: Math.ceil(r.width), h: Math.ceil(r.height), lines, overflow };
+    }
+    const out = { slots, photo_loaded: photo.complete && photo.naturalWidth > 0,
+      fonts: { Didot: resolved("Didot", "serif"), "Avenir Next": resolved("Avenir Next", "sans-serif") } };
+    document.getElementById("layout").textContent = JSON.stringify(out);
+  }
+  // --dump-dom serialises at load; async promises resolve too late. Measure now and again at load.
+  measure(); window.addEventListener("load", measure);
+</script>
+</body>
+</html>

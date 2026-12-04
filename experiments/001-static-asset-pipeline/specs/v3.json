@@ -1,0 +1,37 @@
+{
+  "_note": "FICTIONAL client, SYNTHETIC photo. Capability test only.",
+  "client": "Halden & Vale Roasters (fictional)",
+  "version": 3,
+  "photo": "../assets/synthetic-photo.jpg",
+  "brand": {
+    "wordmark": "Halden & Vale",
+    "ink": "#f4efe6",
+    "accent": "#c9a36a"
+  },
+  "assets": [
+    {
+      "id": "feed-4x5",
+      "w": 1080,
+      "h": 1350,
+      "focal_point": "50% 40%",
+      "kicker": "Winter Release No. 04",
+      "headline": "An extraordinarily long headline that a client might send at the very last minute before launch.",
+      "headline_size": 112,
+      "headline_max_lines": 3,
+      "sub": "A washed Ethiopian, roasted light for the quiet hour before the day begins.",
+      "cta": "In the roastery from 12 December"
+    },
+    {
+      "id": "story-9x16",
+      "w": 1080,
+      "h": 1920,
+      "focal_point": "50% 35%",
+      "kicker": "Winter Release No. 04",
+      "headline": "Made for the quiet hour.",
+      "headline_size": 132,
+      "headline_max_lines": 3,
+      "sub": "A washed Ethiopian, roasted light for the quiet hour before the day begins.",
+      "cta": "In the roastery from 12 December"
+    }
+  ]
+}

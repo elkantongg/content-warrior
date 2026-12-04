@@ -1,0 +1,30 @@
+{
+  "run": "run-20261204-172342",
+  "render_seconds_4_versions_8_assets": 11.9,
+  "criteria": {
+    "P1_dimensions": true,
+    "P2_pdf_valid_single_page": true,
+    "P3_deterministic": false,
+    "P4_revision_scoped": true,
+    "P5_untouched_asset_identical": true,
+    "P6_versions_preserved": true,
+    "P7_overflow_flagged": true,
+    "P8_fonts_recorded_and_resolved": true
+  },
+  "revision_diff": {
+    "changed_pixels": 41453,
+    "bbox": [
+      82,
+      811,
+      902,
+      1028
+    ],
+    "allowed_bbox": [
+      78,
+      798,
+      1002,
+      1031
+    ]
+  },
+  "all_pass": false
+}

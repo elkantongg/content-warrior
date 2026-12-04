@@ -1,0 +1,26 @@
+{
+  "spec": "v3.json",
+  "spec_sha256": "4c0afe765dae0ee330809d66b0dc72fac6706e147508a0663198f70b4fc18bf6",
+  "assets": [
+    {
+      "id": "feed-4x5",
+      "w": 1080,
+      "h": 1350,
+      "png": "feed-4x5.png",
+      "png_sha256": "9f58a3f1cdb1de20bb1230794a14677a579f9eb15e2c633519689ac00c44e09c",
+      "pdf": "feed-4x5.pdf",
+      "pdf_sha256": "cd0c0936472384c079e65186064e4c9c6552c3a86956074afca3957fb7d5096f",
+      "layout": {}
+    },
+    {
+      "id": "story-9x16",
+      "w": 1080,
+      "h": 1920,
+      "png": "story-9x16.png",
+      "png_sha256": "fe60aa4f196eb5ebfae66e8d20fe57d22b3065224031eca58baa62b4484ac57b",
+      "pdf": "story-9x16.pdf",
+      "pdf_sha256": "da1833f1abc9dab95eaa1955096699b301c1768abf41285b205e3026d234e0b0",
+      "layout": {}
+    }
+  ]
+}

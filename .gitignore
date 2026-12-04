@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+__pycache__/
+# Experiment renders are reproducible from specs; keep manifests/results only.
+experiments/*/out/**/*.png
+experiments/*/out/**/*.pdf
+experiments/*/out/**/*.html
