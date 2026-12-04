@@ -47,9 +47,25 @@ Maturity: planned → experimental → technically verified → production-ready
   `AppendToTimeline` is exclusive (undocumented). The GUI multiframe trim nudge leaves a gap
   rather than rippling. Mouse drags via background computer-use did not register; menu commands
   did. The colour pipeline is unmanaged (≈19/channel drift on flat colours).
-- **Not verified:** unattended control (bridge), 9:16 export, real footage (VFR/HEVC/rotation),
+- **Update:** unattended control and 9:16 export are now covered by C4 (exp 003).
+- **Not verified:** real footage (VFR/HEVC/rotation),
   titles, graphics, audio mix, colour, interrupted render, a human editor's workflow, FCPXML
   import, performance at real scale.
+
+## C4 — Unattended Resolve control via in-app loopback bridge
+- **Maturity:** experimental, verified once. Exp 003 (run `20261204-181620`), 9/9, synthetic media.
+- **Verified:** one Scripts-menu click per Resolve session starts `cw_bridge.py`. After that an
+  external stdlib client drives build, targeted append, a 9:16 derived timeline, renders, save
+  and stop with no GUI triggers. Token auth, 127.0.0.1 only, op whitelist and media-path
+  confinement are enforced in code and tested with negative requests. Resolve's UI stays usable
+  for GUI edits while the bridge runs, and the bridge reads them live. 16:9 and 9:16 H.264 renders
+  are verified frame-exact. A controlled `StopRendering` is reported as `Cancelled`, and its
+  leftover stub is detected and rejected.
+- **Limits:** a new click is needed after every Resolve restart; the bridge is single-threaded
+  (blocked during renders); 9:16 is letterbox only; a cancelled render leaves a stub at the final
+  filename; renders are not byte-reproducible.
+- **Not verified:** crash or power-loss recovery, real footage, long renders, concurrent
+  clients, titles, graphics and brand overlays.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

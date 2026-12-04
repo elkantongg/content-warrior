@@ -1,0 +1,26 @@
+18:16:16 listening 127.0.0.1:49198 pid=97959
+18:16:20 200 op=probe 0.00s
+18:16:27 403 op=probe
+18:16:27 403 op=probe
+18:16:27 400 unknown op='exec_python'
+18:16:29 200 op=build 2.36s
+18:16:29 400 denied op=append media path outside sandbox root: '../../Desktop/secret.mp4'
+18:16:29 400 denied op=append media path outside sandbox root: '/etc/hosts'
+18:16:50 200 op=snapshot 0.01s
+18:16:59 200 op=snapshot 0.00s
+18:16:59 200 op=append 0.26s
+18:16:59 200 op=derive_vertical 0.43s
+18:17:10 200 op=render 3.56s
+18:17:14 200 op=render 4.02s
+18:17:18 200 op=render 3.47s
+18:17:21 200 op=render 3.12s
+18:17:30 200 op=render 1.26s
+18:17:33 200 op=render 3.10s
+18:18:09 200 op=save 0.17s
+18:18:09 200 op=stop 0.00s
+18:18:09 stopped after 19 requests
+18:18:52 listening 127.0.0.1:49232 pid=98473
+18:18:58 200 op=snapshot 1.15s
+18:18:58 200 op=snapshot 0.01s
+18:18:58 200 op=stop 0.00s
+18:18:58 stopped after 3 requests

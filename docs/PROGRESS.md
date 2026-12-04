@@ -1,6 +1,6 @@
 # Progress — active record
 
-_Last updated 2026-12-04 (session 2)._
+_Last updated 2026-12-04 (session 2, exp 002 + exp 003)._
 
 ## Current milestone: M0 — Feasibility and service selection (in progress)
 
@@ -26,6 +26,16 @@ prioritisation within M0, not a change of vision.
     gap first. Defect: one off-by-one, an end card 49 frames instead of 50 (`endFrame` is
     exclusive). One failed render attempt (a script bug) is kept.
 
+- **Exp 003 (unattended bridge): 9/9 PASS.** Run `20261204-181620`, details in
+  `experiments/003-resolve-bridge/README.md`. **One Scripts-menu click per Resolve session**
+  starts an in-app loopback bridge (token auth, 127.0.0.1 only, op whitelist, path
+  confinement). An external process then ran build, targeted append (now exactly 50 frames),
+  9:16 derivation, 6 renders, save and stop with zero GUI triggers. The UI stayed usable for a
+  GUI edit, which the bridge read live. 16:9 and 9:16 renders were verified frame-exact. A
+  cancelled render leaves a stub at the final filename; FFmpeg catches it. Caveats: one click is
+  needed again after every Resolve restart; the first interruption attempt didn't interrupt
+  (kept); synthetic media; 9:16 is letterbox only.
+
 ## Recommended architecture (from exp 002, proposed, not yet decided)
 **Hybrid.** Resolve is the editing and render engine, and the Resolve project/`.drp` is the
 editable deliverable. Content Warrior keeps its own record of every state as OTIO read-back
@@ -38,32 +48,33 @@ in the exp 002 README.
 | # | Assumption | Status |
 |---|------------|--------|
 | 1a | Editable video: programmatic + manual edits coexist on a real NLE timeline and export | **Reduced** by exp 002 (synthetic media, one run). |
-| 1b | That workflow runs **unattended** | **BLOCKED** on this Resolve build. See decision 1. |
+| 1b | That workflow runs **unattended** | **Reduced** by exp 003: unattended after one click per Resolve session. Not headless. |
 | 2 | Programmatic LLM runtime access and cost | **BLOCKED.** No API key. Needs a founder spend decision. |
 | 3 | Commercial demand for brand-aware video | **Untested.** Needs founder conversations. |
 | 4 | Work continues while the founder is absent (hosted execution) | Deferred. Resolve is a local GUI app. |
 
 ## Blockers and decisions for the founder
-1. **Unattended Resolve control.** Choose one: (a) install the **non-App-Store free Resolve**
-   from Blackmagic (large download, needs approval) and test whether external scripting works,
-   which is unverified; (b) buy Resolve **Studio** (spend); (c) test the existing in-app
-   "bridge" pattern (a script started once from the Scripts menu that listens on loopback; some
-   unverified bridge scripts from an earlier project are already in Resolve's Scripts folder). It
-   needs one founder click per Resolve session. (c) costs nothing and should be tested first.
-2. **LLM runtime.** Unchanged: an API key with a spend limit, or defer.
-3. **Real footage.** About 5 short clips of your own (phone or camera, any codec) to replace the
-   synthetic media. Real footage brings VFR, HEVC, rotation and mixed frame rates, all untested.
+1. **Accept "one click per Resolve session"** as the operating model (founder clicks Workspace
+   ▸ Scripts ▸ cw_bridge after opening Resolve). Alternatives: the direct-download free
+   Resolve (large install, external scripting unverified) or Studio (spend). Recommendation:
+   accept it for now. It costs nothing and is verified.
+2. **LLM runtime.** Unchanged: an API key with a spend limit, or defer. Needed for any brand-aware
+   or creative decisions; everything so far is deterministic.
+3. **Real footage.** About 5 short clips of your own (phone or camera, any codec). This is now
+   the highest technical risk (VFR, HEVC, rotation, mixed frame rates, colour), all untested.
 4. **Demand evidence.** About 5 prospect conversations about brand-aware short-form video.
-5. **Housekeeping.** Exp 002 left two projects in your Resolve local database
-   (`CW-EXP002-20261204-180505`, `…-reimport`) and media in `~/Movies/CW-EXP002/`. Delete them
-   or keep them as evidence; they were not removed without asking.
+5. **Housekeeping.** Your Resolve local database now holds 3 test projects
+   (`CW-EXP002-20261204-180505`, `…-reimport`, `CW-EXP003-20261204-181620`), and test media and
+   renders are in `~/Movies/CW-EXP002/` and `~/Movies/CW-EXP003/`. They were not deleted
+   without asking.
 
 ## Next highest-value task
-**Exp 003: an unattended bridge**, if (c) is approved. Start a loopback listener once from the
-Scripts menu, then run the exp 002 sequence (build → GUI edit → targeted edit → render → verify)
-from an external process with no further menu clicks. Add a 9:16 (1080×1920) export and an
-interrupted-render check. Set criteria before the run. After that, test with real founder
-footage.
+**Exp 004: real footage through the bridge**, once decision 3 delivers clips. Ingest
+heterogeneous camera/phone clips, auto-conform them to a 25 fps (or chosen) timeline, run a
+rough-cut plus targeted revision, and do 16:9 and 9:16 renders with FFmpeg verification. Set
+criteria before the run. If no footage is available, the alternative is
+promoting the bridge and verifier into a small module with persistent job/state records
+(SQLite), with an interrupted-run recovery test.
 
 ## Founder time this session
-About 1 minute: pasted the brief. No approvals were requested mid-run.
+About 1 minute: pasted the brief, then approved exp 003. No approvals were requested mid-run.

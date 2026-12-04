@@ -1,0 +1,298 @@
+{
+  "run": "20261204-181620",
+  "criteria": {
+    "B0": {
+      "pass": true,
+      "evidence": "probe 200 at 18:16:20; Resolve 21.0.3.7",
+      "gui_interaction_log": [
+        "session1: Workspace>Scripts>cw_bridge (1 click = bridge start)",
+        "session1: GUI edit for B3 (Trim mode, select B out-point, Trim>Nudge>Multiframe Left x10, Edit>Delete Gaps, File>Save) - the manual edit under test, not a scripted step",
+        "session1: DaVinci Resolve>Quit (teardown)",
+        "session2: Workspace>Scripts>cw_bridge (1 click = bridge start for the reopen check)",
+        "session2: Quit (teardown)"
+      ],
+      "note": "No GUI interaction was used to trigger any scripted step (build, append, derive, 6 renders, save, stop)."
+    },
+    "B1": {
+      "pass": true,
+      "evidence": [
+        [
+          "probe",
+          403,
+          "forbidden"
+        ],
+        [
+          "probe",
+          403,
+          "forbidden"
+        ],
+        [
+          "exec_python",
+          400,
+          "unknown op"
+        ],
+        [
+          "append",
+          400,
+          "denied: media path outside sandbox root: '../../Desktop/secret.mp4'"
+        ],
+        [
+          "append",
+          400,
+          "denied: media path outside sandbox root: '/etc/hosts'"
+        ],
+        "lsof: fuscript 97959 elkantongg   13u  IPv4 0xdefbc44e5fb2909c      0t0  TCP 127.0.0.1:49198 (LISTEN)"
+      ]
+    },
+    "B2": {
+      "pass": true,
+      "evidence": [
+        [
+          "A_red.mp4",
+          0,
+          150,
+          150,
+          0
+        ],
+        [
+          "B_green.mp4",
+          150,
+          300,
+          150,
+          0
+        ],
+        [
+          "C_blue.mp4",
+          300,
+          450,
+          150,
+          0
+        ]
+      ]
+    },
+    "B3": {
+      "pass": true,
+      "evidence": {
+        "after_gui_trim": [
+          [
+            "A_red.mp4",
+            0,
+            150,
+            150,
+            0
+          ],
+          [
+            "B_green.mp4",
+            150,
+            250,
+            100,
+            0
+          ],
+          [
+            "C_blue.mp4",
+            300,
+            450,
+            150,
+            0
+          ]
+        ],
+        "after_gui_delete_gaps_save": [
+          [
+            "A_red.mp4",
+            0,
+            150,
+            150,
+            0
+          ],
+          [
+            "B_green.mp4",
+            150,
+            250,
+            100,
+            0
+          ],
+          [
+            "C_blue.mp4",
+            250,
+            400,
+            150,
+            0
+          ]
+        ]
+      },
+      "note": "GUI clicks and menu commands were accepted while the bridge listener was alive. The multiframe nudge again left a gap (as in exp 002) and Delete Gaps closed it. GUI edit by the AI agent via computer-use, not a human."
+    },
+    "B4": {
+      "pass": true,
+      "evidence": [
+        [
+          "A_red.mp4",
+          0,
+          150,
+          150,
+          0
+        ],
+        [
+          "B_green.mp4",
+          150,
+          250,
+          100,
+          0
+        ],
+        [
+          "C_blue.mp4",
+          250,
+          400,
+          150,
+          0
+        ],
+        [
+          "D_endcard.mp4",
+          400,
+          450,
+          50,
+          0
+        ]
+      ]
+    },
+    "B5": {
+      "pass": true,
+      "evidence": {
+        "derived": [
+          "1080",
+          "1920",
+          [
+            [
+              "A_red.mp4",
+              0,
+              150,
+              150,
+              0
+            ],
+            [
+              "B_green.mp4",
+              150,
+              250,
+              100,
+              0
+            ],
+            [
+              "C_blue.mp4",
+              250,
+              400,
+              150,
+              0
+            ],
+            [
+              "D_endcard.mp4",
+              400,
+              450,
+              50,
+              0
+            ]
+          ]
+        ],
+        "set": {
+          "useCustomSettings": true,
+          "timelineResolutionWidth": true,
+          "timelineResolutionHeight": true
+        }
+      }
+    },
+    "B6": {
+      "pass": true,
+      "evidence": {
+        "main_16x9.mp4": {
+          "codec": "h264",
+          "width": 1920,
+          "height": 1080,
+          "fps": 25.0,
+          "frames": 450,
+          "audio": true,
+          "decode_clean": true
+        },
+        "main_9x16.mp4": {
+          "codec": "h264",
+          "width": 1080,
+          "height": 1920,
+          "fps": 25.0,
+          "frames": 450,
+          "audio": true,
+          "decode_clean": true
+        }
+      },
+      "note": "12/12 colour samples per file incl. first/last frame of each segment (frame-exact). 9:16 is a fit/letterbox (black bars top and bottom), not a creative reframe."
+    },
+    "B7": {
+      "pass": true,
+      "evidence": {
+        "attempt1_stop_after_30pct": {
+          "status": {
+            "JobStatus": "Complete",
+            "CompletionPercentage": 100,
+            "TimeTakenToRenderInMs": 2770
+          },
+          "stopped_at": null,
+          "outcome": "interruption NOT achieved - render (2.8 s) finished before a >=30% progress poll; output complete and valid"
+        },
+        "attempt2_stop_after_0pct": {
+          "status": {
+            "JobStatus": "Cancelled",
+            "CompletionPercentage": 0
+          },
+          "stopped_at": {
+            "JobStatus": "Rendering",
+            "CompletionPercentage": 0,
+            "EstimatedTimeRemainingInMs": 0
+          },
+          "leftover_bytes": 3779,
+          "verify": "unreadable: IndexError('list index out of range')"
+        },
+        "rerender": true
+      },
+      "note": "Resolve leaves a 3.7 KB stub at the FINAL output filename after cancel; ffprobe exits 0 but finds no video stream. A pipeline that checks only file existence would wrongly accept it."
+    },
+    "B8": {
+      "pass": true,
+      "evidence": [
+        "port 49198 closed",
+        "ls: /Users/elkantongg/Movies/CW-EXP003/bridge.json: No such file or directory",
+        "97708",
+        "",
+        "session2 snapshots of main and main_9x16 equal to final: see calls.jsonl (last 3 calls)"
+      ]
+    }
+  },
+  "passed": 9,
+  "total": 9,
+  "failed_attempts": [
+    "B7 attempt 1: interruption not achieved (stop threshold 30% never observed before completion)",
+    "verification loop: zsh word-splitting bug in my shell loop, re-run (no evidence produced by the failed loop)"
+  ],
+  "render_seconds": [
+    [
+      "main_16x9",
+      2.99
+    ],
+    [
+      "main_9x16",
+      3.52
+    ],
+    [
+      "interrupted_16x9",
+      2.95
+    ],
+    [
+      "rerender_16x9",
+      2.77
+    ],
+    [
+      "interrupted2_16x9",
+      0.89
+    ],
+    [
+      "rerender2_16x9",
+      2.76
+    ]
+  ]
+}
