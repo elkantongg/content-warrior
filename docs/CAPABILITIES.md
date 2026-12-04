@@ -19,6 +19,7 @@ Maturity: planned → experimental → technically verified → production-ready
     Mitigation: two consecutive identical renders are required.
   - `scrollHeight` overflow detection gives false positives with display serifs. A line-count
     check is used instead.
+- **Status:** no longer the primary direction (video-first, session 2), but still valid.
 - **Not verified:** creative quality; real photography (EXIF orientation, large files, colour
   profiles); PDF visual fidelity or print specs (CMYK, bleed, PDF/X); colour contrast over
   imagery; licensing of the macOS system fonts in delivered files; interrupted-render recovery;
@@ -30,10 +31,34 @@ Maturity: planned → experimental → technically verified → production-ready
   subscription does not provide programmatic runtime access for the agency.
 - **Needs:** founder-created API key, a spend limit set in the Anthropic console, `.env` (gitignored).
 
+## C3 — Editable video timeline round-trip (DaVinci Resolve free + in-app scripts + FFmpeg)
+- **Maturity:** experimental, narrowly verified. Exp 002 (run `20261204-180505`), synthetic
+  media, one run, 9/10 (G0 failed).
+- **Executed and verified:** import clips; build a timeline (API); a GUI trim and delete-gaps
+  edit persists across save, close/reload and an app restart; a targeted API append keeps prior
+  GUI edits byte-for-byte in the structure (start, end, duration, source in); H.264 1920×1080 25
+  fps MP4 render via the render queue (2.8 s for 18 s); ffprobe plus frame-exact per-segment pixel
+  checks; `.drp` export and re-import; OTIO timeline export read with stdlib JSON.
+- **Mechanism:** Resolve 21.0.3.7 **Mac App Store sandboxed free build** + Python 3.13 scripts
+  run from Workspace ▸ Scripts (container `Fusion/Scripts/Utility`). File I/O only under
+  `~/Movies` (sandbox entitlement). FFmpeg 8.1.2 for verification.
+- **Hard limits found:** external scripting (`DaVinciResolveScript.scriptapp`) returns `None`,
+  so every step needs a Scripts-menu trigger. It is **not unattended**. The API's `endFrame` in
+  `AppendToTimeline` is exclusive (undocumented). The GUI multiframe trim nudge leaves a gap
+  rather than rippling. Mouse drags via background computer-use did not register; menu commands
+  did. The colour pipeline is unmanaged (≈19/channel drift on flat colours).
+- **Not verified:** unattended control (bridge), 9:16 export, real footage (VFR/HEVC/rotation),
+  titles, graphics, audio mix, colour, interrupted render, a human editor's workflow, FCPXML
+  import, performance at real scale.
+
 ## Present but unassessed (inventory only, not capabilities)
-- **DaVinci Resolve 21** is installed and its scripting directory exists. Whether external
-  scripting works in this edition is unverified. Video is LATER.
+- **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's
+  Scripts folder already holds third-party "resolve_bridge" scripts from an earlier project
+  (2026-08-03). They are unverified and were not used.
+- **CapCut 9.0, iMovie 10.4.3** are installed. No scripting interface is known; they were not
+  tested.
 - **Ollama** with `qwen2.5-coder:7b` (a coding model). It is not suitable for creative or
   strategic work and is not a runtime path.
-- **PostgreSQL 17 client, SQLite 3.43, Node 24, pnpm, uv** — candidate tooling for project state.
-- **Missing:** ImageMagick, Ghostscript/poppler (PDF rasterising), LibreOffice, Docker.
+- **PostgreSQL 17 client, SQLite 3.43, Node 24, pnpm, uv** are candidate tooling for project state.
+- **Missing:** ImageMagick, Ghostscript/poppler (PDF rasterising), LibreOffice, Docker, MLT/melt,
+  FFmpeg `drawtext` (no libfreetype in this build).

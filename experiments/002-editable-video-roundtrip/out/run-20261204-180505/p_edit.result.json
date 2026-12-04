@@ -1,0 +1,195 @@
+{
+  "step": "p_edit",
+  "t": "2026-12-04T18:07:36",
+  "label": null,
+  "project": "CW-EXP002-20261204-180505",
+  "loaded_project": "CW-EXP002-20261204-180505",
+  "before": {
+    "name": "main",
+    "unique_id": "cbcd8e83-4030-45b2-be37-1fcce308bd9a",
+    "start_frame": 90000,
+    "end_frame": 90400,
+    "tracks": {
+      "V1": [
+        {
+          "name": "A_red.mp4",
+          "media": "A_red.mp4",
+          "start": 0,
+          "end": 150,
+          "duration": 150,
+          "source_start": 0,
+          "source_end": 149,
+          "left_offset": 0,
+          "right_offset": 0
+        },
+        {
+          "name": "B_green.mp4",
+          "media": "B_green.mp4",
+          "start": 150,
+          "end": 250,
+          "duration": 100,
+          "source_start": 0,
+          "source_end": 100,
+          "left_offset": 0,
+          "right_offset": 50
+        },
+        {
+          "name": "C_blue.mp4",
+          "media": "C_blue.mp4",
+          "start": 250,
+          "end": 400,
+          "duration": 150,
+          "source_start": 0,
+          "source_end": 149,
+          "left_offset": 0,
+          "right_offset": 0
+        }
+      ],
+      "A1": [
+        {
+          "name": "A_red.mp4",
+          "media": "A_red.mp4",
+          "start": 0,
+          "end": 150,
+          "duration": 150,
+          "source_start": 0,
+          "source_end": 149,
+          "left_offset": 0,
+          "right_offset": 0
+        },
+        {
+          "name": "B_green.mp4",
+          "media": "B_green.mp4",
+          "start": 150,
+          "end": 250,
+          "duration": 100,
+          "source_start": 0,
+          "source_end": 100,
+          "left_offset": 0,
+          "right_offset": 50
+        },
+        {
+          "name": "C_blue.mp4",
+          "media": "C_blue.mp4",
+          "start": 250,
+          "end": 400,
+          "duration": 150,
+          "source_start": 0,
+          "source_end": 149,
+          "left_offset": 0,
+          "right_offset": 0
+        }
+      ]
+    }
+  },
+  "append_args": {
+    "recordFrame": 90400,
+    "startFrame": 0,
+    "endFrame": 49
+  },
+  "added_count": 1,
+  "saved": true,
+  "after": {
+    "name": "main",
+    "unique_id": "cbcd8e83-4030-45b2-be37-1fcce308bd9a",
+    "start_frame": 90000,
+    "end_frame": 90449,
+    "tracks": {
+      "V1": [
+        {
+          "name": "A_red.mp4",
+          "media": "A_red.mp4",
+          "start": 0,
+          "end": 150,
+          "duration": 150,
+          "source_start": 0,
+          "source_end": 149,
+          "left_offset": 0,
+          "right_offset": 0
+        },
+        {
+          "name": "B_green.mp4",
+          "media": "B_green.mp4",
+          "start": 150,
+          "end": 250,
+          "duration": 100,
+          "source_start": 0,
+          "source_end": 100,
+          "left_offset": 0,
+          "right_offset": 50
+        },
+        {
+          "name": "C_blue.mp4",
+          "media": "C_blue.mp4",
+          "start": 250,
+          "end": 400,
+          "duration": 150,
+          "source_start": 0,
+          "source_end": 149,
+          "left_offset": 0,
+          "right_offset": 0
+        },
+        {
+          "name": "D_endcard.mp4",
+          "media": "D_endcard.mp4",
+          "start": 400,
+          "end": 449,
+          "duration": 49,
+          "source_start": 0,
+          "source_end": 49,
+          "left_offset": 0,
+          "right_offset": 1
+        }
+      ],
+      "A1": [
+        {
+          "name": "A_red.mp4",
+          "media": "A_red.mp4",
+          "start": 0,
+          "end": 150,
+          "duration": 150,
+          "source_start": 0,
+          "source_end": 149,
+          "left_offset": 0,
+          "right_offset": 0
+        },
+        {
+          "name": "B_green.mp4",
+          "media": "B_green.mp4",
+          "start": 150,
+          "end": 250,
+          "duration": 100,
+          "source_start": 0,
+          "source_end": 100,
+          "left_offset": 0,
+          "right_offset": 50
+        },
+        {
+          "name": "C_blue.mp4",
+          "media": "C_blue.mp4",
+          "start": 250,
+          "end": 400,
+          "duration": 150,
+          "source_start": 0,
+          "source_end": 149,
+          "left_offset": 0,
+          "right_offset": 0
+        },
+        {
+          "name": "D_endcard.mp4",
+          "media": "D_endcard.mp4",
+          "start": 400,
+          "end": 449,
+          "duration": 49,
+          "source_start": 0,
+          "source_end": 49,
+          "left_offset": 0,
+          "right_offset": 1
+        }
+      ]
+    }
+  },
+  "otio_export": true,
+  "acquired_via": "global:resolve",
+  "ok": true
+}

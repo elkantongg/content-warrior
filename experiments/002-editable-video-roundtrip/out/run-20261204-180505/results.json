@@ -1,0 +1,354 @@
+{
+  "run": "20261204-180505",
+  "criteria": {
+    "G0": {
+      "pass": false,
+      "note": "External python3 + DaVinciResolveScript.scriptapp('Resolve') returned None twice (Mac App Store sandboxed free build 21.0.3.7). Fallback per README: in-app Workspace>Scripts invocation works (probe ok, acquired_via=global:resolve)."
+    },
+    "V1": {
+      "pass": true,
+      "evidence": [
+        {
+          "name": "A_red.mp4",
+          "resolution": "1920x1080",
+          "frames": "150",
+          "fps": 25.0
+        },
+        {
+          "name": "B_green.mp4",
+          "resolution": "1920x1080",
+          "frames": "150",
+          "fps": 25.0
+        },
+        {
+          "name": "C_blue.mp4",
+          "resolution": "1920x1080",
+          "frames": "150",
+          "fps": 25.0
+        }
+      ]
+    },
+    "V2": {
+      "pass": true,
+      "evidence": [
+        [
+          "A_red.mp4",
+          0,
+          150,
+          150,
+          0
+        ],
+        [
+          "B_green.mp4",
+          150,
+          300,
+          150,
+          0
+        ],
+        [
+          "C_blue.mp4",
+          300,
+          450,
+          150,
+          0
+        ]
+      ]
+    },
+    "V3": {
+      "pass": true,
+      "evidence": {
+        "after_gui_trim": [
+          [
+            "A_red.mp4",
+            0,
+            150,
+            150,
+            0
+          ],
+          [
+            "B_green.mp4",
+            150,
+            250,
+            100,
+            0
+          ],
+          [
+            "C_blue.mp4",
+            300,
+            450,
+            150,
+            0
+          ]
+        ],
+        "after_gui_delete_gaps_and_save": [
+          [
+            "A_red.mp4",
+            0,
+            150,
+            150,
+            0
+          ],
+          [
+            "B_green.mp4",
+            150,
+            250,
+            100,
+            0
+          ],
+          [
+            "C_blue.mp4",
+            250,
+            400,
+            150,
+            0
+          ]
+        ]
+      },
+      "note": "GUI-only: Trim mode, selected B out-point, Trim>Nudge>Multiframe Left x10 (=50 frames). That left a 50-frame GAP (not a ripple); closed with a second GUI action Edit>Delete Gaps. Performed by the AI agent via computer-use, not by a human."
+    },
+    "V4": {
+      "pass": true
+    },
+    "V5": {
+      "pass": true,
+      "evidence": {
+        "timeline_id": "cbcd8e83-4030-45b2-be37-1fcce308bd9a",
+        "appended": [
+          "D_endcard.mp4",
+          400,
+          449,
+          49,
+          0
+        ]
+      },
+      "defect": "D landed as 49 frames, not the intended 50: AppendToTimeline endFrame behaves as exclusive (passed endFrame=49). Script bug from an under-specified API doc; the criterion as written does not test duration."
+    },
+    "V6": {
+      "pass": true,
+      "evidence": {
+        "before": [
+          [
+            "A_red.mp4",
+            0,
+            150,
+            150,
+            0
+          ],
+          [
+            "B_green.mp4",
+            150,
+            250,
+            100,
+            0
+          ],
+          [
+            "C_blue.mp4",
+            250,
+            400,
+            150,
+            0
+          ]
+        ],
+        "after": [
+          [
+            "A_red.mp4",
+            0,
+            150,
+            150,
+            0
+          ],
+          [
+            "B_green.mp4",
+            150,
+            250,
+            100,
+            0
+          ],
+          [
+            "C_blue.mp4",
+            250,
+            400,
+            150,
+            0
+          ],
+          [
+            "D_endcard.mp4",
+            400,
+            449,
+            49,
+            0
+          ]
+        ]
+      }
+    },
+    "V7": {
+      "pass": true,
+      "evidence": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25.0,
+        "frames": 449,
+        "expected_frames": 449,
+        "audio_streams": [
+          {
+            "codec": "aac",
+            "rate": "48000"
+          }
+        ],
+        "duration_s": 18.026667,
+        "decode_stderr": ""
+      }
+    },
+    "V8": {
+      "pass": true,
+      "evidence": [
+        {
+          "segment": "A_red",
+          "frame": 75,
+          "expected": [
+            200,
+            30,
+            30
+          ],
+          "got": [
+            215,
+            46,
+            28
+          ],
+          "ok": true
+        },
+        {
+          "segment": "B_green",
+          "frame": 200,
+          "expected": [
+            30,
+            160,
+            60
+          ],
+          "got": [
+            20,
+            141,
+            57
+          ],
+          "ok": true
+        },
+        {
+          "segment": "C_blue",
+          "frame": 325,
+          "expected": [
+            30,
+            70,
+            200
+          ],
+          "got": [
+            25,
+            74,
+            206
+          ],
+          "ok": true
+        },
+        {
+          "segment": "D_endcard",
+          "frame": 424,
+          "expected": [
+            230,
+            200,
+            30
+          ],
+          "got": [
+            235,
+            193,
+            23
+          ],
+          "ok": true
+        }
+      ],
+      "note": "Informational: first/last frame of every segment also matches (frame-exact cuts). Rendered colours drift up to ~19/channel from source (colour pipeline not managed)."
+    },
+    "V9": {
+      "pass": true,
+      "evidence": {
+        "after_full_quit_relaunch": [
+          [
+            "A_red.mp4",
+            0,
+            150,
+            150,
+            0
+          ],
+          [
+            "B_green.mp4",
+            150,
+            250,
+            100,
+            0
+          ],
+          [
+            "C_blue.mp4",
+            250,
+            400,
+            150,
+            0
+          ],
+          [
+            "D_endcard.mp4",
+            400,
+            449,
+            49,
+            0
+          ]
+        ],
+        "drp_bytes": 33220,
+        "reimport": [
+          [
+            "A_red.mp4",
+            0,
+            150,
+            150,
+            0
+          ],
+          [
+            "B_green.mp4",
+            150,
+            250,
+            100,
+            0
+          ],
+          [
+            "C_blue.mp4",
+            250,
+            400,
+            150,
+            0
+          ],
+          [
+            "D_endcard.mp4",
+            400,
+            449,
+            49,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "passed": 9,
+  "total": 10,
+  "overall": "FAIL (G0) / round-trip V1-V9 PASS via in-app fallback",
+  "failed_attempts": [
+    {
+      "step": "render attempt 1",
+      "error": "TypeError: SetRenderFormatAndCodec is not an API method (script bug; correct name SetCurrentRenderFormatAndCodec). Fixed and re-run.",
+      "file": "render-attempt1-FAILED.result.json"
+    }
+  ],
+  "render": {
+    "seconds": 3.2,
+    "job_status": {
+      "JobStatus": "Complete",
+      "CompletionPercentage": 100,
+      "TimeTakenToRenderInMs": 2771
+    }
+  }
+}

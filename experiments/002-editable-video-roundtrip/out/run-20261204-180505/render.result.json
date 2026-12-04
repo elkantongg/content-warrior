@@ -1,0 +1,52 @@
+{
+  "step": "render",
+  "t": "2026-12-04T18:08:08",
+  "label": null,
+  "project": "CW-EXP002-20261204-180505",
+  "loaded_project": "CW-EXP002-20261204-180505",
+  "formats": {
+    "AVI": "avi",
+    "BRAW": "braw",
+    "Cineon": "cin",
+    "DCP": "dcp",
+    "DPX": "dpx",
+    "EXR": "exr",
+    "GIF": "gif",
+    "HLS": "m3u8",
+    "IMF": "imf",
+    "JPEG": "jpg",
+    "JPEG 2000": "j2c",
+    "MJ2": "mj2",
+    "MKV": "mkv",
+    "MP4": "mp4",
+    "MTS": "mts",
+    "MXF OP-Atom": "mxf",
+    "MXF OP1A": "mxf_op1a",
+    "PNG": "png",
+    "QuickTime": "mov",
+    "TIFF": "tif",
+    "Wave": "wav",
+    "WebP": "webp"
+  },
+  "codecs_mp4": {
+    "H.264": "H264",
+    "H.265": "H265",
+    "YUV 422 10-bit": "APVYUV422_10"
+  },
+  "set_format": true,
+  "set_settings": true,
+  "job": "2efc569f-7f48-42f5-8f9b-6bf42c782fb5",
+  "started": true,
+  "render_seconds": 3.2,
+  "job_status": {
+    "JobStatus": "Complete",
+    "CompletionPercentage": 100,
+    "TimeTakenToRenderInMs": 2771
+  },
+  "render_dir": [
+    "CW-EXP002-20261204-180505.mp4"
+  ],
+  "saved": true,
+  "acquired_via": "global:resolve",
+  "ok": true
+}

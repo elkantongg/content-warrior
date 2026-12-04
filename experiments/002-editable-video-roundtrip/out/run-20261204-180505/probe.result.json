@@ -1,0 +1,23 @@
+{
+  "step": "probe",
+  "t": "2026-12-04T18:05:52",
+  "label": null,
+  "project": "CW-EXP002-20261204-180505",
+  "product": "DaVinci Resolve",
+  "version": "21.0.3.7",
+  "python": "3.13.7 (v3.13.7:bcee1c32211, Aug 14 2025, 19:10:51) [Clang 16.0.0 (clang-1600.0.26.6)]",
+  "db": {
+    "DbType": "Disk",
+    "DbName": "Local Database"
+  },
+  "page": "media",
+  "movies_listing": [
+    "A_red.mp4",
+    "B_green.mp4",
+    "C_blue.mp4",
+    "D_endcard.mp4"
+  ],
+  "current_project": "Untitled Project",
+  "acquired_via": "global:resolve",
+  "ok": true
+}

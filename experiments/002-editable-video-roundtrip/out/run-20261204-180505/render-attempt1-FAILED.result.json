@@ -1,0 +1,7 @@
+{
+  "step": "render",
+  "t": "2026-12-04T18:07:53",
+  "label": null,
+  "ok": false,
+  "error": "Traceback (most recent call last):\n  File \"/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_exp002_step.py\", line 223, in main\n    out = step(r, cmd)\n  File \"/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_exp002_step.py\", line 166, in step\n    res[\"set_format\"] = proj.SetRenderFormatAndCodec(\"mp4\", \"H264\")\n                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not callable\n"
+}

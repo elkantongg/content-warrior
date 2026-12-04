@@ -1,0 +1,163 @@
+{
+  "file": "/Users/elkantongg/Movies/CW-EXP002/render/CW-EXP002-20261204-180505.mp4",
+  "codec": "h264",
+  "width": 1920,
+  "height": 1080,
+  "fps": 25.0,
+  "frames": 449,
+  "expected_frames": 449,
+  "audio_streams": [
+    {
+      "codec": "aac",
+      "rate": "48000"
+    }
+  ],
+  "duration_s": 18.026667,
+  "decode_stderr": "",
+  "samples": [
+    {
+      "segment": "A_red",
+      "frame": 75,
+      "expected": [
+        200,
+        30,
+        30
+      ],
+      "got": [
+        215,
+        46,
+        28
+      ],
+      "ok": true
+    },
+    {
+      "segment": "B_green",
+      "frame": 200,
+      "expected": [
+        30,
+        160,
+        60
+      ],
+      "got": [
+        20,
+        141,
+        57
+      ],
+      "ok": true
+    },
+    {
+      "segment": "C_blue",
+      "frame": 325,
+      "expected": [
+        30,
+        70,
+        200
+      ],
+      "got": [
+        25,
+        74,
+        206
+      ],
+      "ok": true
+    },
+    {
+      "segment": "D_endcard",
+      "frame": 424,
+      "expected": [
+        230,
+        200,
+        30
+      ],
+      "got": [
+        235,
+        193,
+        23
+      ],
+      "ok": true
+    }
+  ],
+  "boundaries": [
+    {
+      "segment": "A_red",
+      "frame": 0,
+      "got": [
+        215,
+        46,
+        28
+      ],
+      "matches_segment": true
+    },
+    {
+      "segment": "A_red",
+      "frame": 149,
+      "got": [
+        215,
+        46,
+        28
+      ],
+      "matches_segment": true
+    },
+    {
+      "segment": "B_green",
+      "frame": 150,
+      "got": [
+        20,
+        141,
+        57
+      ],
+      "matches_segment": true
+    },
+    {
+      "segment": "B_green",
+      "frame": 249,
+      "got": [
+        20,
+        141,
+        57
+      ],
+      "matches_segment": true
+    },
+    {
+      "segment": "C_blue",
+      "frame": 250,
+      "got": [
+        25,
+        74,
+        206
+      ],
+      "matches_segment": true
+    },
+    {
+      "segment": "C_blue",
+      "frame": 399,
+      "got": [
+        25,
+        74,
+        206
+      ],
+      "matches_segment": true
+    },
+    {
+      "segment": "D_endcard",
+      "frame": 400,
+      "got": [
+        235,
+        193,
+        23
+      ],
+      "matches_segment": true
+    },
+    {
+      "segment": "D_endcard",
+      "frame": 448,
+      "got": [
+        235,
+        193,
+        23
+      ],
+      "matches_segment": true
+    }
+  ],
+  "V7": true,
+  "V8": true
+}
