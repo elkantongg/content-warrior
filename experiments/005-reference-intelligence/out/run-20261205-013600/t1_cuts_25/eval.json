@@ -1,0 +1,202 @@
+{
+ "fixture": "t1_cuts_25",
+ "synthetic": true,
+ "R1_source_unchanged": true,
+ "hard_cuts": {
+  "gt": 11,
+  "tp": 11,
+  "fn": [],
+  "fp": [],
+  "low_margin_detections": [
+   {
+    "frame": 469,
+    "score": 0.4052,
+    "local_median": 0.0118,
+    "margin": 1.158,
+    "low_margin": true
+   }
+  ]
+ },
+ "gradual": [],
+ "gradual_false": [],
+ "events": [],
+ "scdet_baseline": {
+  "tool": "ffmpeg scdet threshold=10 (default settings, not tuned)",
+  "tp": 9,
+  "fn": [
+   300,
+   399
+  ],
+  "fp": [
+   161
+  ]
+ },
+ "R5c_independent_durations_equal": true,
+ "R5b": {
+  "boundary_sets_identical": true,
+  "gt_pacing": {
+   "shots": 12,
+   "cuts": 11,
+   "total_s": 21.56,
+   "mean_s": 1.7966666666666666,
+   "median_s": 1.7000000000000002,
+   "min_s": 0.3200000000000003,
+   "max_s": 4.0,
+   "stdev_s": 1.055961910087459,
+   "shots_per_min": 33.39517625231911,
+   "cuts_per_min": 30.612244897959183,
+   "length_histogram": {
+    "0-0.5s": 2,
+    "0.5-1s": 1,
+    "1-2s": 4,
+    "2-4s": 4,
+    "4-8s": 1,
+    ">=8s": 0
+   }
+  },
+  "detected_pacing": {
+   "shots": 12,
+   "cuts": 11,
+   "total_s": 21.56,
+   "mean_s": 1.7966666666666666,
+   "median_s": 1.7000000000000002,
+   "min_s": 0.32,
+   "max_s": 4.0,
+   "stdev_s": 1.0559619100874593,
+   "shots_per_min": 33.39517625231911,
+   "cuts_per_min": 30.612244897959183,
+   "length_histogram": {
+    "0-0.5s": 2,
+    "0.5-1s": 1,
+    "1-2s": 4,
+    "2-4s": 4,
+    "4-8s": 1,
+    ">=8s": 0
+   }
+  },
+  "equal": true
+ },
+ "R11_colour": [
+  {
+   "gt_shot": "s2",
+   "gt_rgb": [
+    192,
+    48,
+    48
+   ],
+   "detected_shot": "shot02",
+   "measured_rgb": [
+    189.64,
+    46.6,
+    47.07
+   ],
+   "max_abs_diff": 2.3600000000000136,
+   "pass": true
+  },
+  {
+   "gt_shot": "s4",
+   "gt_rgb": [
+    48,
+    96,
+    192
+   ],
+   "detected_shot": "shot04",
+   "measured_rgb": [
+    47.02,
+    95.67,
+    190.31
+   ],
+   "max_abs_diff": 1.6899999999999977,
+   "pass": true
+  },
+  {
+   "gt_shot": "s7",
+   "gt_rgb": [
+    64,
+    160,
+    64
+   ],
+   "detected_shot": "shot07",
+   "measured_rgb": [
+    62.16,
+    158.68,
+    61.88
+   ],
+   "max_abs_diff": 2.1199999999999974,
+   "pass": true
+  },
+  {
+   "gt_shot": "s10",
+   "gt_rgb": [
+    160,
+    160,
+    160
+   ],
+   "detected_shot": "shot10",
+   "measured_rgb": [
+    158.11,
+    157.92,
+    158.18
+   ],
+   "max_abs_diff": 2.0800000000000125,
+   "pass": true
+  }
+ ],
+ "R11_audio": {
+  "present": true,
+  "segments": [
+   {
+    "gt": {
+     "start": 0,
+     "end": 6,
+     "amp": 0.5,
+     "rms_dbfs": -9.031
+    },
+    "measured_rms_dbfs": -9.032,
+    "pass": true
+   },
+   {
+    "gt": {
+     "start": 8,
+     "end": 21.56,
+     "amp": 0.25,
+     "rms_dbfs": -15.051
+    },
+    "measured_rms_dbfs": -15.053,
+    "pass": true
+   }
+  ],
+  "silence": [
+   {
+    "gt": [
+     6.0,
+     8.0
+    ],
+    "measured": [
+     [
+      6.0,
+      8.0
+     ]
+    ],
+    "pass": true
+   }
+  ],
+  "extra_silence": [],
+  "duration": {
+   "measured": 21.568,
+   "gt": 21.56,
+   "pass": true
+  },
+  "integrated_lufs_reported": -12.8
+ },
+ "R7_capabilities": true,
+ "R10_all_measurement": true,
+ "R8_resources": {
+  "wall_s": 4.616,
+  "peak_rss_self_mb": 29.9,
+  "peak_rss_largest_child_mb": 161.9,
+  "bytes_written": 29822490
+ },
+ "evidence_records": 61,
+ "warnings": []
+}

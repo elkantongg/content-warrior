@@ -215,8 +215,10 @@ def render(st, rid, tl, rev, name, w, h, cancel_after=None):
 
 def publish(result_path, name, w, h, frames, snap_file):
     reg = os.path.join(ROOT, "state", "registry.json")
-    p = subprocess.run([sys.executable, os.path.join(HERE, "publish.py"), result_path, name, "--width", str(w),
-                        "--height", str(h), "--fps", "25", "--frames", str(frames), "--audio", "required", "--",
+    # v2.1: publish.py takes the render request id; expectations come from the bridge journal.
+    # w, h and frames are no longer passed (kept in the signature for the exp 004 call sites).
+    rid = os.path.basename(result_path)[len("render_"):-len(".json")]
+    p = subprocess.run([sys.executable, os.path.join(HERE, "publish.py"), rid, name, "--",
                         snap_file, os.path.join(RUN, "media_before.json"), reg,
                         os.path.join(RUN, "content_%s.json" % name)], capture_output=True, text=True)
     return p.returncode, json.loads(p.stdout or "{}")

@@ -1,0 +1,99 @@
+{
+ "fixture": "t3_portrait_30",
+ "synthetic": true,
+ "R1_source_unchanged": true,
+ "hard_cuts": {
+  "gt": 2,
+  "tp": 2,
+  "fn": [],
+  "fp": [],
+  "low_margin_detections": []
+ },
+ "gradual": [],
+ "gradual_false": [],
+ "events": [],
+ "scdet_baseline": {
+  "tool": "ffmpeg scdet threshold=10 (default settings, not tuned)",
+  "tp": 2,
+  "fn": [],
+  "fp": []
+ },
+ "R5c_independent_durations_equal": true,
+ "R5b": {
+  "boundary_sets_identical": true,
+  "gt_pacing": {
+   "shots": 3,
+   "cuts": 2,
+   "total_s": 4.5,
+   "mean_s": 1.5,
+   "median_s": 1.5,
+   "min_s": 1.0,
+   "max_s": 2.0,
+   "stdev_s": 0.408248290463863,
+   "shots_per_min": 40.0,
+   "cuts_per_min": 26.666666666666664,
+   "length_histogram": {
+    "0-0.5s": 0,
+    "0.5-1s": 0,
+    "1-2s": 2,
+    "2-4s": 1,
+    "4-8s": 0,
+    ">=8s": 0
+   }
+  },
+  "detected_pacing": {
+   "shots": 3,
+   "cuts": 2,
+   "total_s": 4.5,
+   "mean_s": 1.5,
+   "median_s": 1.5,
+   "min_s": 1.0,
+   "max_s": 2.0,
+   "stdev_s": 0.408248290463863,
+   "shots_per_min": 40.0,
+   "cuts_per_min": 26.666666666666664,
+   "length_histogram": {
+    "0-0.5s": 0,
+    "0.5-1s": 0,
+    "1-2s": 2,
+    "2-4s": 1,
+    "4-8s": 0,
+    ">=8s": 0
+   }
+  },
+  "equal": true
+ },
+ "R11_colour": [
+  {
+   "gt_shot": "p2",
+   "gt_rgb": [
+    208,
+    128,
+    32
+   ],
+   "detected_shot": "shot02",
+   "measured_rgb": [
+    206.82,
+    126.74,
+    30.71
+   ],
+   "max_abs_diff": 1.2899999999999991,
+   "pass": true
+  }
+ ],
+ "R11_audio": {
+  "present": false,
+  "expected_present": false,
+  "pass": true
+ },
+ "R7_capabilities": true,
+ "R10_all_measurement": true,
+ "R8_resources": {
+  "wall_s": 0.904,
+  "peak_rss_self_mb": 32.5,
+  "peak_rss_largest_child_mb": 186.0,
+  "bytes_written": 3588461
+ },
+ "evidence_records": 15,
+ "warnings": []
+}

@@ -28,25 +28,37 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   imagery; licensing of the macOS system fonts in delivered files; interrupted-render recovery;
   layout rules per format (the 9:16 subhead is too small).
 
-## C2 — LLM runtime (operational AI access)
-- **Maturity:** planned, **BLOCKED** on a founder spend decision. Nothing is implemented.
-- **Investigation (2026-12-05, docs only, no sign-ups, no spend, no data sent):**
+## C2 — AI runtime (operational model access), provider-independent
+- **Maturity:** planned. Semantic interpretation is **BLOCKED**: no capable model is both
+  available and authorised. The architecture stays provider-independent (evidence in, cited
+  claims out, deterministic grounding checks), so any provider below can be swapped in.
+- **Re-investigation (2026-12-05, official pages only, no sign-ups, no spend, no client data sent).**
+  The session-3 conclusion that a Claude Console key is the *only* viable path was too strong.
+  There are several legitimate paths with different trade-offs:
 
-| Option | Access condition | Cost | Privacy | Verdict |
-|--------|------------------|------|---------|---------|
-| Claude API (Console key) | Separate Console account and API key; prepaid credits; usage tiers with a monthly spend cap, plus optional per-workspace spend limits | Pay per token (cached skill table 2026-11-03: Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 per MTok in/out; verify live before spending) | Commercial API terms | **Viable, recommended path.** Needs a founder key and a cap |
-| Claude Pro/Max subscription | A subscription does **not** include API/Console access. Third-party apps (including Agent SDK products) may not use claude.ai login or subscription limits | n/a | n/a | **Not a runtime.** The dev harness's credentials must not be reused |
-| Gemini API free tier | Google account; low rate limits | Free | **Free-tier prompts and outputs may be used to improve Google products, and humans may review them**, so it is unsuitable for client material | Only for non-confidential tests; enabling billing changes the data terms |
-| Local Ollama `qwen2.5-coder:7b` | Installed | Free | On-device | A coding model. Not fit for creative or strategy work. Larger local models need a download (approval) and 16 GB RAM limits size |
-| Deterministic code | n/a | Free | Local | Covers everything built so far (rough cut, verification) |
+| Option | Access / restrictions | Cost | Privacy / commercial data | Text + image | Verdict |
+|--------|----------------------|------|---------------------------|--------------|---------|
+| **Local Ollama `qwen2.5-coder:7b`** (installed) | Apache-2.0; on-device | Free; ~4.7 GB RAM while loaded, ~28 s per answer on M4 | Nothing leaves the machine | Text only. Coding model | **Tested (exp 005 R9): FAILED.** Misattributed numbers and misread frame indices as brightness. Not fit for client interpretation |
+| Local vision models via Ollama (not installed) | `qwen3-vl:2b` 1.9 GB / `4b` 3.3 GB (needs Ollama ≥ 0.12.7; installed 0.40.15); `gemma3:4b` 3.4 GB (Gemma Terms of Use); `qwen2.5vl:3b` 3.2 GB; `llama3.2-vision:11b` 7.8 GB (too large to run alongside Resolve on 16 GB) | Free; **download needs founder approval** | On-device | Text + image | **Best no-cost next test.** Small models are unlikely to give agency-grade judgement, but they can test frame-level description grounded in evidence. Licence of each model must be checked before commercial use |
+| Claude API (Console key) | Separate Console account; **no free tier or free credits** ($5 minimum purchase) | Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10 per MTok in/out (≤100k-token prompts; batch −50 %) | Commercial API terms | Text + image (JPEG/PNG/GIF/WebP) | Viable and strong. Needs founder spend approval and a Console spend cap |
+| Gemini API | Free tier exists for current Flash models | Free tier; paid Flash from ~$0.30–0.75/MTok in (rising 2027) | **Unpaid: prompts and outputs used to improve Google products; human review; "do not submit confidential information".** Paid: not used for training, logged for abuse detection. EEA/UK/CH apps must use paid | Text + image | Free tier only for synthetic/public material. Paid tier is viable for client work with approval |
+| OpenAI API | Account + billing; no free API tier found | Pay per token | API data not used for training by default; abuse logs up to 30 days | Text + image | Viable with approval; not investigated further |
+| Mistral API | Docs indicate API access needs a plan with billing; no free API tier found | Pay per token | Commercial terms: no training on customer data except listed opt-ins | Text (+ vision models) | Possible; not investigated further |
+| GitHub Models | **Retired 2026-07-30** | n/a | n/a | n/a | Not available |
+| Claude Pro/Max subscription | Not API access; third-party products may not use subscription login | n/a | n/a | n/a | **Not a runtime.** Dev-harness credentials are never reused |
 
-  Sources: Claude Help Center article 9876003 (subscription vs API billing); Claude Code
-  legal-and-compliance and Agent SDK overview (no subscription login for third-party products);
-  Claude platform rate-limits and spend-limits docs; Gemini API Additional Terms (unpaid-service
-  data use). Policy pages change, so re-check before deciding.
-- **Needs:** a founder-created Console API key, a monthly spend limit set in the Console, and
-  `.env` (gitignored). Enforce per-task token/time/retry limits in code. The Console cap is the
-  only hard cap; code limits are best-effort.
+  Sources (fetched 2026-12-05): ollama.com/library/{gemma3,qwen2.5vl,qwen3-vl,llama3.2-vision};
+  aistudio.google.com/docs/terms (effective 2026-03-23) and /docs/pricing;
+  legal.mistral.ai/terms/commercial-terms-of-service (effective 2026-09-25), docs.mistral.ai;
+  docs.github.com/en/github-models; developers.openai.com/api/docs/guides/your-data;
+  platform.claude.com/docs/en/about-claude/pricing and /build-with-claude/vision. Prices change.
+- **Recommendation:** (1) approve a ~3 GB local vision-model download (`qwen3-vl:4b` or
+  `gemma3:4b`) for a no-cost grounding test on synthetic and public frames; (2) in parallel, decide
+  on a capped Claude API key (or paid Gemini) for the quality bar client work needs. Local 2–4B
+  models are not expected to match it. Neither is approved yet.
+- **Grounding lesson (exp 005):** checking that numbers exist in the evidence is necessary but not
+  sufficient. Claims must be checked against the *cited* records, and interpretation still needs
+  review.
 
 ## C3 — Editable video timeline round-trip (DaVinci Resolve free + in-app scripts + FFmpeg)
 - **Maturity:** experimental, experimentally verified (narrow), independently reviewed (the review led to C4 v2). Exp 002 (run `20261204-180505`), synthetic
@@ -69,7 +81,7 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   titles, graphics, audio mix, colour, interrupted render, a human editor's workflow, FCPXML
   import, performance at real scale.
 
-## C4 — Resolve bridge (unattended control after one click per session), v2
+## C4 — Resolve bridge (unattended control after one click per session), v2 → v2.1
 - **Maturity:** experimental, **experimentally verified** by exp 003 (v1, 9/9) and exp 004
   (v2, 13/13 on final attempts, 5 failed attempts kept). The v1 code was **independently
   reviewed**, and its findings were fixed in v2 (`experiments/004-real-footage/cw_bridge.py`).
@@ -92,9 +104,36 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   audio levels and effects; there is a small check-to-mutate race window; same-user processes can
   read the token or cancel renders; `GetIsTrackEnabled` is wrong on non-current timelines (worked
   around).
+- **v2.1 (2026-12-05), fake-harness verified only (30/30 fault-injection tests), not re-run in
+  live Resolve:** failures after the first mutation, or failed postconditions, are reported as
+  `needs_reconciliation` and block all automated mutations until `reconcile` acknowledges a fresh
+  state digest; `SaveProject` failures are errors; imports are pre-validated; append and derive
+  postconditions are enforced; publication expectations come from the bridge journal (bound to the
+  render request and snapshot), and the verified copy is the published file. Details:
+  `experiments/004-real-footage/README.md` "v2.1".
 - **Untested:** real founder footage, HDR/HLG/Dolby Vision, real VFR sync, long renders,
   crash or power-loss recovery, concurrent clients, titles, graphics, brand overlays, smart
   reframing, a human editor (all GUI edits so far were made by the agent via computer-use).
+
+## C5 — Reference video inspection (deterministic evidence)
+- **Maturity:** experimental, **experimentally verified on synthetic fixtures only** (exp 005,
+  run `20261205-013748`; failed run 1 kept).
+- **Verified:** read-only ingest with before/after fingerprints; ffprobe metadata (incl. rotation
+  and HDR transfer flags); VFR-safe per-frame timestamps; exact-index frame extraction (272/272
+  frame-exact on 29.97 CFR and VFR counters); hard cuts 18/18 with 0 false (±1 frame); dissolve,
+  fade-out and fade-in detected; flash suppressed; pacing statistics (exact against hand
+  calculations); per-shot colour within 2.4/channel; audio RMS within 0.002 dB of analytic values;
+  silence intervals; EBU R128 loudness; self-contained HTML evidence report; every record
+  timestamped and labelled `measurement`.
+- **Mechanism:** Python stdlib + FFmpeg 8.1 + headless Chrome (report render). About 1–5 s and
+  ≤ 186 MB RSS per 20 s 720p clip.
+- **Known limits:** accuracy degrades on heavy compression (exploratory: 14/16 cuts and 2 false at
+  480p CRF 40, all false ones flagged low-margin); thresholds were calibrated on one synthetic dev
+  clip; gradual transitions are not typed; camera motion untested on real footage; HDR is measured
+  on the decoded signal without tone-mapping.
+- **Not measured (disclosed in every output):** motion, typography/text, objects/faces,
+  speech/transcription, music structure, narrative, style/mood/quality/brand fit.
+- **Semantic interpretation: BLOCKED** (see C2). The local text model failed grounding (R9).
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's
@@ -103,8 +142,8 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   both container Scripts/Utility folders.
 - **CapCut 9.0, iMovie 10.4.3** are installed. No scripting interface is known; they were not
   tested.
-- **Ollama** with `qwen2.5-coder:7b` (a coding model). It is not suitable for creative or
-  strategic work and is not a runtime path.
+- **Ollama 0.40.15** with `qwen2.5-coder:7b` (a coding model, text only). Tested in exp 005 (R9):
+  it failed evidence grounding. Not a client runtime (see C2).
 - **PostgreSQL 17 client, SQLite 3.43, Node 24, pnpm, uv** are candidate tooling for project state.
 - **Missing:** ImageMagick, Ghostscript/poppler (PDF rasterising), LibreOffice, Docker, MLT/melt,
   FFmpeg `drawtext` (no libfreetype in this build).

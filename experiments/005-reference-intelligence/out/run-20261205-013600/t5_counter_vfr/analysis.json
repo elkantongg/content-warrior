@@ -1,0 +1,7488 @@
+{
+ "version": "005-analyze/1",
+ "source": "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/media/t5_counter_vfr.mp4",
+ "params": {
+  "t_cut": 0.35,
+  "ratio": 3.0,
+  "window": 8,
+  "t_low": 0.06,
+  "flash_lookahead": 4,
+  "gradual_min": 4,
+  "gradual_max": 50,
+  "low_margin": 1.25,
+  "silence_dbfs": -50.0,
+  "silence_min_s": 0.3,
+  "black_luma": 16.0,
+  "max_extract": 120,
+  "merge_gap": 2
+ },
+ "capabilities": {
+  "metadata": "measured (ffprobe)",
+  "frame_timestamps": "measured (ffprobe best_effort_timestamp; VFR-safe)",
+  "hard_cuts": "measured (histogram distance; accuracy only known on synthetic fixtures)",
+  "gradual_transitions": "measured, low confidence (twin comparison; dissolve/fade not distinguished)",
+  "colour_brightness": "measured (decoded RGB means; SDR decode; HDR not tone-mapped, unverified)",
+  "audio_levels_silence": "measured (RMS/peak/silence/EBU R128 integrated)",
+  "camera_or_subject_motion": "not_measured",
+  "typography_text_overlays": "not_measured (no OCR installed)",
+  "objects_faces_people": "not_measured",
+  "transcription_speech": "not_measured (no ASR installed)",
+  "music_structure_beats": "not_measured",
+  "narrative_story_structure": "not_measured",
+  "style_mood_quality_brand_fit": "not_measured (requires model inference or human judgement)"
+ },
+ "labels": {
+  "evidence_kind": "measurement",
+  "is_creative_judgement": false,
+  "note": "Deterministic measurements only. No semantic or creative interpretation."
+ },
+ "source_before": {
+  "sha256": "6080696b53313a92c2f6048b312e1f6720a44b6cbf9cdaa62ccfcc468476ccbf",
+  "size": 8091,
+  "mtime_ns": 1796405495185529170
+ },
+ "source_after": {
+  "sha256": "6080696b53313a92c2f6048b312e1f6720a44b6cbf9cdaa62ccfcc468476ccbf",
+  "size": 8091,
+  "mtime_ns": 1796405495185529170
+ },
+ "metadata": {
+  "format": "mov,mp4,m4a,3gp,3g2,mj2",
+  "duration_s": 6.0,
+  "bytes": 8091,
+  "video": {
+   "codec_name": "h264",
+   "profile": "High 4:4:4 Predictive",
+   "width": 320,
+   "height": 180,
+   "pix_fmt": "yuv420p",
+   "r_frame_rate": "50/1",
+   "avg_frame_rate": "100/3",
+   "color_transfer": null,
+   "color_primaries": null,
+   "color_space": null,
+   "color_range": null,
+   "bits_per_raw_sample": "8",
+   "rotation": 0,
+   "hdr_transfer": false
+  },
+  "audio": null
+ },
+ "frame_count": 200,
+ "duration_s": 6.0,
+ "warnings": [],
+ "pts": [
+  0.0,
+  0.04,
+  0.08,
+  0.12,
+  0.16,
+  0.2,
+  0.24,
+  0.28,
+  0.32,
+  0.36,
+  0.4,
+  0.44,
+  0.48,
+  0.52,
+  0.56,
+  0.6,
+  0.64,
+  0.68,
+  0.72,
+  0.76,
+  0.8,
+  0.84,
+  0.88,
+  0.92,
+  0.96,
+  1.0,
+  1.04,
+  1.08,
+  1.12,
+  1.14,
+  1.2,
+  1.24,
+  1.28,
+  1.32,
+  1.36,
+  1.4,
+  1.44,
+  1.48,
+  1.52,
+  1.56,
+  1.6,
+  1.64,
+  1.68,
+  1.72,
+  1.76,
+  1.8,
+  1.84,
+  1.86,
+  1.92,
+  1.96,
+  2.0,
+  2.04,
+  2.08,
+  2.12,
+  2.16,
+  2.2,
+  2.24,
+  2.26,
+  2.3,
+  2.34,
+  2.4,
+  2.44,
+  2.48,
+  2.52,
+  2.56,
+  2.6,
+  2.64,
+  2.68,
+  2.72,
+  2.76,
+  2.8,
+  2.84,
+  2.88,
+  2.92,
+  2.96,
+  3.0,
+  3.04,
+  3.08,
+  3.12,
+  3.16,
+  3.2,
+  3.24,
+  3.28,
+  3.32,
+  3.36,
+  3.4,
+  3.44,
+  3.48,
+  3.52,
+  3.56,
+  3.6,
+  3.64,
+  3.68,
+  3.72,
+  3.74,
+  3.8,
+  3.84,
+  3.88,
+  3.92,
+  3.96,
+  4.0,
+  4.001,
+  4.04,
+  4.041,
+  4.08,
+  4.081,
+  4.12,
+  4.121,
+  4.16,
+  4.161,
+  4.2,
+  4.201,
+  4.24,
+  4.241,
+  4.28,
+  4.3,
+  4.32,
+  4.34,
+  4.36,
+  4.38,
+  4.4,
+  4.42,
+  4.44,
+  4.46,
+  4.48,
+  4.5,
+  4.501,
+  4.54,
+  4.56,
+  4.58,
+  4.581,
+  4.62,
+  4.621,
+  4.66,
+  4.661,
+  4.7,
+  4.701,
+  4.74,
+  4.741,
+  4.78,
+  4.8,
+  4.82,
+  4.84,
+  4.86,
+  4.88,
+  4.9,
+  4.92,
+  4.921,
+  4.96,
+  4.98,
+  5.0,
+  5.001,
+  5.04,
+  5.06,
+  5.08,
+  5.081,
+  5.12,
+  5.14,
+  5.16,
+  5.18,
+  5.2,
+  5.22,
+  5.24,
+  5.26,
+  5.28,
+  5.3,
+  5.32,
+  5.34,
+  5.36,
+  5.38,
+  5.4,
+  5.42,
+  5.421,
+  5.46,
+  5.48,
+  5.5,
+  5.52,
+  5.54,
+  5.56,
+  5.58,
+  5.6,
+  5.62,
+  5.64,
+  5.66,
+  5.68,
+  5.7,
+  5.72,
+  5.74,
+  5.76,
+  5.78,
+  5.8,
+  5.82,
+  5.84,
+  5.86,
+  5.88,
+  5.9,
+  5.92,
+  5.921,
+  5.96,
+  5.98
+ ],
+ "scores": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0
+ ],
+ "frame_luma": [
+  0.0,
+  3.0,
+  8.0,
+  12.0,
+  17.0,
+  22.0,
+  26.0,
+  31.0,
+  35.0,
+  40.0,
+  45.0,
+  49.0,
+  54.0,
+  59.0,
+  63.0,
+  68.0,
+  73.0,
+  77.0,
+  82.0,
+  87.0,
+  91.0,
+  96.0,
+  101.0,
+  105.0,
+  110.0,
+  115.0,
+  119.0,
+  124.0,
+  129.0,
+  133.0,
+  138.0,
+  143.0,
+  147.0,
+  152.0,
+  157.0,
+  161.0,
+  166.0,
+  171.0,
+  175.0,
+  180.0,
+  185.0,
+  189.0,
+  194.0,
+  198.0,
+  203.0,
+  208.0,
+  212.0,
+  217.0,
+  222.0,
+  226.0,
+  0.0,
+  3.0,
+  8.0,
+  12.0,
+  17.0,
+  22.0,
+  26.0,
+  31.0,
+  35.0,
+  40.0,
+  45.0,
+  49.0,
+  54.0,
+  59.0,
+  63.0,
+  68.0,
+  73.0,
+  77.0,
+  82.0,
+  87.0,
+  91.0,
+  96.0,
+  101.0,
+  105.0,
+  110.0,
+  115.0,
+  119.0,
+  124.0,
+  129.0,
+  133.0,
+  138.0,
+  143.0,
+  147.0,
+  152.0,
+  157.0,
+  161.0,
+  166.0,
+  171.0,
+  175.0,
+  180.0,
+  185.0,
+  189.0,
+  194.0,
+  198.0,
+  203.0,
+  208.0,
+  212.0,
+  217.0,
+  222.0,
+  226.0,
+  0.0,
+  3.0,
+  8.0,
+  12.0,
+  17.0,
+  22.0,
+  26.0,
+  31.0,
+  35.0,
+  40.0,
+  45.0,
+  49.0,
+  54.0,
+  59.0,
+  63.0,
+  68.0,
+  73.0,
+  77.0,
+  82.0,
+  87.0,
+  91.0,
+  96.0,
+  101.0,
+  105.0,
+  110.0,
+  115.0,
+  119.0,
+  124.0,
+  129.0,
+  133.0,
+  138.0,
+  143.0,
+  147.0,
+  152.0,
+  157.0,
+  161.0,
+  166.0,
+  171.0,
+  175.0,
+  180.0,
+  185.0,
+  189.0,
+  194.0,
+  198.0,
+  203.0,
+  208.0,
+  212.0,
+  217.0,
+  222.0,
+  226.0,
+  0.0,
+  3.0,
+  8.0,
+  12.0,
+  17.0,
+  22.0,
+  26.0,
+  31.0,
+  35.0,
+  40.0,
+  45.0,
+  49.0,
+  54.0,
+  59.0,
+  63.0,
+  68.0,
+  73.0,
+  77.0,
+  82.0,
+  87.0,
+  91.0,
+  96.0,
+  101.0,
+  105.0,
+  110.0,
+  115.0,
+  119.0,
+  124.0,
+  129.0,
+  133.0,
+  138.0,
+  143.0,
+  147.0,
+  152.0,
+  157.0,
+  161.0,
+  166.0,
+  171.0,
+  175.0,
+  180.0,
+  185.0,
+  189.0,
+  194.0,
+  198.0,
+  203.0,
+  208.0,
+  212.0,
+  217.0,
+  222.0,
+  226.0
+ ],
+ "cuts": [
+  {
+   "frame": 4,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 8,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 11,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 15,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 18,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 21,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 25,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 28,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 32,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 35,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 39,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 42,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 45,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 49,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 50,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 54,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 58,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 61,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 65,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 68,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 71,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 75,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 78,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 82,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 85,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 89,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 92,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 95,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 99,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 100,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 104,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 108,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 111,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 115,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 118,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 121,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 125,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 128,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 132,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 135,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 139,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 142,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 145,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 149,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 150,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 154,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 158,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 161,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 165,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 168,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 171,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 175,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 178,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 182,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 185,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 189,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 192,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 195,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 199,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  }
+ ],
+ "gradual": [],
+ "flashes": [],
+ "sustained": [],
+ "black_intervals": [
+  [
+   0,
+   3
+  ],
+  [
+   50,
+   53
+  ],
+  [
+   100,
+   103
+  ],
+  [
+   150,
+   153
+  ]
+ ],
+ "shots": [
+  {
+   "id": "shot01",
+   "start_frame": 0,
+   "end_frame": 3,
+   "t_start": 0.0,
+   "t_end": 0.16,
+   "duration_s": 0.16,
+   "starts_with": "file_start",
+   "mean_rgb": [
+    5.75,
+    5.75,
+    5.75
+   ],
+   "mean_luma": 5.75,
+   "frame_luma_min": 0.0,
+   "frame_luma_max": 12.0,
+   "interior_frames": 4,
+   "representative_frame": 2
+  },
+  {
+   "id": "shot02",
+   "start_frame": 4,
+   "end_frame": 7,
+   "t_start": 0.16,
+   "t_end": 0.32,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    24.0,
+    24.0,
+    24.0
+   ],
+   "mean_luma": 24.0,
+   "frame_luma_min": 17.0,
+   "frame_luma_max": 31.0,
+   "interior_frames": 4,
+   "representative_frame": 6
+  },
+  {
+   "id": "shot03",
+   "start_frame": 8,
+   "end_frame": 10,
+   "t_start": 0.32,
+   "t_end": 0.44,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "mean_luma": 40.0,
+   "frame_luma_min": 35.0,
+   "frame_luma_max": 45.0,
+   "interior_frames": 3,
+   "representative_frame": 9
+  },
+  {
+   "id": "shot04",
+   "start_frame": 11,
+   "end_frame": 14,
+   "t_start": 0.44,
+   "t_end": 0.6,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    56.25,
+    56.25,
+    56.25
+   ],
+   "mean_luma": 56.25,
+   "frame_luma_min": 49.0,
+   "frame_luma_max": 63.0,
+   "interior_frames": 4,
+   "representative_frame": 13
+  },
+  {
+   "id": "shot05",
+   "start_frame": 15,
+   "end_frame": 17,
+   "t_start": 0.6,
+   "t_end": 0.72,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    72.67,
+    72.67,
+    72.67
+   ],
+   "mean_luma": 72.67,
+   "frame_luma_min": 68.0,
+   "frame_luma_max": 77.0,
+   "interior_frames": 3,
+   "representative_frame": 16
+  },
+  {
+   "id": "shot06",
+   "start_frame": 18,
+   "end_frame": 20,
+   "t_start": 0.72,
+   "t_end": 0.84,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    86.67,
+    86.67,
+    86.67
+   ],
+   "mean_luma": 86.67,
+   "frame_luma_min": 82.0,
+   "frame_luma_max": 91.0,
+   "interior_frames": 3,
+   "representative_frame": 19
+  },
+  {
+   "id": "shot07",
+   "start_frame": 21,
+   "end_frame": 24,
+   "t_start": 0.84,
+   "t_end": 1.0,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    103.0,
+    103.0,
+    103.0
+   ],
+   "mean_luma": 103.0,
+   "frame_luma_min": 96.0,
+   "frame_luma_max": 110.0,
+   "interior_frames": 4,
+   "representative_frame": 23
+  },
+  {
+   "id": "shot08",
+   "start_frame": 25,
+   "end_frame": 27,
+   "t_start": 1.0,
+   "t_end": 1.12,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    119.33,
+    119.33,
+    119.33
+   ],
+   "mean_luma": 119.33,
+   "frame_luma_min": 115.0,
+   "frame_luma_max": 124.0,
+   "interior_frames": 3,
+   "representative_frame": 26
+  },
+  {
+   "id": "shot09",
+   "start_frame": 28,
+   "end_frame": 31,
+   "t_start": 1.12,
+   "t_end": 1.28,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    135.75,
+    135.75,
+    135.75
+   ],
+   "mean_luma": 135.75,
+   "frame_luma_min": 129.0,
+   "frame_luma_max": 143.0,
+   "interior_frames": 4,
+   "representative_frame": 30
+  },
+  {
+   "id": "shot10",
+   "start_frame": 32,
+   "end_frame": 34,
+   "t_start": 1.28,
+   "t_end": 1.4,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    152.0,
+    152.0,
+    152.0
+   ],
+   "mean_luma": 152.0,
+   "frame_luma_min": 147.0,
+   "frame_luma_max": 157.0,
+   "interior_frames": 3,
+   "representative_frame": 33
+  },
+  {
+   "id": "shot11",
+   "start_frame": 35,
+   "end_frame": 38,
+   "t_start": 1.4,
+   "t_end": 1.56,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    168.25,
+    168.25,
+    168.25
+   ],
+   "mean_luma": 168.25,
+   "frame_luma_min": 161.0,
+   "frame_luma_max": 175.0,
+   "interior_frames": 4,
+   "representative_frame": 37
+  },
+  {
+   "id": "shot12",
+   "start_frame": 39,
+   "end_frame": 41,
+   "t_start": 1.56,
+   "t_end": 1.68,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    184.67,
+    184.67,
+    184.67
+   ],
+   "mean_luma": 184.67,
+   "frame_luma_min": 180.0,
+   "frame_luma_max": 189.0,
+   "interior_frames": 3,
+   "representative_frame": 40
+  },
+  {
+   "id": "shot13",
+   "start_frame": 42,
+   "end_frame": 44,
+   "t_start": 1.68,
+   "t_end": 1.8,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    198.33,
+    198.33,
+    198.33
+   ],
+   "mean_luma": 198.33,
+   "frame_luma_min": 194.0,
+   "frame_luma_max": 203.0,
+   "interior_frames": 3,
+   "representative_frame": 43
+  },
+  {
+   "id": "shot14",
+   "start_frame": 45,
+   "end_frame": 48,
+   "t_start": 1.8,
+   "t_end": 1.96,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    214.75,
+    214.75,
+    214.75
+   ],
+   "mean_luma": 214.75,
+   "frame_luma_min": 208.0,
+   "frame_luma_max": 222.0,
+   "interior_frames": 4,
+   "representative_frame": 47
+  },
+  {
+   "id": "shot15",
+   "start_frame": 49,
+   "end_frame": 49,
+   "t_start": 1.96,
+   "t_end": 2.0,
+   "duration_s": 0.04,
+   "starts_with": "cut",
+   "mean_rgb": [
+    226.0,
+    226.0,
+    226.0
+   ],
+   "mean_luma": 226.0,
+   "frame_luma_min": 226.0,
+   "frame_luma_max": 226.0,
+   "interior_frames": 1,
+   "representative_frame": 49
+  },
+  {
+   "id": "shot16",
+   "start_frame": 50,
+   "end_frame": 53,
+   "t_start": 2.0,
+   "t_end": 2.16,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    5.75,
+    5.75,
+    5.75
+   ],
+   "mean_luma": 5.75,
+   "frame_luma_min": 0.0,
+   "frame_luma_max": 12.0,
+   "interior_frames": 4,
+   "representative_frame": 52
+  },
+  {
+   "id": "shot17",
+   "start_frame": 54,
+   "end_frame": 57,
+   "t_start": 2.16,
+   "t_end": 2.3,
+   "duration_s": 0.14,
+   "starts_with": "cut",
+   "mean_rgb": [
+    24.0,
+    24.0,
+    24.0
+   ],
+   "mean_luma": 24.0,
+   "frame_luma_min": 17.0,
+   "frame_luma_max": 31.0,
+   "interior_frames": 4,
+   "representative_frame": 56
+  },
+  {
+   "id": "shot18",
+   "start_frame": 58,
+   "end_frame": 60,
+   "t_start": 2.3,
+   "t_end": 2.44,
+   "duration_s": 0.14,
+   "starts_with": "cut",
+   "mean_rgb": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "mean_luma": 40.0,
+   "frame_luma_min": 35.0,
+   "frame_luma_max": 45.0,
+   "interior_frames": 3,
+   "representative_frame": 59
+  },
+  {
+   "id": "shot19",
+   "start_frame": 61,
+   "end_frame": 64,
+   "t_start": 2.44,
+   "t_end": 2.6,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    56.25,
+    56.25,
+    56.25
+   ],
+   "mean_luma": 56.25,
+   "frame_luma_min": 49.0,
+   "frame_luma_max": 63.0,
+   "interior_frames": 4,
+   "representative_frame": 63
+  },
+  {
+   "id": "shot20",
+   "start_frame": 65,
+   "end_frame": 67,
+   "t_start": 2.6,
+   "t_end": 2.72,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    72.67,
+    72.67,
+    72.67
+   ],
+   "mean_luma": 72.67,
+   "frame_luma_min": 68.0,
+   "frame_luma_max": 77.0,
+   "interior_frames": 3,
+   "representative_frame": 66
+  },
+  {
+   "id": "shot21",
+   "start_frame": 68,
+   "end_frame": 70,
+   "t_start": 2.72,
+   "t_end": 2.84,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    86.67,
+    86.67,
+    86.67
+   ],
+   "mean_luma": 86.67,
+   "frame_luma_min": 82.0,
+   "frame_luma_max": 91.0,
+   "interior_frames": 3,
+   "representative_frame": 69
+  },
+  {
+   "id": "shot22",
+   "start_frame": 71,
+   "end_frame": 74,
+   "t_start": 2.84,
+   "t_end": 3.0,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    103.0,
+    103.0,
+    103.0
+   ],
+   "mean_luma": 103.0,
+   "frame_luma_min": 96.0,
+   "frame_luma_max": 110.0,
+   "interior_frames": 4,
+   "representative_frame": 73
+  },
+  {
+   "id": "shot23",
+   "start_frame": 75,
+   "end_frame": 77,
+   "t_start": 3.0,
+   "t_end": 3.12,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    119.33,
+    119.33,
+    119.33
+   ],
+   "mean_luma": 119.33,
+   "frame_luma_min": 115.0,
+   "frame_luma_max": 124.0,
+   "interior_frames": 3,
+   "representative_frame": 76
+  },
+  {
+   "id": "shot24",
+   "start_frame": 78,
+   "end_frame": 81,
+   "t_start": 3.12,
+   "t_end": 3.28,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    135.75,
+    135.75,
+    135.75
+   ],
+   "mean_luma": 135.75,
+   "frame_luma_min": 129.0,
+   "frame_luma_max": 143.0,
+   "interior_frames": 4,
+   "representative_frame": 80
+  },
+  {
+   "id": "shot25",
+   "start_frame": 82,
+   "end_frame": 84,
+   "t_start": 3.28,
+   "t_end": 3.4,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    152.0,
+    152.0,
+    152.0
+   ],
+   "mean_luma": 152.0,
+   "frame_luma_min": 147.0,
+   "frame_luma_max": 157.0,
+   "interior_frames": 3,
+   "representative_frame": 83
+  },
+  {
+   "id": "shot26",
+   "start_frame": 85,
+   "end_frame": 88,
+   "t_start": 3.4,
+   "t_end": 3.56,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    168.25,
+    168.25,
+    168.25
+   ],
+   "mean_luma": 168.25,
+   "frame_luma_min": 161.0,
+   "frame_luma_max": 175.0,
+   "interior_frames": 4,
+   "representative_frame": 87
+  },
+  {
+   "id": "shot27",
+   "start_frame": 89,
+   "end_frame": 91,
+   "t_start": 3.56,
+   "t_end": 3.68,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    184.67,
+    184.67,
+    184.67
+   ],
+   "mean_luma": 184.67,
+   "frame_luma_min": 180.0,
+   "frame_luma_max": 189.0,
+   "interior_frames": 3,
+   "representative_frame": 90
+  },
+  {
+   "id": "shot28",
+   "start_frame": 92,
+   "end_frame": 94,
+   "t_start": 3.68,
+   "t_end": 3.8,
+   "duration_s": 0.12,
+   "starts_with": "cut",
+   "mean_rgb": [
+    198.33,
+    198.33,
+    198.33
+   ],
+   "mean_luma": 198.33,
+   "frame_luma_min": 194.0,
+   "frame_luma_max": 203.0,
+   "interior_frames": 3,
+   "representative_frame": 93
+  },
+  {
+   "id": "shot29",
+   "start_frame": 95,
+   "end_frame": 98,
+   "t_start": 3.8,
+   "t_end": 3.96,
+   "duration_s": 0.16,
+   "starts_with": "cut",
+   "mean_rgb": [
+    214.75,
+    214.75,
+    214.75
+   ],
+   "mean_luma": 214.75,
+   "frame_luma_min": 208.0,
+   "frame_luma_max": 222.0,
+   "interior_frames": 4,
+   "representative_frame": 97
+  },
+  {
+   "id": "shot30",
+   "start_frame": 99,
+   "end_frame": 99,
+   "t_start": 3.96,
+   "t_end": 4.0,
+   "duration_s": 0.04,
+   "starts_with": "cut",
+   "mean_rgb": [
+    226.0,
+    226.0,
+    226.0
+   ],
+   "mean_luma": 226.0,
+   "frame_luma_min": 226.0,
+   "frame_luma_max": 226.0,
+   "interior_frames": 1,
+   "representative_frame": 99
+  },
+  {
+   "id": "shot31",
+   "start_frame": 100,
+   "end_frame": 103,
+   "t_start": 4.0,
+   "t_end": 4.08,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    5.75,
+    5.75,
+    5.75
+   ],
+   "mean_luma": 5.75,
+   "frame_luma_min": 0.0,
+   "frame_luma_max": 12.0,
+   "interior_frames": 4,
+   "representative_frame": 102
+  },
+  {
+   "id": "shot32",
+   "start_frame": 104,
+   "end_frame": 107,
+   "t_start": 4.08,
+   "t_end": 4.16,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    24.0,
+    24.0,
+    24.0
+   ],
+   "mean_luma": 24.0,
+   "frame_luma_min": 17.0,
+   "frame_luma_max": 31.0,
+   "interior_frames": 4,
+   "representative_frame": 106
+  },
+  {
+   "id": "shot33",
+   "start_frame": 108,
+   "end_frame": 110,
+   "t_start": 4.16,
+   "t_end": 4.201,
+   "duration_s": 0.041,
+   "starts_with": "cut",
+   "mean_rgb": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "mean_luma": 40.0,
+   "frame_luma_min": 35.0,
+   "frame_luma_max": 45.0,
+   "interior_frames": 3,
+   "representative_frame": 109
+  },
+  {
+   "id": "shot34",
+   "start_frame": 111,
+   "end_frame": 114,
+   "t_start": 4.201,
+   "t_end": 4.3,
+   "duration_s": 0.099,
+   "starts_with": "cut",
+   "mean_rgb": [
+    56.25,
+    56.25,
+    56.25
+   ],
+   "mean_luma": 56.25,
+   "frame_luma_min": 49.0,
+   "frame_luma_max": 63.0,
+   "interior_frames": 4,
+   "representative_frame": 113
+  },
+  {
+   "id": "shot35",
+   "start_frame": 115,
+   "end_frame": 117,
+   "t_start": 4.3,
+   "t_end": 4.36,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    72.67,
+    72.67,
+    72.67
+   ],
+   "mean_luma": 72.67,
+   "frame_luma_min": 68.0,
+   "frame_luma_max": 77.0,
+   "interior_frames": 3,
+   "representative_frame": 116
+  },
+  {
+   "id": "shot36",
+   "start_frame": 118,
+   "end_frame": 120,
+   "t_start": 4.36,
+   "t_end": 4.42,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    86.67,
+    86.67,
+    86.67
+   ],
+   "mean_luma": 86.67,
+   "frame_luma_min": 82.0,
+   "frame_luma_max": 91.0,
+   "interior_frames": 3,
+   "representative_frame": 119
+  },
+  {
+   "id": "shot37",
+   "start_frame": 121,
+   "end_frame": 124,
+   "t_start": 4.42,
+   "t_end": 4.5,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    103.0,
+    103.0,
+    103.0
+   ],
+   "mean_luma": 103.0,
+   "frame_luma_min": 96.0,
+   "frame_luma_max": 110.0,
+   "interior_frames": 4,
+   "representative_frame": 123
+  },
+  {
+   "id": "shot38",
+   "start_frame": 125,
+   "end_frame": 127,
+   "t_start": 4.5,
+   "t_end": 4.56,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    119.33,
+    119.33,
+    119.33
+   ],
+   "mean_luma": 119.33,
+   "frame_luma_min": 115.0,
+   "frame_luma_max": 124.0,
+   "interior_frames": 3,
+   "representative_frame": 126
+  },
+  {
+   "id": "shot39",
+   "start_frame": 128,
+   "end_frame": 131,
+   "t_start": 4.56,
+   "t_end": 4.621,
+   "duration_s": 0.061,
+   "starts_with": "cut",
+   "mean_rgb": [
+    135.75,
+    135.75,
+    135.75
+   ],
+   "mean_luma": 135.75,
+   "frame_luma_min": 129.0,
+   "frame_luma_max": 143.0,
+   "interior_frames": 4,
+   "representative_frame": 130
+  },
+  {
+   "id": "shot40",
+   "start_frame": 132,
+   "end_frame": 134,
+   "t_start": 4.621,
+   "t_end": 4.7,
+   "duration_s": 0.079,
+   "starts_with": "cut",
+   "mean_rgb": [
+    152.0,
+    152.0,
+    152.0
+   ],
+   "mean_luma": 152.0,
+   "frame_luma_min": 147.0,
+   "frame_luma_max": 157.0,
+   "interior_frames": 3,
+   "representative_frame": 133
+  },
+  {
+   "id": "shot41",
+   "start_frame": 135,
+   "end_frame": 138,
+   "t_start": 4.7,
+   "t_end": 4.78,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    168.25,
+    168.25,
+    168.25
+   ],
+   "mean_luma": 168.25,
+   "frame_luma_min": 161.0,
+   "frame_luma_max": 175.0,
+   "interior_frames": 4,
+   "representative_frame": 137
+  },
+  {
+   "id": "shot42",
+   "start_frame": 139,
+   "end_frame": 141,
+   "t_start": 4.78,
+   "t_end": 4.84,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    184.67,
+    184.67,
+    184.67
+   ],
+   "mean_luma": 184.67,
+   "frame_luma_min": 180.0,
+   "frame_luma_max": 189.0,
+   "interior_frames": 3,
+   "representative_frame": 140
+  },
+  {
+   "id": "shot43",
+   "start_frame": 142,
+   "end_frame": 144,
+   "t_start": 4.84,
+   "t_end": 4.9,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    198.33,
+    198.33,
+    198.33
+   ],
+   "mean_luma": 198.33,
+   "frame_luma_min": 194.0,
+   "frame_luma_max": 203.0,
+   "interior_frames": 3,
+   "representative_frame": 143
+  },
+  {
+   "id": "shot44",
+   "start_frame": 145,
+   "end_frame": 148,
+   "t_start": 4.9,
+   "t_end": 4.98,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    214.75,
+    214.75,
+    214.75
+   ],
+   "mean_luma": 214.75,
+   "frame_luma_min": 208.0,
+   "frame_luma_max": 222.0,
+   "interior_frames": 4,
+   "representative_frame": 147
+  },
+  {
+   "id": "shot45",
+   "start_frame": 149,
+   "end_frame": 149,
+   "t_start": 4.98,
+   "t_end": 5.0,
+   "duration_s": 0.02,
+   "starts_with": "cut",
+   "mean_rgb": [
+    226.0,
+    226.0,
+    226.0
+   ],
+   "mean_luma": 226.0,
+   "frame_luma_min": 226.0,
+   "frame_luma_max": 226.0,
+   "interior_frames": 1,
+   "representative_frame": 149
+  },
+  {
+   "id": "shot46",
+   "start_frame": 150,
+   "end_frame": 153,
+   "t_start": 5.0,
+   "t_end": 5.08,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    5.75,
+    5.75,
+    5.75
+   ],
+   "mean_luma": 5.75,
+   "frame_luma_min": 0.0,
+   "frame_luma_max": 12.0,
+   "interior_frames": 4,
+   "representative_frame": 152
+  },
+  {
+   "id": "shot47",
+   "start_frame": 154,
+   "end_frame": 157,
+   "t_start": 5.08,
+   "t_end": 5.16,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    24.0,
+    24.0,
+    24.0
+   ],
+   "mean_luma": 24.0,
+   "frame_luma_min": 17.0,
+   "frame_luma_max": 31.0,
+   "interior_frames": 4,
+   "representative_frame": 156
+  },
+  {
+   "id": "shot48",
+   "start_frame": 158,
+   "end_frame": 160,
+   "t_start": 5.16,
+   "t_end": 5.22,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "mean_luma": 40.0,
+   "frame_luma_min": 35.0,
+   "frame_luma_max": 45.0,
+   "interior_frames": 3,
+   "representative_frame": 159
+  },
+  {
+   "id": "shot49",
+   "start_frame": 161,
+   "end_frame": 164,
+   "t_start": 5.22,
+   "t_end": 5.3,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    56.25,
+    56.25,
+    56.25
+   ],
+   "mean_luma": 56.25,
+   "frame_luma_min": 49.0,
+   "frame_luma_max": 63.0,
+   "interior_frames": 4,
+   "representative_frame": 163
+  },
+  {
+   "id": "shot50",
+   "start_frame": 165,
+   "end_frame": 167,
+   "t_start": 5.3,
+   "t_end": 5.36,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    72.67,
+    72.67,
+    72.67
+   ],
+   "mean_luma": 72.67,
+   "frame_luma_min": 68.0,
+   "frame_luma_max": 77.0,
+   "interior_frames": 3,
+   "representative_frame": 166
+  },
+  {
+   "id": "shot51",
+   "start_frame": 168,
+   "end_frame": 170,
+   "t_start": 5.36,
+   "t_end": 5.42,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    86.67,
+    86.67,
+    86.67
+   ],
+   "mean_luma": 86.67,
+   "frame_luma_min": 82.0,
+   "frame_luma_max": 91.0,
+   "interior_frames": 3,
+   "representative_frame": 169
+  },
+  {
+   "id": "shot52",
+   "start_frame": 171,
+   "end_frame": 174,
+   "t_start": 5.42,
+   "t_end": 5.5,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    103.0,
+    103.0,
+    103.0
+   ],
+   "mean_luma": 103.0,
+   "frame_luma_min": 96.0,
+   "frame_luma_max": 110.0,
+   "interior_frames": 4,
+   "representative_frame": 173
+  },
+  {
+   "id": "shot53",
+   "start_frame": 175,
+   "end_frame": 177,
+   "t_start": 5.5,
+   "t_end": 5.56,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    119.33,
+    119.33,
+    119.33
+   ],
+   "mean_luma": 119.33,
+   "frame_luma_min": 115.0,
+   "frame_luma_max": 124.0,
+   "interior_frames": 3,
+   "representative_frame": 176
+  },
+  {
+   "id": "shot54",
+   "start_frame": 178,
+   "end_frame": 181,
+   "t_start": 5.56,
+   "t_end": 5.64,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    135.75,
+    135.75,
+    135.75
+   ],
+   "mean_luma": 135.75,
+   "frame_luma_min": 129.0,
+   "frame_luma_max": 143.0,
+   "interior_frames": 4,
+   "representative_frame": 180
+  },
+  {
+   "id": "shot55",
+   "start_frame": 182,
+   "end_frame": 184,
+   "t_start": 5.64,
+   "t_end": 5.7,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    152.0,
+    152.0,
+    152.0
+   ],
+   "mean_luma": 152.0,
+   "frame_luma_min": 147.0,
+   "frame_luma_max": 157.0,
+   "interior_frames": 3,
+   "representative_frame": 183
+  },
+  {
+   "id": "shot56",
+   "start_frame": 185,
+   "end_frame": 188,
+   "t_start": 5.7,
+   "t_end": 5.78,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    168.25,
+    168.25,
+    168.25
+   ],
+   "mean_luma": 168.25,
+   "frame_luma_min": 161.0,
+   "frame_luma_max": 175.0,
+   "interior_frames": 4,
+   "representative_frame": 187
+  },
+  {
+   "id": "shot57",
+   "start_frame": 189,
+   "end_frame": 191,
+   "t_start": 5.78,
+   "t_end": 5.84,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    184.67,
+    184.67,
+    184.67
+   ],
+   "mean_luma": 184.67,
+   "frame_luma_min": 180.0,
+   "frame_luma_max": 189.0,
+   "interior_frames": 3,
+   "representative_frame": 190
+  },
+  {
+   "id": "shot58",
+   "start_frame": 192,
+   "end_frame": 194,
+   "t_start": 5.84,
+   "t_end": 5.9,
+   "duration_s": 0.06,
+   "starts_with": "cut",
+   "mean_rgb": [
+    198.33,
+    198.33,
+    198.33
+   ],
+   "mean_luma": 198.33,
+   "frame_luma_min": 194.0,
+   "frame_luma_max": 203.0,
+   "interior_frames": 3,
+   "representative_frame": 193
+  },
+  {
+   "id": "shot59",
+   "start_frame": 195,
+   "end_frame": 198,
+   "t_start": 5.9,
+   "t_end": 5.98,
+   "duration_s": 0.08,
+   "starts_with": "cut",
+   "mean_rgb": [
+    214.75,
+    214.75,
+    214.75
+   ],
+   "mean_luma": 214.75,
+   "frame_luma_min": 208.0,
+   "frame_luma_max": 222.0,
+   "interior_frames": 4,
+   "representative_frame": 197
+  },
+  {
+   "id": "shot60",
+   "start_frame": 199,
+   "end_frame": 199,
+   "t_start": 5.98,
+   "t_end": 6.0,
+   "duration_s": 0.02,
+   "starts_with": "cut",
+   "mean_rgb": [
+    226.0,
+    226.0,
+    226.0
+   ],
+   "mean_luma": 226.0,
+   "frame_luma_min": 226.0,
+   "frame_luma_max": 226.0,
+   "interior_frames": 1,
+   "representative_frame": 199
+  }
+ ],
+ "pacing": {
+  "shots": 60,
+  "cuts": 59,
+  "total_s": 6.0,
+  "mean_s": 0.1,
+  "median_s": 0.08,
+  "min_s": 0.02,
+  "max_s": 0.16,
+  "stdev_s": 0.04176202421658542,
+  "shots_per_min": 600.0,
+  "cuts_per_min": 590.0,
+  "length_histogram": {
+   "0-0.5s": 60,
+   "0.5-1s": 0,
+   "1-2s": 0,
+   "2-4s": 0,
+   "4-8s": 0,
+   ">=8s": 0
+  }
+ },
+ "extracted": {
+  "2": {
+   "error": "not extracted",
+   "frame": 2,
+   "pts": 0.08
+  },
+  "3": {
+   "error": "not extracted",
+   "frame": 3,
+   "pts": 0.12
+  },
+  "4": {
+   "error": "not extracted",
+   "frame": 4,
+   "pts": 0.16
+  },
+  "6": {
+   "error": "not extracted",
+   "frame": 6,
+   "pts": 0.24
+  },
+  "7": {
+   "error": "not extracted",
+   "frame": 7,
+   "pts": 0.28
+  },
+  "8": {
+   "error": "not extracted",
+   "frame": 8,
+   "pts": 0.32
+  },
+  "9": {
+   "error": "not extracted",
+   "frame": 9,
+   "pts": 0.36
+  },
+  "10": {
+   "error": "not extracted",
+   "frame": 10,
+   "pts": 0.4
+  },
+  "11": {
+   "error": "not extracted",
+   "frame": 11,
+   "pts": 0.44
+  },
+  "13": {
+   "error": "not extracted",
+   "frame": 13,
+   "pts": 0.52
+  },
+  "14": {
+   "error": "not extracted",
+   "frame": 14,
+   "pts": 0.56
+  },
+  "15": {
+   "error": "not extracted",
+   "frame": 15,
+   "pts": 0.6
+  },
+  "16": {
+   "error": "not extracted",
+   "frame": 16,
+   "pts": 0.64
+  },
+  "17": {
+   "error": "not extracted",
+   "frame": 17,
+   "pts": 0.68
+  },
+  "18": {
+   "error": "not extracted",
+   "frame": 18,
+   "pts": 0.72
+  },
+  "19": {
+   "error": "not extracted",
+   "frame": 19,
+   "pts": 0.76
+  },
+  "20": {
+   "error": "not extracted",
+   "frame": 20,
+   "pts": 0.8
+  },
+  "21": {
+   "error": "not extracted",
+   "frame": 21,
+   "pts": 0.84
+  },
+  "23": {
+   "error": "not extracted",
+   "frame": 23,
+   "pts": 0.92
+  },
+  "24": {
+   "error": "not extracted",
+   "frame": 24,
+   "pts": 0.96
+  },
+  "25": {
+   "error": "not extracted",
+   "frame": 25,
+   "pts": 1.0
+  },
+  "26": {
+   "error": "not extracted",
+   "frame": 26,
+   "pts": 1.04
+  },
+  "27": {
+   "error": "not extracted",
+   "frame": 27,
+   "pts": 1.08
+  },
+  "28": {
+   "error": "not extracted",
+   "frame": 28,
+   "pts": 1.12
+  },
+  "30": {
+   "error": "not extracted",
+   "frame": 30,
+   "pts": 1.2
+  },
+  "31": {
+   "error": "not extracted",
+   "frame": 31,
+   "pts": 1.24
+  },
+  "32": {
+   "error": "not extracted",
+   "frame": 32,
+   "pts": 1.28
+  },
+  "33": {
+   "error": "not extracted",
+   "frame": 33,
+   "pts": 1.32
+  },
+  "34": {
+   "error": "not extracted",
+   "frame": 34,
+   "pts": 1.36
+  },
+  "35": {
+   "error": "not extracted",
+   "frame": 35,
+   "pts": 1.4
+  },
+  "37": {
+   "error": "not extracted",
+   "frame": 37,
+   "pts": 1.48
+  },
+  "38": {
+   "error": "not extracted",
+   "frame": 38,
+   "pts": 1.52
+  },
+  "39": {
+   "error": "not extracted",
+   "frame": 39,
+   "pts": 1.56
+  },
+  "40": {
+   "error": "not extracted",
+   "frame": 40,
+   "pts": 1.6
+  },
+  "41": {
+   "error": "not extracted",
+   "frame": 41,
+   "pts": 1.64
+  },
+  "42": {
+   "error": "not extracted",
+   "frame": 42,
+   "pts": 1.68
+  },
+  "43": {
+   "error": "not extracted",
+   "frame": 43,
+   "pts": 1.72
+  },
+  "44": {
+   "error": "not extracted",
+   "frame": 44,
+   "pts": 1.76
+  },
+  "45": {
+   "error": "not extracted",
+   "frame": 45,
+   "pts": 1.8
+  },
+  "47": {
+   "error": "not extracted",
+   "frame": 47,
+   "pts": 1.86
+  },
+  "48": {
+   "error": "not extracted",
+   "frame": 48,
+   "pts": 1.92
+  },
+  "49": {
+   "error": "not extracted",
+   "frame": 49,
+   "pts": 1.96
+  },
+  "50": {
+   "error": "not extracted",
+   "frame": 50,
+   "pts": 2.0
+  },
+  "52": {
+   "error": "not extracted",
+   "frame": 52,
+   "pts": 2.08
+  },
+  "53": {
+   "error": "not extracted",
+   "frame": 53,
+   "pts": 2.12
+  },
+  "54": {
+   "error": "not extracted",
+   "frame": 54,
+   "pts": 2.16
+  },
+  "56": {
+   "error": "not extracted",
+   "frame": 56,
+   "pts": 2.24
+  },
+  "57": {
+   "error": "not extracted",
+   "frame": 57,
+   "pts": 2.26
+  },
+  "58": {
+   "error": "not extracted",
+   "frame": 58,
+   "pts": 2.3
+  },
+  "59": {
+   "error": "not extracted",
+   "frame": 59,
+   "pts": 2.34
+  },
+  "60": {
+   "error": "not extracted",
+   "frame": 60,
+   "pts": 2.4
+  },
+  "61": {
+   "error": "not extracted",
+   "frame": 61,
+   "pts": 2.44
+  },
+  "63": {
+   "error": "not extracted",
+   "frame": 63,
+   "pts": 2.52
+  },
+  "64": {
+   "error": "not extracted",
+   "frame": 64,
+   "pts": 2.56
+  },
+  "65": {
+   "error": "not extracted",
+   "frame": 65,
+   "pts": 2.6
+  },
+  "66": {
+   "error": "not extracted",
+   "frame": 66,
+   "pts": 2.64
+  },
+  "67": {
+   "error": "not extracted",
+   "frame": 67,
+   "pts": 2.68
+  },
+  "68": {
+   "error": "not extracted",
+   "frame": 68,
+   "pts": 2.72
+  },
+  "69": {
+   "error": "not extracted",
+   "frame": 69,
+   "pts": 2.76
+  },
+  "70": {
+   "error": "not extracted",
+   "frame": 70,
+   "pts": 2.8
+  },
+  "71": {
+   "error": "not extracted",
+   "frame": 71,
+   "pts": 2.84
+  },
+  "73": {
+   "error": "not extracted",
+   "frame": 73,
+   "pts": 2.92
+  },
+  "74": {
+   "error": "not extracted",
+   "frame": 74,
+   "pts": 2.96
+  },
+  "75": {
+   "error": "not extracted",
+   "frame": 75,
+   "pts": 3.0
+  },
+  "76": {
+   "error": "not extracted",
+   "frame": 76,
+   "pts": 3.04
+  },
+  "77": {
+   "error": "not extracted",
+   "frame": 77,
+   "pts": 3.08
+  },
+  "78": {
+   "error": "not extracted",
+   "frame": 78,
+   "pts": 3.12
+  },
+  "80": {
+   "error": "not extracted",
+   "frame": 80,
+   "pts": 3.2
+  },
+  "81": {
+   "error": "not extracted",
+   "frame": 81,
+   "pts": 3.24
+  },
+  "82": {
+   "error": "not extracted",
+   "frame": 82,
+   "pts": 3.28
+  },
+  "83": {
+   "error": "not extracted",
+   "frame": 83,
+   "pts": 3.32
+  },
+  "84": {
+   "error": "not extracted",
+   "frame": 84,
+   "pts": 3.36
+  },
+  "85": {
+   "error": "not extracted",
+   "frame": 85,
+   "pts": 3.4
+  },
+  "87": {
+   "error": "not extracted",
+   "frame": 87,
+   "pts": 3.48
+  },
+  "88": {
+   "error": "not extracted",
+   "frame": 88,
+   "pts": 3.52
+  },
+  "89": {
+   "error": "not extracted",
+   "frame": 89,
+   "pts": 3.56
+  },
+  "90": {
+   "error": "not extracted",
+   "frame": 90,
+   "pts": 3.6
+  },
+  "91": {
+   "error": "not extracted",
+   "frame": 91,
+   "pts": 3.64
+  },
+  "92": {
+   "error": "not extracted",
+   "frame": 92,
+   "pts": 3.68
+  },
+  "93": {
+   "error": "not extracted",
+   "frame": 93,
+   "pts": 3.72
+  },
+  "94": {
+   "error": "not extracted",
+   "frame": 94,
+   "pts": 3.74
+  },
+  "95": {
+   "error": "not extracted",
+   "frame": 95,
+   "pts": 3.8
+  },
+  "97": {
+   "error": "not extracted",
+   "frame": 97,
+   "pts": 3.88
+  },
+  "98": {
+   "error": "not extracted",
+   "frame": 98,
+   "pts": 3.92
+  },
+  "99": {
+   "error": "not extracted",
+   "frame": 99,
+   "pts": 3.96
+  },
+  "100": {
+   "error": "not extracted",
+   "frame": 100,
+   "pts": 4.0
+  },
+  "102": {
+   "error": "not extracted",
+   "frame": 102,
+   "pts": 4.04
+  },
+  "106": {
+   "error": "not extracted",
+   "frame": 106,
+   "pts": 4.12
+  },
+  "109": {
+   "error": "not extracted",
+   "frame": 109,
+   "pts": 4.161
+  },
+  "113": {
+   "error": "not extracted",
+   "frame": 113,
+   "pts": 4.241
+  },
+  "116": {
+   "error": "not extracted",
+   "frame": 116,
+   "pts": 4.32
+  },
+  "119": {
+   "error": "not extracted",
+   "frame": 119,
+   "pts": 4.38
+  },
+  "123": {
+   "error": "not extracted",
+   "frame": 123,
+   "pts": 4.46
+  },
+  "126": {
+   "error": "not extracted",
+   "frame": 126,
+   "pts": 4.501
+  },
+  "130": {
+   "error": "not extracted",
+   "frame": 130,
+   "pts": 4.581
+  },
+  "133": {
+   "error": "not extracted",
+   "frame": 133,
+   "pts": 4.66
+  },
+  "137": {
+   "error": "not extracted",
+   "frame": 137,
+   "pts": 4.74
+  },
+  "140": {
+   "error": "not extracted",
+   "frame": 140,
+   "pts": 4.8
+  },
+  "143": {
+   "error": "not extracted",
+   "frame": 143,
+   "pts": 4.86
+  },
+  "147": {
+   "error": "not extracted",
+   "frame": 147,
+   "pts": 4.921
+  },
+  "149": {
+   "error": "not extracted",
+   "frame": 149,
+   "pts": 4.98
+  },
+  "152": {
+   "error": "not extracted",
+   "frame": 152,
+   "pts": 5.04
+  },
+  "156": {
+   "error": "not extracted",
+   "frame": 156,
+   "pts": 5.12
+  },
+  "159": {
+   "error": "not extracted",
+   "frame": 159,
+   "pts": 5.18
+  },
+  "163": {
+   "error": "not extracted",
+   "frame": 163,
+   "pts": 5.26
+  },
+  "166": {
+   "error": "not extracted",
+   "frame": 166,
+   "pts": 5.32
+  },
+  "169": {
+   "error": "not extracted",
+   "frame": 169,
+   "pts": 5.38
+  },
+  "173": {
+   "error": "not extracted",
+   "frame": 173,
+   "pts": 5.46
+  },
+  "176": {
+   "error": "not extracted",
+   "frame": 176,
+   "pts": 5.52
+  },
+  "180": {
+   "error": "not extracted",
+   "frame": 180,
+   "pts": 5.6
+  },
+  "183": {
+   "error": "not extracted",
+   "frame": 183,
+   "pts": 5.66
+  },
+  "187": {
+   "error": "not extracted",
+   "frame": 187,
+   "pts": 5.74
+  },
+  "190": {
+   "error": "not extracted",
+   "frame": 190,
+   "pts": 5.8
+  },
+  "193": {
+   "error": "not extracted",
+   "frame": 193,
+   "pts": 5.86
+  },
+  "197": {
+   "error": "not extracted",
+   "frame": 197,
+   "pts": 5.921
+  },
+  "199": {
+   "error": "not extracted",
+   "frame": 199,
+   "pts": 5.98
+  }
+ },
+ "audio": null,
+ "scdet_baseline_times": [
+  2.0,
+  4.0,
+  5.0
+ ],
+ "evidence": [
+  {
+   "id": "E0001",
+   "kind": "measurement",
+   "type": "metadata",
+   "t_start": 0,
+   "t_end": 6.0,
+   "frames": null,
+   "value": {
+    "format": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration_s": 6.0,
+    "bytes": 8091,
+    "video": {
+     "codec_name": "h264",
+     "profile": "High 4:4:4 Predictive",
+     "width": 320,
+     "height": 180,
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "50/1",
+     "avg_frame_rate": "100/3",
+     "color_transfer": null,
+     "color_primaries": null,
+     "color_space": null,
+     "color_range": null,
+     "bits_per_raw_sample": "8",
+     "rotation": 0,
+     "hdr_transfer": false
+    },
+    "audio": null
+   },
+   "method": "ffprobe",
+   "uncertainty": null
+  },
+  {
+   "id": "E0002",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.12,
+   "t_end": 0.16,
+   "frames": [
+    3,
+    4
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0003",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.28,
+   "t_end": 0.32,
+   "frames": [
+    7,
+    8
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0004",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.4,
+   "t_end": 0.44,
+   "frames": [
+    10,
+    11
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0005",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.56,
+   "t_end": 0.6,
+   "frames": [
+    14,
+    15
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0006",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.68,
+   "t_end": 0.72,
+   "frames": [
+    17,
+    18
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0007",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.8,
+   "t_end": 0.84,
+   "frames": [
+    20,
+    21
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0008",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.96,
+   "t_end": 1.0,
+   "frames": [
+    24,
+    25
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0009",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.08,
+   "t_end": 1.12,
+   "frames": [
+    27,
+    28
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0010",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.24,
+   "t_end": 1.28,
+   "frames": [
+    31,
+    32
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0011",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.36,
+   "t_end": 1.4,
+   "frames": [
+    34,
+    35
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0012",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.52,
+   "t_end": 1.56,
+   "frames": [
+    38,
+    39
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0013",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.64,
+   "t_end": 1.68,
+   "frames": [
+    41,
+    42
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0014",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.76,
+   "t_end": 1.8,
+   "frames": [
+    44,
+    45
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0015",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.92,
+   "t_end": 1.96,
+   "frames": [
+    48,
+    49
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0016",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.96,
+   "t_end": 2.0,
+   "frames": [
+    49,
+    50
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0017",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.12,
+   "t_end": 2.16,
+   "frames": [
+    53,
+    54
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0018",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.26,
+   "t_end": 2.3,
+   "frames": [
+    57,
+    58
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0019",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.4,
+   "t_end": 2.44,
+   "frames": [
+    60,
+    61
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0020",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.56,
+   "t_end": 2.6,
+   "frames": [
+    64,
+    65
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0021",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.68,
+   "t_end": 2.72,
+   "frames": [
+    67,
+    68
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0022",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.8,
+   "t_end": 2.84,
+   "frames": [
+    70,
+    71
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0023",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.96,
+   "t_end": 3.0,
+   "frames": [
+    74,
+    75
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0024",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.08,
+   "t_end": 3.12,
+   "frames": [
+    77,
+    78
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0025",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.24,
+   "t_end": 3.28,
+   "frames": [
+    81,
+    82
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0026",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.36,
+   "t_end": 3.4,
+   "frames": [
+    84,
+    85
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0027",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.52,
+   "t_end": 3.56,
+   "frames": [
+    88,
+    89
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0028",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.64,
+   "t_end": 3.68,
+   "frames": [
+    91,
+    92
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0029",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.74,
+   "t_end": 3.8,
+   "frames": [
+    94,
+    95
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0030",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.92,
+   "t_end": 3.96,
+   "frames": [
+    98,
+    99
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0031",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.96,
+   "t_end": 4.0,
+   "frames": [
+    99,
+    100
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0032",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.041,
+   "t_end": 4.08,
+   "frames": [
+    103,
+    104
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0033",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.121,
+   "t_end": 4.16,
+   "frames": [
+    107,
+    108
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0034",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.2,
+   "t_end": 4.201,
+   "frames": [
+    110,
+    111
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0035",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.28,
+   "t_end": 4.3,
+   "frames": [
+    114,
+    115
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0036",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.34,
+   "t_end": 4.36,
+   "frames": [
+    117,
+    118
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0037",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.4,
+   "t_end": 4.42,
+   "frames": [
+    120,
+    121
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0038",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.48,
+   "t_end": 4.5,
+   "frames": [
+    124,
+    125
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0039",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.54,
+   "t_end": 4.56,
+   "frames": [
+    127,
+    128
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0040",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.62,
+   "t_end": 4.621,
+   "frames": [
+    131,
+    132
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0041",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.661,
+   "t_end": 4.7,
+   "frames": [
+    134,
+    135
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0042",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.741,
+   "t_end": 4.78,
+   "frames": [
+    138,
+    139
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0043",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.82,
+   "t_end": 4.84,
+   "frames": [
+    141,
+    142
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0044",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.88,
+   "t_end": 4.9,
+   "frames": [
+    144,
+    145
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0045",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.96,
+   "t_end": 4.98,
+   "frames": [
+    148,
+    149
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0046",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.98,
+   "t_end": 5.0,
+   "frames": [
+    149,
+    150
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0047",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.06,
+   "t_end": 5.08,
+   "frames": [
+    153,
+    154
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0048",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.14,
+   "t_end": 5.16,
+   "frames": [
+    157,
+    158
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0049",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.2,
+   "t_end": 5.22,
+   "frames": [
+    160,
+    161
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0050",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.28,
+   "t_end": 5.3,
+   "frames": [
+    164,
+    165
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0051",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.34,
+   "t_end": 5.36,
+   "frames": [
+    167,
+    168
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0052",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.4,
+   "t_end": 5.42,
+   "frames": [
+    170,
+    171
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0053",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.48,
+   "t_end": 5.5,
+   "frames": [
+    174,
+    175
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0054",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.54,
+   "t_end": 5.56,
+   "frames": [
+    177,
+    178
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0055",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.62,
+   "t_end": 5.64,
+   "frames": [
+    181,
+    182
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0056",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.68,
+   "t_end": 5.7,
+   "frames": [
+    184,
+    185
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0057",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.76,
+   "t_end": 5.78,
+   "frames": [
+    188,
+    189
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0058",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.82,
+   "t_end": 5.84,
+   "frames": [
+    191,
+    192
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0059",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.88,
+   "t_end": 5.9,
+   "frames": [
+    194,
+    195
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0060",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.96,
+   "t_end": 5.98,
+   "frames": [
+    198,
+    199
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0061",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.0,
+   "t_end": 0.16,
+   "frames": [
+    0,
+    3
+   ],
+   "value": {
+    "id": "shot01",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     5.75,
+     5.75,
+     5.75
+    ],
+    "mean_luma": 5.75,
+    "frame_luma_min": 0.0,
+    "frame_luma_max": 12.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0062",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.16,
+   "t_end": 0.32,
+   "frames": [
+    4,
+    7
+   ],
+   "value": {
+    "id": "shot02",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     24.0,
+     24.0,
+     24.0
+    ],
+    "mean_luma": 24.0,
+    "frame_luma_min": 17.0,
+    "frame_luma_max": 31.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0063",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.32,
+   "t_end": 0.44,
+   "frames": [
+    8,
+    10
+   ],
+   "value": {
+    "id": "shot03",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "mean_luma": 40.0,
+    "frame_luma_min": 35.0,
+    "frame_luma_max": 45.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0064",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.44,
+   "t_end": 0.6,
+   "frames": [
+    11,
+    14
+   ],
+   "value": {
+    "id": "shot04",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     56.25,
+     56.25,
+     56.25
+    ],
+    "mean_luma": 56.25,
+    "frame_luma_min": 49.0,
+    "frame_luma_max": 63.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0065",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.6,
+   "t_end": 0.72,
+   "frames": [
+    15,
+    17
+   ],
+   "value": {
+    "id": "shot05",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     72.67,
+     72.67,
+     72.67
+    ],
+    "mean_luma": 72.67,
+    "frame_luma_min": 68.0,
+    "frame_luma_max": 77.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0066",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.72,
+   "t_end": 0.84,
+   "frames": [
+    18,
+    20
+   ],
+   "value": {
+    "id": "shot06",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     86.67,
+     86.67,
+     86.67
+    ],
+    "mean_luma": 86.67,
+    "frame_luma_min": 82.0,
+    "frame_luma_max": 91.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0067",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.84,
+   "t_end": 1.0,
+   "frames": [
+    21,
+    24
+   ],
+   "value": {
+    "id": "shot07",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     103.0,
+     103.0,
+     103.0
+    ],
+    "mean_luma": 103.0,
+    "frame_luma_min": 96.0,
+    "frame_luma_max": 110.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0068",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.0,
+   "t_end": 1.12,
+   "frames": [
+    25,
+    27
+   ],
+   "value": {
+    "id": "shot08",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     119.33,
+     119.33,
+     119.33
+    ],
+    "mean_luma": 119.33,
+    "frame_luma_min": 115.0,
+    "frame_luma_max": 124.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0069",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.12,
+   "t_end": 1.28,
+   "frames": [
+    28,
+    31
+   ],
+   "value": {
+    "id": "shot09",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     135.75,
+     135.75,
+     135.75
+    ],
+    "mean_luma": 135.75,
+    "frame_luma_min": 129.0,
+    "frame_luma_max": 143.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0070",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.28,
+   "t_end": 1.4,
+   "frames": [
+    32,
+    34
+   ],
+   "value": {
+    "id": "shot10",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     152.0,
+     152.0,
+     152.0
+    ],
+    "mean_luma": 152.0,
+    "frame_luma_min": 147.0,
+    "frame_luma_max": 157.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0071",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.4,
+   "t_end": 1.56,
+   "frames": [
+    35,
+    38
+   ],
+   "value": {
+    "id": "shot11",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     168.25,
+     168.25,
+     168.25
+    ],
+    "mean_luma": 168.25,
+    "frame_luma_min": 161.0,
+    "frame_luma_max": 175.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0072",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.56,
+   "t_end": 1.68,
+   "frames": [
+    39,
+    41
+   ],
+   "value": {
+    "id": "shot12",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     184.67,
+     184.67,
+     184.67
+    ],
+    "mean_luma": 184.67,
+    "frame_luma_min": 180.0,
+    "frame_luma_max": 189.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0073",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.68,
+   "t_end": 1.8,
+   "frames": [
+    42,
+    44
+   ],
+   "value": {
+    "id": "shot13",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     198.33,
+     198.33,
+     198.33
+    ],
+    "mean_luma": 198.33,
+    "frame_luma_min": 194.0,
+    "frame_luma_max": 203.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0074",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.8,
+   "t_end": 1.96,
+   "frames": [
+    45,
+    48
+   ],
+   "value": {
+    "id": "shot14",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     214.75,
+     214.75,
+     214.75
+    ],
+    "mean_luma": 214.75,
+    "frame_luma_min": 208.0,
+    "frame_luma_max": 222.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0075",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.96,
+   "t_end": 2.0,
+   "frames": [
+    49,
+    49
+   ],
+   "value": {
+    "id": "shot15",
+    "duration_s": 0.04,
+    "mean_rgb": [
+     226.0,
+     226.0,
+     226.0
+    ],
+    "mean_luma": 226.0,
+    "frame_luma_min": 226.0,
+    "frame_luma_max": 226.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0076",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.0,
+   "t_end": 2.16,
+   "frames": [
+    50,
+    53
+   ],
+   "value": {
+    "id": "shot16",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     5.75,
+     5.75,
+     5.75
+    ],
+    "mean_luma": 5.75,
+    "frame_luma_min": 0.0,
+    "frame_luma_max": 12.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0077",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.16,
+   "t_end": 2.3,
+   "frames": [
+    54,
+    57
+   ],
+   "value": {
+    "id": "shot17",
+    "duration_s": 0.14,
+    "mean_rgb": [
+     24.0,
+     24.0,
+     24.0
+    ],
+    "mean_luma": 24.0,
+    "frame_luma_min": 17.0,
+    "frame_luma_max": 31.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0078",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.3,
+   "t_end": 2.44,
+   "frames": [
+    58,
+    60
+   ],
+   "value": {
+    "id": "shot18",
+    "duration_s": 0.14,
+    "mean_rgb": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "mean_luma": 40.0,
+    "frame_luma_min": 35.0,
+    "frame_luma_max": 45.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0079",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.44,
+   "t_end": 2.6,
+   "frames": [
+    61,
+    64
+   ],
+   "value": {
+    "id": "shot19",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     56.25,
+     56.25,
+     56.25
+    ],
+    "mean_luma": 56.25,
+    "frame_luma_min": 49.0,
+    "frame_luma_max": 63.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0080",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.6,
+   "t_end": 2.72,
+   "frames": [
+    65,
+    67
+   ],
+   "value": {
+    "id": "shot20",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     72.67,
+     72.67,
+     72.67
+    ],
+    "mean_luma": 72.67,
+    "frame_luma_min": 68.0,
+    "frame_luma_max": 77.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0081",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.72,
+   "t_end": 2.84,
+   "frames": [
+    68,
+    70
+   ],
+   "value": {
+    "id": "shot21",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     86.67,
+     86.67,
+     86.67
+    ],
+    "mean_luma": 86.67,
+    "frame_luma_min": 82.0,
+    "frame_luma_max": 91.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0082",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.84,
+   "t_end": 3.0,
+   "frames": [
+    71,
+    74
+   ],
+   "value": {
+    "id": "shot22",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     103.0,
+     103.0,
+     103.0
+    ],
+    "mean_luma": 103.0,
+    "frame_luma_min": 96.0,
+    "frame_luma_max": 110.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0083",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.0,
+   "t_end": 3.12,
+   "frames": [
+    75,
+    77
+   ],
+   "value": {
+    "id": "shot23",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     119.33,
+     119.33,
+     119.33
+    ],
+    "mean_luma": 119.33,
+    "frame_luma_min": 115.0,
+    "frame_luma_max": 124.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0084",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.12,
+   "t_end": 3.28,
+   "frames": [
+    78,
+    81
+   ],
+   "value": {
+    "id": "shot24",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     135.75,
+     135.75,
+     135.75
+    ],
+    "mean_luma": 135.75,
+    "frame_luma_min": 129.0,
+    "frame_luma_max": 143.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0085",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.28,
+   "t_end": 3.4,
+   "frames": [
+    82,
+    84
+   ],
+   "value": {
+    "id": "shot25",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     152.0,
+     152.0,
+     152.0
+    ],
+    "mean_luma": 152.0,
+    "frame_luma_min": 147.0,
+    "frame_luma_max": 157.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0086",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.4,
+   "t_end": 3.56,
+   "frames": [
+    85,
+    88
+   ],
+   "value": {
+    "id": "shot26",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     168.25,
+     168.25,
+     168.25
+    ],
+    "mean_luma": 168.25,
+    "frame_luma_min": 161.0,
+    "frame_luma_max": 175.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0087",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.56,
+   "t_end": 3.68,
+   "frames": [
+    89,
+    91
+   ],
+   "value": {
+    "id": "shot27",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     184.67,
+     184.67,
+     184.67
+    ],
+    "mean_luma": 184.67,
+    "frame_luma_min": 180.0,
+    "frame_luma_max": 189.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0088",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.68,
+   "t_end": 3.8,
+   "frames": [
+    92,
+    94
+   ],
+   "value": {
+    "id": "shot28",
+    "duration_s": 0.12,
+    "mean_rgb": [
+     198.33,
+     198.33,
+     198.33
+    ],
+    "mean_luma": 198.33,
+    "frame_luma_min": 194.0,
+    "frame_luma_max": 203.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0089",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.8,
+   "t_end": 3.96,
+   "frames": [
+    95,
+    98
+   ],
+   "value": {
+    "id": "shot29",
+    "duration_s": 0.16,
+    "mean_rgb": [
+     214.75,
+     214.75,
+     214.75
+    ],
+    "mean_luma": 214.75,
+    "frame_luma_min": 208.0,
+    "frame_luma_max": 222.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0090",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.96,
+   "t_end": 4.0,
+   "frames": [
+    99,
+    99
+   ],
+   "value": {
+    "id": "shot30",
+    "duration_s": 0.04,
+    "mean_rgb": [
+     226.0,
+     226.0,
+     226.0
+    ],
+    "mean_luma": 226.0,
+    "frame_luma_min": 226.0,
+    "frame_luma_max": 226.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0091",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.0,
+   "t_end": 4.08,
+   "frames": [
+    100,
+    103
+   ],
+   "value": {
+    "id": "shot31",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     5.75,
+     5.75,
+     5.75
+    ],
+    "mean_luma": 5.75,
+    "frame_luma_min": 0.0,
+    "frame_luma_max": 12.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0092",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.08,
+   "t_end": 4.16,
+   "frames": [
+    104,
+    107
+   ],
+   "value": {
+    "id": "shot32",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     24.0,
+     24.0,
+     24.0
+    ],
+    "mean_luma": 24.0,
+    "frame_luma_min": 17.0,
+    "frame_luma_max": 31.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0093",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.16,
+   "t_end": 4.201,
+   "frames": [
+    108,
+    110
+   ],
+   "value": {
+    "id": "shot33",
+    "duration_s": 0.041,
+    "mean_rgb": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "mean_luma": 40.0,
+    "frame_luma_min": 35.0,
+    "frame_luma_max": 45.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0094",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.201,
+   "t_end": 4.3,
+   "frames": [
+    111,
+    114
+   ],
+   "value": {
+    "id": "shot34",
+    "duration_s": 0.099,
+    "mean_rgb": [
+     56.25,
+     56.25,
+     56.25
+    ],
+    "mean_luma": 56.25,
+    "frame_luma_min": 49.0,
+    "frame_luma_max": 63.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0095",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.3,
+   "t_end": 4.36,
+   "frames": [
+    115,
+    117
+   ],
+   "value": {
+    "id": "shot35",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     72.67,
+     72.67,
+     72.67
+    ],
+    "mean_luma": 72.67,
+    "frame_luma_min": 68.0,
+    "frame_luma_max": 77.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0096",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.36,
+   "t_end": 4.42,
+   "frames": [
+    118,
+    120
+   ],
+   "value": {
+    "id": "shot36",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     86.67,
+     86.67,
+     86.67
+    ],
+    "mean_luma": 86.67,
+    "frame_luma_min": 82.0,
+    "frame_luma_max": 91.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0097",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.42,
+   "t_end": 4.5,
+   "frames": [
+    121,
+    124
+   ],
+   "value": {
+    "id": "shot37",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     103.0,
+     103.0,
+     103.0
+    ],
+    "mean_luma": 103.0,
+    "frame_luma_min": 96.0,
+    "frame_luma_max": 110.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0098",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.5,
+   "t_end": 4.56,
+   "frames": [
+    125,
+    127
+   ],
+   "value": {
+    "id": "shot38",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     119.33,
+     119.33,
+     119.33
+    ],
+    "mean_luma": 119.33,
+    "frame_luma_min": 115.0,
+    "frame_luma_max": 124.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0099",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.56,
+   "t_end": 4.621,
+   "frames": [
+    128,
+    131
+   ],
+   "value": {
+    "id": "shot39",
+    "duration_s": 0.061,
+    "mean_rgb": [
+     135.75,
+     135.75,
+     135.75
+    ],
+    "mean_luma": 135.75,
+    "frame_luma_min": 129.0,
+    "frame_luma_max": 143.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0100",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.621,
+   "t_end": 4.7,
+   "frames": [
+    132,
+    134
+   ],
+   "value": {
+    "id": "shot40",
+    "duration_s": 0.079,
+    "mean_rgb": [
+     152.0,
+     152.0,
+     152.0
+    ],
+    "mean_luma": 152.0,
+    "frame_luma_min": 147.0,
+    "frame_luma_max": 157.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0101",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.7,
+   "t_end": 4.78,
+   "frames": [
+    135,
+    138
+   ],
+   "value": {
+    "id": "shot41",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     168.25,
+     168.25,
+     168.25
+    ],
+    "mean_luma": 168.25,
+    "frame_luma_min": 161.0,
+    "frame_luma_max": 175.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0102",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.78,
+   "t_end": 4.84,
+   "frames": [
+    139,
+    141
+   ],
+   "value": {
+    "id": "shot42",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     184.67,
+     184.67,
+     184.67
+    ],
+    "mean_luma": 184.67,
+    "frame_luma_min": 180.0,
+    "frame_luma_max": 189.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0103",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.84,
+   "t_end": 4.9,
+   "frames": [
+    142,
+    144
+   ],
+   "value": {
+    "id": "shot43",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     198.33,
+     198.33,
+     198.33
+    ],
+    "mean_luma": 198.33,
+    "frame_luma_min": 194.0,
+    "frame_luma_max": 203.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0104",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.9,
+   "t_end": 4.98,
+   "frames": [
+    145,
+    148
+   ],
+   "value": {
+    "id": "shot44",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     214.75,
+     214.75,
+     214.75
+    ],
+    "mean_luma": 214.75,
+    "frame_luma_min": 208.0,
+    "frame_luma_max": 222.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0105",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.98,
+   "t_end": 5.0,
+   "frames": [
+    149,
+    149
+   ],
+   "value": {
+    "id": "shot45",
+    "duration_s": 0.02,
+    "mean_rgb": [
+     226.0,
+     226.0,
+     226.0
+    ],
+    "mean_luma": 226.0,
+    "frame_luma_min": 226.0,
+    "frame_luma_max": 226.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0106",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.0,
+   "t_end": 5.08,
+   "frames": [
+    150,
+    153
+   ],
+   "value": {
+    "id": "shot46",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     5.75,
+     5.75,
+     5.75
+    ],
+    "mean_luma": 5.75,
+    "frame_luma_min": 0.0,
+    "frame_luma_max": 12.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0107",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.08,
+   "t_end": 5.16,
+   "frames": [
+    154,
+    157
+   ],
+   "value": {
+    "id": "shot47",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     24.0,
+     24.0,
+     24.0
+    ],
+    "mean_luma": 24.0,
+    "frame_luma_min": 17.0,
+    "frame_luma_max": 31.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0108",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.16,
+   "t_end": 5.22,
+   "frames": [
+    158,
+    160
+   ],
+   "value": {
+    "id": "shot48",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "mean_luma": 40.0,
+    "frame_luma_min": 35.0,
+    "frame_luma_max": 45.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0109",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.22,
+   "t_end": 5.3,
+   "frames": [
+    161,
+    164
+   ],
+   "value": {
+    "id": "shot49",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     56.25,
+     56.25,
+     56.25
+    ],
+    "mean_luma": 56.25,
+    "frame_luma_min": 49.0,
+    "frame_luma_max": 63.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0110",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.3,
+   "t_end": 5.36,
+   "frames": [
+    165,
+    167
+   ],
+   "value": {
+    "id": "shot50",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     72.67,
+     72.67,
+     72.67
+    ],
+    "mean_luma": 72.67,
+    "frame_luma_min": 68.0,
+    "frame_luma_max": 77.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0111",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.36,
+   "t_end": 5.42,
+   "frames": [
+    168,
+    170
+   ],
+   "value": {
+    "id": "shot51",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     86.67,
+     86.67,
+     86.67
+    ],
+    "mean_luma": 86.67,
+    "frame_luma_min": 82.0,
+    "frame_luma_max": 91.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0112",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.42,
+   "t_end": 5.5,
+   "frames": [
+    171,
+    174
+   ],
+   "value": {
+    "id": "shot52",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     103.0,
+     103.0,
+     103.0
+    ],
+    "mean_luma": 103.0,
+    "frame_luma_min": 96.0,
+    "frame_luma_max": 110.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0113",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.5,
+   "t_end": 5.56,
+   "frames": [
+    175,
+    177
+   ],
+   "value": {
+    "id": "shot53",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     119.33,
+     119.33,
+     119.33
+    ],
+    "mean_luma": 119.33,
+    "frame_luma_min": 115.0,
+    "frame_luma_max": 124.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0114",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.56,
+   "t_end": 5.64,
+   "frames": [
+    178,
+    181
+   ],
+   "value": {
+    "id": "shot54",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     135.75,
+     135.75,
+     135.75
+    ],
+    "mean_luma": 135.75,
+    "frame_luma_min": 129.0,
+    "frame_luma_max": 143.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0115",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.64,
+   "t_end": 5.7,
+   "frames": [
+    182,
+    184
+   ],
+   "value": {
+    "id": "shot55",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     152.0,
+     152.0,
+     152.0
+    ],
+    "mean_luma": 152.0,
+    "frame_luma_min": 147.0,
+    "frame_luma_max": 157.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0116",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.7,
+   "t_end": 5.78,
+   "frames": [
+    185,
+    188
+   ],
+   "value": {
+    "id": "shot56",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     168.25,
+     168.25,
+     168.25
+    ],
+    "mean_luma": 168.25,
+    "frame_luma_min": 161.0,
+    "frame_luma_max": 175.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0117",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.78,
+   "t_end": 5.84,
+   "frames": [
+    189,
+    191
+   ],
+   "value": {
+    "id": "shot57",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     184.67,
+     184.67,
+     184.67
+    ],
+    "mean_luma": 184.67,
+    "frame_luma_min": 180.0,
+    "frame_luma_max": 189.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0118",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.84,
+   "t_end": 5.9,
+   "frames": [
+    192,
+    194
+   ],
+   "value": {
+    "id": "shot58",
+    "duration_s": 0.06,
+    "mean_rgb": [
+     198.33,
+     198.33,
+     198.33
+    ],
+    "mean_luma": 198.33,
+    "frame_luma_min": 194.0,
+    "frame_luma_max": 203.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0119",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.9,
+   "t_end": 5.98,
+   "frames": [
+    195,
+    198
+   ],
+   "value": {
+    "id": "shot59",
+    "duration_s": 0.08,
+    "mean_rgb": [
+     214.75,
+     214.75,
+     214.75
+    ],
+    "mean_luma": 214.75,
+    "frame_luma_min": 208.0,
+    "frame_luma_max": 222.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0120",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.98,
+   "t_end": 6.0,
+   "frames": [
+    199,
+    199
+   ],
+   "value": {
+    "id": "shot60",
+    "duration_s": 0.02,
+    "mean_rgb": [
+     226.0,
+     226.0,
+     226.0
+    ],
+    "mean_luma": 226.0,
+    "frame_luma_min": 226.0,
+    "frame_luma_max": 226.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0121",
+   "kind": "measurement",
+   "type": "black_interval",
+   "t_start": 0.0,
+   "t_end": 0.12,
+   "frames": [
+    0,
+    3
+   ],
+   "value": {
+    "frames": 4
+   },
+   "method": "frame mean luma < 16",
+   "uncertainty": null
+  },
+  {
+   "id": "E0122",
+   "kind": "measurement",
+   "type": "black_interval",
+   "t_start": 2.0,
+   "t_end": 2.12,
+   "frames": [
+    50,
+    53
+   ],
+   "value": {
+    "frames": 4
+   },
+   "method": "frame mean luma < 16",
+   "uncertainty": null
+  },
+  {
+   "id": "E0123",
+   "kind": "measurement",
+   "type": "black_interval",
+   "t_start": 4.0,
+   "t_end": 4.041,
+   "frames": [
+    100,
+    103
+   ],
+   "value": {
+    "frames": 4
+   },
+   "method": "frame mean luma < 16",
+   "uncertainty": null
+  },
+  {
+   "id": "E0124",
+   "kind": "measurement",
+   "type": "black_interval",
+   "t_start": 5.0,
+   "t_end": 5.06,
+   "frames": [
+    150,
+    153
+   ],
+   "value": {
+    "frames": 4
+   },
+   "method": "frame mean luma < 16",
+   "uncertainty": null
+  },
+  {
+   "id": "E0125",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.08,
+   "t_end": 0.08,
+   "frames": [
+    2
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 2,
+    "pts": 0.08
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0126",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.12,
+   "t_end": 0.12,
+   "frames": [
+    3
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 3,
+    "pts": 0.12
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0127",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.16,
+   "t_end": 0.16,
+   "frames": [
+    4
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 4,
+    "pts": 0.16
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0128",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.24,
+   "t_end": 0.24,
+   "frames": [
+    6
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 6,
+    "pts": 0.24
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0129",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.28,
+   "t_end": 0.28,
+   "frames": [
+    7
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 7,
+    "pts": 0.28
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0130",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.32,
+   "t_end": 0.32,
+   "frames": [
+    8
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 8,
+    "pts": 0.32
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0131",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.36,
+   "t_end": 0.36,
+   "frames": [
+    9
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 9,
+    "pts": 0.36
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0132",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.4,
+   "t_end": 0.4,
+   "frames": [
+    10
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 10,
+    "pts": 0.4
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0133",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.44,
+   "t_end": 0.44,
+   "frames": [
+    11
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 11,
+    "pts": 0.44
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0134",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.52,
+   "t_end": 0.52,
+   "frames": [
+    13
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 13,
+    "pts": 0.52
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0135",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.56,
+   "t_end": 0.56,
+   "frames": [
+    14
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 14,
+    "pts": 0.56
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0136",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.6,
+   "t_end": 0.6,
+   "frames": [
+    15
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 15,
+    "pts": 0.6
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0137",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.64,
+   "t_end": 0.64,
+   "frames": [
+    16
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 16,
+    "pts": 0.64
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0138",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.68,
+   "t_end": 0.68,
+   "frames": [
+    17
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 17,
+    "pts": 0.68
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0139",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.72,
+   "t_end": 0.72,
+   "frames": [
+    18
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 18,
+    "pts": 0.72
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0140",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.76,
+   "t_end": 0.76,
+   "frames": [
+    19
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 19,
+    "pts": 0.76
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0141",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.8,
+   "t_end": 0.8,
+   "frames": [
+    20
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 20,
+    "pts": 0.8
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0142",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.84,
+   "t_end": 0.84,
+   "frames": [
+    21
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 21,
+    "pts": 0.84
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0143",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.92,
+   "t_end": 0.92,
+   "frames": [
+    23
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 23,
+    "pts": 0.92
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0144",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.96,
+   "t_end": 0.96,
+   "frames": [
+    24
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 24,
+    "pts": 0.96
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0145",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.0,
+   "t_end": 1.0,
+   "frames": [
+    25
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 25,
+    "pts": 1.0
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0146",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.04,
+   "t_end": 1.04,
+   "frames": [
+    26
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 26,
+    "pts": 1.04
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0147",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.08,
+   "t_end": 1.08,
+   "frames": [
+    27
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 27,
+    "pts": 1.08
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0148",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.12,
+   "t_end": 1.12,
+   "frames": [
+    28
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 28,
+    "pts": 1.12
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0149",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.2,
+   "t_end": 1.2,
+   "frames": [
+    30
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 30,
+    "pts": 1.2
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0150",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.24,
+   "t_end": 1.24,
+   "frames": [
+    31
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 31,
+    "pts": 1.24
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0151",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.28,
+   "t_end": 1.28,
+   "frames": [
+    32
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 32,
+    "pts": 1.28
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0152",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.32,
+   "t_end": 1.32,
+   "frames": [
+    33
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 33,
+    "pts": 1.32
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0153",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.36,
+   "t_end": 1.36,
+   "frames": [
+    34
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 34,
+    "pts": 1.36
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0154",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.4,
+   "t_end": 1.4,
+   "frames": [
+    35
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 35,
+    "pts": 1.4
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0155",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.48,
+   "t_end": 1.48,
+   "frames": [
+    37
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 37,
+    "pts": 1.48
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0156",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.52,
+   "t_end": 1.52,
+   "frames": [
+    38
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 38,
+    "pts": 1.52
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0157",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.56,
+   "t_end": 1.56,
+   "frames": [
+    39
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 39,
+    "pts": 1.56
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0158",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.6,
+   "t_end": 1.6,
+   "frames": [
+    40
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 40,
+    "pts": 1.6
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0159",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.64,
+   "t_end": 1.64,
+   "frames": [
+    41
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 41,
+    "pts": 1.64
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0160",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.68,
+   "t_end": 1.68,
+   "frames": [
+    42
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 42,
+    "pts": 1.68
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0161",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.72,
+   "t_end": 1.72,
+   "frames": [
+    43
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 43,
+    "pts": 1.72
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0162",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.76,
+   "t_end": 1.76,
+   "frames": [
+    44
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 44,
+    "pts": 1.76
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0163",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.8,
+   "t_end": 1.8,
+   "frames": [
+    45
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 45,
+    "pts": 1.8
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0164",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.86,
+   "t_end": 1.86,
+   "frames": [
+    47
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 47,
+    "pts": 1.86
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0165",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.92,
+   "t_end": 1.92,
+   "frames": [
+    48
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 48,
+    "pts": 1.92
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0166",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.96,
+   "t_end": 1.96,
+   "frames": [
+    49
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 49,
+    "pts": 1.96
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0167",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.0,
+   "t_end": 2.0,
+   "frames": [
+    50
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 50,
+    "pts": 2.0
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0168",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.08,
+   "t_end": 2.08,
+   "frames": [
+    52
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 52,
+    "pts": 2.08
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0169",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.12,
+   "t_end": 2.12,
+   "frames": [
+    53
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 53,
+    "pts": 2.12
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0170",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.16,
+   "t_end": 2.16,
+   "frames": [
+    54
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 54,
+    "pts": 2.16
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0171",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.24,
+   "t_end": 2.24,
+   "frames": [
+    56
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 56,
+    "pts": 2.24
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0172",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.26,
+   "t_end": 2.26,
+   "frames": [
+    57
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 57,
+    "pts": 2.26
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0173",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.3,
+   "t_end": 2.3,
+   "frames": [
+    58
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 58,
+    "pts": 2.3
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0174",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.34,
+   "t_end": 2.34,
+   "frames": [
+    59
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 59,
+    "pts": 2.34
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0175",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.4,
+   "t_end": 2.4,
+   "frames": [
+    60
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 60,
+    "pts": 2.4
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0176",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.44,
+   "t_end": 2.44,
+   "frames": [
+    61
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 61,
+    "pts": 2.44
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0177",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.52,
+   "t_end": 2.52,
+   "frames": [
+    63
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 63,
+    "pts": 2.52
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0178",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.56,
+   "t_end": 2.56,
+   "frames": [
+    64
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 64,
+    "pts": 2.56
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0179",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.6,
+   "t_end": 2.6,
+   "frames": [
+    65
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 65,
+    "pts": 2.6
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0180",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.64,
+   "t_end": 2.64,
+   "frames": [
+    66
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 66,
+    "pts": 2.64
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0181",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.68,
+   "t_end": 2.68,
+   "frames": [
+    67
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 67,
+    "pts": 2.68
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0182",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.72,
+   "t_end": 2.72,
+   "frames": [
+    68
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 68,
+    "pts": 2.72
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0183",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.76,
+   "t_end": 2.76,
+   "frames": [
+    69
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 69,
+    "pts": 2.76
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0184",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.8,
+   "t_end": 2.8,
+   "frames": [
+    70
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 70,
+    "pts": 2.8
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0185",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.84,
+   "t_end": 2.84,
+   "frames": [
+    71
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 71,
+    "pts": 2.84
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0186",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.92,
+   "t_end": 2.92,
+   "frames": [
+    73
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 73,
+    "pts": 2.92
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0187",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.96,
+   "t_end": 2.96,
+   "frames": [
+    74
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 74,
+    "pts": 2.96
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0188",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.0,
+   "t_end": 3.0,
+   "frames": [
+    75
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 75,
+    "pts": 3.0
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0189",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.04,
+   "t_end": 3.04,
+   "frames": [
+    76
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 76,
+    "pts": 3.04
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0190",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.08,
+   "t_end": 3.08,
+   "frames": [
+    77
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 77,
+    "pts": 3.08
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0191",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.12,
+   "t_end": 3.12,
+   "frames": [
+    78
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 78,
+    "pts": 3.12
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0192",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.2,
+   "t_end": 3.2,
+   "frames": [
+    80
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 80,
+    "pts": 3.2
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0193",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.24,
+   "t_end": 3.24,
+   "frames": [
+    81
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 81,
+    "pts": 3.24
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0194",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.28,
+   "t_end": 3.28,
+   "frames": [
+    82
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 82,
+    "pts": 3.28
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0195",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.32,
+   "t_end": 3.32,
+   "frames": [
+    83
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 83,
+    "pts": 3.32
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0196",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.36,
+   "t_end": 3.36,
+   "frames": [
+    84
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 84,
+    "pts": 3.36
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0197",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.4,
+   "t_end": 3.4,
+   "frames": [
+    85
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 85,
+    "pts": 3.4
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0198",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.48,
+   "t_end": 3.48,
+   "frames": [
+    87
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 87,
+    "pts": 3.48
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0199",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.52,
+   "t_end": 3.52,
+   "frames": [
+    88
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 88,
+    "pts": 3.52
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0200",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.56,
+   "t_end": 3.56,
+   "frames": [
+    89
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 89,
+    "pts": 3.56
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0201",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.6,
+   "t_end": 3.6,
+   "frames": [
+    90
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 90,
+    "pts": 3.6
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0202",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.64,
+   "t_end": 3.64,
+   "frames": [
+    91
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 91,
+    "pts": 3.64
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0203",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.68,
+   "t_end": 3.68,
+   "frames": [
+    92
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 92,
+    "pts": 3.68
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0204",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.72,
+   "t_end": 3.72,
+   "frames": [
+    93
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 93,
+    "pts": 3.72
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0205",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.74,
+   "t_end": 3.74,
+   "frames": [
+    94
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 94,
+    "pts": 3.74
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0206",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.8,
+   "t_end": 3.8,
+   "frames": [
+    95
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 95,
+    "pts": 3.8
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0207",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.88,
+   "t_end": 3.88,
+   "frames": [
+    97
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 97,
+    "pts": 3.88
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0208",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.92,
+   "t_end": 3.92,
+   "frames": [
+    98
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 98,
+    "pts": 3.92
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0209",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.96,
+   "t_end": 3.96,
+   "frames": [
+    99
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 99,
+    "pts": 3.96
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0210",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.0,
+   "t_end": 4.0,
+   "frames": [
+    100
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 100,
+    "pts": 4.0
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0211",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.04,
+   "t_end": 4.04,
+   "frames": [
+    102
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 102,
+    "pts": 4.04
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0212",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.12,
+   "t_end": 4.12,
+   "frames": [
+    106
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 106,
+    "pts": 4.12
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0213",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.161,
+   "t_end": 4.161,
+   "frames": [
+    109
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 109,
+    "pts": 4.161
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0214",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.241,
+   "t_end": 4.241,
+   "frames": [
+    113
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 113,
+    "pts": 4.241
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0215",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.32,
+   "t_end": 4.32,
+   "frames": [
+    116
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 116,
+    "pts": 4.32
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0216",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.38,
+   "t_end": 4.38,
+   "frames": [
+    119
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 119,
+    "pts": 4.38
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0217",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.46,
+   "t_end": 4.46,
+   "frames": [
+    123
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 123,
+    "pts": 4.46
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0218",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.501,
+   "t_end": 4.501,
+   "frames": [
+    126
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 126,
+    "pts": 4.501
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0219",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.581,
+   "t_end": 4.581,
+   "frames": [
+    130
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 130,
+    "pts": 4.581
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0220",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.66,
+   "t_end": 4.66,
+   "frames": [
+    133
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 133,
+    "pts": 4.66
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0221",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.74,
+   "t_end": 4.74,
+   "frames": [
+    137
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 137,
+    "pts": 4.74
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0222",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.8,
+   "t_end": 4.8,
+   "frames": [
+    140
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 140,
+    "pts": 4.8
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0223",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.86,
+   "t_end": 4.86,
+   "frames": [
+    143
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 143,
+    "pts": 4.86
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0224",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.921,
+   "t_end": 4.921,
+   "frames": [
+    147
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 147,
+    "pts": 4.921
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0225",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.98,
+   "t_end": 4.98,
+   "frames": [
+    149
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 149,
+    "pts": 4.98
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0226",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.04,
+   "t_end": 5.04,
+   "frames": [
+    152
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 152,
+    "pts": 5.04
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0227",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.12,
+   "t_end": 5.12,
+   "frames": [
+    156
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 156,
+    "pts": 5.12
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0228",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.18,
+   "t_end": 5.18,
+   "frames": [
+    159
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 159,
+    "pts": 5.18
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0229",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.26,
+   "t_end": 5.26,
+   "frames": [
+    163
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 163,
+    "pts": 5.26
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0230",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.32,
+   "t_end": 5.32,
+   "frames": [
+    166
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 166,
+    "pts": 5.32
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0231",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.38,
+   "t_end": 5.38,
+   "frames": [
+    169
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 169,
+    "pts": 5.38
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0232",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.46,
+   "t_end": 5.46,
+   "frames": [
+    173
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 173,
+    "pts": 5.46
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0233",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.52,
+   "t_end": 5.52,
+   "frames": [
+    176
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 176,
+    "pts": 5.52
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0234",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.6,
+   "t_end": 5.6,
+   "frames": [
+    180
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 180,
+    "pts": 5.6
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0235",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.66,
+   "t_end": 5.66,
+   "frames": [
+    183
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 183,
+    "pts": 5.66
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0236",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.74,
+   "t_end": 5.74,
+   "frames": [
+    187
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 187,
+    "pts": 5.74
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0237",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.8,
+   "t_end": 5.8,
+   "frames": [
+    190
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 190,
+    "pts": 5.8
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0238",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.86,
+   "t_end": 5.86,
+   "frames": [
+    193
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 193,
+    "pts": 5.86
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0239",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.921,
+   "t_end": 5.921,
+   "frames": [
+    197
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 197,
+    "pts": 5.921
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0240",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.98,
+   "t_end": 5.98,
+   "frames": [
+    199
+   ],
+   "value": {
+    "error": "not extracted",
+    "frame": 199,
+    "pts": 5.98
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0241",
+   "kind": "measurement",
+   "type": "audio_absent",
+   "t_start": 0,
+   "t_end": 6.0,
+   "frames": null,
+   "value": {
+    "audio_streams": 0
+   },
+   "method": "ffprobe",
+   "uncertainty": null
+  },
+  {
+   "id": "E0242",
+   "kind": "measurement",
+   "type": "pacing",
+   "t_start": 0,
+   "t_end": 6.0,
+   "frames": null,
+   "value": {
+    "shots": 60,
+    "cuts": 59,
+    "total_s": 6.0,
+    "mean_s": 0.1,
+    "median_s": 0.08,
+    "min_s": 0.02,
+    "max_s": 0.16,
+    "stdev_s": 0.04176202421658542,
+    "shots_per_min": 600.0,
+    "cuts_per_min": 590.0,
+    "length_histogram": {
+     "0-0.5s": 60,
+     "0.5-1s": 0,
+     "1-2s": 0,
+     "2-4s": 0,
+     "4-8s": 0,
+     ">=8s": 0
+    }
+   },
+   "method": "arithmetic over detected shot durations",
+   "uncertainty": "inherits every boundary error; gradual boundaries placed at transition midpoints"
+  }
+ ],
+ "resources": {
+  "wall_s": 0.108,
+  "peak_rss_self_mb": 32.5,
+  "peak_rss_largest_child_mb": 186.0,
+  "bytes_written": 130992
+ }
+}

@@ -1,0 +1,284 @@
+{
+ "kind": "model_inference",
+ "label": "NOT verified creative judgement; model output checked only for grounding",
+ "model": "qwen2.5-coder:7b",
+ "runtime": "Ollama (local, on-device; no data sent off the machine)",
+ "input": "SYNTHETIC evidence from t2_hard_25.mp4",
+ "limits": {
+  "timeout_s": 300,
+  "num_predict": 900,
+  "repeats_max": 3
+ },
+ "runs": [
+  {
+   "seed": 1,
+   "seconds": 29.0,
+   "eval_count": 328,
+   "prompt_eval_count": 2069,
+   "observations": [
+    {
+     "claim": "The video has a moderate editing rhythm with an average shot duration of 1.88 seconds.",
+     "evidence_ids": [
+      "E0047"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    },
+    {
+     "claim": "The pacing is consistent with a high number of shots per minute (31.915 shots per minute).",
+     "evidence_ids": [
+      "E0047"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    },
+    {
+     "claim": "There is a gradual transition between shots 1 and 2 lasting 15 frames.",
+     "evidence_ids": [
+      "E0008"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    },
+    {
+     "claim": "The first shot has a mean luma of 127.2, indicating a neutral to slightly bright color palette.",
+     "evidence_ids": [
+      "E0011"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    },
+    {
+     "claim": "The fourth shot has a mean luma of 0.8, indicating a very dark color palette.",
+     "evidence_ids": [
+      "E0014"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    },
+    {
+     "claim": "There is a transient flash at 5.2 seconds with a brightness range from 130 to 132.",
+     "evidence_ids": [
+      "E0010"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    }
+   ],
+   "grounded": 6,
+   "total": 6,
+   "strict": [
+    {
+     "claim": "The video has a moderate editing rhythm with an average shot duration of 1.88 seconds.",
+     "cited": {
+      "E0047": "pacing"
+     },
+     "unsupported_numbers": [],
+     "grounded_strict": true
+    },
+    {
+     "claim": "The pacing is consistent with a high number of shots per minute (31.915 shots per minute).",
+     "cited": {
+      "E0047": "pacing"
+     },
+     "unsupported_numbers": [],
+     "grounded_strict": true
+    },
+    {
+     "claim": "There is a gradual transition between shots 1 and 2 lasting 15 frames.",
+     "cited": {
+      "E0008": "gradual_transition"
+     },
+     "unsupported_numbers": [
+      1.0,
+      2.0
+     ],
+     "grounded_strict": false
+    },
+    {
+     "claim": "The first shot has a mean luma of 127.2, indicating a neutral to slightly bright color palette.",
+     "cited": {
+      "E0011": "shot"
+     },
+     "unsupported_numbers": [],
+     "grounded_strict": true
+    },
+    {
+     "claim": "The fourth shot has a mean luma of 0.8, indicating a very dark color palette.",
+     "cited": {
+      "E0014": "shot"
+     },
+     "unsupported_numbers": [],
+     "grounded_strict": true
+    },
+    {
+     "claim": "There is a transient flash at 5.2 seconds with a brightness range from 130 to 132.",
+     "cited": {
+      "E0010": "transient_flash"
+     },
+     "unsupported_numbers": [],
+     "grounded_strict": true
+    }
+   ]
+  },
+  {
+   "seed": 2,
+   "seconds": 26.8,
+   "eval_count": 328,
+   "prompt_eval_count": 2069,
+   "observations": [
+    {
+     "claim": "The video has a moderate editing rhythm with an average shot duration of 1.88 seconds.",
+     "evidence_ids": [
+      "E0047"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    },
+    {
+     "claim": "The pacing is consistent with a high number of shots per minute (31.915 shots per minute).",
+     "evidence_ids": [
+      "E0047"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    },
+    {
+     "claim": "There is a gradual transition between shots 1 and 2 lasting 15 frames.",
+     "evidence_ids": [
+      "E0008"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    },
+    {
+     "claim": "The first shot has a mean luma of 127.2, indicating a neutral to slightly bright color palette.",
+     "evidence_ids": [
+      "E0011"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    },
+    {
+     "claim": "The fourth shot has a mean luma of 0.8, indicating a very dark color palette.",
+     "evidence_ids": [
+      "E0014"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    },
+    {
+     "claim": "There is a transient flash at 5.2 seconds with a brightness range from 130 to 132.",
+     "evidence_ids": [
+      "E0010"
+     ],
+     "unknown_ids": [],
+     "timestamps_ok": [
+      true
+     ],
+     "unsupported_numbers": [],
+     "grounded": true
+    }
+   ],
+   "grounded": 6,
+   "total": 6,
+   "strict": [
+    {
+     "claim": "The video has a moderate editing rhythm with an average shot duration of 1.88 seconds.",
+     "cited": {
+      "E0047": "pacing"
+     },
+     "unsupported_numbers": [],
+     "grounded_strict": true
+    },
+    {
+     "claim": "The pacing is consistent with a high number of shots per minute (31.915 shots per minute).",
+     "cited": {
+      "E0047": "pacing"
+     },
+     "unsupported_numbers": [],
+     "grounded_strict": true
+    },
+    {
+     "claim": "There is a gradual transition between shots 1 and 2 lasting 15 frames.",
+     "cited": {
+      "E0008": "gradual_transition"
+     },
+     "unsupported_numbers": [
+      1.0,
+      2.0
+     ],
+     "grounded_strict": false
+    },
+    {
+     "claim": "The first shot has a mean luma of 127.2, indicating a neutral to slightly bright color palette.",
+     "cited": {
+      "E0011": "shot"
+     },
+     "unsupported_numbers": [],
+     "grounded_strict": true
+    },
+    {
+     "claim": "The fourth shot has a mean luma of 0.8, indicating a very dark color palette.",
+     "cited": {
+      "E0014": "shot"
+     },
+     "unsupported_numbers": [],
+     "grounded_strict": true
+    },
+    {
+     "claim": "There is a transient flash at 5.2 seconds with a brightness range from 130 to 132.",
+     "cited": {
+      "E0010": "transient_flash"
+     },
+     "unsupported_numbers": [],
+     "grounded_strict": true
+    }
+   ]
+  }
+ ]
+}

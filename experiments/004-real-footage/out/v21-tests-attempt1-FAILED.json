@@ -1,0 +1,129 @@
+{
+ "results": [
+  {
+   "test": "C1_append_postcondition_prior_item_changed",
+   "pass": false,
+   "detail": "Traceback (most recent call last):\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 71, in run_test\n    fn(root)\n    ~~^^^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 87, in C1_append_postcondition_prior_item_changed\n    pid, rev = setup(ns)\n               ~~~~~^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 52, in setup\n    assert c == 200, r\n           ^^^^^^^^\nAssertionError: {'error': \"build_timeline failed after changing Resolve state ('Proj' object has no attribute 'GetCurrentTimeline'); reconciliation required\", 'uncertain': True}\n"
+  },
+  {
+   "test": "C2_append_returns_nothing",
+   "pass": false,
+   "detail": "Traceback (most recent call last):\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 71, in run_test\n    fn(root)\n    ~~^^^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 112, in C2_append_returns_nothing\n    pid, rev = setup(ns)\n               ~~~~~^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 52, in setup\n    assert c == 200, r\n           ^^^^^^^^\nAssertionError: {'error': \"build_timeline failed after changing Resolve state ('Proj' object has no attribute 'GetCurrentTimeline'); reconciliation required\", 'uncertain': True}\n"
+  },
+  {
+   "test": "C3_save_failure_is_error",
+   "pass": false,
+   "detail": "Traceback (most recent call last):\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 71, in run_test\n    fn(root)\n    ~~^^^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 127, in C3_save_failure_is_error\n    pid, rev = setup(ns)\n               ~~~~~^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 52, in setup\n    assert c == 200, r\n           ^^^^^^^^\nAssertionError: {'error': \"build_timeline failed after changing Resolve state ('Proj' object has no attribute 'GetCurrentTimeline'); reconciliation required\", 'uncertain': True}\n"
+  },
+  {
+   "test": "C4 bad 2nd asset -> 400 before any import",
+   "pass": true,
+   "detail": [
+    400,
+    {
+     "error": "media file not found inside media root: 'missing.mp4'",
+     "uncertain": false
+    },
+    0
+   ]
+  },
+  {
+   "test": "C4 nothing registered, id reusable, no flag",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C4 repeated asset_id in one request -> 409 before any import",
+   "pass": true,
+   "detail": {
+    "error": "asset_id already registered or repeated: a",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C5 2nd ImportMedia fails -> 500 uncertain",
+   "pass": true,
+   "detail": {
+    "error": "ImportMedia returned 0 items for b.mp4 after 1 of 2 assets were imported",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C5 first asset registered (truthful), flag set",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C6 409 raised after mutation -> reported 500 uncertain",
+   "pass": true,
+   "detail": {
+    "error": "build_timeline failed after changing Resolve state (simulated 409 after CreateEmptyTimeline); reconciliation required",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C6 journal id NOT deleted (old code deleted on 409)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C6 reuse of the id refused",
+   "pass": true,
+   "detail": {
+    "error": "reconciliation required before further automated changes: ['p_9a311422a6570a59']",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C7_reconcile_flow",
+   "pass": false,
+   "detail": "Traceback (most recent call last):\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 71, in run_test\n    fn(root)\n    ~~^^^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 202, in C7_reconcile_flow\n    pid, rev = setup(ns)\n               ~~~~~^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 52, in setup\n    assert c == 200, r\n           ^^^^^^^^\nAssertionError: {'error': \"build_timeline failed after changing Resolve state ('Proj' object has no attribute 'GetCurrentTimeline'); reconciliation required\", 'uncertain': True}\n"
+  },
+  {
+   "test": "C8_crash_recovery_flags_started_request",
+   "pass": false,
+   "detail": "Traceback (most recent call last):\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 71, in run_test\n    fn(root)\n    ~~^^^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 228, in C8_crash_recovery_flags_started_request\n    pid, rev = setup(ns)\n               ~~~~~^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 52, in setup\n    assert c == 200, r\n           ^^^^^^^^\nAssertionError: {'error': \"build_timeline failed after changing Resolve state ('Proj' object has no attribute 'GetCurrentTimeline'); reconciliation required\", 'uncertain': True}\n"
+  },
+  {
+   "test": "C9_create_project_save_failure_before_switch",
+   "pass": false,
+   "detail": "st recent call last):\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 71, in run_test\n    fn(root)\n    ~~^^^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 243, in C9_create_project_save_failure_before_switch\n    pid, rev = setup(ns)  # bridge project now open\n               ~~~~~^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 52, in setup\n    assert c == 200, r\n           ^^^^^^^^\nAssertionError: {'error': \"build_timeline failed after changing Resolve state ('Proj' object has no attribute 'GetCurrentTimeline'); reconciliation required\", 'uncertain': True}\n"
+  },
+  {
+   "test": "C10_render_binds_expectations",
+   "pass": false,
+   "detail": "raceback (most recent call last):\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 71, in run_test\n    fn(root)\n    ~~^^^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 260, in C10_render_binds_expectations\n    pid, rev = setup(ns, assets=(\"a\",))\n               ~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/004-real-footage/test_corrections.py\", line 52, in setup\n    assert c == 200, r\n           ^^^^^^^^\nAssertionError: {'error': \"build_timeline failed after changing Resolve state ('Proj' object has no attribute 'GetCurrentTimeline'); reconciliation required\", 'uncertain': True}\n"
+  },
+  {
+   "test": "C11 publish from journal-bound expectations succeeds",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "test": "C11 caller-supplied verify args rejected",
+   "pass": true,
+   "detail": "error: ValueError('usage: publish.py <render_request_id> <name> [-- fixture args]')"
+  },
+  {
+   "test": "C11 unknown render request refused",
+   "pass": true,
+   "detail": "no completed render request 'nope' in the bridge journal"
+  },
+  {
+   "test": "C12 bound frame count mismatch -> refused, nothing published",
+   "pass": true,
+   "detail": "verify_export failed"
+  },
+  {
+   "test": "C13 published bytes == verified bytes after staging tamper",
+   "pass": true,
+   "detail": [
+    null,
+    "24043895141683c980f08b825335a63ee2ca4d01eb78833459173164e6d05465",
+    "24043895141683c980f08b825335a63ee2ca4d01eb78833459173164e6d05465"
+   ]
+  }
+ ],
+ "passed": 13,
+ "total": 20
+}

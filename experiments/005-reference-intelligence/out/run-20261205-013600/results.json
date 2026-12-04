@@ -1,0 +1,1960 @@
+{
+ "run": "run-20261205-013600",
+ "params": {
+  "t_cut": 0.35,
+  "ratio": 3.0,
+  "window": 8,
+  "t_low": 0.06,
+  "flash_lookahead": 4,
+  "gradual_min": 4,
+  "gradual_max": 50,
+  "low_margin": 1.25,
+  "silence_dbfs": -50.0,
+  "silence_min_s": 0.3,
+  "black_luma": 16.0,
+  "max_extract": 120,
+  "merge_gap": 2
+ },
+ "media": "SYNTHETIC fixtures (make_fixtures.py)",
+ "R5a_pacing_unit_tests": [
+  {
+   "test": "4 shots",
+   "pass": true
+  },
+  {
+   "test": "histogram bins",
+   "pass": true
+  },
+  {
+   "test": "single shot",
+   "pass": true
+  },
+  {
+   "test": "bin edges",
+   "pass": true
+  }
+ ],
+ "fixtures": {
+  "t1_cuts_25": {
+   "fixture": "t1_cuts_25",
+   "synthetic": true,
+   "R1_source_unchanged": true,
+   "hard_cuts": {
+    "gt": 11,
+    "tp": 11,
+    "fn": [],
+    "fp": [],
+    "low_margin_detections": [
+     {
+      "frame": 469,
+      "score": 0.4052,
+      "local_median": 0.0118,
+      "margin": 1.158,
+      "low_margin": true
+     }
+    ]
+   },
+   "gradual": [],
+   "gradual_false": [],
+   "events": [],
+   "scdet_baseline": {
+    "tool": "ffmpeg scdet threshold=10 (default settings, not tuned)",
+    "tp": 9,
+    "fn": [
+     300,
+     399
+    ],
+    "fp": [
+     161
+    ]
+   },
+   "R5c_independent_durations_equal": true,
+   "R5b": {
+    "boundary_sets_identical": true,
+    "gt_pacing": {
+     "shots": 12,
+     "cuts": 11,
+     "total_s": 21.56,
+     "mean_s": 1.7966666666666666,
+     "median_s": 1.7000000000000002,
+     "min_s": 0.3200000000000003,
+     "max_s": 4.0,
+     "stdev_s": 1.055961910087459,
+     "shots_per_min": 33.39517625231911,
+     "cuts_per_min": 30.612244897959183,
+     "length_histogram": {
+      "0-0.5s": 2,
+      "0.5-1s": 1,
+      "1-2s": 4,
+      "2-4s": 4,
+      "4-8s": 1,
+      ">=8s": 0
+     }
+    },
+    "detected_pacing": {
+     "shots": 12,
+     "cuts": 11,
+     "total_s": 21.56,
+     "mean_s": 1.7966666666666666,
+     "median_s": 1.7000000000000002,
+     "min_s": 0.32,
+     "max_s": 4.0,
+     "stdev_s": 1.0559619100874593,
+     "shots_per_min": 33.39517625231911,
+     "cuts_per_min": 30.612244897959183,
+     "length_histogram": {
+      "0-0.5s": 2,
+      "0.5-1s": 1,
+      "1-2s": 4,
+      "2-4s": 4,
+      "4-8s": 1,
+      ">=8s": 0
+     }
+    },
+    "equal": true
+   },
+   "R11_colour": [
+    {
+     "gt_shot": "s2",
+     "gt_rgb": [
+      192,
+      48,
+      48
+     ],
+     "detected_shot": "shot02",
+     "measured_rgb": [
+      189.64,
+      46.6,
+      47.07
+     ],
+     "max_abs_diff": 2.3600000000000136,
+     "pass": true
+    },
+    {
+     "gt_shot": "s4",
+     "gt_rgb": [
+      48,
+      96,
+      192
+     ],
+     "detected_shot": "shot04",
+     "measured_rgb": [
+      47.02,
+      95.67,
+      190.31
+     ],
+     "max_abs_diff": 1.6899999999999977,
+     "pass": true
+    },
+    {
+     "gt_shot": "s7",
+     "gt_rgb": [
+      64,
+      160,
+      64
+     ],
+     "detected_shot": "shot07",
+     "measured_rgb": [
+      62.16,
+      158.68,
+      61.88
+     ],
+     "max_abs_diff": 2.1199999999999974,
+     "pass": true
+    },
+    {
+     "gt_shot": "s10",
+     "gt_rgb": [
+      160,
+      160,
+      160
+     ],
+     "detected_shot": "shot10",
+     "measured_rgb": [
+      158.11,
+      157.92,
+      158.18
+     ],
+     "max_abs_diff": 2.0800000000000125,
+     "pass": true
+    }
+   ],
+   "R11_audio": {
+    "present": true,
+    "segments": [
+     {
+      "gt": {
+       "start": 0,
+       "end": 6,
+       "amp": 0.5,
+       "rms_dbfs": -9.031
+      },
+      "measured_rms_dbfs": -9.032,
+      "pass": true
+     },
+     {
+      "gt": {
+       "start": 8,
+       "end": 21.56,
+       "amp": 0.25,
+       "rms_dbfs": -15.051
+      },
+      "measured_rms_dbfs": -15.053,
+      "pass": true
+     }
+    ],
+    "silence": [
+     {
+      "gt": [
+       6.0,
+       8.0
+      ],
+      "measured": [
+       [
+        6.0,
+        8.0
+       ]
+      ],
+      "pass": true
+     }
+    ],
+    "extra_silence": [],
+    "duration": {
+     "measured": 21.568,
+     "gt": 21.56,
+     "pass": true
+    },
+    "integrated_lufs_reported": -12.8
+   },
+   "R7_capabilities": true,
+   "R10_all_measurement": true,
+   "R8_resources": {
+    "wall_s": 4.616,
+    "peak_rss_self_mb": 29.9,
+    "peak_rss_largest_child_mb": 161.9,
+    "bytes_written": 29822490
+   },
+   "evidence_records": 61,
+   "warnings": [],
+   "R6_report": {
+    "html": true,
+    "pdf": true,
+    "html_bytes": 498295,
+    "inspected": "see README inspection notes"
+   }
+  },
+  "t2_hard_25": {
+   "fixture": "t2_hard_25",
+   "synthetic": true,
+   "R1_source_unchanged": true,
+   "hard_cuts": {
+    "gt": 5,
+    "tp": 5,
+    "fn": [],
+    "fp": [],
+    "low_margin_detections": []
+   },
+   "gradual": [
+    {
+     "gt": {
+      "type": "dissolve",
+      "start": 35,
+      "end": 59,
+      "into": "B"
+     },
+     "detected": {
+      "start": 37,
+      "end": 60,
+      "frames": 24,
+      "start_to_end_distance": 0.63,
+      "accumulated": 3.7624
+     },
+     "result": "detected"
+    },
+    {
+     "gt": {
+      "type": "fade_out",
+      "start": 153,
+      "end": 167,
+      "into": "K"
+     },
+     "detected": {
+      "start": 154,
+      "end": 168,
+      "frames": 15,
+      "start_to_end_distance": 0.6994,
+      "accumulated": 4.0215
+     },
+     "result": "detected"
+    },
+    {
+     "gt": {
+      "type": "fade_in",
+      "start": 178,
+      "end": 192,
+      "into": "D"
+     },
+     "detected": {
+      "start": 180,
+      "end": 193,
+      "frames": 14,
+      "start_to_end_distance": 0.9995,
+      "accumulated": 5.9375,
+      "merged_cuts": [
+       {
+        "frame": 180,
+        "score": 0.9338,
+        "local_median": 0.0299,
+        "margin": 2.668,
+        "low_margin": false
+       }
+      ]
+     },
+     "result": "detected"
+    }
+   ],
+   "gradual_false": [],
+   "events": [
+    {
+     "gt": {
+      "type": "flash",
+      "start": 130,
+      "end": 132,
+      "shot": "C"
+     },
+     "suppressed_as_flash": true,
+     "cut_reported_inside": []
+    }
+   ],
+   "scdet_baseline": {
+    "tool": "ffmpeg scdet threshold=10 (default settings, not tuned)",
+    "tp": 3,
+    "fn": [
+     228,
+     268
+    ],
+    "fp": [
+     130,
+     133
+    ]
+   },
+   "R5c_independent_durations_equal": true,
+   "R5b": {
+    "boundary_sets_identical": false,
+    "gt_pacing": {
+     "shots": 9,
+     "cuts": 8,
+     "total_s": 16.92,
+     "mean_s": 1.8800000000000001,
+     "median_s": 1.7199999999999998,
+     "min_s": 1.0,
+     "max_s": 3.0,
+     "stdev_s": 0.5587287157268523,
+     "shots_per_min": 31.914893617021278,
+     "cuts_per_min": 28.368794326241133,
+     "length_histogram": {
+      "0-0.5s": 0,
+      "0.5-1s": 0,
+      "1-2s": 7,
+      "2-4s": 2,
+      "4-8s": 0,
+      ">=8s": 0
+     }
+    },
+    "detected_pacing": {
+     "shots": 9,
+     "cuts": 8,
+     "total_s": 16.919999999999998,
+     "mean_s": 1.8800000000000001,
+     "median_s": 1.64,
+     "min_s": 1.04,
+     "max_s": 3.0,
+     "stdev_s": 0.5615850583640717,
+     "shots_per_min": 31.91489361702128,
+     "cuts_per_min": 28.36879432624114,
+     "length_histogram": {
+      "0-0.5s": 0,
+      "0.5-1s": 0,
+      "1-2s": 7,
+      "2-4s": 2,
+      "4-8s": 0,
+      ">=8s": 0
+     }
+    },
+    "equal": null
+   },
+   "R11_colour": [
+    {
+     "gt_shot": "K",
+     "gt_rgb": [
+      0,
+      0,
+      0
+     ],
+     "detected_shot": "shot04",
+     "measured_rgb": [
+      0.78,
+      0.79,
+      0.92
+     ],
+     "max_abs_diff": 0.92,
+     "pass": true
+    },
+    {
+     "gt_shot": "E1",
+     "gt_rgb": [
+      60,
+      60,
+      60
+     ],
+     "detected_shot": "shot06",
+     "measured_rgb": [
+      59.11,
+      58.92,
+      59.18
+     ],
+     "max_abs_diff": 1.0799999999999983,
+     "pass": true
+    },
+    {
+     "gt_shot": "E2",
+     "gt_rgb": [
+      75,
+      75,
+      75
+     ],
+     "detected_shot": "shot07",
+     "measured_rgb": [
+      73.11,
+      72.92,
+      73.18
+     ],
+     "max_abs_diff": 2.0799999999999983,
+     "pass": true
+    }
+   ],
+   "R11_audio": {
+    "present": false,
+    "expected_present": false,
+    "pass": true
+   },
+   "R7_capabilities": true,
+   "R10_all_measurement": true,
+   "R8_resources": {
+    "wall_s": 3.304,
+    "peak_rss_self_mb": 32.5,
+    "peak_rss_largest_child_mb": 186.0,
+    "bytes_written": 18242453
+   },
+   "evidence_records": 47,
+   "warnings": [],
+   "R6_report": {
+    "html": true,
+    "pdf": true,
+    "html_bytes": 336767,
+    "inspected": "see README inspection notes"
+   }
+  },
+  "t3_portrait_30": {
+   "fixture": "t3_portrait_30",
+   "synthetic": true,
+   "R1_source_unchanged": true,
+   "hard_cuts": {
+    "gt": 2,
+    "tp": 2,
+    "fn": [],
+    "fp": [],
+    "low_margin_detections": []
+   },
+   "gradual": [],
+   "gradual_false": [],
+   "events": [],
+   "scdet_baseline": {
+    "tool": "ffmpeg scdet threshold=10 (default settings, not tuned)",
+    "tp": 2,
+    "fn": [],
+    "fp": []
+   },
+   "R5c_independent_durations_equal": true,
+   "R5b": {
+    "boundary_sets_identical": true,
+    "gt_pacing": {
+     "shots": 3,
+     "cuts": 2,
+     "total_s": 4.5,
+     "mean_s": 1.5,
+     "median_s": 1.5,
+     "min_s": 1.0,
+     "max_s": 2.0,
+     "stdev_s": 0.408248290463863,
+     "shots_per_min": 40.0,
+     "cuts_per_min": 26.666666666666664,
+     "length_histogram": {
+      "0-0.5s": 0,
+      "0.5-1s": 0,
+      "1-2s": 2,
+      "2-4s": 1,
+      "4-8s": 0,
+      ">=8s": 0
+     }
+    },
+    "detected_pacing": {
+     "shots": 3,
+     "cuts": 2,
+     "total_s": 4.5,
+     "mean_s": 1.5,
+     "median_s": 1.5,
+     "min_s": 1.0,
+     "max_s": 2.0,
+     "stdev_s": 0.408248290463863,
+     "shots_per_min": 40.0,
+     "cuts_per_min": 26.666666666666664,
+     "length_histogram": {
+      "0-0.5s": 0,
+      "0.5-1s": 0,
+      "1-2s": 2,
+      "2-4s": 1,
+      "4-8s": 0,
+      ">=8s": 0
+     }
+    },
+    "equal": true
+   },
+   "R11_colour": [
+    {
+     "gt_shot": "p2",
+     "gt_rgb": [
+      208,
+      128,
+      32
+     ],
+     "detected_shot": "shot02",
+     "measured_rgb": [
+      206.82,
+      126.74,
+      30.71
+     ],
+     "max_abs_diff": 1.2899999999999991,
+     "pass": true
+    }
+   ],
+   "R11_audio": {
+    "present": false,
+    "expected_present": false,
+    "pass": true
+   },
+   "R7_capabilities": true,
+   "R10_all_measurement": true,
+   "R8_resources": {
+    "wall_s": 0.904,
+    "peak_rss_self_mb": 32.5,
+    "peak_rss_largest_child_mb": 186.0,
+    "bytes_written": 3588461
+   },
+   "evidence_records": 15,
+   "warnings": [],
+   "R6_report": {
+    "html": true,
+    "pdf": true,
+    "html_bytes": 122959,
+    "inspected": "see README inspection notes"
+   }
+  },
+  "t4_counter_2997": {
+   "fixture": "t4_counter_2997",
+   "synthetic": true,
+   "R1_source_unchanged": true,
+   "R2_counter": {
+    "frames_checked": 144,
+    "failures": [
+     {
+      "frame": 0,
+      "error": "missing"
+     },
+     {
+      "frame": 1,
+      "error": "missing"
+     },
+     {
+      "frame": 2,
+      "error": "missing"
+     },
+     {
+      "frame": 3,
+      "error": "missing"
+     },
+     {
+      "frame": 4,
+      "error": "missing"
+     },
+     {
+      "frame": 6,
+      "error": "missing"
+     },
+     {
+      "frame": 7,
+      "error": "missing"
+     },
+     {
+      "frame": 8,
+      "error": "missing"
+     },
+     {
+      "frame": 9,
+      "error": "missing"
+     },
+     {
+      "frame": 10,
+      "error": "missing"
+     },
+     {
+      "frame": 11,
+      "error": "missing"
+     },
+     {
+      "frame": 13,
+      "error": "missing"
+     },
+     {
+      "frame": 14,
+      "error": "missing"
+     },
+     {
+      "frame": 15,
+      "error": "missing"
+     },
+     {
+      "frame": 16,
+      "error": "missing"
+     },
+     {
+      "frame": 17,
+      "error": "missing"
+     },
+     {
+      "frame": 18,
+      "error": "missing"
+     },
+     {
+      "frame": 19,
+      "error": "missing"
+     },
+     {
+      "frame": 20,
+      "error": "missing"
+     },
+     {
+      "frame": 21,
+      "error": "missing"
+     },
+     {
+      "frame": 23,
+      "error": "missing"
+     },
+     {
+      "frame": 24,
+      "error": "missing"
+     },
+     {
+      "frame": 25,
+      "error": "missing"
+     },
+     {
+      "frame": 26,
+      "error": "missing"
+     },
+     {
+      "frame": 27,
+      "error": "missing"
+     },
+     {
+      "frame": 28,
+      "error": "missing"
+     },
+     {
+      "frame": 30,
+      "error": "missing"
+     },
+     {
+      "frame": 31,
+      "error": "missing"
+     },
+     {
+      "frame": 32,
+      "error": "missing"
+     },
+     {
+      "frame": 33,
+      "error": "missing"
+     },
+     {
+      "frame": 34,
+      "error": "missing"
+     },
+     {
+      "frame": 35,
+      "error": "missing"
+     },
+     {
+      "frame": 37,
+      "error": "missing"
+     },
+     {
+      "frame": 38,
+      "error": "missing"
+     },
+     {
+      "frame": 39,
+      "error": "missing"
+     },
+     {
+      "frame": 40,
+      "error": "missing"
+     },
+     {
+      "frame": 41,
+      "error": "missing"
+     },
+     {
+      "frame": 42,
+      "error": "missing"
+     },
+     {
+      "frame": 43,
+      "error": "missing"
+     },
+     {
+      "frame": 44,
+      "error": "missing"
+     },
+     {
+      "frame": 45,
+      "error": "missing"
+     },
+     {
+      "frame": 47,
+      "error": "missing"
+     },
+     {
+      "frame": 48,
+      "error": "missing"
+     },
+     {
+      "frame": 49,
+      "error": "missing"
+     },
+     {
+      "frame": 50,
+      "error": "missing"
+     },
+     {
+      "frame": 52,
+      "error": "missing"
+     },
+     {
+      "frame": 56,
+      "error": "missing"
+     },
+     {
+      "frame": 59,
+      "error": "missing"
+     },
+     {
+      "frame": 63,
+      "error": "missing"
+     },
+     {
+      "frame": 66,
+      "error": "missing"
+     },
+     {
+      "frame": 69,
+      "error": "missing"
+     },
+     {
+      "frame": 70,
+      "error": "missing"
+     },
+     {
+      "frame": 73,
+      "error": "missing"
+     },
+     {
+      "frame": 76,
+      "error": "missing"
+     },
+     {
+      "frame": 77,
+      "error": "missing"
+     },
+     {
+      "frame": 80,
+      "error": "missing"
+     },
+     {
+      "frame": 83,
+      "error": "missing"
+     },
+     {
+      "frame": 84,
+      "error": "missing"
+     },
+     {
+      "frame": 87,
+      "error": "missing"
+     },
+     {
+      "frame": 90,
+      "error": "missing"
+     },
+     {
+      "frame": 91,
+      "error": "missing"
+     },
+     {
+      "frame": 93,
+      "error": "missing"
+     },
+     {
+      "frame": 97,
+      "error": "missing"
+     },
+     {
+      "frame": 98,
+      "error": "missing"
+     },
+     {
+      "frame": 99,
+      "error": "missing"
+     },
+     {
+      "frame": 100,
+      "error": "missing"
+     },
+     {
+      "frame": 101,
+      "error": "missing"
+     },
+     {
+      "frame": 102,
+      "error": "missing"
+     },
+     {
+      "frame": 105,
+      "error": "missing"
+     },
+     {
+      "frame": 106,
+      "error": "missing"
+     },
+     {
+      "frame": 109,
+      "error": "missing"
+     },
+     {
+      "frame": 112,
+      "error": "missing"
+     },
+     {
+      "frame": 113,
+      "error": "missing"
+     },
+     {
+      "frame": 116,
+      "error": "missing"
+     },
+     {
+      "frame": 119,
+      "error": "missing"
+     },
+     {
+      "frame": 123,
+      "error": "missing"
+     },
+     {
+      "frame": 126,
+      "error": "missing"
+     },
+     {
+      "frame": 130,
+      "error": "missing"
+     },
+     {
+      "frame": 133,
+      "error": "missing"
+     },
+     {
+      "frame": 137,
+      "error": "missing"
+     },
+     {
+      "frame": 140,
+      "error": "missing"
+     },
+     {
+      "frame": 143,
+      "error": "missing"
+     },
+     {
+      "frame": 147,
+      "error": "missing"
+     },
+     {
+      "frame": 149,
+      "error": "missing"
+     },
+     {
+      "frame": 152,
+      "error": "missing"
+     },
+     {
+      "frame": 154,
+      "error": "missing"
+     },
+     {
+      "frame": 156,
+      "error": "missing"
+     },
+     {
+      "frame": 159,
+      "error": "missing"
+     },
+     {
+      "frame": 161,
+      "error": "missing"
+     },
+     {
+      "frame": 163,
+      "error": "missing"
+     },
+     {
+      "frame": 166,
+      "error": "missing"
+     },
+     {
+      "frame": 168,
+      "error": "missing"
+     },
+     {
+      "frame": 169,
+      "error": "missing"
+     },
+     {
+      "frame": 173,
+      "error": "missing"
+     },
+     {
+      "frame": 175,
+      "error": "missing"
+     },
+     {
+      "frame": 176,
+      "error": "missing"
+     },
+     {
+      "frame": 180,
+      "error": "missing"
+     },
+     {
+      "frame": 182,
+      "error": "missing"
+     },
+     {
+      "frame": 183,
+      "error": "missing"
+     },
+     {
+      "frame": 187,
+      "error": "missing"
+     },
+     {
+      "frame": 189,
+      "error": "missing"
+     },
+     {
+      "frame": 190,
+      "error": "missing"
+     },
+     {
+      "frame": 193,
+      "error": "missing"
+     },
+     {
+      "frame": 196,
+      "error": "missing"
+     },
+     {
+      "frame": 197,
+      "error": "missing"
+     },
+     {
+      "frame": 199,
+      "error": "missing"
+     },
+     {
+      "frame": 202,
+      "error": "missing"
+     },
+     {
+      "frame": 203,
+      "error": "missing"
+     },
+     {
+      "frame": 206,
+      "error": "missing"
+     },
+     {
+      "frame": 209,
+      "error": "missing"
+     },
+     {
+      "frame": 210,
+      "error": "missing"
+     },
+     {
+      "frame": 213,
+      "error": "missing"
+     },
+     {
+      "frame": 216,
+      "error": "missing"
+     },
+     {
+      "frame": 217,
+      "error": "missing"
+     },
+     {
+      "frame": 219,
+      "error": "missing"
+     },
+     {
+      "frame": 223,
+      "error": "missing"
+     },
+     {
+      "frame": 224,
+      "error": "missing"
+     },
+     {
+      "frame": 226,
+      "error": "missing"
+     },
+     {
+      "frame": 230,
+      "error": "missing"
+     },
+     {
+      "frame": 231,
+      "error": "missing"
+     },
+     {
+      "frame": 233,
+      "error": "missing"
+     },
+     {
+      "frame": 237,
+      "error": "missing"
+     },
+     {
+      "frame": 238,
+      "error": "missing"
+     },
+     {
+      "frame": 240,
+      "error": "missing"
+     },
+     {
+      "frame": 243,
+      "error": "missing"
+     },
+     {
+      "frame": 245,
+      "error": "missing"
+     },
+     {
+      "frame": 247,
+      "error": "missing"
+     },
+     {
+      "frame": 249,
+      "error": "missing"
+     },
+     {
+      "frame": 252,
+      "error": "missing"
+     },
+     {
+      "frame": 256,
+      "error": "missing"
+     },
+     {
+      "frame": 259,
+      "error": "missing"
+     },
+     {
+      "frame": 263,
+      "error": "missing"
+     },
+     {
+      "frame": 266,
+      "error": "missing"
+     },
+     {
+      "frame": 269,
+      "error": "missing"
+     },
+     {
+      "frame": 273,
+      "error": "missing"
+     },
+     {
+      "frame": 276,
+      "error": "missing"
+     },
+     {
+      "frame": 280,
+      "error": "missing"
+     },
+     {
+      "frame": 283,
+      "error": "missing"
+     },
+     {
+      "frame": 287,
+      "error": "missing"
+     },
+     {
+      "frame": 290,
+      "error": "missing"
+     },
+     {
+      "frame": 293,
+      "error": "missing"
+     },
+     {
+      "frame": 294,
+      "error": "missing"
+     },
+     {
+      "frame": 297,
+      "error": "missing"
+     },
+     {
+      "frame": 299,
+      "error": "missing"
+     }
+    ],
+    "sample": []
+   },
+   "frame_count_match": true,
+   "pts_all_match_truth": true,
+   "detected_cuts_on_counter": [
+    4,
+    8,
+    11,
+    15,
+    18,
+    21,
+    25,
+    28,
+    32,
+    35,
+    39,
+    42,
+    45,
+    49,
+    50,
+    54,
+    58,
+    61,
+    65,
+    68,
+    71,
+    75,
+    78,
+    82,
+    85,
+    89,
+    92,
+    95,
+    99,
+    100,
+    104,
+    108,
+    111,
+    115,
+    118,
+    121,
+    125,
+    128,
+    132,
+    135,
+    139,
+    142,
+    145,
+    149,
+    150,
+    154,
+    158,
+    161,
+    165,
+    168,
+    171,
+    175,
+    178,
+    182,
+    185,
+    189,
+    192,
+    195,
+    199,
+    200,
+    204,
+    208,
+    211,
+    215,
+    218,
+    221,
+    225,
+    228,
+    232,
+    235,
+    239,
+    242,
+    245,
+    249,
+    250,
+    254,
+    258,
+    261,
+    265,
+    268,
+    271,
+    275,
+    278,
+    282,
+    285,
+    289,
+    292,
+    295,
+    299
+   ],
+   "R7_capabilities": true,
+   "R10_all_measurement": true,
+   "R8_resources": {
+    "wall_s": 0.119,
+    "peak_rss_self_mb": 32.5,
+    "peak_rss_largest_child_mb": 186.0,
+    "bytes_written": 175583
+   },
+   "evidence_records": 306,
+   "warnings": [],
+   "R6_report": {
+    "html": true,
+    "pdf": true,
+    "html_bytes": 70916,
+    "inspected": "see README inspection notes"
+   }
+  },
+  "t5_counter_vfr": {
+   "fixture": "t5_counter_vfr",
+   "synthetic": true,
+   "R1_source_unchanged": true,
+   "R2_counter": {
+    "frames_checked": 128,
+    "failures": [
+     {
+      "frame": 0,
+      "error": "missing"
+     },
+     {
+      "frame": 1,
+      "error": "missing"
+     },
+     {
+      "frame": 2,
+      "error": "missing"
+     },
+     {
+      "frame": 3,
+      "error": "missing"
+     },
+     {
+      "frame": 4,
+      "error": "missing"
+     },
+     {
+      "frame": 6,
+      "error": "missing"
+     },
+     {
+      "frame": 7,
+      "error": "missing"
+     },
+     {
+      "frame": 8,
+      "error": "missing"
+     },
+     {
+      "frame": 9,
+      "error": "missing"
+     },
+     {
+      "frame": 10,
+      "error": "missing"
+     },
+     {
+      "frame": 11,
+      "error": "missing"
+     },
+     {
+      "frame": 13,
+      "error": "missing"
+     },
+     {
+      "frame": 14,
+      "error": "missing"
+     },
+     {
+      "frame": 15,
+      "error": "missing"
+     },
+     {
+      "frame": 16,
+      "error": "missing"
+     },
+     {
+      "frame": 17,
+      "error": "missing"
+     },
+     {
+      "frame": 18,
+      "error": "missing"
+     },
+     {
+      "frame": 19,
+      "error": "missing"
+     },
+     {
+      "frame": 20,
+      "error": "missing"
+     },
+     {
+      "frame": 21,
+      "error": "missing"
+     },
+     {
+      "frame": 23,
+      "error": "missing"
+     },
+     {
+      "frame": 24,
+      "error": "missing"
+     },
+     {
+      "frame": 25,
+      "error": "missing"
+     },
+     {
+      "frame": 26,
+      "error": "missing"
+     },
+     {
+      "frame": 27,
+      "error": "missing"
+     },
+     {
+      "frame": 28,
+      "error": "missing"
+     },
+     {
+      "frame": 30,
+      "error": "missing"
+     },
+     {
+      "frame": 31,
+      "error": "missing"
+     },
+     {
+      "frame": 32,
+      "error": "missing"
+     },
+     {
+      "frame": 33,
+      "error": "missing"
+     },
+     {
+      "frame": 34,
+      "error": "missing"
+     },
+     {
+      "frame": 35,
+      "error": "missing"
+     },
+     {
+      "frame": 37,
+      "error": "missing"
+     },
+     {
+      "frame": 38,
+      "error": "missing"
+     },
+     {
+      "frame": 39,
+      "error": "missing"
+     },
+     {
+      "frame": 40,
+      "error": "missing"
+     },
+     {
+      "frame": 41,
+      "error": "missing"
+     },
+     {
+      "frame": 42,
+      "error": "missing"
+     },
+     {
+      "frame": 43,
+      "error": "missing"
+     },
+     {
+      "frame": 44,
+      "error": "missing"
+     },
+     {
+      "frame": 45,
+      "error": "missing"
+     },
+     {
+      "frame": 47,
+      "error": "missing"
+     },
+     {
+      "frame": 48,
+      "error": "missing"
+     },
+     {
+      "frame": 49,
+      "error": "missing"
+     },
+     {
+      "frame": 50,
+      "error": "missing"
+     },
+     {
+      "frame": 52,
+      "error": "missing"
+     },
+     {
+      "frame": 53,
+      "error": "missing"
+     },
+     {
+      "frame": 54,
+      "error": "missing"
+     },
+     {
+      "frame": 56,
+      "error": "missing"
+     },
+     {
+      "frame": 57,
+      "error": "missing"
+     },
+     {
+      "frame": 58,
+      "error": "missing"
+     },
+     {
+      "frame": 59,
+      "error": "missing"
+     },
+     {
+      "frame": 60,
+      "error": "missing"
+     },
+     {
+      "frame": 61,
+      "error": "missing"
+     },
+     {
+      "frame": 63,
+      "error": "missing"
+     },
+     {
+      "frame": 64,
+      "error": "missing"
+     },
+     {
+      "frame": 65,
+      "error": "missing"
+     },
+     {
+      "frame": 66,
+      "error": "missing"
+     },
+     {
+      "frame": 67,
+      "error": "missing"
+     },
+     {
+      "frame": 68,
+      "error": "missing"
+     },
+     {
+      "frame": 69,
+      "error": "missing"
+     },
+     {
+      "frame": 70,
+      "error": "missing"
+     },
+     {
+      "frame": 71,
+      "error": "missing"
+     },
+     {
+      "frame": 73,
+      "error": "missing"
+     },
+     {
+      "frame": 74,
+      "error": "missing"
+     },
+     {
+      "frame": 75,
+      "error": "missing"
+     },
+     {
+      "frame": 76,
+      "error": "missing"
+     },
+     {
+      "frame": 77,
+      "error": "missing"
+     },
+     {
+      "frame": 78,
+      "error": "missing"
+     },
+     {
+      "frame": 80,
+      "error": "missing"
+     },
+     {
+      "frame": 81,
+      "error": "missing"
+     },
+     {
+      "frame": 82,
+      "error": "missing"
+     },
+     {
+      "frame": 83,
+      "error": "missing"
+     },
+     {
+      "frame": 84,
+      "error": "missing"
+     },
+     {
+      "frame": 85,
+      "error": "missing"
+     },
+     {
+      "frame": 87,
+      "error": "missing"
+     },
+     {
+      "frame": 88,
+      "error": "missing"
+     },
+     {
+      "frame": 89,
+      "error": "missing"
+     },
+     {
+      "frame": 90,
+      "error": "missing"
+     },
+     {
+      "frame": 91,
+      "error": "missing"
+     },
+     {
+      "frame": 92,
+      "error": "missing"
+     },
+     {
+      "frame": 93,
+      "error": "missing"
+     },
+     {
+      "frame": 94,
+      "error": "missing"
+     },
+     {
+      "frame": 95,
+      "error": "missing"
+     },
+     {
+      "frame": 97,
+      "error": "missing"
+     },
+     {
+      "frame": 98,
+      "error": "missing"
+     },
+     {
+      "frame": 99,
+      "error": "missing"
+     },
+     {
+      "frame": 100,
+      "error": "missing"
+     },
+     {
+      "frame": 101,
+      "error": "missing"
+     },
+     {
+      "frame": 102,
+      "error": "missing"
+     },
+     {
+      "frame": 105,
+      "error": "missing"
+     },
+     {
+      "frame": 106,
+      "error": "missing"
+     },
+     {
+      "frame": 109,
+      "error": "missing"
+     },
+     {
+      "frame": 112,
+      "error": "missing"
+     },
+     {
+      "frame": 113,
+      "error": "missing"
+     },
+     {
+      "frame": 116,
+      "error": "missing"
+     },
+     {
+      "frame": 119,
+      "error": "missing"
+     },
+     {
+      "frame": 123,
+      "error": "missing"
+     },
+     {
+      "frame": 126,
+      "error": "missing"
+     },
+     {
+      "frame": 130,
+      "error": "missing"
+     },
+     {
+      "frame": 133,
+      "error": "missing"
+     },
+     {
+      "frame": 137,
+      "error": "missing"
+     },
+     {
+      "frame": 140,
+      "error": "missing"
+     },
+     {
+      "frame": 143,
+      "error": "missing"
+     },
+     {
+      "frame": 147,
+      "error": "missing"
+     },
+     {
+      "frame": 149,
+      "error": "missing"
+     },
+     {
+      "frame": 152,
+      "error": "missing"
+     },
+     {
+      "frame": 154,
+      "error": "missing"
+     },
+     {
+      "frame": 156,
+      "error": "missing"
+     },
+     {
+      "frame": 159,
+      "error": "missing"
+     },
+     {
+      "frame": 161,
+      "error": "missing"
+     },
+     {
+      "frame": 163,
+      "error": "missing"
+     },
+     {
+      "frame": 166,
+      "error": "missing"
+     },
+     {
+      "frame": 168,
+      "error": "missing"
+     },
+     {
+      "frame": 169,
+      "error": "missing"
+     },
+     {
+      "frame": 173,
+      "error": "missing"
+     },
+     {
+      "frame": 175,
+      "error": "missing"
+     },
+     {
+      "frame": 176,
+      "error": "missing"
+     },
+     {
+      "frame": 180,
+      "error": "missing"
+     },
+     {
+      "frame": 182,
+      "error": "missing"
+     },
+     {
+      "frame": 183,
+      "error": "missing"
+     },
+     {
+      "frame": 187,
+      "error": "missing"
+     },
+     {
+      "frame": 189,
+      "error": "missing"
+     },
+     {
+      "frame": 190,
+      "error": "missing"
+     },
+     {
+      "frame": 193,
+      "error": "missing"
+     },
+     {
+      "frame": 196,
+      "error": "missing"
+     },
+     {
+      "frame": 197,
+      "error": "missing"
+     },
+     {
+      "frame": 199,
+      "error": "missing"
+     }
+    ],
+    "sample": []
+   },
+   "frame_count_match": true,
+   "pts_all_match_truth": false,
+   "detected_cuts_on_counter": [
+    4,
+    8,
+    11,
+    15,
+    18,
+    21,
+    25,
+    28,
+    32,
+    35,
+    39,
+    42,
+    45,
+    49,
+    50,
+    54,
+    58,
+    61,
+    65,
+    68,
+    71,
+    75,
+    78,
+    82,
+    85,
+    89,
+    92,
+    95,
+    99,
+    100,
+    104,
+    108,
+    111,
+    115,
+    118,
+    121,
+    125,
+    128,
+    132,
+    135,
+    139,
+    142,
+    145,
+    149,
+    150,
+    154,
+    158,
+    161,
+    165,
+    168,
+    171,
+    175,
+    178,
+    182,
+    185,
+    189,
+    192,
+    195,
+    199
+   ],
+   "R7_capabilities": true,
+   "R10_all_measurement": true,
+   "R8_resources": {
+    "wall_s": 0.108,
+    "peak_rss_self_mb": 32.5,
+    "peak_rss_largest_child_mb": 186.0,
+    "bytes_written": 130992
+   },
+   "evidence_records": 242,
+   "warnings": [],
+   "R6_report": {
+    "html": true,
+    "pdf": true,
+    "html_bytes": 49559,
+    "inspected": "see README inspection notes"
+   }
+  }
+ },
+ "criteria": {
+  "R1": true,
+  "R2": false,
+  "R3": {
+   "hard_cut_recall": 1.0,
+   "hard_cut_precision": 1.0,
+   "tp": 18,
+   "gt": 18,
+   "fp": 0,
+   "pass": true,
+   "gradual": [
+    [
+     "t2_hard_25",
+     "dissolve",
+     "detected"
+    ],
+    [
+     "t2_hard_25",
+     "fade_out",
+     "detected"
+    ],
+    [
+     "t2_hard_25",
+     "fade_in",
+     "detected"
+    ]
+   ]
+  },
+  "R4": "every FP/FN/low-margin item is listed per fixture under hard_cuts/gradual/events (check by inspection)",
+  "R5": {
+   "a": true,
+   "b": [
+    [
+     "t1_cuts_25",
+     true,
+     true
+    ],
+    [
+     "t2_hard_25",
+     false,
+     null
+    ],
+    [
+     "t3_portrait_30",
+     true,
+     true
+    ]
+   ],
+   "c": true,
+   "pass": true
+  },
+  "R6": true,
+  "R7": true,
+  "R8": {
+   "t1_cuts_25": {
+    "wall_s": 4.616,
+    "peak_rss_self_mb": 29.9,
+    "peak_rss_largest_child_mb": 161.9,
+    "bytes_written": 29822490
+   },
+   "t2_hard_25": {
+    "wall_s": 3.304,
+    "peak_rss_self_mb": 32.5,
+    "peak_rss_largest_child_mb": 186.0,
+    "bytes_written": 18242453
+   },
+   "t3_portrait_30": {
+    "wall_s": 0.904,
+    "peak_rss_self_mb": 32.5,
+    "peak_rss_largest_child_mb": 186.0,
+    "bytes_written": 3588461
+   },
+   "t4_counter_2997": {
+    "wall_s": 0.119,
+    "peak_rss_self_mb": 32.5,
+    "peak_rss_largest_child_mb": 186.0,
+    "bytes_written": 175583
+   },
+   "t5_counter_vfr": {
+    "wall_s": 0.108,
+    "peak_rss_self_mb": 32.5,
+    "peak_rss_largest_child_mb": 186.0,
+    "bytes_written": 130992
+   }
+  },
+  "R10": true,
+  "R11": {
+   "colour_pass": true,
+   "colour_checks": 8,
+   "audio_pass": true
+  }
+ },
+ "run_resources": {
+  "wall_s": 11.91,
+  "peak_rss_self_mb": 32.5,
+  "peak_rss_largest_child_mb": 186.0,
+  "bytes_written": 58025662
+ }
+}

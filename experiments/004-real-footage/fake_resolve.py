@@ -40,7 +40,7 @@ class Item:
 
 class TL:
     def __init__(s, name):
-        s.name, s.uid, s.items, s.settings = name, "tl%d" % next(ids), [], {"timelineResolutionWidth": "1920"}
+        s.name, s.uid, s.items, s.settings = name, "tl%d" % next(ids), [], {"timelineResolutionWidth": "1920", "timelineFrameRate": "25"}
     def GetName(s): return s.name
     def GetUniqueId(s): return s.uid
     def GetStartFrame(s): return 86400
@@ -55,7 +55,7 @@ class TL:
     def GetMarkers(s): return {}
     def DuplicateTimeline(s, name):
         d = TL(name); d.items = [Item(i.mpi, i.start, i.src_in, i.src_out) for i in s.items]
-        P.cur.tls.append(d); return d
+        globals()["P"].cur.tls.append(d); return d
 
 
 class Folder:
@@ -90,6 +90,7 @@ class Proj:
     def GetTimelineCount(s): return len(s.tls)
     def GetTimelineByIndex(s, i): return s.tls[i - 1]
     def SetCurrentTimeline(s, t): s.cur_tl = t; return True
+    def GetCurrentTimeline(s): return s.cur_tl
     def SetCurrentRenderFormatAndCodec(s, f, c): return True
     def SetCurrentRenderMode(s, m): return True
     def SetRenderSettings(s, d): s.rs = dict(d); return True
@@ -126,11 +127,12 @@ P = PM()
 
 
 class Res:
-    def GetProjectManager(s): return P
+    def GetProjectManager(s): return globals()["P"]
     def GetProductName(s): return "FAKE Resolve"
     def GetVersionString(s): return "0.0-fake"
     def OpenPage(s, p): return True
 
 
-code = open(sys.argv[1]).read()
-exec(compile(code, sys.argv[1], "exec"), {"resolve": Res(), "__name__": "__main__"})
+if __name__ == "__main__":
+    code = open(sys.argv[1]).read()
+    exec(compile(code, sys.argv[1], "exec"), {"resolve": Res(), "__name__": "__main__"})

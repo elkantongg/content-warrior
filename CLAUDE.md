@@ -60,7 +60,7 @@ verify it?
 | File | Holds |
 |------|-------|
 | `docs/PROGRESS.md` | **Active** milestone, scope, decisions, blockers, next task. The authoritative status. |
-| `docs/VIDEO_REQUIREMENTS.md` | **Authoritative** founder video workflow requirements and the Resolve/CW source-of-truth contract. |
+| `docs/VIDEO_REQUIREMENTS.md` | **Authoritative** founder product requirements (P1–P14), video workflow requirements and the Resolve/CW source-of-truth contract. |
 | `docs/CAPABILITIES.md` | Capability registry: what is verified, how, maturity, limits. |
 | `docs/SPECIFICATION.md` | Founding spec v10.0 + v10.1, verbatim. Reference only. |
 | `experiments/NNN-*/README.md` | Per-experiment hypothesis, criteria (set before the run), results. |

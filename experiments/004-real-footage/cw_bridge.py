@@ -1,4 +1,10 @@
-"""Content Warrior in-app Resolve bridge, v2 (experiment 004).
+"""Content Warrior in-app Resolve bridge, v2.1 (experiment 004 + session-4 failure-handling corrections).
+
+v2.1 (2026-12-05): a request that fails AFTER its first Resolve mutation, or whose postconditions
+fail, is reported as `needs_reconciliation` (never as success, never as a reusable rejection).
+Every further automated mutation is refused (409) until `reconcile` acknowledges a fresh state
+digest. SaveProject failures are errors. Imports are pre-validated before the first import.
+v2.1 is verified only against the fake Resolve harness (test_corrections.py), not live Resolve.
 
 Start ONCE per Resolve session from Workspace > Scripts > cw_bridge. It blocks on purpose and
 serves whitelisted operations on 127.0.0.1 until the `stop` op. Everything is enforced here in
@@ -49,6 +55,46 @@ class Forbidden(Err):
 
 class Conflict(Err):
     code = 409
+
+
+class Uncertain(Err):
+    """A mutation may have been (partly) applied and its outcome is not verified."""
+    code = 500
+
+
+# Per-request context: set `mutated` immediately BEFORE the first call that may change Resolve
+# state. dispatch() uses it instead of assuming which error codes happen before mutation.
+CTX = {"mutated": False, "pid": None, "rid": None}
+
+
+def begin_mutation(pid):
+    CTX["mutated"], CTX["pid"] = True, pid
+    j = JRN.get(CTX.get("rid"))
+    if j is not None and j.get("project_id") != pid:  # so crash recovery can flag the right project
+        j["project_id"] = pid
+        save(JOURNAL, JRN)
+
+
+def save_project():
+    ok = pm().SaveProject()
+    if not ok:
+        raise Uncertain("SaveProject returned %r: changes may not be persisted" % (ok,))
+    return ok
+
+
+def pending_reconciliation():
+    out = sorted(p for p, v in REG["projects"].items() if v.get("needs_reconciliation"))
+    # The global sentinel is never expected (every mutating op sets a project id first); if it
+    # appears, only a human editing state/registry.json can clear it.
+    return out + (["<global>"] if REG.get("global_reconciliation") else [])
+
+
+def flag_reconciliation(pid, why):
+    if pid in REG["projects"]:
+        REG["projects"][pid]["needs_reconciliation"] = {"why": why[:500], "t": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    else:  # unknown target: block everything via a sentinel entry
+        REG.setdefault("global_reconciliation", []).append({"why": why[:500], "t": time.time()})
+    save(REGISTRY, REG)
 
 
 def log(msg):
@@ -126,6 +172,7 @@ SCHEMA = {
     "render": dict(MUT, project_id=v_id, timeline=v_id, expected_revision=v_rev, output_name=v_id,
                    width=v_int(320, 4096), height=v_int(320, 4096), max_seconds=v_int(5, 1800)),
     "save": {"project_id": v_id},
+    "reconcile": dict(MUT, project_id=v_id, state_digest=lambda v: v == "inspect" or v_rev(v) and v != "absent"),
     "stop": {},
 }
 
@@ -306,21 +353,24 @@ def op_create_project(a):
     if name in (pm().GetProjectListInCurrentFolder() or []):
         raise Conflict("project name exists: " + name)
     cur = pm().GetCurrentProject()
-    if cur and cur.GetName() not in UNTITLED:
-        pm().SaveProject()
+    if cur and cur.GetName() not in UNTITLED and not pm().SaveProject():
+        raise Err("saving the open project failed; not switching away from it")  # nothing changed
+    # Register BEFORE creating, so a half-finished creation is known and blocks further automation.
+    pid = "p_" + secrets.token_hex(8)
+    REG["projects"][pid] = {"name": name, "uid": None, "created": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    begin_mutation(pid)
+    save(REGISTRY, REG)
     proj = pm().CreateProject(name)
     if not proj:
-        raise Err("CreateProject failed")
+        raise Uncertain("CreateProject returned no project (it may or may not exist)")
+    uid = g(proj, "GetUniqueId")
+    REG["projects"][pid]["uid"] = uid if isinstance(uid, str) and not uid.startswith("<") else None
+    save(REGISTRY, REG)
     sets = {k: proj.SetSetting(k, v) for k, v in (("timelineFrameRate", a["fps"]),
             ("timelineResolutionWidth", str(a["width"])), ("timelineResolutionHeight", str(a["height"])))}
     if not all(sets.values()):
-        raise Err("project settings rejected: %r" % sets)
-    pid = "p_" + secrets.token_hex(8)
-    uid = g(proj, "GetUniqueId")
-    REG["projects"][pid] = {"name": name, "uid": uid if isinstance(uid, str) and not uid.startswith("<") else None,
-                            "created": time.strftime("%Y-%m-%dT%H:%M:%S")}
-    save(REGISTRY, REG)
-    pm().SaveProject()
+        raise Uncertain("project created but settings rejected: %r" % sets)
+    save_project()
     return {"project_id": pid, "name": name, "settings": sets}
 
 
@@ -331,11 +381,12 @@ def op_open_project(a):
         return {"opened": reg["name"], "switched": False}
     if not may_leave_current():
         raise Conflict("open project is not bridge-registered; refusing to switch away from it")
-    if cur and cur.GetName() not in UNTITLED:
-        pm().SaveProject()
+    if cur and cur.GetName() not in UNTITLED and not pm().SaveProject():
+        raise Err("saving the open project failed; not switching away from it")  # nothing changed
+    begin_mutation(a["project_id"])  # switches the open project
     proj = pm().LoadProject(reg["name"])
     if not is_target(proj, reg):
-        raise Conflict("loaded project does not match registry identity")
+        raise Uncertain("loaded project does not match registry identity")
     return {"opened": reg["name"], "switched": True}
 
 
@@ -343,19 +394,28 @@ def op_import_assets(a):
     pid = a["project_id"]
     proj = current_project(pid)
     mp = proj.GetMediaPool()
-    mp.SetCurrentFolder(mp.GetRootFolder())
-    out = {}
+    # Validate the WHOLE request before the first import, so a bad entry cannot leave a partial import.
+    paths, seen = {}, set()
     for spec in a["assets"]:
         aid = spec["asset_id"]
         path = os.path.realpath(os.path.join(MEDIA, spec["file"]))
         if not path.startswith(os.path.realpath(MEDIA) + os.sep) or not os.path.isfile(path):
             raise Bad("media file not found inside media root: %r" % spec["file"])
-        if aid in REG["assets"]:
-            raise Conflict("asset_id already registered: " + aid)
+        if aid in REG["assets"] or aid in seen:
+            raise Conflict("asset_id already registered or repeated: " + aid)
+        seen.add(aid)
+        paths[aid] = path
+    if not mp.SetCurrentFolder(mp.GetRootFolder()):
+        raise Err("SetCurrentFolder(root) failed")  # selection only, nothing imported
+    out = {}
+    for spec in a["assets"]:
+        aid, path = spec["asset_id"], paths[spec["asset_id"]]
         st = os.stat(path)
+        begin_mutation(pid)
         items = mp.ImportMedia([path]) or []
-        if len(items) != 1:
-            raise Err("ImportMedia returned %d items for %s" % (len(items), spec["file"]))
+        if len(items) != 1:  # earlier assets in this request ARE imported and registered
+            raise Uncertain("ImportMedia returned %d items for %s after %d of %d assets were imported"
+                            % (len(items), spec["file"], len(out), len(a["assets"])))
         clip = items[0]
         props = plain(clip.GetClipProperty() or {})
         REG["assets"][aid] = {"project_id": pid, "file": spec["file"], "size": st.st_size,
@@ -363,7 +423,7 @@ def op_import_assets(a):
         save(REGISTRY, REG)
         out[aid] = {k: props.get(k) for k in ("File Name", "FPS", "Resolution", "Frames", "Duration",
                     "Video Codec", "Audio Codec", "Audio Ch", "Format", "Type", "Start TC", "Field Dominance")}
-    pm().SaveProject()
+    save_project()
     return {"imported": out}
 
 
@@ -375,15 +435,22 @@ def op_build_timeline(a):
     mp = proj.GetMediaPool()
     infos = [{"mediaPoolItem": media_item(proj, s["asset_id"], pid), "startFrame": s["src_in"],
               "endFrame": s["src_out"]} for s in a["segments"]]  # endFrame is EXCLUSIVE (exp 002)
+    begin_mutation(pid)
     tl = mp.CreateEmptyTimeline(a["timeline"])
     if not tl:
-        raise Err("CreateEmptyTimeline failed")
-    proj.SetCurrentTimeline(tl)
+        raise Uncertain("CreateEmptyTimeline failed")
+    if not proj.SetCurrentTimeline(tl):
+        raise Uncertain("SetCurrentTimeline(new) failed; nothing appended")
     added = mp.AppendToTimeline(infos) or []
-    pm().SaveProject()
     snap = snapshot(tl)
-    if len(added) < len(infos) or len(v1(snap)) != len(infos):
-        raise Err("append produced %d items, V1 has %d, expected %d" % (len(added), len(v1(snap)), len(infos)))
+    # Durations are NOT compared: with mixed frame rates the timeline duration is converted, and
+    # exp 004 showed GetSourceEndFrame is inconsistent (requested 105 -> 104, 50 -> 49).
+    got = [i["asset_id"] for i in v1(snap)]
+    want = [s["asset_id"] for s in a["segments"]]
+    if len(added) != len(infos) or got != want:
+        raise Uncertain("timeline built but postcondition failed: added %d, V1 %r, expected %r"
+                        % (len(added), got, want))
+    save_project()
     return {"snapshot": snap}
 
 
@@ -398,16 +465,32 @@ def op_append(a):
     proj = current_project(pid)
     tl = timeline(proj, a["timeline"])
     before = check_revision(tl, a["expected_revision"])
-    proj.SetCurrentTimeline(tl)
     clip = media_item(proj, a["asset_id"], pid)
     rec = before["start_frame"] + max([i["end"] for i in v1(before)] or [0])
+    begin_mutation(pid)
+    if not proj.SetCurrentTimeline(tl):
+        raise Uncertain("SetCurrentTimeline failed before append")
     added = proj.GetMediaPool().AppendToTimeline([{"mediaPoolItem": clip, "startFrame": a["src_in"],
                                                    "endFrame": a["src_out"], "trackIndex": 1, "recordFrame": rec}]) or []
-    pm().SaveProject()
     after = snapshot(tl)
-    preserved = v1(after)[:len(v1(before))] == v1(before)
-    new = v1(after)[len(v1(before)):]
-    return {"added": len(added), "new_items": new, "preserved_prior_v1": preserved,
+    n0 = len(v1(before))
+    preserved = v1(after)[:n0] == v1(before)
+    new = v1(after)[n0:]
+    # Enforced postconditions (v2.1). Before, `preserved_prior_v1: false` could be returned as 200.
+    problems = []
+    if len(added) != 1:
+        problems.append("AppendToTimeline returned %d items" % len(added))
+    if not preserved:
+        problems.append("prior V1 items changed")
+    if len(new) != 1:
+        problems.append("%d new V1 items, expected 1" % len(new))
+    elif new[0]["asset_id"] != a["asset_id"] or new[0]["start"] != rec - before["start_frame"]:
+        problems.append("new item is %r at %r, expected %r at %r" % (new[0]["asset_id"], new[0]["start"],
+                        a["asset_id"], rec - before["start_frame"]))
+    if problems:
+        raise Uncertain("append postcondition failed: " + "; ".join(problems))
+    save_project()
+    return {"added": len(added), "new_items": new, "preserved_prior_v1": True,
             "before_revision": before["revision"], "snapshot": after}
 
 
@@ -418,17 +501,21 @@ def op_derive_vertical(a):
     before = check_revision(src, a["expected_revision"])
     if timeline(proj, a["new_timeline"], must=False):
         raise Conflict("timeline exists: " + a["new_timeline"])
-    proj.SetCurrentTimeline(src)
+    begin_mutation(a["project_id"])
+    if not proj.SetCurrentTimeline(src):
+        raise Uncertain("SetCurrentTimeline failed before duplicate")
     dup = src.DuplicateTimeline(a["new_timeline"])
     if not dup:
-        raise Err("DuplicateTimeline failed")
+        raise Uncertain("DuplicateTimeline failed")
     sets = {k: dup.SetSetting(k, v) for k, v in (("useCustomSettings", "1"),
             ("timelineResolutionWidth", "1080"), ("timelineResolutionHeight", "1920"))}
     if not all(sets.values()):
-        raise Err("vertical settings rejected: %r" % sets)
-    pm().SaveProject()
+        raise Uncertain("vertical settings rejected: %r" % sets)
     after_src = snapshot(src)
-    return {"source_unchanged": after_src["revision"] == before["revision"], "snapshot": snapshot(dup)}
+    if after_src["revision"] != before["revision"]:
+        raise Uncertain("source timeline changed while deriving the vertical timeline")
+    save_project()
+    return {"source_unchanged": True, "snapshot": snapshot(dup)}
 
 
 def op_render(a):
@@ -438,9 +525,16 @@ def op_render(a):
     out_dir = os.path.join(STAGING, a["request_id"])
     if os.path.exists(out_dir):
         raise Conflict("staging dir exists for this request_id")
+    # Expectations for publication are bound HERE to the request and the authoritative snapshot,
+    # so publish.py does not take them from its caller (v2.1).
+    audio_items = sum(len(t["items"]) for k, t in before["tracks"].items() if k.startswith("A"))
+    bound = {"width": a["width"], "height": a["height"], "fps": float(before["settings"]["timelineFrameRate"]),
+              "frames": before["length"], "codec": "h264", "audio": "required" if audio_items else "any"}
+    begin_mutation(a["project_id"])  # render settings and jobs are project state
     os.makedirs(out_dir)
     cancel = os.path.join(CANCEL, a["request_id"])
-    proj.SetCurrentTimeline(tl)
+    if not proj.SetCurrentTimeline(tl):
+        raise Uncertain("SetCurrentTimeline failed before render")
     R.OpenPage("deliver")
     job = None
     try:
@@ -490,13 +584,49 @@ def op_render(a):
     files = sorted(os.listdir(out_dir))
     return {"completed": completed, "status": status, "stop_reason": stop_reason, "seconds": seconds,
             "peak_percent": peak, "staging_dir": out_dir, "files": files,
-            "rendered_revision": before["revision"],
+            "rendered_revision": before["revision"], "expect": bound, "request_id": a["request_id"],
             "revision_changed_during_render": after["revision"] != before["revision"]}
 
 
 def op_save(a):
     current_project(a["project_id"])
-    return {"saved": pm().SaveProject()}
+    return {"saved": save_project()}
+
+
+def reconcile_report(pid):
+    """Read-only state report for a flagged project. The caller must inspect it and send back its
+    digest; the flag is cleared only if the state has not changed in between."""
+    reg = registered(pid)
+    cur = pm().GetCurrentProject()
+    rep = {"project_id": pid, "name": reg["name"], "flag": reg.get("needs_reconciliation"),
+           "exists": reg["name"] in (pm().GetProjectListInCurrentFolder() or []), "open": is_target(cur, reg)}
+    if rep["open"]:
+        tls = [cur.GetTimelineByIndex(i) for i in range(1, (cur.GetTimelineCount() or 0) + 1)]
+        rep["timelines"] = {t.GetName(): snapshot(t)["revision"] for t in tls}
+        pool = sorted(c.GetUniqueId() for c in cur.GetMediaPool().GetRootFolder().GetClipList() or [])
+        mine = {x["mpi_uid"] for x in REG["assets"].values() if x["project_id"] == pid}
+        rep["media_pool_uids"] = pool
+        rep["unregistered_pool_items"] = [u for u in pool if u not in mine]
+        rep["registered_assets_missing"] = sorted(aid for aid, x in REG["assets"].items()
+                                                  if x["project_id"] == pid and x["mpi_uid"] not in pool)
+    elif rep["exists"]:
+        raise Conflict("project exists but is not open; call open_project before reconciling")
+    rep["state_digest"] = hashlib.sha256(json.dumps(rep, sort_keys=True, default=str).encode()).hexdigest()
+    return rep
+
+
+def op_reconcile(a):
+    rep = reconcile_report(a["project_id"])
+    if a["state_digest"] == "inspect":
+        return {"report": rep, "cleared": False}
+    if a["state_digest"] != rep["state_digest"]:
+        raise Conflict("state changed since it was inspected; inspect again")
+    reg = REG["projects"][a["project_id"]]
+    reg.setdefault("reconciled", []).append({"flag": reg.pop("needs_reconciliation", None),
+                                             "state_digest": rep["state_digest"],
+                                             "t": time.strftime("%Y-%m-%dT%H:%M:%S")})
+    save(REGISTRY, REG)
+    return {"report": rep, "cleared": True}
 
 
 def op_stop(a):
@@ -510,8 +640,18 @@ OPS = {k: globals()["op_" + k] for k in SCHEMA}
 def dispatch(op, args):
     validate(op, args)
     rid = args.get("request_id")
+    CTX.update(mutated=False, pid=args.get("project_id"), rid=rid)
+    if rid and op != "reconcile" and pending_reconciliation():
+        raise Conflict("reconciliation required before further automated changes: %s"
+                       % pending_reconciliation())
     if not rid:
-        return OPS[op](args)
+        try:
+            return OPS[op](args)
+        except Exception as e:  # noqa: BLE001
+            if CTX["mutated"]:
+                flag_reconciliation(CTX["pid"], "%s: %s" % (op, e))
+                raise Uncertain("%s failed after changing Resolve state: %s; reconciliation required" % (op, e))
+            raise
     digest = hashlib.sha256(json.dumps([op, args], sort_keys=True).encode()).hexdigest()
     prev = JRN.get(rid)
     if prev:
@@ -520,21 +660,23 @@ def dispatch(op, args):
         if prev["state"] != "done":
             raise Conflict("request_id %s was interrupted (state %s); re-read state" % (rid, prev["state"]))
         return dict(prev["result"], replayed=True)
-    JRN[rid] = {"op": op, "digest": digest, "state": "started", "t": time.time()}
+    JRN[rid] = {"op": op, "digest": digest, "state": "started", "t": time.time(),
+                "project_id": args.get("project_id")}
     save(JOURNAL, JRN)
     try:
         res = OPS[op](args)
-    except Err as e:
-        if e.code in (400, 403, 409):  # rejected before any change: the id may be reused
+    except Exception as e:  # noqa: BLE001
+        if not CTX["mutated"]:  # failed before the first mutating call: nothing changed, id reusable
             del JRN[rid]
-        else:
-            JRN[rid]["state"] = "failed"
+            save(JOURNAL, JRN)
+            raise
+        # v2.1: any failure after a mutation began is uncertain, whatever its code.
+        JRN[rid].update(state="needs_reconciliation", error=str(e)[:500])
         save(JOURNAL, JRN)
-        raise
-    except Exception:
-        JRN[rid]["state"] = "failed"
-        save(JOURNAL, JRN)
-        raise
+        flag_reconciliation(CTX["pid"], "%s %s: %s" % (op, rid, e))
+        if isinstance(e, Uncertain):
+            raise
+        raise Uncertain("%s failed after changing Resolve state (%s); reconciliation required" % (op, e))
     JRN[rid].update(state="done", result=res)
     save(JOURNAL, JRN)
     return res
@@ -593,10 +735,21 @@ class H(BaseHTTPRequestHandler):
             return self.reply(200, {"ok": True, "op": op, "result": res})
         except Err as e:
             log("%d op=%s %s" % (e.code, op, e))
-            return self.reply(e.code, {"ok": False, "op": op, "error": str(e)})
+            return self.reply(e.code, {"ok": False, "op": op, "error": str(e),
+                                       "needs_reconciliation": isinstance(e, Uncertain)})
         except Exception:  # noqa: BLE001
             log("500 op=%s" % op)
             return self.reply(500, {"ok": False, "op": op, "error": traceback.format_exc()[-2000:]})
+
+
+def load_state():
+    REG.update(load(REGISTRY, REG))
+    JRN.update(load(JOURNAL, {}))
+    for rid, j in JRN.items():  # a request left "started" by a crash may have mutated anything
+        if j.get("state") == "started":
+            j["state"] = "needs_reconciliation"
+            flag_reconciliation(j.get("project_id"), "request %s interrupted (bridge restart)" % rid)
+    save(JOURNAL, JRN)
 
 
 def main():
@@ -605,8 +758,7 @@ def main():
     if not R:
         log("no resolve object")
         return
-    REG.update(load(REGISTRY, REG))
-    JRN.update(load(JOURNAL, {}))
+    load_state()
     srv = HTTPServer(("127.0.0.1", 0), H)
     srv.timeout = 0.5
     port = srv.server_address[1]
@@ -621,4 +773,5 @@ def main():
     log("stopped after %d requests" % RUN["requests"])
 
 
-main()
+if os.environ.get("CW_BRIDGE_NO_MAIN") != "1":  # tests import the module without serving
+    main()

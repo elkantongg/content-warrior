@@ -9,3 +9,6 @@ experiments/*/out/**/*.html
 # Video experiment media and renders are reproducible (make_media.sh / Resolve render); keep JSON/OTIO/DRP evidence.
 experiments/*/out/**/*.mp4
 experiments/*/media/*.mp4
+# Exp 005: extracted frames, thumbnails, rendered reports and the throwaway Chrome profile are reproducible.
+experiments/*/out/**/*.jpg
+experiments/*/out/**/.chrome/

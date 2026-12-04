@@ -1,0 +1,10386 @@
+{
+ "version": "005-analyze/1",
+ "source": "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/media/t4_counter_2997.mp4",
+ "params": {
+  "t_cut": 0.35,
+  "ratio": 3.0,
+  "window": 8,
+  "t_low": 0.06,
+  "flash_lookahead": 4,
+  "gradual_min": 4,
+  "gradual_max": 50,
+  "low_margin": 1.25,
+  "silence_dbfs": -50.0,
+  "silence_min_s": 0.3,
+  "black_luma": 16.0,
+  "max_extract": 120,
+  "merge_gap": 2
+ },
+ "capabilities": {
+  "metadata": "measured (ffprobe)",
+  "frame_timestamps": "measured (ffprobe best_effort_timestamp; VFR-safe)",
+  "hard_cuts": "measured (histogram distance; accuracy only known on synthetic fixtures)",
+  "gradual_transitions": "measured, low confidence (twin comparison; dissolve/fade not distinguished)",
+  "colour_brightness": "measured (decoded RGB means; SDR decode; HDR not tone-mapped, unverified)",
+  "audio_levels_silence": "measured (RMS/peak/silence/EBU R128 integrated)",
+  "camera_or_subject_motion": "not_measured",
+  "typography_text_overlays": "not_measured (no OCR installed)",
+  "objects_faces_people": "not_measured",
+  "transcription_speech": "not_measured (no ASR installed)",
+  "music_structure_beats": "not_measured",
+  "narrative_story_structure": "not_measured",
+  "style_mood_quality_brand_fit": "not_measured (requires model inference or human judgement)"
+ },
+ "labels": {
+  "evidence_kind": "measurement",
+  "is_creative_judgement": false,
+  "note": "Deterministic measurements only. No semantic or creative interpretation."
+ },
+ "source_before": {
+  "sha256": "b2f2905da454f0318aed97b8ddd979035beeafead67ee32af62c68e63a3fc8af",
+  "size": 10760,
+  "mtime_ns": 1796405495095995515
+ },
+ "source_after": {
+  "sha256": "b2f2905da454f0318aed97b8ddd979035beeafead67ee32af62c68e63a3fc8af",
+  "size": 10760,
+  "mtime_ns": 1796405495095995515
+ },
+ "metadata": {
+  "format": "mov,mp4,m4a,3gp,3g2,mj2",
+  "duration_s": 10.01,
+  "bytes": 10760,
+  "video": {
+   "codec_name": "h264",
+   "profile": "High 4:4:4 Predictive",
+   "width": 320,
+   "height": 180,
+   "pix_fmt": "yuv420p",
+   "r_frame_rate": "30000/1001",
+   "avg_frame_rate": "30000/1001",
+   "color_transfer": null,
+   "color_primaries": null,
+   "color_space": null,
+   "color_range": null,
+   "bits_per_raw_sample": "8",
+   "rotation": 0,
+   "hdr_transfer": false
+  },
+  "audio": null
+ },
+ "frame_count": 300,
+ "duration_s": 10.01,
+ "warnings": [],
+ "pts": [
+  0.0,
+  0.033367,
+  0.066733,
+  0.1001,
+  0.133467,
+  0.166833,
+  0.2002,
+  0.233567,
+  0.266933,
+  0.3003,
+  0.333667,
+  0.367033,
+  0.4004,
+  0.433767,
+  0.467133,
+  0.5005,
+  0.533867,
+  0.567233,
+  0.6006,
+  0.633967,
+  0.667333,
+  0.7007,
+  0.734067,
+  0.767433,
+  0.8008,
+  0.834167,
+  0.867533,
+  0.9009,
+  0.934267,
+  0.967633,
+  1.001,
+  1.034367,
+  1.067733,
+  1.1011,
+  1.134467,
+  1.167833,
+  1.2012,
+  1.234567,
+  1.267933,
+  1.3013,
+  1.334667,
+  1.368033,
+  1.4014,
+  1.434767,
+  1.468133,
+  1.5015,
+  1.534867,
+  1.568233,
+  1.6016,
+  1.634967,
+  1.668333,
+  1.7017,
+  1.735067,
+  1.768433,
+  1.8018,
+  1.835167,
+  1.868533,
+  1.9019,
+  1.935267,
+  1.968633,
+  2.002,
+  2.035367,
+  2.068733,
+  2.1021,
+  2.135467,
+  2.168833,
+  2.2022,
+  2.235567,
+  2.268933,
+  2.3023,
+  2.335667,
+  2.369033,
+  2.4024,
+  2.435767,
+  2.469133,
+  2.5025,
+  2.535867,
+  2.569233,
+  2.6026,
+  2.635967,
+  2.669333,
+  2.7027,
+  2.736067,
+  2.769433,
+  2.8028,
+  2.836167,
+  2.869533,
+  2.9029,
+  2.936267,
+  2.969633,
+  3.003,
+  3.036367,
+  3.069733,
+  3.1031,
+  3.136467,
+  3.169833,
+  3.2032,
+  3.236567,
+  3.269933,
+  3.3033,
+  3.336667,
+  3.370033,
+  3.4034,
+  3.436767,
+  3.470133,
+  3.5035,
+  3.536867,
+  3.570233,
+  3.6036,
+  3.636967,
+  3.670333,
+  3.7037,
+  3.737067,
+  3.770433,
+  3.8038,
+  3.837167,
+  3.870533,
+  3.9039,
+  3.937267,
+  3.970633,
+  4.004,
+  4.037367,
+  4.070733,
+  4.1041,
+  4.137467,
+  4.170833,
+  4.2042,
+  4.237567,
+  4.270933,
+  4.3043,
+  4.337667,
+  4.371033,
+  4.4044,
+  4.437767,
+  4.471133,
+  4.5045,
+  4.537867,
+  4.571233,
+  4.6046,
+  4.637967,
+  4.671333,
+  4.7047,
+  4.738067,
+  4.771433,
+  4.8048,
+  4.838167,
+  4.871533,
+  4.9049,
+  4.938267,
+  4.971633,
+  5.005,
+  5.038367,
+  5.071733,
+  5.1051,
+  5.138467,
+  5.171833,
+  5.2052,
+  5.238567,
+  5.271933,
+  5.3053,
+  5.338667,
+  5.372033,
+  5.4054,
+  5.438767,
+  5.472133,
+  5.5055,
+  5.538867,
+  5.572233,
+  5.6056,
+  5.638967,
+  5.672333,
+  5.7057,
+  5.739067,
+  5.772433,
+  5.8058,
+  5.839167,
+  5.872533,
+  5.9059,
+  5.939267,
+  5.972633,
+  6.006,
+  6.039367,
+  6.072733,
+  6.1061,
+  6.139467,
+  6.172833,
+  6.2062,
+  6.239567,
+  6.272933,
+  6.3063,
+  6.339667,
+  6.373033,
+  6.4064,
+  6.439767,
+  6.473133,
+  6.5065,
+  6.539867,
+  6.573233,
+  6.6066,
+  6.639967,
+  6.673333,
+  6.7067,
+  6.740067,
+  6.773433,
+  6.8068,
+  6.840167,
+  6.873533,
+  6.9069,
+  6.940267,
+  6.973633,
+  7.007,
+  7.040367,
+  7.073733,
+  7.1071,
+  7.140467,
+  7.173833,
+  7.2072,
+  7.240567,
+  7.273933,
+  7.3073,
+  7.340667,
+  7.374033,
+  7.4074,
+  7.440767,
+  7.474133,
+  7.5075,
+  7.540867,
+  7.574233,
+  7.6076,
+  7.640967,
+  7.674333,
+  7.7077,
+  7.741067,
+  7.774433,
+  7.8078,
+  7.841167,
+  7.874533,
+  7.9079,
+  7.941267,
+  7.974633,
+  8.008,
+  8.041367,
+  8.074733,
+  8.1081,
+  8.141467,
+  8.174833,
+  8.2082,
+  8.241567,
+  8.274933,
+  8.3083,
+  8.341667,
+  8.375033,
+  8.4084,
+  8.441767,
+  8.475133,
+  8.5085,
+  8.541867,
+  8.575233,
+  8.6086,
+  8.641967,
+  8.675333,
+  8.7087,
+  8.742067,
+  8.775433,
+  8.8088,
+  8.842167,
+  8.875533,
+  8.9089,
+  8.942267,
+  8.975633,
+  9.009,
+  9.042367,
+  9.075733,
+  9.1091,
+  9.142467,
+  9.175833,
+  9.2092,
+  9.242567,
+  9.275933,
+  9.3093,
+  9.342667,
+  9.376033,
+  9.4094,
+  9.442767,
+  9.476133,
+  9.5095,
+  9.542867,
+  9.576233,
+  9.6096,
+  9.642967,
+  9.676333,
+  9.7097,
+  9.743067,
+  9.776433,
+  9.8098,
+  9.843167,
+  9.876533,
+  9.9099,
+  9.943267,
+  9.976633
+ ],
+ "scores": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  1.0
+ ],
+ "frame_luma": [
+  0.0,
+  3.0,
+  8.0,
+  12.0,
+  17.0,
+  22.0,
+  26.0,
+  31.0,
+  35.0,
+  40.0,
+  45.0,
+  49.0,
+  54.0,
+  59.0,
+  63.0,
+  68.0,
+  73.0,
+  77.0,
+  82.0,
+  87.0,
+  91.0,
+  96.0,
+  101.0,
+  105.0,
+  110.0,
+  115.0,
+  119.0,
+  124.0,
+  129.0,
+  133.0,
+  138.0,
+  143.0,
+  147.0,
+  152.0,
+  157.0,
+  161.0,
+  166.0,
+  171.0,
+  175.0,
+  180.0,
+  185.0,
+  189.0,
+  194.0,
+  198.0,
+  203.0,
+  208.0,
+  212.0,
+  217.0,
+  222.0,
+  226.0,
+  0.0,
+  3.0,
+  8.0,
+  12.0,
+  17.0,
+  22.0,
+  26.0,
+  31.0,
+  35.0,
+  40.0,
+  45.0,
+  49.0,
+  54.0,
+  59.0,
+  63.0,
+  68.0,
+  73.0,
+  77.0,
+  82.0,
+  87.0,
+  91.0,
+  96.0,
+  101.0,
+  105.0,
+  110.0,
+  115.0,
+  119.0,
+  124.0,
+  129.0,
+  133.0,
+  138.0,
+  143.0,
+  147.0,
+  152.0,
+  157.0,
+  161.0,
+  166.0,
+  171.0,
+  175.0,
+  180.0,
+  185.0,
+  189.0,
+  194.0,
+  198.0,
+  203.0,
+  208.0,
+  212.0,
+  217.0,
+  222.0,
+  226.0,
+  0.0,
+  3.0,
+  8.0,
+  12.0,
+  17.0,
+  22.0,
+  26.0,
+  31.0,
+  35.0,
+  40.0,
+  45.0,
+  49.0,
+  54.0,
+  59.0,
+  63.0,
+  68.0,
+  73.0,
+  77.0,
+  82.0,
+  87.0,
+  91.0,
+  96.0,
+  101.0,
+  105.0,
+  110.0,
+  115.0,
+  119.0,
+  124.0,
+  129.0,
+  133.0,
+  138.0,
+  143.0,
+  147.0,
+  152.0,
+  157.0,
+  161.0,
+  166.0,
+  171.0,
+  175.0,
+  180.0,
+  185.0,
+  189.0,
+  194.0,
+  198.0,
+  203.0,
+  208.0,
+  212.0,
+  217.0,
+  222.0,
+  226.0,
+  0.0,
+  3.0,
+  8.0,
+  12.0,
+  17.0,
+  22.0,
+  26.0,
+  31.0,
+  35.0,
+  40.0,
+  45.0,
+  49.0,
+  54.0,
+  59.0,
+  63.0,
+  68.0,
+  73.0,
+  77.0,
+  82.0,
+  87.0,
+  91.0,
+  96.0,
+  101.0,
+  105.0,
+  110.0,
+  115.0,
+  119.0,
+  124.0,
+  129.0,
+  133.0,
+  138.0,
+  143.0,
+  147.0,
+  152.0,
+  157.0,
+  161.0,
+  166.0,
+  171.0,
+  175.0,
+  180.0,
+  185.0,
+  189.0,
+  194.0,
+  198.0,
+  203.0,
+  208.0,
+  212.0,
+  217.0,
+  222.0,
+  226.0,
+  0.0,
+  3.0,
+  8.0,
+  12.0,
+  17.0,
+  22.0,
+  26.0,
+  31.0,
+  35.0,
+  40.0,
+  45.0,
+  49.0,
+  54.0,
+  59.0,
+  63.0,
+  68.0,
+  73.0,
+  77.0,
+  82.0,
+  87.0,
+  91.0,
+  96.0,
+  101.0,
+  105.0,
+  110.0,
+  115.0,
+  119.0,
+  124.0,
+  129.0,
+  133.0,
+  138.0,
+  143.0,
+  147.0,
+  152.0,
+  157.0,
+  161.0,
+  166.0,
+  171.0,
+  175.0,
+  180.0,
+  185.0,
+  189.0,
+  194.0,
+  198.0,
+  203.0,
+  208.0,
+  212.0,
+  217.0,
+  222.0,
+  226.0,
+  0.0,
+  3.0,
+  8.0,
+  12.0,
+  17.0,
+  22.0,
+  26.0,
+  31.0,
+  35.0,
+  40.0,
+  45.0,
+  49.0,
+  54.0,
+  59.0,
+  63.0,
+  68.0,
+  73.0,
+  77.0,
+  82.0,
+  87.0,
+  91.0,
+  96.0,
+  101.0,
+  105.0,
+  110.0,
+  115.0,
+  119.0,
+  124.0,
+  129.0,
+  133.0,
+  138.0,
+  143.0,
+  147.0,
+  152.0,
+  157.0,
+  161.0,
+  166.0,
+  171.0,
+  175.0,
+  180.0,
+  185.0,
+  189.0,
+  194.0,
+  198.0,
+  203.0,
+  208.0,
+  212.0,
+  217.0,
+  222.0,
+  226.0
+ ],
+ "cuts": [
+  {
+   "frame": 4,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 8,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 11,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 15,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 18,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 21,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 25,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 28,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 32,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 35,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 39,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 42,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 45,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 49,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 50,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 54,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 58,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 61,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 65,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 68,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 71,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 75,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 78,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 82,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 85,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 89,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 92,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 95,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 99,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 100,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 104,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 108,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 111,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 115,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 118,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 121,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 125,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 128,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 132,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 135,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 139,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 142,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 145,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 149,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 150,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 154,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 158,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 161,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 165,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 168,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 171,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 175,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 178,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 182,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 185,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 189,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 192,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 195,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 199,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 200,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 204,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 208,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 211,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 215,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 218,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 221,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 225,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 228,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 232,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 235,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 239,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 242,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 245,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 249,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 250,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 254,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 258,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 261,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 265,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 268,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 271,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 275,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 278,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 282,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 285,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 289,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 292,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 295,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  },
+  {
+   "frame": 299,
+   "score": 1.0,
+   "local_median": 0.0,
+   "margin": 2.857,
+   "low_margin": false
+  }
+ ],
+ "gradual": [],
+ "flashes": [],
+ "sustained": [],
+ "black_intervals": [
+  [
+   0,
+   3
+  ],
+  [
+   50,
+   53
+  ],
+  [
+   100,
+   103
+  ],
+  [
+   150,
+   153
+  ],
+  [
+   200,
+   203
+  ],
+  [
+   250,
+   253
+  ]
+ ],
+ "shots": [
+  {
+   "id": "shot01",
+   "start_frame": 0,
+   "end_frame": 3,
+   "t_start": 0.0,
+   "t_end": 0.1335,
+   "duration_s": 0.1335,
+   "starts_with": "file_start",
+   "mean_rgb": [
+    5.75,
+    5.75,
+    5.75
+   ],
+   "mean_luma": 5.75,
+   "frame_luma_min": 0.0,
+   "frame_luma_max": 12.0,
+   "interior_frames": 4,
+   "representative_frame": 2
+  },
+  {
+   "id": "shot02",
+   "start_frame": 4,
+   "end_frame": 7,
+   "t_start": 0.1335,
+   "t_end": 0.2669,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    24.0,
+    24.0,
+    24.0
+   ],
+   "mean_luma": 24.0,
+   "frame_luma_min": 17.0,
+   "frame_luma_max": 31.0,
+   "interior_frames": 4,
+   "representative_frame": 6
+  },
+  {
+   "id": "shot03",
+   "start_frame": 8,
+   "end_frame": 10,
+   "t_start": 0.2669,
+   "t_end": 0.367,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "mean_luma": 40.0,
+   "frame_luma_min": 35.0,
+   "frame_luma_max": 45.0,
+   "interior_frames": 3,
+   "representative_frame": 9
+  },
+  {
+   "id": "shot04",
+   "start_frame": 11,
+   "end_frame": 14,
+   "t_start": 0.367,
+   "t_end": 0.5005,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    56.25,
+    56.25,
+    56.25
+   ],
+   "mean_luma": 56.25,
+   "frame_luma_min": 49.0,
+   "frame_luma_max": 63.0,
+   "interior_frames": 4,
+   "representative_frame": 13
+  },
+  {
+   "id": "shot05",
+   "start_frame": 15,
+   "end_frame": 17,
+   "t_start": 0.5005,
+   "t_end": 0.6006,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    72.67,
+    72.67,
+    72.67
+   ],
+   "mean_luma": 72.67,
+   "frame_luma_min": 68.0,
+   "frame_luma_max": 77.0,
+   "interior_frames": 3,
+   "representative_frame": 16
+  },
+  {
+   "id": "shot06",
+   "start_frame": 18,
+   "end_frame": 20,
+   "t_start": 0.6006,
+   "t_end": 0.7007,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    86.67,
+    86.67,
+    86.67
+   ],
+   "mean_luma": 86.67,
+   "frame_luma_min": 82.0,
+   "frame_luma_max": 91.0,
+   "interior_frames": 3,
+   "representative_frame": 19
+  },
+  {
+   "id": "shot07",
+   "start_frame": 21,
+   "end_frame": 24,
+   "t_start": 0.7007,
+   "t_end": 0.8342,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    103.0,
+    103.0,
+    103.0
+   ],
+   "mean_luma": 103.0,
+   "frame_luma_min": 96.0,
+   "frame_luma_max": 110.0,
+   "interior_frames": 4,
+   "representative_frame": 23
+  },
+  {
+   "id": "shot08",
+   "start_frame": 25,
+   "end_frame": 27,
+   "t_start": 0.8342,
+   "t_end": 0.9343,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    119.33,
+    119.33,
+    119.33
+   ],
+   "mean_luma": 119.33,
+   "frame_luma_min": 115.0,
+   "frame_luma_max": 124.0,
+   "interior_frames": 3,
+   "representative_frame": 26
+  },
+  {
+   "id": "shot09",
+   "start_frame": 28,
+   "end_frame": 31,
+   "t_start": 0.9343,
+   "t_end": 1.0677,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    135.75,
+    135.75,
+    135.75
+   ],
+   "mean_luma": 135.75,
+   "frame_luma_min": 129.0,
+   "frame_luma_max": 143.0,
+   "interior_frames": 4,
+   "representative_frame": 30
+  },
+  {
+   "id": "shot10",
+   "start_frame": 32,
+   "end_frame": 34,
+   "t_start": 1.0677,
+   "t_end": 1.1678,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    152.0,
+    152.0,
+    152.0
+   ],
+   "mean_luma": 152.0,
+   "frame_luma_min": 147.0,
+   "frame_luma_max": 157.0,
+   "interior_frames": 3,
+   "representative_frame": 33
+  },
+  {
+   "id": "shot11",
+   "start_frame": 35,
+   "end_frame": 38,
+   "t_start": 1.1678,
+   "t_end": 1.3013,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    168.25,
+    168.25,
+    168.25
+   ],
+   "mean_luma": 168.25,
+   "frame_luma_min": 161.0,
+   "frame_luma_max": 175.0,
+   "interior_frames": 4,
+   "representative_frame": 37
+  },
+  {
+   "id": "shot12",
+   "start_frame": 39,
+   "end_frame": 41,
+   "t_start": 1.3013,
+   "t_end": 1.4014,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    184.67,
+    184.67,
+    184.67
+   ],
+   "mean_luma": 184.67,
+   "frame_luma_min": 180.0,
+   "frame_luma_max": 189.0,
+   "interior_frames": 3,
+   "representative_frame": 40
+  },
+  {
+   "id": "shot13",
+   "start_frame": 42,
+   "end_frame": 44,
+   "t_start": 1.4014,
+   "t_end": 1.5015,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    198.33,
+    198.33,
+    198.33
+   ],
+   "mean_luma": 198.33,
+   "frame_luma_min": 194.0,
+   "frame_luma_max": 203.0,
+   "interior_frames": 3,
+   "representative_frame": 43
+  },
+  {
+   "id": "shot14",
+   "start_frame": 45,
+   "end_frame": 48,
+   "t_start": 1.5015,
+   "t_end": 1.635,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    214.75,
+    214.75,
+    214.75
+   ],
+   "mean_luma": 214.75,
+   "frame_luma_min": 208.0,
+   "frame_luma_max": 222.0,
+   "interior_frames": 4,
+   "representative_frame": 47
+  },
+  {
+   "id": "shot15",
+   "start_frame": 49,
+   "end_frame": 49,
+   "t_start": 1.635,
+   "t_end": 1.6683,
+   "duration_s": 0.0334,
+   "starts_with": "cut",
+   "mean_rgb": [
+    226.0,
+    226.0,
+    226.0
+   ],
+   "mean_luma": 226.0,
+   "frame_luma_min": 226.0,
+   "frame_luma_max": 226.0,
+   "interior_frames": 1,
+   "representative_frame": 49
+  },
+  {
+   "id": "shot16",
+   "start_frame": 50,
+   "end_frame": 53,
+   "t_start": 1.6683,
+   "t_end": 1.8018,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    5.75,
+    5.75,
+    5.75
+   ],
+   "mean_luma": 5.75,
+   "frame_luma_min": 0.0,
+   "frame_luma_max": 12.0,
+   "interior_frames": 4,
+   "representative_frame": 52
+  },
+  {
+   "id": "shot17",
+   "start_frame": 54,
+   "end_frame": 57,
+   "t_start": 1.8018,
+   "t_end": 1.9353,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    24.0,
+    24.0,
+    24.0
+   ],
+   "mean_luma": 24.0,
+   "frame_luma_min": 17.0,
+   "frame_luma_max": 31.0,
+   "interior_frames": 4,
+   "representative_frame": 56
+  },
+  {
+   "id": "shot18",
+   "start_frame": 58,
+   "end_frame": 60,
+   "t_start": 1.9353,
+   "t_end": 2.0354,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "mean_luma": 40.0,
+   "frame_luma_min": 35.0,
+   "frame_luma_max": 45.0,
+   "interior_frames": 3,
+   "representative_frame": 59
+  },
+  {
+   "id": "shot19",
+   "start_frame": 61,
+   "end_frame": 64,
+   "t_start": 2.0354,
+   "t_end": 2.1688,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    56.25,
+    56.25,
+    56.25
+   ],
+   "mean_luma": 56.25,
+   "frame_luma_min": 49.0,
+   "frame_luma_max": 63.0,
+   "interior_frames": 4,
+   "representative_frame": 63
+  },
+  {
+   "id": "shot20",
+   "start_frame": 65,
+   "end_frame": 67,
+   "t_start": 2.1688,
+   "t_end": 2.2689,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    72.67,
+    72.67,
+    72.67
+   ],
+   "mean_luma": 72.67,
+   "frame_luma_min": 68.0,
+   "frame_luma_max": 77.0,
+   "interior_frames": 3,
+   "representative_frame": 66
+  },
+  {
+   "id": "shot21",
+   "start_frame": 68,
+   "end_frame": 70,
+   "t_start": 2.2689,
+   "t_end": 2.369,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    86.67,
+    86.67,
+    86.67
+   ],
+   "mean_luma": 86.67,
+   "frame_luma_min": 82.0,
+   "frame_luma_max": 91.0,
+   "interior_frames": 3,
+   "representative_frame": 69
+  },
+  {
+   "id": "shot22",
+   "start_frame": 71,
+   "end_frame": 74,
+   "t_start": 2.369,
+   "t_end": 2.5025,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    103.0,
+    103.0,
+    103.0
+   ],
+   "mean_luma": 103.0,
+   "frame_luma_min": 96.0,
+   "frame_luma_max": 110.0,
+   "interior_frames": 4,
+   "representative_frame": 73
+  },
+  {
+   "id": "shot23",
+   "start_frame": 75,
+   "end_frame": 77,
+   "t_start": 2.5025,
+   "t_end": 2.6026,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    119.33,
+    119.33,
+    119.33
+   ],
+   "mean_luma": 119.33,
+   "frame_luma_min": 115.0,
+   "frame_luma_max": 124.0,
+   "interior_frames": 3,
+   "representative_frame": 76
+  },
+  {
+   "id": "shot24",
+   "start_frame": 78,
+   "end_frame": 81,
+   "t_start": 2.6026,
+   "t_end": 2.7361,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    135.75,
+    135.75,
+    135.75
+   ],
+   "mean_luma": 135.75,
+   "frame_luma_min": 129.0,
+   "frame_luma_max": 143.0,
+   "interior_frames": 4,
+   "representative_frame": 80
+  },
+  {
+   "id": "shot25",
+   "start_frame": 82,
+   "end_frame": 84,
+   "t_start": 2.7361,
+   "t_end": 2.8362,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    152.0,
+    152.0,
+    152.0
+   ],
+   "mean_luma": 152.0,
+   "frame_luma_min": 147.0,
+   "frame_luma_max": 157.0,
+   "interior_frames": 3,
+   "representative_frame": 83
+  },
+  {
+   "id": "shot26",
+   "start_frame": 85,
+   "end_frame": 88,
+   "t_start": 2.8362,
+   "t_end": 2.9696,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    168.25,
+    168.25,
+    168.25
+   ],
+   "mean_luma": 168.25,
+   "frame_luma_min": 161.0,
+   "frame_luma_max": 175.0,
+   "interior_frames": 4,
+   "representative_frame": 87
+  },
+  {
+   "id": "shot27",
+   "start_frame": 89,
+   "end_frame": 91,
+   "t_start": 2.9696,
+   "t_end": 3.0697,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    184.67,
+    184.67,
+    184.67
+   ],
+   "mean_luma": 184.67,
+   "frame_luma_min": 180.0,
+   "frame_luma_max": 189.0,
+   "interior_frames": 3,
+   "representative_frame": 90
+  },
+  {
+   "id": "shot28",
+   "start_frame": 92,
+   "end_frame": 94,
+   "t_start": 3.0697,
+   "t_end": 3.1698,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    198.33,
+    198.33,
+    198.33
+   ],
+   "mean_luma": 198.33,
+   "frame_luma_min": 194.0,
+   "frame_luma_max": 203.0,
+   "interior_frames": 3,
+   "representative_frame": 93
+  },
+  {
+   "id": "shot29",
+   "start_frame": 95,
+   "end_frame": 98,
+   "t_start": 3.1698,
+   "t_end": 3.3033,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    214.75,
+    214.75,
+    214.75
+   ],
+   "mean_luma": 214.75,
+   "frame_luma_min": 208.0,
+   "frame_luma_max": 222.0,
+   "interior_frames": 4,
+   "representative_frame": 97
+  },
+  {
+   "id": "shot30",
+   "start_frame": 99,
+   "end_frame": 99,
+   "t_start": 3.3033,
+   "t_end": 3.3367,
+   "duration_s": 0.0334,
+   "starts_with": "cut",
+   "mean_rgb": [
+    226.0,
+    226.0,
+    226.0
+   ],
+   "mean_luma": 226.0,
+   "frame_luma_min": 226.0,
+   "frame_luma_max": 226.0,
+   "interior_frames": 1,
+   "representative_frame": 99
+  },
+  {
+   "id": "shot31",
+   "start_frame": 100,
+   "end_frame": 103,
+   "t_start": 3.3367,
+   "t_end": 3.4701,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    5.75,
+    5.75,
+    5.75
+   ],
+   "mean_luma": 5.75,
+   "frame_luma_min": 0.0,
+   "frame_luma_max": 12.0,
+   "interior_frames": 4,
+   "representative_frame": 102
+  },
+  {
+   "id": "shot32",
+   "start_frame": 104,
+   "end_frame": 107,
+   "t_start": 3.4701,
+   "t_end": 3.6036,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    24.0,
+    24.0,
+    24.0
+   ],
+   "mean_luma": 24.0,
+   "frame_luma_min": 17.0,
+   "frame_luma_max": 31.0,
+   "interior_frames": 4,
+   "representative_frame": 106
+  },
+  {
+   "id": "shot33",
+   "start_frame": 108,
+   "end_frame": 110,
+   "t_start": 3.6036,
+   "t_end": 3.7037,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "mean_luma": 40.0,
+   "frame_luma_min": 35.0,
+   "frame_luma_max": 45.0,
+   "interior_frames": 3,
+   "representative_frame": 109
+  },
+  {
+   "id": "shot34",
+   "start_frame": 111,
+   "end_frame": 114,
+   "t_start": 3.7037,
+   "t_end": 3.8372,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    56.25,
+    56.25,
+    56.25
+   ],
+   "mean_luma": 56.25,
+   "frame_luma_min": 49.0,
+   "frame_luma_max": 63.0,
+   "interior_frames": 4,
+   "representative_frame": 113
+  },
+  {
+   "id": "shot35",
+   "start_frame": 115,
+   "end_frame": 117,
+   "t_start": 3.8372,
+   "t_end": 3.9373,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    72.67,
+    72.67,
+    72.67
+   ],
+   "mean_luma": 72.67,
+   "frame_luma_min": 68.0,
+   "frame_luma_max": 77.0,
+   "interior_frames": 3,
+   "representative_frame": 116
+  },
+  {
+   "id": "shot36",
+   "start_frame": 118,
+   "end_frame": 120,
+   "t_start": 3.9373,
+   "t_end": 4.0374,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    86.67,
+    86.67,
+    86.67
+   ],
+   "mean_luma": 86.67,
+   "frame_luma_min": 82.0,
+   "frame_luma_max": 91.0,
+   "interior_frames": 3,
+   "representative_frame": 119
+  },
+  {
+   "id": "shot37",
+   "start_frame": 121,
+   "end_frame": 124,
+   "t_start": 4.0374,
+   "t_end": 4.1708,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    103.0,
+    103.0,
+    103.0
+   ],
+   "mean_luma": 103.0,
+   "frame_luma_min": 96.0,
+   "frame_luma_max": 110.0,
+   "interior_frames": 4,
+   "representative_frame": 123
+  },
+  {
+   "id": "shot38",
+   "start_frame": 125,
+   "end_frame": 127,
+   "t_start": 4.1708,
+   "t_end": 4.2709,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    119.33,
+    119.33,
+    119.33
+   ],
+   "mean_luma": 119.33,
+   "frame_luma_min": 115.0,
+   "frame_luma_max": 124.0,
+   "interior_frames": 3,
+   "representative_frame": 126
+  },
+  {
+   "id": "shot39",
+   "start_frame": 128,
+   "end_frame": 131,
+   "t_start": 4.2709,
+   "t_end": 4.4044,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    135.75,
+    135.75,
+    135.75
+   ],
+   "mean_luma": 135.75,
+   "frame_luma_min": 129.0,
+   "frame_luma_max": 143.0,
+   "interior_frames": 4,
+   "representative_frame": 130
+  },
+  {
+   "id": "shot40",
+   "start_frame": 132,
+   "end_frame": 134,
+   "t_start": 4.4044,
+   "t_end": 4.5045,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    152.0,
+    152.0,
+    152.0
+   ],
+   "mean_luma": 152.0,
+   "frame_luma_min": 147.0,
+   "frame_luma_max": 157.0,
+   "interior_frames": 3,
+   "representative_frame": 133
+  },
+  {
+   "id": "shot41",
+   "start_frame": 135,
+   "end_frame": 138,
+   "t_start": 4.5045,
+   "t_end": 4.638,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    168.25,
+    168.25,
+    168.25
+   ],
+   "mean_luma": 168.25,
+   "frame_luma_min": 161.0,
+   "frame_luma_max": 175.0,
+   "interior_frames": 4,
+   "representative_frame": 137
+  },
+  {
+   "id": "shot42",
+   "start_frame": 139,
+   "end_frame": 141,
+   "t_start": 4.638,
+   "t_end": 4.7381,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    184.67,
+    184.67,
+    184.67
+   ],
+   "mean_luma": 184.67,
+   "frame_luma_min": 180.0,
+   "frame_luma_max": 189.0,
+   "interior_frames": 3,
+   "representative_frame": 140
+  },
+  {
+   "id": "shot43",
+   "start_frame": 142,
+   "end_frame": 144,
+   "t_start": 4.7381,
+   "t_end": 4.8382,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    198.33,
+    198.33,
+    198.33
+   ],
+   "mean_luma": 198.33,
+   "frame_luma_min": 194.0,
+   "frame_luma_max": 203.0,
+   "interior_frames": 3,
+   "representative_frame": 143
+  },
+  {
+   "id": "shot44",
+   "start_frame": 145,
+   "end_frame": 148,
+   "t_start": 4.8382,
+   "t_end": 4.9716,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    214.75,
+    214.75,
+    214.75
+   ],
+   "mean_luma": 214.75,
+   "frame_luma_min": 208.0,
+   "frame_luma_max": 222.0,
+   "interior_frames": 4,
+   "representative_frame": 147
+  },
+  {
+   "id": "shot45",
+   "start_frame": 149,
+   "end_frame": 149,
+   "t_start": 4.9716,
+   "t_end": 5.005,
+   "duration_s": 0.0334,
+   "starts_with": "cut",
+   "mean_rgb": [
+    226.0,
+    226.0,
+    226.0
+   ],
+   "mean_luma": 226.0,
+   "frame_luma_min": 226.0,
+   "frame_luma_max": 226.0,
+   "interior_frames": 1,
+   "representative_frame": 149
+  },
+  {
+   "id": "shot46",
+   "start_frame": 150,
+   "end_frame": 153,
+   "t_start": 5.005,
+   "t_end": 5.1385,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    5.75,
+    5.75,
+    5.75
+   ],
+   "mean_luma": 5.75,
+   "frame_luma_min": 0.0,
+   "frame_luma_max": 12.0,
+   "interior_frames": 4,
+   "representative_frame": 152
+  },
+  {
+   "id": "shot47",
+   "start_frame": 154,
+   "end_frame": 157,
+   "t_start": 5.1385,
+   "t_end": 5.2719,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    24.0,
+    24.0,
+    24.0
+   ],
+   "mean_luma": 24.0,
+   "frame_luma_min": 17.0,
+   "frame_luma_max": 31.0,
+   "interior_frames": 4,
+   "representative_frame": 156
+  },
+  {
+   "id": "shot48",
+   "start_frame": 158,
+   "end_frame": 160,
+   "t_start": 5.2719,
+   "t_end": 5.372,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "mean_luma": 40.0,
+   "frame_luma_min": 35.0,
+   "frame_luma_max": 45.0,
+   "interior_frames": 3,
+   "representative_frame": 159
+  },
+  {
+   "id": "shot49",
+   "start_frame": 161,
+   "end_frame": 164,
+   "t_start": 5.372,
+   "t_end": 5.5055,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    56.25,
+    56.25,
+    56.25
+   ],
+   "mean_luma": 56.25,
+   "frame_luma_min": 49.0,
+   "frame_luma_max": 63.0,
+   "interior_frames": 4,
+   "representative_frame": 163
+  },
+  {
+   "id": "shot50",
+   "start_frame": 165,
+   "end_frame": 167,
+   "t_start": 5.5055,
+   "t_end": 5.6056,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    72.67,
+    72.67,
+    72.67
+   ],
+   "mean_luma": 72.67,
+   "frame_luma_min": 68.0,
+   "frame_luma_max": 77.0,
+   "interior_frames": 3,
+   "representative_frame": 166
+  },
+  {
+   "id": "shot51",
+   "start_frame": 168,
+   "end_frame": 170,
+   "t_start": 5.6056,
+   "t_end": 5.7057,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    86.67,
+    86.67,
+    86.67
+   ],
+   "mean_luma": 86.67,
+   "frame_luma_min": 82.0,
+   "frame_luma_max": 91.0,
+   "interior_frames": 3,
+   "representative_frame": 169
+  },
+  {
+   "id": "shot52",
+   "start_frame": 171,
+   "end_frame": 174,
+   "t_start": 5.7057,
+   "t_end": 5.8392,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    103.0,
+    103.0,
+    103.0
+   ],
+   "mean_luma": 103.0,
+   "frame_luma_min": 96.0,
+   "frame_luma_max": 110.0,
+   "interior_frames": 4,
+   "representative_frame": 173
+  },
+  {
+   "id": "shot53",
+   "start_frame": 175,
+   "end_frame": 177,
+   "t_start": 5.8392,
+   "t_end": 5.9393,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    119.33,
+    119.33,
+    119.33
+   ],
+   "mean_luma": 119.33,
+   "frame_luma_min": 115.0,
+   "frame_luma_max": 124.0,
+   "interior_frames": 3,
+   "representative_frame": 176
+  },
+  {
+   "id": "shot54",
+   "start_frame": 178,
+   "end_frame": 181,
+   "t_start": 5.9393,
+   "t_end": 6.0727,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    135.75,
+    135.75,
+    135.75
+   ],
+   "mean_luma": 135.75,
+   "frame_luma_min": 129.0,
+   "frame_luma_max": 143.0,
+   "interior_frames": 4,
+   "representative_frame": 180
+  },
+  {
+   "id": "shot55",
+   "start_frame": 182,
+   "end_frame": 184,
+   "t_start": 6.0727,
+   "t_end": 6.1728,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    152.0,
+    152.0,
+    152.0
+   ],
+   "mean_luma": 152.0,
+   "frame_luma_min": 147.0,
+   "frame_luma_max": 157.0,
+   "interior_frames": 3,
+   "representative_frame": 183
+  },
+  {
+   "id": "shot56",
+   "start_frame": 185,
+   "end_frame": 188,
+   "t_start": 6.1728,
+   "t_end": 6.3063,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    168.25,
+    168.25,
+    168.25
+   ],
+   "mean_luma": 168.25,
+   "frame_luma_min": 161.0,
+   "frame_luma_max": 175.0,
+   "interior_frames": 4,
+   "representative_frame": 187
+  },
+  {
+   "id": "shot57",
+   "start_frame": 189,
+   "end_frame": 191,
+   "t_start": 6.3063,
+   "t_end": 6.4064,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    184.67,
+    184.67,
+    184.67
+   ],
+   "mean_luma": 184.67,
+   "frame_luma_min": 180.0,
+   "frame_luma_max": 189.0,
+   "interior_frames": 3,
+   "representative_frame": 190
+  },
+  {
+   "id": "shot58",
+   "start_frame": 192,
+   "end_frame": 194,
+   "t_start": 6.4064,
+   "t_end": 6.5065,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    198.33,
+    198.33,
+    198.33
+   ],
+   "mean_luma": 198.33,
+   "frame_luma_min": 194.0,
+   "frame_luma_max": 203.0,
+   "interior_frames": 3,
+   "representative_frame": 193
+  },
+  {
+   "id": "shot59",
+   "start_frame": 195,
+   "end_frame": 198,
+   "t_start": 6.5065,
+   "t_end": 6.64,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    214.75,
+    214.75,
+    214.75
+   ],
+   "mean_luma": 214.75,
+   "frame_luma_min": 208.0,
+   "frame_luma_max": 222.0,
+   "interior_frames": 4,
+   "representative_frame": 197
+  },
+  {
+   "id": "shot60",
+   "start_frame": 199,
+   "end_frame": 199,
+   "t_start": 6.64,
+   "t_end": 6.6733,
+   "duration_s": 0.0334,
+   "starts_with": "cut",
+   "mean_rgb": [
+    226.0,
+    226.0,
+    226.0
+   ],
+   "mean_luma": 226.0,
+   "frame_luma_min": 226.0,
+   "frame_luma_max": 226.0,
+   "interior_frames": 1,
+   "representative_frame": 199
+  },
+  {
+   "id": "shot61",
+   "start_frame": 200,
+   "end_frame": 203,
+   "t_start": 6.6733,
+   "t_end": 6.8068,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    5.75,
+    5.75,
+    5.75
+   ],
+   "mean_luma": 5.75,
+   "frame_luma_min": 0.0,
+   "frame_luma_max": 12.0,
+   "interior_frames": 4,
+   "representative_frame": 202
+  },
+  {
+   "id": "shot62",
+   "start_frame": 204,
+   "end_frame": 207,
+   "t_start": 6.8068,
+   "t_end": 6.9403,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    24.0,
+    24.0,
+    24.0
+   ],
+   "mean_luma": 24.0,
+   "frame_luma_min": 17.0,
+   "frame_luma_max": 31.0,
+   "interior_frames": 4,
+   "representative_frame": 206
+  },
+  {
+   "id": "shot63",
+   "start_frame": 208,
+   "end_frame": 210,
+   "t_start": 6.9403,
+   "t_end": 7.0404,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "mean_luma": 40.0,
+   "frame_luma_min": 35.0,
+   "frame_luma_max": 45.0,
+   "interior_frames": 3,
+   "representative_frame": 209
+  },
+  {
+   "id": "shot64",
+   "start_frame": 211,
+   "end_frame": 214,
+   "t_start": 7.0404,
+   "t_end": 7.1738,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    56.25,
+    56.25,
+    56.25
+   ],
+   "mean_luma": 56.25,
+   "frame_luma_min": 49.0,
+   "frame_luma_max": 63.0,
+   "interior_frames": 4,
+   "representative_frame": 213
+  },
+  {
+   "id": "shot65",
+   "start_frame": 215,
+   "end_frame": 217,
+   "t_start": 7.1738,
+   "t_end": 7.2739,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    72.67,
+    72.67,
+    72.67
+   ],
+   "mean_luma": 72.67,
+   "frame_luma_min": 68.0,
+   "frame_luma_max": 77.0,
+   "interior_frames": 3,
+   "representative_frame": 216
+  },
+  {
+   "id": "shot66",
+   "start_frame": 218,
+   "end_frame": 220,
+   "t_start": 7.2739,
+   "t_end": 7.374,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    86.67,
+    86.67,
+    86.67
+   ],
+   "mean_luma": 86.67,
+   "frame_luma_min": 82.0,
+   "frame_luma_max": 91.0,
+   "interior_frames": 3,
+   "representative_frame": 219
+  },
+  {
+   "id": "shot67",
+   "start_frame": 221,
+   "end_frame": 224,
+   "t_start": 7.374,
+   "t_end": 7.5075,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    103.0,
+    103.0,
+    103.0
+   ],
+   "mean_luma": 103.0,
+   "frame_luma_min": 96.0,
+   "frame_luma_max": 110.0,
+   "interior_frames": 4,
+   "representative_frame": 223
+  },
+  {
+   "id": "shot68",
+   "start_frame": 225,
+   "end_frame": 227,
+   "t_start": 7.5075,
+   "t_end": 7.6076,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    119.33,
+    119.33,
+    119.33
+   ],
+   "mean_luma": 119.33,
+   "frame_luma_min": 115.0,
+   "frame_luma_max": 124.0,
+   "interior_frames": 3,
+   "representative_frame": 226
+  },
+  {
+   "id": "shot69",
+   "start_frame": 228,
+   "end_frame": 231,
+   "t_start": 7.6076,
+   "t_end": 7.7411,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    135.75,
+    135.75,
+    135.75
+   ],
+   "mean_luma": 135.75,
+   "frame_luma_min": 129.0,
+   "frame_luma_max": 143.0,
+   "interior_frames": 4,
+   "representative_frame": 230
+  },
+  {
+   "id": "shot70",
+   "start_frame": 232,
+   "end_frame": 234,
+   "t_start": 7.7411,
+   "t_end": 7.8412,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    152.0,
+    152.0,
+    152.0
+   ],
+   "mean_luma": 152.0,
+   "frame_luma_min": 147.0,
+   "frame_luma_max": 157.0,
+   "interior_frames": 3,
+   "representative_frame": 233
+  },
+  {
+   "id": "shot71",
+   "start_frame": 235,
+   "end_frame": 238,
+   "t_start": 7.8412,
+   "t_end": 7.9746,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    168.25,
+    168.25,
+    168.25
+   ],
+   "mean_luma": 168.25,
+   "frame_luma_min": 161.0,
+   "frame_luma_max": 175.0,
+   "interior_frames": 4,
+   "representative_frame": 237
+  },
+  {
+   "id": "shot72",
+   "start_frame": 239,
+   "end_frame": 241,
+   "t_start": 7.9746,
+   "t_end": 8.0747,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    184.67,
+    184.67,
+    184.67
+   ],
+   "mean_luma": 184.67,
+   "frame_luma_min": 180.0,
+   "frame_luma_max": 189.0,
+   "interior_frames": 3,
+   "representative_frame": 240
+  },
+  {
+   "id": "shot73",
+   "start_frame": 242,
+   "end_frame": 244,
+   "t_start": 8.0747,
+   "t_end": 8.1748,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    198.33,
+    198.33,
+    198.33
+   ],
+   "mean_luma": 198.33,
+   "frame_luma_min": 194.0,
+   "frame_luma_max": 203.0,
+   "interior_frames": 3,
+   "representative_frame": 243
+  },
+  {
+   "id": "shot74",
+   "start_frame": 245,
+   "end_frame": 248,
+   "t_start": 8.1748,
+   "t_end": 8.3083,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    214.75,
+    214.75,
+    214.75
+   ],
+   "mean_luma": 214.75,
+   "frame_luma_min": 208.0,
+   "frame_luma_max": 222.0,
+   "interior_frames": 4,
+   "representative_frame": 247
+  },
+  {
+   "id": "shot75",
+   "start_frame": 249,
+   "end_frame": 249,
+   "t_start": 8.3083,
+   "t_end": 8.3417,
+   "duration_s": 0.0334,
+   "starts_with": "cut",
+   "mean_rgb": [
+    226.0,
+    226.0,
+    226.0
+   ],
+   "mean_luma": 226.0,
+   "frame_luma_min": 226.0,
+   "frame_luma_max": 226.0,
+   "interior_frames": 1,
+   "representative_frame": 249
+  },
+  {
+   "id": "shot76",
+   "start_frame": 250,
+   "end_frame": 253,
+   "t_start": 8.3417,
+   "t_end": 8.4751,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    5.75,
+    5.75,
+    5.75
+   ],
+   "mean_luma": 5.75,
+   "frame_luma_min": 0.0,
+   "frame_luma_max": 12.0,
+   "interior_frames": 4,
+   "representative_frame": 252
+  },
+  {
+   "id": "shot77",
+   "start_frame": 254,
+   "end_frame": 257,
+   "t_start": 8.4751,
+   "t_end": 8.6086,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    24.0,
+    24.0,
+    24.0
+   ],
+   "mean_luma": 24.0,
+   "frame_luma_min": 17.0,
+   "frame_luma_max": 31.0,
+   "interior_frames": 4,
+   "representative_frame": 256
+  },
+  {
+   "id": "shot78",
+   "start_frame": 258,
+   "end_frame": 260,
+   "t_start": 8.6086,
+   "t_end": 8.7087,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "mean_luma": 40.0,
+   "frame_luma_min": 35.0,
+   "frame_luma_max": 45.0,
+   "interior_frames": 3,
+   "representative_frame": 259
+  },
+  {
+   "id": "shot79",
+   "start_frame": 261,
+   "end_frame": 264,
+   "t_start": 8.7087,
+   "t_end": 8.8422,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    56.25,
+    56.25,
+    56.25
+   ],
+   "mean_luma": 56.25,
+   "frame_luma_min": 49.0,
+   "frame_luma_max": 63.0,
+   "interior_frames": 4,
+   "representative_frame": 263
+  },
+  {
+   "id": "shot80",
+   "start_frame": 265,
+   "end_frame": 267,
+   "t_start": 8.8422,
+   "t_end": 8.9423,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    72.67,
+    72.67,
+    72.67
+   ],
+   "mean_luma": 72.67,
+   "frame_luma_min": 68.0,
+   "frame_luma_max": 77.0,
+   "interior_frames": 3,
+   "representative_frame": 266
+  },
+  {
+   "id": "shot81",
+   "start_frame": 268,
+   "end_frame": 270,
+   "t_start": 8.9423,
+   "t_end": 9.0424,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    86.67,
+    86.67,
+    86.67
+   ],
+   "mean_luma": 86.67,
+   "frame_luma_min": 82.0,
+   "frame_luma_max": 91.0,
+   "interior_frames": 3,
+   "representative_frame": 269
+  },
+  {
+   "id": "shot82",
+   "start_frame": 271,
+   "end_frame": 274,
+   "t_start": 9.0424,
+   "t_end": 9.1758,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    103.0,
+    103.0,
+    103.0
+   ],
+   "mean_luma": 103.0,
+   "frame_luma_min": 96.0,
+   "frame_luma_max": 110.0,
+   "interior_frames": 4,
+   "representative_frame": 273
+  },
+  {
+   "id": "shot83",
+   "start_frame": 275,
+   "end_frame": 277,
+   "t_start": 9.1758,
+   "t_end": 9.2759,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    119.33,
+    119.33,
+    119.33
+   ],
+   "mean_luma": 119.33,
+   "frame_luma_min": 115.0,
+   "frame_luma_max": 124.0,
+   "interior_frames": 3,
+   "representative_frame": 276
+  },
+  {
+   "id": "shot84",
+   "start_frame": 278,
+   "end_frame": 281,
+   "t_start": 9.2759,
+   "t_end": 9.4094,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    135.75,
+    135.75,
+    135.75
+   ],
+   "mean_luma": 135.75,
+   "frame_luma_min": 129.0,
+   "frame_luma_max": 143.0,
+   "interior_frames": 4,
+   "representative_frame": 280
+  },
+  {
+   "id": "shot85",
+   "start_frame": 282,
+   "end_frame": 284,
+   "t_start": 9.4094,
+   "t_end": 9.5095,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    152.0,
+    152.0,
+    152.0
+   ],
+   "mean_luma": 152.0,
+   "frame_luma_min": 147.0,
+   "frame_luma_max": 157.0,
+   "interior_frames": 3,
+   "representative_frame": 283
+  },
+  {
+   "id": "shot86",
+   "start_frame": 285,
+   "end_frame": 288,
+   "t_start": 9.5095,
+   "t_end": 9.643,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    168.25,
+    168.25,
+    168.25
+   ],
+   "mean_luma": 168.25,
+   "frame_luma_min": 161.0,
+   "frame_luma_max": 175.0,
+   "interior_frames": 4,
+   "representative_frame": 287
+  },
+  {
+   "id": "shot87",
+   "start_frame": 289,
+   "end_frame": 291,
+   "t_start": 9.643,
+   "t_end": 9.7431,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    184.67,
+    184.67,
+    184.67
+   ],
+   "mean_luma": 184.67,
+   "frame_luma_min": 180.0,
+   "frame_luma_max": 189.0,
+   "interior_frames": 3,
+   "representative_frame": 290
+  },
+  {
+   "id": "shot88",
+   "start_frame": 292,
+   "end_frame": 294,
+   "t_start": 9.7431,
+   "t_end": 9.8432,
+   "duration_s": 0.1001,
+   "starts_with": "cut",
+   "mean_rgb": [
+    198.33,
+    198.33,
+    198.33
+   ],
+   "mean_luma": 198.33,
+   "frame_luma_min": 194.0,
+   "frame_luma_max": 203.0,
+   "interior_frames": 3,
+   "representative_frame": 293
+  },
+  {
+   "id": "shot89",
+   "start_frame": 295,
+   "end_frame": 298,
+   "t_start": 9.8432,
+   "t_end": 9.9766,
+   "duration_s": 0.1335,
+   "starts_with": "cut",
+   "mean_rgb": [
+    214.75,
+    214.75,
+    214.75
+   ],
+   "mean_luma": 214.75,
+   "frame_luma_min": 208.0,
+   "frame_luma_max": 222.0,
+   "interior_frames": 4,
+   "representative_frame": 297
+  },
+  {
+   "id": "shot90",
+   "start_frame": 299,
+   "end_frame": 299,
+   "t_start": 9.9766,
+   "t_end": 10.01,
+   "duration_s": 0.0334,
+   "starts_with": "cut",
+   "mean_rgb": [
+    226.0,
+    226.0,
+    226.0
+   ],
+   "mean_luma": 226.0,
+   "frame_luma_min": 226.0,
+   "frame_luma_max": 226.0,
+   "interior_frames": 1,
+   "representative_frame": 299
+  }
+ ],
+ "pacing": {
+  "shots": 90,
+  "cuts": 89,
+  "total_s": 10.01,
+  "mean_s": 0.11123999999999999,
+  "median_s": 0.1001,
+  "min_s": 0.0334,
+  "max_s": 0.1335,
+  "stdev_s": 0.02632655946631336,
+  "shots_per_min": 539.4605394605395,
+  "cuts_per_min": 533.4665334665334,
+  "length_histogram": {
+   "0-0.5s": 90,
+   "0.5-1s": 0,
+   "1-2s": 0,
+   "2-4s": 0,
+   "4-8s": 0,
+   ">=8s": 0
+  }
+ },
+ "extracted": {
+  "2": {
+   "png": "f000002.png",
+   "jpg": "f000002.jpg",
+   "decoder_pts": 0.0667333,
+   "frame": 2,
+   "pts": 0.066733
+  },
+  "3": {
+   "png": "f000003.png",
+   "jpg": "f000003.jpg",
+   "decoder_pts": 0.1001,
+   "frame": 3,
+   "pts": 0.1001
+  },
+  "4": {
+   "png": "f000004.png",
+   "jpg": "f000004.jpg",
+   "decoder_pts": 0.133467,
+   "frame": 4,
+   "pts": 0.133467
+  },
+  "6": {
+   "png": "f000006.png",
+   "jpg": "f000006.jpg",
+   "decoder_pts": 0.2002,
+   "frame": 6,
+   "pts": 0.2002
+  },
+  "7": {
+   "png": "f000007.png",
+   "jpg": "f000007.jpg",
+   "decoder_pts": 0.233567,
+   "frame": 7,
+   "pts": 0.233567
+  },
+  "8": {
+   "png": "f000008.png",
+   "jpg": "f000008.jpg",
+   "decoder_pts": 0.266933,
+   "frame": 8,
+   "pts": 0.266933
+  },
+  "9": {
+   "png": "f000009.png",
+   "jpg": "f000009.jpg",
+   "decoder_pts": 0.3003,
+   "frame": 9,
+   "pts": 0.3003
+  },
+  "10": {
+   "png": "f000010.png",
+   "jpg": "f000010.jpg",
+   "decoder_pts": 0.333667,
+   "frame": 10,
+   "pts": 0.333667
+  },
+  "11": {
+   "png": "f000011.png",
+   "jpg": "f000011.jpg",
+   "decoder_pts": 0.367033,
+   "frame": 11,
+   "pts": 0.367033
+  },
+  "13": {
+   "png": "f000013.png",
+   "jpg": "f000013.jpg",
+   "decoder_pts": 0.433767,
+   "frame": 13,
+   "pts": 0.433767
+  },
+  "14": {
+   "png": "f000014.png",
+   "jpg": "f000014.jpg",
+   "decoder_pts": 0.467133,
+   "frame": 14,
+   "pts": 0.467133
+  },
+  "15": {
+   "png": "f000015.png",
+   "jpg": "f000015.jpg",
+   "decoder_pts": 0.5005,
+   "frame": 15,
+   "pts": 0.5005
+  },
+  "16": {
+   "png": "f000016.png",
+   "jpg": "f000016.jpg",
+   "decoder_pts": 0.533867,
+   "frame": 16,
+   "pts": 0.533867
+  },
+  "17": {
+   "png": "f000017.png",
+   "jpg": "f000017.jpg",
+   "decoder_pts": 0.567233,
+   "frame": 17,
+   "pts": 0.567233
+  },
+  "18": {
+   "png": "f000018.png",
+   "jpg": "f000018.jpg",
+   "decoder_pts": 0.6006,
+   "frame": 18,
+   "pts": 0.6006
+  },
+  "19": {
+   "png": "f000019.png",
+   "jpg": "f000019.jpg",
+   "decoder_pts": 0.633967,
+   "frame": 19,
+   "pts": 0.633967
+  },
+  "20": {
+   "png": "f000020.png",
+   "jpg": "f000020.jpg",
+   "decoder_pts": 0.667333,
+   "frame": 20,
+   "pts": 0.667333
+  },
+  "21": {
+   "png": "f000021.png",
+   "jpg": "f000021.jpg",
+   "decoder_pts": 0.7007,
+   "frame": 21,
+   "pts": 0.7007
+  },
+  "23": {
+   "png": "f000023.png",
+   "jpg": "f000023.jpg",
+   "decoder_pts": 0.767433,
+   "frame": 23,
+   "pts": 0.767433
+  },
+  "24": {
+   "png": "f000024.png",
+   "jpg": "f000024.jpg",
+   "decoder_pts": 0.8008,
+   "frame": 24,
+   "pts": 0.8008
+  },
+  "25": {
+   "png": "f000025.png",
+   "jpg": "f000025.jpg",
+   "decoder_pts": 0.834167,
+   "frame": 25,
+   "pts": 0.834167
+  },
+  "26": {
+   "png": "f000026.png",
+   "jpg": "f000026.jpg",
+   "decoder_pts": 0.867533,
+   "frame": 26,
+   "pts": 0.867533
+  },
+  "27": {
+   "png": "f000027.png",
+   "jpg": "f000027.jpg",
+   "decoder_pts": 0.9009,
+   "frame": 27,
+   "pts": 0.9009
+  },
+  "28": {
+   "png": "f000028.png",
+   "jpg": "f000028.jpg",
+   "decoder_pts": 0.934267,
+   "frame": 28,
+   "pts": 0.934267
+  },
+  "30": {
+   "png": "f000030.png",
+   "jpg": "f000030.jpg",
+   "decoder_pts": 1.001,
+   "frame": 30,
+   "pts": 1.001
+  },
+  "31": {
+   "png": "f000031.png",
+   "jpg": "f000031.jpg",
+   "decoder_pts": 1.034367,
+   "frame": 31,
+   "pts": 1.034367
+  },
+  "32": {
+   "png": "f000032.png",
+   "jpg": "f000032.jpg",
+   "decoder_pts": 1.067733,
+   "frame": 32,
+   "pts": 1.067733
+  },
+  "33": {
+   "png": "f000033.png",
+   "jpg": "f000033.jpg",
+   "decoder_pts": 1.1011,
+   "frame": 33,
+   "pts": 1.1011
+  },
+  "34": {
+   "png": "f000034.png",
+   "jpg": "f000034.jpg",
+   "decoder_pts": 1.134467,
+   "frame": 34,
+   "pts": 1.134467
+  },
+  "35": {
+   "png": "f000035.png",
+   "jpg": "f000035.jpg",
+   "decoder_pts": 1.167833,
+   "frame": 35,
+   "pts": 1.167833
+  },
+  "37": {
+   "png": "f000037.png",
+   "jpg": "f000037.jpg",
+   "decoder_pts": 1.234567,
+   "frame": 37,
+   "pts": 1.234567
+  },
+  "38": {
+   "png": "f000038.png",
+   "jpg": "f000038.jpg",
+   "decoder_pts": 1.267933,
+   "frame": 38,
+   "pts": 1.267933
+  },
+  "39": {
+   "png": "f000039.png",
+   "jpg": "f000039.jpg",
+   "decoder_pts": 1.3013,
+   "frame": 39,
+   "pts": 1.3013
+  },
+  "40": {
+   "png": "f000040.png",
+   "jpg": "f000040.jpg",
+   "decoder_pts": 1.334667,
+   "frame": 40,
+   "pts": 1.334667
+  },
+  "41": {
+   "png": "f000041.png",
+   "jpg": "f000041.jpg",
+   "decoder_pts": 1.368033,
+   "frame": 41,
+   "pts": 1.368033
+  },
+  "42": {
+   "png": "f000042.png",
+   "jpg": "f000042.jpg",
+   "decoder_pts": 1.4014,
+   "frame": 42,
+   "pts": 1.4014
+  },
+  "43": {
+   "png": "f000043.png",
+   "jpg": "f000043.jpg",
+   "decoder_pts": 1.434767,
+   "frame": 43,
+   "pts": 1.434767
+  },
+  "44": {
+   "png": "f000044.png",
+   "jpg": "f000044.jpg",
+   "decoder_pts": 1.468133,
+   "frame": 44,
+   "pts": 1.468133
+  },
+  "45": {
+   "png": "f000045.png",
+   "jpg": "f000045.jpg",
+   "decoder_pts": 1.5015,
+   "frame": 45,
+   "pts": 1.5015
+  },
+  "47": {
+   "png": "f000047.png",
+   "jpg": "f000047.jpg",
+   "decoder_pts": 1.568233,
+   "frame": 47,
+   "pts": 1.568233
+  },
+  "48": {
+   "png": "f000048.png",
+   "jpg": "f000048.jpg",
+   "decoder_pts": 1.6016,
+   "frame": 48,
+   "pts": 1.6016
+  },
+  "49": {
+   "png": "f000049.png",
+   "jpg": "f000049.jpg",
+   "decoder_pts": 1.634967,
+   "frame": 49,
+   "pts": 1.634967
+  },
+  "50": {
+   "png": "f000050.png",
+   "jpg": "f000050.jpg",
+   "decoder_pts": 1.668333,
+   "frame": 50,
+   "pts": 1.668333
+  },
+  "52": {
+   "png": "f000052.png",
+   "jpg": "f000052.jpg",
+   "decoder_pts": 1.735067,
+   "frame": 52,
+   "pts": 1.735067
+  },
+  "56": {
+   "png": "f000056.png",
+   "jpg": "f000056.jpg",
+   "decoder_pts": 1.868533,
+   "frame": 56,
+   "pts": 1.868533
+  },
+  "59": {
+   "png": "f000059.png",
+   "jpg": "f000059.jpg",
+   "decoder_pts": 1.968633,
+   "frame": 59,
+   "pts": 1.968633
+  },
+  "63": {
+   "png": "f000063.png",
+   "jpg": "f000063.jpg",
+   "decoder_pts": 2.1021,
+   "frame": 63,
+   "pts": 2.1021
+  },
+  "66": {
+   "png": "f000066.png",
+   "jpg": "f000066.jpg",
+   "decoder_pts": 2.2022,
+   "frame": 66,
+   "pts": 2.2022
+  },
+  "69": {
+   "png": "f000069.png",
+   "jpg": "f000069.jpg",
+   "decoder_pts": 2.3023,
+   "frame": 69,
+   "pts": 2.3023
+  },
+  "73": {
+   "png": "f000073.png",
+   "jpg": "f000073.jpg",
+   "decoder_pts": 2.435767,
+   "frame": 73,
+   "pts": 2.435767
+  },
+  "76": {
+   "png": "f000076.png",
+   "jpg": "f000076.jpg",
+   "decoder_pts": 2.535867,
+   "frame": 76,
+   "pts": 2.535867
+  },
+  "80": {
+   "png": "f000080.png",
+   "jpg": "f000080.jpg",
+   "decoder_pts": 2.669333,
+   "frame": 80,
+   "pts": 2.669333
+  },
+  "83": {
+   "png": "f000083.png",
+   "jpg": "f000083.jpg",
+   "decoder_pts": 2.769433,
+   "frame": 83,
+   "pts": 2.769433
+  },
+  "87": {
+   "png": "f000087.png",
+   "jpg": "f000087.jpg",
+   "decoder_pts": 2.9029,
+   "frame": 87,
+   "pts": 2.9029
+  },
+  "90": {
+   "png": "f000090.png",
+   "jpg": "f000090.jpg",
+   "decoder_pts": 3.003,
+   "frame": 90,
+   "pts": 3.003
+  },
+  "93": {
+   "png": "f000093.png",
+   "jpg": "f000093.jpg",
+   "decoder_pts": 3.1031,
+   "frame": 93,
+   "pts": 3.1031
+  },
+  "97": {
+   "png": "f000097.png",
+   "jpg": "f000097.jpg",
+   "decoder_pts": 3.236567,
+   "frame": 97,
+   "pts": 3.236567
+  },
+  "99": {
+   "png": "f000099.png",
+   "jpg": "f000099.jpg",
+   "decoder_pts": 3.3033,
+   "frame": 99,
+   "pts": 3.3033
+  },
+  "102": {
+   "png": "f000102.png",
+   "jpg": "f000102.jpg",
+   "decoder_pts": 3.4034,
+   "frame": 102,
+   "pts": 3.4034
+  },
+  "106": {
+   "png": "f000106.png",
+   "jpg": "f000106.jpg",
+   "decoder_pts": 3.536867,
+   "frame": 106,
+   "pts": 3.536867
+  },
+  "109": {
+   "png": "f000109.png",
+   "jpg": "f000109.jpg",
+   "decoder_pts": 3.636967,
+   "frame": 109,
+   "pts": 3.636967
+  },
+  "113": {
+   "png": "f000113.png",
+   "jpg": "f000113.jpg",
+   "decoder_pts": 3.770433,
+   "frame": 113,
+   "pts": 3.770433
+  },
+  "116": {
+   "png": "f000116.png",
+   "jpg": "f000116.jpg",
+   "decoder_pts": 3.870533,
+   "frame": 116,
+   "pts": 3.870533
+  },
+  "119": {
+   "png": "f000119.png",
+   "jpg": "f000119.jpg",
+   "decoder_pts": 3.970633,
+   "frame": 119,
+   "pts": 3.970633
+  },
+  "123": {
+   "png": "f000123.png",
+   "jpg": "f000123.jpg",
+   "decoder_pts": 4.1041,
+   "frame": 123,
+   "pts": 4.1041
+  },
+  "126": {
+   "png": "f000126.png",
+   "jpg": "f000126.jpg",
+   "decoder_pts": 4.2042,
+   "frame": 126,
+   "pts": 4.2042
+  },
+  "130": {
+   "png": "f000130.png",
+   "jpg": "f000130.jpg",
+   "decoder_pts": 4.337667,
+   "frame": 130,
+   "pts": 4.337667
+  },
+  "133": {
+   "png": "f000133.png",
+   "jpg": "f000133.jpg",
+   "decoder_pts": 4.437767,
+   "frame": 133,
+   "pts": 4.437767
+  },
+  "137": {
+   "png": "f000137.png",
+   "jpg": "f000137.jpg",
+   "decoder_pts": 4.571233,
+   "frame": 137,
+   "pts": 4.571233
+  },
+  "140": {
+   "png": "f000140.png",
+   "jpg": "f000140.jpg",
+   "decoder_pts": 4.671333,
+   "frame": 140,
+   "pts": 4.671333
+  },
+  "143": {
+   "png": "f000143.png",
+   "jpg": "f000143.jpg",
+   "decoder_pts": 4.771433,
+   "frame": 143,
+   "pts": 4.771433
+  },
+  "147": {
+   "png": "f000147.png",
+   "jpg": "f000147.jpg",
+   "decoder_pts": 4.9049,
+   "frame": 147,
+   "pts": 4.9049
+  },
+  "149": {
+   "png": "f000149.png",
+   "jpg": "f000149.jpg",
+   "decoder_pts": 4.971633,
+   "frame": 149,
+   "pts": 4.971633
+  },
+  "152": {
+   "png": "f000152.png",
+   "jpg": "f000152.jpg",
+   "decoder_pts": 5.071733,
+   "frame": 152,
+   "pts": 5.071733
+  },
+  "156": {
+   "png": "f000156.png",
+   "jpg": "f000156.jpg",
+   "decoder_pts": 5.2052,
+   "frame": 156,
+   "pts": 5.2052
+  },
+  "159": {
+   "png": "f000159.png",
+   "jpg": "f000159.jpg",
+   "decoder_pts": 5.3053,
+   "frame": 159,
+   "pts": 5.3053
+  },
+  "163": {
+   "png": "f000163.png",
+   "jpg": "f000163.jpg",
+   "decoder_pts": 5.438767,
+   "frame": 163,
+   "pts": 5.438767
+  },
+  "166": {
+   "png": "f000166.png",
+   "jpg": "f000166.jpg",
+   "decoder_pts": 5.538867,
+   "frame": 166,
+   "pts": 5.538867
+  },
+  "169": {
+   "png": "f000169.png",
+   "jpg": "f000169.jpg",
+   "decoder_pts": 5.638967,
+   "frame": 169,
+   "pts": 5.638967
+  },
+  "173": {
+   "png": "f000173.png",
+   "jpg": "f000173.jpg",
+   "decoder_pts": 5.772433,
+   "frame": 173,
+   "pts": 5.772433
+  },
+  "176": {
+   "png": "f000176.png",
+   "jpg": "f000176.jpg",
+   "decoder_pts": 5.872533,
+   "frame": 176,
+   "pts": 5.872533
+  },
+  "180": {
+   "png": "f000180.png",
+   "jpg": "f000180.jpg",
+   "decoder_pts": 6.006,
+   "frame": 180,
+   "pts": 6.006
+  },
+  "183": {
+   "png": "f000183.png",
+   "jpg": "f000183.jpg",
+   "decoder_pts": 6.1061,
+   "frame": 183,
+   "pts": 6.1061
+  },
+  "187": {
+   "png": "f000187.png",
+   "jpg": "f000187.jpg",
+   "decoder_pts": 6.239567,
+   "frame": 187,
+   "pts": 6.239567
+  },
+  "190": {
+   "png": "f000190.png",
+   "jpg": "f000190.jpg",
+   "decoder_pts": 6.339667,
+   "frame": 190,
+   "pts": 6.339667
+  },
+  "193": {
+   "png": "f000193.png",
+   "jpg": "f000193.jpg",
+   "decoder_pts": 6.439767,
+   "frame": 193,
+   "pts": 6.439767
+  },
+  "197": {
+   "png": "f000197.png",
+   "jpg": "f000197.jpg",
+   "decoder_pts": 6.573233,
+   "frame": 197,
+   "pts": 6.573233
+  },
+  "199": {
+   "png": "f000199.png",
+   "jpg": "f000199.jpg",
+   "decoder_pts": 6.639967,
+   "frame": 199,
+   "pts": 6.639967
+  },
+  "202": {
+   "png": "f000202.png",
+   "jpg": "f000202.jpg",
+   "decoder_pts": 6.740067,
+   "frame": 202,
+   "pts": 6.740067
+  },
+  "206": {
+   "png": "f000206.png",
+   "jpg": "f000206.jpg",
+   "decoder_pts": 6.873533,
+   "frame": 206,
+   "pts": 6.873533
+  },
+  "209": {
+   "png": "f000209.png",
+   "jpg": "f000209.jpg",
+   "decoder_pts": 6.973633,
+   "frame": 209,
+   "pts": 6.973633
+  },
+  "213": {
+   "png": "f000213.png",
+   "jpg": "f000213.jpg",
+   "decoder_pts": 7.1071,
+   "frame": 213,
+   "pts": 7.1071
+  },
+  "216": {
+   "png": "f000216.png",
+   "jpg": "f000216.jpg",
+   "decoder_pts": 7.2072,
+   "frame": 216,
+   "pts": 7.2072
+  },
+  "219": {
+   "png": "f000219.png",
+   "jpg": "f000219.jpg",
+   "decoder_pts": 7.3073,
+   "frame": 219,
+   "pts": 7.3073
+  },
+  "223": {
+   "png": "f000223.png",
+   "jpg": "f000223.jpg",
+   "decoder_pts": 7.440767,
+   "frame": 223,
+   "pts": 7.440767
+  },
+  "226": {
+   "png": "f000226.png",
+   "jpg": "f000226.jpg",
+   "decoder_pts": 7.540867,
+   "frame": 226,
+   "pts": 7.540867
+  },
+  "230": {
+   "png": "f000230.png",
+   "jpg": "f000230.jpg",
+   "decoder_pts": 7.674333,
+   "frame": 230,
+   "pts": 7.674333
+  },
+  "233": {
+   "png": "f000233.png",
+   "jpg": "f000233.jpg",
+   "decoder_pts": 7.774433,
+   "frame": 233,
+   "pts": 7.774433
+  },
+  "237": {
+   "png": "f000237.png",
+   "jpg": "f000237.jpg",
+   "decoder_pts": 7.9079,
+   "frame": 237,
+   "pts": 7.9079
+  },
+  "240": {
+   "png": "f000240.png",
+   "jpg": "f000240.jpg",
+   "decoder_pts": 8.008,
+   "frame": 240,
+   "pts": 8.008
+  },
+  "243": {
+   "png": "f000243.png",
+   "jpg": "f000243.jpg",
+   "decoder_pts": 8.1081,
+   "frame": 243,
+   "pts": 8.1081
+  },
+  "247": {
+   "png": "f000247.png",
+   "jpg": "f000247.jpg",
+   "decoder_pts": 8.241567,
+   "frame": 247,
+   "pts": 8.241567
+  },
+  "249": {
+   "png": "f000249.png",
+   "jpg": "f000249.jpg",
+   "decoder_pts": 8.3083,
+   "frame": 249,
+   "pts": 8.3083
+  },
+  "252": {
+   "png": "f000252.png",
+   "jpg": "f000252.jpg",
+   "decoder_pts": 8.4084,
+   "frame": 252,
+   "pts": 8.4084
+  },
+  "256": {
+   "png": "f000256.png",
+   "jpg": "f000256.jpg",
+   "decoder_pts": 8.541867,
+   "frame": 256,
+   "pts": 8.541867
+  },
+  "259": {
+   "png": "f000259.png",
+   "jpg": "f000259.jpg",
+   "decoder_pts": 8.641967,
+   "frame": 259,
+   "pts": 8.641967
+  },
+  "263": {
+   "png": "f000263.png",
+   "jpg": "f000263.jpg",
+   "decoder_pts": 8.775433,
+   "frame": 263,
+   "pts": 8.775433
+  },
+  "266": {
+   "png": "f000266.png",
+   "jpg": "f000266.jpg",
+   "decoder_pts": 8.875533,
+   "frame": 266,
+   "pts": 8.875533
+  },
+  "269": {
+   "png": "f000269.png",
+   "jpg": "f000269.jpg",
+   "decoder_pts": 8.975633,
+   "frame": 269,
+   "pts": 8.975633
+  },
+  "273": {
+   "png": "f000273.png",
+   "jpg": "f000273.jpg",
+   "decoder_pts": 9.1091,
+   "frame": 273,
+   "pts": 9.1091
+  },
+  "276": {
+   "png": "f000276.png",
+   "jpg": "f000276.jpg",
+   "decoder_pts": 9.2092,
+   "frame": 276,
+   "pts": 9.2092
+  },
+  "280": {
+   "png": "f000280.png",
+   "jpg": "f000280.jpg",
+   "decoder_pts": 9.342667,
+   "frame": 280,
+   "pts": 9.342667
+  },
+  "283": {
+   "png": "f000283.png",
+   "jpg": "f000283.jpg",
+   "decoder_pts": 9.442767,
+   "frame": 283,
+   "pts": 9.442767
+  },
+  "287": {
+   "png": "f000287.png",
+   "jpg": "f000287.jpg",
+   "decoder_pts": 9.576233,
+   "frame": 287,
+   "pts": 9.576233
+  },
+  "290": {
+   "png": "f000290.png",
+   "jpg": "f000290.jpg",
+   "decoder_pts": 9.676333,
+   "frame": 290,
+   "pts": 9.676333
+  },
+  "293": {
+   "png": "f000293.png",
+   "jpg": "f000293.jpg",
+   "decoder_pts": 9.776433,
+   "frame": 293,
+   "pts": 9.776433
+  },
+  "297": {
+   "png": "f000297.png",
+   "jpg": "f000297.jpg",
+   "decoder_pts": 9.9099,
+   "frame": 297,
+   "pts": 9.9099
+  },
+  "299": {
+   "png": "f000299.png",
+   "jpg": "f000299.jpg",
+   "decoder_pts": 9.976633,
+   "frame": 299,
+   "pts": 9.976633
+  }
+ },
+ "audio": null,
+ "scdet_baseline_times": [
+  1.668333,
+  3.336667,
+  5.005,
+  6.673333,
+  8.341667
+ ],
+ "evidence": [
+  {
+   "id": "E0001",
+   "kind": "measurement",
+   "type": "metadata",
+   "t_start": 0,
+   "t_end": 10.01,
+   "frames": null,
+   "value": {
+    "format": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration_s": 10.01,
+    "bytes": 10760,
+    "video": {
+     "codec_name": "h264",
+     "profile": "High 4:4:4 Predictive",
+     "width": 320,
+     "height": 180,
+     "pix_fmt": "yuv420p",
+     "r_frame_rate": "30000/1001",
+     "avg_frame_rate": "30000/1001",
+     "color_transfer": null,
+     "color_primaries": null,
+     "color_space": null,
+     "color_range": null,
+     "bits_per_raw_sample": "8",
+     "rotation": 0,
+     "hdr_transfer": false
+    },
+    "audio": null
+   },
+   "method": "ffprobe",
+   "uncertainty": null
+  },
+  {
+   "id": "E0002",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.1001,
+   "t_end": 0.1335,
+   "frames": [
+    3,
+    4
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0003",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.2336,
+   "t_end": 0.2669,
+   "frames": [
+    7,
+    8
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0004",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.3337,
+   "t_end": 0.367,
+   "frames": [
+    10,
+    11
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0005",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.4671,
+   "t_end": 0.5005,
+   "frames": [
+    14,
+    15
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0006",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.5672,
+   "t_end": 0.6006,
+   "frames": [
+    17,
+    18
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0007",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.6673,
+   "t_end": 0.7007,
+   "frames": [
+    20,
+    21
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0008",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.8008,
+   "t_end": 0.8342,
+   "frames": [
+    24,
+    25
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0009",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 0.9009,
+   "t_end": 0.9343,
+   "frames": [
+    27,
+    28
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0010",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.0344,
+   "t_end": 1.0677,
+   "frames": [
+    31,
+    32
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0011",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.1345,
+   "t_end": 1.1678,
+   "frames": [
+    34,
+    35
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0012",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.2679,
+   "t_end": 1.3013,
+   "frames": [
+    38,
+    39
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0013",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.368,
+   "t_end": 1.4014,
+   "frames": [
+    41,
+    42
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0014",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.4681,
+   "t_end": 1.5015,
+   "frames": [
+    44,
+    45
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0015",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.6016,
+   "t_end": 1.635,
+   "frames": [
+    48,
+    49
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0016",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.635,
+   "t_end": 1.6683,
+   "frames": [
+    49,
+    50
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0017",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.7684,
+   "t_end": 1.8018,
+   "frames": [
+    53,
+    54
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0018",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 1.9019,
+   "t_end": 1.9353,
+   "frames": [
+    57,
+    58
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0019",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.002,
+   "t_end": 2.0354,
+   "frames": [
+    60,
+    61
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0020",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.1355,
+   "t_end": 2.1688,
+   "frames": [
+    64,
+    65
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0021",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.2356,
+   "t_end": 2.2689,
+   "frames": [
+    67,
+    68
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0022",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.3357,
+   "t_end": 2.369,
+   "frames": [
+    70,
+    71
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0023",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.4691,
+   "t_end": 2.5025,
+   "frames": [
+    74,
+    75
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0024",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.5692,
+   "t_end": 2.6026,
+   "frames": [
+    77,
+    78
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0025",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.7027,
+   "t_end": 2.7361,
+   "frames": [
+    81,
+    82
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0026",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.8028,
+   "t_end": 2.8362,
+   "frames": [
+    84,
+    85
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0027",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 2.9363,
+   "t_end": 2.9696,
+   "frames": [
+    88,
+    89
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0028",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.0364,
+   "t_end": 3.0697,
+   "frames": [
+    91,
+    92
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0029",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.1365,
+   "t_end": 3.1698,
+   "frames": [
+    94,
+    95
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0030",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.2699,
+   "t_end": 3.3033,
+   "frames": [
+    98,
+    99
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0031",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.3033,
+   "t_end": 3.3367,
+   "frames": [
+    99,
+    100
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0032",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.4368,
+   "t_end": 3.4701,
+   "frames": [
+    103,
+    104
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0033",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.5702,
+   "t_end": 3.6036,
+   "frames": [
+    107,
+    108
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0034",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.6703,
+   "t_end": 3.7037,
+   "frames": [
+    110,
+    111
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0035",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.8038,
+   "t_end": 3.8372,
+   "frames": [
+    114,
+    115
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0036",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 3.9039,
+   "t_end": 3.9373,
+   "frames": [
+    117,
+    118
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0037",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.004,
+   "t_end": 4.0374,
+   "frames": [
+    120,
+    121
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0038",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.1375,
+   "t_end": 4.1708,
+   "frames": [
+    124,
+    125
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0039",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.2376,
+   "t_end": 4.2709,
+   "frames": [
+    127,
+    128
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0040",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.371,
+   "t_end": 4.4044,
+   "frames": [
+    131,
+    132
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0041",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.4711,
+   "t_end": 4.5045,
+   "frames": [
+    134,
+    135
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0042",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.6046,
+   "t_end": 4.638,
+   "frames": [
+    138,
+    139
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0043",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.7047,
+   "t_end": 4.7381,
+   "frames": [
+    141,
+    142
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0044",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.8048,
+   "t_end": 4.8382,
+   "frames": [
+    144,
+    145
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0045",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.9383,
+   "t_end": 4.9716,
+   "frames": [
+    148,
+    149
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0046",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 4.9716,
+   "t_end": 5.005,
+   "frames": [
+    149,
+    150
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0047",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.1051,
+   "t_end": 5.1385,
+   "frames": [
+    153,
+    154
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0048",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.2386,
+   "t_end": 5.2719,
+   "frames": [
+    157,
+    158
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0049",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.3387,
+   "t_end": 5.372,
+   "frames": [
+    160,
+    161
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0050",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.4721,
+   "t_end": 5.5055,
+   "frames": [
+    164,
+    165
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0051",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.5722,
+   "t_end": 5.6056,
+   "frames": [
+    167,
+    168
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0052",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.6723,
+   "t_end": 5.7057,
+   "frames": [
+    170,
+    171
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0053",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.8058,
+   "t_end": 5.8392,
+   "frames": [
+    174,
+    175
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0054",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 5.9059,
+   "t_end": 5.9393,
+   "frames": [
+    177,
+    178
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0055",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 6.0394,
+   "t_end": 6.0727,
+   "frames": [
+    181,
+    182
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0056",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 6.1395,
+   "t_end": 6.1728,
+   "frames": [
+    184,
+    185
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0057",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 6.2729,
+   "t_end": 6.3063,
+   "frames": [
+    188,
+    189
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0058",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 6.373,
+   "t_end": 6.4064,
+   "frames": [
+    191,
+    192
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0059",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 6.4731,
+   "t_end": 6.5065,
+   "frames": [
+    194,
+    195
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0060",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 6.6066,
+   "t_end": 6.64,
+   "frames": [
+    198,
+    199
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0061",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 6.64,
+   "t_end": 6.6733,
+   "frames": [
+    199,
+    200
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0062",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 6.7734,
+   "t_end": 6.8068,
+   "frames": [
+    203,
+    204
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0063",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 6.9069,
+   "t_end": 6.9403,
+   "frames": [
+    207,
+    208
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0064",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 7.007,
+   "t_end": 7.0404,
+   "frames": [
+    210,
+    211
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0065",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 7.1405,
+   "t_end": 7.1738,
+   "frames": [
+    214,
+    215
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0066",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 7.2406,
+   "t_end": 7.2739,
+   "frames": [
+    217,
+    218
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0067",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 7.3407,
+   "t_end": 7.374,
+   "frames": [
+    220,
+    221
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0068",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 7.4741,
+   "t_end": 7.5075,
+   "frames": [
+    224,
+    225
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0069",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 7.5742,
+   "t_end": 7.6076,
+   "frames": [
+    227,
+    228
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0070",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 7.7077,
+   "t_end": 7.7411,
+   "frames": [
+    231,
+    232
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0071",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 7.8078,
+   "t_end": 7.8412,
+   "frames": [
+    234,
+    235
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0072",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 7.9413,
+   "t_end": 7.9746,
+   "frames": [
+    238,
+    239
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0073",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 8.0414,
+   "t_end": 8.0747,
+   "frames": [
+    241,
+    242
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0074",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 8.1415,
+   "t_end": 8.1748,
+   "frames": [
+    244,
+    245
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0075",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 8.2749,
+   "t_end": 8.3083,
+   "frames": [
+    248,
+    249
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0076",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 8.3083,
+   "t_end": 8.3417,
+   "frames": [
+    249,
+    250
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0077",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 8.4418,
+   "t_end": 8.4751,
+   "frames": [
+    253,
+    254
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0078",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 8.5752,
+   "t_end": 8.6086,
+   "frames": [
+    257,
+    258
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0079",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 8.6753,
+   "t_end": 8.7087,
+   "frames": [
+    260,
+    261
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0080",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 8.8088,
+   "t_end": 8.8422,
+   "frames": [
+    264,
+    265
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0081",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 8.9089,
+   "t_end": 8.9423,
+   "frames": [
+    267,
+    268
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0082",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 9.009,
+   "t_end": 9.0424,
+   "frames": [
+    270,
+    271
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0083",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 9.1425,
+   "t_end": 9.1758,
+   "frames": [
+    274,
+    275
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0084",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 9.2426,
+   "t_end": 9.2759,
+   "frames": [
+    277,
+    278
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0085",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 9.376,
+   "t_end": 9.4094,
+   "frames": [
+    281,
+    282
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0086",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 9.4761,
+   "t_end": 9.5095,
+   "frames": [
+    284,
+    285
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0087",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 9.6096,
+   "t_end": 9.643,
+   "frames": [
+    288,
+    289
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0088",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 9.7097,
+   "t_end": 9.7431,
+   "frames": [
+    291,
+    292
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0089",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 9.8098,
+   "t_end": 9.8432,
+   "frames": [
+    294,
+    295
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0090",
+   "kind": "measurement",
+   "type": "hard_cut",
+   "t_start": 9.9433,
+   "t_end": 9.9766,
+   "frames": [
+    298,
+    299
+   ],
+   "value": {
+    "score": 1.0,
+    "margin": 2.857
+   },
+   "method": "histogram L1 distance >= t_cut and >= ratio x local median",
+   "uncertainty": null
+  },
+  {
+   "id": "E0091",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.0,
+   "t_end": 0.1335,
+   "frames": [
+    0,
+    3
+   ],
+   "value": {
+    "id": "shot01",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     5.75,
+     5.75,
+     5.75
+    ],
+    "mean_luma": 5.75,
+    "frame_luma_min": 0.0,
+    "frame_luma_max": 12.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0092",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.1335,
+   "t_end": 0.2669,
+   "frames": [
+    4,
+    7
+   ],
+   "value": {
+    "id": "shot02",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     24.0,
+     24.0,
+     24.0
+    ],
+    "mean_luma": 24.0,
+    "frame_luma_min": 17.0,
+    "frame_luma_max": 31.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0093",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.2669,
+   "t_end": 0.367,
+   "frames": [
+    8,
+    10
+   ],
+   "value": {
+    "id": "shot03",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "mean_luma": 40.0,
+    "frame_luma_min": 35.0,
+    "frame_luma_max": 45.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0094",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.367,
+   "t_end": 0.5005,
+   "frames": [
+    11,
+    14
+   ],
+   "value": {
+    "id": "shot04",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     56.25,
+     56.25,
+     56.25
+    ],
+    "mean_luma": 56.25,
+    "frame_luma_min": 49.0,
+    "frame_luma_max": 63.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0095",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.5005,
+   "t_end": 0.6006,
+   "frames": [
+    15,
+    17
+   ],
+   "value": {
+    "id": "shot05",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     72.67,
+     72.67,
+     72.67
+    ],
+    "mean_luma": 72.67,
+    "frame_luma_min": 68.0,
+    "frame_luma_max": 77.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0096",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.6006,
+   "t_end": 0.7007,
+   "frames": [
+    18,
+    20
+   ],
+   "value": {
+    "id": "shot06",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     86.67,
+     86.67,
+     86.67
+    ],
+    "mean_luma": 86.67,
+    "frame_luma_min": 82.0,
+    "frame_luma_max": 91.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0097",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.7007,
+   "t_end": 0.8342,
+   "frames": [
+    21,
+    24
+   ],
+   "value": {
+    "id": "shot07",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     103.0,
+     103.0,
+     103.0
+    ],
+    "mean_luma": 103.0,
+    "frame_luma_min": 96.0,
+    "frame_luma_max": 110.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0098",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.8342,
+   "t_end": 0.9343,
+   "frames": [
+    25,
+    27
+   ],
+   "value": {
+    "id": "shot08",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     119.33,
+     119.33,
+     119.33
+    ],
+    "mean_luma": 119.33,
+    "frame_luma_min": 115.0,
+    "frame_luma_max": 124.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0099",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 0.9343,
+   "t_end": 1.0677,
+   "frames": [
+    28,
+    31
+   ],
+   "value": {
+    "id": "shot09",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     135.75,
+     135.75,
+     135.75
+    ],
+    "mean_luma": 135.75,
+    "frame_luma_min": 129.0,
+    "frame_luma_max": 143.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0100",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.0677,
+   "t_end": 1.1678,
+   "frames": [
+    32,
+    34
+   ],
+   "value": {
+    "id": "shot10",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     152.0,
+     152.0,
+     152.0
+    ],
+    "mean_luma": 152.0,
+    "frame_luma_min": 147.0,
+    "frame_luma_max": 157.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0101",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.1678,
+   "t_end": 1.3013,
+   "frames": [
+    35,
+    38
+   ],
+   "value": {
+    "id": "shot11",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     168.25,
+     168.25,
+     168.25
+    ],
+    "mean_luma": 168.25,
+    "frame_luma_min": 161.0,
+    "frame_luma_max": 175.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0102",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.3013,
+   "t_end": 1.4014,
+   "frames": [
+    39,
+    41
+   ],
+   "value": {
+    "id": "shot12",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     184.67,
+     184.67,
+     184.67
+    ],
+    "mean_luma": 184.67,
+    "frame_luma_min": 180.0,
+    "frame_luma_max": 189.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0103",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.4014,
+   "t_end": 1.5015,
+   "frames": [
+    42,
+    44
+   ],
+   "value": {
+    "id": "shot13",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     198.33,
+     198.33,
+     198.33
+    ],
+    "mean_luma": 198.33,
+    "frame_luma_min": 194.0,
+    "frame_luma_max": 203.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0104",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.5015,
+   "t_end": 1.635,
+   "frames": [
+    45,
+    48
+   ],
+   "value": {
+    "id": "shot14",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     214.75,
+     214.75,
+     214.75
+    ],
+    "mean_luma": 214.75,
+    "frame_luma_min": 208.0,
+    "frame_luma_max": 222.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0105",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.635,
+   "t_end": 1.6683,
+   "frames": [
+    49,
+    49
+   ],
+   "value": {
+    "id": "shot15",
+    "duration_s": 0.0334,
+    "mean_rgb": [
+     226.0,
+     226.0,
+     226.0
+    ],
+    "mean_luma": 226.0,
+    "frame_luma_min": 226.0,
+    "frame_luma_max": 226.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0106",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.6683,
+   "t_end": 1.8018,
+   "frames": [
+    50,
+    53
+   ],
+   "value": {
+    "id": "shot16",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     5.75,
+     5.75,
+     5.75
+    ],
+    "mean_luma": 5.75,
+    "frame_luma_min": 0.0,
+    "frame_luma_max": 12.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0107",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.8018,
+   "t_end": 1.9353,
+   "frames": [
+    54,
+    57
+   ],
+   "value": {
+    "id": "shot17",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     24.0,
+     24.0,
+     24.0
+    ],
+    "mean_luma": 24.0,
+    "frame_luma_min": 17.0,
+    "frame_luma_max": 31.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0108",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 1.9353,
+   "t_end": 2.0354,
+   "frames": [
+    58,
+    60
+   ],
+   "value": {
+    "id": "shot18",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "mean_luma": 40.0,
+    "frame_luma_min": 35.0,
+    "frame_luma_max": 45.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0109",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.0354,
+   "t_end": 2.1688,
+   "frames": [
+    61,
+    64
+   ],
+   "value": {
+    "id": "shot19",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     56.25,
+     56.25,
+     56.25
+    ],
+    "mean_luma": 56.25,
+    "frame_luma_min": 49.0,
+    "frame_luma_max": 63.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0110",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.1688,
+   "t_end": 2.2689,
+   "frames": [
+    65,
+    67
+   ],
+   "value": {
+    "id": "shot20",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     72.67,
+     72.67,
+     72.67
+    ],
+    "mean_luma": 72.67,
+    "frame_luma_min": 68.0,
+    "frame_luma_max": 77.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0111",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.2689,
+   "t_end": 2.369,
+   "frames": [
+    68,
+    70
+   ],
+   "value": {
+    "id": "shot21",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     86.67,
+     86.67,
+     86.67
+    ],
+    "mean_luma": 86.67,
+    "frame_luma_min": 82.0,
+    "frame_luma_max": 91.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0112",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.369,
+   "t_end": 2.5025,
+   "frames": [
+    71,
+    74
+   ],
+   "value": {
+    "id": "shot22",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     103.0,
+     103.0,
+     103.0
+    ],
+    "mean_luma": 103.0,
+    "frame_luma_min": 96.0,
+    "frame_luma_max": 110.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0113",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.5025,
+   "t_end": 2.6026,
+   "frames": [
+    75,
+    77
+   ],
+   "value": {
+    "id": "shot23",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     119.33,
+     119.33,
+     119.33
+    ],
+    "mean_luma": 119.33,
+    "frame_luma_min": 115.0,
+    "frame_luma_max": 124.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0114",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.6026,
+   "t_end": 2.7361,
+   "frames": [
+    78,
+    81
+   ],
+   "value": {
+    "id": "shot24",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     135.75,
+     135.75,
+     135.75
+    ],
+    "mean_luma": 135.75,
+    "frame_luma_min": 129.0,
+    "frame_luma_max": 143.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0115",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.7361,
+   "t_end": 2.8362,
+   "frames": [
+    82,
+    84
+   ],
+   "value": {
+    "id": "shot25",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     152.0,
+     152.0,
+     152.0
+    ],
+    "mean_luma": 152.0,
+    "frame_luma_min": 147.0,
+    "frame_luma_max": 157.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0116",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.8362,
+   "t_end": 2.9696,
+   "frames": [
+    85,
+    88
+   ],
+   "value": {
+    "id": "shot26",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     168.25,
+     168.25,
+     168.25
+    ],
+    "mean_luma": 168.25,
+    "frame_luma_min": 161.0,
+    "frame_luma_max": 175.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0117",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 2.9696,
+   "t_end": 3.0697,
+   "frames": [
+    89,
+    91
+   ],
+   "value": {
+    "id": "shot27",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     184.67,
+     184.67,
+     184.67
+    ],
+    "mean_luma": 184.67,
+    "frame_luma_min": 180.0,
+    "frame_luma_max": 189.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0118",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.0697,
+   "t_end": 3.1698,
+   "frames": [
+    92,
+    94
+   ],
+   "value": {
+    "id": "shot28",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     198.33,
+     198.33,
+     198.33
+    ],
+    "mean_luma": 198.33,
+    "frame_luma_min": 194.0,
+    "frame_luma_max": 203.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0119",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.1698,
+   "t_end": 3.3033,
+   "frames": [
+    95,
+    98
+   ],
+   "value": {
+    "id": "shot29",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     214.75,
+     214.75,
+     214.75
+    ],
+    "mean_luma": 214.75,
+    "frame_luma_min": 208.0,
+    "frame_luma_max": 222.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0120",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.3033,
+   "t_end": 3.3367,
+   "frames": [
+    99,
+    99
+   ],
+   "value": {
+    "id": "shot30",
+    "duration_s": 0.0334,
+    "mean_rgb": [
+     226.0,
+     226.0,
+     226.0
+    ],
+    "mean_luma": 226.0,
+    "frame_luma_min": 226.0,
+    "frame_luma_max": 226.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0121",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.3367,
+   "t_end": 3.4701,
+   "frames": [
+    100,
+    103
+   ],
+   "value": {
+    "id": "shot31",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     5.75,
+     5.75,
+     5.75
+    ],
+    "mean_luma": 5.75,
+    "frame_luma_min": 0.0,
+    "frame_luma_max": 12.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0122",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.4701,
+   "t_end": 3.6036,
+   "frames": [
+    104,
+    107
+   ],
+   "value": {
+    "id": "shot32",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     24.0,
+     24.0,
+     24.0
+    ],
+    "mean_luma": 24.0,
+    "frame_luma_min": 17.0,
+    "frame_luma_max": 31.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0123",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.6036,
+   "t_end": 3.7037,
+   "frames": [
+    108,
+    110
+   ],
+   "value": {
+    "id": "shot33",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "mean_luma": 40.0,
+    "frame_luma_min": 35.0,
+    "frame_luma_max": 45.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0124",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.7037,
+   "t_end": 3.8372,
+   "frames": [
+    111,
+    114
+   ],
+   "value": {
+    "id": "shot34",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     56.25,
+     56.25,
+     56.25
+    ],
+    "mean_luma": 56.25,
+    "frame_luma_min": 49.0,
+    "frame_luma_max": 63.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0125",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.8372,
+   "t_end": 3.9373,
+   "frames": [
+    115,
+    117
+   ],
+   "value": {
+    "id": "shot35",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     72.67,
+     72.67,
+     72.67
+    ],
+    "mean_luma": 72.67,
+    "frame_luma_min": 68.0,
+    "frame_luma_max": 77.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0126",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 3.9373,
+   "t_end": 4.0374,
+   "frames": [
+    118,
+    120
+   ],
+   "value": {
+    "id": "shot36",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     86.67,
+     86.67,
+     86.67
+    ],
+    "mean_luma": 86.67,
+    "frame_luma_min": 82.0,
+    "frame_luma_max": 91.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0127",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.0374,
+   "t_end": 4.1708,
+   "frames": [
+    121,
+    124
+   ],
+   "value": {
+    "id": "shot37",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     103.0,
+     103.0,
+     103.0
+    ],
+    "mean_luma": 103.0,
+    "frame_luma_min": 96.0,
+    "frame_luma_max": 110.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0128",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.1708,
+   "t_end": 4.2709,
+   "frames": [
+    125,
+    127
+   ],
+   "value": {
+    "id": "shot38",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     119.33,
+     119.33,
+     119.33
+    ],
+    "mean_luma": 119.33,
+    "frame_luma_min": 115.0,
+    "frame_luma_max": 124.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0129",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.2709,
+   "t_end": 4.4044,
+   "frames": [
+    128,
+    131
+   ],
+   "value": {
+    "id": "shot39",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     135.75,
+     135.75,
+     135.75
+    ],
+    "mean_luma": 135.75,
+    "frame_luma_min": 129.0,
+    "frame_luma_max": 143.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0130",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.4044,
+   "t_end": 4.5045,
+   "frames": [
+    132,
+    134
+   ],
+   "value": {
+    "id": "shot40",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     152.0,
+     152.0,
+     152.0
+    ],
+    "mean_luma": 152.0,
+    "frame_luma_min": 147.0,
+    "frame_luma_max": 157.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0131",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.5045,
+   "t_end": 4.638,
+   "frames": [
+    135,
+    138
+   ],
+   "value": {
+    "id": "shot41",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     168.25,
+     168.25,
+     168.25
+    ],
+    "mean_luma": 168.25,
+    "frame_luma_min": 161.0,
+    "frame_luma_max": 175.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0132",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.638,
+   "t_end": 4.7381,
+   "frames": [
+    139,
+    141
+   ],
+   "value": {
+    "id": "shot42",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     184.67,
+     184.67,
+     184.67
+    ],
+    "mean_luma": 184.67,
+    "frame_luma_min": 180.0,
+    "frame_luma_max": 189.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0133",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.7381,
+   "t_end": 4.8382,
+   "frames": [
+    142,
+    144
+   ],
+   "value": {
+    "id": "shot43",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     198.33,
+     198.33,
+     198.33
+    ],
+    "mean_luma": 198.33,
+    "frame_luma_min": 194.0,
+    "frame_luma_max": 203.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0134",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.8382,
+   "t_end": 4.9716,
+   "frames": [
+    145,
+    148
+   ],
+   "value": {
+    "id": "shot44",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     214.75,
+     214.75,
+     214.75
+    ],
+    "mean_luma": 214.75,
+    "frame_luma_min": 208.0,
+    "frame_luma_max": 222.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0135",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 4.9716,
+   "t_end": 5.005,
+   "frames": [
+    149,
+    149
+   ],
+   "value": {
+    "id": "shot45",
+    "duration_s": 0.0334,
+    "mean_rgb": [
+     226.0,
+     226.0,
+     226.0
+    ],
+    "mean_luma": 226.0,
+    "frame_luma_min": 226.0,
+    "frame_luma_max": 226.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0136",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.005,
+   "t_end": 5.1385,
+   "frames": [
+    150,
+    153
+   ],
+   "value": {
+    "id": "shot46",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     5.75,
+     5.75,
+     5.75
+    ],
+    "mean_luma": 5.75,
+    "frame_luma_min": 0.0,
+    "frame_luma_max": 12.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0137",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.1385,
+   "t_end": 5.2719,
+   "frames": [
+    154,
+    157
+   ],
+   "value": {
+    "id": "shot47",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     24.0,
+     24.0,
+     24.0
+    ],
+    "mean_luma": 24.0,
+    "frame_luma_min": 17.0,
+    "frame_luma_max": 31.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0138",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.2719,
+   "t_end": 5.372,
+   "frames": [
+    158,
+    160
+   ],
+   "value": {
+    "id": "shot48",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "mean_luma": 40.0,
+    "frame_luma_min": 35.0,
+    "frame_luma_max": 45.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0139",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.372,
+   "t_end": 5.5055,
+   "frames": [
+    161,
+    164
+   ],
+   "value": {
+    "id": "shot49",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     56.25,
+     56.25,
+     56.25
+    ],
+    "mean_luma": 56.25,
+    "frame_luma_min": 49.0,
+    "frame_luma_max": 63.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0140",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.5055,
+   "t_end": 5.6056,
+   "frames": [
+    165,
+    167
+   ],
+   "value": {
+    "id": "shot50",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     72.67,
+     72.67,
+     72.67
+    ],
+    "mean_luma": 72.67,
+    "frame_luma_min": 68.0,
+    "frame_luma_max": 77.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0141",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.6056,
+   "t_end": 5.7057,
+   "frames": [
+    168,
+    170
+   ],
+   "value": {
+    "id": "shot51",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     86.67,
+     86.67,
+     86.67
+    ],
+    "mean_luma": 86.67,
+    "frame_luma_min": 82.0,
+    "frame_luma_max": 91.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0142",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.7057,
+   "t_end": 5.8392,
+   "frames": [
+    171,
+    174
+   ],
+   "value": {
+    "id": "shot52",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     103.0,
+     103.0,
+     103.0
+    ],
+    "mean_luma": 103.0,
+    "frame_luma_min": 96.0,
+    "frame_luma_max": 110.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0143",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.8392,
+   "t_end": 5.9393,
+   "frames": [
+    175,
+    177
+   ],
+   "value": {
+    "id": "shot53",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     119.33,
+     119.33,
+     119.33
+    ],
+    "mean_luma": 119.33,
+    "frame_luma_min": 115.0,
+    "frame_luma_max": 124.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0144",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 5.9393,
+   "t_end": 6.0727,
+   "frames": [
+    178,
+    181
+   ],
+   "value": {
+    "id": "shot54",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     135.75,
+     135.75,
+     135.75
+    ],
+    "mean_luma": 135.75,
+    "frame_luma_min": 129.0,
+    "frame_luma_max": 143.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0145",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 6.0727,
+   "t_end": 6.1728,
+   "frames": [
+    182,
+    184
+   ],
+   "value": {
+    "id": "shot55",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     152.0,
+     152.0,
+     152.0
+    ],
+    "mean_luma": 152.0,
+    "frame_luma_min": 147.0,
+    "frame_luma_max": 157.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0146",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 6.1728,
+   "t_end": 6.3063,
+   "frames": [
+    185,
+    188
+   ],
+   "value": {
+    "id": "shot56",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     168.25,
+     168.25,
+     168.25
+    ],
+    "mean_luma": 168.25,
+    "frame_luma_min": 161.0,
+    "frame_luma_max": 175.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0147",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 6.3063,
+   "t_end": 6.4064,
+   "frames": [
+    189,
+    191
+   ],
+   "value": {
+    "id": "shot57",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     184.67,
+     184.67,
+     184.67
+    ],
+    "mean_luma": 184.67,
+    "frame_luma_min": 180.0,
+    "frame_luma_max": 189.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0148",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 6.4064,
+   "t_end": 6.5065,
+   "frames": [
+    192,
+    194
+   ],
+   "value": {
+    "id": "shot58",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     198.33,
+     198.33,
+     198.33
+    ],
+    "mean_luma": 198.33,
+    "frame_luma_min": 194.0,
+    "frame_luma_max": 203.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0149",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 6.5065,
+   "t_end": 6.64,
+   "frames": [
+    195,
+    198
+   ],
+   "value": {
+    "id": "shot59",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     214.75,
+     214.75,
+     214.75
+    ],
+    "mean_luma": 214.75,
+    "frame_luma_min": 208.0,
+    "frame_luma_max": 222.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0150",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 6.64,
+   "t_end": 6.6733,
+   "frames": [
+    199,
+    199
+   ],
+   "value": {
+    "id": "shot60",
+    "duration_s": 0.0334,
+    "mean_rgb": [
+     226.0,
+     226.0,
+     226.0
+    ],
+    "mean_luma": 226.0,
+    "frame_luma_min": 226.0,
+    "frame_luma_max": 226.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0151",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 6.6733,
+   "t_end": 6.8068,
+   "frames": [
+    200,
+    203
+   ],
+   "value": {
+    "id": "shot61",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     5.75,
+     5.75,
+     5.75
+    ],
+    "mean_luma": 5.75,
+    "frame_luma_min": 0.0,
+    "frame_luma_max": 12.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0152",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 6.8068,
+   "t_end": 6.9403,
+   "frames": [
+    204,
+    207
+   ],
+   "value": {
+    "id": "shot62",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     24.0,
+     24.0,
+     24.0
+    ],
+    "mean_luma": 24.0,
+    "frame_luma_min": 17.0,
+    "frame_luma_max": 31.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0153",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 6.9403,
+   "t_end": 7.0404,
+   "frames": [
+    208,
+    210
+   ],
+   "value": {
+    "id": "shot63",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "mean_luma": 40.0,
+    "frame_luma_min": 35.0,
+    "frame_luma_max": 45.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0154",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 7.0404,
+   "t_end": 7.1738,
+   "frames": [
+    211,
+    214
+   ],
+   "value": {
+    "id": "shot64",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     56.25,
+     56.25,
+     56.25
+    ],
+    "mean_luma": 56.25,
+    "frame_luma_min": 49.0,
+    "frame_luma_max": 63.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0155",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 7.1738,
+   "t_end": 7.2739,
+   "frames": [
+    215,
+    217
+   ],
+   "value": {
+    "id": "shot65",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     72.67,
+     72.67,
+     72.67
+    ],
+    "mean_luma": 72.67,
+    "frame_luma_min": 68.0,
+    "frame_luma_max": 77.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0156",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 7.2739,
+   "t_end": 7.374,
+   "frames": [
+    218,
+    220
+   ],
+   "value": {
+    "id": "shot66",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     86.67,
+     86.67,
+     86.67
+    ],
+    "mean_luma": 86.67,
+    "frame_luma_min": 82.0,
+    "frame_luma_max": 91.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0157",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 7.374,
+   "t_end": 7.5075,
+   "frames": [
+    221,
+    224
+   ],
+   "value": {
+    "id": "shot67",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     103.0,
+     103.0,
+     103.0
+    ],
+    "mean_luma": 103.0,
+    "frame_luma_min": 96.0,
+    "frame_luma_max": 110.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0158",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 7.5075,
+   "t_end": 7.6076,
+   "frames": [
+    225,
+    227
+   ],
+   "value": {
+    "id": "shot68",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     119.33,
+     119.33,
+     119.33
+    ],
+    "mean_luma": 119.33,
+    "frame_luma_min": 115.0,
+    "frame_luma_max": 124.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0159",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 7.6076,
+   "t_end": 7.7411,
+   "frames": [
+    228,
+    231
+   ],
+   "value": {
+    "id": "shot69",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     135.75,
+     135.75,
+     135.75
+    ],
+    "mean_luma": 135.75,
+    "frame_luma_min": 129.0,
+    "frame_luma_max": 143.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0160",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 7.7411,
+   "t_end": 7.8412,
+   "frames": [
+    232,
+    234
+   ],
+   "value": {
+    "id": "shot70",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     152.0,
+     152.0,
+     152.0
+    ],
+    "mean_luma": 152.0,
+    "frame_luma_min": 147.0,
+    "frame_luma_max": 157.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0161",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 7.8412,
+   "t_end": 7.9746,
+   "frames": [
+    235,
+    238
+   ],
+   "value": {
+    "id": "shot71",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     168.25,
+     168.25,
+     168.25
+    ],
+    "mean_luma": 168.25,
+    "frame_luma_min": 161.0,
+    "frame_luma_max": 175.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0162",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 7.9746,
+   "t_end": 8.0747,
+   "frames": [
+    239,
+    241
+   ],
+   "value": {
+    "id": "shot72",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     184.67,
+     184.67,
+     184.67
+    ],
+    "mean_luma": 184.67,
+    "frame_luma_min": 180.0,
+    "frame_luma_max": 189.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0163",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 8.0747,
+   "t_end": 8.1748,
+   "frames": [
+    242,
+    244
+   ],
+   "value": {
+    "id": "shot73",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     198.33,
+     198.33,
+     198.33
+    ],
+    "mean_luma": 198.33,
+    "frame_luma_min": 194.0,
+    "frame_luma_max": 203.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0164",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 8.1748,
+   "t_end": 8.3083,
+   "frames": [
+    245,
+    248
+   ],
+   "value": {
+    "id": "shot74",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     214.75,
+     214.75,
+     214.75
+    ],
+    "mean_luma": 214.75,
+    "frame_luma_min": 208.0,
+    "frame_luma_max": 222.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0165",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 8.3083,
+   "t_end": 8.3417,
+   "frames": [
+    249,
+    249
+   ],
+   "value": {
+    "id": "shot75",
+    "duration_s": 0.0334,
+    "mean_rgb": [
+     226.0,
+     226.0,
+     226.0
+    ],
+    "mean_luma": 226.0,
+    "frame_luma_min": 226.0,
+    "frame_luma_max": 226.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0166",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 8.3417,
+   "t_end": 8.4751,
+   "frames": [
+    250,
+    253
+   ],
+   "value": {
+    "id": "shot76",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     5.75,
+     5.75,
+     5.75
+    ],
+    "mean_luma": 5.75,
+    "frame_luma_min": 0.0,
+    "frame_luma_max": 12.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0167",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 8.4751,
+   "t_end": 8.6086,
+   "frames": [
+    254,
+    257
+   ],
+   "value": {
+    "id": "shot77",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     24.0,
+     24.0,
+     24.0
+    ],
+    "mean_luma": 24.0,
+    "frame_luma_min": 17.0,
+    "frame_luma_max": 31.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0168",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 8.6086,
+   "t_end": 8.7087,
+   "frames": [
+    258,
+    260
+   ],
+   "value": {
+    "id": "shot78",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     40.0,
+     40.0,
+     40.0
+    ],
+    "mean_luma": 40.0,
+    "frame_luma_min": 35.0,
+    "frame_luma_max": 45.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0169",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 8.7087,
+   "t_end": 8.8422,
+   "frames": [
+    261,
+    264
+   ],
+   "value": {
+    "id": "shot79",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     56.25,
+     56.25,
+     56.25
+    ],
+    "mean_luma": 56.25,
+    "frame_luma_min": 49.0,
+    "frame_luma_max": 63.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0170",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 8.8422,
+   "t_end": 8.9423,
+   "frames": [
+    265,
+    267
+   ],
+   "value": {
+    "id": "shot80",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     72.67,
+     72.67,
+     72.67
+    ],
+    "mean_luma": 72.67,
+    "frame_luma_min": 68.0,
+    "frame_luma_max": 77.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0171",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 8.9423,
+   "t_end": 9.0424,
+   "frames": [
+    268,
+    270
+   ],
+   "value": {
+    "id": "shot81",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     86.67,
+     86.67,
+     86.67
+    ],
+    "mean_luma": 86.67,
+    "frame_luma_min": 82.0,
+    "frame_luma_max": 91.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0172",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 9.0424,
+   "t_end": 9.1758,
+   "frames": [
+    271,
+    274
+   ],
+   "value": {
+    "id": "shot82",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     103.0,
+     103.0,
+     103.0
+    ],
+    "mean_luma": 103.0,
+    "frame_luma_min": 96.0,
+    "frame_luma_max": 110.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0173",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 9.1758,
+   "t_end": 9.2759,
+   "frames": [
+    275,
+    277
+   ],
+   "value": {
+    "id": "shot83",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     119.33,
+     119.33,
+     119.33
+    ],
+    "mean_luma": 119.33,
+    "frame_luma_min": 115.0,
+    "frame_luma_max": 124.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0174",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 9.2759,
+   "t_end": 9.4094,
+   "frames": [
+    278,
+    281
+   ],
+   "value": {
+    "id": "shot84",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     135.75,
+     135.75,
+     135.75
+    ],
+    "mean_luma": 135.75,
+    "frame_luma_min": 129.0,
+    "frame_luma_max": 143.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0175",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 9.4094,
+   "t_end": 9.5095,
+   "frames": [
+    282,
+    284
+   ],
+   "value": {
+    "id": "shot85",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     152.0,
+     152.0,
+     152.0
+    ],
+    "mean_luma": 152.0,
+    "frame_luma_min": 147.0,
+    "frame_luma_max": 157.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0176",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 9.5095,
+   "t_end": 9.643,
+   "frames": [
+    285,
+    288
+   ],
+   "value": {
+    "id": "shot86",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     168.25,
+     168.25,
+     168.25
+    ],
+    "mean_luma": 168.25,
+    "frame_luma_min": 161.0,
+    "frame_luma_max": 175.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0177",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 9.643,
+   "t_end": 9.7431,
+   "frames": [
+    289,
+    291
+   ],
+   "value": {
+    "id": "shot87",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     184.67,
+     184.67,
+     184.67
+    ],
+    "mean_luma": 184.67,
+    "frame_luma_min": 180.0,
+    "frame_luma_max": 189.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0178",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 9.7431,
+   "t_end": 9.8432,
+   "frames": [
+    292,
+    294
+   ],
+   "value": {
+    "id": "shot88",
+    "duration_s": 0.1001,
+    "mean_rgb": [
+     198.33,
+     198.33,
+     198.33
+    ],
+    "mean_luma": 198.33,
+    "frame_luma_min": 194.0,
+    "frame_luma_max": 203.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0179",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 9.8432,
+   "t_end": 9.9766,
+   "frames": [
+    295,
+    298
+   ],
+   "value": {
+    "id": "shot89",
+    "duration_s": 0.1335,
+    "mean_rgb": [
+     214.75,
+     214.75,
+     214.75
+    ],
+    "mean_luma": 214.75,
+    "frame_luma_min": 208.0,
+    "frame_luma_max": 222.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0180",
+   "kind": "measurement",
+   "type": "shot",
+   "t_start": 9.9766,
+   "t_end": 10.01,
+   "frames": [
+    299,
+    299
+   ],
+   "value": {
+    "id": "shot90",
+    "duration_s": 0.0334,
+    "mean_rgb": [
+     226.0,
+     226.0,
+     226.0
+    ],
+    "mean_luma": 226.0,
+    "frame_luma_min": 226.0,
+    "frame_luma_max": 226.0
+   },
+   "method": "frames between detected boundaries; colour = mean of interior frames",
+   "uncertainty": null
+  },
+  {
+   "id": "E0181",
+   "kind": "measurement",
+   "type": "black_interval",
+   "t_start": 0.0,
+   "t_end": 0.1001,
+   "frames": [
+    0,
+    3
+   ],
+   "value": {
+    "frames": 4
+   },
+   "method": "frame mean luma < 16",
+   "uncertainty": null
+  },
+  {
+   "id": "E0182",
+   "kind": "measurement",
+   "type": "black_interval",
+   "t_start": 1.6683,
+   "t_end": 1.7684,
+   "frames": [
+    50,
+    53
+   ],
+   "value": {
+    "frames": 4
+   },
+   "method": "frame mean luma < 16",
+   "uncertainty": null
+  },
+  {
+   "id": "E0183",
+   "kind": "measurement",
+   "type": "black_interval",
+   "t_start": 3.3367,
+   "t_end": 3.4368,
+   "frames": [
+    100,
+    103
+   ],
+   "value": {
+    "frames": 4
+   },
+   "method": "frame mean luma < 16",
+   "uncertainty": null
+  },
+  {
+   "id": "E0184",
+   "kind": "measurement",
+   "type": "black_interval",
+   "t_start": 5.005,
+   "t_end": 5.1051,
+   "frames": [
+    150,
+    153
+   ],
+   "value": {
+    "frames": 4
+   },
+   "method": "frame mean luma < 16",
+   "uncertainty": null
+  },
+  {
+   "id": "E0185",
+   "kind": "measurement",
+   "type": "black_interval",
+   "t_start": 6.6733,
+   "t_end": 6.7734,
+   "frames": [
+    200,
+    203
+   ],
+   "value": {
+    "frames": 4
+   },
+   "method": "frame mean luma < 16",
+   "uncertainty": null
+  },
+  {
+   "id": "E0186",
+   "kind": "measurement",
+   "type": "black_interval",
+   "t_start": 8.3417,
+   "t_end": 8.4418,
+   "frames": [
+    250,
+    253
+   ],
+   "value": {
+    "frames": 4
+   },
+   "method": "frame mean luma < 16",
+   "uncertainty": null
+  },
+  {
+   "id": "E0187",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.0667,
+   "t_end": 0.0667,
+   "frames": [
+    2
+   ],
+   "value": {
+    "png": "f000002.png",
+    "jpg": "f000002.jpg",
+    "decoder_pts": 0.0667333,
+    "frame": 2,
+    "pts": 0.066733
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0188",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.1001,
+   "t_end": 0.1001,
+   "frames": [
+    3
+   ],
+   "value": {
+    "png": "f000003.png",
+    "jpg": "f000003.jpg",
+    "decoder_pts": 0.1001,
+    "frame": 3,
+    "pts": 0.1001
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0189",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.1335,
+   "t_end": 0.1335,
+   "frames": [
+    4
+   ],
+   "value": {
+    "png": "f000004.png",
+    "jpg": "f000004.jpg",
+    "decoder_pts": 0.133467,
+    "frame": 4,
+    "pts": 0.133467
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0190",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.2002,
+   "t_end": 0.2002,
+   "frames": [
+    6
+   ],
+   "value": {
+    "png": "f000006.png",
+    "jpg": "f000006.jpg",
+    "decoder_pts": 0.2002,
+    "frame": 6,
+    "pts": 0.2002
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0191",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.2336,
+   "t_end": 0.2336,
+   "frames": [
+    7
+   ],
+   "value": {
+    "png": "f000007.png",
+    "jpg": "f000007.jpg",
+    "decoder_pts": 0.233567,
+    "frame": 7,
+    "pts": 0.233567
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0192",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.2669,
+   "t_end": 0.2669,
+   "frames": [
+    8
+   ],
+   "value": {
+    "png": "f000008.png",
+    "jpg": "f000008.jpg",
+    "decoder_pts": 0.266933,
+    "frame": 8,
+    "pts": 0.266933
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0193",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.3003,
+   "t_end": 0.3003,
+   "frames": [
+    9
+   ],
+   "value": {
+    "png": "f000009.png",
+    "jpg": "f000009.jpg",
+    "decoder_pts": 0.3003,
+    "frame": 9,
+    "pts": 0.3003
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0194",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.3337,
+   "t_end": 0.3337,
+   "frames": [
+    10
+   ],
+   "value": {
+    "png": "f000010.png",
+    "jpg": "f000010.jpg",
+    "decoder_pts": 0.333667,
+    "frame": 10,
+    "pts": 0.333667
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0195",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.367,
+   "t_end": 0.367,
+   "frames": [
+    11
+   ],
+   "value": {
+    "png": "f000011.png",
+    "jpg": "f000011.jpg",
+    "decoder_pts": 0.367033,
+    "frame": 11,
+    "pts": 0.367033
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0196",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.4338,
+   "t_end": 0.4338,
+   "frames": [
+    13
+   ],
+   "value": {
+    "png": "f000013.png",
+    "jpg": "f000013.jpg",
+    "decoder_pts": 0.433767,
+    "frame": 13,
+    "pts": 0.433767
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0197",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.4671,
+   "t_end": 0.4671,
+   "frames": [
+    14
+   ],
+   "value": {
+    "png": "f000014.png",
+    "jpg": "f000014.jpg",
+    "decoder_pts": 0.467133,
+    "frame": 14,
+    "pts": 0.467133
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0198",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.5005,
+   "t_end": 0.5005,
+   "frames": [
+    15
+   ],
+   "value": {
+    "png": "f000015.png",
+    "jpg": "f000015.jpg",
+    "decoder_pts": 0.5005,
+    "frame": 15,
+    "pts": 0.5005
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0199",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.5339,
+   "t_end": 0.5339,
+   "frames": [
+    16
+   ],
+   "value": {
+    "png": "f000016.png",
+    "jpg": "f000016.jpg",
+    "decoder_pts": 0.533867,
+    "frame": 16,
+    "pts": 0.533867
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0200",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.5672,
+   "t_end": 0.5672,
+   "frames": [
+    17
+   ],
+   "value": {
+    "png": "f000017.png",
+    "jpg": "f000017.jpg",
+    "decoder_pts": 0.567233,
+    "frame": 17,
+    "pts": 0.567233
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0201",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.6006,
+   "t_end": 0.6006,
+   "frames": [
+    18
+   ],
+   "value": {
+    "png": "f000018.png",
+    "jpg": "f000018.jpg",
+    "decoder_pts": 0.6006,
+    "frame": 18,
+    "pts": 0.6006
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0202",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.634,
+   "t_end": 0.634,
+   "frames": [
+    19
+   ],
+   "value": {
+    "png": "f000019.png",
+    "jpg": "f000019.jpg",
+    "decoder_pts": 0.633967,
+    "frame": 19,
+    "pts": 0.633967
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0203",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.6673,
+   "t_end": 0.6673,
+   "frames": [
+    20
+   ],
+   "value": {
+    "png": "f000020.png",
+    "jpg": "f000020.jpg",
+    "decoder_pts": 0.667333,
+    "frame": 20,
+    "pts": 0.667333
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0204",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.7007,
+   "t_end": 0.7007,
+   "frames": [
+    21
+   ],
+   "value": {
+    "png": "f000021.png",
+    "jpg": "f000021.jpg",
+    "decoder_pts": 0.7007,
+    "frame": 21,
+    "pts": 0.7007
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0205",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.7674,
+   "t_end": 0.7674,
+   "frames": [
+    23
+   ],
+   "value": {
+    "png": "f000023.png",
+    "jpg": "f000023.jpg",
+    "decoder_pts": 0.767433,
+    "frame": 23,
+    "pts": 0.767433
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0206",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.8008,
+   "t_end": 0.8008,
+   "frames": [
+    24
+   ],
+   "value": {
+    "png": "f000024.png",
+    "jpg": "f000024.jpg",
+    "decoder_pts": 0.8008,
+    "frame": 24,
+    "pts": 0.8008
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0207",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.8342,
+   "t_end": 0.8342,
+   "frames": [
+    25
+   ],
+   "value": {
+    "png": "f000025.png",
+    "jpg": "f000025.jpg",
+    "decoder_pts": 0.834167,
+    "frame": 25,
+    "pts": 0.834167
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0208",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.8675,
+   "t_end": 0.8675,
+   "frames": [
+    26
+   ],
+   "value": {
+    "png": "f000026.png",
+    "jpg": "f000026.jpg",
+    "decoder_pts": 0.867533,
+    "frame": 26,
+    "pts": 0.867533
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0209",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.9009,
+   "t_end": 0.9009,
+   "frames": [
+    27
+   ],
+   "value": {
+    "png": "f000027.png",
+    "jpg": "f000027.jpg",
+    "decoder_pts": 0.9009,
+    "frame": 27,
+    "pts": 0.9009
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0210",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 0.9343,
+   "t_end": 0.9343,
+   "frames": [
+    28
+   ],
+   "value": {
+    "png": "f000028.png",
+    "jpg": "f000028.jpg",
+    "decoder_pts": 0.934267,
+    "frame": 28,
+    "pts": 0.934267
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0211",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.001,
+   "t_end": 1.001,
+   "frames": [
+    30
+   ],
+   "value": {
+    "png": "f000030.png",
+    "jpg": "f000030.jpg",
+    "decoder_pts": 1.001,
+    "frame": 30,
+    "pts": 1.001
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0212",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.0344,
+   "t_end": 1.0344,
+   "frames": [
+    31
+   ],
+   "value": {
+    "png": "f000031.png",
+    "jpg": "f000031.jpg",
+    "decoder_pts": 1.034367,
+    "frame": 31,
+    "pts": 1.034367
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0213",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.0677,
+   "t_end": 1.0677,
+   "frames": [
+    32
+   ],
+   "value": {
+    "png": "f000032.png",
+    "jpg": "f000032.jpg",
+    "decoder_pts": 1.067733,
+    "frame": 32,
+    "pts": 1.067733
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0214",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.1011,
+   "t_end": 1.1011,
+   "frames": [
+    33
+   ],
+   "value": {
+    "png": "f000033.png",
+    "jpg": "f000033.jpg",
+    "decoder_pts": 1.1011,
+    "frame": 33,
+    "pts": 1.1011
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0215",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.1345,
+   "t_end": 1.1345,
+   "frames": [
+    34
+   ],
+   "value": {
+    "png": "f000034.png",
+    "jpg": "f000034.jpg",
+    "decoder_pts": 1.134467,
+    "frame": 34,
+    "pts": 1.134467
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0216",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.1678,
+   "t_end": 1.1678,
+   "frames": [
+    35
+   ],
+   "value": {
+    "png": "f000035.png",
+    "jpg": "f000035.jpg",
+    "decoder_pts": 1.167833,
+    "frame": 35,
+    "pts": 1.167833
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0217",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.2346,
+   "t_end": 1.2346,
+   "frames": [
+    37
+   ],
+   "value": {
+    "png": "f000037.png",
+    "jpg": "f000037.jpg",
+    "decoder_pts": 1.234567,
+    "frame": 37,
+    "pts": 1.234567
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0218",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.2679,
+   "t_end": 1.2679,
+   "frames": [
+    38
+   ],
+   "value": {
+    "png": "f000038.png",
+    "jpg": "f000038.jpg",
+    "decoder_pts": 1.267933,
+    "frame": 38,
+    "pts": 1.267933
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0219",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.3013,
+   "t_end": 1.3013,
+   "frames": [
+    39
+   ],
+   "value": {
+    "png": "f000039.png",
+    "jpg": "f000039.jpg",
+    "decoder_pts": 1.3013,
+    "frame": 39,
+    "pts": 1.3013
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0220",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.3347,
+   "t_end": 1.3347,
+   "frames": [
+    40
+   ],
+   "value": {
+    "png": "f000040.png",
+    "jpg": "f000040.jpg",
+    "decoder_pts": 1.334667,
+    "frame": 40,
+    "pts": 1.334667
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0221",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.368,
+   "t_end": 1.368,
+   "frames": [
+    41
+   ],
+   "value": {
+    "png": "f000041.png",
+    "jpg": "f000041.jpg",
+    "decoder_pts": 1.368033,
+    "frame": 41,
+    "pts": 1.368033
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0222",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.4014,
+   "t_end": 1.4014,
+   "frames": [
+    42
+   ],
+   "value": {
+    "png": "f000042.png",
+    "jpg": "f000042.jpg",
+    "decoder_pts": 1.4014,
+    "frame": 42,
+    "pts": 1.4014
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0223",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.4348,
+   "t_end": 1.4348,
+   "frames": [
+    43
+   ],
+   "value": {
+    "png": "f000043.png",
+    "jpg": "f000043.jpg",
+    "decoder_pts": 1.434767,
+    "frame": 43,
+    "pts": 1.434767
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0224",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.4681,
+   "t_end": 1.4681,
+   "frames": [
+    44
+   ],
+   "value": {
+    "png": "f000044.png",
+    "jpg": "f000044.jpg",
+    "decoder_pts": 1.468133,
+    "frame": 44,
+    "pts": 1.468133
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0225",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.5015,
+   "t_end": 1.5015,
+   "frames": [
+    45
+   ],
+   "value": {
+    "png": "f000045.png",
+    "jpg": "f000045.jpg",
+    "decoder_pts": 1.5015,
+    "frame": 45,
+    "pts": 1.5015
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0226",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.5682,
+   "t_end": 1.5682,
+   "frames": [
+    47
+   ],
+   "value": {
+    "png": "f000047.png",
+    "jpg": "f000047.jpg",
+    "decoder_pts": 1.568233,
+    "frame": 47,
+    "pts": 1.568233
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0227",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.6016,
+   "t_end": 1.6016,
+   "frames": [
+    48
+   ],
+   "value": {
+    "png": "f000048.png",
+    "jpg": "f000048.jpg",
+    "decoder_pts": 1.6016,
+    "frame": 48,
+    "pts": 1.6016
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0228",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.635,
+   "t_end": 1.635,
+   "frames": [
+    49
+   ],
+   "value": {
+    "png": "f000049.png",
+    "jpg": "f000049.jpg",
+    "decoder_pts": 1.634967,
+    "frame": 49,
+    "pts": 1.634967
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0229",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.6683,
+   "t_end": 1.6683,
+   "frames": [
+    50
+   ],
+   "value": {
+    "png": "f000050.png",
+    "jpg": "f000050.jpg",
+    "decoder_pts": 1.668333,
+    "frame": 50,
+    "pts": 1.668333
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0230",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.7351,
+   "t_end": 1.7351,
+   "frames": [
+    52
+   ],
+   "value": {
+    "png": "f000052.png",
+    "jpg": "f000052.jpg",
+    "decoder_pts": 1.735067,
+    "frame": 52,
+    "pts": 1.735067
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0231",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.8685,
+   "t_end": 1.8685,
+   "frames": [
+    56
+   ],
+   "value": {
+    "png": "f000056.png",
+    "jpg": "f000056.jpg",
+    "decoder_pts": 1.868533,
+    "frame": 56,
+    "pts": 1.868533
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0232",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 1.9686,
+   "t_end": 1.9686,
+   "frames": [
+    59
+   ],
+   "value": {
+    "png": "f000059.png",
+    "jpg": "f000059.jpg",
+    "decoder_pts": 1.968633,
+    "frame": 59,
+    "pts": 1.968633
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0233",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.1021,
+   "t_end": 2.1021,
+   "frames": [
+    63
+   ],
+   "value": {
+    "png": "f000063.png",
+    "jpg": "f000063.jpg",
+    "decoder_pts": 2.1021,
+    "frame": 63,
+    "pts": 2.1021
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0234",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.2022,
+   "t_end": 2.2022,
+   "frames": [
+    66
+   ],
+   "value": {
+    "png": "f000066.png",
+    "jpg": "f000066.jpg",
+    "decoder_pts": 2.2022,
+    "frame": 66,
+    "pts": 2.2022
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0235",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.3023,
+   "t_end": 2.3023,
+   "frames": [
+    69
+   ],
+   "value": {
+    "png": "f000069.png",
+    "jpg": "f000069.jpg",
+    "decoder_pts": 2.3023,
+    "frame": 69,
+    "pts": 2.3023
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0236",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.4358,
+   "t_end": 2.4358,
+   "frames": [
+    73
+   ],
+   "value": {
+    "png": "f000073.png",
+    "jpg": "f000073.jpg",
+    "decoder_pts": 2.435767,
+    "frame": 73,
+    "pts": 2.435767
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0237",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.5359,
+   "t_end": 2.5359,
+   "frames": [
+    76
+   ],
+   "value": {
+    "png": "f000076.png",
+    "jpg": "f000076.jpg",
+    "decoder_pts": 2.535867,
+    "frame": 76,
+    "pts": 2.535867
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0238",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.6693,
+   "t_end": 2.6693,
+   "frames": [
+    80
+   ],
+   "value": {
+    "png": "f000080.png",
+    "jpg": "f000080.jpg",
+    "decoder_pts": 2.669333,
+    "frame": 80,
+    "pts": 2.669333
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0239",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.7694,
+   "t_end": 2.7694,
+   "frames": [
+    83
+   ],
+   "value": {
+    "png": "f000083.png",
+    "jpg": "f000083.jpg",
+    "decoder_pts": 2.769433,
+    "frame": 83,
+    "pts": 2.769433
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0240",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 2.9029,
+   "t_end": 2.9029,
+   "frames": [
+    87
+   ],
+   "value": {
+    "png": "f000087.png",
+    "jpg": "f000087.jpg",
+    "decoder_pts": 2.9029,
+    "frame": 87,
+    "pts": 2.9029
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0241",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.003,
+   "t_end": 3.003,
+   "frames": [
+    90
+   ],
+   "value": {
+    "png": "f000090.png",
+    "jpg": "f000090.jpg",
+    "decoder_pts": 3.003,
+    "frame": 90,
+    "pts": 3.003
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0242",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.1031,
+   "t_end": 3.1031,
+   "frames": [
+    93
+   ],
+   "value": {
+    "png": "f000093.png",
+    "jpg": "f000093.jpg",
+    "decoder_pts": 3.1031,
+    "frame": 93,
+    "pts": 3.1031
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0243",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.2366,
+   "t_end": 3.2366,
+   "frames": [
+    97
+   ],
+   "value": {
+    "png": "f000097.png",
+    "jpg": "f000097.jpg",
+    "decoder_pts": 3.236567,
+    "frame": 97,
+    "pts": 3.236567
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0244",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.3033,
+   "t_end": 3.3033,
+   "frames": [
+    99
+   ],
+   "value": {
+    "png": "f000099.png",
+    "jpg": "f000099.jpg",
+    "decoder_pts": 3.3033,
+    "frame": 99,
+    "pts": 3.3033
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0245",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.4034,
+   "t_end": 3.4034,
+   "frames": [
+    102
+   ],
+   "value": {
+    "png": "f000102.png",
+    "jpg": "f000102.jpg",
+    "decoder_pts": 3.4034,
+    "frame": 102,
+    "pts": 3.4034
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0246",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.5369,
+   "t_end": 3.5369,
+   "frames": [
+    106
+   ],
+   "value": {
+    "png": "f000106.png",
+    "jpg": "f000106.jpg",
+    "decoder_pts": 3.536867,
+    "frame": 106,
+    "pts": 3.536867
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0247",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.637,
+   "t_end": 3.637,
+   "frames": [
+    109
+   ],
+   "value": {
+    "png": "f000109.png",
+    "jpg": "f000109.jpg",
+    "decoder_pts": 3.636967,
+    "frame": 109,
+    "pts": 3.636967
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0248",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.7704,
+   "t_end": 3.7704,
+   "frames": [
+    113
+   ],
+   "value": {
+    "png": "f000113.png",
+    "jpg": "f000113.jpg",
+    "decoder_pts": 3.770433,
+    "frame": 113,
+    "pts": 3.770433
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0249",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.8705,
+   "t_end": 3.8705,
+   "frames": [
+    116
+   ],
+   "value": {
+    "png": "f000116.png",
+    "jpg": "f000116.jpg",
+    "decoder_pts": 3.870533,
+    "frame": 116,
+    "pts": 3.870533
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0250",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 3.9706,
+   "t_end": 3.9706,
+   "frames": [
+    119
+   ],
+   "value": {
+    "png": "f000119.png",
+    "jpg": "f000119.jpg",
+    "decoder_pts": 3.970633,
+    "frame": 119,
+    "pts": 3.970633
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0251",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.1041,
+   "t_end": 4.1041,
+   "frames": [
+    123
+   ],
+   "value": {
+    "png": "f000123.png",
+    "jpg": "f000123.jpg",
+    "decoder_pts": 4.1041,
+    "frame": 123,
+    "pts": 4.1041
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0252",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.2042,
+   "t_end": 4.2042,
+   "frames": [
+    126
+   ],
+   "value": {
+    "png": "f000126.png",
+    "jpg": "f000126.jpg",
+    "decoder_pts": 4.2042,
+    "frame": 126,
+    "pts": 4.2042
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0253",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.3377,
+   "t_end": 4.3377,
+   "frames": [
+    130
+   ],
+   "value": {
+    "png": "f000130.png",
+    "jpg": "f000130.jpg",
+    "decoder_pts": 4.337667,
+    "frame": 130,
+    "pts": 4.337667
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0254",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.4378,
+   "t_end": 4.4378,
+   "frames": [
+    133
+   ],
+   "value": {
+    "png": "f000133.png",
+    "jpg": "f000133.jpg",
+    "decoder_pts": 4.437767,
+    "frame": 133,
+    "pts": 4.437767
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0255",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.5712,
+   "t_end": 4.5712,
+   "frames": [
+    137
+   ],
+   "value": {
+    "png": "f000137.png",
+    "jpg": "f000137.jpg",
+    "decoder_pts": 4.571233,
+    "frame": 137,
+    "pts": 4.571233
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0256",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.6713,
+   "t_end": 4.6713,
+   "frames": [
+    140
+   ],
+   "value": {
+    "png": "f000140.png",
+    "jpg": "f000140.jpg",
+    "decoder_pts": 4.671333,
+    "frame": 140,
+    "pts": 4.671333
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0257",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.7714,
+   "t_end": 4.7714,
+   "frames": [
+    143
+   ],
+   "value": {
+    "png": "f000143.png",
+    "jpg": "f000143.jpg",
+    "decoder_pts": 4.771433,
+    "frame": 143,
+    "pts": 4.771433
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0258",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.9049,
+   "t_end": 4.9049,
+   "frames": [
+    147
+   ],
+   "value": {
+    "png": "f000147.png",
+    "jpg": "f000147.jpg",
+    "decoder_pts": 4.9049,
+    "frame": 147,
+    "pts": 4.9049
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0259",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 4.9716,
+   "t_end": 4.9716,
+   "frames": [
+    149
+   ],
+   "value": {
+    "png": "f000149.png",
+    "jpg": "f000149.jpg",
+    "decoder_pts": 4.971633,
+    "frame": 149,
+    "pts": 4.971633
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0260",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.0717,
+   "t_end": 5.0717,
+   "frames": [
+    152
+   ],
+   "value": {
+    "png": "f000152.png",
+    "jpg": "f000152.jpg",
+    "decoder_pts": 5.071733,
+    "frame": 152,
+    "pts": 5.071733
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0261",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.2052,
+   "t_end": 5.2052,
+   "frames": [
+    156
+   ],
+   "value": {
+    "png": "f000156.png",
+    "jpg": "f000156.jpg",
+    "decoder_pts": 5.2052,
+    "frame": 156,
+    "pts": 5.2052
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0262",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.3053,
+   "t_end": 5.3053,
+   "frames": [
+    159
+   ],
+   "value": {
+    "png": "f000159.png",
+    "jpg": "f000159.jpg",
+    "decoder_pts": 5.3053,
+    "frame": 159,
+    "pts": 5.3053
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0263",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.4388,
+   "t_end": 5.4388,
+   "frames": [
+    163
+   ],
+   "value": {
+    "png": "f000163.png",
+    "jpg": "f000163.jpg",
+    "decoder_pts": 5.438767,
+    "frame": 163,
+    "pts": 5.438767
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0264",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.5389,
+   "t_end": 5.5389,
+   "frames": [
+    166
+   ],
+   "value": {
+    "png": "f000166.png",
+    "jpg": "f000166.jpg",
+    "decoder_pts": 5.538867,
+    "frame": 166,
+    "pts": 5.538867
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0265",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.639,
+   "t_end": 5.639,
+   "frames": [
+    169
+   ],
+   "value": {
+    "png": "f000169.png",
+    "jpg": "f000169.jpg",
+    "decoder_pts": 5.638967,
+    "frame": 169,
+    "pts": 5.638967
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0266",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.7724,
+   "t_end": 5.7724,
+   "frames": [
+    173
+   ],
+   "value": {
+    "png": "f000173.png",
+    "jpg": "f000173.jpg",
+    "decoder_pts": 5.772433,
+    "frame": 173,
+    "pts": 5.772433
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0267",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 5.8725,
+   "t_end": 5.8725,
+   "frames": [
+    176
+   ],
+   "value": {
+    "png": "f000176.png",
+    "jpg": "f000176.jpg",
+    "decoder_pts": 5.872533,
+    "frame": 176,
+    "pts": 5.872533
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0268",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 6.006,
+   "t_end": 6.006,
+   "frames": [
+    180
+   ],
+   "value": {
+    "png": "f000180.png",
+    "jpg": "f000180.jpg",
+    "decoder_pts": 6.006,
+    "frame": 180,
+    "pts": 6.006
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0269",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 6.1061,
+   "t_end": 6.1061,
+   "frames": [
+    183
+   ],
+   "value": {
+    "png": "f000183.png",
+    "jpg": "f000183.jpg",
+    "decoder_pts": 6.1061,
+    "frame": 183,
+    "pts": 6.1061
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0270",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 6.2396,
+   "t_end": 6.2396,
+   "frames": [
+    187
+   ],
+   "value": {
+    "png": "f000187.png",
+    "jpg": "f000187.jpg",
+    "decoder_pts": 6.239567,
+    "frame": 187,
+    "pts": 6.239567
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0271",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 6.3397,
+   "t_end": 6.3397,
+   "frames": [
+    190
+   ],
+   "value": {
+    "png": "f000190.png",
+    "jpg": "f000190.jpg",
+    "decoder_pts": 6.339667,
+    "frame": 190,
+    "pts": 6.339667
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0272",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 6.4398,
+   "t_end": 6.4398,
+   "frames": [
+    193
+   ],
+   "value": {
+    "png": "f000193.png",
+    "jpg": "f000193.jpg",
+    "decoder_pts": 6.439767,
+    "frame": 193,
+    "pts": 6.439767
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0273",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 6.5732,
+   "t_end": 6.5732,
+   "frames": [
+    197
+   ],
+   "value": {
+    "png": "f000197.png",
+    "jpg": "f000197.jpg",
+    "decoder_pts": 6.573233,
+    "frame": 197,
+    "pts": 6.573233
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0274",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 6.64,
+   "t_end": 6.64,
+   "frames": [
+    199
+   ],
+   "value": {
+    "png": "f000199.png",
+    "jpg": "f000199.jpg",
+    "decoder_pts": 6.639967,
+    "frame": 199,
+    "pts": 6.639967
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0275",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 6.7401,
+   "t_end": 6.7401,
+   "frames": [
+    202
+   ],
+   "value": {
+    "png": "f000202.png",
+    "jpg": "f000202.jpg",
+    "decoder_pts": 6.740067,
+    "frame": 202,
+    "pts": 6.740067
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0276",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 6.8735,
+   "t_end": 6.8735,
+   "frames": [
+    206
+   ],
+   "value": {
+    "png": "f000206.png",
+    "jpg": "f000206.jpg",
+    "decoder_pts": 6.873533,
+    "frame": 206,
+    "pts": 6.873533
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0277",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 6.9736,
+   "t_end": 6.9736,
+   "frames": [
+    209
+   ],
+   "value": {
+    "png": "f000209.png",
+    "jpg": "f000209.jpg",
+    "decoder_pts": 6.973633,
+    "frame": 209,
+    "pts": 6.973633
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0278",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 7.1071,
+   "t_end": 7.1071,
+   "frames": [
+    213
+   ],
+   "value": {
+    "png": "f000213.png",
+    "jpg": "f000213.jpg",
+    "decoder_pts": 7.1071,
+    "frame": 213,
+    "pts": 7.1071
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0279",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 7.2072,
+   "t_end": 7.2072,
+   "frames": [
+    216
+   ],
+   "value": {
+    "png": "f000216.png",
+    "jpg": "f000216.jpg",
+    "decoder_pts": 7.2072,
+    "frame": 216,
+    "pts": 7.2072
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0280",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 7.3073,
+   "t_end": 7.3073,
+   "frames": [
+    219
+   ],
+   "value": {
+    "png": "f000219.png",
+    "jpg": "f000219.jpg",
+    "decoder_pts": 7.3073,
+    "frame": 219,
+    "pts": 7.3073
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0281",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 7.4408,
+   "t_end": 7.4408,
+   "frames": [
+    223
+   ],
+   "value": {
+    "png": "f000223.png",
+    "jpg": "f000223.jpg",
+    "decoder_pts": 7.440767,
+    "frame": 223,
+    "pts": 7.440767
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0282",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 7.5409,
+   "t_end": 7.5409,
+   "frames": [
+    226
+   ],
+   "value": {
+    "png": "f000226.png",
+    "jpg": "f000226.jpg",
+    "decoder_pts": 7.540867,
+    "frame": 226,
+    "pts": 7.540867
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0283",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 7.6743,
+   "t_end": 7.6743,
+   "frames": [
+    230
+   ],
+   "value": {
+    "png": "f000230.png",
+    "jpg": "f000230.jpg",
+    "decoder_pts": 7.674333,
+    "frame": 230,
+    "pts": 7.674333
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0284",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 7.7744,
+   "t_end": 7.7744,
+   "frames": [
+    233
+   ],
+   "value": {
+    "png": "f000233.png",
+    "jpg": "f000233.jpg",
+    "decoder_pts": 7.774433,
+    "frame": 233,
+    "pts": 7.774433
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0285",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 7.9079,
+   "t_end": 7.9079,
+   "frames": [
+    237
+   ],
+   "value": {
+    "png": "f000237.png",
+    "jpg": "f000237.jpg",
+    "decoder_pts": 7.9079,
+    "frame": 237,
+    "pts": 7.9079
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0286",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 8.008,
+   "t_end": 8.008,
+   "frames": [
+    240
+   ],
+   "value": {
+    "png": "f000240.png",
+    "jpg": "f000240.jpg",
+    "decoder_pts": 8.008,
+    "frame": 240,
+    "pts": 8.008
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0287",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 8.1081,
+   "t_end": 8.1081,
+   "frames": [
+    243
+   ],
+   "value": {
+    "png": "f000243.png",
+    "jpg": "f000243.jpg",
+    "decoder_pts": 8.1081,
+    "frame": 243,
+    "pts": 8.1081
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0288",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 8.2416,
+   "t_end": 8.2416,
+   "frames": [
+    247
+   ],
+   "value": {
+    "png": "f000247.png",
+    "jpg": "f000247.jpg",
+    "decoder_pts": 8.241567,
+    "frame": 247,
+    "pts": 8.241567
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0289",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 8.3083,
+   "t_end": 8.3083,
+   "frames": [
+    249
+   ],
+   "value": {
+    "png": "f000249.png",
+    "jpg": "f000249.jpg",
+    "decoder_pts": 8.3083,
+    "frame": 249,
+    "pts": 8.3083
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0290",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 8.4084,
+   "t_end": 8.4084,
+   "frames": [
+    252
+   ],
+   "value": {
+    "png": "f000252.png",
+    "jpg": "f000252.jpg",
+    "decoder_pts": 8.4084,
+    "frame": 252,
+    "pts": 8.4084
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0291",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 8.5419,
+   "t_end": 8.5419,
+   "frames": [
+    256
+   ],
+   "value": {
+    "png": "f000256.png",
+    "jpg": "f000256.jpg",
+    "decoder_pts": 8.541867,
+    "frame": 256,
+    "pts": 8.541867
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0292",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 8.642,
+   "t_end": 8.642,
+   "frames": [
+    259
+   ],
+   "value": {
+    "png": "f000259.png",
+    "jpg": "f000259.jpg",
+    "decoder_pts": 8.641967,
+    "frame": 259,
+    "pts": 8.641967
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0293",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 8.7754,
+   "t_end": 8.7754,
+   "frames": [
+    263
+   ],
+   "value": {
+    "png": "f000263.png",
+    "jpg": "f000263.jpg",
+    "decoder_pts": 8.775433,
+    "frame": 263,
+    "pts": 8.775433
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0294",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 8.8755,
+   "t_end": 8.8755,
+   "frames": [
+    266
+   ],
+   "value": {
+    "png": "f000266.png",
+    "jpg": "f000266.jpg",
+    "decoder_pts": 8.875533,
+    "frame": 266,
+    "pts": 8.875533
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0295",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 8.9756,
+   "t_end": 8.9756,
+   "frames": [
+    269
+   ],
+   "value": {
+    "png": "f000269.png",
+    "jpg": "f000269.jpg",
+    "decoder_pts": 8.975633,
+    "frame": 269,
+    "pts": 8.975633
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0296",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 9.1091,
+   "t_end": 9.1091,
+   "frames": [
+    273
+   ],
+   "value": {
+    "png": "f000273.png",
+    "jpg": "f000273.jpg",
+    "decoder_pts": 9.1091,
+    "frame": 273,
+    "pts": 9.1091
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0297",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 9.2092,
+   "t_end": 9.2092,
+   "frames": [
+    276
+   ],
+   "value": {
+    "png": "f000276.png",
+    "jpg": "f000276.jpg",
+    "decoder_pts": 9.2092,
+    "frame": 276,
+    "pts": 9.2092
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0298",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 9.3427,
+   "t_end": 9.3427,
+   "frames": [
+    280
+   ],
+   "value": {
+    "png": "f000280.png",
+    "jpg": "f000280.jpg",
+    "decoder_pts": 9.342667,
+    "frame": 280,
+    "pts": 9.342667
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0299",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 9.4428,
+   "t_end": 9.4428,
+   "frames": [
+    283
+   ],
+   "value": {
+    "png": "f000283.png",
+    "jpg": "f000283.jpg",
+    "decoder_pts": 9.442767,
+    "frame": 283,
+    "pts": 9.442767
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0300",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 9.5762,
+   "t_end": 9.5762,
+   "frames": [
+    287
+   ],
+   "value": {
+    "png": "f000287.png",
+    "jpg": "f000287.jpg",
+    "decoder_pts": 9.576233,
+    "frame": 287,
+    "pts": 9.576233
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0301",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 9.6763,
+   "t_end": 9.6763,
+   "frames": [
+    290
+   ],
+   "value": {
+    "png": "f000290.png",
+    "jpg": "f000290.jpg",
+    "decoder_pts": 9.676333,
+    "frame": 290,
+    "pts": 9.676333
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0302",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 9.7764,
+   "t_end": 9.7764,
+   "frames": [
+    293
+   ],
+   "value": {
+    "png": "f000293.png",
+    "jpg": "f000293.jpg",
+    "decoder_pts": 9.776433,
+    "frame": 293,
+    "pts": 9.776433
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0303",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 9.9099,
+   "t_end": 9.9099,
+   "frames": [
+    297
+   ],
+   "value": {
+    "png": "f000297.png",
+    "jpg": "f000297.jpg",
+    "decoder_pts": 9.9099,
+    "frame": 297,
+    "pts": 9.9099
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0304",
+   "kind": "measurement",
+   "type": "frame_image",
+   "t_start": 9.9766,
+   "t_end": 9.9766,
+   "frames": [
+    299
+   ],
+   "value": {
+    "png": "f000299.png",
+    "jpg": "f000299.jpg",
+    "decoder_pts": 9.976633,
+    "frame": 299,
+    "pts": 9.976633
+   },
+   "method": "ffmpeg select=eq(n,K); pts from ffprobe, cross-checked with showinfo",
+   "uncertainty": null
+  },
+  {
+   "id": "E0305",
+   "kind": "measurement",
+   "type": "audio_absent",
+   "t_start": 0,
+   "t_end": 10.01,
+   "frames": null,
+   "value": {
+    "audio_streams": 0
+   },
+   "method": "ffprobe",
+   "uncertainty": null
+  },
+  {
+   "id": "E0306",
+   "kind": "measurement",
+   "type": "pacing",
+   "t_start": 0,
+   "t_end": 10.01,
+   "frames": null,
+   "value": {
+    "shots": 90,
+    "cuts": 89,
+    "total_s": 10.01,
+    "mean_s": 0.11123999999999999,
+    "median_s": 0.1001,
+    "min_s": 0.0334,
+    "max_s": 0.1335,
+    "stdev_s": 0.02632655946631336,
+    "shots_per_min": 539.4605394605395,
+    "cuts_per_min": 533.4665334665334,
+    "length_histogram": {
+     "0-0.5s": 90,
+     "0.5-1s": 0,
+     "1-2s": 0,
+     "2-4s": 0,
+     "4-8s": 0,
+     ">=8s": 0
+    }
+   },
+   "method": "arithmetic over detected shot durations",
+   "uncertainty": "inherits every boundary error; gradual boundaries placed at transition midpoints"
+  }
+ ],
+ "resources": {
+  "wall_s": 2.111,
+  "peak_rss_self_mb": 30.9,
+  "peak_rss_largest_child_mb": 184.8,
+  "bytes_written": 372208
+ }
+}

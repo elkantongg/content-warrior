@@ -141,3 +141,33 @@ Media is synthetic, and the GUI edit was made by the agent through computer-use,
 `fake_resolve.py` runs the bridge against an in-memory fake Resolve. It exercises the HTTP,
 schema, registry, journal and render plumbing without the GUI. It was used before the real run.
 It proves nothing about Resolve's behaviour.
+
+## v2.1 failure-handling corrections (session 4, 2026-12-05)
+A second independent review raised seven findings. Each was checked against the code before
+changing anything. Changes are bounded (no rewrite). **v2.1 is verified only against the fake
+Resolve harness** (`test_corrections.py`, fault injection). It has not been re-run in live
+Resolve: that needs the bridge reinstalled in Resolve's Scripts folder, one click, and a rerun of
+`run.py` (whose publish helper was updated to the new `publish.py` interface).
+
+| # | Finding | Assessment | Change |
+|---|---------|------------|--------|
+| 1 | `op_append` reports `preserved_prior_v1` but does not enforce it | **Confirmed.** A `false` was returned with HTTP 200 and the journal marked it done. | Postconditions enforced: exactly one item added, prior V1 unchanged, exactly one new item with the requested asset at the expected start. Any failure → `needs_reconciliation`. Durations are not compared: exp 004 evidence shows mixed frame rates convert durations and `GetSourceEndFrame` is inconsistent (105 → 104, 50 → 49). |
+| 2 | Save failures ignored | **Confirmed** (every `SaveProject()` call site). | `save_project()` raises on a falsy return. Saving the *previously open* project before a switch is checked first, and the switch is refused if it fails (nothing changed). |
+| 3 | Multi-asset import can partially mutate before an error | **Confirmed.** A bad 3rd entry left the first two imported. | All entries (path, duplicate ids, including within the request) are validated before the first import. A mid-batch Resolve failure is reported as uncertain, with the count imported. Assets already imported stay registered (truthful). |
+| 4 | Journal assumes 400/403/409 happen before mutation | **Confirmed** (`snapshot`, `media_item` and others can raise 409 after a change). | Replaced the code-based assumption with an explicit marker: `begin_mutation()` is called immediately before the first state-changing Resolve call. Any error after it → journal state `needs_reconciliation`, project flagged, response 500 with `needs_reconciliation: true`. Errors before it free the request id. |
+| 5 | Export verification parameters supplied by the caller | **Confirmed.** | The render result now carries `expect` (width, height, timeline fps, snapshot length, codec, audio rule), bound inside the bridge to the request and the rendered snapshot. `publish.py` takes only the render **request id** and reads the result and expectations from the bridge journal. Caller-supplied verify args are rejected. |
+| 6 | Verify-then-copy race at publication | **Confirmed.** | `publish.py` copies first (read-only private temp file in `deliverables/`), verifies that copy, re-hashes it, then hard-links it. The published bytes are the verified bytes. Residual risk: same-user processes can still modify the journal or the temp copy (not solvable without OS-level isolation). |
+| 7 | Revision coverage and concurrent GUI editing | **Confirmed, still open.** | Not fixable by bounded changes. A concurrent GUI change between the revision check and the mutation is now *detected* for covered properties by the append/derive postconditions (and reported as uncertain), but not prevented. Uncovered areas (grades, Fusion, transitions, audio levels, effects, retime) remain invisible to conflict detection. |
+
+**Reconciliation gate.** While any project is flagged, every automated mutating request is
+refused with 409. `reconcile` with `state_digest: "inspect"` returns a read-only report
+(timeline revisions, media pool vs registry, unregistered pool items) and its digest. Sending
+that digest back clears the flag only if the state has not changed since. A request left
+`started` by a crash is flagged when the bridge restarts.
+
+**Tests** (`python3 test_corrections.py` → `out/v21-tests.json`): 30/30 pass on attempt 3.
+Attempt 1 failed (`out/v21-tests-attempt1-FAILED.json`): the fake Resolve lacked
+`GetCurrentTimeline`, which v2's snapshot already used, and v2.1 correctly reported each failure
+as uncertain. Attempt 2 failed 1 check (`…attempt2-FAILED.json`): a real v2.1 bug, where the new
+`expect` variable shadowed the job read-back dict in `op_render`, so every render would have
+failed its read-back. Fixed by renaming.

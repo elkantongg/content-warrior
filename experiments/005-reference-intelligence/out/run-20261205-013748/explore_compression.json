@@ -1,0 +1,87 @@
+{
+ "note": "EXPLORATORY stress test on degraded copies of synthetic fixtures",
+ "results": [
+  {
+   "fixture": "t1_cuts_25",
+   "variant": "crf40_480p",
+   "gt_cuts": 11,
+   "tp": 10,
+   "fn": [
+    469
+   ],
+   "fp": [
+    161
+   ],
+   "low_margin": [
+    161
+   ],
+   "gradual_detected": [],
+   "flashes": [],
+   "sustained": []
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "variant": "crf28_noise",
+   "gt_cuts": 11,
+   "tp": 11,
+   "fn": [],
+   "fp": [],
+   "low_margin": [
+    469
+   ],
+   "gradual_detected": [],
+   "flashes": [],
+   "sustained": []
+  },
+  {
+   "fixture": "t2_hard_25",
+   "variant": "crf40_480p",
+   "gt_cuts": 5,
+   "tp": 4,
+   "fn": [
+    268
+   ],
+   "fp": [
+    289
+   ],
+   "low_margin": [
+    289
+   ],
+   "gradual_detected": [
+    true,
+    true,
+    true
+   ],
+   "flashes": [
+    {
+     "start": 130,
+     "end": 132,
+     "score": 0.9332
+    }
+   ],
+   "sustained": []
+  },
+  {
+   "fixture": "t2_hard_25",
+   "variant": "crf28_noise",
+   "gt_cuts": 5,
+   "tp": 5,
+   "fn": [],
+   "fp": [],
+   "low_margin": [],
+   "gradual_detected": [
+    true,
+    true,
+    true
+   ],
+   "flashes": [
+    {
+     "start": 130,
+     "end": 132,
+     "score": 0.9332
+    }
+   ],
+   "sustained": []
+  }
+ ]
+}

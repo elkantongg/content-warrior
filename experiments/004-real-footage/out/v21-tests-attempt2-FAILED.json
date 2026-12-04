@@ -1,0 +1,332 @@
+{
+ "results": [
+  {
+   "test": "C1 append with prior item changed -> 500 uncertain, not 200",
+   "pass": true,
+   "detail": {
+    "error": "append postcondition failed: prior V1 items changed",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C1 journal entry kept as needs_reconciliation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C1 project flagged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C1 further mutation refused (409)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C1 identical retry refused (409), not replayed",
+   "pass": true,
+   "detail": {
+    "error": "reconciliation required before further automated changes: ['p_e48d72a98ac5904d']",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C2 append that adds nothing -> 500 uncertain",
+   "pass": true,
+   "detail": {
+    "error": "append postcondition failed: AppendToTimeline returned 0 items; 0 new V1 items, expected 1",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C2 project flagged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C3 append whose SaveProject fails -> 500 uncertain",
+   "pass": true,
+   "detail": {
+    "error": "SaveProject returned False: changes may not be persisted",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C3 save op reports failure, not saved:false with 200",
+   "pass": true,
+   "detail": {
+    "error": "SaveProject returned False: changes may not be persisted",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C4 bad 2nd asset -> 400 before any import",
+   "pass": true,
+   "detail": [
+    400,
+    {
+     "error": "media file not found inside media root: 'missing.mp4'",
+     "uncertain": false
+    },
+    0
+   ]
+  },
+  {
+   "test": "C4 nothing registered, id reusable, no flag",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C4 repeated asset_id in one request -> 409 before any import",
+   "pass": true,
+   "detail": {
+    "error": "asset_id already registered or repeated: a",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C5 2nd ImportMedia fails -> 500 uncertain",
+   "pass": true,
+   "detail": {
+    "error": "ImportMedia returned 0 items for b.mp4 after 1 of 2 assets were imported",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C5 first asset registered (truthful), flag set",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C6 409 raised after mutation -> reported 500 uncertain",
+   "pass": true,
+   "detail": {
+    "error": "build_timeline failed after changing Resolve state (simulated 409 after CreateEmptyTimeline); reconciliation required",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C6 journal id NOT deleted (old code deleted on 409)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C6 reuse of the id refused",
+   "pass": true,
+   "detail": {
+    "error": "reconciliation required before further automated changes: ['p_4ae99ddebbae0747']",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C7 inspect returns report, does not clear",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C7 wrong digest -> 409",
+   "pass": true,
+   "detail": {
+    "error": "state changed since it was inspected; inspect again",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C7 stale digest after state change -> 409",
+   "pass": true,
+   "detail": {
+    "error": "state changed since it was inspected; inspect again",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C7 fresh digest clears flag",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C7 mutations allowed again after reconciliation",
+   "pass": true,
+   "detail": {
+    "added": 1,
+    "new_items": [
+     {
+      "name": "a.mp4",
+      "start": 100,
+      "end": 110,
+      "duration": 10,
+      "source_start": 0,
+      "source_end": 10,
+      "left_offset": 0,
+      "right_offset": 0,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "mpi37",
+      "asset_id": "a",
+      "properties": {
+       "Pan": 0.0,
+       "ZoomX": 1.0
+      },
+      "markers": {}
+     }
+    ],
+    "preserved_prior_v1": true,
+    "before_revision": "5fa0012b3bda7341d2808d6a110ebf6969d939a7e9bebf06cc9aae6aac678c39",
+    "snapshot": {
+     "name": "main",
+     "unique_id": "tl39",
+     "start_frame": 86400,
+     "length": 110,
+     "settings": {
+      "timelineResolutionWidth": "1920",
+      "timelineResolutionHeight": "",
+      "timelineFrameRate": "25",
+      "useCustomSettings": "",
+      "timelineInputResMismatchBehavior": "",
+      "timelineOutputResMatchTimelineRes": ""
+     },
+     "markers": {},
+     "tracks": {
+      "V1": {
+       "name": "video1",
+       "enabled": true,
+       "locked": false,
+       "items": [
+        {
+         "name": "a.mp4",
+         "start": 1,
+         "end": 51,
+         "duration": 50,
+         "source_start": 0,
+         "source_end": 50,
+         "left_offset": 0,
+         "right_offset": 0,
+         "enabled": true,
+         "clip_color": "",
+         "mpi_uid": "mpi37",
+         "asset_id": "a",
+         "properties": {
+          "Pan": 0.0,
+          "ZoomX": 1.0
+         },
+         "markers": {}
+        },
+        {
+         "name": "b.mp4",
+         "start": 50,
+         "end": 100,
+         "duration": 50,
+         "source_start": 0,
+         "source_end": 50,
+         "left_offset": 0,
+         "right_offset": 0,
+         "enabled": true,
+         "clip_color": "",
+         "mpi_uid": "mpi38",
+         "asset_id": "b",
+         "properties": {
+          "Pan": 0.0,
+          "ZoomX": 1.0
+         },
+         "markers": {}
+        },
+        {
+         "name": "a.mp4",
+         "start": 100,
+         "end": 110,
+         "duration": 10,
+         "source_start": 0,
+         "source_end": 10,
+         "left_offset": 0,
+         "right_offset": 0,
+         "enabled": true,
+         "clip_color": "",
+         "mpi_uid": "mpi37",
+         "asset_id": "a",
+         "properties": {
+          "Pan": 0.0,
+          "ZoomX": 1.0
+         },
+         "markers": {}
+        }
+       ]
+      },
+      "A1": {
+       "name": "audio1",
+       "enabled": true,
+       "locked": false,
+       "items": []
+      }
+     },
+     "revision": "08ed5acdb5d0c62903597431117fac30d148ca7f3bc2b26c71b2cc57d1175f4c",
+     "item_unique_ids": {
+      "V1": [
+       "it40",
+       "it41",
+       "it42"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "test": "C8 'started' journal entry becomes needs_reconciliation on restart",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C9 failed save of open project -> error before switching; not flagged; id reusable",
+   "pass": true,
+   "detail": [
+    500,
+    {
+     "error": "saving the open project failed; not switching away from it",
+     "uncertain": false
+    },
+    "CW-EXP004-t"
+   ]
+  },
+  {
+   "test": "C10 render result carries expectations bound to the snapshot",
+   "pass": false,
+   "detail": {
+    "TargetDir": "/var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-v21-zh78l4e7/staging/r1",
+    "FormatWidth": 1920,
+    "FormatHeight": 1080,
+    "TimelineName": "main"
+   }
+  },
+  {
+   "test": "C11 publish from journal-bound expectations succeeds",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "test": "C11 caller-supplied verify args rejected",
+   "pass": true,
+   "detail": "error: ValueError('usage: publish.py <render_request_id> <name> [-- fixture args]')"
+  },
+  {
+   "test": "C11 unknown render request refused",
+   "pass": true,
+   "detail": "no completed render request 'nope' in the bridge journal"
+  },
+  {
+   "test": "C12 bound frame count mismatch -> refused, nothing published",
+   "pass": true,
+   "detail": "verify_export failed"
+  },
+  {
+   "test": "C13 published bytes == verified bytes after staging tamper",
+   "pass": true,
+   "detail": [
+    null,
+    "24043895141683c980f08b825335a63ee2ca4d01eb78833459173164e6d05465",
+    "24043895141683c980f08b825335a63ee2ca4d01eb78833459173164e6d05465"
+   ]
+  }
+ ],
+ "passed": 29,
+ "total": 30
+}

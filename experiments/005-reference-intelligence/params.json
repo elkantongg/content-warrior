@@ -1,0 +1,24 @@
+{
+ "frozen": "2026-12-05, after calibration on dev_mixed_25 only, before any test fixture was analysed",
+ "calibration_notes": [
+  "dev hard-cut scores 0.45-0.97; max non-boundary score 0.276 (excluding transitions/flash) -> t_cut 0.35 kept",
+  "dev in-shot noise up to 0.098 -> t_low 0.06 kept (gradual runs need start-to-end distance >= t_cut)",
+  "dev fade-in from black produced a hard cut at its 3rd frame (score 0.927) -> merge rule added (merge_gap 2)",
+  "dev low-contrast cut 0x707070->0x828282 scored 0.92 (16-bin histograms are sensitive to small level shifts)"
+ ],
+ "params": {
+  "t_cut": 0.35,
+  "ratio": 3.0,
+  "window": 8,
+  "t_low": 0.06,
+  "flash_lookahead": 4,
+  "gradual_min": 4,
+  "gradual_max": 50,
+  "low_margin": 1.25,
+  "silence_dbfs": -50.0,
+  "silence_min_s": 0.3,
+  "black_luma": 16.0,
+  "max_extract": 120,
+  "merge_gap": 2
+ }
+}
