@@ -53,17 +53,21 @@ in the exp 002 README.
 | 3 | Commercial demand for brand-aware video | **Untested.** Needs founder conversations. |
 | 4 | Work continues while the founder is absent (hosted execution) | Deferred. Resolve is a local GUI app. |
 
+## Decisions taken
+- **2026-12-04 — Resolve operating model: one click per Resolve session (founder).** After
+  opening Resolve, the founder (or computer-use) runs Workspace ▸ Scripts ▸ cw_bridge once.
+  Everything else is driven by Content Warrior through the bridge. Rationale: zero cost,
+  verified by exp 003. The App Store free build stays. No direct-download Resolve install and no
+  Studio purchase for now. Revisit if the click becomes a real bottleneck or a headless or
+  hosted run is needed.
+
 ## Blockers and decisions for the founder
-1. **Accept "one click per Resolve session"** as the operating model (founder clicks Workspace
-   ▸ Scripts ▸ cw_bridge after opening Resolve). Alternatives: the direct-download free
-   Resolve (large install, external scripting unverified) or Studio (spend). Recommendation:
-   accept it for now. It costs nothing and is verified.
-2. **LLM runtime.** Unchanged: an API key with a spend limit, or defer. Needed for any brand-aware
+1. **LLM runtime.** Unchanged: an API key with a spend limit, or defer. Needed for any brand-aware
    or creative decisions; everything so far is deterministic.
-3. **Real footage.** About 5 short clips of your own (phone or camera, any codec). This is now
+2. **Real footage.** About 5 short clips of your own (phone or camera, any codec). This is now
    the highest technical risk (VFR, HEVC, rotation, mixed frame rates, colour), all untested.
-4. **Demand evidence.** About 5 prospect conversations about brand-aware short-form video.
-5. **Housekeeping.** Your Resolve local database now holds 3 test projects
+3. **Demand evidence.** About 5 prospect conversations about brand-aware short-form video.
+4. **Housekeeping.** Your Resolve local database now holds 3 test projects
    (`CW-EXP002-20261204-180505`, `…-reimport`, `CW-EXP003-20261204-181620`), and test media and
    renders are in `~/Movies/CW-EXP002/` and `~/Movies/CW-EXP003/`. They were not deleted
    without asking.
