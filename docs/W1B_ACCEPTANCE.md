@@ -62,3 +62,11 @@ served under brand B). It is not multi-user client permissions, which do not exi
 | B17 | Screenshots | Real screenshots from the running app of: references library, asset view with playing/paused uploaded video, timeline, selected-shot evidence, pacing, colour, audio, limitations, a failed/rejected upload state; synthetic data labelled | Mock-ups or edited images |
 | B18 | Honest labelling | The UI labels all values as deterministic measurements, shows `not_measured` capabilities, low-margin cuts and low-confidence gradual transitions, decoder warnings, HDR colour as unverified, and states that accuracy is verified on synthetic fixtures only. No AI text anywhere (A10 scan extended to new code) | Measurements presented as creative understanding |
 | B19 | Safe rendering and storage | Untrusted metadata (filename, container tags) containing HTML renders as text; storage folders are never served directly (only id-based endpoints; path traversal in frame names rejected); Range handling bounded (≤ 8 MiB per response, malformed or unsatisfiable ranges → 416) | Any HTML injection, traversal or unbounded response |
+
+**Erratum (2026-12-05, written before any W1b code ran or any result was seen).** B4 says "shot
+counts equal ground truth on t3–t5", but the counter fixtures t4/t5 define no shots in
+`ground_truth.json` (exp 005 treated their detected cuts as informational). For t4/t5, B4 instead
+checks what their ground truth does define: frame count and every frame timestamp equal ground
+truth (as exp 005 R2). t3 is checked against its shot list. Nothing else changes.
+Second erratum, same time: "t1+t2 hard cuts 18/18" mislabels the exp 005 R3 set, which is t1 (11) +
+t2 (5) + t3 (2) = 18 hard cuts. B4 scores those 18, as R3 did.
