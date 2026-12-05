@@ -254,3 +254,24 @@ the raw responses kept in the session log, with 006's exact checks.
    so it is listed for completeness.
 
 The creative-partner milestone proposal is **not** made: the decision rule requires a pass.
+
+## Closure (founder decision, 2026-12-05)
+**Closed: resource-limited and incomplete.** Final result: FAIL (incomplete). Suite A undetermined
+(15/24 frames), Suite B not run, B14 resources failed. Model capability is **not determined**. The
+criteria above stay as pre-registered and are not re-scored. No further benchmarks, restarts,
+downloads or paid APIs come out of this experiment. Every attempt under `out/` is kept unchanged.
+
+### Interrupted readiness check (kept as evidence, no verdict)
+After the A2 screen stopped at 14:40, a read-only readiness gate, `wait_ready.py`, was written at
+14:43, before any polling. It was meant to decide whether a re-screen could *start*. It is not an
+acceptance criterion. Ready meant: load 1m ≤ 3.0 and 5m ≤ 4.0, swap growth ≤ 100 MB over 2 min,
+memory free ≥ 50 %, no thermal warning, no model loaded and Resolve idle. Cap: 600 s.
+- Log: `out/ready-attempt2-20261205-144339.log` (stdout). It holds **2 samples (t = 0 s and
+  30 s)**. Both were not ready: 5-min load 10.69 → 9.90 (> 4.0), and the 2-min swap window was not
+  yet full. Swap was ~3.6 GB and memory free 72–73 %.
+- The check **was interrupted before it reached a verdict**. There is no `READY`/`NOT_READY` line,
+  and the JSON result, which is written only on exit, was never created. The cause of the
+  interruption is not recorded. No re-screen or other model job followed it.
+- At the 2026-12-05 session-6 startup, no `wait_ready.py` process was running and Ollama had no
+  model loaded.
+- **Not resumable:** the experiment is closed, so the script must not be re-run under exp 007.

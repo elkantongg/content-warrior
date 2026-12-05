@@ -54,6 +54,8 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   legal.mistral.ai/terms/commercial-terms-of-service (effective 2026-09-25), docs.mistral.ai;
   docs.github.com/en/github-models; developers.openai.com/api/docs/guides/your-data;
   platform.claude.com/docs/en/about-claude/pricing and /build-with-claude/vision. Prices change.
+- **Exp 007 closed (founder, 2026-12-05 session 6): resource-limited and incomplete.** No
+  capability change. The interrupted readiness check is documented in the exp 007 README.
 - **Exp 007 result (2026-12-05): STOPPED by the resource rule, FAIL (incomplete).** Local
   `qwen3-vl:4b-instruct` (approved download, 3.34 GB, Apache-2.0) has to share 16 GB with ordinary
   apps. Swap grew 1.26 GB and 1.83 GB after load (limit 1.0 GB) in 2 of 4 jobs, once 14 min after
@@ -155,6 +157,11 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Not measured (disclosed in every output):** motion, typography/text, objects/faces,
   speech/transcription, music structure, narrative, style/mood/quality/brand fit.
 - **Semantic interpretation: BLOCKED** (see C2). The local text model failed grounding (R9).
+
+## C6 — Brand-aware creative workspace
+- **Maturity:** proposed only (`docs/WORKSPACE_PROPOSAL.md`, 2026-12-05). Nothing built or
+  verified. It would reuse C1, C4, C5 and the exp 007 bounded session; its AI parts are blocked
+  on C2.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

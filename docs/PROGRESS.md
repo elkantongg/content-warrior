@@ -1,6 +1,6 @@
 # Progress — active record
 
-_Last updated 2026-12-05 (session 5: exp 007 run, STOPPED by resource rule; awaiting independent review)._
+_Last updated 2026-12-05 (session 6: exp 007 closed; workspace proposal written; awaiting independent review)._
 
 ## Current milestone: M0 — Feasibility and service selection (in progress)
 Project management decision (founder, session 4): exp 004 is accepted as **narrow infrastructure
@@ -32,7 +32,10 @@ authoritative file, `docs/VIDEO_REQUIREMENTS.md`. The constitution is unchanged.
   accuracy was 62.5 % (needs 80 %), 2/24 answers were truncated, and the multi-image editor brief
   never finished. This build cannot switch off "thinking", which makes it slow (~30 s per frame).
   Two attempts are kept.
-- **Exp 007 (final bounded local-runtime evaluation, `qwen3-vl:4b-instruct`, founder-approved
+- **Exp 007: CLOSED (founder, session 6) as resource-limited and incomplete.** An interrupted
+  readiness check (`wait_ready.py`, 2 samples, no verdict) is documented in its README "Closure"
+  and kept. No further benchmarks, restarts, downloads or paid APIs. Original record:
+  (final bounded local-runtime evaluation, `qwen3-vl:4b-instruct`, founder-approved
   3.34 GB download): STOPPED by the pre-registered swap rule in 2 of 4 jobs, once after a clean
   restart. Suite A and B incomplete, so the result is FAIL (incomplete).** Primary cause: hardware and
   operating conditions. 16 GB shared with ordinary apps can't hold a 3.72 GB (4k) / 5.71 GB (16k)
@@ -80,6 +83,8 @@ building block of P5.
 - 2026-12-05: one final bounded local evaluation (exp 007) before any paid API (founder).
 - 2026-12-05: exp 007 attempt 1 kept as STOPPED; attempt 2 after a restart, criteria unchanged;
   a clean restart must not become an operating requirement (founder).
+- 2026-12-05: exp 007 closed as resource-limited and incomplete; no more benchmarks, restarts,
+  downloads or paid APIs for now; prepare (not implement) a workspace proposal (founder).
 
 ## Blockers and decisions for the founder
 1. **AI runtime after exp 007 (blocks P1, P3, P5-semantic, P6, P7, P10).** First decide the
@@ -100,11 +105,14 @@ building block of P5.
    `cw_bridge.py` in Resolve is **v2**, so reinstall v2.1 before the next live run.
 
 ## Next highest-value task
-**Stop: independent review of exp 007** (founder instruction; no new experiment or milestone until
-then). Evidence: `experiments/007-practical-creative-intelligence/README.md` (Results, Diagnosis,
-Alternatives), `out/` (all attempts, raw responses, memory samples), `out/manual-review-20261205.md`,
-`fixtures/` (images, ground truth, brief). Real-footage and live Resolve v2.1 validation remain open.
+**Stop: independent review** of `docs/WORKSPACE_PROPOSAL.md` (status PROPOSED; first functional
+brand-aware workspace: brand knowledge, conversation shell, reference uploads with C5 evidence,
+visual consultation, deliverable selection; AI-blocked parts listed in its §4). Nothing is
+implemented. No implementation or new milestone without founder approval of the architecture
+(§6). Exp 007 is closed (README "Closure"). The runtime decision (blocker 1), real
+references/footage and live Resolve v2.1 validation remain open.
 
 ## Founder time this session
+Session 6: one instruction; no downloads, spend, restarts or benchmarks; no processes started.
 Session 5: four short decisions (proceed, download approval, attempt 2, restart) plus one Mac
 restart. One approved 3.34 GB download; no spend; no data left the machine.
