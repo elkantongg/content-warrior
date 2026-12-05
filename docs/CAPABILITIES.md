@@ -39,6 +39,7 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 | Option | Access / restrictions | Cost | Privacy / commercial data | Text + image | Verdict |
 |--------|----------------------|------|---------------------------|--------------|---------|
 | **Local Ollama `qwen2.5-coder:7b`** (installed) | Apache-2.0; on-device | Free; ~4.7 GB RAM while loaded, ~28 s per answer on M4 | Nothing leaves the machine | Text only. Coding model | **Tested (exp 005 R9): FAILED.** Misattributed numbers and misread frame indices as brightness. Not fit for client interpretation |
+| **Local `qwen3-vl:4b-instruct`** (downloaded 2026-12-05 with founder approval; Apache-2.0; 3.34 GB) | On-device; non-thinking | Free; 3.72 GB resident at 4k context, 5.71 GB at 16k; ~8 s per frame, ~26 s per full creative review | Nothing leaves the machine | Text + image | **Tested (exp 007): STOPPED by the resource rule.** Fast, valid, no hallucinations seen; cannot coexist with ordinary apps in 16 GB without multi-GB swap growth. Capability undetermined |
 | **Local `qwen3-vl:4b`** (downloaded 2026-12-05 with founder approval; Apache-2.0; 3.3 GB) | On-device; this build is a thinking variant and **ignores `think: false`** | Free; ~30 s per frame, ~3 min+ per multi-image brief on M4 | Nothing leaves the machine | Text + image | **Tested (exp 006): FAILED.** Descriptions of synthetic frames mostly accurate and nothing invented, but 62.5 % category accuracy, 2/24 truncated, the multi-image brief never finished, and one contradiction of its own evidence |
 | Other local vision models (not installed) | `qwen3-vl:2b` 1.9 GB; `gemma3:4b` 3.4 GB (Gemma Terms of Use); `qwen2.5vl:3b` 3.2 GB; `llama3.2-vision:11b` 7.8 GB (too large alongside Resolve) | Free; download needs approval | On-device | Text + image | A non-thinking model may fix the speed and truncation. Small models are not expected to reach client-grade judgement |
 | Claude API (Console key) | Separate Console account; **no free tier or free credits** ($5 minimum purchase) | Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10 per MTok in/out (≤100k-token prompts; batch −50 %) | Commercial API terms | Text + image (JPEG/PNG/GIF/WebP) | Viable and strong. Needs founder spend approval and a Console spend cap |
@@ -53,7 +54,26 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   legal.mistral.ai/terms/commercial-terms-of-service (effective 2026-09-25), docs.mistral.ai;
   docs.github.com/en/github-models; developers.openai.com/api/docs/guides/your-data;
   platform.claude.com/docs/en/about-claude/pricing and /build-with-claude/vision. Prices change.
-- **Recommendation (after exp 006):** local 4B vision models are not a client-work runtime on
+- **Exp 007 result (2026-12-05): STOPPED by the resource rule, FAIL (incomplete).** Local
+  `qwen3-vl:4b-instruct` (approved download, 3.34 GB, Apache-2.0) has to share 16 GB with ordinary
+  apps. Swap grew 1.26 GB and 1.83 GB after load (limit 1.0 GB) in 2 of 4 jobs, once 14 min after
+  a restart. Measured while it ran: 28/28 valid JSON, 0 truncated, deterministic; Suite A frames
+  7.4–8.3 s (median 7.84 s), Suite B images 25–27 s; partial Suite A 12/15 categories, 15/15
+  grounded, no invented content. Unload frees wired memory (~6.4 → ~2.0 GB) but not swap.
+  **Capability undetermined; the limitation is hardware and operating conditions.** Details:
+  `experiments/007-practical-creative-intelligence/README.md`.
+- **Exp 007 preparation (2026-12-05):** the installed `qwen3-vl:4b` is the thinking build
+  (config `renderer: qwen3-vl-thinking`). The non-thinking `qwen3-vl:4b-instruct` (config
+  `qwen3-vl-instruct`, Apache-2.0, 3.34 GB new blobs) is selected over `gemma3:4b` (Gemma Terms of
+  Use, 3.35 GB) because it isolates the thinking variable. Neither model's benchmarks were
+  verifiable from official text. A bounded session harness (`experiments/007-*/session.py`) is
+  verified on the installed model: load once, per-call load 0 s, verified unload including on
+  stop-during-load, stop rules fire. **Measured on this Mac:** model memory 3.72 GB at 4k context vs
+  5.59–5.71 GB at 16k; image prefill ≈ 5–7 s per new image; baseline swap 6.7 GB before any load.
+- **Recommendation (after exp 007):** decide an acceptable resource-impact criterion first, then
+  choose: smaller local model (`qwen3-vl:2b-instruct`, 1.93 GB), more memory or a dedicated inference
+  machine, or a capped paid API. None is shown to be the only option.
+- **Superseded recommendation (after exp 006):** local 4B vision models are not a client-work runtime on
   this machine. Decide on a capped Claude API key (or paid Gemini) and rerun exp 006 against the
   same criteria. A non-thinking local model (e.g. `gemma3:4b`, another ~3.4 GB download) is a
   cheaper but weaker check.
@@ -143,7 +163,7 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   both container Scripts/Utility folders.
 - **CapCut 9.0, iMovie 10.4.3** are installed. No scripting interface is known; they were not
   tested.
-- **Ollama 0.40.15** with `qwen2.5-coder:7b` (a coding model, text only). Tested in exp 005 (R9):
+- **Ollama 0.40.15** (model weights run inside `ollama serve`; GPU memory is not visible as process RSS) with `qwen2.5-coder:7b` (a coding model, text only), `qwen3-vl:4b` (thinking build, exp 006) and `qwen3-vl:4b-instruct` (exp 007). Tested in exp 005 (R9):
   it failed evidence grounding. Not a client runtime (see C2).
 - **PostgreSQL 17 client, SQLite 3.43, Node 24, pnpm, uv** are candidate tooling for project state.
 - **Missing:** ImageMagick, Ghostscript/poppler (PDF rasterising), LibreOffice, Docker, MLT/melt,

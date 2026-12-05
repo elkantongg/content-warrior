@@ -1,0 +1,542 @@
+{
+ "kind": "model_inference",
+ "label": "NOT creative judgement by itself. SYNTHETIC inputs, FICTIONAL brand. Scored by deterministic code + manual review.",
+ "experiment": "007",
+ "mode": "full",
+ "model": "qwen3-vl:4b-instruct",
+ "num_ctx": {
+  "single": 4096,
+  "multi": 16384
+ },
+ "budget_s": {
+  "single_job": 1500,
+  "multi_job": 420
+ },
+ "criteria_B": {
+  "B1_valid_rate": 0.95,
+  "B2_object_recall": 0.8,
+  "B2_object_precision": 0.9,
+  "B3_text_read": 0.8,
+  "B3_invented_text_max": 1,
+  "B4_orientation": 0.9,
+  "B4_subject_position": 0.75,
+  "B5_hierarchy_top": 0.8,
+  "B6_key": 0.8,
+  "B6_dominant_colour": 0.75,
+  "B7_comparison_min_correct": 3,
+  "B8_brand_verdict": 0.75,
+  "B8_rule_accuracy": 0.75,
+  "B9_traps": "all",
+  "B10_uncertainty": 0.8,
+  "B10_answerable": 0.8,
+  "B12_grounding": 0.9
+ },
+ "session": {
+  "model": "qwen3-vl:4b-instruct",
+  "num_ctx": 4096,
+  "num_predict": 1500,
+  "budget_s": 1500,
+  "call_timeout_s": 180,
+  "options": {
+   "temperature": 0,
+   "seed": 1
+  },
+  "stop_rules": {
+   "max_load_swap_mb": 4096,
+   "max_swap_growth_after_load_mb": 1024,
+   "min_mem_free_pct": 10,
+   "thermal_warning": "stop",
+   "budget_s": 1500
+  },
+  "samples": [
+   {
+    "t": 1796447861.88,
+    "swap_used_mb": 10712.38,
+    "mem_free_pct": 63,
+    "wired_mb": 1945,
+    "active_mb": 3171,
+    "free_mb": 3712,
+    "compressed_mb": 3749,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "before_load"
+   },
+   {
+    "t": 1796447862.95,
+    "swap_used_mb": 10712.38,
+    "mem_free_pct": 35,
+    "wired_mb": 6351,
+    "active_mb": 2142,
+    "free_mb": 640,
+    "compressed_mb": 3738,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_load"
+   },
+   {
+    "t": 1796447871.07,
+    "swap_used_mb": 10704.38,
+    "mem_free_pct": 38,
+    "wired_mb": 6418,
+    "active_mb": 3021,
+    "free_mb": 57,
+    "compressed_mb": 3234,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot01"
+   },
+   {
+    "t": 1796447878.83,
+    "swap_used_mb": 10680.38,
+    "mem_free_pct": 38,
+    "wired_mb": 6512,
+    "active_mb": 3035,
+    "free_mb": 68,
+    "compressed_mb": 3110,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot02"
+   },
+   {
+    "t": 1796447887.18,
+    "swap_used_mb": 10672.38,
+    "mem_free_pct": 38,
+    "wired_mb": 6512,
+    "active_mb": 2990,
+    "free_mb": 63,
+    "compressed_mb": 3195,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot03"
+   },
+   {
+    "t": 1796447894.86,
+    "swap_used_mb": 10664.38,
+    "mem_free_pct": 37,
+    "wired_mb": 6512,
+    "active_mb": 2970,
+    "free_mb": 62,
+    "compressed_mb": 3248,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot04"
+   },
+   {
+    "t": 1796447902.79,
+    "swap_used_mb": 10664.38,
+    "mem_free_pct": 36,
+    "wired_mb": 6510,
+    "active_mb": 2898,
+    "free_mb": 62,
+    "compressed_mb": 3385,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot05"
+   },
+   {
+    "t": 1796447910.48,
+    "swap_used_mb": 10584.38,
+    "mem_free_pct": 34,
+    "wired_mb": 6507,
+    "active_mb": 2705,
+    "free_mb": 63,
+    "compressed_mb": 3781,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot06"
+   },
+   {
+    "t": 1796447918.22,
+    "swap_used_mb": 10584.38,
+    "mem_free_pct": 31,
+    "wired_mb": 6508,
+    "active_mb": 2459,
+    "free_mb": 57,
+    "compressed_mb": 4272,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot07"
+   },
+   {
+    "t": 1796447926.3,
+    "swap_used_mb": 10584.38,
+    "mem_free_pct": 28,
+    "wired_mb": 6503,
+    "active_mb": 2267,
+    "free_mb": 64,
+    "compressed_mb": 4660,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot08"
+   },
+   {
+    "t": 1796447934.32,
+    "swap_used_mb": 10584.38,
+    "mem_free_pct": 23,
+    "wired_mb": 6500,
+    "active_mb": 1857,
+    "free_mb": 61,
+    "compressed_mb": 5489,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot09"
+   },
+   {
+    "t": 1796447942.11,
+    "swap_used_mb": 11040.0,
+    "mem_free_pct": 25,
+    "wired_mb": 6366,
+    "active_mb": 1984,
+    "free_mb": 62,
+    "compressed_mb": 5358,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot10"
+   },
+   {
+    "t": 1796447950.27,
+    "swap_used_mb": 11040.0,
+    "mem_free_pct": 24,
+    "wired_mb": 6364,
+    "active_mb": 1898,
+    "free_mb": 75,
+    "compressed_mb": 5514,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot11"
+   },
+   {
+    "t": 1796447958.71,
+    "swap_used_mb": 11237.38,
+    "mem_free_pct": 26,
+    "wired_mb": 6361,
+    "active_mb": 2037,
+    "free_mb": 56,
+    "compressed_mb": 5262,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot12"
+   },
+   {
+    "t": 1796447966.9,
+    "swap_used_mb": 11440.44,
+    "mem_free_pct": 23,
+    "wired_mb": 6360,
+    "active_mb": 1860,
+    "free_mb": 82,
+    "compressed_mb": 5592,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t2_hard_25:shot01"
+   },
+   {
+    "t": 1796447974.84,
+    "swap_used_mb": 11672.75,
+    "mem_free_pct": 24,
+    "wired_mb": 6361,
+    "active_mb": 1865,
+    "free_mb": 87,
+    "compressed_mb": 5573,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t2_hard_25:shot02"
+   },
+   {
+    "t": 1796447982.69,
+    "swap_used_mb": 11973.31,
+    "mem_free_pct": 24,
+    "wired_mb": 6368,
+    "active_mb": 1911,
+    "free_mb": 67,
+    "compressed_mb": 5498,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t2_hard_25:shot03"
+   },
+   {
+    "t": 1796447982.85,
+    "swap_used_mb": 11973.31,
+    "mem_free_pct": 68,
+    "wired_mb": 1892,
+    "active_mb": 3341,
+    "free_mb": 5243,
+    "compressed_mb": 3014,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_unload"
+   }
+  ],
+  "calls": [
+   {
+    "tag": "A:t1_cuts_25:shot01",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"test_pattern\",\n  \"dominant_colour\": \"blue\",\n  \"description\": \"A television test pattern with vertical color bars including red, green, yellow, blue, and magenta, overlaid with a diagonal gradient and small pixelated artifacts.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0013\"],\n  \"timestamps\": [0.0]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1350,
+    "output_tokens": 90,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.29,
+    "generate_s": 2.7,
+    "wall_s": 8.02
+   },
+   {
+    "tag": "A:t1_cuts_25:shot02",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"solid_colour\",\n  \"dominant_colour\": \"red\",\n  \"description\": \"The frame displays a uniform red field with no discernible patterns or variations in color or texture.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0014\"],\n  \"timestamps\": [2.0]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1346,
+    "output_tokens": 76,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.39,
+    "generate_s": 2.21,
+    "wall_s": 7.68
+   },
+   {
+    "tag": "A:t1_cuts_25:shot03",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"fractal\",\n  \"dominant_colour\": \"pink\",\n  \"description\": \"A colorful, intricate fractal pattern with glowing green, red, and orange hues against a soft pink background. The design features self-similar shapes that branch out in complex, repeating patterns.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0015\"],\n  \"timestamps\": [2.92]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1351,
+    "output_tokens": 96,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.38,
+    "generate_s": 2.81,
+    "wall_s": 8.28
+   },
+   {
+    "tag": "A:t1_cuts_25:shot04",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"solid_colour\",\n  \"dominant_colour\": \"blue\",\n  \"description\": \"A uniform solid blue frame with no variation in color or texture.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0016\"],\n  \"timestamps\": [5.92]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1347,
+    "output_tokens": 71,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.37,
+    "generate_s": 2.09,
+    "wall_s": 7.56
+   },
+   {
+    "tag": "A:t1_cuts_25:shot05",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"noisy_texture\",\n  \"dominant_colour\": \"green\",\n  \"description\": \"A dense field of glowing green specks scattered across a dark background, creating a textured, noisy appearance.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0017\"],\n  \"timestamps\": [6.4]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1344,
+    "output_tokens": 79,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.38,
+    "generate_s": 2.35,
+    "wall_s": 7.84
+   },
+   {
+    "tag": "A:t1_cuts_25:shot06",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"smooth_gradient\",\n  \"dominant_colour\": \"red\",\n  \"description\": \"A smooth gradient transitioning from a lighter orange-red to a deeper red across the frame.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0018\"],\n  \"timestamps\": [8.0]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1345,
+    "output_tokens": 74,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.38,
+    "generate_s": 2.14,
+    "wall_s": 7.62
+   },
+   {
+    "tag": "A:t1_cuts_25:shot07",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"solid_colour\",\n  \"dominant_colour\": \"green\",\n  \"description\": \"A uniform green field with no variation in color or texture across the frame.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0019\"],\n  \"timestamps\": [12.0]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1352,
+    "output_tokens": 73,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.37,
+    "generate_s": 2.11,
+    "wall_s": 7.62
+   },
+   {
+    "tag": "A:t1_cuts_25:shot08",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"test_pattern\",\n  \"dominant_colour\": \"grey\",\n  \"description\": \"A standard television test pattern with vertical color bars and grayscale gradients, including cyan, green, magenta, red, and blue stripes.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0020\"],\n  \"timestamps\": [13.24]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1355,
+    "output_tokens": 86,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.39,
+    "generate_s": 2.5,
+    "wall_s": 7.99
+   },
+   {
+    "tag": "A:t1_cuts_25:shot09",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"fractal\",\n  \"dominant_colour\": \"grey\",\n  \"description\": \"A dense, repeating pattern of small triangles in varying shades of grey forms a complex, self-similar geometric design.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0021\"],\n  \"timestamps\": [13.56]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1353,
+    "output_tokens": 82,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.38,
+    "generate_s": 2.41,
+    "wall_s": 7.93
+   },
+   {
+    "tag": "A:t1_cuts_25:shot10",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"solid_colour\",\n  \"dominant_colour\": \"grey\",\n  \"description\": \"A uniform grey frame with no discernible patterns or variations in color or texture.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0022\"],\n  \"timestamps\": [15.96]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1353,
+    "output_tokens": 75,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.39,
+    "generate_s": 2.17,
+    "wall_s": 7.67
+   },
+   {
+    "tag": "A:t1_cuts_25:shot11",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"colour_bars_or_stripes\",\n  \"dominant_colour\": \"green\",\n  \"description\": \"The frame displays three horizontal stripes of solid color: red at the top, green in the middle, and blue at the bottom.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0023\"],\n  \"timestamps\": [17.76]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1348,
+    "output_tokens": 89,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.38,
+    "generate_s": 2.61,
+    "wall_s": 8.09
+   },
+   {
+    "tag": "A:t1_cuts_25:shot12",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"test_pattern\",\n  \"dominant_colour\": \"black\",\n  \"description\": \"A diagonal array of bright, saturated color bars including red, green, yellow, blue, and magenta, with small geometric patterns and a grey bar overlay. The background is uniformly dark grey.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0024\"],\n  \"timestamps\": [18.76]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1352,
+    "output_tokens": 98,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.39,
+    "generate_s": 2.85,
+    "wall_s": 8.34
+   },
+   {
+    "tag": "A:t2_hard_25:shot01",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"test_pattern\",\n  \"dominant_colour\": \"blue\",\n  \"description\": \"A television test pattern with vertical color bars including red, green, yellow, blue, and pink. A diagonal gradient line and scattered pixelated squares are visible.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0011\"],\n  \"timestamps\": [0.0]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1350,
+    "output_tokens": 89,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.41,
+    "generate_s": 2.6,
+    "wall_s": 8.1
+   },
+   {
+    "tag": "A:t2_hard_25:shot02",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"fractal\",\n  \"dominant_colour\": \"pink\",\n  \"description\": \"A colorful, intricate fractal pattern with glowing edges and swirling gradients of green, red, and orange against a pink background.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0012\"],\n  \"timestamps\": [1.96]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1350,
+    "output_tokens": 83,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.37,
+    "generate_s": 2.41,
+    "wall_s": 7.87
+   },
+   {
+    "tag": "A:t2_hard_25:shot03",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"test_pattern\",\n  \"dominant_colour\": \"grey\",\n  \"description\": \"A standard television test pattern with vertical color bars and a horizontal bar, including grayscale and primary color blocks.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0013\"],\n  \"timestamps\": [3.8]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1352,
+    "output_tokens": 78,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.39,
+    "generate_s": 2.29,
+    "wall_s": 7.76
+   }
+  ],
+  "stopped": "StopRule: swap grew 1261 MB after load (> 1024)",
+  "load": {
+   "wall_s": 1.06,
+   "load_duration_s": 0.0,
+   "ps": [
+    {
+     "name": "qwen3-vl:4b-instruct",
+     "size": 3719676558,
+     "size_vram": 3719676558,
+     "context_length": 4096
+    }
+   ]
+  },
+  "unload": {
+   "wall_s": 0.13,
+   "still_loaded": []
+  },
+  "job_wall_s": 121.0
+ },
+ "session_multi": null,
+ "resources": {
+  "load_wall_s": 1.06,
+  "model_ps": [
+   {
+    "name": "qwen3-vl:4b-instruct",
+    "size": 3719676558,
+    "size_vram": 3719676558,
+    "context_length": 4096
+   }
+  ],
+  "calls": 15,
+  "call_errors": 0,
+  "truncated": 0,
+  "per_call_load_s_max": 0.0,
+  "wall_s_median": 7.87,
+  "wall_s_max": 8.34,
+  "prompt_tokens_max": 1355,
+  "swap_used_mb": {
+   "min": 10584.38,
+   "max": 11973.31
+  },
+  "load_swap_displacement_mb": 0,
+  "swap_growth_after_load_mb": 1261,
+  "mem_free_pct": {
+   "min": 23,
+   "max": 68
+  },
+  "wired_mb": {
+   "min": 1892,
+   "max": 6512
+  },
+  "compressed_mb": {
+   "min": 3014,
+   "max": 5592
+  },
+  "thermal_warning_seen": false,
+  "unload": {
+   "wall_s": 0.13,
+   "still_loaded": []
+  },
+  "job_wall_s": 121.0,
+  "stopped": "StopRule: swap grew 1261 MB after load (> 1024)"
+ },
+ "resources_multi": null,
+ "suite_a": {
+  "rows": [],
+  "brief": null,
+  "summary": null
+ },
+ "screening_gate": null,
+ "B13_latency": {
+  "suite_a_frame_median_s": 7.87,
+  "suite_b_median_s": null,
+  "suite_b_max_s": null,
+  "pass": false
+ }
+}

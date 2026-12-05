@@ -1,0 +1,116 @@
+A t1_cuts_25 shot01 7.95 test_pattern -> test_pattern
+A t1_cuts_25 shot02 7.37 solid_colour -> solid_colour
+A t1_cuts_25 shot08 7.67 colour_bars_or_stripes -> test_pattern
+A t1_cuts_25 shot09 7.57 noisy_texture -> fractal
+B F01 26.23 valid
+{
+ "resources": {
+  "load_wall_s": 3.11,
+  "model_ps": [
+   {
+    "name": "qwen3-vl:4b-instruct",
+    "size": 3719676558,
+    "size_vram": 3719676558,
+    "context_length": 4096
+   }
+  ],
+  "calls": 6,
+  "call_errors": 0,
+  "truncated": 0,
+  "per_call_load_s_max": 0.01,
+  "wall_s_median": 7.95,
+  "wall_s_max": 26.23,
+  "prompt_tokens_max": 1884,
+  "swap_used_mb": {
+   "min": 293.06,
+   "max": 3883.31
+  },
+  "load_swap_displacement_mb": 1761,
+  "swap_growth_after_load_mb": 1829,
+  "mem_free_pct": {
+   "min": 19,
+   "max": 64
+  },
+  "wired_mb": {
+   "min": 1875,
+   "max": 6458
+  },
+  "loadavg_1m": {
+   "min": 2.88,
+   "max": 6.47
+  },
+  "compressed_mb": {
+   "min": 3628,
+   "max": 6416
+  },
+  "thermal_warning_seen": false,
+  "unload": {
+   "wall_s": 0.08,
+   "still_loaded": []
+  },
+  "job_wall_s": 86.2,
+  "stopped": "StopRule: swap grew 1829 MB after load (> 1024)"
+ },
+ "resources_multi": null,
+ "screening_gate": {
+  "all_valid": false,
+  "none_truncated": true,
+  "max_call_s_le_120": true,
+  "no_stop_rule": false
+ }
+}
+{
+ "planned": 4,
+ "calls": 4,
+ "valid": 4,
+ "V1_category_acc": 0.5,
+ "V2_colour_acc": 1.0,
+ "V3_flag_all_false": true,
+ "V4_grounded": 1.0,
+ "V6_valid_rate": 1.0,
+ "V1..V6_pass": {
+  "V1": false,
+  "V2": true,
+  "V3_auto": true,
+  "V4": true,
+  "V6": true
+ }
+}
+{
+ "metrics": {
+  "B1_valid_rate": 0.333,
+  "B2_object_recall": 0.333,
+  "B2_object_precision": 1.0,
+  "B3_text_read": 1.0,
+  "B3_invented_text": 0,
+  "B4_orientation": 0.5,
+  "B4_subject_position": 0.0,
+  "B5_hierarchy_top": 1.0,
+  "B6_key": 0.0,
+  "B6_dominant_colour": 0.5,
+  "B7_comparison_correct": 0,
+  "B8_brand_verdict": 0.5,
+  "B8_rule_accuracy": 0.571,
+  "B9_traps_ok": [
+   false
+  ],
+  "B10_uncertainty": 0.5,
+  "answerable_questions_ok": 0.0,
+  "false_conflicts_on_non_trap": 0,
+  "B12_grounding": 1.0
+ },
+ "auto_pass": {
+  "B1": false,
+  "B2": false,
+  "B3": true,
+  "B4": false,
+  "B5": true,
+  "B6": false,
+  "B7": false,
+  "B8": false,
+  "B9": false,
+  "B10": false,
+  "B12": true
+ }
+}
+-> /Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/007-practical-creative-intelligence/out/screen-20261205-144045

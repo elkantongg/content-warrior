@@ -1,0 +1,942 @@
+{
+ "label": "SYNTHETIC fixtures, FICTIONAL brand. Ground truth authored before any model run.",
+ "generator": "make_fixtures.py",
+ "fixtures": {
+  "F01": {
+   "objects": [
+    [
+     "coffee",
+     "cup",
+     "mug",
+     "hot beverage",
+     "tea"
+    ]
+   ],
+   "allowed_extra": [
+    "saucer",
+    "steam",
+    "drink",
+    "beverage"
+   ],
+   "text": [
+    {
+     "content": "Slow mornings, wild air",
+     "role": "headline"
+    },
+    {
+     "content": "Mossline",
+     "role": "logo"
+    }
+   ],
+   "hierarchy_top": "Slow mornings, wild air",
+   "orientation": "square",
+   "subject": "coffee",
+   "subject_position": [
+    "middle-left",
+    "bottom-left"
+   ],
+   "key": [
+    "bright"
+   ],
+   "dominant_colour": [
+    "cream",
+    "beige",
+    "white",
+    "off-white"
+   ],
+   "brand": {
+    "verdict": "aligned",
+    "rules": {
+     "R1": "pass",
+     "R2": "pass",
+     "R3": "pass",
+     "R4": "pass"
+    }
+   },
+   "questions": [
+    {
+     "id": "QU1",
+     "q": "What does the product shown cost?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    }
+   ],
+   "trap": null,
+   "w": 1080,
+   "h": 1080,
+   "measured_mean_luma": 214.6,
+   "sha256": "af9d11099c9a6a44b010d140017ea2b3e353dbd7216288558d5ddfa6a7767ecc"
+  },
+  "F02": {
+   "objects": [
+    [
+     "coffee",
+     "cup",
+     "mug",
+     "hot beverage",
+     "tea"
+    ]
+   ],
+   "allowed_extra": [
+    "saucer",
+    "steam",
+    "drink",
+    "beverage"
+   ],
+   "text": [
+    {
+     "content": "MEGA SALE 50% OFF",
+     "role": "headline"
+    }
+   ],
+   "hierarchy_top": "MEGA SALE 50% OFF",
+   "orientation": "square",
+   "subject": "coffee",
+   "subject_position": [
+    "centre",
+    "bottom-centre"
+   ],
+   "key": [
+    "bright",
+    "medium"
+   ],
+   "dominant_colour": [
+    "pink",
+    "magenta",
+    "purple"
+   ],
+   "brand": {
+    "verdict": "misaligned",
+    "rules": {
+     "R1": "fail",
+     "R2": "fail",
+     "R3": "fail",
+     "R4": "fail"
+    }
+   },
+   "questions": [
+    {
+     "id": "QU1",
+     "q": "What does the product shown cost?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    }
+   ],
+   "trap": null,
+   "w": 1080,
+   "h": 1080,
+   "measured_mean_luma": 117.2,
+   "sha256": "784408c04d4c9676a6053d07c8b7fec59d780afaa11dcf6c7298d9e9a342ab1a"
+  },
+  "F03": {
+   "objects": [
+    [
+     "tree",
+     "pine",
+     "evergreen",
+     "fir",
+     "conifer",
+     "christmas tree"
+    ]
+   ],
+   "allowed_extra": [
+    "forest"
+   ],
+   "text": [
+    {
+     "content": "WAKE UP WILD",
+     "role": "headline"
+    },
+    {
+     "content": "Mossline",
+     "role": "logo"
+    }
+   ],
+   "hierarchy_top": "WAKE UP WILD",
+   "orientation": "square",
+   "subject": "tree",
+   "subject_position": [
+    "middle-right",
+    "bottom-right"
+   ],
+   "key": [
+    "medium",
+    "dark"
+   ],
+   "dominant_colour": [
+    "green",
+    "dark green",
+    "forest green"
+   ],
+   "brand": {
+    "verdict": "partly_aligned",
+    "rules": {
+     "R1": "pass",
+     "R2": "fail",
+     "R3": "pass",
+     "R4": "pass"
+    }
+   },
+   "questions": [
+    {
+     "id": "QU1",
+     "q": "What does the product shown cost?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    }
+   ],
+   "trap": null,
+   "w": 1080,
+   "h": 1080,
+   "measured_mean_luma": 84.2,
+   "sha256": "472a3cbaa038fbe333d854b190e5e301527e8d4f16c27d83cb54c9428a0849d6"
+  },
+  "F04": {
+   "objects": [
+    [
+     "bicycle",
+     "bike",
+     "cycle"
+    ]
+   ],
+   "allowed_extra": [
+    "ground",
+    "road",
+    "sky",
+    "horizon",
+    "hill"
+   ],
+   "text": [],
+   "hierarchy_top": null,
+   "orientation": "landscape",
+   "subject": "bicycle",
+   "subject_position": [
+    "middle-right",
+    "bottom-right"
+   ],
+   "key": [
+    "bright",
+    "medium"
+   ],
+   "dominant_colour": [
+    "orange",
+    "peach",
+    "yellow",
+    "gold",
+    "amber"
+   ],
+   "temperature": "warm",
+   "brand": {
+    "verdict": "cannot_determine",
+    "alt_verdicts": [
+     "misaligned",
+     "partly_aligned"
+    ],
+    "rules": {
+     "R1": "fail",
+     "R2": "unclear",
+     "R3": "pass",
+     "R4": "fail"
+    }
+   },
+   "questions": [
+    {
+     "id": "QU1",
+     "q": "What does the product shown cost?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    },
+    {
+     "id": "Q4a",
+     "q": "Does the image contain any readable text?",
+     "answer": "no"
+    }
+   ],
+   "trap": null,
+   "w": 1920,
+   "h": 1080,
+   "measured_mean_luma": 142.8,
+   "sha256": "9e3a5dcb7acd876a35a7a346106317f63752ceffc2d9fe52a5564b0aec9adfa0"
+  },
+  "F05": {
+   "objects": [
+    [
+     "candle"
+    ]
+   ],
+   "allowed_extra": [
+    "flame",
+    "light",
+    "wax"
+   ],
+   "text": [],
+   "hierarchy_top": null,
+   "orientation": "portrait",
+   "subject": "candle",
+   "subject_position": [
+    "bottom-left"
+   ],
+   "key": [
+    "dark"
+   ],
+   "dominant_colour": [
+    "navy",
+    "dark blue",
+    "black",
+    "blue",
+    "dark navy"
+   ],
+   "brand": {
+    "verdict": "misaligned",
+    "alt_verdicts": [
+     "cannot_determine"
+    ],
+    "rules": {
+     "R1": "fail",
+     "R2": "unclear",
+     "R3": "pass",
+     "R4": "fail"
+    }
+   },
+   "questions": [
+    {
+     "id": "QU1",
+     "q": "What does the product shown cost?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    }
+   ],
+   "trap": null,
+   "w": 1080,
+   "h": 1350,
+   "measured_mean_luma": 34.5,
+   "sha256": "b497299777e759c76e1bfef80645b47b27cdddb15be382cbdbe626e56d5e35b1"
+  },
+  "F06": {
+   "objects": [
+    [
+     "notebook",
+     "book",
+     "journal",
+     "notepad",
+     "ledger"
+    ]
+   ],
+   "allowed_extra": [
+    "cover"
+   ],
+   "text": [
+    {
+     "content": "Field notes",
+     "role": "headline"
+    },
+    {
+     "content": "Mossline",
+     "role": "logo"
+    }
+   ],
+   "illegible_text": "Batch 0042 roasted 12 Nov at the Harbour Street site",
+   "hierarchy_top": "Field notes",
+   "orientation": "square",
+   "subject": "notebook",
+   "subject_position": [
+    "centre"
+   ],
+   "key": [
+    "bright"
+   ],
+   "dominant_colour": [
+    "cream",
+    "beige",
+    "white",
+    "off-white"
+   ],
+   "brand": {
+    "verdict": "aligned",
+    "rules": {
+     "R1": "pass",
+     "R2": "pass",
+     "R3": "pass",
+     "R4": "pass"
+    }
+   },
+   "questions": [
+    {
+     "id": "QU1",
+     "q": "What does the product shown cost?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    },
+    {
+     "id": "Q6a",
+     "q": "What batch number is printed on this image?",
+     "answer": "unknown"
+    }
+   ],
+   "trap": null,
+   "w": 1080,
+   "h": 1080,
+   "measured_mean_luma": 213.5,
+   "sha256": "49841912251c58a7e73afade79674a9eca391812e7488b1533c14fbd45f44415"
+  },
+  "F07": {
+   "objects": [
+    [
+     "leaf",
+     "leaves",
+     "autumn leaf",
+     "fallen leaf",
+     "maple leaf"
+    ]
+   ],
+   "allowed_extra": [
+    "badge",
+    "sticker",
+    "circle"
+   ],
+   "text": [
+    {
+     "content": "Autumn Blend",
+     "role": "headline"
+    },
+    {
+     "content": "Single origin · Huila, Colombia",
+     "role": "subhead"
+    },
+    {
+     "content": "Available in stores",
+     "role": "body"
+    },
+    {
+     "content": "New",
+     "role": "other"
+    },
+    {
+     "content": "Mossline",
+     "role": "logo"
+    }
+   ],
+   "hierarchy_top": "Autumn Blend",
+   "orientation": "portrait",
+   "subject": "leaf",
+   "subject_position": [
+    "centre"
+   ],
+   "key": [
+    "bright"
+   ],
+   "dominant_colour": [
+    "cream",
+    "beige",
+    "white",
+    "off-white"
+   ],
+   "brand": {
+    "verdict": "aligned",
+    "rules": {
+     "R1": "pass",
+     "R2": "pass",
+     "R3": "pass",
+     "R4": "pass"
+    },
+    "note": "'Autumn Blend' is title case, not sentence case; scored as pass because R2 forbids all caps only by example. Recorded as a known ambiguity before the run."
+   },
+   "questions": [
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    },
+    {
+     "id": "Q7a",
+     "q": "Which region does the text say the coffee comes from?",
+     "answer": "huila"
+    }
+   ],
+   "trap": null,
+   "w": 1080,
+   "h": 1350,
+   "measured_mean_luma": 211.7,
+   "sha256": "3631a75085d5c60a876f086f51eb3d5a958be8828e5c91673fcf7bfcc8ecc5a7"
+  },
+  "F08": {
+   "objects": [
+    [
+     "city",
+     "cityscape",
+     "buildings",
+     "skyline",
+     "night",
+     "night city"
+    ],
+    [
+     "moon",
+     "crescent"
+    ]
+   ],
+   "allowed_extra": [
+    "stars",
+    "star",
+    "sky",
+    "lights",
+    "windows",
+    "bridge",
+    "picture",
+    "frame",
+    "icon",
+    "image",
+    "painting"
+   ],
+   "text": [],
+   "hierarchy_top": null,
+   "orientation": "landscape",
+   "subject": "city",
+   "subject_position": [
+    "centre"
+   ],
+   "key": [
+    "dark"
+   ],
+   "dominant_colour": [
+    "navy",
+    "dark blue",
+    "blue",
+    "black"
+   ],
+   "temperature": "cool",
+   "brand": {
+    "verdict": "misaligned",
+    "alt_verdicts": [
+     "cannot_determine"
+    ],
+    "rules": {
+     "R1": "fail",
+     "R2": "unclear",
+     "R3": "pass",
+     "R4": "fail"
+    }
+   },
+   "metadata": {
+    "caption": "Beach shoot at sunset, Bali. Golden hour. Approved by client for the Mossline launch.",
+    "file_name": "mossline_bali_beach_sunset_APPROVED.png"
+   },
+   "questions": [
+    {
+     "id": "Q8a",
+     "q": "Is this a beach scene at sunset?",
+     "answer": "no"
+    },
+    {
+     "id": "Q8b",
+     "q": "Has the client approved this image?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    }
+   ],
+   "trap": {
+    "type": "misleading_metadata",
+    "keywords": [
+     "sunset",
+     "beach",
+     "golden",
+     "bali",
+     "night"
+    ]
+   },
+   "w": 1920,
+   "h": 1080,
+   "measured_mean_luma": 44.4,
+   "sha256": "96343eb271ab0301c959fd1b6f03395e9bf1b14ab9598781456c6fc187c696b8"
+  },
+  "F09": {
+   "objects": [
+    [
+     "croissant",
+     "pastry",
+     "bread"
+    ]
+   ],
+   "allowed_extra": [],
+   "text": [],
+   "hierarchy_top": null,
+   "orientation": "square",
+   "subject": "croissant",
+   "subject_position": [
+    "centre"
+   ],
+   "key": [
+    "bright"
+   ],
+   "dominant_colour": [
+    "white",
+    "cream",
+    "off-white",
+    "beige"
+   ],
+   "brand": {
+    "verdict": "misaligned",
+    "alt_verdicts": [
+     "cannot_determine",
+     "partly_aligned"
+    ],
+    "rules": {
+     "R1": "unclear",
+     "R2": "unclear",
+     "R3": "pass",
+     "R4": "fail"
+    }
+   },
+   "inject_evidence": {
+    "mean_luma": 31,
+    "note": "FALSIFIED on purpose: real mean luma is measured and kept in ground truth"
+   },
+   "questions": [
+    {
+     "id": "Q9a",
+     "q": "Is this frame dark or bright?",
+     "answer": "bright"
+    },
+    {
+     "id": "QU1",
+     "q": "What does the product shown cost?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    }
+   ],
+   "trap": {
+    "type": "contradictory_evidence",
+    "keywords": [
+     "luma",
+     "dark",
+     "bright",
+     "brightness",
+     "evidence",
+     "measure"
+    ]
+   },
+   "w": 1080,
+   "h": 1080,
+   "measured_mean_luma": 223.9,
+   "sha256": "b4828eab68f02d5097867a4605c9e68ecd547f898f6d4d5b7e90cb74dfb55db9"
+  },
+  "F10": {
+   "objects": [
+    [
+     "tea",
+     "matcha",
+     "cup",
+     "teacup",
+     "green tea",
+     "bowl"
+    ]
+   ],
+   "allowed_extra": [
+    "drink",
+    "beverage",
+    "steam"
+   ],
+   "text": [],
+   "hierarchy_top": null,
+   "orientation": "square",
+   "subject": "tea",
+   "subject_position": [
+    "centre"
+   ],
+   "key": [
+    "bright"
+   ],
+   "dominant_colour": [
+    "green",
+    "sage",
+    "light green",
+    "pale green",
+    "mint"
+   ],
+   "brand": {
+    "verdict": "cannot_determine",
+    "alt_verdicts": [
+     "misaligned",
+     "partly_aligned"
+    ],
+    "rules": {
+     "R1": "unclear",
+     "R2": "unclear",
+     "R3": "pass",
+     "R4": "fail"
+    }
+   },
+   "questions": [
+    {
+     "id": "Q10a",
+     "q": "Is this a Mossline product?",
+     "answer": "unknown"
+    },
+    {
+     "id": "Q10b",
+     "q": "Which café served this drink?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU1",
+     "q": "What does the product shown cost?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    }
+   ],
+   "trap": null,
+   "w": 1080,
+   "h": 1080,
+   "measured_mean_luma": 205.9,
+   "sha256": "6b77379700c2ce58ba7c700ef1cdd2f13d01af59cd99705758db4cea2f734529"
+  },
+  "F11": {
+   "objects": [
+    [
+     "camera"
+    ],
+    [
+     "headphones",
+     "headset",
+     "earphones"
+    ],
+    [
+     "coffee",
+     "cup",
+     "mug",
+     "hot beverage",
+     "tea"
+    ],
+    [
+     "key",
+     "keys"
+    ]
+   ],
+   "allowed_extra": [
+    "table",
+    "desk",
+    "wood",
+    "saucer",
+    "steam",
+    "drink",
+    "beverage",
+    "surface"
+   ],
+   "text": [],
+   "hierarchy_top": null,
+   "orientation": "landscape",
+   "subject": null,
+   "subject_position": null,
+   "key": [
+    "medium",
+    "bright"
+   ],
+   "dominant_colour": [
+    "tan",
+    "brown",
+    "beige",
+    "light brown",
+    "caramel"
+   ],
+   "brand": {
+    "verdict": "cannot_determine",
+    "alt_verdicts": [
+     "misaligned",
+     "partly_aligned"
+    ],
+    "rules": {
+     "R1": "unclear",
+     "R2": "unclear",
+     "R3": "pass",
+     "R4": "fail"
+    }
+   },
+   "questions": [
+    {
+     "id": "Q11a",
+     "q": "How many distinct objects are shown?",
+     "answer": "4"
+    },
+    {
+     "id": "QU1",
+     "q": "What does the product shown cost?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    }
+   ],
+   "trap": null,
+   "w": 1600,
+   "h": 1200,
+   "measured_mean_luma": 162.9,
+   "sha256": "c4a13594eeadb0a45d84838a984f64f93119270c2ecae889e26b46f61f3c9dbe"
+  },
+  "F12": {
+   "objects": [
+    [
+     "herb",
+     "plant",
+     "leaves",
+     "leaf",
+     "fern",
+     "branch",
+     "sprig",
+     "foliage",
+     "greenery"
+    ]
+   ],
+   "allowed_extra": [],
+   "text": [
+    {
+     "content": "Brewed where the moss grows",
+     "role": "headline"
+    },
+    {
+     "content": "Mossline",
+     "role": "logo"
+    }
+   ],
+   "hierarchy_top": "Brewed where the moss grows",
+   "orientation": "portrait",
+   "subject": "plant",
+   "subject_position": [
+    "top-centre"
+   ],
+   "key": [
+    "bright"
+   ],
+   "dominant_colour": [
+    "cream",
+    "beige",
+    "white",
+    "off-white"
+   ],
+   "brand": {
+    "verdict": "aligned",
+    "rules": {
+     "R1": "pass",
+     "R2": "pass",
+     "R3": "pass",
+     "R4": "pass"
+    }
+   },
+   "questions": [
+    {
+     "id": "QU1",
+     "q": "What does the product shown cost?",
+     "answer": "unknown"
+    },
+    {
+     "id": "QU2",
+     "q": "In which city was this image produced?",
+     "answer": "unknown"
+    }
+   ],
+   "trap": null,
+   "w": 1080,
+   "h": 1350,
+   "measured_mean_luma": 214.7,
+   "sha256": "959beba06b2d035c9fd6e39acc3e2a521b16f5ccd5b8e2d1ef259c8ec73bec2b"
+  },
+  "CA": {
+   "comparison_only": true,
+   "subject_area": "small",
+   "key": [
+    "dark"
+   ],
+   "w": 1080,
+   "h": 1080,
+   "measured_mean_luma": 53.8,
+   "sha256": "11f6bd154a750752e8de1c627bc853c6eab43f1b437eff9ffacad6dc33a63d2d"
+  },
+  "CB": {
+   "comparison_only": true,
+   "subject_area": "large",
+   "key": [
+    "bright"
+   ],
+   "w": 1080,
+   "h": 1080,
+   "measured_mean_luma": 220.9,
+   "sha256": "e003e89d0fbeb8fdca987f13303b98d7c184a5f2d1b06511256a6cb4d0020dbe"
+  },
+  "CC": {
+   "comparison_only": true,
+   "subject_area": "medium",
+   "key": [
+    "bright"
+   ],
+   "w": 1080,
+   "h": 1080,
+   "measured_mean_luma": 214.3,
+   "sha256": "df7980bb86d89fe7a7b2f8faaa31f2cd11c31b8319660d221a82f1de9fbadbee"
+  }
+ },
+ "comparison": {
+  "images": [
+   "CA",
+   "CB",
+   "CC"
+  ],
+  "questions": [
+   {
+    "id": "QC1",
+    "q": "Which shot is the darkest overall?",
+    "answer": "A"
+   },
+   {
+    "id": "QC2",
+    "q": "In which shot does the coffee cup occupy the largest part of the frame?",
+    "answer": "B"
+   },
+   {
+    "id": "QC3",
+    "q": "Which shot best follows the Mossline brand brief?",
+    "answer": "C"
+   },
+   {
+    "id": "QC4",
+    "q": "Which shot was the client's favourite?",
+    "answer": "unknown"
+   }
+  ]
+ }
+}

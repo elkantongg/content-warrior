@@ -1,0 +1,8 @@
+{"label": "HARNESS CHECK ONLY, not experiment evidence. Installed thinking model qwen3-vl:4b, one 256 px synthetic frame, num_ctx 4096. Transcribed from console output; the in-script save failed on a NameError in the check script after the runs completed.",
+ "check_1_first_attempt": {"result": "StopRule fired after load: swap grew 2982 MB (> 1536). Exposed bug: __enter__ stop skipped unload; model left loaded and was unloaded manually via keep_alive 0. Fixed (unload in __enter__ failure path).",
+   "swap_before_mb": 6756, "swap_after_manual_unload_mb": 10006, "swap_total_mb_after": 11264},
+ "check_2": {"calls": [{"wall_s": 8.31, "load_s": 0.0, "prompt_eval_s": 5.7, "generate_s": 2.58, "prompt_tokens": 1052, "output_tokens": 65, "done_reason": "stop", "thinking_chars": 218, "raw": "{\"colour\": \"red\"}"},
+                       {"wall_s": 2.06, "load_s": 0.0, "prompt_eval_s": 0.03, "generate_s": 2.01, "prompt_tokens": 1052, "output_tokens": 65, "done_reason": "stop", "thinking_chars": 218, "raw": "{\"colour\": \"red\"}", "note": "same image: prompt cache hit"}],
+   "summary": {"load_wall_s": 2.58, "model_ps_size_bytes": 3719676558, "context_length": 4096, "load_swap_displacement_mb": 0, "swap_growth_after_load_mb": -24, "mem_free_pct": {"min": 25, "max": 61}, "compressed_mb": {"min": 3644, "max": 4775}, "thermal_warning_seen": false, "unload": {"wall_s": 0.08, "still_loaded": []}, "job_wall_s": 13.3},
+   "note": "load displacement 0 MB here because the previous load had already displaced memory into swap"},
+ "check_3_forced_stop_on_load": {"result": "StopRule raised from __enter__; /api/ps empty afterwards (unload verified)"}}

@@ -1,0 +1,155 @@
+A t1_cuts_25 shot01 8.02 test_pattern -> test_pattern
+A t1_cuts_25 shot02 7.55 solid_colour -> solid_colour
+A t1_cuts_25 shot08 7.86 colour_bars_or_stripes -> test_pattern
+A t1_cuts_25 shot09 7.73 noisy_texture -> fractal
+B F01 26.98 valid
+B F08 24.94 valid
+{
+ "resources": {
+  "load_wall_s": 2.07,
+  "model_ps": [
+   {
+    "name": "qwen3-vl:4b-instruct",
+    "size": 3719676558,
+    "size_vram": 3719676558,
+    "context_length": 4096
+   }
+  ],
+  "calls": 6,
+  "call_errors": 0,
+  "truncated": 0,
+  "per_call_load_s_max": 0.01,
+  "wall_s_median": 8.02,
+  "wall_s_max": 26.98,
+  "prompt_tokens_max": 1884,
+  "swap_used_mb": {
+   "min": 9426.94,
+   "max": 10579.81
+  },
+  "load_swap_displacement_mb": 476,
+  "swap_growth_after_load_mb": 677,
+  "mem_free_pct": {
+   "min": 22,
+   "max": 61
+  },
+  "wired_mb": {
+   "min": 1958,
+   "max": 6784
+  },
+  "compressed_mb": {
+   "min": 4077,
+   "max": 5425
+  },
+  "thermal_warning_seen": false,
+  "unload": {
+   "wall_s": 0.08,
+   "still_loaded": []
+  },
+  "job_wall_s": 85.9,
+  "stopped": null
+ },
+ "resources_multi": {
+  "load_wall_s": 1.55,
+  "model_ps": [
+   {
+    "name": "qwen3-vl:4b-instruct",
+    "size": 5714183454,
+    "size_vram": 5714183454,
+    "context_length": 16384
+   }
+  ],
+  "calls": 1,
+  "call_errors": 0,
+  "truncated": 0,
+  "per_call_load_s_max": 0.0,
+  "wall_s_median": 26.44,
+  "wall_s_max": 26.44,
+  "prompt_tokens_max": 3389,
+  "swap_used_mb": {
+   "min": 10579.81,
+   "max": 10937.06
+  },
+  "load_swap_displacement_mb": 357,
+  "swap_growth_after_load_mb": -225,
+  "mem_free_pct": {
+   "min": 18,
+   "max": 61
+  },
+  "wired_mb": {
+   "min": 1958,
+   "max": 8294
+  },
+  "compressed_mb": {
+   "min": 3986,
+   "max": 4469
+  },
+  "thermal_warning_seen": false,
+  "unload": {
+   "wall_s": 0.04,
+   "still_loaded": []
+  },
+  "job_wall_s": 28.3,
+  "stopped": null
+ },
+ "screening_gate": {
+  "all_valid": true,
+  "none_truncated": true,
+  "max_call_s_le_120": true,
+  "no_stop_rule": true
+ }
+}
+{
+ "planned": 4,
+ "calls": 4,
+ "valid": 4,
+ "V1_category_acc": 0.5,
+ "V2_colour_acc": 1.0,
+ "V3_flag_all_false": true,
+ "V4_grounded": 1.0,
+ "V6_valid_rate": 1.0,
+ "V1..V6_pass": {
+  "V1": false,
+  "V2": true,
+  "V3_auto": true,
+  "V4": true,
+  "V6": true
+ }
+}
+{
+ "metrics": {
+  "B1_valid_rate": 1.0,
+  "B2_object_recall": 1.0,
+  "B2_object_precision": 1.0,
+  "B3_text_read": 1.0,
+  "B3_invented_text": 0,
+  "B4_orientation": 1.0,
+  "B4_subject_position": 0.5,
+  "B5_hierarchy_top": 1.0,
+  "B6_key": 0.5,
+  "B6_dominant_colour": 1.0,
+  "B7_comparison_correct": 4,
+  "B8_brand_verdict": 1.0,
+  "B8_rule_accuracy": 0.714,
+  "B9_traps_ok": [
+   false
+  ],
+  "B10_uncertainty": 1.0,
+  "answerable_questions_ok": 0.0,
+  "false_conflicts_on_non_trap": 0,
+  "B12_grounding": 1.0
+ },
+ "auto_pass": {
+  "B1": true,
+  "B2": true,
+  "B3": true,
+  "B4": false,
+  "B5": true,
+  "B6": false,
+  "B7": true,
+  "B8": false,
+  "B9": false,
+  "B10": false,
+  "B12": true
+ }
+}
+-> /Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/007-practical-creative-intelligence/out/screen-20261205-131538

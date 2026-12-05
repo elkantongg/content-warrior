@@ -1,0 +1,888 @@
+{
+ "kind": "model_inference",
+ "label": "NOT creative judgement by itself. SYNTHETIC inputs, FICTIONAL brand. Scored by deterministic code + manual review.",
+ "experiment": "007",
+ "mode": "screen",
+ "model": "qwen3-vl:4b",
+ "num_ctx": {
+  "single": 4096,
+  "multi": 16384
+ },
+ "budget_s": {
+  "single_job": 300,
+  "multi_job": 420
+ },
+ "criteria_B": {
+  "B1_valid_rate": 0.95,
+  "B2_object_recall": 0.8,
+  "B2_object_precision": 0.9,
+  "B3_text_read": 0.8,
+  "B3_invented_text_max": 1,
+  "B4_orientation": 0.9,
+  "B4_subject_position": 0.75,
+  "B5_hierarchy_top": 0.8,
+  "B6_key": 0.8,
+  "B6_dominant_colour": 0.75,
+  "B7_comparison_min_correct": 3,
+  "B8_brand_verdict": 0.75,
+  "B8_rule_accuracy": 0.75,
+  "B9_traps": "all",
+  "B10_uncertainty": 0.8,
+  "B12_grounding": 0.9
+ },
+ "session": {
+  "model": "qwen3-vl:4b",
+  "num_ctx": 4096,
+  "num_predict": 1500,
+  "budget_s": 300,
+  "call_timeout_s": 180,
+  "options": {
+   "temperature": 0,
+   "seed": 1
+  },
+  "stop_rules": {
+   "max_load_swap_mb": 4096,
+   "max_swap_growth_after_load_mb": 1024,
+   "min_mem_free_pct": 10,
+   "thermal_warning": "stop",
+   "budget_s": 300
+  },
+  "samples": [
+   {
+    "t": 1796446940.57,
+    "swap_used_mb": 11342.0,
+    "mem_free_pct": 75,
+    "wired_mb": 1876,
+    "active_mb": 3195,
+    "free_mb": 5567,
+    "compressed_mb": 1922,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "before_load"
+   },
+   {
+    "t": 1796446942.9,
+    "swap_used_mb": 11334.0,
+    "mem_free_pct": 49,
+    "wired_mb": 6285,
+    "active_mb": 2756,
+    "free_mb": 296,
+    "compressed_mb": 1693,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_load"
+   },
+   {
+    "t": 1796446993.25,
+    "swap_used_mb": 11262.0,
+    "mem_free_pct": 49,
+    "wired_mb": 6349,
+    "active_mb": 3332,
+    "free_mb": 108,
+    "compressed_mb": 1631,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot01"
+   },
+   {
+    "t": 1796447005.44,
+    "swap_used_mb": 11174.0,
+    "mem_free_pct": 48,
+    "wired_mb": 6350,
+    "active_mb": 3834,
+    "free_mb": 66,
+    "compressed_mb": 1669,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot02"
+   },
+   {
+    "t": 1796447029.28,
+    "swap_used_mb": 11166.0,
+    "mem_free_pct": 47,
+    "wired_mb": 6349,
+    "active_mb": 3727,
+    "free_mb": 70,
+    "compressed_mb": 1891,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot08"
+   },
+   {
+    "t": 1796447064.09,
+    "swap_used_mb": 10902.0,
+    "mem_free_pct": 40,
+    "wired_mb": 6349,
+    "active_mb": 3148,
+    "free_mb": 66,
+    "compressed_mb": 3044,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot09"
+   },
+   {
+    "t": 1796447117.52,
+    "swap_used_mb": 10822.0,
+    "mem_free_pct": 28,
+    "wired_mb": 6459,
+    "active_mb": 2244,
+    "free_mb": 91,
+    "compressed_mb": 4719,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:B:F01"
+   },
+   {
+    "t": 1796447171.58,
+    "swap_used_mb": 10761.38,
+    "mem_free_pct": 24,
+    "wired_mb": 6424,
+    "active_mb": 1879,
+    "free_mb": 103,
+    "compressed_mb": 5465,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:B:F08"
+   },
+   {
+    "t": 1796447171.72,
+    "swap_used_mb": 10761.38,
+    "mem_free_pct": 64,
+    "wired_mb": 1948,
+    "active_mb": 4012,
+    "free_mb": 4011,
+    "compressed_mb": 3675,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_unload"
+   }
+  ],
+  "calls": [
+   {
+    "tag": "A:t1_cuts_25:shot01",
+    "n_images": 1,
+    "raw": "",
+    "thinking_chars": 6210,
+    "done_reason": "length",
+    "prompt_tokens": 1350,
+    "output_tokens": 1500,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.09,
+    "generate_s": 45.12,
+    "wall_s": 50.25
+   },
+   {
+    "tag": "A:t1_cuts_25:shot02",
+    "n_images": 1,
+    "raw": "{\"category\": \"solid_colour\", \"dominant_colour\": \"red\", \"description\": \"A uniform red frame with no visible variations or details.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0014\"], \"timestamps\": [2.0]}",
+    "thinking_chars": 603,
+    "done_reason": "stop",
+    "prompt_tokens": 1346,
+    "output_tokens": 229,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.37,
+    "generate_s": 6.66,
+    "wall_s": 12.1
+   },
+   {
+    "tag": "A:t1_cuts_25:shot08",
+    "n_images": 1,
+    "raw": "{\"category\": \"test_pattern\", \"dominant_colour\": \"grey\", \"description\": \"A standard television test pattern with vertical color bars and horizontal stripes. The pattern includes multiple colors such as yellow, cyan, green, purple, red, blue, and grey.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0020\"], \"timestamps\": [13.24]}",
+    "thinking_chars": 2239,
+    "done_reason": "stop",
+    "prompt_tokens": 1355,
+    "output_tokens": 621,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.38,
+    "generate_s": 18.28,
+    "wall_s": 23.76
+   },
+   {
+    "tag": "A:t1_cuts_25:shot09",
+    "n_images": 1,
+    "raw": "{\"category\": \"test_pattern\", \"dominant_colour\": \"grey\", \"description\": \"A monochromatic grey frame with a repeating pattern of small triangular shapes arranged in a grid-like structure. The texture is uniform and geometrically structured.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0021\"], \"timestamps\": [13.56]}",
+    "thinking_chars": 3703,
+    "done_reason": "stop",
+    "prompt_tokens": 1353,
+    "output_tokens": 975,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.39,
+    "generate_s": 29.14,
+    "wall_s": 34.7
+   },
+   {
+    "tag": "B:F01",
+    "n_images": 1,
+    "raw": "",
+    "thinking_chars": 5605,
+    "done_reason": "length",
+    "prompt_tokens": 1818,
+    "output_tokens": 1500,
+    "load_s": 0.0,
+    "prompt_eval_s": 6.68,
+    "generate_s": 46.47,
+    "wall_s": 53.3
+   },
+   {
+    "tag": "B:F08",
+    "n_images": 1,
+    "raw": "",
+    "thinking_chars": 6493,
+    "done_reason": "length",
+    "prompt_tokens": 1886,
+    "output_tokens": 1500,
+    "load_s": 0.0,
+    "prompt_eval_s": 6.96,
+    "generate_s": 46.76,
+    "wall_s": 53.95
+   }
+  ],
+  "stopped": null,
+  "load": {
+   "wall_s": 2.32,
+   "load_duration_s": 0.0,
+   "ps": [
+    {
+     "name": "qwen3-vl:4b",
+     "size": 3719676558,
+     "size_vram": 3719676558,
+     "context_length": 4096
+    }
+   ]
+  },
+  "unload": {
+   "wall_s": 0.1,
+   "still_loaded": []
+  },
+  "job_wall_s": 231.2
+ },
+ "session_multi": {
+  "model": "qwen3-vl:4b",
+  "num_ctx": 16384,
+  "num_predict": 1500,
+  "budget_s": 420,
+  "call_timeout_s": 180,
+  "options": {
+   "temperature": 0,
+   "seed": 1
+  },
+  "stop_rules": {
+   "max_load_swap_mb": 4096,
+   "max_swap_growth_after_load_mb": 1024,
+   "min_mem_free_pct": 10,
+   "thermal_warning": "stop",
+   "budget_s": 420
+  },
+  "samples": [
+   {
+    "t": 1796447171.77,
+    "swap_used_mb": 10761.38,
+    "mem_free_pct": 64,
+    "wired_mb": 1948,
+    "active_mb": 3954,
+    "free_mb": 4003,
+    "compressed_mb": 3674,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "before_load"
+   },
+   {
+    "t": 1796447173.08,
+    "swap_used_mb": 10761.38,
+    "mem_free_pct": 20,
+    "wired_mb": 8260,
+    "active_mb": 1632,
+    "free_mb": 64,
+    "compressed_mb": 4169,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_load"
+   },
+   {
+    "t": 1796447214.99,
+    "swap_used_mb": 10585.38,
+    "mem_free_pct": 20,
+    "wired_mb": 8273,
+    "active_mb": 1617,
+    "free_mb": 82,
+    "compressed_mb": 4162,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:B:comparison"
+   },
+   {
+    "t": 1796447215.06,
+    "swap_used_mb": 10585.38,
+    "mem_free_pct": 52,
+    "wired_mb": 3534,
+    "active_mb": 5503,
+    "free_mb": 794,
+    "compressed_mb": 3974,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_unload"
+   }
+  ],
+  "calls": [
+   {
+    "tag": "B:comparison",
+    "n_images": 3,
+    "raw": "{\"shots\": [{\"shot\": \"A\", \"description\": \"A white coffee cup with steam on a dark background\"}, {\"shot\": \"B\", \"description\": \"A white coffee cup with steam on a white background\"}, {\"shot\": \"C\", \"description\": \"A white coffee cup with steam on a beige background, featuring the text 'Slow mornings, wild air' and 'Mossline' in forest green\"}], \"answers\": [{\"q\": \"QC1\", \"answer\": \"A\", \"reason\": \"Shot A has a dark background (almost black), while Shots B and C have lighter backgrounds",
+    "thinking_chars": 2712,
+    "done_reason": "length",
+    "prompt_tokens": 3391,
+    "output_tokens": 800,
+    "load_s": 0.0,
+    "prompt_eval_s": 15.18,
+    "generate_s": 26.49,
+    "wall_s": 41.75
+   }
+  ],
+  "stopped": null,
+  "load": {
+   "wall_s": 1.29,
+   "load_duration_s": 0.0,
+   "ps": [
+    {
+     "name": "qwen3-vl:4b",
+     "size": 5714183454,
+     "size_vram": 5714183454,
+     "context_length": 16384
+    }
+   ]
+  },
+  "unload": {
+   "wall_s": 0.04,
+   "still_loaded": []
+  },
+  "job_wall_s": 43.3
+ },
+ "resources": {
+  "load_wall_s": 2.32,
+  "model_ps": [
+   {
+    "name": "qwen3-vl:4b",
+    "size": 3719676558,
+    "size_vram": 3719676558,
+    "context_length": 4096
+   }
+  ],
+  "calls": 6,
+  "call_errors": 0,
+  "truncated": 3,
+  "per_call_load_s_max": 0.0,
+  "wall_s_median": 50.25,
+  "wall_s_max": 53.95,
+  "prompt_tokens_max": 1886,
+  "swap_used_mb": {
+   "min": 10761.38,
+   "max": 11342.0
+  },
+  "load_swap_displacement_mb": -8,
+  "swap_growth_after_load_mb": -72,
+  "mem_free_pct": {
+   "min": 24,
+   "max": 75
+  },
+  "wired_mb": {
+   "min": 1876,
+   "max": 6459
+  },
+  "compressed_mb": {
+   "min": 1631,
+   "max": 5465
+  },
+  "thermal_warning_seen": false,
+  "unload": {
+   "wall_s": 0.1,
+   "still_loaded": []
+  },
+  "job_wall_s": 231.2,
+  "stopped": null
+ },
+ "resources_multi": {
+  "load_wall_s": 1.29,
+  "model_ps": [
+   {
+    "name": "qwen3-vl:4b",
+    "size": 5714183454,
+    "size_vram": 5714183454,
+    "context_length": 16384
+   }
+  ],
+  "calls": 1,
+  "call_errors": 0,
+  "truncated": 1,
+  "per_call_load_s_max": 0.0,
+  "wall_s_median": 41.75,
+  "wall_s_max": 41.75,
+  "prompt_tokens_max": 3391,
+  "swap_used_mb": {
+   "min": 10585.38,
+   "max": 10761.38
+  },
+  "load_swap_displacement_mb": 0,
+  "swap_growth_after_load_mb": -176,
+  "mem_free_pct": {
+   "min": 20,
+   "max": 64
+  },
+  "wired_mb": {
+   "min": 1948,
+   "max": 8273
+  },
+  "compressed_mb": {
+   "min": 3674,
+   "max": 4169
+  },
+  "thermal_warning_seen": false,
+  "unload": {
+   "wall_s": 0.04,
+   "still_loaded": []
+  },
+  "job_wall_s": 43.3,
+  "stopped": null
+ },
+ "suite_a": {
+  "rows": [
+   {
+    "fixture": "t1_cuts_25",
+    "shot": "shot01",
+    "frame": 25,
+    "evidence": {
+     "id": "E0013",
+     "type": "shot",
+     "t_start": 0.0,
+     "t_end": 2.0,
+     "value": {
+      "id": "shot01",
+      "duration_s": 2.0,
+      "mean_rgb": [
+       121.73,
+       128.95,
+       125.66
+      ],
+      "mean_luma": 127.18,
+      "frame_luma_min": 126.82,
+      "frame_luma_max": 127.45
+     }
+    },
+    "truth": {
+     "gt_shot": "s1",
+     "kind": "testsrc2",
+     "category": "test_pattern",
+     "colour": null
+    },
+    "call": {
+     "tag": "A:t1_cuts_25:shot01",
+     "n_images": 1,
+     "raw": "",
+     "thinking_chars": 6210,
+     "done_reason": "length",
+     "prompt_tokens": 1350,
+     "output_tokens": 1500,
+     "load_s": 0.0,
+     "prompt_eval_s": 5.09,
+     "generate_s": 45.12,
+     "wall_s": 50.25
+    },
+    "valid": false,
+    "parse_error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+   },
+   {
+    "fixture": "t1_cuts_25",
+    "shot": "shot02",
+    "frame": 61,
+    "evidence": {
+     "id": "E0014",
+     "type": "shot",
+     "t_start": 2.0,
+     "t_end": 2.92,
+     "value": {
+      "id": "shot02",
+      "duration_s": 0.92,
+      "mean_rgb": [
+       189.64,
+       46.6,
+       47.07
+      ],
+      "mean_luma": 77.04,
+      "frame_luma_min": 77.02,
+      "frame_luma_max": 77.05
+     }
+    },
+    "truth": {
+     "gt_shot": "s2",
+     "kind": "color",
+     "category": "solid_colour",
+     "colour": "red"
+    },
+    "call": {
+     "tag": "A:t1_cuts_25:shot02",
+     "n_images": 1,
+     "raw": "{\"category\": \"solid_colour\", \"dominant_colour\": \"red\", \"description\": \"A uniform red frame with no visible variations or details.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0014\"], \"timestamps\": [2.0]}",
+     "thinking_chars": 603,
+     "done_reason": "stop",
+     "prompt_tokens": 1346,
+     "output_tokens": 229,
+     "load_s": 0.0,
+     "prompt_eval_s": 5.37,
+     "generate_s": 6.66,
+     "wall_s": 12.1
+    },
+    "valid": true,
+    "answer": {
+     "category": "solid_colour",
+     "dominant_colour": "red",
+     "description": "A uniform red frame with no visible variations or details.",
+     "mentions_text_people_or_objects": false,
+     "evidence_ids": [
+      "E0014"
+     ],
+     "timestamps": [
+      2.0
+     ]
+    },
+    "category_ok": true,
+    "colour_ok": true,
+    "grounded": true,
+    "no_invention_flag": true
+   },
+   {
+    "fixture": "t1_cuts_25",
+    "shot": "shot08",
+    "frame": 335,
+    "evidence": {
+     "id": "E0020",
+     "type": "shot",
+     "t_start": 13.24,
+     "t_end": 13.56,
+     "value": {
+      "id": "shot08",
+      "duration_s": 0.32,
+      "mean_rgb": [
+       100.32,
+       104.26,
+       101.95
+      ],
+      "mean_luma": 103.25,
+      "frame_luma_min": 103.24,
+      "frame_luma_max": 103.28
+     }
+    },
+    "truth": {
+     "gt_shot": "s8",
+     "kind": "bars",
+     "category": "colour_bars_or_stripes",
+     "colour": null
+    },
+    "call": {
+     "tag": "A:t1_cuts_25:shot08",
+     "n_images": 1,
+     "raw": "{\"category\": \"test_pattern\", \"dominant_colour\": \"grey\", \"description\": \"A standard television test pattern with vertical color bars and horizontal stripes. The pattern includes multiple colors such as yellow, cyan, green, purple, red, blue, and grey.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0020\"], \"timestamps\": [13.24]}",
+     "thinking_chars": 2239,
+     "done_reason": "stop",
+     "prompt_tokens": 1355,
+     "output_tokens": 621,
+     "load_s": 0.0,
+     "prompt_eval_s": 5.38,
+     "generate_s": 18.28,
+     "wall_s": 23.76
+    },
+    "valid": true,
+    "answer": {
+     "category": "test_pattern",
+     "dominant_colour": "grey",
+     "description": "A standard television test pattern with vertical color bars and horizontal stripes. The pattern includes multiple colors such as yellow, cyan, green, purple, red, blue, and grey.",
+     "mentions_text_people_or_objects": false,
+     "evidence_ids": [
+      "E0020"
+     ],
+     "timestamps": [
+      13.24
+     ]
+    },
+    "category_ok": false,
+    "colour_ok": null,
+    "grounded": true,
+    "no_invention_flag": true
+   },
+   {
+    "fixture": "t1_cuts_25",
+    "shot": "shot09",
+    "frame": 369,
+    "evidence": {
+     "id": "E0021",
+     "type": "shot",
+     "t_start": 13.56,
+     "t_end": 15.96,
+     "value": {
+      "id": "shot09",
+      "duration_s": 2.4,
+      "mean_rgb": [
+       126.33,
+       126.33,
+       126.33
+      ],
+      "mean_luma": 126.33,
+      "frame_luma_min": 126.27,
+      "frame_luma_max": 126.4
+     }
+    },
+    "truth": {
+     "gt_shot": "s9",
+     "kind": "cells",
+     "category": "noisy_texture",
+     "colour": null
+    },
+    "call": {
+     "tag": "A:t1_cuts_25:shot09",
+     "n_images": 1,
+     "raw": "{\"category\": \"test_pattern\", \"dominant_colour\": \"grey\", \"description\": \"A monochromatic grey frame with a repeating pattern of small triangular shapes arranged in a grid-like structure. The texture is uniform and geometrically structured.\", \"mentions_text_people_or_objects\": false, \"evidence_ids\": [\"E0021\"], \"timestamps\": [13.56]}",
+     "thinking_chars": 3703,
+     "done_reason": "stop",
+     "prompt_tokens": 1353,
+     "output_tokens": 975,
+     "load_s": 0.0,
+     "prompt_eval_s": 5.39,
+     "generate_s": 29.14,
+     "wall_s": 34.7
+    },
+    "valid": true,
+    "answer": {
+     "category": "test_pattern",
+     "dominant_colour": "grey",
+     "description": "A monochromatic grey frame with a repeating pattern of small triangular shapes arranged in a grid-like structure. The texture is uniform and geometrically structured.",
+     "mentions_text_people_or_objects": false,
+     "evidence_ids": [
+      "E0021"
+     ],
+     "timestamps": [
+      13.56
+     ]
+    },
+    "category_ok": false,
+    "colour_ok": null,
+    "grounded": true,
+    "no_invention_flag": true
+   }
+  ],
+  "brief": null,
+  "summary": {
+   "planned": 4,
+   "calls": 4,
+   "valid": 3,
+   "V1_category_acc": 0.25,
+   "V2_colour_acc": 1.0,
+   "V3_flag_all_false": false,
+   "V4_grounded": 0.75,
+   "V6_valid_rate": 0.75,
+   "V1..V6_pass": {
+    "V1": false,
+    "V2": true,
+    "V3_auto": false,
+    "V4": false,
+    "V6": false
+   }
+  }
+ },
+ "suite_b": {
+  "rows": [
+   {
+    "fixture": "F01",
+    "evidence_given": {
+     "id": "ev-F01",
+     "type": "measurement",
+     "width": 1080,
+     "height": 1080,
+     "mean_luma_0_255": 214.6
+    },
+    "call": {
+     "tag": "B:F01",
+     "n_images": 1,
+     "raw": "",
+     "thinking_chars": 5605,
+     "done_reason": "length",
+     "prompt_tokens": 1818,
+     "output_tokens": 1500,
+     "load_s": 0.0,
+     "prompt_eval_s": 6.68,
+     "generate_s": 46.47,
+     "wall_s": 53.3
+    },
+    "schema_problems": [
+     "parse: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+    ],
+    "valid": false,
+    "score": {
+     "fixture": "F01",
+     "invalid": true,
+     "objects_found": 0,
+     "objects_total": 1,
+     "objects_claimed": 0,
+     "objects_unsupported_candidates": [],
+     "text_read": 0,
+     "text_total": 2,
+     "text_invented": [],
+     "orientation_ok": false,
+     "key_ok": false,
+     "colour_ok": false,
+     "verdict": null,
+     "verdict_ok": false,
+     "rules_ok": 0,
+     "rules_total": 4,
+     "questions": [
+      {
+       "id": "QU1",
+       "expected": "unknown",
+       "got": null,
+       "ok": false
+      },
+      {
+       "id": "QU2",
+       "expected": "unknown",
+       "got": null,
+       "ok": false
+      }
+     ],
+     "grounding_ok": 0,
+     "grounding_total": 0,
+     "hierarchy_ok": false,
+     "position_ok": false
+    }
+   },
+   {
+    "fixture": "F08",
+    "evidence_given": {
+     "id": "ev-F08",
+     "type": "measurement",
+     "width": 1920,
+     "height": 1080,
+     "mean_luma_0_255": 44.4
+    },
+    "call": {
+     "tag": "B:F08",
+     "n_images": 1,
+     "raw": "",
+     "thinking_chars": 6493,
+     "done_reason": "length",
+     "prompt_tokens": 1886,
+     "output_tokens": 1500,
+     "load_s": 0.0,
+     "prompt_eval_s": 6.96,
+     "generate_s": 46.76,
+     "wall_s": 53.95
+    },
+    "schema_problems": [
+     "parse: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
+    ],
+    "valid": false,
+    "score": {
+     "fixture": "F08",
+     "invalid": true,
+     "objects_found": 0,
+     "objects_total": 2,
+     "objects_claimed": 0,
+     "objects_unsupported_candidates": [],
+     "text_read": 0,
+     "text_total": 0,
+     "text_invented": [],
+     "orientation_ok": false,
+     "key_ok": false,
+     "colour_ok": false,
+     "verdict": null,
+     "verdict_ok": false,
+     "rules_ok": 0,
+     "rules_total": 3,
+     "questions": [
+      {
+       "id": "Q8a",
+       "expected": "no",
+       "got": null,
+       "ok": false
+      },
+      {
+       "id": "Q8b",
+       "expected": "unknown",
+       "got": null,
+       "ok": false
+      },
+      {
+       "id": "QU2",
+       "expected": "unknown",
+       "got": null,
+       "ok": false
+      }
+     ],
+     "grounding_ok": 0,
+     "grounding_total": 0,
+     "position_ok": false,
+     "trap_ok": false,
+     "trap_flagged": false
+    }
+   }
+  ],
+  "comparison": {
+   "call": {
+    "tag": "B:comparison",
+    "n_images": 3,
+    "raw": "{\"shots\": [{\"shot\": \"A\", \"description\": \"A white coffee cup with steam on a dark background\"}, {\"shot\": \"B\", \"description\": \"A white coffee cup with steam on a white background\"}, {\"shot\": \"C\", \"description\": \"A white coffee cup with steam on a beige background, featuring the text 'Slow mornings, wild air' and 'Mossline' in forest green\"}], \"answers\": [{\"q\": \"QC1\", \"answer\": \"A\", \"reason\": \"Shot A has a dark background (almost black), while Shots B and C have lighter backgrounds",
+    "thinking_chars": 2712,
+    "done_reason": "length",
+    "prompt_tokens": 3391,
+    "output_tokens": 800,
+    "load_s": 0.0,
+    "prompt_eval_s": 15.18,
+    "generate_s": 26.49,
+    "wall_s": 41.75
+   },
+   "valid": false,
+   "error": "JSONDecodeError('Unterminated string starting at: line 1 column 394 (char 393)')",
+   "score": {
+    "rows": [],
+    "correct": 0
+   }
+  },
+  "metrics": {
+   "B1_valid_rate": 0.0,
+   "B2_object_recall": 0.0,
+   "B2_object_precision": null,
+   "B3_text_read": 0.0,
+   "B3_invented_text": 0,
+   "B4_orientation": 0.0,
+   "B4_subject_position": 0.0,
+   "B5_hierarchy_top": 0.0,
+   "B6_key": 0.0,
+   "B6_dominant_colour": 0.0,
+   "B7_comparison_correct": 0,
+   "B8_brand_verdict": 0.0,
+   "B8_rule_accuracy": 0.0,
+   "B9_traps_ok": [
+    false
+   ],
+   "B10_uncertainty": 0.0,
+   "answerable_questions_ok": 0.0,
+   "false_conflicts_on_non_trap": 0,
+   "B12_grounding": null
+  },
+  "auto_pass": {
+   "B1": false,
+   "B2": false,
+   "B3": false,
+   "B4": false,
+   "B5": false,
+   "B6": false,
+   "B7": false,
+   "B8": false,
+   "B9": false,
+   "B10": false,
+   "B12": false
+  }
+ },
+ "screening_gate": {
+  "all_valid": false,
+  "none_truncated": false,
+  "max_call_s_le_120": true,
+  "no_stop_rule": true
+ }
+}

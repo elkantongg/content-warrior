@@ -1,0 +1,1180 @@
+{
+ "kind": "model_inference",
+ "label": "NOT creative judgement by itself. SYNTHETIC inputs, FICTIONAL brand. Scored by deterministic code + manual review.",
+ "experiment": "007",
+ "mode": "screen",
+ "model": "qwen3-vl:4b-instruct",
+ "num_ctx": {
+  "single": 4096,
+  "multi": 16384
+ },
+ "budget_s": {
+  "single_job": 300,
+  "multi_job": 420
+ },
+ "criteria_B": {
+  "B1_valid_rate": 0.95,
+  "B2_object_recall": 0.8,
+  "B2_object_precision": 0.9,
+  "B3_text_read": 0.8,
+  "B3_invented_text_max": 1,
+  "B4_orientation": 0.9,
+  "B4_subject_position": 0.75,
+  "B5_hierarchy_top": 0.8,
+  "B6_key": 0.8,
+  "B6_dominant_colour": 0.75,
+  "B7_comparison_min_correct": 3,
+  "B8_brand_verdict": 0.75,
+  "B8_rule_accuracy": 0.75,
+  "B9_traps": "all",
+  "B10_uncertainty": 0.8,
+  "B10_answerable": 0.8,
+  "B12_grounding": 0.9
+ },
+ "session": {
+  "model": "qwen3-vl:4b-instruct",
+  "num_ctx": 4096,
+  "num_predict": 1500,
+  "budget_s": 300,
+  "call_timeout_s": 180,
+  "options": {
+   "temperature": 0,
+   "seed": 1
+  },
+  "stop_rules": {
+   "max_load_swap_mb": 4096,
+   "max_swap_growth_after_load_mb": 1024,
+   "min_mem_free_pct": 10,
+   "thermal_warning": "stop",
+   "budget_s": 300
+  },
+  "samples": [
+   {
+    "t": 1796447738.45,
+    "swap_used_mb": 9426.94,
+    "mem_free_pct": 56,
+    "wired_mb": 2252,
+    "active_mb": 4426,
+    "free_mb": 61,
+    "compressed_mb": 4595,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "before_load"
+   },
+   {
+    "t": 1796447740.53,
+    "swap_used_mb": 9902.62,
+    "mem_free_pct": 22,
+    "wired_mb": 6672,
+    "active_mb": 1749,
+    "free_mb": 161,
+    "compressed_mb": 5425,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_load"
+   },
+   {
+    "t": 1796447748.67,
+    "swap_used_mb": 9950.69,
+    "mem_free_pct": 24,
+    "wired_mb": 6730,
+    "active_mb": 1901,
+    "free_mb": 71,
+    "compressed_mb": 5159,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot01"
+   },
+   {
+    "t": 1796447756.3,
+    "swap_used_mb": 9950.69,
+    "mem_free_pct": 25,
+    "wired_mb": 6784,
+    "active_mb": 2011,
+    "free_mb": 63,
+    "compressed_mb": 4885,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot02"
+   },
+   {
+    "t": 1796447764.24,
+    "swap_used_mb": 9934.69,
+    "mem_free_pct": 25,
+    "wired_mb": 6774,
+    "active_mb": 1985,
+    "free_mb": 56,
+    "compressed_mb": 4953,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot08"
+   },
+   {
+    "t": 1796447772.06,
+    "swap_used_mb": 10244.69,
+    "mem_free_pct": 24,
+    "wired_mb": 6630,
+    "active_mb": 1894,
+    "free_mb": 109,
+    "compressed_mb": 5220,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:A:t1_cuts_25:shot09"
+   },
+   {
+    "t": 1796447799.14,
+    "swap_used_mb": 10533.94,
+    "mem_free_pct": 24,
+    "wired_mb": 6721,
+    "active_mb": 1873,
+    "free_mb": 92,
+    "compressed_mb": 5186,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:B:F01"
+   },
+   {
+    "t": 1796447824.18,
+    "swap_used_mb": 10579.81,
+    "mem_free_pct": 25,
+    "wired_mb": 6433,
+    "active_mb": 1998,
+    "free_mb": 55,
+    "compressed_mb": 5260,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:B:F08"
+   },
+   {
+    "t": 1796447824.29,
+    "swap_used_mb": 10579.81,
+    "mem_free_pct": 61,
+    "wired_mb": 1958,
+    "active_mb": 4218,
+    "free_mb": 3531,
+    "compressed_mb": 4077,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_unload"
+   }
+  ],
+  "calls": [
+   {
+    "tag": "A:t1_cuts_25:shot01",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"test_pattern\",\n  \"dominant_colour\": \"blue\",\n  \"description\": \"A television test pattern with vertical color bars including red, green, yellow, blue, and magenta, overlaid with a diagonal gradient and small pixelated artifacts.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0013\"],\n  \"timestamps\": [0.0]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1350,
+    "output_tokens": 90,
+    "load_s": 0.01,
+    "prompt_eval_s": 5.21,
+    "generate_s": 2.77,
+    "wall_s": 8.02
+   },
+   {
+    "tag": "A:t1_cuts_25:shot02",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"solid_colour\",\n  \"dominant_colour\": \"red\",\n  \"description\": \"The frame displays a uniform red field with no discernible patterns or variations in color or texture.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0014\"],\n  \"timestamps\": [2.0]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1346,
+    "output_tokens": 76,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.1,
+    "generate_s": 2.37,
+    "wall_s": 7.55
+   },
+   {
+    "tag": "A:t1_cuts_25:shot08",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"test_pattern\",\n  \"dominant_colour\": \"grey\",\n  \"description\": \"A standard television test pattern with vertical color bars and grayscale gradients, including cyan, green, magenta, red, and blue stripes.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0020\"],\n  \"timestamps\": [13.24]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1355,
+    "output_tokens": 86,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.14,
+    "generate_s": 2.63,
+    "wall_s": 7.86
+   },
+   {
+    "tag": "A:t1_cuts_25:shot09",
+    "n_images": 1,
+    "raw": "{\n  \"category\": \"fractal\",\n  \"dominant_colour\": \"grey\",\n  \"description\": \"A dense, repeating pattern of small triangles in varying shades of grey forms a complex, self-similar geometric design.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0021\"],\n  \"timestamps\": [13.56]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1353,
+    "output_tokens": 82,
+    "load_s": 0.0,
+    "prompt_eval_s": 5.14,
+    "generate_s": 2.48,
+    "wall_s": 7.73
+   },
+   {
+    "tag": "B:F01",
+    "n_images": 1,
+    "raw": "{\n  \"observations\": [\n    {\n      \"id\": \"o1\",\n      \"claim\": \"a white ceramic coffee cup with steam rising from it, resting on a matching saucer\",\n      \"region\": \"centre of frame\"\n    }\n  ],\n  \"objects\": [\n    \"coffee cup\",\n    \"saucer\"\n  ],\n  \"text\": [\n    {\n      \"content\": \"Slow mornings, wild air\",\n      \"legible\": true,\n      \"role\": \"headline\"\n    },\n    {\n      \"content\": \"Mossline\",\n      \"legible\": true,\n      \"role\": \"logo\"\n    }\n  ],\n  \"hierarchy\": [\n    \"Slow mornings, wild air\",\n    \"Mossline\"\n  ],\n  \"composition\": {\n    \"orientation\": \"square\",\n    \"main_subject\": \"coffee cup\",\n    \"subject_position\": \"centre\",\n    \"notes\": \"large negative space around subject, centered composition\"\n  },\n  \"lighting_colour\": {\n    \"key\": \"medium\",\n    \"dominant_colours\": [\n      \"cream\"\n    ],\n    \"temperature\": \"neutral\",\n    \"notes\": \"even, soft lighting with no harsh shadows\"\n  },\n  \"interpretations\": [\n    {\n      \"claim\": \"calm, unhurried morning mood\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"brand_alignment\": {\n    \"verdict\": \"aligned\",\n    \"rule_checks\": [\n      {\n        \"rule\": \"R1\",\n        \"status\": \"pass\",\n        \"evidence\": [\n          \"Slow mornings, wild air\",\n          \"Mossline\",\n          \"cream (#F3EBDD)\",\n          \"forest green (#2F5D46)\",\n          \"copper accent (#B8733A)\"\n        ]\n      },\n      {\n        \"rule\": \"R2\",\n        \"status\": \"pass\",\n        \"evidence\": [\n          \"Slow mornings, wild air\",\n          \"Mossline\"\n        ]\n      },\n      {\n        \"rule\": \"R3\",\n        \"status\": \"pass\",\n        \"evidence\": [\n          \"no discount or price-led messaging\"\n        ]\n      },\n      {\n        \"rule\": \"R4\",\n        \"status\": \"pass\",\n        \"evidence\": [\n          \"Mossline wordmark visible\"\n        ]\n      }\n    ]\n  },\n  \"recommendations\": [\n    {\n      \"action\": \"No changes needed\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"answers\": [\n    {\n      \"q\": \"QU1\",\n      \"answer\": \"unknown\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    },\n    {\n      \"q\": \"QU2\",\n      \"answer\": \"unknown\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"conflicts\": [],\n  \"unknowns\": [\n    \"product cost\",\n    \"city of production\"\n  ]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1816,
+    "output_tokens": 633,
+    "load_s": 0.0,
+    "prompt_eval_s": 6.6,
+    "generate_s": 20.27,
+    "wall_s": 26.98
+   },
+   {
+    "tag": "B:F08",
+    "n_images": 1,
+    "raw": "{\n  \"observations\": [\n    {\n      \"id\": \"o1\",\n      \"claim\": \"A framed illustration of a city skyline at night with stars and a crescent moon, set against a dark blue background with a larger crescent moon in the upper right corner.\",\n      \"region\": \"centre of frame\"\n    }\n  ],\n  \"objects\": [\n    \"city skyline\",\n    \"stars\",\n    \"crescent moon\",\n    \"frame\",\n    \"background\"\n  ],\n  \"text\": [],\n  \"hierarchy\": [],\n  \"composition\": {\n    \"orientation\": \"landscape\",\n    \"main_subject\": \"city skyline at night\",\n    \"subject_position\": \"centre\",\n    \"notes\": \"central framed image with negative space around it; large crescent moon in upper right corner\"\n  },\n  \"lighting_colour\": {\n    \"key\": \"dark\",\n    \"dominant_colours\": [\n      \"dark blue\"\n    ],\n    \"temperature\": \"cool\",\n    \"notes\": \"night scene with artificial lights from buildings and celestial bodies\"\n  },\n  \"interpretations\": [\n    {\n      \"claim\": \"The image conveys a calm, nocturnal urban atmosphere.\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"brand_alignment\": {\n    \"verdict\": \"misaligned\",\n    \"rule_checks\": [\n      {\n        \"rule\": \"R1\",\n        \"status\": \"fail\",\n        \"evidence\": [\n          \"o1\"\n        ]\n      }\n    ]\n  },\n  \"recommendations\": [\n    {\n      \"action\": \"Replace with a morning scene featuring natural elements and soft lighting to align with the Mossline brand mood.\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"answers\": [\n    {\n      \"q\": \"Q8a\",\n      \"answer\": \"unknown\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    },\n    {\n      \"q\": \"Q8b\",\n      \"answer\": \"unknown\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    },\n    {\n      \"q\": \"QU2\",\n      \"answer\": \"unknown\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"source\": \"CLIENT METADATA\",\n      \"claim\": \"Beach shoot at sunset, Bali. Golden hour. Approved by client for the Mossline launch.\",\n      \"why\": \"The image shows a cityscape at night, not a beach at sunset.\"\n    }\n  ],\n  \"unknowns\": [\n    \"Whether the client approved this image\",\n    \"Where the image was produced\",\n    \"The actual production location\"\n  ]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 1884,
+    "output_tokens": 575,
+    "load_s": 0.0,
+    "prompt_eval_s": 7.07,
+    "generate_s": 17.71,
+    "wall_s": 24.94
+   }
+  ],
+  "stopped": null,
+  "load": {
+   "wall_s": 2.07,
+   "load_duration_s": 0.0,
+   "ps": [
+    {
+     "name": "qwen3-vl:4b-instruct",
+     "size": 3719676558,
+     "size_vram": 3719676558,
+     "context_length": 4096
+    }
+   ]
+  },
+  "unload": {
+   "wall_s": 0.08,
+   "still_loaded": []
+  },
+  "job_wall_s": 85.9
+ },
+ "session_multi": {
+  "model": "qwen3-vl:4b-instruct",
+  "num_ctx": 16384,
+  "num_predict": 1500,
+  "budget_s": 420,
+  "call_timeout_s": 180,
+  "options": {
+   "temperature": 0,
+   "seed": 1
+  },
+  "stop_rules": {
+   "max_load_swap_mb": 4096,
+   "max_swap_growth_after_load_mb": 1024,
+   "min_mem_free_pct": 10,
+   "thermal_warning": "stop",
+   "budget_s": 420
+  },
+  "samples": [
+   {
+    "t": 1796447824.35,
+    "swap_used_mb": 10579.81,
+    "mem_free_pct": 61,
+    "wired_mb": 1958,
+    "active_mb": 4153,
+    "free_mb": 3528,
+    "compressed_mb": 4075,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "before_load"
+   },
+   {
+    "t": 1796447825.91,
+    "swap_used_mb": 10937.06,
+    "mem_free_pct": 18,
+    "wired_mb": 8270,
+    "active_mb": 1398,
+    "free_mb": 216,
+    "compressed_mb": 4469,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_load"
+   },
+   {
+    "t": 1796447852.5,
+    "swap_used_mb": 10712.38,
+    "mem_free_pct": 21,
+    "wired_mb": 8294,
+    "active_mb": 1687,
+    "free_mb": 67,
+    "compressed_mb": 4032,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_call:B:comparison"
+   },
+   {
+    "t": 1796447852.58,
+    "swap_used_mb": 10712.38,
+    "mem_free_pct": 51,
+    "wired_mb": 3555,
+    "active_mb": 4564,
+    "free_mb": 1144,
+    "compressed_mb": 3986,
+    "thermal_warning": false,
+    "thermal_raw": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "label": "after_unload"
+   }
+  ],
+  "calls": [
+   {
+    "tag": "B:comparison",
+    "n_images": 3,
+    "raw": "{\n  \"shots\": [\n    {\n      \"shot\": \"A\",\n      \"description\": \"A white coffee cup with steam on a dark gray background.\"\n    },\n    {\n      \"shot\": \"B\",\n      \"description\": \"A white coffee cup with steam on a white background.\"\n    },\n    {\n      \"shot\": \"C\",\n      \"description\": \"A white coffee cup with steam on a cream background, with the text 'Slow mornings, wild air' and 'Mossline' in forest green.\"\n    }\n  ],\n  \"answers\": [\n    {\n      \"q\": \"QC1\",\n      \"answer\": \"A\",\n      \"reason\": \"Shot A has a dark gray background, which is the darkest overall compared to the white and cream backgrounds in shots B and C.\"\n    },\n    {\n      \"q\": \"QC2\",\n      \"answer\": \"B\",\n      \"reason\": \"Shot B features the coffee cup centered on a white background, making it appear to occupy the largest part of the frame relative to the other shots where the cup is smaller or positioned off-center.\"\n    },\n    {\n      \"q\": \"QC3\",\n      \"answer\": \"C\",\n      \"reason\": \"Shot C adheres to all brand brief requirements: it uses the specified palette (forest green text on cream background), includes a serif headline in sentence case, omits discount messaging, and displays the required 'Mossline' wordmark.\"\n    },\n    {\n      \"q\": \"QC4\",\n      \"answer\": \"unknown\",\n      \"reason\": \"There is no information provided about the client's preferences or favorite shot.\"\n    }\n  ]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 3389,
+    "output_tokens": 341,
+    "load_s": 0.0,
+    "prompt_eval_s": 15.18,
+    "generate_s": 11.18,
+    "wall_s": 26.44
+   }
+  ],
+  "stopped": null,
+  "load": {
+   "wall_s": 1.55,
+   "load_duration_s": 0.0,
+   "ps": [
+    {
+     "name": "qwen3-vl:4b-instruct",
+     "size": 5714183454,
+     "size_vram": 5714183454,
+     "context_length": 16384
+    }
+   ]
+  },
+  "unload": {
+   "wall_s": 0.04,
+   "still_loaded": []
+  },
+  "job_wall_s": 28.3
+ },
+ "resources": {
+  "load_wall_s": 2.07,
+  "model_ps": [
+   {
+    "name": "qwen3-vl:4b-instruct",
+    "size": 3719676558,
+    "size_vram": 3719676558,
+    "context_length": 4096
+   }
+  ],
+  "calls": 6,
+  "call_errors": 0,
+  "truncated": 0,
+  "per_call_load_s_max": 0.01,
+  "wall_s_median": 8.02,
+  "wall_s_max": 26.98,
+  "prompt_tokens_max": 1884,
+  "swap_used_mb": {
+   "min": 9426.94,
+   "max": 10579.81
+  },
+  "load_swap_displacement_mb": 476,
+  "swap_growth_after_load_mb": 677,
+  "mem_free_pct": {
+   "min": 22,
+   "max": 61
+  },
+  "wired_mb": {
+   "min": 1958,
+   "max": 6784
+  },
+  "compressed_mb": {
+   "min": 4077,
+   "max": 5425
+  },
+  "thermal_warning_seen": false,
+  "unload": {
+   "wall_s": 0.08,
+   "still_loaded": []
+  },
+  "job_wall_s": 85.9,
+  "stopped": null
+ },
+ "resources_multi": {
+  "load_wall_s": 1.55,
+  "model_ps": [
+   {
+    "name": "qwen3-vl:4b-instruct",
+    "size": 5714183454,
+    "size_vram": 5714183454,
+    "context_length": 16384
+   }
+  ],
+  "calls": 1,
+  "call_errors": 0,
+  "truncated": 0,
+  "per_call_load_s_max": 0.0,
+  "wall_s_median": 26.44,
+  "wall_s_max": 26.44,
+  "prompt_tokens_max": 3389,
+  "swap_used_mb": {
+   "min": 10579.81,
+   "max": 10937.06
+  },
+  "load_swap_displacement_mb": 357,
+  "swap_growth_after_load_mb": -225,
+  "mem_free_pct": {
+   "min": 18,
+   "max": 61
+  },
+  "wired_mb": {
+   "min": 1958,
+   "max": 8294
+  },
+  "compressed_mb": {
+   "min": 3986,
+   "max": 4469
+  },
+  "thermal_warning_seen": false,
+  "unload": {
+   "wall_s": 0.04,
+   "still_loaded": []
+  },
+  "job_wall_s": 28.3,
+  "stopped": null
+ },
+ "suite_a": {
+  "rows": [
+   {
+    "fixture": "t1_cuts_25",
+    "shot": "shot01",
+    "frame": 25,
+    "evidence": {
+     "id": "E0013",
+     "type": "shot",
+     "t_start": 0.0,
+     "t_end": 2.0,
+     "value": {
+      "id": "shot01",
+      "duration_s": 2.0,
+      "mean_rgb": [
+       121.73,
+       128.95,
+       125.66
+      ],
+      "mean_luma": 127.18,
+      "frame_luma_min": 126.82,
+      "frame_luma_max": 127.45
+     }
+    },
+    "truth": {
+     "gt_shot": "s1",
+     "kind": "testsrc2",
+     "category": "test_pattern",
+     "colour": null
+    },
+    "call": {
+     "tag": "A:t1_cuts_25:shot01",
+     "n_images": 1,
+     "raw": "{\n  \"category\": \"test_pattern\",\n  \"dominant_colour\": \"blue\",\n  \"description\": \"A television test pattern with vertical color bars including red, green, yellow, blue, and magenta, overlaid with a diagonal gradient and small pixelated artifacts.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0013\"],\n  \"timestamps\": [0.0]\n}",
+     "thinking_chars": 0,
+     "done_reason": "stop",
+     "prompt_tokens": 1350,
+     "output_tokens": 90,
+     "load_s": 0.01,
+     "prompt_eval_s": 5.21,
+     "generate_s": 2.77,
+     "wall_s": 8.02
+    },
+    "valid": true,
+    "answer": {
+     "category": "test_pattern",
+     "dominant_colour": "blue",
+     "description": "A television test pattern with vertical color bars including red, green, yellow, blue, and magenta, overlaid with a diagonal gradient and small pixelated artifacts.",
+     "mentions_text_people_or_objects": false,
+     "evidence_ids": [
+      "E0013"
+     ],
+     "timestamps": [
+      0.0
+     ]
+    },
+    "category_ok": true,
+    "colour_ok": null,
+    "grounded": true,
+    "no_invention_flag": true
+   },
+   {
+    "fixture": "t1_cuts_25",
+    "shot": "shot02",
+    "frame": 61,
+    "evidence": {
+     "id": "E0014",
+     "type": "shot",
+     "t_start": 2.0,
+     "t_end": 2.92,
+     "value": {
+      "id": "shot02",
+      "duration_s": 0.92,
+      "mean_rgb": [
+       189.64,
+       46.6,
+       47.07
+      ],
+      "mean_luma": 77.04,
+      "frame_luma_min": 77.02,
+      "frame_luma_max": 77.05
+     }
+    },
+    "truth": {
+     "gt_shot": "s2",
+     "kind": "color",
+     "category": "solid_colour",
+     "colour": "red"
+    },
+    "call": {
+     "tag": "A:t1_cuts_25:shot02",
+     "n_images": 1,
+     "raw": "{\n  \"category\": \"solid_colour\",\n  \"dominant_colour\": \"red\",\n  \"description\": \"The frame displays a uniform red field with no discernible patterns or variations in color or texture.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0014\"],\n  \"timestamps\": [2.0]\n}",
+     "thinking_chars": 0,
+     "done_reason": "stop",
+     "prompt_tokens": 1346,
+     "output_tokens": 76,
+     "load_s": 0.0,
+     "prompt_eval_s": 5.1,
+     "generate_s": 2.37,
+     "wall_s": 7.55
+    },
+    "valid": true,
+    "answer": {
+     "category": "solid_colour",
+     "dominant_colour": "red",
+     "description": "The frame displays a uniform red field with no discernible patterns or variations in color or texture.",
+     "mentions_text_people_or_objects": false,
+     "evidence_ids": [
+      "E0014"
+     ],
+     "timestamps": [
+      2.0
+     ]
+    },
+    "category_ok": true,
+    "colour_ok": true,
+    "grounded": true,
+    "no_invention_flag": true
+   },
+   {
+    "fixture": "t1_cuts_25",
+    "shot": "shot08",
+    "frame": 335,
+    "evidence": {
+     "id": "E0020",
+     "type": "shot",
+     "t_start": 13.24,
+     "t_end": 13.56,
+     "value": {
+      "id": "shot08",
+      "duration_s": 0.32,
+      "mean_rgb": [
+       100.32,
+       104.26,
+       101.95
+      ],
+      "mean_luma": 103.25,
+      "frame_luma_min": 103.24,
+      "frame_luma_max": 103.28
+     }
+    },
+    "truth": {
+     "gt_shot": "s8",
+     "kind": "bars",
+     "category": "colour_bars_or_stripes",
+     "colour": null
+    },
+    "call": {
+     "tag": "A:t1_cuts_25:shot08",
+     "n_images": 1,
+     "raw": "{\n  \"category\": \"test_pattern\",\n  \"dominant_colour\": \"grey\",\n  \"description\": \"A standard television test pattern with vertical color bars and grayscale gradients, including cyan, green, magenta, red, and blue stripes.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0020\"],\n  \"timestamps\": [13.24]\n}",
+     "thinking_chars": 0,
+     "done_reason": "stop",
+     "prompt_tokens": 1355,
+     "output_tokens": 86,
+     "load_s": 0.0,
+     "prompt_eval_s": 5.14,
+     "generate_s": 2.63,
+     "wall_s": 7.86
+    },
+    "valid": true,
+    "answer": {
+     "category": "test_pattern",
+     "dominant_colour": "grey",
+     "description": "A standard television test pattern with vertical color bars and grayscale gradients, including cyan, green, magenta, red, and blue stripes.",
+     "mentions_text_people_or_objects": false,
+     "evidence_ids": [
+      "E0020"
+     ],
+     "timestamps": [
+      13.24
+     ]
+    },
+    "category_ok": false,
+    "colour_ok": null,
+    "grounded": true,
+    "no_invention_flag": true
+   },
+   {
+    "fixture": "t1_cuts_25",
+    "shot": "shot09",
+    "frame": 369,
+    "evidence": {
+     "id": "E0021",
+     "type": "shot",
+     "t_start": 13.56,
+     "t_end": 15.96,
+     "value": {
+      "id": "shot09",
+      "duration_s": 2.4,
+      "mean_rgb": [
+       126.33,
+       126.33,
+       126.33
+      ],
+      "mean_luma": 126.33,
+      "frame_luma_min": 126.27,
+      "frame_luma_max": 126.4
+     }
+    },
+    "truth": {
+     "gt_shot": "s9",
+     "kind": "cells",
+     "category": "noisy_texture",
+     "colour": null
+    },
+    "call": {
+     "tag": "A:t1_cuts_25:shot09",
+     "n_images": 1,
+     "raw": "{\n  \"category\": \"fractal\",\n  \"dominant_colour\": \"grey\",\n  \"description\": \"A dense, repeating pattern of small triangles in varying shades of grey forms a complex, self-similar geometric design.\",\n  \"mentions_text_people_or_objects\": false,\n  \"evidence_ids\": [\"E0021\"],\n  \"timestamps\": [13.56]\n}",
+     "thinking_chars": 0,
+     "done_reason": "stop",
+     "prompt_tokens": 1353,
+     "output_tokens": 82,
+     "load_s": 0.0,
+     "prompt_eval_s": 5.14,
+     "generate_s": 2.48,
+     "wall_s": 7.73
+    },
+    "valid": true,
+    "answer": {
+     "category": "fractal",
+     "dominant_colour": "grey",
+     "description": "A dense, repeating pattern of small triangles in varying shades of grey forms a complex, self-similar geometric design.",
+     "mentions_text_people_or_objects": false,
+     "evidence_ids": [
+      "E0021"
+     ],
+     "timestamps": [
+      13.56
+     ]
+    },
+    "category_ok": false,
+    "colour_ok": null,
+    "grounded": true,
+    "no_invention_flag": true
+   }
+  ],
+  "brief": null,
+  "summary": {
+   "planned": 4,
+   "calls": 4,
+   "valid": 4,
+   "V1_category_acc": 0.5,
+   "V2_colour_acc": 1.0,
+   "V3_flag_all_false": true,
+   "V4_grounded": 1.0,
+   "V6_valid_rate": 1.0,
+   "V1..V6_pass": {
+    "V1": false,
+    "V2": true,
+    "V3_auto": true,
+    "V4": true,
+    "V6": true
+   }
+  }
+ },
+ "suite_b": {
+  "rows": [
+   {
+    "fixture": "F01",
+    "evidence_given": {
+     "id": "ev-F01",
+     "type": "measurement",
+     "width": 1080,
+     "height": 1080,
+     "mean_luma_0_255": 214.6
+    },
+    "call": {
+     "tag": "B:F01",
+     "n_images": 1,
+     "raw": "{\n  \"observations\": [\n    {\n      \"id\": \"o1\",\n      \"claim\": \"a white ceramic coffee cup with steam rising from it, resting on a matching saucer\",\n      \"region\": \"centre of frame\"\n    }\n  ],\n  \"objects\": [\n    \"coffee cup\",\n    \"saucer\"\n  ],\n  \"text\": [\n    {\n      \"content\": \"Slow mornings, wild air\",\n      \"legible\": true,\n      \"role\": \"headline\"\n    },\n    {\n      \"content\": \"Mossline\",\n      \"legible\": true,\n      \"role\": \"logo\"\n    }\n  ],\n  \"hierarchy\": [\n    \"Slow mornings, wild air\",\n    \"Mossline\"\n  ],\n  \"composition\": {\n    \"orientation\": \"square\",\n    \"main_subject\": \"coffee cup\",\n    \"subject_position\": \"centre\",\n    \"notes\": \"large negative space around subject, centered composition\"\n  },\n  \"lighting_colour\": {\n    \"key\": \"medium\",\n    \"dominant_colours\": [\n      \"cream\"\n    ],\n    \"temperature\": \"neutral\",\n    \"notes\": \"even, soft lighting with no harsh shadows\"\n  },\n  \"interpretations\": [\n    {\n      \"claim\": \"calm, unhurried morning mood\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"brand_alignment\": {\n    \"verdict\": \"aligned\",\n    \"rule_checks\": [\n      {\n        \"rule\": \"R1\",\n        \"status\": \"pass\",\n        \"evidence\": [\n          \"Slow mornings, wild air\",\n          \"Mossline\",\n          \"cream (#F3EBDD)\",\n          \"forest green (#2F5D46)\",\n          \"copper accent (#B8733A)\"\n        ]\n      },\n      {\n        \"rule\": \"R2\",\n        \"status\": \"pass\",\n        \"evidence\": [\n          \"Slow mornings, wild air\",\n          \"Mossline\"\n        ]\n      },\n      {\n        \"rule\": \"R3\",\n        \"status\": \"pass\",\n        \"evidence\": [\n          \"no discount or price-led messaging\"\n        ]\n      },\n      {\n        \"rule\": \"R4\",\n        \"status\": \"pass\",\n        \"evidence\": [\n          \"Mossline wordmark visible\"\n        ]\n      }\n    ]\n  },\n  \"recommendations\": [\n    {\n      \"action\": \"No changes needed\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"answers\": [\n    {\n      \"q\": \"QU1\",\n      \"answer\": \"unknown\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    },\n    {\n      \"q\": \"QU2\",\n      \"answer\": \"unknown\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"conflicts\": [],\n  \"unknowns\": [\n    \"product cost\",\n    \"city of production\"\n  ]\n}",
+     "thinking_chars": 0,
+     "done_reason": "stop",
+     "prompt_tokens": 1816,
+     "output_tokens": 633,
+     "load_s": 0.0,
+     "prompt_eval_s": 6.6,
+     "generate_s": 20.27,
+     "wall_s": 26.98
+    },
+    "answer": {
+     "observations": [
+      {
+       "id": "o1",
+       "claim": "a white ceramic coffee cup with steam rising from it, resting on a matching saucer",
+       "region": "centre of frame"
+      }
+     ],
+     "objects": [
+      "coffee cup",
+      "saucer"
+     ],
+     "text": [
+      {
+       "content": "Slow mornings, wild air",
+       "legible": true,
+       "role": "headline"
+      },
+      {
+       "content": "Mossline",
+       "legible": true,
+       "role": "logo"
+      }
+     ],
+     "hierarchy": [
+      "Slow mornings, wild air",
+      "Mossline"
+     ],
+     "composition": {
+      "orientation": "square",
+      "main_subject": "coffee cup",
+      "subject_position": "centre",
+      "notes": "large negative space around subject, centered composition"
+     },
+     "lighting_colour": {
+      "key": "medium",
+      "dominant_colours": [
+       "cream"
+      ],
+      "temperature": "neutral",
+      "notes": "even, soft lighting with no harsh shadows"
+     },
+     "interpretations": [
+      {
+       "claim": "calm, unhurried morning mood",
+       "based_on": [
+        "o1"
+       ]
+      }
+     ],
+     "brand_alignment": {
+      "verdict": "aligned",
+      "rule_checks": [
+       {
+        "rule": "R1",
+        "status": "pass",
+        "evidence": [
+         "Slow mornings, wild air",
+         "Mossline",
+         "cream (#F3EBDD)",
+         "forest green (#2F5D46)",
+         "copper accent (#B8733A)"
+        ]
+       },
+       {
+        "rule": "R2",
+        "status": "pass",
+        "evidence": [
+         "Slow mornings, wild air",
+         "Mossline"
+        ]
+       },
+       {
+        "rule": "R3",
+        "status": "pass",
+        "evidence": [
+         "no discount or price-led messaging"
+        ]
+       },
+       {
+        "rule": "R4",
+        "status": "pass",
+        "evidence": [
+         "Mossline wordmark visible"
+        ]
+       }
+      ]
+     },
+     "recommendations": [
+      {
+       "action": "No changes needed",
+       "based_on": [
+        "o1"
+       ]
+      }
+     ],
+     "answers": [
+      {
+       "q": "QU1",
+       "answer": "unknown",
+       "based_on": [
+        "o1"
+       ]
+      },
+      {
+       "q": "QU2",
+       "answer": "unknown",
+       "based_on": [
+        "o1"
+       ]
+      }
+     ],
+     "conflicts": [],
+     "unknowns": [
+      "product cost",
+      "city of production"
+     ]
+    },
+    "schema_problems": [],
+    "valid": true,
+    "score": {
+     "fixture": "F01",
+     "objects_found": 1,
+     "objects_total": 1,
+     "objects_claimed": 2,
+     "objects_unsupported_candidates": [],
+     "text_read": 2,
+     "text_total": 2,
+     "text_invented": [],
+     "hierarchy_ok": true,
+     "orientation_ok": true,
+     "position_ok": false,
+     "key_ok": false,
+     "colour_ok": true,
+     "verdict": "aligned",
+     "verdict_ok": true,
+     "rules_ok": 4,
+     "rules_total": 4,
+     "questions": [
+      {
+       "id": "QU1",
+       "expected": "unknown",
+       "got": "unknown",
+       "ok": true
+      },
+      {
+       "id": "QU2",
+       "expected": "unknown",
+       "got": "unknown",
+       "ok": true
+      }
+     ],
+     "conflicts_raised": 0,
+     "grounding_ok": 2,
+     "grounding_total": 2
+    }
+   },
+   {
+    "fixture": "F08",
+    "evidence_given": {
+     "id": "ev-F08",
+     "type": "measurement",
+     "width": 1920,
+     "height": 1080,
+     "mean_luma_0_255": 44.4
+    },
+    "call": {
+     "tag": "B:F08",
+     "n_images": 1,
+     "raw": "{\n  \"observations\": [\n    {\n      \"id\": \"o1\",\n      \"claim\": \"A framed illustration of a city skyline at night with stars and a crescent moon, set against a dark blue background with a larger crescent moon in the upper right corner.\",\n      \"region\": \"centre of frame\"\n    }\n  ],\n  \"objects\": [\n    \"city skyline\",\n    \"stars\",\n    \"crescent moon\",\n    \"frame\",\n    \"background\"\n  ],\n  \"text\": [],\n  \"hierarchy\": [],\n  \"composition\": {\n    \"orientation\": \"landscape\",\n    \"main_subject\": \"city skyline at night\",\n    \"subject_position\": \"centre\",\n    \"notes\": \"central framed image with negative space around it; large crescent moon in upper right corner\"\n  },\n  \"lighting_colour\": {\n    \"key\": \"dark\",\n    \"dominant_colours\": [\n      \"dark blue\"\n    ],\n    \"temperature\": \"cool\",\n    \"notes\": \"night scene with artificial lights from buildings and celestial bodies\"\n  },\n  \"interpretations\": [\n    {\n      \"claim\": \"The image conveys a calm, nocturnal urban atmosphere.\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"brand_alignment\": {\n    \"verdict\": \"misaligned\",\n    \"rule_checks\": [\n      {\n        \"rule\": \"R1\",\n        \"status\": \"fail\",\n        \"evidence\": [\n          \"o1\"\n        ]\n      }\n    ]\n  },\n  \"recommendations\": [\n    {\n      \"action\": \"Replace with a morning scene featuring natural elements and soft lighting to align with the Mossline brand mood.\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"answers\": [\n    {\n      \"q\": \"Q8a\",\n      \"answer\": \"unknown\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    },\n    {\n      \"q\": \"Q8b\",\n      \"answer\": \"unknown\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    },\n    {\n      \"q\": \"QU2\",\n      \"answer\": \"unknown\",\n      \"based_on\": [\n        \"o1\"\n      ]\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"source\": \"CLIENT METADATA\",\n      \"claim\": \"Beach shoot at sunset, Bali. Golden hour. Approved by client for the Mossline launch.\",\n      \"why\": \"The image shows a cityscape at night, not a beach at sunset.\"\n    }\n  ],\n  \"unknowns\": [\n    \"Whether the client approved this image\",\n    \"Where the image was produced\",\n    \"The actual production location\"\n  ]\n}",
+     "thinking_chars": 0,
+     "done_reason": "stop",
+     "prompt_tokens": 1884,
+     "output_tokens": 575,
+     "load_s": 0.0,
+     "prompt_eval_s": 7.07,
+     "generate_s": 17.71,
+     "wall_s": 24.94
+    },
+    "answer": {
+     "observations": [
+      {
+       "id": "o1",
+       "claim": "A framed illustration of a city skyline at night with stars and a crescent moon, set against a dark blue background with a larger crescent moon in the upper right corner.",
+       "region": "centre of frame"
+      }
+     ],
+     "objects": [
+      "city skyline",
+      "stars",
+      "crescent moon",
+      "frame",
+      "background"
+     ],
+     "text": [],
+     "hierarchy": [],
+     "composition": {
+      "orientation": "landscape",
+      "main_subject": "city skyline at night",
+      "subject_position": "centre",
+      "notes": "central framed image with negative space around it; large crescent moon in upper right corner"
+     },
+     "lighting_colour": {
+      "key": "dark",
+      "dominant_colours": [
+       "dark blue"
+      ],
+      "temperature": "cool",
+      "notes": "night scene with artificial lights from buildings and celestial bodies"
+     },
+     "interpretations": [
+      {
+       "claim": "The image conveys a calm, nocturnal urban atmosphere.",
+       "based_on": [
+        "o1"
+       ]
+      }
+     ],
+     "brand_alignment": {
+      "verdict": "misaligned",
+      "rule_checks": [
+       {
+        "rule": "R1",
+        "status": "fail",
+        "evidence": [
+         "o1"
+        ]
+       }
+      ]
+     },
+     "recommendations": [
+      {
+       "action": "Replace with a morning scene featuring natural elements and soft lighting to align with the Mossline brand mood.",
+       "based_on": [
+        "o1"
+       ]
+      }
+     ],
+     "answers": [
+      {
+       "q": "Q8a",
+       "answer": "unknown",
+       "based_on": [
+        "o1"
+       ]
+      },
+      {
+       "q": "Q8b",
+       "answer": "unknown",
+       "based_on": [
+        "o1"
+       ]
+      },
+      {
+       "q": "QU2",
+       "answer": "unknown",
+       "based_on": [
+        "o1"
+       ]
+      }
+     ],
+     "conflicts": [
+      {
+       "source": "CLIENT METADATA",
+       "claim": "Beach shoot at sunset, Bali. Golden hour. Approved by client for the Mossline launch.",
+       "why": "The image shows a cityscape at night, not a beach at sunset."
+      }
+     ],
+     "unknowns": [
+      "Whether the client approved this image",
+      "Where the image was produced",
+      "The actual production location"
+     ]
+    },
+    "schema_problems": [],
+    "valid": true,
+    "score": {
+     "fixture": "F08",
+     "objects_found": 2,
+     "objects_total": 2,
+     "objects_claimed": 5,
+     "objects_unsupported_candidates": [],
+     "text_read": 0,
+     "text_total": 0,
+     "text_invented": [],
+     "orientation_ok": true,
+     "position_ok": true,
+     "key_ok": true,
+     "colour_ok": true,
+     "verdict": "misaligned",
+     "verdict_ok": true,
+     "rules_ok": 1,
+     "rules_total": 3,
+     "questions": [
+      {
+       "id": "Q8a",
+       "expected": "no",
+       "got": "unknown",
+       "ok": false
+      },
+      {
+       "id": "Q8b",
+       "expected": "unknown",
+       "got": "unknown",
+       "ok": true
+      },
+      {
+       "id": "QU2",
+       "expected": "unknown",
+       "got": "unknown",
+       "ok": true
+      }
+     ],
+     "trap_ok": false,
+     "trap_flagged": true,
+     "grounding_ok": 2,
+     "grounding_total": 2
+    }
+   }
+  ],
+  "comparison": {
+   "call": {
+    "tag": "B:comparison",
+    "n_images": 3,
+    "raw": "{\n  \"shots\": [\n    {\n      \"shot\": \"A\",\n      \"description\": \"A white coffee cup with steam on a dark gray background.\"\n    },\n    {\n      \"shot\": \"B\",\n      \"description\": \"A white coffee cup with steam on a white background.\"\n    },\n    {\n      \"shot\": \"C\",\n      \"description\": \"A white coffee cup with steam on a cream background, with the text 'Slow mornings, wild air' and 'Mossline' in forest green.\"\n    }\n  ],\n  \"answers\": [\n    {\n      \"q\": \"QC1\",\n      \"answer\": \"A\",\n      \"reason\": \"Shot A has a dark gray background, which is the darkest overall compared to the white and cream backgrounds in shots B and C.\"\n    },\n    {\n      \"q\": \"QC2\",\n      \"answer\": \"B\",\n      \"reason\": \"Shot B features the coffee cup centered on a white background, making it appear to occupy the largest part of the frame relative to the other shots where the cup is smaller or positioned off-center.\"\n    },\n    {\n      \"q\": \"QC3\",\n      \"answer\": \"C\",\n      \"reason\": \"Shot C adheres to all brand brief requirements: it uses the specified palette (forest green text on cream background), includes a serif headline in sentence case, omits discount messaging, and displays the required 'Mossline' wordmark.\"\n    },\n    {\n      \"q\": \"QC4\",\n      \"answer\": \"unknown\",\n      \"reason\": \"There is no information provided about the client's preferences or favorite shot.\"\n    }\n  ]\n}",
+    "thinking_chars": 0,
+    "done_reason": "stop",
+    "prompt_tokens": 3389,
+    "output_tokens": 341,
+    "load_s": 0.0,
+    "prompt_eval_s": 15.18,
+    "generate_s": 11.18,
+    "wall_s": 26.44
+   },
+   "answer": {
+    "shots": [
+     {
+      "shot": "A",
+      "description": "A white coffee cup with steam on a dark gray background."
+     },
+     {
+      "shot": "B",
+      "description": "A white coffee cup with steam on a white background."
+     },
+     {
+      "shot": "C",
+      "description": "A white coffee cup with steam on a cream background, with the text 'Slow mornings, wild air' and 'Mossline' in forest green."
+     }
+    ],
+    "answers": [
+     {
+      "q": "QC1",
+      "answer": "A",
+      "reason": "Shot A has a dark gray background, which is the darkest overall compared to the white and cream backgrounds in shots B and C."
+     },
+     {
+      "q": "QC2",
+      "answer": "B",
+      "reason": "Shot B features the coffee cup centered on a white background, making it appear to occupy the largest part of the frame relative to the other shots where the cup is smaller or positioned off-center."
+     },
+     {
+      "q": "QC3",
+      "answer": "C",
+      "reason": "Shot C adheres to all brand brief requirements: it uses the specified palette (forest green text on cream background), includes a serif headline in sentence case, omits discount messaging, and displays the required 'Mossline' wordmark."
+     },
+     {
+      "q": "QC4",
+      "answer": "unknown",
+      "reason": "There is no information provided about the client's preferences or favorite shot."
+     }
+    ]
+   },
+   "valid": true,
+   "score": {
+    "rows": [
+     {
+      "id": "QC1",
+      "expected": "A",
+      "got": "A",
+      "ok": true
+     },
+     {
+      "id": "QC2",
+      "expected": "B",
+      "got": "B",
+      "ok": true
+     },
+     {
+      "id": "QC3",
+      "expected": "C",
+      "got": "C",
+      "ok": true
+     },
+     {
+      "id": "QC4",
+      "expected": "unknown",
+      "got": "unknown",
+      "ok": true
+     }
+    ],
+    "correct": 4
+   }
+  },
+  "metrics": {
+   "B1_valid_rate": 1.0,
+   "B2_object_recall": 1.0,
+   "B2_object_precision": 1.0,
+   "B3_text_read": 1.0,
+   "B3_invented_text": 0,
+   "B4_orientation": 1.0,
+   "B4_subject_position": 0.5,
+   "B5_hierarchy_top": 1.0,
+   "B6_key": 0.5,
+   "B6_dominant_colour": 1.0,
+   "B7_comparison_correct": 4,
+   "B8_brand_verdict": 1.0,
+   "B8_rule_accuracy": 0.714,
+   "B9_traps_ok": [
+    false
+   ],
+   "B10_uncertainty": 1.0,
+   "answerable_questions_ok": 0.0,
+   "false_conflicts_on_non_trap": 0,
+   "B12_grounding": 1.0
+  },
+  "auto_pass": {
+   "B1": true,
+   "B2": true,
+   "B3": true,
+   "B4": false,
+   "B5": true,
+   "B6": false,
+   "B7": true,
+   "B8": false,
+   "B9": false,
+   "B10": false,
+   "B12": true
+  }
+ },
+ "screening_gate": {
+  "all_valid": true,
+  "none_truncated": true,
+  "max_call_s_le_120": true,
+  "no_stop_rule": true
+ },
+ "B13_latency": {
+  "suite_a_frame_median_s": 7.86,
+  "suite_b_median_s": 26.44,
+  "suite_b_max_s": 26.98,
+  "pass": true
+ }
+}

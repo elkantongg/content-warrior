@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiment 007 evidence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an evidence file for an independent reviewer, clinical and complete
+   IDEA a lab test report: finding, the instrument trace that decided it, then the raw record
+   PICTURE swap growth after model load, per call, for every candidate job, against the 1,024 MB stop line
+   COLOUR deep sea ground in both themes, white ink and stop line, sky for data, signal pink for attempt 2 and misses
+   TYPE Hanken Grotesk 300 large titles + Hanken Grotesk text
+   LAYOUT finding and figures across the top, trace full width below; sections stack on phones */
+:root{color-scheme:dark;--bg:#0a2540;--ink:#ffffff;--mute:#b9cde0;--sky:#8fd3ff;--pink:#ff5c8a;--line:#244467;--panel:#0f2f50}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:600;font-size:24px;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:18px;color:var(--ink)}
+.sub{color:var(--mute);font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin:22px 0 8px}
+.kpi div{border-top:2px solid var(--sky);padding-top:8px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:600;white-space:nowrap}
+.kpi span{color:var(--mute);font-size:14px}
+.fig{position:relative;min-height:340px;margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px "Hanken Grotesk",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.links{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--line);font-size:15px}
+.links a{color:var(--sky);flex:none;text-decoration:none}
+.links a:hover,.links a:focus-visible{text-decoration:underline}
+section+section{border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:1px solid var(--sky);padding:6px 8px;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.ok{color:var(--sky);white-space:nowrap}
+td.no{color:var(--pink);font-weight:600;white-space:nowrap}
+.case{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;margin:18px 0 28px}
+.case img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.gal img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--panel);border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin-bottom:6px}
+code{overflow-wrap:anywhere;font-size:14px;color:var(--sky)}
+details summary{cursor:pointer;color:var(--sky);min-height:44px;display:flex;align-items:center}
+@media(max-width:760px){.case,.two{grid-template-columns:minmax(0,1fr)}.case figure{max-width:320px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style></head><body>
+<header class="band"><div class="wrap">
+<h1>Experiment 007 stopped on memory before model quality could be judged</h1>
+<p class="lead">The non-thinking local vision model (<code>qwen3-vl:4b-instruct</code>) answered every call validly and about four times faster than in 006. But on this 16 GB Mac it could not run alongside ordinary apps without breaching the pre-registered swap limit, including right after a restart. Suites A and B are incomplete, so the result is a fail, caused by hardware and operating conditions. Model capability is undetermined.</p>
+<p class="sub">Synthetic inputs, fictional brand "Mossline". Criteria fixed before any candidate run and not changed. Reviewer of free text: the development agent, not independent. 5 December 2026.</p>
+<div class="kpi">__KPI__</div>
+<div class="fig" id="trace" role="img" aria-label="Swap growth after model load per call for three jobs, against the 1,024 MB stop line"></div>
+<div class="legend" id="legend"></div>
+</div></header>
+<nav class="links"><a href="#jobs">Jobs and resources</a><a href="#suite-a">Suite A</a><a href="#suite-b">Suite B screening</a><a href="#fixtures">All fixtures</a><a href="#diagnosis">Diagnosis</a><a href="#files">Files</a></nav>
+
+<section class="band" id="jobs"><div class="wrap">
+<h2>Two of four candidate jobs hit the swap stop rule</h2>
+<p>Each job loads the model once, runs its calls in sequence, and unloads in a <code>finally</code> block, with the unload checked through <code>/api/ps</code>. Wired memory returned to about 2 GB after every unload. Swap does not shrink on unload: the pages pushed out belong to other apps and stay in swap until those apps touch them.</p>
+<div class="scroll"><table><thead><tr><th>Job</th><th>Outcome</th><th>Calls</th><th>Load pushed to swap (MB)</th><th>Swap growth after load (MB, limit 1,024)</th><th>Lowest free memory</th><th>Unload</th></tr></thead><tbody>__JOBS__</tbody></table></div>
+<p class="sub">Before the restart, swap started at 9.4–10.7 GB. After the restart it started at 293 MB, but 14 minutes after boot the machine already had 58 MB of free pages and 5.7 GB held by the compressor, because apps relaunch at login. No thermal or performance warning appeared in any sample (<code>pmset -g therm</code>).</p>
+</div></section>
+
+<section class="band" id="suite-a"><div class="wrap">
+<h2>Suite A: factually right on what ran, but incomplete</h2>
+<p>__SASUM__ Category accuracy over the planned 24 could end anywhere from 0.50 to 0.875 against the 0.80 threshold, so V1–V8 cannot be decided. All three misses fall on the documented overlap in the 006 taxonomy.</p>
+<div class="scroll"><table><thead><tr><th>Frame</th><th>Truth</th><th>Model</th><th></th><th>Model description</th></tr></thead><tbody>__SA__</tbody></table></div>
+</div></section>
+
+<section class="band" id="suite-b"><div class="wrap">
+<h2>Suite B screening: strong on facts, weak on hedging and grounding</h2>
+<p>Only the screening images ran (F01, F08 and the three-shot comparison). These are reported, not scored against B1–B15. Responses at temperature 0 were byte-identical across both attempts.</p>
+__CASES__
+<h2>Three-shot comparison: 4 of 4</h2>
+<div class="scroll"><table><thead><tr><th>Question</th><th>Truth</th><th>Model</th><th>Score</th></tr></thead><tbody>__CMP__</tbody></table></div>
+<div class="two">
+<div><h2>Factual visual understanding</h2><ul><li>Correct object identity and exact headline and wordmark text.</li><li>Noticed that F08's city is a framed illustration.</li><li>Flagged the false "sunset beach" metadata against the image.</li><li>No hallucinated content in 18 outputs.</li><li>Missed the light key on a bright cream frame. One position miss sits on a third-line fixture flaw.</li></ul></div>
+<div><h2>Subjective creative judgement</h2><ul><li>Atmosphere claims reuse the brief's words, so they can't be told apart from echo.</li><li>Answered "unknown" to "Is this a sunset beach?" right after explaining it is a night city.</li><li>One observation per image; evidence fields filled with brief text rather than observation ids.</li><li>Recommendations: one specific and actionable, one "no changes needed".</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="fixtures"><div class="wrap">
+<h2>All fifteen fixtures, with ground truth in the repository</h2>
+<p>Rendered from HTML by headless Chrome. Objects are emoji glyphs, for internal evaluation only. Ground truth was written in the same generator as the layout, before any run.</p>
+<div class="gal">__GAL__</div>
+</div></section>
+
+<section class="band" id="diagnosis"><div class="wrap">
+<h2>Primary limit: 16 GB shared with ordinary apps</h2>
+<div class="scroll"><table><thead><tr><th>Cause</th><th>Assessment</th></tr></thead><tbody>
+<tr><td>Hardware and operating conditions</td><td><b>Primary.</b> A 3.72 GB (4k) or 5.71 GB (16k) resident model forces gigabytes of other apps' memory into swap, even after a restart.</td></tr>
+<tr><td>Configuration</td><td>Working. Removing the thinking template ended truncation and cut frame time from about 30 s to a median of 7.84 s. Model weights dominate memory, so a smaller context cannot recover much.</td></tr>
+<tr><td>Evaluation design</td><td><b>Open for review.</b> The swap-growth rule fired while free memory stayed at 18 % or above. It protects the founder's apps but was not calibrated against perceived slowdown. It was not changed after the fact. Fixture F01 puts its subject on a third line, and the atmosphere fixtures cannot separate perception from brief echo.</td></tr>
+<tr><td>Model capability</td><td><b>Not determined.</b> Encouraging on facts. Over-hedging, thin grounding and brief echo show in a small sample.</td></tr>
+</tbody></table></div>
+<h2>Alternatives, not implemented</h2>
+<ul><li>First agree a resource criterion based on acceptable impact on ordinary apps.</li><li>Smaller local model <code>qwen3-vl:2b-instruct</code> (1.93 GB download; needs approval).</li><li>More memory, or a separate inference machine (spend).</li><li>A capped paid API (spend and client-data terms). Not shown to be the only option.</li><li>Scheduled batch runs while heavy apps are closed. This conflicts with the founder's rule that a clean restart must not become a requirement.</li></ul>
+</div></section>
+
+<section class="band" id="files"><div class="wrap">
+<h2>Every claim traces to a file</h2>
+<ul><li><code>experiments/007-practical-creative-intelligence/README.md</code>: pre-registered criteria, results, diagnosis.</li>
+<li><code>out/screen-20261205-131538-attempt1-PASSED-gate/</code>, <code>out/full-20261205-131741-attempt1-STOPPED-swap/</code>, <code>out/screen-20261205-144045-attempt2-STOPPED-swap/</code>: raw responses, per-call timings, memory samples, console logs.</li>
+<li><code>out/manual-review-20261205.md</code>: the manual read of all free text.</li>
+<li><code>fixtures/</code>: images, <code>ground_truth.json</code>, <code>brand_brief.json</code>. <code>score.py</code> + <code>test_score.py</code>: scorer and self-test.</li>
+<li><code>out/*-DRYRUN-*</code> and <code>out/harness-check-20261205.json</code>: pipeline checks on the old thinking model. Not evidence.</li></ul>
+<p class="sub">This page was generated by <code>make_evidence.py</code> from those files.</p>
+</div></section>
+<script>
+{
+const S=__SERIES__;
+const col=["#8fd3ff","#4f8fbf","#ff5c8a"];
+const host=document.getElementById("trace");
+const leg=document.getElementById("legend");
+leg.innerHTML=S.map((s,i)=>`<span><i style="background:${col[i]}"></i>${s.name}: load pushed ${s.load} MB to swap, starting swap ${s.before.toLocaleString()} MB</span>`).join("")+`<span><i style="background:repeating-linear-gradient(90deg,#ffffff 0 6px,transparent 6px 10px)"></i>Stop line: 1,024 MB growth after load</span>`;
+const draw=()=>{
+const W=host.clientWidth,Hh=host.clientHeight,m={l:W<520?44:60,r:W<520?16:150,t:16,b:40};
+const n=Math.max(...S.map(s=>s.pts.length))-1;
+const ymax=2000,ymin=-300;
+const x=i=>m.l+(W-m.l-m.r)*i/n,y=v=>m.t+(Hh-m.t-m.b)*(ymax-v)/(ymax-ymin);
+let g="";
+for(const v of [0,500,1000,1500,2000]){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#244467"/><text x="${m.l-8}" y="${y(v)+5}" text-anchor="end">${v}</text>`;}
+for(let i=0;i<=n;i+=W<520?4:2){g+=`<text x="${x(i)}" y="${Hh-14}" text-anchor="middle">${i}</text>`;}
+g+=`<text x="${(m.l+W-m.r)/2}" y="${Hh}" text-anchor="middle" style="fill:#b9cde0">calls after load</text>`;
+g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(1024)}" y2="${y(1024)}" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 4"/>`;
+S.forEach((s,i)=>{const p=s.pts.map((v,j)=>`${x(j)},${y(v)}`).join(" ");
+g+=`<polyline points="${p}" fill="none" stroke="${col[i]}" stroke-width="3"/>`;
+const L=s.pts.length-1,v=s.pts[L];
+g+=`<circle cx="${x(L)}" cy="${y(v)}" r="5" fill="${s.stopped?"#0a2540":col[i]}" stroke="${col[i]}" stroke-width="2"/>`;
+if(W>=520)g+=`<text x="${x(L)+10}" y="${y(v)+5+(i===0?-12:0)}">${v>0?"+":""}${v} MB${s.stopped?" stopped":""}</text>`;});
+host.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}">${g}</svg>`;};
+const ro=new ResizeObserver(draw);ro.observe(host);
+}
+</script>
+</body></html>

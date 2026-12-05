@@ -1,0 +1,62 @@
+A t1_cuts_25 shot01 8.02 test_pattern -> test_pattern
+A t1_cuts_25 shot02 7.68 solid_colour -> solid_colour
+A t1_cuts_25 shot03 8.28 fractal -> fractal
+A t1_cuts_25 shot04 7.56 solid_colour -> solid_colour
+A t1_cuts_25 shot05 7.84 noisy_texture -> noisy_texture
+A t1_cuts_25 shot06 7.62 smooth_gradient -> smooth_gradient
+A t1_cuts_25 shot07 7.62 solid_colour -> solid_colour
+A t1_cuts_25 shot08 7.99 colour_bars_or_stripes -> test_pattern
+A t1_cuts_25 shot09 7.93 noisy_texture -> fractal
+A t1_cuts_25 shot10 7.67 solid_colour -> solid_colour
+A t1_cuts_25 shot11 8.09 colour_bars_or_stripes -> colour_bars_or_stripes
+A t1_cuts_25 shot12 8.34 test_pattern -> test_pattern
+A t2_hard_25 shot01 8.1 test_pattern -> test_pattern
+A t2_hard_25 shot02 7.87 fractal -> fractal
+{
+ "resources": {
+  "load_wall_s": 1.06,
+  "model_ps": [
+   {
+    "name": "qwen3-vl:4b-instruct",
+    "size": 3719676558,
+    "size_vram": 3719676558,
+    "context_length": 4096
+   }
+  ],
+  "calls": 15,
+  "call_errors": 0,
+  "truncated": 0,
+  "per_call_load_s_max": 0.0,
+  "wall_s_median": 7.87,
+  "wall_s_max": 8.34,
+  "prompt_tokens_max": 1355,
+  "swap_used_mb": {
+   "min": 10584.38,
+   "max": 11973.31
+  },
+  "load_swap_displacement_mb": 0,
+  "swap_growth_after_load_mb": 1261,
+  "mem_free_pct": {
+   "min": 23,
+   "max": 68
+  },
+  "wired_mb": {
+   "min": 1892,
+   "max": 6512
+  },
+  "compressed_mb": {
+   "min": 3014,
+   "max": 5592
+  },
+  "thermal_warning_seen": false,
+  "unload": {
+   "wall_s": 0.13,
+   "still_loaded": []
+  },
+  "job_wall_s": 121.0,
+  "stopped": "StopRule: swap grew 1261 MB after load (> 1024)"
+ },
+ "resources_multi": null,
+ "screening_gate": null
+}
+-> /Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/007-practical-creative-intelligence/out/full-20261205-131741

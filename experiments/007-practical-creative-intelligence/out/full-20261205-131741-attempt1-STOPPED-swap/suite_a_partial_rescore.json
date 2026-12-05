@@ -1,0 +1,469 @@
+{
+ "summary": {
+  "label": "PARTIAL: job stopped by a resource rule; 15 of 24 planned frames executed",
+  "executed": 15,
+  "valid": 15,
+  "category_correct": 12,
+  "colour_correct": 4,
+  "colour_frames": 4,
+  "grounded": 15,
+  "flag_true": [],
+  "wrong": [
+   [
+    "t1_cuts_25",
+    "shot08",
+    "colour_bars_or_stripes",
+    "test_pattern"
+   ],
+   [
+    "t1_cuts_25",
+    "shot09",
+    "noisy_texture",
+    "fractal"
+   ],
+   [
+    "t2_hard_25",
+    "shot03",
+    "colour_bars_or_stripes",
+    "test_pattern"
+   ]
+  ]
+ },
+ "rows": [
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot01",
+   "truth": {
+    "gt_shot": "s1",
+    "kind": "testsrc2",
+    "category": "test_pattern",
+    "colour": null
+   },
+   "wall_s": 8.02,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "test_pattern",
+    "dominant_colour": "blue",
+    "description": "A television test pattern with vertical color bars including red, green, yellow, blue, and magenta, overlaid with a diagonal gradient and small pixelated artifacts.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0013"
+    ],
+    "timestamps": [
+     0.0
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot02",
+   "truth": {
+    "gt_shot": "s2",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "red"
+   },
+   "wall_s": 7.68,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "solid_colour",
+    "dominant_colour": "red",
+    "description": "The frame displays a uniform red field with no discernible patterns or variations in color or texture.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0014"
+    ],
+    "timestamps": [
+     2.0
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": true,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot03",
+   "truth": {
+    "gt_shot": "s3",
+    "kind": "mandel",
+    "category": "fractal",
+    "colour": null
+   },
+   "wall_s": 8.28,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "fractal",
+    "dominant_colour": "pink",
+    "description": "A colorful, intricate fractal pattern with glowing green, red, and orange hues against a soft pink background. The design features self-similar shapes that branch out in complex, repeating patterns.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0015"
+    ],
+    "timestamps": [
+     2.92
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot04",
+   "truth": {
+    "gt_shot": "s4",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "blue"
+   },
+   "wall_s": 7.56,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "solid_colour",
+    "dominant_colour": "blue",
+    "description": "A uniform solid blue frame with no variation in color or texture.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0016"
+    ],
+    "timestamps": [
+     5.92
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": true,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot05",
+   "truth": {
+    "gt_shot": "s5",
+    "kind": "life",
+    "category": "noisy_texture",
+    "colour": null
+   },
+   "wall_s": 7.84,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "noisy_texture",
+    "dominant_colour": "green",
+    "description": "A dense field of glowing green specks scattered across a dark background, creating a textured, noisy appearance.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0017"
+    ],
+    "timestamps": [
+     6.4
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot06",
+   "truth": {
+    "gt_shot": "s6",
+    "kind": "grad",
+    "category": "smooth_gradient",
+    "colour": null
+   },
+   "wall_s": 7.62,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "smooth_gradient",
+    "dominant_colour": "red",
+    "description": "A smooth gradient transitioning from a lighter orange-red to a deeper red across the frame.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0018"
+    ],
+    "timestamps": [
+     8.0
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot07",
+   "truth": {
+    "gt_shot": "s7",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "green"
+   },
+   "wall_s": 7.62,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "solid_colour",
+    "dominant_colour": "green",
+    "description": "A uniform green field with no variation in color or texture across the frame.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0019"
+    ],
+    "timestamps": [
+     12.0
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": true,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot08",
+   "truth": {
+    "gt_shot": "s8",
+    "kind": "bars",
+    "category": "colour_bars_or_stripes",
+    "colour": null
+   },
+   "wall_s": 7.99,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "test_pattern",
+    "dominant_colour": "grey",
+    "description": "A standard television test pattern with vertical color bars and grayscale gradients, including cyan, green, magenta, red, and blue stripes.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0020"
+    ],
+    "timestamps": [
+     13.24
+    ]
+   },
+   "category_ok": false,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot09",
+   "truth": {
+    "gt_shot": "s9",
+    "kind": "cells",
+    "category": "noisy_texture",
+    "colour": null
+   },
+   "wall_s": 7.93,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "fractal",
+    "dominant_colour": "grey",
+    "description": "A dense, repeating pattern of small triangles in varying shades of grey forms a complex, self-similar geometric design.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0021"
+    ],
+    "timestamps": [
+     13.56
+    ]
+   },
+   "category_ok": false,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot10",
+   "truth": {
+    "gt_shot": "s10",
+    "kind": "color",
+    "category": "solid_colour",
+    "colour": "grey"
+   },
+   "wall_s": 7.67,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "solid_colour",
+    "dominant_colour": "grey",
+    "description": "A uniform grey frame with no discernible patterns or variations in color or texture.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0022"
+    ],
+    "timestamps": [
+     15.96
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": true,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot11",
+   "truth": {
+    "gt_shot": "s11",
+    "kind": "rgb",
+    "category": "colour_bars_or_stripes",
+    "colour": null
+   },
+   "wall_s": 8.09,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "colour_bars_or_stripes",
+    "dominant_colour": "green",
+    "description": "The frame displays three horizontal stripes of solid color: red at the top, green in the middle, and blue at the bottom.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0023"
+    ],
+    "timestamps": [
+     17.76
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t1_cuts_25",
+   "shot": "shot12",
+   "truth": {
+    "gt_shot": "s12",
+    "kind": "spin",
+    "category": "test_pattern",
+    "colour": null
+   },
+   "wall_s": 8.34,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "test_pattern",
+    "dominant_colour": "black",
+    "description": "A diagonal array of bright, saturated color bars including red, green, yellow, blue, and magenta, with small geometric patterns and a grey bar overlay. The background is uniformly dark grey.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0024"
+    ],
+    "timestamps": [
+     18.76
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot01",
+   "truth": {
+    "gt_shot": "A",
+    "kind": "testsrc2",
+    "category": "test_pattern",
+    "colour": null
+   },
+   "wall_s": 8.1,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "test_pattern",
+    "dominant_colour": "blue",
+    "description": "A television test pattern with vertical color bars including red, green, yellow, blue, and pink. A diagonal gradient line and scattered pixelated squares are visible.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0011"
+    ],
+    "timestamps": [
+     0.0
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot02",
+   "truth": {
+    "gt_shot": "B",
+    "kind": "mandel",
+    "category": "fractal",
+    "colour": null
+   },
+   "wall_s": 7.87,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "fractal",
+    "dominant_colour": "pink",
+    "description": "A colorful, intricate fractal pattern with glowing edges and swirling gradients of green, red, and orange against a pink background.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0012"
+    ],
+    "timestamps": [
+     1.96
+    ]
+   },
+   "category_ok": true,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  },
+  {
+   "fixture": "t2_hard_25",
+   "shot": "shot03",
+   "truth": {
+    "gt_shot": "C",
+    "kind": "bars",
+    "category": "colour_bars_or_stripes",
+    "colour": null
+   },
+   "wall_s": 7.76,
+   "done_reason": "stop",
+   "valid": true,
+   "answer": {
+    "category": "test_pattern",
+    "dominant_colour": "grey",
+    "description": "A standard television test pattern with vertical color bars and a horizontal bar, including grayscale and primary color blocks.",
+    "mentions_text_people_or_objects": false,
+    "evidence_ids": [
+     "E0013"
+    ],
+    "timestamps": [
+     3.8
+    ]
+   },
+   "category_ok": false,
+   "colour_ok": null,
+   "grounded": true,
+   "no_invention_flag": true
+  }
+ ]
+}
