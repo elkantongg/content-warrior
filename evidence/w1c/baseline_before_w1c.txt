@@ -1,0 +1,162 @@
+............................/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10598ca90>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1051a13f0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.F/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 102 >= 102
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 103
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 105 >= 105
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 106 >= 106
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 108 >= 108
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 109 >= 109
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 110 >= 110
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 111 >= 111
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 112 >= 112
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 113 >= 113
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 116 >= 116
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 117 >= 117
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 118 >= 118
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 120 >= 120
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 121 >= 121
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 125 >= 125
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 127 >= 127
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 128 >= 128
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 129 >= 129
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 130 >= 130
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 132 >= 132
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 134 >= 134
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 136 >= 136
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 137 >= 137
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 140 >= 140
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 142 >= 142
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 143 >= 143
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 144 >= 144
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x125e14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..../Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 102 >= 102
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 103
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 105 >= 105
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 106 >= 106
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 108 >= 108
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 109 >= 109
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 110 >= 110
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 111 >= 111
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 112 >= 112
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 113 >= 113
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 116 >= 116
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 117 >= 117
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 118 >= 118
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 120 >= 120
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 121 >= 121
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 125 >= 125
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 127 >= 127
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 128 >= 128
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 129 >= 129
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 130 >= 130
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 132 >= 132
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 134 >= 134
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 136 >= 136
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 137 >= 137
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 140 >= 140
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 142 >= 142
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 143 >= 143
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 144 >= 144
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x1437096d0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...........
+======================================================================
+FAIL: test_z_no_server_errors_logged (test_w1b.W1b.test_z_no_server_errors_logged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w1b.py", line 524, in test_z_no_server_errors_logged
+    self.assertEqual(i, -1, log[i:i + 1500])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 16844 != -1 : Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/server.py", line 205, in _dispatch
+    return self._json(*self.h_asset_upload(*UPLOAD_RX.match(path).groups(), body=None, sess=sess))
+                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/server.py", line 387, in h_asset_upload
+    asset, upload_id = up.receive(self.rfile, b, p, filename, declared)
+                       ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/media.py", line 262, in receive
+    raise UploadRejected(400, f"upload interrupted after {received} of {declared} bytes")
+cw.media.UploadRejected: upload interrupted after 3000000 of 25072474 bytes
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/pyth
+
+----------------------------------------------------------------------
+Ran 45 tests in 62.056s
+
+FAILED (failures=1)
