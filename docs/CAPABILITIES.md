@@ -221,7 +221,32 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Evidence (W1c):** `docs/W1C_ACCEPTANCE.md`; tests and failed attempts in `evidence/w1c/`;
   14 screenshots; `resources.json` (server 34.7 MB idle RSS, 0.3 % idle CPU, consultation API
   6.6 ms median, page JS heap 2.4 MB). Synthetic fixtures and fictional brands only.
-- **Not built:** deliverable planning (W1d), conversation (AI blocked on C2).
+- **W1c preview limitation (W1d F3):** consultation previews are browser stills. They do not show
+  how Resolve or an exported video would render the same fonts, colour management or layout, and
+  render compatibility is not checked. No rendering engine exists in CW.
+- **W1d (session 10): production planning, builder-validated, not independently reviewed.**
+  - Per project, one versioned plan: deliverable selection (7 types; editable video project and
+    final export are *planned outputs*, never produced) and one linked document with treatment,
+    script, storyboard, shot list and schedule (shared scene/shot/task ids).
+  - The plan pins brand version, brief version and approved direction. Source changes flag the plan
+    "potentially outdated" (computed on read; never modified); approving an outdated draft needs an
+    explicit re-pin.
+  - Copied treatment text carries `{source, version}` and must equal the source (server-checked).
+  - Draft → approved (DB-locked) → superseded, with immutable history, optimistic concurrency,
+    earlier versions reopenable, pointer drag plus accessible Move up/down reordering, exact
+    centisecond duration totals, a schedule date-order rule, founder storyboard image upload
+    (PNG/JPEG ≤ 5 MiB, structure-checked, quota-counted), HTML (printable, no script, images
+    embedded) and JSON export.
+  - Evidence links must fit their use (F1). Nothing is generated; item origin is `founder` only.
+  - Future runtime contract: `docs/RUNTIME_CONTRACT.md` (not implemented).
+- **Evidence (W1d):** `docs/W1D_ACCEPTANCE.md`; `evidence/w1d/` (test runs, failed attempts,
+  13 screenshots, `resources.json`, an export sample). Fictional brands and synthetic media only.
+- **Limits (W1d):**
+  - The plan request body is capped at the existing 64 KiB, which bounds plan size in practice.
+  - No image delete; no PDF file (printing only).
+  - Date controls are set by script in the click-through test.
+- **Not built:** conversation (AI blocked on C2), rendering/production of planned outputs, Resolve
+  integration for plans.
   No asset delete, no brand delete or archive. Single founder and local only; brand isolation is
   not multi-user client permissions. Real-advert accuracy is untested.
 

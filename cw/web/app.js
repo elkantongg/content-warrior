@@ -56,7 +56,7 @@ async function brands(force) {
 
 // ---------- Navigation (rendered from the server's capability list) ----------
 const ROUTE_OF = { partner: "#/partner", brands: "#/brands", projects: "#/projects",
-  references: "#/references", consultation: "#/consult", deliverables: "#/deliverables" };
+  references: "#/references", consultation: "#/consult", deliverables: "#/plan" };
 const STATUS_TEXT = { available: "Available", partial: "Briefs only · AI unavailable", unavailable: "Not yet available" };
 function renderNav(activeKey) {
   const nav = document.getElementById("nav");
@@ -91,7 +91,8 @@ const routes = [
   [/^#\/brand\/(br_[0-9a-f]{16})\/project\/(pr_[0-9a-f]{16})\/asset\/(as_[0-9a-f]{16})$/, "references", m => assetPage(m[1], m[2], m[3])],
   [/^#\/consult(?:\?(.*))?$/, "consultation", m => consultPage(m)],
   [/^#\/storage$/, "storage", () => storagePage()],
-  [/^#\/(deliverables)$/, null, m => unavailablePage(m[1])],
+  [/^#\/plan(?:\?(.*))?$/, "deliverables", m => planPage(m)],
+  [/^#\/(deliverables)$/, "deliverables", () => { location.hash = "#/plan"; }],
 ];
 async function route() {
   const hash = location.hash || "#/partner";
@@ -159,7 +160,7 @@ async function partnerPage(m) {
   const refs = projectId ? await referencesPanel(brandId, projectId) : null;
   const dir = projectId ? await directionPanel(brandId, projectId) : null;  // W1c: brief -> references -> consultation -> direction
   render(head, notice, selectors, dir ? dir.strip : null, h("div", { class: "grid-2" }, h("div", {}, left, composer),
-    h("div", {}, dir ? dir.panel : null, refs, brandContext(brand, projects.find(p => p.id === projectId)))));
+    h("div", {}, dir ? dir.panel : null, dir ? planSummary(brandId, projectId, dir.planning) : null, refs, brandContext(brand, projects.find(p => p.id === projectId)))));
 }
 
 const BRIEF_FIELDS = [

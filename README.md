@@ -2,7 +2,8 @@
 
 A local workspace for a solo founder's creative agency. W1a covers brand knowledge, projects and
 versioned briefs; W1b adds reference video upload and deterministic reference measurement; W1c adds
-the interactive creative consultation (persistent, versioned creative directions with live previews). Project rules are in `CLAUDE.md` and status is in `docs/PROGRESS.md`.
+the interactive creative consultation (persistent, versioned creative directions with live previews); W1d adds
+production planning (deliverables plus a versioned treatment, script, storyboard, shot list and schedule). Project rules are in `CLAUDE.md` and status is in `docs/PROGRESS.md`.
 
 ## Run
 Requirements: macOS with the installed Python 3.13 and FFmpeg/ffprobe 8.1 (`/opt/homebrew/bin`).
@@ -32,6 +33,8 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
 - **Upgrading:** the first W1c start migrates the database from schema v2 to v3 (adds creative
   directions, their history and shot annotations). Existing analysis outputs are measured once
   for the storage quota.
+- **Upgrading to W1d:** the first W1d start migrates schema v3 to v4 (adds production plans, their
+  history and storyboard images). Nothing existing is changed.
 - **Data:** `~/Movies/CW-WORKSPACE/` holds `cw.sqlite3` (mode 600), `media/` (uploaded originals,
   read-only), `analysis/` (frames and analysis JSON) and `partial/` (in-progress work, cleared at
   start). Folders are mode 700. Back it up by copying the folder while the app is stopped.
@@ -51,6 +54,17 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
   still preview and your measured references. Annotate reference shots. Save, approve (an approved
   direction is locked; changes need a new draft that supersedes it) and, as a separate confirmed
   action, promote chosen items into the brand record. Nothing here is AI-generated.
+- **Production planning:** after a direction is approved, open *Production planning* (sidebar, the
+  flow strip's step 5, or *Plan production* on the creative partner page) → *Start production plan*.
+  Tick the deliverables the project needs, then write the treatment (fields matching a brief, brand
+  or direction value are copied and labelled with source and version), script scenes, storyboard
+  cards (reference frame, uploaded PNG/JPEG or labelled empty placeholder), shot list and schedule.
+  Reorder by dragging the ⠿ handle or with Move up / Move down. *Save draft*, *Approve plan* (locked),
+  *Create revision*, and pick earlier versions from the version list. If the brand, brief or
+  approved direction changes, the plan is flagged "potentially outdated" and is never changed; a
+  draft must be re-pinned before approval. *Export (HTML, printable)* opens an offline document
+  (use the browser's Print to save a PDF); *Export JSON* downloads the saved plan. Editable video
+  project and final export are planned outputs only: nothing is produced.
 
 ## Test
 ```bash
@@ -58,7 +72,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 About 3–4 minutes: W1a (15), analysis vs exp 005 ground truth (10), W1b server (15), W1b
-click-through (5), W1c server (11) and W1c click-through (5, headless Chrome). The exp 005 fixtures must exist in
+click-through (5), W1c server (11), W1c click-through (5), W1d server (7) and W1d click-through (1, the whole
+planning workflow; headless Chrome). The exp 005 fixtures must exist in
 `experiments/005-reference-intelligence/media/` (regenerate with its `make_fixtures.py`).
 
 ```bash
@@ -73,13 +88,18 @@ python3 tests/capture_w1b_evidence.py
 python3 tests/capture_w1c_evidence.py
 ```
 
-These re-capture the screenshots and resource measurements in `evidence/w1a/`, `evidence/w1b/` and `evidence/w1c/`,
+```bash
+CW_CAPTURE=1 python3 -m unittest tests.test_w1d_browser
+```
+
+These re-capture the screenshots and resource measurements in `evidence/w1a/` … `evidence/w1d/`,
 using fictional brands and synthetic media in a temporary folder.
 
 ## Layout
 `cw/` holds the app: `store.py` (SQLite, isolation, triggers), `validation.py` (schemas),
 `server.py` (HTTP, sessions, CSRF, media routes), `media.py` (streaming upload, validation, job
-runner, storage accounting), `consultation.py` (creative directions, annotations, promotion), `analysis.py` (deterministic measurement, promoted from exp 005), `web/` (HTML/CSS/JS, no
+runner, storage accounting), `consultation.py` (creative directions, annotations, promotion), `planning.py` and
+`planning_export.py` (production plans, source pinning, HTML/JSON export), `analysis.py` (deterministic measurement, promoted from exp 005), `web/` (HTML/CSS/JS, no
 build step). `tests/cdp.py` is a stdlib Chrome DevTools driver for the click-through tests. `tests/` holds the
 acceptance tests and the evidence capture. `experiments/` holds the earlier feasibility work;
 only exp 005's analysis has been promoted into the app.

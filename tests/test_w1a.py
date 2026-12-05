@@ -402,10 +402,10 @@ class Workflow(unittest.TestCase):
         _, caps = self.call("GET", "/api/capabilities")
         caps = caps["capabilities"]
         self.assertEqual([c["label"] for c in caps], ["Creative partner", "Brand knowledge", "Projects", "References",
-                                                      "Creative consultation", "Deliverables"])
+                                                      "Creative consultation", "Production planning"])  # W1d
         status = {c["key"]: c["status"] for c in caps}
         self.assertEqual(status, {"partner": "partial", "brands": "available", "projects": "available",
-                                  "references": "available", "consultation": "available", "deliverables": "unavailable"})  # W1c
+                                  "references": "available", "consultation": "available", "deliverables": "available"})  # W1d
         for c in caps:
             s, _ = self.call("GET", c["api"])
             self.assertEqual(s, 404 if c["status"] == "unavailable" else 200, c)
@@ -433,7 +433,7 @@ class Workflow(unittest.TestCase):
                 hits = [m.group(0) for line in f.read_text().splitlines() for m in forbidden.finditer(line)
                         if not (m.group(0) == "setTimeout" and preview_ok.search(line))]
                 self.assertEqual(hits, [], f"{f.name}: {hits}")
-        for name in ("app.js", "consult.js"):
+        for name in ("app.js", "consult.js", "plan.js"):  # W1d: plan.js added
             js = (REPO / "cw/web" / name).read_text()
             self.assertNotIn("innerHTML", js)
             self.assertNotIn("insertAdjacentHTML", js)
@@ -467,7 +467,7 @@ class Workflow(unittest.TestCase):
         self.assertIn('data-testid="ai-unavailable"', partner_dom)
         self.assertRegex(partner_dom, r'<textarea id="partner-message"[^>]*disabled')
         for key, st in (("partner", "partial"), ("brands", "available"), ("projects", "available"),
-                        ("references", "available"), ("consultation", "available"), ("deliverables", "unavailable")):  # W1c
+                        ("references", "available"), ("consultation", "available"), ("deliverables", "available")):  # W1d
             self.assertRegex(partner_dom, rf'data-cap="{key}" data-status="{st}"')
         # W1b: References is built; the page shows the upload zone and the honest measurement notice.
         self.assertIn('data-testid="dropzone"', refs_dom)

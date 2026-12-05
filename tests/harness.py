@@ -38,6 +38,19 @@ class Server:
             raise RuntimeError("server did not start: " + "".join(self.lines) + self.proc.stderr.read())
         self.port = urlsplit(self.url).port
         self.origin = f"http://127.0.0.1:{self.port}"
+        # W1d: drain the server's output continuously. Undrained, the 64 KB pipe filled after ~530
+        # logged requests and the server blocked on its own log write (found by the W1d F2 fuzz test).
+        import threading
+        self._out = {"stdout": [], "stderr": []}
+        self._drains = [threading.Thread(target=self._drain, args=(f, self._out[k]), daemon=True)
+                        for k, f in (("stdout", self.proc.stdout), ("stderr", self.proc.stderr))]
+        for t in self._drains:
+            t.start()
+
+    @staticmethod
+    def _drain(f, sink):
+        for line in iter(f.readline, ""):
+            sink.append(line)
 
     @property
     def pid(self):
@@ -52,9 +65,12 @@ class Server:
             self.proc.kill()
             self.proc.wait()
             code = None
+        for t in self._drains:
+            t.join(timeout=5)
+        self.tail = getattr(self, "tail", "") + "".join(self._out["stdout"]) + "".join(self._out["stderr"])
+        self._out = {"stdout": [], "stderr": []}
         for f in (self.proc.stdout, self.proc.stderr):
             if f and not f.closed:
-                self.tail = getattr(self, "tail", "") + f.read()
                 f.close()
         return code
 

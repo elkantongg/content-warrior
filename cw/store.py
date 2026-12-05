@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -348,6 +348,89 @@ CREATE TRIGGER annotations_no_delete BEFORE DELETE ON annotations
   BEGIN SELECT RAISE(ABORT, 'annotations cannot be deleted'); END;
 """
 
+
+# v4 (W1d): production plans. One document per plan version (treatment, script, storyboard, shot
+# list, schedule as linked sections), pinned source versions, draft -> approved -> superseded with an
+# append-only history; storyboard images uploaded by the founder. Plans never touch brands, briefs
+# or directions.
+MIGRATION_V4 = """
+CREATE TABLE plans (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'pl_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  number INTEGER NOT NULL CHECK (number >= 1),
+  status TEXT NOT NULL CHECK (status IN ('draft', 'approved', 'superseded', 'discarded')),
+  revision INTEGER NOT NULL DEFAULT 1,
+  deliverables TEXT NOT NULL,
+  content TEXT NOT NULL,
+  sources TEXT NOT NULL,
+  supersedes TEXT,
+  superseded_by TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  approved_at TEXT,
+  UNIQUE (id, brand_id, project_id),
+  UNIQUE (project_id, number),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id),
+  FOREIGN KEY (supersedes, brand_id, project_id) REFERENCES plans(id, brand_id, project_id)
+);
+CREATE UNIQUE INDEX plans_one_draft ON plans(project_id) WHERE status = 'draft';
+CREATE UNIQUE INDEX plans_one_approved ON plans(project_id) WHERE status = 'approved';
+CREATE TRIGGER plans_scope_immutable BEFORE UPDATE OF brand_id, project_id, number ON plans
+  BEGIN SELECT RAISE(ABORT, 'plan scope is immutable'); END;
+CREATE TRIGGER plans_approved_locked BEFORE UPDATE ON plans
+  WHEN OLD.status = 'approved' AND NOT (
+    NEW.status = 'superseded' AND NEW.superseded_by IS NOT NULL
+    AND NEW.content IS OLD.content AND NEW.deliverables IS OLD.deliverables AND NEW.sources IS OLD.sources
+    AND NEW.revision IS OLD.revision AND NEW.approved_at IS OLD.approved_at AND NEW.supersedes IS OLD.supersedes)
+  BEGIN SELECT RAISE(ABORT, 'approved plans are locked'); END;
+CREATE TRIGGER plans_closed_locked BEFORE UPDATE ON plans
+  WHEN OLD.status IN ('superseded', 'discarded')
+  BEGIN SELECT RAISE(ABORT, 'closed plans are locked'); END;
+CREATE TRIGGER plans_no_delete BEFORE DELETE ON plans
+  BEGIN SELECT RAISE(ABORT, 'plans cannot be deleted'); END;
+
+CREATE TABLE plan_revisions (
+  id INTEGER PRIMARY KEY,
+  plan_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('created', 'saved', 'repinned', 'approved', 'superseded', 'discarded')),
+  status TEXT NOT NULL,
+  deliverables TEXT NOT NULL,
+  content TEXT NOT NULL,
+  sources TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (plan_id, brand_id, project_id) REFERENCES plans(id, brand_id, project_id)
+);
+CREATE INDEX plan_revisions_plan ON plan_revisions(plan_id);
+CREATE TRIGGER plan_revisions_immutable BEFORE UPDATE ON plan_revisions
+  BEGIN SELECT RAISE(ABORT, 'plan history is immutable'); END;
+CREATE TRIGGER plan_revisions_no_delete BEFORE DELETE ON plan_revisions
+  BEGIN SELECT RAISE(ABORT, 'plan history cannot be deleted'); END;
+
+CREATE TABLE board_images (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'im_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  bytes INTEGER NOT NULL CHECK (bytes > 0),
+  width INTEGER NOT NULL,
+  height INTEGER NOT NULL,
+  mime TEXT NOT NULL CHECK (mime IN ('image/png', 'image/jpeg')),
+  original_filename TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'founder' CHECK (source = 'founder'),
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE TRIGGER board_images_immutable BEFORE UPDATE ON board_images
+  BEGIN SELECT RAISE(ABORT, 'images are immutable'); END;
+CREATE TRIGGER board_images_no_delete BEFORE DELETE ON board_images
+  BEGIN SELECT RAISE(ABORT, 'images cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 
 
@@ -373,7 +456,8 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3, 1: MIGRATION_V2 + MIGRATION_V3, 2: MIGRATION_V3}
+            steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + MIGRATION_V4, 1: MIGRATION_V2 + MIGRATION_V3 + MIGRATION_V4,
+                     2: MIGRATION_V3 + MIGRATION_V4, 3: MIGRATION_V4}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:
@@ -802,7 +886,8 @@ class Store:
         with self._conn() as c:
             orig = c.execute("SELECT coalesce(sum(bytes), 0) FROM assets").fetchone()[0]
             ana = c.execute("SELECT coalesce(sum(bytes), 0) FROM job_storage").fetchone()[0]
-        return {"originals": orig, "analysis": ana, "total": orig + ana}
+            img = c.execute("SELECT coalesce(sum(bytes), 0) FROM board_images").fetchone()[0]  # W1d storyboard images
+        return {"originals": orig, "analysis": ana, "board_images": img, "total": orig + ana + img}
 
     def jobs_missing_storage(self):
         with self._conn() as c:

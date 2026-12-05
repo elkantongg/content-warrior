@@ -41,7 +41,7 @@ def _num(name, val, lo, hi, integer=False):
 
 
 def _enum(name, val, allowed):
-    if val not in allowed:
+    if not isinstance(val, str) or val not in allowed:
         raise v.ValidationError(f"{name} must be one of {list(allowed)}")
     return val
 
@@ -137,10 +137,12 @@ def choices(obj):
     tr = obj["transitions"]
     _keys("transitions", tr, ("preferred", "avoid", "duration_s"), ("preferred", "avoid", "duration_s"))
     for k, mx in (("preferred", 3), ("avoid", 6)):
-        if not isinstance(tr[k], list) or len(tr[k]) > mx or len(set(tr[k])) != len(tr[k]):
+        if not isinstance(tr[k], list) or len(tr[k]) > mx:
             raise v.ValidationError(f"transitions.{k} must be a list of at most {mx} distinct kinds")
-        for x in tr[k]:
+        for x in tr[k]:  # W1d F2: check each item's kind before hashing it (a nested list/object raised TypeError)
             _enum(f"transitions.{k}", x, TRANSITIONS)
+        if len(set(tr[k])) != len(tr[k]):
+            raise v.ValidationError(f"transitions.{k} must be a list of at most {mx} distinct kinds")
     if set(tr["preferred"]) & set(tr["avoid"]):
         raise v.ValidationError("a transition cannot be both preferred and avoided")
     tra = {"preferred": list(tr["preferred"]), "avoid": list(tr["avoid"]),
@@ -205,6 +207,25 @@ def promote_request(body):
         raise v.ValidationError(f"promotion needs explicit confirmation (confirm = '{CONFIRM_PHRASE}')")
     return (v.check_id(body["direction_id"], "cd"), _enum("item", body["item"], PROMOTE_ITEMS),
             v._int("brand_version", body["brand_version"], 1))
+
+
+FRAME_TYPES = ("frame_image",)
+
+
+def check_evidence_use(c, b, p, link, allowed_types, name):
+    """W1d F1: an evidence link must exist in this brand+project AND be the kind of evidence its use
+    needs (e.g. a still needs a frame_image whose image was actually extracted). Returns the row."""
+    r = c.execute("SELECT type, value FROM evidence WHERE job_id=? AND asset_id=? AND brand_id=? AND project_id=? AND ref=?",
+                  (link["job_id"], link["asset_id"], b, p, link["ref"])).fetchone()
+    if not r:
+        raise NotFound(f"evidence {link['ref']} in this project")
+    if r["type"] not in allowed_types:
+        raise v.ValidationError(f"{name} must cite {' or '.join(allowed_types)} evidence; {link['ref']} is {r['type']}")
+    if r["type"] == "frame_image":
+        val = json.loads(r["value"])
+        if "error" in val or not isinstance(val.get("jpg"), str):
+            raise v.ValidationError(f"{name}: frame {link['ref']} has no extracted image")
+    return r
 
 
 # ---------------------------------------------------------------- deterministic helpers
@@ -305,12 +326,19 @@ class Consultation:
                   (d["id"], d["brand_id"], d["project_id"], d["revision"], action, d["status"], json.dumps(d["choices"]),
                    d["note"], json.dumps(d["evidence_links"]), detail, now()))
 
-    def _check_links(self, c, b, p, links, colour):
+    def _check_links(self, c, b, p, links, colour, ch=None):
         for link in links:
             r = c.execute("SELECT type, value FROM evidence WHERE job_id=? AND asset_id=? AND brand_id=? AND project_id=? AND ref=?",
                           (link["job_id"], link["asset_id"], b, p, link["ref"])).fetchone()
             if not r:
                 raise NotFound(f"evidence {link['ref']} in this project")
+        if ch is not None:  # W1d F1: existence is not enough; each use needs a specific kind of evidence
+            uses = [("composition.frame", ch["composition"]["frame"], FRAME_TYPES),
+                    ("rhythm.reference", ch["rhythm"]["reference"], ("pacing",)),
+                    *((f"atmosphere.frames[{i}]", f, FRAME_TYPES) for i, f in enumerate(ch["atmosphere"]["frames"]))]
+            for name, link, allowed in uses:
+                if link:
+                    check_evidence_use(c, b, p, link, allowed, name)
         for role in COLOUR_ROLES:  # a reference colour must be exactly the measured colour it cites
             s = colour["sources"][role]
             if s["kind"] == "reference":
@@ -370,7 +398,7 @@ class Consultation:
             c.execute("BEGIN IMMEDIATE")
             try:
                 self._locked_draft(c, b, p, did, revision)
-                self._check_links(c, b, p, links, ch["colour"])
+                self._check_links(c, b, p, links, ch["colour"], ch)
                 c.execute("UPDATE directions SET choices=?, note=?, evidence_links=?, revision=revision+1, updated_at=?"
                           " WHERE id=? AND brand_id=? AND project_id=? AND status='draft' AND revision=?",
                           (json.dumps(ch), note, json.dumps(links), now(), did, b, p, revision))

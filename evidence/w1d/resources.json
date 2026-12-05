@@ -1,0 +1,31 @@
+{
+  "note": "Measured by tests/test_w1d_browser.py with CW_CAPTURE=1 on fictional data.",
+  "server_rss_mb_after_tour": 32.2,
+  "page_js_heap_mb_after_tour": 4.7,
+  "planning_api_ms": {
+    "n": 20,
+    "median": 6.8,
+    "max": 9.9
+  },
+  "export_html_bytes": 24366,
+  "export_json_bytes": 11208,
+  "plan_request_body_bytes": 4163,
+  "server_idle_cpu_percent_10s": 0.4,
+  "server_rss_mb_idle": 26.0,
+  "screenshots": [
+    "w1d_01_start.png",
+    "w1d_02_deliverables.png",
+    "w1d_03_treatment.png",
+    "w1d_04_script.png",
+    "w1d_05_storyboard.png",
+    "w1d_06_shot_list.png",
+    "w1d_07_schedule.png",
+    "w1d_08_references.png",
+    "w1d_09_approve_dialog.png",
+    "w1d_10_export_html.png",
+    "w1d_11_earlier_version.png",
+    "w1d_12_outdated.png",
+    "w1d_13_partner.png"
+  ],
+  "workflow_s": 13.5
+}

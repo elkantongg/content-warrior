@@ -1,0 +1,39 @@
+=== full run 1 (2026-12-05T19:09:21Z) ===
+[rawvideo @ 0x13ae14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x13ae14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x13ae14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x13ae14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+................................
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+...
+----------------------------------------------------------------------
+Ran 69 tests in 147.238s
+
+OK
+python3 -m unittest discover -s tests 2>&1  173.42s user 23.25s system 133% cpu 2:27.37 total
+=== full run 2 (2026-12-05T19:11:49Z) ===
+[rawvideo @ 0x127e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x127e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x127e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x127e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+................................
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+...
+----------------------------------------------------------------------
+Ran 69 tests in 147.970s
+
+OK
+python3 -m unittest discover -s tests 2>&1  173.64s user 23.07s system 132% cpu 2:28.07 total
+=== full run 3 (2026-12-05T19:14:17Z) ===
+[rawvideo @ 0x152e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x152e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x152e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x152e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+................................
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+...
+----------------------------------------------------------------------
+Ran 69 tests in 147.641s
+
+OK
+python3 -m unittest discover -s tests 2>&1  173.15s user 22.91s system 132% cpu 2:27.73 total

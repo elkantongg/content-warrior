@@ -1,8 +1,8 @@
 # Proposal — first functional brand-aware creative workspace (W1)
 
-**Status (session 9, 2026-12-06): W1a BUILT and accepted as a narrow foundation; W1b BUILT and
-conditionally accepted; W1c BUILT (builder-validated, awaiting independent review); W1d–W1e
-PROPOSED.** Reconciled with the reviewed
+**Status (session 10, 2026-12-06): W1a BUILT and accepted as a narrow foundation; W1b BUILT and
+conditionally accepted; W1c BUILT and conditionally accepted; W1d BUILT (builder-validated,
+awaiting independent review); W1e PROPOSED.** Reconciled with the reviewed
 roadmap: W1d is creative deliverable *planning*, not immediate Resolve or static-render
 integration, and every AI function stays conditional on an authorised runtime (C2). Where older
 text below says otherwise, §5 wins. Original status: the independent reviewer
@@ -143,10 +143,18 @@ Founder preferences, brand identity and project creative direction are kept as s
    automatically; persistent, versioned, approvable creative directions; founder annotations;
    explicit promotion into brand knowledge. Plus Part 1 reliability corrections (workspace lock,
    ingest vs full decode, playback notice, quota and storage view). Fixture-based only.
-4. **W1d** creative deliverable planning: which deliverables a project needs (formats, lengths,
-   aspect ratios, references they draw on), recorded as founder decisions. **No Resolve or
-   static-render integration in W1d**; execution through the bridge/C1 is a later increment with
-   its own approval, and the live run needs Resolve v2.1 installed.
+4. **W1d: BUILT (session 10; builder-validated; see `docs/W1D_ACCEPTANCE.md`).** Production
+   planning: deliverable selection (with aspect/length for video outputs, which stay *planned
+   outputs*) and one versioned planning document (treatment, script, storyboard, shot list,
+   schedule) linked to the approved direction and reference evidence. **Source-of-truth contract:**
+   - brand, briefs and directions stay authoritative and are never written by a plan;
+   - a plan pins their versions and is flagged "potentially outdated" when they change, never
+     rewritten;
+   - copied text carries its source and version;
+   - approved plans are locked, and revisions supersede them explicitly.
+
+   No Resolve or render integration. Execution through the bridge/C1 is a later increment with its
+   own approval. The future AI runtime may only add proposals (`docs/RUNTIME_CONTRACT.md`).
 5. **W1e** conversation shell, `NoRuntime`, adapter contract and grounding checker, tested only
    against a scripted fake runtime, labelled as a fake. **Conditional:** any real AI function
    (here or in W1c/W1d) waits for an authorised runtime decision (C2, PROGRESS blocker 1).

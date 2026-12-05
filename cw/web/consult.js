@@ -120,13 +120,13 @@ async function consultPage(m) {
       projects.length ? projects.map(x => h("option", { value: x.id, selected: x.id === p, text: x.name })) : h("option", { text: "No projects yet" }))));
   if (!p) return render(head, selectors, h("section", { class: "block" }, h("h2", { text: "No project for this brand yet" }),
     h("a", { class: "button", href: `#/brand/${b}/projects/new`, text: "Create a project" })));
-  const data = await api("GET", `/api/brands/${b}/projects/${p}/consultation`);
+  const [data, planning] = await Promise.all([api("GET", `/api/brands/${b}/projects/${p}/consultation`), api("GET", `/api/brands/${b}/projects/${p}/planning`)]);
   const C = new Consult(b, p, data);
-  render(head, selectors, flowStrip(b, p, data, "consult"), C.root);
+  render(head, selectors, flowStrip(b, p, data, "consult", planning.plans), C.root);
   C.mount();
 }
 
-function flowStrip(b, p, data, here) {
+function flowStrip(b, p, data, here, plans) {
   const draft = data.directions.find(d => d.status === "draft"), appr = data.directions.find(d => d.status === "approved");
   const measured = data.references.filter(r => r.job_id).length;
   const steps = [
@@ -135,7 +135,10 @@ function flowStrip(b, p, data, here) {
     ["consult", "Visual consultation", draft ? `Draft ${draft.number} · revision ${draft.revision}` : "No open draft", `#/consult?brand=${b}&project=${p}`],
     ["approved", "Approved direction", appr ? `Direction ${appr.number} · ${fmtDate(appr.approved_at)}` : "None approved yet", `#/consult?brand=${b}&project=${p}`],
   ];
-  return h("ol", { class: "flow", "data-testid": "flow" }, steps.map(([k, label, st, href], i) => h("li", { class: [k === here ? "here" : "", (k === "brief" && data.brief) || (k === "refs" && measured) || ((k === "approved" || k === "consult") && appr) ? "done" : ""].join(" ").trim() },
+  const pd = (plans || []).find(x => x.status === "draft"), pa = (plans || []).find(x => x.status === "approved");  // W1d
+  steps.push(["plan", "Production plan", pa ? `Plan ${pa.number} approved${pa.outdated.length ? " · potentially outdated" : ""}${pd ? ` · draft ${pd.number} open` : ""}`
+    : pd ? `Draft plan ${pd.number} · revision ${pd.revision}` : "No plan yet", `#/plan?brand=${b}&project=${p}`]);
+  return h("ol", { class: "flow", "data-testid": "flow" }, steps.map(([k, label, st, href], i) => h("li", { class: [k === here ? "here" : "", (k === "brief" && data.brief) || (k === "refs" && measured) || ((k === "approved" || k === "consult") && appr) || (k === "plan" && pa) ? "done" : ""].join(" ").trim() },
     h("a", { href, "data-step": k }, h("span", { class: "flow-n", text: String(i + 1) }), h("span", { class: "flow-label", text: label }), h("span", { class: "flow-state", text: st })))));
 }
 
@@ -771,7 +774,7 @@ class Stage {
     this.disclose = h("ul", { class: "stage-notes small", "data-testid": "preview-notes" });
     this.el = h("section", { class: "stage-wrap" }, h("div", { class: "section-head" }, h("p", { class: "kicker", text: "Live preview" }), prov("rule", "built from your choices")),
       this.frame, this.disclose,
-      h("p", { class: "hint", text: "A still preview of your choices. It is not a render and not a video transformation; no footage has been edited." }));
+      h("p", { class: "hint", text: "A still preview of your choices in this browser. It is not a render and not a video transformation; no footage has been edited. Fonts, colour management and layout may look different in Resolve or in an exported video: compatibility with a render is not checked.", "data-testid": "render-limit" }));
     this.frameKey = null;
   }
   async paint() {
@@ -805,13 +808,13 @@ class Stage {
 
 // ---------- creative partner: approved direction and evidence ----------
 async function directionPanel(b, p) {
-  const data = await api("GET", `/api/brands/${b}/projects/${p}/consultation`);
+  const [data, planning] = await Promise.all([api("GET", `/api/brands/${b}/projects/${p}/consultation`), api("GET", `/api/brands/${b}/projects/${p}/planning`)]);
   const appr = data.directions.find(d => d.status === "approved"), draft = data.directions.find(d => d.status === "draft");
   const head = h("p", { class: "kicker", text: "Creative direction · this project" });
   const open = h("a", { class: "button secondary", href: `#/consult?brand=${b}&project=${p}`, "data-testid": "open-consultation", text: appr || draft ? "Open consultation" : "Start visual consultation" });
-  if (!appr) return { strip: flowStrip(b, p, data, null), panel: h("section", { class: "block", "data-testid": "partner-direction" }, head,
+  if (!appr) return { planning, strip: flowStrip(b, p, data, null, planning.plans), panel: h("section", { class: "block", "data-testid": "partner-direction" }, head,
     h("p", { class: "empty", text: draft ? `Draft ${draft.number} is open (revision ${draft.revision}); nothing is approved yet.` : "No creative direction yet." }), open) };
-  return { strip: flowStrip(b, p, data, null), panel: h("section", { class: "block", "data-testid": "partner-direction" }, head, directionSummary(appr, b, p),
+  return { planning, strip: flowStrip(b, p, data, null, planning.plans), panel: h("section", { class: "block", "data-testid": "partner-direction" }, head, directionSummary(appr, b, p),
     draft ? h("p", { class: "small muted", text: `Draft ${draft.number} is open and will supersede this only when approved.` }) : null, open) };
 }
 

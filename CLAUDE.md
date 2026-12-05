@@ -62,8 +62,10 @@ verify it?
 | `docs/PROGRESS.md` | **Active** milestone, scope, decisions, blockers, next task. The authoritative status. |
 | `docs/VIDEO_REQUIREMENTS.md` | **Authoritative** founder product requirements (P1–P14), video workflow requirements and the Resolve/CW source-of-truth contract. |
 | `docs/CAPABILITIES.md` | Capability registry: what is verified, how, maturity, limits. |
-| `docs/WORKSPACE_PROPOSAL.md` | Workspace plan: W1a built, W1b–W1e proposed. |
+| `docs/WORKSPACE_PROPOSAL.md` | Workspace plan: W1a–W1d built, W1e proposed. |
 | `docs/W1A_ACCEPTANCE.md` | W1a criteria (fixed before build) and results. App run/test: `README.md`. |
+| `docs/W1B/C/D_ACCEPTANCE.md` | W1b–W1d criteria (fixed before build) and results. |
+| `docs/RUNTIME_CONTRACT.md` | Minimum future AI runtime contract and the recommended runtime decision. |
 | `docs/SPECIFICATION.md` | Founding spec v10.0 + v10.1, verbatim. Reference only. |
 | `experiments/NNN-*/README.md` | Per-experiment hypothesis, criteria (set before the run), results. |
 

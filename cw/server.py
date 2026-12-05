@@ -33,6 +33,10 @@ from . import validation as v
 from .media import UploadRejected
 from . import consultation as cons
 from .consultation import Consultation
+from . import planning as plan
+from .planning import Planning
+from .planning_export import render_html
+from .store import new_id
 from .store import Conflict, NotFound
 
 MAX_BODY = 64 * 1024
@@ -47,6 +51,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/app.css": ("app.css", "text/css; charset=utf-8"),
     "/static/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/static/consult.js": ("consult.js", "text/javascript; charset=utf-8"),
+    "/static/plan.js": ("plan.js", "text/javascript; charset=utf-8"),
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -70,8 +75,10 @@ CAPABILITIES = [
      "detail": "Explore and approve typography, colour, composition, editing rhythm, transitions and atmosphere per "
                "project, beside measured reference evidence. Founder choices and deterministic previews only: "
                "nothing is suggested or generated."},
-    {"key": "deliverables", "label": "Deliverables", "status": "unavailable", "api": "/api/deliverables",
-     "detail": "Deliverable selection and production are not built yet (planned W1d)."},
+    {"key": "deliverables", "label": "Production planning", "status": "available", "api": "/api/planning/options",
+     "detail": "Choose a project's deliverables and write its treatment, script, storyboard, shot list and schedule as one "
+               "versioned plan linked to the approved direction and reference evidence. Founder-written: nothing is "
+               "generated. Video project and final export are planned outputs only; production is not built."},
 ]
 
 SEG = r"([A-Za-z0-9_%.\-]{1,64})"  # captured raw; validated by check_id, never trusted
@@ -119,6 +126,18 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/annotations", "annotations_list"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/annotations", "annotation_create"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/annotations/{SEG}/retract", "annotation_retract"),
+    ("GET", r"/api/planning/options", "planning_options"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning", "planning_get"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans", "plan_create"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}", "plan_get"),
+    ("PUT", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}", "plan_save"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/revisions", "plan_revisions"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/approve", "plan_approve"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/repin", "plan_repin"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/discard", "plan_discard"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/export\.json", "plan_export_json"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/export\.html", "plan_export_html"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/board-images/{SEG}", "board_image_get"),
     ("PUT", r"/api/founder-preferences", "prefs_put"),
 ]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
@@ -162,8 +181,8 @@ class Handler(BaseHTTPRequestHandler):
         # Never log query strings (the launch code travels in one).
         sys.stderr.write("%s %s\n" % (self.command, urlsplit(self.path).path))
 
-    def _headers_common(self):
-        self.send_header("Content-Security-Policy", CSP)
+    def _headers_common(self, csp=CSP):
+        self.send_header("Content-Security-Policy", csp)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -171,9 +190,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Cache-Control", "no-store")
 
-    def _send(self, status, body=b"", ctype="application/json; charset=utf-8", extra=None):
+    def _send(self, status, body=b"", ctype="application/json; charset=utf-8", extra=None, csp=CSP):
         self.send_response(status)
-        self._headers_common()
+        self._headers_common(csp)
         for k, val in (extra or {}).items():
             self.send_header(k, val)
         if self.close_connection:
@@ -223,6 +242,10 @@ class Handler(BaseHTTPRequestHandler):
                 except BaseException:
                     self.close_connection = True  # the body may be partly unread
                     raise
+            if self.command == "POST" and BOARD_RX.match(path):
+                self._check_mutation(sess, ctype="application/octet-stream")
+                self.close_connection = True
+                return self._json(*self.h_board_image_upload(*BOARD_RX.match(path).groups(), sess=sess))
             if self.command in ("POST", "PUT"):
                 self._check_mutation(sess)
                 body = self._read_json()
@@ -450,6 +473,131 @@ class Handler(BaseHTTPRequestHandler):
             raise v.ValidationError("no fields are accepted")
         return 200, self._consult().retract(b, p, v.check_id(aid, "as"), v.check_id(nid, "an"))
 
+    # ---------- production planning (W1d) ----------
+    def _plan(self):
+        return Planning(self.app.store)
+
+    def h_planning_options(self, body, sess):
+        return 200, {"deliverables": [{"key": k, "label": lbl, "kind": kind} for k, lbl, kind in plan.DELIVERABLES],
+                     "planned_output_text": plan.PLANNED_TEXT, "aspects": list(plan.ASPECTS),
+                     "treatment_fields": list(plan.TREATMENT_FIELDS), "field_sources": plan.FIELD_SOURCES,
+                     "framings": list(plan.FRAMINGS), "movements": list(plan.MOVEMENTS), "max_items": plan.MAX_ITEMS,
+                     "max_body_bytes": MAX_BODY, "max_image_bytes": plan.MAX_IMAGE_BYTES}
+
+    def h_planning_get(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        st = self.app.store
+        project = st.get_project(b, p)
+        out = self._plan().overview(b, p)
+        refs = []
+        for a in st.list_assets(b, p):
+            done = next((j for j in st.jobs_for_asset(b, p, a["id"]) if j["state"] == "completed"), None)
+            refs.append({"asset_id": a["id"], "original_filename": a["original_filename"], "job_id": done["id"] if done else None})
+        return 200, {**out, "project": project, "references": refs,
+                     "annotations": Consultation(st).annotations(b, p)}
+
+    def h_plan_create(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 201, self._plan().create_draft(b, p, plan.create_request(body))
+
+    def h_plan_get(self, bid, pid, lid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._plan().get(b, p, v.check_id(lid, "pl"))
+
+    def h_plan_save(self, bid, pid, lid, body, sess):
+        b, p = self._scope(bid, pid)
+        rev, deliv, ct = plan.save_request(body)
+        return 200, self._plan().save_draft(b, p, v.check_id(lid, "pl"), rev, deliv, ct)
+
+    def h_plan_revisions(self, bid, pid, lid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, {"revisions": self._plan().revisions(b, p, v.check_id(lid, "pl"))}
+
+    def h_plan_approve(self, bid, pid, lid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._plan().approve(b, p, v.check_id(lid, "pl"), cons.revision_only(body))
+
+    def h_plan_repin(self, bid, pid, lid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._plan().repin(b, p, v.check_id(lid, "pl"), cons.revision_only(body))
+
+    def h_plan_discard(self, bid, pid, lid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._plan().discard(b, p, v.check_id(lid, "pl"), cons.revision_only(body))
+
+    def h_plan_export_json(self, bid, pid, lid, body, sess):
+        b, p = self._scope(bid, pid)
+        exp = self._plan().export(b, p, v.check_id(lid, "pl"))
+        data = json.dumps(exp, ensure_ascii=False, indent=2).encode()
+        self._send(200, data, "application/json; charset=utf-8",
+                   {"Content-Disposition": f'attachment; filename="plan-{exp["plan"]["number"]}.json"'})
+        return None
+
+    def h_plan_export_html(self, bid, pid, lid, body, sess):
+        b, p = self._scope(bid, pid)
+        exp = self._plan().export(b, p, v.check_id(lid, "pl"))
+        paths = self.app.media["paths"]
+        def frame(link):
+            ev = exp["evidence"].get(f"{link['asset_id']}/{link['job_id']}/{link['ref']}")
+            name = ev and ev.get("frame_image")
+            if not name or not v.FRAME_NAME_RE.match(name):
+                return None
+            f = paths.job_dir(link["asset_id"], link["job_id"]) / "frames" / name
+            return ("image/jpeg", f.read_bytes()) if f.is_file() and not f.is_symlink() else None
+        def image(iid):
+            img = self._plan().get_image(b, p, iid)
+            f = plan.image_path(paths.root, img)
+            return (img["mime"], f.read_bytes()) if f.is_file() else None
+        self._send(200, render_html(exp, frame, image).encode(), "text/html; charset=utf-8", csp=EXPORT_CSP)
+        return None
+
+    def h_board_image_get(self, bid, pid, iid, body, sess):
+        b, p = self._scope(bid, pid)
+        img = self._plan().get_image(b, p, v.check_id(iid, "im"))
+        f = plan.image_path(self.app.media["paths"].root, img)
+        if not f.is_file() or f.is_symlink():
+            raise HttpError(404, "not found")
+        self._send(200, f.read_bytes(), img["mime"], {"Cache-Control": "private, max-age=3600"})
+        return None
+
+    def h_board_image_upload(self, bid, pid, sess):
+        import hashlib
+        b, p = self._scope(bid, pid)
+        self.app.store.get_project(b, p)  # 404 before reading any of the body
+        if self.headers.get("X-CW-Authorisation") != "confirmed":
+            raise HttpError(403, "confirm that you are authorised to use this image")
+        if self.headers.get("Transfer-Encoding"):
+            raise HttpError(411, "chunked bodies are not accepted")
+        try:
+            declared = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            raise HttpError(411, "Content-Length required")
+        if not 0 < declared <= plan.MAX_IMAGE_BYTES:
+            raise HttpError(413, f"images must be 1 byte to {plan.MAX_IMAGE_BYTES} bytes")
+        lim = self.app.media["limits"]
+        if self.app.store.workspace_bytes()["total"] + declared > lim.max_workspace_bytes:
+            raise HttpError(507, "the workspace quota would be exceeded")
+        filename = v.upload_filename(self.headers.get("X-CW-Filename"))
+        data = self.rfile.read(declared)
+        if len(data) != declared:
+            raise HttpError(400, "the upload was incomplete")
+        mime, w, h = plan.inspect_image(data)
+        meta = {"id": new_id("im"), "sha256": hashlib.sha256(data).hexdigest(), "bytes": declared, "width": w, "height": h,
+                "mime": mime, "original_filename": filename}
+        f = plan.image_path(self.app.media["paths"].root, meta)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        tmp = f.with_suffix(".part")
+        with open(tmp, "xb") as out:
+            out.write(data)
+        os.chmod(tmp, 0o444)
+        os.replace(tmp, f)
+        try:
+            return 201, self._plan().add_image(b, p, meta)
+        except BaseException:
+            os.chmod(f, 0o644)
+            f.unlink(missing_ok=True)
+            raise
+
     # ---------- references (W1b) ----------
     def _scope(self, bid, pid):
         return v.check_id(bid, "br"), v.check_id(pid, "pr")
@@ -648,6 +796,8 @@ def _reject_constant(name):
 
 
 UPLOAD_RX = re.compile(rf"/api/brands/{SEG}/projects/{SEG}/assets\Z")
+BOARD_RX = re.compile(rf"/api/brands/{SEG}/projects/{SEG}/board-images\Z")
+EXPORT_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
 from .media import AUTHORISATION_TEXT as AUTH_TEXT  # noqa: E402
 
 

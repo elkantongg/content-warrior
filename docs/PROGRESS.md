@@ -1,10 +1,49 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 9: W1c built and tested; stop for independent review)._
+_Last updated 2026-12-06 (session 10: W1d built and tested; stop for independent review)._
 
-## Current milestone: W1 — first functional application (W1c built; stop for review)
+## Current milestone: W1 — first functional application (W1d built; stop for review)
 **Run:** `python3 -m cw` → open the printed single-use link (or `python3 -m cw --new-link` while it
-runs). Data: `~/Movies/CW-WORKSPACE/` (DB migrates to schema v3 on first start). See `README.md`.
+runs). Data: `~/Movies/CW-WORKSPACE/` (DB migrates to schema v4 on first start). See `README.md`.
+
+**W1d (session 10): creative production planning.** Criteria committed before code
+(`docs/W1D_ACCEPTANCE.md`, `0859fab`). W1c was conditionally accepted (founder). This is the last
+planned manual-workflow foundation milestone.
+- **Review findings (all three confirmed):**
+  - F1: evidence links now must fit their use (frame vs shot vs pacing), not just exist.
+  - F2: a nested `[{}]` caused a 500; a fuzz test covers 1472 mutations.
+  - F3: the preview-vs-render limit is documented in CAPABILITIES and on the page.
+- **Production plan per project** (`cw/planning.py`, `cw/web/plan.js`, schema v4):
+  - Deliverable selection (7; video project and final export are *planned outputs*, never
+    produced).
+  - One linked document: treatment, script, storyboard (reference frame, uploaded image or
+    labelled placeholder), shot list, schedule.
+  - Pinned brand, brief and direction versions; "potentially outdated" flags that never modify the
+    plan; re-pin is required before approving an outdated draft.
+  - Labelled copies of founder records (server-checked equality).
+  - Draft → approved (trigger-locked) → superseded; immutable history; reopen earlier versions.
+  - Pointer drag plus keyboard Move up/down; exact centisecond totals.
+  - HTML (printable, no script) and JSON export.
+  - Flow strip step 5 and a plan summary on the creative partner page. Nothing is generated.
+- **Runtime contract** (`docs/RUNTIME_CONTRACT.md`): scoped context, proposals stored separately
+  and never written into plans, deterministic checks, founder acceptance. Includes the runtime
+  recommendation (§7).
+- **Tests:** **69/69 in three consecutive full runs** (`evidence/w1d/test_run.txt`), including 7 W1d server tests and the whole
+  workflow in headless Chrome.
+  - Failed attempts are in `evidence/w1d/test_attempts.md`. One was a real harness defect: the
+    undrained server stderr pipe blocked the server after ~530 requests, now fixed for every suite.
+  - One W1a contract change: the Deliverables navigation item is now "Production planning",
+    available.
+- **Resources:** server 26 MB idle RSS, 0.4 % idle CPU; planning API 6.8 ms median; page heap
+  4.7 MB. There are 13 screenshots in `evidence/w1d/screenshots/`.
+- **State:** executed and technically validated by the builder. Fixture-based only. Not
+  independently reviewed, not founder-accepted.
+- **Limitations:**
+  - Plan size is bounded by the 64 KiB request limit.
+  - No board-image delete.
+  - No PDF file; printing goes through the browser.
+  - Select and date controls are set by script in the tests.
+  - Previews are not renders (F3).
 
 **W1c (session 9): interactive creative consultation.** Criteria committed before code
 (`docs/W1C_ACCEPTANCE.md`, `e1aacf8`). W1b was conditionally accepted (founder).
@@ -172,9 +211,15 @@ building block of P5.
   implement W1b only; no benchmarks, downloads, restarts or paid APIs; stop after W1b (founder).
 - 2026-12-06 (session 9): W1b conditionally accepted; implement W1c only (interactive
   consultation + reliability corrections); stop after W1c (founder).
+- 2026-12-06 (session 10): W1c conditionally accepted; implement W1d only (production planning,
+  the final manual-workflow foundation milestone); then prioritise operational AI integration
+  after review; stop after W1d (founder).
 
 ## Blockers and decisions for the founder
-1. **AI runtime after exp 007 (blocks P1, P3, P5-semantic, P6, P7, P10).** First decide the
+1. **AI runtime after exp 007 (blocks P1, P3, P5-semantic, P6, P7-AI, P10).** Recommendation (W1d):
+   a capped hosted API, text-only first (founder records and measured values; no client media),
+   behind the proposal contract in `docs/RUNTIME_CONTRACT.md`. Needs spend, cap and data-terms
+   approval. Original options: first decide the
    resource criterion: what impact on ordinary apps is acceptable (exp 007's 1 GB swap-growth rule
    fired while free memory stayed ≥ 18 %). Then choose one of: `qwen3-vl:2b-instruct` (1.93 GB,
    needs download approval); more memory or a separate inference machine (spend); a capped paid API
@@ -193,7 +238,17 @@ building block of P5.
    `cw_bridge.py` in Resolve is **v2**, so reinstall v2.1 before the next live run.
 
 ## Next highest-value task
-**Stop: independent review of W1c** (`docs/W1C_ACCEPTANCE.md`, `cw/consultation.py`,
+**Stop: independent review of W1d** (`docs/W1D_ACCEPTANCE.md`, `cw/planning.py`,
+`cw/planning_export.py`, `cw/web/plan.js`, `cw/store.py` v4 triggers, `tests/test_w1d*.py`,
+`evidence/w1d/`, `docs/RUNTIME_CONTRACT.md`). Suggested focus:
+- whether the plan document is practical for a real shoot;
+- the copied-field and outdated rules;
+- the runtime recommendation.
+
+Then the founder's **runtime decision** (blocker 1; recommendation in RUNTIME_CONTRACT §7). Do not
+start W1e or any AI integration until approved.
+
+_Previous next task (session 9):_ **Stop: independent review of W1c** (`docs/W1C_ACCEPTANCE.md`, `cw/consultation.py`,
 `cw/web/consult.js`, `cw/__main__.py` lock/startup order, `cw/media.py` quota/ingest,
 `cw/store.py` v3 triggers, `tests/test_w1c*.py`, `evidence/w1c/`). Suggested focus: whether the
 consultation is useful to a creative professional, the lock and startup order, and the direction
@@ -208,6 +263,9 @@ founder's most useful input is 2–3 authorised real references in `~/Movies/CW-
 separate real-world evaluation (blocker 2). Do not start W1c until review and approval.
 
 ## Founder time this session
+Session 10: one instruction. No downloads, installs or spend; nothing left the machine except the
+requested git push. Processes started: only this session's test/demo servers, analysis workers,
+ffmpeg and headless Chrome, all stopped by their own PID or process group.
 Session 9: one instruction. No downloads, installs or spend; nothing left the machine except the
 requested git push. Processes started: only this session's test/demo servers, analysis workers,
 ffmpeg and headless Chrome, all stopped by their own PID or process group.
