@@ -1,6 +1,10 @@
 # Proposal — first functional brand-aware creative workspace (W1)
 
-**Status: W1a BUILT (session 7, 2026-12-05); W1b–W1e PROPOSED.** The independent reviewer
+**Status (session 8, 2026-12-05): W1a BUILT and accepted as a narrow foundation; W1b BUILT
+(builder-validated, awaiting independent review); W1c–W1e PROPOSED.** Reconciled with the reviewed
+roadmap: W1d is creative deliverable *planning*, not immediate Resolve or static-render
+integration, and every AI function stays conditional on an authorised runtime (C2). Where older
+text below says otherwise, §5 wins. Original status: the independent reviewer
 provisionally supported the architecture (local browser app, Python backend, SQLite, lightweight
 frontend, provider-independent runtime). The founder authorised that bounded architecture and the
 `~/Movies/CW-WORKSPACE` data location for W1a. **W1b needs a new independent review first.**
@@ -94,6 +98,8 @@ Labels used throughout the UI and the data: `measurement` (deterministic tool) �
   them as "not measured", never as a guess.
 
 ### 3.5 Creative recommendations and deliverable selection (P4): selection now, AI recommendations blocked
+*Superseded in part by §5 (session 8): W1d plans deliverables; it does not execute Resolve or
+static renders. Execution through the bridge/C1 is a later, separately approved increment.*
 - **Deliverable catalogue = only what is verified:** 1920×1080 MP4 and 1080×1920 MP4 (fit or
   letterbox, labelled; not a reframe), an editable Resolve project (C3/C4), and static PNG/PDF
   (C1). Each item shows its evidence and limits from `CAPABILITIES.md`.
@@ -125,13 +131,20 @@ Founder preferences, brand identity and project creative direction are kept as s
    navigation driven by the capability list, brand store (all P2 fields), decision log with
    locking, projects, versioned briefs, isolation and security tests, fictional data. Provenance
    in W1a is `founder` only, because there is no AI or measurement input yet.
-2. **W1b** reference upload and C5 analysis into evidence records, with untrusted-file tests.
+2. **W1b: BUILT (session 8; builder-validated, 45/45 tests; see `docs/W1B_ACCEPTANCE.md`).**
+   Browser upload (file picker and drop) with authorisation confirmation, streaming storage with
+   SHA-256, exp 005 analysis promoted to `cw/analysis.py` (parity-tested), one bounded job at a
+   time with real stage progress, cancel and restart recovery, and the visual reference view.
+   Fixture-based verification only; no real references yet.
 3. **W1c** consultation views and rule comparisons; every displayed value is traceable to an
    evidence id (automated check).
-4. **W1d** deliverable catalogue and selection → bridge/C1 jobs, re-using fault-injection tests
-   on the fake Resolve. The live run needs Resolve v2.1 installed.
+4. **W1d** creative deliverable planning: which deliverables a project needs (formats, lengths,
+   aspect ratios, references they draw on), recorded as founder decisions. **No Resolve or
+   static-render integration in W1d**; execution through the bridge/C1 is a later increment with
+   its own approval, and the live run needs Resolve v2.1 installed.
 5. **W1e** conversation shell, `NoRuntime`, adapter contract and grounding checker, tested only
-   against a scripted fake runtime, labelled as a fake.
+   against a scripted fake runtime, labelled as a fake. **Conditional:** any real AI function
+   (here or in W1c/W1d) waits for an authorised runtime decision (C2, PROGRESS blocker 1).
 
 Real AI interpretation starts only after the founder's runtime decision. It is then evaluated
 against pre-registered criteria, reusing the exp 006/007 suites.

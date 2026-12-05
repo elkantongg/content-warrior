@@ -1,0 +1,79 @@
+{
+ "note": "Synthetic fixtures, fictional brands, throwaway data folder. Apple M4, 16 GB.",
+ "jobs": {
+  "t1_cuts_25.mp4": {
+   "asset_bytes": 25072474,
+   "duration_s": 21.56,
+   "wall_s": 4.53,
+   "worker_pid": 12513,
+   "worker_returncode": 0,
+   "worker_group_alive_after": false,
+   "worker_cpu_user_s": 7.703,
+   "worker_cpu_sys_s": 0.349,
+   "worker_peak_rss_mb_os": 91.1,
+   "analysis_wall_s": 4.455,
+   "worker_peak_rss_self_mb": 23.7,
+   "largest_child_peak_rss_mb": 91.1,
+   "bytes_written": 10344050
+  },
+  "t2_hard_25.mp4": {
+   "asset_bytes": 18066790,
+   "duration_s": 16.92,
+   "wall_s": 3.296,
+   "worker_pid": 12546,
+   "worker_returncode": 0,
+   "worker_group_alive_after": false,
+   "worker_cpu_user_s": 5.609,
+   "worker_cpu_sys_s": 0.263,
+   "worker_peak_rss_mb_os": 76.2,
+   "analysis_wall_s": 3.236,
+   "worker_peak_rss_self_mb": 24.6,
+   "largest_child_peak_rss_mb": 76.2,
+   "bytes_written": 6318657
+  },
+  "t3_portrait_30.mp4": {
+   "asset_bytes": 3301534,
+   "duration_s": 4.5,
+   "wall_s": 1.03,
+   "worker_pid": 12575,
+   "worker_returncode": 0,
+   "worker_group_alive_after": false,
+   "worker_cpu_user_s": 1.278,
+   "worker_cpu_sys_s": 0.101,
+   "worker_peak_rss_mb_os": 46.2,
+   "analysis_wall_s": 0.865,
+   "worker_peak_rss_self_mb": 19.9,
+   "largest_child_peak_rss_mb": 46.2,
+   "bytes_written": 1315889
+  }
+ },
+ "latency_during_job_ms": {
+  "n": 30,
+  "median": 1.2,
+  "p95": 2.0,
+  "max": 2.1
+ },
+ "assets": {
+  "t1_cuts_25.mp4": "as_6f44517d13366c8f",
+  "t2_hard_25.mp4": "as_336e4c063a3f6e05",
+  "t3_portrait_30.mp4": "as_14a3b044cd224075"
+ },
+ "server_during_jobs": {
+  "samples": 26,
+  "rss_mb_max": 41.0,
+  "rss_mb_median": 40.2
+ },
+ "seek_example": {
+  "currentTime": 8.02,
+  "shot6_t_start": 8
+ },
+ "server_idle_60s": {
+  "samples": 20,
+  "rss_mb_max": 30.2,
+  "rss_mb_median": 29.9,
+  "cpu_s_used": 0.19,
+  "avg_cpu_percent": 0.317
+ },
+ "data_folder_bytes": 113515087,
+ "browser_js_exceptions": 0
+}

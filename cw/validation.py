@@ -6,7 +6,7 @@ database access.
 """
 import re
 
-ID_RE = re.compile(r"^(br|pr|dc)_[0-9a-f]{16}$")
+ID_RE = re.compile(r"^(br|pr|dc|as|jb|up)_[0-9a-f]{16}$")
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -195,12 +195,19 @@ def project_create(body):
     return _project_fields(body, partial=False)
 
 
+def _int(name, v, lo):
+    if not isinstance(v, int) or isinstance(v, bool) or v < lo:
+        raise ValidationError(f"{name} must be an integer >= {lo}")
+    return v
+
+
 def project_update(body):
-    _check_keys(body, ["name", "summary", "status", "creative_direction"])
-    out = _project_fields(body, partial=True)
+    _check_keys(body, ["name", "summary", "status", "creative_direction", "version"], required=("version",))
+    version = _int("version", body["version"], 1)
+    out = _project_fields({k: v for k, v in body.items() if k != "version"}, partial=True)
     if not out:
         raise ValidationError("no fields to update")
-    return out
+    return version, out
 
 
 def _project_fields(body, partial):
@@ -226,11 +233,30 @@ BRIEF_FIELDS = {
 
 
 def brief_create(body):
-    _check_keys(body, list(BRIEF_FIELDS))
+    _check_keys(body, list(BRIEF_FIELDS) + ["base_version"], required=("base_version",))
+    base = _int("base_version", body["base_version"], 0)
     out = {k: _str(k, body.get(k), n) for k, n in BRIEF_FIELDS.items()}
     if not any(v.strip() for v in out.values()):
         raise ValidationError("a brief needs at least one non-empty field")
-    return out
+    return base, out
+
+
+FRAME_NAME_RE = re.compile(r"^f[0-9]{6}\.(png|jpg)$")
+
+
+def upload_filename(raw):
+    """Original filename, kept as metadata only (never used as a path). Percent-encoded UTF-8."""
+    from urllib.parse import unquote
+    if not isinstance(raw, str) or not raw or len(raw) > 1024:
+        raise ValidationError("X-CW-Filename header is required")
+    try:
+        name = unquote(raw, encoding="utf-8", errors="strict")
+    except UnicodeDecodeError:
+        raise ValidationError("filename must be UTF-8")
+    name = _str("filename", name, 255, required=True)
+    if any(c in name for c in "\t\n\r"):
+        raise ValidationError("filename must not contain control characters")
+    return name
 
 
 FOUNDER_PREF_FIELDS = {"working_style": 4000, "taste_notes": 6000, "review_preferences": 4000}

@@ -226,23 +226,23 @@ class Workflow(unittest.TestCase):
         self.assertEqual({p["id"] for p in la["projects"]}, set(pa))
         self.assertEqual({p["id"] for p in lb["projects"]}, set(pb))
         self.ids.update(pA=pa, pB=pb)
-        s, r = self.call("PUT", f"/api/brands/{self.ids['A']}/projects/{pa[1]}", {"status": "active"})
+        s, r = self.call("PUT", f"/api/brands/{self.ids['A']}/projects/{pa[1]}", {"status": "active", "version": 1})  # W1b C1: version required
         self.assertEqual((s, r["status"]), (200, "active"))
 
     # ---------- A5 ----------
     def test_a05_briefs_persist_with_versions(self):
         A, p = self.ids["A"], self.ids["pA"][0]
-        s, v1 = self.call("POST", f"/api/brands/{A}/projects/{p}/briefs", F.HALDEN_BRIEF)
+        s, v1 = self.call("POST", f"/api/brands/{A}/projects/{p}/briefs", {**F.HALDEN_BRIEF, "base_version": 0})  # W1b C3
         self.assertEqual((s, v1["version"]), (201, 1), v1)
         v2body = {**F.HALDEN_BRIEF, "timeline": "Shoot week of 15 March; publish 29 March."}
-        s, v2 = self.call("POST", f"/api/brands/{A}/projects/{p}/briefs", v2body)
+        s, v2 = self.call("POST", f"/api/brands/{A}/projects/{p}/briefs", {**v2body, "base_version": 1})
         self.assertEqual((s, v2["version"]), (201, 2))
         _, lst = self.call("GET", f"/api/brands/{A}/projects/{p}/briefs")
         self.assertEqual([b["version"] for b in lst["briefs"]], [2, 1])
         self.assertEqual(lst["briefs"][1]["timeline"], F.HALDEN_BRIEF["timeline"])
         self.assertEqual(lst["briefs"][0]["timeline"], v2body["timeline"])
         s, _ = self.call("POST", f"/api/brands/{self.ids['B']}/projects/{self.ids['pB'][0]}/briefs",
-                         {"objective": "Grow winter newsletter sign-ups (fictional)."})
+                         {"objective": "Grow winter newsletter sign-ups (fictional).", "base_version": 0})
         self.assertEqual(s, 201)
         con = sqlite3.connect(self.db)
         with self.assertRaises(sqlite3.IntegrityError):
@@ -280,9 +280,9 @@ class Workflow(unittest.TestCase):
         before = dump(self.db)
         cases = [
             ("GET", f"/api/brands/{A}/projects/{pB}", None, 404),
-            ("PUT", f"/api/brands/{A}/projects/{pB}", {"name": "hijack"}, 404),
+            ("PUT", f"/api/brands/{A}/projects/{pB}", {"name": "hijack", "version": 1}, 404),
             ("GET", f"/api/brands/{A}/projects/{pB}/briefs", None, 404),
-            ("POST", f"/api/brands/{A}/projects/{pB}/briefs", {"objective": "hijack"}, 404),
+            ("POST", f"/api/brands/{A}/projects/{pB}/briefs", {"objective": "hijack", "base_version": 0}, 404),
             ("PUT", f"/api/brands/{A}/decisions/{self.ids['decB']}", {"title": "hijack"}, 404),
             ("POST", f"/api/brands/{A}/decisions/{self.ids['decB']}/transition", {"action": "withdraw"}, 404),
             ("POST", f"/api/brands/{A}/decisions", {"title": "x", "decision": "x", "status": "approved",
@@ -405,7 +405,7 @@ class Workflow(unittest.TestCase):
                                                       "Creative consultation", "Deliverables"])
         status = {c["key"]: c["status"] for c in caps}
         self.assertEqual(status, {"partner": "partial", "brands": "available", "projects": "available",
-                                  "references": "unavailable", "consultation": "unavailable", "deliverables": "unavailable"})
+                                  "references": "available", "consultation": "unavailable", "deliverables": "unavailable"})  # W1b
         for c in caps:
             s, _ = self.call("GET", c["api"])
             self.assertEqual(s, 404 if c["status"] == "unavailable" else 200, c)
@@ -449,7 +449,7 @@ class Workflow(unittest.TestCase):
         brand_dom = chrome(prof, f"{base}/#/brand/{b['id']}", "--dump-dom")
         list_dom = chrome(prof, f"{base}/#/brands", "--dump-dom")
         partner_dom = chrome(prof, f"{base}/#/partner?brand={self.ids['A']}&project={self.ids['pA'][0]}", "--dump-dom")
-        refs_dom = chrome(prof, f"{base}/#/references", "--dump-dom")
+        refs_dom = chrome(prof, f"{base}/#/references?brand={self.ids['A']}&project={self.ids['pA'][0]}", "--dump-dom")
         for dom in (brand_dom, list_dom):
             self.assertIn("<title>Content Warrior</title>", dom)
             self.assertNotIn('<img src="x"', dom)
@@ -462,10 +462,11 @@ class Workflow(unittest.TestCase):
         self.assertIn('data-testid="ai-unavailable"', partner_dom)
         self.assertRegex(partner_dom, r'<textarea id="partner-message"[^>]*disabled')
         for key, st in (("partner", "partial"), ("brands", "available"), ("projects", "available"),
-                        ("references", "unavailable"), ("consultation", "unavailable"), ("deliverables", "unavailable")):
+                        ("references", "available"), ("consultation", "unavailable"), ("deliverables", "unavailable")):  # W1b
             self.assertRegex(partner_dom, rf'data-cap="{key}" data-status="{st}"')
-        self.assertIn('data-testid="unavailable"', refs_dom)
-        self.assertIn("not built yet", refs_dom)
+        # W1b: References is built; the page shows the upload zone and the honest measurement notice.
+        self.assertIn('data-testid="dropzone"', refs_dom)
+        self.assertIn("nothing here is AI interpretation", refs_dom)
 
 
     def test_z_no_server_errors_logged(self):

@@ -8,14 +8,16 @@ Isolation is enforced here and in the schema, not in the frontend:
   and editing or deleting brief versions and brand revisions.
 All SQL is parameterised.
 """
+import hashlib
 import json
 import secrets
 import sqlite3
+import time
 from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -141,6 +143,114 @@ CREATE TRIGGER revisions_no_delete BEFORE DELETE ON brand_revisions
   BEGIN SELECT RAISE(ABORT, 'revisions cannot be deleted'); END;
 """
 
+# v2 (W1b): project versions (optimistic concurrency), persisted hashed sessions and launch codes,
+# reference uploads, assets, analysis jobs and evidence. Every media row carries brand_id and
+# project_id, and composite foreign keys tie it to a project of the same brand.
+MIGRATION_V2 = """
+ALTER TABLE projects ADD COLUMN version INTEGER NOT NULL DEFAULT 1;
+
+CREATE TABLE sessions (
+  token_hash TEXT PRIMARY KEY CHECK (length(token_hash) = 64),
+  csrf TEXT NOT NULL,
+  expires REAL NOT NULL
+);
+CREATE TABLE launch_codes (
+  code_hash TEXT PRIMARY KEY CHECK (length(code_hash) = 64),
+  expires REAL NOT NULL
+);
+
+CREATE TABLE uploads (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'up_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  original_filename TEXT NOT NULL,
+  declared_bytes INTEGER NOT NULL,
+  received_bytes INTEGER NOT NULL DEFAULT 0,
+  state TEXT NOT NULL CHECK (state IN ('receiving', 'completed', 'failed')),
+  error TEXT,
+  asset_id TEXT,
+  created_at TEXT NOT NULL,
+  finished_at TEXT,
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE INDEX uploads_project ON uploads(brand_id, project_id);
+
+CREATE TABLE assets (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'as_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'reference_video' CHECK (kind = 'reference_video'),
+  original_filename TEXT NOT NULL,
+  storage_name TEXT NOT NULL CHECK (storage_name IN ('original.mp4', 'original.mov')),
+  container TEXT NOT NULL CHECK (container IN ('mp4', 'mov')),
+  bytes INTEGER NOT NULL CHECK (bytes > 0),
+  sha256 TEXT NOT NULL CHECK (length(sha256) = 64),
+  media TEXT NOT NULL,
+  authorisation TEXT NOT NULL,
+  authorised_at TEXT NOT NULL,
+  upload_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (id, brand_id, project_id),
+  UNIQUE (project_id, sha256),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE INDEX assets_project ON assets(brand_id, project_id);
+CREATE TRIGGER assets_immutable BEFORE UPDATE ON assets
+  BEGIN SELECT RAISE(ABORT, 'asset records are immutable'); END;
+
+CREATE TABLE jobs (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'jb_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  asset_id TEXT NOT NULL,
+  state TEXT NOT NULL CHECK (state IN ('queued', 'processing', 'completed', 'failed', 'cancelled')),
+  stages_done TEXT NOT NULL DEFAULT '[]',
+  stage TEXT,
+  error TEXT,
+  cancel_requested INTEGER NOT NULL DEFAULT 0,
+  params TEXT NOT NULL,
+  analysis_version TEXT,
+  summary TEXT,
+  resources TEXT,
+  created_at TEXT NOT NULL,
+  started_at TEXT,
+  finished_at TEXT,
+  UNIQUE (id, asset_id),
+  FOREIGN KEY (asset_id, brand_id, project_id) REFERENCES assets(id, brand_id, project_id)
+);
+CREATE INDEX jobs_asset ON jobs(asset_id);
+CREATE UNIQUE INDEX jobs_one_active ON jobs(asset_id) WHERE state IN ('queued', 'processing');
+CREATE TRIGGER jobs_terminal_locked BEFORE UPDATE ON jobs
+  WHEN OLD.state IN ('completed', 'failed', 'cancelled')
+  BEGIN SELECT RAISE(ABORT, 'finished jobs are locked'); END;
+CREATE TRIGGER jobs_scope_immutable BEFORE UPDATE OF brand_id, project_id, asset_id ON jobs
+  BEGIN SELECT RAISE(ABORT, 'job scope is immutable'); END;
+
+CREATE TABLE evidence (
+  id INTEGER PRIMARY KEY,
+  ref TEXT NOT NULL,
+  job_id TEXT NOT NULL,
+  asset_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  type TEXT NOT NULL,
+  t_start REAL NOT NULL,
+  t_end REAL NOT NULL,
+  frames TEXT,
+  value TEXT NOT NULL,
+  method TEXT NOT NULL,
+  uncertainty TEXT,
+  UNIQUE (job_id, ref),
+  FOREIGN KEY (job_id, asset_id) REFERENCES jobs(id, asset_id),
+  FOREIGN KEY (asset_id, brand_id, project_id) REFERENCES assets(id, brand_id, project_id)
+);
+CREATE INDEX evidence_job ON evidence(job_id);
+CREATE TRIGGER evidence_immutable BEFORE UPDATE ON evidence
+  BEGIN SELECT RAISE(ABORT, 'evidence is immutable'); END;
+CREATE TRIGGER evidence_no_delete BEFORE DELETE ON evidence
+  BEGIN SELECT RAISE(ABORT, 'evidence cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 
 
@@ -167,7 +277,9 @@ class Store:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
             if ver == 0:
-                c.executescript("BEGIN;" + SCHEMA + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+                c.executescript("BEGIN;" + SCHEMA + MIGRATION_V2 + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+            elif ver == 1:  # W1a database: migrate in one transaction
+                c.executescript("BEGIN;" + MIGRATION_V2 + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:
                 raise RuntimeError(f"unsupported database schema version {ver}")
 
@@ -377,12 +489,27 @@ class Store:
                       (pid, brand_id, f["name"], f["summary"], f["status"], f["creative_direction"], ts, ts))
         return self.get_project(brand_id, pid)
 
-    def update_project(self, brand_id, project_id, fields):
-        self.get_project(brand_id, project_id)
+    def update_project(self, brand_id, project_id, base_version, fields):
+        """Optimistic concurrency (W1b C1): a stale base_version is rejected, never merged."""
         sets = ", ".join(f"{k} = ?" for k in fields)
         with self._conn() as c:
-            c.execute(f"UPDATE projects SET {sets}, updated_at = ? WHERE id = ? AND brand_id = ?",
-                      [*fields.values(), now(), project_id, brand_id])
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                row = c.execute("SELECT version FROM projects WHERE id = ? AND brand_id = ?",
+                                (project_id, brand_id)).fetchone()
+                if not row:
+                    raise NotFound("project")
+                if row["version"] != base_version:
+                    raise Conflict(f"project changed since version {base_version}"
+                                   f" (now {row['version']}); reload before editing")
+                c.execute(f"UPDATE projects SET {sets}, version = version + 1, updated_at = ?"
+                          " WHERE id = ? AND brand_id = ? AND version = ?",
+                          [*fields.values(), now(), project_id, brand_id, base_version])
+                c.execute("COMMIT")
+            except BaseException:
+                if c.in_transaction:
+                    c.execute("ROLLBACK")
+                raise
         return self.get_project(brand_id, project_id)
 
     # ---------- briefs (versioned, append-only) ----------
@@ -393,7 +520,9 @@ class Store:
                              " ORDER BY version DESC", (project_id, brand_id)).fetchall()
         return [dict(r) for r in rows]
 
-    def add_brief(self, brand_id, project_id, f):
+    def add_brief(self, brand_id, project_id, f, base_version):
+        """base_version = the latest version the form was based on (0 for none). A repeat or
+        concurrent submission based on the same version is rejected (W1b C3)."""
         with self._conn() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
@@ -402,6 +531,9 @@ class Store:
                     raise NotFound("project")
                 ver = c.execute("SELECT coalesce(max(version), 0) + 1 FROM briefs WHERE project_id = ?",
                                 (project_id,)).fetchone()[0]
+                if ver - 1 != base_version:
+                    raise Conflict(f"brief is now at version {ver - 1}, not {base_version};"
+                                   " it was saved already or changed elsewhere. Reload before saving")
                 ts = now()
                 cols = list(v.BRIEF_FIELDS)
                 c.execute(f"INSERT INTO briefs (project_id, brand_id, version, {', '.join(cols)}, created_at)"
@@ -435,6 +567,273 @@ class Store:
                       " updated_at=excluded.updated_at",
                       (f["working_style"], f["taste_notes"], f["review_preferences"], now()))
         return self.get_founder_prefs()
+
+    # ---------- sessions and launch codes (W1b C4: stored hashed; survive restarts) ----------
+    @staticmethod
+    def _h(token):
+        return hashlib.sha256(token.encode()).hexdigest()
+
+    def add_launch_code(self, ttl):
+        code = secrets.token_urlsafe(24)
+        with self._conn() as c:
+            c.execute("DELETE FROM launch_codes WHERE expires < ?", (time.time(),))
+            c.execute("INSERT INTO launch_codes (code_hash, expires) VALUES (?, ?)", (self._h(code), time.time() + ttl))
+        return code
+
+    def clear_launch_codes(self):
+        with self._conn() as c:
+            c.execute("DELETE FROM launch_codes")
+
+    def redeem_launch_code(self, code, session_ttl):
+        """Single use: the code row is deleted in the same transaction that creates the session."""
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                cur = c.execute("DELETE FROM launch_codes WHERE code_hash = ? AND expires >= ?",
+                                (self._h(code), time.time()))
+                if cur.rowcount != 1:
+                    c.execute("COMMIT")
+                    return None
+                token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+                c.execute("DELETE FROM sessions WHERE expires < ?", (time.time(),))
+                c.execute("INSERT INTO sessions (token_hash, csrf, expires) VALUES (?, ?, ?)",
+                          (self._h(token), csrf, time.time() + session_ttl))
+                c.execute("COMMIT")
+            except BaseException:
+                if c.in_transaction:
+                    c.execute("ROLLBACK")
+                raise
+        return token
+
+    def get_session(self, token):
+        # Lookup by SHA-256 of the token: the comparison is on a hash, so timing reveals nothing usable.
+        with self._conn() as c:
+            row = c.execute("SELECT csrf, expires FROM sessions WHERE token_hash = ?", (self._h(token),)).fetchone()
+        if not row or row["expires"] < time.time():
+            return None
+        return {"csrf": row["csrf"], "expires": row["expires"]}
+
+    # ---------- reference uploads and assets (brand + project scoped) ----------
+    def start_upload(self, brand_id, project_id, filename, declared):
+        self.get_project(brand_id, project_id)
+        uid = new_id("up")
+        with self._conn() as c:
+            c.execute("INSERT INTO uploads (id, brand_id, project_id, original_filename, declared_bytes, state,"
+                      " created_at) VALUES (?,?,?,?,?, 'receiving', ?)", (uid, brand_id, project_id, filename, declared, now()))
+        return uid
+
+    def fail_upload(self, upload_id, received, error):
+        with self._conn() as c:
+            c.execute("UPDATE uploads SET state='failed', received_bytes=?, error=?, finished_at=?"
+                      " WHERE id=? AND state='receiving'", (received, error[:500], now(), upload_id))
+
+    def complete_upload(self, upload_id, asset):
+        """Asset row and upload completion commit together: no asset without a completed upload."""
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                up = c.execute("SELECT * FROM uploads WHERE id=? AND state='receiving'", (upload_id,)).fetchone()
+                if not up:
+                    raise Conflict("upload is no longer receiving")
+                dup = c.execute("SELECT id FROM assets WHERE project_id=? AND sha256=?",
+                                (up["project_id"], asset["sha256"])).fetchone()
+                if dup:
+                    raise Conflict(f"this file is already in the project as {dup['id']}")
+                c.execute("INSERT INTO assets (id, brand_id, project_id, original_filename, storage_name, container,"
+                          " bytes, sha256, media, authorisation, authorised_at, upload_id, created_at)"
+                          " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                          (asset["id"], up["brand_id"], up["project_id"], up["original_filename"], asset["storage_name"],
+                           asset["container"], asset["bytes"], asset["sha256"], json.dumps(asset["media"]),
+                           asset["authorisation"], asset["authorised_at"], upload_id, now()))
+                c.execute("UPDATE uploads SET state='completed', received_bytes=?, asset_id=?, finished_at=? WHERE id=?",
+                          (asset["bytes"], asset["id"], now(), upload_id))
+                c.execute("COMMIT")
+            except BaseException:
+                if c.in_transaction:
+                    c.execute("ROLLBACK")
+                raise
+
+    def recover_interrupted(self):
+        """At startup: uploads or jobs left running by a stopped process are failed, never completed."""
+        ts = now()
+        with self._conn() as c:
+            n_up = c.execute("UPDATE uploads SET state='failed', error='interrupted: the application stopped during"
+                             " the upload', finished_at=? WHERE state='receiving'", (ts,)).rowcount
+            jobs = [r["id"] for r in c.execute("SELECT id FROM jobs WHERE state='processing'").fetchall()]
+            c.execute("UPDATE jobs SET state='failed', error='interrupted: the application stopped during processing;"
+                      " partial output was discarded. Start a new analysis.', finished_at=? WHERE state='processing'", (ts,))
+            c.execute("UPDATE jobs SET state='cancelled', error='cancel requested before restart', finished_at=?"
+                      " WHERE state='queued' AND cancel_requested=1", (ts,))
+        return n_up, jobs
+
+    def list_uploads(self, brand_id, project_id, limit=20):
+        self.get_project(brand_id, project_id)
+        with self._conn() as c:
+            rows = c.execute("SELECT * FROM uploads WHERE brand_id=? AND project_id=? ORDER BY created_at DESC LIMIT ?",
+                             (brand_id, project_id, limit)).fetchall()
+        return [dict(r) for r in rows]
+
+    @staticmethod
+    def _asset_row(r):
+        d = dict(r)
+        d["media"] = json.loads(d["media"])
+        return d
+
+    def list_assets(self, brand_id, project_id):
+        self.get_project(brand_id, project_id)
+        with self._conn() as c:
+            rows = c.execute("SELECT * FROM assets WHERE brand_id=? AND project_id=? ORDER BY created_at DESC",
+                             (brand_id, project_id)).fetchall()
+            out = []
+            for r in rows:
+                d = self._asset_row(r)
+                j = c.execute("SELECT id, state, stage, stages_done, error, created_at, finished_at FROM jobs"
+                              " WHERE asset_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1", (d["id"],)).fetchone()
+                d["latest_job"] = self._job_row(j) if j else None
+                out.append(d)
+        return out
+
+    def get_asset(self, brand_id, project_id, asset_id):
+        with self._conn() as c:
+            r = c.execute("SELECT * FROM assets WHERE id=? AND brand_id=? AND project_id=?",
+                          (asset_id, brand_id, project_id)).fetchone()
+        if not r:
+            raise NotFound("asset")
+        return self._asset_row(r)
+
+    def media_bytes_total(self):
+        with self._conn() as c:
+            return c.execute("SELECT coalesce(sum(bytes), 0) FROM assets").fetchone()[0]
+
+    # ---------- analysis jobs ----------
+    @staticmethod
+    def _job_row(r):
+        d = dict(r)
+        for k in ("stages_done", "params", "summary", "resources"):
+            if k in d and d[k] is not None:
+                d[k] = json.loads(d[k])
+        return d
+
+    def create_job(self, brand_id, project_id, asset_id, params):
+        self.get_asset(brand_id, project_id, asset_id)
+        jid = new_id("jb")
+        try:
+            with self._conn() as c:
+                c.execute("INSERT INTO jobs (id, brand_id, project_id, asset_id, state, params, created_at)"
+                          " VALUES (?,?,?,?, 'queued', ?, ?)", (jid, brand_id, project_id, asset_id, json.dumps(params), now()))
+        except sqlite3.IntegrityError as e:
+            if "jobs.asset_id" in str(e) or "UNIQUE" in str(e):
+                raise Conflict("an analysis of this asset is already queued or processing")
+            raise
+        return self.get_job(brand_id, project_id, jid)
+
+    def get_job(self, brand_id, project_id, job_id, asset_id=None):
+        q, a = "SELECT * FROM jobs WHERE id=? AND brand_id=? AND project_id=?", [job_id, brand_id, project_id]
+        if asset_id:
+            q, a = q + " AND asset_id=?", a + [asset_id]
+        with self._conn() as c:
+            r = c.execute(q, a).fetchone()
+        if not r:
+            raise NotFound("job")
+        return self._job_row(r)
+
+    def job_by_id(self, job_id):
+        """Internal (worker) lookup only; never reachable from a request without scope checks."""
+        with self._conn() as c:
+            r = c.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
+        return self._job_row(r) if r else None
+
+    def jobs_for_asset(self, brand_id, project_id, asset_id):
+        with self._conn() as c:
+            rows = c.execute("SELECT * FROM jobs WHERE asset_id=? AND brand_id=? AND project_id=?"
+                             " ORDER BY created_at DESC, rowid DESC", (asset_id, brand_id, project_id)).fetchall()
+        return [self._job_row(r) for r in rows]
+
+    def next_queued_job(self):
+        with self._conn() as c:
+            r = c.execute("SELECT * FROM jobs WHERE state='queued' ORDER BY created_at, rowid LIMIT 1").fetchone()
+        return self._job_row(r) if r else None
+
+    def start_job(self, job_id):
+        with self._conn() as c:
+            n = c.execute("UPDATE jobs SET state='processing', started_at=?, stage='starting'"
+                          " WHERE id=? AND state='queued' AND cancel_requested=0", (now(), job_id)).rowcount
+        return n == 1
+
+    def job_stage_done(self, job_id, stage, next_stage):
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                r = c.execute("SELECT stages_done FROM jobs WHERE id=? AND state='processing'", (job_id,)).fetchone()
+                if r:
+                    done = json.loads(r["stages_done"]) + [stage]
+                    c.execute("UPDATE jobs SET stages_done=?, stage=? WHERE id=?", (json.dumps(done), next_stage, job_id))
+                c.execute("COMMIT")
+            except BaseException:
+                if c.in_transaction:
+                    c.execute("ROLLBACK")
+                raise
+
+    def request_cancel(self, brand_id, project_id, job_id):
+        """Queued: cancelled at once. Processing: flagged; the runner stops the worker and records it."""
+        job = self.get_job(brand_id, project_id, job_id)
+        with self._conn() as c:
+            if job["state"] == "queued":
+                c.execute("UPDATE jobs SET state='cancelled', cancel_requested=1, error='cancelled by the founder"
+                          " before it started', finished_at=? WHERE id=? AND state='queued'", (now(), job_id))
+            elif job["state"] == "processing":
+                c.execute("UPDATE jobs SET cancel_requested=1 WHERE id=? AND state='processing'", (job_id,))
+            else:
+                raise Conflict(f"a {job['state']} job cannot be cancelled")
+        return self.get_job(brand_id, project_id, job_id)
+
+    def cancel_requested(self, job_id):
+        with self._conn() as c:
+            r = c.execute("SELECT cancel_requested FROM jobs WHERE id=?", (job_id,)).fetchone()
+        return bool(r and r[0])
+
+    def finish_job(self, job_id, state, error=None, resources=None):
+        assert state in ("failed", "cancelled")
+        with self._conn() as c:
+            c.execute("UPDATE jobs SET state=?, error=?, resources=?, finished_at=? WHERE id=? AND state='processing'",
+                      (state, (error or "")[:1000] or None, json.dumps(resources) if resources else None, now(), job_id))
+
+    def complete_job(self, job, evidence, summary, resources, analysis_version):
+        """Evidence rows and the completed state commit together, or not at all."""
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                st = c.execute("SELECT state FROM jobs WHERE id=?", (job["id"],)).fetchone()["state"]
+                if st != "processing":
+                    raise Conflict(f"job is {st}, not processing")
+                c.executemany(
+                    "INSERT INTO evidence (ref, job_id, asset_id, brand_id, project_id, type, t_start, t_end, frames,"
+                    " value, method, uncertainty) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    [(e["id"], job["id"], job["asset_id"], job["brand_id"], job["project_id"], e["type"], e["t_start"],
+                      e["t_end"], json.dumps(e["frames"]) if e["frames"] is not None else None, json.dumps(e["value"]),
+                      e["method"], e["uncertainty"]) for e in evidence])
+                c.execute("UPDATE jobs SET state='completed', stage=NULL, summary=?, resources=?, analysis_version=?,"
+                          " finished_at=? WHERE id=?", (json.dumps(summary), json.dumps(resources), analysis_version,
+                                                         now(), job["id"]))
+                c.execute("COMMIT")
+            except BaseException:
+                if c.in_transaction:
+                    c.execute("ROLLBACK")
+                raise
+
+    def list_evidence(self, brand_id, project_id, asset_id, job_id):
+        with self._conn() as c:
+            rows = c.execute("SELECT ref, type, t_start, t_end, frames, value, method, uncertainty FROM evidence"
+                             " WHERE job_id=? AND asset_id=? AND brand_id=? AND project_id=? ORDER BY id",
+                             (job_id, asset_id, brand_id, project_id)).fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["frames"] = json.loads(d["frames"]) if d["frames"] else None
+            d["value"] = json.loads(d["value"])
+            d["source"] = {"asset_id": asset_id, "job_id": job_id}
+            out.append(d)
+        return out
 
     def dump(self):
         """Full deterministic dump, used by tests to prove rejected requests change nothing."""

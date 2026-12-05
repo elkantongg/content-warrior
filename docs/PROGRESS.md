@@ -1,27 +1,45 @@
 # Progress — active record
 
-_Last updated 2026-12-05 (session 7: W1a built and tested; stop for independent review)._
+_Last updated 2026-12-05 (session 8: W1b built and tested; stop for independent review)._
 
-## Current milestone: W1 — first functional application (W1a done; W1b awaits review)
-**W1a (session 7, founder-authorised architecture):** `python3 -m cw` → open the single-use link
-it prints (`http://127.0.0.1:8765/launch?code=…`), then `http://127.0.0.1:8765/`. Data:
-`~/Movies/CW-WORKSPACE/cw.sqlite3` (created, currently empty). It is a stdlib Python server
-(loopback only) with SQLite and vanilla HTML/JS, and nothing was installed. It has brand
-knowledge (all P2 fields, swatches, revision history, decision log with locked approvals),
-several projects per brand, append-only versioned briefs, and founder preferences kept apart
-from brand data. The creative partner is the primary page: brief capture, an explicit "AI
-unavailable" notice and a disabled composer. References, consultation and deliverables are
-visibly unavailable. Isolation is enforced in the API and the DB (composite FKs, triggers).
-- **Tests:** criteria committed before the code (`docs/W1A_ACCEPTANCE.md`, commit `f3cd3cc`).
-  Final run 15/15 (`evidence/w1a/test_run.txt`); the first run, 11/14 (3 test-authoring errors),
-  is kept. A11 idle: 26.6 MB RSS max, 0.022 % CPU over 90 s. A12: 8 real screenshots of fictional
-  data in `evidence/w1a/screenshots/`.
-- **State:** executed and technically validated by the builder. **Not independently reviewed,
-  not founder-accepted.**
-- **Limitations:** no scripted end-to-end UI click test (one UI create was checked by hand; the
-  rest are DOM and screenshot checks). No brand delete or archive. Sessions are in memory, so
-  each restart needs a new link. Single user, local only. Experiment code is not yet promoted
-  into `cw/`.
+## Current milestone: W1 — first functional application (W1b built; stop for review)
+**Run:** `python3 -m cw` → open the printed single-use link (or `python3 -m cw --new-link` while it
+runs). Data: `~/Movies/CW-WORKSPACE/` (DB migrates v1 → v2 on first start). See `README.md`.
+
+**W1b (session 8): reference video intelligence.** Criteria committed before code
+(`docs/W1B_ACCEPTANCE.md`, `ff1cc8f`, plus two errata written before any result).
+- **Built:** browser upload (picker + drop) per brand/project with an authorisation tick; streamed
+  to disk with SHA-256, stored read-only under a server id; filename kept as metadata only.
+  Validation: box structure, ffprobe via MP4/MOV demuxer + `file:` only, codec/size/duration/fps/
+  frame limits, first-second decode. Exp 005 analysis promoted to `cw/analysis.py` (7 listed
+  changes, exact parity test). One job at a time in its own process group: real stage progress,
+  cancel, timeout, output cap, parent watchdog, restart recovery (interrupted → failed). Visual
+  reference view: playback (bounded Range), timeline coloured by measured shot colour, thumbnails
+  and segments that seek the real video, selected-shot evidence + full-res frame, pacing,
+  colour, audio, limitations; reachable from the creative partner.
+- **W1a corrections (all six findings confirmed and corrected):** project `version` (409 on
+  stale), brief `base_version` (duplicate submit → 409) + disabled Save, stale-response guard
+  (route token), persisted hashed sessions + `--new-link`, ≤ 32 request threads, click-through
+  tests. Isolation is single-founder brand isolation, not multi-user permissions.
+- **Tests:** 45/45 (`evidence/w1b/test_run.txt`): 15 W1a, 10 analysis vs exp 005 ground truth
+  (18/18 cuts, 0 false; counter frames exact), 15 server (security, isolation, limits,
+  interruption, cancel, SIGKILL, responsiveness), 5 headless-Chrome click-through (stdlib
+  DevTools driver). Failed attempts kept in `evidence/w1b/test_attempts.md`: two were real app
+  defects found and fixed (macOS `killpg` EPERM on a zombie worker made cancel record `failed`;
+  re-choosing the same file after an error did nothing).
+- **Resources** (`evidence/w1b/resources.json`): analysis 1.0–4.5 s per fixture, largest ffmpeg
+  child ≤ 91 MB; server ≤ 41 MB RSS during jobs, 0.32 % idle CPU; API ≤ 2.1 ms during a job.
+  9 screenshots in `evidence/w1b/screenshots/`.
+- **State:** executed and technically validated by the builder. **Fixture-based only** (synthetic
+  media, fictional brands). Not independently reviewed, not founder-accepted, not validated on
+  real references.
+- **Limitations:** no authorised real references exist, so real-advert accuracy is untested; exp
+  005 parameters calibrated on one synthetic clip; MP4/MOV only; no asset or brand delete;
+  representative frames only (≤ 300); idle CPU rose from 0.02 % to 0.32 % (queue check each
+  second); the C2 stale-response test dispatches the select change by script.
+
+**W1a (session 7):** brand knowledge, projects, versioned briefs, isolation; accepted by the
+founder (session 8) as a narrow foundation, subject to the corrections above.
 
 ## Previous milestone: M0 — Feasibility and service selection
 Project management decision (founder, session 4): exp 004 is accepted as **narrow infrastructure
@@ -109,6 +127,8 @@ building block of P5.
 - 2026-12-05 (session 7): move to functional product development; implement W1a only, with the
   reviewer-supported local app / Python / SQLite / light frontend and the CW-WORKSPACE data
   location (founder). Stop after W1a for independent review.
+- 2026-12-05 (session 8): W1a accepted as a narrow foundation subject to reliability corrections;
+  implement W1b only; no benchmarks, downloads, restarts or paid APIs; stop after W1b (founder).
 
 ## Blockers and decisions for the founder
 1. **AI runtime after exp 007 (blocks P1, P3, P5-semantic, P6, P7, P10).** First decide the
@@ -119,7 +139,8 @@ building block of P5.
    `qwen3-vl:4b-instruct` (3.34 GB) and the thinking `qwen3-vl:4b` (3.3 GB). Remove either?
 2. **Real reference videos.** 2–3 adverts or reels you are authorised to analyse (yours, or
    public ones you are allowed to use for internal study). Put them in
-   `~/Movies/CW-REF/` or name a folder. Nothing else will be read.
+   `~/Movies/CW-REF/` or name a folder. Nothing else will be read. W1b can now ingest them through
+   the app; their results will be reported separately from the fixture results.
 3. **Real camera footage (exp 004 rerun, HDR/VFR sync).** As before: ~5 clips in
    `~/Movies/CW-EXP004/media/` (ideally one HDR iPhone clip, one portrait, one other frame rate,
    one without audio).
@@ -129,14 +150,17 @@ building block of P5.
    `cw_bridge.py` in Resolve is **v2**, so reinstall v2.1 before the next live run.
 
 ## Next highest-value task
-**Stop: independent review of W1a** (`docs/W1A_ACCEPTANCE.md`, `cw/`, `tests/`, `evidence/w1a/`).
-Suggested focus: the isolation design (store scoping, triggers), the session/CSRF model, and
-whether the creative partner page is useful enough without AI. Do **not** start W1b (reference
-upload + C5 analysis into evidence records) until the review is done and the founder approves
-it. The runtime decision (blocker 1), real references/footage and live Resolve v2.1 validation
-remain open.
+**Stop: independent review of W1b** (`docs/W1B_ACCEPTANCE.md`, `cw/media.py`, `cw/analysis.py`,
+`cw/server.py`, `cw/web/app.js`, `tests/test_w1b*.py`, `evidence/w1b/`). Suggested focus: upload
+and media security (box check, demuxer restriction, Range handling), job lifecycle and process
+cleanup, and whether the reference view is useful to a creative professional. After review, the
+founder's most useful input is 2–3 authorised real references in `~/Movies/CW-REF/` for a
+separate real-world evaluation (blocker 2). Do not start W1c until review and approval.
 
 ## Founder time this session
+Session 8: one instruction. No downloads, installs or spend; nothing left the machine. Processes
+started: only this session's test servers, analysis workers, ffmpeg and headless Chrome, all
+stopped by their own PID or process group.
 Session 7: one instruction. No downloads, installs or spend. Processes started: only this
 session's own test servers and headless Chrome, all stopped by PID.
 Session 6: one instruction; no downloads, spend, restarts or benchmarks; no processes started.

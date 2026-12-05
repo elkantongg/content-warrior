@@ -157,6 +157,11 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Not measured (disclosed in every output):** motion, typography/text, objects/faces,
   speech/transcription, music structure, narrative, style/mood/quality/brand fit.
 - **Semantic interpretation: BLOCKED** (see C2). The local text model failed grounding (R9).
+- **In the app (W1b, session 8):** promoted to `cw/analysis.py` with seven listed changes (input
+  restricted to the MP4/MOV demuxer and `file:` protocol, stage progress, only representative
+  frames extracted, no `scdet` baseline, ≤ 2 decode threads, storage-name source). Parity test:
+  identical cuts, gradual, flashes, shots, pacing, timestamps, luma and audio to exp 005 on t1,
+  t2, t5; ground truth still 18/18 cuts, 0 false; counter frames exact. Still synthetic only.
 
 ## C6 — Brand-aware creative workspace
 - **W1a built (2026-12-05, session 7): experimental, technically validated by the builder.
@@ -178,9 +183,27 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Evidence:** `docs/W1A_ACCEPTANCE.md` (criteria fixed first; final 15/15 tests, after a first
   run at 11/14 that is kept). There are 8 real screenshots in `evidence/w1a/`. Idle: 26.6 MB RSS
   max, ~0.02 % CPU.
-- **Not built (shown as unavailable in the UI):** references (W1b), consultation (W1c),
-  deliverables (W1d), conversation (AI blocked on C2). There is no brand delete or archive, no
-  scripted end-to-end UI click test, and it is single-user and local only.
+- **W1b (session 8): reference intelligence, builder-validated, not independently reviewed.**
+  Browser upload by file picker or drop, gated by an authorisation tick, streamed (1 MiB chunks)
+  to disk with SHA-256; stored read-only under a server id, with the filename kept as metadata
+  only. Validation: box structure (truncation), ffprobe through MP4/MOV only, codec, size,
+  duration, frame-rate and frame limits, plus a decode of the first second. One analysis job at a
+  time in its own process group (nice 10), with real stage progress, cancel, timeout, an output
+  cap, a parent-death watchdog and honest restart recovery (interrupted → failed, never
+  completed). Visual view: video playback with bounded Range streaming, a shot timeline coloured
+  by measured mean colour, clickable thumbnails that seek the real video, a selected-shot
+  evidence panel and full-resolution frame inspector, pacing chart and histogram, colour
+  swatches, audio loudness/RMS/silence envelope, and limitations. W1a corrections: project
+  optimistic concurrency, brief `base_version`, stale-response guard, persisted hashed sessions
+  with `--new-link`, ≤ 32 request threads.
+- **Evidence (W1b):** `docs/W1B_ACCEPTANCE.md`; 45/45 tests (`evidence/w1b/test_run.txt`)
+  including 5 headless-Chrome click-through tests; failed attempts kept in
+  `evidence/w1b/test_attempts.md`; 9 screenshots and `resources.json` in `evidence/w1b/`. Analysis
+  1–4.5 s and ≤ 91 MB peak per fixture; server ≤ 41 MB RSS while analysing, 0.32 % idle CPU; API
+  ≤ 2.1 ms during a job.
+- **Not built:** consultation (W1c), deliverable planning (W1d), conversation (AI blocked on C2).
+  No asset delete, no brand delete or archive. Single founder and local only; brand isolation is
+  not multi-user client permissions. Real-advert accuracy is untested.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

@@ -1,8 +1,11 @@
-// Content Warrior W1a frontend. Vanilla JS, no build step.
+// Content Warrior W1a/W1b frontend. Vanilla JS, no build step.
 // Safety rule: data is written with textContent / DOM properties only, never parsed as HTML.
 "use strict";
 
-const state = { csrf: null, caps: [], brands: null };
+const state = { csrf: null, caps: [], brands: null, nav: 0 };
+// W1b C2: every route change increments state.nav. A GET response that arrives after the route
+// changed is discarded (StaleNavigation) instead of rendering over the newer page.
+class StaleNavigation extends Error {}
 
 // ---------- DOM helper ----------
 function h(tag, attrs, ...children) {
@@ -32,6 +35,7 @@ function textOr(s, empty) { return s && s.trim() ? h("div", { class: "prose", te
 // ---------- API ----------
 class ApiError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 async function api(method, path, body) {
+  const nav = state.nav;
   const opts = { method, credentials: "same-origin", headers: {} };
   if (body !== undefined) {
     opts.headers["Content-Type"] = "application/json";
@@ -41,6 +45,7 @@ async function api(method, path, body) {
   const res = await fetch(path, opts);
   let data = null;
   try { data = await res.json(); } catch (_) { /* empty */ }
+  if (method === "GET" && nav !== state.nav) throw new StaleNavigation();
   if (!res.ok) throw new ApiError(res.status, (data && data.error) || res.statusText);
   return data;
 }
@@ -82,15 +87,20 @@ const routes = [
   [/^#\/brand\/(br_[0-9a-f]{16})\/project\/(pr_[0-9a-f]{16})$/, "projects", m => projectPage(m[1], m[2])],
   [/^#\/brand\/(br_[0-9a-f]{16})\/project\/(pr_[0-9a-f]{16})\/edit$/, "projects", m => projectEditPage(m[1], m[2])],
   [/^#\/projects$/, "projects", projectsPage],
-  [/^#\/(references|consultation|deliverables)$/, null, m => unavailablePage(m[1])],
+  [/^#\/references(?:\?(.*))?$/, "references", referencesPage],
+  [/^#\/brand\/(br_[0-9a-f]{16})\/project\/(pr_[0-9a-f]{16})\/asset\/(as_[0-9a-f]{16})$/, "references", m => assetPage(m[1], m[2], m[3])],
+  [/^#\/(consultation|deliverables)$/, null, m => unavailablePage(m[1])],
 ];
 async function route() {
   const hash = location.hash || "#/partner";
+  const nav = ++state.nav;
   for (const [rx, key, fn] of routes) {
     const m = hash.match(rx);
     if (m) {
       renderNav(key || m[1]);
-      try { await fn(m); } catch (e) { if (e.status === 401) return sessionPage(); render(pageHead("Error", "Something went wrong"), errorBox(e)); }
+      try { await fn(m); } catch (e) {
+        if (e instanceof StaleNavigation || nav !== state.nav) return;  // a newer route owns the page
+        if (e.status === 401) return sessionPage(); render(pageHead("Error", "Something went wrong"), errorBox(e)); }
       return;
     }
   }
@@ -144,7 +154,9 @@ async function partnerPage(m) {
     h("div", { class: "actions" }, h("button", { type: "button", disabled: true, text: "Send" }),
       h("span", { class: "small muted", text: "Disabled until an AI runtime is authorised and verified." })));
 
-  render(head, notice, selectors, h("div", { class: "grid-2" }, h("div", {}, left, composer), brandContext(brand, projects.find(p => p.id === projectId))));
+  const refs = projectId ? await referencesPanel(brandId, projectId) : null;
+  render(head, notice, selectors, h("div", { class: "grid-2" }, h("div", {}, left, composer),
+    h("div", {}, refs, brandContext(brand, projects.find(p => p.id === projectId)))));
 }
 
 const BRIEF_FIELDS = [
@@ -165,15 +177,22 @@ function briefForm(brandId, project, briefs) {
       : h("textarea", { id: `brief-${k}`, maxlength: 6000, value: latest[k] || "" });
     return h("div", { class: "field" }, h("label", { class: "label", for: `brief-${k}`, text: label }), inputs[k], h("div", { class: "hint", text: hint }));
   });
+  let pending = false;  // W1b C3: one request at a time; the server also rejects a repeat (base_version)
+  const save = h("button", { type: "submit", id: "brief-save", text: briefs.length ? `Save as version ${briefs.length + 1}` : "Save brief" });
   const form = h("form", { id: "brief-form", onsubmit: async e => {
     e.preventDefault();
-    const body = {}; for (const k in inputs) body[k] = inputs[k].value;
+    if (pending) return;
+    pending = true; save.disabled = true;
+    const body = { base_version: latest.version || 0 }; for (const k in inputs) body[k] = inputs[k].value;
     try {
       const saved = await api("POST", `/api/brands/${brandId}/projects/${project.id}/briefs`, body);
       location.hash = `#/partner?brand=${brandId}&project=${project.id}&saved=${saved.version}`;
-    } catch (err) { status.replaceChildren(errorBox(err)); }
+    } catch (err) {
+      pending = false; save.disabled = false;
+      status.replaceChildren(errorBox(err.status === 409 ? new Error("This brief was already saved or changed elsewhere, so nothing was added. Reload to see the latest version.") : err));
+    }
   } }, ...fields, status,
-    h("div", { class: "actions" }, h("button", { type: "submit", text: briefs.length ? `Save as version ${briefs.length + 1}` : "Save brief" }),
+    h("div", { class: "actions" }, save,
       h("span", { class: "small muted", text: briefs.length ? `Current: version ${latest.version}, saved ${fmtDate(latest.created_at)}` : "No brief saved yet." })));
   if (new URLSearchParams((location.hash.split("?")[1]) || "").get("saved")) status.replaceChildren(h("div", { class: "ok", text: `Brief version ${latest.version} saved.` }));
   return h("section", { class: "block" }, h("p", { class: "kicker", text: "Project brief" }), h("h2", { text: project.name }), form);
@@ -402,9 +421,11 @@ async function projectEditPage(bid, pid) {
     e.preventDefault();
     const body = { name: name.value, summary: summary.value, creative_direction: dir.value, status: st.value };
     try {
-      const saved = pid ? await api("PUT", `/api/brands/${bid}/projects/${pid}`, body) : await api("POST", `/api/brands/${bid}/projects`, body);
+      const saved = pid ? await api("PUT", `/api/brands/${bid}/projects/${pid}`, { ...body, version: p.version }) : await api("POST", `/api/brands/${bid}/projects`, body);
       location.hash = `#/brand/${bid}/project/${saved.id}`;
-    } catch (err) { status.replaceChildren(errorBox(err)); }
+    } catch (err) {
+      status.replaceChildren(errorBox(err.status === 409 ? new Error("This project was changed elsewhere since you opened it. Nothing was overwritten. Copy anything you need, then reload.") : err));
+    }
   } },
     h("div", { class: "field" }, h("label", { class: "label", for: "p-name", text: "Project name" }), name),
     h("div", { class: "field" }, h("label", { class: "label", for: "p-summary", text: "Summary" }), summary),
@@ -422,6 +443,372 @@ function unavailablePage(key) {
   render(pageHead("Not yet available", c.label), h("div", { class: "notice", role: "note", "data-testid": "unavailable" },
     h("p", {}, h("strong", { text: "This section does not work yet. " }), c.detail),
     h("p", { text: "Nothing here is simulated. It will appear only when it is built and verified." })));
+}
+
+// ---------- References (W1b): upload, deterministic measurement, visual inspection ----------
+// Every number shown here is a deterministic measurement copied from an evidence record. Elements
+// that display a measurement carry data-ev (evidence ref), data-path and data-fmt, so tests can
+// check the text against the API evidence.
+const FMT = {
+  s3: v => `${Number(v).toFixed(3)} s`,
+  tc: v => { const t = Math.max(0, Number(v)); const m = Math.floor(t / 60); const s = t - m * 60; return `${String(m).padStart(2, "0")}:${s.toFixed(3).padStart(6, "0")}`; },
+  f1: v => Number(v).toFixed(1),
+  f2: v => Number(v).toFixed(2),
+  db: v => v === null || v === undefined ? "not measured" : `${Number(v).toFixed(1)} dBFS`,
+  lufs: v => v === null || v === undefined ? "not measurable" : `${Number(v).toFixed(1)} LUFS`,
+  int: v => String(Math.round(Number(v))),
+  hex: v => "#" + v.map(c => Math.max(0, Math.min(255, Math.round(Number(c)))).toString(16).padStart(2, "0")).join("").toUpperCase(),
+  rgb: v => v.map(c => Number(c).toFixed(1)).join(" / "),
+  pm: v => `${Number(v).toFixed(1)} / min`,
+};
+function evText(tag, ev, path, fmt, attrs) {
+  let val = ev; for (const k of path.split(".")) val = val == null ? val : val[k];
+  return h(tag, { ...(attrs || {}), "data-ev": ev.ref, "data-path": path, "data-fmt": fmt, text: FMT[fmt](val) });
+}
+function bytesText(n) { return n >= 2 ** 30 ? `${(n / 2 ** 30).toFixed(2)} GB` : n >= 2 ** 20 ? `${(n / 2 ** 20).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`; }
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, ...kids) { const el = document.createElementNS(SVG_NS, tag); for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v)); kids.forEach(k => el.append(k)); return el; }
+const assetBase = (b, p, a) => `/api/brands/${b}/projects/${p}/assets/${a}`;
+const JOB_TEXT = { queued: "Queued", processing: "Processing", completed: "Measured", failed: "Failed", cancelled: "Cancelled" };
+const STAGE_TEXT = { probe: "Read metadata", frame_timestamps: "Frame timestamps", decode_measure: "Decode and measure frames",
+  detect_shots: "Detect shot boundaries", extract_frames: "Extract representative frames", audio: "Measure audio", evidence: "Write evidence" };
+
+async function contextFor(params) {
+  const all = await brands(true);
+  if (!all.length) return { all };
+  const brandId = all.some(b => b.id === params.get("brand")) ? params.get("brand") : all[0].id;
+  const projects = (await api("GET", `/api/brands/${brandId}/projects`)).projects;
+  const projectId = projects.some(p => p.id === params.get("project")) ? params.get("project") : (projects[0] && projects[0].id);
+  return { all, brandId, projects, projectId };
+}
+
+async function referencesPanel(brandId, projectId) {
+  const assets = (await api("GET", `/api/brands/${brandId}/projects/${projectId}/assets`)).assets;
+  return h("section", { class: "block refs-panel", "data-testid": "partner-references" },
+    h("p", { class: "kicker", text: "References · this project" }),
+    assets.length ? h("div", { class: "ref-mini" }, assets.slice(0, 4).map(a => h("a", { href: `#/brand/${brandId}/project/${projectId}/asset/${a.id}`, class: "ref-mini-item" },
+      h("span", { class: "ref-name", text: a.original_filename }), h("span", { class: `tag job-${a.latest_job ? a.latest_job.state : "none"}`, text: a.latest_job ? JOB_TEXT[a.latest_job.state] : "Not analysed" }))))
+      : h("p", { class: "empty", text: "No reference videos for this project yet." }),
+    h("a", { class: "button secondary", href: `#/references?brand=${brandId}&project=${projectId}`, "data-testid": "open-references",
+      text: assets.length ? `Open references (${assets.length})` : "Add reference videos" }));
+}
+
+async function referencesPage(m) {
+  const params = new URLSearchParams(m[1] || "");
+  const ctx = await contextFor(params);
+  const head = pageHead("Reference intelligence", "References",
+    "Reference videos you are authorised to analyse, kept per brand and project. Shots, pacing, colour and audio are measured deterministically; nothing here is AI interpretation.");
+  if (!ctx.all.length) return render(head, h("p", { class: "empty" }, "Create a brand first. ", h("a", { href: "#/brands/new", text: "New brand" })));
+  const { all, brandId, projects, projectId } = ctx;
+  const go = (b, p) => { location.hash = `#/references?brand=${b}${p ? `&project=${p}` : ""}`; };
+  const selectors = h("div", { class: "selectors" },
+    h("label", {}, h("span", { class: "label", text: "Brand" }), h("select", { id: "ref-brand", onchange: e => go(e.target.value) },
+      all.map(b => h("option", { value: b.id, selected: b.id === brandId, text: b.name })))),
+    h("label", {}, h("span", { class: "label", text: "Project" }), h("select", { id: "ref-project", disabled: !projects.length, onchange: e => go(brandId, e.target.value) },
+      projects.length ? projects.map(p => h("option", { value: p.id, selected: p.id === projectId, text: p.name })) : h("option", { text: "No projects yet" }))));
+  if (!projectId) return render(head, selectors, h("section", { class: "block" }, h("h2", { text: "No project for this brand yet" }),
+    h("a", { class: "button", href: `#/brand/${brandId}/projects/new`, text: "Create a project" })));
+  const [assets, uploads, lim] = await Promise.all([
+    api("GET", `/api/brands/${brandId}/projects/${projectId}/assets`).then(r => r.assets),
+    api("GET", `/api/brands/${brandId}/projects/${projectId}/uploads`).then(r => r.uploads),
+    api("GET", "/api/references/limits")]);
+  const brandName = all.find(b => b.id === brandId).name, projName = projects.find(p => p.id === projectId).name;
+  render(head, selectors, uploadZone(brandId, projectId, brandName, projName, lim),
+    h("section", { class: "block" }, h("h2", { text: "Library" }),
+      assets.length ? h("div", { class: "ref-grid", "data-testid": "ref-library" }, assets.map(a => assetCard(brandId, projectId, a)))
+        : h("p", { class: "empty", text: "No reference videos in this project yet." })),
+    uploadHistory(uploads));
+  const active = assets.find(a => a.latest_job && ["queued", "processing"].includes(a.latest_job.state));
+  if (active) waitForJob(brandId, projectId, active.latest_job);
+}
+// Re-render when the server reports a real change in the job (long poll; no timers in the page).
+function waitForJob(b, p, job) {
+  const since = `${job.state}:${job.stages_done.length}`;
+  api("GET", `/api/brands/${b}/projects/${p}/jobs/${job.id}/wait?since=${encodeURIComponent(since)}`)
+    .then(r => { if (r.changed) route(); else waitForJob(b, p, r.job); })
+    .catch(e => { if (!(e instanceof StaleNavigation)) route(); });
+}
+
+function assetCard(b, p, a) {
+  const j = a.latest_job, md = a.media;
+  return h("a", { class: "ref-card", href: `#/brand/${b}/project/${p}/asset/${a.id}`, "data-asset": a.id },
+    a.thumbnail ? h("img", { class: "ref-thumb", src: `${assetBase(b, p, a.id)}/jobs/${a.thumbnail.job_id}/frames/${a.thumbnail.name}`,
+      alt: `Frame ${a.thumbnail.frame} of ${a.original_filename}`, loading: "lazy" }) : h("div", { class: "ref-thumb empty-thumb", text: j ? JOB_TEXT[j.state] : "Not analysed" }),
+    h("div", { class: "ref-card-head" }, h("span", { class: "ref-name", text: a.original_filename }),
+      h("span", { class: `tag job-${j ? j.state : "none"}`, "data-job-state": j ? j.state : "none", text: j ? JOB_TEXT[j.state] : "Not analysed" })),
+    h("p", { class: "meta", text: `${md.display_width}×${md.display_height} · ${md.fps} fps · ${FMT.tc(md.duration_s)} · ${bytesText(a.bytes)}${md.audio ? " · audio" : " · no audio"}` }),
+    j && j.state === "processing" ? h("p", { class: "small muted", text: `${j.stages_done.length} of 7 stages done · now: ${STAGE_TEXT[j.stage] || j.stage}` }) : null,
+    j && j.state === "failed" ? h("p", { class: "small error-text", text: j.error }) : null);
+}
+
+function uploadHistory(uploads) {
+  const failed = uploads.filter(u => u.state !== "completed");
+  if (!failed.length) return null;
+  return h("section", { class: "block", "data-testid": "upload-history" }, h("h3", { text: "Uploads that did not complete" }),
+    h("p", { class: "hint", text: "These never became assets. Nothing partial is kept; upload the file again if you still need it." }),
+    h("ul", { class: "list" }, failed.map(u => h("li", { "data-upload-state": u.state },
+      h("div", {}, h("strong", { text: u.original_filename }), h("div", { class: "small muted", text: u.state === "receiving" ? "Receiving now" : `Failed: ${u.error}` })),
+      h("span", { class: "meta", text: `${bytesText(u.received_bytes)} of ${bytesText(u.declared_bytes)} · ${fmtDate(u.created_at)}` })))));
+}
+
+function uploadZone(brandId, projectId, brandName, projName, lim) {
+  const L = lim.limits;
+  const status = h("div", { "aria-live": "polite", "data-testid": "upload-status" });
+  const auth = h("input", { type: "checkbox", id: "ref-authorised" });
+  const file = h("input", { type: "file", id: "ref-file", accept: ".mp4,.mov,video/mp4,video/quicktime", class: "visually-hidden" });
+  const bar = h("progress", { max: 100, value: 0, hidden: "hidden", id: "ref-progress" });
+  const zone = h("label", { class: "dropzone", for: "ref-file", "data-testid": "dropzone" },
+    h("strong", { text: "Drop a reference video here" }), h("span", { class: "muted", text: " or choose a file" }),
+    h("span", { class: "hint", text: `MP4 or MOV · up to ${bytesText(L.max_upload_bytes)} · ${L.max_duration_s / 60} min · ${L.max_side_px} px per side · ${L.max_fps} fps` }));
+  let busy = false;
+  const send = f => {
+    if (busy) return;
+    if (!auth.checked) { status.replaceChildren(errorBox(new Error("Confirm that you are authorised to analyse this material first. Nothing was uploaded."))); return; }
+    if (!f) return;
+    if (f.size > L.max_upload_bytes) { status.replaceChildren(errorBox(new Error(`This file is ${bytesText(f.size)}; the limit is ${bytesText(L.max_upload_bytes)}. Nothing was uploaded.`))); return; }
+    busy = true; zone.classList.add("busy"); bar.hidden = false; bar.value = 0;
+    status.replaceChildren(h("p", { class: "small", text: `Sending ${f.name}…` }));
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/api/brands/${brandId}/projects/${projectId}/assets`);
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.setRequestHeader("X-CW-CSRF", state.csrf || "");
+    xhr.setRequestHeader("X-CW-Filename", encodeURIComponent(f.name));
+    xhr.setRequestHeader("X-CW-Authorisation", "confirmed");
+    xhr.upload.onprogress = e => { if (e.lengthComputable) { bar.value = Math.round(e.loaded / e.total * 100); status.replaceChildren(h("p", { class: "small", text: `${bytesText(e.loaded)} of ${bytesText(e.total)} sent (bytes transferred, not a timer)` })); } };
+    xhr.onload = () => {
+      busy = false; zone.classList.remove("busy");
+      let data = null; try { data = JSON.parse(xhr.responseText); } catch (_) { /* empty */ }
+      if (xhr.status === 201) { location.hash = `#/brand/${brandId}/project/${projectId}/asset/${data.asset.id}`; return; }
+      bar.hidden = true;
+      status.replaceChildren(errorBox(new Error(`Upload rejected (${xhr.status}): ${(data && data.error) || xhr.statusText}. No asset was created.`)));
+      file.value = "";
+    };
+    xhr.onerror = () => { busy = false; zone.classList.remove("busy"); bar.hidden = true; status.replaceChildren(errorBox(new Error("The upload was interrupted. No asset was created."))); };
+    xhr.send(f);
+  };
+  // Clear the input after every attempt, so choosing the same file again (e.g. after ticking the
+  // authorisation box) fires a new change event.
+  file.addEventListener("change", () => { const f = file.files[0]; file.value = ""; send(f); });
+  zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("over"); });
+  zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+  zone.addEventListener("drop", e => { e.preventDefault(); zone.classList.remove("over"); send(e.dataTransfer && e.dataTransfer.files[0]); });
+  return h("section", { class: "block upload" }, h("p", { class: "kicker", text: `Add to ${brandName} · ${projName}` }), zone, file, bar,
+    h("label", { class: "small auth" }, auth, " ", lim.authorisation_text.replace("The founder confirmed they are", "I am")),
+    h("p", { class: "hint", text: "The file stays on this Mac. It is stored unmodified under a server-generated name; the original filename is kept only as a label. Analysis starts automatically after upload, one job at a time." }),
+    status);
+}
+
+// ----- Asset view -----
+async function assetPage(b, p, a) {
+  const [brand, project, view] = await Promise.all([api("GET", `/api/brands/${b}`), api("GET", `/api/brands/${b}/projects/${p}`), api("GET", assetBase(b, p, a))]);
+  const asset = view.asset, md = asset.media, latest = view.jobs[0];
+  const head = pageHead(`References · ${brand.name} · ${project.name}`, asset.original_filename, null,
+    h("a", { class: "button secondary", href: `#/references?brand=${b}&project=${p}`, text: "Back to library" }));
+  const video = h("video", { id: "ref-video", controls: "controls", preload: "auto", playsinline: "playsinline", src: `${assetBase(b, p, a)}/video` });
+  const jobBox = jobPanel(b, p, a, view.jobs);
+  const metaBox = metadataPanel(asset, view.analysis);
+  if (!view.analysis) {
+    render(head, h("div", { class: "asset-top" }, h("div", { class: "player" }, video), h("div", {}, jobBox, metaBox)), limitationsPanel(null));
+    if (latest && ["queued", "processing"].includes(latest.state)) waitForJob(b, p, latest);
+    return;
+  }
+  const A = view.analysis, ev = A.evidence, S = A.summary;
+  const shots = ev.filter(e => e.type === "shot");
+  const byType = t => ev.filter(e => e.type === t);
+  const frameImg = Object.fromEntries(byType("frame_image").map(e => [e.value.frame, e]));
+  const cutAt = Object.fromEntries(byType("hard_cut").map(e => [e.frames[1], e]));
+  const fps = md.fps || 25, half = 0.5 / fps, total = S.duration_s;
+  const frameUrl = name => `${assetBase(b, p, a)}/jobs/${A.job_id}/frames/${name}`;
+  const seek = t => { video.currentTime = Math.min(total, t + half); };
+
+  const detail = h("section", { class: "block shot-detail", id: "shot-detail", "data-testid": "shot-detail" });
+  const select = (i, doSeek) => {
+    const s = shots[i];
+    document.querySelectorAll("[data-shot-index]").forEach(el => el.classList.toggle("selected", Number(el.dataset.shotIndex) === i));
+    if (doSeek) seek(s.t_start);
+    detail.replaceChildren(...shotDetail(s, i, frameImg[s.value.representative_frame], cutAt[s.value.start_frame], frameUrl));
+  };
+  const timeline = shotTimeline(shots, byType, total, (i) => select(i, true), video);
+  const grid = h("div", { class: "shot-grid", "data-testid": "shot-grid" }, shots.map((s, i) => {
+    const fi = frameImg[s.value.representative_frame];
+    return h("button", { type: "button", class: "shot-card", "data-shot-index": i, "data-t-start": s.t_start, onclick: () => select(i, true) },
+      fi ? h("img", { src: frameUrl(fi.value.jpg), alt: `Representative frame of ${s.value.id}`, loading: "lazy", "data-frame": fi.value.frame }) : h("div", { class: "noframe", text: "No frame extracted (limit)" }),
+      h("span", { class: "shot-swatch", style: null, "data-hex": FMT.hex(s.value.mean_rgb) }),
+      h("span", { class: "shot-cap" }, h("strong", { text: `${i + 1}` }), " ", evText("span", s, "t_start", "tc", {}), " · ", evText("span", s, "value.duration_s", "s3", {})));
+  }));
+  grid.querySelectorAll(".shot-swatch").forEach(el => { el.style.backgroundColor = el.dataset.hex; });
+  render(head,
+    h("div", { class: "asset-top" }, h("div", { class: "player" }, video, timeline), h("div", {}, jobBox, metaBox)),
+    h("section", { class: "block" }, h("div", { class: "section-head" }, h("h2", { text: "Shots" }),
+      h("span", { class: "small muted", text: `${shots.length} detected · click a shot to seek the video to its first frame` })), grid),
+    h("div", { class: "grid-2 wide-left" }, detail, colourPanel(shots)),
+    pacingPanel(byType("pacing")[0], shots, i => select(i, true)),
+    audioPanel(byType("audio_summary")[0], byType("audio_absent")[0], byType("audio_silence"), S, total, seek),
+    limitationsPanel(A));
+  select(0, false);
+}
+
+function jobPanel(b, p, a, jobs) {
+  const j = jobs[0];
+  const status = h("div", { "aria-live": "polite" });
+  const act = async (method, path) => { try { await api(method, path, {}); route(); } catch (e) { status.replaceChildren(errorBox(e)); } };
+  if (!j) return h("section", { class: "block" }, h("p", { text: "Not analysed." }));
+  const stages = Object.keys(STAGE_TEXT);
+  const active = ["queued", "processing"].includes(j.state);
+  return h("section", { class: "block job", "data-testid": "job", "data-job-state": j.state },
+    h("div", { class: "section-head" }, h("p", { class: "kicker", text: "Measurement job" }), h("span", { class: `tag job-${j.state}`, text: JOB_TEXT[j.state] })),
+    j.state === "processing" || j.state === "failed" || j.state === "cancelled" || j.state === "queued" ? h("ol", { class: "stages" }, stages.map(s => h("li", {
+      class: j.stages_done.includes(s) ? "done" : (j.state === "processing" && j.stage === s ? "current" : ""), text: STAGE_TEXT[s] }))) : null,
+    j.state === "processing" ? h("p", { class: "small muted", text: `${j.stages_done.length} of ${stages.length} stages completed (reported by the analysis process)` }) : null,
+    j.state === "queued" ? h("p", { class: "small muted", text: "Waiting: one analysis runs at a time." }) : null,
+    j.error ? h("p", { class: "small error-text", "data-testid": "job-error", text: j.error }) : null,
+    j.state === "completed" ? h("p", { class: "small muted", text: `Finished ${fmtDate(j.finished_at)} · ${j.resources ? j.resources.wall_s.toFixed(1) + " s" : ""}` }) : null,
+    h("div", { class: "actions" },
+      active ? h("button", { type: "button", class: "secondary", id: "job-cancel", onclick: () => act("POST", `/api/brands/${b}/projects/${p}/jobs/${j.id}/cancel`), text: "Cancel analysis" })
+        : h("button", { type: "button", class: "secondary", id: "job-rerun", onclick: () => act("POST", `${assetBase(b, p, a)}/analyse`), text: j.state === "completed" ? "Measure again" : "Start a new analysis" })),
+    status);
+}
+
+function metadataPanel(asset, A) {
+  const md = asset.media;
+  const row = (k, v, attrs) => [h("dt", { text: k }), h("dd", attrs || {}, v)];
+  return h("section", { class: "block meta-panel", "data-testid": "metadata" }, h("p", { class: "kicker", text: "Source file · measured" }),
+    h("dl", { class: "kv" },
+      row("Original filename", asset.original_filename),
+      row("Resolution", `${md.width}×${md.height} coded${md.rotation ? ` · displayed ${md.display_width}×${md.display_height}` : ""}`),
+      row("Rotation metadata", `${md.rotation}°`, { "data-testid": "rotation" }),
+      row("Frame rate", `${md.fps} fps avg (${md.avg_frame_rate}; r ${md.r_frame_rate})`),
+      row("Duration", FMT.tc(md.duration_s)),
+      A ? row("Frames decoded", String(A.summary.frame_count)) : null,
+      row("Video", `${md.video_codec}${md.profile ? " " + md.profile : ""} · ${md.pix_fmt || ""}${md.hdr_transfer ? " · HDR transfer (colour unverified)" : ""}`),
+      row("Audio", md.audio ? `${md.audio.codec} · ${md.audio.channels} ch · ${md.audio.sample_rate} Hz` : "No audio stream"),
+      row("Container", `${asset.container.toUpperCase()} · ${bytesText(asset.bytes)}`),
+      row("SHA-256", h("span", { class: "mono small", title: asset.sha256, text: asset.sha256.slice(0, 16) + "…" })),
+      row("Authorisation", `${asset.authorisation} ${fmtDate(asset.authorised_at)}`)));
+}
+
+function shotTimeline(shots, byType, total, onPick, video) {
+  const lane = h("div", { class: "tl-shots", "data-testid": "timeline" }, shots.map((s, i) => {
+    const seg = h("button", { type: "button", class: "tl-seg", "data-shot-index": i, "data-t-start": s.t_start,
+      title: `${s.value.id} · ${FMT.tc(s.t_start)} · ${FMT.s3(s.value.duration_s)}`, onclick: () => onPick(i) });
+    seg.style.width = `${(s.value.duration_s / total) * 100}%`;
+    seg.style.backgroundColor = FMT.hex(s.value.mean_rgb);
+    if (s.value.starts_with === "gradual") seg.classList.add("after-gradual");
+    return seg;
+  }));
+  const marks = h("div", { class: "tl-marks" });
+  const place = (cls, t0, t1, title) => { const m = h("span", { class: cls, title }); m.style.left = `${(t0 / total) * 100}%`; m.style.width = `${Math.max(0.3, ((t1 - t0) / total) * 100)}%`; marks.append(m); };
+  byType("hard_cut").filter(e => e.uncertainty).forEach(e => place("mk-low", e.t_end, e.t_end, `Low-margin cut at ${FMT.tc(e.t_end)}: ${e.uncertainty}`));
+  byType("gradual_transition").forEach(e => place("mk-grad", e.t_start, e.t_end, `Gradual transition ${FMT.tc(e.t_start)}–${FMT.tc(e.t_end)} (low confidence; type not determined)`));
+  byType("transient_flash").forEach(e => place("mk-flash", e.t_start, e.t_end, "Transient flash (in-shot event, not a cut)"));
+  byType("black_interval").forEach(e => place("mk-black", e.t_start, e.t_end, "Black frames"));
+  const head = h("span", { class: "tl-head" });
+  const move = () => { head.style.left = `${Math.min(100, (video.currentTime / total) * 100)}%`; };
+  video.addEventListener("timeupdate", move); video.addEventListener("seeked", move);
+  const legend = h("p", { class: "hint tl-legend", text: "Segment width = measured shot length; colour = measured mean colour. Dashed = low-margin cut, hatched = gradual transition (low confidence), tick = flash, dark = black frames." });
+  return h("div", { class: "timeline" }, h("div", { class: "tl-track" }, lane, marks, head), legend);
+}
+
+function shotDetail(s, i, fi, cut, frameUrl) {
+  const v = s.value;
+  const sw = h("div", { class: "big-swatch", role: "img", "aria-label": `Mean colour ${FMT.hex(v.mean_rgb)}` }); sw.style.backgroundColor = FMT.hex(v.mean_rgb);
+  const openFrame = () => {
+    const dlg = h("dialog", { class: "frame-dialog", "data-testid": "frame-dialog" },
+      h("img", { src: frameUrl(fi.value.png), alt: `Full-resolution frame ${fi.value.frame}`, id: "frame-full" }),
+      h("p", { class: "small", text: `Frame ${fi.value.frame} · ${FMT.tc(fi.value.pts)} · lossless PNG extracted from the uploaded file (evidence ${fi.ref})` }),
+      h("form", { method: "dialog" }, h("button", { type: "submit", text: "Close" })));
+    dlg.addEventListener("close", () => dlg.remove());
+    document.body.append(dlg); dlg.showModal();
+  };
+  const boundary = v.starts_with === "file_start" ? "Start of file" : v.starts_with === "gradual" ? "After a gradual transition (boundary placed at its midpoint; low confidence)"
+    : cut ? `Hard cut · score ${cut.value.score.toFixed(3)} · margin ×${cut.value.margin.toFixed(2)}${cut.uncertainty ? " · LOW MARGIN: " + cut.uncertainty : ""}` : "Hard cut";
+  return [
+    h("div", { class: "section-head" }, h("p", { class: "kicker", text: `Selected shot ${i + 1} · evidence ${s.ref}` }), h("span", { class: "small muted", text: v.id })),
+    h("div", { class: "detail-grid" },
+      fi ? h("button", { type: "button", class: "frame-btn", id: "open-frame", onclick: openFrame, title: "Inspect the full-resolution frame" },
+        h("img", { src: frameUrl(fi.value.jpg), alt: `Representative frame ${fi.value.frame}`, "data-frame": fi.value.frame }),
+        h("span", { class: "small", text: `Representative frame ${fi.value.frame} · ${FMT.tc(fi.value.pts)} · click to inspect` })) : h("p", { class: "empty", text: "No frame extracted for this shot (extraction limit)." }),
+      h("dl", { class: "kv" },
+        h("dt", { text: "Starts" }), h("dd", {}, evText("span", s, "t_start", "tc"), ` (frame ${v.start_frame})`),
+        h("dt", { text: "Ends" }), h("dd", {}, evText("span", s, "t_end", "tc"), ` (frame ${v.end_frame} is its last)`),
+        h("dt", { text: "Duration" }), h("dd", {}, evText("span", s, "value.duration_s", "s3")),
+        h("dt", { text: "Boundary" }), h("dd", { text: boundary }),
+        h("dt", { text: "Mean colour" }), h("dd", { class: "swatch-row" }, sw, evText("span", s, "value.mean_rgb", "hex", { class: "mono" }), h("span", { class: "small muted" }, " RGB ", evText("span", s, "value.mean_rgb", "rgb"))),
+        h("dt", { text: "Mean luma" }), h("dd", {}, evText("span", s, "value.mean_luma", "f1"), h("span", { class: "small muted" }, " (frame range ", evText("span", s, "value.frame_luma_min", "f1"), "–", evText("span", s, "value.frame_luma_max", "f1"), ", 0–255)")),
+        h("dt", { text: "Method" }), h("dd", { class: "small muted", text: s.method }))),
+  ];
+}
+
+function colourPanel(shots) {
+  return h("section", { class: "block", "data-testid": "colour" }, h("h3", { text: "Measured colour by shot" }),
+    h("p", { class: "hint", text: "Mean decoded RGB of each shot's interior frames (SDR decode). A measurement, not a colour grade or a judgement of mood." }),
+    h("div", { class: "colour-strip" }, shots.map((s, i) => {
+      const c = h("div", { class: "colour-cell", "data-shot-index": i }); const chipEl = h("span", { class: "chip" }); chipEl.style.backgroundColor = FMT.hex(s.value.mean_rgb);
+      c.append(chipEl, evText("span", s, "value.mean_rgb", "hex", { class: "mono small" }), h("span", { class: "small muted" }, "luma ", evText("span", s, "value.mean_luma", "f1")));
+      return c;
+    })));
+}
+
+function pacingPanel(pe, shots, onPick) {
+  if (!pe) return null;
+  const P = pe.value, W = 720, H = 140, max = Math.max(...shots.map(s => s.value.duration_s));
+  const bw = W / shots.length;
+  const chart = svg("svg", { viewBox: `0 0 ${W} ${H + 18}`, class: "pace-chart", role: "img", "aria-label": "Shot durations in order" },
+    ...shots.map((s, i) => { const hgt = Math.max(1, (s.value.duration_s / max) * H); const r = svg("rect", { x: i * bw + 1, y: H - hgt, width: Math.max(1, bw - 2), height: hgt, fill: FMT.hex(s.value.mean_rgb), stroke: "#1C1B18", "stroke-width": 0.5, "data-shot-index": i });
+      r.addEventListener("click", () => onPick(i)); r.append(svg("title", {}, document.createTextNode(`Shot ${i + 1}: ${FMT.s3(s.value.duration_s)}`))); return r; }),
+    svg("line", { x1: 0, x2: W, y1: H - (P.mean_s / max) * H, y2: H - (P.mean_s / max) * H, stroke: "#8A3B22", "stroke-dasharray": "4 3" }),
+    svg("text", { x: 2, y: H + 14, "font-size": 11, fill: "#6E6A61" }, document.createTextNode("shot 1")),
+    svg("text", { x: W - 2, y: H + 14, "font-size": 11, fill: "#6E6A61", "text-anchor": "end" }, document.createTextNode(`shot ${shots.length}`)));
+  const histMax = Math.max(1, ...Object.values(P.length_histogram));
+  const hist = h("div", { class: "hist" }, Object.entries(P.length_histogram).map(([k, n]) => {
+    const bar = h("span", { class: "hist-bar" }); bar.style.height = `${(n / histMax) * 60}px`;
+    return h("div", { class: "hist-col" }, h("span", { class: "small", "data-ev": pe.ref, "data-path": `value.length_histogram.${k}`, "data-fmt": "int", text: String(n) }), bar, h("span", { class: "small muted", text: k }));
+  }));
+  const stat = (label, path, fmt) => h("div", { class: "stat" }, h("span", { class: "label", text: label }), evText("span", pe, path, fmt, { class: "stat-v" }));
+  return h("section", { class: "block", "data-testid": "pacing" }, h("div", { class: "section-head" }, h("h3", { text: "Pacing" }), h("span", { class: "small muted", text: `evidence ${pe.ref} · ${pe.uncertainty}` })),
+    h("div", { class: "stats" }, stat("Shots", "value.shots", "int"), stat("Cuts", "value.cuts", "int"), stat("Cuts per minute", "value.cuts_per_min", "pm"),
+      stat("Mean shot", "value.mean_s", "s3"), stat("Median shot", "value.median_s", "s3"), stat("Shortest", "value.min_s", "s3"), stat("Longest", "value.max_s", "s3"), stat("Std. deviation", "value.stdev_s", "s3")),
+    h("div", { class: "pace-row" }, h("div", {}, h("p", { class: "label", text: "Shot lengths in order (dashed line = mean; click a bar to seek)" }), chart),
+      h("div", {}, h("p", { class: "label", text: "Shot-length distribution" }), hist)));
+}
+
+function audioPanel(sum, absent, silences, S, total, seek) {
+  if (absent || !sum) return h("section", { class: "block", "data-testid": "audio" }, h("h3", { text: "Audio" }),
+    h("p", { "data-testid": "audio-absent", text: "No audio stream in this file (ffprobe). Nothing was measured." }));
+  const W = 720, H = 90, pts = S.audio_envelope.points, lo = -60;
+  const y = d => H - ((Math.max(lo, d) - lo) / -lo) * H;
+  const path = pts.map((q, k) => `${k ? "L" : "M"}${((q[0] / total) * W).toFixed(1)},${y(q[1]).toFixed(1)}`).join(" ");
+  const env = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "audio-env", role: "img", "aria-label": "Audio level over time" },
+    ...silences.map(e => svg("rect", { x: (e.t_start / total) * W, y: 0, width: Math.max(1, ((e.t_end - e.t_start) / total) * W), height: H, fill: "#D9D3C7" })),
+    svg("path", { d: path, fill: "none", stroke: "#1C1B18", "stroke-width": 1.2 }));
+  env.addEventListener("click", e => { const r = env.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * total); });
+  return h("section", { class: "block", "data-testid": "audio" }, h("div", { class: "section-head" }, h("h3", { text: "Audio" }), h("span", { class: "small muted", text: `evidence ${sum.ref} · ${sum.method}` })),
+    h("div", { class: "stats" },
+      h("div", { class: "stat" }, h("span", { class: "label", text: "Integrated loudness (EBU R128)" }), evText("span", sum, "value.integrated_lufs", "lufs", { class: "stat-v" })),
+      h("div", { class: "stat" }, h("span", { class: "label", text: "Overall RMS level" }), evText("span", sum, "value.overall_rms_dbfs", "db", { class: "stat-v" })),
+      h("div", { class: "stat" }, h("span", { class: "label", text: "Silent intervals (< −50 dBFS, ≥ 0.3 s)" }), h("span", { class: "stat-v", text: String(sum.value.silence_intervals_s.length) }))),
+    env, h("p", { class: "hint", text: `Line: maximum 100 ms RMS per ${S.audio_envelope.bucket_s} s bucket (mono downmix, 16 kHz), −60 to 0 dBFS. Shaded: silence. Click to seek. True peak, short-term loudness, music, speech and beats are not measured.` }),
+    silences.length ? h("ul", { class: "list" }, silences.map(e => h("li", {}, h("span", {}, "Silence ", evText("span", e, "t_start", "tc"), " – ", evText("span", e, "t_end", "tc")), h("span", { class: "meta", text: e.ref })))) : null);
+}
+
+function limitationsPanel(A) {
+  const fixed = [
+    "Every value on this page is a deterministic measurement computed from the uploaded file. None of it is creative interpretation or AI judgement.",
+    "Shot-detection accuracy is only verified on synthetic test fixtures (experiment 005). It is untested on real adverts and drops under heavy compression (14/16 cuts with 2 false at 480p CRF 40).",
+  ];
+  if (!A) return h("section", { class: "block limits", "data-testid": "limitations" }, h("h3", { text: "What is measured" }), h("ul", {}, fixed.map(t => h("li", { text: t }))));
+  const S = A.summary;
+  const caps = Object.entries(S.capabilities);
+  const v = (S.metadata.video || {});
+  return h("section", { class: "block limits", "data-testid": "limitations" }, h("h3", { text: "Limits of these measurements" }),
+    h("ul", {}, fixed.map(t => h("li", { text: t })),
+      v.hdr_transfer ? h("li", { text: "This file uses an HDR transfer. Colour values come from an SDR decode without tone mapping and are unverified." }) : null,
+      S.low_margin_cuts.length ? h("li", { text: `${S.low_margin_cuts.length} cut(s) have a low detection margin and may be false or a strong in-shot change (dashed on the timeline).` }) : null,
+      S.warnings.map(w => h("li", { class: "warn", text: `Decoder/analysis warning: ${w}` }))),
+    h("div", { class: "cap-cols" },
+      h("div", {}, h("p", { class: "label", text: "Measured" }), h("ul", { class: "small" }, caps.filter(([, s]) => !s.startsWith("not_measured")).map(([k, s]) => h("li", {}, h("strong", { text: k.replace(/_/g, " ") }), ` — ${s}`)))),
+      h("div", {}, h("p", { class: "label", text: "Not measured" }), h("ul", { class: "small", "data-testid": "not-measured" }, caps.filter(([, s]) => s.startsWith("not_measured")).map(([k, s]) => h("li", {}, h("strong", { text: k.replace(/_/g, " ") }), ` — ${s.replace("not_measured", "not measured")}`))))),
+    h("p", { class: "hint", text: `Analysis ${S.version} · job ${A.job_id} · parameters frozen in experiment 005 (calibrated on a synthetic development file).` }));
 }
 
 // ---------- Boot ----------

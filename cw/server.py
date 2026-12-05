@@ -8,31 +8,44 @@ Request protections, all enforced here at execution time:
   `X-CW-CSRF`, `Content-Type: application/json` and a body of at most 64 KiB;
 - identifiers and bodies are validated against explicit schemas before any database access;
 - responses carry a strict Content-Security-Policy; the frontend writes data with textContent only.
+
+W1b additions:
+- launch codes and sessions are stored hashed in SQLite (survive restarts; `--new-link` issues a
+  code to the running server);
+- at most MAX_THREADS concurrent request threads; extra connections get 503 and are closed;
+- reference upload is the only non-JSON mutation: same session, Origin and CSRF checks, plus an
+  explicit authorisation header; the body is streamed to disk, never held in memory;
+- media is served only through brand+project-scoped id routes; Range requests are bounded.
 """
 import hmac
 import json
+import os
 import re
-import secrets
 import sys
 import threading
-import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from . import analysis
 from . import validation as v
+from .media import UploadRejected
 from .store import Conflict, NotFound
 
 MAX_BODY = 64 * 1024
 SESSION_TTL = 12 * 3600
+LAUNCH_TTL = 30 * 60
+MAX_THREADS = 32
+MAX_RANGE = 8 << 20  # bytes per media response
+STREAM_CHUNK = 256 << 10
 WEB_DIR = Path(__file__).parent / "web"
 STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/": ("index.html", "text/html; charset=utf-8"),
     "/static/app.css": ("app.css", "text/css; charset=utf-8"),
     "/static/app.js": ("app.js", "text/javascript; charset=utf-8"),
 }
-CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 
 # What the navigation shows. Status must match reality: the A9 test calls every `api` path and
@@ -45,8 +58,10 @@ CAPABILITIES = [
      "detail": "Create, view and edit brand records, revision history and approved decisions."},
     {"key": "projects", "label": "Projects", "status": "available", "api": "/api/projects",
      "detail": "Projects per brand, with versioned briefs and project creative direction."},
-    {"key": "references", "label": "References", "status": "unavailable", "api": "/api/references",
-     "detail": "Reference video upload and measurement are not built yet (planned W1b)."},
+    {"key": "references", "label": "References", "status": "available", "api": "/api/references/limits",
+     "detail": "Upload reference videos you are authorised to analyse, per brand and project. Shots, pacing, "
+               "colour and audio are measured deterministically (no AI interpretation). Accuracy is verified "
+               "on synthetic test fixtures only."},
     {"key": "consultation", "label": "Creative consultation", "status": "unavailable",
      "api": "/api/consultation",
      "detail": "Visual consultation views are not built yet (planned W1c). Interpretation needs an AI runtime."},
@@ -74,6 +89,18 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/briefs", "briefs_list"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/briefs", "brief_create"),
     ("GET", r"/api/projects", "projects_all"),
+    ("GET", r"/api/references/limits", "ref_limits"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets", "assets_list"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets", "asset_upload"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/uploads", "uploads_list"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}", "asset_get"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/video", "asset_video"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/jobs/{SEG}/evidence", "evidence_list"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/jobs/{SEG}/frames/{SEG}", "frame_get"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/analyse", "asset_analyse"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/jobs/{SEG}", "job_get"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/jobs/{SEG}/cancel", "job_cancel"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/jobs/{SEG}/wait", "job_wait"),
     ("GET", r"/api/founder-preferences", "prefs_get"),
     ("PUT", r"/api/founder-preferences", "prefs_put"),
 ]
@@ -87,42 +114,23 @@ class HttpError(Exception):
 
 
 class AppState:
-    def __init__(self, store, port):
+    def __init__(self, store, port, media=None):
         self.store = store
         self.port = port
+        self.media = media  # dict: paths, limits, uploader, runner (None in W1a-only use)
         self.origins = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
         self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
-        self.launch_codes = set()
-        self.sessions = {}  # token -> {"csrf": str, "expires": float}
-        self.lock = threading.Lock()
 
     def new_launch_code(self):
-        code = secrets.token_urlsafe(24)
-        with self.lock:
-            self.launch_codes.add(code)
-        return code
+        return self.store.add_launch_code(LAUNCH_TTL)
 
     def redeem(self, code):
-        with self.lock:
-            if code not in self.launch_codes:
-                return None
-            self.launch_codes.discard(code)
-            token = secrets.token_urlsafe(32)
-            self.sessions[token] = {"csrf": secrets.token_urlsafe(32), "expires": time.time() + SESSION_TTL}
-            return token
+        return self.store.redeem_launch_code(code, SESSION_TTL)
 
     def session(self, token):
-        if not token:
+        if not token or len(token) > 256:
             return None
-        with self.lock:
-            for t in list(self.sessions):  # constant-time compare; few sessions exist
-                if hmac.compare_digest(t, token):
-                    s = self.sessions[t]
-                    if s["expires"] < time.time():
-                        del self.sessions[t]
-                        return None
-                    return s
-        return None
+        return self.store.get_session(token)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -190,6 +198,14 @@ class Handler(BaseHTTPRequestHandler):
             if not sess:
                 raise HttpError(401, "no valid session: open the launch link printed at startup")
             body = None
+            if self.command == "POST" and UPLOAD_RX.match(path):
+                self._check_mutation(sess, ctype="application/octet-stream")
+                self.close_connection = True  # never reuse a connection that carried an upload body
+                try:
+                    return self._json(*self.h_asset_upload(*UPLOAD_RX.match(path).groups(), body=None, sess=sess))
+                except BaseException:
+                    self.close_connection = True  # the body may be partly unread
+                    raise
             if self.command in ("POST", "PUT"):
                 self._check_mutation(sess)
                 body = self._read_json()
@@ -198,8 +214,10 @@ class Handler(BaseHTTPRequestHandler):
                 if m:
                     if method != self.command:
                         continue
-                    status, obj = getattr(self, "h_" + name)(*m.groups(), body=body, sess=sess)
-                    return self._json(status, obj)
+                    result = getattr(self, "h_" + name)(*m.groups(), body=body, sess=sess)
+                    if result is None:  # handler already sent a streamed response
+                        return
+                    return self._json(*result)
             if any(rx.match(path) for _, rx, _ in ROUTES):
                 raise HttpError(405, "method not allowed")
             raise HttpError(404, "not found")
@@ -212,21 +230,26 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, {"error": f"{e} not found"})
         except Conflict as e:
             self._json(409, {"error": str(e)})
+        except UploadRejected as e:
+            self.close_connection = True
+            self._json(e.status, {"error": e.message})
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
         except Exception:  # never leak internals
             traceback.print_exc()
             self._json(500, {"error": "internal error"})
 
     do_GET = do_POST = do_PUT = do_DELETE = do_PATCH = do_HEAD = lambda self: self._dispatch()
 
-    def _check_mutation(self, sess):
+    def _check_mutation(self, sess, ctype="application/json"):
         if self.headers.get("Origin") not in self.app.origins:
             raise HttpError(403, "cross-origin or missing Origin header")
         token = self.headers.get("X-CW-CSRF", "")
         if not hmac.compare_digest(token.encode(), sess["csrf"].encode()):
             raise HttpError(403, "missing or invalid CSRF token")
-        ctype = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
-        if ctype != "application/json":
-            raise HttpError(415, "Content-Type must be application/json")
+        got = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
+        if got != ctype:
+            raise HttpError(415, f"Content-Type must be {ctype}")
 
     def _read_json(self):
         if self.headers.get("Transfer-Encoding"):
@@ -306,14 +329,15 @@ class Handler(BaseHTTPRequestHandler):
         return 200, self.app.store.get_project(v.check_id(bid, "br"), v.check_id(pid, "pr"))
 
     def h_project_update(self, bid, pid, body, sess):
-        return 200, self.app.store.update_project(v.check_id(bid, "br"), v.check_id(pid, "pr"),
-                                                  v.project_update(body))
+        version, fields = v.project_update(body)
+        return 200, self.app.store.update_project(v.check_id(bid, "br"), v.check_id(pid, "pr"), version, fields)
 
     def h_briefs_list(self, bid, pid, body, sess):
         return 200, {"briefs": self.app.store.list_briefs(v.check_id(bid, "br"), v.check_id(pid, "pr"))}
 
     def h_brief_create(self, bid, pid, body, sess):
-        return 201, self.app.store.add_brief(v.check_id(bid, "br"), v.check_id(pid, "pr"), v.brief_create(body))
+        base, fields = v.brief_create(body)
+        return 201, self.app.store.add_brief(v.check_id(bid, "br"), v.check_id(pid, "pr"), fields, base)
 
     def h_projects_all(self, body, sess):
         return 200, {"projects": self.app.store.list_all_projects()}
@@ -324,18 +348,223 @@ class Handler(BaseHTTPRequestHandler):
     def h_prefs_put(self, body, sess):
         return 200, self.app.store.set_founder_prefs(v.founder_prefs(body))
 
+    # ---------- references (W1b) ----------
+    def _scope(self, bid, pid):
+        return v.check_id(bid, "br"), v.check_id(pid, "pr")
+
+    def h_ref_limits(self, body, sess):
+        return 200, {"limits": self.app.media["limits"].public(), "stages": list(analysis.STAGES),
+                     "authorisation_text": AUTH_TEXT}
+
+    def h_assets_list(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        assets = self.app.store.list_assets(b, p)
+        for a in assets:  # a real extracted frame (first shot's representative frame) as the card image
+            done = next((j for j in self.app.store.jobs_for_asset(b, p, a["id"]) if j["state"] == "completed"), None)
+            a["thumbnail"] = None
+            if done and done["summary"]["extracted"]:
+                k = min(done["summary"]["extracted"], key=int)
+                a["thumbnail"] = {"job_id": done["id"], "name": done["summary"]["extracted"][k]["jpg"], "frame": int(k)}
+        return 200, {"assets": assets}
+
+    def h_uploads_list(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, {"uploads": self.app.store.list_uploads(b, p)}
+
+    def h_asset_upload(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        self.app.store.get_project(b, p)  # 404 before reading any of the body
+        if self.headers.get("X-CW-Authorisation") != "confirmed":
+            raise HttpError(403, "confirm that you are authorised to analyse this material")
+        if self.headers.get("Transfer-Encoding"):
+            raise HttpError(411, "chunked bodies are not accepted")
+        try:
+            declared = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            raise HttpError(411, "Content-Length required")
+        filename = v.upload_filename(self.headers.get("X-CW-Filename"))
+        up = self.app.media["uploader"]
+        asset, upload_id = up.receive(self.rfile, b, p, filename, declared)
+        job = self.app.store.create_job(b, p, asset["id"], {})
+        self.app.media["runner"].wake.set()
+        return 201, {"asset": asset, "upload_id": upload_id, "job": job}
+
+    def _asset_view(self, b, p, a):
+        asset = self.app.store.get_asset(b, p, a)
+        jobs = self.app.store.jobs_for_asset(b, p, a)
+        done = next((j for j in jobs if j["state"] == "completed"), None)
+        return asset, jobs, done
+
+    def h_asset_get(self, bid, pid, aid, body, sess):
+        b, p = self._scope(bid, pid)
+        asset, jobs, done = self._asset_view(b, p, v.check_id(aid, "as"))
+        for j in jobs:
+            j.pop("summary", None)
+        out = {"asset": asset, "jobs": jobs, "analysis": None}
+        if done:
+            full = self.app.store.get_job(b, p, done["id"])
+            out["analysis"] = {"job_id": done["id"], "summary": full["summary"],
+                               "evidence": self.app.store.list_evidence(b, p, asset["id"], done["id"])}
+        return 200, out
+
+    def h_evidence_list(self, bid, pid, aid, jid, body, sess):
+        b, p = self._scope(bid, pid)
+        a, j = v.check_id(aid, "as"), v.check_id(jid, "jb")
+        self.app.store.get_job(b, p, j, asset_id=a)
+        return 200, {"evidence": self.app.store.list_evidence(b, p, a, j)}
+
+    def h_asset_analyse(self, bid, pid, aid, body, sess):
+        b, p = self._scope(bid, pid)
+        if body:
+            raise v.ValidationError("no fields are accepted")
+        job = self.app.store.create_job(b, p, v.check_id(aid, "as"), {})
+        self.app.media["runner"].wake.set()
+        return 201, job
+
+    def h_job_get(self, bid, pid, jid, body, sess):
+        b, p = self._scope(bid, pid)
+        job = self.app.store.get_job(b, p, v.check_id(jid, "jb"))
+        job.pop("summary", None)
+        return 200, job
+
+    def h_job_wait(self, bid, pid, jid, body, sess):
+        """Long poll: returns when the job's state or completed stages differ from `since`
+        (`<state>:<stages done>`) or after 20 s. The page re-renders only on a real change."""
+        b, p = self._scope(bid, pid)
+        j = v.check_id(jid, "jb")
+        since = parse_qs(urlsplit(self.path).query).get("since", [""])[0][:40]
+        import time as _t
+        end = _t.time() + 20
+        while True:
+            job = self.app.store.get_job(b, p, j)
+            key = f"{job['state']}:{len(job['stages_done'])}"
+            if key != since or _t.time() > end:
+                job.pop("summary", None)
+                return 200, {"job": job, "changed": key != since}
+            _t.sleep(0.25)
+
+    def h_job_cancel(self, bid, pid, jid, body, sess):
+        b, p = self._scope(bid, pid)
+        if body:
+            raise v.ValidationError("no fields are accepted")
+        job = self.app.store.request_cancel(b, p, v.check_id(jid, "jb"))
+        job.pop("summary", None)
+        return 200, job
+
+    def h_frame_get(self, bid, pid, aid, jid, name, body, sess):
+        b, p = self._scope(bid, pid)
+        a, j = v.check_id(aid, "as"), v.check_id(jid, "jb")
+        if not v.FRAME_NAME_RE.match(name):
+            raise HttpError(404, "not found")
+        job = self.app.store.get_job(b, p, j, asset_id=a)
+        if job["state"] != "completed":
+            raise HttpError(404, "not found")
+        path = self.app.media["paths"].job_dir(a, j) / "frames" / name
+        if not path.is_file() or path.is_symlink():
+            raise HttpError(404, "not found")
+        data = path.read_bytes()
+        self._send(200, data, "image/png" if name.endswith(".png") else "image/jpeg", {"Cache-Control": "private, max-age=3600"})
+        return None
+
+    def h_asset_video(self, bid, pid, aid, body, sess):
+        b, p = self._scope(bid, pid)
+        asset = self.app.store.get_asset(b, p, v.check_id(aid, "as"))
+        path = self.app.media["paths"].original(asset)
+        size = path.stat().st_size
+        ctype = "video/quicktime" if asset["container"] == "mov" else "video/mp4"
+        rng = self.headers.get("Range")
+        if rng is None:
+            start, end, status = 0, min(size, MAX_RANGE) - 1, 200 if size <= MAX_RANGE else 206
+        else:
+            m = re.fullmatch(r"bytes=(\d{0,15})-(\d{0,15})", rng.strip())
+            if not m or (m.group(1) == "" and m.group(2) == ""):
+                return self._range_error(size)
+            if m.group(1) == "":  # suffix range: last N bytes
+                n = int(m.group(2))
+                if n == 0:
+                    return self._range_error(size)
+                start, end = max(0, size - n), size - 1
+            else:
+                start = int(m.group(1))
+                end = int(m.group(2)) if m.group(2) else size - 1
+                if start >= size or end < start:
+                    return self._range_error(size)
+                end = min(end, size - 1)
+            end = min(end, start + MAX_RANGE - 1)
+            status = 206
+        length = end - start + 1
+        self.send_response(status)
+        self._headers_common()
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(length))
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        if self.command == "HEAD":
+            return None
+        with open(path, "rb") as f:
+            f.seek(start)
+            left = length
+            while left > 0:
+                chunk = f.read(min(STREAM_CHUNK, left))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                left -= len(chunk)
+        return None
+
+    def _range_error(self, size):
+        self.close_connection = True
+        self._send(416, json.dumps({"error": "unsatisfiable or malformed Range"}).encode(),
+                   extra={"Content-Range": f"bytes */{size}"})
+        return None
+
 
 def _reject_constant(name):
     raise ValueError(f"{name} is not valid JSON")
 
 
-def make_server(store, port, host="127.0.0.1"):
+UPLOAD_RX = re.compile(rf"/api/brands/{SEG}/projects/{SEG}/assets\Z")
+from .media import AUTHORISATION_TEXT as AUTH_TEXT  # noqa: E402
+
+
+class BoundedThreadingHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer with at most MAX_THREADS request threads (W1b C5). A connection that
+    arrives when all are busy gets an immediate 503 and is closed, so threads cannot pile up."""
+    daemon_threads = True
+
+    def __init__(self, *a, max_threads=MAX_THREADS, **k):
+        self.slots = threading.BoundedSemaphore(max_threads)
+        super().__init__(*a, **k)
+
+    def process_request(self, request, client_address):
+        if not self.slots.acquire(blocking=False):
+            try:
+                request.sendall(b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+            except OSError:
+                pass
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.slots.release()
+
+
+def make_server(store, port, host="127.0.0.1", media=None, max_threads=MAX_THREADS):
     if host != "127.0.0.1":
         raise ValueError("Content Warrior binds to 127.0.0.1 only")
-    app = AppState(store, port)
+    app = AppState(store, port, media)
     handler = type("BoundHandler", (Handler,), {"app": app})
-    httpd = ThreadingHTTPServer((host, port), handler)
-    httpd.daemon_threads = True
+    httpd = BoundedThreadingHTTPServer((host, port), handler, max_threads=max_threads)
     if port == 0:  # tests: learn the real port
-        app.__init__(store, httpd.server_address[1])
+        app.__init__(store, httpd.server_address[1], media)
     return httpd, app

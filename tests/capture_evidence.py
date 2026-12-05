@@ -39,8 +39,8 @@ def seed(c):
     ids["pA"] = [c.call("POST", f"/api/brands/{a['id']}/projects", p)[1]["id"] for p in F.HALDEN_PROJECTS]
     ids["pB"] = [c.call("POST", f"/api/brands/{b['id']}/projects", p)[1]["id"] for p in F.NORTHBOUND_PROJECTS]
     c.call("POST", f"/api/brands/{a['id']}/projects/{ids['pA'][0]}/briefs",
-           {**F.HALDEN_BRIEF, "timeline": "Shoot week of 1 March; publish 15 March."})
-    c.call("POST", f"/api/brands/{a['id']}/projects/{ids['pA'][0]}/briefs", F.HALDEN_BRIEF)
+           {**F.HALDEN_BRIEF, "timeline": "Shoot week of 1 March; publish 15 March.", "base_version": 0})
+    c.call("POST", f"/api/brands/{a['id']}/projects/{ids['pA'][0]}/briefs", {**F.HALDEN_BRIEF, "base_version": 1})
     c.call("PUT", "/api/founder-preferences", {"working_style": "Shoots in the morning; reviews in the evening (fictional).",
                                                 "taste_notes": "Natural light, real places, slow pacing.",
                                                 "review_preferences": "Show me two options, never five."})

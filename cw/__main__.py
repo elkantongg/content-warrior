@@ -1,4 +1,5 @@
 """Start Content Warrior: python3 -m cw [--port 8765] [--data-dir PATH] [--open]
+New single-use link for the running app: python3 -m cw --new-link [--data-dir PATH]
 
 Stop with Ctrl-C (or SIGTERM to this process's own PID).
 """
@@ -9,7 +10,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .server import make_server
+import json
+
+from .media import JobRunner, Limits, Paths, Uploader
+from .server import LAUNCH_TTL, make_server
 from .store import Store
 
 DEFAULT_DATA = Path.home() / "Movies" / "CW-WORKSPACE"
@@ -21,7 +25,13 @@ def main(argv=None):
     ap.add_argument("--host", default="127.0.0.1", help="loopback only; anything else is refused")
     ap.add_argument("--data-dir", type=Path, default=DEFAULT_DATA)
     ap.add_argument("--open", action="store_true", help="open the launch link in the default browser")
+    ap.add_argument("--new-link", action="store_true", help="print a new single-use link for the running app")
+    ap.add_argument("--max-upload-mb", type=float, default=2048, help="reference upload size limit (MiB)")
+    ap.add_argument("--max-duration-s", type=float, default=600, help="reference duration limit (seconds)")
     a = ap.parse_args(argv)
+
+    if a.new_link:
+        return new_link(a.data_dir.expanduser().resolve())
 
     if a.host not in ("127.0.0.1", "localhost"):
         print(f"Refusing to bind {a.host!r}: Content Warrior serves 127.0.0.1 only.", file=sys.stderr)
@@ -34,16 +44,28 @@ def main(argv=None):
     data_dir = a.data_dir.expanduser().resolve()
     data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     store = Store(data_dir / "cw.sqlite3")
+    paths = Paths(data_dir)
+    limits = Limits(max_upload_bytes=int(a.max_upload_mb * 2**20), max_duration_s=a.max_duration_s)
+    n_up, interrupted = store.recover_interrupted()
+    n_part = paths.clean_partials()
+    store.clear_launch_codes()
+    runner = JobRunner(store, paths, limits)
+    media = {"paths": paths, "limits": limits, "uploader": Uploader(store, paths, limits), "runner": runner}
 
     try:
-        httpd, app = make_server(store, a.port)
+        httpd, app = make_server(store, a.port, media=media)
     except OSError as e:
         print(f"Cannot listen on 127.0.0.1:{a.port} ({e.strerror}). Another program may be using it; "
               f"nothing was stopped. Choose another port with --port.", file=sys.stderr)
         return 2
 
     url = f"http://127.0.0.1:{app.port}/launch?code={app.new_launch_code()}"
-    print("Content Warrior (W1a) is running on 127.0.0.1 only.", flush=True)
+    (data_dir / "server.json").write_text(json.dumps({"port": app.port, "pid": os.getpid()}))
+    runner.start()
+    print("Content Warrior (W1b) is running on 127.0.0.1 only.", flush=True)
+    if n_up or interrupted or n_part:
+        print(f"Recovered after an interrupted run: {n_up} upload(s) and {len(interrupted)} analysis job(s) "
+              f"marked failed (interrupted); {n_part} partial item(s) removed.", flush=True)
     print(f"Data: {data_dir / 'cw.sqlite3'}", flush=True)
     print(f"Open this link (single use): {url}", flush=True)
     print(f"Process id {os.getpid()}. Stop with Ctrl-C.", flush=True)
@@ -59,8 +81,30 @@ def main(argv=None):
     except KeyboardInterrupt:
         pass
     finally:
+        runner.shutdown()
         httpd.server_close()
+        try:
+            if json.loads((data_dir / "server.json").read_text()).get("pid") == os.getpid():
+                (data_dir / "server.json").unlink()
+        except (OSError, ValueError):
+            pass
         print("Content Warrior stopped.", flush=True)
+    return 0
+
+
+def new_link(data_dir):
+    """Issue a single-use launch code to the running app through the shared database (mode 600,
+    readable only by this user, the same trust as the terminal that started the app)."""
+    try:
+        info = json.loads((data_dir / "server.json").read_text())
+        os.kill(int(info["pid"]), 0)  # existence check only; sends no signal
+    except (OSError, ValueError, KeyError):
+        print("Content Warrior is not running for this data folder. Start it with: python3 -m cw", file=sys.stderr)
+        return 2
+    store = Store(data_dir / "cw.sqlite3")
+    code = store.add_launch_code(LAUNCH_TTL)
+    print(f"Open this link (single use, valid {LAUNCH_TTL // 60} min): "
+          f"http://127.0.0.1:{info['port']}/launch?code={code}", flush=True)
     return 0
 
 

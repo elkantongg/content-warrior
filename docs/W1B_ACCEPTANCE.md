@@ -70,3 +70,45 @@ checks what their ground truth does define: frame count and every frame timestam
 truth (as exp 005 R2). t3 is checked against its shot list. Nothing else changes.
 Second erratum, same time: "t1+t2 hard cuts 18/18" mislabels the exp 005 R3 set, which is t1 (11) +
 t2 (5) + t3 (2) = 18 hard cuts. B4 scores those 18, as R3 did.
+
+## Results (2026-12-05, session 8)
+**Final run: 45/45 automated tests pass** (`evidence/w1b/test_run.txt`: 15 W1a, 10 analysis,
+15 W1b server, 5 headless-Chrome click-through). Every failed attempt and its cause is kept in
+`evidence/w1b/test_attempts.md` (two were app defects found by these tests and fixed). B16 and
+B17 come from `tests/capture_w1b_evidence.py`. **Fixture-based verification only** (synthetic
+media, fictional brands). **Status: executed and technically validated by the builder. Not
+independently reviewed, not founder-accepted, not validated on real references.**
+
+| # | Result | Evidence / notes |
+|---|--------|------------------|
+| C1 | PASS | `version` required; stale PUT → 409, DB dump unchanged (`test_c01`). UI sends the version and explains a 409 |
+| C2 | PASS | Route token discards superseded GET responses. Click-through: brand A's request held by DevTools interception, brand B selected, A released; page stays on B and never renders A's asset (`test_d_c02`). The selector change is dispatched by script, not a mouse pick |
+| C3 | PASS | Two simultaneous identical submissions → one 201, one 409; one version stored (`test_c03`). UI disables Save while pending |
+| C4 | PASS | `--new-link` issues a single-use code to the running app; sessions stored as SHA-256 hashes and survive restart (server and browser tests) |
+| C5 | PASS | 40 idle connections → ≥ 8 immediate 503s; normal requests succeed afterwards (`test_c05`) |
+| C6 | PASS | See B15 |
+| B1 | PASS | Real file input and real drop event in Chrome; refused without the authorisation tick (UI and API 403). Progress text comes from `xhr.upload.onprogress` (by code; not asserted by a test) |
+| B2 | PASS | Stored brand/project ids equal the selection; DB foreign key refuses an asset in another brand's project |
+| B3 | PASS | Upload SHA-256 = source = stored file after analysis and after restart; stored original mode 0400; storage name `original.mp4` regardless of filename |
+| B4 | PASS (synthetic) | 18/18 hard cuts, 0 false; t2 dissolve/fade-out/fade-in detected; t3 shot count = ground truth; t4/t5 frame counts and all timestamps exact; metadata correct; 90° display-matrix file reports rotation 90; parity with exp 005 code is exact on t1, t2, t5 |
+| B5 | PASS | Counter fixtures: every representative PNG decodes to its frame's counter level (≤ 2 of 4); thumbnails in the page carry the evidence frame index and timestamp |
+| B6 | PASS | 3 thumbnails + 2 timeline segments: `currentTime` = `t_start` + 0.02 s (half a frame at 25 fps) every time, within the 0.05 s tolerance |
+| B7 | PASS | Every element marked with an evidence ref (≥ 50 per page: shot times, durations, hex, RGB, luma, pacing stats, histogram, LUFS, RMS, silence) equals the API evidence value under the documented rounding |
+| B8 | PASS | API views identical after restart; page values identical after reload and after a server restart on a new port |
+| B9 | PASS | Rejected: random bytes (415), text (415), fake signature (422), moov-less truncation (422), faststart truncation (422, box check), audio-only (422), MKV (415), > size limit (413 answered before any body byte), > duration limit (422), missing / chunked length (411), under-declared length (422), missing authorisation / CSRF / Origin (403), wrong type (415), control-character filename (400), no session (401). Path-like filename stored as text only. No partial file left; media folders = asset rows |
+| B10 | PASS | Every asset/video/range/frame/evidence/job/wait/analyse/cancel/upload request under the wrong brand or project → 404; DB unchanged |
+| B11 | PASS | Cut-off upload → upload `failed` ("interrupted after N of M bytes"), no asset, no file. App stopped mid-job → job `failed` (interrupted) after restart, queued job then completes, a new job can start. App SIGKILLed mid-job → worker group gone within 5 s, job failed at next start |
+| B12 | PASS | Cancel during processing ends the worker group in < 5 s; group verified gone by PGID; state `cancelled`; partial output removed; queued jobs cancel at once |
+| B13 | PASS | 30 requests during processing: max 2.1 ms, p95 2.0 ms (capture run); test bound 500 ms |
+| B14 | PASS | 15/15 W1a tests. Contract changes made in the tests: project PUT needs `version`; brief POST needs `base_version`; References is now `available` (A9/A12) |
+| B15 | PASS | One run: link → creative partner → *Open references* → authorisation → upload → job seen `queued`, `processing`, `completed` in the DOM → thumbnails and timeline clicked → selected-shot panel → full-resolution frame opened and closed |
+| B16 | PASS (measured) | `evidence/w1b/resources.json`: analysis 1.0–4.5 s, worker ≤ 23 MB, largest ffmpeg child ≤ 91 MB, 1.3–10.3 MB written per fixture; server ≤ 41 MB RSS during jobs, 30 MB idle, 0.32 % idle CPU (W1a was 0.02 %; the job runner checks the queue once a second). Targets met |
+| B17 | PASS | 9 screenshots in `evidence/w1b/screenshots/` from the running app with analysed synthetic fixtures: rejected upload, processing with real stages, cancelled, library with real frame thumbnails, partner page with references, player+timeline+metadata, full asset pages (t1 with audio; t2 with gradual transitions, no audio), frame inspector |
+| B18 | PASS | Measurement labels, not-measured list, low-margin cut markers, gradual = low confidence, warnings, HDR caveat and "synthetic fixtures only" shown; A10 scan (no timers, no fake activity) passes on all new code |
+| B19 | PASS | HTML filename renders as text (no element, title unchanged); storage folders and the DB are not served; frame-name traversal → 404; Range ≤ 8 MiB per response, malformed/multi/unsatisfiable → 416; CSP adds only `media-src 'self'` |
+
+**Limitations found or confirmed.** Accuracy on real adverts is untested (no authorised references
+exist). The detector parameters are exp 005's, calibrated on one synthetic clip. Only MP4/MOV are
+accepted. There is no asset delete. Representative frames only (≤ 300 per job). The browser seek
+test is on 25 fps material. Single founder, local only: brand isolation is not multi-user
+permissions.
