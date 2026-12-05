@@ -1,4 +1,4 @@
-// Content Warrior W1a/W1b frontend. Vanilla JS, no build step.
+// Content Warrior W1a/W1b/W1c frontend (consultation lives in consult.js). Vanilla JS, no build step.
 // Safety rule: data is written with textContent / DOM properties only, never parsed as HTML.
 "use strict";
 
@@ -56,7 +56,7 @@ async function brands(force) {
 
 // ---------- Navigation (rendered from the server's capability list) ----------
 const ROUTE_OF = { partner: "#/partner", brands: "#/brands", projects: "#/projects",
-  references: "#/references", consultation: "#/consultation", deliverables: "#/deliverables" };
+  references: "#/references", consultation: "#/consult", deliverables: "#/deliverables" };
 const STATUS_TEXT = { available: "Available", partial: "Briefs only · AI unavailable", unavailable: "Not yet available" };
 function renderNav(activeKey) {
   const nav = document.getElementById("nav");
@@ -89,7 +89,9 @@ const routes = [
   [/^#\/projects$/, "projects", projectsPage],
   [/^#\/references(?:\?(.*))?$/, "references", referencesPage],
   [/^#\/brand\/(br_[0-9a-f]{16})\/project\/(pr_[0-9a-f]{16})\/asset\/(as_[0-9a-f]{16})$/, "references", m => assetPage(m[1], m[2], m[3])],
-  [/^#\/(consultation|deliverables)$/, null, m => unavailablePage(m[1])],
+  [/^#\/consult(?:\?(.*))?$/, "consultation", m => consultPage(m)],
+  [/^#\/storage$/, "storage", () => storagePage()],
+  [/^#\/(deliverables)$/, null, m => unavailablePage(m[1])],
 ];
 async function route() {
   const hash = location.hash || "#/partner";
@@ -155,8 +157,9 @@ async function partnerPage(m) {
       h("span", { class: "small muted", text: "Disabled until an AI runtime is authorised and verified." })));
 
   const refs = projectId ? await referencesPanel(brandId, projectId) : null;
-  render(head, notice, selectors, h("div", { class: "grid-2" }, h("div", {}, left, composer),
-    h("div", {}, refs, brandContext(brand, projects.find(p => p.id === projectId)))));
+  const dir = projectId ? await directionPanel(brandId, projectId) : null;  // W1c: brief -> references -> consultation -> direction
+  render(head, notice, selectors, dir ? dir.strip : null, h("div", { class: "grid-2" }, h("div", {}, left, composer),
+    h("div", {}, dir ? dir.panel : null, refs, brandContext(brand, projects.find(p => p.id === projectId)))));
 }
 
 const BRIEF_FIELDS = [
@@ -513,6 +516,8 @@ async function referencesPage(m) {
     api("GET", `/api/brands/${brandId}/projects/${projectId}/uploads`).then(r => r.uploads),
     api("GET", "/api/references/limits")]);
   const brandName = all.find(b => b.id === brandId).name, projName = projects.find(p => p.id === projectId).name;
+  head.append(h("div", { class: "actions" }, h("a", { class: "button secondary", href: `#/consult?brand=${brandId}&project=${projectId}`,
+    "data-testid": "refs-to-consult", text: "Continue to visual consultation" })));
   render(head, selectors, uploadZone(brandId, projectId, brandName, projName, lim),
     h("section", { class: "block" }, h("h2", { text: "Library" }),
       assets.length ? h("div", { class: "ref-grid", "data-testid": "ref-library" }, assets.map(a => assetCard(brandId, projectId, a)))
@@ -605,10 +610,11 @@ async function assetPage(b, p, a) {
   const head = pageHead(`References · ${brand.name} · ${project.name}`, asset.original_filename, null,
     h("a", { class: "button secondary", href: `#/references?brand=${b}&project=${p}`, text: "Back to library" }));
   const video = h("video", { id: "ref-video", controls: "controls", preload: "auto", playsinline: "playsinline", src: `${assetBase(b, p, a)}/video` });
+  const guard = playbackGuard(video, md);  // W1c R4: an unsupported codec is disclosed, never a silent black box
   const jobBox = jobPanel(b, p, a, view.jobs);
-  const metaBox = metadataPanel(asset, view.analysis);
+  const metaBox = metadataPanel(asset, view.analysis, view.integrity);
   if (!view.analysis) {
-    render(head, h("div", { class: "asset-top" }, h("div", { class: "player" }, video), h("div", {}, jobBox, metaBox)), limitationsPanel(null));
+    render(head, h("div", { class: "asset-top" }, h("div", { class: "player" }, video, guard), h("div", {}, jobBox, metaBox)), limitationsPanel(null));
     if (latest && ["queued", "processing"].includes(latest.state)) waitForJob(b, p, latest);
     return;
   }
@@ -638,7 +644,7 @@ async function assetPage(b, p, a) {
   }));
   grid.querySelectorAll(".shot-swatch").forEach(el => { el.style.backgroundColor = el.dataset.hex; });
   render(head,
-    h("div", { class: "asset-top" }, h("div", { class: "player" }, video, timeline), h("div", {}, jobBox, metaBox)),
+    h("div", { class: "asset-top" }, h("div", { class: "player" }, video, guard, timeline), h("div", {}, jobBox, metaBox)),
     h("section", { class: "block" }, h("div", { class: "section-head" }, h("h2", { text: "Shots" }),
       h("span", { class: "small muted", text: `${shots.length} detected · click a shot to seek the video to its first frame` })), grid),
     h("div", { class: "grid-2 wide-left" }, detail, colourPanel(shots)),
@@ -669,7 +675,7 @@ function jobPanel(b, p, a, jobs) {
     status);
 }
 
-function metadataPanel(asset, A) {
+function metadataPanel(asset, A, integ) {
   const md = asset.media;
   const row = (k, v, attrs) => [h("dt", { text: k }), h("dd", attrs || {}, v)];
   return h("section", { class: "block meta-panel", "data-testid": "metadata" }, h("p", { class: "kicker", text: "Source file · measured" }),
@@ -684,7 +690,11 @@ function metadataPanel(asset, A) {
       row("Audio", md.audio ? `${md.audio.codec} · ${md.audio.channels} ch · ${md.audio.sample_rate} Hz` : "No audio stream"),
       row("Container", `${asset.container.toUpperCase()} · ${bytesText(asset.bytes)}`),
       row("SHA-256", h("span", { class: "mono small", title: asset.sha256, text: asset.sha256.slice(0, 16) + "…" })),
-      row("Authorisation", `${asset.authorisation} ${fmtDate(asset.authorised_at)}`)));
+      row("Authorisation", `${asset.authorisation} ${fmtDate(asset.authorised_at)}`),
+      integ ? row("Ingest validation", h("span", { "data-testid": "ingest-state", title: integ.ingest.scope, text: `Passed: ${integ.ingest.checks.join("; ")}. Not a full decode.` })) : null,
+      integ ? row("Complete decode", h("span", { "data-testid": "full-decode-state", "data-state": integ.full_decode.state,
+        text: integ.full_decode.state === "verified" ? `Verified by the analysis: ${integ.full_decode.frames_decoded} frames decoded, no decoder errors`
+          : integ.full_decode.state === "problems" ? `Problems: ${integ.full_decode.problems.join("; ")}` : "Not run yet (the analysis decodes every frame)" })) : null));
 }
 
 function shotTimeline(shots, byType, total, onPick, video) {
@@ -810,6 +820,41 @@ function limitationsPanel(A) {
       h("div", {}, h("p", { class: "label", text: "Not measured" }), h("ul", { class: "small", "data-testid": "not-measured" }, caps.filter(([, s]) => s.startsWith("not_measured")).map(([k, s]) => h("li", {}, h("strong", { text: k.replace(/_/g, " ") }), ` — ${s.replace("not_measured", "not measured")}`))))),
     h("p", { class: "hint", text: `Analysis ${S.version} · job ${A.job_id} · parameters frozen in experiment 005 (calibrated on a synthetic development file).` }));
 }
+
+// ---------- Storage (W1c R6): visibility only; nothing is deleted ----------
+async function storagePage() {
+  const s = await api("GET", "/api/storage");
+  const pct = s.quota_bytes ? Math.min(100, (s.usage.total / s.quota_bytes) * 100) : 0;
+  const bar = h("div", { class: "quota", role: "img", "aria-label": `${pct.toFixed(1)} % of the quota used` }, h("span", { class: "q-orig" }), h("span", { class: "q-ana" }));
+  bar.children[0].style.width = `${(s.usage.originals / s.quota_bytes) * 100}%`;
+  bar.children[1].style.width = `${(s.usage.analysis / s.quota_bytes) * 100}%`;
+  const kb = n => bytesText(n);
+  render(pageHead("Workspace", "Storage", "What the reference library uses on this Mac. Counted from the database; the folders were measured once when the app started."),
+    h("section", { class: "block", "data-testid": "storage" },
+      h("div", { class: "stats" },
+        h("div", { class: "stat" }, h("span", { class: "label", text: "Used of quota" }), h("span", { class: "stat-v", "data-testid": "storage-total", text: `${kb(s.usage.total)} of ${kb(s.quota_bytes)}` })),
+        h("div", { class: "stat" }, h("span", { class: "label", text: "Original videos" }), h("span", { class: "stat-v", text: kb(s.usage.originals) })),
+        h("div", { class: "stat" }, h("span", { class: "label", text: "Analysis outputs (frames, data)" }), h("span", { class: "stat-v", text: kb(s.usage.analysis) })),
+        h("div", { class: "stat" }, h("span", { class: "label", text: "Free disk (reserve)" }), h("span", { class: "stat-v", text: `${kb(s.disk_free_bytes)} (${kb(s.disk_reserve_bytes)})` }))),
+      bar, h("p", { class: "hint", text: `Dark: originals · light: analysis outputs. An upload or analysis that could exceed the quota or the free-disk reserve is refused before it starts (each analysis may write up to ${kb(s.max_job_output_bytes)}).` }),
+      h("p", { class: "notice small", "data-testid": "no-delete", text: "Nothing is deleted automatically. Deleting references is not built yet; to free space, stop the app and remove folders yourself only after a backup." })),
+    h("section", { class: "block" }, h("h2", { text: "By brand, project and reference" }),
+      s.brands.length ? s.brands.map(b => h("div", { class: "st-brand" }, h("h3", {}, b.name, h("span", { class: "meta", text: `  ${kb(b.original_bytes + b.analysis_bytes)}` })),
+        b.projects.map(p => h("div", { class: "st-project" }, h("p", { class: "label", text: `${p.name} · ${kb(p.original_bytes)} originals · ${kb(p.analysis_bytes)} analysis` }),
+          h("ul", { class: "list" }, p.assets.map(a => h("li", { "data-storage-asset": a.asset_id }, h("a", { href: `#/brand/${b.id}/project/${p.id}/asset/${a.asset_id}`, text: a.original_filename }),
+            h("span", { class: "meta", text: `${kb(a.original_bytes)} original · ${kb(a.analysis_bytes)} analysis · ${a.completed_jobs} completed of ${a.jobs} job(s)` })))))))) : h("p", { class: "empty", text: "No references stored." })),
+    h("section", { class: "block", "data-testid": "unaccounted" }, h("h2", { text: "On disk without a record" }),
+      s.scan && s.scan.unaccounted_count ? [h("p", { text: `${s.scan.unaccounted_count} item(s), ${kb(s.scan.unaccounted_bytes)}, found at startup (${fmtDate(s.scan.scanned_at)}). They are left untouched.` }),
+        h("ul", { class: "list small" }, s.scan.unaccounted.map(o => h("li", {}, h("span", { class: "mono", text: `${o.area}/${o.name}` }), h("span", { class: "meta", text: kb(o.bytes) }))))]
+        : h("p", { class: "empty", text: `None found at startup${s.scan ? " (" + fmtDate(s.scan.scanned_at) + ")" : ""}.` })));
+}
+// W1c R4: an image that fails to load says so instead of showing a broken icon.
+document.addEventListener("error", e => {
+  const t = e.target;
+  if (t instanceof HTMLImageElement && t.getAttribute("src") && !t.classList.contains("stage-img")) {
+    t.replaceWith(h("span", { class: "img-failed", "data-testid": "img-failed", text: "Frame could not be loaded" }));
+  }
+}, true);
 
 // ---------- Boot ----------
 async function boot() {

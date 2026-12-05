@@ -1,7 +1,8 @@
 # Proposal — first functional brand-aware creative workspace (W1)
 
-**Status (session 8, 2026-12-05): W1a BUILT and accepted as a narrow foundation; W1b BUILT
-(builder-validated, awaiting independent review); W1c–W1e PROPOSED.** Reconciled with the reviewed
+**Status (session 9, 2026-12-06): W1a BUILT and accepted as a narrow foundation; W1b BUILT and
+conditionally accepted; W1c BUILT (builder-validated, awaiting independent review); W1d–W1e
+PROPOSED.** Reconciled with the reviewed
 roadmap: W1d is creative deliverable *planning*, not immediate Resolve or static-render
 integration, and every AI function stays conditional on an authorised runtime (C2). Where older
 text below says otherwise, §5 wins. Original status: the independent reviewer
@@ -136,8 +137,12 @@ Founder preferences, brand identity and project creative direction are kept as s
    SHA-256, exp 005 analysis promoted to `cw/analysis.py` (parity-tested), one bounded job at a
    time with real stage progress, cancel and restart recovery, and the visual reference view.
    Fixture-based verification only; no real references yet.
-3. **W1c** consultation views and rule comparisons; every displayed value is traceable to an
-   evidence id (automated check).
+3. **W1c: BUILT (session 9; builder-validated; see `docs/W1C_ACCEPTANCE.md`).** Interactive
+   consultation across typography, colour, composition, rhythm, transitions and atmosphere with
+   live still previews; every measured value is checked against its evidence record
+   automatically; persistent, versioned, approvable creative directions; founder annotations;
+   explicit promotion into brand knowledge. Plus Part 1 reliability corrections (workspace lock,
+   ingest vs full decode, playback notice, quota and storage view). Fixture-based only.
 4. **W1d** creative deliverable planning: which deliverables a project needs (formats, lengths,
    aspect ratios, references they draw on), recorded as founder decisions. **No Resolve or
    static-render integration in W1d**; execution through the bridge/C1 is a later increment with

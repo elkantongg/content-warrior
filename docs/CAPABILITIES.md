@@ -139,6 +139,8 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   reframing, a human editor (all GUI edits so far were made by the agent via computer-use).
 
 ## C5 — Reference video inspection (deterministic evidence)
+- W1c note: upload validation is now *ingest validation* (first and last second decoded); full
+  decode is reported separately from the analysis job.
 - **Maturity:** experimental, **experimentally verified on synthetic fixtures only** (exp 005,
   run `20261205-013748`; failed run 1 kept).
 - **Verified:** read-only ingest with before/after fingerprints; ffprobe metadata (incl. rotation
@@ -201,7 +203,25 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   `evidence/w1b/test_attempts.md`; 9 screenshots and `resources.json` in `evidence/w1b/`. Analysis
   1–4.5 s and ≤ 91 MB peak per fixture; server ≤ 41 MB RSS while analysing, 0.32 % idle CPU; API
   ≤ 2.1 ms during a job.
-- **Not built:** consultation (W1c), deliverable planning (W1d), conversation (AI blocked on C2).
+- **W1c (session 9): interactive creative consultation, builder-validated, not independently
+  reviewed.** Per project: typography (installed fonts detected in the browser, fallback
+  disclosed), colour (brand palette, measured reference swatches, founder alternative palettes,
+  WCAG contrast and CIEDE2000 ΔE labelled *rule*), composition (aspect, layout grid, framing scale
+  over a real reference frame, "still preview"), editing rhythm (target vs measured lanes on one
+  time scale, illustrative sequence of real frames), transitions (CSS previews of six built-in
+  kinds, founder prefer/avoid), atmosphere (founder words and frames). Provenance is labelled
+  founder / measurement / rule / built-in option; nothing is suggested or AI-generated.
+  Persistent directions: one draft and one approved per project, revisions with optimistic
+  concurrency, locked approval (DB triggers), explicit supersede, immutable history, survives
+  reload and restart. Founder shot annotations (timestamped, keep/avoid/note, retract only).
+  Promotion into brand knowledge is a separate confirmed endpoint that bumps the brand version and
+  records a brand decision. Reliability: exclusive workspace lock before any recovery, ingest vs
+  full-decode states, codec playback notice, workspace quota counting analysis outputs, Storage
+  view (no automatic deletion).
+- **Evidence (W1c):** `docs/W1C_ACCEPTANCE.md`; tests and failed attempts in `evidence/w1c/`;
+  14 screenshots; `resources.json` (server 34.7 MB idle RSS, 0.3 % idle CPU, consultation API
+  6.6 ms median, page JS heap 2.4 MB). Synthetic fixtures and fictional brands only.
+- **Not built:** deliverable planning (W1d), conversation (AI blocked on C2).
   No asset delete, no brand delete or archive. Single founder and local only; brand isolation is
   not multi-user client permissions. Real-advert accuracy is untested.
 

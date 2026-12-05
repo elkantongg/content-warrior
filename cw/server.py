@@ -31,6 +31,8 @@ from urllib.parse import parse_qs, urlsplit
 from . import analysis
 from . import validation as v
 from .media import UploadRejected
+from . import consultation as cons
+from .consultation import Consultation
 from .store import Conflict, NotFound
 
 MAX_BODY = 64 * 1024
@@ -44,6 +46,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/": ("index.html", "text/html; charset=utf-8"),
     "/static/app.css": ("app.css", "text/css; charset=utf-8"),
     "/static/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/static/consult.js": ("consult.js", "text/javascript; charset=utf-8"),
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -62,9 +65,11 @@ CAPABILITIES = [
      "detail": "Upload reference videos you are authorised to analyse, per brand and project. Shots, pacing, "
                "colour and audio are measured deterministically (no AI interpretation). Accuracy is verified "
                "on synthetic test fixtures only."},
-    {"key": "consultation", "label": "Creative consultation", "status": "unavailable",
-     "api": "/api/consultation",
-     "detail": "Visual consultation views are not built yet (planned W1c). Interpretation needs an AI runtime."},
+    {"key": "consultation", "label": "Creative consultation", "status": "available",
+     "api": "/api/consultation/options",
+     "detail": "Explore and approve typography, colour, composition, editing rhythm, transitions and atmosphere per "
+               "project, beside measured reference evidence. Founder choices and deterministic previews only: "
+               "nothing is suggested or generated."},
     {"key": "deliverables", "label": "Deliverables", "status": "unavailable", "api": "/api/deliverables",
      "detail": "Deliverable selection and production are not built yet (planned W1d)."},
 ]
@@ -102,6 +107,18 @@ ROUTES = [  # (method, pattern, handler name)
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/jobs/{SEG}/cancel", "job_cancel"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/jobs/{SEG}/wait", "job_wait"),
     ("GET", r"/api/founder-preferences", "prefs_get"),
+    ("GET", r"/api/storage", "storage"),
+    ("GET", r"/api/consultation/options", "consult_options"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/consultation", "consult_get"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/consultation/directions", "direction_create"),
+    ("PUT", rf"/api/brands/{SEG}/projects/{SEG}/consultation/directions/{SEG}", "direction_save"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/consultation/directions/{SEG}/revisions", "direction_revisions"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/consultation/directions/{SEG}/approve", "direction_approve"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/consultation/directions/{SEG}/discard", "direction_discard"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/consultation/promote", "direction_promote"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/annotations", "annotations_list"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/annotations", "annotation_create"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/annotations/{SEG}/retract", "annotation_retract"),
     ("PUT", r"/api/founder-preferences", "prefs_put"),
 ]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
@@ -223,21 +240,29 @@ class Handler(BaseHTTPRequestHandler):
             raise HttpError(404, "not found")
         except HttpError as e:
             self.close_connection = True  # an unread body must not leak into the next request
-            self._json(e.status, {"error": e.message})
+            self._error(e.status, e.message)
         except v.ValidationError as e:
-            self._json(400, {"error": str(e)})
+            self._error(400, str(e))
         except NotFound as e:
-            self._json(404, {"error": f"{e} not found"})
+            self._error(404, f"{e} not found")
         except Conflict as e:
-            self._json(409, {"error": str(e)})
+            self._error(409, str(e))
         except UploadRejected as e:
             self.close_connection = True
-            self._json(e.status, {"error": e.message})
+            self._error(e.status, e.message)
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
         except Exception:  # never leak internals
             traceback.print_exc()
-            self._json(500, {"error": "internal error"})
+            self._error(500, "internal error")
+
+    def _error(self, status, message):
+        """W1c R7: the client may already have gone (e.g. an interrupted upload). Failing to deliver
+        an error response is not an application error and is not logged as one."""
+        try:
+            self._json(status, {"error": message})
+        except (BrokenPipeError, ConnectionResetError, TimeoutError):
+            self.close_connection = True
 
     do_GET = do_POST = do_PUT = do_DELETE = do_PATCH = do_HEAD = lambda self: self._dispatch()
 
@@ -348,6 +373,83 @@ class Handler(BaseHTTPRequestHandler):
     def h_prefs_put(self, body, sess):
         return 200, self.app.store.set_founder_prefs(v.founder_prefs(body))
 
+    # ---------- storage (W1c R5/R6) ----------
+    def h_storage(self, body, sess):
+        import shutil
+        m = self.app.media
+        lim = m["limits"]
+        return 200, {"usage": self.app.store.workspace_bytes(), "quota_bytes": lim.max_workspace_bytes,
+                     "disk_free_bytes": shutil.disk_usage(m["paths"].root).free, "disk_reserve_bytes": lim.min_free_after_bytes,
+                     "max_job_output_bytes": lim.max_job_output_bytes, "brands": self.app.store.storage_breakdown(),
+                     "scan": m.get("storage_scan"), "deletion": "not built: nothing is deleted automatically or from this page"}
+
+    # ---------- creative consultation (W1c) ----------
+    def _consult(self):
+        return Consultation(self.app.store)
+
+    def h_consult_options(self, body, sess):
+        return 200, {"aspects": list(cons.ASPECTS), "layouts": list(cons.LAYOUTS), "cases": list(cons.CASES),
+                     "patterns": list(cons.PATTERNS), "transitions": list(cons.TRANSITIONS),
+                     "annotation_kinds": list(cons.ANNOTATION_KINDS), "promote_items": list(cons.PROMOTE_ITEMS),
+                     "confirm_phrase": cons.CONFIRM_PHRASE}
+
+    def h_consult_get(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        st, co = self.app.store, self._consult()
+        brand, project = st.get_brand(b), st.get_project(b, p)
+        briefs = st.list_briefs(b, p)
+        refs = []
+        for a in st.list_assets(b, p):
+            done = next((j for j in st.jobs_for_asset(b, p, a["id"]) if j["state"] == "completed"), None)
+            refs.append({"asset_id": a["id"], "original_filename": a["original_filename"], "media": a["media"],
+                         "job_id": done["id"] if done else None, "latest_state": a["latest_job"]["state"] if a["latest_job"] else None})
+        return 200, {"brand": brand, "project": project, "brief": briefs[0] if briefs else None,
+                     "directions": co.list(b, p), "annotations": co.annotations(b, p), "references": refs}
+
+    def h_direction_create(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 201, self._consult().create_draft(b, p, cons.draft_create(body))
+
+    def h_direction_save(self, bid, pid, did, body, sess):
+        b, p = self._scope(bid, pid)
+        rev, ch, note, links = cons.draft_save(body)
+        return 200, self._consult().save_draft(b, p, v.check_id(did, "cd"), rev, ch, note, links)
+
+    def h_direction_revisions(self, bid, pid, did, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, {"revisions": self._consult().revisions(b, p, v.check_id(did, "cd"))}
+
+    def h_direction_approve(self, bid, pid, did, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._consult().approve(b, p, v.check_id(did, "cd"), cons.revision_only(body))
+
+    def h_direction_discard(self, bid, pid, did, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._consult().discard(b, p, v.check_id(did, "cd"), cons.revision_only(body))
+
+    def h_direction_promote(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        did, item, brand_version = cons.promote_request(body)
+        return 200, self._consult().promote(b, p, did, item, brand_version)
+
+    def h_annotations_list(self, bid, pid, aid, body, sess):
+        b, p = self._scope(bid, pid)
+        a = v.check_id(aid, "as")
+        self.app.store.get_asset(b, p, a)
+        return 200, {"annotations": self._consult().annotations(b, p, a)}
+
+    def h_annotation_create(self, bid, pid, aid, body, sess):
+        b, p = self._scope(bid, pid)
+        a = v.check_id(aid, "as")
+        self.app.store.get_asset(b, p, a)
+        return 201, self._consult().annotate(b, p, a, cons.annotation_create(body))
+
+    def h_annotation_retract(self, bid, pid, aid, nid, body, sess):
+        b, p = self._scope(bid, pid)
+        if body:
+            raise v.ValidationError("no fields are accepted")
+        return 200, self._consult().retract(b, p, v.check_id(aid, "as"), v.check_id(nid, "an"))
+
     # ---------- references (W1b) ----------
     def _scope(self, bid, pid):
         return v.check_id(bid, "br"), v.check_id(pid, "pr")
@@ -401,10 +503,11 @@ class Handler(BaseHTTPRequestHandler):
         for j in jobs:
             j.pop("summary", None)
         out = {"asset": asset, "jobs": jobs, "analysis": None}
+        full = self.app.store.get_job(b, p, done["id"]) if done else None
         if done:
-            full = self.app.store.get_job(b, p, done["id"])
             out["analysis"] = {"job_id": done["id"], "summary": full["summary"],
                                "evidence": self.app.store.list_evidence(b, p, asset["id"], done["id"])}
+        out["integrity"] = integrity(asset, full)
         return 200, out
 
     def h_evidence_list(self, bid, pid, aid, jid, body, sess):
@@ -521,6 +624,25 @@ class Handler(BaseHTTPRequestHandler):
         return None
 
 
+def integrity(asset, completed_job):
+    """W1c R3: ingest validation and complete decode verification are separate, disclosed states."""
+    checks = asset["media"].get("ingest_checks") or ["box structure (truncation)", "ffprobe metadata via the MP4/MOV demuxer",
+                                                      "media limits", "decode of the first second"]
+    out = {"ingest": {"state": "validated", "checks": checks,
+                      "scope": "Ingest validation reads the structure and metadata and decodes the checked seconds only. "
+                               "It does not prove that every frame decodes."},
+           "full_decode": {"state": "not_run", "detail": "No completed analysis yet. The analysis decodes every frame."}}
+    if completed_job:
+        sm = completed_job["summary"]
+        problems = [w for w in sm["warnings"] if w.startswith("decoder exited") or w.startswith("decoded ")]
+        out["full_decode"] = {"state": "problems" if problems else "verified", "job_id": completed_job["id"],
+                              "frames_decoded": sm["frame_count"], "problems": problems,
+                              "detail": ("The analysis decoded every frame; decoder warnings are listed." if problems else
+                                         "The analysis decoded every frame without decoder errors, and the number of "
+                                         "decoded frames equals the number of frame timestamps.")}
+    return out
+
+
 def _reject_constant(name):
     raise ValueError(f"{name} is not valid JSON")
 
@@ -562,7 +684,7 @@ class BoundedThreadingHTTPServer(ThreadingHTTPServer):
 def make_server(store, port, host="127.0.0.1", media=None, max_threads=MAX_THREADS):
     if host != "127.0.0.1":
         raise ValueError("Content Warrior binds to 127.0.0.1 only")
-    app = AppState(store, port, media)
+    app = AppState(store, port, media)  # store/media may be attached after binding (see __main__)
     handler = type("BoundHandler", (Handler,), {"app": app})
     httpd = BoundedThreadingHTTPServer((host, port), handler, max_threads=max_threads)
     if port == 0:  # tests: learn the real port

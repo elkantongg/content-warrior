@@ -405,7 +405,7 @@ class Workflow(unittest.TestCase):
                                                       "Creative consultation", "Deliverables"])
         status = {c["key"]: c["status"] for c in caps}
         self.assertEqual(status, {"partner": "partial", "brands": "available", "projects": "available",
-                                  "references": "available", "consultation": "unavailable", "deliverables": "unavailable"})  # W1b
+                                  "references": "available", "consultation": "available", "deliverables": "unavailable"})  # W1c
         for c in caps:
             s, _ = self.call("GET", c["api"])
             self.assertEqual(s, 404 if c["status"] == "unavailable" else 200, c)
@@ -424,15 +424,20 @@ class Workflow(unittest.TestCase):
         self.assertIsNone(sess["ai_runtime"])
         forbidden = re.compile(r"setInterval|setTimeout|Math\.random|typing|is thinking|assistant_reply|"
                                r"fake|lorem|agent_activity|requestAnimationFrame|@keyframes|animation:", re.I)
+        # W1c contract change (docs/W1C_ACCEPTANCE.md K16): a one-shot setTimeout is allowed only on a line
+        # marked "// founder-started preview" (the illustrative sequence the founder plays). setInterval,
+        # requestAnimationFrame and CSS animations stay forbidden everywhere.
+        preview_ok = re.compile(r"\bsetTimeout\(.*// founder-started preview$")
         for f in sorted((REPO / "cw").rglob("*")):
             if f.suffix in (".py", ".js", ".html", ".css"):
-                text = f.read_text()
-                hits = [m.group(0) for m in forbidden.finditer(text)]
+                hits = [m.group(0) for line in f.read_text().splitlines() for m in forbidden.finditer(line)
+                        if not (m.group(0) == "setTimeout" and preview_ok.search(line))]
                 self.assertEqual(hits, [], f"{f.name}: {hits}")
-        js = (REPO / "cw/web/app.js").read_text()
-        self.assertNotIn("innerHTML", js)
-        self.assertNotIn("insertAdjacentHTML", js)
-        self.assertNotIn("eval(", js)
+        for name in ("app.js", "consult.js"):
+            js = (REPO / "cw/web" / name).read_text()
+            self.assertNotIn("innerHTML", js)
+            self.assertNotIn("insertAdjacentHTML", js)
+            self.assertNotIn("eval(", js)
 
     # ---------- A8/A9/A10 in a real browser ----------
     @unittest.skipUnless(Path(CHROME).exists(), "Google Chrome not installed")
@@ -462,7 +467,7 @@ class Workflow(unittest.TestCase):
         self.assertIn('data-testid="ai-unavailable"', partner_dom)
         self.assertRegex(partner_dom, r'<textarea id="partner-message"[^>]*disabled')
         for key, st in (("partner", "partial"), ("brands", "available"), ("projects", "available"),
-                        ("references", "available"), ("consultation", "unavailable"), ("deliverables", "unavailable")):  # W1b
+                        ("references", "available"), ("consultation", "available"), ("deliverables", "unavailable")):  # W1c
             self.assertRegex(partner_dom, rf'data-cap="{key}" data-status="{st}"')
         # W1b: References is built; the page shows the upload zone and the honest measurement notice.
         self.assertIn('data-testid="dropzone"', refs_dom)

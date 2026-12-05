@@ -4,6 +4,7 @@ New single-use link for the running app: python3 -m cw --new-link [--data-dir PA
 Stop with Ctrl-C (or SIGTERM to this process's own PID).
 """
 import argparse
+import fcntl
 import os
 import signal
 import subprocess
@@ -12,7 +13,7 @@ from pathlib import Path
 
 import json
 
-from .media import JobRunner, Limits, Paths, Uploader
+from .media import JobRunner, Limits, Paths, Uploader, measure_storage
 from .server import LAUNCH_TTL, make_server
 from .store import Store
 
@@ -28,6 +29,8 @@ def main(argv=None):
     ap.add_argument("--new-link", action="store_true", help="print a new single-use link for the running app")
     ap.add_argument("--max-upload-mb", type=float, default=2048, help="reference upload size limit (MiB)")
     ap.add_argument("--max-duration-s", type=float, default=600, help="reference duration limit (seconds)")
+    ap.add_argument("--max-workspace-mb", type=float, default=50 * 1024,
+                    help="workspace storage quota: originals + analysis outputs (MiB)")
     a = ap.parse_args(argv)
 
     if a.new_link:
@@ -43,26 +46,36 @@ def main(argv=None):
     os.umask(0o077)  # database and WAL files readable by this user only
     data_dir = a.data_dir.expanduser().resolve()
     data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    # W1c R2: exclusive ownership of the workspace comes before anything that reads or changes it.
+    lock_fd, holder = acquire_workspace(data_dir)
+    if lock_fd is None:
+        print(f"Another Content Warrior process{f' (pid {holder})' if holder else ''} is already using {data_dir}. "
+              f"Nothing was changed. Use that instance, or stop it first.", file=sys.stderr)
+        return 3
+    # W1c R1: claim the port before any recovery, so a failed start changes nothing.
+    try:
+        httpd, app = make_server(None, a.port)
+    except OSError as e:
+        print(f"Cannot listen on 127.0.0.1:{a.port} ({e.strerror}). Another program may be using it; "
+              f"nothing was stopped or changed. Choose another port with --port.", file=sys.stderr)
+        return 2
     store = Store(data_dir / "cw.sqlite3")
     paths = Paths(data_dir)
-    limits = Limits(max_upload_bytes=int(a.max_upload_mb * 2**20), max_duration_s=a.max_duration_s)
+    limits = Limits(max_upload_bytes=int(a.max_upload_mb * 2**20), max_duration_s=a.max_duration_s,
+                    max_workspace_bytes=int(a.max_workspace_mb * 2**20))
     n_up, interrupted = store.recover_interrupted()
     n_part = paths.clean_partials()
     store.clear_launch_codes()
+    storage_scan = measure_storage(store, paths)  # one bounded walk; later views use DB sums
     runner = JobRunner(store, paths, limits)
-    media = {"paths": paths, "limits": limits, "uploader": Uploader(store, paths, limits), "runner": runner}
-
-    try:
-        httpd, app = make_server(store, a.port, media=media)
-    except OSError as e:
-        print(f"Cannot listen on 127.0.0.1:{a.port} ({e.strerror}). Another program may be using it; "
-              f"nothing was stopped. Choose another port with --port.", file=sys.stderr)
-        return 2
+    media = {"paths": paths, "limits": limits, "uploader": Uploader(store, paths, limits), "runner": runner,
+             "storage_scan": storage_scan}
+    app.store, app.media = store, media  # no request is served before serve_forever below
 
     url = f"http://127.0.0.1:{app.port}/launch?code={app.new_launch_code()}"
     (data_dir / "server.json").write_text(json.dumps({"port": app.port, "pid": os.getpid()}))
     runner.start()
-    print("Content Warrior (W1b) is running on 127.0.0.1 only.", flush=True)
+    print("Content Warrior (W1c) is running on 127.0.0.1 only.", flush=True)
     if n_up or interrupted or n_part:
         print(f"Recovered after an interrupted run: {n_up} upload(s) and {len(interrupted)} analysis job(s) "
               f"marked failed (interrupted); {n_part} partial item(s) removed.", flush=True)
@@ -92,12 +105,45 @@ def main(argv=None):
     return 0
 
 
+def acquire_workspace(data_dir):
+    """Exclusive, non-blocking flock on <data>/workspace.lock, held for the life of the process.
+    The OS releases it when the process ends in any way (including SIGKILL), so it never goes stale.
+    Returns (fd, None) or (None, holder pid text)."""
+    fd = os.open(data_dir / "workspace.lock", os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        holder = os.pread(fd, 32, 0).decode("ascii", "replace").strip()
+        os.close(fd)
+        return None, holder if holder.isdigit() else None
+    os.ftruncate(fd, 0)
+    os.pwrite(fd, f"{os.getpid()}\n".encode(), 0)
+    return fd, None
+
+
+def workspace_in_use(data_dir):
+    """True if a running instance holds the workspace lock (shared-lock probe; never blocks)."""
+    try:
+        fd = os.open(data_dir / "workspace.lock", os.O_RDONLY)
+    except FileNotFoundError:
+        return False
+    try:
+        fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return False
+    except BlockingIOError:
+        return True
+    finally:
+        os.close(fd)
+
+
 def new_link(data_dir):
     """Issue a single-use launch code to the running app through the shared database (mode 600,
     readable only by this user, the same trust as the terminal that started the app)."""
     try:
+        if not workspace_in_use(data_dir):
+            raise OSError("workspace lock is free")
         info = json.loads((data_dir / "server.json").read_text())
-        os.kill(int(info["pid"]), 0)  # existence check only; sends no signal
     except (OSError, ValueError, KeyError):
         print("Content Warrior is not running for this data folder. Start it with: python3 -m cw", file=sys.stderr)
         return 2

@@ -26,6 +26,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CHUNK = 1 << 20
 MAGIC_BOXES = {b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip"}
 VIDEO_CODECS = {"h264", "hevc", "prores", "mpeg4", "vp9", "av1"}
+INGEST_CHECKS = ["box structure (truncation)", "ffprobe metadata via the MP4/MOV demuxer", "media limits",
+                 "decode of the first second", "decode of the last second"]
 AUTHORISATION_TEXT = ("The founder confirmed they are authorised to store and analyse this material "
                       "for internal study.")
 
@@ -38,7 +40,7 @@ class Limits:
     max_fps: float = 120.0
     max_frames: int = 36000
     min_free_after_bytes: int = 5 << 30
-    max_media_total_bytes: int = 50 << 30
+    max_workspace_bytes: int = 50 << 30  # W1c R5: originals + analysis outputs
     max_job_output_bytes: int = 1 << 30
     probe_timeout_s: float = 30.0
 
@@ -48,7 +50,9 @@ class Limits:
     def public(self):
         return {"max_upload_bytes": self.max_upload_bytes, "max_duration_s": self.max_duration_s,
                 "max_side_px": self.max_side_px, "max_fps": self.max_fps, "max_frames": self.max_frames,
-                "containers": ["mp4", "mov"], "video_codecs": sorted(VIDEO_CODECS)}
+                "containers": ["mp4", "mov"], "video_codecs": sorted(VIDEO_CODECS),
+                "max_workspace_bytes": self.max_workspace_bytes, "min_free_after_bytes": self.min_free_after_bytes,
+                "max_job_output_bytes": self.max_job_output_bytes}
 
 
 class UploadRejected(Exception):
@@ -192,14 +196,18 @@ def inspect_upload(path, limits):
     nb = int(v.get("nb_frames") or 0) or int(round(duration * fps))
     if nb > limits.max_frames:
         raise UploadRejected(422, f"about {nb} frames exceeds the limit of {limits.max_frames}")
-    # The first second must decode (catches files whose index is intact but whose data is not).
-    try:
-        d = _run(["ffmpeg", "-v", "error", "-xerror", "-threads", "2", *analysis.src(path), "-map", "0:v:0",
-                  "-t", "1", "-f", "null", "-"], limits.probe_timeout_s)
-    except subprocess.TimeoutExpired:
-        raise UploadRejected(422, "the video could not be decoded within the time limit")
-    if d.returncode != 0:
-        raise UploadRejected(422, "the video stream does not decode (malformed or truncated)")
+    # Ingest validation (W1c R3): the first and the last second must decode. This catches a broken
+    # start or tail cheaply; it is NOT complete verification. The analysis job decodes every frame,
+    # and that result is reported separately as the complete decode check.
+    for label, window in (("first", ["-t", "1"]), ("last", None)):
+        pre = ["-sseof", "-1"] if window is None else []
+        try:
+            d = _run(["ffmpeg", "-v", "error", "-xerror", "-threads", "2", *pre, *analysis.src(path), "-map", "0:v:0",
+                      *(window or []), "-f", "null", "-"], limits.probe_timeout_s)
+        except subprocess.TimeoutExpired:
+            raise UploadRejected(422, f"the {label} second of the video could not be decoded within the time limit")
+        if d.returncode != 0:
+            raise UploadRejected(422, f"the {label} second of the video does not decode (malformed or truncated data)")
     rot = 0
     for sd in v.get("side_data_list", []):
         if "rotation" in sd:
@@ -216,7 +224,8 @@ def inspect_upload(path, limits):
              "hdr_transfer": v.get("color_transfer") in ("smpte2084", "arib-std-b67"),
              "audio": ({"codec": a.get("codec_name"), "channels": a.get("channels"), "sample_rate": a.get("sample_rate")}
                        if a else None),
-             "format_name": fmt.get("format_name"), "major_brand": fmt.get("tags", {}).get("major_brand")}
+             "format_name": fmt.get("format_name"), "major_brand": fmt.get("tags", {}).get("major_brand"),
+             "ingest_checks": INGEST_CHECKS}
     return container, media
 
 
@@ -237,8 +246,8 @@ class Uploader:
         free = shutil.disk_usage(self.paths.root).free
         if free - declared < self.limits.min_free_after_bytes:
             raise UploadRejected(507, "not enough free disk space for this upload (5 GiB must remain free)")
-        if self.store.media_bytes_total() + declared > self.limits.max_media_total_bytes:
-            raise UploadRejected(507, "the workspace media quota would be exceeded")
+        if self.store.workspace_bytes()["total"] + declared > self.limits.max_workspace_bytes:
+            raise UploadRejected(507, "the workspace storage quota (originals + analysis outputs) would be exceeded")
 
     def receive(self, rfile, brand_id, project_id, filename, declared):
         """Returns the asset dict. On any failure the upload row is `failed`, no file remains."""
@@ -382,6 +391,16 @@ class JobRunner(threading.Thread):
     def process(self, job):
         if not self.store.start_job(job["id"]):
             return
+        # W1c R5: a job may write up to max_job_output_bytes; refuse to start if that could break
+        # the workspace quota or the free-disk reserve.
+        used = self.store.workspace_bytes()["total"]
+        if used + self.limits.max_job_output_bytes > self.limits.max_workspace_bytes:
+            self.store.finish_job(job["id"], "failed", "not started: the workspace storage quota could be exceeded "
+                                  "by this analysis's output (see Storage)")
+            return
+        if shutil.disk_usage(self.paths.root).free - self.limits.max_job_output_bytes < self.limits.min_free_after_bytes:
+            self.store.finish_job(job["id"], "failed", "not started: not enough free disk space (5 GiB must remain free)")
+            return
         asset = self.store.get_asset(job["brand_id"], job["project_id"], job["asset_id"])
         src = self.paths.original(asset)
         work = self.paths.part_jobs / job["id"]
@@ -488,7 +507,7 @@ class JobRunner(threading.Thread):
             summary = build_summary(res)
             final.parent.mkdir(mode=0o700, exist_ok=True)
             os.replace(out, final)
-            self.store.complete_job(job, res["evidence"], summary, resources, res["version"])
+            self.store.complete_job(job, res["evidence"], summary, resources, res["version"], dir_bytes(final))
         except Exception as e:
             _rmtree(final)
             _rmtree(work)
@@ -533,3 +552,24 @@ def build_summary(res):
         "low_margin_cuts": [c["frame"] for c in res["cuts"] if c.get("low_margin")],
         "source_sha256": res["source_after"]["sha256"],
     }
+
+
+def measure_storage(store, paths):
+    """Startup only (W1c R5/R6): measure completed jobs that have no stored size yet (jobs from
+    before W1c), and list items on disk that no DB record accounts for. Nothing is deleted."""
+    for job_id, asset_id in store.jobs_missing_storage():
+        store.record_job_storage(job_id, dir_bytes(paths.job_dir(asset_id, job_id)))
+    assets = store.asset_ids()
+    jobs = store.completed_job_dirs()
+    orphans = []
+    for d in sorted(paths.media.iterdir()):
+        if d.name not in assets:
+            orphans.append({"area": "media", "name": d.name, "bytes": dir_bytes(d) if d.is_dir() else d.lstat().st_size})
+    for a in sorted(paths.analysis.iterdir()):
+        kids = list(a.iterdir()) if a.is_dir() and not a.is_symlink() else [a]
+        for j in kids:
+            if (a.name, j.name) not in jobs:
+                orphans.append({"area": "analysis", "name": f"{a.name}/{j.name}" if j is not a else a.name,
+                                "bytes": dir_bytes(j) if j.is_dir() else j.lstat().st_size})
+    return {"scanned_at": now(), "unaccounted": orphans[:200], "unaccounted_count": len(orphans),
+            "unaccounted_bytes": sum(o["bytes"] for o in orphans)}

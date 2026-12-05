@@ -1,0 +1,19 @@
+{
+  "note": "Measured on the founder's Mac (Apple M4, 16 GB); fictional brands, synthetic media. Targets are reported, not gates.",
+  "server_idle": {
+    "rss_mb": 34.7,
+    "cpu_percent_over_10s": 0.3
+  },
+  "consultation_api_latency_ms": {
+    "n": 20,
+    "median": 6.6,
+    "max": 15.8
+  },
+  "page_js_heap_mb_after_tour": 2.4,
+  "server_during_analysis": {
+    "job_state": "completed",
+    "samples": 14,
+    "rss_mb_max": 33.4,
+    "note": "ffmpeg/ffprobe run as child processes; their memory is not in the server RSS"
+  }
+}

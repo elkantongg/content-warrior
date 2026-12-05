@@ -1,10 +1,51 @@
 # Progress — active record
 
-_Last updated 2026-12-05 (session 8: W1b built and tested; stop for independent review)._
+_Last updated 2026-12-06 (session 9: W1c built and tested; stop for independent review)._
 
-## Current milestone: W1 — first functional application (W1b built; stop for review)
+## Current milestone: W1 — first functional application (W1c built; stop for review)
 **Run:** `python3 -m cw` → open the printed single-use link (or `python3 -m cw --new-link` while it
-runs). Data: `~/Movies/CW-WORKSPACE/` (DB migrates v1 → v2 on first start). See `README.md`.
+runs). Data: `~/Movies/CW-WORKSPACE/` (DB migrates to schema v3 on first start). See `README.md`.
+
+**W1c (session 9): interactive creative consultation.** Criteria committed before code
+(`docs/W1C_ACCEPTANCE.md`, `e1aacf8`). W1b was conditionally accepted (founder).
+- **Reliability (Part 1, R1–R7):**
+  - An exclusive `flock` workspace lock is taken before any recovery. A duplicate start exits 3 and
+    a busy port exits 2; neither changes anything. The lock is released even on SIGKILL.
+  - Ingest validation now decodes the first and the last second. The full decode is reported
+    separately.
+  - The asset page shows a codec playback notice, and a notice when a frame image fails.
+  - The workspace quota counts originals plus analysis outputs, at upload and at job start.
+  - New Storage view, which never deletes anything.
+  - Baseline defect fixed: a traceback when writing to a reset socket.
+- **Consultation:**
+  - Typography, colour, composition, rhythm, transitions and atmosphere, each with a live still or
+    CSS preview.
+  - Brand vs measured colour, with WCAG contrast and CIEDE2000 shown as rules.
+  - Target vs measured pacing on one time scale.
+  - Founder shot annotations.
+  - Persistent directions: draft → approve (locked) → explicit supersede, with immutable history
+    and optimistic concurrency. The brand is never changed automatically.
+  - Promotion to the brand is a separate confirmed action.
+  - Flow: brief → references → consultation → approved direction on the creative partner page.
+    No AI and no suggestions.
+- **Tests:** **61/61 in three consecutive full runs** (`evidence/w1c/test_run.txt`), including
+  11 W1c server tests and 5 W1c headless-Chrome click-through tests (the whole workflow, pixel-diff
+  visible changes, automatic evidence/rule equality).
+  - Failed attempts are kept in `evidence/w1c/test_attempts.md`. They found 3 real UI defects and
+    1 harness defect (CDP clip coordinates).
+  - W1a contract changes are documented: consultation is now available, and `setTimeout` is
+    allowed only for founder-started previews.
+- **Resources:** server 34.7 MB idle RSS, 0.3 % idle CPU; consultation API 6.6 ms median; page
+  heap 2.4 MB. There are 14 screenshots in `evidence/w1c/screenshots/`.
+- **State:** executed and technically validated by the builder. Fixture-based only. Not
+  independently reviewed, not founder-accepted, not validated on real references (none exist in
+  `~/Movies/CW-REF/`).
+- **Limitations:**
+  - Previews are browser stills, not renders.
+  - Fonts are limited to those installed on this Mac.
+  - Select and range controls are set by script in the tests.
+  - No asset delete; storage cleanup is not built.
+  - The mid-analysis "no full-decode state yet" path is untested.
 
 **W1b (session 8): reference video intelligence.** Criteria committed before code
 (`docs/W1B_ACCEPTANCE.md`, `ff1cc8f`, plus two errata written before any result).
@@ -129,6 +170,8 @@ building block of P5.
   location (founder). Stop after W1a for independent review.
 - 2026-12-05 (session 8): W1a accepted as a narrow foundation subject to reliability corrections;
   implement W1b only; no benchmarks, downloads, restarts or paid APIs; stop after W1b (founder).
+- 2026-12-06 (session 9): W1b conditionally accepted; implement W1c only (interactive
+  consultation + reliability corrections); stop after W1c (founder).
 
 ## Blockers and decisions for the founder
 1. **AI runtime after exp 007 (blocks P1, P3, P5-semantic, P6, P7, P10).** First decide the
@@ -150,7 +193,14 @@ building block of P5.
    `cw_bridge.py` in Resolve is **v2**, so reinstall v2.1 before the next live run.
 
 ## Next highest-value task
-**Stop: independent review of W1b** (`docs/W1B_ACCEPTANCE.md`, `cw/media.py`, `cw/analysis.py`,
+**Stop: independent review of W1c** (`docs/W1C_ACCEPTANCE.md`, `cw/consultation.py`,
+`cw/web/consult.js`, `cw/__main__.py` lock/startup order, `cw/media.py` quota/ingest,
+`cw/store.py` v3 triggers, `tests/test_w1c*.py`, `evidence/w1c/`). Suggested focus: whether the
+consultation is useful to a creative professional, the lock and startup order, and the direction
+lifecycle/promotion rules. Do not start W1d until review and approval. Real references
+(blocker 2) remain the most useful founder input.
+
+_Previous next task (session 8):_ **Stop: independent review of W1b** (`docs/W1B_ACCEPTANCE.md`, `cw/media.py`, `cw/analysis.py`,
 `cw/server.py`, `cw/web/app.js`, `tests/test_w1b*.py`, `evidence/w1b/`). Suggested focus: upload
 and media security (box check, demuxer restriction, Range handling), job lifecycle and process
 cleanup, and whether the reference view is useful to a creative professional. After review, the
@@ -158,6 +208,9 @@ founder's most useful input is 2–3 authorised real references in `~/Movies/CW-
 separate real-world evaluation (blocker 2). Do not start W1c until review and approval.
 
 ## Founder time this session
+Session 9: one instruction. No downloads, installs or spend; nothing left the machine except the
+requested git push. Processes started: only this session's test/demo servers, analysis workers,
+ffmpeg and headless Chrome, all stopped by their own PID or process group.
 Session 8: one instruction. No downloads, installs or spend; nothing left the machine. Processes
 started: only this session's test servers, analysis workers, ffmpeg and headless Chrome, all
 stopped by their own PID or process group.

@@ -159,6 +159,22 @@ class Browser:
             f.write(data)
         return path
 
+    def shot(self, selector):
+        """PNG bytes of the element's on-screen box (W1c: before/after comparisons)."""
+        x, y, w, h = self.box(selector)
+        self.pump(0.15)
+        x, y, w, h = self.box(selector)
+        sx, sy = self.eval("[window.scrollX, window.scrollY]")  # CDP clips are in page, not viewport, coordinates
+        clip = {"x": x - w / 2 + sx, "y": y - h / 2 + sy, "width": w, "height": h, "scale": 1}
+        return base64.b64decode(self.send("Page.captureScreenshot", {"format": "png", "clip": clip}, timeout=60)["data"])
+
+    def type_into(self, selector, text, replace=True):
+        """Focus by a real click, select existing text, then insert text as keyboard input."""
+        self.click(selector)
+        if replace:
+            self.eval(f"document.querySelector({json.dumps(selector)}).select()")
+        self.send("Input.insertText", {"text": text})
+
     def close(self):
         try:
             self.send("Browser.close", top=True, timeout=5)

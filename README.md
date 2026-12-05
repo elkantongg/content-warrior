@@ -1,7 +1,8 @@
 # Content Warrior
 
 A local workspace for a solo founder's creative agency. W1a covers brand knowledge, projects and
-versioned briefs; W1b adds reference video upload and deterministic reference measurement. Project rules are in `CLAUDE.md` and status is in `docs/PROGRESS.md`.
+versioned briefs; W1b adds reference video upload and deterministic reference measurement; W1c adds
+the interactive creative consultation (persistent, versioned creative directions with live previews). Project rules are in `CLAUDE.md` and status is in `docs/PROGRESS.md`.
 
 ## Run
 Requirements: macOS with the installed Python 3.13 and FFmpeg/ffprobe 8.1 (`/opt/homebrew/bin`).
@@ -22,23 +23,42 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
 - **Stop:** press Ctrl-C in that terminal, or run `kill <pid>` with the process id it printed.
   A running analysis is stopped and shows as failed (interrupted) at the next start.
 - **Options:** `--port 8765` (if the port is busy the app stops with a message and touches no
-  other program; pick another port), `--data-dir PATH`. The app only ever listens on 127.0.0.1.
+  other program; pick another port), `--data-dir PATH`, `--max-workspace-mb` (default 51200).
+  The app only ever listens on 127.0.0.1.
+- **One app per workspace:** the app takes an exclusive OS lock (`workspace.lock`) before it opens
+  the database or recovers anything. A second start on the same workspace (any port) exits with
+  code 3 and names the running PID; a busy port exits with code 2. Neither changes anything. The
+  lock is released when the app exits, even if it is killed.
+- **Upgrading:** the first W1c start migrates the database from schema v2 to v3 (adds creative
+  directions, their history and shot annotations). Existing analysis outputs are measured once
+  for the storage quota.
 - **Data:** `~/Movies/CW-WORKSPACE/` holds `cw.sqlite3` (mode 600), `media/` (uploaded originals,
   read-only), `analysis/` (frames and analysis JSON) and `partial/` (in-progress work, cleared at
   start). Folders are mode 700. Back it up by copying the folder while the app is stopped.
 - **Reference limits:** MP4/MOV, ≤ 2 GiB (`--max-upload-mb`), ≤ 600 s (`--max-duration-s`),
-  ≤ 4096 px per side, ≤ 120 fps, ≤ 36 000 frames, 5 GiB must stay free, 50 GiB media quota.
+  ≤ 4096 px per side, ≤ 120 fps, ≤ 36 000 frames, 5 GiB must stay free, 50 GiB workspace quota
+  (originals + analysis outputs). *Storage* (sidebar footer) shows usage per brand, project and
+  asset and any files on disk without a record. Nothing is deleted automatically.
+- **Ingest validation** checks structure, metadata, limits and a decode of the first and last
+  second. It is not a full decode. The asset page shows the analysis job's full decode separately,
+  and warns when the browser cannot play a codec.
 - **References:** open *References* (or *Open references* on the creative partner page), pick the
   brand and project, tick the authorisation box, then drop or choose a file. Analysis runs
   automatically, one job at a time.
+- **Creative consultation:** creative partner → brief → *Open references* → *Continue to visual
+  consultation* (or *Creative consultation* in the sidebar). Start a draft from the brand records,
+  then choose typography, colour, composition, rhythm, transitions and atmosphere against a live
+  still preview and your measured references. Annotate reference shots. Save, approve (an approved
+  direction is locked; changes need a new draft that supersedes it) and, as a separate confirmed
+  action, promote chosen items into the brand record. Nothing here is AI-generated.
 
 ## Test
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-About 1–2 minutes: W1a (15), analysis vs exp 005 ground truth (10), W1b server (15) and
-headless-Chrome click-through (5). The exp 005 fixtures must exist in
+About 3–4 minutes: W1a (15), analysis vs exp 005 ground truth (10), W1b server (15), W1b
+click-through (5), W1c server (11) and W1c click-through (5, headless Chrome). The exp 005 fixtures must exist in
 `experiments/005-reference-intelligence/media/` (regenerate with its `make_fixtures.py`).
 
 ```bash
@@ -49,13 +69,17 @@ python3 tests/capture_evidence.py
 python3 tests/capture_w1b_evidence.py
 ```
 
-These re-capture the screenshots and resource measurements in `evidence/w1a/` and `evidence/w1b/`,
+```bash
+python3 tests/capture_w1c_evidence.py
+```
+
+These re-capture the screenshots and resource measurements in `evidence/w1a/`, `evidence/w1b/` and `evidence/w1c/`,
 using fictional brands and synthetic media in a temporary folder.
 
 ## Layout
 `cw/` holds the app: `store.py` (SQLite, isolation, triggers), `validation.py` (schemas),
 `server.py` (HTTP, sessions, CSRF, media routes), `media.py` (streaming upload, validation, job
-runner), `analysis.py` (deterministic measurement, promoted from exp 005), `web/` (HTML/CSS/JS, no
+runner, storage accounting), `consultation.py` (creative directions, annotations, promotion), `analysis.py` (deterministic measurement, promoted from exp 005), `web/` (HTML/CSS/JS, no
 build step). `tests/cdp.py` is a stdlib Chrome DevTools driver for the click-through tests. `tests/` holds the
 acceptance tests and the evidence capture. `experiments/` holds the earlier feasibility work;
 only exp 005's analysis has been promoted into the app.

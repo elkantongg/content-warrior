@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -251,6 +251,103 @@ CREATE TRIGGER evidence_no_delete BEFORE DELETE ON evidence
   BEGIN SELECT RAISE(ABORT, 'evidence cannot be deleted'); END;
 """
 
+# v3 (W1c): measured analysis-output size per job (storage accounting), creative directions per
+# project (draft -> approved -> superseded, with an append-only revision history) and founder
+# annotations on reference shots. Every row carries brand_id and project_id; composite foreign keys
+# tie it to a project, asset and job of the same brand. Directions never touch the brands table.
+MIGRATION_V3 = """
+CREATE TABLE job_storage (
+  job_id TEXT PRIMARY KEY REFERENCES jobs(id),
+  bytes INTEGER NOT NULL CHECK (bytes >= 0),
+  measured_at TEXT NOT NULL
+);
+
+CREATE TABLE directions (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'cd_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  number INTEGER NOT NULL CHECK (number >= 1),
+  status TEXT NOT NULL CHECK (status IN ('draft', 'approved', 'superseded', 'discarded')),
+  revision INTEGER NOT NULL DEFAULT 1,
+  choices TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  evidence_links TEXT NOT NULL DEFAULT '[]',
+  source TEXT NOT NULL DEFAULT 'founder' CHECK (source = 'founder'),
+  supersedes TEXT,
+  superseded_by TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  approved_at TEXT,
+  UNIQUE (id, brand_id, project_id),
+  UNIQUE (project_id, number),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id),
+  FOREIGN KEY (supersedes, brand_id, project_id) REFERENCES directions(id, brand_id, project_id)
+);
+CREATE UNIQUE INDEX directions_one_draft ON directions(project_id) WHERE status = 'draft';
+CREATE UNIQUE INDEX directions_one_approved ON directions(project_id) WHERE status = 'approved';
+CREATE TRIGGER directions_scope_immutable BEFORE UPDATE OF brand_id, project_id, number ON directions
+  BEGIN SELECT RAISE(ABORT, 'direction scope is immutable'); END;
+-- An approved direction changes only by being superseded; its content never changes.
+CREATE TRIGGER directions_approved_locked BEFORE UPDATE ON directions
+  WHEN OLD.status = 'approved' AND NOT (
+    NEW.status = 'superseded' AND NEW.superseded_by IS NOT NULL
+    AND NEW.choices IS OLD.choices AND NEW.note IS OLD.note AND NEW.evidence_links IS OLD.evidence_links
+    AND NEW.revision IS OLD.revision AND NEW.approved_at IS OLD.approved_at AND NEW.supersedes IS OLD.supersedes)
+  BEGIN SELECT RAISE(ABORT, 'approved directions are locked'); END;
+CREATE TRIGGER directions_closed_locked BEFORE UPDATE ON directions
+  WHEN OLD.status IN ('superseded', 'discarded')
+  BEGIN SELECT RAISE(ABORT, 'closed directions are locked'); END;
+CREATE TRIGGER directions_no_delete BEFORE DELETE ON directions
+  BEGIN SELECT RAISE(ABORT, 'directions cannot be deleted'); END;
+
+CREATE TABLE direction_revisions (
+  id INTEGER PRIMARY KEY,
+  direction_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('created', 'saved', 'approved', 'superseded', 'discarded', 'promoted')),
+  status TEXT NOT NULL,
+  choices TEXT NOT NULL,
+  note TEXT NOT NULL,
+  evidence_links TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (direction_id, brand_id, project_id) REFERENCES directions(id, brand_id, project_id)
+);
+CREATE INDEX direction_revisions_dir ON direction_revisions(direction_id);
+CREATE TRIGGER direction_revisions_immutable BEFORE UPDATE ON direction_revisions
+  BEGIN SELECT RAISE(ABORT, 'direction history is immutable'); END;
+CREATE TRIGGER direction_revisions_no_delete BEFORE DELETE ON direction_revisions
+  BEGIN SELECT RAISE(ABORT, 'direction history cannot be deleted'); END;
+
+CREATE TABLE annotations (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'an_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  asset_id TEXT NOT NULL,
+  job_id TEXT NOT NULL,
+  shot_ref TEXT,
+  t_s REAL NOT NULL CHECK (t_s >= 0),
+  kind TEXT NOT NULL CHECK (kind IN ('note', 'keep', 'avoid')),
+  text TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 2000),
+  source TEXT NOT NULL DEFAULT 'founder' CHECK (source = 'founder'),
+  retracted_at TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (asset_id, brand_id, project_id) REFERENCES assets(id, brand_id, project_id),
+  FOREIGN KEY (job_id, asset_id) REFERENCES jobs(id, asset_id)
+);
+CREATE INDEX annotations_project ON annotations(brand_id, project_id);
+CREATE TRIGGER annotations_immutable BEFORE UPDATE ON annotations
+  WHEN NOT (OLD.retracted_at IS NULL AND NEW.retracted_at IS NOT NULL AND NEW.text IS OLD.text
+            AND NEW.t_s IS OLD.t_s AND NEW.kind IS OLD.kind AND NEW.shot_ref IS OLD.shot_ref
+            AND NEW.asset_id IS OLD.asset_id AND NEW.job_id IS OLD.job_id AND NEW.brand_id IS OLD.brand_id
+            AND NEW.project_id IS OLD.project_id)
+  BEGIN SELECT RAISE(ABORT, 'annotations are immutable (they can only be retracted)'); END;
+CREATE TRIGGER annotations_no_delete BEFORE DELETE ON annotations
+  BEGIN SELECT RAISE(ABORT, 'annotations cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 
 
@@ -276,10 +373,9 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            if ver == 0:
-                c.executescript("BEGIN;" + SCHEMA + MIGRATION_V2 + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
-            elif ver == 1:  # W1a database: migrate in one transaction
-                c.executescript("BEGIN;" + MIGRATION_V2 + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+            steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3, 1: MIGRATION_V2 + MIGRATION_V3, 2: MIGRATION_V3}
+            if ver in steps:  # migrate in one transaction
+                c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:
                 raise RuntimeError(f"unsupported database schema version {ver}")
 
@@ -701,9 +797,60 @@ class Store:
             raise NotFound("asset")
         return self._asset_row(r)
 
-    def media_bytes_total(self):
+    def workspace_bytes(self):
+        """W1c R5: originals + measured analysis outputs (DB sums only; bounded)."""
         with self._conn() as c:
-            return c.execute("SELECT coalesce(sum(bytes), 0) FROM assets").fetchone()[0]
+            orig = c.execute("SELECT coalesce(sum(bytes), 0) FROM assets").fetchone()[0]
+            ana = c.execute("SELECT coalesce(sum(bytes), 0) FROM job_storage").fetchone()[0]
+        return {"originals": orig, "analysis": ana, "total": orig + ana}
+
+    def jobs_missing_storage(self):
+        with self._conn() as c:
+            return [(r[0], r[1]) for r in c.execute(
+                "SELECT j.id, j.asset_id FROM jobs j LEFT JOIN job_storage s ON s.job_id = j.id"
+                " WHERE j.state = 'completed' AND s.job_id IS NULL").fetchall()]
+
+    def record_job_storage(self, job_id, nbytes):
+        with self._conn() as c:
+            c.execute("INSERT OR REPLACE INTO job_storage (job_id, bytes, measured_at) VALUES (?, ?, ?)",
+                      (job_id, int(nbytes), now()))
+
+    def asset_ids(self):
+        with self._conn() as c:
+            return {r[0] for r in c.execute("SELECT id FROM assets").fetchall()}
+
+    def completed_job_dirs(self):
+        with self._conn() as c:
+            return {(r[0], r[1]) for r in c.execute("SELECT asset_id, id FROM jobs WHERE state = 'completed'").fetchall()}
+
+    def storage_breakdown(self):
+        """Per brand -> project -> asset: original bytes, analysis bytes, job counts (DB only)."""
+        with self._conn() as c:
+            rows = c.execute(
+                "SELECT b.id AS brand_id, b.name AS brand_name, p.id AS project_id, p.name AS project_name,"
+                " a.id AS asset_id, a.original_filename, a.bytes AS original_bytes, a.created_at,"
+                " (SELECT coalesce(sum(s.bytes), 0) FROM jobs j JOIN job_storage s ON s.job_id = j.id"
+                "   WHERE j.asset_id = a.id) AS analysis_bytes,"
+                " (SELECT count(*) FROM jobs j WHERE j.asset_id = a.id AND j.state = 'completed') AS completed_jobs,"
+                " (SELECT count(*) FROM jobs j WHERE j.asset_id = a.id) AS jobs"
+                " FROM assets a JOIN projects p ON p.id = a.project_id AND p.brand_id = a.brand_id"
+                " JOIN brands b ON b.id = a.brand_id ORDER BY b.name COLLATE NOCASE, p.name COLLATE NOCASE, a.created_at").fetchall()
+        brands = {}
+        for r in rows:
+            b = brands.setdefault(r["brand_id"], {"id": r["brand_id"], "name": r["brand_name"], "projects": {}})
+            pr = b["projects"].setdefault(r["project_id"], {"id": r["project_id"], "name": r["project_name"], "assets": []})
+            pr["assets"].append({k: r[k] for k in ("asset_id", "original_filename", "original_bytes", "analysis_bytes",
+                                                   "completed_jobs", "jobs", "created_at")})
+        out = []
+        for b in brands.values():
+            b["projects"] = list(b["projects"].values())
+            for pr in b["projects"]:
+                pr["original_bytes"] = sum(a["original_bytes"] for a in pr["assets"])
+                pr["analysis_bytes"] = sum(a["analysis_bytes"] for a in pr["assets"])
+            b["original_bytes"] = sum(pr["original_bytes"] for pr in b["projects"])
+            b["analysis_bytes"] = sum(pr["analysis_bytes"] for pr in b["projects"])
+            out.append(b)
+        return out
 
     # ---------- analysis jobs ----------
     @staticmethod
@@ -798,7 +945,7 @@ class Store:
             c.execute("UPDATE jobs SET state=?, error=?, resources=?, finished_at=? WHERE id=? AND state='processing'",
                       (state, (error or "")[:1000] or None, json.dumps(resources) if resources else None, now(), job_id))
 
-    def complete_job(self, job, evidence, summary, resources, analysis_version):
+    def complete_job(self, job, evidence, summary, resources, analysis_version, output_bytes=0):
         """Evidence rows and the completed state commit together, or not at all."""
         with self._conn() as c:
             c.execute("BEGIN IMMEDIATE")
@@ -815,6 +962,8 @@ class Store:
                 c.execute("UPDATE jobs SET state='completed', stage=NULL, summary=?, resources=?, analysis_version=?,"
                           " finished_at=? WHERE id=?", (json.dumps(summary), json.dumps(resources), analysis_version,
                                                          now(), job["id"]))
+                c.execute("INSERT OR REPLACE INTO job_storage (job_id, bytes, measured_at) VALUES (?, ?, ?)",
+                          (job["id"], int(output_bytes), now()))
                 c.execute("COMMIT")
             except BaseException:
                 if c.in_transaction:

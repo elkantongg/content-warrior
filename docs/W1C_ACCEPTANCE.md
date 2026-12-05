@@ -67,4 +67,41 @@ installs, downloads.
 | K16 | Bounded resources | Measured: server RSS idle and during an analysis, idle CPU, consultation page API latency, JS heap after the full click-through. Targets (reported, not gates): server < 100 MB RSS, idle CPU < 1 %, page JS heap < 50 MB. No polling timers added (static check: no `setInterval` in the frontend; the only `setTimeout` uses are the founder-started illustrative sequence and transition previews, which stop by themselves) | Not measured or unbounded timers |
 
 ## Results
-_Not yet run._
+Run 2026-12-06 (session 9). Built and checked by the builder; **not independently reviewed, not
+founder-accepted.** Synthetic fixtures and fictional brands only. Real-world validation stays
+blocked (PROGRESS blocker 2).
+
+**Full suite: 61/61 in three consecutive runs** (`evidence/w1c/test_run.txt`): W1a 15, analysis
+10, W1b server 15, W1b click-through 5, W1c server 11, W1c click-through 5. Every failed attempt is
+kept in `evidence/w1c/test_attempts.md`. Three real UI defects and one test-harness defect were
+found and fixed on the way. The rest were test-side mistakes; each is stated there.
+
+| # | Result | Evidence |
+|---|--------|----------|
+| R1 | **Pass.** Busy port → exit 2. The DB dump and the file list, including a `processing` job and a partial, are identical | `test_r1_busy_port_start_changes_nothing` |
+| R2 | **Pass.** A second start (same or different port) → exit 3, naming the PID. The first instance's job completes, its partial exists while running, and its session, launch code and `server.json` are unchanged. Of simultaneous starts, exactly one serves. A start succeeds after the holder is SIGKILLed | `test_r2_*` (2 tests) |
+| R3 | **Pass.** A tail-corrupt file whose first second decodes is rejected at ingest. The asset view reports `ingest` (checks listed, "not a full decode") and `full_decode` (frames decoded = frame count) separately. Limitation: the "full state appears only after an analysis completes" path is implemented (`integrity()` takes the completed job) but no test captures an asset mid-analysis | `test_r3_*` (2), browser `test_c` |
+| R4 | **Pass.** In Chrome, an MPEG-4 Part 2 file shows "This browser cannot play this file", the codec and that the measurements and frames are unaffected. A failed frame image shows the replacement notice | browser `test_c`, screenshot 14 |
+| R5 | **Pass.** Usage counts originals plus analysis outputs. Both the upload precheck and the job start refuse at the quota, and the job is recorded `failed` with the reason. Existing jobs are measured at startup | `test_r5_r6_*` |
+| R6 | **Pass.** The Storage view shows total vs quota, free disk vs reserve, brand → project → asset bytes and orphans, plus the no-deletion notice. One walk at startup | `test_r5_r6_*`, browser `test_d`, screenshot 13 |
+| R7 | **Pass.** `_error()` swallows writes to reset sockets. `test_z` passes in 3 consecutive full runs | `test_run.txt` |
+| K1 | **Pass** with **two documented contract changes** in `tests/test_w1a.py`: A9/A12 now expect `consultation: available` (api `/api/consultation/options`); A10 allows `setTimeout` only on lines marked `// founder-started preview` (`setInterval`, rAF and CSS animations stay forbidden). The A10 `innerHTML`/`eval` checks are extended to `consult.js` | full suite |
+| K2 | **Pass** (R1 and R2) | — |
+| K3 | **Pass.** Headline family, weight, size, tracking and leading, headline text, supporting text and body family each changed ≥ 1 % of preview pixels, with the computed style equal to the chosen value. A missing family shows "is not installed on this Mac; the preview shows the browser's default serif instead". Selects and ranges are set by script plus a dispatched event (as in W1b C2) | browser `test_a` |
+| K4 | **Pass.** Background, text and accent from the brand palette, from a measured reference swatch and from a founder palette created in the page each visibly changed the preview. Contrast is shown as **rule** and matches Python | browser `test_a` |
+| K5 | **Pass.** A reference frame, layout, framing scale and aspect each visibly change the preview, which is labelled "not a video transformation". The target median visibly changes the target lane (shorter → more shots), drawn beside the measured lane on one scale. The illustrative sequence plays real frames. All six transitions play and end in their final state | browser `test_a` |
+| K6 | **Pass.** On the evidence, colour, rhythm, transitions and partner pages: every `[data-ev]` value equals the API evidence under the documented rounding; contrast, CIEDE2000 (±0.05) and ratio (±0.005) equal Python; every evidence link names existing evidence of the same brand+project | browser `test_a` `check_measurements` |
+| K7 | **Pass.** Annotated in the UI (founder, keep, shot ref, t inside the shot); the shot click seeks within 0.05 s; listed in time order; survives reload; bounds are enforced server-side | browser `test_a`, `test_k07_*` |
+| K8 | **Pass.** The API JSON is identical after a browser reload (all six areas plus links) and after a server restart; the page renders the same headline and background | browser `test_a`, `test_k08_*` |
+| K9 | **Pass.** A save over an approved direction → 409; the DB trigger refuses a direct UPDATE; a second approval without supersede is refused; superseding keeps both in history | `test_k08_k09_k11_*` |
+| K10 | **Pass.** Stale revision → 409; cross-brand/project direction, annotation or asset → 404; foreign evidence links → 400/404; the DB dump is unchanged each time | `test_k10_*` |
+| K11 | **Pass.** The brand record, version and revisions are unchanged through create/save/approve/supersede | `test_k08_k09_k11_*` |
+| K12 | **Pass.** Promotion needs an approved direction, the current brand version and the confirm phrase. In the UI nothing changes without the tick; with it, only the palette changes, the version goes +1, a revision is kept and a brand decision is recorded | `test_k12_*`, browser `test_b`, screenshot 11 |
+| K13 | **Pass.** R3/R4 pass; a stale save shows "Not saved: …", keeps the unsaved edit in the field and keeps the unsaved marker | browser `test_a` |
+| K14 | **Pass.** One Chrome run covers partner → brief saved (v2) → references → consultation → shot and annotation → all six areas → save → reload → approve → partner page with the direction summary and the annotated shot among its evidence links. The only API calls are assertions, plus the deliberate concurrent save that makes K13 stale | browser `test_a` |
+| K15 | **Pass.** 14 real screenshots in `evidence/w1c/screenshots/` (`tests/capture_w1c_evidence.py`) | — |
+| K16 | **Measured** (`evidence/w1c/resources.json`): server 34.7 MB RSS idle and 33.4 MB max during an analysis (ffmpeg children excluded); idle CPU 0.3 % over 10 s; consultation API 6.6 ms median / 15.8 ms max (n = 20); page JS heap 2.4 MB after the tour. All within targets. Static check: no `setInterval`; `setTimeout` only on the founder-started sequence | A10, resources.json |
+
+**Open:** no independent review; no real references (blocker 2); typography, colour and
+composition previews are stills in the browser, not renders; font detection reflects only this
+Mac's installed fonts.
