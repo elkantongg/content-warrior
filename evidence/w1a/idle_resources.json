@@ -1,0 +1,163 @@
+{
+  "measured_at": "2026-12-05T15:23:28+0800",
+  "machine": "Apple M4, 16 GB (founder's Mac, ordinary apps running)",
+  "process": "python3 -m cw (single process, stdlib ThreadingHTTPServer, SQLite)",
+  "window_seconds": 90.4,
+  "rss_mb_max": 26.6,
+  "rss_mb_mean": 22.8,
+  "cpu_seconds_used_in_window": 0.02,
+  "cpu_pct_mean_from_cpu_time": 0.022,
+  "target": "< 60 MB RSS, < 1 % CPU (not a correctness gate)",
+  "samples": [
+    {
+      "t": 3.0,
+      "rss_mb": 26.6,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 6.0,
+      "rss_mb": 26.6,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 9.0,
+      "rss_mb": 26.6,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 12.1,
+      "rss_mb": 26.6,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 15.1,
+      "rss_mb": 26.6,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 18.1,
+      "rss_mb": 26.6,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 21.1,
+      "rss_mb": 26.6,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 24.1,
+      "rss_mb": 26.6,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 27.1,
+      "rss_mb": 26.6,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 30.1,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 33.1,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 36.2,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 39.2,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 42.2,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 45.2,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 48.2,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 51.2,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 54.2,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 57.2,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 60.3,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 63.3,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 66.3,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 69.3,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 72.3,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 75.3,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 78.3,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 81.3,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 84.4,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 87.4,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    },
+    {
+      "t": 90.4,
+      "rss_mb": 21.2,
+      "ps_cpu_pct": 0.0
+    }
+  ]
+}

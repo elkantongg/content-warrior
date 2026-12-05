@@ -1,8 +1,29 @@
 # Progress — active record
 
-_Last updated 2026-12-05 (session 6: exp 007 closed; workspace proposal written; awaiting independent review)._
+_Last updated 2026-12-05 (session 7: W1a built and tested; stop for independent review)._
 
-## Current milestone: M0 — Feasibility and service selection (in progress)
+## Current milestone: W1 — first functional application (W1a done; W1b awaits review)
+**W1a (session 7, founder-authorised architecture):** `python3 -m cw` → open the single-use link
+it prints (`http://127.0.0.1:8765/launch?code=…`), then `http://127.0.0.1:8765/`. Data:
+`~/Movies/CW-WORKSPACE/cw.sqlite3` (created, currently empty). It is a stdlib Python server
+(loopback only) with SQLite and vanilla HTML/JS, and nothing was installed. It has brand
+knowledge (all P2 fields, swatches, revision history, decision log with locked approvals),
+several projects per brand, append-only versioned briefs, and founder preferences kept apart
+from brand data. The creative partner is the primary page: brief capture, an explicit "AI
+unavailable" notice and a disabled composer. References, consultation and deliverables are
+visibly unavailable. Isolation is enforced in the API and the DB (composite FKs, triggers).
+- **Tests:** criteria committed before the code (`docs/W1A_ACCEPTANCE.md`, commit `f3cd3cc`).
+  Final run 15/15 (`evidence/w1a/test_run.txt`); the first run, 11/14 (3 test-authoring errors),
+  is kept. A11 idle: 26.6 MB RSS max, 0.022 % CPU over 90 s. A12: 8 real screenshots of fictional
+  data in `evidence/w1a/screenshots/`.
+- **State:** executed and technically validated by the builder. **Not independently reviewed,
+  not founder-accepted.**
+- **Limitations:** no scripted end-to-end UI click test (one UI create was checked by hand; the
+  rest are DOM and screenshot checks). No brand delete or archive. Sessions are in memory, so
+  each restart needs a new link. Single user, local only. Experiment code is not yet promoted
+  into `cw/`.
+
+## Previous milestone: M0 — Feasibility and service selection
 Project management decision (founder, session 4): exp 004 is accepted as **narrow infrastructure
 feasibility evidence, not production readiness**. Priority has moved to **creative
 intelligence**. Do not expand bridge infrastructure, generic databases or speculative
@@ -85,6 +106,9 @@ building block of P5.
   a clean restart must not become an operating requirement (founder).
 - 2026-12-05: exp 007 closed as resource-limited and incomplete; no more benchmarks, restarts,
   downloads or paid APIs for now; prepare (not implement) a workspace proposal (founder).
+- 2026-12-05 (session 7): move to functional product development; implement W1a only, with the
+  reviewer-supported local app / Python / SQLite / light frontend and the CW-WORKSPACE data
+  location (founder). Stop after W1a for independent review.
 
 ## Blockers and decisions for the founder
 1. **AI runtime after exp 007 (blocks P1, P3, P5-semantic, P6, P7, P10).** First decide the
@@ -105,14 +129,16 @@ building block of P5.
    `cw_bridge.py` in Resolve is **v2**, so reinstall v2.1 before the next live run.
 
 ## Next highest-value task
-**Stop: independent review** of `docs/WORKSPACE_PROPOSAL.md` (status PROPOSED; first functional
-brand-aware workspace: brand knowledge, conversation shell, reference uploads with C5 evidence,
-visual consultation, deliverable selection; AI-blocked parts listed in its §4). Nothing is
-implemented. No implementation or new milestone without founder approval of the architecture
-(§6). Exp 007 is closed (README "Closure"). The runtime decision (blocker 1), real
-references/footage and live Resolve v2.1 validation remain open.
+**Stop: independent review of W1a** (`docs/W1A_ACCEPTANCE.md`, `cw/`, `tests/`, `evidence/w1a/`).
+Suggested focus: the isolation design (store scoping, triggers), the session/CSRF model, and
+whether the creative partner page is useful enough without AI. Do **not** start W1b (reference
+upload + C5 analysis into evidence records) until the review is done and the founder approves
+it. The runtime decision (blocker 1), real references/footage and live Resolve v2.1 validation
+remain open.
 
 ## Founder time this session
+Session 7: one instruction. No downloads, installs or spend. Processes started: only this
+session's own test servers and headless Chrome, all stopped by PID.
 Session 6: one instruction; no downloads, spend, restarts or benchmarks; no processes started.
 Session 5: four short decisions (proceed, download approval, attempt 2, restart) plus one Mac
 restart. One approved 3.34 GB download; no spend; no data left the machine.

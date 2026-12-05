@@ -1,0 +1,54 @@
+{
+  "note": "Real headless Chrome screenshots of the running app. All data FICTIONAL (tests/fictional.py).",
+  "chrome": "Google Chrome 158.0.8127.108",
+  "shots": [
+    {
+      "file": "screenshots/01-creative-partner.png",
+      "route": "#/partner",
+      "window": "1440,1500",
+      "sha256": "c565941eb6f2b13448c2c39bedabc6e20436314721036894b966917d54371729"
+    },
+    {
+      "file": "screenshots/02-brand-knowledge.png",
+      "route": "#/brands",
+      "window": "1440,1100",
+      "sha256": "ceaee24bb357a2bccab46f0eb0ef432f30d3beb5139239f2d65600bd12d40ff6"
+    },
+    {
+      "file": "screenshots/03-brand-detail.png",
+      "route": "#/brand/<brand A>",
+      "window": "1440,2900",
+      "sha256": "09f9dd4501349861d51e39bff3f6bc540790430dc23258729a0a11c1d91bd5f7"
+    },
+    {
+      "file": "screenshots/04-brand-edit.png",
+      "route": "#/brand/<brand A>/edit",
+      "window": "1440,1800",
+      "sha256": "cd8f3328c2b4168e9a1489218a5928f1022508e2391329913dda2910da79a482"
+    },
+    {
+      "file": "screenshots/05-projects.png",
+      "route": "#/projects",
+      "window": "1440,1000",
+      "sha256": "12b2823f7f96a15566e0631443f7db56a062b5dd2bce00599d13b0a56f1a4932"
+    },
+    {
+      "file": "screenshots/06-project-brief.png",
+      "route": "#/brand/<brand A>/project/<project>",
+      "window": "1440,1300",
+      "sha256": "56044351ff53cdf7184b0bf09a20ab62c621dc69c60a1aa63ef661a66af5ddd0"
+    },
+    {
+      "file": "screenshots/07-unavailable-references.png",
+      "route": "#/references",
+      "window": "1440,700",
+      "sha256": "cf18e0b61eba1a3fc91380ed6d8f00d70dd71d9c9f4199f507a384dcb5ae8675"
+    },
+    {
+      "file": "screenshots/08-second-brand.png",
+      "route": "#/brand/<brand B>",
+      "window": "1440,1200",
+      "sha256": "9730252bd9c76c9253fc506b143af5e481d5a147bab4e72f2fd7eb50e4643b3f"
+    }
+  ]
+}

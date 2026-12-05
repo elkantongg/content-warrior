@@ -1,7 +1,10 @@
 # Proposal — first functional brand-aware creative workspace (W1)
 
-**Status: PROPOSED, not implemented, awaiting independent review and founder approval**
-(2026-12-05, session 6). It covers P1, P2, P4, P5 and P6 in `docs/VIDEO_REQUIREMENTS.md`. Nothing
+**Status: W1a BUILT (session 7, 2026-12-05); W1b–W1e PROPOSED.** The independent reviewer
+provisionally supported the architecture (local browser app, Python backend, SQLite, lightweight
+frontend, provider-independent runtime). The founder authorised that bounded architecture and the
+`~/Movies/CW-WORKSPACE` data location for W1a. **W1b needs a new independent review first.**
+Original status line: PROPOSED, not implemented (2026-12-05, session 6). It covers P1, P2, P4, P5 and P6 in `docs/VIDEO_REQUIREMENTS.md`. Nothing
 here is built. Building it is an architecture-level change, so it needs founder approval.
 
 ## 1. What it is
@@ -111,8 +114,17 @@ Labels used throughout the UI and the data: `measurement` (deterministic tool) �
 | Recommendations / deliverables | Verified catalogue, selection, bridge execution, rule recommendations | Creative recommendations (P4-AI), pre-production docs (P7), conversational revisions (P10) |
 
 ## 5. Build order (each increment has pass criteria fixed before it is built)
-1. **W1a** data model, brand store, isolation and provenance tests (synthetic fictional client,
-   labelled).
+Reviewed scope changes for W1a (session 7): the founder put the **app shell and navigation first**,
+with the creative partner as the primary page from the start. It shows brief capture plus an
+honest "AI unavailable" notice and a disabled composer, never fake replies. **Experiment code is
+not promoted into `cw/` yet**: each piece (exp 005 analysis, bridge, exp 007 session) moves in
+with the increment that needs it (W1b, W1d and the runtime decision), together with its tests.
+Founder preferences, brand identity and project creative direction are kept as separate records.
+
+1. **W1a: DONE (builder-validated, 15/15; see `docs/W1A_ACCEPTANCE.md`).** App shell and
+   navigation driven by the capability list, brand store (all P2 fields), decision log with
+   locking, projects, versioned briefs, isolation and security tests, fictional data. Provenance
+   in W1a is `founder` only, because there is no AI or measurement input yet.
 2. **W1b** reference upload and C5 analysis into evidence records, with untrusted-file tests.
 3. **W1c** consultation views and rule comparisons; every displayed value is traceable to an
    evidence id (automated check).

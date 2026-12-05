@@ -159,9 +159,28 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Semantic interpretation: BLOCKED** (see C2). The local text model failed grounding (R9).
 
 ## C6 — Brand-aware creative workspace
-- **Maturity:** proposed only (`docs/WORKSPACE_PROPOSAL.md`, 2026-12-05). Nothing built or
-  verified. It would reuse C1, C4, C5 and the exp 007 bounded session; its AI parts are blocked
-  on C2.
+- **W1a built (2026-12-05, session 7): experimental, technically validated by the builder.
+  Not independently reviewed, not founder-accepted.** It is a local app (`python3 -m cw`, see
+  `README.md`) with a stdlib HTTP server on 127.0.0.1, SQLite at `~/Movies/CW-WORKSPACE/`, and
+  vanilla HTML/JS with no build step.
+- **Works:** create, view and edit separate brands across all P2 field groups (story,
+  mission/values, audience, positioning, palette with swatches, typography, tone, creative
+  preferences, content pillars). Brand edits use optimistic concurrency (a stale edit gets 409)
+  and keep the previous values in a revision history. A decision log has proposed → approved
+  (locked) → superseded, enforced by the API and DB triggers. There are several projects per
+  brand with their own creative direction, append-only versioned briefs, and founder preferences
+  stored apart from brand data.
+- **Isolation and security:** every query is scoped by brand. Composite foreign keys and
+  triggers block cross-brand rows and brand moves. Requests need a single-use launch link → an
+  HttpOnly SameSite=Strict session, plus Origin, CSRF token and Content-Type checks on writes, a
+  Host check against DNS rebinding, a 64 KiB body cap and schema validation. Output uses
+  textContent only, under a strict CSP.
+- **Evidence:** `docs/W1A_ACCEPTANCE.md` (criteria fixed first; final 15/15 tests, after a first
+  run at 11/14 that is kept). There are 8 real screenshots in `evidence/w1a/`. Idle: 26.6 MB RSS
+  max, ~0.02 % CPU.
+- **Not built (shown as unavailable in the UI):** references (W1b), consultation (W1c),
+  deliverables (W1d), conversation (AI blocked on C2). There is no brand delete or archive, no
+  scripted end-to-end UI click test, and it is single-user and local only.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's
