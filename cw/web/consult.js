@@ -110,18 +110,18 @@ async function consultPage(m) {
   const ctx = await contextFor(params);
   const head = pageHead("Creative consultation", "Creative direction",
     "Choose typography, colour, composition, rhythm, transitions and atmosphere for this project, and see each choice in a live preview, beside the measured evidence from your references.");
-  if (!ctx.all.length) return render(head, h("p", { class: "empty" }, "Create a brand first. ", h("a", { href: "#/brands/new", text: "New brand" })));
+  if (!ctx.all.length) return noWorkspace(head);
   const { all, brandId: b, projects, projectId: p } = ctx;
   const go = (bb, pp) => { location.hash = `#/consult?brand=${bb}${pp ? `&project=${pp}` : ""}`; };
   const selectors = h("div", { class: "selectors" },
-    h("label", {}, h("span", { class: "label", text: "Brand" }), h("select", { id: "cs-brand", onchange: e => go(e.target.value) },
-      all.map(x => h("option", { value: x.id, selected: x.id === b, text: x.name })))),
+    h("div", {}, h("span", { class: "label", text: "Workspace" }), wsChip()),
     h("label", {}, h("span", { class: "label", text: "Project" }), h("select", { id: "cs-project", disabled: !projects.length, onchange: e => go(b, e.target.value) },
       projects.length ? projects.map(x => h("option", { value: x.id, selected: x.id === p, text: x.name })) : h("option", { text: "No projects yet" }))));
-  if (!p) return render(head, selectors, h("section", { class: "block" }, h("h2", { text: "No project for this brand yet" }),
+  if (!p) return render(head, selectors, h("section", { class: "block" }, h("h2", { text: "No project in this workspace yet" }),
     h("a", { class: "button", href: `#/brand/${b}/projects/new`, text: "Create a project" })));
   const [data, planning] = await Promise.all([api("GET", `/api/brands/${b}/projects/${p}/consultation`), api("GET", `/api/brands/${b}/projects/${p}/planning`)]);
   const C = new Consult(b, p, data);
+  state.guards.push(() => C.dirty);  // W1.5: unsaved consultation edits block a silent workspace switch
   render(head, selectors, flowStrip(b, p, data, "consult", planning.plans), C.root);
   C.mount();
 }

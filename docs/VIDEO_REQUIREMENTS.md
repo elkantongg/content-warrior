@@ -6,6 +6,23 @@ workflow requirements, collected from the session 2, 3 and 4 briefs (2026-12-04/
 there are unchanged. Change this file only on founder instruction. Implementation status lives in
 `docs/CAPABILITIES.md`; this file states what is required, not what exists.
 
+## Workspace-first architecture (founder clarification, session 12, 2026-12-06): authoritative
+- **One user (the founder) and many independent creative workspaces.** Examples: personal branding,
+  trading content, inspirational content, product advertisements. These are examples only; there are no
+  mandatory or hard-coded categories. The founder can create unlimited custom workspaces, within
+  practical limits (cap: 200 workspaces, plus the storage quota).
+- Each workspace will operate as an independent AI creative agency, with its own creative partner, brand
+  understanding, memory, conversations, specialist departments and production projects. Today: brand
+  knowledge, projects, references, consultation and planning are built. The partner works through the
+  manual bridge only. Memory, conversations, the marketing office and the editing studio are not built
+  and are labelled that way.
+- Knowledge never crosses workspaces automatically. Global application settings are kept apart from
+  creative knowledge. The backend enforces the scope.
+- The earlier instruction to build multi-user accounts is **superseded**. Multi-user authentication and
+  commercial hosting are deferred.
+- Built in W1.5 (`docs/W1_5_ACCEPTANCE.md`): a workspace is a brand record, a workspace rail sits on
+  every page, and isolation is enforced by the server.
+
 ## Product vision requirements (founder clarification, session 4, 2026-12-05)
 Status key: **built** (verified, narrow) · **partial** · **not started** · **blocked**. Spec
 sections are the constitutional basis. "Now" means the current milestone may work on it.

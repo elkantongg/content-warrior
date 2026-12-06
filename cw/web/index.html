@@ -13,14 +13,15 @@
 </head>
 <body>
 <div class="shell">
+  <nav class="rail" id="rail" aria-label="Workspaces"></nav>
   <aside class="sidebar">
     <a class="wordmark" href="#/partner">Content Warrior</a>
-    <p class="tagline">Studio workspace</p>
+    <div id="ws-head" class="ws-head" data-testid="ws-head"></div>
     <nav id="nav" aria-label="Primary"></nav>
     <div class="sidebar-foot">
       <p>Local only &middot; 127.0.0.1</p>
       <p>AI runtime: <strong data-testid="runtime-sidebar">manual bridge only · no model connected</strong></p>
-      <p><a href="#/storage" id="storage-link">Storage</a></p>
+      <p><a href="#/storage" id="storage-link">Storage</a> &middot; <a href="#/settings" id="settings-link">Global settings</a></p>
     </div>
   </aside>
   <main id="main" tabindex="-1"><p class="muted">Loading&hellip;</p></main>

@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -515,7 +515,32 @@ CREATE TRIGGER plan_revisions_no_delete BEFORE DELETE ON plan_revisions
   BEGIN SELECT RAISE(ABORT, 'plan history cannot be deleted'); END;
 """
 
+# v6 (W1.5): a workspace IS a brand record (every creative row is already brand-scoped). Adds only the
+# workspace colour/icon and the UI state (active/previous workspace, last route per workspace). No
+# creative data is copied or moved. Existing brands get distinct colours from a fixed palette.
+MIGRATION_V6 = """
+ALTER TABLE brands ADD COLUMN ws_color TEXT NOT NULL DEFAULT '#3D5A80'
+  CHECK (length(ws_color) = 7 AND ws_color GLOB '#[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]');
+ALTER TABLE brands ADD COLUMN ws_icon TEXT NOT NULL DEFAULT 'monogram'
+  CHECK (ws_icon IN ('monogram','spark','chart','quote','bag','camera','person','bolt','leaf','globe'));
+UPDATE brands SET ws_color = CASE (rowid % 8) WHEN 0 THEN '#3D5A80' WHEN 1 THEN '#B5523B' WHEN 2 THEN '#2E7D5B'
+  WHEN 3 THEN '#7A4E9E' WHEN 4 THEN '#C08A1E' WHEN 5 THEN '#1F7A8C' WHEN 6 THEN '#A23B6B' ELSE '#4F5D2F' END;
+CREATE TABLE ui_state (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  active_workspace TEXT REFERENCES brands(id),
+  previous_workspace TEXT REFERENCES brands(id),
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE workspace_ui (
+  brand_id TEXT PRIMARY KEY REFERENCES brands(id),
+  last_route TEXT NOT NULL CHECK (length(last_route) BETWEEN 2 AND 300 AND substr(last_route, 1, 2) = '#/'),
+  updated_at TEXT NOT NULL
+);
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
+WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
+MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
 
 
 class NotFound(Exception):
@@ -540,9 +565,9 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V = MIGRATION_V4 + MIGRATION_V5
+            V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
-                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5}
+                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6, 5: MIGRATION_V6}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:
@@ -565,7 +590,7 @@ class Store:
     def list_brands(self):
         with self._conn() as c:
             rows = c.execute(
-                "SELECT b.id, b.name, b.description, b.palette, b.updated_at, b.version,"
+                "SELECT b.id, b.name, b.description, b.palette, b.updated_at, b.version, b.ws_color, b.ws_icon,"
                 " (SELECT count(*) FROM projects p WHERE p.brand_id = b.id) AS project_count"
                 " FROM brands b ORDER BY b.name COLLATE NOCASE, b.id").fetchall()
         out = []
@@ -584,12 +609,23 @@ class Store:
 
     def create_brand(self, fields):
         bid, ts = new_id("br"), now()
-        cols = list(fields)
-        vals = [json.dumps(fields[k]) if k in JSON_FIELDS else fields[k] for k in cols]
-        sql = (f"INSERT INTO brands (id, {', '.join(_q(k) for k in cols)}, created_at, updated_at)"
-               f" VALUES (?, {', '.join('?' for _ in cols)}, ?, ?)")
         with self._conn() as c:
-            c.execute(sql, [bid, *vals, ts, ts])
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                n = c.execute("SELECT count(*) FROM brands").fetchone()[0]
+                if n >= MAX_WORKSPACES:
+                    raise Conflict(f"workspace limit reached ({MAX_WORKSPACES})")
+                if "ws_color" not in fields:
+                    fields = {**fields, "ws_color": WS_PALETTE[n % len(WS_PALETTE)]}
+                cols = list(fields)
+                vals = [json.dumps(fields[k]) if k in JSON_FIELDS else fields[k] for k in cols]
+                c.execute(f"INSERT INTO brands (id, {', '.join(_q(k) for k in cols)}, created_at, updated_at)"
+                          f" VALUES (?, {', '.join('?' for _ in cols)}, ?, ?)", [bid, *vals, ts, ts])
+                c.execute("COMMIT")
+            except BaseException:
+                if c.in_transaction:
+                    c.execute("ROLLBACK")
+                raise
         return self.get_brand(bid)
 
     def update_brand(self, brand_id, base_version, fields):
@@ -728,15 +764,6 @@ class Store:
                 " WHERE p.brand_id = ? ORDER BY p.updated_at DESC, p.id", (brand_id,)).fetchall()
         return [dict(r) for r in rows]
 
-    def list_all_projects(self):
-        with self._conn() as c:
-            rows = c.execute(
-                "SELECT p.id, p.brand_id, p.name, p.status, p.updated_at, b.name AS brand_name,"
-                " (SELECT max(version) FROM briefs x WHERE x.project_id = p.id) AS brief_version"
-                " FROM projects p JOIN brands b ON b.id = p.brand_id"
-                " ORDER BY b.name COLLATE NOCASE, p.updated_at DESC").fetchall()
-        return [dict(r) for r in rows]
-
     def get_project(self, brand_id, project_id):
         with self._conn() as c:
             row = c.execute("SELECT * FROM projects WHERE id = ? AND brand_id = ?",
@@ -813,7 +840,42 @@ class Store:
                 raise
         return self.list_briefs(brand_id, project_id)[0]
 
-    # ---------- founder preferences (not brand data) ----------
+    # ---------- workspace UI state (W1.5; global application state, not creative data) ----------
+    def get_ui_state(self):
+        with self._conn() as c:
+            row = c.execute("SELECT active_workspace, previous_workspace FROM ui_state WHERE id = 1").fetchone()
+            routes = {r["brand_id"]: r["last_route"] for r in c.execute("SELECT brand_id, last_route FROM workspace_ui")}
+        return {"active": row["active_workspace"] if row else None,
+                "previous": row["previous_workspace"] if row else None, "last_routes": routes}
+
+    def set_ui_state(self, active, route):
+        """Make `active` the active workspace (the old one becomes previous) and remember its route.
+        The route may name no other workspace (checked in validation and again here)."""
+        self.get_brand(active)
+        ts = now()
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                row = c.execute("SELECT active_workspace, previous_workspace FROM ui_state WHERE id = 1").fetchone()
+                cur, prev = (row["active_workspace"], row["previous_workspace"]) if row else (None, None)
+                if cur != active:
+                    prev = cur if cur else prev
+                c.execute("INSERT INTO ui_state (id, active_workspace, previous_workspace, updated_at) VALUES (1, ?, ?, ?)"
+                          " ON CONFLICT(id) DO UPDATE SET active_workspace=excluded.active_workspace,"
+                          " previous_workspace=excluded.previous_workspace, updated_at=excluded.updated_at",
+                          (active, prev, ts))
+                if route is not None:
+                    c.execute("INSERT INTO workspace_ui (brand_id, last_route, updated_at) VALUES (?, ?, ?)"
+                              " ON CONFLICT(brand_id) DO UPDATE SET last_route=excluded.last_route, updated_at=excluded.updated_at",
+                              (active, route, ts))
+                c.execute("COMMIT")
+            except BaseException:
+                if c.in_transaction:
+                    c.execute("ROLLBACK")
+                raise
+        return self.get_ui_state()
+
+    # ---------- global founder notes (application-wide; never workspace data, never in AI context) ----------
     def get_founder_prefs(self):
         with self._conn() as c:
             row = c.execute("SELECT * FROM founder_preferences WHERE id = 1").fetchone()

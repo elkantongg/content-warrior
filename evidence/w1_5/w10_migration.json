@@ -1,0 +1,81 @@
+{
+ "tables": {
+  "brands": {
+   "rows": 2,
+   "sha256": "ec39750bda1b4cd2ed029187346c5587e4b51f0e3b232424cba6ac58ffaecde6"
+  },
+  "brand_revisions": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "decisions": {
+   "rows": 1,
+   "sha256": "e9ba85b8400115ba922ca4882a7371f32e10459afca50b3664321f5478102cf0"
+  },
+  "projects": {
+   "rows": 2,
+   "sha256": "4c3a417ae4a9adbf59bf4e176f4acf363537d71bb227a85e6f77efb0734094c6"
+  },
+  "briefs": {
+   "rows": 1,
+   "sha256": "b9bcefb916bfac0f3cf3ea37d15e0ff1aabaa694a09a5808527cd9dd27985699"
+  },
+  "founder_preferences": {
+   "rows": 1,
+   "sha256": "ab307a02c37551ff7530845a72e5f3a6a15f928b2872bdade64ae673e4097b2f"
+  },
+  "uploads": {
+   "rows": 1,
+   "sha256": "985cf455d594a3f026b12dff2c62935c591928e93b7545e4b6f8c98e36d5e244"
+  },
+  "assets": {
+   "rows": 1,
+   "sha256": "1850c85b3debb057145eed5a5712de72e2190d5792da77409cf5f181b8bf82c9"
+  },
+  "jobs": {
+   "rows": 1,
+   "sha256": "167b384a16e7a2d7cd80f3a2407fc251fc4c8e9767be295e2e519b557a65f25d"
+  },
+  "evidence": {
+   "rows": 31,
+   "sha256": "c8c9f3ea24194080ebcd810d09df707f10050bca6b7eb2378783cb7f65edb6c9"
+  },
+  "job_storage": {
+   "rows": 1,
+   "sha256": "25f746b63b33b9e058305d7b0c37e9e9a9174d599c2406ecc10ced439287f9f7"
+  },
+  "directions": {
+   "rows": 1,
+   "sha256": "ee5f6949718b8ed96e8b89692c92e678c6849cb066d94f507b3685d53c582466"
+  },
+  "direction_revisions": {
+   "rows": 2,
+   "sha256": "9b0c1614bdad069a0fea1163dfbb23b648943d7f269fc1cdd9a3d315ce7207e5"
+  },
+  "annotations": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "plans": {
+   "rows": 1,
+   "sha256": "870a9e0a4e59a1853108cf2a82455983ec9bc87a7c45da0717185d1a13f49b69"
+  },
+  "board_images": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "ai_requests": {
+   "rows": 1,
+   "sha256": "4b1dafae5938767784170b208f995a5cc5860c9c9a24757d5d5f529ad25f266d"
+  },
+  "proposals": {
+   "rows": 1,
+   "sha256": "699097e52d7bb602d8453fd06b140e791a087b823dac613e56d831760241cf08"
+  },
+  "plan_revisions": {
+   "rows": 1,
+   "sha256": "505d2b7c06e2938aa77355fa64560c507ba88fe668b6260bd5faca6949ea34fd"
+  }
+ },
+ "identical_after_v6": true
+}

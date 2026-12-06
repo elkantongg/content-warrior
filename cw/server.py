@@ -39,7 +39,7 @@ from .planning_export import render_html
 from . import proposals as props
 from .proposals import Bridge
 from .store import new_id
-from .store import Conflict, NotFound
+from .store import MAX_WORKSPACES, Conflict, NotFound
 
 MAX_BODY = 64 * 1024
 LARGE_BODY = 1 << 20  # W1e R4: plan saves and proposal import/accept carry realistic documents
@@ -69,8 +69,8 @@ CAPABILITIES = [
                "No AI model is connected to Content Warrior; integrated conversation is unavailable."},
     {"key": "brands", "label": "Brand knowledge", "status": "available", "api": "/api/brands",
      "detail": "Create, view and edit brand records, revision history and approved decisions."},
-    {"key": "projects", "label": "Projects", "status": "available", "api": "/api/projects",
-     "detail": "Projects per brand, with versioned briefs and project creative direction."},
+    {"key": "projects", "label": "Projects", "status": "available", "api": "/api/workspace-state",
+     "detail": "This workspace's projects, with versioned briefs and project creative direction."},
     {"key": "references", "label": "References", "status": "available", "api": "/api/references/limits",
      "detail": "Upload reference videos you are authorised to analyse, per brand and project. Shots, pacing, "
                "colour and audio are measured deterministically (no AI interpretation). Accuracy is verified "
@@ -84,6 +84,11 @@ CAPABILITIES = [
      "detail": "Choose a project's deliverables and write its treatment, script, storyboard, shot list and schedule as one "
                "versioned plan linked to the approved direction and reference evidence. Founder-written: nothing is "
                "generated. Video project and final export are planned outputs only; production is not built."},
+    # W1.5: future offices of every workspace, honestly unavailable (their api paths return 404).
+    {"key": "marketing", "label": "Marketing office", "status": "unavailable", "api": "/api/marketing",
+     "detail": "Not built. Planned per workspace: campaign planning and publishing support. Nothing here is simulated."},
+    {"key": "editing", "label": "Editing studio", "status": "unavailable", "api": "/api/editing",
+     "detail": "Not built. Planned per workspace: editing through the Resolve bridge. No native timeline editor is planned."},
 ]
 
 SEG = r"([A-Za-z0-9_%.\-]{1,64})"  # captured raw; validated by check_id, never trusted
@@ -105,7 +110,8 @@ ROUTES = [  # (method, pattern, handler name)
     ("PUT", rf"/api/brands/{SEG}/projects/{SEG}", "project_update"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/briefs", "briefs_list"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/briefs", "brief_create"),
-    ("GET", r"/api/projects", "projects_all"),
+    ("GET", r"/api/workspace-state", "ui_state_get"),
+    ("PUT", r"/api/workspace-state", "ui_state_put"),
     ("GET", r"/api/references/limits", "ref_limits"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets", "assets_list"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets", "asset_upload"),
@@ -401,8 +407,14 @@ class Handler(BaseHTTPRequestHandler):
         base, fields = v.brief_create(body)
         return 201, self.app.store.add_brief(v.check_id(bid, "br"), v.check_id(pid, "pr"), fields, base)
 
-    def h_projects_all(self, body, sess):
-        return 200, {"projects": self.app.store.list_all_projects()}
+    # W1.5: GET /api/projects (every project of every workspace) was removed: listings are per workspace.
+    def h_ui_state_get(self, body, sess):
+        st = self.app.store.get_ui_state()
+        st["max_workspaces"] = MAX_WORKSPACES
+        return 200, st
+
+    def h_ui_state_put(self, body, sess):
+        return 200, self.app.store.set_ui_state(*v.ui_state(body))
 
     def h_prefs_get(self, body, sess):
         return 200, self.app.store.get_founder_prefs()
@@ -415,9 +427,15 @@ class Handler(BaseHTTPRequestHandler):
         import shutil
         m = self.app.media
         lim = m["limits"]
+        # W1.5: per-reference detail (project names, filenames) only for the requested workspace;
+        # every other workspace is reduced to its name and byte totals.
+        ws = parse_qs(urlsplit(self.path).query).get("workspace", [""])[0]
+        brands = self.app.store.storage_breakdown()
+        brands = [b if b["id"] == ws else {k: b[k] for k in ("id", "name", "original_bytes", "analysis_bytes")} | {"projects": []}
+                  for b in brands]
         return 200, {"usage": self.app.store.workspace_bytes(), "quota_bytes": lim.max_workspace_bytes,
                      "disk_free_bytes": shutil.disk_usage(m["paths"].root).free, "disk_reserve_bytes": lim.min_free_after_bytes,
-                     "max_job_output_bytes": lim.max_job_output_bytes, "brands": self.app.store.storage_breakdown(),
+                     "max_job_output_bytes": lim.max_job_output_bytes, "brands": brands,
                      "scan": m.get("storage_scan"), "deletion": "not built: nothing is deleted automatically or from this page"}
 
     # ---------- creative consultation (W1c) ----------
@@ -650,7 +668,11 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------- references (W1b) ----------
     def _scope(self, bid, pid):
-        return v.check_id(bid, "br"), v.check_id(pid, "pr")
+        """W1.5: the workspace scope is checked first, before any body is read or validated: a project
+        that is not in this workspace (brand) is 404 here. Every store query below is scoped again."""
+        b, p = v.check_id(bid, "br"), v.check_id(pid, "pr")
+        self.app.store.get_project(b, p)
+        return b, p
 
     def h_ref_limits(self, body, sess):
         return 200, {"limits": self.app.media["limits"].public(), "stages": list(analysis.STAGES),

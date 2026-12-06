@@ -524,6 +524,7 @@ class Planning:
     def create_draft(self, b, p, source):
         self.store.get_project(b, p)
         def run(c):
+            src = self._get(c, b, p, source) if source != "new" else None  # W1.5: scoped lookup first (404 for another workspace's plan)
             brand, brief, direction = self._current(c, b, p)
             if not direction:
                 raise Conflict("approve a creative direction for this project before planning production")
@@ -541,7 +542,6 @@ class Planning:
                         ct["treatment"]["fields"][f] = dict(vals[k])
                 detail = "new plan; treatment fields copied from founder records (labelled)"
             else:
-                src = self._get(c, b, p, source)
                 if src["status"] not in ("approved", "superseded"):
                     raise Conflict("a revision starts from an approved or earlier approved plan")
                 ct, deliv = src["content"], src["deliverables"]

@@ -403,7 +403,8 @@ class ConsultationClickThrough(unittest.TestCase, Seeded):
         b = self.br
         b.click("#storage-link")
         b.wait("document.querySelector('[data-testid=storage-total]')")
-        s = self.c.call("GET", "/api/storage")[1]
+        # W1.5 contract change: per-reference rows are shown for the active workspace only.
+        s = self.c.call("GET", "/api/storage?workspace=" + b.eval("document.body.dataset.workspace"))[1]
         self.assertEqual(b.eval("document.querySelectorAll('[data-storage-asset]').length"),
                          sum(len(p["assets"]) for br in s["brands"] for p in br["projects"]))
         self.assertIn("Nothing is deleted automatically", b.eval("document.querySelector('[data-testid=no-delete]').textContent"))

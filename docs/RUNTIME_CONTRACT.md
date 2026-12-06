@@ -5,6 +5,32 @@ schema v5). No model or API is connected. `/api/session` reports
 `ai_runtime: {mode: "manual_bridge", integrated: false, model_connected: false}`. The rules below are
 enforced in code. Sections 1–6 are the original W1d contract; the W1e notes say what changed.
 
+## 0. Workspace scope (W1.5, session 12): authoritative
+Content Warrior serves one founder with many independent creative workspaces. A workspace is a brand
+record and everything scoped to it (projects, briefs, decisions, references, evidence, annotations,
+directions, plans, AI requests and proposals).
+- **Every AI request is scoped to exactly one workspace** and, inside it, to exactly one project (today)
+  or one conversation (future). The scope is fixed by deterministic code from `(brand_id, project_id)`
+  before anything is built, and the server rejects ids from another workspace with 404 before reading
+  a request body (`Handler._scope`).
+- **An independent creative partner** means independent context, instructions, memory and creative
+  identity per workspace. It is **not** a separate or continuously running model. Shared inference
+  (one provider, one adapter, one local model) is allowed. Context, instructions and memory are never
+  shared.
+- **Never in a workspace's context:** another workspace's records, the global founder notes, application
+  settings (session, storage, UI state), and anything learned in another workspace. Preferences from one
+  workspace are never applied to another automatically. Global notes never override workspace
+  preferences. Moving knowledge between workspaces would be an explicit founder action (not built).
+- **Future conversation history, long-term memory and specialist-department knowledge** must be stored
+  with `brand_id` (and `project_id` or a conversation id), behind the same composite foreign keys and
+  scoped queries as today's tables. They must be retrieved only through the scoped package builder and
+  labelled with their provenance. Nothing of this kind exists yet. There are no simulated conversations,
+  staff or memories.
+- **Limits of this isolation:** it separates creative contexts for one person. It is not authentication
+  or security between users. Multi-user accounts and hosting are deferred.
+- Tested (`tests/test_w1_5.py`): packages contain no other workspace's name or ids and no global notes.
+  76 mismatched-id requests across every scoped route are all rejected with 404, and nothing changes.
+
 ## 1. Shape
 One adapter interface, `propose(task, context) -> Proposal`. *W1e:* the only path is the manual bridge.
 The app builds the package, the founder carries it to an AI chat and pastes the reply back, and the app

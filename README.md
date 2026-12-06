@@ -66,6 +66,12 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
   (use the browser's Print to save a PDF); *Export JSON* downloads the saved plan. Editable video
   project and final export are planned outputs only: nothing is produced.
 
+- **Workspaces (W1.5):** the dark rail on the left holds one tile per workspace. *+* creates one (name,
+  colour, icon). A click switches, and *Rename, colour, icon* edits the active one. The arrow at the bottom
+  returns to the previous workspace. Every page shows only the active workspace. If you have unsaved edits,
+  the app asks before switching. The app reopens in the last workspace, on the last page. Global founder
+  notes are under *Global settings*. The first W1.5 start migrates schema v5 to v6 and adds only the
+  workspace colour, icon and UI state. Existing brands become workspaces.
 - **Upgrading to W1e:** the first W1e start migrates schema v4 to v5. It adds AI requests and proposals,
   and plan history gains `proposal_accepted`. Nothing existing is changed.
 - **Creative requests (manual AI bridge):** on the creative partner page, with a draft production plan

@@ -78,19 +78,19 @@ async function planPage(m) {
   const ctx = await contextFor(params);
   const head = pageHead("Production planning", "Production plan",
     "Choose what this project needs, then write its treatment, script, storyboard, shot list and schedule as one versioned plan, linked to the approved creative direction and your reference evidence.");
-  if (!ctx.all.length) return render(head, h("p", { class: "empty" }, "Create a brand first. ", h("a", { href: "#/brands/new", text: "New brand" })));
+  if (!ctx.all.length) return noWorkspace(head);
   const { all, brandId: b, projects, projectId: p } = ctx;
   const go = (bb, pp) => { location.hash = `#/plan?brand=${bb}${pp ? `&project=${pp}` : ""}`; };
   const selectors = h("div", { class: "selectors" },
-    h("label", {}, h("span", { class: "label", text: "Brand" }), h("select", { id: "pl-brand", onchange: e => go(e.target.value) },
-      all.map(x => h("option", { value: x.id, selected: x.id === b, text: x.name })))),
+    h("div", {}, h("span", { class: "label", text: "Workspace" }), wsChip()),
     h("label", {}, h("span", { class: "label", text: "Project" }), h("select", { id: "pl-project", disabled: !projects.length, onchange: e => go(b, e.target.value) },
       projects.length ? projects.map(x => h("option", { value: x.id, selected: x.id === p, text: x.name })) : h("option", { text: "No projects yet" }))));
-  if (!p) return render(head, selectors, h("section", { class: "block" }, h("h2", { text: "No project for this brand yet" }),
+  if (!p) return render(head, selectors, h("section", { class: "block" }, h("h2", { text: "No project in this workspace yet" }),
     h("a", { class: "button", href: `#/brand/${b}/projects/new`, text: "Create a project" })));
   const [data, opts, cons] = await Promise.all([api("GET", `/api/brands/${b}/projects/${p}/planning`), api("GET", "/api/planning/options"),
     api("GET", `/api/brands/${b}/projects/${p}/consultation`)]);
   const P = new PlanEditor(b, p, data, opts, params.get("plan"));
+  state.guards.push(() => P.dirty);  // W1.5
   render(head, selectors, flowStrip(b, p, cons, "plan", data.plans), P.root);
   await P.mount();
 }

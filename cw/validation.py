@@ -106,7 +106,9 @@ BRAND_LISTS = {
     "typography": (12, _type_item),
     "content_pillars": (12, _pillar_item),
 }
-BRAND_FIELDS = list(BRAND_TEXT) + list(BRAND_LISTS)
+WS_ICONS = ("monogram", "spark", "chart", "quote", "bag", "camera", "person", "bolt", "leaf", "globe")
+WS_FIELDS = ("ws_color", "ws_icon")  # W1.5: workspace identity, stored on the brand record
+BRAND_FIELDS = list(BRAND_TEXT) + list(BRAND_LISTS) + list(WS_FIELDS)
 
 
 def _check_keys(body, allowed, required=()):
@@ -144,7 +146,32 @@ def _brand_fields(body, partial):
     for k, (max_items, fn) in BRAND_LISTS.items():
         if k in body or not partial:
             out[k] = _list(k, body.get(k), max_items, fn)
+    if "ws_color" in body:
+        c = body["ws_color"]
+        if not isinstance(c, str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", c):
+            raise ValidationError("ws_color must be #RRGGBB")
+        out["ws_color"] = c.upper()
+    if "ws_icon" in body:
+        if body["ws_icon"] not in WS_ICONS:
+            raise ValidationError("ws_icon must be one of: " + ", ".join(WS_ICONS))
+        out["ws_icon"] = body["ws_icon"]
     return out
+
+
+ROUTE_RE = re.compile(r"#/[A-Za-z0-9_/?=&.\-]{0,298}")
+
+
+def ui_state(body):
+    """{active: br_id, route?: '#/...'} — the route may reference no other workspace."""
+    _check_keys(body, ["active", "route"], required=("active",))
+    active = check_id(body["active"], "br")
+    route = body.get("route")
+    if route is not None:
+        if not isinstance(route, str) or not ROUTE_RE.fullmatch(route):
+            raise ValidationError("route must be an app route starting with #/")
+        if any(b != active for b in re.findall(r"br_[0-9a-f]{16}", route)):
+            raise ValidationError("route names another workspace")
+    return active, route
 
 
 DECISION_STATUSES_CREATE = ("proposed", "approved")

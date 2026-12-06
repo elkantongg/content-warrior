@@ -13,6 +13,12 @@ needs it. Do not load it routinely.
 4. At session end, update PROGRESS.md with real changes, test results, limitations and the next
    task. Keep it short.
 
+## Product shape (authoritative, founder, session 12)
+One founder, many independent creative workspaces. A workspace is a brand record and everything scoped to
+it. Knowledge never crosses workspaces automatically, and every AI request is scoped to exactly one
+workspace (`docs/RUNTIME_CONTRACT.md` §0). There are no hard-coded categories. Multi-user accounts and
+hosting are deferred.
+
 ## Non-negotiables
 - **Never fabricate** evidence, test results, capabilities, integrations, client feedback or
   progress. Label synthetic data, mocks and fictional clients explicitly.
@@ -62,9 +68,9 @@ verify it?
 | `docs/PROGRESS.md` | **Active** milestone, scope, decisions, blockers, next task. The authoritative status. |
 | `docs/VIDEO_REQUIREMENTS.md` | **Authoritative** founder product requirements (P1–P14), video workflow requirements and the Resolve/CW source-of-truth contract. |
 | `docs/CAPABILITIES.md` | Capability registry: what is verified, how, maturity, limits. |
-| `docs/WORKSPACE_PROPOSAL.md` | Workspace plan: W1a–W1d built, W1e proposed. |
+| `docs/WORKSPACE_PROPOSAL.md` | Workspace plan: W1a–W1e and W1.5 built. |
 | `docs/W1A_ACCEPTANCE.md` | W1a criteria (fixed before build) and results. App run/test: `README.md`. |
-| `docs/W1B/C/D_ACCEPTANCE.md` | W1b–W1d criteria (fixed before build) and results. |
+| `docs/W1B/C/D/E_ACCEPTANCE.md`, `docs/W1_5_ACCEPTANCE.md` | W1b–W1e and W1.5 criteria (fixed before build) and results. |
 | `docs/RUNTIME_CONTRACT.md` | Minimum future AI runtime contract and the recommended runtime decision. |
 | `docs/SPECIFICATION.md` | Founding spec v10.0 + v10.1, verbatim. Reference only. |
 | `experiments/NNN-*/README.md` | Per-experiment hypothesis, criteria (set before the run), results. |

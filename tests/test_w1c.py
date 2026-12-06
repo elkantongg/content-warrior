@@ -445,7 +445,8 @@ class W1cReliability(unittest.TestCase, Base):
                 st, r = self.upload(c, b, p, T2)
                 self.assertEqual(st, 201, r)
                 self.assertEqual(self.wait_job(c, b, p, r["job"]["id"])["state"], "completed")
-                stg = c.call("GET", "/api/storage")[1]
+                # W1.5 contract change: per-reference detail is returned only for the named workspace.
+                stg = c.call("GET", f"/api/storage?workspace={b}")[1]
                 jdir = Path(d) / "analysis" / r["asset"]["id"] / r["job"]["id"]
                 self.assertEqual(stg["usage"]["analysis"], dir_bytes(jdir))
                 self.assertEqual(stg["usage"]["originals"], T2.stat().st_size)

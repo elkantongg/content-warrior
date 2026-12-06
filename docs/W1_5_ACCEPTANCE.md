@@ -51,4 +51,31 @@ studio appear only as honestly labelled "not yet available" sections inside each
 
 ---
 ## Results
-_Appended after the run._
+Run: session 12, `evidence/w1_5/test_run.txt`: **96/96 in one full run** (W1a–W1e plus W1.5). Failed attempts
+are in `evidence/w1_5/test_attempts.md` (6 entries; 2 real defects and 1 ordering finding fixed).
+State: executed and technically validated by the builder. Fictional workspaces and synthetic media only.
+Not independently reviewed and not founder-accepted.
+
+| # | Result | Evidence |
+|---|--------|----------|
+| W1 | PASS: four workspaces created by real clicks in the rail dialog. No example name appears in `cw/`. | `test_a_create_four_workspaces`, `test_w13_examples_not_hardcoded` |
+| W2 | PASS: name, colour and icon round-trip through restart. Bad colour or icon → 400 with nothing stored. Rename recorded in the revisions. | `test_w2_w9_*`, `test_c_rename_recolour_reicon` |
+| W3 | PASS: nothing of A's brand appears in B's 12 responses or B's AI package. | `test_w3_w4_w5_w13_*` |
+| W4 | PASS: no A ids in B's lists. A's video, frames, evidence and board image are 404 under B. Storage shows A as totals only. | same, `test_w4_media_*` |
+| W5 | PASS: A's directions and plans are absent from B. Mutations with A's ids under B → 404, row counts unchanged. | `test_w7_*` |
+| W6 | PASS: after 10 switches, the rail marker, header, `body[data-workspace]`, page and nav hold no other workspace's ids, projects or positioning. Same in 6 sections. | `test_b_switching_*` |
+| W7 | PASS after one fix: 76 requests over every scoped route (A's project under B, and B's project with A's child ids) → all 404. First run: 5 non-404 (400/409) ordering findings, fixed. | `evidence/w1_5/w7_route_sweep.json`, attempts §5 |
+| W8 | PASS: an intercepted GET for A, released after switching to B, renders nothing. An intercepted brief save for A, released after switching, does not navigate back and is saved in A only. | `test_e_stale_*` |
+| W9 | PASS: after a server restart and a fresh browser profile, the app opens in the last workspace on its last route, with the same "previous" workspace. UI state is equal over the API. | `test_z_restart_*`, `test_w2_w9_*` |
+| W10 | PASS: a v5 DB written by the real W1e server (`3facdcf`, run from `git archive`) migrates to v6. Every pre-existing table's row hash is identical, files are unchanged, and both brands become workspaces with distinct colours. | `test_w10_v5_data_intact`, `evidence/w1_5/w10_migration.json` |
+| W11 | PASS: all W1a–W1e files pass. Changed assertions (contract changes): W1a A9 (two unavailable capabilities); W1b browser (brand select → rail clicks); W1c R5/R6 and storage view (detail per workspace); W1e v4→v6. No test deleted. | attempts §1–3 |
+| W12 | PASS: create, rename, colour, icon, switch, previous, and the unsaved guard (Stay keeps the text; Discard switches and saves nothing), all with real clicks and typing. | browser suite |
+| W13 | PASS: RUNTIME_CONTRACT §0 written. Packages contain no global notes and no other workspace. | `test_w3_w4_w5_w13_*` |
+| W14 | PASS: 11 screenshots of the real app with fictional data. | `evidence/w1_5/screenshots/` |
+| W15 | PASS: idle RSS 36.9 MB with 4 workspaces (33.1 MB with 200). Idle CPU 0.5 %. Switch median 164.7 ms (click to rendered, from the test process). `GET /api/brands` median 1.49 ms with 50 workspaces. The 201st workspace → 409. Page heap 2.1 MB. | `resources_server.json`, `resources_browser.json` |
+
+**Limitations:** single run, not three (W1c–W1e ran three). Switch timing includes DevTools overhead. There
+is no workspace delete, archive or merge. "Unsaved" covers form edits and the consultation and plan editors,
+not every input outside a form. A deep link that names another workspace switches to it without the
+unsaved prompt, because the browser has already changed the URL. Rail order is alphabetical. This is not
+multi-user security.

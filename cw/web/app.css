@@ -24,7 +24,41 @@ h2 { font-size: 24px; line-height: 1.25; }
 h3 { font-size: 18px; }
 p { margin: 0 0 .75em; }
 
-.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 68px 248px minmax(0, 1fr); min-height: 100vh; }
+
+/* W1.5 workspace rail: one tile per independent workspace. The active one is unmistakable. */
+:root { --ws: #3D5A80; }
+.rail { background: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 18px 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.rail .ws-list { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ws-tile { position: relative; width: 42px; height: 42px; border-radius: 12px; border: none; cursor: pointer;
+  display: grid; place-items: center; color: #FBFAF6; font: 600 14px/1 var(--sans); padding: 0;
+  opacity: .62; }
+.ws-tile svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ws-tile:hover, .ws-tile:focus-visible { opacity: 1; border-radius: 9px; outline: none; }
+.ws-tile[aria-current="true"] { opacity: 1; border-radius: 9px; box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px #FBFAF6; }
+.ws-tile[aria-current="true"]::before { content: ""; position: absolute; left: -13px; top: 8px; bottom: 8px; width: 4px;
+  border-radius: 0 3px 3px 0; background: #FBFAF6; }
+.ws-tile.dark-ink { color: var(--ink); }
+.rail-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px dashed #6E6A61; background: transparent; color: #D9D3C7;
+  cursor: pointer; font: 400 22px/1 var(--sans); display: grid; place-items: center; padding: 0; }
+.rail-btn:hover, .rail-btn:focus-visible { border-color: #FBFAF6; color: #FBFAF6; outline: none; }
+.rail-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rail .rail-sep { width: 28px; border-top: 1px solid #3B3934; margin: 4px 0; }
+.rail .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.ws-head { border-left: 4px solid var(--ws); padding: 6px 0 6px 12px; margin: 14px 0 26px -16px; }
+.ws-head .ws-kicker { font-size: 10px; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); margin: 0; }
+.ws-head .ws-name { font-family: var(--serif); font-size: 19px; line-height: 1.2; margin: 2px 0 4px; word-break: break-word; }
+.ws-head button { font-size: 12px; padding: 2px 0; background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; }
+main { border-top: 4px solid var(--ws); }
+.ws-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 10px 6px 6px; border: 1px solid var(--rule-strong); background: var(--surface); }
+.ws-chip .ws-dot { width: 18px; height: 18px; border-radius: 5px; background: var(--ws); }
+.ws-form .swatches, .ws-form .icons { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.ws-form .swatch { width: 28px; height: 28px; border-radius: 7px; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.ws-form .swatch[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--surface); }
+.ws-form .icon-opt { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0; font: 600 12px/1 var(--sans); }
+.ws-form .icon-opt svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ws-form .icon-opt[aria-pressed="true"] { border: 2px solid var(--ink); }
 
 /* Sidebar */
 .sidebar { border-right: 1px solid var(--rule); padding: 32px 24px; display: flex; flex-direction: column;
@@ -134,7 +168,9 @@ details summary { cursor: pointer; }
   main { padding: 32px 32px 64px; }
 }
 @media (max-width: 780px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
+  .shell { grid-template-columns: 68px minmax(0, 1fr); }
+  .shell > main { grid-column: 2; }
+  .rail { grid-row: span 2; }
   .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); }
   .cols, .selectors { grid-template-columns: minmax(0, 1fr); }
 }

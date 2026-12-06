@@ -1,10 +1,47 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 11: W1e built and tested; stop for independent review)._
+_Last updated 2026-12-06 (session 12: W1.5 independent creative workspaces built and tested; stop for independent review)._
 
-## Current milestone: W1 — first functional application (W1e built; stop for review)
-**Run:** `python3 -m cw` → open the printed single-use link (or `python3 -m cw --new-link` while it
-runs). Data: `~/Movies/CW-WORKSPACE/` (DB migrates to schema v5 on first start). See `README.md`.
+## Current milestone: W1.5 — independent creative workspaces (built; stop for review)
+**Run:** `python3 -m cw` → open the printed single-use link. The DB migrates to schema v6 on first start.
+Existing brands become workspaces. See `README.md` → Workspaces.
+
+**W1.5 (session 12).** Founder clarification: one user, many independent workspaces; multi-user accounts
+superseded and deferred. Criteria committed before code (`docs/W1_5_ACCEPTANCE.md`, `aa043f3`). Baseline:
+HEAD `3facdcf` (W1e). The prompt named `af17192` (W1d), but W1e is built on it and was kept.
+- **Architecture:** a workspace is an existing brand record. Every creative table was already
+  brand-scoped, so schema v6 adds only `ws_color`, `ws_icon`, `ui_state` and `workspace_ui`. No
+  duplicate database, and no data is moved.
+- **Backend:**
+  - `_scope` checks the project's workspace before reading any body. The route sweep found 5
+    validation-before-scope orderings; all are fixed.
+  - Removed the cross-workspace `GET /api/projects`. Storage detail is shown per workspace.
+  - `GET/PUT /api/workspace-state` (active, previous, last route per workspace). A route naming another
+    workspace is refused.
+  - Cap of 200 workspaces (409).
+- **Frontend:**
+  - Dark workspace rail on every page: create, rename, colour, icon, switch, return to previous.
+  - The workspace header and a top colour band show the active workspace.
+  - Brand selects are replaced by a workspace chip, and every page reads the active workspace only.
+  - An epoch guard discards any late response (GET or mutation) from another workspace.
+  - Unsaved form, consultation and plan edits ask before switching.
+  - Global founder notes moved to *Global settings*. Marketing office and editing studio are labelled
+    unavailable.
+- **Runtime contract §0:** every AI request is scoped to one workspace and one project or conversation.
+  An independent partner means independent context, instructions and memory; shared inference is allowed.
+- **Tests:** **96/96 in one full run** (`evidence/w1_5/test_run.txt`): 8 new server tests and 7 new browser
+  tests. Six failed attempts are kept in `evidence/w1_5/test_attempts.md`: 2 real defects (a timer
+  against the project rule, an invisible monogram option) and 1 ordering finding, all fixed.
+- **Resources:** idle RSS 37 MB, idle CPU 0.5 %, switch median 165 ms, `GET /api/brands` 1.5 ms with 50
+  workspaces. There are 11 screenshots in `evidence/w1_5/screenshots/`.
+- **State:** executed and technically validated by the builder. Fixture-based only. Not independently
+  reviewed, not founder-accepted.
+- **Limitations:**
+  - One full run, not three.
+  - No workspace delete or archive.
+  - Rail order is alphabetical.
+  - A deep link into another workspace skips the unsaved prompt.
+  - Single-user isolation only; this is not security between people.
 
 **W1e (session 11): operational creative intelligence, as a manual bridge.** Criteria committed before
 code (`docs/W1E_ACCEPTANCE.md`, `c6b5917`). W1d was conditionally accepted (founder).
@@ -243,6 +280,8 @@ building block of P5.
 | 4 | Work continues while the founder is absent | Deferred |
 
 ## Decisions taken
+- 2026-12-06 (session 12): one user, many independent creative workspaces; multi-user accounts superseded
+  and deferred; implement W1.5 only; stop after W1.5 for independent review (founder).
 - 2026-12-04: one Scripts click per Resolve session; the App Store free build stays.
 - 2026-12-05: exp 004 accepted as narrow feasibility; priority is creative intelligence (founder).
 - 2026-12-05: one final bounded local evaluation (exp 007) before any paid API (founder).
@@ -294,14 +333,16 @@ building block of P5.
    `cw_bridge.py` in Resolve is **v2**, so reinstall v2.1 before the next live run.
 
 ## Next highest-value task
-**Stop: independent review of W1e** (`docs/W1E_ACCEPTANCE.md`, `cw/proposals.py`, `cw/planning.py`
-provenance rules, `cw/web/bridge.js`, `cw/store.py` v5, `tests/test_w1e*.py`, `evidence/w1e/`,
-`docs/RUNTIME_CONTRACT.md` §7–8). Suggested focus:
-- whether the package and response format work with your own AI chat;
-- the stale and claim rules;
-- whether provenance labelling is clear.
+**Stop: independent review of W1.5** (`docs/W1_5_ACCEPTANCE.md`, `cw/web/app.js` workspace section and
+router, `cw/server.py` `_scope`/workspace-state/storage, `cw/store.py` v6, `tests/test_w1_5*.py`,
+`evidence/w1_5/`, `docs/RUNTIME_CONTRACT.md` §0). Suggested focus:
+- whether the rail and switching feel right for daily use;
+- the epoch stale-response guard;
+- whether workspace delete or archive is needed next.
 
-Then the founder's decisions 0(a)–(c). Do not start integrated AI or W1f until approved.
+The W1e decisions 0(a)–(c) are still open. Do not start W1f or integrated AI until approved.
+
+_Previous next task (session 11):_ Stop: independent review of W1e (still pending alongside W1.5).
 
 _Previous next task (session 10):_ **Stop: independent review of W1d**, then the runtime decision (done in W1e).
 
@@ -320,6 +361,9 @@ founder's most useful input is 2–3 authorised real references in `~/Movies/CW-
 separate real-world evaluation (blocker 2). Do not start W1c until review and approval.
 
 ## Founder time this session
+Session 12: one instruction. No downloads, installs or spend. Outbound: only the requested git push.
+Processes started: only this session's test servers, analysis workers, ffmpeg and headless Chrome, all
+stopped by their own PID or process group.
 Session 11: one instruction. No downloads, installs or spend. Outbound: web searches of public provider
 terms and the requested git push; no project data left the machine. Processes started: only this session's
 test/evidence servers, analysis workers, ffmpeg and headless Chrome, all stopped by their own PID or

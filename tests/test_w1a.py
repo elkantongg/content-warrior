@@ -401,11 +401,15 @@ class Workflow(unittest.TestCase):
     def test_a09_navigation_matches_capabilities(self):
         _, caps = self.call("GET", "/api/capabilities")
         caps = caps["capabilities"]
+        # W1.5 contract change (docs/W1_5_ACCEPTANCE.md): each workspace lists its future marketing office and
+        # editing studio as honestly unavailable sections.
         self.assertEqual([c["label"] for c in caps], ["Creative partner", "Brand knowledge", "Projects", "References",
-                                                      "Creative consultation", "Production planning"])  # W1d
+                                                      "Creative consultation", "Production planning",
+                                                      "Marketing office", "Editing studio"])  # W1d, W1.5
         status = {c["key"]: c["status"] for c in caps}
         self.assertEqual(status, {"partner": "partial", "brands": "available", "projects": "available",
-                                  "references": "available", "consultation": "available", "deliverables": "available"})  # W1d
+                                  "references": "available", "consultation": "available", "deliverables": "available",
+                                  "marketing": "unavailable", "editing": "unavailable"})  # W1d, W1.5
         for c in caps:
             s, _ = self.call("GET", c["api"])
             self.assertEqual(s, 404 if c["status"] == "unavailable" else 200, c)

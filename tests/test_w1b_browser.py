@@ -108,7 +108,7 @@ class ClickThrough(unittest.TestCase, Base):
         br.wait("document.querySelector('[data-testid=open-references]')")
         br.click("[data-testid=open-references]")  # references reachable from the creative partner
         br.wait("document.querySelector('[data-testid=dropzone]') && location.hash.startsWith('#/references')")
-        self.assertEqual(br.eval("document.querySelector('#ref-brand').value"), A)
+        self.assertEqual(br.eval("document.body.dataset.workspace"), A)  # W1.5: the brand select is replaced by the workspace rail
         self.assertEqual(br.eval("document.querySelector('#ref-project').value"), pA)
         # without the authorisation tick, nothing is uploaded
         n_up = len(self.c.call("GET", f"/api/brands/{A}/projects/{pA}/uploads")[1]["uploads"])
@@ -182,7 +182,7 @@ class ClickThrough(unittest.TestCase, Base):
     def test_c_b01_drop_upload_and_unsafe_filename(self):
         br, B, pB = self.br, self.B, self.pB
         self.go(f"#/references?brand={B}&project={pB}")
-        br.wait("document.querySelector('[data-testid=dropzone]') && document.querySelector('#ref-brand').value === '%s'" % B)
+        br.wait("document.querySelector('[data-testid=dropzone]') && document.body.dataset.workspace === '%s'" % B)
         br.click("#ref-authorised")
         br.drop_file("[data-testid=dropzone]", T3)
         br.wait("location.hash.includes('/asset/')", 30)
@@ -210,22 +210,22 @@ class ClickThrough(unittest.TestCase, Base):
     def test_d_c02_stale_response_does_not_render(self):
         br, A, B, pB = self.br, self.A, self.B, self.pB
         self.go(f"#/references?brand={B}&project={pB}")
-        br.wait("document.querySelector('#ref-brand') && document.querySelector('#ref-brand').value === '%s' && document.querySelector('[data-testid=dropzone]')" % B)
+        br.wait("document.body.dataset.workspace === '%s' && document.querySelector('[data-testid=dropzone]')" % B)
         br.send("Fetch.enable", {"patterns": [{"urlPattern": f"*/api/brands/{A}/projects*", "requestStage": "Request"}]})
         br.events.clear()
-        br.eval(f"(() => {{ const s = document.querySelector('#ref-brand'); s.value = '{A}'; s.dispatchEvent(new Event('change')); }})()")
+        br.click(f"[data-ws='{A}']")  # W1.5 contract change: switch with a real click on the workspace rail
         t0 = time.time()
         paused = None
         while time.time() - t0 < 10 and not paused:
             br.pump(0.1)
             paused = next((e for e in br.events if e.get("method") == "Fetch.requestPaused"), None)
         self.assertIsNotNone(paused, "brand A request was not intercepted")
-        br.eval(f"(() => {{ const s = document.querySelector('#ref-brand'); s.value = '{B}'; s.dispatchEvent(new Event('change')); }})()")
+        br.click(f"[data-ws='{B}']")
         br.wait("location.hash.includes('brand=%s') && document.querySelector('#ref-project') && document.querySelector('#ref-project').value === '%s'" % (B, pB))
         br.send("Fetch.continueRequest", {"requestId": paused["params"]["requestId"]})
         br.send("Fetch.disable")
         br.pump(1.5)
-        self.assertEqual(br.eval("document.querySelector('#ref-brand').value"), B)
+        self.assertEqual(br.eval("document.body.dataset.workspace"), B)
         self.assertIn("Northbound", br.eval("document.querySelector('.upload .kicker').textContent"))
         self.assertIsNone(br.eval(f"document.querySelector('[data-asset=\"{self.state['t1']}\"]')"))  # brand A's asset never rendered
         self.assertIn(self.state["t3"], br.eval("[...document.querySelectorAll('[data-asset]')].map(e => e.dataset.asset).join(',')"))

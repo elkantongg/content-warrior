@@ -2,7 +2,11 @@
 // Safety rule: data is written with textContent / DOM properties only, never parsed as HTML.
 "use strict";
 
-const state = { csrf: null, caps: [], brands: null, nav: 0 };
+const state = { csrf: null, caps: [], brands: null, nav: 0,
+  // W1.5: the active workspace (a brand record). Every page reads only this workspace's records.
+  // wsEpoch increments on every switch; any response (GET or mutation) that started under an older
+  // epoch is discarded, so a slow reply can never render or navigate into another workspace.
+  ws: null, wsPrev: null, wsEpoch: 0, routes: {}, maxWs: 200, formDirty: false, guards: [] };
 // W1b C2: every route change increments state.nav. A GET response that arrives after the route
 // changed is discarded (StaleNavigation) instead of rendering over the newer page.
 class StaleNavigation extends Error {}
@@ -35,7 +39,7 @@ function textOr(s, empty) { return s && s.trim() ? h("div", { class: "prose", te
 // ---------- API ----------
 class ApiError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 async function api(method, path, body) {
-  const nav = state.nav;
+  const nav = state.nav, epoch = state.wsEpoch;
   const opts = { method, credentials: "same-origin", headers: {} };
   if (body !== undefined) {
     opts.headers["Content-Type"] = "application/json";
@@ -45,6 +49,7 @@ async function api(method, path, body) {
   const res = await fetch(path, opts);
   let data = null;
   try { data = await res.json(); } catch (_) { /* empty */ }
+  if (epoch !== state.wsEpoch) throw new StaleNavigation();  // W1.5: another workspace is active now
   if (method === "GET" && nav !== state.nav) throw new StaleNavigation();
   if (!res.ok) throw new ApiError(res.status, (data && data.error) || res.statusText);
   return data;
@@ -54,9 +59,163 @@ async function brands(force) {
   return state.brands;
 }
 
+// ---------- Workspaces (W1.5) ----------
+// A workspace is one brand record and everything scoped to it. The rail switches between them; the
+// server enforces the scope on every request (ids of another workspace are 404).
+const WS_COLORS = ["#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F", "#5B5F66", "#1C1B18"];
+const WS_ICONS = {
+  monogram: null,
+  spark: ["M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"],
+  chart: ["M4 20h16", "M7 16v-5", "M12 16V7", "M17 16v-8"],
+  quote: ["M6 7h5v5c0 3-2 5-5 6", "M14 7h5v5c0 3-2 5-5 6"],
+  bag: ["M5 8h14l-1 12H6z", "M9 8V6a3 3 0 0 1 6 0v2"],
+  camera: ["M4 8h4l2-2h4l2 2h4v11H4z", "M12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
+  person: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4 21c1-4 4-6 8-6s7 2 8 6"],
+  bolt: ["M13 3L5 14h6l-1 7 8-11h-6z"],
+  leaf: ["M5 19C5 10 11 5 20 5c0 9-5 15-14 15z", "M5 19l7-7"],
+  globe: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M3 12h18", "M12 3c3 3 3 15 0 18", "M12 3c-3 3-3 15 0 18"],
+};
+const wsOf = id => (state.brands || []).find(b => b.id === id) || null;
+const curWs = () => wsOf(state.ws);
+function initials(name) {
+  const w = String(name || "?").trim().split(/\s+/).filter(Boolean);
+  const chars = w.length > 1 ? [Array.from(w[0])[0], Array.from(w[1])[0]] : Array.from(w[0] || "?").slice(0, 2);
+  return chars.join("").toUpperCase();
+}
+function lightColour(hex) { if (!HEX.test(hex)) return false; const n = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return (0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]) > 160; }
+function wsGlyph(icon, name) {
+  const paths = WS_ICONS[icon];
+  if (!paths) return h("span", { class: "ws-mono", "aria-hidden": "true", text: initials(name) });
+  return svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, ...paths.map(d => svg("path", { d })));
+}
+function wsTile(ws, attrs) {
+  const t = h("button", { type: "button", class: "ws-tile" + (lightColour(ws.ws_color) ? " dark-ink" : ""), ...attrs },
+    wsGlyph(ws.ws_icon, ws.name), h("span", { class: "visually-hidden", text: ws.name }));
+  if (HEX.test(ws.ws_color)) t.style.backgroundColor = ws.ws_color;
+  return t;
+}
+function railIcon(paths) { return svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, ...paths.map(d => svg("path", { d }))); }
+function renderRail() {
+  const rail = document.getElementById("rail");
+  if (!rail || !state.brands) return;
+  const prev = state.wsPrev && state.wsPrev !== state.ws ? wsOf(state.wsPrev) : null;
+  rail.replaceChildren(
+    h("div", { class: "ws-list", role: "list" }, state.brands.map(ws => h("div", { role: "listitem" }, wsTile(ws, {
+      "data-ws": ws.id, title: ws.name, "aria-label": `Workspace: ${ws.name}`, "aria-current": ws.id === state.ws ? "true" : "false",
+      onclick: () => switchWorkspace(ws.id) })))),
+    h("div", { class: "rail-sep" }),
+    h("button", { type: "button", class: "rail-btn", id: "ws-create", title: "New workspace", "aria-label": "New workspace",
+      disabled: state.brands.length >= state.maxWs, onclick: createWorkspaceDialog }, "+"),
+    h("div", { class: "rail-foot" },
+      prev ? h("button", { type: "button", class: "rail-btn", id: "ws-previous", title: `Return to previous workspace: ${prev.name}`,
+        "aria-label": `Return to previous workspace: ${prev.name}`, onclick: () => switchWorkspace(prev.id) }, railIcon(["M9 14L4 9l5-5", "M4 9h11a5 5 0 0 1 0 10h-3"])) : null));
+}
+function applyWorkspace() {
+  const ws = curWs();
+  document.body.dataset.workspace = ws ? ws.id : "";
+  document.documentElement.style.setProperty("--ws", ws && HEX.test(ws.ws_color) ? ws.ws_color : "#B9B2A4");
+  const head = document.getElementById("ws-head");
+  if (head) head.replaceChildren(...(ws ? [h("p", { class: "ws-kicker", text: "Workspace" }),
+    h("p", { class: "ws-name", "data-testid": "ws-name", text: ws.name }),
+    h("button", { type: "button", id: "ws-edit", onclick: () => editWorkspaceDialog(ws.id), text: "Rename, colour, icon" })]
+    : [h("p", { class: "ws-kicker", text: "No workspace yet" })]));
+  renderRail();
+}
+function setWorkspace(id) {
+  if (id === state.ws) return;
+  if (state.ws) state.wsPrev = state.ws;
+  state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = [];
+  applyWorkspace();
+}
+function isDirty() { return state.formDirty || state.guards.some(g => { try { return g(); } catch (_) { return false; } }); }
+function confirmDiscard() {
+  return new Promise(res => {
+    let ok = false;
+    const ws = curWs();
+    const d = dialog("Unsaved changes", h("p", { "data-testid": "unsaved-warning", text: `You have unsaved edits in ${ws ? ws.name : "this workspace"}. Switching discards them; nothing has been saved. Stay to save them first.` }),
+      "Discard and switch", async () => { ok = true; });
+    d.dlg.querySelector("#dialog-cancel").textContent = "Stay";
+    d.dlg.addEventListener("close", () => res(ok));
+  });
+}
+function goHash(dest) { if (location.hash === dest) route(); else location.hash = dest; }
+async function switchWorkspace(id, dest) {
+  if (!wsOf(id) || (id === state.ws && !dest)) return;
+  if (id !== state.ws && isDirty() && !(await confirmDiscard())) return;
+  setWorkspace(id);
+  goHash(dest || state.routes[id] || "#/partner");
+}
+let lastSaved = "";
+function rememberRoute(hash) {  // last route per workspace, stored server-side (survives restart)
+  const ws = state.ws;
+  if (!ws) return;
+  const clean = hash.replace(/&saved=\d+/, "");
+  if (!/^#\/[A-Za-z0-9_/?=&.\-]{0,298}$/.test(clean) || (clean.match(/br_[0-9a-f]{16}/g) || []).some(b => b !== ws)) return;
+  state.routes[ws] = clean;
+  if (lastSaved === ws + clean) return;
+  lastSaved = ws + clean;
+  fetch("/api/workspace-state", { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CW-CSRF": state.csrf || "" },
+    body: JSON.stringify({ active: ws, route: clean }) }).catch(() => { lastSaved = ""; });
+}
+function wsForm(ws) {
+  let color = ws.ws_color, icon = ws.ws_icon;
+  const name = h("input", { type: "text", id: "ws-name-input", maxlength: 120, required: true, value: ws.name, placeholder: "e.g. a client, a channel or a content line" });
+  const hex = h("input", { type: "text", id: "ws-color-input", maxlength: 7, value: color, class: "mono", "aria-label": "Colour (hex)" });
+  const preview = h("div", { class: "ws-preview" });
+  const paint = () => {
+    preview.replaceChildren(wsTile({ name: name.value || "?", ws_color: color, ws_icon: icon }, { tabindex: "-1", "aria-hidden": "true" }));
+    sw.forEach(b => b.setAttribute("aria-pressed", b.dataset.color === color ? "true" : "false"));
+    ic.forEach(b => b.setAttribute("aria-pressed", b.dataset.icon === icon ? "true" : "false"));
+  };
+  const sw = WS_COLORS.map(c => { const b = h("button", { type: "button", class: "swatch", "data-color": c, "aria-label": `Colour ${c}`, onclick: () => { color = c; hex.value = c; paint(); } }); b.style.backgroundColor = c; return b; });
+  const ic = Object.keys(WS_ICONS).map(k => h("button", { type: "button", class: "icon-opt", "data-icon": k, "aria-label": `Icon ${k}`, title: k,
+    onclick: () => { icon = k; paint(); } }, wsGlyph(k, name.value || "Aa")));
+  hex.addEventListener("input", () => { if (HEX.test(hex.value)) { color = hex.value.toUpperCase(); paint(); } });
+  name.addEventListener("input", paint);
+  paint();
+  const el = h("div", { class: "ws-form" },
+    h("label", { class: "label", for: "ws-name-input", text: "Name" }), name,
+    h("span", { class: "label", text: "Colour" }), h("div", { class: "swatches" }, sw, hex),
+    h("span", { class: "label", text: "Icon" }), h("div", { class: "icons" }, ic),
+    h("span", { class: "label", text: "Preview" }), preview);
+  return { el, read: () => ({ name: name.value, ws_color: HEX.test(hex.value) ? hex.value.toUpperCase() : color, ws_icon: icon }) };
+}
+async function createWorkspaceDialog() {
+  if (isDirty() && !(await confirmDiscard())) return;
+  const f = wsForm({ name: "", ws_color: WS_COLORS[(state.brands || []).length % WS_COLORS.length], ws_icon: "monogram" });
+  const d = dialog("New workspace", h("div", {}, h("p", { class: "small muted", text: "An independent workspace: its own brand knowledge, projects, references, consultation and plans. Nothing is shared with other workspaces." }), f.el),
+    "Create workspace", async () => {
+      const created = await api("POST", "/api/brands", f.read());
+      await brands(true);
+      state.formDirty = false; state.guards = [];
+      switchWorkspace(created.id, "#/partner");
+    });
+  d.dlg.dataset.testid = "ws-dialog";
+  d.dlg.querySelector("#ws-name-input").focus();
+}
+async function editWorkspaceDialog(id) {
+  const ws = await api("GET", `/api/brands/${id}`);
+  const f = wsForm(ws);
+  dialog("Workspace identity", h("div", {}, h("p", { class: "small muted", text: "Renaming records a brand revision. Colour and icon only identify the workspace." }), f.el),
+    "Save", async () => {
+      try { await api("PUT", `/api/brands/${id}`, { version: ws.version, ...f.read() }); }
+      catch (e) { if (e.status === 409) throw new Error("This workspace changed elsewhere since you opened it; nothing was overwritten. Close and try again."); throw e; }
+      await brands(true); applyWorkspace(); route();
+    }).dlg.dataset.testid = "ws-dialog";
+}
+function wsChip() {
+  const ws = curWs();
+  return h("span", { class: "ws-chip", "data-testid": "ctx-workspace", "data-ws": ws ? ws.id : "" }, h("span", { class: "ws-dot" }), ws ? ws.name : "—");
+}
+function noWorkspace(head) {
+  return render(head, h("section", { class: "block" }, h("h2", { text: "Create your first workspace" }),
+    h("p", { class: "muted", text: "Each workspace is an independent creative agency: its own brand knowledge, projects, references, consultation and plans." }),
+    h("button", { type: "button", onclick: createWorkspaceDialog, text: "New workspace" })));
+}
+
 // ---------- Navigation (rendered from the server's capability list) ----------
 const ROUTE_OF = { partner: "#/partner", brands: "#/brands", projects: "#/projects",
-  references: "#/references", consultation: "#/consult", deliverables: "#/plan" };
+  references: "#/references", consultation: "#/consult", deliverables: "#/plan", marketing: "#/marketing", editing: "#/editing" };
 const STATUS_TEXT = { available: "Available", partial: "Briefs + manual AI bridge", unavailable: "Not yet available" };
 function renderNav(activeKey) {
   const nav = document.getElementById("nav");
@@ -93,15 +252,27 @@ const routes = [
   [/^#\/storage$/, "storage", () => storagePage()],
   [/^#\/plan(?:\?(.*))?$/, "deliverables", m => planPage(m)],
   [/^#\/(deliverables)$/, "deliverables", () => { location.hash = "#/plan"; }],
+  [/^#\/settings$/, "settings", () => settingsPage()],
+  [/^#\/marketing$/, "marketing", () => unavailablePage("marketing")],
+  [/^#\/editing$/, "editing", () => unavailablePage("editing")],
 ];
 async function route() {
   const hash = location.hash || "#/partner";
   const nav = ++state.nav;
+  state.formDirty = false; state.guards = [];
+  // W1.5: a route that names a workspace (deep link, in-page link) makes that workspace active.
+  const named = (hash.match(/br_[0-9a-f]{16}/) || [])[0];
+  if (named && named !== state.ws) {
+    if (!wsOf(named)) { try { await brands(true); } catch (_) { /* handled by the page */ } }
+    if (nav !== state.nav) return;
+    if (wsOf(named)) setWorkspace(named);
+  }
+  applyWorkspace();
   for (const [rx, key, fn] of routes) {
     const m = hash.match(rx);
     if (m) {
       renderNav(key || m[1]);
-      try { await fn(m); } catch (e) {
+      try { await fn(m); if (nav === state.nav && key !== "settings" && key !== "storage") rememberRoute(hash); } catch (e) {
         if (e instanceof StaleNavigation || nav !== state.nav) return;  // a newer route owns the page
         if (e.status === 401) return sessionPage(); render(pageHead("Error", "Something went wrong"), errorBox(e)); }
       return;
@@ -112,6 +283,7 @@ async function route() {
 
 function sessionPage() {
   document.getElementById("nav").replaceChildren();
+  document.getElementById("rail").replaceChildren();
   render(pageHead("Session", "Open the launch link", "For your protection, this workspace only opens through the single-use link printed in the terminal when the app starts. Restart the app to get a new link."));
 }
 
@@ -124,27 +296,21 @@ async function partnerPage(m) {
   const notice = h("div", { class: "notice", role: "note", "data-testid": "ai-unavailable" },
     h("p", {}, h("strong", { text: "No AI model is connected to Content Warrior. " }),
       "Integrated conversation is unavailable. Creative requests go through a manual bridge: you carry a context package to an AI chat you already use and paste its reply back. Replies are labelled as AI-generated and change nothing until you accept them."));
-  if (!all.length) {
-    return render(head, notice, h("section", { class: "block" }, h("h2", { text: "Start with a brand" }),
-      h("p", { class: "muted", text: "A brief belongs to a project, and a project belongs to a brand." }),
-      h("a", { class: "button", href: "#/brands/new", text: "Create a brand" })));
-  }
-  const brandId = all.some(b => b.id === params.get("brand")) ? params.get("brand") : all[0].id;
+  if (!all.length || !curWs()) return noWorkspace(head);
+  const brandId = state.ws;  // W1.5: always the active workspace
   const [brand, projects] = await Promise.all([api("GET", `/api/brands/${brandId}`), api("GET", `/api/brands/${brandId}/projects`).then(r => r.projects)]);
   const projectId = projects.some(p => p.id === params.get("project")) ? params.get("project") : (projects[0] && projects[0].id);
   const go = (b, p) => { location.hash = `#/partner?brand=${b}${p ? `&project=${p}` : ""}`; };
 
-  const brandSel = h("select", { id: "ctx-brand", onchange: e => go(e.target.value) },
-    all.map(b => h("option", { value: b.id, selected: b.id === brandId, text: b.name })));
   const projSel = h("select", { id: "ctx-project", disabled: !projects.length, onchange: e => go(brandId, e.target.value) },
     projects.length ? projects.map(p => h("option", { value: p.id, selected: p.id === projectId, text: p.name })) : h("option", { text: "No projects yet" }));
   const selectors = h("div", { class: "selectors" },
-    h("label", {}, h("span", { class: "label", text: "Brand" }), brandSel),
+    h("div", {}, h("span", { class: "label", text: "Workspace" }), wsChip()),
     h("label", {}, h("span", { class: "label", text: "Project" }), projSel));
 
   let left;
   if (!projectId) {
-    left = h("section", { class: "block" }, h("h2", { text: "No project for this brand yet" }),
+    left = h("section", { class: "block" }, h("h2", { text: "No project in this workspace yet" }),
       h("a", { class: "button", href: `#/brand/${brandId}/projects/new`, text: "Create a project" }));
   } else {
     const project = projects.find(p => p.id === projectId);
@@ -216,15 +382,18 @@ function brandContext(brand, project) {
 }
 
 // ---------- Brand knowledge ----------
-async function brandsPage() {
-  const [all, prefs] = await Promise.all([brands(true), api("GET", "/api/founder-preferences")]);
-  const cards = all.length ? h("div", { class: "cards" }, all.map(b => h("a", { class: "card", href: `#/brand/${b.id}`, "data-brand": b.id },
-    h("h2", { text: b.name }), h("p", { class: "muted small", text: b.description || "No description yet." }),
-    h("div", { class: "strip" }, b.palette.length ? b.palette.map(p => chip(p.hex)) : chip("")),
-    h("p", { class: "meta", text: `${b.project_count} project${b.project_count === 1 ? "" : "s"} · version ${b.version} · updated ${fmtDate(b.updated_at)}` }))))
-    : h("p", { class: "empty", text: "No brands yet." });
-  render(pageHead("Persistent knowledge", "Brand knowledge", "Each brand's identity is kept separately and never shared with another brand.",
-    h("a", { class: "button", href: "#/brands/new", text: "New brand" })), cards, founderPrefs(prefs));
+async function brandsPage() {  // W1.5: brand knowledge of the active workspace only
+  await brands(true);
+  if (!curWs()) return noWorkspace(pageHead("Persistent knowledge", "Brand knowledge"));
+  return brandPage(state.ws);
+}
+async function settingsPage() {  // W1.5: genuinely global settings, apart from every workspace
+  const prefs = await api("GET", "/api/founder-preferences");
+  render(pageHead("Application", "Global settings", "Settings that belong to the application, not to a workspace. Nothing here is applied to any workspace's creative work or AI context."),
+    founderPrefs(prefs),
+    h("section", { class: "block" }, h("h2", { text: "Storage" }), h("p", {}, h("a", { href: "#/storage", text: "Open the storage view" }))),
+    h("section", { class: "block" }, h("h2", { text: "Scope of this app" }),
+      h("p", { class: "muted small", text: "One founder, many independent workspaces. There are no user accounts: workspace isolation separates creative contexts; it is not security between people." })));
 }
 function founderPrefs(prefs) {
   const fields = [["working_style", "Working style"], ["taste_notes", "Taste notes"], ["review_preferences", "Review preferences"]];
@@ -237,8 +406,8 @@ function founderPrefs(prefs) {
     inputs[k] = h("textarea", { id: `pref-${k}`, value: prefs[k] || "" });
     return h("div", { class: "field" }, h("label", { class: "label", for: `pref-${k}`, text: label }), inputs[k]);
   })), status, h("div", { class: "actions" }, h("button", { type: "submit", class: "secondary", text: "Save founder preferences" })));
-  return h("section", { class: "block", style: null }, h("p", { class: "kicker", text: "Yours, not a brand's" }), h("h2", { text: "Founder preferences" }),
-    h("p", { class: "muted small", text: "How you like to work, across every brand. Stored apart from brand records and project direction." }), form);
+  return h("section", { class: "block", style: null, "data-testid": "global-notes" }, h("p", { class: "kicker", text: "Global · not applied to any workspace" }), h("h2", { text: "Founder notes" }),
+    h("p", { class: "muted small", text: "Personal notes on how you work. Stored apart from every workspace; they never override a workspace's creative preferences and are never sent in an AI context package." }), form);
 }
 
 async function brandPage(id) {
@@ -247,7 +416,7 @@ async function brandPage(id) {
     api("GET", `/api/brands/${id}/projects`).then(r => r.projects), api("GET", `/api/brands/${id}/revisions`).then(r => r.revisions)]);
   const sec = (title, ...body) => h("section", { class: "block" }, h("h3", { text: title }), ...body);
   render(
-    pageHead("Brand knowledge · founder-entered", b.name, b.description || null,
+    pageHead("Brand knowledge · this workspace · founder-entered", b.name, b.description || null,
       h("a", { class: "button secondary", href: `#/partner?brand=${b.id}`, text: "Open in partner" }),
       h("a", { class: "button", href: `#/brand/${b.id}/edit`, text: "Edit brand" })),
     h("p", { class: "meta", text: `Version ${b.version} · last edited ${fmtDate(b.updated_at)} · created ${fmtDate(b.created_at)}` }),
@@ -383,15 +552,18 @@ async function brandEditPage(id) {
 }
 
 // ---------- Projects ----------
-async function projectsPage() {
-  const [all, bl] = await Promise.all([api("GET", "/api/projects").then(r => r.projects), brands(true)]);
-  const groups = bl.map(b => h("section", { class: "block", "data-brand": b.id }, h("h2", {}, h("a", { href: `#/brand/${b.id}`, text: b.name })),
-    (() => { const ps = all.filter(p => p.brand_id === b.id); return ps.length ? h("ul", { class: "list" }, ps.map(p => h("li", {},
+async function projectsPage() {  // W1.5: this workspace's projects only
+  await brands(true);
+  const head = pageHead("Work", "Projects", "Projects of this workspace. A project's creative direction stays with the project, never with the brand.");
+  if (!curWs()) return noWorkspace(head);
+  const b = curWs();
+  const ps = (await api("GET", `/api/brands/${b.id}/projects`)).projects;
+  head.append(h("div", { class: "actions" }, h("a", { class: "button", href: `#/brand/${b.id}/projects/new`, text: "New project" })));
+  render(head, h("section", { class: "block", "data-brand": b.id },
+    ps.length ? h("ul", { class: "list", "data-testid": "project-list" }, ps.map(p => h("li", { "data-project": p.id },
       h("a", { href: `#/brand/${b.id}/project/${p.id}`, text: p.name }),
-      h("span", { class: "meta" }, h("span", { class: "tag", text: p.status.replace("_", " ") }), ` brief ${p.brief_version ? "v" + p.brief_version : "not started"}`)))) : h("p", { class: "empty", text: "No projects." }); })(),
-    h("div", { class: "actions" }, h("a", { class: "button secondary", href: `#/brand/${b.id}/projects/new`, text: `New project for ${b.name}` }))));
-  render(pageHead("Work", "Projects", "Projects belong to exactly one brand. A project's creative direction stays with the project, never with the brand."),
-    bl.length ? groups : h("p", { class: "empty" }, "Create a brand first. ", h("a", { href: "#/brands/new", text: "New brand" })));
+      h("span", { class: "meta" }, h("span", { class: "tag", text: p.status.replace("_", " ") }), ` brief ${p.brief_version ? "v" + p.brief_version : "not started"}`))))
+      : h("p", { class: "empty", text: "No projects in this workspace yet." })));
 }
 
 async function projectPage(bid, pid) {
@@ -475,8 +647,8 @@ const STAGE_TEXT = { probe: "Read metadata", frame_timestamps: "Frame timestamps
 
 async function contextFor(params) {
   const all = await brands(true);
-  if (!all.length) return { all };
-  const brandId = all.some(b => b.id === params.get("brand")) ? params.get("brand") : all[0].id;
+  if (!all.length || !curWs()) return { all: [] };
+  const brandId = state.ws;  // W1.5: the active workspace (a brand named in the route was made active)
   const projects = (await api("GET", `/api/brands/${brandId}/projects`)).projects;
   const projectId = projects.some(p => p.id === params.get("project")) ? params.get("project") : (projects[0] && projects[0].id);
   return { all, brandId, projects, projectId };
@@ -498,15 +670,14 @@ async function referencesPage(m) {
   const ctx = await contextFor(params);
   const head = pageHead("Reference intelligence", "References",
     "Reference videos you are authorised to analyse, kept per brand and project. Shots, pacing, colour and audio are measured deterministically; nothing here is AI interpretation.");
-  if (!ctx.all.length) return render(head, h("p", { class: "empty" }, "Create a brand first. ", h("a", { href: "#/brands/new", text: "New brand" })));
+  if (!ctx.all.length) return noWorkspace(head);
   const { all, brandId, projects, projectId } = ctx;
   const go = (b, p) => { location.hash = `#/references?brand=${b}${p ? `&project=${p}` : ""}`; };
   const selectors = h("div", { class: "selectors" },
-    h("label", {}, h("span", { class: "label", text: "Brand" }), h("select", { id: "ref-brand", onchange: e => go(e.target.value) },
-      all.map(b => h("option", { value: b.id, selected: b.id === brandId, text: b.name })))),
+    h("div", {}, h("span", { class: "label", text: "Workspace" }), wsChip()),
     h("label", {}, h("span", { class: "label", text: "Project" }), h("select", { id: "ref-project", disabled: !projects.length, onchange: e => go(brandId, e.target.value) },
       projects.length ? projects.map(p => h("option", { value: p.id, selected: p.id === projectId, text: p.name })) : h("option", { text: "No projects yet" }))));
-  if (!projectId) return render(head, selectors, h("section", { class: "block" }, h("h2", { text: "No project for this brand yet" }),
+  if (!projectId) return render(head, selectors, h("section", { class: "block" }, h("h2", { text: "No project in this workspace yet" }),
     h("a", { class: "button", href: `#/brand/${brandId}/projects/new`, text: "Create a project" })));
   const [assets, uploads, lim] = await Promise.all([
     api("GET", `/api/brands/${brandId}/projects/${projectId}/assets`).then(r => r.assets),
@@ -570,6 +741,7 @@ function uploadZone(brandId, projectId, brandName, projName, lim) {
     if (f.size > L.max_upload_bytes) { status.replaceChildren(errorBox(new Error(`This file is ${bytesText(f.size)}; the limit is ${bytesText(L.max_upload_bytes)}. Nothing was uploaded.`))); return; }
     busy = true; zone.classList.add("busy"); bar.hidden = false; bar.value = 0;
     status.replaceChildren(h("p", { class: "small", text: `Sending ${f.name}…` }));
+    const epoch = state.wsEpoch;  // W1.5: a finished upload never navigates into a workspace that is no longer active
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `/api/brands/${brandId}/projects/${projectId}/assets`);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
@@ -579,6 +751,7 @@ function uploadZone(brandId, projectId, brandName, projName, lim) {
     xhr.upload.onprogress = e => { if (e.lengthComputable) { bar.value = Math.round(e.loaded / e.total * 100); status.replaceChildren(h("p", { class: "small", text: `${bytesText(e.loaded)} of ${bytesText(e.total)} sent (bytes transferred, not a timer)` })); } };
     xhr.onload = () => {
       busy = false; zone.classList.remove("busy");
+      if (epoch !== state.wsEpoch) return;
       let data = null; try { data = JSON.parse(xhr.responseText); } catch (_) { /* empty */ }
       if (xhr.status === 201) { location.hash = `#/brand/${brandId}/project/${projectId}/asset/${data.asset.id}`; return; }
       bar.hidden = true;
@@ -820,7 +993,7 @@ function limitationsPanel(A) {
 
 // ---------- Storage (W1c R6): visibility only; nothing is deleted ----------
 async function storagePage() {
-  const s = await api("GET", "/api/storage");
+  const s = await api("GET", `/api/storage${state.ws ? "?workspace=" + state.ws : ""}`);
   const pct = s.quota_bytes ? Math.min(100, (s.usage.total / s.quota_bytes) * 100) : 0;
   const bar = h("div", { class: "quota", role: "img", "aria-label": `${pct.toFixed(1)} % of the quota used` }, h("span", { class: "q-orig" }), h("span", { class: "q-ana" }));
   bar.children[0].style.width = `${(s.usage.originals / s.quota_bytes) * 100}%`;
@@ -835,8 +1008,9 @@ async function storagePage() {
         h("div", { class: "stat" }, h("span", { class: "label", text: "Free disk (reserve)" }), h("span", { class: "stat-v", text: `${kb(s.disk_free_bytes)} (${kb(s.disk_reserve_bytes)})` }))),
       bar, h("p", { class: "hint", text: `Dark: originals · light: analysis outputs. An upload or analysis that could exceed the quota or the free-disk reserve is refused before it starts (each analysis may write up to ${kb(s.max_job_output_bytes)}).` }),
       h("p", { class: "notice small", "data-testid": "no-delete", text: "Nothing is deleted automatically. Deleting references is not built yet; to free space, stop the app and remove folders yourself only after a backup." })),
-    h("section", { class: "block" }, h("h2", { text: "By brand, project and reference" }),
-      s.brands.length ? s.brands.map(b => h("div", { class: "st-brand" }, h("h3", {}, b.name, h("span", { class: "meta", text: `  ${kb(b.original_bytes + b.analysis_bytes)}` })),
+    h("section", { class: "block" }, h("h2", { text: "By workspace" }),
+      h("p", { class: "hint", text: "Project and reference detail is shown for the active workspace only; other workspaces show totals." }),
+      s.brands.length ? s.brands.map(b => h("div", { class: "st-brand", "data-storage-ws": b.id }, h("h3", {}, b.name, h("span", { class: "meta", text: `  ${kb(b.original_bytes + b.analysis_bytes)}${b.id === state.ws ? " · active workspace" : ""}` })),
         b.projects.map(p => h("div", { class: "st-project" }, h("p", { class: "label", text: `${p.name} · ${kb(p.original_bytes)} originals · ${kb(p.analysis_bytes)} analysis` }),
           h("ul", { class: "list" }, p.assets.map(a => h("li", { "data-storage-asset": a.asset_id }, h("a", { href: `#/brand/${b.id}/project/${p.id}/asset/${a.asset_id}`, text: a.original_filename }),
             h("span", { class: "meta", text: `${kb(a.original_bytes)} original · ${kb(a.analysis_bytes)} analysis · ${a.completed_jobs} completed of ${a.jobs} job(s)` })))))))) : h("p", { class: "empty", text: "No references stored." })),
@@ -859,11 +1033,20 @@ async function boot() {
     const s = await api("GET", "/api/session");
     state.csrf = s.csrf;
     state.caps = (await api("GET", "/api/capabilities")).capabilities;
+    await brands(true);
+    const ws = await api("GET", "/api/workspace-state");
+    state.routes = ws.last_routes || {}; state.maxWs = ws.max_workspaces || 200;
+    state.ws = wsOf(ws.active) ? ws.active : (state.brands[0] ? state.brands[0].id : null);
+    state.wsPrev = wsOf(ws.previous) ? ws.previous : null;
+    // reopen where the founder left off: the last route of the last active workspace
+    if (state.ws && ["", "#", "#/", "#/partner"].includes(location.hash) && state.routes[state.ws]) history.replaceState(null, "", state.routes[state.ws]);
   } catch (e) {
     if (e.status === 401) return sessionPage();
     return render(errorBox(e));
   }
   window.addEventListener("hashchange", route);
+  // W1.5: an edit inside a form marks unsaved work; a workspace switch then asks first.
+  document.getElementById("main").addEventListener("input", e => { if (e.target.closest("form")) state.formDirty = true; });
   route();
 }
 boot();

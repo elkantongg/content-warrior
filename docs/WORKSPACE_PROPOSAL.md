@@ -1,5 +1,11 @@
 # Proposal — first functional brand-aware creative workspace (W1)
 
+**Status (session 12, 2026-12-06): W1e built. W1.5 (independent creative workspaces) built and
+builder-validated (`docs/W1_5_ACCEPTANCE.md`); stop for review.** W1.5 makes the app workspace-first:
+one founder, many independent workspaces, each one a brand record with everything scoped to it, switched
+from a rail. This is authoritative (see `docs/VIDEO_REQUIREMENTS.md`, "Workspace-first architecture").
+Multi-user accounts are superseded and deferred.
+
 **Status (session 10, 2026-12-06): W1a BUILT and accepted as a narrow foundation; W1b BUILT and
 conditionally accepted; W1c BUILT and conditionally accepted; W1d BUILT (builder-validated,
 awaiting independent review); W1e PROPOSED.** Reconciled with the reviewed

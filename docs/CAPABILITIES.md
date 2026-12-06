@@ -166,6 +166,26 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   t2, t5; ground truth still 18/18 cuts, 0 false; counter frames exact. Still synthetic only.
 
 ## C6 — Brand-aware creative workspace
+- **W1.5 built (2026-12-06, session 12): independent creative workspaces. Builder-validated only;
+  not independently reviewed or founder-accepted.**
+  - A workspace is an existing brand record (schema v6 adds only colour, icon and UI state; no data is
+    copied).
+  - A rail on every page lets the founder create, rename, recolour, re-icon and switch workspaces, and
+    return to the previous one at its saved route. The active workspace and each workspace's last route
+    survive restart.
+  - Every page shows only the active workspace's records. Brand selects are replaced by the rail.
+  - Responses that started under another workspace are discarded, including mutations. Unsaved edits ask
+    before a switch.
+  - `_scope` returns 404 for a project of another workspace before reading the body. `GET /api/projects`
+    (cross-workspace) was removed. Storage detail is shown for the active workspace only.
+  - Founder preferences became global founder notes, on a Settings page. They are never in a workspace or
+    an AI package.
+  - Marketing office and editing studio are listed as unavailable.
+  - Tests: 96/96 in one full run (`evidence/w1_5/test_run.txt`). This includes a 76-request mismatched-id
+    sweep, a v5→v6 migration with identical row hashes, and 7 click-through tests. Switch median 165 ms.
+    There are 11 screenshots.
+  - **Not:** multi-user accounts or security between people, per-workspace AI memory or conversations,
+    workspace delete or archive, cross-workspace copy.
 - **W1a built (2026-12-05, session 7): experimental, technically validated by the builder.
   Not independently reviewed, not founder-accepted.** It is a local app (`python3 -m cw`, see
   `README.md`) with a stdlib HTTP server on 127.0.0.1, SQLite at `~/Movies/CW-WORKSPACE/`, and
