@@ -80,3 +80,47 @@ Criteria committed before code: `0f259bc`. No live call, account, key or config 
 **Limitations:** blinding removes metadata and self-identification, not style. The real-dir snapshot is top level only.
 Gemini's free limits and OpenAI-endpoint usage fields are unverified until the founder reads them and the first request
 returns. The keyword scope reader still covers only phrasings like those tested; ambiguity now refuses rather than widens.
+
+## Part 3: quota-aware resumable comparison (session 21, 2026-12-07). Fixed before any Part 3 code change
+Baseline `7129149`. **Founder setup (reported, session 21):** dedicated AI Studio project, Free tier, no billing; key in the
+keychain as `cw-gemini-key`; `~/.config/content-warrior/gemini-eval.json` validated; Groq config unchanged. Quotas read
+in the founder's AI Studio dashboard (account-specific, recorded as reported, not verified by the builder):
+| Model | RPM | TPM | RPD |
+|---|---:|---:|---:|
+| Gemini 3.8 Flash (challenger) | 5 | 250,000 | 20 |
+| Gemini 4 Hydrogen | 5 | 250,000 | 20 |
+| Gemini 3.6 Flash | 5 | 250,000 | 20 |
+| Gemini 3.5 Flash Lite | 15 | 250,000 | 500 |
+| Gemini 3.1 Flash Lite | 15 | 250,000 | 500 |
+| Gemma 4 26B | 30 | 16,000 | 14,400 |
+| Gemma 4 31B | 30 | 16,000 | 14,400 |
+The other models are possible future candidates only; nothing about their capability is verified. No substitution.
+
+**Problem:** one run needs up to 26 requests (W1f-D live: 24); the challenger's RPD is 20. **Quota policy (official
+rate-limits page, 2026-12-07):** "Requests per day (RPD) quotas reset at midnight Pacific time"; limits apply per project,
+"not guaranteed"; whether failed requests count is not stated (so every attempt is counted); no quota API or header (the
+dashboard is the only reading).
+
+**Mechanism under test (smallest reliable option):** a journal of every harness interaction with the app (HTTP calls and
+row counts) plus a persistent fictional eval data dir. On resume the app restarts on the same data dir and the unchanged
+W1f-D scenario code re-runs from the top; journaled interactions return their recorded results without touching the app or
+the model, so workspace, conversation, proposal state and scenario order continue exactly; when the journal is exhausted the
+run continues live. Alternatives considered: sleeping one process across the reset (no persistence across sessions; a crash
+loses the run); replaying model replies into a fresh app (random ids and date-dependent checks diverge); splitting the
+scenarios (changes the evaluation).
+
+| # | Criterion | Pass check |
+|---|-----------|------------|
+| R1 | Persistent state | Eval data dir, payload log, journal and checkpoint live in the git-ignored `raw/<run>/state/`, never in the real data dir (E6 checks applied to it). |
+| R2 | Daily allowance | Before each live model request: if requests counted for the current Pacific day + 1 > RPD − reserve − founder-declared external usage, the run pauses **before** sending. `--rpd` is required (no default); reserve default 2. Every live model attempt counts (failed, 429, the unknown-model probe), written to the checkpoint **before** it is sent. |
+| R3 | Pause and resume | A paused run records status `paused`, the Pacific day and counts. `resume` is refused unless: status is `paused`; no interaction is pending (a crash mid-call refuses resume: state uncertain); the Pacific date is after the pause date (midnight-PT reset passed); the founder passes `--quota-verified` (dashboard checked); the runtime config file's SHA-256 and the git HEAD equal those at the run's start. |
+| R4 | Exact continuation | A fixture run paused and resumed (once, and many times with a tiny allowance) gives the same scenario sequence, the same number of model requests, the same check ids/names/results and the same transcript statuses as an uninterrupted fixture run. No scenario is sent twice; journaled steps make no app or model call. |
+| R5 | Divergence refused | If a replayed interaction differs from its journal entry (tampered or changed code), resume stops before any live call. |
+| R6 | Budgets preserved | Per-run caps (26 requests, 60K tokens), the 2-runs-per-candidate rule and the comparison totals (104 requests, 240K tokens) apply across sessions; tokens and requests are recomputed identically on resume. |
+| R7 | 429 | A 429 pauses the run with a checkpoint; the failed step stays recorded as failed and is never retried (no cherry-picking). |
+| R8 | Blind export intact | Only `complete` runs are exported; paused runs are refused; labels random; key sealed as before. |
+| R9 | Regressions | Complete suite passes in one full run; changes to earlier harness code are disclosed. |
+| R10 | Date | The harness's own "today" (SR date check) is frozen at the run's start date and recorded; the app uses its real date for live requests. Disclosed. |
+
+Not claimed: that the dashboard quota equals Google's enforcement ("not guaranteed"); that a conversation spanning a reset is
+identical to one without a gap for the model (it sees the same history; time passes).
