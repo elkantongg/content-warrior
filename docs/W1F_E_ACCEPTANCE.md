@@ -166,4 +166,19 @@ time passes). The probe in fixture mode goes to a server without a runtime (noth
   same candidate (quota is per project); rerun folders get a `-runN` suffix; the resume code check uses the committed trees
   of `cw/` and `tests/` (plus an uncommitted-change marker) instead of HEAD, so doc commits do not block a resume. Test:
   `test_harness_error_is_never_complete_and_quota_carries_to_the_rerun`; 173/173 before the fingerprint change.
-- **Challenger run 2** starts under the second-run rule (`--rerun-reason` harness defect); its day-1 allowance is 20 − 2 − 2 = 16.
+- **Challenger run 2** `20261206T185226Z-live-challenger-run2` (second and last run allowed by §11.4): **stopped after 7
+  requests, every one failed at the provider.** S1, U1, U3a, U3b, V1: "no reply within 60 s (timeout)" (the adapter's
+  limit); SA, SA2: "the provider is unavailable (503)" with no provider detail. No reply text, no token usage. The run then
+  stopped on the pre-registered token budget: each failed request counts the conservative 7,509-token projection, so
+  7 × 7,509 = 52,563 left less than one projection under 60K. Session 18:52–19:00 UTC (10:52–11:00 Pacific), 25 s pauses,
+  well under 5 RPM. Quota counted for the Pacific day: 7 + 1 (run 1) + 1 declared = 9 of 20 (the ledger's carried figure is
+  8 because run 1's declared external usage was in its checkpoint, not its ledger entry; disclosed). No 429.
+- **Reading (builder, factual):** the challenger produced no evaluable output, so Q1 cannot be scored and no blind export
+  exists (it needs two complete runs). This is a service-availability result for the Gemini 3.8 Flash free tier at that hour
+  (Google: free limits "not guaranteed"), not a creative-quality result. Whether the timed-out requests consumed Google quota
+  is unknown (the dashboard would show it). The control run stands unchanged.
+- **Totals:** 32 requests (24 + 1 + 7), 110,168 budget tokens; within 104 / 240K. $0; no billing.
+- **Founder decision needed (rules allow no further challenger run):** (a) authorise a third challenger run, optionally at
+  another hour, under the same caps; (b) additionally approve a longer model timeout for evaluation configs only (an app
+  config change: `timeout_s`, today a fixed 60 s); or (c) close the comparison: Groq stays the runtime and the Gemini free
+  tier is recorded as unreliable for this workload on 2026-12-06.

@@ -2,7 +2,16 @@
 
 _Last updated 2026-12-07 (session 21: W1f-E quota-aware resumable comparison; stop for independent review and live-run authorisation)._
 
-## Current milestone: W1f-E Part 3 quota-aware comparison (STOP for independent review and live-run authorisation)
+## Current milestone: W1f-E live comparison (BLOCKED: founder decision on the challenger)
+Founder authorised the control run and challenger day 1 (session 21). Log: `docs/W1F_E_ACCEPTANCE.md` → Live comparison log.
+- **Control (Groq):** complete, 24 requests, 88/89 checks, no 429.
+- **Challenger (Gemini 3.8 Flash free):** run 1 lost to a harness client timeout (fixed, `c0c0fc5`); run 2 (the last the
+  rules allow) got 7/7 provider failures (5 × 60 s timeout, 2 × 503) and stopped on the token budget. No evaluable output,
+  no blind export, Q1 not scorable.
+- **Next task:** founder chooses (a) a third challenger run, (b) plus an eval-only longer timeout, or (c) close with Groq.
+  Do not begin W2.
+
+## Previous milestone: W1f-E Part 3 quota-aware comparison (built; live runs authorised in session 21)
 **Baseline** `7129149`; criteria `838fd3e`; results `docs/W1F_E_ACCEPTANCE.md` Part 3. Founder setup done; Gemini 3.8 Flash
 free quota 5 RPM / 250K TPM / 20 RPD (dashboard), below the ≤ 26-request run. RPD resets at midnight Pacific (official).
 - **Built:** journaled checkpoint/resume in `tests/eval_compare.py`: persistent fictional eval state, per-Pacific-day

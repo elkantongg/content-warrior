@@ -438,3 +438,6 @@ At 25 s pauses the run stays under 5 RPM; one request is ≤ 7.5K tokens, far un
    Resume refuses if the reset has not passed, the config file or code changed, or an interaction was in flight.
 4. `python3 tests/eval_compare.py blind` (complete runs only), commit the blind folder, independent scoring.
 The Content Warrior app stays closed during every session. Any 429 pauses the run; the failed step stays failed.
+
+**Live outcome (session 21):** control complete; challenger produced no evaluable output (run 1 harness timeout, fixed; run 2:
+5 timeouts at 60 s and 2 × 503). Founder decision pending (`docs/W1F_E_ACCEPTANCE.md` → Live comparison log).
