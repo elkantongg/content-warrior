@@ -1,8 +1,28 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 18: W1f-D adaptive interaction and narrow-scope gate; stop for independent review)._
+_Last updated 2026-12-07 (session 19: runtime selection review; stop for founder runtime selection and independent review)._
 
-## Current milestone: W1f-D adaptive creative interaction and narrow-scope authority (STOP for review)
+## Current milestone: runtime selection review (STOP for founder runtime selection and independent review)
+**Baseline** `cb28db1`. Documentation and diagnostic tests only; no runtime, config, account or inference change.
+- **Independent W1f-D scores recorded:** architecture accepted for its tested scope; **Q1 fails on S1 (3.0) and V5 (3.0)**.
+  Stop rule applies: no further prompt rewriting. `docs/W1F_D_ACCEPTANCE.md` → Independent review; run `scores.md`.
+- **Runtime research** (official pages, 2026-12-07; nothing tested): `docs/RUNTIME_CONTRACT.md` §11. Recommendation:
+  Groq gpt-oss-120b as control, Gemini unpaid Flash as challenger (fictional data only forever; EEA/CH/UK founder
+  location would exclude it), optional OpenRouter `:free` with no-training routing. Excluded: Cerebras (needs payment
+  method), Mistral (no free API), GitHub Models (retired 2026-07-30), local (memory). Groq Free-plan limit table is now
+  ambiguous on the official page. Comparative plan with fixed criteria, blind scoring and limits (≤ 26 requests and
+  60K tokens per candidate run; ≤ 156 requests and 300K tokens total; $0) is in §11.4.
+- **Authority finding A1 confirmed:** different fields for different items become a cross product in the proposed
+  scope, and a confirmed cross-product scope lets an unrequested field change through. Diagnostic tests
+  `tests/test_w1f_d_findings.py` (reproduction + 2 expected failures). Proposed per-clause correction documented, not
+  built (changes the N1 contract; founder approval needed).
+- **CLAUDE.md:** Communication section replaced by the founder's permanent rules (session 19).
+- **Tests:** 149 run, 147 passed + 2 expected failures (the A1 correction, not built), 0 failures, one full run
+  (`evidence/w1f_d/test_run_session19.txt`). Suite-regenerated evidence files were restored from git.
+- **Next task:** founder chooses candidates (or none) and approves A1's correction; then a bounded evaluation milestone
+  with the §11.4 harness additions. Do not begin W2.
+
+## Previous milestone: W1f-D adaptive creative interaction and narrow-scope authority (independent review received: Q1 fails)
 **Baseline** `16c0d42`. The independent medium-reasoning scores are recorded: Q1 fails, so medium is not adopted and
 reasoning stays low (`docs/W1F_C_ACCEPTANCE.md`). The criteria were fixed before code (`d947f03`). Results:
 `docs/W1F_D_ACCEPTANCE.md`.

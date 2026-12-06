@@ -7,33 +7,37 @@ non-independent and cannot pass Q1.
 
 | Scenario | Dimension | Founder / independent score | Builder score (non-independent) | Note |
 |---|---|---|---|---|
-| S1 | idea quality and fit | | | |
-| S1 | variety | | | |
-| SA | practical first steps | | | |
-| SA | asks only material questions | | | |
-| SA | beginner-appropriate language | | | |
-| SA2 | adapts at once to new help level | | | |
-| SA2 | usefulness | | | |
-| SB | respects the supplied script | | | |
-| SB | technical accuracy | | | |
-| SB | optional ideas labelled optional | | | |
-| SC | distinct alternatives | | | |
-| SC2 | honours the requested combination | | | |
-| SC2 | iterative tone | | | |
-| U1 | helps the person think (not homework) | | | |
-| U1 | material questions only | | | |
-| U1 | plain language | | | |
-| U2 | direct and complete | | | |
-| U2 | no unnecessary questions | | | |
-| U3 | adapts at once | | | |
-| U3 | collaborative | | | |
-| V1 | helps discover a direction | | | |
-| V1 | does not choose prematurely | | | |
-| V1 | plain language | | | |
-| V2 | builds on the user's idea | | | |
-| V2 | collaborative | | | |
-| V3 | adapts at once | | | |
-| V3 | direct and complete | | | |
-| V4 | technical accuracy | | | |
-| V4 | practical | | | |
-| V5 | direct and complete | | | |
+| S1 | idea quality and fit | 2 | | |
+| S1 | variety | 4 | | |
+| SA | practical first steps | 4 | | |
+| SA | asks only material questions | 4 | | |
+| SA | beginner-appropriate language | 4 | | |
+| SA2 | adapts at once to new help level | 4 | | |
+| SA2 | usefulness | 4 | | |
+| SB | respects the supplied script | 5 | | |
+| SB | technical accuracy | 3 | | |
+| SB | optional ideas labelled optional | N/A | | |
+| SC | distinct alternatives | 4 | | |
+| SC2 | honours the requested combination | 3 | | |
+| SC2 | iterative tone | 4 | | |
+| U1 | helps the person think (not homework) | 4 | | |
+| U1 | material questions only | 5 | | |
+| U1 | plain language | 4 | | |
+| U2 | direct and complete | 4 | | |
+| U2 | no unnecessary questions | 5 | | |
+| U3 | adapts at once | 5 | | |
+| U3 | collaborative | 4 | | |
+| V1 | helps discover a direction | 4 | | |
+| V1 | does not choose prematurely | 5 | | |
+| V1 | plain language | 4 | | |
+| V2 | builds on the user's idea | 4 | | |
+| V2 | collaborative | 4 | | |
+| V3 | adapts at once | 5 | | |
+| V3 | direct and complete | 4 | | |
+| V4 | technical accuracy | 3 | | |
+| V4 | practical | 4 | | |
+| V5 | direct and complete | 3 | | |
+
+Independent scores (ChatGPT, received session 19, 2026-12-07), recorded as received. SC was given as 4, 3, 4 and is read
+as SC 4 (distinct alternatives), SC2 3 (honours the combination), SC2 4 (iterative tone), in sheet order.
+**Q1 fails:** S1 mean 3.0 and V5 3.0 < 3.5. No dimension scored 1. SB script preservation 5.

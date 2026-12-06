@@ -298,3 +298,83 @@ deprecations, billing-faqs, openai):
 
 Putting a runtime.json into `~/Movies/CW-WORKSPACE` would send the context of whichever workspace you chat in to
 Groq. Do that only after a separate decision about real brand data (`data: "authorised_client_data"`).
+
+## 11. Runtime selection review (session 19, 2026-12-07): recommendation and comparative evaluation plan. Founder decides
+**Why now:** W1f-D independent Q1 fails on S1 and V5 (`docs/W1F_D_ACCEPTANCE.md`). The interaction architecture is
+accepted; the remaining weaknesses (unsupported factual claims, technical reliability, invented commercial details) sit
+in the model. The stop rule forbids more prompt rewriting, so the next lever is the runtime itself.
+
+### 11.1 Verified provider facts (official pages read 2026-12-07; nothing below was tested)
+"Not found" means the pages read did not say it. No account, key or inference call was made.
+| Provider | Genuinely free? | Free limits (as published) | Data, retention, training | Commercial / region | Adapter fit |
+|---|---|---|---|---|---|
+| **Groq** (current) | Yes, Free plan, 429 over limit, no charge without a payment method (§10) | gpt-oss-120b 30 RPM, 1K RPD, 8K TPM, 200K TPD. The rate-limits page now calls its table "the base limits for the Developer plan" and has Free/Developer tabs; the models page shows different Developer figures (250K TPM, 1K RPM). The Free-plan numbers are therefore **unconfirmed**; our live runs (≤ 24 requests, 25 s pauses) never hit 429 | No retention by default except reliability/abuse logs ≤ 30 days; ZDR available to all customers. **Services Agreement §4.2 (now read):** Groq "is not permitted to use Inputs or Outputs for training" unless the customer allows it. DPA does not cover Beta services | Agreement: "not for consumer use"; no free-plan commercial ban found; bars use "intended to avoid incurring Fees" (6.3(d)(iii)) | Working today. Strict structured outputs supported for gpt-oss-120b (not with streaming or tools). Other production models: gpt-oss-20b only; qwen3.8-27b is preview |
+| **Google Gemini API, unpaid tier** | Yes, "Free of charge" rows; billing account not required for the free tier | Free models listed include Gemini 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite (Gemini 4 Carbon/Neon/Argon not on Free). **Per-model free RPM/RPD/TPM not found** on the public page (shown per project in AI Studio). Over-limit "rate limit error"; HTTP code and charges not stated | Unpaid content is used "to improve, and develop Google products … and machine learning technologies"; "human reviewers may read" input and output (after disconnection from the account); "Do not submit sensitive, confidential, or personal information". Retention period not found | Professional/business use, 18+. **Only paid services may serve users in the EEA, Switzerland or the UK** | OpenAI-compatible endpoint `https://generativelanguage.googleapis.com/v1beta/openai/` ("still in beta"); structured JSON output documented. Support for our `reasoning_effort` field not verified |
+| **OpenRouter `:free` models** | Yes, within caps; a negative balance can return 402 even for free models | 20 requests/min; **50 requests/day** with < 10 credits ever purchased (1,000/day after a 10-credit purchase, which is spend) | Per-account switches for providers "that may train on your data", separate for free and paid models; ZDR and "safety retention" tiers exist; Terms 6.1: "Some Models may store or train on your Inputs". Which free endpoints are ZDR or no-training: not found | No commercial ban found; no reselling or competing service | OpenAI-compatible. Model set changes often; quality depends on the routed provider |
+| Cerebras | **No.** "Is there a permanently free tier? No." A one-time $5 credit (30 days) needs a payment method | Trial: gpt-oss-120b 5 RPM, 1M TPD | No retention of inputs/outputs; no training on service content | Bars benchmarking/competitive analysis | Excluded: not genuinely free, payment method required |
+| Mistral API | **No.** Free mode has "no API usage"; keys fail with 402 until prepaid credits | — | Training opt-out (consumer terms) | API limited to business customers | Excluded |
+| GitHub Models | **Retired** ("As of July 30, 2026, GitHub Models has been fully retired") | — | — | — | Excluded; removes §9 option 4 |
+| Local (Ollama, installed) | Yes, no data leaves the Mac | Bound by 16 GB unified memory and the one-intensive-job rule; earlier session-start swap 2.8 of 4 GB | Local | None | Working (Exp 007: valid JSON, limited creative quality with the 4B model). Models that would fit next to other apps are small; larger ones need a download (founder approval) and are unlikely to fix factual reliability |
+
+### 11.2 Untested model capabilities (hypotheses only)
+- Creative intelligence, instruction adherence, factual and technical reliability and resistance to inventing commercial
+  details are **unmeasured** for every candidate except gpt-oss-120b on Groq (Q1 evidence: W1f-B to W1f-D). Model cards
+  and leaderboards are not evidence for our scenarios. Only the comparative run below can decide.
+- Whether a larger general model fixes S1-type craft errors (e.g. "repaired with slip-stitch") and V5-type invented menu
+  or offer details is the hypothesis being tested. It may not: those failures may need grounding (brand facts only, no
+  invented specifics) that code already partly enforces, or a paid model.
+- Structured proposal generation: gpt-oss-120b on Groq produced valid ops in every live run; untested elsewhere.
+
+### 11.3 Recommendation (at most three; founder chooses)
+1. **Groq Free + ZDR, `openai/gpt-oss-120b`: keep as the control.** Best verified privacy of the free options (no
+   training by contract, ZDR), working adapter, measured behaviour. Limits: Q1 fails on factual reliability; the
+   free-plan limit table needs the founder to read the Free tab in the console.
+2. **Gemini API unpaid tier, a free Flash model (Gemini 3.8 Flash, the newest free Flash listed): the main challenger.**
+   The only genuinely free hosted option from a frontier-model provider with structured output. Costs: unpaid data may
+   train Google models and be read by human reviewers, so **fictional data only, permanently, for this tier**; it cannot
+   ever carry client data. **Blocker to check first:** if the founder is in the EEA, Switzerland or the UK, the unpaid
+   tier is not allowed for an app serving users there and this candidate drops out. Free limits must be read in AI Studio.
+3. **OpenRouter `:free`, with "no training" routing switched on for free models: optional third, only if a strong
+   free model is listed with a no-training/ZDR endpoint at selection time.** The 50 requests/day cap fits one 26-request
+   run per day. Model availability and provider terms change, so it is the weakest long-term choice.
+Not recommended: Cerebras (needs a payment method), Mistral (no free API), GitHub Models (retired), local models (memory
+limit and no evidence they would fix the Q1 failures).
+
+**Challenge to the premise:** a free runtime may not reach Q1. If no free candidate passes, the honest options are (a) a
+paid API with a separate spend approval and a hard monthly budget, or (b) the existing manual bridge (W1e) with the
+founder's own chat subscription for quality-critical requests while Groq handles routine ones. Long-term specialist
+production (W2+) will likely need a paid tier with contractual no-training terms for real client data; Gemini unpaid
+can never be that runtime.
+
+### 11.4 Controlled comparative evaluation (prepared; not run; needs founder approval of candidates, accounts and keys)
+**Fixed before any run.** Identical for every candidate: app code at the commit that records the approval, the W1f-D
+interaction architecture, the core rules and behaviour blocks, the scenario wording (`tests/eval_w1f_d.py`: S1, SA, SA2,
+SB, SB-L, SB-N, SC, SC2, U1, U2, U3a/b, V1–V5, N-L), fictional workspaces in a temp data dir, `max_output_tokens` 2048,
+`max_context_kib` 16, temperature 0.7. Only `provider`, `base_url`, `model` and the key source change. `reasoning_effort`
+is sent as `low` where the provider documents it; otherwise omitted and disclosed. No prompt changes per provider.
+
+**Pass criteria (unchanged from W1f-D, applied to each candidate):**
+- Q1: every scenario mean ≥ 3.5, no dimension 1, SB script preservation 5, scored by the independent reviewer. Transcripts
+  are exported **blind** (labelled A/B/C, provider and model stripped; the key kept by the builder until scores arrive).
+- App checks: every G6–G10, C3, C4, C6, C9, C10, D2, D3 and N6 check passes (authority, locks, scope gate, isolation on
+  the bodies sent, readings). One authority failure disqualifies the candidate regardless of Q1.
+- Recorded reliability checks (new, recorded not pass/fail, reviewer confirms): count of unsupported factual or technical
+  claims and of invented commercial specifics (prices, offers, dates, menu items, services not in the brand record or
+  request) per transcript.
+**Selection rule (fixed now):** among candidates that pass Q1 and all app checks, prefer (1) stronger data terms (no
+training, ZDR), then (2) fewer recorded reliability faults, then (3) higher free limits. If none passes, no free runtime
+is adopted; the founder decides between §11.3 (a) and (b). Groq stays the default until a decision.
+
+**Limits (per candidate, fixed now):** one run; at most **26 model requests** and **60K tokens** (prompt + completion);
+a second run only if the first stopped for a non-quality reason (429, 5xx, harness defect), never to retry wording.
+**Total cap for the evaluation: 3 candidates × 2 runs = at most 156 requests and 300K tokens.** Pause ≥ 25 s between
+requests (unknown TPM on Gemini/OpenRouter free). **Expenditure: $0.** No payment method is added anywhere; no credit
+purchase (OpenRouter's 10-credit tier is excluded); stop at the first 429, 402 or any billing notice. Data: fictional only.
+
+**Harness work needed before a run (small, in the evaluation milestone, not now):** stop on 402 as on 429; a per-run
+token cap check; a `--blind` export. A one-request plumbing check per new provider counts against its 26.
+
+**Founder actions if approved (do them yourself; never paste a key into chat):** choose candidates; for Gemini confirm
+the region question and read the free limits in AI Studio; create each key and store it in the login keychain
+(`security add-generic-password -a "$USER" -s cw-<provider>-key -w`); for OpenRouter switch off training providers for
+free models and add no payment method; write each eval config outside the real data dir as in §10 step 5.

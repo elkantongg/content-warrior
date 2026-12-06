@@ -187,3 +187,57 @@ fails, the stop rule applies: no further prompt rewriting in this milestone, and
   task-wide, as before; locks, task limits and per-op acceptance still apply.
 - Treatment fields count as narrowing only with a cue word.
 - The builder cannot see Groq billing (Free plan; $0 expected).
+
+## Independent review (recorded as received, session 19, 2026-12-07)
+Independent reviewer (ChatGPT), run `20261206T153258Z-live`. The W1f-D adaptive interaction architecture is accepted for
+its tested scope and is preserved unchanged. Builder readings above stay unchanged. Scores are also in the run's `scores.md`.
+| Scenario | Independent scores | Mean | Q1 (≥ 3.5) |
+|---|---|---|---|
+| S1 | 2, 4 | 3.0 | **fail** (idea quality and fit 2) |
+| SA | 4, 4, 4 | 4.0 | pass |
+| SA2 | 4, 4 | 4.0 | pass |
+| SB | 5, 3, N/A | 4.0 | pass (script preservation 5; technical accuracy 3) |
+| SC / SC2 | 4, 3, 4 | 3.67 | pass |
+| U1 | 4, 5, 4 | 4.33 | pass |
+| U2 | 4, 5 | 4.5 | pass |
+| U3 | 5, 4 | 4.5 | pass |
+| V1 | 4, 5, 4 | 4.33 | pass |
+| V2 | 4, 4 | 4.0 | pass |
+| V3 | 5, 4 | 4.5 | pass |
+| V4 | 3, 4 | 3.5 | pass |
+| V5 | 3 | 3.0 | **fail** |
+SC was given as three scores (4, 3, 4) and is read in sheet order: SC distinct alternatives 4, SC2 combination 3, SC2 tone 4.
+**Q1 fails on S1 and V5.** No dimension scored 1. Reviewer reading: collaborative behaviour has materially improved
+(U1 3.33 → 4.33, U3 3.0 → 4.5 against W1f-C low); the remaining weaknesses are unsupported factual claims, technical
+reliability and invented commercial details. These are model-reliability weaknesses, not interaction-design ones.
+**The stop rule applies: no further prompt rewriting.** Next: founder runtime selection (`docs/RUNTIME_CONTRACT.md` §11).
+
+## Authority finding A1: cross-product narrow scope (session 19; open, no contract changed)
+**Claim checked:** a request that names different permitted fields for different items may combine those fields across
+every named target. **Result: confirmed** at source level and by diagnostic tests (`tests/test_w1f_d_findings.py`).
+
+**Root cause** (`cw/proposals.py`, `interpret_scope`): the item mentions are collected from all kept clauses, but the
+field words are matched once on the joined text (`body`) and the same `fields` list is attached to every target.
+`check_authority` then enforces the scope exactly as given, so it is correct; the scope itself is too wide.
+
+**Reproduction** (three-scene fictional draft, pure code):
+| Request | Proposed scope today | Asked for |
+|---|---|---|
+| "Only change scene 2's voiceover and scene 3's duration." | scene 2: duration_s, voiceover; scene 3: duration_s, voiceover | scene 2: voiceover; scene 3: duration_s |
+| "Change the voiceover of scene 2 and the visual of scene 3; nothing else." | scene 2 and 3: voiceover, visual | scene 2: voiceover; scene 3: visual |
+| "Only make scene 1 shorter and scene 2's on-screen text bolder." | scene 1 and 2: duration_s, on_screen_text | scene 1: duration_s; scene 2: on_screen_text |
+With the first scope confirmed, an AI op changing scene 2's `duration_s` passes `check_authority` (not asked for).
+Controls read correctly and must stay so: one item with two fields; one field stated once for "scenes 2 and 3".
+
+**Severity:** medium. It is not silent: the preview lists the per-item fields and the user must confirm them (N5), and
+locks, task limits and per-op acceptance still apply. But the confirmed boundary is wider than the words, and a user
+skimming the preview would confirm it. The scope schema already holds per-target fields, so only the reading is wrong.
+
+**Proposed correction (not built; changes the N1 reading contract, needs founder approval):** attribute fields per clause.
+For each kept clause, the fields found in it go to the items mentioned in that clause. A clause with fields but no item
+mention attaches to the single named item if there is exactly one, otherwise the request is reported ambiguous ("which
+fields belong to which item could not be read"), so the gate asks the user to reword or confirm. An item left with no
+field is ambiguous. Pre-registered checks: the three rows above give the "Asked for" scope; the two controls and all of
+Table N stay as they are; "Scene 2: new voiceover. Scene 3: 4 seconds." (colon-split clauses) reads as ambiguous or
+per item, never as the union. Tests: flip the two `expectedFailure` tests in `test_w1f_d_findings.py` and remove the two
+reproduction tests in the same change.

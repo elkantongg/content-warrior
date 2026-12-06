@@ -85,6 +85,8 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   this machine. Decide on a capped Claude API key (or paid Gemini) and rerun exp 006 against the
   same criteria. A non-thinking local model (e.g. `gemma3:4b`, another ~3.4 GB download) is a
   cheaper but weaker check.
+- **Runtime selection review (session 19):** free-provider facts, recommendation (Groq control, Gemini unpaid
+  challenger, optional OpenRouter free) and the controlled comparison plan: `docs/RUNTIME_CONTRACT.md` §11. Untested.
 - **Grounding lesson (exp 005):** checking that numbers exist in the evidence is necessary but not
   sufficient. Claims must be checked against the *cited* records, and interpretation still needs
   review.
