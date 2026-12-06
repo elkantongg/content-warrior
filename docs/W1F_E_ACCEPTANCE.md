@@ -152,3 +152,18 @@ in its own state dir so tests can count model calls (not AI).
 **Limitations:** the dashboard is the only quota reading, and Google says limits are "not guaranteed", so a 429 is still
 possible (it pauses, and that step is lost as a failure, honestly recorded). A conversation can span a reset (same history,
 time passes). The probe in fixture mode goes to a server without a runtime (nothing sent); live, it goes to the unknown model.
+
+## Live comparison log (session 21, founder-authorised: control run and challenger day 1)
+- **Control** `20261206T183551Z-live-control` (Groq): complete, 24 requests, 50,096 budget tokens (42,587 reported + the
+  probe's projection), 88/89 checks (the failure is the recorded SA2 "?" model check), no 429.
+- **Challenger run 1** `20261206T184608Z-live-challenger`: **harness defect, not a quality result.** The harness HTTP client
+  timed out after 10 s (`tests/harness.py` default) while Gemini was still answering S1; the session ended with that request
+  in flight (user message stored, no reply). The runner then recorded `complete` because the exception path defaulted to it.
+  Counted: 1 attempt + 1 declared external (conservative assumption for the founder's key check), 7,509 tokens (projection).
+  The builder corrected the local ledger entry to `error` with this reason. Fixes (harness only, `cw/` unchanged): client
+  timeout 90 s for comparison runs (> the adapter's 60 s); an unhandled exception records `error`, never `complete`, and
+  counts an in-flight model request's projection; a new run inherits the same Pacific day's attempts of earlier runs of the
+  same candidate (quota is per project); rerun folders get a `-runN` suffix; the resume code check uses the committed trees
+  of `cw/` and `tests/` (plus an uncommitted-change marker) instead of HEAD, so doc commits do not block a resume. Test:
+  `test_harness_error_is_never_complete_and_quota_carries_to_the_rerun`; 173/173 before the fingerprint change.
+- **Challenger run 2** starts under the second-run rule (`--rerun-reason` harness defect); its day-1 allowance is 20 − 2 − 2 = 16.

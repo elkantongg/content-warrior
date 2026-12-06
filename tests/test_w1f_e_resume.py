@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -141,6 +142,28 @@ class ResumeTests(unittest.TestCase):
         self.assertEqual(e["status"], "complete")
         labels, key = cmp.blind_export(base)
         self.assertEqual(sorted(v["candidate"] for v in key["labels"].values()), ["challenger", "control"])
+
+    def test_harness_error_is_never_complete_and_quota_carries_to_the_rerun(self):
+        base, clock = self.tmp / "error", Clock()
+
+        def crash(e, args, log):  # one real (fixture) request, then a harness failure mid-scenario
+            X = e.ws({"name": "Crash probe (fictional)", "description": "FICTIONAL."})
+            e.say("S1", X, e.conv(X), "Hello.")
+            raise TimeoutError("timed out")
+        with mock.patch.object(cmp.d4, "scenarios", side_effect=crash), self.assertRaises(TimeoutError):
+            self.go(base, clock, rpd=10)
+        self.assertGreater(cmp.CompareEval.last.c.timeout, 60)  # client waits longer than the adapter
+        led = cmp.load_ledger(base)["runs"]
+        self.assertEqual((led[0]["status"], led[0]["requests"]), ("error", 1))
+        self.assertIn("TimeoutError", led[0]["stopped"])
+        with self.assertRaisesRegex(SystemExit, "no paused run"):
+            self.go(base, clock, resume=True)
+        with self.assertRaisesRegex(SystemExit, "rerun-reason"):
+            self.go(base, clock, rpd=10)
+        e = cmp.run_candidate("challenger", None, None, base, self.real, 0, 10, 2, 0, rerun_reason="harness defect (test)",
+                              fixture=True, clock=clock, head=lambda: "h1", probe=True)
+        self.assertEqual((e["status"], e["requests"]), ("paused", 7))  # 10 - 2 - 1 attempt of the earlier run today
+        self.assertEqual(e["external"], {"2026-12-07": 1})
 
 
 if __name__ == "__main__":

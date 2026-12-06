@@ -80,9 +80,10 @@ class Client:
         self.server = server
         self.cookie = None
         self.csrf = None
+        self.timeout = 10  # W1f-E: the comparison runner raises it above the adapter's 60 s model timeout
 
     def raw(self, method, path, body=None, headers=None, host=None):
-        conn = http.client.HTTPConnection("127.0.0.1", self.server.port, timeout=10)
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.port, timeout=self.timeout)
         h = {"Host": host or f"127.0.0.1:{self.server.port}"}
         if self.cookie:
             h["Cookie"] = f"cw_session={self.cookie}"

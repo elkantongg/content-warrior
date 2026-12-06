@@ -133,6 +133,7 @@ def admit_run(ledger, candidate, rerun_reason):
 # ---------------------------------------------------------------- quota-aware resumable runs (W1f-E Part 3)
 PT = ZoneInfo("America/Los_Angeles")  # official policy: "RPD quotas reset at midnight Pacific time"
 DEFAULT_RESERVE = 2
+CLIENT_TIMEOUT_S = 90  # W1f-E live finding: Gemini took > 10 s (the harness default); must exceed the adapter's 60 s timeout
 
 
 def pacific_day(now):
@@ -144,10 +145,16 @@ def utc_now():
 
 
 def git_head():
+    """Fingerprint of the code a run depends on: the committed trees of cw/ and tests/, plus a marker when either has
+    uncommitted changes. Documentation or evidence commits between sessions do not change it (R3)."""
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
     try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
+        trees = git("rev-parse", "HEAD:cw", "HEAD:tests").replace("\n", " ")
+        dirty = git("status", "--porcelain", "--", "cw", "tests")
     except (OSError, subprocess.SubprocessError):
         return ""
+    return trees + (" +uncommitted:" + hashlib.sha256(dirty.encode()).hexdigest()[:12] if dirty else "")
 
 
 def sha256_file(p):
@@ -222,6 +229,7 @@ class CompareEval(d4.Eval):
     def __init__(self, server, out, pause, state):
         self.st, self.before_live = state, None
         super().__init__(server, out, pause)
+        self.c.timeout = CLIENT_TIMEOUT_S
         self.max_requests = MAX_REQUESTS_PER_RUN
         self.tokens_used = 0
         CompareEval.last = self
@@ -305,6 +313,7 @@ def script(e, args, log, data, cfg, probe):
         srv = Server(data)
         srv.data_dir = data
         e.s, e.c = srv, Client(srv)
+        e.c.timeout = CLIENT_TIMEOUT_S
         e.c.login()
 
     if e.st.replaying or e.st.ck.get("probe_live"):
@@ -365,7 +374,7 @@ def run_candidate(candidate, runtime_json, control_json, base, real_dir, pause, 
         if not fixture and sha256_file(runtime_json) != ck["config_sha256"]:
             raise SystemExit("refusing: the runtime config file changed since the run started")
         if head() != ck["head"]:
-            raise SystemExit("refusing: the code (git HEAD) changed since the run started")
+            raise SystemExit("refusing: the code (git HEAD trees of cw/ and tests/) changed since the run started")
         cfg = json.loads((Path(st.dir) / "data" / "runtime.json").read_text()) if not fixture else {}
     else:
         if any(r.get("status") == "paused" for r in mine):
@@ -379,7 +388,8 @@ def run_candidate(candidate, runtime_json, control_json, base, real_dir, pause, 
             if cfg.get("data") != "fictional_only":
                 raise SystemExit('refusing: the evaluation runtime.json must say "data": "fictional_only"')
             same_config(cfg, json.loads(Path(control_json).expanduser().read_text()))
-        run = clock().strftime("%Y%m%dT%H%M%SZ") + ("-fixture-dry-run-" if fixture else "-live-") + candidate
+        run = clock().strftime("%Y%m%dT%H%M%SZ") + ("-fixture-dry-run-" if fixture else "-live-") + candidate + \
+            (f"-run{len(mine) + 1}" if mine else "")
         st = RunState(base / "raw" / run / "state", clock)
         st.dir.mkdir(parents=True)
         (st.dir / "data").mkdir()
@@ -394,6 +404,12 @@ def run_candidate(candidate, runtime_json, control_json, base, real_dir, pause, 
                  "rerun_reason": rerun_reason, "fixture": fixture}
         ledger["runs"].append(entry)
     run, data, log = entry["run"], st.dir / "data", st.dir / "payloads.jsonl"
+    if not resume:  # the provider's daily quota is per project, not per run: carry today's attempts of earlier runs
+        day = pacific_day(clock())
+        prior = sum((r.get("quota") or {}).get(day, 0) + (r.get("external") or {}).get(day, 0)
+                    for r in mine if r["run"] != run)
+        if prior:
+            st.ck["external"][day] = st.ck["external"].get(day, 0) + prior
     if external:
         day = pacific_day(clock())
         st.ck["external"][day] = st.ck["external"].get(day, 0) + int(external)
@@ -416,9 +432,10 @@ def run_candidate(candidate, runtime_json, control_json, base, real_dir, pause, 
     CompareEval.cfg, CompareEval.fixture = cfg or {"max_context_kib": 16, "max_output_tokens": 2048}, fixture
     e = CompareEval(server, base / "raw" / run, 0 if fixture else pause, st)
     real_date, d4.date, _FrozenDate.start = d4.date, _FrozenDate, st.ck["start_date"]  # R10
-    status, stopped = "complete", None
+    status, stopped = "error", "harness error (unhandled exception; see the session log)"  # never 'complete' unless the script returns
     try:
         script(e, argparse.Namespace(fixture_dry_run=fixture), log, data, cfg, probe)
+        status, stopped = "complete", None
     except Paused as x:
         status, stopped = "paused", None
         st.ck["paused_day"], st.ck["pause_reason"] = pacific_day(clock()), str(x)
@@ -426,9 +443,15 @@ def run_candidate(candidate, runtime_json, control_json, base, real_dir, pause, 
         status, stopped = "broken", f"journal divergence: {x}"
     except c3.StopRun as x:
         status, stopped = "stopped", (f"stopped at a 429: {x}" if isinstance(x, c3.RateLimited) else f"stopped: {x}")
+    except Exception as x:
+        stopped = f"harness error: {type(x).__name__}: {str(x)[:200]}"
+        raise
     finally:
         d4.date = real_date
         e.s.stop()
+        pend = st.ck.get("pending") or {}
+        if status == "error" and str((pend.get("args") or ["", ""])[1]).endswith("/messages"):
+            e.tokens_used += projection(CompareEval.cfg)  # a model request was in flight: count it conservatively
         if cfg:
             (data / "runtime.json").write_text(json.dumps(cfg))  # undo the probe's unknown model
         session.update({"ended": clock().isoformat(), "status": status, "journal_at_end": len(st.journal),
@@ -440,7 +463,7 @@ def run_candidate(candidate, runtime_json, control_json, base, real_dir, pause, 
         after = snapshot(real_dir)
         entry.update({"requests": e.requests, "tokens": e.tokens_used, "status": status, "stopped": stopped,
                       "checks_passed": summary["checks_passed"], "checks_total": summary["checks_total"],
-                      "quota": st.ck["quota"], "isolation": {**iso, "real_data_dir_unchanged": before == after}})
+                      "quota": st.ck["quota"], "external": st.ck["external"], "isolation": {**iso, "real_data_dir_unchanged": before == after}})
         if resume:
             ledger["runs"] = [entry if r["run"] == run else r for r in ledger["runs"]]
         ledger_path(base).parent.mkdir(parents=True, exist_ok=True)
