@@ -12,3 +12,4 @@ experiments/*/media/*.mp4
 # Exp 005: extracted frames, thumbnails, rendered reports and the throwaway Chrome profile are reproducible.
 experiments/*/out/**/*.jpg
 experiments/*/out/**/.chrome/
+evidence/w1e/a4/state.json

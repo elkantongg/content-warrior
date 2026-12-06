@@ -57,7 +57,7 @@ async function brands(force) {
 // ---------- Navigation (rendered from the server's capability list) ----------
 const ROUTE_OF = { partner: "#/partner", brands: "#/brands", projects: "#/projects",
   references: "#/references", consultation: "#/consult", deliverables: "#/plan" };
-const STATUS_TEXT = { available: "Available", partial: "Briefs only · AI unavailable", unavailable: "Not yet available" };
+const STATUS_TEXT = { available: "Available", partial: "Briefs + manual AI bridge", unavailable: "Not yet available" };
 function renderNav(activeKey) {
   const nav = document.getElementById("nav");
   nav.replaceChildren(...state.caps.map(c => h("a", {
@@ -120,10 +120,10 @@ async function partnerPage(m) {
   const params = new URLSearchParams(m[1] || "");
   const all = await brands(true);
   const head = pageHead("Primary workspace", "Creative partner",
-    "Set the brand and project, then write or refine the project brief. Every saved brief is kept as a version.");
+    "Set the brand and project, write the brief, then ask for creative work through the manual AI bridge. Every saved brief is kept as a version.");
   const notice = h("div", { class: "notice", role: "note", "data-testid": "ai-unavailable" },
-    h("p", {}, h("strong", { text: "Conversational AI is unavailable. " }),
-      "No authorised AI runtime is configured, so this partner cannot reply, suggest or generate anything yet. Everything on this page is what you entered."));
+    h("p", {}, h("strong", { text: "No AI model is connected to Content Warrior. " }),
+      "Integrated conversation is unavailable. Creative requests go through a manual bridge: you carry a context package to an AI chat you already use and paste its reply back. Replies are labelled as AI-generated and change nothing until you accept them."));
   if (!all.length) {
     return render(head, notice, h("section", { class: "block" }, h("h2", { text: "Start with a brand" }),
       h("p", { class: "muted", text: "A brief belongs to a project, and a project belongs to a brand." }),
@@ -151,15 +151,11 @@ async function partnerPage(m) {
     const briefs = (await api("GET", `/api/brands/${brandId}/projects/${projectId}/briefs`)).briefs;
     left = h("div", {}, briefForm(brandId, project, briefs), briefHistory(briefs));
   }
-  const composer = h("div", { class: "composer", "aria-disabled": "true" },
-    h("label", { class: "label", for: "partner-message", text: "Conversation" }),
-    h("textarea", { id: "partner-message", disabled: true, placeholder: "Unavailable: no AI runtime is configured. Nothing typed here would be answered." }),
-    h("div", { class: "actions" }, h("button", { type: "button", disabled: true, text: "Send" }),
-      h("span", { class: "small muted", text: "Disabled until an AI runtime is authorised and verified." })));
+  const composer = projectId ? await bridgePanel(brandId, projectId) : null;  // W1e: manual AI bridge
 
   const refs = projectId ? await referencesPanel(brandId, projectId) : null;
   const dir = projectId ? await directionPanel(brandId, projectId) : null;  // W1c: brief -> references -> consultation -> direction
-  render(head, notice, selectors, dir ? dir.strip : null, h("div", { class: "grid-2" }, h("div", {}, left, composer),
+  render(head, notice, selectors, dir ? dir.strip : null, h("div", { class: "grid-2" }, h("div", {}, composer, left),
     h("div", {}, dir ? dir.panel : null, dir ? planSummary(brandId, projectId, dir.planning) : null, refs, brandContext(brand, projects.find(p => p.id === projectId)))));
 }
 

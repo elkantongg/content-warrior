@@ -62,4 +62,30 @@ the app validates it and shows it for selective acceptance. It is labelled *manu
 | A14 | No simulated intelligence | No fixture reply is shown in the app; no generated text in app code; disabled controls stay disabled; status strings truthful | Any simulation |
 
 ## Results
-_(filled after the run)_
+Run on 2026-12-06 (session 11). Evidence: `evidence/w1e/` (`test_run.txt`, `test_attempts.md`, 7 screenshots,
+`a4/`). Criteria unchanged.
+
+| # | Result | Evidence |
+|---|--------|----------|
+| R1 | **Pass.** Brand, brief, annotation, direction and plan changes each make a pre-imported proposal unacceptable (409, section named) and a new import 409; plan content unchanged | `test_z_r1_stale_every_source` |
+| R2 | **Pass.** Wrong number, no citation and foreign citation are rejected; a creative 3.5 s target is accepted and labelled; measured-footage wording in an op raises a review warning | `test_r2_*`, `test_a05_*` |
+| R3 | **Pass.** 9 cards × 4.9 MiB: 6 embedded, 3 labelled "not embedded"; export ≤ 32 MiB × 1.4 + 1 MiB | `test_r3_export_embed_budget` |
+| R4 | **Pass.** A 150-scene plan body over 64 KiB saves; > 1 MiB → 413; other routes keep 64 KiB | `test_r4_large_plan_body` |
+| A1 | **Pass.** 82/82 in three consecutive full runs. Contract changes: `ai_runtime` is now the manual-bridge object (was `null`); the partner capability text and nav status name the manual bridge; the disabled `partner-message` box is replaced by the bridge panel; the sidebar reads "manual bridge only · no model connected"; `bridge.js` joins the innerHTML/eval scan | `test_run.txt` |
+| A2 | **Pass.** Package holds A/pA records only; B's name and story, other project and asset ids are absent; deselected sections are absent; another project's asset → 404 | `test_a02_a03_*` |
+| A3 | **Pass.** No CSRF token, workspace path, home path, rooted path, media filename, or brand/project/asset/job id | `test_a02_a03_*` |
+| A4 | **Partly met; founder-run exchange BLOCKED.** Bridge verified with a reply from the development assistant (Claude Opus 5.5, this build session) written from the exported package: imported via the UI, 16/16 ops valid, 3 claims (1 measurement number-checked, 2 creative), accepted into revision 3. Not counted as a full pass by the criterion | `evidence/w1e/a4/` |
+| A5 | **Pass.** 19 malformed replies stored `invalid` with errors, none acceptable; empty, missing or oversize input → 400; injection-like text is only stored as text; plan unchanged; no traceback | `test_a05_*`, `test_zz_*` |
+| A6 | **Pass.** A's request under B or another project → 404 with DB unchanged; proposal get/accept/reject cross-scope → 404; a reply naming another request id → invalid; stale → 409 | `test_a06_*`, R1 |
+| A7 | **Pass.** UI shows before/after per op, dependencies, claims with type and check; founder deselects an op, edits text and accepts a subset; a dependency-breaking subset → 400 | browser test, `test_a07_*` |
+| A8 | **Pass.** Acceptance makes revision n+1 with `proposal_accepted` naming the proposal and the ops not accepted | `test_a07_*`, browser |
+| A9 | **Pass.** Brand, briefs and directions identical after accept; accepting into a since-approved plan → 409 with the plan identical; no request can target an approved plan | `test_a07_*`, `test_a09_*` |
+| A10 | **Pass.** Second accept → 409 (UI button removed); content not duplicated | `test_a07_*`, browser |
+| A11 | **Pass.** `ai_proposal` / `ai_proposal_edited` with proposal id survive later saves, JSON and HTML export labels and a server restart; forged provenance (item and field) → 400; stripping is undone by the server | `test_a07_*`, browser |
+| A12 | **Pass.** `/api/session`, the partner panel and the sidebar state manual bridge, not integrated, no model connected, "No Content Warrior charge"; verified terms and costs in RUNTIME_CONTRACT §7 | `test_a12_*`, browser |
+| A13 | **Pass.** Headless Chrome: request → package → malformed reply rejected → test-fixture reply → review → deselect and edit → accept → plan labels | `test_w1e_browser` |
+| A14 | **Pass.** No reply is generated or shipped by the app (test replies live in tests, declared "test fixture (not a model)"); the forbidden-pattern scan covers `bridge.js`; page text has no "thinking", "generating" or "AI connected" | `test_a10_*`, browser |
+
+**Observed limits.** Validation does not check meaning: the A4 reply's summary says shots average about 2.5 s
+while its ops use 3 s shots, and nothing flagged it. The package's task select defaulted to "treatment"
+for a script request; the task is guidance only.

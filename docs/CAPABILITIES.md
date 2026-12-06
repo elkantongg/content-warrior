@@ -237,16 +237,39 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
     centisecond duration totals, a schedule date-order rule, founder storyboard image upload
     (PNG/JPEG ≤ 5 MiB, structure-checked, quota-counted), HTML (printable, no script, images
     embedded) and JSON export.
-  - Evidence links must fit their use (F1). Nothing is generated; item origin is `founder` only.
-  - Future runtime contract: `docs/RUNTIME_CONTRACT.md` (not implemented).
+  - Evidence links must fit their use (F1). In W1d, nothing was generated and item origin was `founder` only (see W1e).
+  - Runtime contract: `docs/RUNTIME_CONTRACT.md` (implemented as a manual bridge in W1e).
 - **Evidence (W1d):** `docs/W1D_ACCEPTANCE.md`; `evidence/w1d/` (test runs, failed attempts,
   13 screenshots, `resources.json`, an export sample). Fictional brands and synthetic media only.
 - **Limits (W1d):**
-  - The plan request body is capped at the existing 64 KiB, which bounds plan size in practice.
+  - The plan request body was capped at 64 KiB (raised to 1 MiB in W1e, R4).
   - No image delete; no PDF file (printing only).
   - Date controls are set by script in the click-through test.
-- **Not built:** conversation (AI blocked on C2), rendering/production of planned outputs, Resolve
-  integration for plans.
+- **W1e (session 11): manual AI bridge and proposal runtime, builder-validated, not independently reviewed.**
+  - The founder types a creative request on the creative partner page and picks the context sections
+    and references. The app builds a scoped context package: one brand and project, per-section hashes,
+    no paths, filenames, tokens or other scopes. The founder copies it to an AI chat and pastes the
+    reply back.
+  - Deterministic validation covers JSON and schema, ops against the draft, the full plan validator,
+    claim rules (measurement numbers must equal cited evidence; creative claims are labelled "not a
+    fact"), and stale checks on every source at import and accept. Every import is stored, including
+    invalid ones.
+  - Review shows each op before/after, its dependencies, claims with their check result, and per-op text
+    edits. Accepting selected ops creates a new draft revision (`proposal_accepted`). It is one-shot,
+    and only drafts are targets.
+  - Provenance (`ai_proposal` / `ai_proposal_edited` + proposal id) persists through edits, export (HTML
+    labels, JSON) and restart. A founder save cannot forge or strip it.
+  - Reliability: plan save and proposal import/accept accept 1 MiB bodies (other routes stay at 64 KiB).
+    HTML export embeds at most 32 MiB of images; later cards are labelled "not embedded". Schema v5
+    migration.
+  - **Not:** integrated or autonomous AI. No model runs in or is called by CW. The declared tool is not
+    verified. Number checks do not verify meaning; an observed A4 reply had a summary inconsistent
+    with its own ops (2.5 s vs 3 s shots), which no check caught.
+- **Evidence (W1e):** `docs/W1E_ACCEPTANCE.md`; `evidence/w1e/` (test runs, failed attempts,
+  7 screenshots, A4 round trip with package, reply, result and 4 screenshots). Fictional brands and
+  synthetic media only.
+- **Not built:** integrated conversation (no connected runtime; see RUNTIME_CONTRACT §7–8),
+  rendering/production of planned outputs, Resolve integration for plans.
   No asset delete, no brand delete or archive. Single founder and local only; brand isolation is
   not multi-user client permissions. Real-advert accuracy is untested.
 

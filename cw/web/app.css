@@ -222,6 +222,7 @@ details summary { cursor: pointer; }
 .prov-founder, .prov-brand { color: var(--ink); border-color: var(--ink); }
 .prov-measurement { color: #2F5B6B; border-color: #2F5B6B; background: #E6EEF0; }
 .prov-rule { color: #5B4A2F; border-color: #8C7A55; background: #F3EDE0; }
+.prov-ai { color: #5A3591; border-color: #8C6BC0; background: #F1ECF8; }
 .prov-builtin { color: var(--muted); border-color: var(--rule-strong); }
 .cs-status { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule);
   padding: 10px 0; margin-bottom: 20px; position: sticky; top: 0; background: var(--paper); z-index: 5; }
@@ -395,3 +396,15 @@ label.inline .label { margin: 0; }
 .pl-refs { padding-left: 18px; }
 .plan-sum { margin-bottom: 10px; }
 @media (max-width: 1180px) { .sc-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* W1e: manual AI bridge */
+.bridge .runtime { border: 1px solid var(--rule-strong); padding: 10px 14px; margin: 0 0 14px; font-size: 13px; }
+.bridge .runtime p { margin: 2px 0; }
+.bridge textarea.package { width: 100%; min-height: 160px; font: 11px/1.4 ui-monospace, Menlo, monospace; }
+.bridge .ctx { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; font-size: 13px; }
+.bridge ol.ops { padding-left: 0; list-style: none; }
+.bridge ol.ops > li { border: 1px solid var(--rule); padding: 10px 12px; margin: 0 0 10px; }
+.bridge .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12.5px; }
+.bridge .ba dl { margin: 0; } .bridge .ba dt { color: var(--muted); font-size: 11px; } .bridge .ba dd { margin: 0 0 4px; white-space: pre-wrap; }
+.bridge .claim { margin: 0 0 8px; font-size: 13px; }
+.bridge .edit textarea { width: 100%; }

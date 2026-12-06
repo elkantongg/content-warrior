@@ -1,0 +1,28 @@
+{
+ "request_id": "rq_a98d095e7d9dbf72",
+ "proposal_id": "pp_e212a92af9a23afc",
+ "status": "proposed",
+ "errors": [],
+ "warnings": [],
+ "ops": 16,
+ "claims": [
+  {
+   "type": "measurement",
+   "check": "Cited evidence exists and every number equals a cited value. Meaning is not verified: review it."
+  },
+  {
+   "type": "creative",
+   "check": "Creative suggestion: not a fact, not checked against measurements."
+  },
+  {
+   "type": "creative",
+   "check": "Creative suggestion: not a fact, not checked against measurements."
+  }
+ ],
+ "accepted_text": "Accepted op1, op2, op3, op4, op5, op6, op7, op8, op9, op10, op11, op12, op13, op14, op15, op16 into plan revision 3.",
+ "plan_revision": 3,
+ "origins": [
+  "ai_proposal"
+ ],
+ "note": "Round trip with FICTIONAL data. Reply written by Claude Opus 5.5 (the development assistant of the W1e build session) from package.txt, standing in for the founder's AI chat. Not a founder-run exchange; A4 full pass stays BLOCKED until the founder runs one."
+}

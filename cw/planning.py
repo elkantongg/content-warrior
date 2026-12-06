@@ -12,8 +12,10 @@ Source-of-truth contract (docs/W1D_ACCEPTANCE.md, docs/WORKSPACE_PROPOSAL.md §W
   linked by stable item ids (shots and cards name a scene; tasks name shots and other tasks).
 - Plans are draft -> approved -> superseded (or discarded); approved content is locked by a trigger;
   every change appends an immutable history row; drafts use optimistic concurrency (`revision`).
-- Every item's `origin` is 'founder'. Nothing here is generated. A future AI runtime may only add
-  separate proposals (docs/RUNTIME_CONTRACT.md), never write into a plan.
+- Every item's `origin` is 'founder', unless it came from an AI proposal the founder accepted (W1e):
+  then `origin` is 'ai_proposal' (as accepted) or 'ai_proposal_edited' (founder changed it since) and
+  `provenance` names the proposal and op. Only the acceptance path (cw/proposals.py) may introduce a
+  provenance; a founder save keeps it (the server re-attaches it) and can neither forge nor strip it.
 - "Editable video project" and "Final video export" are planned outputs only: production is not built.
 """
 import json
@@ -57,10 +59,32 @@ MOVEMENTS = ("Static (tripod)", "Handheld", "Pan", "Tilt", "Push in", "Pull out"
              "Crane / jib")
 ITEM_RE = re.compile(r"^(sc|sb|sh|tk)_[0-9a-z]{4,16}$")
 MAX_ITEMS = 200
-ORIGINS = ("founder",)  # a future runtime writes proposals elsewhere; it never sets an origin here
+ORIGINS = ("founder", "ai_proposal", "ai_proposal_edited")  # ai_* only via an accepted proposal (W1e)
+AI_ORIGINS = ORIGINS[1:]
+PROPOSAL_RE = re.compile(r"^pp_[0-9a-f]{16}$")
+OP_RE = re.compile(r"^op[0-9a-z_]{1,16}$")
+SECTIONS = {"scenes": ("script", "scenes"), "cards": ("storyboard", "cards"), "shots": ("shot_list", "shots"),
+            "tasks": ("schedule", "tasks")}
 
 
 # ---------------------------------------------------------------- validation
+def _prov(name, obj):
+    """Optional AI provenance: present iff origin is ai_*. Returns the cleaned extra keys."""
+    origin, pv = obj.get("origin", "founder"), obj.get("provenance")
+    origin = _enum(f"{name}.origin", origin, ORIGINS)
+    if pv is None:
+        if origin != "founder":
+            raise v.ValidationError(f"{name}: an AI origin needs its provenance")
+        return {}
+    if origin == "founder":
+        raise v.ValidationError(f"{name}: provenance applies only to AI-proposed content")
+    _keys(f"{name}.provenance", pv, ("proposal_id", "op"), ("proposal_id", "op"))
+    if not isinstance(pv["proposal_id"], str) or not PROPOSAL_RE.match(pv["proposal_id"]) \
+            or not isinstance(pv["op"], str) or not OP_RE.match(pv["op"]):
+        raise v.ValidationError(f"{name}.provenance is invalid")
+    return {"origin": origin, "provenance": {"proposal_id": pv["proposal_id"], "op": pv["op"]}}
+
+
 def _dur(name, x):
     if x is None:
         return None
@@ -153,11 +177,13 @@ def content(x):
     fields = {}
     for f in TREATMENT_FIELDS:
         n = f"treatment.fields.{f}"
-        _keys(n, t["fields"][f], ("text", "source"), ("text", "source"))
+        _keys(n, t["fields"][f], ("text", "source", "origin", "provenance"), ("text", "source"))
         fields[f] = {"text": v._str(f"{n}.text", t["fields"][f]["text"], 4000),
-                     "source": _source(f"{n}.source", t["fields"][f]["source"], f)}
+                     "source": _source(f"{n}.source", t["fields"][f]["source"], f), **_prov(n, t["fields"][f])}
         if fields[f]["source"] and not fields[f]["text"]:
             raise v.ValidationError(f"{n}: copied text cannot be empty")
+        if fields[f]["source"] and "provenance" in fields[f]:
+            raise v.ValidationError(f"{n}: copied text is not AI-proposed")
     refs = _items("treatment.references", t["references"])
     if len(refs) > 30:
         raise v.ValidationError("treatment.references allows at most 30 links")
@@ -175,14 +201,14 @@ def content(x):
     scenes = []
     for i, sc in enumerate(_items("script.scenes", s["scenes"])):
         n = f"script.scenes[{i}]"
-        _keys(n, sc, ("id", "title", "voiceover", "on_screen_text", "visual", "duration_s", "origin"),
+        _keys(n, sc, ("id", "title", "voiceover", "on_screen_text", "visual", "duration_s", "origin", "provenance"),
               ("id", "title", "voiceover", "on_screen_text", "visual", "duration_s", "origin"))
         scenes.append({"id": uniq(n, _item_id(f"{n}.id", sc["id"], "sc")), "title": v._str(f"{n}.title", sc["title"], 120),
                        "voiceover": v._str(f"{n}.voiceover", sc["voiceover"], 2000),
                        "on_screen_text": v._str(f"{n}.on_screen_text", sc["on_screen_text"], 500),
                        "visual": v._str(f"{n}.visual", sc["visual"], 2000),
                        "duration_s": _dur(f"{n}.duration_s", sc["duration_s"]),
-                       "origin": _enum(f"{n}.origin", sc["origin"], ORIGINS)})
+                       "origin": _enum(f"{n}.origin", sc["origin"], ORIGINS), **_prov(n, sc)})
     scene_ids = {sc["id"] for sc in scenes}
     def scene_ref(n, r):
         if r is None:
@@ -196,10 +222,10 @@ def content(x):
     cards = []
     for i, cd in enumerate(_items("storyboard.cards", b["cards"])):
         n = f"storyboard.cards[{i}]"
-        _keys(n, cd, ("id", "scene_id", "caption", "image", "origin"), ("id", "scene_id", "caption", "image", "origin"))
+        _keys(n, cd, ("id", "scene_id", "caption", "image", "origin", "provenance"), ("id", "scene_id", "caption", "image", "origin"))
         cards.append({"id": uniq(n, _item_id(f"{n}.id", cd["id"], "sb")), "scene_id": scene_ref(f"{n}.scene_id", cd["scene_id"]),
                       "caption": v._str(f"{n}.caption", cd["caption"], 500), "image": _image(f"{n}.image", cd["image"]),
-                      "origin": _enum(f"{n}.origin", cd["origin"], ORIGINS)})
+                      "origin": _enum(f"{n}.origin", cd["origin"], ORIGINS), **_prov(n, cd)})
 
     sl = x["shot_list"]
     _keys("shot_list", sl, ("shots",), ("shots",))
@@ -207,12 +233,12 @@ def content(x):
     for i, sh in enumerate(_items("shot_list.shots", sl["shots"])):
         n = f"shot_list.shots[{i}]"
         keys = ("id", "scene_id", "framing", "movement", "subject", "duration_s", "assets", "notes", "origin")
-        _keys(n, sh, keys, keys)
+        _keys(n, sh, keys + ("provenance",), keys)
         shots.append({"id": uniq(n, _item_id(f"{n}.id", sh["id"], "sh")), "scene_id": scene_ref(f"{n}.scene_id", sh["scene_id"]),
                       "framing": v._str(f"{n}.framing", sh["framing"], 80), "movement": v._str(f"{n}.movement", sh["movement"], 80),
                       "subject": v._str(f"{n}.subject", sh["subject"], 300), "duration_s": _dur(f"{n}.duration_s", sh["duration_s"]),
                       "assets": v._str(f"{n}.assets", sh["assets"], 500), "notes": v._str(f"{n}.notes", sh["notes"], 1000),
-                      "origin": _enum(f"{n}.origin", sh["origin"], ORIGINS)})
+                      "origin": _enum(f"{n}.origin", sh["origin"], ORIGINS), **_prov(n, sh)})
     shot_ids = {sh["id"] for sh in shots}
 
     sd = x["schedule"]
@@ -220,7 +246,7 @@ def content(x):
     raw_tasks = _items("schedule.tasks", sd["tasks"])
     task_ids = set()
     for i, tk in enumerate(raw_tasks):
-        _keys(f"schedule.tasks[{i}]", tk, ("id", "title", "date", "depends_on", "footage", "done", "origin"),
+        _keys(f"schedule.tasks[{i}]", tk, ("id", "title", "date", "depends_on", "footage", "done", "origin", "provenance"),
               ("id", "title", "date", "depends_on", "footage", "done", "origin"))
         task_ids.add(_item_id(f"schedule.tasks[{i}].id", tk["id"], "tk"))
     tasks = []
@@ -237,7 +263,7 @@ def content(x):
             raise v.ValidationError(f"{n}.done must be true or false")
         tasks.append({"id": uniq(n, tk["id"]), "title": v._str(f"{n}.title", tk["title"], 160), "date": _date(f"{n}.date", tk["date"]),
                       "depends_on": list(dep), "footage": list(foot), "done": tk["done"],
-                      "origin": _enum(f"{n}.origin", tk["origin"], ORIGINS)})
+                      "origin": _enum(f"{n}.origin", tk["origin"], ORIGINS), **_prov(n, tk)})
     _no_cycles(tasks)
     return {"treatment": treatment, "script": {"scenes": scenes}, "storyboard": {"cards": cards},
             "shot_list": {"shots": shots}, "schedule": {"tasks": tasks}}
@@ -352,6 +378,45 @@ def source_values(brand, brief, direction):
             put("direction.atmosphere", " ".join(x for x in (("Atmosphere: " + ", ".join(a["words"]) + ".") if a["words"] else "",
                                                                a["note"]) if x), n, did)
     return out
+
+
+def _bare(x):
+    return {k: x[k] for k in x if k not in ("origin", "provenance")}
+
+
+def provenance_rules(prev, ct, granted):
+    """W1e A11. Normalises `ct` in place against the previous revision `prev`:
+    - an item or treatment field that had AI provenance keeps it (re-attached if the client dropped
+      it); it becomes 'ai_proposal_edited' once its content differs from the accepted version;
+    - a provenance not in the previous revision is refused (forgery), except the ids in `granted`
+      ({(section, id)}), which only the proposal acceptance path passes;
+    - a treatment field replaced by a labelled source copy or cleared is no longer AI text."""
+    for f in TREATMENT_FIELDS:
+        new, old = ct["treatment"]["fields"][f], prev["treatment"]["fields"].get(f) or {}
+        if ("treatment", f) in granted:
+            continue
+        if "provenance" in new and new.get("provenance") != old.get("provenance"):
+            raise v.ValidationError(f"treatment.fields.{f}: AI provenance can only come from an accepted proposal")
+        if "provenance" in old:
+            if new["source"] or not new["text"]:
+                new.pop("origin", None), new.pop("provenance", None)
+            else:
+                same = new["text"] == old["text"] and old["origin"] == "ai_proposal"
+                new.update(origin="ai_proposal" if same else "ai_proposal_edited", provenance=dict(old["provenance"]))
+    for sec, (top, key) in SECTIONS.items():
+        before = {i["id"]: i for i in prev[top][key]}
+        for item in ct[top][key]:
+            if (sec, item["id"]) in granted:
+                continue
+            old = before.get(item["id"])
+            if old is None or "provenance" not in old:
+                if "provenance" in item or item["origin"] != "founder":
+                    raise v.ValidationError(f"{key} item {item['id']}: AI provenance can only come from an accepted proposal")
+                continue
+            if "provenance" in item and item["provenance"] != old["provenance"]:
+                raise v.ValidationError(f"{key} item {item['id']}: AI provenance cannot be changed")
+            same = _bare(item) == _bare(old) and old["origin"] == "ai_proposal"
+            item.update(origin="ai_proposal" if same else "ai_proposal_edited", provenance=dict(old["provenance"]))
 
 
 # ---------------------------------------------------------------- persistence
@@ -499,7 +564,8 @@ class Planning:
             raise Conflict(f"the plan changed since revision {revision} (now {d['revision']}); reload before saving")
         return d
 
-    def _check(self, c, b, p, prev, ct):
+    def _check(self, c, b, p, prev, ct, granted=None):
+        provenance_rules(prev, ct, granted or set())
         brand, brief, direction = self._current(c, b, p)
         vals = source_values(brand, brief, direction)
         for f in TREATMENT_FIELDS:
@@ -617,7 +683,9 @@ class Planning:
                                                                         "reference_file": r["original_filename"],
                                                                         "frame_image": json.loads(r["value"]).get("jpg") if r["type"] == "frame_image" else None}
         return {"format": "content-warrior.production-plan", "format_version": 1, "exported_at": now(),
-                "labels": {"origin": "Founder-entered or copied from founder records (labelled). Nothing is AI-generated.",
+                "labels": {"origin": "Founder-entered or copied from founder records (labelled), unless an item is labelled as an "
+                                     "accepted AI proposal (origin ai_proposal; ai_proposal_edited when the founder changed it since). "
+                                     "AI proposals are suggestions the founder accepted, not verified facts.",
                            "planned_outputs": PLANNED_TEXT},
                 "brand": {"id": brand["id"], "name": brand["name"]}, "project": {"id": project["id"], "name": project["name"]},
                 "catalogue": [{"key": k, "label": lbl, "kind": kind} for k, lbl, kind in DELIVERABLES],

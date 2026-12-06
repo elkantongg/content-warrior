@@ -32,6 +32,13 @@ function sourceText(s) {
   const [kind, field] = s.key.split(".");
   return `Copied from ${kind === "direction" ? `direction ${s.version}` : `${kind} version ${s.version}`} · ${field.replace(/_/g, " ")}`;
 }
+// W1e: label for content that came from an accepted AI proposal (the server keeps origin and provenance).
+function aiBadge(x) {
+  if (!x || !x.provenance) return null;
+  const edited = x.origin === "ai_proposal_edited";
+  return h("span", { class: "prov prov-ai", "data-origin": x.origin, title: `Proposal ${x.provenance.proposal_id} · ${x.provenance.op}`,
+    text: edited ? "AI proposal · edited by you" : "Accepted AI proposal" });
+}
 function moveItem(arr, from, to) { if (to < 0 || to >= arr.length || from === to) return false; arr.splice(to, 0, arr.splice(from, 1)[0]); return true; }
 
 // Pointer-based drag reordering (works with mouse, pen and touch). The accessible alternative is the Move up /
@@ -298,6 +305,8 @@ class PlanEditor {
 
   // ----- treatment
   treatmentPanel() {
+    // editing AI text keeps its provenance (the server marks it edited); editing other text makes it founder text
+    const fld0 = (old, val) => old.provenance && val ? { text: val, source: null, origin: "ai_proposal_edited", provenance: old.provenance } : { text: val, source: null };
     const T = this.ct.treatment, cur = this.data.current_sources, vals = this.data.source_values, ed = this.editable;
     const stale = s => {
       const [kind] = s.key.split(".");
@@ -309,12 +318,13 @@ class PlanEditor {
       const fld = T.fields[f];
       if (fld.source) { const st = stale(fld.source); return h("span", { class: "tf-src" }, h("span", { class: "prov prov-brand", "data-src": fld.source.key, text: sourceText(fld.source) }),
         st ? h("span", { class: "prov prov-rule", "data-stale": f, text: `Source changed: ${st}` }) : null); }
+      if (fld.provenance) return aiBadge(fld);
       return fld.text ? prov("founder") : h("span", { class: "empty-tag", "data-unfilled": f, text: "Not filled in" });
     };
     const rows = this.opts.treatment_fields.map(f => {
       const chipBox = h("span", {}, chip(f));
       const ta = this.field("textarea", { id: `tf-${f}`, rows: 3, maxlength: 4000, placeholder: "Not filled in" }, T.fields[f].text, val => {
-        T.fields[f] = { text: val, source: null }; chipBox.replaceChildren(chip(f)); });
+        T.fields[f] = fld0(T.fields[f], val); chipBox.replaceChildren(chip(f)); });
       const copies = (this.opts.field_sources[f] || []).filter(k => vals[k]).map(k => h("button", { type: "button", class: "link", "data-copy": `${f}:${k}`, disabled: !ed,
         title: vals[k].text, text: `Copy from ${k.split(".")[0] === "direction" ? "approved direction" : k.split(".")[0]} · ${k.split(".")[1].replace(/_/g, " ")}`,
         onclick: () => { T.fields[f] = clone(vals[k]); this.markDirty(); this.renderPanel(); } }));
@@ -327,7 +337,7 @@ class PlanEditor {
       return h("li", { "data-treatment-ref": l.ref }, evLink(this.b, this.p, l), " ", h("span", { class: "small muted", text: ev ? `${ev.type} · ${R.file} · ${ev.t_start.toFixed(2)}–${ev.t_end.toFixed(2)} s` : "evidence" }), " ",
         prov("measurement"), ed ? h("button", { type: "button", class: "link", text: "Remove", onclick: () => { T.references.splice(i, 1); this.markDirty(); this.renderPanel(); } }) : null);
     })) : h("p", { class: "empty", text: "No reference evidence linked. Link shots, frames or pacing in the Reference evidence tab." });
-    return h("div", {}, h("p", { class: "hint", text: "Copied text is labelled with its source and version; editing it makes it your text. Nothing here is generated." }),
+    return h("div", {}, h("p", { class: "hint", text: "Copied text is labelled with its source and version; editing it makes it your text. Text from an accepted AI proposal is labelled as such, also after you edit it." }),
       rows, h("h3", { text: "Reference evidence" }), refs);
   }
 
@@ -337,7 +347,7 @@ class PlanEditor {
     S.forEach((sc, i) => {
       const lbl = `scene ${i + 1}`, hd = this.handle(lbl);
       const li = h("li", { class: "pl-item scene", "data-item": sc.id },
-        h("div", { class: "item-head" }, hd, h("strong", { class: "item-n", text: `Scene ${i + 1}` }),
+        h("div", { class: "item-head" }, hd, h("strong", { class: "item-n", text: `Scene ${i + 1}` }), aiBadge(sc),
           this.field("input", { type: "text", class: "sc-title", maxlength: 120, placeholder: "Scene title", "aria-label": `Title of ${lbl}` }, sc.title, val => { sc.title = val; }),
           h("label", { class: "inline" }, h("span", { class: "label", text: "Duration (s)" }), this.durInput(sc, { class: "sc-dur", "aria-label": `Duration of ${lbl} in seconds` })),
           this.itemControls(S, i, lbl, () => this.renderPanel())),
@@ -388,7 +398,7 @@ class PlanEditor {
         frames.map(({ R, f }) => opt(`ref:${R.asset_id}:${R.job}:${f.ref}`, `Reference frame ${f.ref} · ${R.file} · ${f.t_start.toFixed(2)} s`)),
         this.data.images.map(x => opt(`up:${x.id}`, `Uploaded · ${x.original_filename}`)));
       const li = h("li", { class: "pl-card", "data-item": cd.id },
-        h("div", { class: "item-head" }, hd, h("strong", { class: "item-n", text: `Card ${i + 1}` }), this.itemControls(C, i, lbl, () => this.renderPanel())),
+        h("div", { class: "item-head" }, hd, h("strong", { class: "item-n", text: `Card ${i + 1}` }), aiBadge(cd), this.itemControls(C, i, lbl, () => this.renderPanel())),
         h("div", { class: "sb-pic" }, pic), h("p", { class: "small" }, cap),
         h("label", {}, h("span", { class: "label", text: "Scene" }), h("select", { class: "sb-scene", disabled: !ed, onchange: e => { cd.scene_id = e.target.value || null; this.markDirty(); } },
           h("option", { value: "", text: "No scene" }), scenes.map((s, k) => h("option", { value: s.id, selected: s.id === cd.scene_id, text: `Scene ${k + 1}${s.title ? " · " + s.title : ""}` })))),
@@ -434,7 +444,7 @@ class PlanEditor {
     S.forEach((sh, i) => {
       const lbl = `shot ${i + 1}`, hd = this.handle(lbl);
       const tr = h("tr", { "data-item": sh.id },
-        h("td", {}, hd), h("td", { class: "item-n", text: String(i + 1) }),
+        h("td", {}, hd), h("td", { class: "item-n" }, String(i + 1), aiBadge(sh)),
         h("td", {}, h("select", { class: "sh-scene", disabled: !ed, "aria-label": `Scene of ${lbl}`, onchange: e => { sh.scene_id = e.target.value || null; this.markDirty(); this.refreshTotals(); } },
           h("option", { value: "", text: "—" }), scenes.map((s, k) => h("option", { value: s.id, selected: s.id === sh.scene_id, text: `Scene ${k + 1}` })))),
         h("td", {}, this.field("input", { type: "text", class: "sh-framing", list: "dl-framing", maxlength: 80, "aria-label": `Framing of ${lbl}` }, sh.framing, val => { sh.framing = val; })),
@@ -476,7 +486,7 @@ class PlanEditor {
       const done = h("input", { type: "checkbox", class: "tk-done", disabled: !ed, "aria-label": `${lbl} done`, onchange: e => { tk.done = e.target.checked; this.markDirty(); } });
       done.checked = tk.done;
       list.append(h("li", { class: "pl-item task", "data-item": tk.id },
-        h("div", { class: "item-head" }, h("strong", { class: "item-n", text: `Task ${i + 1}` }),
+        h("div", { class: "item-head" }, h("strong", { class: "item-n", text: `Task ${i + 1}` }), aiBadge(tk),
           this.field("input", { type: "text", class: "tk-title", maxlength: 160, placeholder: "Task", "aria-label": `Title of ${lbl}` }, tk.title, val => { tk.title = val; }),
           h("label", { class: "inline" }, h("span", { class: "label", text: "Date" }), this.field("input", { type: "date", class: "tk-date", "aria-label": `Date of ${lbl}` }, tk.date, val => { tk.date = val || null; })),
           h("label", { class: "inline" }, done, " Done"), this.itemControls(T, i, lbl, () => this.renderPanel())),

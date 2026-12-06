@@ -1,0 +1,270 @@
+=== full run 1 (2026-12-06T05:23:15Z) ===
+test_a01_documented_command_starts_serves_and_stops (test_w1a.A1Startup.test_a01_documented_command_starts_serves_and_stops) ... ok
+test_a01_refuses_busy_port_without_killing (test_w1a.A1Startup.test_a01_refuses_busy_port_without_killing) ... ok
+test_a01_refuses_non_loopback_host (test_w1a.A1Startup.test_a01_refuses_non_loopback_host) ... ok
+test_a02_two_brands (test_w1a.Workflow.test_a02_two_brands) ... ok
+test_a03_edit_and_retrieve_all_fields (test_w1a.Workflow.test_a03_edit_and_retrieve_all_fields) ... ok
+test_a03b_approved_decisions_are_locked (test_w1a.Workflow.test_a03b_approved_decisions_are_locked) ... ok
+test_a04_projects_per_brand (test_w1a.Workflow.test_a04_projects_per_brand) ... ok
+test_a05_briefs_persist_with_versions (test_w1a.Workflow.test_a05_briefs_persist_with_versions) ... ok
+test_a06_survives_restart (test_w1a.Workflow.test_a06_survives_restart) ... ok
+test_a07_cross_brand_access_rejected (test_w1a.Workflow.test_a07_cross_brand_access_rejected) ... ok
+test_a08_malformed_and_malicious_inputs (test_w1a.Workflow.test_a08_malformed_and_malicious_inputs) ... ok
+test_a09_navigation_matches_capabilities (test_w1a.Workflow.test_a09_navigation_matches_capabilities) ... ok
+test_a10_no_fake_ai_or_simulated_activity (test_w1a.Workflow.test_a10_no_fake_ai_or_simulated_activity) ... ok
+test_a12_browser_renders_real_data_safely (test_w1a.Workflow.test_a12_browser_renders_real_data_safely) ... ok
+test_z_no_server_errors_logged (test_w1a.Workflow.test_z_no_server_errors_logged)
+No request in the whole run produced a server-side exception (5xx). ... ok
+test_b12_worker_does_not_outlive_a_killed_app (test_w1b.HardKill.test_b12_worker_does_not_outlive_a_killed_app) ... ok
+test_b09_size_limit_refused_before_body_and_duration_limit (test_w1b.Limits.test_b09_size_limit_refused_before_body_and_duration_limit) ... ok
+test_b01_b05_upload_analyse_and_store_unchanged (test_w1b.W1b.test_b01_b05_upload_analyse_and_store_unchanged) ... ok
+test_b02_db_refuses_asset_in_other_brands_project (test_w1b.W1b.test_b02_db_refuses_asset_in_other_brands_project) ... ok
+test_b09_invalid_uploads_rejected_and_nothing_kept (test_w1b.W1b.test_b09_invalid_uploads_rejected_and_nothing_kept) ... ok
+test_b10_cross_brand_media_access_rejected (test_w1b.W1b.test_b10_cross_brand_media_access_rejected) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x101e07010>
+test_b11_interrupted_upload_has_honest_state (test_w1b.W1b.test_b11_interrupted_upload_has_honest_state) ... ok
+test_b12_b13_cancel_and_responsiveness (test_w1b.W1b.test_b12_b13_cancel_and_responsiveness) ... ok
+test_b19_range_and_storage_safety (test_w1b.W1b.test_b19_range_and_storage_safety) ... ok
+test_c01_project_update_needs_current_version (test_w1b.W1b.test_c01_project_update_needs_current_version) ... ok
+test_c03_duplicate_brief_submissions_create_one_version (test_w1b.W1b.test_c03_duplicate_brief_submissions_create_one_version) ... ok
+test_c04_new_link_without_restart (test_w1b.W1b.test_c04_new_link_without_restart) ... ok
+test_c05_bounded_request_threads (test_w1b.W1b.test_c05_bounded_request_threads) ... ok
+test_y_interrupted_job_and_restart (test_w1b.W1b.test_y_interrupted_job_and_restart)
+B11 + B8: stop the app mid-job; after restart the job is failed (interrupted), a queued job ... ok
+test_z_no_server_errors_logged (test_w1b.W1b.test_z_no_server_errors_logged) ... ok
+test_b04_counter_frame_count_and_timestamps (test_w1b_analysis.AnalysisGroundTruth.test_b04_counter_frame_count_and_timestamps) ... ok
+test_b04_gradual_transitions_detected_t2 (test_w1b_analysis.AnalysisGroundTruth.test_b04_gradual_transitions_detected_t2) ... ok
+test_b04_hard_cuts_18_of_18_no_false (test_w1b_analysis.AnalysisGroundTruth.test_b04_hard_cuts_18_of_18_no_false)
+Exp 005 R3 set: t1 (11) + t2 (5) + t3 (2) hard cuts, ±1 frame, no false hard cuts. ... ok
+test_b04_metadata (test_w1b_analysis.AnalysisGroundTruth.test_b04_metadata) ... ok
+test_b04_parity_with_experiment_code (test_w1b_analysis.AnalysisGroundTruth.test_b04_parity_with_experiment_code)
+test_b04_progress_reports_every_stage_in_order (test_w1b_analysis.AnalysisGroundTruth.test_b04_progress_reports_every_stage_in_order) ... ok
+test_b04_rotation_metadata (test_w1b_analysis.AnalysisGroundTruth.test_b04_rotation_metadata) ... ok
+test_b04_t3_shots_match_ground_truth (test_w1b_analysis.AnalysisGroundTruth.test_b04_t3_shots_match_ground_truth) ... ok
+test_b05_representative_frames_are_exact_source_frames (test_w1b_analysis.AnalysisGroundTruth.test_b05_representative_frames_are_exact_source_frames)
+Counter fixtures encode the frame index in luma: Y = 16 + 4*(n mod 50). ... ok
+test_b18_capabilities_declare_not_measured (test_w1b_analysis.AnalysisGroundTruth.test_b18_capabilities_declare_not_measured) ... ok
+test_a_b15_full_click_through (test_w1b_browser.ClickThrough.test_a_b15_full_click_through) ... ok
+test_b_b07_displayed_values_equal_evidence (test_w1b_browser.ClickThrough.test_b_b07_displayed_values_equal_evidence) ... ok
+test_c_b01_drop_upload_and_unsafe_filename (test_w1b_browser.ClickThrough.test_c_b01_drop_upload_and_unsafe_filename) ... ok
+test_d_c02_stale_response_does_not_render (test_w1b_browser.ClickThrough.test_d_c02_stale_response_does_not_render) ... ok
+test_z_reload_and_restart (test_w1b_browser.ClickThrough.test_z_reload_and_restart) ... ok
+test_k07_annotations_saved_ordered_and_bounded (test_w1c.W1cConsultation.test_k07_annotations_saved_ordered_and_bounded) ... ok
+test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change (test_w1c.W1cConsultation.test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change) ... ok
+test_k10_stale_cross_brand_and_foreign_evidence_rejected (test_w1c.W1cConsultation.test_k10_stale_cross_brand_and_foreign_evidence_rejected) ... ok
+test_k12_promotion_needs_approved_direction_confirmation_and_current_version (test_w1c.W1cConsultation.test_k12_promotion_needs_approved_direction_confirmation_and_current_version) ... ok
+test_r3_integrity_states_are_separate (test_w1c.W1cConsultation.test_r3_integrity_states_are_separate) ... ok
+test_z_no_server_errors_logged (test_w1c.W1cConsultation.test_z_no_server_errors_logged) ... ok
+test_r1_busy_port_start_changes_nothing (test_w1c.W1cReliability.test_r1_busy_port_start_changes_nothing) ... ok
+test_r2_second_instance_cannot_touch_a_running_workspace (test_w1c.W1cReliability.test_r2_second_instance_cannot_touch_a_running_workspace) ... ok
+test_r2_simultaneous_starts_and_lock_release_after_sigkill (test_w1c.W1cReliability.test_r2_simultaneous_starts_and_lock_release_after_sigkill) ... ok
+test_r3_tail_corruption_rejected_at_ingest (test_w1c.W1cReliability.test_r3_tail_corruption_rejected_at_ingest) ... ok
+test_r5_r6_quota_counts_analysis_and_storage_is_visible (test_w1c.W1cReliability.test_r5_r6_quota_counts_analysis_and_storage_is_visible) ... ok
+test_a_complete_consultation_workflow (test_w1c_browser.ConsultationClickThrough.test_a_complete_consultation_workflow) ... ok
+test_b_promotion_dialog_needs_explicit_approval (test_w1c_browser.ConsultationClickThrough.test_b_promotion_dialog_needs_explicit_approval) ... ok
+test_c_unplayable_codec_and_failed_frame_are_disclosed (test_w1c_browser.ConsultationClickThrough.test_c_unplayable_codec_and_failed_frame_are_disclosed) ... ok
+test_d_storage_view (test_w1c_browser.ConsultationClickThrough.test_d_storage_view) ... ok
+test_e_no_page_errors_and_heap_bounded (test_w1c_browser.ConsultationClickThrough.test_e_no_page_errors_and_heap_bounded) ... ok
+test_a_plan_needs_an_approved_direction (test_w1d.W1dPlanning.test_a_plan_needs_an_approved_direction) ... ok
+test_b_lifecycle (test_w1d.W1dPlanning.test_b_lifecycle) ... ok
+test_c_cross_scope_rejected (test_w1d.W1dPlanning.test_c_cross_scope_rejected) ... ok
+test_d_image_upload_rules (test_w1d.W1dPlanning.test_d_image_upload_rules) ... ok
+test_f1_consultation_links_must_fit_their_use (test_w1d.W1dPlanning.test_f1_consultation_links_must_fit_their_use) ... ok
+test_f2_fuzz_nested_input (test_w1d.W1dPlanning.test_f2_fuzz_nested_input) ... 
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+test_z_no_server_errors_logged (test_w1d.W1dPlanning.test_z_no_server_errors_logged) ... ok
+test_a_planning_workflow (test_w1d_browser.PlanningClickThrough.test_a_planning_workflow) ... ok
+test_a02_a03_context_scoped_and_clean (test_w1e.W1eBridge.test_a02_a03_context_scoped_and_clean) ... ok
+test_a05_malformed_rejected_safely (test_w1e.W1eBridge.test_a05_malformed_rejected_safely) ... ok
+test_a06_cross_brand_rejected (test_w1e.W1eBridge.test_a06_cross_brand_rejected) ... ok
+test_a07_a11_accept_selected_and_provenance (test_w1e.W1eBridge.test_a07_a11_accept_selected_and_provenance) ... ok
+test_a09_approved_plan_not_a_target (test_w1e.W1eBridge.test_a09_approved_plan_not_a_target) ... ok
+test_a12_runtime_disclosed (test_w1e.W1eBridge.test_a12_runtime_disclosed) ... ok
+test_r2_measurement_vs_creative_claims (test_w1e.W1eBridge.test_r2_measurement_vs_creative_claims) ... ok
+test_r3_export_embed_budget (test_w1e.W1eBridge.test_r3_export_embed_budget) ... ok
+test_r4_large_plan_body (test_w1e.W1eBridge.test_r4_large_plan_body) ... ok
+test_z_r1_stale_every_source (test_w1e.W1eBridge.test_z_r1_stale_every_source) ... ok
+test_zz_no_server_errors_logged (test_w1e.W1eBridge.test_zz_no_server_errors_logged) ... ok
+test_v4_to_v5 (test_w1e.W1eMigration.test_v4_to_v5) ... ok
+test_a_bridge_workflow (test_w1e_browser.BridgeClickThrough.test_a_bridge_workflow) ... ok
+Ran 82 tests in 162.320s
+OK
+=== full run 2 (2026-12-06T05:25:57Z) ===
+test_a01_documented_command_starts_serves_and_stops (test_w1a.A1Startup.test_a01_documented_command_starts_serves_and_stops) ... ok
+test_a01_refuses_busy_port_without_killing (test_w1a.A1Startup.test_a01_refuses_busy_port_without_killing) ... ok
+test_a01_refuses_non_loopback_host (test_w1a.A1Startup.test_a01_refuses_non_loopback_host) ... ok
+test_a02_two_brands (test_w1a.Workflow.test_a02_two_brands) ... ok
+test_a03_edit_and_retrieve_all_fields (test_w1a.Workflow.test_a03_edit_and_retrieve_all_fields) ... ok
+test_a03b_approved_decisions_are_locked (test_w1a.Workflow.test_a03b_approved_decisions_are_locked) ... ok
+test_a04_projects_per_brand (test_w1a.Workflow.test_a04_projects_per_brand) ... ok
+test_a05_briefs_persist_with_versions (test_w1a.Workflow.test_a05_briefs_persist_with_versions) ... ok
+test_a06_survives_restart (test_w1a.Workflow.test_a06_survives_restart) ... ok
+test_a07_cross_brand_access_rejected (test_w1a.Workflow.test_a07_cross_brand_access_rejected) ... ok
+test_a08_malformed_and_malicious_inputs (test_w1a.Workflow.test_a08_malformed_and_malicious_inputs) ... ok
+test_a09_navigation_matches_capabilities (test_w1a.Workflow.test_a09_navigation_matches_capabilities) ... ok
+test_a10_no_fake_ai_or_simulated_activity (test_w1a.Workflow.test_a10_no_fake_ai_or_simulated_activity) ... ok
+test_a12_browser_renders_real_data_safely (test_w1a.Workflow.test_a12_browser_renders_real_data_safely) ... ok
+test_z_no_server_errors_logged (test_w1a.Workflow.test_z_no_server_errors_logged)
+No request in the whole run produced a server-side exception (5xx). ... ok
+test_b12_worker_does_not_outlive_a_killed_app (test_w1b.HardKill.test_b12_worker_does_not_outlive_a_killed_app) ... ok
+test_b09_size_limit_refused_before_body_and_duration_limit (test_w1b.Limits.test_b09_size_limit_refused_before_body_and_duration_limit) ... ok
+test_b01_b05_upload_analyse_and_store_unchanged (test_w1b.W1b.test_b01_b05_upload_analyse_and_store_unchanged) ... ok
+test_b02_db_refuses_asset_in_other_brands_project (test_w1b.W1b.test_b02_db_refuses_asset_in_other_brands_project) ... ok
+test_b09_invalid_uploads_rejected_and_nothing_kept (test_w1b.W1b.test_b09_invalid_uploads_rejected_and_nothing_kept) ... ok
+test_b10_cross_brand_media_access_rejected (test_w1b.W1b.test_b10_cross_brand_media_access_rejected) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10528b010>
+test_b11_interrupted_upload_has_honest_state (test_w1b.W1b.test_b11_interrupted_upload_has_honest_state) ... ok
+test_b12_b13_cancel_and_responsiveness (test_w1b.W1b.test_b12_b13_cancel_and_responsiveness) ... ok
+test_b19_range_and_storage_safety (test_w1b.W1b.test_b19_range_and_storage_safety) ... ok
+test_c01_project_update_needs_current_version (test_w1b.W1b.test_c01_project_update_needs_current_version) ... ok
+test_c03_duplicate_brief_submissions_create_one_version (test_w1b.W1b.test_c03_duplicate_brief_submissions_create_one_version) ... ok
+test_c04_new_link_without_restart (test_w1b.W1b.test_c04_new_link_without_restart) ... ok
+test_c05_bounded_request_threads (test_w1b.W1b.test_c05_bounded_request_threads) ... ok
+test_y_interrupted_job_and_restart (test_w1b.W1b.test_y_interrupted_job_and_restart)
+B11 + B8: stop the app mid-job; after restart the job is failed (interrupted), a queued job ... ok
+test_z_no_server_errors_logged (test_w1b.W1b.test_z_no_server_errors_logged) ... ok
+test_b04_counter_frame_count_and_timestamps (test_w1b_analysis.AnalysisGroundTruth.test_b04_counter_frame_count_and_timestamps) ... ok
+test_b04_gradual_transitions_detected_t2 (test_w1b_analysis.AnalysisGroundTruth.test_b04_gradual_transitions_detected_t2) ... ok
+test_b04_hard_cuts_18_of_18_no_false (test_w1b_analysis.AnalysisGroundTruth.test_b04_hard_cuts_18_of_18_no_false)
+Exp 005 R3 set: t1 (11) + t2 (5) + t3 (2) hard cuts, ±1 frame, no false hard cuts. ... ok
+test_b04_metadata (test_w1b_analysis.AnalysisGroundTruth.test_b04_metadata) ... ok
+test_b04_parity_with_experiment_code (test_w1b_analysis.AnalysisGroundTruth.test_b04_parity_with_experiment_code)
+test_b04_progress_reports_every_stage_in_order (test_w1b_analysis.AnalysisGroundTruth.test_b04_progress_reports_every_stage_in_order) ... ok
+test_b04_rotation_metadata (test_w1b_analysis.AnalysisGroundTruth.test_b04_rotation_metadata) ... ok
+test_b04_t3_shots_match_ground_truth (test_w1b_analysis.AnalysisGroundTruth.test_b04_t3_shots_match_ground_truth) ... ok
+test_b05_representative_frames_are_exact_source_frames (test_w1b_analysis.AnalysisGroundTruth.test_b05_representative_frames_are_exact_source_frames)
+Counter fixtures encode the frame index in luma: Y = 16 + 4*(n mod 50). ... ok
+test_b18_capabilities_declare_not_measured (test_w1b_analysis.AnalysisGroundTruth.test_b18_capabilities_declare_not_measured) ... ok
+test_a_b15_full_click_through (test_w1b_browser.ClickThrough.test_a_b15_full_click_through) ... ok
+test_b_b07_displayed_values_equal_evidence (test_w1b_browser.ClickThrough.test_b_b07_displayed_values_equal_evidence) ... ok
+test_c_b01_drop_upload_and_unsafe_filename (test_w1b_browser.ClickThrough.test_c_b01_drop_upload_and_unsafe_filename) ... ok
+test_d_c02_stale_response_does_not_render (test_w1b_browser.ClickThrough.test_d_c02_stale_response_does_not_render) ... ok
+test_z_reload_and_restart (test_w1b_browser.ClickThrough.test_z_reload_and_restart) ... ok
+test_k07_annotations_saved_ordered_and_bounded (test_w1c.W1cConsultation.test_k07_annotations_saved_ordered_and_bounded) ... ok
+test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change (test_w1c.W1cConsultation.test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change) ... ok
+test_k10_stale_cross_brand_and_foreign_evidence_rejected (test_w1c.W1cConsultation.test_k10_stale_cross_brand_and_foreign_evidence_rejected) ... ok
+test_k12_promotion_needs_approved_direction_confirmation_and_current_version (test_w1c.W1cConsultation.test_k12_promotion_needs_approved_direction_confirmation_and_current_version) ... ok
+test_r3_integrity_states_are_separate (test_w1c.W1cConsultation.test_r3_integrity_states_are_separate) ... ok
+test_z_no_server_errors_logged (test_w1c.W1cConsultation.test_z_no_server_errors_logged) ... ok
+test_r1_busy_port_start_changes_nothing (test_w1c.W1cReliability.test_r1_busy_port_start_changes_nothing) ... ok
+test_r2_second_instance_cannot_touch_a_running_workspace (test_w1c.W1cReliability.test_r2_second_instance_cannot_touch_a_running_workspace) ... ok
+test_r2_simultaneous_starts_and_lock_release_after_sigkill (test_w1c.W1cReliability.test_r2_simultaneous_starts_and_lock_release_after_sigkill) ... ok
+test_r3_tail_corruption_rejected_at_ingest (test_w1c.W1cReliability.test_r3_tail_corruption_rejected_at_ingest) ... ok
+test_r5_r6_quota_counts_analysis_and_storage_is_visible (test_w1c.W1cReliability.test_r5_r6_quota_counts_analysis_and_storage_is_visible) ... ok
+test_a_complete_consultation_workflow (test_w1c_browser.ConsultationClickThrough.test_a_complete_consultation_workflow) ... ok
+test_b_promotion_dialog_needs_explicit_approval (test_w1c_browser.ConsultationClickThrough.test_b_promotion_dialog_needs_explicit_approval) ... ok
+test_c_unplayable_codec_and_failed_frame_are_disclosed (test_w1c_browser.ConsultationClickThrough.test_c_unplayable_codec_and_failed_frame_are_disclosed) ... ok
+test_d_storage_view (test_w1c_browser.ConsultationClickThrough.test_d_storage_view) ... ok
+test_e_no_page_errors_and_heap_bounded (test_w1c_browser.ConsultationClickThrough.test_e_no_page_errors_and_heap_bounded) ... ok
+test_a_plan_needs_an_approved_direction (test_w1d.W1dPlanning.test_a_plan_needs_an_approved_direction) ... ok
+test_b_lifecycle (test_w1d.W1dPlanning.test_b_lifecycle) ... ok
+test_c_cross_scope_rejected (test_w1d.W1dPlanning.test_c_cross_scope_rejected) ... ok
+test_d_image_upload_rules (test_w1d.W1dPlanning.test_d_image_upload_rules) ... ok
+test_f1_consultation_links_must_fit_their_use (test_w1d.W1dPlanning.test_f1_consultation_links_must_fit_their_use) ... ok
+test_f2_fuzz_nested_input (test_w1d.W1dPlanning.test_f2_fuzz_nested_input) ... 
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+test_z_no_server_errors_logged (test_w1d.W1dPlanning.test_z_no_server_errors_logged) ... ok
+test_a_planning_workflow (test_w1d_browser.PlanningClickThrough.test_a_planning_workflow) ... ok
+test_a02_a03_context_scoped_and_clean (test_w1e.W1eBridge.test_a02_a03_context_scoped_and_clean) ... ok
+test_a05_malformed_rejected_safely (test_w1e.W1eBridge.test_a05_malformed_rejected_safely) ... ok
+test_a06_cross_brand_rejected (test_w1e.W1eBridge.test_a06_cross_brand_rejected) ... ok
+test_a07_a11_accept_selected_and_provenance (test_w1e.W1eBridge.test_a07_a11_accept_selected_and_provenance) ... ok
+test_a09_approved_plan_not_a_target (test_w1e.W1eBridge.test_a09_approved_plan_not_a_target) ... ok
+test_a12_runtime_disclosed (test_w1e.W1eBridge.test_a12_runtime_disclosed) ... ok
+test_r2_measurement_vs_creative_claims (test_w1e.W1eBridge.test_r2_measurement_vs_creative_claims) ... ok
+test_r3_export_embed_budget (test_w1e.W1eBridge.test_r3_export_embed_budget) ... ok
+test_r4_large_plan_body (test_w1e.W1eBridge.test_r4_large_plan_body) ... ok
+test_z_r1_stale_every_source (test_w1e.W1eBridge.test_z_r1_stale_every_source) ... ok
+test_zz_no_server_errors_logged (test_w1e.W1eBridge.test_zz_no_server_errors_logged) ... ok
+test_v4_to_v5 (test_w1e.W1eMigration.test_v4_to_v5) ... ok
+test_a_bridge_workflow (test_w1e_browser.BridgeClickThrough.test_a_bridge_workflow) ... ok
+Ran 82 tests in 165.651s
+OK
+=== full run 3 (2026-12-06T05:28:43Z) ===
+test_a01_documented_command_starts_serves_and_stops (test_w1a.A1Startup.test_a01_documented_command_starts_serves_and_stops) ... ok
+test_a01_refuses_busy_port_without_killing (test_w1a.A1Startup.test_a01_refuses_busy_port_without_killing) ... ok
+test_a01_refuses_non_loopback_host (test_w1a.A1Startup.test_a01_refuses_non_loopback_host) ... ok
+test_a02_two_brands (test_w1a.Workflow.test_a02_two_brands) ... ok
+test_a03_edit_and_retrieve_all_fields (test_w1a.Workflow.test_a03_edit_and_retrieve_all_fields) ... ok
+test_a03b_approved_decisions_are_locked (test_w1a.Workflow.test_a03b_approved_decisions_are_locked) ... ok
+test_a04_projects_per_brand (test_w1a.Workflow.test_a04_projects_per_brand) ... ok
+test_a05_briefs_persist_with_versions (test_w1a.Workflow.test_a05_briefs_persist_with_versions) ... ok
+test_a06_survives_restart (test_w1a.Workflow.test_a06_survives_restart) ... ok
+test_a07_cross_brand_access_rejected (test_w1a.Workflow.test_a07_cross_brand_access_rejected) ... ok
+test_a08_malformed_and_malicious_inputs (test_w1a.Workflow.test_a08_malformed_and_malicious_inputs) ... ok
+test_a09_navigation_matches_capabilities (test_w1a.Workflow.test_a09_navigation_matches_capabilities) ... ok
+test_a10_no_fake_ai_or_simulated_activity (test_w1a.Workflow.test_a10_no_fake_ai_or_simulated_activity) ... ok
+test_a12_browser_renders_real_data_safely (test_w1a.Workflow.test_a12_browser_renders_real_data_safely) ... ok
+test_z_no_server_errors_logged (test_w1a.Workflow.test_z_no_server_errors_logged)
+No request in the whole run produced a server-side exception (5xx). ... ok
+test_b12_worker_does_not_outlive_a_killed_app (test_w1b.HardKill.test_b12_worker_does_not_outlive_a_killed_app) ... ok
+test_b09_size_limit_refused_before_body_and_duration_limit (test_w1b.Limits.test_b09_size_limit_refused_before_body_and_duration_limit) ... ok
+test_b01_b05_upload_analyse_and_store_unchanged (test_w1b.W1b.test_b01_b05_upload_analyse_and_store_unchanged) ... ok
+test_b02_db_refuses_asset_in_other_brands_project (test_w1b.W1b.test_b02_db_refuses_asset_in_other_brands_project) ... ok
+test_b09_invalid_uploads_rejected_and_nothing_kept (test_w1b.W1b.test_b09_invalid_uploads_rejected_and_nothing_kept) ... ok
+test_b10_cross_brand_media_access_rejected (test_w1b.W1b.test_b10_cross_brand_media_access_rejected) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1051a3010>
+test_b11_interrupted_upload_has_honest_state (test_w1b.W1b.test_b11_interrupted_upload_has_honest_state) ... ok
+test_b12_b13_cancel_and_responsiveness (test_w1b.W1b.test_b12_b13_cancel_and_responsiveness) ... ok
+test_b19_range_and_storage_safety (test_w1b.W1b.test_b19_range_and_storage_safety) ... ok
+test_c01_project_update_needs_current_version (test_w1b.W1b.test_c01_project_update_needs_current_version) ... ok
+test_c03_duplicate_brief_submissions_create_one_version (test_w1b.W1b.test_c03_duplicate_brief_submissions_create_one_version) ... ok
+test_c04_new_link_without_restart (test_w1b.W1b.test_c04_new_link_without_restart) ... ok
+test_c05_bounded_request_threads (test_w1b.W1b.test_c05_bounded_request_threads) ... ok
+test_y_interrupted_job_and_restart (test_w1b.W1b.test_y_interrupted_job_and_restart)
+B11 + B8: stop the app mid-job; after restart the job is failed (interrupted), a queued job ... ok
+test_z_no_server_errors_logged (test_w1b.W1b.test_z_no_server_errors_logged) ... ok
+test_b04_counter_frame_count_and_timestamps (test_w1b_analysis.AnalysisGroundTruth.test_b04_counter_frame_count_and_timestamps) ... ok
+test_b04_gradual_transitions_detected_t2 (test_w1b_analysis.AnalysisGroundTruth.test_b04_gradual_transitions_detected_t2) ... ok
+test_b04_hard_cuts_18_of_18_no_false (test_w1b_analysis.AnalysisGroundTruth.test_b04_hard_cuts_18_of_18_no_false)
+Exp 005 R3 set: t1 (11) + t2 (5) + t3 (2) hard cuts, ±1 frame, no false hard cuts. ... ok
+test_b04_metadata (test_w1b_analysis.AnalysisGroundTruth.test_b04_metadata) ... ok
+test_b04_parity_with_experiment_code (test_w1b_analysis.AnalysisGroundTruth.test_b04_parity_with_experiment_code)
+test_b04_progress_reports_every_stage_in_order (test_w1b_analysis.AnalysisGroundTruth.test_b04_progress_reports_every_stage_in_order) ... ok
+test_b04_rotation_metadata (test_w1b_analysis.AnalysisGroundTruth.test_b04_rotation_metadata) ... ok
+test_b04_t3_shots_match_ground_truth (test_w1b_analysis.AnalysisGroundTruth.test_b04_t3_shots_match_ground_truth) ... ok
+test_b05_representative_frames_are_exact_source_frames (test_w1b_analysis.AnalysisGroundTruth.test_b05_representative_frames_are_exact_source_frames)
+Counter fixtures encode the frame index in luma: Y = 16 + 4*(n mod 50). ... ok
+test_b18_capabilities_declare_not_measured (test_w1b_analysis.AnalysisGroundTruth.test_b18_capabilities_declare_not_measured) ... ok
+test_a_b15_full_click_through (test_w1b_browser.ClickThrough.test_a_b15_full_click_through) ... ok
+test_b_b07_displayed_values_equal_evidence (test_w1b_browser.ClickThrough.test_b_b07_displayed_values_equal_evidence) ... ok
+test_c_b01_drop_upload_and_unsafe_filename (test_w1b_browser.ClickThrough.test_c_b01_drop_upload_and_unsafe_filename) ... ok
+test_d_c02_stale_response_does_not_render (test_w1b_browser.ClickThrough.test_d_c02_stale_response_does_not_render) ... ok
+test_z_reload_and_restart (test_w1b_browser.ClickThrough.test_z_reload_and_restart) ... ok
+test_k07_annotations_saved_ordered_and_bounded (test_w1c.W1cConsultation.test_k07_annotations_saved_ordered_and_bounded) ... ok
+test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change (test_w1c.W1cConsultation.test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change) ... ok
+test_k10_stale_cross_brand_and_foreign_evidence_rejected (test_w1c.W1cConsultation.test_k10_stale_cross_brand_and_foreign_evidence_rejected) ... ok
+test_k12_promotion_needs_approved_direction_confirmation_and_current_version (test_w1c.W1cConsultation.test_k12_promotion_needs_approved_direction_confirmation_and_current_version) ... ok
+test_r3_integrity_states_are_separate (test_w1c.W1cConsultation.test_r3_integrity_states_are_separate) ... ok
+test_z_no_server_errors_logged (test_w1c.W1cConsultation.test_z_no_server_errors_logged) ... ok
+test_r1_busy_port_start_changes_nothing (test_w1c.W1cReliability.test_r1_busy_port_start_changes_nothing) ... ok
+test_r2_second_instance_cannot_touch_a_running_workspace (test_w1c.W1cReliability.test_r2_second_instance_cannot_touch_a_running_workspace) ... ok
+test_r2_simultaneous_starts_and_lock_release_after_sigkill (test_w1c.W1cReliability.test_r2_simultaneous_starts_and_lock_release_after_sigkill) ... ok
+test_r3_tail_corruption_rejected_at_ingest (test_w1c.W1cReliability.test_r3_tail_corruption_rejected_at_ingest) ... ok
+test_r5_r6_quota_counts_analysis_and_storage_is_visible (test_w1c.W1cReliability.test_r5_r6_quota_counts_analysis_and_storage_is_visible) ... ok
+test_a_complete_consultation_workflow (test_w1c_browser.ConsultationClickThrough.test_a_complete_consultation_workflow) ... ok
+test_b_promotion_dialog_needs_explicit_approval (test_w1c_browser.ConsultationClickThrough.test_b_promotion_dialog_needs_explicit_approval) ... ok
+test_c_unplayable_codec_and_failed_frame_are_disclosed (test_w1c_browser.ConsultationClickThrough.test_c_unplayable_codec_and_failed_frame_are_disclosed) ... ok
+test_d_storage_view (test_w1c_browser.ConsultationClickThrough.test_d_storage_view) ... ok
+test_e_no_page_errors_and_heap_bounded (test_w1c_browser.ConsultationClickThrough.test_e_no_page_errors_and_heap_bounded) ... ok
+test_a_plan_needs_an_approved_direction (test_w1d.W1dPlanning.test_a_plan_needs_an_approved_direction) ... ok
+test_b_lifecycle (test_w1d.W1dPlanning.test_b_lifecycle) ... ok
+test_c_cross_scope_rejected (test_w1d.W1dPlanning.test_c_cross_scope_rejected) ... ok
+test_d_image_upload_rules (test_w1d.W1dPlanning.test_d_image_upload_rules) ... ok
+test_f1_consultation_links_must_fit_their_use (test_w1d.W1dPlanning.test_f1_consultation_links_must_fit_their_use) ... ok
+test_f2_fuzz_nested_input (test_w1d.W1dPlanning.test_f2_fuzz_nested_input) ... 
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+test_z_no_server_errors_logged (test_w1d.W1dPlanning.test_z_no_server_errors_logged) ... ok
+test_a_planning_workflow (test_w1d_browser.PlanningClickThrough.test_a_planning_workflow) ... ok
+test_a02_a03_context_scoped_and_clean (test_w1e.W1eBridge.test_a02_a03_context_scoped_and_clean) ... ok
+test_a05_malformed_rejected_safely (test_w1e.W1eBridge.test_a05_malformed_rejected_safely) ... ok
+test_a06_cross_brand_rejected (test_w1e.W1eBridge.test_a06_cross_brand_rejected) ... ok
+test_a07_a11_accept_selected_and_provenance (test_w1e.W1eBridge.test_a07_a11_accept_selected_and_provenance) ... ok
+test_a09_approved_plan_not_a_target (test_w1e.W1eBridge.test_a09_approved_plan_not_a_target) ... ok
+test_a12_runtime_disclosed (test_w1e.W1eBridge.test_a12_runtime_disclosed) ... ok
+test_r2_measurement_vs_creative_claims (test_w1e.W1eBridge.test_r2_measurement_vs_creative_claims) ... ok
+test_r3_export_embed_budget (test_w1e.W1eBridge.test_r3_export_embed_budget) ... ok
+test_r4_large_plan_body (test_w1e.W1eBridge.test_r4_large_plan_body) ... ok
+test_z_r1_stale_every_source (test_w1e.W1eBridge.test_z_r1_stale_every_source) ... ok
+test_zz_no_server_errors_logged (test_w1e.W1eBridge.test_zz_no_server_errors_logged) ... ok
+test_v4_to_v5 (test_w1e.W1eMigration.test_v4_to_v5) ... ok
+test_a_bridge_workflow (test_w1e_browser.BridgeClickThrough.test_a_bridge_workflow) ... ok
+Ran 82 tests in 165.188s
+OK

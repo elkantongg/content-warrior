@@ -36,10 +36,13 @@ from .consultation import Consultation
 from . import planning as plan
 from .planning import Planning
 from .planning_export import render_html
+from . import proposals as props
+from .proposals import Bridge
 from .store import new_id
 from .store import Conflict, NotFound
 
 MAX_BODY = 64 * 1024
+LARGE_BODY = 1 << 20  # W1e R4: plan saves and proposal import/accept carry realistic documents
 SESSION_TTL = 12 * 3600
 LAUNCH_TTL = 30 * 60
 MAX_THREADS = 32
@@ -52,6 +55,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/static/consult.js": ("consult.js", "text/javascript; charset=utf-8"),
     "/static/plan.js": ("plan.js", "text/javascript; charset=utf-8"),
+    "/static/bridge.js": ("bridge.js", "text/javascript; charset=utf-8"),
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -60,8 +64,9 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' 
 # expects 200 for available/partial items and 404 for unavailable ones.
 CAPABILITIES = [
     {"key": "partner", "label": "Creative partner", "status": "partial", "api": "/api/brands",
-     "detail": "Project briefs are captured and stored. Conversational AI is unavailable: "
-               "no authorised AI runtime is configured, so nothing here is generated."},
+     "detail": "Project briefs, plus creative requests through a MANUAL AI bridge: you carry a scoped context package "
+               "to an AI chat you already use and paste its reply back for validation and selective acceptance. "
+               "No AI model is connected to Content Warrior; integrated conversation is unavailable."},
     {"key": "brands", "label": "Brand knowledge", "status": "available", "api": "/api/brands",
      "detail": "Create, view and edit brand records, revision history and approved decisions."},
     {"key": "projects", "label": "Projects", "status": "available", "api": "/api/projects",
@@ -139,8 +144,16 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/export\.html", "plan_export_html"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/board-images/{SEG}", "board_image_get"),
     ("PUT", r"/api/founder-preferences", "prefs_put"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/proposals", "bridge_overview"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/proposals/requests", "bridge_request"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/proposals/requests/{SEG}/package\.txt", "bridge_package"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/proposals/requests/{SEG}/import", "bridge_import"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/proposals/{SEG}", "proposal_get"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/proposals/{SEG}/accept", "proposal_accept"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/proposals/{SEG}/reject", "proposal_reject"),
 ]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
+LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept"}
 
 
 class HttpError(Exception):
@@ -248,7 +261,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(*self.h_board_image_upload(*BOARD_RX.match(path).groups(), sess=sess))
             if self.command in ("POST", "PUT"):
                 self._check_mutation(sess)
-                body = self._read_json()
+                large = any(rx.match(path) and m == self.command and n in LARGE_BODY_ROUTES for m, rx, n in ROUTES)
+                body = self._read_json(LARGE_BODY if large else MAX_BODY)
             for method, rx, name in ROUTES:
                 m = rx.match(path)
                 if m:
@@ -299,16 +313,16 @@ class Handler(BaseHTTPRequestHandler):
         if got != ctype:
             raise HttpError(415, f"Content-Type must be {ctype}")
 
-    def _read_json(self):
+    def _read_json(self, limit=MAX_BODY):
         if self.headers.get("Transfer-Encoding"):
             raise HttpError(411, "chunked bodies are not accepted")
         try:
             length = int(self.headers.get("Content-Length", ""))
         except ValueError:
             raise HttpError(411, "Content-Length required")
-        if length < 0 or length > MAX_BODY:
+        if length < 0 or length > limit:
             self.close_connection = True
-            raise HttpError(413, f"body exceeds {MAX_BODY} bytes")
+            raise HttpError(413, f"body exceeds {limit} bytes")
         raw = self.rfile.read(length)
         try:
             return json.loads(raw.decode("utf-8"), parse_constant=_reject_constant)
@@ -331,7 +345,7 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------- handlers ----------
     def h_session_info(self, body, sess):
-        return 200, {"csrf": sess["csrf"], "ai_runtime": None}
+        return 200, {"csrf": sess["csrf"], "ai_runtime": props.RUNTIME}
 
     def h_capabilities(self, body, sess):
         return 200, {"capabilities": CAPABILITIES}
@@ -482,7 +496,7 @@ class Handler(BaseHTTPRequestHandler):
                      "planned_output_text": plan.PLANNED_TEXT, "aspects": list(plan.ASPECTS),
                      "treatment_fields": list(plan.TREATMENT_FIELDS), "field_sources": plan.FIELD_SOURCES,
                      "framings": list(plan.FRAMINGS), "movements": list(plan.MOVEMENTS), "max_items": plan.MAX_ITEMS,
-                     "max_body_bytes": MAX_BODY, "max_image_bytes": plan.MAX_IMAGE_BYTES}
+                     "max_body_bytes": LARGE_BODY, "max_image_bytes": plan.MAX_IMAGE_BYTES}
 
     def h_planning_get(self, bid, pid, body, sess):
         b, p = self._scope(bid, pid)
@@ -537,19 +551,55 @@ class Handler(BaseHTTPRequestHandler):
         b, p = self._scope(bid, pid)
         exp = self._plan().export(b, p, v.check_id(lid, "pl"))
         paths = self.app.media["paths"]
-        def frame(link):
+        def load(f, mime, limit):  # W1e R3: never read a file that would exceed the export's embed budget
+            if not f.is_file() or f.is_symlink():
+                return None
+            return "over" if f.stat().st_size > limit else (mime, f.read_bytes())
+        def frame(link, limit):
             ev = exp["evidence"].get(f"{link['asset_id']}/{link['job_id']}/{link['ref']}")
             name = ev and ev.get("frame_image")
             if not name or not v.FRAME_NAME_RE.match(name):
                 return None
-            f = paths.job_dir(link["asset_id"], link["job_id"]) / "frames" / name
-            return ("image/jpeg", f.read_bytes()) if f.is_file() and not f.is_symlink() else None
-        def image(iid):
+            return load(paths.job_dir(link["asset_id"], link["job_id"]) / "frames" / name, "image/jpeg", limit)
+        def image(iid, limit):
             img = self._plan().get_image(b, p, iid)
-            f = plan.image_path(paths.root, img)
-            return (img["mime"], f.read_bytes()) if f.is_file() else None
+            return load(plan.image_path(paths.root, img), img["mime"], limit)
         self._send(200, render_html(exp, frame, image).encode(), "text/html; charset=utf-8", csp=EXPORT_CSP)
         return None
+
+    # ----- W1e: manual AI bridge (proposals)
+    def h_bridge_overview(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, Bridge(self.app.store).overview(b, p)
+
+    def h_bridge_request(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 201, Bridge(self.app.store).create_request(b, p, props.request_body(body))
+
+    def h_bridge_package(self, bid, pid, rid, body, sess):
+        b, p = self._scope(bid, pid)
+        text = Bridge(self.app.store).package(b, p, v.check_id(rid, "rq"))
+        self._send(200, text.encode(), "text/plain; charset=utf-8",
+                   {"Content-Disposition": f'attachment; filename="cw-context-{rid}.txt"'})
+        return None
+
+    def h_bridge_import(self, bid, pid, rid, body, sess):
+        b, p = self._scope(bid, pid)
+        v._check_keys(body, ["text", "declared_runtime"], required=("text", "declared_runtime"))
+        return 201, Bridge(self.app.store).import_reply(b, p, v.check_id(rid, "rq"), body["text"], body["declared_runtime"])
+
+    def h_proposal_get(self, bid, pid, ppid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, Bridge(self.app.store).get(b, p, v.check_id(ppid, "pp"))
+
+    def h_proposal_accept(self, bid, pid, ppid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, Bridge(self.app.store).accept(b, p, v.check_id(ppid, "pp"), body)
+
+    def h_proposal_reject(self, bid, pid, ppid, body, sess):
+        b, p = self._scope(bid, pid)
+        v._check_keys(body, [], required=())
+        return 200, Bridge(self.app.store).reject(b, p, v.check_id(ppid, "pp"))
 
     def h_board_image_get(self, bid, pid, iid, body, sess):
         b, p = self._scope(bid, pid)

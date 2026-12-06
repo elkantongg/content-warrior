@@ -412,7 +412,9 @@ class Workflow(unittest.TestCase):
             s, _ = self.call("POST", c["api"], {})
             if c["status"] == "unavailable":
                 self.assertEqual(s, 404, c)
-        self.assertIn("AI is unavailable", caps[0]["detail"])
+        # W1e contract change (docs/W1E_ACCEPTANCE.md A12): the partner offers a MANUAL bridge; no model is connected.
+        self.assertIn("No AI model is connected", caps[0]["detail"])
+        self.assertIn("MANUAL AI bridge", caps[0]["detail"])
 
     # ---------- A10 ----------
     def test_a10_no_fake_ai_or_simulated_activity(self):
@@ -421,7 +423,9 @@ class Workflow(unittest.TestCase):
             for m in ("GET", "POST"):
                 self.assertEqual(self.call(m, path, {} if m == "POST" else None)[0], 404, (m, path))
         _, sess = self.call("GET", "/api/session")
-        self.assertIsNone(sess["ai_runtime"])
+        # W1e contract change (A12): ai_runtime describes the manual bridge; nothing is integrated or connected.
+        self.assertEqual((sess["ai_runtime"]["mode"], sess["ai_runtime"]["integrated"], sess["ai_runtime"]["model_connected"]),
+                         ("manual_bridge", False, False))
         forbidden = re.compile(r"setInterval|setTimeout|Math\.random|typing|is thinking|assistant_reply|"
                                r"fake|lorem|agent_activity|requestAnimationFrame|@keyframes|animation:", re.I)
         # W1c contract change (docs/W1C_ACCEPTANCE.md K16): a one-shot setTimeout is allowed only on a line
@@ -433,7 +437,7 @@ class Workflow(unittest.TestCase):
                 hits = [m.group(0) for line in f.read_text().splitlines() for m in forbidden.finditer(line)
                         if not (m.group(0) == "setTimeout" and preview_ok.search(line))]
                 self.assertEqual(hits, [], f"{f.name}: {hits}")
-        for name in ("app.js", "consult.js", "plan.js"):  # W1d: plan.js added
+        for name in ("app.js", "consult.js", "plan.js", "bridge.js"):  # W1d: plan.js added; W1e: bridge.js
             js = (REPO / "cw/web" / name).read_text()
             self.assertNotIn("innerHTML", js)
             self.assertNotIn("insertAdjacentHTML", js)
@@ -465,7 +469,9 @@ class Workflow(unittest.TestCase):
         self.assertIn("Current: version 2", partner_dom)  # form values are DOM properties, not serialised
         self.assertIn("Calm and specific.", partner_dom)
         self.assertIn('data-testid="ai-unavailable"', partner_dom)
-        self.assertRegex(partner_dom, r'<textarea id="partner-message"[^>]*disabled')
+        # W1e contract change (A12/A14): the disabled conversation box is replaced by the labelled manual bridge panel.
+        self.assertNotIn('id="partner-message"', partner_dom)
+        self.assertIn('data-testid="runtime-status" data-mode="manual_bridge" data-integrated="false"', partner_dom)
         for key, st in (("partner", "partial"), ("brands", "available"), ("projects", "available"),
                         ("references", "available"), ("consultation", "available"), ("deliverables", "available")):  # W1d
             self.assertRegex(partner_dom, rf'data-cap="{key}" data-status="{st}"')

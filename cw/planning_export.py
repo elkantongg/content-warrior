@@ -1,5 +1,8 @@
 """Offline HTML export of a saved production plan (W1d). Server-rendered, every value escaped, no
-script. Images are embedded as data URIs so the file works offline; printing uses the browser."""
+script. Images are embedded as data URIs so the file works offline; printing uses the browser.
+W1e R3: embedding is bounded by EMBED_BUDGET raw bytes per export; cards beyond it show a labelled
+placeholder, so a large storyboard cannot make one export hold unbounded image data in memory.
+W1e A11: items from accepted AI proposals are labelled with their origin and proposal."""
 import base64
 from html import escape
 
@@ -16,6 +19,7 @@ table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px soli
 th{background:#f3f1ec}.empty{color:#8a8a8a;font-style:italic}.src{display:inline-block;font-size:11px;color:#4f6b6a;border:1px solid #9fb4b3;padding:0 5px;border-radius:3px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{border:1px solid #ccc;padding:8px;break-inside:avoid}
 .card img{width:100%;display:block}.ph{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:#f3f1ec;color:#777;font-size:12px;text-align:center}
+.ai{display:inline-block;font-size:11px;color:#6b3fa0;border:1px solid #b9a1d6;padding:0 5px;border-radius:3px}
 .pre{white-space:pre-wrap}@media print{body{margin:0}a{color:inherit}h2{break-after:avoid}}
 """
 
@@ -40,7 +44,21 @@ def _src(s):
     return f' <span class="src">Copied from {_e(ver)} · {_e(field.replace("_", " "))}</span>'
 
 
-def render_html(exp, frame_fn, image_fn):
+EMBED_BUDGET = 32 << 20
+AI_TEXT = {"ai_proposal": "Accepted AI proposal", "ai_proposal_edited": "AI proposal, edited by founder"}
+
+
+def _ai(x):
+    o = x.get("origin")
+    if o not in AI_TEXT:
+        return ""
+    pv = x["provenance"]
+    return f' <span class="ai" data-origin="{_e(o)}">{AI_TEXT[o]} · {_e(pv["proposal_id"])} {_e(pv["op"])}</span>'
+
+
+def render_html(exp, frame_fn, image_fn, budget=EMBED_BUDGET):
+    """frame_fn(link, max_bytes) / image_fn(image_id, max_bytes) return (mime, bytes), "over" when the
+    file is larger than max_bytes (not read), or None when unavailable."""
     d, ct = exp["plan"], exp["plan"]["content"]
     tot = d["totals"]
     scenes = ct["script"]["scenes"]
@@ -78,7 +96,7 @@ def render_html(exp, frame_fn, image_fn):
     out.append("<h2>Creative treatment</h2><table>")
     for f in TREATMENT_FIELDS:
         fld = ct["treatment"]["fields"][f]
-        out.append(f'<tr data-field="{f}"><th style="width:22%">{FIELD_LABEL[f]}</th><td>{_txt(fld["text"])}{_src(fld["source"])}</td></tr>')
+        out.append(f'<tr data-field="{f}"><th style="width:22%">{FIELD_LABEL[f]}</th><td>{_txt(fld["text"])}{_src(fld["source"])}{_ai(fld)}</td></tr>')
     out.append("</table>")
     refs = ct["treatment"]["references"]
     out.append("<p><strong>Reference evidence</strong></p>")
@@ -100,29 +118,35 @@ def render_html(exp, frame_fn, image_fn):
         for i, sc in enumerate(scenes):
             dur = f'{sc["duration_s"]:.2f} s' if sc["duration_s"] is not None else "not estimated"
             out.append(f'<tr data-scene="{sc["id"]}"><td>{i + 1}</td><td>{_txt(sc["title"], "Untitled")}</td><td>{dur}</td>'
-                       f'<td>{_txt(sc["voiceover"])}</td><td>{_txt(sc["on_screen_text"])}</td><td>{_txt(sc["visual"])}</td></tr>')
+                       f'<td>{_txt(sc["voiceover"])}</td><td>{_txt(sc["on_screen_text"])}</td><td>{_txt(sc["visual"])}{_ai(sc)}</td></tr>')
         out.append("</table>")
     else:
         out.append('<p class="empty">No scenes.</p>')
 
     cards = ct["storyboard"]["cards"]
     out.append("<h2>Storyboard</h2>")
+    left = budget
     if cards:
         out.append('<div class="cards">')
         for i, cd in enumerate(cards):
             im, pic = cd["image"], None
             if im["kind"] == "reference":
-                pic = frame_fn(im["link"])
+                pic = frame_fn(im["link"], left)
                 cap = f'Reference frame {_e(im["link"]["ref"])} (measurement)'
             elif im["kind"] == "upload":
-                pic = image_fn(im["image_id"])
+                pic = image_fn(im["image_id"], left)
                 cap = "Founder-uploaded image"
             else:
                 cap = "Empty placeholder (no image)"
-            body = (f'<img alt="" src="data:{pic[0]};base64,{base64.b64encode(pic[1]).decode()}">' if pic
-                    else f'<div class="ph">{cap if im["kind"] == "none" else "Image unavailable"}</div>')
+            if pic == "over":
+                body = '<div class="ph" data-not-embedded>Image not embedded (export size limit). Open the plan in Content Warrior to see it.</div>'
+            elif pic:
+                left -= len(pic[1])
+                body = f'<img alt="" src="data:{pic[0]};base64,{base64.b64encode(pic[1]).decode()}">'
+            else:
+                body = f'<div class="ph">{cap if im["kind"] == "none" else "Image unavailable"}</div>'
             scene = f'Scene {scene_no[cd["scene_id"]]}' if cd["scene_id"] else "No scene"
-            out.append(f'<div class="card" data-card="{cd["id"]}">{body}<p class="small">{i + 1}. {scene} · {cap}</p>{_txt(cd["caption"], "No caption")}</div>')
+            out.append(f'<div class="card" data-card="{cd["id"]}">{body}<p class="small">{i + 1}. {scene} · {cap}{_ai(cd)}</p>{_txt(cd["caption"], "No caption")}</div>')
         out.append("</div>")
     else:
         out.append('<p class="empty">No storyboard cards.</p>')
@@ -135,7 +159,7 @@ def render_html(exp, frame_fn, image_fn):
         for i, x in enumerate(shots):
             dur = f'{x["duration_s"]:.2f} s' if x["duration_s"] is not None else "not estimated"
             out.append(f'<tr data-shot="{x["id"]}"><td>{i + 1}</td><td>{scene_no.get(x["scene_id"], "—")}</td><td>{_txt(x["framing"], "—")}</td>'
-                       f'<td>{_txt(x["movement"], "—")}</td><td>{_txt(x["subject"])}</td><td>{dur}</td><td>{_txt(x["assets"], "—")}</td><td>{_txt(x["notes"], "—")}</td></tr>')
+                       f'<td>{_txt(x["movement"], "—")}</td><td>{_txt(x["subject"])}</td><td>{dur}</td><td>{_txt(x["assets"], "—")}</td><td>{_txt(x["notes"], "—")}{_ai(x)}</td></tr>')
         out.append("</table>")
     else:
         out.append('<p class="empty">No shots.</p>')
@@ -145,7 +169,7 @@ def render_html(exp, frame_fn, image_fn):
     if tasks:
         out.append("<table><tr><th>Task</th><th>Date</th><th>Depends on</th><th>Footage (shots)</th><th>Done</th></tr>")
         for t in tasks:
-            out.append(f'<tr data-task="{t["id"]}"><td>{_txt(t["title"], "Untitled")}</td><td>{_e(t["date"] or "no date")}</td>'
+            out.append(f'<tr data-task="{t["id"]}"><td>{_txt(t["title"], "Untitled")}{_ai(t)}</td><td>{_e(t["date"] or "no date")}</td>'
                        f'<td>{_e(", ".join(task_title[x] for x in t["depends_on"]) or "—")}</td>'
                        f'<td>{_e(", ".join(str(shot_no[x]) for x in t["footage"]) or "—")}</td><td>{"Yes" if t["done"] else "No"}</td></tr>')
         out.append("</table>")

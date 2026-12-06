@@ -392,7 +392,7 @@ class PlanningClickThrough(unittest.TestCase, PlanSeed):
         self.assertNotRegex(page, r"(?i)suggest|AI-written|AI-generated|rendered|ready to publish")
         for m in re.finditer(r"(?i)\w+ \w+ produced", page):
             self.assertRegex(m.group(0), r"(?i)not produced|does not produce", m.group(0))
-        self.assertIn("none configured", page)
+        self.assertIn("no model connected", page)  # W1e contract change: sidebar names the manual bridge
         self.timings["workflow_s"] = round(time.time() - t_start, 1)
 
         if CAPTURE:  # D15 measurements

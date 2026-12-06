@@ -3,7 +3,7 @@
 A local workspace for a solo founder's creative agency. W1a covers brand knowledge, projects and
 versioned briefs; W1b adds reference video upload and deterministic reference measurement; W1c adds
 the interactive creative consultation (persistent, versioned creative directions with live previews); W1d adds
-production planning (deliverables plus a versioned treatment, script, storyboard, shot list and schedule). Project rules are in `CLAUDE.md` and status is in `docs/PROGRESS.md`.
+production planning (deliverables plus a versioned treatment, script, storyboard, shot list and schedule); W1e adds creative requests through a manual AI bridge (no model is connected to the app). Project rules are in `CLAUDE.md` and status is in `docs/PROGRESS.md`.
 
 ## Run
 Requirements: macOS with the installed Python 3.13 and FFmpeg/ffprobe 8.1 (`/opt/homebrew/bin`).
@@ -66,14 +66,33 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
   (use the browser's Print to save a PDF); *Export JSON* downloads the saved plan. Editable video
   project and final export are planned outputs only: nothing is produced.
 
+- **Upgrading to W1e:** the first W1e start migrates schema v4 to v5. It adds AI requests and proposals,
+  and plan history gains `proposal_accepted`. Nothing existing is changed.
+- **Creative requests (manual AI bridge):** on the creative partner page, with a draft production plan
+  open:
+  1. Pick a task, write your request, and untick context you do not want to share.
+  2. *Prepare context package*. It holds this brand and project only: no paths, filenames or other clients.
+  3. *Copy package*, paste it into an AI chat you already use, and paste the chat's whole reply back.
+  4. Name the tool or model you used. It is recorded as declared, not verified. Then *Import reply*.
+  5. The app validates the reply. Review each change (now vs proposed) and each claim: measurement claims
+     are number-checked against the cited evidence, creative suggestions are labelled as not facts.
+  6. Untick what you do not want, edit text if needed, then *Accept selected changes*. This creates a new
+     draft revision. Accepted items stay labelled as AI proposals, also after you edit them.
+
+  If anything the package was built from changes before you accept (brand, brief, direction,
+  annotations, plan), the proposal is marked outdated and cannot be accepted. *Recent requests* lets you
+  return to a package after a reload. No Content Warrior charge; your chat service's own terms,
+  retention and training settings apply. Use fictional or non-confidential data until you decide on
+  client-data handling.
+
 ## Test
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
 About 3–4 minutes: W1a (15), analysis vs exp 005 ground truth (10), W1b server (15), W1b
-click-through (5), W1c server (11), W1c click-through (5), W1d server (7) and W1d click-through (1, the whole
-planning workflow; headless Chrome). The exp 005 fixtures must exist in
+click-through (5), W1c server (11), W1c click-through (5), W1d server (7), W1d click-through (1, the whole
+planning workflow; headless Chrome), W1e server (11) + migration (1) and W1e click-through (1, the bridge workflow). The exp 005 fixtures must exist in
 `experiments/005-reference-intelligence/media/` (regenerate with its `make_fixtures.py`).
 
 ```bash

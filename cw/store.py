@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -431,6 +431,90 @@ CREATE TRIGGER board_images_no_delete BEFORE DELETE ON board_images
   BEGIN SELECT RAISE(ABORT, 'images cannot be deleted'); END;
 """
 
+
+# v5 (W1e): AI proposal requests (manual bridge) and imported proposals. Proposals never write into a
+# plan; accepting one goes through the normal plan save path. 'proposal_accepted' joins plan history.
+MIGRATION_V5 = """
+CREATE TABLE ai_requests (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'rq_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  plan_id TEXT NOT NULL,
+  plan_revision INTEGER NOT NULL,
+  task TEXT NOT NULL,
+  request_text TEXT NOT NULL,
+  selection TEXT NOT NULL,
+  context TEXT NOT NULL,
+  section_hashes TEXT NOT NULL,
+  package_sha256 TEXT NOT NULL,
+  package_bytes INTEGER NOT NULL,
+  mode TEXT NOT NULL DEFAULT 'manual_bridge' CHECK (mode = 'manual_bridge'),
+  created_at TEXT NOT NULL,
+  UNIQUE (id, brand_id, project_id),
+  FOREIGN KEY (plan_id, brand_id, project_id) REFERENCES plans(id, brand_id, project_id)
+);
+CREATE TRIGGER ai_requests_immutable BEFORE UPDATE ON ai_requests
+  BEGIN SELECT RAISE(ABORT, 'requests are immutable'); END;
+CREATE TRIGGER ai_requests_no_delete BEFORE DELETE ON ai_requests
+  BEGIN SELECT RAISE(ABORT, 'requests cannot be deleted'); END;
+
+CREATE TABLE proposals (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'pp_[0-9a-f]*' AND length(id) = 19),
+  request_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('invalid', 'proposed', 'accepted', 'rejected')),
+  raw_text TEXT NOT NULL,
+  raw_sha256 TEXT NOT NULL,
+  declared_runtime TEXT NOT NULL,
+  parsed TEXT,
+  errors TEXT NOT NULL DEFAULT '[]',
+  warnings TEXT NOT NULL DEFAULT '[]',
+  accepted TEXT,
+  accepted_plan_revision INTEGER,
+  created_at TEXT NOT NULL,
+  closed_at TEXT,
+  FOREIGN KEY (request_id, brand_id, project_id) REFERENCES ai_requests(id, brand_id, project_id)
+);
+CREATE INDEX proposals_project ON proposals(brand_id, project_id);
+CREATE TRIGGER proposals_content_immutable BEFORE UPDATE OF id, request_id, brand_id, project_id, raw_text, raw_sha256,
+  declared_runtime, parsed, errors, warnings, created_at ON proposals
+  BEGIN SELECT RAISE(ABORT, 'proposal content is immutable'); END;
+CREATE TRIGGER proposals_closed_locked BEFORE UPDATE ON proposals
+  WHEN OLD.status <> 'proposed' OR NEW.status NOT IN ('accepted', 'rejected')
+  BEGIN SELECT RAISE(ABORT, 'only an open proposal can be accepted or rejected, once'); END;
+CREATE TRIGGER proposals_no_delete BEFORE DELETE ON proposals
+  BEGIN SELECT RAISE(ABORT, 'proposals cannot be deleted'); END;
+
+-- plan history gains 'proposal_accepted' (SQLite cannot alter a CHECK: rebuild the table, same rows).
+ALTER TABLE plan_revisions RENAME TO plan_revisions_v4;
+CREATE TABLE plan_revisions (
+  id INTEGER PRIMARY KEY,
+  plan_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('created', 'saved', 'repinned', 'approved', 'superseded', 'discarded',
+                                         'proposal_accepted')),
+  status TEXT NOT NULL,
+  deliverables TEXT NOT NULL,
+  content TEXT NOT NULL,
+  sources TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (plan_id, brand_id, project_id) REFERENCES plans(id, brand_id, project_id)
+);
+INSERT INTO plan_revisions SELECT * FROM plan_revisions_v4;
+DROP TRIGGER plan_revisions_immutable;
+DROP TRIGGER plan_revisions_no_delete;
+DROP TABLE plan_revisions_v4;
+CREATE INDEX plan_revisions_plan_v5 ON plan_revisions(plan_id);
+CREATE TRIGGER plan_revisions_immutable BEFORE UPDATE ON plan_revisions
+  BEGIN SELECT RAISE(ABORT, 'plan history is immutable'); END;
+CREATE TRIGGER plan_revisions_no_delete BEFORE DELETE ON plan_revisions
+  BEGIN SELECT RAISE(ABORT, 'plan history cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 
 
@@ -456,8 +540,9 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + MIGRATION_V4, 1: MIGRATION_V2 + MIGRATION_V3 + MIGRATION_V4,
-                     2: MIGRATION_V3 + MIGRATION_V4, 3: MIGRATION_V4}
+            V = MIGRATION_V4 + MIGRATION_V5
+            steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
+                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

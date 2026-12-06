@@ -1,10 +1,55 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 10: W1d built and tested; stop for independent review)._
+_Last updated 2026-12-06 (session 11: W1e built and tested; stop for independent review)._
 
-## Current milestone: W1 — first functional application (W1d built; stop for review)
+## Current milestone: W1 — first functional application (W1e built; stop for review)
 **Run:** `python3 -m cw` → open the printed single-use link (or `python3 -m cw --new-link` while it
-runs). Data: `~/Movies/CW-WORKSPACE/` (DB migrates to schema v4 on first start). See `README.md`.
+runs). Data: `~/Movies/CW-WORKSPACE/` (DB migrates to schema v5 on first start). See `README.md`.
+
+**W1e (session 11): operational creative intelligence, as a manual bridge.** Criteria committed before
+code (`docs/W1E_ACCEPTANCE.md`, `c6b5917`). W1d was conditionally accepted (founder).
+- **Runtime decision** (`docs/RUNTIME_CONTRACT.md` §7, bounded web check of official terms):
+  - Installed local models are blocked by the agreed resource rule (3.0 GB of 4 GB swap used at start).
+  - Free hosted tiers (Gemini, Groq, GitHub Models) need a founder key and data-terms decision; Gemini's
+    free tier allows training and human review.
+  - Subscriptions have no API.
+  - **Built:** a manual bridge (zero spend; founder carries the package; labelled manual everywhere).
+- **Proposal runtime** (`cw/proposals.py`, `cw/web/bridge.js`, schema v5):
+  - Scoped, selectable context package (one brand and project, hashed per section, no paths, filenames,
+    tokens or other scopes).
+  - Stored requests and every import (invalid ones included).
+  - Validation: schema, ops against the draft, the full plan validator, measurement vs creative claim
+    rules, stale checks on all sources at import and accept.
+  - Review with before/after, dependencies, per-op text edits and selective acceptance into a new draft
+    revision.
+  - One-shot accept; drafts only.
+  - Provenance (`ai_proposal` / `ai_proposal_edited`) through edit, export and restart; not forgeable or
+    strippable by a save.
+- **Partner page:** the disabled conversation box is replaced by the labelled bridge panel (runtime status,
+  cost and data notes, request, package, paste, review, recent requests, import history). The plan page and
+  exports label AI items.
+- **Reliability:**
+  - R1: all-source stale check.
+  - R2: separate claim rules.
+  - R3: HTML export embeds at most 32 MiB of images.
+  - R4: 1 MiB bodies for plan save and proposal import/accept.
+- **A4 (genuine model reply): partly met.** One round trip through the UI with fictional data. The
+  reply was written by the build session's assistant (Claude Opus 5.5) from the exported package; 16/16
+  ops valid and accepted (`evidence/w1e/a4/`). **A founder-run exchange is BLOCKED (founder action).**
+  Observed: the reply's summary contradicted its own ops (2.5 s vs 3 s shots), and no check caught it.
+- **Tests:** **82/82 in three consecutive full runs** (`evidence/w1e/test_run.txt`): 11 W1e server, 1 v4→v5
+  migration, 1 W1e headless-Chrome click-through. Failed attempts in `evidence/w1e/test_attempts.md` (one real
+  app defect: request/proposal ids rejected; two UI defects found in the A4 run).
+- **State:** executed and technically validated by the builder. Fictional/synthetic only. Not
+  independently reviewed, not founder-accepted.
+- **Limitations:**
+  - Not autonomous; each round trip costs founder time.
+  - The declared tool is unverified.
+  - The task select is guidance only (ops of any kind are allowed).
+  - The factual-wording warning is a heuristic.
+  - Number checks do not verify meaning.
+  - No `move` op.
+  - Edits at review are text-only.
 
 **W1d (session 10): creative production planning.** Criteria committed before code
 (`docs/W1D_ACCEPTANCE.md`, `0859fab`). W1c was conditionally accepted (founder). This is the last
@@ -175,8 +220,9 @@ authoritative file, `docs/VIDEO_REQUIREMENTS.md`. The constitution is unchanged.
   swap, ~25 GB compressed). After the restart it started at 293 MB swap, but relaunched apps
   (~5 GB of browser and Claude renderers, Spotify, Spotlight) had filled memory within 14 min, and
   one 6-call job raised swap to 3.9 GB. Free memory minimum during candidate jobs: 18–23 %.
-- **No creative intelligence exists yet.** Everything so far is deterministic measurement and
-  execution.
+- **No integrated creative intelligence.** CW itself only measures and executes deterministically. Since W1e,
+  model output can enter by hand through the manual bridge: validated, labelled as AI proposals, and
+  founder-accepted.
 
 ## Architecture (provisional)
 Hybrid: Resolve is authoritative for the editable timeline; CW holds workflow state (registry,
@@ -191,7 +237,7 @@ building block of P5.
 | 1a | Programmatic and manual edits coexist and export | Reduced (exp 002–004, synthetic) |
 | 1b | Unattended after one click per Resolve session | Reduced (exp 003–004) |
 | 1c | Works on real phone/camera footage | **Untested.** No founder footage exists (`~/Movies/CW-EXP004/media/` holds only synthetic fixtures) |
-| 2 | An authorised AI runtime capable of grounded creative interpretation | **BLOCKED.** Exp 005 R9 and 006 failed; exp 007's non-thinking 4B model is fast and valid but cannot coexist with ordinary apps in 16 GB under the agreed swap rule. Capability undetermined |
+| 2 | An authorised AI runtime capable of grounded creative interpretation | **Partly unblocked by hand (W1e manual bridge); integrated runtime BLOCKED.** Exp 005 R9 and 006 failed; exp 007's non-thinking 4B model is fast and valid but cannot coexist with ordinary apps in 16 GB under the agreed swap rule. Capability undetermined |
 | 2b | Deterministic reference measurement is accurate on real adverts | **Untested.** Synthetic only; it degrades under compression |
 | 3 | Commercial demand for brand-aware video | Untested |
 | 4 | Work continues while the founder is absent | Deferred |
@@ -211,12 +257,22 @@ building block of P5.
   implement W1b only; no benchmarks, downloads, restarts or paid APIs; stop after W1b (founder).
 - 2026-12-06 (session 9): W1b conditionally accepted; implement W1c only (interactive
   consultation + reliability corrections); stop after W1c (founder).
+- 2026-12-06 (session 11): W1d conditionally accepted; priority is genuine AI creative intelligence at zero
+  additional spend; implement W1e (runtime decision, proposal contract, first workflow or manual bridge);
+  stop after W1e (founder).
 - 2026-12-06 (session 10): W1c conditionally accepted; implement W1d only (production planning,
   the final manual-workflow foundation milestone); then prioritise operational AI integration
   after review; stop after W1d (founder).
 
 ## Blockers and decisions for the founder
-1. **AI runtime after exp 007 (blocks P1, P3, P5-semantic, P6, P7-AI, P10).** Recommendation (W1d):
+0. **W1e next decisions (RUNTIME_CONTRACT §8):**
+   - (a) Run one real bridge exchange with your own AI chat on the fictional project (unblocks A4).
+   - (b) Decide whether client brand text may go into that chat service, and with which training or
+     retention setting.
+   - (c) Optionally, authorise an integrated adapter: a free-tier key with fictional data only, or a
+     capped paid API.
+1. **AI runtime after exp 007 (blocks P1, P3, P5-semantic, P6, P7-AI, P10).** W1e built the manual bridge as
+   the zero-spend path; the items below are still open for an integrated runtime. Recommendation (W1d):
    a capped hosted API, text-only first (founder records and measured values; no client media),
    behind the proposal contract in `docs/RUNTIME_CONTRACT.md`. Needs spend, cap and data-terms
    approval. Original options: first decide the
@@ -238,15 +294,16 @@ building block of P5.
    `cw_bridge.py` in Resolve is **v2**, so reinstall v2.1 before the next live run.
 
 ## Next highest-value task
-**Stop: independent review of W1d** (`docs/W1D_ACCEPTANCE.md`, `cw/planning.py`,
-`cw/planning_export.py`, `cw/web/plan.js`, `cw/store.py` v4 triggers, `tests/test_w1d*.py`,
-`evidence/w1d/`, `docs/RUNTIME_CONTRACT.md`). Suggested focus:
-- whether the plan document is practical for a real shoot;
-- the copied-field and outdated rules;
-- the runtime recommendation.
+**Stop: independent review of W1e** (`docs/W1E_ACCEPTANCE.md`, `cw/proposals.py`, `cw/planning.py`
+provenance rules, `cw/web/bridge.js`, `cw/store.py` v5, `tests/test_w1e*.py`, `evidence/w1e/`,
+`docs/RUNTIME_CONTRACT.md` §7–8). Suggested focus:
+- whether the package and response format work with your own AI chat;
+- the stale and claim rules;
+- whether provenance labelling is clear.
 
-Then the founder's **runtime decision** (blocker 1; recommendation in RUNTIME_CONTRACT §7). Do not
-start W1e or any AI integration until approved.
+Then the founder's decisions 0(a)–(c). Do not start integrated AI or W1f until approved.
+
+_Previous next task (session 10):_ **Stop: independent review of W1d**, then the runtime decision (done in W1e).
 
 _Previous next task (session 9):_ **Stop: independent review of W1c** (`docs/W1C_ACCEPTANCE.md`, `cw/consultation.py`,
 `cw/web/consult.js`, `cw/__main__.py` lock/startup order, `cw/media.py` quota/ingest,
@@ -263,6 +320,10 @@ founder's most useful input is 2–3 authorised real references in `~/Movies/CW-
 separate real-world evaluation (blocker 2). Do not start W1c until review and approval.
 
 ## Founder time this session
+Session 11: one instruction. No downloads, installs or spend. Outbound: web searches of public provider
+terms and the requested git push; no project data left the machine. Processes started: only this session's
+test/evidence servers, analysis workers, ffmpeg and headless Chrome, all stopped by their own PID or
+process group. The user's running Ollama server was only queried (`/api/tags`, `/api/ps`); no model was loaded.
 Session 10: one instruction. No downloads, installs or spend; nothing left the machine except the
 requested git push. Processes started: only this session's test/demo servers, analysis workers,
 ffmpeg and headless Chrome, all stopped by their own PID or process group.
