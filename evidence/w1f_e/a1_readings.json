@@ -1,0 +1,154 @@
+{
+ "before_fix_2ae80ad": [
+  {
+   "text": "Only change scene 2's voiceover and scene 3's duration.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000002": [
+     "duration_s",
+     "voiceover"
+    ],
+    "sc_c0000003": [
+     "duration_s",
+     "voiceover"
+    ]
+   }
+  },
+  {
+   "text": "Change the voiceover of scene 2 and the visual of scene 3; nothing else.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000002": [
+     "voiceover",
+     "visual"
+    ],
+    "sc_c0000003": [
+     "voiceover",
+     "visual"
+    ]
+   }
+  },
+  {
+   "text": "Only make scene 1 shorter and scene 2's on-screen text bolder.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000001": [
+     "duration_s",
+     "on_screen_text"
+    ],
+    "sc_c0000002": [
+     "duration_s",
+     "on_screen_text"
+    ]
+   }
+  },
+  {
+   "text": "Make scene 1 4 seconds long and change scene 2's visual; leave scene 3 alone.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000001": [
+     "duration_s",
+     "visual"
+    ],
+    "sc_c0000002": [
+     "duration_s",
+     "visual"
+    ]
+   }
+  },
+  {
+   "text": "Only change scene 2's voiceover and duration.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000002": [
+     "duration_s",
+     "voiceover"
+    ]
+   }
+  },
+  {
+   "text": "Only change the voiceover of scenes 2 and 3.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000002": [
+     "voiceover"
+    ],
+    "sc_c0000003": [
+     "voiceover"
+    ]
+   }
+  },
+  {
+   "text": "Only make scenes 1 and 2 shorter.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000001": [
+     "duration_s"
+    ],
+    "sc_c0000002": [
+     "duration_s"
+    ]
+   }
+  },
+  {
+   "text": "Please rewrite the voiceover in scene 2 and leave scenes 1 and 3 untouched.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000002": [
+     "voiceover"
+    ]
+   }
+  },
+  {
+   "text": "Scene 2: new voiceover. Scene 3: 4 seconds.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000002": [
+     "duration_s",
+     "voiceover"
+    ],
+    "sc_c0000003": [
+     "duration_s",
+     "voiceover"
+    ]
+   }
+  },
+  {
+   "text": "Change scene 2 and scene 3, voiceover and duration.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000002": [
+     "duration_s",
+     "voiceover"
+    ],
+    "sc_c0000003": [
+     "duration_s",
+     "voiceover"
+    ]
+   }
+  },
+  {
+   "text": "Only change scene 2 and the duration of scene 3.",
+   "narrowing": true,
+   "ambiguous": [],
+   "scope": {
+    "sc_c0000002": [
+     "duration_s"
+    ],
+    "sc_c0000003": [
+     "duration_s"
+    ]
+   }
+  }
+ ]
+}
