@@ -196,8 +196,12 @@ class Runtime:
             raise RuntimeFailed("the model used its output limit before giving an answer (finish_reason=length)"
                                 if fr == "length" else "the runtime returned no text")
         u = out.get("usage") or {}
+        details = u.get("completion_tokens_details") if isinstance(u.get("completion_tokens_details"), dict) else {}
+        # finish_reason and reasoning_tokens are recorded only (W1f-C final evaluation): "length" means the visible
+        # answer was cut at max_output_tokens.
         return {"text": text[:20000], "wall_s": round(time.time() - t0, 2),
-                "usage": {"tokens_in": u.get("prompt_tokens"), "tokens_out": u.get("completion_tokens")}}
+                "usage": {"tokens_in": u.get("prompt_tokens"), "tokens_out": u.get("completion_tokens"),
+                          "reasoning_tokens": details.get("reasoning_tokens"), "finish_reason": choice.get("finish_reason")}}
 
     @staticmethod
     def _clean(msg, key):

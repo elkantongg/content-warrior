@@ -74,7 +74,8 @@ class Eval(base.Eval):
 
 
 def run(args):
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + ("-fixture-dry-run" if args.fixture_dry_run else "-live")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + ("-fixture-dry-run" if args.fixture_dry_run else "-live") + \
+        (f"-{args.tag}" if args.tag else "")
     out = ROOT / "evidence" / "w1f_c" / "eval" / stamp
     out.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="cw-w1fc-eval-"))
@@ -122,11 +123,17 @@ def run(args):
         (out / "payload_hashes.json").write_text(json.dumps([{"messages_sha256": p["messages_sha256"], "bytes": len(p["body"])}
                                                             for p in payloads], indent=1))
         usage = [t["usage"] for t in e.transcript if t.get("usage")]
-        summary = {"run": stamp, "fixture_dry_run": args.fixture_dry_run, "requests": e.requests, "stopped": stopped,
+        summary = {"run": stamp, "fixture_dry_run": args.fixture_dry_run,
+                   "runtime_config": None if args.fixture_dry_run else {k: v for k, v in json.loads(Path(args.runtime_json).expanduser().read_text()).items()
+                                                                        if k in ("model", "reasoning_effort", "max_output_tokens", "max_context_kib")}, "requests": e.requests, "stopped": stopped,
                    "checks_passed": sum(c["pass"] for c in e.checks), "checks_total": len(e.checks),
                    "failed_checks": [c for c in e.checks if not c["pass"]],
                    "tokens_in": sum(u.get("tokens_in") or 0 for u in usage), "tokens_out": sum(u.get("tokens_out") or 0 for u in usage),
                    "latency_s": [u.get("wall_s") for u in usage if u.get("wall_s") is not None],
+                   "reasoning_tokens": sum(u.get("reasoning_tokens") or 0 for u in usage),
+                   "finish_reasons": [u.get("finish_reason") for u in usage],
+                   "truncated_length": sum(u.get("finish_reason") == "length" for u in usage),
+                   "runtime_failures": [t["scenario"] for t in e.transcript if t.get("status") == "failed" and t["scenario"] != "SF"],
                    "max_context_bytes": max([t["context_bytes"] or 0 for t in e.transcript] or [0]),
                    "note": "FIXTURE DRY RUN: canned text, NOT AI, not evidence of capability" if args.fixture_dry_run else
                            "Live run through the app's runtime adapter. Creative quality is scored separately (scores.md)."}
@@ -324,4 +331,5 @@ if __name__ == "__main__":
     g.add_argument("--runtime-json")
     g.add_argument("--fixture-dry-run", action="store_true")
     ap.add_argument("--pause", type=float, default=25.0, help="seconds between model requests (free-tier TPM)")
+    ap.add_argument("--tag", help="suffix for the evidence folder name, e.g. reasoning-medium")
     run(ap.parse_args())

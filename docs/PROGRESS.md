@@ -1,8 +1,22 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 16: W1f-C built and live-evaluated; stop for independent ChatGPT review)._
+_Last updated 2026-12-06 (session 17: W1f-C final runtime evaluation; stop for independent review)._
 
-## Current milestone: W1f-C — Creative Partner quality and authority refinement (STOP for review)
+## Current milestone: W1f-C final runtime quality evaluation (STOP for review)
+**Baseline** `0ead7e2`. Independent review: engineering conditionally accepted; **Q1 still fails** (U1 3.33, U3 3.0).
+Scores, criteria (fixed before the run), results and the scope-UX finding: `docs/W1F_C_ACCEPTANCE.md` (last 3 sections).
+- **Communication rules** added to CLAUDE.md (founder, session 17).
+- **reasoning medium** (eval config only, founder approved): 18/22 requests, no 429, all authority checks pass, 0
+  truncation, +45 % completion tokens, median latency 1.99 s vs 1.47 s. Fixes U2/emoji/arithmetic slips, not U1/U3;
+  SA/SA2 got longer. Builder recommends keeping low; Q1 needs independent scores of
+  `evidence/w1f_c/eval/20261206T145408Z-live-reasoning-medium/`.
+- **Narrow-scope bypass:** 6 of 10 explicitly narrow phrasings skip the scope preview and go task-wide silently;
+  proposed correction documented (not built).
+- **Tests:** 132/132. Instrumentation only: `finish_reason`/`reasoning_tokens` recorded in usage; eval `--tag`.
+- **Next task:** independent review and Q1 scores; founder decides on the scope-UX correction and the unsure-user
+  interaction design. Do not begin W2.
+
+## Previous milestone: W1f-C — Creative Partner quality and authority refinement (independent review received)
 **Baseline** `12f455f`. W1f-B was partially accepted: independent scores give Q1 a fail (SA 2.67), and G8 was mixed.
 Those scores are recorded in `docs/W1F_C_ACCEPTANCE.md`. The criteria were committed before code (`a91856b`).
 - **Built:**

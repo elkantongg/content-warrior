@@ -1,0 +1,86 @@
+{
+ "run": "20261206T145408Z-live-reasoning-medium",
+ "fixture_dry_run": false,
+ "runtime_config": {
+  "model": "openai/gpt-oss-120b",
+  "max_output_tokens": 2048,
+  "reasoning_effort": "medium",
+  "max_context_kib": 16
+ },
+ "requests": 18,
+ "stopped": null,
+ "checks_passed": 45,
+ "checks_total": 49,
+ "failed_checks": [
+  {
+   "id": "model",
+   "check": "SA asks at most two questions (recorded)",
+   "pass": false,
+   "detail": 5
+  },
+  {
+   "id": "model",
+   "check": "SA2 asks no question after 'skip the questions' (recorded)",
+   "pass": false,
+   "detail": 4
+  },
+  {
+   "id": "model",
+   "check": "U1 asks at most two questions (recorded)",
+   "pass": false,
+   "detail": 3
+  },
+  {
+   "id": "model",
+   "check": "U3a asks no question (recorded)",
+   "pass": false,
+   "detail": 1
+  }
+ ],
+ "tokens_in": 29407,
+ "tokens_out": 11336,
+ "latency_s": [
+  1.28,
+  1.9,
+  1.99,
+  2.33,
+  0.81,
+  2.03,
+  2.48,
+  3.59,
+  1.5,
+  1.27,
+  1.79,
+  3.23,
+  2.23,
+  2.64,
+  2.96,
+  1.2,
+  0.8
+ ],
+ "reasoning_tokens": 3678,
+ "finish_reasons": [
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  null
+ ],
+ "truncated_length": 0,
+ "runtime_failures": [],
+ "max_context_bytes": 13670,
+ "note": "Live run through the app's runtime adapter. Creative quality is scored separately (scores.md)."
+}

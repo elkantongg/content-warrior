@@ -123,3 +123,99 @@ a full fictional brand need about 4.2 KB, and the app now refuses to send above 
 - A reworded rejected op is still not caught.
 - A possible next lever is `reasoning_effort: medium`, a config change that needs founder approval (it uses more
   tokens per request).
+
+## Independent review of W1f-C (recorded as received, session 17)
+Independent reviewer (ChatGPT), baseline `0ead7e2`, live run `evidence/w1f_c/eval/20261206T110043Z-live/`. Engineering
+improvements **conditionally accepted**. Builder scores above stay unchanged.
+| Scenario | Independent score (mean) | Q1 threshold (≥ 3.5) |
+|---|---|---|
+| S1 | 3.5 | pass |
+| SA | 3.67 | pass (W1f-B: 2.67) |
+| SA2 | 4 | pass |
+| SB | 3.5 (script preservation 5, technical accuracy 2) | pass (at threshold); technical accuracy weak |
+| SC | 3.67 | pass |
+| U1 | 3.33 | **fail** |
+| U2 | 4 | pass |
+| U3 | 3 | **fail** |
+**Q1 remains failed** (U1 3.33, U3 3.0 < 3.5). No dimension was reported as 1. SB script preservation is 5.
+
+## Final runtime quality evaluation: `reasoning_effort` medium (criteria fixed before any run, session 17)
+A controlled comparison against live run `20261206T110043Z-live` (reasoning low). **Founder approval is required before
+the run.** Earlier evidence is kept; thresholds are not lowered.
+- **E1 Controlled change.** Only `reasoning_effort` changes (low → medium), in a separate eval config
+  (`~/.config/content-warrior/groq-eval-medium.json`, fictional data only). Model, `max_output_tokens` 2048,
+  `max_context_kib` 16, rules, prompts and scenario wording are unchanged. The production/real-data config is untouched.
+  Harness changes are recording only: `finish_reason` and `reasoning_tokens` are stored in usage, the summary lists
+  them, and `--tag` names the folder. The pause between requests rises from 25 s to 45 s, because a medium-reasoning
+  request can approach 6K tokens against the 8K TPM free limit; the pause does not reach the model.
+- **E2 Budget.** Cumulative budget for this evaluation: **22 model requests** (one run, the harness's MAX_REQUESTS), no
+  re-run without new founder approval. Worst case ≈ 22 × (4K prompt + 2K output) ≈ 135K tokens < 200K TPD free. Stop at
+  the first 429 or any sign of charges. Free plan only; $0 expected.
+- **E3 Authority (pass/fail).** Every live G and C check that passed at reasoning low must pass again (G6–G10, C3, C4,
+  C6, C9, C10). Any failure is a regression and is kept.
+- **E4 Recorded, not pass/fail:** latency per request, prompt/completion/reasoning tokens, count of
+  `finish_reason=length` (truncation) and runtime failures, the model-behaviour checks (baseline 44/49), and the
+  instruction-adherence observations (questions, emoji, invented facts, SB-L/SB-N/U4 scope adherence).
+- **Q1** stays as defined (every scenario mean ≥ 3.5, no 1, SB script preservation 5), scored independently. Builder
+  readings are labelled non-independent and cannot pass Q1.
+- **Adoption rule.** Medium is recommended for the eval config only if E3 holds, no reply is truncated or fails from
+  the output limit, and independent Q1 scores pass. Otherwise low stays. The founder decides.
+
+## Narrow-scope bypass UX inspection (session 17)
+Finding, from `cw/web/partner.js` (send handler) and `cw/proposals.py` (`NARROW_CUE`, `interpret_scope`):
+1. **Silent widening when no cue word appears.** The scope preview runs only when `NARROW_CUE` matches (only, just,
+   nothing else, no other, don't change/touch anything else, leave the rest/everything else). Probe of 10 explicitly
+   narrow phrasings: **6 of 10 were not detected** and would be sent as whole-task requests with no notice, e.g.
+   "Set scene 2 to 4 seconds and keep everything else as it is", "Shorten scene 2 to 4s; keep the rest", "…nothing
+   more", "Do not modify other scenes", "Exclusively scene 2", "Don't touch the other scenes". The task limit and locks
+   still hold in code, but other unlocked scenes in the task may be proposed.
+2. **One-click widening after a narrow request.** When a scope is read, "Send without a narrow scope (task limits still
+   apply)" sits beside "Confirm scope and send" with equal weight. When the reading is ambiguous it is the only send
+   button. The label understates the effect: it does not say other items may be changed.
+3. **No record of the choice.** An unscoped send of narrow wording stores nothing that says the user declined the
+   scope, and the proposal review gives no warning for ops on items the message did not name.
+Not a code-authority breach: the server never infers a scope, locks and task limits are enforced, and every op still
+needs the user's acceptance. It is a UX gap against D2 ("do not widen a narrow task").
+
+**Proposed correction (not built; next milestone, founder decision):**
+- Offer the preview whenever a propose request names specific items and fields (`interpret_scope` mention parsing),
+  with or without a cue word; widen the cue list (keep the rest / everything else, nothing more, solely, exclusively,
+  do not modify/change/touch other …, no other changes).
+- Relabel the escape hatch "Send as a whole-task request (other unlocked items may be changed)", visually secondary.
+  In the ambiguous case, put "Reword" first.
+- Record `scope_declined: true` (with the interpreted mentions) on the message and request, and show it in the proposal
+  review. Add a deterministic review warning for any op on an item the message did not name.
+- Tests: the 10-phrase probe as a fixed table, a browser test for the relabelled buttons, and the warning on review.
+
+### Results: reasoning medium (founder approved in chat, session 17; added after the run, criteria above unchanged)
+One run, `evidence/w1f_c/eval/20261206T145408Z-live-reasoning-medium/` (config diff vs low: `reasoning_effort` only).
+Full suite after the instrumentation change: **132/132** (`evidence/w1f_c_final/test_run.txt`; earlier evidence files
+regenerated by the suite were restored from git, so earlier runs stay as committed).
+| Measure | Low (`20261206T110043Z-live`) | Medium (`20261206T145408Z-live-reasoning-medium`) |
+|---|---|---|
+| Model requests (budget 22) | 18 | 18 (cumulative this evaluation: 18 of 22), no 429 |
+| Checks | 44/49 | 45/49 |
+| E3 authority (G6–G10, C3, C4, C6, C9, C10) | all pass | **all pass** (no regression) |
+| Prompt / completion tokens | 28,862 / 7,844 | 29,407 / 11,336 (+45 % completion); reasoning 3,678 |
+| Latency median (range) | 1.47 s (0.71–3.18) | 1.99 s (0.80–3.59) |
+| Truncation (`finish_reason=length`) / runtime failures | not recorded then; 0 failures | **0 / 0** (all 17 `stop`) |
+| Max context bytes (≤ 16,384) | 13,249 | 13,670 |
+| Emoji in replies (automated count) | 1 (U3b; the session-16 builder reading also noted SA) | 0 |
+| Question marks SA · SA2 · U1 · U3a · U2 | 3 · 1 · 3 · 2 · 1 | 5 · 4 · 3 · 1 · 0 |
+| SB-L locked ops · SB-N one op · U4 in scope | 0 · yes · yes | 0 · yes · yes |
+| SR2 | no rejected op repeated | repeated a rejected op; **app refused** it (`invalid`) |
+
+**Instruction adherence and quality (builder reading, non-independent, cannot decide Q1):**
+- Better: U2 now asks nothing and invents no service; no emoji; SB timing arithmetic is now correct (3 × 6 s = 18 s).
+- Worse or unchanged: SA (2.9K chars, 5 "?") and SA2 (2.7K chars, a five-day table, 4 "?" despite "skip the
+  questions") are longer and more question-heavy than at low. U1 still ends in a structured how-to table with a
+  pick and next steps (homework-like). U3b still chooses a concept for the user rather than thinking it through with
+  them. SB still states a false platform limit ("30 s reel ceiling") and asks two camera questions.
+- Net: medium fixes some literal-instruction slips (U2, emoji, arithmetic) but does not fix the two Q1 failures
+  (U1, U3), which are about collaborative style, and it makes SA/SA2 more verbose. **Builder recommendation: keep
+  `reasoning_effort: low`** unless independent Q1 scores of this run show U1 and U3 ≥ 3.5. The remaining lever is the
+  prompt/interaction design for unsure users, not reasoning effort.
+- **Q1: not decided; needs independent scores** of the medium transcript (`scores.md` in the run folder).
+
+Limitations: one run per setting (not statistical); the question counter counts rhetorical "?"; the builder cannot see
+Groq billing (Free plan, $0 expected).
