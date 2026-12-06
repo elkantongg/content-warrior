@@ -89,6 +89,31 @@ function markdown(text) {
   return root;
 }
 
+// ---------- W1f-D (N5): narrow-scope choice ----------
+// A narrow-reading request is never sent task-wide silently (the server refuses it, N2). The confirmed scope is the
+// primary action. Whole-task sending is secondary, says what it allows, and needs an explicit acknowledgement; the
+// server records that choice on the request and warns on the proposal review (N3).
+function scopeChoice(pv, on) {
+  const ack = h("input", { type: "checkbox", "data-testid": "scope-widen-ack", id: `scope-widen-ack-${Date.now()}` });
+  const wide = h("button", { type: "button", class: "secondary", "data-testid": "scope-send-unscoped", disabled: true,
+    text: "Send as a whole-task request", onclick: () => { if (ack.checked) on.widen(); } });
+  ack.addEventListener("change", () => { wide.disabled = !ack.checked; });
+  const widen = h("div", { class: "small", "data-testid": "scope-widen" },
+    h("label", { for: ack.id }, ack, " I understand that a whole-task request lets the AI propose changes to any unlocked item in this task, not only what I named."),
+    h("div", { class: "actions" }, wide));
+  const cancel = h("button", { type: "button", class: "secondary", text: "Cancel", onclick: on.cancel });
+  if (pv.scope) return h("div", { class: "notice", "data-testid": "scope-confirm", role: "group", "aria-label": "Confirm the narrow scope" },
+    h("p", {}, h("strong", { text: "Interpreted scope: " }), h("span", { "data-testid": "scope-text", text: pv.description })),
+    h("p", { class: "small muted", text: "If you confirm, Content Warrior refuses any proposed change outside this scope." }),
+    h("div", { class: "actions" }, h("button", { type: "button", "data-testid": "scope-send", text: "Confirm scope and send", onclick: on.scope }), cancel),
+    widen);
+  return h("div", { class: "notice warn", "data-testid": "scope-ambiguous", role: "group" },
+    h("p", {}, h("strong", { text: "Your request sounds narrow, but its scope could not be read with certainty: " }), pv.ambiguous.join("; "), "."),
+    h("p", { class: "small muted", text: "Reword it to name the item and what to change (for example “change scene 2's duration to 4 seconds”)." }),
+    h("div", { class: "actions" }, h("button", { type: "button", "data-testid": "scope-reword", text: "Reword", onclick: on.reword }), cancel),
+    widen);
+}
+
 function runtimeBox(R) {
   const lim = R.limits || {};
   return h("div", { class: "runtime", "data-testid": "conv-runtime", "data-mode": R.mode },
@@ -99,6 +124,8 @@ function runtimeBox(R) {
     R.problem ? h("p", { class: "error small", text: R.problem }) : null);
 }
 
+const IX_LABELS = { explore: "exploring a direction with you", collaborate: "thinking it through together", execute: "doing it directly",
+  revise: "a targeted revision", advise: "specialist advice", general: "a direct answer" };
 function messageItem(m, b, conv) {
   const who = m.role === "user" ? "You" : (m.runtime && m.runtime.mode === "test_fixture" ? "Test fixture (not AI)" : `Creative partner · ${m.runtime ? `${m.runtime.provider} · ${m.runtime.model}` : ""}`);
   const li = h("li", { class: `msg msg-${m.role}`, "data-role": m.role, "data-status": m.status, "data-assistance": m.assistance, "data-message": m.id },
@@ -110,6 +137,9 @@ function messageItem(m, b, conv) {
   if (m.status === "failed") li.append(h("p", { class: "error small", role: "alert", text: `No reply: ${m.error}` }));
   if (m.role === "assistant" && m.assistance === "discuss" && m.status === "ok")
     li.append(h("p", { class: "small muted", text: "Discussion only: nothing in this reply changes any record." }));
+  const ix = m.role === "assistant" && m.usage && m.usage.interaction;  // W1f-D (D6): provenance of this reply's help style
+  if (ix) li.append(h("p", { class: "small muted", "data-testid": "msg-interaction", "data-behaviour": ix.behaviour,
+    text: `Help read as: ${IX_LABELS[ix.behaviour] || ix.behaviour}${ix.source === "carried" ? " (continuing from earlier)" : ""}. Say so in your own words if you want a different kind of help.` }));
   if (m.proposal_id && conv.project_id) {
     const slot = h("div", { "data-testid": "conv-proposal" });
     proposalView(b, conv.project_id, `/api/brands/${b}/projects/${conv.project_id}/proposals`, m.proposal_id)
@@ -163,18 +193,11 @@ async function conversationPanel(b, project, convId) {
     try { pv = await api("POST", `${base}/${conv.id}/scope-preview`, { text: text.value, task: task.value }); }
     catch (e) { if (!(e instanceof StaleNavigation)) result.replaceChildren(errorBox(e)); return; }
     if (!pv.narrowing) return post(body);
-    const cancel = h("button", { type: "button", class: "secondary", text: "Cancel", onclick: () => result.replaceChildren() });
-    const wide = h("button", { type: "button", class: "secondary", "data-testid": "scope-send-unscoped",
-      text: `Send without a narrow scope (task limits still apply)`, onclick: () => post(body) });
-    result.replaceChildren(pv.scope
-      ? h("div", { class: "notice", "data-testid": "scope-confirm", role: "group", "aria-label": "Confirm the narrow scope" },
-          h("p", {}, h("strong", { text: "Interpreted scope: " }), h("span", { "data-testid": "scope-text", text: pv.description })),
-          h("p", { class: "small muted", text: "If you confirm, Content Warrior refuses any proposed change outside this scope." }),
-          h("div", { class: "actions" }, h("button", { type: "button", "data-testid": "scope-send", text: "Confirm scope and send", onclick: () => post({ ...body, scope: pv.scope }) }), wide, cancel))
-      : h("div", { class: "notice warn", "data-testid": "scope-ambiguous", role: "group" },
-          h("p", {}, h("strong", { text: "Your request sounds narrow, but its scope could not be read with certainty: " }), pv.ambiguous.join("; "), "."),
-          h("p", { class: "small muted", text: "Reword it (for example “only scene 2's duration”), or send it with only the task limits." }),
-          h("div", { class: "actions" }, wide, cancel)));
+    result.replaceChildren(scopeChoice(pv, {
+      scope: () => post({ ...body, scope: pv.scope }),
+      widen: () => post({ ...body, widen: { confirmed: true } }),
+      reword: () => { result.replaceChildren(); text.focus(); },
+      cancel: () => result.replaceChildren() }));
   });
   box.append(h("h3", { "data-testid": "conv-title", text: `${conv.title}${conv.project_name ? ` · project: ${conv.project_name}` : " · workspace conversation"}` }),
     h("p", { class: "small muted", text: "History of this conversation only. It is not long-term memory, and nothing from other workspaces or conversations is included." }),

@@ -27,6 +27,7 @@ from harness import Client, Server  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_REQUESTS = 22
+EVAL_DIR = ROOT / "evidence" / "w1f_c" / "eval"  # W1f-D reuses run() with its own folder (recording only)
 WS_BAKER = {"name": "Home baker — Femi (fictional)", "description": "FICTIONAL unsure beginner for W1f-C evaluation."}
 FRESH_CLAIM = re.compile(r"(?i)(each|every) (session|conversation) starts (fresh|from scratch)|don'?t (have|keep) any (stored )?(history|memory)")
 
@@ -76,7 +77,7 @@ class Eval(base.Eval):
 def run(args):
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + ("-fixture-dry-run" if args.fixture_dry_run else "-live") + \
         (f"-{args.tag}" if args.tag else "")
-    out = ROOT / "evidence" / "w1f_c" / "eval" / stamp
+    out = EVAL_DIR / stamp
     out.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="cw-w1fc-eval-"))
     data = tmp / "data"

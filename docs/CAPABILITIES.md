@@ -192,6 +192,16 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   - **Not:** genuine AI evidence, creative-quality evaluation, memory, inline editors (CP8), delegation
     records, Scenario A/B/C intelligence. A rejected op reworded by a model is not caught.
   - Evidence: `docs/W1F_ACCEPTANCE.md`, `evidence/w1f/`.
+- **W1f-D (session 18): adaptive interaction and narrow-scope gate. Builder-validated, live-evaluated once; Q1 awaits
+  independent scores.**
+  - Code: a deterministic per-message help reading (explore, collaborate, execute, revise, advise or general) that
+    picks one behaviour block. No extra model call and no stored user level. A backend 409 gate for narrow-reading
+    proposal requests without a confirmed scope or an acknowledged whole-task choice. Widening is recorded and warned.
+  - Live: 16/16 readings were as expected, and every authority check passed. SB-N was gated, and an unseen narrow
+    phrasing was scoped.
+  - **Not:** understanding of arbitrary language (a keyword reading), proven creative quality, or detection of narrow
+    wording that names no item and uses no cue.
+  - Evidence: `docs/W1F_D_ACCEPTANCE.md`, `evidence/w1f_d/`.
 - **W1f-C (session 16): Creative Partner quality and authority refinement. Builder-validated, live-evaluated once;
   Q1 awaits independent scores.**
   - Code-enforced: confirmed narrow scope (items and fields), the authority wording in packages, past-date

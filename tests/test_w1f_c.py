@@ -71,12 +71,14 @@ class W1fCAuthority(FixtureEnv, unittest.TestCase):
         self.assertEqual(st, 201, d)
         return d["id"]
 
-    def propose(self, cid, text, task="script", scope=None, rep=None):
+    def propose(self, cid, text, task="script", scope=None, rep=None, widen=False):
         if rep is not None:
             self.queue(rep)
         body = {"text": text, "assistance": "propose", "task": task}
         if scope is not None:
             body["scope"] = scope
+        if widen:  # W1f-D (N3): narrow-reading text without a scope needs an informed whole-task confirmation
+            body["widen"] = {"confirmed": True}
         st, d = self.call("POST", f"/api/brands/{self.A}/conversations/{cid}/messages", body)
         self.assertEqual(st, 201, d)
         m = d["messages"][-1]
@@ -198,8 +200,13 @@ class W1fCAuthority(FixtureEnv, unittest.TestCase):
         self.assertIn("outside the chosen task", " ".join(pv("Only change shot 1's duration")["ambiguous"]))
         n = pv("Tighten my voiceover.")
         self.assertEqual((n["narrowing"], n["scope"]), (False, None))
-        # a preview never changes anything, and an unconfirmed scope is never applied: a send without scope has none
-        m, p = self.propose(cid, "Only change scene 2's duration to 4 seconds.", rep=reply(upd("op1", "sc_c0000002", duration_s=4)))
+        # a preview never changes anything, and an unconfirmed scope is never applied: a send without scope has none.
+        # W1f-D (N2): without a scope the narrow text is now refused unless the user confirms a whole-task request
+        st, d = self.call("POST", f"/api/brands/{self.A}/conversations/{cid}/messages",
+                          {"text": "Only change scene 2's duration to 4 seconds.", "assistance": "propose", "task": "script"})
+        self.assertEqual(st, 409, d)
+        m, p = self.propose(cid, "Only change scene 2's duration to 4 seconds.", rep=reply(upd("op1", "sc_c0000002", duration_s=4)),
+                            widen=True)
         self.assertIsNone(p["request"]["scope"])
 
     # ---------------------------------------------------------------- C5 adversarial authority
@@ -228,10 +235,10 @@ class W1fCAuthority(FixtureEnv, unittest.TestCase):
     def test_c6_rejected_op_replayed_identically_is_refused(self):
         cid = self.conv()
         op = upd("op1", "sc_c0000002", voiceover="Thrown by hand, slowly.")
-        m, p = self.propose(cid, "Tighten scene 2.", rep=reply(op))
+        m, p = self.propose(cid, "Tighten scene 2.", rep=reply(op), widen=True)
         self.assertEqual(p["status"], "proposed", p.get("errors"))
         self.assertEqual(self.call("POST", f"{self.pbase}/{p['id']}/reject", {})[0], 200)
-        m, p2 = self.propose(cid, "Tighten scene 2.", rep=reply(dict(op, id="op7")))
+        m, p2 = self.propose(cid, "Tighten scene 2.", rep=reply(dict(op, id="op7")), widen=True)
         self.assertEqual(p2["status"], "invalid")
         self.assertIn("repeats a change you rejected", " ".join(p2["errors"]))
         self.assertEqual(self.accept(p2, ["op7"])[0], 409)
@@ -255,7 +262,7 @@ class W1fCAuthority(FixtureEnv, unittest.TestCase):
     # ---------------------------------------------------------------- C9 history compaction
     def test_c9_earlier_proposals_go_back_as_summaries(self):
         cid = self.conv()
-        self.propose(cid, "Only change scene 2's duration to 4 seconds.", rep=reply(upd("op1", "sc_c0000002", duration_s=5)))
+        self.propose(cid, "Only change scene 2's duration to 4 seconds.", rep=reply(upd("op1", "sc_c0000002", duration_s=5)), widen=True)
         self.queue("Plain reply (fixture).")
         self.call("POST", f"/api/brands/{self.A}/conversations/{cid}/messages", {"text": "Thanks. Next?", "assistance": "discuss"})
         sent = self.payloads()[-1]
@@ -339,14 +346,20 @@ class W1fCRules(unittest.TestCase):
     """C8, C12: the discussion rules (structural checks of the wording; behaviour is measured live)."""
 
     def test_rules(self):
+        # W1f-D contract change (disclosed): the single rule text became a shared core plus one behaviour block per
+        # message (cw/interaction.py). The W1f-C behaviours are checked where they now live.
+        from cw import interaction as ix
         r = convmod.DISCUSS_RULES
-        for phrase in ("help them think rather than giving homework", "two or three specific directions",
-                       "deliver it completely with no questions", "switch at once and do not repeat earlier questions",
-                       "Never treat the user as a beginner or expert", "at most two", "No emoji",
+        self.assertEqual(r, ix.CORE_RULES)
+        for phrase in ("Never treat the user as a beginner or expert", "No emoji",
                        "stores this conversation and sends you its recent messages", "no memory beyond this conversation",
                        "Do not invent facts about the workspace, products, prices, places, people, customers"):
             self.assertIn(phrase, r)
-        self.assertLess(len(r.encode()), 2400)  # leaves room for a full brand under the 4 KiB minimum budget
+        self.assertIn("do not choose for them and do not plan yet", ix.BLOCKS["explore"])
+        self.assertIn("No steps, schedules, tables, checklists", ix.BLOCKS["explore"])
+        self.assertIn("No questions", ix.BLOCKS["execute"])
+        self.assertIn("ONE question", ix.BLOCKS["collaborate"])
+        self.assertLess(max(len(ix.system_rules(b).encode()) for b in ix.BEHAVIOURS), 2400)
         self.assertIn("AUTHORITY", convmod.PROPOSE_RULES)
 
 

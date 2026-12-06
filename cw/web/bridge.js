@@ -49,8 +49,16 @@ async function bridgePanel(b, p) {
         const body = { task: task.value, request: req.value, plan_id: ov.draft.id, plan_revision: ov.draft.revision,
           include: Object.fromEntries(BRIDGE_CTX.map(([k]) => [k, inc[k].checked])),
           references: refBoxes.filter(([c]) => c.checked).slice(0, 3).map(([, r]) => r.asset_id) };
-        const r = await api("POST", `${base}/requests`, body);
-        out.replaceChildren(packageView(b, p, base, r));
+        const send = async extra => { try { const r = await api("POST", `${base}/requests`, { ...body, ...extra }); out.replaceChildren(packageView(b, p, base, r)); }
+          catch (e) { out.replaceChildren(errorBox(e)); } };
+        try { const r = await api("POST", `${base}/requests`, body); out.replaceChildren(packageView(b, p, base, r)); }
+        catch (e) {
+          if (e.status === 409 && e.data && e.data.scope_confirmation) {  // W1f-D (N2): narrow wording needs a choice
+            const pv = e.data.scope_confirmation;
+            out.replaceChildren(scopeChoice(pv, { scope: () => send({ scope: pv.scope }), widen: () => send({ widen: { confirmed: true } }),
+              reword: () => { out.replaceChildren(); req.focus(); }, cancel: () => out.replaceChildren() }));
+          } else throw e;
+        }
       } catch (e) { out.replaceChildren(errorBox(e)); }
       prepare.disabled = false;
     });
@@ -118,7 +126,9 @@ async function proposalView(b, p, base, id) {
   wrap.append(h("h3", { text: "3. Review the proposal" }),
     h("p", {}, h("span", { class: "prov prov-ai", text: "AI-generated" }), " ", h("span", { class: "small", "data-testid": "proposal-label", text: d.label })),
     h("p", { class: "small muted", text: `Status: ${d.status} · imported ${fmtDate(d.created_at)} · request ${d.request.id}` }),
-    d.request.scope_text ? h("p", { class: "small", "data-testid": "proposal-scope" }, h("strong", { text: "Narrow scope you confirmed: " }), d.request.scope_text) : null);
+    d.request.scope_text ? h("p", { class: "small", "data-testid": "proposal-scope" }, h("strong", { text: "Narrow scope you confirmed: " }), d.request.scope_text) : null,
+    d.request.widen ? h("p", { class: "small notice warn", "data-testid": "proposal-widen" }, h("strong", { text: "Whole-task request you confirmed: " }),
+      `your message read as narrow (${(d.request.widen.mentions || []).join(", ") || "no specific item"}), and you chose to let the AI change any unlocked item in the task (${fmtDate(d.request.widen.at)}).`) : null);
   if (d.errors && d.errors.length) {
     wrap.append(h("div", { class: "error", role: "alert", "data-testid": "proposal-errors" }, h("strong", { text: "Rejected by validation. Nothing was changed." }),
       h("ul", {}, d.errors.map(e => h("li", { text: e })))));

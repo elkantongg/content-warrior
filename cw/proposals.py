@@ -80,7 +80,7 @@ def _sha(x):
 
 # ---------------------------------------------------------------- request validation
 def request_body(body):
-    v._check_keys(body, ["task", "request", "plan_id", "plan_revision", "include", "references", "scope"],
+    v._check_keys(body, ["task", "request", "plan_id", "plan_revision", "include", "references", "scope", "widen"],
                   required=("task", "request", "plan_id", "plan_revision", "include", "references"))
     task = body["task"]
     if task not in TASKS:
@@ -98,7 +98,8 @@ def request_body(body):
     return {"task": task, "request": text, "plan_id": v.check_id(body["plan_id"], "pl"),
             "plan_revision": v._int("plan_revision", body["plan_revision"], 1),
             "include": {k: inc[k] for k in OPTIONAL}, "references": [v.check_id(a, "as") for a in refs],
-            "scope": scope_body(body.get("scope"), task)}
+            "scope": scope_body(body.get("scope"), task),
+            "widen": widen_body(body.get("widen"), scope_body(body.get("scope"), task))}
 
 
 # ---------------------------------------------------------------- W1f-C narrow scope (confirmed by the user)
@@ -162,12 +163,21 @@ def scope_text(scope, ct):
     return "Only " + "; ".join(parts) + ". No other items or fields, no additions and no removals."
 
 
-NARROW_CUE = re.compile(r"(?i)\b(only|just|nothing else|no other|don'?t (?:change|touch) anything else|leave (?:the rest|everything else))\b")
+# W1f-D (N1): wider cue list; an explicit item mention also counts as narrowing, with or without a cue word.
+NARROW_CUE = re.compile(r"(?i)\b(only|just|solely|exclusively|nothing (?:else|more)|no other(?: changes?)?|"
+                        r"(?:don'?t|do not|never) (?:change|touch|modify|edit|alter)\b[^.;]*\b(?:else|rest|others?)|"
+                        r"(?:leave|keep) (?:the rest|everything else|the others?|other \w+)|"
+                        r"(?:everything else|the rest|all else) (?:should )?(?:stays?|remains?)|"
+                        r"(?:untouched|unchanged|as (?:it|they) (?:is|are)))\b")
+EXCLUDE_CUE = re.compile(r"(?i)\b(leave|keep|don'?t|do not|never|untouched|unchanged|alone|except|other|rest|"
+                         r"everything else|anything else|as (?:it|they) (?:is|are))\b")
+ADD_REMOVE = re.compile(r"(?i)\b(add|insert|new (?:scene|shot|card|task)|remove|delete|drop|cut (?:out )?(?:scene|shot|card|task))\b")
+CLAUSE_SPLIT = re.compile(r"(?i)[.;:!?,—–]|\s-\s|\b(?:and|but|while|whereas)\b(?!\s*\d)")
 NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
              "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
 ITEM_WORDS = {"scene": "scenes", "shot": "shots", "card": "cards", "storyboard card": "cards", "task": "tasks"}
 FIELD_WORDS = {
-    "scenes": [("duration_s", r"duration|length|longer|shorter|\b\d+(?:\.\d+)?\s*(?:s|secs?|seconds?)\b"),
+    "scenes": [("duration_s", r"duration|length|longer|shorter|trim|timing|last(?:s|ing)?\b|\b\d+(?:\.\d+)?\s*(?:s|secs?|seconds?)\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten) seconds?\b"),
                ("voiceover", r"voice-?over|\bvo\b|narration|voice"), ("on_screen_text", r"on-?screen text|text on screen|super"),
                ("visual", r"visuals?\b"), ("title", r"\btitle")],
     "shots": [("duration_s", r"duration|length|longer|shorter|\b\d+(?:\.\d+)?\s*(?:s|secs?|seconds?)\b"), ("framing", r"framing|shot size"),
@@ -180,26 +190,41 @@ TREATMENT_WORDS = [("objective", r"objective"), ("key_message", r"key message"),
                    ("colour", r"colou?r"), ("constraints", r"constraints?")]
 
 
-def interpret_scope(text, ct, task):
-    """W1f-C (C4): a deterministic reading of simple narrowing phrases. It only PROPOSES a scope; the user confirms it
-    before it is sent. Returns {"scope", "description", "ambiguous": [reasons], "narrowing": bool}. Arbitrary language is
-    not interpreted: anything it cannot read with certainty is reported as ambiguous, with no scope."""
-    out = {"scope": None, "description": "", "ambiguous": [], "narrowing": bool(NARROW_CUE.search(text))}
-    if not out["narrowing"]:
-        return out
-    low = text.lower()
-    mentions = []
+def _mentions(clause):
+    out = []
+    num = rf"(?:\d+|{'|'.join(NUM_WORDS)})"
     for word, sec in ITEM_WORDS.items():
-        num = rf"(?:\d+|{'|'.join(NUM_WORDS)})"
-        for m in re.finditer(rf"\b{word}s?\s*(?:no\.?\s*|number\s*|#)?({num}(?:\s*(?:,|and|&)\s*{num})*)\b", low):
+        for m in re.finditer(rf"\b{word}s?\s*(?:no\.?\s*|number\s*|#)?({num}(?:\s*(?:,|and|&)\s*{num})*)\b", clause):
             for x in re.findall(num, m.group(1)):  # "scenes 2 and 3" -> both
-                mentions.append((sec, int(x) if x.isdigit() else NUM_WORDS[x]))
-        for m in re.finditer(rf"\b({'|'.join(k for k, x in NUM_WORDS.items() if k.endswith(('st', 'nd', 'rd', 'th')))})\s+{word}\b", low):
-            mentions.append((sec, NUM_WORDS[m.group(1)]))
-    mentions = list(dict.fromkeys(mentions))
+                out.append((sec, int(x) if x.isdigit() else NUM_WORDS[x]))
+        for m in re.finditer(rf"\b({'|'.join(k for k in NUM_WORDS if k.endswith(('st', 'nd', 'rd', 'th')))})\s+{word}\b", clause):
+            out.append((sec, NUM_WORDS[m.group(1)]))
+    return out
+
+
+def interpret_scope(text, ct, task):
+    """W1f-C (C4), W1f-D (N1): a deterministic reading of narrowing phrases. It only PROPOSES a scope; the user confirms it
+    before it is sent. Returns {"scope", "description", "ambiguous": [reasons], "narrowing": bool, "mentions"}.
+    A request is narrowing if it has a narrowing cue OR names specific items (e.g. "scene 2"). Item mentions inside an
+    exclusion clause ("leave scenes 1 and 3 untouched") are not targets. Anything it cannot read with certainty is
+    reported as ambiguous, with no scope: arbitrary language is not interpreted."""
+    low = text.lower()
+    clauses = [c.strip() for c in CLAUSE_SPLIT.split(low) if c and c.strip()]
+    kept = [c for c in clauses if not EXCLUDE_CUE.search(c)]
+    targets_m = list(dict.fromkeys(m for c in kept for m in _mentions(c)))
+    all_m = list(dict.fromkeys(m for c in clauses for m in _mentions(c)))
+    narrowing = bool(NARROW_CUE.search(text)) or bool(all_m)
+    out = {"scope": None, "description": "", "ambiguous": [], "narrowing": narrowing,
+           "mentions": [f"{s[:-1]} {n}" for s, n in targets_m]}
+    if not narrowing:
+        return out
+    if ADD_REMOVE.search(low):
+        out["ambiguous"].append("the request also adds or removes items, which a narrow scope cannot include")
+        return out
+    body = " ".join(kept)
     targets = []
-    if mentions:
-        secs = {s for s, _ in mentions}
+    if targets_m:
+        secs = {s for s, _ in targets_m}
         if len(secs) > 1:
             out["ambiguous"].append("the request names items of different kinds (" + ", ".join(sorted(secs)) + ")")
             return out
@@ -207,25 +232,87 @@ def interpret_scope(text, ct, task):
         if sec not in TASK_SCOPE[task]:
             out["ambiguous"].append(f"{sec} are outside the chosen task '{task}'")
             return out
-        fields = [f for f, rx in FIELD_WORDS[sec] if re.search(rx, low)]
+        fields = [f for f, rx in FIELD_WORDS[sec] if re.search(rx, body)]
         if not fields:
             out["ambiguous"].append(f"no {sec[:-1]} field could be recognised (fields: {', '.join(ITEM_FIELDS[sec])})")
             return out
         top, key = plan.SECTIONS[sec]
         items = ct[top][key]
-        for _, n in mentions:
+        for _, n in targets_m:
             if not 1 <= n <= len(items):
                 out["ambiguous"].append(f"{sec[:-1]} {n} does not exist (the draft has {len(items)})")
                 return out
             targets.append({"section": sec, "id": items[n - 1]["id"], "fields": fields})
+    elif all_m:
+        out["ambiguous"].append("the request names items only to exclude them, so what may change is unclear")
+        return out
     else:
-        tf = [f for f, rx in TREATMENT_WORDS if re.search(rx, low)] if "treatment" in TASK_SCOPE[task] else []
+        tf = [f for f, rx in TREATMENT_WORDS if re.search(rx, body)] if "treatment" in TASK_SCOPE[task] else []
         if not tf:
             out["ambiguous"].append("no item (like 'scene 2') or treatment field could be recognised")
             return out
         targets = [{"section": "treatment", "field": f} for f in tf]
     out["scope"] = scope_body({"targets": targets}, task)
     out["description"] = scope_text(out["scope"], ct)
+    return out
+
+
+class ScopeConfirmationNeeded(Conflict):
+    """W1f-D (N2): a narrow-reading request was sent with neither a confirmed scope nor an informed whole-task choice."""
+    def __init__(self, preview):
+        super().__init__("your request reads as narrow (" + (preview["description"] or "; ".join(preview["ambiguous"]))
+                         + "). Confirm the narrow scope, reword it, or confirm a whole-task request; nothing was sent")
+        self.preview = preview
+
+
+def widen_body(widen, scope):
+    """W1f-D (N3): an explicit, informed whole-task confirmation: {"confirmed": true}. Never together with a scope."""
+    if widen is None:
+        return None
+    _keys("widen", widen, ("confirmed",), ("confirmed",))
+    if widen["confirmed"] is not True:
+        raise v.ValidationError("widen.confirmed must be true")
+    if scope is not None:
+        raise v.ValidationError("send either a confirmed narrow scope or a whole-task confirmation, not both")
+    return {"confirmed": True}
+
+
+def scope_gate(text, ct, task, scope, widen):
+    """W1f-D (N2, N3), enforced on the backend before anything is stored or sent. Returns the widening record to store
+    in the request selection (or None)."""
+    if scope is not None:
+        return None
+    pv = interpret_scope(text, ct, task)
+    if widen is None:
+        if pv["narrowing"]:
+            raise ScopeConfirmationNeeded(pv)
+        return None
+    if not pv["narrowing"]:
+        raise v.ValidationError("this request does not read as narrow, so no whole-task confirmation is needed; send it without one")
+    return {"confirmed": True, "at": now(), "mentions": pv["mentions"], "interpreted": pv["description"] or None,
+            "ambiguous": pv["ambiguous"]}
+
+
+def widen_warnings(ops, ct, widen):
+    """W1f-D (N3): visible review warnings for an informed widening, one per op on an item the message did not name."""
+    if not widen:
+        return []
+    named = set()
+    for m in widen.get("mentions") or []:
+        word, n = m.rsplit(" ", 1)
+        top, key = plan.SECTIONS[ITEM_WORDS[word]]
+        items = ct[top][key]
+        if 1 <= int(n) <= len(items):
+            named.add(items[int(n) - 1]["id"])
+    out = ["you confirmed a whole-task request although your message read as narrow ("
+           + (", ".join(widen.get("mentions") or []) or "no specific item") + "); the AI could propose changes to any "
+           "unlocked item in the task. Check every change"]
+    for o in ops:
+        tgt = o.get("target") or o.get("field")
+        if o["op"] == "add":
+            out.append(f"{o['id']} adds a new {o['section'][:-1]}, which your message did not ask for")
+        elif o["op"] != "set_field" and tgt not in named:
+            out.append(f"{o['id']} {o['op']}s {o['section'][:-1]} {tgt}, which your message did not name")
     return out
 
 
@@ -320,6 +407,10 @@ class Bridge:
 
     def _create_request(self, c, b, p, sel, mode="manual_bridge", conversation_id=None):
         sec, refmap, d = self.build(c, b, p, sel)
+        widen = scope_gate(sel["request"], d["content"], sel["task"], sel.get("scope"), sel.get("widen"))  # W1f-D N2/N3
+        sel = {k: x for k, x in sel.items() if k != "widen"}
+        if widen:
+            sel["widen"] = widen
         sel = {**sel, "package_version": 2, "today": today()}  # W1f-C: authority section and today's date in the package
         rid = new_id("rq")
         text = package_text(rid, sel, sec)
@@ -454,6 +545,7 @@ class Bridge:
         d["request"] = {k: req[k] for k in ("id", "task", "request_text", "plan_id", "plan_revision", "created_at", "package_bytes",
                                             "mode", "conversation_id")}
         d["request"]["scope"] = req["selection"].get("scope")
+        d["request"]["widen"] = req["selection"].get("widen")
         if d["request"]["scope"]:
             d["request"]["scope_text"] = scope_text(d["request"]["scope"], _as_content(req["context"]["plan"]["content"]))
         if req["mode"] == "integrated":
@@ -834,6 +926,7 @@ def validate_reply(raw, req, plan_row, rejected=frozenset()):
                 break
     check_authority(out_ops, ct, req["task"], scope=req["selection"].get("scope"))
     warnings += check_dates(out_ops, req)
+    warnings += widen_warnings(out_ops, ct, req["selection"].get("widen"))
     for o in out_ops:
         if fingerprint(o) in rejected:
             raise v.ValidationError(f"{o['id']} repeats a change you rejected earlier in this project; it is not applied")

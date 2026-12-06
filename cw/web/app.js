@@ -37,7 +37,7 @@ function fmtDate(iso) { if (!iso) return "—"; const d = new Date(iso); return 
 function textOr(s, empty) { return s && s.trim() ? h("div", { class: "prose", text: s }) : h("p", { class: "empty", text: empty || "Not recorded yet." }); }
 
 // ---------- API ----------
-class ApiError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+class ApiError extends Error { constructor(status, msg, data) { super(msg); this.status = status; this.data = data || null; } }
 async function api(method, path, body) {
   const nav = state.nav, epoch = state.wsEpoch;
   const opts = { method, credentials: "same-origin", headers: {} };
@@ -51,7 +51,7 @@ async function api(method, path, body) {
   try { data = await res.json(); } catch (_) { /* empty */ }
   if (epoch !== state.wsEpoch) throw new StaleNavigation();  // W1.5: another workspace is active now
   if (method === "GET" && nav !== state.nav) throw new StaleNavigation();
-  if (!res.ok) throw new ApiError(res.status, (data && data.error) || res.statusText);
+  if (!res.ok) throw new ApiError(res.status, (data && data.error) || res.statusText, data);
   return data;
 }
 async function brands(force) {

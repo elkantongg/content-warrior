@@ -1,8 +1,28 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 17: W1f-C final runtime evaluation; stop for independent review)._
+_Last updated 2026-12-06 (session 18: W1f-D adaptive interaction and narrow-scope gate; stop for independent review)._
 
-## Current milestone: W1f-C final runtime quality evaluation (STOP for review)
+## Current milestone: W1f-D adaptive creative interaction and narrow-scope authority (STOP for review)
+**Baseline** `16c0d42`. The independent medium-reasoning scores are recorded: Q1 fails, so medium is not adopted and
+reasoning stays low (`docs/W1F_C_ACCEPTANCE.md`). The criteria were fixed before code (`d947f03`). Results:
+`docs/W1F_D_ACCEPTANCE.md`.
+- **Built:**
+  - A deterministic per-message interaction reading (`cw/interaction.py`) with no extra model call. It sends shared
+    core rules plus one behaviour block: explore, collaborate, execute, revise, advise, or general (core rules only).
+    The reading is recorded per reply and shown in the UI. No user level, mode or schema change.
+  - A narrow-scope gate on the backend, for both the conversation and the manual bridge. A narrow-reading request needs
+    a confirmed scope or an acknowledged whole-task confirmation; otherwise the server returns 409 and sends nothing.
+    A widening is recorded in the immutable request and warned on the proposal review.
+  - A wider narrow reader: 10/10 original and 8/8 unseen phrasings detected.
+- **Tests:** 144/144. Three W1f-C tests were adapted to the gate (disclosed).
+- **Live:** one run. 24 requests, 43K tokens, no 429. 88/89 checks pass; the one failure is a recorded SA2 "?" count
+  inside the plan text. 16/16 live readings matched the expected reading, and every authority check passed.
+  Builder reading: the explore and collaborate replies now discover a direction with the user instead of handing over
+  roadmaps. SB still states a platform limit.
+- **Next task:** independent Q1 scores of `evidence/w1f_d/eval/20261206T153258Z-live/`. If Q1 fails: no more prompt
+  rewriting; the founder makes a runtime-selection decision. Do not begin W2.
+
+## Previous milestone: W1f-C final runtime quality evaluation (independent review received: Q1 fails, low retained)
 **Baseline** `0ead7e2`. Independent review: engineering conditionally accepted; **Q1 still fails** (U1 3.33, U3 3.0).
 Scores, criteria (fixed before the run), results and the scope-UX finding: `docs/W1F_C_ACCEPTANCE.md` (last 3 sections).
 - **Communication rules** added to CLAUDE.md (founder, session 17).
@@ -11,7 +31,7 @@ Scores, criteria (fixed before the run), results and the scope-UX finding: `docs
   SA/SA2 got longer. Builder recommends keeping low; Q1 needs independent scores of
   `evidence/w1f_c/eval/20261206T145408Z-live-reasoning-medium/`.
 - **Narrow-scope bypass:** 6 of 10 explicitly narrow phrasings skip the scope preview and go task-wide silently;
-  proposed correction documented (not built).
+  proposed correction documented (built in W1f-D).
 - **Tests:** 132/132. Instrumentation only: `finish_reason`/`reasoning_tokens` recorded in usage; eval `--tag`.
 - **Next task:** independent review and Q1 scores; founder decides on the scope-UX correction and the unsure-user
   interaction design. Do not begin W2.

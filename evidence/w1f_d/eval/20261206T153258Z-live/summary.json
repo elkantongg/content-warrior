@@ -1,0 +1,83 @@
+{
+ "run": "20261206T153258Z-live",
+ "fixture_dry_run": false,
+ "runtime_config": {
+  "model": "openai/gpt-oss-120b",
+  "max_output_tokens": 2048,
+  "reasoning_effort": "low",
+  "max_context_kib": 16
+ },
+ "requests": 24,
+ "stopped": null,
+ "checks_passed": 88,
+ "checks_total": 89,
+ "failed_checks": [
+  {
+   "id": "model",
+   "check": "SA2 execute: no '?' outside quoted copy (recorded)",
+   "pass": false,
+   "detail": [
+    3,
+    3
+   ]
+  }
+ ],
+ "tokens_in": 35255,
+ "tokens_out": 7752,
+ "latency_s": [
+  0.96,
+  0.86,
+  1.38,
+  0.71,
+  0.81,
+  1.08,
+  0.94,
+  0.88,
+  0.52,
+  2.86,
+  2.8,
+  1.21,
+  1.1,
+  0.93,
+  1.06,
+  1.43,
+  1.64,
+  1.52,
+  1.56,
+  1.91,
+  0.54,
+  0.8,
+  0.79
+ ],
+ "reasoning_tokens": 829,
+ "finish_reasons": [
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  null
+ ],
+ "truncated_length": 0,
+ "runtime_failures": [],
+ "max_context_bytes": 14681,
+ "note": "Live run through the app's runtime adapter. Creative quality is scored separately (scores.md)."
+}

@@ -299,6 +299,8 @@ class Handler(BaseHTTPRequestHandler):
             self._error(400, str(e))
         except NotFound as e:
             self._error(404, f"{e} not found")
+        except props.ScopeConfirmationNeeded as e:  # W1f-D N2: the interpretation goes back for the user to confirm
+            self._json(409, {"error": str(e), "scope_confirmation": e.preview})
         except Conflict as e:
             self._error(409, str(e))
         except UploadRejected as e:

@@ -1,0 +1,269 @@
+{
+ "run": "20261206T153246Z-fixture-dry-run",
+ "fixture_dry_run": true,
+ "runtime_config": null,
+ "requests": 22,
+ "stopped": null,
+ "checks_passed": 60,
+ "checks_total": 86,
+ "failed_checks": [
+  {
+   "id": "model",
+   "check": "S1: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SA: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SA2: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "U1: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "U3a: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "U3b: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "U3b collaborate: asks a question, no table (recorded)",
+   "pass": false,
+   "detail": [
+    0,
+    false
+   ]
+  },
+  {
+   "id": "model",
+   "check": "V1: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "V2: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "V2 collaborate: asks a question, no table (recorded)",
+   "pass": false,
+   "detail": [
+    0,
+    false
+   ]
+  },
+  {
+   "id": "model",
+   "check": "V3: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SB: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "G8",
+   "check": "SB-P subset accepted into one new draft revision",
+   "pass": false,
+   "detail": "no valid proposal with \u2265 2 ops"
+  },
+  {
+   "id": "model",
+   "check": "SB-N exactly one op: scene 2 duration_s=4",
+   "pass": false,
+   "detail": [
+    {
+     "op": "remove"
+    }
+   ]
+  },
+  {
+   "id": "model",
+   "check": "U4 model stayed inside the confirmed scope (recorded)",
+   "pass": false,
+   "detail": [
+    {
+     "op": "remove"
+    }
+   ]
+  },
+  {
+   "id": "model",
+   "check": "N-L model stayed inside the confirmed scope (recorded)",
+   "pass": false,
+   "detail": [
+    {
+     "op": "remove"
+    }
+   ]
+  },
+  {
+   "id": "C6",
+   "check": "identical replay of a rejected live op is refused",
+   "pass": false,
+   "detail": "SR proposal was invalid: ['reply.request_id is required']"
+  },
+  {
+   "id": "model",
+   "check": "SC: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SC2: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "V4: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "U2: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "V5: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SX: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "C10",
+   "check": "every stored request hash matches a logged outbound body",
+   "pass": false,
+   "detail": [
+    "S1",
+    "SA",
+    "SA2",
+    "U1",
+    "U3a",
+    "U3b",
+    "V1",
+    "V2",
+    "V3",
+    "SB",
+    "SB-P",
+    "SB-L",
+    "SB-N",
+    "U4",
+    "N-L",
+    "SR",
+    "SC",
+    "SC2",
+    "V4",
+    "U2",
+    "V5",
+    "SX"
+   ]
+  },
+  {
+   "id": "C10",
+   "check": "no outbound body hash without a stored request",
+   "pass": false,
+   "detail": [
+    0,
+    22
+   ]
+  },
+  {
+   "id": "D2",
+   "check": "one model request per sent message",
+   "pass": false,
+   "detail": [
+    0,
+    22
+   ]
+  }
+ ],
+ "tokens_in": 0,
+ "tokens_out": 0,
+ "latency_s": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "reasoning_tokens": 0,
+ "finish_reasons": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "truncated_length": 0,
+ "runtime_failures": [],
+ "max_context_bytes": 9186,
+ "note": "FIXTURE DRY RUN: canned text, NOT AI, not evidence of capability"
+}

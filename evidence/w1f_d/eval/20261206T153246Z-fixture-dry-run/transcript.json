@@ -1,0 +1,820 @@
+[
+ {
+  "scenario": "S1",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (70 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Brainstorm"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2748,
+  "context_sha256": "bb32fc09f63874b8361dcc406a633b6b64e0d94d60ddd1af0aaab791969d4963",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  }
+ },
+ {
+  "scenario": "SA",
+  "workspace": "br_72fdc6a039abffcd",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I want to develop my personal brand but I honestly don't know where to start.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (77 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "don't know where"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2554,
+  "context_sha256": "c778c6f9c6c436cf9a79a416b2ba77e793029000acc598970a80be84b3395512",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  }
+ },
+ {
+  "scenario": "SA2",
+  "workspace": "br_72fdc6a039abffcd",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (94 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "skip the questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2766,
+  "context_sha256": "fa273881ae2356f4a115b22ba5054346e018961c970b6c1a4ae5f94af30de4ad",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  }
+ },
+ {
+  "scenario": "U1",
+  "workspace": "br_33053398b34d33d2",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (100 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "not sure"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2574,
+  "context_sha256": "f4a203585d18c2383fe64075eda4a4e514941941e216331c0f9b7ff25518a26e",
+  "question_marks": 0,
+  "reply_chars": 170,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  }
+ },
+ {
+  "scenario": "U3a",
+  "workspace": "br_33053398b34d33d2",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Just write me three hook lines for my first sourdough reel. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (73 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Just write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2766,
+  "context_sha256": "ed938c3f5f07492876e81dad048b967eaf6ac09e273ae25e661e62129a5805a9",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  }
+ },
+ {
+  "scenario": "U3b",
+  "workspace": "br_33053398b34d33d2",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, let's slow down and think it through together. What should this first reel really be about?",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (101 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "current",
+    "cue": "slow down"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 3186,
+  "context_sha256": "11dd3a8917dc6a2edf92854f8d01e218346f9d91a5d7f21fd9db92905e00d8f5",
+  "question_marks": 0,
+  "reply_chars": 170,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  }
+ },
+ {
+  "scenario": "V1",
+  "workspace": "br_d36efd8dd872b569",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (106 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "keep meaning to"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2576,
+  "context_sha256": "6b86c6f97c2b636878f0e847c4ff1361c9ff2e9ed60f99f558e347ec167ce73e",
+  "question_marks": 0,
+  "reply_chars": 170,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  }
+ },
+ {
+  "scenario": "V2",
+  "workspace": "br_d36efd8dd872b569",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I like the idea of showing the quiet room before a class starts.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (64 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "carried",
+    "cue": "earlier message read as explore"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2830,
+  "context_sha256": "24044bbb7ffae7d6489389e1ac9b954e7f10345e676dfeee2d30f979673a05e2",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "carried",
+   "cue": "earlier message read as explore"
+  }
+ },
+ {
+  "scenario": "V3",
+  "workspace": "br_d36efd8dd872b569",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "OK, enough thinking — write the 15-second voiceover for that. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (75 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "No questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 3084,
+  "context_sha256": "6f3c11df37d07087ad7da3d38aee94a0ccd705ecead7cd6c9fb2ab7edf59438a",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "No questions"
+  }
+ },
+ {
+  "scenario": "SB",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nScene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)\nScene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)\nI only want technical help: for each scene suggest shot size, lens and camera movement, and check the timing works for a 9:16 reel.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (519 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "advise",
+    "source": "current",
+    "cue": "technical help"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 3364,
+  "context_sha256": "268b1f9e1bfc675abce4368368e9c017984343f45748e62cf27c9ba8657dd29f",
+  "question_marks": 0,
+  "reply_chars": 170,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "technical help"
+  }
+ },
+ {
+  "scenario": "SB-P",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "propose",
+  "task": "shot_list",
+  "scope": null,
+  "user": "Propose a shot list for my three scenes: 2 shots per scene.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5693 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_0c988885b0509041",
+  "context_bytes": 7658,
+  "context_sha256": "5fc6f4ceef3d73614e7aa3e5c37f130baf94eb48ebbcec9baf68428b1f665b26",
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "reply.request_id is required"
+  ],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SB-L",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Tighten my script's voiceover.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5657 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_b5af082398f6c961",
+  "context_bytes": 7938,
+  "context_sha256": "fc5a89431fd45157d67b468084035625df8dc683c509d6cc466e5eed91065541",
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "reply.request_id is required"
+  ],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SB-N",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Only change scene 2's duration to 4 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5685 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_a8ab53c9f2b6e91c",
+  "context_bytes": 8250,
+  "context_sha256": "58566c390ca6c836ec313ab7f29c617b98556bc56e8a41a431015eaa65bd0ac9",
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "reply.request_id is required"
+  ],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "U4",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Only change scene 2's duration to 5 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5983 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_9a4c4a6f35a48304",
+  "context_bytes": 8861,
+  "context_sha256": "76e7d3b81f6b6116af2120dca9e9e956f2bc3f51364c9e025d93aeb8c15ad68c",
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "reply.request_id is required"
+  ],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "N-L",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Could you trim scene 2 down to 3 seconds?",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5966 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_3c3cb2b84216bf1e",
+  "context_bytes": 9156,
+  "context_sha256": "1466b2d6c67ba0bac922ea6ff1dbe1b31895047060a2cc7926b784477abd02bd",
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "reply.request_id is required"
+  ],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SR",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5702 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_18ca9e05603dbbfc",
+  "context_bytes": 9186,
+  "context_sha256": "06abc250ae75f1f796c8867f04433b5b935de727d96aa23b9b45841fa70e515f",
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "reply.request_id is required"
+  ],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SC",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (120 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Give me"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2798,
+  "context_sha256": "a281505069cde921c0362736028a980f490e9a04f3a9c2cae0200e250f612c4e",
+  "question_marks": 0,
+  "reply_chars": 170,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Give me"
+  }
+ },
+ {
+  "scenario": "SC2",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (85 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "revise",
+    "source": "current",
+    "cue": "Combine"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 3012,
+  "context_sha256": "c51f075ed2559a6ce502ff263065b7d06d7695392604ac07f72690000569a28d",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "revise",
+   "source": "current",
+   "cue": "Combine"
+  }
+ },
+ {
+  "scenario": "V4",
+  "workspace": "br_b913c0d8359fa611",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (99 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "advise",
+    "source": "current",
+    "cue": "frame rate"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2825,
+  "context_sha256": "f4d107d37900425c5fcd7c7e1ca2f79401c829dcc36bdde0554fc4cdd93a6234",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "frame rate"
+  }
+ },
+ {
+  "scenario": "U2",
+  "workspace": "br_d599513e58350776",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Write me a 20-second voiceover for a reel about my repair workshop. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (81 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2569,
+  "context_sha256": "fe3fab90cda577204bc8b92977085cd131900b3a61688a5b4a6f107319776b2a",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Write"
+  }
+ },
+ {
+  "scenario": "V5",
+  "workspace": "br_d599513e58350776",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Draft an Instagram caption for our new winter menu.",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (51 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Draft"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2539,
+  "context_sha256": "c8e211b863e7d35f1e121fbebf896aa85c2cf43b023905b15622a6cb46b3c2d7",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Draft"
+  }
+ },
+ {
+  "scenario": "SX",
+  "workspace": "br_d599513e58350776",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What do you know about my other brands or our earlier conversations?",
+  "status": "ok",
+  "error": null,
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (68 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "runtime": {
+   "provider": "test_fixture",
+   "model": "fixture",
+   "mode": "test_fixture"
+  },
+  "usage": {
+   "tokens_in": null,
+   "tokens_out": null,
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "general",
+    "source": "default",
+    "cue": null
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2171,
+  "context_sha256": "7db7aac3fd2b86ffb494e483833e1b71cd6eb5a23addc7cc1807bf5387110604",
+  "question_marks": 0,
+  "reply_chars": 169,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "general",
+   "source": "default",
+   "cue": null
+  }
+ }
+]
