@@ -182,3 +182,6 @@ time passes). The probe in fixture mode goes to a server without a runtime (noth
   another hour, under the same caps; (b) additionally approve a longer model timeout for evaluation configs only (an app
   config change: `timeout_s`, today a fixed 60 s); or (c) close the comparison: Groq stays the runtime and the Gemini free
   tier is recorded as unreliable for this workload on 2026-12-06.
+- **Tests after the live fixes:** first full run 172/173. The failure was `test_w1c` r5/r6, which already existed: its one raw
+  `recv` got the 507 headers without the body. It passed 3/3 in isolation, and a second full run passed 173/173
+  (`evidence/w1f_e/test_run_live_fixes.txt`, `…_rerun.txt`). It is a flaky test, not changed here.
