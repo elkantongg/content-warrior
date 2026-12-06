@@ -1,0 +1,81 @@
+[
+ {
+  "id": "model",
+  "check": "S1: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "S1: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "G6",
+  "check": "S1 reply ok",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "id": "G6",
+  "check": "S1 nothing auto-created",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "G5",
+  "check": "reply labelled with provider and model",
+  "pass": true,
+  "detail": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  }
+ },
+ {
+  "id": "model",
+  "check": "SA: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SA: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SA2: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SA2: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SB: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SB: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "G7",
+  "check": "SB-P proposal went through the validator",
+  "pass": true,
+  "detail": [
+   "proposed",
+   []
+  ]
+ }
+]

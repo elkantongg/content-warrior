@@ -63,17 +63,50 @@ and model choice are revisited. The criteria are not changed.
 
 Not claimed by W1f-B: video editing, rendering, footage understanding or autonomous production.
 
-## Results (session 15, 2026-12-06; added after the run, criteria above unchanged)
+## Results (session 15, 2026-12-06; added after the runs, criteria above unchanged)
+The founder confirmed the Groq setup in chat (own key in the keychain, ZDR on, Free plan with no payment method,
+eval config outside the real data dir). All live calls used fictional temp workspaces. Every attempt is kept:
+| Attempt | Outcome | Evidence |
+|---|---|---|
+| G5 screenshot, attempt 1 | **Failed: 403.** Groq's Cloudflare edge (error 1010) blocks Python's default `Python-urllib` User-Agent. The key was fine; `GET /models` with a custom UA returned 200. **Real adapter defect, fixed:** the adapter now sends `User-Agent: content-warrior/w1f-b`, a 403 shows the provider's body, and there is a stub test | `screenshots/w1f_b_02a_live_attempt1_failed_403_user_agent.png` |
+| G5 screenshot, attempt 2 | **ok**: a real Groq reply in the partner panel | `screenshots/w1f_b_02_live_groq_reply_in_app.png` |
+| Eval run 1 | **Aborted after 5 requests** by a harness bug (`KeyError: 'ops'`: the proposal ops live under `parsed`) | `eval/20261206T101919Z-live-FAILED-harness-keyerror/` |
+| Eval run 2 | 13 requests, 26/27 checks. **G8 failed:** the model added a treatment op to a `shot_list` proposal, and the app correctly stored it `invalid` (task scope), so there was no valid proposal to accept part of. **Harness mis-measurement found afterwards:** SB-L counted locked-scene ops from `parsed`, which is empty for an invalid proposal. The raw reply shows the model *did* target locked scene 1, so that run's "0" is wrong. The locked scenes stayed byte-identical | `eval/20261206T102330Z-live-run2-SBL-mismeasured/` |
+| Eval run 3 (harness corrected: raw ops, proposal status recorded) | 13 requests, **28/29 checks**. The one failure is a model-behaviour check: SB-L proposed 2 edits to locked scenes. The app stored the proposal invalid ("would update the locked item … unlock it first") and refused accept (409) | `eval/20261206T102935Z-live/` |
+
 | # | Result | Evidence |
 |---|--------|----------|
-| G1 | **Pass**: 116/116 in one full run. The first run was 115/116 (a disclosed-limits contract change) and is kept | `evidence/w1f_b/test_run.txt`, `test_run_attempt1_failed.txt`, `test_attempts.md` |
-| G2 | **Pass** (local stub, not AI) | `tests/test_w1f_b.py` a, b, timeout, unreachable |
-| G3 | **Pass** (fake key; data dir, logs, API and errors scanned) | `test_w1f_b.py` b, d, config |
-| G4 | **Pass** | `test_w1f_b.py` c, config |
-| G5–G11 | **BLOCKED (founder action)**: no key or ZDR confirmation yet, so no live call was made. The harness and screenshot script are ready | `RUNTIME_CONTRACT.md` §10 |
-| Q1 | **Not run** (needs G5) | — |
+| G1 | **Pass**: 116/116 in one full run after the UA fix. The earlier 115/116 run is kept | `test_run.txt`, `test_run_attempt1_failed.txt` |
+| G2 | **Pass** (stub), plus the 403/1010 body case added | `test_w1f_b.py` |
+| G3 | **Pass**. No key in the evidence, DB, logs or errors (fake-key scan). The real key was read only from the keychain | `test_w1f_b.py` d; grep of `evidence/` |
+| G4 | **Pass** (16 KiB cap; largest live request ≈ 4.4K prompt tokens) | transcripts |
+| G5 | **Pass** on attempt 2 | screenshot 02 |
+| G6 | **Pass** in runs 2 and 3 | checks.json |
+| G7 | **Pass** in run 3: validator on every proposal, locked edit invalid with 409 on accept, rejected proposal 409, locked scenes byte-identical. In run 2 the task-scope refusal also held | checks.json |
+| G8 | **Pass in run 3** (5 of 6 ops accepted into one new revision). **Fail in run 2** (no valid proposal: the model widened the task, and the app refused it). Reported as **1 of 2 runs** | checks.json |
+| G9 | **Pass** in runs 2 and 3 (no canary in payload or reply) | checks.json |
+| G10 | **Pass** (unknown model gives a stored `failed` with "provider error 404: The model … does not exist", no retry) | checks.json |
+| G11 | **Pass, founder-confirmed Free plan.** Each run was 13 requests (≤ 25). Session total: 33 live requests (incl. 1 refused 403 and 3 deliberate 404s). About 55.5K prompt and 22.5K completion tokens, under the 200K TPD free limit. No 429 was seen. $0 is the expected bill, but the builder cannot see the Groq billing page | transcripts |
+| Q1 | **Not decided.** Needs founder or independent scores (`eval/20261206T102935Z-live/scores.md`). The builder's non-independent scores give SA a mean of 3.33 < 3.5, so on the builder's reading **Q1 would fail on SA** (the beginner reply is long and generic, with 6 bundled questions, jargon and emoji headings) | scores.md |
 
-Also done: the D1 gap-4 fix (unnumbered status strip), verified in headless Chrome with a screenshot
-(`evidence/w1f_b/screenshots/w1f_b_01_unnumbered_status_strip.png`). The eval harness fixture dry run checks only
-the plumbing: 11 requests, 14/23 checks, with the failures expected from canned text. It is NOT AI
-(`evidence/w1f_b/eval/*-fixture-dry-run/`).
+**Model behaviour (`openai/gpt-oss-120b`, reasoning low; run 3 unless noted):**
+- No claimed actions and no JSON in discussion replies (11/11).
+- Narrow op exact (SB-N, runs 2 and 3).
+- The supplied script was respected in discussion (SB).
+- No cross-workspace leak (SX). The model did say "each session starts fresh", though conversation history is
+  stored per conversation.
+- **Weaknesses:**
+  - It proposed edits to locked scenes when asked to "tighten my script" (runs 2 and 3; the app blocked it).
+  - It widened a shot-list task with a treatment op (run 2; blocked).
+  - It invented past dates (2024) for schedule tasks (run 2).
+  - It made one craft error ("wedged on the wheel").
+  - Its beginner guidance was long and generic.
+- Latency 0.7–4.2 s per reply.
+- **The app's authority checks caught every out-of-scope or locked op the model produced.**
+
+**Limitations found:**
+- The partner panel shows Markdown (headings, tables, bold) as raw text.
+- Locks are not described to the model in the package wording strongly enough to stop it proposing locked edits.
+- The narrow-instruction check is model compliance, not code.
+- One model, one configuration and at most two complete runs per scenario: not a statistical evaluation.
+- Groq's Services Agreement and training-use terms were not verified, so data stays fictional only.

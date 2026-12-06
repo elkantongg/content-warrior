@@ -1,0 +1,16 @@
+{
+ "run": "20261206T102330Z-live",
+ "fixture_dry_run": false,
+ "requests": 13,
+ "checks_passed": 26,
+ "checks_total": 27,
+ "failed_checks": [
+  {
+   "id": "G8",
+   "check": "SB-P subset accepted into one new draft revision",
+   "pass": false,
+   "detail": "no valid proposal with \u2265 2 ops"
+  }
+ ],
+ "note": "Live run through the app's runtime adapter. Creative quality is scored separately (scores.md)."
+}

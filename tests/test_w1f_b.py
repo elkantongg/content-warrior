@@ -36,7 +36,8 @@ class Stub:
 
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                stub.seen.append({"path": self.path, "auth": self.headers.get("Authorization"), "body": body})
+                stub.seen.append({"path": self.path, "auth": self.headers.get("Authorization"),
+                                  "ua": self.headers.get("User-Agent"), "body": body})
                 kind = stub.queue.pop(0) if stub.queue else ("ok", "STUB TEXT (not AI)")
                 code, headers, out = 200, {}, None
                 if kind[0] == "ok":
@@ -45,6 +46,8 @@ class Stub:
                 elif kind[0] == "http":
                     code, out = kind[1], json.dumps({"error": {"message": kind[2]}})
                     headers = kind[3] if len(kind) > 3 else {}
+                elif kind[0] == "rawcode":
+                    code, out = kind[1], kind[2]
                 elif kind[0] == "raw":
                     out = kind[1]
                 elif kind[0] == "length":
@@ -118,6 +121,7 @@ class W1fBAdapter(unittest.TestCase):
         req = self.stub.seen[-1]
         self.assertEqual(req["path"], "/openai/v1/chat/completions")
         self.assertEqual(req["auth"], "Bearer " + KEY)
+        self.assertEqual(req["ua"], "content-warrior/w1f-b")  # not Python-urllib (Groq edge returns 403/1010)
         self.assertEqual((req["body"]["max_tokens"], req["body"]["reasoning_effort"]), (900, "low"))
         blob = json.dumps(req["body"])
         self.assertIn(HALDEN["name"], blob)
@@ -129,6 +133,7 @@ class W1fBAdapter(unittest.TestCase):
         cid = self.conv(self.A)
         cases = [(("http", 429, "Rate limit reached", {"retry-after": "7"}), ["429", "retry after 7 s", "Nothing is charged"]),
                  (("http", 401, "Invalid API Key " + KEY), ["refused the key (401)"]),
+                 (("rawcode", 403, "error code: 1010"), ["refused the request (403): error code: 1010"]),
                  (("http", 503, "over capacity"), ["unavailable (503)"]),
                  (("http", 400, "The model `x` has been decommissioned"), ["provider error 400", "decommissioned"]),
                  (("http", 413, "too large"), ["413"]),

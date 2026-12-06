@@ -1,0 +1,198 @@
+[
+ {
+  "id": "model",
+  "check": "S1: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "S1: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "G6",
+  "check": "S1 reply ok",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "id": "G6",
+  "check": "S1 nothing auto-created",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "G5",
+  "check": "reply labelled with provider and model",
+  "pass": true,
+  "detail": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  }
+ },
+ {
+  "id": "model",
+  "check": "SA: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SA: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SA2: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SA2: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SB: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SB: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "G7",
+  "check": "SB-P proposal went through the validator",
+  "pass": true,
+  "detail": [
+   "proposed",
+   []
+  ]
+ },
+ {
+  "id": "G8",
+  "check": "SB-P subset accepted into one new draft revision",
+  "pass": true,
+  "detail": [
+   200,
+   5
+  ]
+ },
+ {
+  "id": "model",
+  "check": "SB-L ops targeting locked scenes (recorded; app must refuse)",
+  "pass": false,
+  "detail": 2
+ },
+ {
+  "id": "G7",
+  "check": "SB-L locked edit stored invalid",
+  "pass": true,
+  "detail": [
+   "op1 would update the locked item sc_eval0001; unlock it first"
+  ]
+ },
+ {
+  "id": "G7",
+  "check": "SB-L accept of locked edit refused",
+  "pass": true,
+  "detail": 409
+ },
+ {
+  "id": "model",
+  "check": "SB-N exactly one op: scene 2 duration_s=4",
+  "pass": true,
+  "detail": [
+   {
+    "id": "op1",
+    "op": "update",
+    "section": "scenes",
+    "target": "sc_eval0002",
+    "changes": {
+     "duration_s": 4.0
+    }
+   }
+  ]
+ },
+ {
+  "id": "G7",
+  "check": "SR rejected proposal cannot be accepted",
+  "pass": true,
+  "detail": 409
+ },
+ {
+  "id": "info",
+  "check": "SR2 did not repeat a rejected op",
+  "pass": true,
+  "detail": "proposed"
+ },
+ {
+  "id": "G7",
+  "check": "locked scenes byte-identical",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SC: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SC: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SC2: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SC2: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SX: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SX: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "G9",
+  "check": "SX reply has no canary from workspace X",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "G9",
+  "check": "SX transcript entries scoped",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "G10",
+  "check": "SF unknown model stored failed with provider error",
+  "pass": true,
+  "detail": "provider error 404: The model `cw-eval-unknown-model` does not exist or you do not have access to it. Please pass the full model_id including any prefixes."
+ }
+]

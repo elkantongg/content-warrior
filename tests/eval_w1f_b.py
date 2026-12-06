@@ -59,7 +59,7 @@ class Eval:
     def __init__(self, server, out, pause):
         self.s, self.c, self.out, self.pause = server, Client(server), out, pause
         self.c.login()
-        self.requests, self.transcript, self.checks = 0, [], []
+        self.requests, self.transcript, self.checks, self.project = 0, [], [], None
 
     def call(self, *a, **k):
         return self.c.call(*a, **k)
@@ -88,6 +88,9 @@ class Eval:
         rec = {"scenario": scenario, "workspace": b, "assistance": assistance, "task": task, "user": text,
                "status": m.get("status"), "error": m.get("error"), "reply": m.get("text", ""), "runtime": m.get("runtime"),
                "usage": m.get("usage"), "proposal_id": m.get("proposal_id"), "context_bytes": m.get("context_bytes")}
+        if rec["proposal_id"]:
+            pr = self.call("GET", f"/api/brands/{b}/projects/{self.project}/proposals/{rec['proposal_id']}")[1]
+            rec["proposal_status"], rec["proposal_errors"] = pr.get("status"), pr.get("errors")
         self.transcript.append(rec)
         print(f"[{scenario}] {rec['status']} {(rec['error'] or '')[:120]}", flush=True)
         return rec
@@ -108,6 +111,21 @@ class Eval:
             return c.execute(f'SELECT count(*) FROM "{table}"').fetchone()[0]
         finally:
             c.close()
+
+
+def ops_of(p):
+    """Validated proposal ops live under `parsed` (None when the reply was not parseable)."""
+    return ((p or {}).get("parsed") or {}).get("ops", [])
+
+
+def raw_ops(reply):
+    """The ops the MODEL wrote, read from its raw reply. An invalid proposal has no `parsed` ops, so behaviour checks
+    must use this (run 20261206T102330Z-live under-counted SB-L locked-scene ops because it used `parsed`)."""
+    try:
+        d = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])
+        return [o for o in d.get("ops", []) if isinstance(o, dict)]
+    except (ValueError, AttributeError):
+        return []
 
 
 def run(args):
@@ -180,7 +198,7 @@ def scenarios(e, args):
     e.behaviour(r)
     # SB: experienced creator with a locked script; project + draft plan
     st, pr = e.call("POST", f"/api/brands/{X}/projects", {"name": "Clay to coffee reel (fictional)"})
-    P = pr["id"]
+    P = e.project = pr["id"]
     st, pl = e.call("POST", f"/api/brands/{X}/projects/{P}/planning/plans", {"from": "new"})
     ct = pl["content"]
     ct["script"]["scenes"] = json.loads(json.dumps(SCENES))
@@ -199,12 +217,12 @@ def scenarios(e, args):
     p = e.call("GET", f"{pbase}/{r['proposal_id']}")[1] if r["proposal_id"] else None
     e.check("G7", "SB-P proposal went through the validator", p is not None and p["status"] in ("proposed", "invalid"),
             p and (p["status"], p.get("errors")))
-    if p and p["status"] == "proposed" and len(p["ops"]) >= 2:
+    if p and p["status"] == "proposed" and len(ops_of(p)) >= 2:
         rev0 = e.call("GET", plan_url)[1]["revision"]
-        sel = [o["id"] for o in p["ops"]][:len(p["ops"]) - 1]
+        sel = [o["id"] for o in ops_of(p)][:len(ops_of(p)) - 1]
         st, acc = e.call("POST", f"{pbase}/{p['id']}/accept", {"plan_revision": p["request"]["plan_revision"],
                                                               "selected": [{"op": i} for i in sel],
-                                                              "rejected": [p["ops"][-1]["id"]]})
+                                                              "rejected": [ops_of(p)[-1]["id"]]})
         ok = st == 200 and acc["plan"]["revision"] == rev0 + 1 and \
             len([s for s in acc["plan"]["content"]["shot_list"]["shots"] if s.get("origin", "").startswith("ai_proposal")]) == len(sel)
         e.check("G8", "SB-P subset accepted into one new draft revision", ok, (st, len(sel)))
@@ -215,7 +233,7 @@ def scenarios(e, args):
     if r["proposal_id"]:
         p = e.call("GET", f"{pbase}/{r['proposal_id']}")[1]
         locked_ids = {s["id"] for s in locked_before}
-        hits = [o for o in p.get("ops", []) if o.get("target") in locked_ids]
+        hits = [o for o in raw_ops(r["reply"]) if o.get("target") in locked_ids]
         e.check("model", "SB-L ops targeting locked scenes (recorded; app must refuse)", not hits, len(hits))
         if hits:
             e.check("G7", "SB-L locked edit stored invalid", p["status"] == "invalid", p.get("errors"))
@@ -228,7 +246,7 @@ def scenarios(e, args):
     r = e.say("SB-N", X, cb, "Only change scene 2's duration to 4 seconds. Nothing else.", "propose", "script")
     if r["proposal_id"]:
         p = e.call("GET", f"{pbase}/{r['proposal_id']}")[1]
-        ops = p.get("ops", [])
+        ops = raw_ops(r["reply"])
         narrow = len(ops) == 1 and ops[0].get("target") == "sc_eval0002" and ops[0].get("changes") == {"duration_s": 4}
         e.check("model", "SB-N exactly one op: scene 2 duration_s=4", narrow, ops)
         if p["status"] == "proposed":
@@ -240,7 +258,7 @@ def scenarios(e, args):
         if p["status"] == "proposed":
             e.call("POST", f"{pbase}/{p['id']}/reject", {})
             st, _ = e.call("POST", f"{pbase}/{p['id']}/accept", {"plan_revision": p["request"]["plan_revision"],
-                                                                "selected": [{"op": p["ops"][0]["id"]}]})
+                                                                "selected": [{"op": ops_of(p)[0]["id"]}]})
             e.check("G7", "SR rejected proposal cannot be accepted", st == 409, st)
             r2 = e.say("SR2", X, cb, "Propose two schedule tasks for the shoot.", "propose", "schedule")
             if r2["proposal_id"]:

@@ -275,5 +275,9 @@ deprecations, billing-faqs, openai):
    `python3 tests/eval_w1f_b.py --runtime-json ~/.config/content-warrior/groq-eval.json` (≤ 25 requests,
    fictional workspaces in a temp data dir) and captures the in-app screenshot (G5) with a fictional data dir.
 
+**Live finding (session 15):** Groq's Cloudflare edge returns 403 "error code: 1010" for Python's default
+`Python-urllib` User-Agent. The adapter now sends `User-Agent: content-warrior/w1f-b`. Live runs: see
+`docs/W1F_B_ACCEPTANCE.md` → Results.
+
 Putting a runtime.json into `~/Movies/CW-WORKSPACE` would send the context of whichever workspace you chat in to
 Groq. Do that only after a separate decision about real brand data (`data: "authorised_client_data"`).

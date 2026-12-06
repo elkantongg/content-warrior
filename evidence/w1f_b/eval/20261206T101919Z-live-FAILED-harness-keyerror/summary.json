@@ -1,0 +1,9 @@
+{
+ "run": "20261206T101919Z-live",
+ "fixture_dry_run": false,
+ "requests": 5,
+ "checks_passed": 12,
+ "checks_total": 12,
+ "failed_checks": [],
+ "note": "Live run through the app's runtime adapter. Creative quality is scored separately (scores.md)."
+}

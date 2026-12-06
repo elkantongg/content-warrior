@@ -1,8 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 15: W1f-A reconciled; W1f-B real-inference path built; live run BLOCKED on founder key setup)._
+_Last updated 2026-12-06 (session 15: W1f-B live evaluation run with Groq; stop for independent ChatGPT review)._
 
-## Current milestone: W1f-B — real adaptive conversational Creative Partner (BLOCKED on founder)
+## Current milestone: W1f-B — real adaptive conversational Creative Partner (live-evaluated; STOP for review)
+**Live results (founder confirmed the Groq setup):** a real in-app reply works (G5). G1–G7 and G9–G11 pass. G8
+passed in 1 of 2 complete runs (in the other, the model widened the task and the app refused it). Q1 needs
+founder or independent scores; the builder's non-independent reading fails SA (beginner guidance). A real defect
+was fixed: Groq's edge blocks Python's default User-Agent (403/1010). Every failed attempt is kept. In total: 33
+live requests, about 55.5K prompt + 22.5K completion tokens, Free plan, $0 expected. Full table:
+`docs/W1F_B_ACCEPTANCE.md` → Results. **Next task:** independent ChatGPT review and founder Q1 scores. Then
+candidates are raw-Markdown rendering in the panel, stronger lock wording in the package, and beginner-guidance
+prompting. Do not begin W2.
+
+Earlier session-15 notes (before the live run):
 Session 15 merged the two previous chats. The roadmap is authoritative in `docs/WORKSPACE_PROPOSAL.md` §7:
 W1a–d, W1.5, W1e, **W1f-A** (authority and flexible workflow), **W1f-B** (real conversation), W2 production
 office, W3 editing studio over Resolve, W4 ecosystem. Do not begin W2.
@@ -22,7 +32,7 @@ office, W3 editing studio over Resolve, W4 ecosystem. Do not begin W2.
   specific failure messages with key masking (`cw/runtime.py`). Also `tests/test_w1f_b.py` (8 stub tests, not
   AI) and the live eval harness `tests/eval_w1f_b.py`. Criteria are fixed before any live call in
   `docs/W1F_B_ACCEPTANCE.md` (G1–G11, Q1 creative quality scored by the founder or independent reviewer).
-- **BLOCKED (founder action):** follow `RUNTIME_CONTRACT.md` §10 steps 1–5 (own key, ZDR on, no payment method,
+- **(Resolved later in session 15)** BLOCKED (founder action): follow `RUNTIME_CONTRACT.md` §10 steps 1–5 (own key, ZDR on, no payment method,
   key in the keychain, eval config outside the real data dir), then confirm in chat. **No external inference
   has been run.** G5–G11 and Q1 are open.
 - **Next task:** after the confirmation, run `python3 tests/eval_w1f_b.py --runtime-json

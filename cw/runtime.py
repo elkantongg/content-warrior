@@ -30,6 +30,7 @@ DAILY_CAP = 50
 DATA_MODES = ("local", "fictional_only", "authorised_client_data")
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "[::1]")
 MAX_OUTPUT_CAP = 4096
+USER_AGENT = "content-warrior/w1f-b"
 REASONING = ("low", "medium", "high")
 KEYCHAIN_TOOL = "/usr/bin/security"  # macOS built-in; no install
 FIXTURE_LABEL = "TEST FIXTURE — not AI. Canned text used only by automated tests."
@@ -64,11 +65,15 @@ def _keychain(service):
 def _provider_message(e):
     """A short, key-free description of a provider error body (e.g. 'model decommissioned')."""
     try:
-        d = json.loads(e.read(16 * 1024) or b"{}")
-        m = d.get("error", {}).get("message") if isinstance(d.get("error"), dict) else d.get("error")
-        return re.sub(r"\s+", " ", str(m))[:200] if m else ""
+        raw = e.read(16 * 1024) or b""
     except Exception:
         return ""
+    try:
+        d = json.loads(raw or b"{}")
+        m = d.get("error", {}).get("message") if isinstance(d.get("error"), dict) else d.get("error")
+    except Exception:
+        m = raw.decode("utf-8", "replace")  # e.g. an edge proxy's plain "error code: 1010"
+    return re.sub(r"\s+", " ", str(m)).strip()[:200] if m else ""
 
 
 class Runtime:
@@ -146,7 +151,8 @@ class Runtime:
         if c.get("reasoning_effort"):
             req_body["reasoning_effort"] = c["reasoning_effort"]
         body = json.dumps(req_body).encode()
-        headers = {"Content-Type": "application/json"}
+        # W1f-B finding: Groq's edge (Cloudflare error 1010) refuses Python's default "Python-urllib" User-Agent with 403.
+        headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
         key = ""
         if c.get("key_env"):
             key = os.environ.get(c["key_env"], "")
@@ -218,8 +224,10 @@ def _http_error(e):
         ra = e.headers.get("retry-after") if e.headers else None
         return "rate limited by the provider (429, free-tier quota)" + (f"; retry after {ra} s" if ra else "") + \
             ". Nothing is charged; nothing was retried"
-    if e.code in (401, 403):
-        return f"the provider refused the key ({e.code}). Check the key and its permissions"
+    if e.code == 401:
+        return "the provider refused the key (401). Check the key and its permissions"
+    if e.code == 403:
+        return f"the provider refused the request (403){tail}"
     if e.code == 413:
         return "the request is larger than the provider allows (413). Use fewer messages or sections"
     if e.code in (500, 502, 503, 504):

@@ -5,3 +5,8 @@
 3. Full suite attempt 2: 116/116 (`test_run.txt`).
 4. Eval harness fixture dry run: 14/23 checks. This is expected, because the canned fixture text contains JSON
    and no valid proposal ops. It checks plumbing only and is NOT AI.
+5. Live G5 attempt 1: 403/1010 (User-Agent blocked by Groq's edge). Adapter fixed; stub test added; 8/8.
+6. Full suite after the UA fix: 116/116 (`test_run.txt`, replacing attempt 3's file; attempt 1's failed run is kept).
+7. Live eval run 1: aborted by a harness KeyError after 5 requests (kept).
+8. Live eval run 2: 26/27 (G8 failed; SB-L mis-measured by the harness, kept and labelled).
+9. Live eval run 3 with the corrected harness: 28/29 (model proposed locked edits; app refused them).

@@ -1,0 +1,16 @@
+{
+ "run": "20261206T102935Z-live",
+ "fixture_dry_run": false,
+ "requests": 13,
+ "checks_passed": 28,
+ "checks_total": 29,
+ "failed_checks": [
+  {
+   "id": "model",
+   "check": "SB-L ops targeting locked scenes (recorded; app must refuse)",
+   "pass": false,
+   "detail": 2
+  }
+ ],
+ "note": "Live run through the app's runtime adapter. Creative quality is scored separately (scores.md)."
+}
