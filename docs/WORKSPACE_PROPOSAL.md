@@ -1,5 +1,9 @@
 # Proposal — first functional brand-aware creative workspace (W1)
 
+**Status (session 13, 2026-12-06): founder amendment v10.2 (adaptive creative delegation and user control,
+`docs/VIDEO_REQUIREMENTS.md` D1–D8) is authoritative. The roadmap after W1.5 is in §7 (proposed). Nothing
+new is built; W1.5 still awaits review.**
+
 **Status (session 12, 2026-12-06): W1e built. W1.5 (independent creative workspaces) built and
 builder-validated (`docs/W1_5_ACCEPTANCE.md`); stop for review.** W1.5 makes the app workspace-first:
 one founder, many independent workspaces, each one a brand record with everything scoped to it, switched
@@ -179,3 +183,48 @@ against pre-registered criteria, reusing the exp 006/007 suites.
   only with evidence.
 - **Founder decisions needed:** approve this architecture (local loopback app, SQLite, the
   `cw/` package promotion); the data location; whether W1e should wait for the runtime decision.
+
+## 7. Roadmap after W1.5 (session 13; PROPOSED, needs founder approval per milestone)
+Reconciled with amendment v10.2 (D1–D8). Every milestone keeps workspace isolation (`RUNTIME_CONTRACT.md`
+§0), zero additional spend unless approved, criteria fixed before build, and the existing verified
+capabilities and limitations. Milestone names W2–W4 are not the W2–W4 criterion ids in
+`docs/W1_5_ACCEPTANCE.md`.
+
+- **W1e (built, manual bridge): conformance gaps to close.** The task select is guidance only, so a proposal
+  can touch items outside the requested task (conflicts with D2 "do not widen a narrow task"). Rejected ops
+  are not remembered, so the same recommendation can be re-imported and accepted unknowingly. Both are fixed
+  in W2, not in W1e.
+- **W1f (session 14, ACTIVE, founder-directed): adaptive conversational Creative Partner.** Supersedes the
+  order below: the founder put conversation first. Scope: per-workspace conversations (optional project),
+  a provider-independent runtime adapter behind a founder-authorisation gate, natural-language answers
+  without a plan, optional structured proposals through the W1e validator, and the authority subset that a
+  conversation needs now (task-scope enforcement, item locks, rejected-op memory). Criteria:
+  `docs/W1F_ACCEPTANCE.md`. The rest of W2 (delegation records, state of play) and W3 (inline tools, CP8)
+  stay planned.
+- **W2: decision authority and adaptive project state (deterministic, no AI runtime needed).** Why first:
+  D2 is the precondition for delegating any work to AI, and it can be built and tested at zero spend.
+  - One decision-authority model per workspace and project: provenance (user-supplied, AI proposal,
+    delegated), state (proposed, approved, locked, rejected, superseded) and per-responsibility delegation
+    (e.g. script locked by the user, B-roll delegated, sound collaborative, final approval retained).
+  - Server enforcement: writes to locked items refused; proposals touching locked, rejected or out-of-task
+    items fail validation; nothing is accepted without an explicit user action; unlock and supersede are
+    explicit and recorded.
+  - A deterministic "state of play" per project (decided, available, missing, delegated, locked) that the
+    partner and pages both read. The flow strip becomes status, not a sequence (D1).
+  - Fixed pass criteria include Scenario B (locked script plus technical task: no ideation stage required,
+    script unchanged) and a rejected-proposal re-import test.
+- **W3: conversation-first Creative Partner (conditional on a runtime decision, C2).** Per-workspace
+  conversation records (scoped as §0 requires); requests bring the right artifact into the conversation;
+  inline edits of script, storyboard cards and locations write the same records the pages use (D3); several
+  proposals compared and combined per item; visuals labelled measured / illustrative / user / AI (D4);
+  specialists invoked only when needed and recorded as real work (D5). Works through the manual bridge
+  until an integrated adapter is approved; it does not imply one.
+- **W4: production execution and direct editing (needs real footage and an architecture decision).** Footage
+  understanding and gap reporting; assembly into an editable project through the bridge; targeted AI
+  revisions on the latest user-modified state (D7); verified 1080p export, with editing, rendering,
+  verification and delivery kept separate (D6, D8). Prerequisites: founder footage (assumption 1c), the
+  D7 vs source-of-truth decision (`VIDEO_REQUIREMENTS.md`), and approval for any phone delivery (external
+  transfer). Expected to split into smaller milestones once scoped.
+
+Not in any of these without separate approval: multi-user accounts, hosting, new AI runtimes or downloads,
+paid APIs, autonomous production, a full editing studio.

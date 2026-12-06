@@ -1,7 +1,7 @@
 # Product and video requirements (authoritative)
 
 This is the **single authoritative place** for the founder's product requirements and the video
-workflow requirements, collected from the session 2, 3 and 4 briefs (2026-12-04/05). It refines
+workflow requirements, collected from the session 2, 3, 4, 12, 13 and 14 briefs (2026-12-04/06). It refines
 `docs/SPECIFICATION.md` and does not replace it. The vision, mission, values and business model
 there are unchanged. Change this file only on founder instruction. Implementation status lives in
 `docs/CAPABILITIES.md`; this file states what is required, not what exists.
@@ -23,18 +23,82 @@ there are unchanged. Change this file only on founder instruction. Implementatio
 - Built in W1.5 (`docs/W1_5_ACCEPTANCE.md`): a workspace is a brand record, a workspace rail sits on
   every page, and isolation is enforced by the server.
 
+## Adaptive creative delegation and user control (founder amendment v10.2, session 13, 2026-12-06): authoritative
+Full text: `docs/SPECIFICATION.md` → V10.2. Content Warrior is an adaptive, user-controlled AI creative
+agency: maximum useful automation without losing the user's creative control. These are **fundamental
+architectural requirements, not enhancements**. Every later milestone must design for them. Requirement
+ids for acceptance criteria:
+
+| # | Requirement | Spec V10.2 |
+|---|-------------|------------|
+| D1 | **Adaptive entry, no fixed wizard.** Users are never classified into a permanent level. For each request the app works out the goal, what is done, decided, available and missing, the help wanted, what is delegated and what must stay unchanged. Stages can be entered, skipped, repeated and revisited. Scenarios A (full guidance), B (execute an existing vision) and C (collaborative development), and the §5 workflows, are test cases, not modes. | §3–5 |
+| D2 | **Decision authority in code.** Every consequential creative decision has provenance (user-supplied, AI proposal, delegated) and state (proposed, approved, locked, rejected, superseded). Delegation is per responsibility. The execution layer refuses to rewrite locked items, apply rejected recommendations, silently replace approved directions, widen a narrow task, or override user edits. Silence is never approval. Unlock, revise and supersede are explicit user actions. | §6 |
+| D3 | **Conversation-first, one record.** The Creative Partner of each workspace is the central interface and brings tools, proposals and editable artifacts into the conversation. Dedicated pages stay, with no mandatory sequence. Conversation and editors read and write the same authoritative records; there are no disconnected copies. | §7 |
+| D4 | **Visual consultation with labelled sources:** measured reference, illustrative example, user-supplied asset or AI proposal. Location concepts are kept apart from verified real locations, access, permissions and current suitability. Nothing illustrative is presented as coming from uploaded footage. | §8 |
+| D5 | **Adaptive specialists.** The partner invokes only the functional responsibilities a request needs. These are not separate running models, and there is no fake staff or activity. | §9 |
+| D6 | **Verified production.** A video is "complete" only when a real playable output and an editable project exist, checked against the user's requirements. Unresolved issues are reported. | §10 |
+| D7 | **Direct manipulation, then AI revision** on the latest user-modified state: targeted, preserving unrelated edits, with history, conflict detection and recovery. | §11 |
+| D8 | **User's final approval.** Editing, rendering, verification and delivery are separate states. Verified 1080p, suitable aspect ratios, delivery to computer and phone, and the editable source stays available. | §12 |
+
+**What exists today against D1–D8 (2026-12-06, honest):**
+- D1: plans can be created without a brief or an approved direction (`cw/planning.py` treats both as
+  optional), so no stage is a hard gate there. The UI still presents a numbered flow strip, which reads as a
+  sequence. No "what is decided, missing or delegated" view exists.
+- D2, partial: directions and plans go draft → approved (locked) → superseded. The decision log locks
+  entries (W1a). AI proposals are labelled, never written directly, accepted per op, one-shot, and
+  stale-checked (W1e). **Missing:** item-level locks inside a draft, per-responsibility delegation, a
+  rejected-decision record that blocks re-application, and task-scope enforcement (the W1e task select is
+  guidance only, which conflicts with "do not widen a narrow task").
+- D3: blocked on an integrated runtime (C2); the manual bridge is a stop-gap. D4: W1c labels measurement vs
+  rule vs founder; "illustrative" and "AI proposal" visuals do not exist yet. D5: not started. D6–D8: see
+  P8–P12 below.
+
+**Reconciled with older requirements (nothing earlier is deleted):**
+- Video workflow requirement 4 (import → rough cut → manual edits → targeted revisions → export) is one valid
+  path, not a mandatory order (D1).
+- P1's "primary interface" is the per-workspace Creative Partner, conversation-first (D3). P7 documents are
+  offered, never required (Scenario B). P13's virtual office is read through D5: departments appear only when
+  they do real work.
+- **Open tension (founder decision before any editing-studio milestone):** D7 asks for direct manipulation in
+  the product, while the source-of-truth contract makes Resolve authoritative and forbids a competing CW
+  timeline. Options: (a) a CW editing surface that writes through the bridge, with Resolve staying
+  authoritative; (b) a CW-native timeline as the authority, which supersedes the contract and is an
+  architecture change. Until decided, the contract below stands.
+
+## Adaptive conversational Creative Partner (founder W1f brief, session 14, 2026-12-06): authoritative
+Full text: `docs/SPECIFICATION.md` → V10.3. Refines D1–D3. Scenarios A (beginner, full guidance from strategy
+and pillars to filming checklists and an editable first cut), B (expert supplies script, direction, references
+and raw clips; follow them, offer optional improvements, no redundant ideation) and C (collaborative
+development: several directions, scripts, methods and locations; direct edits, combination, selective
+approval) are **test cases, not modes**. Also required: footage without scripts, scripts without footage,
+technical-only requests, existing edited videos, campaigns, single videos, repurposing, partial projects,
+brainstorming-only requests and targeted revisions.
+
+| # | Requirement |
+|---|-------------|
+| CP1 | **Conversation first.** The Creative Partner is the primary interface. A conversation starts without a brief, consultation, project or plan. |
+| CP2 | **Two scopes.** Workspace-level conversations and project conversations. Every conversation belongs to exactly one workspace (`RUNTIME_CONTRACT.md` §0); a project link is optional and must be in the same workspace. |
+| CP3 | **No unnecessary artifacts.** A conversation never auto-creates projects, briefs, plans or proposals. A structured proposal is produced only when the user asks for one. |
+| CP4 | **Assistance chosen per request**, not per user: discuss / brainstorm / guide (natural language only), propose (structured, reviewable changes to a named task), and later delegated execution. The user can move between them in one project. |
+| CP5 | **Ask only material questions.** Clarifying questions only when missing information materially changes the task. |
+| CP6 | **Authority states in code:** user supplied, AI proposed, delegated, approved, locked, rejected, superseded. Validation refuses ops on locked items, re-application of rejected proposals, ops outside the requested task, and silent overwrite of approved artifacts. Unlock, revise and supersede are explicit user actions. |
+| CP7 | **User-supplied material is preserved.** A user's script or mandatory instruction is never rewritten without an explicit acceptance; locked items cannot be changed by any AI path. |
+| CP8 | **One record.** Inline conversation tools (scripts, storyboard cards, filming recommendations, typography previews, colours) and dedicated pages edit the same authoritative records. Later milestone. |
+| CP9 | **Honest memory.** Conversation history is stored per workspace (optional project). It is retrieved only through the scoped context builder. Stored messages are not presented as long-term memory; no speculative memory inference. |
+| CP10 | **Runtime gate.** Only a founder-authorised runtime and data transfer may be called. Status, limits and real costs are shown. A test fixture is never presented as AI. |
+
 ## Product vision requirements (founder clarification, session 4, 2026-12-05)
 Status key: **built** (verified, narrow) · **partial** · **not started** · **blocked**. Spec
 sections are the constitutional basis. "Now" means the current milestone may work on it.
 
-| # | Requirement | Spec basis | Status (2026-12-05) |
+| # | Requirement | Spec basis | Status (2026-12-05; updated 2026-12-06 for W1a–W1.5) |
 |---|-------------|------------|---------------------|
-| P1 | **One primary, brand-aware conversational AI creative partner** that the founder (and later clients) talk to. It coordinates the workforce; the founder does not route work between specialists. | §7 (Chief of Staff as primary interface), §20 | **Blocked**: no authorised LLM runtime (C2). Nothing conversational exists. |
-| P2 | **Persistent, isolated brand/client knowledge** (brand guides, preferences, approved decisions), scoped per client and never leaked between clients. | §10, §19, §22 | Not started. |
+| P1 | **One primary, brand-aware conversational AI creative partner** that the founder (and later clients) talk to. It coordinates the workforce; the founder does not route work between specialists. | §7 (Chief of Staff as primary interface), §20 | **Blocked** for an integrated runtime (C2). W1e: manual bridge (founder-carried proposals, validated). Nothing conversational exists. Now one partner per workspace (W1.5, D3). |
+| P2 | **Persistent, isolated brand/client knowledge** (brand guides, preferences, approved decisions), scoped per client and never leaked between clients. | §10, §19, §22 | **Built, narrow** (W1a brand knowledge; W1.5 workspace isolation enforced by the server). Fixture-based. |
 | P3 | **Meaningful specialist collaboration** (strategy, creative direction, production, QA) coordinated by the primary AI, used only where it adds value, never staged for show. | §7, §14 | Not started (multi-agent infrastructure is out of scope until P1 works). |
-| P4 | **Project-specific recommendations** and **selectable deliverables** (the founder or client picks which formats and outputs are produced). | §8, §9, §16 | Not started. |
+| P4 | **Project-specific recommendations** and **selectable deliverables** (the founder or client picks which formats and outputs are produced). | §8, §9, §16 | **Partial**: W1d deliverable selection (planned outputs only). AI recommendations blocked on C2. |
 | P5 | **Actual analysis of uploaded reference videos with timestamped evidence** (what was measured, where, at which timestamp). | §16, §18 | **Partial**: deterministic measurement only (exp 005, C5). Semantic understanding is blocked on P1's runtime. |
-| P6 | **Interactive visual consultation**: typography, colours, composition, editing rhythm, transitions, illustrated with examples drawn from footage. | §15, §16 | Not started. Exp 005 provides the measured raw material (frames, pacing, colour) only. |
+| P6 | **Interactive visual consultation**: typography, colours, composition, editing rhythm, transitions, illustrated with examples drawn from footage. | §15, §16 | **Partial**: W1c consultation with measured evidence and live still previews. AI interpretation blocked on C2. |
 | P7 | **Pre-production documents**: scripts, storyboards, moodboards, shot lists, production plans. | §16 | W1d: founder-written treatment, script, storyboard, shot list and schedule (versioned, exportable). AI drafting blocked on C2. Moodboards not built. |
 | P8 | **Autonomous editing of uploaded raw footage** into an **actual editable AI first cut** (not only a render). | §11, §16 | **Partial**: editable Resolve timelines are built programmatically (C3/C4), but the cut is a deterministic rule, not AI editing. Real footage untested. |
 | P9 | **Direct manipulation** of canvas objects and timeline clips (drag, trim, move), not settings-only editing. | §16, §21 | **Partial**: provided today by the Resolve GUI. A CW-native canvas/timeline is deferred, and a full native NLE is out of scope (see "Architecture position"). |

@@ -19,6 +19,22 @@ it. Knowledge never crosses workspaces automatically, and every AI request is sc
 workspace (`docs/RUNTIME_CONTRACT.md` §0). There are no hard-coded categories. Multi-user accounts and
 hosting are deferred.
 
+## Adaptive delegation and user control (authoritative, founder, session 13, spec V10.2)
+An adaptive, user-controlled creative agency: maximum useful automation without losing creative control.
+This is an architectural requirement, not an enhancement (`docs/VIDEO_REQUIREMENTS.md` D1–D8):
+- No fixed wizard and no permanent user level. Stages can be entered, skipped and revisited. Never force
+  ideation or scripting on a user who already has them.
+- Every consequential decision has provenance and state (user-supplied, AI proposal, delegated, approved,
+  locked, rejected, superseded). Code refuses to change locked items, apply rejected ones or widen a narrow
+  task. Silence is never approval.
+- Conversation and pages edit the same records. AI revises the latest user state, with targeted changes only.
+
+## Conversation-first Creative Partner (authoritative, founder, session 14, spec V10.3)
+The Creative Partner conversation is the primary interface (`docs/VIDEO_REQUIREMENTS.md` CP1–CP10). A user
+can start without a brief, project or plan; help level is chosen per request; scenarios A/B/C are tests, not
+modes. Never auto-rewrite user-supplied scripts or locked items. No external inference until the founder
+authorises the runtime and data transfer; fixtures are never presented as AI.
+
 ## Non-negotiables
 - **Never fabricate** evidence, test results, capabilities, integrations, client feedback or
   progress. Label synthetic data, mocks and fictional clients explicitly.
@@ -66,13 +82,13 @@ verify it?
 | File | Holds |
 |------|-------|
 | `docs/PROGRESS.md` | **Active** milestone, scope, decisions, blockers, next task. The authoritative status. |
-| `docs/VIDEO_REQUIREMENTS.md` | **Authoritative** founder product requirements (P1–P14), video workflow requirements and the Resolve/CW source-of-truth contract. |
+| `docs/VIDEO_REQUIREMENTS.md` | **Authoritative** founder product requirements (D1–D8 adaptive delegation, P1–P14), video workflow requirements and the Resolve/CW source-of-truth contract. |
 | `docs/CAPABILITIES.md` | Capability registry: what is verified, how, maturity, limits. |
-| `docs/WORKSPACE_PROPOSAL.md` | Workspace plan: W1a–W1e and W1.5 built. |
+| `docs/WORKSPACE_PROPOSAL.md` | Workspace plan: W1a–W1e and W1.5 built; proposed W2–W4 roadmap (§7). |
 | `docs/W1A_ACCEPTANCE.md` | W1a criteria (fixed before build) and results. App run/test: `README.md`. |
-| `docs/W1B/C/D/E_ACCEPTANCE.md`, `docs/W1_5_ACCEPTANCE.md` | W1b–W1e and W1.5 criteria (fixed before build) and results. |
+| `docs/W1B/C/D/E_ACCEPTANCE.md`, `docs/W1_5_ACCEPTANCE.md`, `docs/W1F_ACCEPTANCE.md` | W1b–W1e W1.5 and W1f criteria (fixed before build) and results. |
 | `docs/RUNTIME_CONTRACT.md` | Minimum future AI runtime contract and the recommended runtime decision. |
-| `docs/SPECIFICATION.md` | Founding spec v10.0 + v10.1, verbatim. Reference only. |
+| `docs/SPECIFICATION.md` | Founding spec v10.0 + v10.1 + v10.2 product vision amendment, verbatim. Reference only. |
 | `experiments/NNN-*/README.md` | Per-experiment hypothesis, criteria (set before the run), results. |
 
 Add a doc only when it holds facts that live nowhere else.

@@ -1,6 +1,6 @@
 # AI runtime contract
 
-**Status (W1e, session 11): implemented as a MANUAL BRIDGE** (`cw/proposals.py`, `cw/web/bridge.js`,
+**Status (W1f, session 14): integrated conversation adapter built, DISABLED until the founder authorises a runtime (§9); the W1e manual bridge stays as fallback. (W1e, session 11: implemented as a MANUAL BRIDGE)** (`cw/proposals.py`, `cw/web/bridge.js`,
 schema v5). No model or API is connected. `/api/session` reports
 `ai_runtime: {mode: "manual_bridge", integrated: false, model_connected: false}`. The rules below are
 enforced in code. Sections 1–6 are the original W1d contract; the W1e notes say what changed.
@@ -30,6 +30,43 @@ directions, plans, AI requests and proposals).
   or security between users. Multi-user accounts and hosting are deferred.
 - Tested (`tests/test_w1_5.py`): packages contain no other workspace's name or ids and no global notes.
   76 mismatched-id requests across every scoped route are all rejected with 404, and nothing changes.
+
+## 0a. Creative authority (amendment v10.2, session 13): authoritative
+Applies to every runtime: manual bridge, integrated adapter or specialist role (`VIDEO_REQUIREMENTS.md` D2, D5).
+- **Packages carry authority.** Each record in a context package carries its provenance and decision state.
+  Locked items and user-supplied mandatory instructions are marked as fixed constraints, as data, not as
+  prompt-only requests.
+- **Deterministic validation refuses**, before review: ops on locked items; re-applying a recorded rejected
+  recommendation; ops outside the requested task's scope; replacing an approved direction except through an
+  explicit supersede. The refusal is shown, never silently dropped.
+- **Silence is never approval.** Proposals stay `proposed` until a user action; they expire, never
+  auto-accept. Delegation is per responsibility and recorded; only delegated responsibilities may be
+  executed without per-item approval, and only within the recorded limits.
+- **Latest state only.** A runtime works on the current user-modified state (W1e R1 stale check). Targeted
+  requests produce targeted ops and never regenerate unrelated parts.
+- **Specialists are functional roles** behind the same adapter and the same checks. One is invoked only when
+  the request needs it, and each invocation is a recorded request. No simulated departments or activity.
+- **Built today (W1e):** proposals never written directly, per-op acceptance, one-shot accept, all-source
+  stale check, unforgeable provenance, only drafts targeted (approved plans are locked). **Not built:**
+  item-level locks in drafts, rejected-recommendation memory, task-scope enforcement (the task select is
+  guidance only) and per-responsibility delegation. Planned for W2 (`WORKSPACE_PROPOSAL.md` §7).
+
+## 0b. Conversation contract (founder W1f brief, session 14): authoritative
+- **Flow:** natural-language request → scoped workspace context (deterministic) → actual model response →
+  stored conversation → optional structured proposal (only on request) → user review → accepted changes.
+- **Scope:** a conversation belongs to one workspace; a project link is optional and must be in that
+  workspace. Context = that workspace's brand record, the linked project's name and latest brief (if any),
+  and up to the last 20 messages of the same conversation. Never another conversation, another workspace or
+  the global notes.
+- **Assistance per message:** `discuss` (natural language only; nothing structured is parsed or applied)
+  or `propose` (needs a project with a draft plan and a task; the reply goes through the W1e validator).
+- **Authority checks before review (W1f):** task scope (ops only in the task's sections), item locks
+  (`locked` items and treatment fields cannot be updated, removed or replaced), rejected-op memory (an op
+  identical to one in a rejected proposal is refused). Exact-match only; a reworded re-proposal is not caught.
+- **Runtime gate:** the adapter calls nothing until the founder writes a local runtime config
+  (`<data dir>/runtime.json`, outside the repo) and, for hosted providers, puts the key in an environment
+  variable. The app never creates accounts, never reads harness credentials, never scrapes chat apps.
+- **Honest memory:** stored messages are history, not memory. No inference of long-term preferences.
 
 ## 1. Shape
 One adapter interface, `propose(task, context) -> Proposal`. *W1e:* the only path is the manual bridge.
@@ -162,3 +199,32 @@ validated and was accepted through the UI (`evidence/w1e/a4/`). A founder-run ex
 - **Founder decisions needed:** spend approval, a cap value, an acceptable data-handling policy
   for client brand text, and whether to remove the two installed 4B models (≈ 6.6 GB).
 - (Superseded in W1e by §7: the manual bridge is the zero-spend path.)
+
+## 9. Runtime decision gate (W1f, session 14): BLOCKED on the founder
+
+Checked 2026-12-06 by web search of official pages (secondary sources marked):
+
+| Option | Cost | Terms / privacy (as found) | What the founder must do |
+|---|---|---|---|
+| Installed local model via Ollama (`qwen3-vl:4b-instruct` already installed, OpenAI-compatible endpoint `http://127.0.0.1:11434/v1`) | 0, no data leaves the Mac | Local | Still blocked by the agreed resource rule: swap 2.8 GB of 4 GB used at session start. Founder may override the rule for occasional single requests with other apps closed. Exp 007: valid JSON, limited creative quality |
+| Gemini API unpaid quota | 0 within quota; 429 when exceeded | Current terms (effective 2026-03-23): human reviewers may read API input and output; unpaid use may improve Google products (May 2025 wording; current clause not confirmed); "do not submit confidential information" | Create a key in AI Studio, accept the terms, fictional data only |
+| Groq free plan | 0; over-limit requests return 429, never a charge (Groq community answer) | Zero Data Retention can be enabled in Data Controls ("all customers"); without it, logs kept up to 30 days (secondary source) | Create an account and key; enable ZDR; choose a model |
+| GitHub Models free tier | 0, rate-limited per model and Copilot plan | GitHub says data is not used for training (blog); no retention schedule for GitHub Models found | Create a fine-grained token with `models:read` |
+| Consumer subscriptions | Existing plan | No API; scraping forbidden | Manual bridge only |
+| Paid API | Per token | Commercial terms | Separate spend approval |
+
+**Built (provider-independent):** one OpenAI-compatible chat adapter (`cw/runtime.py`) that covers all four
+free options by configuration only, plus a test fixture enabled only in tests. Limits: 60 s timeout,
+0 retries, 1200 output tokens, 50 requests per day (app-side counter; the provider's own quota still
+applies). Cost is not metered by the app; free tiers return 429 rather than charge.
+
+**Founder decision needed (pick one, or none):**
+1. *Local, private:* allow occasional local requests despite the swap rule →
+   `{"provider": "ollama", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3-vl:4b-instruct", "authorised_by_founder": true, "data": "local"}`.
+2. *Groq free with ZDR:* create the key yourself, enable ZDR, `export CW_RUNTIME_KEY=...` before
+   `python3 -m cw`, config `{"provider": "groq", "base_url": "https://api.groq.com/openai/v1", "model": "<chosen model>", "key_env": "CW_RUNTIME_KEY", "authorised_by_founder": true, "data": "fictional_only"}`.
+3. *Gemini unpaid:* same, `base_url` `https://generativelanguage.googleapis.com/v1beta/openai`, fictional data
+   only (human review).
+4. *GitHub Models:* same, `base_url` `https://models.github.ai/inference`.
+The config file is `<data dir>/runtime.json` (default `~/Movies/CW-WORKSPACE/runtime.json`). It is never
+committed. `data: "fictional_only"` makes the partner page say so on every conversation.

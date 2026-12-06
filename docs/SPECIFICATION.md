@@ -2,7 +2,9 @@
 
 Stored verbatim on 2026-12-04 from the founder's message: v10.0 constitution followed by
 the v10.1 addendum. Changes need a concrete justification (v10.1 §4). The vision, mission
-and core values change only with founder approval (§32).
+and core values change only with founder approval (§32). The v10.2 product vision amendment
+(founder, session 13, 2026-12-06) is appended verbatim at the end; where it conflicts with older
+text it wins, and the original vision, mission and values are kept.
 
 ---
 
@@ -850,3 +852,390 @@ Where remaining uncertainty depends on actual tools, credentials, hardware, cost
 The founding specification is sufficiently mature to guide initial feasibility work.
 The implementation must now earn its own assessment through actual results.
 Preserve our vision, mission, core values and commercial model throughout development.
+
+---
+
+# V10.2 — AUTHORITATIVE PRODUCT VISION AMENDMENT
+Stored verbatim from the founder's message (session 13, 2026-12-06). Where it conflicts with older
+requirements it wins; the original vision, mission, values and business model are preserved.
+
+### 1. Product identity
+Content Warrior is an adaptive, user-controlled AI creative agency and production ecosystem.
+It is not merely:
+
+* A video generator.
+* A chatbot.
+* A video editor.
+* A content planning application.
+* A rigid automated workflow.
+* A collection of AI agent interfaces.
+
+It combines creative intelligence, collaborative decision-making, production execution and direct user editing.
+The fundamental objective is maximum useful automation without sacrificing user creative control.
+
+### 2. Independent workspaces
+The initial product serves one founder with multiple independent creative workspaces.
+Examples include personal branding, trading content, inspirational content and product advertisements.
+Users may create arbitrary custom workspaces.
+Each workspace maintains independent brand knowledge, creative preferences, conversations, memory, projects, references, approvals and eventual specialist departments.
+Underlying inference and production infrastructure may be shared.
+Workspace knowledge must not automatically overlap.
+Multi-user accounts and public hosting are deferred.
+
+### 3. Adapt to the creator, not the other way around
+Content Warrior must support users with different levels of creative and technical experience.
+Do not classify users permanently into beginner, intermediate or expert categories.
+A user may require full guidance for one task and precise execution for another.
+The same user may have different levels of expertise across workspaces and projects.
+The application must dynamically determine:
+
+* What the user wants to achieve.
+* What the user has already completed.
+* Which creative decisions are already made.
+* What information and assets are available.
+* What information or assets are missing.
+* What assistance the user wants.
+* Which responsibilities the user delegates.
+* Which instructions must remain unchanged.
+
+Do not force every user through every production stage.
+
+### 4. Representative user journeys
+These scenarios are mandatory examples, not an exhaustive list or three restrictive operating modes.
+
+Scenario A: Full creative guidance
+The user wants to create content but lacks strategy, ideation, filming or editing experience.
+The application guides them from the initial objective through:
+
+* Content positioning and strategy.
+* Content pillars.
+* Brainstorming and idea development.
+* Creative recommendations.
+* Scriptwriting.
+* Storyboarding.
+* Filming locations and methods.
+* Camera angles, lighting and composition.
+* B-roll requirements.
+* Equipment-aware filming guidance.
+* Practical shot checklists.
+* Footage review.
+* Technical production and editing.
+* Editable video delivery.
+* User revisions and final export.
+
+The guidance should be practical, personalised and appropriate to the user's resources.
+
+Scenario B: Execution of an existing creative vision
+The user already understands content creation and provides some or all of:
+
+* Creative direction.
+* Script.
+* Reference videos.
+* Filming instructions.
+* Raw footage.
+* Editing preferences.
+* Specific technical requirements.
+
+The application understands and accurately executes the existing vision.
+It must not require redundant ideation, script generation or strategy development.
+Optional improvements may be proposed, but the user can accept, modify or reject them.
+Rejected improvements must not be applied.
+User-supplied mandatory instructions must be preserved.
+Return a technically executed, editable video.
+
+Scenario C: Collaborative creative development
+The user has an initial idea but needs assistance developing it.
+The application collaboratively explores the idea, proposes multiple meaningful creative directions and supports visual comparison.
+Proposals may include:
+
+* Content ideas.
+* Scripts.
+* Video formats.
+* Storyboards.
+* Filming locations.
+* Filming methods.
+* Visual styles.
+* Camera angles.
+* Editing approaches.
+
+The user must be able to edit proposed artifacts directly and immediately.
+The user can combine parts of different proposals, reject individual recommendations and revise the creative direction.
+Once the direction is approved, the application handles delegated technical production responsibilities.
+Return an editable video for further user refinement.
+
+### 5. Additional workflows
+The application must also accommodate users who:
+
+* Supply footage without a script.
+* Supply a script without footage.
+* Supply an existing edited video.
+* Request a single technical operation.
+* Want captions, colour correction, audio improvement or reframing only.
+* Want multiple variations of one video.
+* Want to develop a multi-video campaign.
+* Want to repurpose previous footage.
+* Have limited equipment, budget or filming time.
+* Want assistance only with brainstorming.
+* Want assistance only with technical execution.
+* Want to continue an unfinished project.
+* Want to revise a personally modified AI-generated video.
+
+Do not hardcode these into a fixed wizard.
+The application should support entering, skipping, repeating and revisiting creative stages as appropriate.
+
+### 6. Granular delegation and creative authority
+Every consequential creative decision must have explicit provenance and authority.
+Distinguish:
+
+* User-supplied instructions.
+* AI proposals.
+* Delegated decisions.
+* Approved decisions.
+* Locked decisions.
+* Rejected decisions.
+* Superseded decisions.
+
+The user may delegate individual responsibilities while retaining control over others.
+Example: the user supplies and locks a script, delegates B-roll selection, collaborates on sound design and retains final approval.
+Authority must be enforced at the execution layer, not merely described in model instructions.
+The system must not:
+
+* Rewrite locked scripts.
+* Apply rejected recommendations.
+* Silently replace approved creative directions.
+* Expand a narrowly requested editing task into unrelated changes.
+* Override user modifications without permission.
+* Treat silence as approval of consequential changes.
+
+The user can explicitly unlock, revise or supersede previous decisions.
+
+### 7. Conversation-first interaction
+The primary Creative Partner is the central interface.
+It must understand natural-language requests and bring the appropriate tools, proposals and editable artifacts into the conversation.
+Dedicated pages remain available for detailed work, but must not impose a mandatory navigation sequence.
+The user should be able to:
+
+* Edit scripts inline.
+* Change filming locations inline.
+* Modify storyboard cards.
+* Compare creative concepts.
+* Choose or customise typography.
+* Choose or customise colour palettes.
+* Explore composition and framing.
+* Approve or reject individual recommendations.
+* Inspect supporting reference evidence.
+* Delegate or reclaim responsibilities.
+* Continue discussions after changing an artifact.
+
+Changes made within the conversation and dedicated editors must refer to the same authoritative project records.
+Avoid disconnected copies of scripts, storyboards or creative decisions.
+
+### 8. Practical visual consultation
+Creative proposals must be understandable through appropriate visual examples, not only written descriptions.
+Where relevant, provide:
+
+* Actual reference frames.
+* Font previews.
+* Colour previews.
+* Composition examples.
+* Storyboards.
+* Pacing demonstrations.
+* Transition examples.
+* Filming setup diagrams.
+* Shot examples.
+* Location references.
+
+Users should be able to directly modify these creative artifacts.
+Distinguish actual measured references, illustrative examples, user-supplied assets and AI-generated proposals.
+Do not fabricate visual evidence or claim that illustrative examples come from uploaded footage.
+Location recommendations must distinguish general location concepts from verified real locations, accessibility, filming permissions and current suitability.
+
+### 9. Adaptive specialist coordination
+The Creative Partner determines which specialist responsibilities are required for the current request.
+The marketing office may eventually include:
+
+* Content strategy.
+* Creative direction.
+* Research.
+* Copywriting and scripting.
+* Production planning.
+* Cinematography guidance.
+* Footage analysis.
+* Video editing.
+* Motion graphics.
+* Audio and sound design.
+* Colour treatment.
+* Quality review.
+
+These are functional responsibilities, not a requirement for separate continuously running models.
+Invoke only relevant specialists.
+A user who provides a locked script and requests technical editing should not be forced through unnecessary scriptwriting or brainstorming.
+Department activity must correspond to actual work.
+No fake staff, fabricated meetings, simulated activity feeds or decorative orchestration.
+
+### 10. Accurate production execution
+The application must eventually translate approved directions and delegated decisions into actual editable video projects.
+The production team must:
+
+* Understand available footage.
+* Identify missing or unsuitable footage.
+* Respect creative constraints.
+* Select and arrange clips.
+* Apply authorised edits.
+* Implement appropriate titles, captions, audio and colour treatment.
+* Check the actual output against the user's requirements.
+* Report unresolved issues honestly.
+
+Do not claim that a video is complete unless a real playable output and editable project exist.
+Technical measurements are not equivalent to semantic understanding.
+Verify the actual rendered result.
+
+### 11. Direct user editing
+The returned video must remain editable.
+The user must eventually be able to directly manipulate:
+
+* Timeline clips.
+* Clip order.
+* Trim points.
+* Text position.
+* Typography.
+* Composition.
+* Scale and framing.
+* Audio.
+* Colour.
+* Transitions.
+* Other supported editable properties.
+
+This is a direct-manipulation editing experience, not merely a settings form.
+The user must be able to edit manually and subsequently ask the AI for additional revisions.
+The AI must operate on the latest user-modified project state.
+Do not regenerate the entire video when only a targeted change is requested.
+Preserve unrelated edits.
+Use revision history, conflict detection and recoverable changes.
+
+### 12. Completion and export
+The user retains final creative approval.
+Eventually support verified 1080p video export, suitable aspect ratios and access to the final output on the user's computer and phone.
+The editable source project remains available.
+Clearly distinguish editing, rendering, verification and delivery.
+
+### 13. Design principle
+At every product decision, ask:
+Does this help the user accomplish their creative objective while preserving the amount of control they want?
+Do not add complexity solely because it appears sophisticated.
+Reduce unnecessary decisions, redundant questions, duplicated data entry and forced workflow stages.
+Do not mistake a feature-rich interface for an intelligent creative agency.
+
+### 14. Current implementation scope
+This amendment defines the authoritative long-term requirements.
+It does not authorise implementing every feature immediately.
+Continue only the currently authorised W1.5 milestone:
+
+* Single-founder independent workspaces.
+* Workspace switching.
+* Workspace-scoped knowledge and projects.
+* Context isolation.
+* Preservation of existing functionality.
+
+Do not implement multi-user accounts, new AI runtimes, autonomous production or a full editing studio during W1.5.
+Update the subsequent W1e, W2, W3 and W4 roadmap to accommodate these requirements.
+Preserve existing verified capabilities and documented limitations.
+
+### 15. Permanent engineering and product requirements
+Maintain:
+
+* Zero additional financial expenditure unless separately approved.
+* Honest capability disclosure.
+* Actual rather than simulated functionality.
+* User control over creative decisions.
+* Workspace isolation.
+* Bounded resource usage.
+* Secure handling of uploaded media.
+* No unauthorised external data transmission.
+* No unnecessary model downloads.
+* Independent verification and measurable acceptance criteria.
+* Concise handover documentation.
+* Preservation of existing user work.
+
+Update the authoritative product specification, VIDEO_REQUIREMENTS.md, WORKSPACE_PROPOSAL.md, RUNTIME_CONTRACT.md, PROGRESS.md and CLAUDE.md as appropriate.
+Reconcile conflicting older requirements without losing the original product vision.
+Future implementation sessions must treat adaptive creative delegation and user control as fundamental architectural requirements, not optional enhancements.
+
+---
+
+# V10.3 — ADAPTIVE CONVERSATIONAL CREATIVE PARTNER (founder W1f brief, session 14, 2026-12-06)
+
+Recorded from the founder's W1f brief. V10.2 §14 ("continue only W1.5") is **superseded by W1f** as the
+active milestone. Everything else in V10.2 stays authoritative. Implementation scope lives in
+`docs/PROGRESS.md`; requirement ids in `docs/VIDEO_REQUIREMENTS.md` (CP1–CP10).
+
+### Project management decision
+W1.5 is conditionally accepted. W1e's manual AI bridge is a useful fallback, not the completed Creative
+Partner. The next objective is genuine adaptive conversational AI. Do not build more generic manual
+planning interfaces.
+
+### 1. Product vision
+Content Warrior is an adaptive, user-controlled AI creative agency, initially for one founder with
+multiple independent creative workspaces. It must accommodate any combination of user-supplied creative
+knowledge, assets and delegated responsibilities.
+
+**Scenario A.** A beginner wants to establish personal branding but lacks content knowledge. Guide them
+from strategy, content pillars, ideation and brainstorming through scripts, filming locations, filming
+methods, camera angles, equipment, lighting, B-roll requirements and practical filming checklists.
+Eventually handle technical editing and return an editable first cut.
+
+**Scenario B.** An experienced creator supplies a script, creative direction, reference footage and raw
+clips. Follow their instructions accurately. Do not require redundant brainstorming or script
+generation. Offer optional improvements that can be accepted, edited or rejected. Preserve mandatory
+instructions and eventually execute the technical production.
+
+**Scenario C.** A creator has an initial idea but needs collaborative development. Brainstorm together,
+propose multiple creative directions, scripts, filming methods and locations. Allow direct editing of
+proposals, combining ideas and selective approval. Once approved, handle delegated production
+responsibilities.
+
+These are examples, not three fixed operating modes. Also accommodate footage without scripts, scripts
+without footage, technical-only requests, existing edited videos, campaign planning, individual videos,
+content repurposing, partial projects, brainstorming-only requests and targeted revisions. The
+application must be task-driven, not a mandatory sequential wizard.
+
+### 2. Creative authority
+The user determines which responsibilities are user-led, collaborative or delegated. Maintain explicit
+provenance and authority: user supplied, AI proposed, delegated, approved, locked, rejected, superseded.
+The AI must not change locked instructions, apply rejected proposals, silently overwrite approved
+artifacts or expand a narrow request into unrelated changes. Enforce authority through deterministic
+validation and execution permissions, not prompts alone. The user can explicitly revise, unlock or
+supersede earlier decisions.
+
+### 3. Conversation-first architecture
+The Creative Partner is the primary interface. Users must be able to start a conversation without first
+creating a completed brief, consultation or production plan. Support workspace-level creative
+conversations and project-specific conversations. Do not automatically create unnecessary projects or
+artifacts. Ask relevant questions only when missing information materially affects the task. Allow users
+to move between guidance, collaborative development and technical execution during the same project.
+Eventually bring editable scripts, storyboard cards, filming recommendations, typography previews,
+colours and other relevant tools into the conversation. Inline editors and dedicated pages must operate
+on the same authoritative records.
+
+### 4. Runtime gate (standing rule)
+Use the smallest legitimate integrated zero-additional-cost runtime. Do not assume a free tier is
+unlimited, private or suitable for confidential commercial work. A provider that needs a founder-created
+API key or acceptance of external data terms is a founder decision. Never create external accounts on the
+founder's behalf, use harness credentials, scrape consumer chat applications or bypass provider
+restrictions. No external inference calls until the runtime and the data transfer are explicitly
+authorised by the founder. No model downloads or paid APIs without approval.
+
+### 5. Conversation runtime rules
+Natural-language request → relevant workspace context → actual model response → conversation → optional
+structured proposal → user review → accepted changes. Natural-language answers need no proposal or
+production plan. A brainstorming-only request can remain a brainstorming conversation. A user-supplied
+script is never automatically rewritten. Conversation history is persisted per workspace, with optional
+project association. Another workspace's records are never retrieved automatically. No speculative
+long-term memory inference; stored messages are not presented as intelligent memory.
+
+### 6. Non-goals of W1f
+No paid services, unauthorised API calls, confidential external data transmission, model downloads,
+autonomous video editing, Resolve integration, full native timeline editor, simulated marketing office,
+multi-user accounts, hosting or generic planning feature expansion. Zero additional financial
+expenditure. Prioritise genuine creative intelligence, adaptive assistance and user control over feature
+quantity.

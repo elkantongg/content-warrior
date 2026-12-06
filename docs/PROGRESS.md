@@ -1,10 +1,23 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 12: W1.5 independent creative workspaces built and tested; stop for independent review)._
+_Last updated 2026-12-06 (session 13: founder product vision amendment v10.2 recorded in the docs; W1.5 still awaits independent review)._
 
 ## Current milestone: W1.5 — independent creative workspaces (built; stop for review)
 **Run:** `python3 -m cw` → open the printed single-use link. The DB migrates to schema v6 on first start.
 Existing brands become workspaces. See `README.md` → Workspaces.
+
+**Session 13: product vision amendment v10.2 (docs only, no code).** Content Warrior is an adaptive,
+user-controlled AI creative agency. Adaptive creative delegation and user control are fundamental
+architectural requirements.
+- Stored verbatim as `docs/SPECIFICATION.md` → V10.2.
+- Distilled as requirements D1–D8 in `docs/VIDEO_REQUIREMENTS.md`, with an honest status and the
+  reconciliations: the fixed pipeline becomes one path; P7 is optional.
+- Open tension: D7 direct editing vs the Resolve source-of-truth contract (founder decision before W4).
+- `docs/RUNTIME_CONTRACT.md` §0a: creative authority enforced by validation.
+- Proposed W2–W4 roadmap: `docs/WORKSPACE_PROPOSAL.md` §7.
+- Gaps found in what is built: the W1e task select does not restrict ops; rejected proposals are not
+  remembered; there are no item-level locks in drafts; the flow strip reads as a sequence.
+- Scope unchanged: W1.5 only. No multi-user, runtime, autonomous production or editing studio.
 
 **W1.5 (session 12).** Founder clarification: one user, many independent workspaces; multi-user accounts
 superseded and deferred. Criteria committed before code (`docs/W1_5_ACCEPTANCE.md`, `aa043f3`). Baseline:
@@ -280,6 +293,8 @@ building block of P5.
 | 4 | Work continues while the founder is absent | Deferred |
 
 ## Decisions taken
+- 2026-12-06 (session 13): product vision amendment v10.2 is authoritative; adaptive delegation and user
+  control are architectural requirements; continue only W1.5; update the roadmap (founder).
 - 2026-12-06 (session 12): one user, many independent creative workspaces; multi-user accounts superseded
   and deferred; implement W1.5 only; stop after W1.5 for independent review (founder).
 - 2026-12-04: one Scripts click per Resolve session; the App Store free build stays.
@@ -304,6 +319,9 @@ building block of P5.
   after review; stop after W1d (founder).
 
 ## Blockers and decisions for the founder
+00. **Roadmap after W1.5 (`WORKSPACE_PROPOSAL.md` §7, proposed):** approve or change W2 (decision authority,
+    deterministic, zero spend) before W3 (conversation-first partner, needs C2) and W4 (production and
+    direct editing, needs footage and the D7 vs Resolve source-of-truth decision).
 0. **W1e next decisions (RUNTIME_CONTRACT §8):**
    - (a) Run one real bridge exchange with your own AI chat on the fictional project (unblocks A4).
    - (b) Decide whether client brand text may go into that chat service, and with which training or
@@ -340,7 +358,8 @@ router, `cw/server.py` `_scope`/workspace-state/storage, `cw/store.py` v6, `test
 - the epoch stale-response guard;
 - whether workspace delete or archive is needed next.
 
-The W1e decisions 0(a)–(c) are still open. Do not start W1f or integrated AI until approved.
+The W1e decisions 0(a)–(c) and the roadmap decision 00 are still open. Do not start W2, W1f or integrated AI
+until approved. The reviewer should also judge W1.5 against D1–D8 (no forced stage order, one record).
 
 _Previous next task (session 11):_ Stop: independent review of W1e (still pending alongside W1.5).
 
@@ -361,6 +380,7 @@ founder's most useful input is 2–3 authorised real references in `~/Movies/CW-
 separate real-world evaluation (blocker 2). Do not start W1c until review and approval.
 
 ## Founder time this session
+Session 13: one instruction (amendment). Docs only; no code, tests, processes, downloads or spend.
 Session 12: one instruction. No downloads, installs or spend. Outbound: only the requested git push.
 Processes started: only this session's test servers, analysis workers, ffmpeg and headless Chrome, all
 stopped by their own PID or process group.
