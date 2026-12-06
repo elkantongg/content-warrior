@@ -126,7 +126,9 @@ async function proposalView(b, p, base, id) {
   if (d.stale && d.stale.length) wrap.append(h("div", { class: "notice warn", "data-testid": "proposal-stale" },
     h("strong", { text: "Outdated: " }), d.stale.map(s => s.reason).join("; ") + ". It cannot be accepted; prepare a new request."));
   if (d.warnings && d.warnings.length) wrap.append(h("ul", { class: "small", "data-testid": "proposal-warnings" }, d.warnings.map(w => h("li", { text: `Review: ${w}` }))));
-  if (d.parsed.summary) wrap.append(h("p", { class: "prose", "data-testid": "proposal-summary", text: d.parsed.summary }));
+  if (d.op_summary) wrap.append(h("p", { class: "small", "data-testid": "proposal-op-summary" }, h("strong", { text: "What would be applied (counted by Content Warrior): " }), d.op_summary));
+  if (d.parsed.summary) wrap.append(h("p", { class: "label", text: "The model's own summary (not verified against the changes)" }),
+    h("p", { class: "prose", "data-testid": "proposal-summary", text: d.parsed.summary }));
   if (d.parsed.claims.length) {
     wrap.append(h("h4", { text: "Claims" }), h("div", {}, d.parsed.claims.map(c => h("p", { class: "claim", "data-claim": c.type },
       c.type === "measurement" ? prov("measurement", "claim about references") : h("span", { class: "prov prov-ai", text: "Creative suggestion" }),

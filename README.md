@@ -66,6 +66,16 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
   (use the browser's Print to save a PDF); *Export JSON* downloads the saved plan. Editable video
   project and final export are planned outputs only: nothing is produced.
 
+- **Creative partner conversations (W1f):** on the creative partner page, *New workspace conversation* (no
+  project needed) or *New conversation about <project>*. Choose *Discuss / brainstorm* (no changes) or
+  *Structured proposal* with a task (needs a draft plan; you review and accept each change). Tick *Locked* on
+  a plan item or treatment field to stop any AI proposal from changing it. **No runtime is authorised by
+  default:** messages are saved, not sent. To authorise one, create `~/Movies/CW-WORKSPACE/runtime.json`
+  (never commit it), for example a local model:
+  `{"provider": "ollama", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3-vl:4b-instruct", "authorised_by_founder": true, "data": "local"}`.
+  Hosted options and their terms: `docs/RUNTIME_CONTRACT.md` §9 (key in an environment variable named by
+  `key_env`, never in the file). The first W1f start migrates schema v6 to v7 (adds conversations, messages
+  and rejected-op memory; existing rows unchanged).
 - **Workspaces (W1.5):** the dark rail on the left holds one tile per workspace. *+* creates one (name,
   colour, icon). A click switches, and *Rename, colour, icon* edits the active one. The arrow at the bottom
   returns to the previous workspace. Every page shows only the active workspace. If you have unsaved edits,

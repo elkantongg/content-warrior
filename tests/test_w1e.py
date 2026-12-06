@@ -56,7 +56,7 @@ class W1eBridge(unittest.TestCase, PlanSeed):
     def draft(self, b=None, p=None):
         return self.call("GET", self.base(b, p))[1]["draft"]
 
-    def request(self, b=None, p=None, refs=None, task="script", include=None):
+    def request(self, b=None, p=None, refs=None, task="revision", include=None):  # W1f contract change: task scope is enforced
         b, p = b or self.A, p or self.pA
         d = self.draft(b, p)
         refs = [self.ref["A" if b == self.A else "B"]["asset"]] if refs is None else refs
@@ -73,19 +73,24 @@ class W1eBridge(unittest.TestCase, PlanSeed):
 
     @staticmethod
     def two_scenes(rid, extra_ops=(), claims=()):
+        # W1f contract change: rejected ops are remembered per project (F6), so each request's ops carry its id
+        # to stay distinct from ops an earlier test rejected.
         return {"request_id": rid, "summary": "Two calm scenes (test fixture).", "ops": [
             {"id": "op1", "op": "add", "section": "scenes", "ref": "s1", "item": {"title": "Wedging", "voiceover": "Clay first.",
-                                                                                 "on_screen_text": "", "visual": "Hands wedge clay.", "duration_s": 4.5}},
+                                                                                 "on_screen_text": "", "visual": f"Hands wedge clay. [{rid}]", "duration_s": 4.5}},
             {"id": "op2", "op": "add", "section": "scenes", "ref": "s2", "item": {"title": "Throwing", "voiceover": "",
-                                                                                 "on_screen_text": "Made slowly", "visual": "Wheel.", "duration_s": 6}},
+                                                                                 "on_screen_text": "Made slowly", "visual": f"Wheel. [{rid}]", "duration_s": 6}},
             {"id": "op3", "op": "add", "section": "shots", "ref": "h1", "item": {"scene": "s2", "framing": "Close-up", "movement": "Static (tripod)",
-                                                                                "subject": "Hands on the wheel", "duration_s": 3.25, "assets": "", "notes": ""}},
-            {"id": "op4", "op": "set_field", "field": "key_message", "text": "Everyday stoneware, made slowly (test fixture)."},
+                                                                                "subject": "Hands on the wheel", "duration_s": 3.25, "assets": "", "notes": f"[{rid}]"}},
+            {"id": "op4", "op": "set_field", "field": "key_message", "text": f"Everyday stoneware, made slowly (test fixture {rid})."},
             *extra_ops], "claims": list(claims)}
 
     # ---------------------------------------------------------------- A12 runtime disclosure
     def test_a12_runtime_disclosed(self):
+        # W1f contract change: ai_runtime is the integrated runtime status (none authorised here); the bridge is reported apart.
         rt = self.call("GET", "/api/session")[1]["ai_runtime"]
+        self.assertEqual((rt["mode"], rt["integrated"], rt["model_connected"]), ("not_configured", False, False))
+        rt = self.call("GET", "/api/session")[1]["manual_bridge"]
         self.assertEqual((rt["mode"], rt["integrated"], rt["model_connected"]), ("manual_bridge", False, False))
         self.assertIn("No Content Warrior charge", rt["cost"])
         self.assertIn("fictional or non-confidential", rt["data"])
@@ -190,7 +195,7 @@ class W1eBridge(unittest.TestCase, PlanSeed):
         m, cr = d["parsed"]["claims"]
         self.assertIn("Meaning is not verified", m["check"])
         self.assertIn("not a fact", cr["check"])
-        self.call("POST", f"{self.base()}/{d['id']}/reject", {})
+        # W1f contract change: no reject here; a rejection is remembered (F6) and would refuse the identical ops below
         wrong = self.two_scenes(r["id"], claims=[{"type": "measurement", "text": f"Reference 1 has a median shot length of {median + 0.7:.2f} s.",
                                                   "evidence": [pref]}])
         st, d = self.imp(r, wrong)
@@ -477,7 +482,7 @@ class W1eMigration(unittest.TestCase):
                 sys.path.remove(str(repo))
             Store(db)
             c = sqlite3.connect(db)
-            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 6)  # W1.5 contract change: v4 now migrates through v5 to v6
+            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 7)  # W1.5/W1f contract change: v4 migrates through v5, v6 to v7
             self.assertEqual(c.execute("SELECT action FROM plan_revisions").fetchall(), [("created",)])
             c.execute("INSERT INTO plan_revisions (plan_id, brand_id, project_id, revision, action, status, deliverables, content, sources, created_at)"
                       " VALUES ('pl_00000000000000aa', ?, ?, 2, 'proposal_accepted', 'draft', '[]', '{}', '{}', 't')", (b["id"], p["id"]))

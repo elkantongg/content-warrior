@@ -56,6 +56,9 @@ def table_hashes(db, columns=None):
         for (t,) in c.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
             if t in SKIP_TABLES:
                 continue
+            if columns and t not in columns:  # W1f: a table the migration added (v7); it must start empty
+                out[t] = (c.execute(f'SELECT count(*) FROM "{t}"').fetchone()[0], "new table")
+                continue
             cs = columns[t] if columns else [r[1] for r in c.execute(f'PRAGMA table_info("{t}")')]
             cols[t] = cs
             rows = c.execute(f'SELECT {", ".join(chr(34) + x + chr(34) for x in cs)} FROM "{t}" ORDER BY rowid').fetchall()
@@ -97,6 +100,7 @@ class W15Isolation(unittest.TestCase, PlanSeed):
                          {"text": json.dumps(two_scenes(cls.req["id"])), "declared_runtime": FIXTURE})
         assert st == 201, imp
         cls.proposal = imp["proposal"]["id"] if "proposal" in imp else imp["id"]
+        cls.conv = c.call("POST", f"/api/brands/{cls.A}/conversations", {"project_id": cls.pA})[1]["id"]  # W1f
         frame = next(e for e in cls.ref["A"]["view"]["analysis"]["evidence"] if e["type"] == "frame_image")
         cls.frame = frame["value"]["jpg"]
         cls.dirA = c.call("GET", f"/api/brands/{cls.A}/projects/{cls.pA}/consultation")[1]["directions"][0]
@@ -113,11 +117,12 @@ class W15Isolation(unittest.TestCase, PlanSeed):
         R = self.ref["A"]
         return {"br": self.A, "pr": self.pA, "as": R["asset"], "jb": R["job"], "frame": self.frame, "dc": self.decision["id"],
                 "cd": self.dirA["id"], "an": self.annot["id"], "pl": self.plans[self.A]["id"], "board": self.board["id"],
-                "rq": self.req["id"], "pp": self.proposal}
+                "rq": self.req["id"], "pp": self.proposal, "cv": self.conv}
 
     # ---------------------------------------------------------------- W7 every scoped route
     KIND = {"brands": "br", "projects": "pr", "assets": "as", "jobs": "jb", "frames": "frame", "decisions": "dc",
-            "directions": "cd", "annotations": "an", "plans": "pl", "board-images": "board", "requests": "rq", "proposals": "pp"}
+            "directions": "cd", "annotations": "an", "plans": "pl", "board-images": "board", "requests": "rq", "proposals": "pp",
+            "conversations": "cv"}
 
     def bodies(self):
         pl = self.plans[self.A]
@@ -131,7 +136,8 @@ class W15Isolation(unittest.TestCase, PlanSeed):
                 "plan_approve": {"revision": 1}, "plan_repin": {"revision": 1}, "plan_discard": {"revision": 1},
                 "bridge_request": {"task": "script", "request": "x", "plan_id": pl["id"], "plan_revision": pl["revision"],
                                    "include": {"brand": True, "brief": True, "direction": True, "annotations": True}, "references": []},
-                "bridge_import": {"text": "{}", "declared_runtime": FIXTURE}, "proposal_accept": {"plan_revision": 1, "selected": [{"op": "op1"}]}, "proposal_reject": {}}
+                "bridge_import": {"text": "{}", "declared_runtime": FIXTURE}, "proposal_accept": {"plan_revision": 1, "selected": [{"op": "op1"}]}, "proposal_reject": {},
+                "message_send": {"text": "x", "assistance": "discuss"}}
 
     def scoped_paths(self, keep_b_project):
         """Every brand-scoped route, with workspace B and A's ids for everything else (or B's own project)."""
@@ -370,9 +376,13 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 7)  # W1f contract change: v5 migrates through v6 to v7
             con.close()
             after, _ = table_hashes(db, cols)
+            new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, empty after migration
+            self.assertEqual(set(new), {"conversations", "messages", "rejected_ops"})
+            self.assertTrue(all(n == 0 for n, _ in new.values()), new)
+            after = {t: x for t, x in after.items() if t not in new}
             self.assertEqual(after, before)
             self.assertEqual({k: v for k, v in files(data).items() if not k.startswith(("cw.lock", "logs"))},
                              {k: v for k, v in files_before.items() if not k.startswith(("cw.lock", "logs"))})

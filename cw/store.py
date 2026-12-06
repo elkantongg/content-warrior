@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -538,6 +538,101 @@ CREATE TABLE workspace_ui (
 );
 """
 
+# v7 (W1f): per-workspace conversations (optional project), their messages, the founder's rejected-op
+# memory, and ai_requests gains mode 'integrated' plus an optional conversation link. ai_requests is
+# rebuilt with the same rows (SQLite cannot alter a CHECK); FKs are deferred to commit for the swap.
+MIGRATION_V7 = """
+PRAGMA defer_foreign_keys = ON;
+CREATE TABLE conversations (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'cv_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL REFERENCES brands(id),
+  project_id TEXT,
+  title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 120),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (id, brand_id),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE INDEX conversations_ws ON conversations(brand_id, updated_at);
+CREATE TRIGGER conversations_no_delete BEFORE DELETE ON conversations
+  BEGIN SELECT RAISE(ABORT, 'conversations cannot be deleted'); END;
+CREATE TRIGGER conversations_scope_fixed BEFORE UPDATE OF id, brand_id, project_id, created_at ON conversations
+  BEGIN SELECT RAISE(ABORT, 'a conversation keeps its workspace and project'); END;
+
+CREATE TABLE messages (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'ms_[0-9a-f]*' AND length(id) = 19),
+  conversation_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+  assistance TEXT NOT NULL CHECK (assistance IN ('discuss', 'propose')),
+  task TEXT,
+  text TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('stored', 'not_sent', 'ok', 'failed')),
+  error TEXT,
+  runtime TEXT,
+  usage TEXT,
+  context_sha256 TEXT,
+  context_bytes INTEGER,
+  request_id TEXT,
+  proposal_id TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (conversation_id, brand_id) REFERENCES conversations(id, brand_id)
+);
+CREATE INDEX messages_conv ON messages(conversation_id, created_at);
+CREATE TRIGGER messages_immutable BEFORE UPDATE ON messages
+  BEGIN SELECT RAISE(ABORT, 'messages are immutable'); END;
+CREATE TRIGGER messages_no_delete BEFORE DELETE ON messages
+  BEGIN SELECT RAISE(ABORT, 'messages cannot be deleted'); END;
+
+CREATE TABLE rejected_ops (
+  id INTEGER PRIMARY KEY,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  fingerprint TEXT NOT NULL,
+  proposal_id TEXT NOT NULL REFERENCES proposals(id),
+  op TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (brand_id, project_id, fingerprint),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE TRIGGER rejected_ops_no_delete BEFORE DELETE ON rejected_ops
+  BEGIN SELECT RAISE(ABORT, 'rejections cannot be deleted'); END;
+
+-- copy the rows aside, drop the table, recreate it, copy back: re-inserting the parent rows clears the deferred
+-- FK violations the drop counted for proposals (rows inserted before the drop would not).
+CREATE TEMP TABLE ai_requests_copy AS SELECT * FROM ai_requests;
+DROP TABLE ai_requests;
+CREATE TABLE ai_requests (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'rq_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  plan_id TEXT NOT NULL,
+  plan_revision INTEGER NOT NULL,
+  task TEXT NOT NULL,
+  request_text TEXT NOT NULL,
+  selection TEXT NOT NULL,
+  context TEXT NOT NULL,
+  section_hashes TEXT NOT NULL,
+  package_sha256 TEXT NOT NULL,
+  package_bytes INTEGER NOT NULL,
+  mode TEXT NOT NULL DEFAULT 'manual_bridge' CHECK (mode IN ('manual_bridge', 'integrated')),
+  created_at TEXT NOT NULL,
+  conversation_id TEXT,
+  UNIQUE (id, brand_id, project_id),
+  FOREIGN KEY (plan_id, brand_id, project_id) REFERENCES plans(id, brand_id, project_id),
+  FOREIGN KEY (conversation_id, brand_id) REFERENCES conversations(id, brand_id)
+);
+INSERT INTO ai_requests (id, brand_id, project_id, plan_id, plan_revision, task, request_text, selection, context,
+  section_hashes, package_sha256, package_bytes, mode, created_at)
+  SELECT id, brand_id, project_id, plan_id, plan_revision, task, request_text, selection, context, section_hashes,
+  package_sha256, package_bytes, mode, created_at FROM ai_requests_copy;
+DROP TABLE ai_requests_copy;
+CREATE TRIGGER ai_requests_immutable BEFORE UPDATE ON ai_requests
+  BEGIN SELECT RAISE(ABORT, 'requests are immutable'); END;
+CREATE TRIGGER ai_requests_no_delete BEFORE DELETE ON ai_requests
+  BEGIN SELECT RAISE(ABORT, 'requests cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -565,9 +660,10 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6
+            V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
-                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6, 5: MIGRATION_V6}
+                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7,
+                     5: MIGRATION_V6 + MIGRATION_V7, 6: MIGRATION_V7}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

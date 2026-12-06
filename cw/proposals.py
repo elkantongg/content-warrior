@@ -46,6 +46,9 @@ TASKS = {
     "schedule": "Propose production schedule tasks with dates, dependencies and footage.",
     "revision": "Revise any part of the current draft as requested.",
 }
+# W1f (CP6, D2 "do not widen a narrow task"): what each task may change. Enforced at import and accept.
+TASK_SCOPE = {"treatment": {"treatment"}, "script": {"scenes"}, "storyboard": {"cards"}, "shot_list": {"shots"},
+              "schedule": {"tasks"}, "revision": {"treatment", "scenes", "cards", "shots", "tasks"}}
 OPTIONAL = ("brand", "brief", "direction", "annotations")
 MAX_REQUEST_TEXT = 2000
 MAX_REFS = 3
@@ -177,21 +180,29 @@ class Bridge:
         return sec, refmap, d
 
     # ----- requests
-    def create_request(self, b, p, sel):
+    def create_request(self, b, p, sel, mode="manual_bridge", conversation_id=None):
         self.store.get_project(b, p)
         with self.store._conn() as c:
-            sec, refmap, d = self.build(c, b, p, sel)
-            rid = new_id("rq")
-            text = package_text(rid, sel, sec)
-            if len(text.encode()) > MAX_PACKAGE:
-                raise v.ValidationError(f"the context package would be {len(text.encode()) // 1024} KiB (limit "
-                                        f"{MAX_PACKAGE // 1024} KiB); select fewer references or sections")
-            stored_sel = {**sel, "refmap": refmap}
-            c.execute("INSERT INTO ai_requests (id, brand_id, project_id, plan_id, plan_revision, task, request_text, selection,"
-                      " context, section_hashes, package_sha256, package_bytes, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                      (rid, b, p, d["id"], d["revision"], sel["task"], sel["request"], _canon(stored_sel), _canon(sec),
-                       _canon({k: _sha(x) for k, x in sec.items()}), _sha(text), len(text.encode()), now()))
-        return {**self.get_request(b, p, rid), "package": text}
+            return self._create_request(c, b, p, sel, mode, conversation_id)
+
+    def _create_request(self, c, b, p, sel, mode="manual_bridge", conversation_id=None):
+        sec, refmap, d = self.build(c, b, p, sel)
+        rid = new_id("rq")
+        text = package_text(rid, sel, sec)
+        if len(text.encode()) > MAX_PACKAGE:
+            raise v.ValidationError(f"the context package would be {len(text.encode()) // 1024} KiB (limit "
+                                    f"{MAX_PACKAGE // 1024} KiB); select fewer references or sections")
+        stored_sel = {**sel, "refmap": refmap}
+        c.execute("INSERT INTO ai_requests (id, brand_id, project_id, plan_id, plan_revision, task, request_text, selection,"
+                  " context, section_hashes, package_sha256, package_bytes, mode, conversation_id, created_at)"
+                  " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                  (rid, b, p, d["id"], d["revision"], sel["task"], sel["request"], _canon(stored_sel), _canon(sec),
+                   _canon({k: _sha(x) for k, x in sec.items()}), _sha(text), len(text.encode()), mode, conversation_id,
+                   now()))
+        r = self._request(c, b, p, rid)
+        r.pop("context")
+        r["selection"].pop("refmap", None)
+        return {**r, "package": text}
 
     def _request(self, c, b, p, rid):
         r = c.execute("SELECT * FROM ai_requests WHERE id=? AND brand_id=? AND project_id=?", (rid, b, p)).fetchone()
@@ -240,23 +251,7 @@ class Bridge:
         with self.store._conn() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
-                req = self._request(c, b, p, rid)
-                stale = self.staleness(c, b, p, req)
-                errors, warnings, parsed, pid = [], [], None, new_id("pp")
-                if stale:
-                    errors = [f"stale: {s['reason']}" for s in stale]
-                else:
-                    try:
-                        parsed, warnings = validate_reply(raw, req, self.planning._get(c, b, p, req["plan_id"]))
-                        self._apply_check(c, b, p, req, parsed, {o["id"]: None for o in parsed["ops"]}, pid)
-                    except v.ValidationError as e:
-                        errors, parsed = [str(e)], None
-                    except NotFound as e:
-                        errors, parsed = [f"{e} not found"], None
-                c.execute("INSERT INTO proposals (id, request_id, brand_id, project_id, status, raw_text, raw_sha256, declared_runtime,"
-                          " parsed, errors, warnings, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                          (pid, rid, b, p, "invalid" if errors else "proposed", raw, _sha(raw), declared,
-                           _canon(parsed) if parsed else None, _canon(errors), _canon(warnings), now()))
+                pid, stale = self._import(c, b, p, rid, raw, declared)
                 c.execute("COMMIT")
             except BaseException:
                 if c.in_transaction:
@@ -268,10 +263,34 @@ class Bridge:
                            + " changed); the reply was stored as invalid. Prepare a new request. proposal " + pid)
         return out
 
+    def _import(self, c, b, p, rid, raw, declared):
+        """Validate and store one reply inside the caller's transaction. Returns (proposal id, stale list)."""
+        req = self._request(c, b, p, rid)
+        stale = self.staleness(c, b, p, req)
+        errors, warnings, parsed, pid = [], [], None, new_id("pp")
+        if stale:
+            errors = [f"stale: {s['reason']}" for s in stale]
+        else:
+            try:
+                rejected = {r[0] for r in c.execute("SELECT fingerprint FROM rejected_ops WHERE brand_id=? AND project_id=?",
+                                                    (b, p))}
+                parsed, warnings = validate_reply(raw, req, self.planning._get(c, b, p, req["plan_id"]), rejected)
+                self._apply_check(c, b, p, req, parsed, {o["id"]: None for o in parsed["ops"]}, pid)
+            except v.ValidationError as e:
+                errors, parsed = [str(e)], None
+            except NotFound as e:
+                errors, parsed = [f"{e} not found"], None
+        c.execute("INSERT INTO proposals (id, request_id, brand_id, project_id, status, raw_text, raw_sha256, declared_runtime,"
+                  " parsed, errors, warnings, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                  (pid, rid, b, p, "invalid" if errors else "proposed", raw, _sha(raw), declared,
+                   _canon(parsed) if parsed else None, _canon(errors), _canon(warnings), now()))
+        return pid, stale
+
     def _apply_check(self, c, b, p, req, parsed, selected, pid):
         """Apply the selected ops (with founder edits) to the request's draft and run every check a founder
         save runs. Returns (new content, granted provenance set)."""
         d = self.planning._get(c, b, p, req["plan_id"])
+        check_authority(parsed["ops"], d["content"], req["task"], selected)
         ct, granted = apply_ops(d["content"], parsed["ops"], selected, pid, req["selection"]["refmap"])
         try:
             ct = plan.content(ct)
@@ -298,8 +317,13 @@ class Bridge:
             d["stale"] = self.staleness(c, b, p, req) if d["status"] == "proposed" else []
             d["review"] = review(d["parsed"], self.planning._get(c, b, p, req["plan_id"])["content"] if d["parsed"] else None,
                                  req["context"]) if d["parsed"] else None
-        d["request"] = {k: req[k] for k in ("id", "task", "request_text", "plan_id", "plan_revision", "created_at", "package_bytes")}
-        d["label"] = f"AI-generated proposal · declared tool: {d['declared_runtime']} (not verified) · imported by the founder"
+        d["request"] = {k: req[k] for k in ("id", "task", "request_text", "plan_id", "plan_revision", "created_at", "package_bytes",
+                                            "mode", "conversation_id")}
+        if req["mode"] == "integrated":
+            d["label"] = f"AI-generated proposal · runtime recorded by Content Warrior: {d['declared_runtime']}"
+        else:
+            d["label"] = f"AI-generated proposal · declared tool: {d['declared_runtime']} (not verified) · imported by the founder"
+        d["op_summary"] = op_summary(d["parsed"]["ops"]) if d["parsed"] else None
         return d
 
     def overview(self, b, p):
@@ -324,9 +348,12 @@ class Bridge:
 
     # ----- founder decision
     def accept(self, b, p, pid, body):
-        v._check_keys(body, ["plan_revision", "selected"], required=("plan_revision", "selected"))
+        v._check_keys(body, ["plan_revision", "selected", "rejected"], required=("plan_revision", "selected"))
         rev = v._int("plan_revision", body["plan_revision"], 1)
         sel = body["selected"]
+        rej = body.get("rejected") or []
+        if not isinstance(rej, list) or len(rej) > MAX_OPS or not all(isinstance(x, str) for x in rej):
+            raise v.ValidationError("rejected must list op ids")
         if not isinstance(sel, list) or not sel or len(sel) > MAX_OPS:
             raise v.ValidationError("select at least one change to accept")
         def run(c):
@@ -350,6 +377,8 @@ class Bridge:
                 if s["op"] not in ops or s["op"] in chosen:
                     raise v.ValidationError(f"selected[{i}].op must name a different op of this proposal")
                 chosen[s["op"]] = edit_value(f"selected[{i}].edit", ops[s["op"]], s.get("edit"))
+            if any(x not in ops or x in chosen for x in rej):
+                raise v.ValidationError("rejected must name other ops of this proposal than the accepted ones")
             plan_row, ct, granted = self._apply_check(c, b, p, req, d["parsed"], chosen, pid)
             n = c.execute("UPDATE plans SET content=?, revision=revision+1, updated_at=? WHERE id=? AND brand_id=? AND project_id=?"
                           " AND status='draft' AND revision=?", (json.dumps(ct), now(), plan_row["id"], b, p, rev)).rowcount
@@ -360,12 +389,21 @@ class Bridge:
                                    f"AI proposal {pid} (manual bridge, declared tool: {d['declared_runtime']}): accepted "
                                    + ", ".join(chosen) + (f"; founder edited {', '.join(edited)}" if edited else "")
                                    + f"; not accepted: {', '.join(k for k in ops if k not in chosen) or 'none'}")
+            self._remember_rejected(c, b, p, pid, [ops[k] for k in rej])
             accepted = [{"op": k, "edit": e} for k, e in chosen.items()]
             c.execute("UPDATE proposals SET status='accepted', accepted=?, accepted_plan_revision=?, closed_at=? WHERE id=?"
                       " AND status='proposed'", (_canon(accepted), rev + 1, now(), pid))
             return plan_row["id"]
         plan_id = self.planning._tx(run)
         return {"proposal": self.get(b, p, pid), "plan": self.planning.get(b, p, plan_id)}
+
+    @staticmethod
+    def _remember_rejected(c, b, p, pid, ops):
+        """W1f (F6): the founder's explicit rejection is remembered per project, so an identical op cannot be
+        re-imported and accepted unknowingly. Exact match only (a reworded op is not caught)."""
+        for o in ops:
+            c.execute("INSERT OR IGNORE INTO rejected_ops (brand_id, project_id, fingerprint, proposal_id, op, created_at)"
+                      " VALUES (?,?,?,?,?,?)", (b, p, fingerprint(o), pid, o["id"], now()))
 
     def reject(self, b, p, pid):
         def run(c):
@@ -374,6 +412,8 @@ class Bridge:
                 raise NotFound("proposal")
             if r["status"] != "proposed":
                 raise Conflict(f"this proposal is {r['status']}; only an open proposal can be rejected")
+            parsed = json.loads(c.execute("SELECT parsed FROM proposals WHERE id=?", (pid,)).fetchone()[0])
+            self._remember_rejected(c, b, p, pid, parsed["ops"])
             c.execute("UPDATE proposals SET status='rejected', closed_at=? WHERE id=?", (now(), pid))
         self.planning._tx(run)
         return self.get(b, p, pid)
@@ -531,8 +571,8 @@ def check_claim(i, cl, idx):
     return out
 
 
-def validate_reply(raw, req, plan_row):
-    """Shape and reference checks of a reply. Returns (parsed, warnings) or raises ValidationError."""
+def validate_reply(raw, req, plan_row, rejected=frozenset()):
+    """Shape, reference and authority checks of a reply. Returns (parsed, warnings) or raises ValidationError."""
     obj = _extract_json(raw)
     _keys("reply", obj, ("request_id", "summary", "ops", "claims"), ("request_id", "ops"))
     if obj["request_id"] != req["id"]:
@@ -603,11 +643,69 @@ def validate_reply(raw, req, plan_row):
                 warnings.append(f"{o['id']}: wording about measured reference footage with a number. Facts belong in "
                                 "measurement claims with evidence; review this text.")
                 break
+    check_authority(out_ops, ct, req["task"])
+    for o in out_ops:
+        if fingerprint(o) in rejected:
+            raise v.ValidationError(f"{o['id']} repeats a change you rejected earlier in this project; it is not applied")
     claims = obj.get("claims") or []
     if not isinstance(claims, list) or len(claims) > MAX_CLAIMS:
         raise v.ValidationError(f"claims must be a list of at most {MAX_CLAIMS}")
     idx = evidence_index(req["context"])
-    return {"summary": summary, "ops": out_ops, "claims": [check_claim(i, c, idx) for i, c in enumerate(claims)]}, warnings
+    checked = [check_claim(i, c, idx) for i, c in enumerate(claims)]
+    warnings += summary_warnings(summary, out_ops, checked)
+    return {"summary": summary, "ops": out_ops, "claims": checked}, warnings
+
+
+def check_authority(ops, ct, task, selected=None):
+    """W1f (CP6/CP7). Deterministic authority rules, at import and again at accept:
+    - task scope: an op may only change the sections its request's task names;
+    - locks: a locked treatment field or item cannot be replaced, updated or removed by any AI op."""
+    scope = TASK_SCOPE[task]
+    locked_f = {f for f, x in ct["treatment"]["fields"].items() if x.get("locked")}
+    locked_i = {i["id"] for top, key in plan.SECTIONS.values() for i in ct[top][key] if i.get("locked")}
+    for o in ops:
+        if selected is not None and o["id"] not in selected:
+            continue
+        sec = "treatment" if o["op"] == "set_field" else o["section"]
+        if sec not in scope:
+            raise v.ValidationError(f"{o['id']} changes {sec}, which is outside the requested task '{task}' "
+                                    f"(allowed: {', '.join(sorted(scope))}). Ask for a revision task to widen it")
+        if o["op"] == "set_field" and o["field"] in locked_f:
+            raise v.ValidationError(f"{o['id']} would change the locked treatment field {o['field']}; unlock it first")
+        if o["op"] in ("update", "remove") and o["target"] in locked_i:
+            raise v.ValidationError(f"{o['id']} would {o['op']} the locked item {o['target']}; unlock it first")
+
+
+def fingerprint(o):
+    """Content identity of an op (its id, ref and computed dependencies are not part of it)."""
+    return _sha({k: x for k, x in o.items() if k not in ("id", "ref", "needs")})
+
+
+def op_summary(ops):
+    """Deterministic description of what the ops do (R2): shown beside the model's own summary."""
+    counts = {}
+    for o in ops:
+        key = ("change treatment field" if o["op"] == "set_field" else
+               {"add": "add", "update": "update", "remove": "remove"}[o["op"]] + " " + o["section"][:-1])
+        counts[key] = counts.get(key, 0) + 1
+    return ", ".join(f"{n} × {k}" for k, n in counts.items())
+
+
+def summary_warnings(summary, ops, claims):
+    """R2 heuristic: a number in the model's summary that appears in no op value or claim is flagged."""
+    if not summary:
+        return []
+    found = set()
+    for o in ops:
+        for x in _record_numbers({k: y for k, y in o.items() if k not in ("id", "needs")}):
+            found.add(round(x, 2))
+        for t in _texts(o):
+            found.update(round(n, 2) for n, _ in _numbers(t))
+    for c in claims:
+        found.update(round(n, 2) for n, _ in _numbers(c["text"]))
+    missing = sorted({round(n, 2) for n, _ in _numbers(summary)} - found)
+    return [f"the summary mentions {', '.join(f'{m:g}' for m in missing[:5])}, which appears in no proposed change or "
+            "claim. The summary is the model's own description; the change list is what would be applied"] if missing else []
 
 
 def _refs_used(o):

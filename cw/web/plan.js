@@ -146,7 +146,7 @@ class PlanEditor {
 
   startBlock() {
     const d = this.data.direction;
-    const btn = h("button", { type: "button", id: "plan-start", disabled: !d, text: "Start production plan" });
+    const btn = h("button", { type: "button", id: "plan-start", text: "Start production plan" });
     const status = h("div", { "aria-live": "polite" });
     btn.addEventListener("click", async () => {
       btn.disabled = true;
@@ -154,7 +154,7 @@ class PlanEditor {
     });
     return h("section", { class: "block", "data-testid": "plan-empty" }, h("h2", { text: "No production plan yet" }),
       d ? h("p", { class: "muted", text: `The plan will be linked to approved direction ${d.number}. Treatment fields that match a founder record (brief, brand, direction) are copied and labelled with their source and version; everything else starts empty.` })
-        : h("p", { class: "notice" }, "Approve a creative direction first. ", h("a", { href: `#/consult?brand=${this.b}&project=${this.p}`, text: "Open the consultation" })),
+        : h("p", { class: "muted", "data-testid": "plan-no-direction" }, "No creative direction is approved. You can plan without one (for example from your own script); the plan records that, and an approved direction can be linked later by re-pinning. ", h("a", { href: `#/consult?brand=${this.b}&project=${this.p}`, text: "Open the consultation" })),
       btn, status);
   }
 
@@ -290,7 +290,15 @@ class PlanEditor {
     return h("span", { class: "item-ctl" },
       btn("Move up", "mv-up", () => { if (moveItem(arr, i, i - 1)) { this.markDirty(); rerender(); this.focusMoved(arr[i - 1].id, "mv-up"); } }, i === 0),
       btn("Move down", "mv-down", () => { if (moveItem(arr, i, i + 1)) { this.markDirty(); rerender(); this.focusMoved(arr[i + 1].id, "mv-down"); } }, i === arr.length - 1),
-      btn("Remove", "rm", () => { arr.splice(i, 1); this.markDirty(); rerender(); }));
+      btn("Remove", "rm", () => { arr.splice(i, 1); this.markDirty(); rerender(); }),
+      this.lockBox(arr[i], label));
+  }
+  // W1f: a locked item or field cannot be changed or removed by any AI proposal (server-enforced). Only you lock or unlock it.
+  lockBox(obj, label) {
+    const c = h("input", { type: "checkbox", class: "lock", "data-lock": obj.id || label, disabled: !this.editable, "aria-label": `Lock ${label} against AI changes` });
+    c.checked = !!obj.locked;
+    c.addEventListener("change", () => { if (c.checked) obj.locked = true; else delete obj.locked; this.markDirty(); });
+    return h("label", { class: "inline small lock-label", title: "Locked: AI proposals cannot change or remove this. You can still edit it." }, c, " Locked");
   }
   focusMoved(id, cls) { const b = this.panel.querySelector(`[data-item="${id}"] .${cls}:not([disabled])`) || this.panel.querySelector(`[data-item="${id}"] .drag`); if (b) b.focus(); }
   handle(label) { return h("button", { type: "button", class: "drag", disabled: !this.editable, "aria-label": `Drag to reorder ${label}`, title: "Drag to reorder (or use Move up / Move down)", text: "⠿" }); }
@@ -306,7 +314,8 @@ class PlanEditor {
   // ----- treatment
   treatmentPanel() {
     // editing AI text keeps its provenance (the server marks it edited); editing other text makes it founder text
-    const fld0 = (old, val) => old.provenance && val ? { text: val, source: null, origin: "ai_proposal_edited", provenance: old.provenance } : { text: val, source: null };
+    const fld0 = (old, val) => ({ ...(old.provenance && val ? { text: val, source: null, origin: "ai_proposal_edited", provenance: old.provenance } : { text: val, source: null }),
+      ...(old.locked ? { locked: true } : {}) });
     const T = this.ct.treatment, cur = this.data.current_sources, vals = this.data.source_values, ed = this.editable;
     const stale = s => {
       const [kind] = s.key.split(".");
@@ -327,8 +336,8 @@ class PlanEditor {
         T.fields[f] = fld0(T.fields[f], val); chipBox.replaceChildren(chip(f)); });
       const copies = (this.opts.field_sources[f] || []).filter(k => vals[k]).map(k => h("button", { type: "button", class: "link", "data-copy": `${f}:${k}`, disabled: !ed,
         title: vals[k].text, text: `Copy from ${k.split(".")[0] === "direction" ? "approved direction" : k.split(".")[0]} · ${k.split(".")[1].replace(/_/g, " ")}`,
-        onclick: () => { T.fields[f] = clone(vals[k]); this.markDirty(); this.renderPanel(); } }));
-      return h("div", { class: "tf", "data-field": f }, h("div", { class: "panel-head" }, h("label", { class: "label", for: `tf-${f}`, text: FIELD_TEXT[f] }), chipBox),
+        onclick: () => { T.fields[f] = { ...clone(vals[k]), ...(T.fields[f].locked ? { locked: true } : {}) }; this.markDirty(); this.renderPanel(); } }));
+      return h("div", { class: "tf", "data-field": f }, h("div", { class: "panel-head" }, h("label", { class: "label", for: `tf-${f}`, text: FIELD_TEXT[f] }), chipBox, this.lockBox(T.fields[f], `treatment ${f}`)),
         ta, copies.length ? h("div", { class: "tf-copy small" }, copies) : null);
     });
     const refs = T.references.length ? h("ul", { class: "pl-refs" }, T.references.map((l, i) => {
@@ -548,7 +557,7 @@ function planSummary(b, p, planning) {
         h("dt", { text: "Schedule" }), h("dd", { text: `${t.tasks.done} of ${t.tasks.total} tasks done` })));
   };
   const body = appr || draft ? [appr ? line(appr) : null, draft ? (appr ? h("p", { class: "small muted", text: `Draft plan ${draft.number} is open (revision ${draft.revision}).` }) : line(draft)) : null]
-    : [h("p", { class: "empty", text: planning.direction ? "No production plan yet." : "No production plan yet. Approve a creative direction first." })];
+    : [h("p", { class: "empty", text: "No production plan yet." })];
   return h("section", { class: "block", "data-testid": "partner-plan" }, head, ...body, open);
 }
 const PLAN_DELIV_LABEL = { treatment: "Creative treatment", script: "Video script", storyboard: "Storyboard", shot_list: "Shot list",

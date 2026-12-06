@@ -85,6 +85,14 @@ def _prov(name, obj):
     return {"origin": origin, "provenance": {"proposal_id": pv["proposal_id"], "op": pv["op"]}}
 
 
+def _lock(name, obj):
+    """W1f: optional item lock, set and cleared only by a founder save. Stored only when true."""
+    x = obj.get("locked", False)
+    if not isinstance(x, bool):
+        raise v.ValidationError(f"{name}.locked must be true or false")
+    return {"locked": True} if x else {}
+
+
 def _dur(name, x):
     if x is None:
         return None
@@ -177,9 +185,10 @@ def content(x):
     fields = {}
     for f in TREATMENT_FIELDS:
         n = f"treatment.fields.{f}"
-        _keys(n, t["fields"][f], ("text", "source", "origin", "provenance"), ("text", "source"))
+        _keys(n, t["fields"][f], ("text", "source", "origin", "provenance", "locked"), ("text", "source"))
         fields[f] = {"text": v._str(f"{n}.text", t["fields"][f]["text"], 4000),
-                     "source": _source(f"{n}.source", t["fields"][f]["source"], f), **_prov(n, t["fields"][f])}
+                     "source": _source(f"{n}.source", t["fields"][f]["source"], f), **_prov(n, t["fields"][f]),
+                     **_lock(n, t["fields"][f])}
         if fields[f]["source"] and not fields[f]["text"]:
             raise v.ValidationError(f"{n}: copied text cannot be empty")
         if fields[f]["source"] and "provenance" in fields[f]:
@@ -201,14 +210,14 @@ def content(x):
     scenes = []
     for i, sc in enumerate(_items("script.scenes", s["scenes"])):
         n = f"script.scenes[{i}]"
-        _keys(n, sc, ("id", "title", "voiceover", "on_screen_text", "visual", "duration_s", "origin", "provenance"),
+        _keys(n, sc, ("id", "title", "voiceover", "on_screen_text", "visual", "duration_s", "origin", "provenance", "locked"),
               ("id", "title", "voiceover", "on_screen_text", "visual", "duration_s", "origin"))
         scenes.append({"id": uniq(n, _item_id(f"{n}.id", sc["id"], "sc")), "title": v._str(f"{n}.title", sc["title"], 120),
                        "voiceover": v._str(f"{n}.voiceover", sc["voiceover"], 2000),
                        "on_screen_text": v._str(f"{n}.on_screen_text", sc["on_screen_text"], 500),
                        "visual": v._str(f"{n}.visual", sc["visual"], 2000),
                        "duration_s": _dur(f"{n}.duration_s", sc["duration_s"]),
-                       "origin": _enum(f"{n}.origin", sc["origin"], ORIGINS), **_prov(n, sc)})
+                       "origin": _enum(f"{n}.origin", sc["origin"], ORIGINS), **_prov(n, sc), **_lock(n, sc)})
     scene_ids = {sc["id"] for sc in scenes}
     def scene_ref(n, r):
         if r is None:
@@ -222,10 +231,10 @@ def content(x):
     cards = []
     for i, cd in enumerate(_items("storyboard.cards", b["cards"])):
         n = f"storyboard.cards[{i}]"
-        _keys(n, cd, ("id", "scene_id", "caption", "image", "origin", "provenance"), ("id", "scene_id", "caption", "image", "origin"))
+        _keys(n, cd, ("id", "scene_id", "caption", "image", "origin", "provenance", "locked"), ("id", "scene_id", "caption", "image", "origin"))
         cards.append({"id": uniq(n, _item_id(f"{n}.id", cd["id"], "sb")), "scene_id": scene_ref(f"{n}.scene_id", cd["scene_id"]),
                       "caption": v._str(f"{n}.caption", cd["caption"], 500), "image": _image(f"{n}.image", cd["image"]),
-                      "origin": _enum(f"{n}.origin", cd["origin"], ORIGINS), **_prov(n, cd)})
+                      "origin": _enum(f"{n}.origin", cd["origin"], ORIGINS), **_prov(n, cd), **_lock(n, cd)})
 
     sl = x["shot_list"]
     _keys("shot_list", sl, ("shots",), ("shots",))
@@ -233,12 +242,12 @@ def content(x):
     for i, sh in enumerate(_items("shot_list.shots", sl["shots"])):
         n = f"shot_list.shots[{i}]"
         keys = ("id", "scene_id", "framing", "movement", "subject", "duration_s", "assets", "notes", "origin")
-        _keys(n, sh, keys + ("provenance",), keys)
+        _keys(n, sh, keys + ("provenance", "locked"), keys)
         shots.append({"id": uniq(n, _item_id(f"{n}.id", sh["id"], "sh")), "scene_id": scene_ref(f"{n}.scene_id", sh["scene_id"]),
                       "framing": v._str(f"{n}.framing", sh["framing"], 80), "movement": v._str(f"{n}.movement", sh["movement"], 80),
                       "subject": v._str(f"{n}.subject", sh["subject"], 300), "duration_s": _dur(f"{n}.duration_s", sh["duration_s"]),
                       "assets": v._str(f"{n}.assets", sh["assets"], 500), "notes": v._str(f"{n}.notes", sh["notes"], 1000),
-                      "origin": _enum(f"{n}.origin", sh["origin"], ORIGINS), **_prov(n, sh)})
+                      "origin": _enum(f"{n}.origin", sh["origin"], ORIGINS), **_prov(n, sh), **_lock(n, sh)})
     shot_ids = {sh["id"] for sh in shots}
 
     sd = x["schedule"]
@@ -246,7 +255,7 @@ def content(x):
     raw_tasks = _items("schedule.tasks", sd["tasks"])
     task_ids = set()
     for i, tk in enumerate(raw_tasks):
-        _keys(f"schedule.tasks[{i}]", tk, ("id", "title", "date", "depends_on", "footage", "done", "origin", "provenance"),
+        _keys(f"schedule.tasks[{i}]", tk, ("id", "title", "date", "depends_on", "footage", "done", "origin", "provenance", "locked"),
               ("id", "title", "date", "depends_on", "footage", "done", "origin"))
         task_ids.add(_item_id(f"schedule.tasks[{i}].id", tk["id"], "tk"))
     tasks = []
@@ -263,7 +272,7 @@ def content(x):
             raise v.ValidationError(f"{n}.done must be true or false")
         tasks.append({"id": uniq(n, tk["id"]), "title": v._str(f"{n}.title", tk["title"], 160), "date": _date(f"{n}.date", tk["date"]),
                       "depends_on": list(dep), "footage": list(foot), "done": tk["done"],
-                      "origin": _enum(f"{n}.origin", tk["origin"], ORIGINS), **_prov(n, tk)})
+                      "origin": _enum(f"{n}.origin", tk["origin"], ORIGINS), **_prov(n, tk), **_lock(n, tk)})
     _no_cycles(tasks)
     return {"treatment": treatment, "script": {"scenes": scenes}, "storyboard": {"cards": cards},
             "shot_list": {"shots": shots}, "schedule": {"tasks": tasks}}
@@ -381,7 +390,7 @@ def source_values(brand, brief, direction):
 
 
 def _bare(x):
-    return {k: x[k] for k in x if k not in ("origin", "provenance")}
+    return {k: x[k] for k in x if k not in ("origin", "provenance", "locked")}
 
 
 def provenance_rules(prev, ct, granted):
@@ -526,8 +535,8 @@ class Planning:
         def run(c):
             src = self._get(c, b, p, source) if source != "new" else None  # W1.5: scoped lookup first (404 for another workspace's plan)
             brand, brief, direction = self._current(c, b, p)
-            if not direction:
-                raise Conflict("approve a creative direction for this project before planning production")
+            # W1f R5 (D1, Scenario B): no mandatory consultation stage. A plan may start without an approved direction;
+            # its pins then record "none" and later approval of a direction marks it potentially outdated.
             if c.execute("SELECT 1 FROM plans WHERE brand_id=? AND project_id=? AND status='draft'", (b, p)).fetchone():
                 raise Conflict("this project already has a draft plan; open it instead")
             cur = c.execute("SELECT id FROM plans WHERE brand_id=? AND project_id=? AND status='approved'", (b, p)).fetchone()

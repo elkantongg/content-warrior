@@ -163,8 +163,12 @@ class W1dPlanning(unittest.TestCase, PlanSeed):
 
     # ---------- A: precondition ----------
     def test_a_plan_needs_an_approved_direction(self):
-        r = self.rejected("POST", self.pbase(p=self.pA2) + "/plans", {"from": "new"}, 409)
-        self.assertIn("approve a creative direction", r["error"])
+        # W1f contract change (R5, D1 / Scenario B): no mandatory consultation stage. A plan starts without an approved
+        # direction and pins "none" for it.
+        st, d = self.call("POST", self.pbase(p=self.pA2) + "/plans", {"from": "new"})
+        self.assertEqual(st, 201, d)
+        self.assertIsNone(d["sources"]["direction"])
+        self.assertEqual(self.call("POST", self.pbase(p=self.pA2) + f"/plans/{d['id']}/discard", {"revision": d["revision"]})[0], 200)
 
     # ---------- B: the whole lifecycle (D2, D4, D6, D7, D8, D9, D10, D11, D12, D16, F1) ----------
     def test_b_lifecycle(self):

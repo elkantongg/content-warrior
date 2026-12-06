@@ -444,3 +444,15 @@ label.inline .label { margin: 0; }
 .bridge .ba dl { margin: 0; } .bridge .ba dt { color: var(--muted); font-size: 11px; } .bridge .ba dd { margin: 0 0 4px; white-space: pre-wrap; }
 .bridge .claim { margin: 0 0 8px; font-size: 13px; }
 .bridge .edit textarea { width: 100%; }
+/* W1f: Creative Partner conversation */
+.conversation .runtime { border: 1px solid var(--rule-strong); padding: 10px 14px; margin: 0 0 14px; font-size: 13px; }
+.conversation .runtime p { margin: 2px 0; }
+.conversation ol.msgs { list-style: none; padding: 0; margin: 12px 0; max-height: 520px; overflow-y: auto; }
+.conversation li.msg { border-left: 3px solid var(--rule-strong); padding: 6px 12px; margin: 0 0 10px; }
+.conversation li.msg-assistant { border-left-color: #7A4E9E; background: #FAF8FC; }
+.conversation li.msg p { margin: 2px 0; }
+.conversation textarea { width: 100%; }
+.conversation .ctx { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; font-size: 13px; align-items: center; }
+.conversation .conv-list button.current { font-weight: 600; }
+.lock-label { margin-left: 8px; white-space: nowrap; }
+.conversation pre.raw { white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow: auto; }

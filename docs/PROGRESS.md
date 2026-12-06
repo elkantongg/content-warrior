@@ -1,8 +1,44 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 13: founder product vision amendment v10.2 recorded in the docs; W1.5 still awaits independent review)._
+_Last updated 2026-12-06 (session 14: W1f adaptive conversational Creative Partner built; stop for independent review)._
 
-## Current milestone: W1.5 — independent creative workspaces (built; stop for review)
+## Current milestone: W1f — adaptive conversational Creative Partner (built; stop for review)
+**Run:** `python3 -m cw`. The DB migrates to schema v7 on first start (one-way; back up `~/Movies/CW-WORKSPACE`
+first if you want to return to W1.5). W1.5 was conditionally accepted (founder); W1e's bridge is the fallback.
+
+- **Docs first:** the founder's W1f brief is stored as `docs/SPECIFICATION.md` → V10.3 (supersedes V10.2 §14);
+  requirements CP1–CP10 in `docs/VIDEO_REQUIREMENTS.md`; conversation contract §0b and runtime gate §9 in
+  `docs/RUNTIME_CONTRACT.md`; W1f added to the roadmap (`docs/WORKSPACE_PROPOSAL.md` §7); CLAUDE.md reference.
+  Criteria committed before code: `docs/W1F_ACCEPTANCE.md` (`eef46d7`).
+- **Runtime gate: BLOCKED on the founder.** Checked official pages (2026-12-06): Gemini unpaid quota allows
+  human review of inputs/outputs; Groq free tier returns 429 not charges and offers ZDR; GitHub Models has no
+  retention schedule found; installed local model blocked by the swap rule (2.8 of 4 GB used). No inference of
+  any kind was run. **Founder decision:** pick option 1–4 in `RUNTIME_CONTRACT.md` §9 (or none) and write
+  `runtime.json`; then F8 (one real in-app reply) can be run.
+- **Built:** `cw/runtime.py` (gated OpenAI-compatible adapter + test fixture), `cw/conversations.py`
+  (workspace/project conversations, discuss vs propose, scoped context ≤ 32 KiB / 20 messages, daily cap),
+  schema v7 (conversations, messages, rejected_ops, ai_requests mode `integrated`), authority checks in
+  `cw/proposals.py` (task scope, locks, rejected-op memory, per-op reject, op summary and summary-number
+  warning), `locked` on plan items/fields, conversation panel (`cw/web/partner.js`), lock controls on the
+  plan page, sidebar runtime status.
+- **Reliability:** R1 deep link into another workspace now asks first; R2 op summary vs model summary; R3
+  conversations need no project or plan; R4 granular authority; **R5 (found)** plans no longer require an
+  approved direction (it was a hidden mandatory stage). Two real defects found by tests: v7 migration FK
+  failure and conversation ids rejected by the id pattern; one UI defect (literal "null").
+- **Tests:** 108/108 in one full run (`evidence/w1f/test_run.txt`); first run 105/108 kept; attempts in
+  `evidence/w1f/test_attempts.md`. 7 contract changes to earlier tests, each marked. 5 screenshots in
+  `evidence/w1f/screenshots/`. Idle RSS 34 MB, 0.0 % idle CPU.
+- **State:** executed and technically validated by the builder with a TEST FIXTURE. **No genuine AI
+  response** has been received (F8 blocked). Not independently reviewed, not founder-accepted.
+- **Limitations:** one run, not three. Rejected-op memory is exact-match. The conversation does not choose
+  tasks itself; the user picks discuss/propose. The integrated package text still begins "MANUAL AI BRIDGE"
+  (kept so stored packages stay reproducible). After an inline accept, other panels refresh only on reload.
+  No delegation records, inline editors (CP8) or memory. Context includes the brand record and latest brief
+  only (no references or plan in `discuss`). Single-user isolation, not security between people.
+- **Next task:** founder runtime decision (§9) → run F8 with fictional data → then the remaining W2 items
+  (delegation records, state of play) or CP8 inline editors, as the founder decides.
+
+## Previous milestone: W1.5 — independent creative workspaces (conditionally accepted, session 14)
 **Run:** `python3 -m cw` → open the printed single-use link. The DB migrates to schema v6 on first start.
 Existing brands become workspaces. See `README.md` → Workspaces.
 

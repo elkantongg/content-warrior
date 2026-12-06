@@ -417,7 +417,7 @@ class Workflow(unittest.TestCase):
             if c["status"] == "unavailable":
                 self.assertEqual(s, 404, c)
         # W1e contract change (docs/W1E_ACCEPTANCE.md A12): the partner offers a MANUAL bridge; no model is connected.
-        self.assertIn("No AI model is connected", caps[0]["detail"])
+        self.assertIn("none is by default, so messages are stored and not sent", caps[0]["detail"])  # W1f contract change
         self.assertIn("MANUAL AI bridge", caps[0]["detail"])
 
     # ---------- A10 ----------
@@ -427,9 +427,10 @@ class Workflow(unittest.TestCase):
             for m in ("GET", "POST"):
                 self.assertEqual(self.call(m, path, {} if m == "POST" else None)[0], 404, (m, path))
         _, sess = self.call("GET", "/api/session")
-        # W1e contract change (A12): ai_runtime describes the manual bridge; nothing is integrated or connected.
+        # W1f contract change: ai_runtime is the integrated runtime's real status; none is authorised here.
         self.assertEqual((sess["ai_runtime"]["mode"], sess["ai_runtime"]["integrated"], sess["ai_runtime"]["model_connected"]),
-                         ("manual_bridge", False, False))
+                         ("not_configured", False, False))
+        self.assertEqual(sess["manual_bridge"]["mode"], "manual_bridge")
         forbidden = re.compile(r"setInterval|setTimeout|Math\.random|typing|is thinking|assistant_reply|"
                                r"fake|lorem|agent_activity|requestAnimationFrame|@keyframes|animation:", re.I)
         # W1c contract change (docs/W1C_ACCEPTANCE.md K16): a one-shot setTimeout is allowed only on a line

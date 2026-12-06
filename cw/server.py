@@ -38,6 +38,9 @@ from .planning import Planning
 from .planning_export import render_html
 from . import proposals as props
 from .proposals import Bridge
+from . import conversations as conv
+from .conversations import Conversations
+from .runtime import Runtime
 from .store import new_id
 from .store import MAX_WORKSPACES, Conflict, NotFound
 
@@ -56,6 +59,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/consult.js": ("consult.js", "text/javascript; charset=utf-8"),
     "/static/plan.js": ("plan.js", "text/javascript; charset=utf-8"),
     "/static/bridge.js": ("bridge.js", "text/javascript; charset=utf-8"),
+    "/static/partner.js": ("partner.js", "text/javascript; charset=utf-8"),
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -64,9 +68,10 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' 
 # expects 200 for available/partial items and 404 for unavailable ones.
 CAPABILITIES = [
     {"key": "partner", "label": "Creative partner", "status": "partial", "api": "/api/brands",
-     "detail": "Project briefs, plus creative requests through a MANUAL AI bridge: you carry a scoped context package "
-               "to an AI chat you already use and paste its reply back for validation and selective acceptance. "
-               "No AI model is connected to Content Warrior; integrated conversation is unavailable."},
+     "detail": "Workspace and project conversations (stored per workspace; no brief, project or plan needed), with "
+               "optional structured proposals checked for task scope, locks and earlier rejections. Replies need a runtime "
+               "the founder has authorised; none is by default, so messages are stored and not sent. The MANUAL AI bridge "
+               "remains as a fallback."},
     {"key": "brands", "label": "Brand knowledge", "status": "available", "api": "/api/brands",
      "detail": "Create, view and edit brand records, revision history and approved decisions."},
     {"key": "projects", "label": "Projects", "status": "available", "api": "/api/workspace-state",
@@ -157,6 +162,10 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/proposals/{SEG}", "proposal_get"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/proposals/{SEG}/accept", "proposal_accept"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/proposals/{SEG}/reject", "proposal_reject"),
+    ("GET", rf"/api/brands/{SEG}/conversations", "conversations_list"),
+    ("POST", rf"/api/brands/{SEG}/conversations", "conversation_create"),
+    ("GET", rf"/api/brands/{SEG}/conversations/{SEG}", "conversation_get"),
+    ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/messages", "message_send"),
 ]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
 LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept"}
@@ -173,6 +182,7 @@ class AppState:
         self.store = store
         self.port = port
         self.media = media  # dict: paths, limits, uploader, runner (None in W1a-only use)
+        self.runtime = getattr(self, "runtime", None) or Runtime(None)  # W1f: replaced at startup with the data dir's config
         self.origins = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
         self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
@@ -351,7 +361,7 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------- handlers ----------
     def h_session_info(self, body, sess):
-        return 200, {"csrf": sess["csrf"], "ai_runtime": props.RUNTIME}
+        return 200, {"csrf": sess["csrf"], "ai_runtime": self.app.runtime.status(), "manual_bridge": props.RUNTIME}
 
     def h_capabilities(self, body, sess):
         return 200, {"capabilities": CAPABILITIES}
@@ -618,6 +628,41 @@ class Handler(BaseHTTPRequestHandler):
         b, p = self._scope(bid, pid)
         v._check_keys(body, [], required=())
         return 200, Bridge(self.app.store).reject(b, p, v.check_id(ppid, "pp"))
+
+    # ----- W1f: Creative Partner conversations (workspace scope checked before the body is used)
+    def _ws(self, bid):
+        b = v.check_id(bid, "br")
+        self.app.store.get_brand(b)
+        return b
+
+    def _convs(self):
+        return Conversations(self.app.store, self.app.runtime)
+
+    def h_conversations_list(self, bid, body, sess):
+        b = self._ws(bid)
+        proj = parse_qs(urlsplit(self.path).query).get("project", [""])[0]
+        if proj:
+            self.app.store.get_project(b, v.check_id(proj, "pr"))
+        return 200, {"conversations": self._convs().list(b, proj or None), "runtime": self.app.runtime.status()}
+
+    def h_conversation_create(self, bid, body, sess):
+        b = self._ws(bid)
+        return 201, self._convs().create(b, conv.create_body(body))
+
+    def h_conversation_get(self, bid, cid, body, sess):
+        b = self._ws(bid)
+        return 200, self._convs().get(b, v.check_id(cid, "cv"))
+
+    def h_message_send(self, bid, cid, body, sess):
+        b = self._ws(bid)
+        c = v.check_id(cid, "cv")
+        with self.app.store._conn() as db:
+            if not db.execute("SELECT 1 FROM conversations WHERE id=? AND brand_id=?", (c, b)).fetchone():
+                raise NotFound("conversation")
+        try:
+            return 201, self._convs().send(b, c, conv.message_body(body))
+        except conv.CapReached as e:
+            raise HttpError(429, str(e))
 
     def h_board_image_get(self, bid, pid, iid, body, sess):
         b, p = self._scope(bid, pid)

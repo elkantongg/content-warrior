@@ -1,0 +1,43 @@
+{
+ "proposal": "pp_9a967fb86727f449",
+ "accepted": [
+  "op1",
+  "op3"
+ ],
+ "rejected": [
+  "op2"
+ ],
+ "shots": [
+  {
+   "id": "sh_884609a79e",
+   "scene_id": "sc_user0001",
+   "framing": "Close-up",
+   "movement": "Static (tripod)",
+   "subject": "Hands",
+   "duration_s": 2.0,
+   "assets": "",
+   "notes": "",
+   "origin": "ai_proposal",
+   "provenance": {
+    "proposal_id": "pp_9a967fb86727f449",
+    "op": "op1"
+   }
+  },
+  {
+   "id": "sh_0fec05a74d",
+   "scene_id": "sc_user0001",
+   "framing": "Top-down",
+   "movement": "Slider",
+   "subject": "Glaze",
+   "duration_s": 4.0,
+   "assets": "",
+   "notes": "",
+   "origin": "ai_proposal",
+   "provenance": {
+    "proposal_id": "pp_9a967fb86727f449",
+    "op": "op3"
+   }
+  }
+ ],
+ "runtime": "test_fixture (not AI)"
+}

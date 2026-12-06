@@ -29,6 +29,8 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   layout rules per format (the 9:16 subhead is too small).
 
 ## C2 — AI runtime (operational model access), provider-independent
+- **W1f status (2026-12-06):** integrated adapter built and gated; **no runtime authorised**, so still
+  blocked for real use. Decision options and setup: `docs/RUNTIME_CONTRACT.md` §9.
 - **Maturity:** planned. Semantic interpretation is **BLOCKED**: no capable model is both
   available and authorised. The architecture stays provider-independent (evidence in, cited
   claims out, deterministic grounding checks), so any provider below can be swapped in.
@@ -166,6 +168,26 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   t2, t5; ground truth still 18/18 cuts, 0 false; counter frames exact. Still synthetic only.
 
 ## C6 — Brand-aware creative workspace
+- **W1f built (2026-12-06, session 14): Creative Partner conversations behind a runtime gate. Builder-validated
+  with a TEST FIXTURE only; no model has answered in the app. Not independently reviewed or founder-accepted.**
+  - Per-workspace conversations, optional project link (same workspace, composite FK), stored messages
+    (immutable), schema v7. Start without a brief, project or plan.
+  - Per message: `discuss` (natural language; nothing parsed or applied) or `propose` (project with a draft
+    plan + task; the reply goes through the W1e validator and review; integrated requests are recorded with
+    `mode: integrated` and the adapter's provider/model).
+  - Authority (deterministic, import and accept): task scope, item/field locks (founder sets them on the plan
+    page), rejected-op memory (exact match only), per-op rejection at accept. A deterministic op summary is
+    shown beside the model's own summary, with a warning for summary numbers found in no op (heuristic).
+  - Runtime: one OpenAI-compatible adapter (`cw/runtime.py`) for Ollama local, Groq, Gemini, GitHub Models;
+    disabled unless `<data dir>/runtime.json` says `authorised_by_founder: true`. Limits 60 s, 0 retries,
+    1200 output tokens, 50 requests/day (app-side). Cost not metered. **Never called in this session.**
+  - Context: this workspace's brand fields, the linked project's name and latest brief, ≤ 20 messages of the
+    same conversation, ≤ 32 KiB. Verified by payload inspection with the fixture.
+  - Also: deep links into another workspace ask before discarding unsaved edits; plans no longer require an
+    approved direction.
+  - **Not:** genuine AI evidence, creative-quality evaluation, memory, inline editors (CP8), delegation
+    records, Scenario A/B/C intelligence. A rejected op reworded by a model is not caught.
+  - Evidence: `docs/W1F_ACCEPTANCE.md`, `evidence/w1f/`.
 - **W1.5 built (2026-12-06, session 12): independent creative workspaces. Builder-validated only;
   not independently reviewed or founder-accepted.**
   - A workspace is an existing brand record (schema v6 adds only colour, icon and UI state; no data is

@@ -86,6 +86,8 @@ class BridgeClickThrough(unittest.TestCase, PlanSeed):
         self.br.type_into("#bridge-request", "Write two short opening scenes about the morning glaze test, calm and specific.")
         self.br.click("#inc-annotations")  # founder deselects a context section
         self.assertFalse(self.js("document.querySelector('#inc-annotations').checked"))
+        # W1f contract change: the task now limits what a reply may change; this reply touches scenes and treatment
+        self.js("const t = document.querySelector('#bridge-task'); t.value = 'revision'; t.dispatchEvent(new Event('change'))")
         self.br.click("#bridge-prepare")
         self.br.wait("document.querySelector('#bridge-package') && document.querySelector('#bridge-package').value.length > 100")
         pkg = self.js("document.querySelector('#bridge-package').value")

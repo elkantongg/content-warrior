@@ -15,6 +15,7 @@ import json
 
 from .media import JobRunner, Limits, Paths, Uploader, measure_storage
 from .server import LAUNCH_TTL, make_server
+from .runtime import Runtime
 from .store import Store
 
 DEFAULT_DATA = Path.home() / "Movies" / "CW-WORKSPACE"
@@ -71,15 +72,18 @@ def main(argv=None):
     media = {"paths": paths, "limits": limits, "uploader": Uploader(store, paths, limits), "runner": runner,
              "storage_scan": storage_scan}
     app.store, app.media = store, media  # no request is served before serve_forever below
+    app.runtime = Runtime(data_dir)  # W1f: disabled unless the founder authorised a runtime in runtime.json
 
     url = f"http://127.0.0.1:{app.port}/launch?code={app.new_launch_code()}"
     (data_dir / "server.json").write_text(json.dumps({"port": app.port, "pid": os.getpid()}))
     runner.start()
-    print("Content Warrior (W1c) is running on 127.0.0.1 only.", flush=True)
+    print("Content Warrior (W1f) is running on 127.0.0.1 only.", flush=True)
     if n_up or interrupted or n_part:
         print(f"Recovered after an interrupted run: {n_up} upload(s) and {len(interrupted)} analysis job(s) "
               f"marked failed (interrupted); {n_part} partial item(s) removed.", flush=True)
     print(f"Data: {data_dir / 'cw.sqlite3'}", flush=True)
+    rs = app.runtime.status()
+    print(f"AI runtime: {rs['label']}" + (f" ({rs['problem']})" if rs.get("problem") else ""), flush=True)
     print(f"Open this link (single use): {url}", flush=True)
     print(f"Process id {os.getpid()}. Stop with Ctrl-C.", flush=True)
     if a.open:

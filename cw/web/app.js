@@ -30,7 +30,7 @@ function h(tag, attrs, ...children) {
   return el;
 }
 const main = () => document.getElementById("main");
-function render(...nodes) { const m = main(); m.replaceChildren(...nodes); m.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+function render(...nodes) { const m = main(); m.replaceChildren(...nodes.filter(n => n !== null && n !== undefined)); m.focus({ preventScroll: true }); window.scrollTo(0, 0); }
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 function chip(hex) { const s = h("span"); if (HEX.test(hex)) s.style.backgroundColor = hex; return s; }
 function fmtDate(iso) { if (!iso) return "—"; const d = new Date(iso); return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); }
@@ -216,7 +216,7 @@ function noWorkspace(head) {
 // ---------- Navigation (rendered from the server's capability list) ----------
 const ROUTE_OF = { partner: "#/partner", brands: "#/brands", projects: "#/projects",
   references: "#/references", consultation: "#/consult", deliverables: "#/plan", marketing: "#/marketing", editing: "#/editing" };
-const STATUS_TEXT = { available: "Available", partial: "Briefs + manual AI bridge", unavailable: "Not yet available" };
+const STATUS_TEXT = { available: "Available", partial: "Conversations + manual AI bridge", unavailable: "Not yet available" };
 function renderNav(activeKey) {
   const nav = document.getElementById("nav");
   nav.replaceChildren(...state.caps.map(c => h("a", {
@@ -258,10 +258,19 @@ const routes = [
 ];
 async function route() {
   const hash = location.hash || "#/partner";
+  // W1f R1: a deep link into ANOTHER workspace asks before discarding unsaved edits (W1.5 skipped this prompt).
+  const named = (hash.match(/br_[0-9a-f]{16}/) || [])[0];
+  if (named && named !== state.ws && wsOf(named) && isDirty()) {
+    const back = state.shownHash;
+    if (!(await confirmDiscard())) {
+      if (back) history.replaceState(null, "", back);  // stay: same workspace, same page, edits untouched
+      return;
+    }
+  }
   const nav = ++state.nav;
+  state.shownHash = hash;
   state.formDirty = false; state.guards = [];
   // W1.5: a route that names a workspace (deep link, in-page link) makes that workspace active.
-  const named = (hash.match(/br_[0-9a-f]{16}/) || [])[0];
   if (named && named !== state.ws) {
     if (!wsOf(named)) { try { await brands(true); } catch (_) { /* handled by the page */ } }
     if (nav !== state.nav) return;
@@ -292,10 +301,11 @@ async function partnerPage(m) {
   const params = new URLSearchParams(m[1] || "");
   const all = await brands(true);
   const head = pageHead("Primary workspace", "Creative partner",
-    "Set the brand and project, write the brief, then ask for creative work through the manual AI bridge. Every saved brief is kept as a version.");
-  const notice = h("div", { class: "notice", role: "note", "data-testid": "ai-unavailable" },
-    h("p", {}, h("strong", { text: "No AI model is connected to Content Warrior. " }),
-      "Integrated conversation is unavailable. Creative requests go through a manual bridge: you carry a context package to an AI chat you already use and paste its reply back. Replies are labelled as AI-generated and change nothing until you accept them."));
+    "Talk to this workspace's creative partner: brainstorm, ask for guidance, or request a structured proposal for a project. No brief, project or plan is required to start.");
+  const R = state.runtime || { mode: "not_configured" };
+  const notice = R.mode === "not_configured" ? h("div", { class: "notice", role: "note", "data-testid": "ai-unavailable" },
+    h("p", {}, h("strong", { text: "No AI runtime is authorised. " }),
+      "Your messages are saved in this workspace's conversation but are not sent to any model until you authorise a runtime (see docs/RUNTIME_CONTRACT.md §9). The manual bridge below still works: you carry a context package to an AI chat you already use and paste its reply back.")) : null;
   if (!all.length || !curWs()) return noWorkspace(head);
   const brandId = state.ws;  // W1.5: always the active workspace
   const [brand, projects] = await Promise.all([api("GET", `/api/brands/${brandId}`), api("GET", `/api/brands/${brandId}/projects`).then(r => r.projects)]);
@@ -317,11 +327,12 @@ async function partnerPage(m) {
     const briefs = (await api("GET", `/api/brands/${brandId}/projects/${projectId}/briefs`)).briefs;
     left = h("div", {}, briefForm(brandId, project, briefs), briefHistory(briefs));
   }
-  const composer = projectId ? await bridgePanel(brandId, projectId) : null;  // W1e: manual AI bridge
+  const composer = projectId ? await bridgePanel(brandId, projectId) : null;  // W1e: manual AI bridge (fallback)
+  const talk = await conversationPanel(brandId, projectId ? projects.find(p => p.id === projectId) : null, params.get("conv"));  // W1f
 
   const refs = projectId ? await referencesPanel(brandId, projectId) : null;
   const dir = projectId ? await directionPanel(brandId, projectId) : null;  // W1c: brief -> references -> consultation -> direction
-  render(head, notice, selectors, dir ? dir.strip : null, h("div", { class: "grid-2" }, h("div", {}, composer, left),
+  render(head, notice, selectors, talk, dir ? dir.strip : null, h("div", { class: "grid-2" }, h("div", {}, composer, left),
     h("div", {}, dir ? dir.panel : null, dir ? planSummary(brandId, projectId, dir.planning) : null, refs, brandContext(brand, projects.find(p => p.id === projectId)))));
 }
 
@@ -1032,6 +1043,9 @@ async function boot() {
   try {
     const s = await api("GET", "/api/session");
     state.csrf = s.csrf;
+    state.runtime = s.ai_runtime;  // W1f: the actual runtime status, shown in the sidebar and on the partner page
+    const side = document.querySelector("[data-testid=runtime-sidebar]");
+    if (side) { side.textContent = s.ai_runtime.mode === "not_configured" ? "none authorised · no model connected · manual bridge available" : s.ai_runtime.label; side.dataset.mode = s.ai_runtime.mode; }
     state.caps = (await api("GET", "/api/capabilities")).capabilities;
     await brands(true);
     const ws = await api("GET", "/api/workspace-state");

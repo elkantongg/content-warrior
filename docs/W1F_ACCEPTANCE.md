@@ -39,3 +39,41 @@ No runtime and no data transfer is authorised by the founder at the start of thi
 
 Deterministic checks verify structure, scope and authority. They do not verify creative quality or
 semantic accuracy.
+
+## Results (session 14, 2026-12-06; added after the run, criteria above unchanged)
+Final run: **108/108 in one full run** (`evidence/w1f/test_run.txt`; 96 earlier + 9 W1f server + 3 W1f browser).
+The first full run had 3 errors (`evidence/w1f/test_run_attempt1_failed.txt`); all attempts are in
+`evidence/w1f/test_attempts.md`. State: executed and technically validated by the builder, with the test
+fixture only. Not independently reviewed, not founder-accepted.
+
+| # | Result | Evidence |
+|---|--------|----------|
+| F1 | **Pass** (one run, not three) with 7 documented contract changes to earlier tests (below) | `test_run.txt` |
+| F2 | **Pass** | `test_w1f.py` f2_f9, f2_restart; browser test_a |
+| F3 | **Pass** (fixture reply) | f3; browser test_a, screenshot 01 |
+| F4 | **Pass** (fixture reply) | f4_f7; browser test_b |
+| F5 | **Pass** | f5 |
+| F6 | **Pass** | f6 |
+| F7 | **Pass** (fixture reply) | f4_f7, `evidence/w1f/f7_selective_accept.json`; browser test_b, screenshots 02–03 |
+| F8 | **BLOCKED (founder decision)**: no runtime or data transfer authorised; no external or local inference was run | `RUNTIME_CONTRACT.md` §9 |
+| F9 | **Pass** (payload inspected; route sweep 404 incl. conversation routes) | f2_f9; `test_w1_5` w7 |
+| F10 | **Pass** | no-runtime test; screenshots; sidebar |
+| F11 | **Pass** | `test_w1f_browser.py`, 5 screenshots in `evidence/w1f/screenshots/` |
+| F12 | **Pass**: message 4000, context ≤ 32 KiB / ≤ 20 messages, 429 at the daily cap, idle RSS 34 MB, 0.0 % idle CPU, no thread or poller added | f12, daily_cap |
+
+Intelligence criteria (creative usefulness, Scenario A/B/C quality, clarifying-question judgement) were **not
+tested**: they need a real model (F8). Fixture replies prove plumbing only.
+
+**Contract changes to earlier tests (each marked "W1f contract change" in the test):**
+1. `ai_runtime` in `/api/session` is now the integrated runtime's status (`not_configured` by default); the
+   bridge moved to `manual_bridge`.
+2. W1e replies spanning sections now use task `revision` (task scope enforced).
+3. W1e helper ops carry the request id; one cleanup reject removed (rejected ops are remembered).
+4. Schema version 7 in the migration tests; new v7 tables must be empty after migration.
+5. The W1.5 route sweep includes the conversation routes.
+6. Capability text and sidebar text updated.
+7. W1d: a plan can start without an approved direction (R5 below).
+
+**Extra correction found during build (R5, D1/Scenario B):** plan creation required an approved creative
+direction, a mandatory consultation stage contradicting D1 (the session-13 status line said it was optional;
+it was not). The gate is removed; the plan pins "none" and re-pinning links a later direction.
