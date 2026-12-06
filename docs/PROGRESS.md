@@ -1,8 +1,19 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 19: runtime selection review; stop for founder runtime selection and independent review)._
+_Last updated 2026-12-07 (session 20: W1f-E A1 correction and comparison preparation; stop at the Gemini setup and live-run gate)._
 
-## Current milestone: runtime selection review (STOP for founder runtime selection and independent review)
+## Current milestone: W1f-E A1 correction and comparative runtime preparation (STOP at founder setup and approval gate)
+**Baseline** `2ae80ad`; criteria `0f259bc`; results `docs/W1F_E_ACCEPTANCE.md`. Founder: Singapore; Groq control; Gemini
+3.8 Flash unpaid challenger; OpenRouter deferred; A1 approved; $0.
+- **A1 fixed:** per-clause field attribution; ambiguity refuses (409) instead of widening; both paths tested.
+- **Comparison harness:** `tests/eval_compare.py` (identical config check, 60K-token / 26-request run caps, ledger,
+  402/billing stops, blind export with sealed key, real-data-dir isolation). Adapter: 402, list error bodies, `total_tokens`.
+- **Tests:** 165/165 (`evidence/w1f_e/test_run.txt`). Fixture dry run of the comparison (NOT AI) passes.
+- **No live call made.** Gemini setup steps: `docs/RUNTIME_CONTRACT.md` §11.5.
+- **Next task:** founder completes §11.5 steps 1–8 and authorises the runs; then control + challenger runs, blind export,
+  independent scores. Do not begin W2.
+
+## Previous milestone: runtime selection review (founder decided in session 20)
 **Baseline** `cb28db1`. Documentation and diagnostic tests only; no runtime, config, account or inference change.
 - **Independent W1f-D scores recorded:** architecture accepted for its tested scope; **Q1 fails on S1 (3.0) and V5 (3.0)**.
   Stop rule applies: no further prompt rewriting. `docs/W1F_D_ACCEPTANCE.md` → Independent review; run `scores.md`.

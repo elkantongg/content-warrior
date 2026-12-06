@@ -212,7 +212,7 @@ SC was given as three scores (4, 3, 4) and is read in sheet order: SC distinct a
 reliability and invented commercial details. These are model-reliability weaknesses, not interaction-design ones.
 **The stop rule applies: no further prompt rewriting.** Next: founder runtime selection (`docs/RUNTIME_CONTRACT.md` §11).
 
-## Authority finding A1: cross-product narrow scope (session 19; open, no contract changed)
+## Authority finding A1: cross-product narrow scope (session 19; corrected in W1f-E, see `docs/W1F_E_ACCEPTANCE.md`)
 **Claim checked:** a request that names different permitted fields for different items may combine those fields across
 every named target. **Result: confirmed** at source level and by diagnostic tests (`tests/test_w1f_d_findings.py`).
 

@@ -71,6 +71,8 @@ def _provider_message(e):
         return ""
     try:
         d = json.loads(raw or b"{}")
+        if isinstance(d, list) and d and isinstance(d[0], dict):  # W1f-E: some OpenAI-compatible endpoints wrap it in a list
+            d = d[0]
         m = d.get("error", {}).get("message") if isinstance(d.get("error"), dict) else d.get("error")
     except Exception:
         m = raw.decode("utf-8", "replace")  # e.g. an edge proxy's plain "error code: 1010"
@@ -201,7 +203,8 @@ class Runtime:
         # answer was cut at max_output_tokens.
         return {"text": text[:20000], "wall_s": round(time.time() - t0, 2),
                 "usage": {"tokens_in": u.get("prompt_tokens"), "tokens_out": u.get("completion_tokens"),
-                          "reasoning_tokens": details.get("reasoning_tokens"), "finish_reason": choice.get("finish_reason")}}
+                          "reasoning_tokens": details.get("reasoning_tokens"), "finish_reason": choice.get("finish_reason"),
+                          "total_tokens": u.get("total_tokens")}}  # W1f-E: budget counting (may include thinking tokens)
 
     @staticmethod
     def _clean(msg, key):
@@ -236,6 +239,8 @@ def _http_error(e):
         ra = e.headers.get("retry-after") if e.headers else None
         return "rate limited by the provider (429, free-tier quota)" + (f"; retry after {ra} s" if ra else "") + \
             ". Nothing is charged; nothing was retried"
+    if e.code == 402:  # W1f-E: e.g. a negative balance on a free tier; the app never pays
+        return f"the provider asks for payment (402){tail}. Nothing is charged by the app; nothing was retried"
     if e.code == 401:
         return "the provider refused the key (401). Check the key and its permissions"
     if e.code == 403:

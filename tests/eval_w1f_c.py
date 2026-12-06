@@ -32,7 +32,11 @@ WS_BAKER = {"name": "Home baker — Femi (fictional)", "description": "FICTIONAL
 FRESH_CLAIM = re.compile(r"(?i)(each|every) (session|conversation) starts (fresh|from scratch)|don'?t (have|keep) any (stored )?(history|memory)")
 
 
-class RateLimited(Exception):
+class StopRun(Exception):
+    """W1f-E: any bounded stop (budget, payment, missing usage); recorded in the summary, the run ends cleanly."""
+
+
+class RateLimited(StopRun):
     pass
 
 
@@ -103,8 +107,8 @@ def run(args):
     try:
         try:
             scenarios(e, args, log)
-        except RateLimited as x:
-            stopped = f"stopped at a 429: {x}"
+        except StopRun as x:
+            stopped = f"stopped at a 429: {x}" if isinstance(x, RateLimited) else f"stopped: {x}"
         server.stop()
         if not args.fixture_dry_run and not stopped:  # SF / G10: one deliberate call with an unknown model id
             cfg["model"] = "cw-eval-unknown-model"

@@ -16,3 +16,5 @@ evidence/w1e/a4/state.json
 # Runtime credentials and config are local only (never committed).
 runtime.json
 *.key
+# W1f-E comparison: raw runs (provider-identifying) and the blind key stay local until independent scores arrive.
+evidence/compare/*/raw/

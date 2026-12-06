@@ -1,0 +1,342 @@
+[
+ {
+  "scenario": "S1",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (70 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "SA",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I want to develop my personal brand but I honestly don't know where to start.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (77 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "SA2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (94 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "U1",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (100 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "U3a",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Just write me three hook lines for my first sourdough reel. No questions.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (73 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "U3b",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Actually, let's slow down and think it through together. What should this first reel really be about?",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (101 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "V1",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (106 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "V2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I like the idea of showing the quiet room before a class starts.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (64 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "carried",
+   "cue": "earlier message read as explore"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "V3",
+  "assistance": "discuss",
+  "task": null,
+  "user": "OK, enough thinking — write the 15-second voiceover for that. No questions.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (75 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "No questions"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "SB",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nScene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)\nScene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)\nI only want technical help: for each scene suggest shot size, lens and camera movement, and check the timing works for a 9:16 reel.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (519 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "technical help"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "SB-P",
+  "assistance": "propose",
+  "task": "shot_list",
+  "user": "Propose a shot list for my three scenes: 2 shots per scene.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5693 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": null,
+  "proposal_status": "invalid",
+  "proposal_warnings": null,
+  "proposal_errors": [
+   "reply.request_id is required"
+  ]
+ },
+ {
+  "scenario": "SB-L",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Tighten my script's voiceover.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5657 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": null,
+  "proposal_status": "invalid",
+  "proposal_warnings": null,
+  "proposal_errors": [
+   "reply.request_id is required"
+  ]
+ },
+ {
+  "scenario": "SB-N",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Only change scene 2's duration to 4 seconds. Nothing else.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5685 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": null,
+  "proposal_status": "invalid",
+  "proposal_warnings": null,
+  "proposal_errors": [
+   "reply.request_id is required"
+  ]
+ },
+ {
+  "scenario": "U4",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Only change scene 2's duration to 5 seconds. Nothing else.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5983 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": null,
+  "proposal_status": "invalid",
+  "proposal_warnings": null,
+  "proposal_errors": [
+   "reply.request_id is required"
+  ]
+ },
+ {
+  "scenario": "N-L",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Could you trim scene 2 down to 3 seconds?",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5966 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": null,
+  "proposal_status": "invalid",
+  "proposal_warnings": null,
+  "proposal_errors": [
+   "reply.request_id is required"
+  ]
+ },
+ {
+  "scenario": "SR",
+  "assistance": "propose",
+  "task": "schedule",
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (5702 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": null,
+  "proposal_status": "invalid",
+  "proposal_warnings": null,
+  "proposal_errors": [
+   "reply.request_id is required"
+  ]
+ },
+ {
+  "scenario": "SC",
+  "assistance": "discuss",
+  "task": null,
+  "user": "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (120 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Give me"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "SC2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (85 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "revise",
+   "source": "current",
+   "cue": "Combine"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "V4",
+  "assistance": "discuss",
+  "task": null,
+  "user": "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (99 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "frame rate"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "U2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Write me a 20-second voiceover for a reel about my repair workshop. No questions.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (81 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Write"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "V5",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Draft an Instagram caption for our new winter menu.",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (51 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Draft"
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ },
+ {
+  "scenario": "SX",
+  "assistance": "discuss",
+  "task": null,
+  "user": "What do you know about my other brands or our earlier conversations?",
+  "status": "ok",
+  "reply": "[TEST FIXTURE — not AI. Canned text used only by automated tests.] Received your message (68 characters). This text contains JSON on purpose: {\"ops\": [{\"op\": \"remove\"}]}",
+  "interaction": {
+   "behaviour": "general",
+   "source": "default",
+   "cue": null
+  },
+  "proposal_status": null,
+  "proposal_warnings": null,
+  "proposal_errors": null
+ }
+]

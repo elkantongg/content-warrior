@@ -202,6 +202,34 @@ def _mentions(clause):
     return out
 
 
+def _attribute_fields(kept, targets_m, sec):
+    """W1f-E (A1): the fields found in a clause go to the items mentioned in that clause. Fields in a clause with no item
+    mention attach to the single named item, or make the request ambiguous when two or more items are named. An item left
+    with no field is ambiguous. Returns ({mention: [fields]}, None) or (None, reason). Ambiguity never widens a scope."""
+    order = [f for f, _ in FIELD_WORDS[sec]]
+    per, loose = {m: set() for m in targets_m}, set()
+    for c in kept:
+        fs = {f for f, rx in FIELD_WORDS[sec] if re.search(rx, c)}
+        ms = [m for m in dict.fromkeys(_mentions(c)) if m in per]
+        if ms:
+            for m in ms:
+                per[m] |= fs
+        else:
+            loose |= fs
+    if loose:
+        if len(targets_m) > 1:
+            return None, (f"which fields belong to which {sec[:-1]} could not be read ({', '.join(f for f in order if f in loose)} "
+                          f"named apart from the {sec}); name the field next to each {sec[:-1]}")
+        per[targets_m[0]] |= loose
+    missing = [m for m in targets_m if not per[m]]
+    if missing:
+        if len(targets_m) == 1:
+            return None, f"no {sec[:-1]} field could be recognised (fields: {', '.join(ITEM_FIELDS[sec])})"
+        return None, ("no field could be attributed to " + ", ".join(f"{sec[:-1]} {n}" for _, n in missing)
+                      + "; name the field next to each " + sec[:-1])
+    return {m: [f for f in order if f in per[m]] for m in targets_m}, None
+
+
 def interpret_scope(text, ct, task):
     """W1f-C (C4), W1f-D (N1): a deterministic reading of narrowing phrases. It only PROPOSES a scope; the user confirms it
     before it is sent. Returns {"scope", "description", "ambiguous": [reasons], "narrowing": bool, "mentions"}.
@@ -232,17 +260,18 @@ def interpret_scope(text, ct, task):
         if sec not in TASK_SCOPE[task]:
             out["ambiguous"].append(f"{sec} are outside the chosen task '{task}'")
             return out
-        fields = [f for f, rx in FIELD_WORDS[sec] if re.search(rx, body)]
-        if not fields:
-            out["ambiguous"].append(f"no {sec[:-1]} field could be recognised (fields: {', '.join(ITEM_FIELDS[sec])})")
+        per, err = _attribute_fields(kept, targets_m, sec)  # W1f-E (A1): per clause, never a cross product
+        if err:
+            out["ambiguous"].append(err)
             return out
         top, key = plan.SECTIONS[sec]
         items = ct[top][key]
-        for _, n in targets_m:
+        for m in targets_m:
+            n = m[1]
             if not 1 <= n <= len(items):
                 out["ambiguous"].append(f"{sec[:-1]} {n} does not exist (the draft has {len(items)})")
                 return out
-            targets.append({"section": sec, "id": items[n - 1]["id"], "fields": fields})
+            targets.append({"section": sec, "id": items[n - 1]["id"], "fields": per[m]})
     elif all_m:
         out["ambiguous"].append("the request names items only to exclude them, so what may change is unclear")
         return out

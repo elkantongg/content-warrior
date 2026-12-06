@@ -378,3 +378,40 @@ token cap check; a `--blind` export. A one-request plumbing check per new provid
 the region question and read the free limits in AI Studio; create each key and store it in the login keychain
 (`security add-generic-password -a "$USER" -s cw-<provider>-key -w`); for OpenRouter switch off training providers for
 free models and add no payment method; write each eval config outside the real data dir as in §10 step 5.
+
+### 11.5 Founder decision (session 20) and Gemini setup. Live runs wait for founder confirmation
+**Decision:** location Singapore (on Gemini's available-regions list, so the EEA/CH/UK unpaid-tier rule does not apply).
+Groq `openai/gpt-oss-120b`, reasoning low: control, config unchanged. **Gemini `gemini-3.8-flash`** (model page: "Stable",
+1,048,576 input / 65,536 output tokens) on the unpaid tier: challenger. OpenRouter deferred. $0.
+
+**Compatibility facts (official Gemini pages, 2026-12-07) and how the harness handles them:**
+- OpenAI endpoint `https://generativelanguage.googleapis.com/v1beta/openai/`, `Authorization: Bearer` accepted: the existing
+  adapter works unchanged. `reasoning_effort` low/medium/high is supported for 3.8 Flash (`minimal` errors; reasoning cannot
+  be turned off), so both candidates get `low`.
+- Temperature is "ignored on Gemini 3.6+": the app still sends 0.7 to both; disclosed, not changed (no per-provider code).
+- `max_tokens` probably includes thinking tokens (stated for the native API only). Both candidates get 2048; a cut reply is
+  recorded as a failure, not retried.
+- Token-usage field names on the OpenAI endpoint are not documented: the runner stops if a reply carries none. 429 bodies may
+  arrive as a JSON list: the adapter now reads them. Free per-model limits are not published: the founder reads them.
+- Unpaid data use: Google may use content to improve its products and human reviewers may read it. Fictional data only,
+  permanently, for this config.
+
+**Founder setup (do it yourself; never paste a key into chat; no billing, no payment method):**
+1. Sign in at https://aistudio.google.com with your Google account and accept the Gemini API terms. Do not set up billing.
+2. https://aistudio.google.com/projects: the project you will use must show the **Free** tier.
+3. https://aistudio.google.com/rate-limit: read the free limits for `gemini-3.8-flash` (RPM, TPM, RPD) and report the three
+   numbers in chat. Needed for one run: RPD ≥ 30 and TPM ≥ 10,000 (largest request ≈ 7.5K tokens; 25 s pauses). If lower,
+   the run does not start until the pause or plan is adjusted; quality criteria never change.
+4. https://aistudio.google.com/apikey → Create API key in that Free project (create it in AI Studio, not as an
+   unrestricted Cloud key). Copy it.
+5. Terminal: `security add-generic-password -a "$USER" -s cw-gemini-key -w`, paste at the prompt, Return.
+6. Write `~/.config/content-warrior/gemini-eval.json` (outside the real data dir; keep `groq-eval.json` unchanged):
+   `{"provider": "gemini", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-3.8-flash", "key_keychain": "cw-gemini-key", "authorised_by_founder": true, "data": "fictional_only", "max_output_tokens": 2048, "reasoning_effort": "low", "max_context_kib": 16}`
+7. Quit the Content Warrior app during the runs (the runner fails if `~/Movies/CW-WORKSPACE` changes).
+8. In chat: confirm steps 1–7, give the free limits, and authorise the live runs (control and challenger).
+
+**Runs after authorisation (builder):** `python3 tests/eval_compare.py run --candidate control --runtime-json
+~/.config/content-warrior/groq-eval.json --control-json ~/.config/content-warrior/groq-eval.json`, the same with
+`--candidate challenger --runtime-json ~/.config/content-warrior/gemini-eval.json`, then `python3 tests/eval_compare.py blind`.
+The blind folder `evidence/compare/w1f_e/blind/` and the key's SHA-256 are committed; raw runs and the key stay local
+(git-ignored) until the independent scores are recorded, then they are committed and the hash is checked.

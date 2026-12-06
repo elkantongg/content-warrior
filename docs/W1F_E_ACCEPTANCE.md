@@ -43,3 +43,40 @@ live call in this milestone.
 
 Not claimed: any model capability; that Gemini's free quota suffices (unverified until the founder reads it); that blinding
 is perfect (style can still reveal a model).
+
+## Results (session 20, 2026-12-07; added after the work, criteria above unchanged)
+Criteria committed before code: `0f259bc`. No live call, account, key or config change was made.
+
+**Built:**
+- `cw/proposals.py`: `_attribute_fields` (per-clause attribution, used by `interpret_scope`). Single-item readings are
+  unchanged by construction (fields from all kept clauses still reach the one item).
+- `cw/runtime.py`: a 402 message ("asks for payment … nothing was retried"), provider error bodies given as a JSON list,
+  and `total_tokens` recorded in usage. No other adapter change; no provider-specific code.
+- `tests/eval_compare.py`: comparison runner over the unchanged W1f-D scenarios and checks, with the E1 config-identity
+  check, E2 token budget (projection 16 KiB / 3 + 2,048 = 7,509 tokens per request), E3 ledger, E4 stops, E5 blind export
+  and E6 isolation. `tests/eval_w1f_c.py`: `StopRun` added as the parent of `RateLimited` so any bounded stop ends the run
+  cleanly (the 429 message is unchanged; recording only, disclosed). `.gitignore`: `evidence/compare/*/raw/`.
+
+| # | Result | Evidence |
+|---|--------|----------|
+| A1.1 | **Pass.** All four compound rows give exactly the per-item fields | `test_w1f_d_findings` a1_1; `evidence/w1f_e/a1_readings.json` |
+| A1.2 | **Pass.** Shared fields unchanged | a1_2 |
+| A1.3 | **Pass.** Excluded items never targets | a1_3 |
+| A1.4 | **Pass.** No scope, reason names the attribution problem, gate refuses (pure code and both paths) | a1_4, a1_7 |
+| A1.5 | **Pass.** Table N unchanged (also `test_w1f_d` n1 unchanged and passing) | a1_5 |
+| A1.6 | **Pass.** scene 2 `duration_s` and scene 3 `voiceover` refused at import (`invalid`, "outside the narrow scope") and accept (409); the requested pair accepted; no other content field changed | a1_6, a1_6_7 |
+| A1.7 | **Pass.** Conversation and manual bridge: per-item 409 preview, ambiguity refused, cross-item ops refused, nothing sent to a model | a1_7, a1_6_7 |
+| A1.8 | **Pass.** Expected-failure tests are ordinary tests; reproduction tests replaced by corrected-scope assertions. Pre-fix evidence kept: A1 table, `evidence/w1f_d/test_run_session19.txt`, `a1_readings.json` key `before_fix_2ae80ad` (captured from the unchanged code before the fix) beside `after_fix_w1f_e` | files |
+| A1.9 | **Pass.** 165/165 in one full run. Earlier tests unchanged; suite-regenerated evidence files restored from git | `evidence/w1f_e/test_run.txt` |
+| E1 | **Pass.** The documented Gemini config validates and differs from the control only in candidate keys; any other difference is refused | `test_w1f_e` E1 |
+| E2 | **Pass.** Refuses before sending when used + 7,509 > 60K; stops on a live reply without usage; counts `total_tokens` first; failed replies count the projection | E2E3E4Rules |
+| E3 | **Pass.** ≤ 2 runs per candidate, second needs a reason, totals ≤ 104 requests / 240K tokens (edge allowed, one over refused) | test_run_limits |
+| E4 | **Pass.** Stops at 429 (existing), 402, billing/payment/credit/quota text; 402 and list bodies named by the adapter (stub, not AI) | E4Adapter, test_payment_stop |
+| E5 | **Pass.** Labels random; runtime, usage, latency, hashes, provider errors and the SF probe removed; self-identification redacted (counted in the key); key git-ignored, SHA-256 committed | E5Blind |
+| E6 | **Pass.** Refuses config or temp dir inside the real data dir; real `runtime.json` presence recorded; snapshot change fails the run | E6Isolation; dry-run ledger |
+| E7 | **Done.** `docs/RUNTIME_CONTRACT.md` §11.5 | — |
+| E8 | **Pass.** Fixture dry run (NOT AI): two pseudo-candidates, 22 requests each, blind export A/B. Against the real `~/Movies/CW-WORKSPACE`: no `runtime.json` there, top-level snapshot unchanged | `evidence/compare/w1f_e_fixture_dry_run/blind/` (raw git-ignored) |
+
+**Limitations:** blinding removes metadata and self-identification, not style. The real-dir snapshot is top level only.
+Gemini's free limits and OpenAI-endpoint usage fields are unverified until the founder reads them and the first request
+returns. The keyword scope reader still covers only phrasings like those tested; ambiguity now refuses rather than widens.
