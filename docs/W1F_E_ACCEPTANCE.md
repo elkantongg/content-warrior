@@ -124,3 +124,31 @@ scenarios (changes the evaluation).
 
 Not claimed: that the dashboard quota equals Google's enforcement ("not guaranteed"); that a conversation spanning a reset is
 identical to one without a gap for the model (it sees the same history; time passes).
+
+## Part 3 results (session 21, 2026-12-07; criteria above unchanged)
+Criteria committed before code: `838fd3e`. No live call, account, credential or config change was made.
+
+**Built (`tests/eval_compare.py`, harness only; no app code changed in Part 3):** `RunState` (atomic checkpoint, fsync'd
+journal, pending marker, per-Pacific-day request counts with declared external usage), journaling `CompareEval.call/rows`,
+allowance and 429 pauses in `say`, a `resume` command with the R3 refusals, the probe run through the same journal (its
+unknown-model server starts only when the probe goes live), the harness date frozen at the run start (R10), status-aware
+ledger and blind export. The earlier run path (a throw-away temp dir via `eval_w1f_c.run`) is replaced for comparison runs
+by this runner; `eval_w1f_c.py`/`eval_w1f_d.py` are unchanged in Part 3. The fixture runner now sets `CW_TEST_FIXTURE_LOG`
+in its own state dir so tests can count model calls (not AI).
+
+| # | Result | Evidence |
+|---|--------|----------|
+| R1 | **Pass.** State in `raw/<run>/state/` (git-ignored); the E6 preflight is applied to it; real-dir snapshot unchanged in the dry run | dry-run ledger (local) |
+| R2 | **Pass.** Pauses before sending (no attempt counted); counts written before sending; external usage reduces the allowance (rpd 10, external 5 → 3 requests) | `test_w1f_e` test_allowance_pauses_before_sending; `test_w1f_e_resume` r2 |
+| R3 | **Pass.** Resume refused on the same Pacific day, without `--quota-verified`, with a changed HEAD, with a pending interaction; a new run refused while one is paused | r3 |
+| R4 | **Pass.** rpd 10/reserve 2 (3 sessions) and rpd 4/reserve 1 (8 sessions) give exactly the uninterrupted run's scenario sequence, statuses, user texts, replies, check ids/names/results, 23 requests and 22 model calls; no Pacific day above its allowance; 23 counted attempts in total | r4 |
+| R5 | **Pass.** A tampered journal entry stops the resume as `broken` with no model call and no new quota use | r5 |
+| R6 | **Pass.** Caps and the run rules carry across sessions (requests and tokens recomputed on replay; ledger updated per session) | r4, r3; E3 tests unchanged |
+| R7 | **Pass.** A 429 pauses; the failed step stays in the transcript; one attempt counted, no retry | test_429_pauses_and_is_not_retried |
+| R8 | **Pass.** Blind export refused while a run is paused; after resume to completion it exports with a sealed key | r8 |
+| R9 | **Pass.** 172/172 in one full run; suite-regenerated evidence restored from git | `evidence/w1f_e/test_run_part3.txt` |
+| R10 | **Done.** `harness_today` recorded in each summary | summary.json |
+
+**Limitations:** the dashboard is the only quota reading, and Google says limits are "not guaranteed", so a 429 is still
+possible (it pauses, and that step is lost as a failure, honestly recorded). A conversation can span a reset (same history,
+time passes). The probe in fixture mode goes to a server without a runtime (nothing sent); live, it goes to the unknown model.

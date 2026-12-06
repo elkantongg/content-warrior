@@ -1,8 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 20: W1f-E A1 correction and comparison preparation; stop at the Gemini setup and live-run gate)._
+_Last updated 2026-12-07 (session 21: W1f-E quota-aware resumable comparison; stop for independent review and live-run authorisation)._
 
-## Current milestone: W1f-E A1 correction and comparative runtime preparation (STOP at founder setup and approval gate)
+## Current milestone: W1f-E Part 3 quota-aware comparison (STOP for independent review and live-run authorisation)
+**Baseline** `7129149`; criteria `838fd3e`; results `docs/W1F_E_ACCEPTANCE.md` Part 3. Founder setup done; Gemini 3.8 Flash
+free quota 5 RPM / 250K TPM / 20 RPD (dashboard), below the ≤ 26-request run. RPD resets at midnight Pacific (official).
+- **Built:** journaled checkpoint/resume in `tests/eval_compare.py`: persistent fictional eval state, per-Pacific-day
+  counts written before sending, pause before RPD − 2 − external usage, guarded `resume`, divergence and in-flight refusals.
+- **Tests:** 172/172. Fixture runs paused 3 and 8 times equal the uninterrupted run exactly.
+- **No live call made.** Procedure: `docs/RUNTIME_CONTRACT.md` §11.6 (challenger spans two Pacific days).
+- **Next task:** independent review; founder authorises the control run and challenger day 1, then the resume after
+  verifying quota. Do not begin W2.
+
+## Previous milestone: W1f-E A1 correction and comparative runtime preparation (founder setup completed in session 21)
 **Baseline** `2ae80ad`; criteria `0f259bc`; results `docs/W1F_E_ACCEPTANCE.md`. Founder: Singapore; Groq control; Gemini
 3.8 Flash unpaid challenger; OpenRouter deferred; A1 approved; $0.
 - **A1 fixed:** per-clause field attribution; ambiguity refuses (409) instead of widening; both paths tested.

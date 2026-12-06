@@ -79,9 +79,33 @@ class E2E3E4Rules(unittest.TestCase):
 
     def evaluator(self, cfg=None, fixture=False):
         e = object.__new__(cmp.CompareEval)
-        e.requests, e.max_requests, e.tokens_used, e.token_cap = 0, 26, 0, 60000
-        e.cfg, e.fixture = cfg or self.CFG, fixture
+        e.requests, e.max_requests, e.tokens_used, e.token_cap, e.pause = 0, 26, 0, 60000, 0
+        e.cfg, e.fixture, e.transcript = cfg or self.CFG, fixture, []
+        e.st = mock.Mock(replaying=False, **{"allowance_left.return_value": 10})
         return e
+
+    def test_429_pauses_and_is_not_retried(self):  # R7
+        e = self.evaluator()
+        rec = {"scenario": "S1", "status": "failed", "error": "rate limited by the provider (429, free-tier quota)", "usage": None}
+
+        def limited(*a, **k):
+            e.transcript.append(rec)
+            raise c3.RateLimited(rec["error"])
+        with mock.patch.object(d4.Eval, "say", side_effect=limited) as sent, self.assertRaises(cmp.Paused):
+            e.say("S1", "b", "c", "Hello.")
+        self.assertEqual(sent.call_count, 1)
+        self.assertEqual(e.transcript, [rec])
+        e.st.count_attempt.assert_called_once()
+
+    def test_allowance_pauses_before_sending(self):  # R2
+        e = self.evaluator()
+        e.st.allowance_left.return_value = 0
+        e.st.today_used.return_value = ("2026-12-07", 18)
+        e.st.ck = {"rpd": 20, "reserve": 2}
+        with mock.patch.object(d4.Eval, "say") as sent, self.assertRaises(cmp.Paused):
+            e.say("V2", "b", "c", "Hello.")
+        sent.assert_not_called()
+        e.st.count_attempt.assert_not_called()
 
     def test_compare_eval_stops_before_sending(self):
         e = self.evaluator()

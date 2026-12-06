@@ -410,8 +410,31 @@ Groq `openai/gpt-oss-120b`, reasoning low: control, config unchanged. **Gemini `
 7. Quit the Content Warrior app during the runs (the runner fails if `~/Movies/CW-WORKSPACE` changes).
 8. In chat: confirm steps 1–7, give the free limits, and authorise the live runs (control and challenger).
 
-**Runs after authorisation (builder):** `python3 tests/eval_compare.py run --candidate control --runtime-json
-~/.config/content-warrior/groq-eval.json --control-json ~/.config/content-warrior/groq-eval.json`, the same with
-`--candidate challenger --runtime-json ~/.config/content-warrior/gemini-eval.json`, then `python3 tests/eval_compare.py blind`.
+**Runs after authorisation (builder):** superseded by the quota-aware procedure in §11.6.
 The blind folder `evidence/compare/w1f_e/blind/` and the key's SHA-256 are committed; raw runs and the key stay local
 (git-ignored) until the independent scores are recorded, then they are committed and the hash is checked.
+
+### 11.6 Quota-aware runs (session 21). Live runs still wait for founder authorisation
+**Founder setup reported:** dedicated AI Studio project, Free tier, no billing, key `cw-gemini-key`, `gemini-eval.json`
+validated, Groq config unchanged. Dashboard quotas (founder-read): Gemini 3.8 Flash 5 RPM, 250K TPM, **20 RPD**; the other
+listed models are possible future candidates only (`docs/W1F_E_ACCEPTANCE.md` Part 3). A run needs up to 26 requests
+(fixture: 22 + the probe), so the challenger run spans two Pacific days.
+
+**Policy (official):** RPD resets at midnight Pacific time, per project, "not guaranteed"; failed requests are counted by us
+because Google does not say. **Mechanism:** journaled resume (`tests/eval_compare.py`, W1f-E Part 3): the eval data dir
+and the journal persist in `evidence/compare/w1f_e/raw/<run>/state/` (git-ignored, fictional only); a session pauses before
+the request that would exceed RPD − 2 (reserve) − declared external usage, and `resume` continues exactly where it stopped.
+At 25 s pauses the run stays under 5 RPM; one request is ≤ 7.5K tokens, far under 250K TPM.
+
+**Procedure after authorisation:**
+1. Control (Groq, 1K RPD per §10; one session): `python3 tests/eval_compare.py run --candidate control --rpd 1000
+   --runtime-json ~/.config/content-warrior/groq-eval.json --control-json ~/.config/content-warrior/groq-eval.json`
+2. Challenger day 1: `python3 tests/eval_compare.py run --candidate challenger --rpd 20 --external-usage <requests already
+   used today on the project, e.g. a key test> --runtime-json ~/.config/content-warrior/gemini-eval.json --control-json
+   ~/.config/content-warrior/groq-eval.json`. It pauses at 18 counted requests (or fewer with external usage).
+3. After midnight Pacific (16:00 Singapore time), the founder checks https://aistudio.google.com/rate-limit shows quota
+   available and authorises the resume: `python3 tests/eval_compare.py resume --candidate challenger --quota-verified
+   --runtime-json ~/.config/content-warrior/gemini-eval.json --control-json ~/.config/content-warrior/groq-eval.json`.
+   Resume refuses if the reset has not passed, the config file or code changed, or an interaction was in flight.
+4. `python3 tests/eval_compare.py blind` (complete runs only), commit the blind folder, independent scoring.
+The Content Warrior app stays closed during every session. Any 429 pauses the run; the failed step stays failed.
