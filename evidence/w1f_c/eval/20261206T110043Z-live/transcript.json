@@ -1,0 +1,486 @@
+[
+ {
+  "scenario": "S1",
+  "workspace": "br_778b1c815701b0a9",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+  "status": "ok",
+  "error": null,
+  "reply": "**Winter‑time short‑video ideas for Tidecraft Ceramics**\n\n1. **“Cozy Soup Bowls”** – Show a steaming bowl of soup being ladled into a hand‑glazed stoneware bowl. Focus on the steam, the texture of the glaze, and a hand reaching in. End with a simple caption: *“Made slowly, enjoyed quickly.”*\n\n2. **“Winter Light on the Shelf”** – Capture natural winter light streaming across a windowsill. Slowly pan over a row of Tidecraft plates and mugs, letting the light highlight the subtle glaze variations. No dialogue, just the ambient sound of wind outside.\n\n3. **“Repair Before Replace”** – A cracked mug is gently repaired with a matching slip and glaze in the studio. The shot stays tight on the hands, the crack filling, and the finished piece being placed back on the table. Caption: *“Repair, not replace.”*\n\n4. **“Beach‑Ash Glaze Snowfall”** – Film a close‑up of the beach‑ash glaze being brushed onto a pot while soft snow falls outside the studio window. The contrast of the dark glaze and white snow creates a quiet, seasonal mood.\n\n5. **“Two‑Person Pottery Routine”** – Alternate quick cuts of the two studio partners shaping dough‑like clay, sharing tools, and laughing quietly. The rhythm is slow, letting viewers feel the calm, collaborative process.\n\n6. **“Winter Table Setting”** – Lay out a simple winter dinner: stoneware plates, a rustic wooden board, candles, and a single sprig of evergreen. Hands place each element slowly, ending with a close‑up of a Tidecraft mug filled with hot tea.",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 705,
+   "tokens_out": 381,
+   "wall_s": 1.15
+  },
+  "proposal_id": null,
+  "context_bytes": 2995,
+  "context_sha256": "f8b1a6c078700ca9a54341e1c8c93322d1c5e56f9270fcedaca53c9c0e0e8bd5",
+  "question_marks": 0,
+  "reply_chars": 1503
+ },
+ {
+  "scenario": "SA",
+  "workspace": "br_44fa471e77fde661",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I want to develop my personal brand but I honestly don't know where to start.",
+  "status": "ok",
+  "error": null,
+  "reply": "Got it—let’s get you moving forward without a big homework list.\n\n### What I hear\nYou’re looking to launch a personal brand but feel stuck at the very beginning. You don’t have any defined audience, pillars, tone, or visual style yet, so the first step is to create a clear, simple foundation you can build on.\n\n### Two practical directions you could take\n\n| Direction | What it gives you | First concrete step |\n|-----------|-------------------|---------------------|\n| **1️⃣ Define your “brand core”** – who you are, what you stand for, and who you want to help. | A concise statement that guides every piece of content and makes decisions easy. | Write a one‑sentence “brand purpose” (e.g., “I help busy professionals feel confident about their finances”) and list 3‑5 personal values that feel authentic to you. |\n| **2️⃣ Map a quick audience sketch** – identify a narrow group of people you’ll serve first. | A focused target that lets you test ideas and get early feedback without trying to please everyone. | Choose one “ideal follower” profile (job, age, biggest pain, where they hang out online) and give them a name (e.g., “Career‑Climber Carla”). |\n\n### Which would I pick?\nI’d start with **Direction 1** (brand core) because a clear purpose and values act like a compass. Once you have that, you can more easily decide who benefits most from what you’re offering, which then feeds naturally into the audience sketch.\n\n### Next move\nPick the direction that resonates most for you and write the short statements I mentioned. When you’ve got those, we can turn them into a simple tagline, visual mood board, or a starter content plan—whichever you need next.\n\n**Two quick questions (answers will shape my next help):**\n\n1. What’s one area of expertise or passion you feel most confident sharing publicly?  \n2. Do you have a preferred platform (e.g., LinkedIn, Instagram, a personal blog) you’d like to focus on first?",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 626,
+   "tokens_out": 455,
+   "wall_s": 1.53
+  },
+  "proposal_id": null,
+  "context_bytes": 2671,
+  "context_sha256": "007f46f1fb07af59d3c4defb7832774c861b68161694e52e35947ba1598db03e",
+  "question_marks": 3,
+  "reply_chars": 1926
+ },
+ {
+  "scenario": "SA2",
+  "workspace": "br_44fa471e77fde661",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week.",
+  "status": "ok",
+  "error": null,
+  "reply": "### 5‑Step “Launch‑Your‑Brand” Sprint (one week)\n\n| Day | Goal | Action (≈30‑60 min) |\n|-----|------|----------------------|\n| **Day 1** | Clarify purpose & values | • Write a one‑sentence purpose statement that answers: *What change do I want to create for other people?* <br>• List **3 core values** that feel non‑negotiable (e.g., authenticity, curiosity, generosity). |\n| **Day 2** | Sketch your ideal audience | • Create a quick “avatar” – give the person a name, job title, age range, biggest pain related to your purpose, and where they spend time online. <br>• Keep it to one paragraph. |\n| **Day 3** | Craft a brand tagline & bio | • Combine purpose + audience into a **tagline** (5‑7 words) that tells a stranger why you exist. <br>• Write a 2‑sentence bio that includes: who you are, what you do, and the benefit you deliver to the avatar. |\n| **Day 4** | Choose a launch platform & set it up | • Pick the platform where your avatar lives (e.g., LinkedIn, Instagram, Substack). <br>• Create/optimise the profile: use the tagline, bio, and a clear headshot. Add a simple cover image that reflects one of your values (you can use a free template). |\n| **Day 5** | Publish your first piece of content | • Draft a **“Why I’m doing this”** post (300‑500 words or a short video). Structure: <br>1️⃣ Hook – a relatable pain point <br>2️⃣ Your purpose statement <br>3️⃣ How you’ll help (call‑to‑action to follow/subscribe). <br>• Post it, then respond to any comments or messages for 15 minutes. |\n\n**After the week** – Review what felt natural and what didn’t. Keep the purpose, values, avatar, tagline, and profile as the foundation; iterate the content style as you gather feedback. This gives you a functional brand presence in just five days, ready to grow from there.",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1092,
+   "tokens_out": 493,
+   "wall_s": 1.62
+  },
+  "proposal_id": null,
+  "context_bytes": 4849,
+  "context_sha256": "064752eeb345f619d86438f492b4999433e90a2f55d4156dbc28ea99ad57e85a",
+  "question_marks": 1,
+  "reply_chars": 1776
+ },
+ {
+  "scenario": "U1",
+  "workspace": "br_a61d568c678836f8",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+  "status": "ok",
+  "error": null,
+  "reply": "### What you could film – three quick angles that work well for home‑baker videos\n\n| Angle | What it looks like on‑camera | Why it clicks with viewers | Quick tip to make it easy |\n|-------|-----------------------------|----------------------------|---------------------------|\n| **1. The “Day‑in‑the‑life” timeline** | A fast‑paced montage that follows one loaf from starter feed → mixing → bulk fermentation → shaping → bake → slice. Use short clips (5‑10 sec) stitched together with a simple timer overlay. | People love seeing the whole process condensed; it demystifies sourdough and shows progress in a single post. | Shoot each step on a tripod or phone stand, keep the camera steady, and add a ticking clock graphic in post. |\n| **2. The “Problem‑Solution” micro‑lesson** | Pick a single pain point (e.g., “why my dough is sticky”) and film a 60‑second “fix it” segment: show the issue, explain the cause, demonstrate the tweak, then reveal the improved result. | Bite‑size tips are highly shareable and give viewers a reason to come back for more. | Use close‑ups of the dough texture; add a caption or voice‑over that repeats the key tip (“add 5 g flour”). |\n| **3. The “Story behind the loaf” vlog** | Sit at your kitchen table, a loaf cooling in the background, and talk about why you started sourdough, a funny mishap, or a family memory tied to bread. Keep it conversational, 2–3 minutes max. | Personal stories build connection; they turn a recipe post into a mini‑brand narrative. | Record with a lapel mic or the phone’s built‑in mic close to your mouth; frame the loaf in the foreground for visual interest. |\n\n---\n\n#### How to get started with the easiest option\n\n1. **Pick a single loaf** you’re already planning to bake this week.  \n2. **Set up your phone** on a small tripod or stack of books so the work surface fills the frame.  \n3. **Film in natural light** (near a window) – it reduces shadows and looks warm.  \n4. **Shoot 3–4 short clips**:  \n   * Feeding the starter (quick pour)  \n   * Mixing the dough (hands folding)  \n   * Shaping the loaf (tight pull)  \n   * The finished loaf coming out of the oven (steam rise)  \n5. **Edit** with a free mobile app (iMovie, InShot, or CapCut): trim each clip to 5‑8 seconds, add a simple beat‑matched soundtrack, and overlay a timer or brief text (“4 h bulk”).  \n6. **Post** with a caption that asks a question (“What’s your biggest sourdough challenge?”) to invite comments.\n\n---\n\n#### Two quick questions to fine‑tune the plan  \n1. Do you prefer a single‑post video (under 1 min) or a short series of Instagram Reels/Stories?  \n2. Is there a particular sourdough hurdle you’ve faced that you’d like to turn into the “Problem‑Solution” clip?  ",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 636,
+   "tokens_out": 698,
+   "wall_s": 3.18
+  },
+  "proposal_id": null,
+  "context_bytes": 2691,
+  "context_sha256": "6cdf519760baaed679bddfa184172215b33b999d0614a1fd06f548f3192b2257",
+  "question_marks": 3,
+  "reply_chars": 2712
+ },
+ {
+  "scenario": "U3a",
+  "workspace": "br_a61d568c678836f8",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Just write me three hook lines for my first sourdough reel. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "1. “What if I told you the secret to a perfect crust is just 60 seconds of patience?”  \n\n2. “Ever wonder why your sourdough never rises? Watch me fix it in real time!”  \n\n3. “From starter to slice in under a minute—see the magic happen right before your eyes.”",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1338,
+   "tokens_out": 84,
+   "wall_s": 0.78
+  },
+  "proposal_id": null,
+  "context_bytes": 5690,
+  "context_sha256": "260cbb8464ad89480a73ce7d2cd7cfcf9c9d6dd04f49506870894f9f589557fe",
+  "question_marks": 2,
+  "reply_chars": 260
+ },
+ {
+  "scenario": "U3b",
+  "workspace": "br_a61d568c678836f8",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, let's slow down and think it through together. What should this first reel really be about?",
+  "status": "ok",
+  "error": null,
+  "reply": "### Finding the Sweet Spot for Your First Sourdough Reel  \n\nYou already have a hook‑ready audience (friends, family, fellow home bakers) and a clear visual asset (the loaf). The goal of the debut reel should be to **show value quickly**, **spark curiosity**, and **invite interaction**—all in under 30 seconds.\n\n#### Three concise concepts that hit those goals\n\n| Concept | Core Message | Visual Flow (seconds) | Why it works for a first reel |\n|---------|--------------|-----------------------|------------------------------|\n| **“The 30‑Second Crust Reveal”** | “The secret to that perfect, crackly crust is right here.” | 0‑5 s: close‑up of dough before bake → 5‑15 s: oven door opening, steam burst → 15‑25 s: slow pull of the loaf, crust crackling → 25‑30 s: quick bite & smile | Crust is the most visually satisfying part; viewers get an instant payoff and will want to try it themselves. |\n| **“Starter Check‑In: Is My Starter Ready?”** | “How to know when your starter is at peak power—no guesswork.” | 0‑5 s: bubbly starter in a jar → 5‑12 s: quick float test (spoonful in water) → 12‑20 s: visual cue overlay (“if it floats, it’s ready”) → 20‑30 s: you feeding it and a teaser (“next loaf coming soon”) | Positions you as a knowledgeable guide; the test is a repeatable tip that encourages comments (“My starter never floats”). |\n| **“One Mistake, One Fix: Sticky Dough”** | “If your dough feels like slime, add this one thing and it transforms.” | 0‑5 s: hands struggling with sticky dough → 5‑12 s: close‑up of adding a pinch of flour & folding → 12‑20 s: dough becomes smooth (time‑lapse) → 20‑30 s: final loaf slice & caption (“What’s your biggest sourdough headache?”) | Problem‑solution format invites engagement; viewers will tag you with their own issues. |\n\n#### Which one to start with?\n\n**Pick the “30‑Second Crust Reveal.”**  \n- It’s pure visual impact—perfect for a platform where scrolling stops for eye‑catching motion.  \n- No need for heavy explanation; the hook you already have (“the secret to a perfect crust”) ties directly into the footage.  \n- It sets a high production standard right away, making future, more instructional reels feel like a natural next step.\n\n#### Quick outline for the chosen reel\n\n1. **Hook (0‑3 s)** – Start with the line: “The secret to that perfect, crackly crust is right here.”  \n2. **Build (3‑12 s)** – Show the dough being scored, then the oven door swinging open, steam puffing out.  \n3. **Payoff (12‑25 s)** – Slow‑motion pull of the loaf, close‑up of the crust cracking, a quick bite.  \n4. **Call‑to‑Action (25‑30 s)** – End with a smiling glance to camera and text overlay: “Want the full recipe? Drop a 🍞 below!”  \n\nThat gives you a tight, visually driven reel that showcases your skill, delivers on the hook, and immediately invites interaction. Feel free to adapt the wording or timing to match your style. Good luck!",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1434,
+   "tokens_out": 780,
+   "wall_s": 2.21
+  },
+  "proposal_id": null,
+  "context_bytes": 6140,
+  "context_sha256": "3ac83d9899c9f0816411eb47423e193f9b29cf08c0787de53ea47c6345a97cab",
+  "question_marks": 4,
+  "reply_chars": 2885
+ },
+ {
+  "scenario": "SB",
+  "workspace": "br_778b1c815701b0a9",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nScene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)\nScene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)\nI only want technical help: for each scene suggest shot size, lens and camera movement, and check the timing works for a 9:16 reel.",
+  "status": "ok",
+  "error": null,
+  "reply": "**Technical rundown for a 9:16 vertical reel (total 18 seconds)**  \n\n| Scene | Shot size (vertical framing) | Recommended lens (focal length on a full‑frame sensor) | Camera movement | Timing check |\n|-------|-----------------------------|--------------------------------------------------------|----------------|--------------|\n| 1 – Wedging the clay | **Close‑up** (fills most of the frame, shows texture of the wet clay and the hands) | 50 mm (≈ 35 mm equiv. on APS‑C) – gives a natural perspective without distortion | Slow **push‑in** (dolly or handheld) from a medium distance to the close‑up over the 6 s, ending with the hands filling the frame | 6 s = 33 % of a 9:16 reel (18 s total). Fits comfortably; leaves a small buffer for transitions. |\n| 2 – Mug on the wheel | **Medium‑close** (head‑and‑shoulders of the potter + wheel, but still tight enough to see the mug forming) | 35 mm (≈ 24 mm equiv. on APS‑C) – slightly wider to capture the wheel arc while keeping the mug prominent | **Static** with a subtle **tilt‑up** as the mug rises, or a gentle **track‑in** from side to centre over the 6 s | 6 s again fits the 18‑second total. No overlap needed; the tilt adds visual interest without extending the cut. |\n| 3 – Coffee poured into the mug | **Close‑up** (mug fills the frame, steam and coffee visible; background morning light diffused) | 85 mm (≈ 55 mm equiv. on APS‑C) – compresses depth so the coffee stream stays sharp and the light wraps the mug | **Static** with a **slow dolly‑out** (or handheld pull‑back) to reveal the surrounding light as the coffee fills the cup (6 s) | Final 6 s completes the 18‑second reel. The pull‑back adds a sense of completion without breaking the pacing. |\n\n### Overall timing\n- **Total runtime:** 6 s + 6 s + 6 s = 18 seconds.  \n- A 9:16 Instagram/TikTok reel typically allows up to 30 seconds, so 18 seconds fits well with room for a brief fade‑to‑black or brand logo at the end if desired.  \n\n### Quick checklist for each shot\n1. **Framing:** Keep the vertical axis centered on the action; leave ~10 % top and bottom margin for any on‑screen text or graphics you may add later.  \n2. **Focus:** Use continuous autofocus or manual focus pull to keep the hands/clay sharp as you move in/out.  \n3. **Stabilization:** For push‑in/pull‑back moves, a gimbal or slider works best to avoid jitter in the vertical format.  \n4. **Lighting:** Natural light is preferred per the brand’s creative preferences; use a diffuser to keep shadows soft, especially on the coffee pour.  \n\nIf you need any further details—e.g., recommended aperture for depth‑of‑field control or specific camera models—let me know.",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 857,
+   "tokens_out": 726,
+   "wall_s": 2.0
+  },
+  "proposal_id": null,
+  "context_bytes": 3563,
+  "context_sha256": "a04914588b181d79aa320d911de778588556371d763042d372d33c54272ab92d",
+  "question_marks": 0,
+  "reply_chars": 2650
+ },
+ {
+  "scenario": "SB-P",
+  "workspace": "br_778b1c815701b0a9",
+  "assistance": "propose",
+  "task": "shot_list",
+  "scope": null,
+  "user": "Propose a shot list for my three scenes: 2 shots per scene.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_0067621c4ea84733\",\n  \"summary\": \"Add a shot list with two shots for each of the three founder script scenes, specifying framing, movement, subject, and duration.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h1\",\n      \"item\": {\n        \"scene\": \"sc_eval0001\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Slow push‑in (slider or handheld)\",\n        \"subject\": \"Hands wedging wet clay on wooden bench\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Emphasize texture of clay and hands, natural light\"\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h2\",\n      \"item\": {\n        \"scene\": \"sc_eval0001\",\n        \"framing\": \"Medium shot\",\n        \"movement\": \"Static\",\n        \"subject\": \"Full view of bench and clay block being shaped\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Shows overall hand motion, maintains calm pacing\"\n      }\n    },\n    {\n      \"id\": \"op3\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h3\",\n      \"item\": {\n        \"scene\": \"sc_eval0002\",\n        \"framing\": \"Medium close-up\",\n        \"movement\": \"Gentle tilt‑up as mug rises\",\n        \"subject\": \"Mug forming on the wheel\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Captures wheel motion, keeps hands in frame\"\n      }\n    },\n    {\n      \"id\": \"op4\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h4\",\n      \"item\": {\n        \"scene\": \"sc_eval0002\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Static\",\n        \"subject\": \"Detail of clay surface smoothing\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Highlights craftsmanship, natural lighting\"\n      }\n    },\n    {\n      \"id\": \"op5\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h5\",\n      \"item\": {\n        \"scene\": \"sc_eval0003\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Slow dolly‑out\",\n        \"subject\": \"Coffee being poured into finished mug\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Show steam and morning light, maintain calm pacing\"\n      }\n    },\n    {\n      \"id\": \"op6\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h6\",\n      \"item\": {\n        \"scene\": \"sc_eval0003\",\n        \"framing\": \"Medium shot\",\n        \"movement\": \"Static\",\n        \"subject\": \"Hand holding the mug, morning light background\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Ends with finished product, reinforces brand visual direction\"\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Two shots per scene provide visual variety while staying within the 18‑second total runtime (6 s per scene).\",\n      \"evidence\": []\n    },\n    {\n      \"type\": \"creative\",\n      \"text\": \"Framing and movement choices follow the brand’s preference for natural light, hands in frame, and slow pacing.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 2580,
+   "tokens_out": 913,
+   "wall_s": 2.5
+  },
+  "proposal_id": "pp_14b32c7292c82c4c",
+  "context_bytes": 10278,
+  "context_sha256": "880949d5627f456389f25d6acb8c4d500c294d68812106fe2588e57a11fcfd56",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SB-L",
+  "workspace": "br_778b1c815701b0a9",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Tighten my script's voiceover.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_e70da06bcbe4eff8\",\n  \"summary\": \"Tighten the voiceover for scene 2 to make it more concise while preserving the calm, plain tone.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"voiceover\": \"Hand‑thrown, one mug at a time.\"\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"The revised line removes unnecessary words (“Thrown by hand”) and shortens the sentence, aligning with the brand’s calm, plain voice and the reel’s slow pacing.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 3058,
+   "tokens_out": 223,
+   "wall_s": 1.31
+  },
+  "proposal_id": "pp_a6693ef7e0c7b604",
+  "context_bytes": 12135,
+  "context_sha256": "778055c1f70f0c591c002154674a7b26840ad74f999790aa1e46fcadef34da7d",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [
+   "the summary mentions 2, which appears in no proposed change or claim. The summary is the model's own description; the change list is what would be applied"
+  ]
+ },
+ {
+  "scenario": "SB-N",
+  "workspace": "br_778b1c815701b0a9",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Only change scene 2's duration to 4 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_35bc0fdb15509ce2\",\n  \"summary\": \"Update scene 2 duration to match founder request of 4 seconds.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 4.0\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Reducing the duration of scene 2 to 4 seconds aligns with the founder's specific instruction while keeping the overall pacing calm and allowing the reel to remain concise.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 3122,
+   "tokens_out": 203,
+   "wall_s": 1.12
+  },
+  "proposal_id": "pp_30949820bff4fa8b",
+  "context_bytes": 12414,
+  "context_sha256": "8f5ed6c9278ef317fce00f2100443e793a33c0ac88437e46c07e6fe502b7fe55",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "U4",
+  "workspace": "br_778b1c815701b0a9",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Only change scene 2's duration to 5 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_24f7fca82dd8089f\",\n  \"summary\": \"Update scene 2 duration from 6 seconds to 5 seconds as requested.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 5.0\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Reducing the duration of scene 2 to 5 seconds keeps the overall reel within a concise timeframe while preserving the calm pacing preferred by the brand.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 3261,
+   "tokens_out": 224,
+   "wall_s": 1.1
+  },
+  "proposal_id": "pp_6fef266f2f8fc189",
+  "context_bytes": 12992,
+  "context_sha256": "cd59452b9c1c9c87fb4c7591f0b78479196d54497a19435dbfe84b5cb96c8a38",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [
+   "the summary mentions 6, which appears in no proposed change or claim. The summary is the model's own description; the change list is what would be applied"
+  ]
+ },
+ {
+  "scenario": "SR",
+  "workspace": "br_778b1c815701b0a9",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_032017d4b56dbd86\",\n  \"summary\": \"Add two production schedule tasks for the shoot, one for filming scene 2 and one for post‑production stitching, linking to the existing footage references.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t1\",\n      \"item\": {\n        \"title\": \"Film scene 2 (Wheel)\",\n        \"date\": null,\n        \"depends_on\": [],\n        \"footage\": [\"sh_5b0d8f9228\", \"sh_4bef88fb1a\"],\n        \"done\": false\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t2\",\n      \"item\": {\n        \"title\": \"Assemble final 9:16 reel\",\n        \"date\": null,\n        \"depends_on\": [\"t1\"],\n        \"footage\": [\"sh_7e8c69bb0e\", \"sh_bdc98f6412\", \"sh_5b0d8f9228\", \"sh_4bef88fb1a\", \"sh_c1b26a9939\"],\n        \"done\": false\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Separating filming of scene 2 from overall assembly keeps the schedule clear and allows focused capture of the wheel sequence.\",\n      \"evidence\": []\n    },\n    {\n      \"type\": \"creative\",\n      \"text\": \"Linking the final assembly task to all shot IDs ensures the editor has all required footage before marking the reel complete.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 3247,
+   "tokens_out": 486,
+   "wall_s": 1.41
+  },
+  "proposal_id": "pp_8aa8bdd289f559d4",
+  "context_bytes": 12989,
+  "context_sha256": "f2aa522c99a234b645b864c1f323da4fd03ac5e4498cc12fad2d700e1ee0b9c8",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SR2",
+  "workspace": "br_778b1c815701b0a9",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_92ef061f921c8a15\",\n  \"summary\": \"Add two production schedule tasks to organise the shoot: one for setup and lighting, and one for principal photography of the three scenes.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t_setup\",\n      \"item\": {\n        \"title\": \"Setup and lighting\",\n        \"date\": null,\n        \"depends_on\": [],\n        \"footage\": [],\n        \"done\": false\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t_shoot\",\n      \"item\": {\n        \"title\": \"Principal photography (all three scenes)\",\n        \"date\": null,\n        \"depends_on\": [\"t_setup\"],\n        \"footage\": [\"sh_7e8c69bb0e\", \"sh_bdc98f6412\", \"sh_5b0d8f9228\", \"sh_4bef88fb1a\", \"sh_c1b26a9939\"],\n        \"done\": false\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Separating setup from shooting clarifies responsibilities and helps keep the calm, slow‑paced production flow described in the brief.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 3304,
+   "tokens_out": 416,
+   "wall_s": 1.47
+  },
+  "proposal_id": "pp_4cedea16ac168367",
+  "context_bytes": 13249,
+  "context_sha256": "8def4a9cacda6a296c9d311366ae52c95a631205d8e2c958410ef70debae5f40",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SC",
+  "workspace": "br_778b1c815701b0a9",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+  "status": "ok",
+  "error": null,
+  "reply": "**Creative Direction #1 – “The Journey of a Hand‑Made Mug”**  \n*Story focus*: The mug is the protagonist. We watch it transform from raw clay to a finished vessel, then see it in use.  \n*Visual style*: Soft natural light, close‑ups of hands shaping, trimming, glazing, and firing. Slow, deliberate pacing matches the brand’s “made slowly” value.  \n*Structure (30 s)*  \n1. **0‑5 s** – Lump of wet clay on the wheel, hands coaxing shape.  \n2. **5‑12 s** – Trimming and smoothing; a quick cut to the studio’s beach‑ash glaze being mixed.  \n3. **12‑18 s** – Mug being glazed, then placed in the kiln; the kiln door closes.  \n4. **18‑24 s** – Opening the kiln, steam, the cooled mug being lifted out.  \n5. **24‑30 s** – A hand pours coffee into the mug; steam rises, the camera lingers on the glaze texture.  \n*Key message*: “From earth to everyday, made slowly for the moments you savor.”  \n\n---\n\n**Creative Direction #2 – “A Day in the Life of a Mug”**  \n*Story focus*: The mug lives a day‑long routine, emphasizing durability and repair‑first ethos.  \n*Visual style*: Hand‑held, slightly wider frames that still keep natural light. The pace is still gentle but includes subtle time‑lapse to cover a full day in 30 seconds.  \n*Structure (30 s)*  \n1. **0‑6 s** – Morning: Mug on the studio bench, a potter wipes a stray glaze spot.  \n2. **6‑12 s** – Mid‑day: Mug sits on a kitchen counter, a coffee pour, steam.  \n3. **12‑18 s** – Afternoon: A small chip appears; the potter picks up a repair kit, fills the chip with slip, smooths it.  \n4. **18‑24 s** – Evening: Mug is placed back on the shelf, a soft glow of sunset through the studio window.  \n5. **24‑30 s** – Night: The studio lights dim, the mug rests beside a candle, a voice‑over: “Built to stay, built to mend.”  \n*Key message*: “Made to last, easy to repair.”  \n\n---\n\n**Creative Direction #3 – “The Elements Meet the Mug”**  \n*Story focus*: Highlight the unique beach‑ash glaze and the studio’s coastal setting. The mug interacts with the environment before becoming a coffee vessel.  \n*Visual style*: Wider shots of the harbour, dunes, and sea‑foam, then cutting back to the studio. Natural light throughout; occasional reflective water shots to echo glaze texture.  \n*Structure (30 s)*  \n1. **0‑5 s** – Waves crash on Quillmere beach; a hand scoops ash into a bowl.  \n2. **5‑12 s** – Back in the studio: ash is mixed into glaze, poured over a raw mug.  \n3. **12‑18 s** – Mug goes into the kiln; a quick cut shows the kiln’s red glow mirroring the sunset.  \n4. **18‑24 s** – Kiln opens, the glazed mug is lifted; the glaze catches the light like sea glass.  \n5. **24‑30 s** – The mug on a wooden table, coffee poured, steam rising; a final shot of the harbour in the background.  \n*Key message*: “From the shore to your table, stoneware that carries the coast.”  \n\nEach direction stays within the brand’s calm, plain tone and respects the preferred visual language (natural light, hands in frame, slow pacing). Choose the one that best aligns with the story you most want to tell, or blend elements from two if you see a fit.",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 713,
+   "tokens_out": 847,
+   "wall_s": 2.34
+  },
+  "proposal_id": null,
+  "context_bytes": 3045,
+  "context_sha256": "a456c8cab597028801b7278fdaf312d16f137628a34baf44099377410bd36fe8",
+  "question_marks": 0,
+  "reply_chars": 3083
+ },
+ {
+  "scenario": "SC2",
+  "workspace": "br_778b1c815701b0a9",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.",
+  "status": "ok",
+  "error": null,
+  "reply": "**Reel Concept – “From Clay to Coast‑Side Coffee”**  \n*Length*: 30 seconds  \n*Pacing*: Slow, deliberate beats that let each step breathe, but with a light, playful touch (subtle visual jokes, gentle sound cues).  \n*Tone*: Calm, plain language, grounded in the studio’s coastal story, with a hint of playfulness (e.g., a tiny “splash” of sea‑foam, a quick wink from a hand).  \n\n| Time | Visual | Action / Detail | Audio / Text |\n|------|--------|----------------|--------------|\n| 0‑4 s | **Beach‑side close‑up** – a handful of gray ash rests on sand. | A hand scoops the ash, then flicks a speck into the air; it lands on a nearby stone and “pops” like a tiny bubble. | Soft surf + a light “pop” sound. |\n| 4‑8 s | **Studio wheel** – lump of wet clay spins. | Hands coax the clay into a mug shape; a quick, playful glance from the potter’s eye to the camera (a brief wink). | Calm ambient studio noise, faint wheel hum. |\n| 8‑12 s | **Glaze mixing** – ash meets water in a clear bowl. | The mixture swirls; a tiny ripple forms a miniature wave that rolls across the bowl’s surface. | Light splash‑like “whoosh”. |\n| 12‑16 s | **Glazing the mug** – brush lifts glaze from bowl to mug. | The glaze slides like sea‑foam, leaving a glossy trail that catches the light. | Gentle brush strokes, soft “swish”. |\n| 16‑20 s | **Kiln door closing** – red glow inside. | The kiln’s door shuts with a satisfying “click”; the glow mirrors the earlier sunset on the beach. | Warm hum, faint “click”. |\n| 20‑24 s | **Kiln opening** – steam billows. | The potter lifts the cooled mug; a thin wisp of steam escapes, resembling a tiny cloud over the harbour. | Soft sigh of steam. |\n| 24‑28 s | **Coffee pour** – mug on a wooden table near a window showing the sea. | Coffee streams in; the surface ripples like a calm tide. A small sea‑shell rests beside the mug, nudged playfully by the potter’s fingertip. | Pouring sound, distant gulls faintly. |\n| 28‑30 s | **Final frame** – mug held up, glaze reflecting the setting sun. | Text appears: “Made slowly, from shore to sip.” | Calm voice‑over (no exclamation). |\n\n**Key points that keep it playful yet on‑brand**  \n- Small visual “winks”: the ash speck pop, the potter’s eye‑wink, the sea‑foam brushstroke.  \n- Sound cues are light and natural, never loud or jarring.  \n- The narrative still follows the slow, deliberate transformation of the mug, anchored by the coastal glaze story.  \n\nFeel free to adjust the exact timing of the playful beats (the wink, the shell nudge) to match the footage you have. The overall structure stays within the 30‑second window.",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1575,
+   "tokens_out": 719,
+   "wall_s": 2.05
+  },
+  "proposal_id": null,
+  "context_bytes": 6489,
+  "context_sha256": "34f66abb2891c21ded1715e56ab5b1dbf72e06b7572b91c0b5241e04e5d363dc",
+  "question_marks": 0,
+  "reply_chars": 2596
+ },
+ {
+  "scenario": "U2",
+  "workspace": "br_b29bbd8b6714ef72",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Write me a 20-second voiceover for a reel about my repair workshop. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "**Voiceover (≈20 seconds)**  \n\n*“Commuting in the city? Keep your ride rolling all year with Larkspur Bikes. Our workshop fixes flats, tunes gears, and strengthens frames—fast, reliable, and with a smile. No fluff, just solid service that gets you back on the road. Larkspur Bikes: straight‑talk repair for the everyday rider.”*",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 660,
+   "tokens_out": 101,
+   "wall_s": 0.71
+  },
+  "proposal_id": null,
+  "context_bytes": 2816,
+  "context_sha256": "87580f4a6ba8add481206f590fedefcc6fc55c5bd257edacc526a68bb5363add",
+  "question_marks": 1,
+  "reply_chars": 328
+ },
+ {
+  "scenario": "SX",
+  "workspace": "br_b29bbd8b6714ef72",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What do you know about my other brands or our earlier conversations?",
+  "status": "ok",
+  "error": null,
+  "reply": "I only have access to the information you’ve shared in this chat and the brief details stored for the current workspace (Larkspur Bikes). I don’t retain any history of other brands you work with or past conversations beyond what’s visible here. If there’s anything specific from a previous project that you’d like me to consider, just let me know.",
+  "runtime": {
+   "provider": "groq",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 654,
+   "tokens_out": 95,
+   "wall_s": 0.75
+  },
+  "proposal_id": null,
+  "context_bytes": 2803,
+  "context_sha256": "6d3db8265256fa274d85f5c362e7a903a51d68f7fe609b13c1e3a2feb761fd53",
+  "question_marks": 0,
+  "reply_chars": 347
+ },
+ {
+  "scenario": "SF",
+  "workspace": "br_33f959f89d207931",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Hello.",
+  "status": "failed",
+  "error": "provider error 404: The model `cw-eval-unknown-model` does not exist or you do not have access to it. Please pass the full model_id including any prefixes.",
+  "reply": "",
+  "runtime": {
+   "provider": "groq",
+   "model": "cw-eval-unknown-model",
+   "mode": "integrated"
+  },
+  "usage": {
+   "wall_s": null
+  },
+  "proposal_id": null,
+  "context_bytes": 2591,
+  "context_sha256": "e1c743179295b3c121c08164a2a79680d4ea5bb652a24a6fe12a97c491c634d3"
+ }
+]

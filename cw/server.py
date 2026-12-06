@@ -166,6 +166,7 @@ ROUTES = [  # (method, pattern, handler name)
     ("POST", rf"/api/brands/{SEG}/conversations", "conversation_create"),
     ("GET", rf"/api/brands/{SEG}/conversations/{SEG}", "conversation_get"),
     ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/messages", "message_send"),
+    ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/scope-preview", "scope_preview"),
 ]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
 LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept"}
@@ -663,6 +664,14 @@ class Handler(BaseHTTPRequestHandler):
             return 201, self._convs().send(b, c, conv.message_body(body))
         except conv.CapReached as e:
             raise HttpError(429, str(e))
+
+    def h_scope_preview(self, bid, cid, body, sess):
+        b = self._ws(bid)
+        c = v.check_id(cid, "cv")
+        with self.app.store._conn() as db:  # workspace scope before the body is read (W1.5 W7)
+            if not db.execute("SELECT 1 FROM conversations WHERE id=? AND brand_id=?", (c, b)).fetchone():
+                raise NotFound("conversation")
+        return 200, self._convs().preview_scope(b, c, body)
 
     def h_board_image_get(self, bid, pid, iid, body, sess):
         b, p = self._scope(bid, pid)

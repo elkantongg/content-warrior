@@ -451,6 +451,19 @@ label.inline .label { margin: 0; }
 .conversation li.msg { border-left: 3px solid var(--rule-strong); padding: 6px 12px; margin: 0 0 10px; }
 .conversation li.msg-assistant { border-left-color: #7A4E9E; background: #FAF8FC; }
 .conversation li.msg p { margin: 2px 0; }
+/* W1f-C: rendered Markdown in AI replies */
+.md { white-space: normal; }
+.md p { margin: 6px 0; }
+.md .md-h { margin: 12px 0 4px; font-size: 14px; }
+.md ul, .md ol { margin: 4px 0 6px; padding-left: 22px; }
+.md li { margin: 2px 0; }
+.md code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: #F1EFF4; padding: 0 3px; border-radius: 3px; }
+.md pre.md-code { background: #F1EFF4; padding: 8px 10px; overflow-x: auto; white-space: pre; }
+.md pre.md-code code { background: none; padding: 0; }
+.md hr { border: 0; border-top: 1px solid var(--rule); margin: 10px 0; }
+.md blockquote { margin: 6px 0; padding-left: 10px; border-left: 2px solid var(--rule-strong); color: #555; }
+.md-table { border-collapse: collapse; font-size: 13px; margin: 6px 0; }
+.md-table th, .md-table td { border: 1px solid var(--rule); padding: 4px 6px; text-align: left; vertical-align: top; }
 .conversation textarea { width: 100%; }
 .conversation .ctx { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; font-size: 13px; align-items: center; }
 .conversation .conv-list button.current { font-weight: 600; }

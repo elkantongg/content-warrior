@@ -67,6 +67,23 @@ Applies to every runtime: manual bridge, integrated adapter or specialist role (
   (`<data dir>/runtime.json`, outside the repo) and, for hosted providers, puts the key in an environment
   variable. The app never creates accounts, never reads harness credentials, never scrapes chat apps.
 - **Honest memory:** stored messages are history, not memory. No inference of long-term preferences.
+- **W1f-C additions (session 16):**
+  - Narrow scope: a proposal request may carry a scope the user confirmed (target items and fields, or treatment
+    fields). With one, only `update` of those items and fields (or `set_field` of those treatment fields) passes.
+    The scope is checked at import and again at accept. A deterministic preview proposes a scope from simple
+    phrasing ("only scene 2's duration"). It returns no scope, with reasons, when the phrasing is ambiguous. The
+    server never applies a scope the client did not send.
+  - Every authority violation in a reply is listed, and one violation still refuses the whole reply.
+  - Packages (version 2) carry an AUTHORITY section derived in code: the permitted sections, locked items with
+    their positions and ids, locked treatment fields, item positions and the confirmed scope. They also carry
+    today's date. Proposed dates before today are refused. A date found in neither the request nor the brief is
+    flagged. Old requests keep their version-1 text, so stored package hashes still verify.
+  - History: earlier proposal replies go back as one-line summaries, not raw JSON. The whole payload, as stored
+    and hashed, stays within `max_context_kib`. If the mandatory part (rules, context and the last message or
+    package) is larger, nothing is sent, and a `failed` message gives the sizes.
+  - Discussion context carries today's date. The rules state truthfully what the model can see.
+  - Evaluation only: `CW_EVAL_PAYLOAD_LOG` records the exact HTTP bodies sent. It works only with a
+    `fictional_only` config, holds no key and is off by default.
 
 ## 1. Shape
 One adapter interface, `propose(task, context) -> Proposal`. *W1e:* the only path is the manual bridge.

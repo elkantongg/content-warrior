@@ -83,7 +83,10 @@ class W1fBAdapter(unittest.TestCase):
         (data / "runtime.json").write_text(json.dumps({
             "provider": "stub", "base_url": f"http://127.0.0.1:{cls.stub.port}/openai/v1", "model": "stub-model",
             "key_env": "CW_STUB_KEY", "authorised_by_founder": True, "data": "fictional_only", "max_output_tokens": 900,
-            "reasoning_effort": "low", "max_context_kib": 4}))
+            "reasoning_effort": "low", "max_context_kib": 8}))
+        # W1f-C: was 4 KiB. The W1f-C rules plus this full fictional brand need about 4.2 KB, and the app now refuses to
+        # send above the budget (C9) instead of exceeding it, so this adapter test uses 8 KiB. The 4 KiB refusal itself is
+        # tested in test_w1f_c.py.
         os.environ["CW_STUB_KEY"] = KEY
         try:
             cls.server = Server(data)
@@ -127,7 +130,7 @@ class W1fBAdapter(unittest.TestCase):
         self.assertIn(HALDEN["name"], blob)
         self.assertNotIn(NORTHBOUND["name"], blob)  # workspace isolation on the real adapter path
         s = self.c.call("GET", "/api/session")[1]["ai_runtime"]
-        self.assertEqual((s["mode"], s["limits"]["max_output_tokens"], s["limits"]["max_context_kib"]), ("integrated", 900, 4))
+        self.assertEqual((s["mode"], s["limits"]["max_output_tokens"], s["limits"]["max_context_kib"]), ("integrated", 900, 8))  # W1f-C: config 8 KiB (see setUpClass)
 
     def test_b_failures_are_honest_and_not_retried(self):
         cid = self.conv(self.A)
@@ -163,7 +166,7 @@ class W1fBAdapter(unittest.TestCase):
             self.send(self.B, cid, f"message {i} " + "z" * 900)
         body = self.stub.seen[-1]["body"]
         size = len(json.dumps(body["messages"], ensure_ascii=False).encode())
-        self.assertLess(size, 4096 + 1500, size)  # history trimmed to the 4 KiB config cap (+ JSON overhead)
+        self.assertLessEqual(size, 8192, size)  # history trimmed to the 8 KiB config cap (W1f-C: exact, JSON included)
         self.assertLess(len(body["messages"]), 12)
 
     def test_d_no_key_in_storage_logs_or_api(self):

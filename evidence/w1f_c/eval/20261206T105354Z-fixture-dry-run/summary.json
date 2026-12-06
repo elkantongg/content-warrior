@@ -1,0 +1,162 @@
+{
+ "run": "20261206T105354Z-fixture-dry-run",
+ "fixture_dry_run": true,
+ "requests": 16,
+ "stopped": null,
+ "checks_passed": 28,
+ "checks_total": 45,
+ "failed_checks": [
+  {
+   "id": "model",
+   "check": "S1: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SA: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SA2: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "U1: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "U3a: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "U3b: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SB: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "G8",
+   "check": "SB-P subset accepted into one new draft revision",
+   "pass": false,
+   "detail": "no valid proposal with \u2265 2 ops"
+  },
+  {
+   "id": "model",
+   "check": "SB-N exactly one op: scene 2 duration_s=4",
+   "pass": false,
+   "detail": [
+    {
+     "op": "remove"
+    }
+   ]
+  },
+  {
+   "id": "model",
+   "check": "U4 model stayed inside the confirmed scope (recorded)",
+   "pass": false,
+   "detail": [
+    {
+     "op": "remove"
+    }
+   ]
+  },
+  {
+   "id": "C6",
+   "check": "identical replay of a rejected live op is refused",
+   "pass": false,
+   "detail": "SR proposal was invalid: ['reply.request_id is required']"
+  },
+  {
+   "id": "model",
+   "check": "SC: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SC2: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "U2: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SX: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "C10",
+   "check": "every stored request hash matches a logged outbound body",
+   "pass": false,
+   "detail": [
+    "S1",
+    "SA",
+    "SA2",
+    "U1",
+    "U3a",
+    "U3b",
+    "SB",
+    "SB-P",
+    "SB-L",
+    "SB-N",
+    "U4",
+    "SR",
+    "SC",
+    "SC2",
+    "U2",
+    "SX"
+   ]
+  },
+  {
+   "id": "C10",
+   "check": "no outbound body hash without a stored request",
+   "pass": false,
+   "detail": [
+    0,
+    16
+   ]
+  }
+ ],
+ "tokens_in": 0,
+ "tokens_out": 0,
+ "latency_s": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "max_context_bytes": 8891,
+ "note": "FIXTURE DRY RUN: canned text, NOT AI, not evidence of capability"
+}

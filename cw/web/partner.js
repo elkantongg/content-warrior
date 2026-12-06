@@ -3,6 +3,92 @@
 // Messages are stored server-side; replies come only from a runtime the founder authorised. A test fixture is
 // labelled as such and is never presented as AI.
 
+// ---------- W1f-C (C11): safe Markdown for AI replies ----------
+// Model output is untrusted. This renderer builds DOM nodes with text content only (never innerHTML), creates only
+// the elements listed here with fixed attribute names, and keeps links only when their protocol is http(s) or mailto.
+// Raw HTML is shown as text; the one exception is a literal <br>, which becomes a line break.
+function safeHref(u) {
+  const t = String(u || "").trim();
+  if (!/^(https?:\/\/|mailto:)/i.test(t)) return null;
+  try { const x = new URL(t); return ["http:", "https:", "mailto:"].includes(x.protocol) ? x.href : null; } catch (e) { return null; }
+}
+const MD_INLINE = /(`+)([\s\S]*?[^`])\1(?!`)|\*\*([\s\S]+?)\*\*|__([\s\S]+?)__|\*(?!\s)([\s\S]+?)\*|(?<![\w])_(?!\s)([\s\S]+?)_(?![\w])|\[([^\]\n]+)\]\(([^)\s]+)\)|<br\s*\/?>/i;
+function mdInline(text, depth = 0) {
+  const out = [];
+  let s = String(text);
+  while (s) {
+    const m = depth > 6 ? null : MD_INLINE.exec(s);
+    if (!m) { out.push(s); break; }
+    if (m.index) out.push(s.slice(0, m.index));
+    if (m[2] !== undefined) out.push(h("code", { text: m[2] }));
+    else if (m[3] !== undefined || m[4] !== undefined) out.push(h("strong", {}, mdInline(m[3] ?? m[4], depth + 1)));
+    else if (m[5] !== undefined || m[6] !== undefined) out.push(h("em", {}, mdInline(m[5] ?? m[6], depth + 1)));
+    else if (m[7] !== undefined) {
+      const href = safeHref(m[8]);
+      out.push(href ? h("a", { href, rel: "noopener noreferrer", target: "_blank" }, mdInline(m[7], depth + 1))
+        : `${m[7]} (${m[8]})`);
+    } else out.push(h("br"));
+    s = s.slice(m.index + m[0].length);
+  }
+  return out;
+}
+const MD_LIST = /^(\s*)([-*+•]|\d{1,3}[.)])\s+(.*)$/;
+const MD_TSEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+function mdCells(line) { let t = line.trim(); if (t.startsWith("|")) t = t.slice(1); if (t.endsWith("|")) t = t.slice(0, -1); return t.split("|").map(c => c.trim()); }
+function mdList(lines, i, indent) {
+  const ordered = /\d/.test(MD_LIST.exec(lines[i])[2]);
+  const list = h(ordered ? "ol" : "ul", {});
+  let li = null;
+  while (i < lines.length) {
+    const m = MD_LIST.exec(lines[i]);
+    if (m && m[1].length < indent) break;
+    if (m && m[1].length > indent + 1 && li) { const [sub, j] = mdList(lines, i, m[1].length); li.append(sub); i = j; continue; }
+    if (m && /\d/.test(m[2]) !== ordered) break;  // a list of the other kind starts
+    if (m) { li = h("li", {}, mdInline(m[3])); list.append(li); i++; continue; }
+    if (li && lines[i].trim() && /^\s{2,}/.test(lines[i])) { li.append(h("br"), ...mdInline(lines[i].trim())); i++; continue; }
+    break;
+  }
+  return [list, i];
+}
+function markdown(text) {
+  const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
+  const root = h("div", { class: "prose md", "data-md": "1" });
+  let i = 0, para = [];
+  const flush = () => { if (para.length) { const p = h("p", {}); para.forEach((l, k) => { if (k) p.append(h("br")); p.append(...mdInline(l)); }); root.append(p); para = []; } };
+  while (i < lines.length) {
+    const line = lines[i];
+    const fence = /^\s*(```|~~~)/.exec(line);
+    if (fence) {
+      flush(); const body = []; i++;
+      while (i < lines.length && !lines[i].trim().startsWith(fence[1])) body.push(lines[i++]);
+      i++; root.append(h("pre", { class: "md-code" }, h("code", { text: body.join("\n") }))); continue;
+    }
+    if (!line.trim()) { flush(); i++; continue; }
+    const hd = /^\s*(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+    if (hd) { flush(); root.append(h(["h4", "h4", "h5", "h6", "h6", "h6"][hd[1].length - 1], { class: "md-h" }, mdInline(hd[2]))); i++; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { flush(); root.append(h("hr")); i++; continue; }
+    if (line.includes("|") && i + 1 < lines.length && MD_TSEP.test(lines[i + 1])) {
+      flush();
+      const head = mdCells(line); i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) rows.push(mdCells(lines[i++]));
+      root.append(h("div", { class: "table-wrap" }, h("table", { class: "md-table" },
+        h("thead", {}, h("tr", {}, head.map(c => h("th", {}, mdInline(c))))),
+        h("tbody", {}, rows.map(r => h("tr", {}, head.map((_, k) => h("td", {}, mdInline(r[k] || "")))))))));
+      continue;
+    }
+    if (/^\s*>\s?/.test(line)) {
+      flush(); const q = [];
+      while (i < lines.length && /^\s*>\s?/.test(lines[i])) q.push(lines[i++].replace(/^\s*>\s?/, ""));
+      root.append(h("blockquote", {}, [...markdown(q.join("\n")).childNodes])); continue;
+    }
+    if (MD_LIST.test(line)) { flush(); const [l, j] = mdList(lines, i, MD_LIST.exec(line)[1].length); root.append(l); i = j; continue; }
+    para.push(line.trim()); i++;
+  }
+  flush();
+  return root;
+}
+
 function runtimeBox(R) {
   const lim = R.limits || {};
   return h("div", { class: "runtime", "data-testid": "conv-runtime", "data-mode": R.mode },
@@ -19,7 +105,7 @@ function messageItem(m, b, conv) {
     h("p", { class: "small muted" }, h("strong", { text: who }), ` · ${fmtDate(m.created_at)} · ${m.assistance === "propose" ? `proposal request (${(m.task || "").replace("_", " ")})` : "discussion"}`),
     !m.text ? null : m.role === "assistant" && m.assistance === "propose"
       ? h("details", {}, h("summary", { class: "small", text: "Raw structured reply (validated below)" }), h("pre", { class: "small raw", text: m.text }))
-      : h("div", { class: "prose", text: m.text }));
+      : m.role === "assistant" ? markdown(m.text) : h("div", { class: "prose", text: m.text }));
   if (m.status === "not_sent") li.append(h("p", { class: "small notice warn", "data-testid": "msg-not-sent", text: "Saved, not sent: no AI runtime is authorised." }));
   if (m.status === "failed") li.append(h("p", { class: "error small", role: "alert", text: `No reply: ${m.error}` }));
   if (m.role === "assistant" && m.assistance === "discuss" && m.status === "ok")
@@ -61,13 +147,34 @@ async function conversationPanel(b, project, convId) {
   const result = h("div", {});
   const send = h("button", { type: "button", id: "conv-send", text: "Send" });
   state.guards.push(() => text.value.trim() !== "");  // an unsent message counts as unsaved work
-  send.addEventListener("click", async () => {
-    const propose = modePropose.checked;
-    const body = { text: text.value, assistance: propose ? "propose" : "discuss" };
-    if (propose) body.task = task.value;
+  const post = async body => {
     send.disabled = true; result.replaceChildren(h("p", { class: "small muted", role: "status", text: list.runtime.integrated ? "Waiting for the reply…" : "Saving…" }));
     try { await api("POST", `${base}/${conv.id}/messages`, body); text.value = ""; route(); }
     catch (e) { if (!(e instanceof StaleNavigation)) { result.replaceChildren(errorBox(e)); send.disabled = false; } }
+  };
+  // W1f-C (C4): a narrowing request ("only scene 2's duration") is read deterministically and SHOWN for confirmation.
+  // Only a scope the user confirms is sent; the server enforces it at import and accept.
+  send.addEventListener("click", async () => {
+    const propose = modePropose.checked;
+    const body = { text: text.value, assistance: propose ? "propose" : "discuss" };
+    if (!propose) return post(body);
+    body.task = task.value;
+    let pv;
+    try { pv = await api("POST", `${base}/${conv.id}/scope-preview`, { text: text.value, task: task.value }); }
+    catch (e) { if (!(e instanceof StaleNavigation)) result.replaceChildren(errorBox(e)); return; }
+    if (!pv.narrowing) return post(body);
+    const cancel = h("button", { type: "button", class: "secondary", text: "Cancel", onclick: () => result.replaceChildren() });
+    const wide = h("button", { type: "button", class: "secondary", "data-testid": "scope-send-unscoped",
+      text: `Send without a narrow scope (task limits still apply)`, onclick: () => post(body) });
+    result.replaceChildren(pv.scope
+      ? h("div", { class: "notice", "data-testid": "scope-confirm", role: "group", "aria-label": "Confirm the narrow scope" },
+          h("p", {}, h("strong", { text: "Interpreted scope: " }), h("span", { "data-testid": "scope-text", text: pv.description })),
+          h("p", { class: "small muted", text: "If you confirm, Content Warrior refuses any proposed change outside this scope." }),
+          h("div", { class: "actions" }, h("button", { type: "button", "data-testid": "scope-send", text: "Confirm scope and send", onclick: () => post({ ...body, scope: pv.scope }) }), wide, cancel))
+      : h("div", { class: "notice warn", "data-testid": "scope-ambiguous", role: "group" },
+          h("p", {}, h("strong", { text: "Your request sounds narrow, but its scope could not be read with certainty: " }), pv.ambiguous.join("; "), "."),
+          h("p", { class: "small muted", text: "Reword it (for example “only scene 2's duration”), or send it with only the task limits." }),
+          h("div", { class: "actions" }, wide, cancel)));
   });
   box.append(h("h3", { "data-testid": "conv-title", text: `${conv.title}${conv.project_name ? ` · project: ${conv.project_name}` : " · workspace conversation"}` }),
     h("p", { class: "small muted", text: "History of this conversation only. It is not long-term memory, and nothing from other workspaces or conversations is included." }),

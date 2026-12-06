@@ -110,3 +110,6 @@ eval config outside the real data dir). All live calls used fictional temp works
 - The narrow-instruction check is model compliance, not code.
 - One model, one configuration and at most two complete runs per scenario: not a statistical evaluation.
 - Groq's Services Agreement and training-use terms were not verified, so data stays fictional only.
+
+**Independent review (recorded in session 16; builder scores above unchanged):** Q1 **fails** (SA mean 2.67 < 3.5), and
+G8 is mixed. W1f-B is partially accepted. The full independent score table is in `docs/W1F_C_ACCEPTANCE.md`.

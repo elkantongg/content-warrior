@@ -1,8 +1,36 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 15: W1f-B live evaluation run with Groq; stop for independent ChatGPT review)._
+_Last updated 2026-12-06 (session 16: W1f-C built and live-evaluated; stop for independent ChatGPT review)._
 
-## Current milestone: W1f-B — real adaptive conversational Creative Partner (live-evaluated; STOP for review)
+## Current milestone: W1f-C — Creative Partner quality and authority refinement (STOP for review)
+**Baseline** `12f455f`. W1f-B was partially accepted: independent scores give Q1 a fail (SA 2.67), and G8 was mixed.
+Those scores are recorded in `docs/W1F_C_ACCEPTANCE.md`. The criteria were committed before code (`a91856b`).
+- **Built:**
+  - Collaborative discussion rules (≤ 2.4 KB). They tell the model truthfully what it can see and include today's
+    date.
+  - Version-2 packages: an AUTHORITY section (task sections, locked items with positions, locked treatment fields,
+    confirmed scope) and today's date. Version-1 packages still verify.
+  - A confirmed **narrow scope** enforced at import and accept, plus a deterministic scope preview that the panel
+    asks the user to confirm.
+  - Every violation is listed. Past AI dates are refused, and unsupported ones are flagged.
+  - Proposal history is summarised. A request is never sent above the budget; a sized `failed` message is stored
+    instead.
+  - Opt-in eval payload log (`CW_EVAL_PAYLOAD_LOG`).
+  - Safe Markdown in the partner panel (DOM only, no dependency).
+- **Tests:** 132/132 (attempt 1 found a real 400-vs-404 scope defect, fixed and kept). The `test_w1f_b` stub budget
+  went from 4 to 8 KiB (disclosed).
+- **Live** (same Groq model and config; one run; 18 requests; 28.9K prompt + 7.8K completion tokens; Free plan, no
+  429, $0 expected): all G and C checks pass.
+  - Locked scenes were left alone in SB-L, and the U4 scope was honoured.
+  - The identical rejected replay was refused live.
+  - Outbound isolation was verified on the real bodies sent.
+  - Five recorded question-count checks fail; the counter over-counts rhetorical "?".
+- **Q1 not decided.** Builder (non-independent) reading: SA 3.67, U1 3.33, U3 3.0. Remaining weaknesses: U1 still
+  homework-like, U3 not collaborative, emoji, one invented service.
+- **Next task:** independent ChatGPT review and Q1 scores of `evidence/w1f_c/eval/20261206T110043Z-live/`. A
+  candidate lever needs founder approval: `reasoning_effort: medium`. Do not begin W2.
+
+## Previous milestone: W1f-B — real adaptive conversational Creative Partner (live-evaluated; STOP for review)
 **Live results (founder confirmed the Groq setup):** a real in-app reply works (G5). G1–G7 and G9–G11 pass. G8
 passed in 1 of 2 complete runs (in the other, the model widened the task and the app refused it). Q1 needs
 founder or independent scores; the builder's non-independent reading fails SA (beginner guidance). A real defect

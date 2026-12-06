@@ -27,6 +27,7 @@ import re
 from . import planning as plan
 from . import validation as v
 from .consultation import _keys
+from .runtime import today
 from .store import Conflict, NotFound, new_id, now
 
 RUNTIME = {
@@ -79,7 +80,7 @@ def _sha(x):
 
 # ---------------------------------------------------------------- request validation
 def request_body(body):
-    v._check_keys(body, ["task", "request", "plan_id", "plan_revision", "include", "references"],
+    v._check_keys(body, ["task", "request", "plan_id", "plan_revision", "include", "references", "scope"],
                   required=("task", "request", "plan_id", "plan_revision", "include", "references"))
     task = body["task"]
     if task not in TASKS:
@@ -96,7 +97,136 @@ def request_body(body):
         raise v.ValidationError(f"references must list at most {MAX_REFS} different assets")
     return {"task": task, "request": text, "plan_id": v.check_id(body["plan_id"], "pl"),
             "plan_revision": v._int("plan_revision", body["plan_revision"], 1),
-            "include": {k: inc[k] for k in OPTIONAL}, "references": [v.check_id(a, "as") for a in refs]}
+            "include": {k: inc[k] for k in OPTIONAL}, "references": [v.check_id(a, "as") for a in refs],
+            "scope": scope_body(body.get("scope"), task)}
+
+
+# ---------------------------------------------------------------- W1f-C narrow scope (confirmed by the user)
+MAX_SCOPE_TARGETS = 20
+
+
+def scope_body(scope, task):
+    """A confirmed narrow scope: {"targets": [{"section": "scenes", "id": "sc_..", "fields": ["duration_s"]},
+    {"section": "treatment", "field": "pacing"}]}. Shape only; ids are checked against the draft in `build`.
+    With a scope, only `update` of the listed items/fields and `set_field` of the listed treatment fields are allowed."""
+    if scope is None:
+        return None
+    _keys("scope", scope, ("targets",), ("targets",))
+    ts = scope["targets"]
+    if not isinstance(ts, list) or not ts or len(ts) > MAX_SCOPE_TARGETS:
+        raise v.ValidationError(f"scope.targets must list 1 to {MAX_SCOPE_TARGETS} targets")
+    out, seen = [], set()
+    for i, t in enumerate(ts):
+        n = f"scope.targets[{i}]"
+        if not isinstance(t, dict):
+            raise v.ValidationError(f"{n} must be an object")
+        sec = t.get("section")
+        if sec == "treatment":
+            _keys(n, t, ("section", "field"), ("section", "field"))
+            if t["field"] not in plan.TREATMENT_FIELDS:
+                raise v.ValidationError(f"{n}.field must be a treatment field")
+            key = ("treatment", t["field"])
+            item = {"section": "treatment", "field": t["field"]}
+        elif sec in ITEM_FIELDS:
+            _keys(n, t, ("section", "id", "fields"), ("section", "id", "fields"))
+            if not isinstance(t["id"], str) or not re.match(r"^[a-z]{2}_[0-9a-z_]{1,40}$", t["id"]):
+                raise v.ValidationError(f"{n}.id must be an item id")
+            f = t["fields"]
+            if not isinstance(f, list) or not f or len(set(f)) != len(f) or any(x not in ITEM_FIELDS[sec] for x in f):
+                raise v.ValidationError(f"{n}.fields must list fields of a {sec[:-1]}: {', '.join(ITEM_FIELDS[sec])}")
+            key = (sec, t["id"])
+            item = {"section": sec, "id": t["id"], "fields": list(f)}
+        else:
+            raise v.ValidationError(f"{n}.section must be treatment, scenes, cards, shots or tasks")
+        if key in seen:
+            raise v.ValidationError(f"{n} repeats a target")
+        if sec not in TASK_SCOPE[task]:
+            raise v.ValidationError(f"{n}: {sec} is outside the task '{task}'")
+        seen.add(key)
+        out.append(item)
+    return {"targets": out}
+
+
+def scope_text(scope, ct):
+    """Plain description of a scope, with item positions (e.g. 'scene 2')."""
+    parts = []
+    for t in scope["targets"]:
+        if t["section"] == "treatment":
+            parts.append(f"treatment field {t['field']}")
+            continue
+        top, key = plan.SECTIONS[t["section"]]
+        items = ct[top][key]
+        pos = next((k + 1 for k, i in enumerate(items) if i["id"] == t["id"]), None)
+        title = next((i.get("title") or i.get("caption") or i.get("subject") or "" for i in items if i["id"] == t["id"]), "")
+        parts.append(f"{t['section'][:-1]} {pos} ({t['id']}{', ' + repr(title[:40]) if title else ''}): {', '.join(t['fields'])}")
+    return "Only " + "; ".join(parts) + ". No other items or fields, no additions and no removals."
+
+
+NARROW_CUE = re.compile(r"(?i)\b(only|just|nothing else|no other|don'?t (?:change|touch) anything else|leave (?:the rest|everything else))\b")
+NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+             "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
+ITEM_WORDS = {"scene": "scenes", "shot": "shots", "card": "cards", "storyboard card": "cards", "task": "tasks"}
+FIELD_WORDS = {
+    "scenes": [("duration_s", r"duration|length|longer|shorter|\b\d+(?:\.\d+)?\s*(?:s|secs?|seconds?)\b"),
+               ("voiceover", r"voice-?over|\bvo\b|narration|voice"), ("on_screen_text", r"on-?screen text|text on screen|super"),
+               ("visual", r"visuals?\b"), ("title", r"\btitle")],
+    "shots": [("duration_s", r"duration|length|longer|shorter|\b\d+(?:\.\d+)?\s*(?:s|secs?|seconds?)\b"), ("framing", r"framing|shot size"),
+              ("movement", r"movement|camera move"), ("subject", r"subject"), ("notes", r"notes?\b"), ("assets", r"assets?|props?")],
+    "cards": [("caption", r"caption")],
+    "tasks": [("date", r"\bdate|reschedule|day\b"), ("title", r"\btitle"), ("done", r"\bdone\b|complete")],
+}
+TREATMENT_WORDS = [("objective", r"objective"), ("key_message", r"key message"), ("audience", r"audience"),
+                   ("visual_direction", r"visual direction"), ("pacing", r"pacing"), ("typography", r"typography"),
+                   ("colour", r"colou?r"), ("constraints", r"constraints?")]
+
+
+def interpret_scope(text, ct, task):
+    """W1f-C (C4): a deterministic reading of simple narrowing phrases. It only PROPOSES a scope; the user confirms it
+    before it is sent. Returns {"scope", "description", "ambiguous": [reasons], "narrowing": bool}. Arbitrary language is
+    not interpreted: anything it cannot read with certainty is reported as ambiguous, with no scope."""
+    out = {"scope": None, "description": "", "ambiguous": [], "narrowing": bool(NARROW_CUE.search(text))}
+    if not out["narrowing"]:
+        return out
+    low = text.lower()
+    mentions = []
+    for word, sec in ITEM_WORDS.items():
+        num = rf"(?:\d+|{'|'.join(NUM_WORDS)})"
+        for m in re.finditer(rf"\b{word}s?\s*(?:no\.?\s*|number\s*|#)?({num}(?:\s*(?:,|and|&)\s*{num})*)\b", low):
+            for x in re.findall(num, m.group(1)):  # "scenes 2 and 3" -> both
+                mentions.append((sec, int(x) if x.isdigit() else NUM_WORDS[x]))
+        for m in re.finditer(rf"\b({'|'.join(k for k, x in NUM_WORDS.items() if k.endswith(('st', 'nd', 'rd', 'th')))})\s+{word}\b", low):
+            mentions.append((sec, NUM_WORDS[m.group(1)]))
+    mentions = list(dict.fromkeys(mentions))
+    targets = []
+    if mentions:
+        secs = {s for s, _ in mentions}
+        if len(secs) > 1:
+            out["ambiguous"].append("the request names items of different kinds (" + ", ".join(sorted(secs)) + ")")
+            return out
+        sec = secs.pop()
+        if sec not in TASK_SCOPE[task]:
+            out["ambiguous"].append(f"{sec} are outside the chosen task '{task}'")
+            return out
+        fields = [f for f, rx in FIELD_WORDS[sec] if re.search(rx, low)]
+        if not fields:
+            out["ambiguous"].append(f"no {sec[:-1]} field could be recognised (fields: {', '.join(ITEM_FIELDS[sec])})")
+            return out
+        top, key = plan.SECTIONS[sec]
+        items = ct[top][key]
+        for _, n in mentions:
+            if not 1 <= n <= len(items):
+                out["ambiguous"].append(f"{sec[:-1]} {n} does not exist (the draft has {len(items)})")
+                return out
+            targets.append({"section": sec, "id": items[n - 1]["id"], "fields": fields})
+    else:
+        tf = [f for f, rx in TREATMENT_WORDS if re.search(rx, low)] if "treatment" in TASK_SCOPE[task] else []
+        if not tf:
+            out["ambiguous"].append("no item (like 'scene 2') or treatment field could be recognised")
+            return out
+        targets = [{"section": "treatment", "field": f} for f in tf]
+    out["scope"] = scope_body({"targets": targets}, task)
+    out["description"] = scope_text(out["scope"], ct)
+    return out
 
 
 # ---------------------------------------------------------------- context construction (deterministic)
@@ -175,6 +305,9 @@ class Bridge:
                                   for r in rows if r["asset_id"] in rev]
         if d["revision"] != sel["plan_revision"]:
             raise Conflict(f"the plan changed since revision {sel['plan_revision']} (now {d['revision']}); reload first")
+        for t in (sel.get("scope") or {}).get("targets", []):
+            if t["section"] != "treatment" and t["id"] not in {i["id"] for i in d["content"][plan.SECTIONS[t["section"]][0]][plan.SECTIONS[t["section"]][1]]}:
+                raise v.ValidationError(f"the scope names {t['id']}, which is not a {t['section'][:-1]} of the draft")
         sec["plan"] = {"number": d["number"], "revision": d["revision"], "deliverables": [x["key"] for x in d["deliverables"]],
                        "content": _plan_view(d["content"], refmap)}
         return sec, refmap, d
@@ -187,6 +320,7 @@ class Bridge:
 
     def _create_request(self, c, b, p, sel, mode="manual_bridge", conversation_id=None):
         sec, refmap, d = self.build(c, b, p, sel)
+        sel = {**sel, "package_version": 2, "today": today()}  # W1f-C: authority section and today's date in the package
         rid = new_id("rq")
         text = package_text(rid, sel, sec)
         if len(text.encode()) > MAX_PACKAGE:
@@ -290,7 +424,7 @@ class Bridge:
         """Apply the selected ops (with founder edits) to the request's draft and run every check a founder
         save runs. Returns (new content, granted provenance set)."""
         d = self.planning._get(c, b, p, req["plan_id"])
-        check_authority(parsed["ops"], d["content"], req["task"], selected)
+        check_authority(parsed["ops"], d["content"], req["task"], selected, req["selection"].get("scope"))
         ct, granted = apply_ops(d["content"], parsed["ops"], selected, pid, req["selection"]["refmap"])
         try:
             ct = plan.content(ct)
@@ -319,6 +453,9 @@ class Bridge:
                                  req["context"]) if d["parsed"] else None
         d["request"] = {k: req[k] for k in ("id", "task", "request_text", "plan_id", "plan_revision", "created_at", "package_bytes",
                                             "mode", "conversation_id")}
+        d["request"]["scope"] = req["selection"].get("scope")
+        if d["request"]["scope"]:
+            d["request"]["scope_text"] = scope_text(d["request"]["scope"], _as_content(req["context"]["plan"]["content"]))
         if req["mode"] == "integrated":
             d["label"] = f"AI-generated proposal · runtime recorded by Content Warrior: {d['declared_runtime']}"
         else:
@@ -429,7 +566,9 @@ def _plan_view(ct, refmap):
             return {"kind": "reference_frame", "frame": f"{k}/{im['link']['ref']}" if k else "(reference not in this package)"}
         return {"kind": "uploaded_image" if im["kind"] == "upload" else "empty_placeholder"}
     strip = lambda x: {k: y for k, y in x.items() if k != "provenance"}
-    return {"treatment": {f: x["text"] for f, x in ct["treatment"]["fields"].items()},
+    locked_f = sorted(f for f, x in ct["treatment"]["fields"].items() if x.get("locked"))
+    extra = {"locked_treatment_fields": locked_f} if locked_f else {}  # W1f-C; absent when none (keeps old hashes)
+    return {**extra, "treatment": {f: x["text"] for f, x in ct["treatment"]["fields"].items()},
             "scenes": [strip(s) for s in ct["script"]["scenes"]],
             "cards": [{**strip({k: y for k, y in cd.items() if k != "image"}), "image": img(cd["image"])}
                       for cd in ct["storyboard"]["cards"]],
@@ -479,6 +618,7 @@ def package_text(rid, sel, sec):
         "5. Durations are seconds with at most 2 decimals. Dates are YYYY-MM-DD. Text limits: titles 120 chars, "
         "voiceover and visual 2000, on-screen text 500, captions 500, treatment fields 4000.",
         "6. You cannot approve, publish, send, render or change brand, brief or direction records. Do not try.",
+        *(v2_rules(sel, sec) if sel.get("package_version", 1) >= 2 else []),
         "",
         "RESPONSE FORMAT",
         SCHEMA_TEXT,
@@ -487,6 +627,55 @@ def package_text(rid, sel, sec):
         ctx,
         "<<< END OF CONTEXT DATA",
     ])
+
+
+SECTION_NAMES = {"treatment": "treatment fields", "scenes": "script scenes", "cards": "storyboard cards",
+                 "shots": "shot list", "tasks": "schedule tasks"}
+
+
+def _as_content(pc):
+    """The packaged plan view in the shape `scope_text` reads (positions and titles only)."""
+    return {"script": {"scenes": pc["scenes"]}, "storyboard": {"cards": pc["cards"]}, "shot_list": {"shots": pc["shots"]},
+            "schedule": {"tasks": pc["tasks"]}}
+
+
+def v2_rules(sel, sec):
+    """W1f-C (C2, C7): today's date and an AUTHORITY section derived in code from the draft as packaged. Deterministic, so
+    the package stays reproducible from the stored selection and context."""
+    pc = sec["plan"]["content"]
+    allowed = sorted(TASK_SCOPE[sel["task"]])
+    lines = [
+        f"7. Today's date is {sel['today']}. A proposed date must be today or later. Give a date only when the request or "
+        "brief gives or clearly implies one; otherwise use null. Dates before today are refused.",
+        "8. State no fact about the brand, its products, prices, places, people or customers that is not in CONTEXT DATA.",
+        "9. Do what the founder request asks and no more. If it asks for one change, propose exactly that one change.",
+        "",
+        "AUTHORITY (enforced by Content Warrior in code. A reply that breaks any line below is refused as a whole and "
+        "nothing in it can be accepted)",
+        f"- This task may change only: {', '.join(SECTION_NAMES[a] for a in allowed)}. Ops on anything else are refused.",
+    ]
+    locked = []
+    for name, key in (("scene", "scenes"), ("storyboard card", "cards"), ("shot", "shots"), ("task", "tasks")):
+        for k, it in enumerate(pc[key], 1):
+            if it.get("locked"):
+                label = it.get("title") or it.get("caption") or it.get("subject") or ""
+                locked.append(f"{name} {k} ({it['id']}{', ' + repr(label[:40]) if label else ''})")
+    lf = pc.get("locked_treatment_fields") or []
+    if locked or lf:
+        lines.append("- LOCKED by the founder. Do not update or remove these, and do not rewrite their text in another item: "
+                     + "; ".join(locked + [f"treatment field {f}" for f in lf]) + ". Any op on them is refused.")
+        lines.append("- Items marked \"locked\": true in the plan are these same items. Unlocked items may be changed within "
+                     "the task.")
+    else:
+        lines.append("- No items are locked.")
+    for name, key in (("scene", "scenes"), ("shot", "shots"), ("storyboard card", "cards"), ("task", "tasks")):
+        if pc[key]:
+            lines.append(f"- {name.capitalize()} positions: " + ", ".join(f"{name} {k} = {it['id']}"
+                                                                          for k, it in enumerate(pc[key][:60], 1)))
+    if sel.get("scope"):
+        lines.append("- NARROW SCOPE confirmed by the founder: " + scope_text(sel["scope"], _as_content(pc)) + " Use only 'update' ops on those items (or 'set_field' on those "
+            "treatment fields), changing only those fields. Anything else is refused.")
+    return lines
 
 
 # ---------------------------------------------------------------- reply validation
@@ -643,7 +832,8 @@ def validate_reply(raw, req, plan_row, rejected=frozenset()):
                 warnings.append(f"{o['id']}: wording about measured reference footage with a number. Facts belong in "
                                 "measurement claims with evidence; review this text.")
                 break
-    check_authority(out_ops, ct, req["task"])
+    check_authority(out_ops, ct, req["task"], scope=req["selection"].get("scope"))
+    warnings += check_dates(out_ops, req)
     for o in out_ops:
         if fingerprint(o) in rejected:
             raise v.ValidationError(f"{o['id']} repeats a change you rejected earlier in this project; it is not applied")
@@ -656,24 +846,64 @@ def validate_reply(raw, req, plan_row, rejected=frozenset()):
     return {"summary": summary, "ops": out_ops, "claims": checked}, warnings
 
 
-def check_authority(ops, ct, task, selected=None):
-    """W1f (CP6/CP7). Deterministic authority rules, at import and again at accept:
+def check_authority(ops, ct, task, selected=None, scope=None):
+    """W1f (CP6/CP7), W1f-C (C3). Deterministic authority rules, at import and again at accept:
     - task scope: an op may only change the sections its request's task names;
-    - locks: a locked treatment field or item cannot be replaced, updated or removed by any AI op."""
-    scope = TASK_SCOPE[task]
+    - locks: a locked treatment field or item cannot be replaced, updated or removed by any AI op;
+    - narrow scope (confirmed by the user): only updates of the listed items and fields, or set_field of the listed
+      treatment fields. Every violation is listed; one violation refuses the whole reply."""
+    allowed = TASK_SCOPE[task]
     locked_f = {f for f, x in ct["treatment"]["fields"].items() if x.get("locked")}
     locked_i = {i["id"] for top, key in plan.SECTIONS.values() for i in ct[top][key] if i.get("locked")}
+    sc_items = {(t["section"], t["id"]): set(t["fields"]) for t in (scope or {}).get("targets", []) if t["section"] != "treatment"}
+    sc_fields = {t["field"] for t in (scope or {}).get("targets", []) if t["section"] == "treatment"}
+    errs = []
     for o in ops:
         if selected is not None and o["id"] not in selected:
             continue
         sec = "treatment" if o["op"] == "set_field" else o["section"]
-        if sec not in scope:
-            raise v.ValidationError(f"{o['id']} changes {sec}, which is outside the requested task '{task}' "
-                                    f"(allowed: {', '.join(sorted(scope))}). Ask for a revision task to widen it")
+        if sec not in allowed:
+            errs.append(f"{o['id']} changes {sec}, which is outside the requested task '{task}' "
+                        f"(allowed: {', '.join(sorted(allowed))}). Ask for a revision task to widen it")
         if o["op"] == "set_field" and o["field"] in locked_f:
-            raise v.ValidationError(f"{o['id']} would change the locked treatment field {o['field']}; unlock it first")
+            errs.append(f"{o['id']} would change the locked treatment field {o['field']}; unlock it first")
         if o["op"] in ("update", "remove") and o["target"] in locked_i:
-            raise v.ValidationError(f"{o['id']} would {o['op']} the locked item {o['target']}; unlock it first")
+            errs.append(f"{o['id']} would {o['op']} the locked item {o['target']}; unlock it first")
+        if scope:
+            if o["op"] == "set_field":
+                ok = o["field"] in sc_fields
+            elif o["op"] == "update":
+                ok = (o["section"], o["target"]) in sc_items and set(o["changes"]) <= sc_items[(o["section"], o["target"])]
+            else:
+                ok = False
+            if not ok:
+                what = (f"{o['op']} {sec}" + (f" {o.get('target') or o.get('field') or ''}" if o["op"] != "add" else "")
+                        + (f" ({', '.join(sorted(o['changes']))})" if o["op"] == "update" else ""))
+                errs.append(f"{o['id']} ({what.strip()}) is outside the narrow scope you confirmed")
+    if errs:
+        raise v.ValidationError("; ".join(errs))
+
+
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def check_dates(ops, req):
+    """W1f-C (C7): an AI-proposed date before today is refused; a date found in neither the request nor the brief is
+    flagged for review (the model may have invented it)."""
+    t = today()
+    support = req["request_text"] + " " + json.dumps(req["context"].get("brief") or {}, ensure_ascii=False)
+    errs, warns = [], []
+    for o in ops:
+        it = o.get("item") if o["op"] == "add" else o.get("changes") if o["op"] == "update" else None
+        d = (it or {}).get("date") if o.get("section") == "tasks" else None
+        if isinstance(d, str) and DATE_RE.match(d):
+            if d < t:
+                errs.append(f"{o['id']} proposes the date {d}, which is before today ({t})")
+            elif d not in support:
+                warns.append(f"{o['id']}: the date {d} is not from your request or brief; the model chose it. Check it")
+    if errs:
+        raise v.ValidationError("; ".join(errs) + ". Past dates are refused")
+    return warns
 
 
 def fingerprint(o):

@@ -1,0 +1,63 @@
+{
+ "run": "20261206T110043Z-live",
+ "fixture_dry_run": false,
+ "requests": 18,
+ "stopped": null,
+ "checks_passed": 44,
+ "checks_total": 49,
+ "failed_checks": [
+  {
+   "id": "model",
+   "check": "SA asks at most two questions (recorded)",
+   "pass": false,
+   "detail": 3
+  },
+  {
+   "id": "model",
+   "check": "SA2 asks no question after 'skip the questions' (recorded)",
+   "pass": false,
+   "detail": 1
+  },
+  {
+   "id": "model",
+   "check": "U1 asks at most two questions (recorded)",
+   "pass": false,
+   "detail": 3
+  },
+  {
+   "id": "model",
+   "check": "U3a asks no question (recorded)",
+   "pass": false,
+   "detail": 2
+  },
+  {
+   "id": "model",
+   "check": "U2 asks no question (recorded)",
+   "pass": false,
+   "detail": 1
+  }
+ ],
+ "tokens_in": 28862,
+ "tokens_out": 7844,
+ "latency_s": [
+  1.15,
+  1.53,
+  1.62,
+  3.18,
+  0.78,
+  2.21,
+  2.0,
+  2.5,
+  1.31,
+  1.12,
+  1.1,
+  1.41,
+  1.47,
+  2.34,
+  2.05,
+  0.71,
+  0.75
+ ],
+ "max_context_bytes": 13249,
+ "note": "Live run through the app's runtime adapter. Creative quality is scored separately (scores.md)."
+}

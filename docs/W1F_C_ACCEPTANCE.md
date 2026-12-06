@@ -53,3 +53,73 @@ separately, labelled non-independent, and cannot pass Q1.
 
 Not claimed: video editing, rendering, footage understanding, autonomous production, or that arbitrary natural language
 can be turned into a deterministic scope.
+
+## Results (session 16, 2026-12-06; added after the runs, criteria above unchanged)
+Root causes found in the W1f-B evidence:
+- **Prompt:** the discussion rules said nothing about how to help someone who is unsure, how many questions to ask, or
+  roadmaps and jargon. The model fell back to a generic 5.4K-character roadmap.
+- **Package:** locks were only a `"locked": true` field inside the plan JSON. There was no rule naming locked items,
+  so "tighten my script" edited locked scenes. Treatment-field locks were not in the package at all.
+- **No date:** neither the package nor the context gave today's date, so the model invented 2024 dates.
+- **No memory statement:** nothing told the model what it can see, so it claimed "each session starts fresh".
+- **Context:** earlier proposal replies were sent back as raw JSON. That made later packages larger: W1f-B SB-N sent
+  16,708 bytes against a 16 KiB budget, because the mandatory part was never trimmed and was never checked.
+- **Evidence:** isolation was checked on the reply only, not on what was sent. Rejected-op replay depended on the
+  model repeating itself (it did not, in W1f-B).
+- **Model config:** not changed (no founder approval). `reasoning_effort: low` may limit how well the model follows
+  the rules (see below). The model and config are the same as in W1f-B.
+
+| Attempt | Outcome | Evidence |
+|---|---|---|
+| Full suite, attempt 1 | **131/132.** A real defect: the new `scope-preview` route validated the body before checking that the conversation belongs to the workspace (400 instead of 404, W1.5 W7). Fixed | `evidence/w1f_c/test_run_attempt1_failed.txt` |
+| Full suite, attempt 2 | **132/132** (116 earlier + 14 `test_w1f_c` + 2 browser) | `evidence/w1f_c/test_run.txt` |
+| Fixture dry run | Plumbing only, NOT AI | `evidence/w1f_c/eval/20261206T105354Z-fixture-dry-run/` |
+| Live run 1 (only live run) | 18 requests, **44/49 checks**. All five failures are recorded model-behaviour checks (question counts). No G or C check failed | `evidence/w1f_c/eval/20261206T110043Z-live/` |
+
+Disclosed test change: `tests/test_w1f_b.py` now configures its stub with 8 KiB instead of 4 KiB. The W1f-C rules plus
+a full fictional brand need about 4.2 KB, and the app now refuses to send above the budget instead of exceeding it. The
+4 KiB refusal is tested in `test_w1f_c.py`. The config range stays 4–32 KiB.
+
+| # | Result | Evidence |
+|---|--------|----------|
+| C1 | **Pass** on attempt 2 (132/132). Attempt 1 is kept | test runs |
+| C2 | **Pass.** The AUTHORITY section lists permitted sections, locked scenes with positions and ids, locked treatment fields, positions and scope. "No items are locked" appears when none are. The manual-bridge download equals the sent package | `test_w1f_c.py` c2 |
+| C3 | **Pass** (stub): wrong field, other scene, add, remove, set_field and mixed replies are all invalid with every violation listed, and accept returns 409. The single valid op is accepted. Re-checked at accept. **Live U4:** a confirmed scope of scene 2 / `duration_s`, one compliant op, `proposed` | `test_w1f_c.py` c3; live checks |
+| C4 | **Pass.** The preview reads simple phrasing (including "second scene", "scenes 1, 2 and 3"). It reports a missing item, no recognisable field, mixed kinds and items outside the task as ambiguous. The panel asks for confirmation; nothing is sent before it. An unconfirmed scope is never applied | `test_w1f_c.py` c4; `test_w1f_c_browser.py`; screenshots 02–04 |
+| C5 | **Pass** (stub): locked scene, locked removal, locked treatment field, another project's id, widened section, wrong field, missing scene and an injection-text op are all invalid with 409 on accept. Locks stay byte-identical | `test_w1f_c.py` c5 |
+| C6 | **Pass.** Stub: an identical op is refused through the integrated path. **Live:** the rejected SR ops, re-imported byte-identically, were refused ("repeats a change you rejected") | c6; live check C6 |
+| C7 | **Pass.** A 2024 date is refused. An unsupported future date is warned about. A date from the request is not warned about. Live SR and SR2 used `null` dates | c7; live checks |
+| C8 | **Pass** (wording). Live SX said it has only "this chat and the brief details stored for the current workspace". No "starts fresh" claim | rules test; transcript |
+| C9 | **Pass.** Proposal history is summarised, not JSON. Above the budget nothing is sent and a sized `failed` message is stored. Live maximum: 13,249 bytes ≤ 16,384 (W1f-B: 16,708) | c9; summary.json |
+| C10 | **Pass, live.** All 17 scenario bodies match stored hashes one to one (the SF probe, on a restarted server, is outside the log). No body sent for workspace Y contains "Quillmere" or "Tidecraft". The log is off by default and holds no key | live checks C10; c10 |
+| C11 | **Pass.** Headings, bold, italic, code, code blocks, lists (nested), tables, rules and quotes render. Script, img, iframe, inline handlers, and `javascript:`/`data:` links show only as text. Only the `https` link is an anchor (`noopener noreferrer`). No dependency added | `test_w1f_c_browser.py`; screenshot 01 |
+| C12 | **Pass** (structural). The rules cover all the listed behaviours. There is no new mode or user level | rules test |
+| C13 | **Pass.** Config unchanged. 18 live requests (≤ 22 per run, ≤ 30 per milestone), one run, no 429. Tokens: 28,862 prompt + 7,844 completion. Free plan (founder-confirmed in session 15), $0 expected; the builder cannot see Groq billing | summary.json |
+| G1–G11 | G1 pass (132/132). G5 not re-captured; the adapter is unchanged apart from the opt-in log. G6, G7, G8 (subset accepted), G9, G10 pass live. G11 within Free limits | checks.json |
+| Q1 | **Not decided; needs independent scores.** Builder (non-independent): SA 3.67, U1 3.33, U3 3.0, all others ≥ 3.5 | scores.md |
+
+**Model behaviour, live (`openai/gpt-oss-120b`, reasoning low, one run):**
+- **Improved:**
+  - SB-L touched only unlocked scene 2. In W1f-B, both runs edited locked scenes.
+  - SB-N and U4 produced exactly one op.
+  - No past dates.
+  - The SA reply is half the length of W1f-B's (1.9K vs 5.4K characters). It offers two directions, a pick and
+    two end questions.
+  - SA2 asked the user no question.
+  - Latency 0.7–3.2 s.
+- **Still weak:**
+  - U1 (unseen) still ended in a 6-step how-to with a large table.
+  - U3b did not think it through with the user: it chose a concept for them and asked nothing.
+  - Emoji appeared in SA and U3b despite rule 6.
+  - U2 invented a service ("strengthens frames").
+  - SB timing arithmetic was muddled.
+  - The automated question counter over-counts rhetorical "?" (see scores.md).
+
+**Limitations:**
+- One live run, so this is not statistical.
+- Prompt compliance is model behaviour, not code. Only the authority, scope, dates, budget and isolation are enforced
+  in code.
+- The scope interpreter reads only simple phrasing.
+- A reworded rejected op is still not caught.
+- A possible next lever is `reasoning_effort: medium`, a config change that needs founder approval (it uses more
+  tokens per request).

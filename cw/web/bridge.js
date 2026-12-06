@@ -117,7 +117,8 @@ async function proposalView(b, p, base, id) {
   const wrap = h("div", { "data-testid": "proposal", "data-proposal": d.id, "data-status": d.status });
   wrap.append(h("h3", { text: "3. Review the proposal" }),
     h("p", {}, h("span", { class: "prov prov-ai", text: "AI-generated" }), " ", h("span", { class: "small", "data-testid": "proposal-label", text: d.label })),
-    h("p", { class: "small muted", text: `Status: ${d.status} · imported ${fmtDate(d.created_at)} · request ${d.request.id}` }));
+    h("p", { class: "small muted", text: `Status: ${d.status} · imported ${fmtDate(d.created_at)} · request ${d.request.id}` }),
+    d.request.scope_text ? h("p", { class: "small", "data-testid": "proposal-scope" }, h("strong", { text: "Narrow scope you confirmed: " }), d.request.scope_text) : null);
   if (d.errors && d.errors.length) {
     wrap.append(h("div", { class: "error", role: "alert", "data-testid": "proposal-errors" }, h("strong", { text: "Rejected by validation. Nothing was changed." }),
       h("ul", {}, d.errors.map(e => h("li", { text: e })))));

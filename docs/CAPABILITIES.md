@@ -192,6 +192,15 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   - **Not:** genuine AI evidence, creative-quality evaluation, memory, inline editors (CP8), delegation
     records, Scenario A/B/C intelligence. A rejected op reworded by a model is not caught.
   - Evidence: `docs/W1F_ACCEPTANCE.md`, `evidence/w1f/`.
+- **W1f-C (session 16): Creative Partner quality and authority refinement. Builder-validated, live-evaluated once;
+  Q1 awaits independent scores.**
+  - Code-enforced: confirmed narrow scope (items and fields), the authority wording in packages, past-date
+    refusal, a context budget that is never exceeded, proposal-history summaries, and safe Markdown rendering.
+  - Live: locks were respected, the scope was honoured, rejected replay was refused, and outbound isolation was
+    verified on the actual bodies.
+  - **Not:** natural-language scope beyond simple phrasing, reworded rejected-op detection, statistical
+    evaluation, or a proven fix of beginner guidance.
+  - Evidence: `docs/W1F_C_ACCEPTANCE.md`, `evidence/w1f_c/`.
 - **W1f-B (session 15): real in-app inference with Groq `openai/gpt-oss-120b` (Free + ZDR, fictional data). Executed
   and technically validated by the builder; not independently reviewed; creative quality not yet scored by the
   founder or reviewer.** Live: G5 reply in the app, authority checks held against real model output (locked
@@ -204,8 +213,8 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
     temp workspaces. Criteria fixed before the run: `docs/W1F_B_ACCEPTANCE.md`. A fixture dry run checks the
     plumbing only (`evidence/w1f_b/eval/*-fixture-dry-run`, NOT AI).
   - Project status strip is unnumbered (D1 gap 4 closed).
-  - **Not:** a founder or independent creative-quality score, a statistical evaluation, Markdown rendering in the
-    panel, or video editing.
+  - **Not:** a statistical evaluation or video editing. Independent review: Q1 fails (SA 2.67), G8 mixed; W1f-B partially
+    accepted. Markdown rendering added in W1f-C.
 - **W1.5 built (2026-12-06, session 12): independent creative workspaces. Builder-validated only;
   not independently reviewed or founder-accepted.**
   - A workspace is an existing brand record (schema v6 adds only colour, icon and UI state; no data is

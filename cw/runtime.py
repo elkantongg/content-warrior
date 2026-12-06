@@ -12,6 +12,7 @@ The TEST FIXTURE adapter exists only for automated tests. It is enabled by the e
 `CW_TEST_FIXTURE_RUNTIME=1`, is labelled `test_fixture` everywhere, and its replies are canned text or
 test-supplied text. It is never AI and never evidence of AI capability.
 """
+import hashlib
 import json
 import os
 import re
@@ -83,6 +84,9 @@ class Runtime:
         env = os.environ if env is None else env
         self.lock = threading.Lock()
         self.config, self.problem = None, None
+        # W1f-C (C10): opt-in, evaluation-only record of the exact HTTP bodies sent (never the key, which is a header).
+        # Honoured only for a fictional-data config, so real workspace data is never written to it.
+        self.payload_log = env.get("CW_EVAL_PAYLOAD_LOG") or None
         if env.get("CW_TEST_FIXTURE_RUNTIME") == "1":
             self.config = {"provider": "test_fixture", "model": "fixture", "data": "fictional_only"}
             self.replies_path = env.get("CW_TEST_FIXTURE_REPLIES")
@@ -151,6 +155,10 @@ class Runtime:
         if c.get("reasoning_effort"):
             req_body["reasoning_effort"] = c["reasoning_effort"]
         body = json.dumps(req_body).encode()
+        if self.payload_log and c.get("data") == "fictional_only":
+            with self.lock, open(self.payload_log, "a") as f:
+                f.write(json.dumps({"messages_sha256": hashlib.sha256(json.dumps(messages, ensure_ascii=False).encode()).hexdigest(),
+                                    "body": body.decode()}) + "\n")
         # W1f-B finding: Groq's edge (Cloudflare error 1010) refuses Python's default "Python-urllib" User-Agent with 403.
         headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
         key = ""
