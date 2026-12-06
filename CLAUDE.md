@@ -35,6 +35,14 @@ can start without a brief, project or plan; help level is chosen per request; sc
 modes. Never auto-rewrite user-supplied scripts or locked items. No external inference until the founder
 authorises the runtime and data transfer; fixtures are never presented as AI.
 
+## Roadmap and architecture (authoritative, founder, session 15)
+W1a–W1d foundation · W1.5 workspaces · W1e manual bridge · W1f-A creative authority and flexible workflow ·
+W1f-B real conversational Creative Partner · W2 autonomous production office · W3 integrated direct-manipulation
+editing studio · W4 complete agency ecosystem. W1f-A/B are phases, not infrastructure projects. Resolve stays the
+authoritative timeline and renderer. A future CW editing surface reads and writes it through a verified layer,
+with no competing timeline database and no native engine now. First live runtime: Groq Free + ZDR, fictional data
+only, key in the macOS keychain (`docs/RUNTIME_CONTRACT.md` §10). Never ask for a key in chat.
+
 ## Non-negotiables
 - **Never fabricate** evidence, test results, capabilities, integrations, client feedback or
   progress. Label synthetic data, mocks and fictional clients explicitly.
@@ -86,7 +94,7 @@ verify it?
 | `docs/CAPABILITIES.md` | Capability registry: what is verified, how, maturity, limits. |
 | `docs/WORKSPACE_PROPOSAL.md` | Workspace plan: W1a–W1e and W1.5 built; proposed W2–W4 roadmap (§7). |
 | `docs/W1A_ACCEPTANCE.md` | W1a criteria (fixed before build) and results. App run/test: `README.md`. |
-| `docs/W1B/C/D/E_ACCEPTANCE.md`, `docs/W1_5_ACCEPTANCE.md`, `docs/W1F_ACCEPTANCE.md` | W1b–W1e W1.5 and W1f criteria (fixed before build) and results. |
+| `docs/W1B/C/D/E_ACCEPTANCE.md`, `docs/W1_5_ACCEPTANCE.md`, `docs/W1F_ACCEPTANCE.md`, `docs/W1F_B_ACCEPTANCE.md` | W1b–W1e, W1.5, W1f(-A) and W1f-B criteria (fixed before build) and results. |
 | `docs/RUNTIME_CONTRACT.md` | Minimum future AI runtime contract and the recommended runtime decision. |
 | `docs/SPECIFICATION.md` | Founding spec v10.0 + v10.1 + v10.2 product vision amendment, verbatim. Reference only. |
 | `experiments/NNN-*/README.md` | Per-experiment hypothesis, criteria (set before the run), results. |

@@ -4,6 +4,10 @@ Fixed **before implementation** (session 14, 2026-12-06). Baseline `a80726e` (W1
 `docs/VIDEO_REQUIREMENTS.md` CP1–CP10 and D1–D3; runtime rules `docs/RUNTIME_CONTRACT.md` §0, §0a, §0b.
 Results are added below the criteria after the run; criteria are not changed after results are seen.
 
+**Session 15 note:** in the authoritative roadmap this milestone is **W1f-A** (creative authority and a flexible
+workflow). F8 (a real in-app model reply) is carried into **W1f-B** as G5 in `docs/W1F_B_ACCEPTANCE.md`.
+The criteria below are unchanged.
+
 ## Runtime gate (decided before build)
 No runtime and no data transfer is authorised by the founder at the start of this session. Therefore:
 - No external inference call is made in this session. Installed local models stay blocked by the resource

@@ -15,6 +15,7 @@ test-supplied text. It is never AI and never evidence of AI capability.
 import json
 import os
 import re
+import subprocess
 import threading
 import time
 import urllib.error
@@ -28,6 +29,9 @@ RETRIES = 0
 DAILY_CAP = 50
 DATA_MODES = ("local", "fictional_only", "authorised_client_data")
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "[::1]")
+MAX_OUTPUT_CAP = 4096
+REASONING = ("low", "medium", "high")
+KEYCHAIN_TOOL = "/usr/bin/security"  # macOS built-in; no install
 FIXTURE_LABEL = "TEST FIXTURE — not AI. Canned text used only by automated tests."
 
 
@@ -39,9 +43,32 @@ class RuntimeFailed(Exception):
     """The authorised runtime was called and failed (stored as a failed reply)."""
 
 
-def _limits():
-    return {"timeout_s": TIMEOUT_S, "max_output_tokens": MAX_OUTPUT_TOKENS, "retries": RETRIES,
-            "daily_request_cap": DAILY_CAP}
+def _limits(cfg=None):
+    cfg = cfg or {}
+    return {"timeout_s": TIMEOUT_S, "max_output_tokens": cfg.get("max_output_tokens") or MAX_OUTPUT_TOKENS,
+            "retries": RETRIES, "daily_request_cap": DAILY_CAP,
+            "max_context_kib": cfg.get("max_context_kib") or 32}
+
+
+def _keychain(service):
+    """Read a key from the macOS login keychain (founder stores it with `security add-generic-password`). The value
+    is returned to the caller only; it is never logged, stored or put in an error message."""
+    try:
+        r = subprocess.run([KEYCHAIN_TOOL, "find-generic-password", "-s", service, "-w"], capture_output=True,
+                           text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def _provider_message(e):
+    """A short, key-free description of a provider error body (e.g. 'model decommissioned')."""
+    try:
+        d = json.loads(e.read(16 * 1024) or b"{}")
+        m = d.get("error", {}).get("message") if isinstance(d.get("error"), dict) else d.get("error")
+        return re.sub(r"\s+", " ", str(m))[:200] if m else ""
+    except Exception:
+        return ""
 
 
 class Runtime:
@@ -72,8 +99,12 @@ class Runtime:
     def fixture(self):
         return bool(self.config) and self.config["provider"] == "test_fixture"
 
+    @property
+    def max_context(self):
+        return ((self.config or {}).get("max_context_kib") or 32) * 1024
+
     def status(self):
-        lim = _limits()
+        lim = _limits(self.config)
         if not self.config:
             return {"mode": "not_configured", "integrated": False, "model_connected": False,
                     "label": "No AI runtime authorised",
@@ -110,13 +141,22 @@ class Runtime:
         if self.fixture:
             return self._fixture(messages)
         c = self.config
-        body = json.dumps({"model": c["model"], "messages": messages, "max_tokens": MAX_OUTPUT_TOKENS,
-                           "temperature": 0.7, "stream": False}).encode()
+        req_body = {"model": c["model"], "messages": messages, "max_tokens": c.get("max_output_tokens") or MAX_OUTPUT_TOKENS,
+                    "temperature": 0.7, "stream": False}
+        if c.get("reasoning_effort"):
+            req_body["reasoning_effort"] = c["reasoning_effort"]
+        body = json.dumps(req_body).encode()
         headers = {"Content-Type": "application/json"}
+        key = ""
         if c.get("key_env"):
             key = os.environ.get(c["key_env"], "")
-            if not key:
+            if not key and not c.get("key_keychain"):
                 raise RuntimeUnavailable(f"the environment variable {c['key_env']} is not set; nothing was sent")
+        if not key and c.get("key_keychain"):
+            key = _keychain(c["key_keychain"])
+            if not key:
+                raise RuntimeUnavailable(f"no key found in the macOS keychain item '{c['key_keychain']}'; nothing was sent")
+        if key:
             headers["Authorization"] = "Bearer " + key
         req = urllib.request.Request(c["base_url"].rstrip("/") + "/chat/completions", data=body, headers=headers,
                                      method="POST")
@@ -125,17 +165,29 @@ class Runtime:
             with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
                 out = json.loads(r.read(2 * 1024 * 1024))
         except urllib.error.HTTPError as e:
-            raise RuntimeFailed("rate limited by the provider (429)" if e.code == 429 else f"provider error {e.code}")
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
-            raise RuntimeFailed(f"the runtime could not be reached ({type(e).__name__})")
+            raise RuntimeFailed(self._clean(_http_error(e), key))
+        except (TimeoutError, OSError) as e:
+            if "timed out" in str(e).lower() or isinstance(e, TimeoutError) or \
+                    isinstance(getattr(e, "reason", None), TimeoutError):
+                raise RuntimeFailed(f"no reply within {TIMEOUT_S} s (timeout); nothing was retried")
+            raise RuntimeFailed(f"the runtime could not be reached ({type(e).__name__}); nothing was retried")
+        except ValueError:
+            raise RuntimeFailed("the runtime returned a malformed response (not JSON)")
         try:
-            text = out["choices"][0]["message"]["content"]
+            choice = out["choices"][0]
+            text = choice["message"]["content"]
             assert isinstance(text, str) and text.strip()
         except (KeyError, IndexError, TypeError, AssertionError):
-            raise RuntimeFailed("the runtime returned no text")
+            fr = out.get("choices", [{}])[0].get("finish_reason") if isinstance(out, dict) and out.get("choices") else None
+            raise RuntimeFailed("the model used its output limit before giving an answer (finish_reason=length)"
+                                if fr == "length" else "the runtime returned no text")
         u = out.get("usage") or {}
         return {"text": text[:20000], "wall_s": round(time.time() - t0, 2),
                 "usage": {"tokens_in": u.get("prompt_tokens"), "tokens_out": u.get("completion_tokens")}}
+
+    @staticmethod
+    def _clean(msg, key):
+        return msg.replace(key, "[key]") if key else msg
 
     def _fixture(self, messages):
         with self.lock:
@@ -159,10 +211,27 @@ class Runtime:
         return {"text": reply, "wall_s": 0.0, "usage": {"tokens_in": None, "tokens_out": None}}
 
 
+def _http_error(e):
+    detail = _provider_message(e)
+    tail = f": {detail}" if detail else ""
+    if e.code == 429:
+        ra = e.headers.get("retry-after") if e.headers else None
+        return "rate limited by the provider (429, free-tier quota)" + (f"; retry after {ra} s" if ra else "") + \
+            ". Nothing is charged; nothing was retried"
+    if e.code in (401, 403):
+        return f"the provider refused the key ({e.code}). Check the key and its permissions"
+    if e.code == 413:
+        return "the request is larger than the provider allows (413). Use fewer messages or sections"
+    if e.code in (500, 502, 503, 504):
+        return f"the provider is unavailable ({e.code}); nothing was retried"
+    return f"provider error {e.code}{tail}"
+
+
 def validate_config(cfg, env):
     if not isinstance(cfg, dict):
         raise ValueError("it must be a JSON object")
-    allowed = {"provider", "base_url", "model", "key_env", "authorised_by_founder", "data"}
+    allowed = {"provider", "base_url", "model", "key_env", "key_keychain", "authorised_by_founder", "data",
+               "max_output_tokens", "reasoning_effort", "max_context_kib"}
     extra = set(cfg) - allowed
     if extra:
         raise ValueError("unknown keys " + ", ".join(sorted(extra)))
@@ -183,8 +252,21 @@ def validate_config(cfg, env):
     key_env = cfg.get("key_env")
     if key_env is not None and (not isinstance(key_env, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]{2,63}", key_env)):
         raise ValueError("key_env must name an environment variable, not hold a key")
+    kc = cfg.get("key_keychain")
+    if kc is not None and (not isinstance(kc, str) or not re.fullmatch(r"[A-Za-z0-9._-]{3,64}", kc)):
+        raise ValueError("key_keychain must name a keychain item, not hold a key")
+    mot = cfg.get("max_output_tokens")
+    if mot is not None and (type(mot) is not int or not 64 <= mot <= MAX_OUTPUT_CAP):
+        raise ValueError(f"max_output_tokens must be an integer 64–{MAX_OUTPUT_CAP}")
+    re_ = cfg.get("reasoning_effort")
+    if re_ is not None and re_ not in REASONING:
+        raise ValueError("reasoning_effort must be low, medium or high")
+    mck = cfg.get("max_context_kib")
+    if mck is not None and (type(mck) is not int or not 4 <= mck <= 32):
+        raise ValueError("max_context_kib must be an integer 4–32")
     return {"provider": cfg["provider"], "base_url": cfg["base_url"], "model": cfg["model"], "key_env": key_env,
-            "data": data}
+            "key_keychain": kc, "data": data, "max_output_tokens": mot, "reasoning_effort": re_,
+            "max_context_kib": mck}
 
 
 def today():

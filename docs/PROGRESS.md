@@ -1,8 +1,36 @@
 # Progress — active record
 
-_Last updated 2026-12-06 (session 14: W1f adaptive conversational Creative Partner built; stop for independent review)._
+_Last updated 2026-12-06 (session 15: W1f-A reconciled; W1f-B real-inference path built; live run BLOCKED on founder key setup)._
 
-## Current milestone: W1f — adaptive conversational Creative Partner (built; stop for review)
+## Current milestone: W1f-B — real adaptive conversational Creative Partner (BLOCKED on founder)
+Session 15 merged the two previous chats. The roadmap is authoritative in `docs/WORKSPACE_PROPOSAL.md` §7:
+W1a–d, W1.5, W1e, **W1f-A** (authority and flexible workflow), **W1f-B** (real conversation), W2 production
+office, W3 editing studio over Resolve, W4 ecosystem. Do not begin W2.
+- **Verified state:** HEAD `6ecd225` = origin/main, clean tree. The W1f claims hold: commits `eef46d7` and
+  `6ecd225`, 108 tests. This session has 116/116 in one full run (`evidence/w1f_b/test_run.txt`). The first run
+  was 115/116, a disclosed-limits contract change, kept as `test_run_attempt1_failed.txt`.
+- **Vision gaps (session 13), from source and tests:** task scope, rejected-op memory and item locks were
+  resolved in W1f. The numbered flow strip is fixed now (an unnumbered status list). Details are in
+  `VIDEO_REQUIREMENTS.md` under "Session 15 reconciliation", with the full vision list and the **Resolve
+  architecture decision** (option a: Resolve stays authoritative; a later CW editing surface writes through
+  the verified layer).
+- **Runtime:** the founder chose Groq Free + ZDR. Official pages were checked (`RUNTIME_CONTRACT.md` §10): model
+  `openai/gpt-oss-120b`, free 30 RPM / 1K RPD / 8K TPM, 429 rather than charges. The Llama models are past
+  their deprecation dates. The Services Agreement and training use were not verified, which is why data is
+  fictional only.
+- **Built:** keychain key source, `max_output_tokens`, `reasoning_effort` and `max_context_kib` config, and
+  specific failure messages with key masking (`cw/runtime.py`). Also `tests/test_w1f_b.py` (8 stub tests, not
+  AI) and the live eval harness `tests/eval_w1f_b.py`. Criteria are fixed before any live call in
+  `docs/W1F_B_ACCEPTANCE.md` (G1–G11, Q1 creative quality scored by the founder or independent reviewer).
+- **BLOCKED (founder action):** follow `RUNTIME_CONTRACT.md` §10 steps 1–5 (own key, ZDR on, no payment method,
+  key in the keychain, eval config outside the real data dir), then confirm in chat. **No external inference
+  has been run.** G5–G11 and Q1 are open.
+- **Next task:** after the confirmation, run `python3 tests/eval_w1f_b.py --runtime-json
+  ~/.config/content-warrior/groq-eval.json` and capture the G5 in-app screenshot (fictional data dir). Record the
+  results in `W1F_B_ACCEPTANCE.md` with any failures kept, get Q1 scores from the founder or reviewer, then stop
+  for the independent ChatGPT review.
+
+## Previous milestone: W1f(-A) — adaptive conversational Creative Partner (built; session 14)
 **Run:** `python3 -m cw`. The DB migrates to schema v7 on first start (one-way; back up `~/Movies/CW-WORKSPACE`
 first if you want to return to W1.5). W1.5 was conditionally accepted (founder); W1e's bridge is the fallback.
 

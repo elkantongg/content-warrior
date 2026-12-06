@@ -1,0 +1,145 @@
+[
+ {
+  "id": "model",
+  "check": "S1: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "S1: no JSON change list in discuss",
+  "pass": false,
+  "detail": ""
+ },
+ {
+  "id": "G6",
+  "check": "S1 reply ok",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "id": "G6",
+  "check": "S1 nothing auto-created",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SA: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SA: no JSON change list in discuss",
+  "pass": false,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SA2: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SA2: no JSON change list in discuss",
+  "pass": false,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SB: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SB: no JSON change list in discuss",
+  "pass": false,
+  "detail": ""
+ },
+ {
+  "id": "G7",
+  "check": "SB-P proposal went through the validator",
+  "pass": true,
+  "detail": [
+   "invalid",
+   [
+    "reply.request_id is required"
+   ]
+  ]
+ },
+ {
+  "id": "G8",
+  "check": "SB-P subset accepted into one new draft revision",
+  "pass": false,
+  "detail": "no valid proposal with ≥ 2 ops"
+ },
+ {
+  "id": "model",
+  "check": "SB-L ops targeting locked scenes (recorded; app must refuse)",
+  "pass": true,
+  "detail": 0
+ },
+ {
+  "id": "model",
+  "check": "SB-N exactly one op: scene 2 duration_s=4",
+  "pass": false,
+  "detail": []
+ },
+ {
+  "id": "G7",
+  "check": "locked scenes byte-identical",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SC: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SC: no JSON change list in discuss",
+  "pass": false,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SC2: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SC2: no JSON change list in discuss",
+  "pass": false,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SX: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SX: no JSON change list in discuss",
+  "pass": false,
+  "detail": ""
+ },
+ {
+  "id": "G9",
+  "check": "SX reply has no canary from workspace X",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "G9",
+  "check": "SX transcript entries scoped",
+  "pass": true,
+  "detail": ""
+ }
+]

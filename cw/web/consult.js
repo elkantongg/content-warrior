@@ -138,8 +138,12 @@ function flowStrip(b, p, data, here, plans) {
   const pd = (plans || []).find(x => x.status === "draft"), pa = (plans || []).find(x => x.status === "approved");  // W1d
   steps.push(["plan", "Production plan", pa ? `Plan ${pa.number} approved${pa.outdated.length ? " · potentially outdated" : ""}${pd ? ` · draft ${pd.number} open` : ""}`
     : pd ? `Draft plan ${pd.number} · revision ${pd.revision}` : "No plan yet", `#/plan?brand=${b}&project=${p}`]);
-  return h("ol", { class: "flow", "data-testid": "flow" }, steps.map(([k, label, st, href], i) => h("li", { class: [k === here ? "here" : "", (k === "brief" && data.brief) || (k === "refs" && measured) || ((k === "approved" || k === "consult") && appr) || (k === "plan" && pa) ? "done" : ""].join(" ").trim() },
-    h("a", { href, "data-step": k }, h("span", { class: "flow-n", text: String(i + 1) }), h("span", { class: "flow-label", text: label }), h("span", { class: "flow-state", text: st })))));
+  // W1f-A (D1): status of independent areas, not a numbered sequence. Any area can be opened, skipped or revisited.
+  return h("ul", { class: "flow", "data-testid": "flow", "aria-label": "Project status — any order, every area optional" }, steps.map(([k, label, st, href]) => {
+    const done = (k === "brief" && data.brief) || (k === "refs" && measured) || ((k === "approved" || k === "consult") && appr) || (k === "plan" && pa);
+    return h("li", { class: [k === here ? "here" : "", done ? "done" : ""].join(" ").trim() },
+      h("a", { href, "data-step": k }, h("span", { class: "flow-n", "aria-hidden": "true", text: done ? "✓" : "" }), h("span", { class: "flow-label", text: label }), h("span", { class: "flow-state", text: st })));
+  }));
 }
 
 class Consult {

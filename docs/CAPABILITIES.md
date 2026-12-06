@@ -29,8 +29,12 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   layout rules per format (the 9:16 subhead is too small).
 
 ## C2 — AI runtime (operational model access), provider-independent
-- **W1f status (2026-12-06):** integrated adapter built and gated; **no runtime authorised**, so still
-  blocked for real use. Decision options and setup: `docs/RUNTIME_CONTRACT.md` §9.
+- **W1f-B status (session 15, 2026-12-06):** the founder chose Groq Free + ZDR with `openai/gpt-oss-120b` and
+  fictional data only (`RUNTIME_CONTRACT.md` §10). The adapter gained a keychain key source, per-provider
+  output, reasoning and context caps, and specific failure handling. These are verified against a local stub
+  (8 tests, not AI). **No live Groq call yet.** The founder must create the key, enable ZDR, confirm the Free
+  plan and confirm in chat. Maturity: *executed against a stub*, not *verified with a model*.
+- **W1f status (2026-12-06):** integrated adapter built and gated; no runtime authorised at that time.
 - **Maturity:** planned. Semantic interpretation is **BLOCKED**: no capable model is both
   available and authorised. The architecture stays provider-independent (evidence in, cited
   claims out, deterministic grounding checks), so any provider below can be swapped in.
@@ -188,6 +192,15 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   - **Not:** genuine AI evidence, creative-quality evaluation, memory, inline editors (CP8), delegation
     records, Scenario A/B/C intelligence. A rejected op reworded by a model is not caught.
   - Evidence: `docs/W1F_ACCEPTANCE.md`, `evidence/w1f/`.
+- **W1f-B (session 15): real-inference path, built and stub-verified; live evaluation pending founder key.**
+  - Real adapter tested end to end through `python3 -m cw` against a local stub. Covered: ok replies,
+    429/401/413/5xx/4xx, non-JSON, empty or length-cut output, timeout, unreachable host, 0 retries, no key in
+    the DB, logs, responses or errors, the context cap, and isolation of the payload (`tests/test_w1f_b.py`).
+  - Live evaluation harness `tests/eval_w1f_b.py`: 11 scenarios plus a failure probe, ≤ 25 requests, fictional
+    temp workspaces. Criteria fixed before the run: `docs/W1F_B_ACCEPTANCE.md`. A fixture dry run checks the
+    plumbing only (`evidence/w1f_b/eval/*-fixture-dry-run`, NOT AI).
+  - Project status strip is unnumbered (D1 gap 4 closed).
+  - **Not:** any real model reply, creative-quality score or Scenario A/B/C result. No video editing.
 - **W1.5 built (2026-12-06, session 12): independent creative workspaces. Builder-validated only;
   not independently reviewed or founder-accepted.**
   - A workspace is an existing brand record (schema v6 adds only colour, icon and UI state; no data is

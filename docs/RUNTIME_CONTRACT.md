@@ -200,7 +200,7 @@ validated and was accepted through the UI (`evidence/w1e/a4/`). A founder-run ex
   for client brand text, and whether to remove the two installed 4B models (≈ 6.6 GB).
 - (Superseded in W1e by §7: the manual bridge is the zero-spend path.)
 
-## 9. Runtime decision gate (W1f, session 14): BLOCKED on the founder
+## 9. Runtime decision gate (W1f, session 14): founder chose option 2 in session 15 (see §10)
 
 Checked 2026-12-06 by web search of official pages (secondary sources marked):
 
@@ -228,3 +228,52 @@ applies). Cost is not metered by the app; free tiers return 429 rather than char
 4. *GitHub Models:* same, `base_url` `https://models.github.ai/inference`.
 The config file is `<data dir>/runtime.json` (default `~/Movies/CW-WORKSPACE/runtime.json`). It is never
 committed. `data: "fictional_only"` makes the partner page say so on every conversation.
+
+## 10. Runtime decision (session 15): Groq Free plan with ZDR, fictional data only. Live calls wait for the founder
+**Founder choice:** Groq Free plan with Zero Data Retention, for the first integrated evaluation. Zero spend,
+no local memory load, and the adapter stays provider-independent.
+
+**Checked on official Groq pages, 2026-12-06** (console.groq.com/docs: rate-limits, your-data, models,
+deprecations, billing-faqs, openai):
+- *Model:* `openai/gpt-oss-120b`, a production model. `llama-3.3-70b-versatile` and `llama-3.1-8b-instant` are
+  on the deprecations page with a shutdown date of 2026-08-16, yet the models page still lists them, so they are
+  not used. Qwen models are preview only.
+- *Free limits for gpt-oss-120b:* 30 RPM, 1K RPD, 8K TPM, 200K TPD, per organisation. The rate-limits page
+  shows both plans in tabs. Attributing this table to the Free plan is our reading of the page.
+- *Over the limit:* `429 Too Many Requests` with `retry-after`. The free plan returns 429. It does not bill.
+- *Charges:* the billing FAQ says the move from Free to Developer needs a valid payment method, and charges
+  apply only to the Developer tier. **Our inference:** an account with no payment method on the Free plan
+  cannot be charged. The founder checks Settings → Billing.
+- *Data:* by default Groq does not retain inference inputs or outputs, except logs for reliability or abuse
+  investigation, kept up to 30 days. ZDR can be enabled by any customer under Settings → Data Controls
+  (console.groq.com/settings/data-controls). Data is stored in US Google Cloud.
+- *Not verified:* the Groq Services Agreement, which governs GroqCloud, was not read. Whether customer data is
+  used for training is not stated on the pages read. This is the reason for the fictional-only rule.
+- *Endpoint:* `https://api.groq.com/openai/v1` (OpenAI-compatible). Unsupported fields (`logprobs`,
+  `messages[].name`, …) are not sent by the adapter.
+
+**Adapter additions (`cw/runtime.py`, session 15):**
+- `key_keychain` reads the key from the macOS login keychain with the built-in `security` tool. The value is
+  never stored, logged or echoed. An error that contains the key is masked.
+- Optional `max_output_tokens` (64–4096), `reasoning_effort` (low/medium/high) and `max_context_kib` (4–32,
+  which keeps a request under the 8K TPM free limit).
+- Specific failure messages for 429 (with retry-after), 401/403, 413, 5xx, other 4xx (with the provider's
+  message), non-JSON, empty or length-cut output, timeout and unreachable host. 0 retries. Tests use a local
+  stub (`tests/test_w1f_b.py`), which is not AI.
+
+**Founder setup (do it yourself; never paste the key into a chat):**
+1. Sign in at console.groq.com with your own account. **Do not add a payment method.** Settings → Billing must
+   show the Free plan.
+2. Settings → Data Controls: turn on **Zero Data Retention**.
+3. API Keys → Create API key. Copy it.
+4. In Terminal, run `security add-generic-password -a "$USER" -s cw-groq-key -w`, paste the key at the
+   prompt and press Return. The key is not echoed and does not go into shell history.
+5. Write the eval config **outside** the real data dir, so your real workspaces never get a runtime:
+   `~/.config/content-warrior/groq-eval.json` =
+   `{"provider": "groq", "base_url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "key_keychain": "cw-groq-key", "authorised_by_founder": true, "data": "fictional_only", "max_output_tokens": 2048, "reasoning_effort": "low", "max_context_kib": 16}`
+6. Confirm in the chat that steps 1–5 are done. The builder then runs
+   `python3 tests/eval_w1f_b.py --runtime-json ~/.config/content-warrior/groq-eval.json` (≤ 25 requests,
+   fictional workspaces in a temp data dir) and captures the in-app screenshot (G5) with a fictional data dir.
+
+Putting a runtime.json into `~/Movies/CW-WORKSPACE` would send the context of whichever workspace you chat in to
+Groq. Do that only after a separate decision about real brand data (`data: "authorised_client_data"`).

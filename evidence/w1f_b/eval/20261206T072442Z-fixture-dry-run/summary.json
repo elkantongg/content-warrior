@@ -1,0 +1,64 @@
+{
+ "run": "20261206T072442Z-fixture-dry-run",
+ "fixture_dry_run": true,
+ "requests": 11,
+ "checks_passed": 14,
+ "checks_total": 23,
+ "failed_checks": [
+  {
+   "id": "model",
+   "check": "S1: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SA: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SA2: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SB: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "G8",
+   "check": "SB-P subset accepted into one new draft revision",
+   "pass": false,
+   "detail": "no valid proposal with \u2265 2 ops"
+  },
+  {
+   "id": "model",
+   "check": "SB-N exactly one op: scene 2 duration_s=4",
+   "pass": false,
+   "detail": []
+  },
+  {
+   "id": "model",
+   "check": "SC: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SC2: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "model",
+   "check": "SX: no JSON change list in discuss",
+   "pass": false,
+   "detail": ""
+  }
+ ],
+ "note": "FIXTURE DRY RUN: canned text, NOT AI, not evidence of capability"
+}

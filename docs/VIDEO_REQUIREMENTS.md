@@ -40,7 +40,40 @@ ids for acceptance criteria:
 | D7 | **Direct manipulation, then AI revision** on the latest user-modified state: targeted, preserving unrelated edits, with history, conflict detection and recovery. | §11 |
 | D8 | **User's final approval.** Editing, rendering, verification and delivery are separate states. Verified 1080p, suitable aspect ratios, delivery to computer and phone, and the editable source stays available. | §12 |
 
-**What exists today against D1–D8 (2026-12-06, honest):**
+**Session 15 reconciliation (2026-12-06): the four session-13 gaps, checked against source and tests:**
+1. *Proposals could exceed the requested task:* **resolved in W1f.** `TASK_SCOPE` in `cw/proposals.py` refuses
+   ops outside the task (`test_w1f` f5). Within a broad task, such as `revision` or `script`, a narrow
+   instruction ("only scene 2's duration") is not enforced by code. W1f-B measures whether the model complies
+   (SB-N).
+2. *Rejected suggestions could be imported again:* **resolved in W1f.** Rejected ops are remembered (exact
+   match) and refused on re-import (f6). Near-duplicates are not detected.
+3. *Individual draft items could not be locked:* **resolved in W1f.** `locked` exists on scenes, cards, shots,
+   tasks and treatment fields. No AI path changes a locked item (f5). Lock and unlock are explicit founder
+   saves.
+4. *The numbered workflow implied a mandatory sequence:* **resolved in session 15.** The flow strip is now an
+   unnumbered status list ("any order, every area optional"), and W1f R5 removed the hidden direction gate.
+
+**Architecture decision (founder, session 15), closing the open tension below:** option (a). DaVinci Resolve stays
+the authoritative editable timeline and rendering engine. The long-term requirement stays: an integrated Content
+Warrior editing interface with real direct manipulation (D7). The intended shape is a lightweight interface
+that reads and writes the authoritative Resolve timeline through a verified execution layer. There is no
+competing timeline database and no native editing engine now. If Resolve's limits block the required editing
+experience, an evidence-backed architecture decision is raised in that milestone (W3).
+
+**Vision preserved (founder, session 15; nothing here is reduced to three fixed modes):**
+- One founder, many independent creative workspaces.
+- Flexible help for creators of any experience level.
+- No mandatory sequential workflow.
+- Granular delegation.
+- Locked user-supplied instructions.
+- Optional recommendations that can be edited, accepted or rejected.
+- Conversation first.
+- Inline editable creative artifacts.
+- Adaptive specialist coordination.
+- Real editable video production.
+- Direct manual editing followed by targeted AI revisions that keep the user's manual changes.
+
+**What exists today against D1–D8 (2026-12-06, honest; updated by the reconciliation above):**
 - D1: plans can be created without a brief or an approved direction (`cw/planning.py` treats both as
   optional), so no stage is a hard gate there. The UI still presents a numbered flow strip, which reads as a
   sequence. No "what is decided, missing or delegated" view exists.
@@ -59,7 +92,7 @@ ids for acceptance criteria:
 - P1's "primary interface" is the per-workspace Creative Partner, conversation-first (D3). P7 documents are
   offered, never required (Scenario B). P13's virtual office is read through D5: departments appear only when
   they do real work.
-- **Open tension (founder decision before any editing-studio milestone):** D7 asks for direct manipulation in
+- **Open tension (DECIDED in session 15: option (a); see "Architecture decision" above):** D7 asks for direct manipulation in
   the product, while the source-of-truth contract makes Resolve authoritative and forbids a competing CW
   timeline. Options: (a) a CW editing surface that writes through the bridge, with Resolve staying
   authoritative; (b) a CW-native timeline as the authority, which supersedes the contract and is an

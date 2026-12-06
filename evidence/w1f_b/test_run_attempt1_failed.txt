@@ -1,0 +1,272 @@
+test_w13_examples_not_hardcoded (test_w1_5.W15Isolation.test_w13_examples_not_hardcoded) ... ok
+test_w2_w9_identity_and_state_persist_across_restart (test_w1_5.W15Isolation.test_w2_w9_identity_and_state_persist_across_restart) ... ok
+test_w3_w4_w5_w13_b_responses_contain_nothing_of_a (test_w1_5.W15Isolation.test_w3_w4_w5_w13_b_responses_contain_nothing_of_a) ... ok
+test_w4_media_of_a_unreachable_under_b (test_w1_5.W15Isolation.test_w4_media_of_a_unreachable_under_b) ... ok
+test_w7_mismatched_ids_rejected_on_every_route (test_w1_5.W15Isolation.test_w7_mismatched_ids_rejected_on_every_route) ... ok
+test_w15_cap_and_list_latency_and_idle_resources (test_w1_5.W15Limits.test_w15_cap_and_list_latency_and_idle_resources) ... ok
+test_w10_v5_data_intact (test_w1_5.W15Migration.test_w10_v5_data_intact) ... ok
+test_a_create_four_workspaces (test_w1_5_browser.WorkspaceClickThrough.test_a_create_four_workspaces) ... ok
+test_b_switching_updates_whole_context (test_w1_5_browser.WorkspaceClickThrough.test_b_switching_updates_whole_context) ... ok
+test_c_rename_recolour_reicon (test_w1_5_browser.WorkspaceClickThrough.test_c_rename_recolour_reicon) ... ok
+test_d_unsaved_work_guard_and_previous (test_w1_5_browser.WorkspaceClickThrough.test_d_unsaved_work_guard_and_previous) ... ok
+test_e_stale_get_and_mutation_cannot_cross (test_w1_5_browser.WorkspaceClickThrough.test_e_stale_get_and_mutation_cannot_cross) ... ok
+test_f_screens (test_w1_5_browser.WorkspaceClickThrough.test_f_screens) ... ok
+test_z_restart_restores_workspace_and_route (test_w1_5_browser.WorkspaceClickThrough.test_z_restart_restores_workspace_and_route) ... ok
+test_a01_documented_command_starts_serves_and_stops (test_w1a.A1Startup.test_a01_documented_command_starts_serves_and_stops) ... ok
+test_a01_refuses_busy_port_without_killing (test_w1a.A1Startup.test_a01_refuses_busy_port_without_killing) ... ok
+test_a01_refuses_non_loopback_host (test_w1a.A1Startup.test_a01_refuses_non_loopback_host) ... ok
+test_a02_two_brands (test_w1a.Workflow.test_a02_two_brands) ... ok
+test_a03_edit_and_retrieve_all_fields (test_w1a.Workflow.test_a03_edit_and_retrieve_all_fields) ... ok
+test_a03b_approved_decisions_are_locked (test_w1a.Workflow.test_a03b_approved_decisions_are_locked) ... ok
+test_a04_projects_per_brand (test_w1a.Workflow.test_a04_projects_per_brand) ... ok
+test_a05_briefs_persist_with_versions (test_w1a.Workflow.test_a05_briefs_persist_with_versions) ... ok
+test_a06_survives_restart (test_w1a.Workflow.test_a06_survives_restart) ... ok
+test_a07_cross_brand_access_rejected (test_w1a.Workflow.test_a07_cross_brand_access_rejected) ... ok
+test_a08_malformed_and_malicious_inputs (test_w1a.Workflow.test_a08_malformed_and_malicious_inputs) ... ok
+test_a09_navigation_matches_capabilities (test_w1a.Workflow.test_a09_navigation_matches_capabilities) ... ok
+test_a10_no_fake_ai_or_simulated_activity (test_w1a.Workflow.test_a10_no_fake_ai_or_simulated_activity) ... ok
+test_a12_browser_renders_real_data_safely (test_w1a.Workflow.test_a12_browser_renders_real_data_safely) ... ok
+test_z_no_server_errors_logged (test_w1a.Workflow.test_z_no_server_errors_logged)
+No request in the whole run produced a server-side exception (5xx). ... ok
+test_b12_worker_does_not_outlive_a_killed_app (test_w1b.HardKill.test_b12_worker_does_not_outlive_a_killed_app) ... ok
+test_b09_size_limit_refused_before_body_and_duration_limit (test_w1b.Limits.test_b09_size_limit_refused_before_body_and_duration_limit) ... ok
+test_b01_b05_upload_analyse_and_store_unchanged (test_w1b.W1b.test_b01_b05_upload_analyse_and_store_unchanged) ... ok
+test_b02_db_refuses_asset_in_other_brands_project (test_w1b.W1b.test_b02_db_refuses_asset_in_other_brands_project) ... ok
+test_b09_invalid_uploads_rejected_and_nothing_kept (test_w1b.W1b.test_b09_invalid_uploads_rejected_and_nothing_kept) ... ok
+test_b10_cross_brand_media_access_rejected (test_w1b.W1b.test_b10_cross_brand_media_access_rejected) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105e1b4c0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b11_interrupted_upload_has_honest_state (test_w1b.W1b.test_b11_interrupted_upload_has_honest_state) ... ok
+test_b12_b13_cancel_and_responsiveness (test_w1b.W1b.test_b12_b13_cancel_and_responsiveness) ... ok
+test_b19_range_and_storage_safety (test_w1b.W1b.test_b19_range_and_storage_safety) ... ok
+test_c01_project_update_needs_current_version (test_w1b.W1b.test_c01_project_update_needs_current_version) ... ok
+test_c03_duplicate_brief_submissions_create_one_version (test_w1b.W1b.test_c03_duplicate_brief_submissions_create_one_version) ... ok
+test_c04_new_link_without_restart (test_w1b.W1b.test_c04_new_link_without_restart) ... ok
+test_c05_bounded_request_threads (test_w1b.W1b.test_c05_bounded_request_threads) ... ok
+test_y_interrupted_job_and_restart (test_w1b.W1b.test_y_interrupted_job_and_restart)
+B11 + B8: stop the app mid-job; after restart the job is failed (interrupted), a queued job ... ok
+test_z_no_server_errors_logged (test_w1b.W1b.test_z_no_server_errors_logged) ... ok
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 102 >= 102
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 103
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 105 >= 105
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 106 >= 106
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 108 >= 108
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 109 >= 109
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 110 >= 110
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 111 >= 111
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 112 >= 112
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 113 >= 113
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 116 >= 116
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 117 >= 117
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 118 >= 118
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 120 >= 120
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 121 >= 121
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 125 >= 125
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 127 >= 127
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 128 >= 128
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 129 >= 129
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 130 >= 130
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 132 >= 132
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 134 >= 134
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 136 >= 136
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 137 >= 137
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 140 >= 140
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 142 >= 142
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 143 >= 143
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 144 >= 144
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x12ae14920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_b04_counter_frame_count_and_timestamps (test_w1b_analysis.AnalysisGroundTruth.test_b04_counter_frame_count_and_timestamps) ... ok
+test_b04_gradual_transitions_detected_t2 (test_w1b_analysis.AnalysisGroundTruth.test_b04_gradual_transitions_detected_t2) ... ok
+test_b04_hard_cuts_18_of_18_no_false (test_w1b_analysis.AnalysisGroundTruth.test_b04_hard_cuts_18_of_18_no_false)
+Exp 005 R3 set: t1 (11) + t2 (5) + t3 (2) hard cuts, ±1 frame, no false hard cuts. ... ok
+test_b04_metadata (test_w1b_analysis.AnalysisGroundTruth.test_b04_metadata) ... ok
+test_b04_parity_with_experiment_code (test_w1b_analysis.AnalysisGroundTruth.test_b04_parity_with_experiment_code)
+Promotion changed no measurement: identical cuts/gradual/flashes/shots/pacing/pts/luma/audio. ... /Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 102 >= 102
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 103
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 105 >= 105
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 106 >= 106
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 108 >= 108
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 109 >= 109
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 110 >= 110
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 111 >= 111
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 112 >= 112
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 113 >= 113
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 116 >= 116
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 117 >= 117
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 118 >= 118
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 120 >= 120
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 121 >= 121
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 125 >= 125
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 127 >= 127
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 128 >= 128
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 129 >= 129
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 130 >= 130
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 132 >= 132
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 134 >= 134
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 136 >= 136
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 137 >= 137
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 140 >= 140
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 142 >= 142
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 143 >= 143
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 144 >= 144
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x14de14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b04_progress_reports_every_stage_in_order (test_w1b_analysis.AnalysisGroundTruth.test_b04_progress_reports_every_stage_in_order) ... ok
+test_b04_rotation_metadata (test_w1b_analysis.AnalysisGroundTruth.test_b04_rotation_metadata) ... ok
+test_b04_t3_shots_match_ground_truth (test_w1b_analysis.AnalysisGroundTruth.test_b04_t3_shots_match_ground_truth) ... ok
+test_b05_representative_frames_are_exact_source_frames (test_w1b_analysis.AnalysisGroundTruth.test_b05_representative_frames_are_exact_source_frames)
+Counter fixtures encode the frame index in luma: Y = 16 + 4*(n mod 50). ... ok
+test_b18_capabilities_declare_not_measured (test_w1b_analysis.AnalysisGroundTruth.test_b18_capabilities_declare_not_measured) ... ok
+test_a_b15_full_click_through (test_w1b_browser.ClickThrough.test_a_b15_full_click_through) ... ok
+test_b_b07_displayed_values_equal_evidence (test_w1b_browser.ClickThrough.test_b_b07_displayed_values_equal_evidence) ... ok
+test_c_b01_drop_upload_and_unsafe_filename (test_w1b_browser.ClickThrough.test_c_b01_drop_upload_and_unsafe_filename) ... ok
+test_d_c02_stale_response_does_not_render (test_w1b_browser.ClickThrough.test_d_c02_stale_response_does_not_render) ... ok
+test_z_reload_and_restart (test_w1b_browser.ClickThrough.test_z_reload_and_restart) ... ok
+test_k07_annotations_saved_ordered_and_bounded (test_w1c.W1cConsultation.test_k07_annotations_saved_ordered_and_bounded) ... ok
+test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change (test_w1c.W1cConsultation.test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change) ... ok
+test_k10_stale_cross_brand_and_foreign_evidence_rejected (test_w1c.W1cConsultation.test_k10_stale_cross_brand_and_foreign_evidence_rejected) ... ok
+test_k12_promotion_needs_approved_direction_confirmation_and_current_version (test_w1c.W1cConsultation.test_k12_promotion_needs_approved_direction_confirmation_and_current_version) ... ok
+test_r3_integrity_states_are_separate (test_w1c.W1cConsultation.test_r3_integrity_states_are_separate) ... ok
+test_z_no_server_errors_logged (test_w1c.W1cConsultation.test_z_no_server_errors_logged) ... ok
+test_r1_busy_port_start_changes_nothing (test_w1c.W1cReliability.test_r1_busy_port_start_changes_nothing) ... ok
+test_r2_second_instance_cannot_touch_a_running_workspace (test_w1c.W1cReliability.test_r2_second_instance_cannot_touch_a_running_workspace) ... ok
+test_r2_simultaneous_starts_and_lock_release_after_sigkill (test_w1c.W1cReliability.test_r2_simultaneous_starts_and_lock_release_after_sigkill) ... ok
+test_r3_tail_corruption_rejected_at_ingest (test_w1c.W1cReliability.test_r3_tail_corruption_rejected_at_ingest) ... ok
+test_r5_r6_quota_counts_analysis_and_storage_is_visible (test_w1c.W1cReliability.test_r5_r6_quota_counts_analysis_and_storage_is_visible) ... ok
+test_a_complete_consultation_workflow (test_w1c_browser.ConsultationClickThrough.test_a_complete_consultation_workflow) ... ok
+test_b_promotion_dialog_needs_explicit_approval (test_w1c_browser.ConsultationClickThrough.test_b_promotion_dialog_needs_explicit_approval) ... ok
+test_c_unplayable_codec_and_failed_frame_are_disclosed (test_w1c_browser.ConsultationClickThrough.test_c_unplayable_codec_and_failed_frame_are_disclosed) ... ok
+test_d_storage_view (test_w1c_browser.ConsultationClickThrough.test_d_storage_view) ... ok
+test_e_no_page_errors_and_heap_bounded (test_w1c_browser.ConsultationClickThrough.test_e_no_page_errors_and_heap_bounded) ... ok
+test_a_plan_needs_an_approved_direction (test_w1d.W1dPlanning.test_a_plan_needs_an_approved_direction) ... ok
+test_b_lifecycle (test_w1d.W1dPlanning.test_b_lifecycle) ... ok
+test_c_cross_scope_rejected (test_w1d.W1dPlanning.test_c_cross_scope_rejected) ... ok
+test_d_image_upload_rules (test_w1d.W1dPlanning.test_d_image_upload_rules) ... ok
+test_f1_consultation_links_must_fit_their_use (test_w1d.W1dPlanning.test_f1_consultation_links_must_fit_their_use) ... ok
+test_f2_fuzz_nested_input (test_w1d.W1dPlanning.test_f2_fuzz_nested_input) ... 
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+ok
+test_z_no_server_errors_logged (test_w1d.W1dPlanning.test_z_no_server_errors_logged) ... ok
+test_a_planning_workflow (test_w1d_browser.PlanningClickThrough.test_a_planning_workflow) ... ok
+test_a02_a03_context_scoped_and_clean (test_w1e.W1eBridge.test_a02_a03_context_scoped_and_clean) ... ok
+test_a05_malformed_rejected_safely (test_w1e.W1eBridge.test_a05_malformed_rejected_safely) ... ok
+test_a06_cross_brand_rejected (test_w1e.W1eBridge.test_a06_cross_brand_rejected) ... ok
+test_a07_a11_accept_selected_and_provenance (test_w1e.W1eBridge.test_a07_a11_accept_selected_and_provenance) ... ok
+test_a09_approved_plan_not_a_target (test_w1e.W1eBridge.test_a09_approved_plan_not_a_target) ... ok
+test_a12_runtime_disclosed (test_w1e.W1eBridge.test_a12_runtime_disclosed) ... ok
+test_r2_measurement_vs_creative_claims (test_w1e.W1eBridge.test_r2_measurement_vs_creative_claims) ... ok
+test_r3_export_embed_budget (test_w1e.W1eBridge.test_r3_export_embed_budget) ... ok
+test_r4_large_plan_body (test_w1e.W1eBridge.test_r4_large_plan_body) ... ok
+test_z_r1_stale_every_source (test_w1e.W1eBridge.test_z_r1_stale_every_source) ... ok
+test_zz_no_server_errors_logged (test_w1e.W1eBridge.test_zz_no_server_errors_logged) ... ok
+test_v4_to_v5 (test_w1e.W1eMigration.test_v4_to_v5) ... ok
+test_a_bridge_workflow (test_w1e_browser.BridgeClickThrough.test_a_bridge_workflow) ... ok
+test_f12_bounds (test_w1f.W1fConversations.test_f12_bounds) ... ok
+test_f2_f9_workspace_isolation (test_w1f.W1fConversations.test_f2_f9_workspace_isolation) ... ok
+test_f2_restart_keeps_conversations (test_w1f.W1fConversations.test_f2_restart_keeps_conversations) ... ok
+test_f3_brainstorm_without_project_or_plan (test_w1f.W1fConversations.test_f3_brainstorm_without_project_or_plan) ... ok
+test_f4_f7_levels_and_selective_accept (test_w1f.W1fConversations.test_f4_f7_levels_and_selective_accept) ... ok
+test_f5_locked_script_and_task_scope (test_w1f.W1fConversations.test_f5_locked_script_and_task_scope) ... ok
+test_f6_rejected_not_applied_and_not_reimportable (test_w1f.W1fConversations.test_f6_rejected_not_applied_and_not_reimportable) ... ok
+test_daily_cap (test_w1f.W1fDailyCap.test_daily_cap) ... ok
+test_not_configured_stores_not_sent (test_w1f.W1fNoRuntime.test_not_configured_stores_not_sent) ... FAIL
+test_a_success_scoped_payload_and_label (test_w1f_b.W1fBAdapter.test_a_success_scoped_payload_and_label) ... ok
+test_b_failures_are_honest_and_not_retried (test_w1f_b.W1fBAdapter.test_b_failures_are_honest_and_not_retried) ... ok
+test_c_context_cap_from_config (test_w1f_b.W1fBAdapter.test_c_context_cap_from_config) ... ok
+test_d_no_key_in_storage_logs_or_api (test_w1f_b.W1fBAdapter.test_d_no_key_in_storage_logs_or_api) ... ok
+test_config_refuses_keys_and_bad_values (test_w1f_b.W1fBRuntimeUnit.test_config_refuses_keys_and_bad_values) ... ok
+test_keychain_missing_sends_nothing (test_w1f_b.W1fBRuntimeUnit.test_keychain_missing_sends_nothing) ... ok
+test_timeout (test_w1f_b.W1fBRuntimeUnit.test_timeout) ... ok
+test_unreachable (test_w1f_b.W1fBRuntimeUnit.test_unreachable) ... ok
+test_a_workspace_brainstorm_without_project (test_w1f_browser.ConversationClickThrough.test_a_workspace_brainstorm_without_project) ... ok
+test_b_project_conversation_discuss_then_propose (test_w1f_browser.ConversationClickThrough.test_b_project_conversation_discuss_then_propose) ... ok
+test_c_deep_link_into_other_workspace_asks_first (test_w1f_browser.ConversationClickThrough.test_c_deep_link_into_other_workspace_asks_first) ... ok
+
+======================================================================
+FAIL: test_not_configured_stores_not_sent (test_w1f.W1fNoRuntime.test_not_configured_stores_not_sent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w1f.py", line 90, in test_not_configured_stores_not_sent
+    self.assertEqual(rt["limits"], {"timeout_s": 60, "max_output_tokens": 1200, "retries": 0, "daily_request_cap": 50})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'tim[38 chars], 'retries': 0, 'daily_request_cap': 50, 'max_context_kib': 32} != {'tim[38 chars], 'retries': 0, 'daily_request_cap': 50}
+  {'daily_request_cap': 50,
+-  'max_context_kib': 32,
+   'max_output_tokens': 1200,
+   'retries': 0,
+   'timeout_s': 60}
+
+----------------------------------------------------------------------
+Ran 116 tests in 219.343s
+
+FAILED (failures=1)
+
+W15 server resources: {'workspaces_for_latency': 50, 'list_brands_median_ms': 1.52, 'list_brands_max_ms': 1.7, 'cap': 200, 'cap_status': 409, 'server_rss_mb_with_200_workspaces': 33.4, 'idle_cpu_percent_10s': 0.5}
+
+W15 browser: {'switch_ms': [184.3, 164.7, 168.0, 164.5, 164.8, 160.7, 167.2, 170.4, 164.5, 170.4], 'switch_median_ms': 166.0, 'page_heap_bytes': 1808190, 'server_rss_mb_idle_4_workspaces': 14.4, 'screenshots': ['w1_5_01_empty_first_run.png', 'w1_5_02_create_workspace_dialog.png', 'w1_5_03_partner_personal_branding.png', 'w1_5_04_marketing_office_unavailable.png', 'w1_5_05_brand_knowledge_personal_branding.png', 'w1_5_06_brand_knowledge_trading_content.png', 'w1_5_07_rename_workspace_dialog.png', 'w1_5_08_unsaved_work_guard.png', 'w1_5_09_projects_product_advertisements.png', 'w1_5_10_global_settings.png', 'w1_5_11_after_restart_consultation_trading.png'], 'note': 'switch time = real click to new page rendered, measured from the test process (includes DevTools round trips)'}
+python3 -m unittest discover -s tests -v  219.42s user 33.57s system 115% cpu 3:39.52 total

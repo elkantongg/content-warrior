@@ -87,7 +87,9 @@ class W1fNoRuntime(FixtureEnv, unittest.TestCase):
         st, sess = self.call("GET", "/api/session")
         rt = sess["ai_runtime"]
         self.assertEqual((rt["mode"], rt["integrated"], rt["model_connected"]), ("not_configured", False, False))
-        self.assertEqual(rt["limits"], {"timeout_s": 60, "max_output_tokens": 1200, "retries": 0, "daily_request_cap": 50})
+        # W1f-B contract change: the disclosed limits now include the context cap (max_context_kib).
+        self.assertEqual(rt["limits"], {"timeout_s": 60, "max_output_tokens": 1200, "retries": 0, "daily_request_cap": 50,
+                                        "max_context_kib": 32})
         A = self.call("POST", "/api/brands", HALDEN)[1]["id"]
         st, cv = self.call("POST", f"/api/brands/{A}/conversations", {})
         self.assertEqual(st, 201, cv)

@@ -184,7 +184,27 @@ against pre-registered criteria, reusing the exp 006/007 suites.
 - **Founder decisions needed:** approve this architecture (local loopback app, SQLite, the
   `cw/` package promotion); the data location; whether W1e should wait for the runtime decision.
 
-## 7. Roadmap after W1.5 (session 13; PROPOSED, needs founder approval per milestone)
+## 7. Roadmap after W1.5
+
+**Authoritative roadmap (founder, session 15). It replaces the session-13 W2–W4 naming below and the numbering
+from the separate product-vision session:**
+| Milestone | Scope | State |
+|---|---|---|
+| W1a–W1d | Application foundation | Built |
+| W1.5 | Independent creative workspaces | Built, conditionally accepted |
+| W1e | Manual AI proposal bridge | Built |
+| W1f-A | Creative authority and flexible workflow: task scope, item locks, rejected-op memory, no hidden stages, unnumbered status | Built (W1f, `W1F_ACCEPTANCE.md`), plus the flow strip fix in session 15 |
+| W1f-B | Real adaptive conversational Creative Partner: real in-app inference (Groq Free + ZDR, fictional data) | Adapter, tests and eval harness built. Live run waits for the founder's key confirmation (`W1F_B_ACCEPTANCE.md`) |
+| W2 | Autonomous production office: delegation records, state of play, specialist coordination | Not started; do not begin before W1f review |
+| W3 | Integrated direct-manipulation editing studio over the authoritative Resolve timeline (`VIDEO_REQUIREMENTS.md`, architecture decision) | Not started |
+| W4 | Complete creative agency ecosystem | Not started |
+
+W1f-A and W1f-B are logical phases inside W1f, not separate infrastructure projects. The text below is the
+session-13 proposal, kept for its reasoning. Where its milestone names differ from the table, the table wins.
+Its "W2 decision authority" work is partly done in W1f-A. Its "W3 conversation-first partner" work is W1f-B
+plus CP8 inline editors. Its "W4 production and direct editing" work is now W2/W3.
+
+### Session-13 proposal (superseded naming)
 Reconciled with amendment v10.2 (D1–D8). Every milestone keeps workspace isolation (`RUNTIME_CONTRACT.md`
 §0), zero additional spend unless approved, criteria fixed before build, and the existing verified
 capabilities and limitations. Milestone names W2–W4 are not the W2–W4 criterion ids in

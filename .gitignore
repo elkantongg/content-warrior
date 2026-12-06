@@ -13,3 +13,6 @@ experiments/*/media/*.mp4
 experiments/*/out/**/*.jpg
 experiments/*/out/**/.chrome/
 evidence/w1e/a4/state.json
+# Runtime credentials and config are local only (never committed).
+runtime.json
+*.key
