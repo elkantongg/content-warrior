@@ -1,0 +1,274 @@
+{
+ "L1": {
+  "attempts": [
+   {
+    "probe": {
+     "product": "FAKE Resolve",
+     "version": "0.0-fake",
+     "root": "/private/tmp/claude-501/s/328202583382/scratchpad/dry/root",
+     "bridge": "2.2",
+     "current_project": "Untitled Project",
+     "project_uid_supported": true,
+     "uptime_s": 2.0
+    },
+    "scripts": {},
+    "passed": false,
+    "t": "18:01:08"
+   }
+  ],
+  "passed": false
+ },
+ "L2": {
+  "attempts": [
+   {
+    "unregistered": 403,
+    "create_A": 200,
+    "op_on_A_while_B_open": 409,
+    "open_after": "CW-W3A-B-20261207-180107",
+    "reopen_A": 200,
+    "passed": true,
+    "t": "18:01:08"
+   }
+  ],
+  "passed": true
+ },
+ "L3": {
+  "attempts": [
+   {
+    "rows": {
+     "F1": {
+      "resolve": {
+       "File Name": "F1_land25_h264.mp4",
+       "FPS": "25",
+       "Resolution": null,
+       "Frames": "200",
+       "Duration": null,
+       "Video Codec": null,
+       "Audio Codec": null,
+       "Audio Ch": "2",
+       "Format": null,
+       "Type": "Video + Audio",
+       "Start TC": null,
+       "Field Dominance": null
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "25/1",
+       "avg_fps": 25.0,
+       "frames": 100,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": false
+      }
+     },
+     "F2": {
+      "resolve": {
+       "File Name": "F2_land2997_hevc.mp4",
+       "FPS": "29.97",
+       "Resolution": null,
+       "Frames": "200",
+       "Duration": null,
+       "Video Codec": null,
+       "Audio Codec": null,
+       "Audio Ch": "2",
+       "Format": null,
+       "Type": "Video + Audio",
+       "Start TC": null,
+       "Field Dominance": null
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "30000/1001",
+       "avg_fps": 29.97,
+       "frames": 120,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": false
+      }
+     },
+     "F3": {
+      "resolve": {
+       "File Name": "F3_port30_h264_noaudio.mp4",
+       "FPS": "30",
+       "Resolution": null,
+       "Frames": "200",
+       "Duration": null,
+       "Video Codec": null,
+       "Audio Codec": null,
+       "Audio Ch": "0",
+       "Format": null,
+       "Type": "Video",
+       "Start TC": null,
+       "Field Dominance": null
+      },
+      "registry_has_audio": false,
+      "ffprobe": {
+       "r_frame_rate": "30/1",
+       "avg_fps": 30.0,
+       "frames": 120,
+       "audio": false,
+       "display_size": [
+        1080,
+        1920
+       ],
+       "orientation": "portrait",
+       "vfr": false
+      }
+     },
+     "F4": {
+      "resolve": {
+       "File Name": "F4_land_vfr_h264.mp4",
+       "FPS": "24",
+       "Resolution": null,
+       "Frames": "200",
+       "Duration": null,
+       "Video Codec": null,
+       "Audio Codec": null,
+       "Audio Ch": "2",
+       "Format": null,
+       "Type": "Video + Audio",
+       "Start TC": null,
+       "Field Dominance": null
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "30/1",
+       "avg_fps": 24.0,
+       "frames": 96,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": true
+      }
+     },
+     "F5": {
+      "resolve": {
+       "File Name": "F5_rot90_50_hevc.mp4",
+       "FPS": "50",
+       "Resolution": null,
+       "Frames": "200",
+       "Duration": null,
+       "Video Codec": null,
+       "Audio Codec": null,
+       "Audio Ch": "2",
+       "Format": null,
+       "Type": "Video + Audio",
+       "Start TC": null,
+       "Field Dominance": null
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "50/1",
+       "avg_fps": 50.0,
+       "frames": 200,
+       "audio": true,
+       "display_size": [
+        1080,
+        1920
+       ],
+       "orientation": "portrait",
+       "vfr": false
+      }
+     },
+     "F6": {
+      "resolve": {
+       "File Name": "F6_endcard25_h264.mp4",
+       "FPS": "25",
+       "Resolution": null,
+       "Frames": "200",
+       "Duration": null,
+       "Video Codec": null,
+       "Audio Codec": null,
+       "Audio Ch": "2",
+       "Format": null,
+       "Type": "Video + Audio",
+       "Start TC": null,
+       "Field Dominance": null
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "25/1",
+       "avg_fps": 25.0,
+       "frames": 50,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": false
+      }
+     }
+    },
+    "linked": {
+     "F1": [
+      "A1@0"
+     ],
+     "F2": [
+      "A1@75"
+     ],
+     "F3": [],
+     "F4": [
+      "A1@240"
+     ],
+     "F5": [
+      "A1@312"
+     ]
+    },
+    "build": 200,
+    "note": "frame-rate/frame-count agreement is judged from l3_readback.json by the reviewer (tolerance \u00b11)",
+    "passed": true,
+    "t": "18:01:08"
+   }
+  ],
+  "passed": true
+ },
+ "L4": {
+  "attempts": [
+   {
+    "summary": {
+     "build_lab": 200,
+     "add_video": 200,
+     "add_audio": 200,
+     "place_video": 200,
+     "place_audio": 200,
+     "place_both": 200,
+     "place_overlap_refused": 409,
+     "trim": 200,
+     "split": 200,
+     "move": 200,
+     "remove_no_ripple": 200,
+     "remove_ripple": 200,
+     "playhead": [
+      200,
+      200
+     ]
+    },
+    "passed": true,
+    "t": "18:01:08"
+   }
+  ],
+  "passed": true
+ },
+ "L5": {
+  "attempts": [
+   {
+    "note": "no GUI edit detected on `main`; make the edit, then rerun phase2",
+    "passed": false,
+    "t": "18:01:08"
+   }
+  ],
+  "passed": false
+ }
+}

@@ -1,6 +1,6 @@
 {
  "project": {
-  "id": "pr_e35f5642a776bd33",
+  "id": "pr_e45a7a8c16b82ac4",
   "name": "State fixture (fictional)"
  },
  "items": [
@@ -36,7 +36,7 @@
    "detail": "direction 2 approved; 1 earlier direction superseded",
    "record": {
     "kind": "direction",
-    "id": "cd_9aa655861a24777a"
+    "id": "cd_3c42d1bb7a15dded"
    },
    "holder": {
     "mode": "retained",
@@ -58,7 +58,7 @@
    "detail": "plan 1 approved",
    "record": {
     "kind": "plan",
-    "id": "pl_3216f4c47078c628",
+    "id": "pl_f72c20101c85dc6a",
     "status": "approved",
     "revision": 3
    },
@@ -116,13 +116,14 @@
     "assignee_kind": "role",
     "assignee": "production_planning",
     "assignee_label": "Production planning (role)",
-    "delegation_id": "dl_5e929001b9c36fa7",
+    "delegation_id": "dl_1d1a0ba0bd1d4e72",
     "recorded": true,
     "level": "project",
     "operations": [
      "add"
     ],
     "scope_text": null,
+    "scope": null,
     "approval": "each_change",
     "version": 1
    }

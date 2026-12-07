@@ -1,22 +1,27 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 26: W2-B specialist coordination; stop for review)._
+_Last updated 2026-12-07 (session 27: W3-A editing engine feasibility; Partial, live run awaits founder; stop for review)._
 
-## Current milestone: W2-B specialist coordination and production handoffs (STOP: independent ChatGPT review)
-**Baseline** `c10dd13`; criteria B1–B19 committed before build `08f9af2` (`docs/W2B_ACCEPTANCE.md`). $0; no model call,
-dependency, runtime or schema change (v8).
-- **Built:** office page: revise delegations, narrow-scope editor, effective holder table, history with changed fields,
-  work by responsibility. `cw/office.py`: specialist work package (≤ 12 KiB, relevance map, upstream revisions),
-  coordination view, input identities at handoff (material change blocks approval until a refreshed handoff), authority
-  continuity (D1). Bridge requests may name a production task (`assignment` section).
-- **Fixed:** socket ResourceWarnings (test stub `server_close`; runtime closes `HTTPError`). Pre-existing W1f-C browser
-  timing race in a test helper.
-- **Tests:** 217/217 (`evidence/w2b/test_run.txt`); earlier 216/217 run kept (`test_run_1.txt`). B1–B19 pass; four earlier
-  tests changed and disclosed. E2E screenshots `evidence/w2b/screenshots/`.
-- **Limitations:** builder-verified; identity-based (not semantic) material change; fixed relevance map; bridge for plan
-  responsibilities only; conversation path has no task link; non-socket ResourceWarnings remain (recorded).
-- **Q1 remains unpassed.**
-- **Next task:** independent review of W2-B. Do not begin W2-C, W3 or W4.
+## Current milestone: W3-A editing engine integration and feasibility (PARTIAL: live Resolve run needs founder approval)
+**Baseline** `1a01715`; criteria A1–A3, F1–F11, L1–L9 committed before build `163cf48` (`docs/W3A_ACCEPTANCE.md`). Founder
+amendment: W2-B accepted for its tested supervised scope; W2-C deferred (Q1 unpassed). $0; no model call, dependency or schema change.
+- **Audit:** Resolve 21.0.3 (App Store free build). v2 is installed in both Scripts folders (live-verified, exp 004). v2.1 was
+  never installed (fake only). The documented API has **no native trim, move or split** (no item start/end/offset setter, no
+  blade). Exp 004 evidence: `AppendToTimeline` returns one item when it places V1+A1.
+- **Built (`experiments/008-editing-engine/`, not installed):** bridge v2.2 = v2.1 + all-track readback (links, gaps, item
+  state), `add_track`, `place_clip`, `remove_items`, explicit-only `trim/move/split_item` by item replacement (refuses unsafe
+  items, discloses unprotected attributes), playhead, pre-mutation snapshots, `readback.diff`; live driver `run_live.py`.
+- **Tests:** fixture 119/119 + v2.1 30/30 on v2.2 + v2.1 30/30 unchanged (fake Resolve, logic only); mutation-checked
+  (`evidence/w3a/`). Full regression **219/219** (`evidence/w3a/test_run.txt`; an earlier run failed 5 W1b/W1c browser tests on a timing flake, kept). **Live L1–L9: not run.**
+- **Founder action:** approve the four live-run items and do the GUI edit (`docs/W3A_ACCEPTANCE.md` "Live run instructions"); decide
+  the trim/move/split architecture option ("Architecture decision needed": recommended (a) Resolve GUI + readback, plus (b)
+  disclosed replacement, after L4).
+- **Q1 remains unpassed.** Next task: founder approval → live run → fill in L1–L9; then independent review. Do not begin W2-C,
+  W3-B, W3-C or W4.
+
+## Previous milestone: W2-B specialist coordination and production handoffs (independently accepted for its tested scope, session 27)
+**Baseline** `c10dd13`; criteria B1–B19 committed before build `08f9af2` (`docs/W2B_ACCEPTANCE.md`). 217/217. Residual
+limitations recorded for later work in `docs/W3A_ACCEPTANCE.md` (upstream drift, conversation–task link, db/file warnings).
 
 ## Previous milestone: W2-A Production Office foundations (accepted for its tested engineering scope)
 **Baseline** `312fc36`; criteria committed before build `b376220` (`docs/W2A_ACCEPTANCE.md`). Bounded founder amendment:

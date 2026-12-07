@@ -1,0 +1,14 @@
+{
+ "untouched-item check": "109/115 passed (F: 109/115, v2.1-on-v2.2: 0/0)",
+ "new-item check (replacement)": "112/115 passed (F: 112/115, v2.1-on-v2.2: 0/0)",
+ "copied-property check": "112/115 passed (F: 112/115, v2.1-on-v2.2: 0/0)",
+ "ripple-before check": "112/115 passed (F: 112/115, v2.1-on-v2.2: 0/0)",
+ "revision check": "103/115 passed (F: 103/115, v2.1-on-v2.2: 0/0)",
+ "overlap check": "113/115 passed (F: 113/115, v2.1-on-v2.2: 0/0)",
+ "link-group refusal (remove)": "113/115 passed (F: 113/115, v2.1-on-v2.2: 0/0)",
+ "item-state refusal (Fusion clause)": "114/115 passed (F: 114/115, v2.1-on-v2.2: 0/0)",
+ "begin_mutation in replacement": "83/84 passed (F: 83/84, v2.1-on-v2.2: 0/0)",
+ "mixed-rate refusal": "114/115 passed (F: 114/115, v2.1-on-v2.2: 0/0)",
+ "placement new-count check": "119/119 passed: not detectable alone. The drop_audio fault case IS caught (it passes as needs_reconciliation) by the redundant per-track check `new items on [...], expected [...]`. Recorded as redundant, not as untested.",
+ "_note": "Each entry: the F suite result with that one check disabled in cw_bridge.py (restored afterwards, byte-identical). Fewer passes = the check is exercised. 'begin_mutation' run aborts one test function early (84 checks)."
+}

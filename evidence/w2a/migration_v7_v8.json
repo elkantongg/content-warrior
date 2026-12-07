@@ -2,7 +2,7 @@
  "tables": {
   "brands": {
    "rows": 1,
-   "sha256": "30cad60eee709ed9aebc7c899d51e047c882108765fc10610e67551a1d5d6361"
+   "sha256": "3742fdac58d3abf371866fcd9f592d0610545ea175223966f9acf5570895a557"
   },
   "brand_revisions": {
    "rows": 0,
@@ -14,11 +14,11 @@
   },
   "projects": {
    "rows": 1,
-   "sha256": "c273ef95fe091193e3398d23e0d40d7feafb5c1a302957ca82193105dd8f2ab0"
+   "sha256": "c8a848816d4c5caf1c7058f6b2d37b71587908531d1a9b963d7bc049ba1639d4"
   },
   "briefs": {
    "rows": 1,
-   "sha256": "3f16536cf4794ad1fe6e012075996523e00efec3379eeecc527790e49acdbc94"
+   "sha256": "1561908be144bc00de2bb70d22e5c36af05a87bbc9826cc0149a06cc99f38c61"
   },
   "founder_preferences": {
    "rows": 0,
@@ -58,7 +58,7 @@
   },
   "plans": {
    "rows": 1,
-   "sha256": "60bcbf986cc28317da39b514e8a3d1d1a29d21d153b6223793b15ea9d062d3cf"
+   "sha256": "16cea3b65f788e11ac31490305ff98bfe7f83a337513e96ae85bb195d2290789"
   },
   "board_images": {
    "rows": 0,
@@ -66,15 +66,15 @@
   },
   "proposals": {
    "rows": 1,
-   "sha256": "49a106dd686b96e9079636b82ca6f24c6de78a1c1514425e6438bade50aeecc1"
+   "sha256": "b1689c732ec494ba52e770c7cbc4d5e79a27675b325d1d4e85820cccad4cddd5"
   },
   "plan_revisions": {
    "rows": 2,
-   "sha256": "584074726bb472804fd992cc0c480e76d0903d05ca97422052fcdab087e9d262"
+   "sha256": "538bc18f0aab39b3899bdf2fed572ab0779ac32e45a6003b15eae78c28406c9e"
   },
   "conversations": {
    "rows": 1,
-   "sha256": "233699ead5a0e15e4490bb1235a5930c0877cfcfd9a3f3fb44c0bf6623465bcd"
+   "sha256": "62d5e1e8ce53911e0b568005db960c78717490e3fe0debabc60893848d903ea0"
   },
   "messages": {
    "rows": 0,
@@ -82,11 +82,11 @@
   },
   "rejected_ops": {
    "rows": 1,
-   "sha256": "63ceaa5510fabc2c9e1cc16075ae1a47f2fa73416592866e344397482d29c1ad"
+   "sha256": "7401af2b1975855625adad86f15f4bc6540fc0e8dea30dbb6150d7ace4b33941"
   },
   "ai_requests": {
    "rows": 1,
-   "sha256": "6bc07aee7b2aad70cd171de4b9de4b09968d9b42fdc233af3d1467553152a76a"
+   "sha256": "d4ae60310289581f7faad6ad729d073edbe93931163b66c9717b35b9014dc6d9"
   }
  },
  "identical_after_v8": true,

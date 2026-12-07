@@ -1,0 +1,976 @@
+{
+ "fixture_tests_fake_resolve": [
+  {
+   "test": "F2 all tracks listed with name/enabled/locked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F2 item: track, media identity, source range, timeline range",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F2 link group by partner position",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F2 unique ids recorded outside the revision",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F2 item-level state read",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F2 no gaps on a contiguous track",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 video-only placement at record frame on V2",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 prior items unchanged after placement",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 audio-only placement on A2",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 linked A/V placement",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 silent asset 'both' places video only",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 audio placement of a silent asset refused 400",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 overlap refused 409, revision unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 locked track refused 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 out-of-range track refused 400",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 mixed-rate placement allowed, duration not asserted",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 add_track adds V3, every item unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 add_track stale revision 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F3 add_track failure -> needs_reconciliation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F4 removing one member of a link group refused 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F4 non-ripple removal: exactly the group removed, gap left, others unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F4 ripple removal: later items keep asset/source, shift reported",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 trim without method=replace_item refused 400 {}",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 trim without method=replace_item refused 400 {'method': 'native'}",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 trim: new range, source alignment kept, identity change reported",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 trim: unprotected attributes disclosed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 trim: properties and clip colour carried over",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 trim: every other item unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F6 trim: group relinked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 move: new position, same source range, linked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 split: two contiguous pieces with abutting source ranges, same total",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F6 split: each piece is its own linked pair",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 move into an occupied range refused 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 item with Fusion comp refused 409, unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 item with take refused 409, unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 item with flag refused 409, unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 item with item marker refused 409, unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 item with second colour version refused 409, unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 mixed-rate replacement refused 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F6 inconsistent link group refused 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F5 trim beyond the source media refused 400",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 place_clip stale revision 409, unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 place_clip identical retry replays, no change",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 place_clip same id, different args 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 remove_items stale revision 409, unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 remove_items identical retry replays, no change",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 remove_items same id, different args 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 trim_item stale revision 409, unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 trim_item identical retry replays, no change",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 trim_item same id, different args 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 move_item stale revision 409, unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 move_item identical retry replays, no change",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 move_item same id, different args 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 split_item stale revision 409, unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 split_item identical retry replays, no change",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F7 split_item same id, different args 409",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip append raises -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip append raises -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip append raises -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip append raises -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip lands at the wrong frame (postcondition) -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip lands at the wrong frame (postcondition) -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip lands at the wrong frame (postcondition) -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip lands at the wrong frame (postcondition) -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 remove_items DeleteClips raises -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 remove_items DeleteClips raises -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 remove_items DeleteClips raises -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 remove_items DeleteClips raises -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 remove_items DeleteClips returns False -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 remove_items DeleteClips returns False -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 remove_items DeleteClips returns False -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 remove_items DeleteClips returns False -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim placement returns nothing after delete -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim placement returns nothing after delete -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim placement returns nothing after delete -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim placement returns nothing after delete -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 move relink fails -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 move relink fails -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 move relink fails -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 move relink fails -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 linked placement places only the video (postcondition) -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 linked placement places only the video (postcondition) -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 linked placement places only the video (postcondition) -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 linked placement places only the video (postcondition) -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip disturbs an untouched item (postcondition) -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip disturbs an untouched item (postcondition) -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip disturbs an untouched item (postcondition) -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 place_clip disturbs an untouched item (postcondition) -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim disturbs an untouched item (postcondition) -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim disturbs an untouched item (postcondition) -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim disturbs an untouched item (postcondition) -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim disturbs an untouched item (postcondition) -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim places the wrong source range (postcondition) -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim places the wrong source range (postcondition) -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim places the wrong source range (postcondition) -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 trim places the wrong source range (postcondition) -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 ripple also moves an item before the removed range (postcondition) -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 ripple also moves an item before the removed range (postcondition) -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 ripple also moves an item before the removed range (postcondition) -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 ripple also moves an item before the removed range (postcondition) -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 property set reports success but is not applied (postcondition) -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 property set reports success but is not applied (postcondition) -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 property set reports success but is not applied (postcondition) -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 property set reports success but is not applied (postcondition) -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 split property carry-over fails -> needs_reconciliation, pre-snapshot kept",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 split property carry-over fails -> further mutations blocked",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 split property carry-over fails -> report lists the pre-snapshot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F8 split property carry-over fails -> fresh digest clears, automation resumes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F9 identical snapshots -> no change",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F9 external trim named by id and field",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F9 external delete and add",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F9 track lock and setting change",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F9 linked state change seen on the partner",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F9 external move named",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F10 set_playhead round-trips",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F10 get_playhead returns the frame",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F10 frame beyond the end 400",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F10 negative frame 400 (schema)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F10 playhead not part of the revision",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "v21_on_v22": [
+  {
+   "test": "C1 append with prior item changed -> 500 uncertain, not 200",
+   "pass": true,
+   "detail": {
+    "error": "append postcondition failed: prior V1 items changed",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C1 journal entry kept as needs_reconciliation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C1 project flagged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C1 further mutation refused (409)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C1 identical retry refused (409), not replayed",
+   "pass": true,
+   "detail": {
+    "error": "reconciliation required before further automated changes: ['p_bb066f8dbddf3cf3']",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C2 append that adds nothing -> 500 uncertain",
+   "pass": true,
+   "detail": {
+    "error": "append postcondition failed: AppendToTimeline returned 0 items; 0 new V1 items, expected 1",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C2 project flagged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C3 append whose SaveProject fails -> 500 uncertain",
+   "pass": true,
+   "detail": {
+    "error": "SaveProject returned False: changes may not be persisted",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C3 save op reports failure, not saved:false with 200",
+   "pass": true,
+   "detail": {
+    "error": "SaveProject returned False: changes may not be persisted",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C4 bad 2nd asset -> 400 before any import",
+   "pass": true,
+   "detail": [
+    400,
+    {
+     "error": "media file not found inside media root: 'missing.mp4'",
+     "uncertain": false
+    },
+    0
+   ]
+  },
+  {
+   "test": "C4 nothing registered, id reusable, no flag",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C4 repeated asset_id in one request -> 409 before any import",
+   "pass": true,
+   "detail": {
+    "error": "asset_id already registered or repeated: a",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C5 2nd ImportMedia fails -> 500 uncertain",
+   "pass": true,
+   "detail": {
+    "error": "ImportMedia returned 0 items for b.mp4 after 1 of 2 assets were imported",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C5 first asset registered (truthful), flag set",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C6 409 raised after mutation -> reported 500 uncertain",
+   "pass": true,
+   "detail": {
+    "error": "build_timeline failed after changing Resolve state (simulated 409 after CreateEmptyTimeline); reconciliation required",
+    "uncertain": true
+   }
+  },
+  {
+   "test": "C6 journal id NOT deleted (old code deleted on 409)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C6 reuse of the id refused",
+   "pass": true,
+   "detail": {
+    "error": "reconciliation required before further automated changes: ['p_aafe87f2acc9d060']",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C7 inspect returns report, does not clear",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C7 wrong digest -> 409",
+   "pass": true,
+   "detail": {
+    "error": "state changed since it was inspected; inspect again",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C7 stale digest after state change -> 409",
+   "pass": true,
+   "detail": {
+    "error": "state changed since it was inspected; inspect again",
+    "uncertain": false
+   }
+  },
+  {
+   "test": "C7 fresh digest clears flag",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C7 mutations allowed again after reconciliation",
+   "pass": true,
+   "detail": {
+    "added": 1,
+    "new_items": [
+     {
+      "name": "a.mp4",
+      "track": "V1",
+      "start": 100,
+      "end": 110,
+      "duration": 10,
+      "source_start": 0,
+      "source_end": 10,
+      "left_offset": 0,
+      "right_offset": 0,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "mpi37",
+      "asset_id": "a",
+      "file": "a.mp4",
+      "properties": {
+       "Pan": 0.0,
+       "ZoomX": 1.0
+      },
+      "markers": {},
+      "state": {
+       "fusion_comps": null,
+       "takes": null,
+       "flags": null,
+       "versions": null
+      },
+      "linked": null
+     }
+    ],
+    "preserved_prior_v1": true,
+    "before_revision": "205e1eeab16f4de5d3ef5e94499b43047a8e28f20487fab9d99e3966abfbc66e",
+    "snapshot": {
+     "name": "main",
+     "unique_id": "tl39",
+     "start_frame": 86400,
+     "length": 110,
+     "start_timecode": null,
+     "settings": {
+      "timelineResolutionWidth": "1920",
+      "timelineResolutionHeight": "",
+      "timelineFrameRate": "25",
+      "useCustomSettings": "",
+      "timelineInputResMismatchBehavior": "",
+      "timelineOutputResMatchTimelineRes": ""
+     },
+     "markers": {},
+     "tracks": {
+      "V1": {
+       "name": "video1",
+       "enabled": true,
+       "locked": false,
+       "items": [
+        {
+         "name": "a.mp4",
+         "track": "V1",
+         "start": 1,
+         "end": 51,
+         "duration": 50,
+         "source_start": 0,
+         "source_end": 50,
+         "left_offset": 0,
+         "right_offset": 0,
+         "enabled": true,
+         "clip_color": "",
+         "mpi_uid": "mpi37",
+         "asset_id": "a",
+         "file": "a.mp4",
+         "properties": {
+          "Pan": 0.0,
+          "ZoomX": 1.0
+         },
+         "markers": {},
+         "state": {
+          "fusion_comps": null,
+          "takes": null,
+          "flags": null,
+          "versions": null
+         },
+         "linked": null
+        },
+        {
+         "name": "b.mp4",
+         "track": "V1",
+         "start": 50,
+         "end": 100,
+         "duration": 50,
+         "source_start": 0,
+         "source_end": 50,
+         "left_offset": 0,
+         "right_offset": 0,
+         "enabled": true,
+         "clip_color": "",
+         "mpi_uid": "mpi38",
+         "asset_id": "b",
+         "file": "b.mp4",
+         "properties": {
+          "Pan": 0.0,
+          "ZoomX": 1.0
+         },
+         "markers": {},
+         "state": {
+          "fusion_comps": null,
+          "takes": null,
+          "flags": null,
+          "versions": null
+         },
+         "linked": null
+        },
+        {
+         "name": "a.mp4",
+         "track": "V1",
+         "start": 100,
+         "end": 110,
+         "duration": 10,
+         "source_start": 0,
+         "source_end": 10,
+         "left_offset": 0,
+         "right_offset": 0,
+         "enabled": true,
+         "clip_color": "",
+         "mpi_uid": "mpi37",
+         "asset_id": "a",
+         "file": "a.mp4",
+         "properties": {
+          "Pan": 0.0,
+          "ZoomX": 1.0
+         },
+         "markers": {},
+         "state": {
+          "fusion_comps": null,
+          "takes": null,
+          "flags": null,
+          "versions": null
+         },
+         "linked": null
+        }
+       ],
+       "gaps": [
+        [
+         0,
+         1
+        ]
+       ]
+      },
+      "A1": {
+       "name": "audio1",
+       "enabled": true,
+       "locked": false,
+       "items": [],
+       "gaps": []
+      }
+     },
+     "revision": "4583e3d4d6f70639f9108c08ca87131720c9a7e8b0d96ccd2f7bd15109642401",
+     "item_unique_ids": {
+      "V1": [
+       "it40",
+       "it41",
+       "it42"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "test": "C8 'started' journal entry becomes needs_reconciliation on restart",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "C9 failed save of open project -> error before switching; not flagged; id reusable",
+   "pass": true,
+   "detail": [
+    500,
+    {
+     "error": "saving the open project failed; not switching away from it",
+     "uncertain": false
+    },
+    "CW-W3A-t"
+   ]
+  },
+  {
+   "test": "C10 render result carries expectations bound to the snapshot",
+   "pass": true,
+   "detail": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 25.0,
+    "frames": 50,
+    "codec": "h264",
+    "audio": "any"
+   }
+  },
+  {
+   "test": "C11 publish from journal-bound expectations succeeds",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "test": "C11 caller-supplied verify args rejected",
+   "pass": true,
+   "detail": "error: ValueError('usage: publish.py <render_request_id> <name> [-- fixture args]')"
+  },
+  {
+   "test": "C11 unknown render request refused",
+   "pass": true,
+   "detail": "no completed render request 'nope' in the bridge journal"
+  },
+  {
+   "test": "C12 bound frame count mismatch -> refused, nothing published",
+   "pass": true,
+   "detail": "verify_export failed"
+  },
+  {
+   "test": "C13 published bytes == verified bytes after staging tamper",
+   "pass": true,
+   "detail": [
+    null,
+    "24043895141683c980f08b825335a63ee2ca4d01eb78833459173164e6d05465",
+    "24043895141683c980f08b825335a63ee2ca4d01eb78833459173164e6d05465"
+   ]
+  }
+ ],
+ "passed": 149,
+ "total": 149,
+ "note": "FAKE Resolve: bridge logic only, nothing about Resolve behaviour"
+}
