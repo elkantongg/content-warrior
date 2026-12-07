@@ -375,6 +375,18 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   any office route (tested with a request-counting fixture). Narrow delegation scopes are set through the API only; the
   page shows them but has no scope editor. Exact-match rejection memory only (unchanged).
 
+## C-W2B — Specialist coordination and production handoffs (deterministic, no AI)
+- **Maturity:** technically verified for its tested scope (session 26, `docs/W2B_ACCEPTANCE.md`). Builder-verified.
+  Accepted engineering, not accepted creative intelligence: Q1 has not passed.
+- **Operations verified:** delegation revision, holder/mode/operations/approval changes, a narrow-scope editor (real,
+  unlocked plan items and fields) and readable revision history in the page; effective holder per responsibility;
+  authority continuity (an interrupted delegation never revives an older request); a ≤ 12 KiB specialist work package per
+  task from stored records, relevance-filtered, with upstream deliverables and exact revisions; bridge requests prepared
+  for a task (assignment section; stale when the assignment changes); coordination by responsibility; input identities
+  recorded at handoff, material changes refuse approval until a refreshed handoff.
+- **Not:** a role runs nothing; no specialist executes; no model call on any route. Material change is identity-based, not
+  semantic.
+
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's
   Scripts folder already holds third-party "resolve_bridge" scripts from an earlier project

@@ -11,6 +11,7 @@
   read from the current delegation, never copied. These are not the plan's schedule tasks (the shoot calendar).
 - State of play: a pure reading of stored records. It never guesses and never calls a model.
 """
+import hashlib
 import json
 
 from . import planning as plan
@@ -59,6 +60,30 @@ STATES = ("available", "missing", "proposed", "approved", "locked", "delegated",
 MAX_LIST = 20
 MAX_TASKS = 500
 MAX_DELEGATIONS = 300
+# W2-B (docs/W2B_ACCEPTANCE.md): the plan sections and brand fields each responsibility relies on. Fixed; used for the
+# work package and to decide which plan changes after a handoff are material.
+PLAN_SECTIONS = ("treatment", "scenes", "cards", "shots", "tasks")
+RESP_PLAN = {"brief": ("treatment",), "creative_direction": ("treatment",), "references": ("treatment",),
+             "final_approval": ("treatment",), "treatment": ("treatment",), "script": ("treatment", "scenes"),
+             "storyboard": ("scenes", "cards"), "shot_list": ("scenes", "cards", "shots"), "schedule": ("shots", "tasks"),
+             "footage_capture": ("shots", "tasks"), "b_roll_selection": ("scenes", "shots"), "editing": ("scenes", "cards", "shots"),
+             "sound": ("scenes",), "colour": ("treatment", "shots"), "graphics": ("scenes", "cards")}
+RESP_BRAND = {"brief": ("audience", "positioning", "mission"),
+              "creative_direction": ("story", "mission", "values", "audience", "positioning", "tone_of_voice", "creative_preferences"),
+              "treatment": ("audience", "positioning", "tone_of_voice", "creative_preferences"), "script": ("audience", "tone_of_voice"),
+              "storyboard": ("creative_preferences", "palette"), "shot_list": ("creative_preferences",), "schedule": (),
+              "references": ("creative_preferences",), "footage_capture": ("creative_preferences",),
+              "b_roll_selection": ("creative_preferences",), "editing": ("tone_of_voice", "creative_preferences"),
+              "sound": ("tone_of_voice",), "colour": ("palette",), "graphics": ("palette", "typography"), "final_approval": ()}
+RESP_BRIEF = {"schedule": ("objective", "deliverables", "constraints", "timeline"),
+              "footage_capture": ("objective", "deliverables", "constraints", "timeline"),
+              "colour": ("objective", "key_message", "constraints"), "graphics": ("objective", "key_message", "constraints"),
+              "sound": ("objective", "key_message", "constraints")}
+BRIEF_DEFAULT = ("objective", "key_message", "audience", "deliverables", "constraints")
+PACKAGE_LIMIT = 12 * 1024
+CAPABILITY = ("Prepared by Content Warrior from stored records only. No AI was involved in preparing it. A role is a "
+              "coordination label and runs nothing; any AI help happens only through a request the founder prepares and "
+              "imports, and every change needs the founder's approval.")
 NOTICE = ("Roles are coordination records. Nothing here runs on its own: work by a role happens only through proposals "
           "you request and accept, and every status change is yours.")
 
@@ -233,11 +258,33 @@ def input_value_body(body):
 
 
 # ---------------------------------------------------------------- authority (used by cw/proposals.py)
-def snapshot(d):
-    """What a proposal request stores about the delegation it works under (immutable with the request)."""
-    return {"id": d["id"], "version": d["version"], "responsibility": d["responsibility"],
-            "sections": [RESP_SECTION[d["responsibility"]]], "operations": list(d["operations"]), "scope": d["scope"],
-            "assignee": d["assignee"], "assignee_kind": d["assignee_kind"]}
+def snapshot(d, seq=None):
+    """What a proposal request stores about the delegation it works under (immutable with the request). `authority_seq`
+    (W2-B D1): the last delegation revision that could affect this responsibility for this project when it was prepared."""
+    out = {"id": d["id"], "version": d["version"], "responsibility": d["responsibility"],
+           "sections": [RESP_SECTION[d["responsibility"]]], "operations": list(d["operations"]), "scope": d["scope"],
+           "assignee": d["assignee"], "assignee_kind": d["assignee_kind"]}
+    if seq is not None:
+        out["authority_seq"] = seq
+    return out
+
+
+def _authority_rows(c, b, p, resp, after_id=None, after_time=None):
+    """Delegation revisions that govern `resp` for project `p` (its own records and the workspace's, any status)."""
+    q = ("SELECT r.id, r.action, r.version, r.created_at, d.project_id FROM delegation_revisions r JOIN delegations d"
+         " ON d.id=r.delegation_id AND d.brand_id=r.brand_id WHERE r.brand_id=? AND d.responsibility=?"
+         " AND (d.project_id IS NULL" + (" OR d.project_id=?" if p else "") + ")")
+    args = [b, resp] + ([p] if p else [])
+    if after_id is not None:
+        q, args = q + " AND r.id>?", args + [after_id]
+    if after_time is not None:
+        q, args = q + " AND r.created_at>?", args + [after_time]
+    return c.execute(q + " ORDER BY r.id", args).fetchall()
+
+
+def authority_seq(c, b, p, resp):
+    rows = _authority_rows(c, b, p, resp)
+    return rows[-1]["id"] if rows else 0
 
 
 class DelegationChanged(Conflict):
@@ -298,7 +345,29 @@ def request_delegation(c, b, p, delegation_id, task, scope):
             key = (t["section"], t.get("id") or t.get("field"))
             if key not in allowed or not set(t.get("fields") or []) <= allowed[key]:
                 raise Conflict("the confirmed scope goes beyond this delegation (" + _scope_words(d["scope"]) + ")")
-    return snapshot(d)
+    return snapshot(d, authority_seq(c, b, p, d["responsibility"]))
+
+
+def task_request_delegation(c, b, p, tid, named=None):
+    """W2-B B8: a bridge request for a production task works under the task's effective delegation. Refused for a closed
+    or under-review task, a founder-held or collaborator-held responsibility, or one without plan items."""
+    r = c.execute("SELECT responsibility, status FROM office_tasks WHERE id=? AND brand_id=? AND project_id=?", (tid, b, p)).fetchone()
+    if not r:
+        raise NotFound("task")
+    if r["status"] in ("approved", "cancelled", "handed_off"):
+        raise Conflict(f"this task is {r['status'].replace('_', ' ')}; a request can be prepared only for open or in-progress work")
+    resp = r["responsibility"]
+    if resp not in RESP_SECTION:
+        raise Conflict(f"{RESP_LABEL[resp]} has no plan items a proposal could change; download the work package for a "
+                       "collaborator instead")
+    eff = effective_record(c, b, p, resp)
+    if not eff or eff["assignee_kind"] != "role":
+        who = "you" if not eff or eff["assignee_kind"] == "founder" else eff["assignee_label"]
+        raise Conflict(f"{RESP_LABEL[resp]} is held by {who}, not delegated or shared with a role; a bridge request for this "
+                       "task needs a role delegation (or prepare an ordinary request yourself)")
+    if named and named != eff["id"]:
+        raise Conflict("this task works under the delegation that governs its responsibility for this project, not the one named")
+    return eff["id"]
 
 
 def _scope_words(scope):
@@ -333,9 +402,11 @@ def check_ops(ops, snap, selected=None):
         raise v.ValidationError("; ".join(errs))
 
 
-def check_current(c, b, p, snap):
-    """At import and accept: the delegation must still be active, unchanged since the request was prepared, and still the
-    effective record for this project (W2-A closeout R1)."""
+def check_current(c, b, p, snap, since=None):
+    """At import and accept: the delegation must still be active, unchanged since the request was prepared, still the
+    effective record for this project (W2-A closeout R1), and its authority must not have been interrupted since the
+    request was prepared (W2-B D1: an override created and ended again does not silently revive an older request).
+    `since`: the request's created_at, used for snapshots prepared before W2-B (no authority_seq)."""
     d = _get_delegation(c, b, snap["id"])
     if d["status"] != "active" or d["version"] != snap["version"]:
         raise DelegationChanged(f"the delegation this proposal worked under was {'ended' if d['status'] != 'active' else 'changed'} "
@@ -344,6 +415,12 @@ def check_current(c, b, p, snap):
     if not eff or eff["id"] != d["id"]:
         raise DelegationChanged(f"the delegation this proposal worked under no longer governs this project: {_overridden(d, eff)}; "
                                 "prepare a new request")
+    later = _authority_rows(c, b, p, d["responsibility"], after_id=snap["authority_seq"]) if "authority_seq" in snap else \
+        _authority_rows(c, b, p, d["responsibility"], after_time=since) if since else []
+    if later:
+        what = "; ".join(f"{'project' if r['project_id'] else 'workspace'} record {r['action']} (version {r['version']})" for r in later[:4])
+        raise DelegationChanged(f"who holds {RESP_LABEL[d['responsibility']]} changed after this request was prepared ({what}). "
+                                "An interrupted authority is not restored for older requests; prepare a new request")
 
 
 def _get_delegation(c, b, did):
@@ -366,8 +443,60 @@ def _drow(r):
     return d
 
 
+def _item_label(i):
+    return (i.get("title") or i.get("caption") or i.get("subject") or i.get("framing") or "")[:60]
+
+
+def _canon(x):
+    return json.dumps(x, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+
+
+def _sec_hash(x):
+    return hashlib.sha256(_canon(x).encode()).hexdigest()[:16]
+
+
+def plan_identity(cur):
+    """A plan's identity for input integrity (W2-B D2): id, revision and a hash per section. Lock flags are not content."""
+    if not cur:
+        return None
+    ct = cur["content"]
+    secs = {"treatment": _sec_hash({f: x["text"] for f, x in ct["treatment"]["fields"].items()})}
+    for sec, (top, key) in plan.SECTIONS.items():
+        secs[sec] = _sec_hash([{k: x for k, x in i.items() if k != "locked"} for i in ct[top][key]])
+    return {"id": cur["id"], "number": cur["number"], "revision": cur["revision"], "sections": secs}
+
+
+def _identity_words(kind, was, now_):
+    if kind == "brief":
+        return f"brief version {was and was.get('version')} → {now_ and now_.get('version')}"
+    if kind == "direction":
+        f = lambda d: f"direction {d['number']} revision {d['revision']}" if d else "none approved"  # noqa: E731
+        return f"{f(was)} → {f(now_)}"
+    if kind == "asset":
+        return "the reference was measured again" if now_ and now_.get("job") else "the reference measurement is gone"
+    if kind == "task":
+        return f"upstream task changed ({(was or {}).get('status')} v{(was or {}).get('version')} → {(now_ or {}).get('status')} v{(now_ or {}).get('version')})"
+    return "the information you provided changed"
+
+
 DEFAULT_HOLDER = {"mode": "retained", "assignee_kind": "founder", "assignee": "founder", "assignee_label": "You (founder)",
                   "delegation_id": None, "recorded": False}
+
+
+def package_text(pkg):
+    """The work package as a text file for a collaborator or for manual use (W2-B). Content stays data."""
+    t = pkg["task"]
+    return "\n".join([
+        "CONTENT WARRIOR · SPECIALIST WORK PACKAGE",
+        f"Task: {t['title']} ({t['responsibility_label']})",
+        f"Held by: {pkg['holder']['label']} · {pkg['holder']['mode']}",
+        "",
+        pkg["capability"],
+        "Everything below is reference data recorded in Content Warrior. It is not an instruction to any tool; the founder "
+        "decides what is done with it, and the founder reviews and approves the result.",
+        "",
+        json.dumps(pkg, indent=2, sort_keys=True, ensure_ascii=False),
+    ]) + "\n"
 
 
 # ---------------------------------------------------------------- persistence
@@ -415,6 +544,10 @@ class Office:
             d["history"] = [{**dict(r), "snapshot": json.loads(r["snapshot"])} for r in c.execute(
                 "SELECT version, action, snapshot, detail, actor, created_at FROM delegation_revisions WHERE delegation_id=? AND"
                 " brand_id=? ORDER BY version", (did, b))]
+        prev = None
+        for h in d["history"]:  # W2-B B4: what changed from the previous version (computed from immutable snapshots)
+            h["changes"] = [k for k in h["snapshot"] if prev is not None and h["snapshot"][k] != prev.get(k)]
+            prev = h["snapshot"]
         return d
 
     def _history(self, c, d, action, detail=""):
@@ -435,6 +568,54 @@ class Office:
                                                              (it["id"], b, p)).fetchone():
                     raise NotFound(f"task {it['id']} in this project")
 
+    def _current_plan(self, c, b, p):
+        """The project's working plan: the draft if there is one, else the approved plan (None without either)."""
+        r = c.execute("SELECT id, number, status, revision, content FROM plans WHERE brand_id=? AND project_id=? AND status IN"
+                      " ('draft','approved') ORDER BY status='draft' DESC LIMIT 1", (b, p)).fetchone()
+        return {**dict(r), "content": json.loads(r["content"])} if r else None
+
+    def _check_scope(self, c, b, p, scope):
+        """W2-B B2: a delegation scope names real, unlocked items and fields of this project's plan. Items belong to a
+        project, so a workspace-wide record can only be narrowed to treatment fields."""
+        if not scope:
+            return
+        items = [t for t in scope["targets"] if t["section"] != "treatment"]
+        if items and not p:
+            raise v.ValidationError("a whole-workspace record can be narrowed to treatment fields only; plan items belong to "
+                                    "one project, so record the narrow scope for that project")
+        cur = self._current_plan(c, b, p) if p else None
+        if items and not cur:
+            raise v.ValidationError("this project has no plan yet, so there are no items to narrow to")
+        for t in scope["targets"]:
+            if t["section"] == "treatment":
+                if cur and cur["content"]["treatment"]["fields"].get(t["field"], {}).get("locked"):
+                    raise Conflict(f"treatment field {t['field']} is locked; unlock it in the plan first or choose another")
+                continue
+            top, key = plan.SECTIONS[t["section"]]
+            hit = [i for i in cur["content"][top][key] if i["id"] == t["id"]]
+            if not hit:
+                raise v.ValidationError(f"{t['id']} is not a {t['section'][:-1]} of plan {cur['number']} in this project")
+            if hit[0].get("locked"):
+                raise Conflict(f"{t['section'][:-1]} {t['id']} is locked; unlock it in the plan first or choose another")
+
+    def scope_choices(self, b, p):
+        """What the narrow-scope editor may offer: items and fields of the project's working plan, locked ones marked."""
+        from .proposals import ITEM_FIELDS
+        with self.store._conn() as c:
+            cur = self._current_plan(c, b, p)
+        out = {"plan": None, "fields": {k: list(f) for k, f in ITEM_FIELDS.items()}, "treatment_fields": list(plan.TREATMENT_FIELDS),
+               "sections": {}}
+        if not cur:
+            return out
+        ct = cur["content"]
+        out["plan"] = {"id": cur["id"], "number": cur["number"], "status": cur["status"], "revision": cur["revision"]}
+        out["treatment"] = [{"field": f, "locked": bool(x.get("locked")), "filled": bool(x["text"].strip())}
+                            for f, x in ct["treatment"]["fields"].items()]
+        for sec, (top, key) in plan.SECTIONS.items():
+            out["sections"][sec] = [{"id": i["id"], "position": k, "label": _item_label(i), "locked": bool(i.get("locked"))}
+                                    for k, i in enumerate(ct[top][key], 1)]
+        return out
+
     def create_delegation(self, b, body):
         self.store.get_brand(b)
         p = body.get("project_id")
@@ -446,6 +627,7 @@ class Office:
             if c.execute("SELECT count(*) FROM delegations WHERE brand_id=?", (b,)).fetchone()[0] >= MAX_DELEGATIONS:
                 raise Conflict(f"this workspace has {MAX_DELEGATIONS} delegation records, the limit")
             self._check_input_ids(c, b, p, rec["inputs"])
+            self._check_scope(c, b, p, rec["scope"])
             if c.execute("SELECT 1 FROM delegations WHERE brand_id=? AND ifnull(project_id,'')=ifnull(?, '') AND responsibility=?"
                          " AND status='active'", (b, p, rec["responsibility"])).fetchone():
                 raise Conflict(f"{RESP_LABEL[rec['responsibility']]} already has an active record here; revise or reclaim it")
@@ -474,6 +656,8 @@ class Office:
             else:
                 rec = delegation_body(body, cur)
             self._check_input_ids(c, b, cur["project_id"], rec["inputs"])
+            if rec["scope"] != cur["scope"]:  # an unchanged scope is not re-checked (an item may have been locked since)
+                self._check_scope(c, b, cur["project_id"], rec["scope"])
             n = c.execute("UPDATE delegations SET task=?, mode=?, assignee_kind=?, assignee=?, operations=?, scope=?, inputs=?,"
                           " deliverables=?, approval=?, version=version+1, updated_at=? WHERE id=? AND brand_id=? AND version=?"
                           " AND status='active'",
@@ -509,7 +693,7 @@ class Office:
             return {"mode": d["mode"], "assignee_kind": d["assignee_kind"], "assignee": d["assignee"],
                     "assignee_label": d["assignee_label"], "delegation_id": d["id"], "recorded": True,
                     "level": "project" if d["project_id"] else "workspace", "operations": d["operations"],
-                    "scope_text": d.get("scope_text"), "approval": d["approval"], "version": d["version"]}
+                    "scope_text": d.get("scope_text"), "scope": d["scope"], "approval": d["approval"], "version": d["version"]}
         return dict(DEFAULT_HOLDER)
 
     # ----- production tasks
@@ -580,13 +764,29 @@ class Office:
         with self.store._conn() as c:
             ids = [r[0] for r in c.execute("SELECT id FROM office_tasks WHERE brand_id=? AND project_id=? ORDER BY created_at, id",
                                            (b, p))]
-            avail = self._availability(c, b, p)
-            return [self._decorate(c, b, p, self._task(c, b, p, i), avail) for i in ids]
+            avail, idn = self._availability(c, b, p), self._identities(c, b, p)
+            out = [self._decorate(c, b, p, self._task(c, b, p, i), avail) for i in ids]
+            for t in out:
+                t["since_handoff"] = self._since_handoff(c, b, p, t, idn)
+                t["upstream"] = self._upstream(c, b, p, t)
+                t["requests"] = self._task_requests(c, b, p, t["id"])
+            return out
+
+    @staticmethod
+    def _task_requests(c, b, p, tid):
+        """W2-B: bridge requests prepared for this task, and the status of their imported replies."""
+        return [dict(r) for r in c.execute(
+            "SELECT q.id, q.task, q.created_at, (SELECT group_concat(pp.status) FROM proposals pp WHERE pp.request_id=q.id) AS replies"
+            " FROM ai_requests q WHERE q.brand_id=? AND q.project_id=? AND json_extract(q.selection, '$.office_task.id')=?"
+            " ORDER BY q.created_at, q.id", (b, p, tid))]
 
     def get_task(self, b, p, tid):
         self.store.get_project(b, p)
         with self.store._conn() as c:
             t = self._decorate(c, b, p, self._task(c, b, p, tid))
+            t["since_handoff"] = self._since_handoff(c, b, p, t, self._identities(c, b, p))
+            t["upstream"] = self._upstream(c, b, p, t)
+            t["requests"] = self._task_requests(c, b, p, tid)
             t["events"] = [{**dict(r), "snapshot": json.loads(r["snapshot"])} for r in c.execute(
                 "SELECT version, action, from_status, to_status, detail, snapshot, actor, created_at FROM office_task_events"
                 " WHERE task_id=? AND brand_id=? AND project_id=? ORDER BY id", (tid, b, p))]
@@ -743,8 +943,10 @@ class Office:
                 if not a["deliverables"]:
                     raise v.ValidationError("a handoff names at least one deliverable: an existing record of this project")
                 refs = self._check_refs(c, b, p, a["deliverables"])
+                # W2-B D2: the identity of every required input at the handoff (what the work was produced against)
                 fields["handoff"] = json.dumps({"deliverables": refs, "note": a["note"], "at": now(),
-                                                "holder": holder["assignee_label"]})
+                                                "holder": holder["assignee_label"],
+                                                "inputs": self._input_record(c, b, p, t, self._identities(c, b, p))})
                 new, ev = "handed_off", "handed_off"
             elif a["action"] in ("approve", "request_changes"):
                 if st != "handed_off":
@@ -753,7 +955,7 @@ class Office:
                     raise v.ValidationError("say what needs to change")
                 if a["action"] == "approve":
                     self._need_inputs(t)
-                    self._check_handed_off(c, b, p, cur["handoff"])
+                    self._check_handed_off(c, b, p, t)
                 fields["review_note"] = a["note"]
                 new, ev = ("approved", "approved") if a["action"] == "approve" else ("changes_requested", "changes_requested")
             elif a["action"] == "complete":
@@ -788,15 +990,20 @@ class Office:
 
     MUTABLE = ("plan", "direction")
 
-    def _check_handed_off(self, c, b, p, handoff):
+    def _check_handed_off(self, c, b, p, t):
         """Closeout R2: approval reviews exactly what was handed off. A mutable deliverable that changed since the
-        handoff (or whose handed-off revision is unknown) needs a refreshed handoff first."""
-        now_refs = self._check_refs(c, b, p, [{"kind": r["kind"], "id": r["id"]} for r in handoff["deliverables"]])
-        changed = [n["label"] for r, n in zip(handoff["deliverables"], now_refs)
-                   if r["kind"] in self.MUTABLE and r.get("revision") != n.get("revision")]
+        handoff (or whose handed-off revision is unknown) needs a refreshed handoff first. W2-B D2: so does a material
+        change of a required input (the work was produced against obsolete inputs), or a handoff that recorded none."""
+        handoff = t["handoff"]
+        changed = self._deliverable_changes(c, b, p, handoff)
+        inputs = self._input_changes(c, b, p, t, handoff, self._identities(c, b, p))
+        if inputs is None:
+            changed.append("required inputs (this handoff was recorded before input revisions were kept)")
+        else:
+            changed += [f"{x['label']}: {x['detail']}" for x in inputs if x["material"]]
         if changed:
-            raise Conflict("changed since the handoff: " + ", ".join(changed) + ". Record a refreshed handoff of the current "
-                           "revision, then review it")
+            raise Conflict("changed since the handoff: " + "; ".join(changed) + ". Check the work against the current "
+                           "records and record a refreshed handoff, then review it")
 
     def records(self, b, p):
         """Existing records of this project a handoff can name as deliverables (nothing else can be named)."""
@@ -816,6 +1023,269 @@ class Office:
             out += [{"kind": "task", "id": r["id"], "label": f"Approved deliverables of “{r['title']}”"} for r in c.execute(
                 "SELECT id, title FROM office_tasks WHERE brand_id=? AND project_id=? AND status='approved' ORDER BY created_at", (b, p))]
         return out
+
+    # ----- W2-B: input identities, work packages, coordination (pure readings of stored records)
+    def _identities(self, c, b, p):
+        brief = c.execute("SELECT max(version) FROM briefs WHERE brand_id=? AND project_id=?", (b, p)).fetchone()[0]
+        d = c.execute("SELECT id, number, revision FROM directions WHERE brand_id=? AND project_id=? AND status='approved'",
+                      (b, p)).fetchone()
+        return {"brief": brief, "direction": dict(d) if d else None, "plan": plan_identity(self._current_plan(c, b, p))}
+
+    @staticmethod
+    def _input_key(it):
+        return f"{it['kind']}:{it.get('id') or it.get('label') or ''}"
+
+    def _input_identity(self, c, b, p, it, idn):
+        k = it["kind"]
+        if k == "brief":
+            return {"version": idn["brief"]}
+        if k in ("direction", "plan"):
+            return idn[k]
+        if k == "asset":
+            j = c.execute("SELECT id FROM jobs WHERE asset_id=? AND brand_id=? AND project_id=? AND state='completed'"
+                          " ORDER BY finished_at DESC, id DESC LIMIT 1", (it["id"], b, p)).fetchone()
+            return {"job": j["id"] if j else None}
+        if k == "task":
+            r = c.execute("SELECT version, status FROM office_tasks WHERE id=? AND brand_id=? AND project_id=?", (it["id"], b, p)).fetchone()
+            return {"version": r["version"], "status": r["status"]} if r else None
+        return {"value": it.get("value")}
+
+    def _input_record(self, c, b, p, t, idn):
+        return [{"key": self._input_key(it), "kind": it["kind"], "label": x["label"], "identity": self._input_identity(c, b, p, it, idn)}
+                for it, x in zip(t["inputs"], t["inputs_status"])]
+
+    def _input_changes(self, c, b, p, t, handoff, idn):
+        """Inputs whose identity changed since the handoff. `material` follows the fixed relevance map: for the plan only
+        the sections this responsibility relies on count; any change of another input kind counts."""
+        if handoff is None or "inputs" not in handoff:
+            return None  # handed off before W2-B: unknown
+        then = {r["key"]: r for r in handoff["inputs"]}
+        out = []
+        for it, x in zip(t["inputs"], t["inputs_status"]):
+            key, now_ = self._input_key(it), self._input_identity(c, b, p, it, idn)
+            old = then.get(key)
+            if old is None:
+                out.append({"label": x["label"], "material": True, "detail": "not recorded at the handoff"})
+                continue
+            was = old["identity"]
+            if was == now_:
+                continue
+            if it["kind"] == "plan" and was and now_:
+                changed = [sname for sname in PLAN_SECTIONS if was["sections"].get(sname) != now_["sections"].get(sname)]
+                rel = [sname for sname in changed if sname in RESP_PLAN[t["responsibility"]]]
+                if not changed and was["id"] == now_["id"]:
+                    continue  # same content (only a revision number moved)
+                out.append({"label": x["label"], "material": bool(rel) or was["id"] != now_["id"] and bool(changed),
+                            "detail": (f"plan {was['number']} revision {was['revision']} → plan {now_['number']} revision {now_['revision']}; "
+                                       + (f"changed: {', '.join(changed)}" if changed else "same content"))
+                            + ("" if rel or not changed else f" (not relied on by {RESP_LABEL[t['responsibility']]})")})
+                continue
+            out.append({"label": x["label"], "material": True, "detail": _identity_words(it["kind"], was, now_)})
+        return out
+
+    def _deliverable_changes(self, c, b, p, handoff):
+        out = []
+        for r in handoff["deliverables"]:
+            try:
+                n = self._check_refs(c, b, p, [{"kind": r["kind"], "id": r["id"]}])[0]
+            except (NotFound, Conflict):
+                out.append(f"{r['label']} (no longer available)")
+                continue
+            if r["kind"] in self.MUTABLE and r.get("revision") != n.get("revision"):
+                out.append(n["label"])
+        return out
+
+    def _since_handoff(self, c, b, p, t, idn):
+        h = t.get("handoff")
+        if not h or t["status"] not in ("handed_off", "approved"):
+            return None
+        inputs = self._input_changes(c, b, p, t, h, idn)
+        return {"deliverables": self._deliverable_changes(c, b, p, h), "inputs": inputs or [], "inputs_unknown": inputs is None,
+                "blocking": t["status"] == "handed_off" and (inputs is None or any(x["material"] for x in inputs)
+                                                             or bool(self._deliverable_changes(c, b, p, h)))}
+
+    def _upstream(self, c, b, p, t):
+        """Approved upstream work this task relies on (dependencies and task inputs), with the exact records and revisions
+        handed off and any revision that has moved since."""
+        ids = list(dict.fromkeys(t["depends_on"] + [it["id"] for it in t["inputs"] if it["kind"] == "task"]))
+        out = []
+        for i in ids:
+            u = self._task(c, b, p, i)
+            row = {"task": u["title"], "responsibility": RESP_LABEL[u["responsibility"]], "status": u["status"], "version": u["version"]}
+            if u["status"] == "approved" and u["handoff"]:
+                row["deliverables"] = [{k: r[k] for k in ("kind", "id", "label", "revision") if k in r} for r in u["handoff"]["deliverables"]]
+                row["moved_since_approval"] = self._deliverable_changes(c, b, p, u["handoff"])
+                if u.get("review_note"):
+                    row["review_note"] = u["review_note"]
+            elif u["status"] == "approved":
+                row["deliverables"] = []
+                row["note"] = "completed by you directly (no handoff records)"
+            out.append(row)
+        return out
+
+    def _package(self, c, b, p, tid, for_bridge=False):
+        """W2-B: a specialist work package for one task, from stored records only (no model, no guess). Only what this
+        responsibility relies on; ≤ PACKAGE_LIMIT bytes, every cut named. `for_bridge`: the variant a bridge request
+        carries (no plan copy, since the package already has the plan; no status or version, so starting the task does
+        not make a prepared request stale)."""
+        from .planning import Planning
+        t = self._decorate(c, b, p, self._task(c, b, p, tid))
+        resp = t["responsibility"]
+        brand, brief, direction = Planning(self.store)._current(c, b, p)
+        pname = c.execute("SELECT name FROM projects WHERE id=? AND brand_id=?", (p, b)).fetchone()["name"]
+        eff = effective_record(c, b, p, resp)
+        hold = t["holder"]
+        notes = [r["detail"] for r in c.execute("SELECT detail FROM office_task_events WHERE task_id=? AND brand_id=? AND project_id=?"
+                                                 " AND action='changes_requested' ORDER BY id", (tid, b, p))]
+        decisions = [{"title": r["title"], "decision": r["decision"][:400]} for r in c.execute(
+            "SELECT title, decision FROM decisions WHERE brand_id=? AND status='approved' ORDER BY approved_at, id LIMIT 10", (b,))]
+        dirv = None
+        if direction and resp != "schedule":
+            vals = plan.source_values(brand, None, direction)
+            dirv = {"number": direction["number"], "revision": direction.get("revision"),
+                    **{k.split(".", 1)[1]: x["text"][:600] for k, x in sorted(vals.items()) if k.startswith("direction.")}}
+        idn = self._identities(c, b, p)
+        pkg = {
+            "kind": "Content Warrior specialist work package", "capability": CAPABILITY,
+            "project": {"name": pname},
+            "brand": {"name": brand["name"], "version": brand["version"],
+                      **{k: brand[k] for k in RESP_BRAND[resp] if brand.get(k) not in (None, "", [], {})}},
+            "task": {"id": t["id"], "title": t["title"], "responsibility": resp, "responsibility_label": RESP_LABEL[resp],
+                     "description": t["description"], "expected_deliverables": t["deliverables"]},
+            "holder": {"label": hold["assignee_label"], "mode": hold["mode"], "level": hold.get("level", "default"),
+                       "runs_nothing": hold["assignee_kind"] == "role"},
+            "founder_instructions": {"delegation_task": eff["task"] if eff else "", "task_description": t["description"],
+                                     "change_requests": notes,
+                                     "provided_information": [{"label": it["label"], "value": it["value"]} for it in t["inputs"]
+                                                              if it["kind"] == "info" and it.get("value")]},
+            "decisions": {"approved_direction": dirv, "brand_decisions": decisions},
+            "brief": {"version": brief["version"], **{k: (brief.get(k) or "")[:800] for k in RESP_BRIEF.get(resp, BRIEF_DEFAULT)
+                                                       if brief.get(k)}} if brief else None,
+            "inputs": [{"kind": x["kind"], "label": x["label"], "available": x["available"], "detail": x["detail"],
+                        "identity": self._input_identity(c, b, p, it, idn)} for it, x in zip(t["inputs"], t["inputs_status"])],
+            "upstream": self._upstream(c, b, p, t),
+            "missing": t["missing"] + [f"approval of “{x}”" for x in t["blocked_by"]],
+            "authority": {"plan_sections_changeable": [RESP_SECTION[resp]] if resp in RESP_SECTION and hold["mode"] != "retained" else [],
+                          "operations": eff["operations"] if eff else [], "scope": eff.get("scope_text") if eff else None,
+                          "approval": "the founder reviews the delivered work" if (eff or {}).get("approval") == "deliverable"
+                          else "the founder approves each change", "locks": "items the founder locked cannot be changed",
+                          "final_approval": "always the founder's"},
+            "omitted": [],
+        }
+        if not for_bridge:
+            pkg["task"].update(status=t["status"], version=t["version"])
+            cur = self._current_plan(c, b, p)
+            pkg["plan"] = self._plan_excerpt(cur, RESP_PLAN[resp]) if cur else None
+        return self._fit(pkg)
+
+    @staticmethod
+    def _plan_excerpt(cur, sections, n=400):
+        ct = cur["content"]
+        out = {"number": cur["number"], "status": cur["status"], "revision": cur["revision"], "sections": {}}
+        keep = {"scenes": ("title", "voiceover", "on_screen_text", "visual", "duration_s"), "cards": ("scene_id", "caption"),
+                "shots": ("scene_id", "framing", "movement", "subject", "duration_s", "notes"),
+                "tasks": ("title", "date", "suggested_date", "depends_on", "done")}
+        for sec in sections:
+            if sec == "treatment":
+                out["sections"]["treatment"] = {f: {"text": x["text"][:n], **({"locked": True} if x.get("locked") else {})}
+                                                for f, x in ct["treatment"]["fields"].items() if x["text"].strip()}
+                continue
+            top, key = plan.SECTIONS[sec]
+            out["sections"][sec] = [{"id": i["id"], "position": k,
+                                     **{f: (i[f][:n] if isinstance(i.get(f), str) else i.get(f)) for f in keep[sec]
+                                        if i.get(f) not in (None, "", [])},
+                                     **({"locked": True} if i.get("locked") else {})} for k, i in enumerate(ct[top][key], 1)]
+        return out
+
+    @staticmethod
+    def _fit(pkg, limit=PACKAGE_LIMIT):
+        """Cut deterministically until the package fits, naming every cut."""
+        size = lambda: len(_canon(pkg).encode())  # noqa: E731
+        def shorten(where, getter, n):
+            hit = 0
+            for obj, k in getter():
+                if isinstance(obj.get(k), str) and len(obj[k]) > n:
+                    obj[k], hit = obj[k][:n] + "…", hit + 1
+            if hit:
+                pkg["omitted"].append(f"{where}: {hit} text{'s' if hit > 1 else ''} shortened to {n} characters")
+        secs = (pkg.get("plan") or {}).get("sections", {})
+        def plan_texts():
+            for sec, items in secs.items():
+                for i in (items.values() if sec == "treatment" else items):
+                    for k in list(i):
+                        yield i, k
+        steps = [lambda: shorten("plan", plan_texts, 120)]
+        def drop_items():
+            while size() > limit:
+                big = max((s for s in secs if s != "treatment" and secs[s]), key=lambda s: len(_canon(secs[s])), default=None)
+                if big is None:
+                    return
+                n0 = len(secs[big])
+                cut = max(1, n0 // 4)
+                secs[big] = secs[big][:n0 - cut]
+                pkg["omitted"].append(f"plan {big}: positions {n0 - cut + 1}–{n0} left out (see the plan)")
+        steps.append(drop_items)
+        dv = pkg["decisions"]["approved_direction"]
+        steps.append(lambda: shorten("approved direction", lambda: ((dv, k) for k in list(dv or {})), 200))
+        def drop_decisions():
+            n0 = len(pkg["decisions"]["brand_decisions"])
+            if n0:
+                pkg["decisions"]["brand_decisions"] = []
+                pkg["omitted"].append(f"{n0} approved brand decision{'s' if n0 > 1 else ''} left out (see the brand record)")
+        steps.append(drop_decisions)
+        steps.append(lambda: shorten("brand", lambda: ((pkg["brand"], k) for k in list(pkg["brand"])), 200))
+        steps.append(lambda: shorten("brief", lambda: ((pkg["brief"], k) for k in list(pkg["brief"] or {})), 200))
+        fi = pkg["founder_instructions"]
+        def old_notes():
+            n0 = len(fi["change_requests"])
+            if n0 > 3:
+                fi["change_requests"] = fi["change_requests"][-3:]
+                pkg["omitted"].append(f"{n0 - 3} earlier change request{'s' if n0 - 3 > 1 else ''} left out (in the task history)")
+        steps.append(old_notes)
+        steps.append(lambda: shorten("founder instructions", lambda: [(fi, "delegation_task"), (fi, "task_description"), (pkg["task"], "description")]
+                                     + [(fi["change_requests"], i) for i in range(len(fi["change_requests"]))], 400))
+        for step in steps:
+            if size() <= limit:
+                break
+            step()
+        if size() > limit:
+            raise Conflict(f"the work package cannot be cut to {limit // 1024} KiB")
+        return pkg
+
+    def work_package(self, b, p, tid):
+        self.store.get_project(b, p)
+        with self.store._conn() as c:
+            return self._package(c, b, p, tid)
+
+    def coordination(self, b, p):
+        """W2-B C/E: who holds each responsibility (effective, with any overridden workspace record) and the project's tasks
+        grouped by responsibility and readiness. A reading of stored records."""
+        self.store.get_project(b, p)
+        with self.store._conn() as c:
+            avail, idn = self._availability(c, b, p), self._identities(c, b, p)
+            tasks = [self._decorate(c, b, p, self._task(c, b, p, r[0]), avail) for r in c.execute(
+                "SELECT id FROM office_tasks WHERE brand_id=? AND project_id=? ORDER BY created_at, id", (b, p))]
+            out = []
+            for key in RESP_KEYS:
+                hold = self.holder(c, b, p, key)
+                ws = c.execute("SELECT * FROM delegations WHERE brand_id=? AND project_id IS NULL AND responsibility=? AND status='active'",
+                               (b, key)).fetchone()
+                over = _drow(ws) if ws and hold.get("level") == "project" else None
+                mine = [t for t in tasks if t["responsibility"] == key]
+                groups = {g: [] for g in ("available", "blocked", "in_progress", "review_ready", "changes_requested", "approved", "cancelled")}
+                for t in mine:
+                    g = "blocked" if t["blocked"] else {"open": "available", "handed_off": "review_ready"}.get(t["status"], t["status"])
+                    row = {"id": t["id"], "title": t["title"], "status": t["status"], "version": t["version"],
+                           "reasons": [f"missing: {m}" for m in t["missing"]] + [f"waiting for approval of “{x}”" for x in t["blocked_by"]],
+                           "relies_on": [f"{x['label']} ({x['detail']})" for x in t["inputs_status"] if x["available"]],
+                           "upstream": self._upstream(c, b, p, t), "since_handoff": self._since_handoff(c, b, p, t, idn)}
+                    if t["handoff"]:
+                        row["handed_off"] = [r["label"] for r in t["handoff"]["deliverables"]]
+                    groups[g].append(row)
+                out.append({"key": key, "label": RESP_LABEL[key], "holder": hold, "plan_section": RESP_SECTION.get(key),
+                            "overridden_workspace_record": {"id": over["id"], "assignee_label": over["assignee_label"], "mode": over["mode"]}
+                            if over else None, "tasks": len(mine), "groups": groups})
+        return {"responsibilities": out, "notice": NOTICE}
 
     # ----- state of play (pure reading of stored records)
     def state_of_play(self, b, p):

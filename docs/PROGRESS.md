@@ -1,8 +1,24 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 25: W2-A independent review closeout; stop for review)._
+_Last updated 2026-12-07 (session 26: W2-B specialist coordination; stop for review)._
 
-## Current milestone: W2-A Production Office foundations (STOP: independent ChatGPT review before anything beyond W2-A)
+## Current milestone: W2-B specialist coordination and production handoffs (STOP: independent ChatGPT review)
+**Baseline** `c10dd13`; criteria B1–B19 committed before build `08f9af2` (`docs/W2B_ACCEPTANCE.md`). $0; no model call,
+dependency, runtime or schema change (v8).
+- **Built:** office page: revise delegations, narrow-scope editor, effective holder table, history with changed fields,
+  work by responsibility. `cw/office.py`: specialist work package (≤ 12 KiB, relevance map, upstream revisions),
+  coordination view, input identities at handoff (material change blocks approval until a refreshed handoff), authority
+  continuity (D1). Bridge requests may name a production task (`assignment` section).
+- **Fixed:** socket ResourceWarnings (test stub `server_close`; runtime closes `HTTPError`). Pre-existing W1f-C browser
+  timing race in a test helper.
+- **Tests:** 217/217 (`evidence/w2b/test_run.txt`); earlier 216/217 run kept (`test_run_1.txt`). B1–B19 pass; four earlier
+  tests changed and disclosed. E2E screenshots `evidence/w2b/screenshots/`.
+- **Limitations:** builder-verified; identity-based (not semantic) material change; fixed relevance map; bridge for plan
+  responsibilities only; conversation path has no task link; non-socket ResourceWarnings remain (recorded).
+- **Q1 remains unpassed.**
+- **Next task:** independent review of W2-B. Do not begin W2-C, W3 or W4.
+
+## Previous milestone: W2-A Production Office foundations (accepted for its tested engineering scope)
 **Baseline** `312fc36`; criteria committed before build `b376220` (`docs/W2A_ACCEPTANCE.md`). Bounded founder amendment:
 deterministic infrastructure only; autonomous AI execution stays unauthorised; $0; no model call.
 - **Runtime position recorded** (`RUNTIME_CONTRACT.md` §12): W1f-E concluded; Groq low-reasoning stays experimental

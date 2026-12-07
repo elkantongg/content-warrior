@@ -94,8 +94,13 @@ class W1fCClickThrough(unittest.TestCase):
     def open_project_conv(self):
         self.js(f"location.hash = '#/partner?brand={self.A}&project={self.pA}'")
         self.br.wait("document.querySelector('#conv-new-project')")
+        # W2-B (disclosed): wait for the NEW conversation. The previous test's conversation could satisfy the old wait
+        # before the new one rendered, and the click then hit a replaced element (flaked once in evidence/w2b/test_run_1.txt)
+        self.br.wait("document.querySelector('#conv-new-project')")
+        prev = self.js("(document.querySelector('[data-testid=conv-messages]') || {dataset: {}}).dataset.conv || ''")
         self.br.click("#conv-new-project")
-        self.br.wait("document.querySelector('[data-testid=conv-messages]') && !document.querySelector('#conv-mode-propose').disabled")
+        self.br.wait(f"document.querySelector('[data-testid=conv-messages]') && document.querySelector('[data-testid=conv-messages]').dataset.conv !== '{prev}' "
+                     "&& !document.querySelector('#conv-mode-propose').disabled")
 
     def test_a_markdown_rendered_and_safe(self):
         br = self.br

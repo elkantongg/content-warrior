@@ -188,6 +188,10 @@ ROUTES = [  # (method, pattern, handler name)
     ("PUT", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}", "otask_edit"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/action", "otask_action"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/input", "otask_input"),
+    # W2-B: specialist coordination (pure readings of stored records; nothing calls a model)
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/coordination", "office_coordination"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/package", "otask_package"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/package\.txt", "otask_package_text"),
 ]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
 LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept"}
@@ -743,7 +747,22 @@ class Handler(BaseHTTPRequestHandler):
         b, p = self._scope(bid, pid)
         o = self._office()
         return 200, {"state": o.state_of_play(b, p), "tasks": o.list_tasks(b, p), "delegations": o.list_delegations(b, p),
-                     "records": o.records(b, p), "options": Office.options()}
+                     "records": o.records(b, p), "options": Office.options(), "coordination": o.coordination(b, p),
+                     "scope_choices": o.scope_choices(b, p)}
+
+    def h_office_coordination(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._office().coordination(b, p)
+
+    def h_otask_package(self, bid, pid, tid, body, sess):
+        return 200, self._office().work_package(*self._otask(bid, pid, tid))
+
+    def h_otask_package_text(self, bid, pid, tid, body, sess):
+        from .office import package_text
+        b, p, t = self._otask(bid, pid, tid)
+        self._send(200, package_text(self._office().work_package(b, p, t)).encode(), "text/plain; charset=utf-8",
+                   {"Content-Disposition": f'attachment; filename="cw-work-package-{t}.txt"'})
+        return None
 
     def h_office_state(self, bid, pid, body, sess):
         b, p = self._scope(bid, pid)

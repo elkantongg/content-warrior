@@ -182,7 +182,11 @@ class Runtime:
             with urllib.request.urlopen(req, timeout=c.get("timeout_s") or TIMEOUT_S) as r:
                 out = json.loads(r.read(2 * 1024 * 1024))
         except urllib.error.HTTPError as e:
-            raise RuntimeFailed(self._clean(_http_error(e), key))
+            try:
+                msg = self._clean(_http_error(e), key)
+            finally:
+                e.close()  # W2-B B17: an HTTPError holds the response and its socket until closed
+            raise RuntimeFailed(msg)
         except (TimeoutError, OSError) as e:
             if "timed out" in str(e).lower() or isinstance(e, TimeoutError) or \
                     isinstance(getattr(e, "reason", None), TimeoutError):

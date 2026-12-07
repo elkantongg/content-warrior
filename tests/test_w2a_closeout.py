@@ -93,9 +93,10 @@ class W2aCloseout(Env, unittest.TestCase):
         st, e = self.accept(p, ["op1"])
         self.assertEqual(st, 409, e)
         self.assertEqual(self.plan_now()["revision"], before["revision"])
-        # (c) the project record is revised to point back at nothing narrower: ended -> workspace effective again
+        # (c) the project record is ended -> workspace effective again. W2-B D1 (disclosed change): the authority was
+        # interrupted after the request was prepared, so the older proposal is NOT revived (was 200 in W2-A)
         self.end(pr)
-        self.assertEqual(self.accept(p, ["op1"])[0], 200)
+        self.assertEqual(self.accept(p, ["op1"])[0], 409)
 
     # ---------------------------------------------------------------- R2 handoff revision integrity
     def handed_off(self, ref):
@@ -200,6 +201,10 @@ class W2aCloseout(Env, unittest.TestCase):
         self.assertIn("missing inputs: Location", e["error"])
         st, r = self.call("POST", f"{self.tbase()}/{r['id']}/input", {"version": r["version"], "label": "Location",
                                                                       "value": "Studio 3 (fictional)"})
+        # W2-B D2 (disclosed change): the information changed since the handoff (Studio 2 → Studio 3), so approval needs a
+        # refreshed handoff first (W2-A approved the earlier handoff directly)
+        self.assertEqual(self.act(r, "approve", note="ok")[0], 409)
+        self.assertEqual(self.act(r, "handoff", deliverables=[{"kind": "plan", "id": self.plan["id"]}])[0], 200)
         self.assertEqual(self.act(r, "approve", note="ok")[0], 200)
         # handoff itself is also gated
         st, s = self.task(responsibility="shot_list", title="Shots 2 (fictional)", inputs=info)

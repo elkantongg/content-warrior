@@ -38,8 +38,47 @@ async function officePage(m) {
     h("label", {}, h("span", { class: "label", text: "Project" }), projSel));
   const notice = h("div", { class: "notice", role: "note", "data-testid": "office-notice" }, h("p", {}, h("strong", { text: "Coordination records. " }), opt.notice));
   render(head, notice, selectors, h("div", { class: "office-grid" },
-    h("div", {}, sopSection(d.state), tasksSection(brandId, projectId, d, reload)),
-    h("div", {}, pendingSection(d.state, brandId, projectId), delegationsSection(brandId, projectId, d, reload))));
+    h("div", {}, sopSection(d.state), workSection(d.coordination), tasksSection(brandId, projectId, d, reload)),
+    h("div", {}, pendingSection(d.state, brandId, projectId), holdersSection(d.coordination), delegationsSection(brandId, projectId, d, reload))));
+}
+
+// ---------- W2-B: who holds what, and work by responsibility ----------
+const LEVEL_TEXT = { project: "this project", workspace: "whole workspace", default: "no record" };
+function holdersSection(co) {
+  const rows = co.responsibilities.map(r => h("tr", { "data-holder": r.key, "data-level": r.holder.level || "default" },
+    h("th", { scope: "row", text: r.label }),
+    h("td", {}, r.holder.recorded ? r.holder.assignee_label : "You (default)",
+      r.holder.assignee_kind === "role" ? h("span", { class: "small muted", text: " · runs nothing" }) : null),
+    h("td", { class: "small", text: r.holder.recorded ? `${MODE_TEXT[r.holder.mode]} · ${LEVEL_TEXT[r.holder.level]}` : "no record: yours" }),
+    h("td", { class: "small" }, r.overridden_workspace_record ? h("span", { "data-overridden": r.overridden_workspace_record.id,
+      text: `Overrides the workspace record (${r.overridden_workspace_record.assignee_label})` }) :
+      r.holder.recorded && r.holder.operations && r.holder.operations.length ? `may propose ${r.holder.operations.join(", ")}${r.holder.scope_text ? " · only " + r.holder.scope_text : ""}` : "")));
+  return h("section", { class: "block", "data-testid": "office-holders" }, h("h2", { text: "Who holds each responsibility" }),
+    h("p", { class: "small muted", text: "The effective holder for this project: a project record overrides a whole-workspace record; with no record, you hold it." }),
+    h("table", { class: "sop" }, h("thead", {}, h("tr", {}, ["Responsibility", "Held by", "How", "Boundary"].map(t => h("th", { scope: "col", text: t })))),
+      h("tbody", {}, rows)));
+}
+
+const GROUP_TEXT = { available: "Available to start", blocked: "Blocked", in_progress: "In progress", review_ready: "Ready for your review",
+  changes_requested: "Changes requested", approved: "Approved", cancelled: "Cancelled" };
+function workSection(co) {
+  const resp = co.responsibilities.filter(r => r.tasks);
+  const filter = h("select", { id: "work-filter", "aria-label": "Show responsibility" }, h("option", { value: "", text: "All responsibilities" }),
+    resp.map(r => h("option", { value: r.key, text: r.label })));
+  const list = h("div", {});
+  const draw = () => list.replaceChildren(...resp.filter(r => !filter.value || r.key === filter.value).map(r => h("div", { class: "work-resp", "data-work": r.key },
+    h("h3", {}, r.label, h("span", { class: "small muted", text: ` · ${r.holder.recorded ? r.holder.assignee_label : "You (default)"}` })),
+    h("ul", { class: "small work-groups" }, Object.entries(r.groups).filter(([, g]) => g.length).map(([k, g]) => h("li", { "data-group": k },
+      h("span", { class: `tag ot-${k}`, text: GROUP_TEXT[k] }), " ",
+      g.map((t, i) => [i ? " · " : "", h("a", { href: "#", "data-goto": t.id, text: t.title, onclick: e => {
+        e.preventDefault(); const el = document.querySelector(`li[data-task="${t.id}"]`); if (el) el.scrollIntoView({ block: "center" }); } }),
+        t.reasons.length ? h("span", { class: "muted", text: ` (${t.reasons.join("; ")})` }) : null,
+        t.since_handoff && t.since_handoff.blocking ? [" ", h("span", { class: "tag warn", text: "changed since handoff" })] : null])))))));
+  filter.addEventListener("change", draw);
+  draw();
+  return h("section", { class: "block", "data-testid": "office-work" }, h("h2", { text: "Work by responsibility" }),
+    resp.length ? [h("label", {}, h("span", { class: "label", text: "Show" }), filter), list] :
+      h("p", { class: "empty", text: "No production tasks yet. Add one below when you want to track a piece of work; nothing requires it." }));
 }
 
 // ---------- state of play ----------
@@ -76,21 +115,132 @@ function pendingSection(s, b, p) {
 }
 
 // ---------- responsibilities (delegation records) ----------
+// One form for recording and for revising. `init` is the record being revised (null when recording a new one). The scope
+// editor offers only items and fields of this project's plan; locked items are shown and cannot be picked.
+function delegationForm(opt, ch, p, init, prefix, onSave) {
+  const id = s => `${prefix}-${s}`;
+  const respInfo = k => opt.responsibilities.find(x => x.key === k);
+  const resp = h("select", { id: id("resp"), disabled: !!init }, opt.responsibilities.map(r => h("option", { value: r.key, text: r.label })));
+  const level = h("select", { id: id("level"), disabled: !!init }, h("option", { value: "project", text: "This project" }), h("option", { value: "workspace", text: "Whole workspace" }));
+  const mode = h("select", { id: id("mode") }, opt.modes.map(k => h("option", { value: k, text: MODE_TEXT[k] })));
+  const kind = h("select", { id: id("kind") }, h("option", { value: "role", text: "A functional role (coordination only)" }), h("option", { value: "collaborator", text: "A person (collaborator)" }));
+  const role = h("select", { id: id("role") }, opt.roles.map(r => h("option", { value: r.key, text: r.label })));
+  const person = h("input", { type: "text", id: id("person"), maxlength: 120, placeholder: "Name of the person" });
+  const ops = Object.fromEntries(opt.operations.map(o => [o, h("input", { type: "checkbox", "data-op": o })]));
+  const opsRow = h("div", { class: "chk-row", id: id("ops") }, opt.operations.map(o => h("label", { class: "inline" }, ops[o], ` ${o}`)));
+  const approval = h("select", { id: id("approval") }, h("option", { value: "each_change", text: "I approve each change" }), h("option", { value: "deliverable", text: "I review the delivered work (people only)" }));
+  const task = h("input", { type: "text", id: id("task"), maxlength: 1000, placeholder: "What is delegated, in your words" });
+  const deliv = h("input", { type: "text", id: id("deliv"), maxlength: 600, placeholder: "Expected deliverables, separated by ;" });
+  // narrow-scope editor
+  const scopeBox = h("div", { class: "scope-editor", id: id("scope"), "data-testid": "scope-editor" });
+  let picks = [];  // [{section, id?, field?, item checkbox, field checkboxes}]
+  const drawScope = () => {
+    const r = respInfo(resp.value), sec = r.plan_section, ws = level.value === "workspace";
+    picks = [];
+    if (!sec || mode.value === "retained") { scopeBox.replaceChildren(h("p", { class: "small muted", text: sec ? "A retained responsibility has no scope." : "This responsibility has no plan items to narrow to." })); return; }
+    const was = (init && init.scope ? init.scope.targets : []);
+    const rows = [];
+    if (sec === "treatment") {
+      (ch.treatment || ch.treatment_fields.map(f => ({ field: f, locked: false }))).forEach(t => {
+        const c = h("input", { type: "checkbox", "data-scope-field": t.field, disabled: t.locked, checked: was.some(x => x.field === t.field) });
+        picks.push({ section: "treatment", field: t.field, box: c });
+        rows.push(h("label", { class: "inline" }, c, ` ${t.field}${t.locked ? " (locked)" : ""}`));
+      });
+    } else if (ws) {
+      rows.push(h("p", { class: "small muted", text: "Items belong to one project's plan: record the narrow scope for this project." }));
+    } else if (!ch.plan) {
+      rows.push(h("p", { class: "small muted", text: "This project has no plan yet, so there are no items to narrow to." }));
+    } else {
+      (ch.sections[sec] || []).forEach(it => {
+        const prev = was.find(x => x.id === it.id);
+        const c = h("input", { type: "checkbox", "data-scope-item": it.id, disabled: it.locked, checked: !!prev });
+        const fields = Object.fromEntries(ch.fields[sec].map(f => [f, h("input", { type: "checkbox", "data-scope-item-field": `${it.id}:${f}`, disabled: it.locked,
+          checked: !!(prev && prev.fields.includes(f)) })]));
+        picks.push({ section: sec, id: it.id, box: c, fields });
+        rows.push(h("div", { class: "scope-item", "data-scope-row": it.id },
+          h("label", { class: "inline" }, c, ` ${sec.slice(0, -1)} ${it.position}${it.label ? " · " + it.label : ""}${it.locked ? " (locked by you)" : ""}`),
+          h("span", { class: "chk-row small" }, Object.entries(fields).map(([f, fc]) => h("label", { class: "inline" }, fc, ` ${f}`)))));
+      });
+      if (!rows.length) rows.push(h("p", { class: "small muted", text: "The plan has no items in this section yet." }));
+    }
+    scopeBox.replaceChildren(h("span", { class: "label", text: `Narrow to (optional; ${ch.plan ? "plan " + ch.plan.number : "no plan"})` }), ...rows,
+      h("p", { class: "small muted", text: "With a narrow scope the holder may only update the chosen items and fields." }));
+    scopeBox.querySelectorAll("input").forEach(c => c.addEventListener("change", syncOps));
+  };
+  const scope = () => {
+    const targets = picks.filter(x => x.section === "treatment" ? x.box.checked : x.box.checked || Object.values(x.fields).some(f => f.checked)).map(x =>
+      x.section === "treatment" ? { section: "treatment", field: x.field } : { section: x.section, id: x.id, fields: Object.entries(x.fields).filter(([, c]) => c.checked).map(([f]) => f) });
+    return targets.length ? { targets } : null;
+  };
+  const syncOps = () => {  // a narrow scope permits updates only
+    const narrow = !!scope();
+    ["add", "remove"].forEach(o => { if (narrow) { ops[o].checked = false; ops[o].disabled = true; } });
+    if (narrow) ops.update.checked = true;
+  };
+  const sync = () => {
+    const r = respInfo(resp.value);
+    const retained = mode.value === "retained" || r.founder_only;
+    if (r.founder_only) mode.value = "retained";
+    [kind, role, person, approval].forEach(el => { el.disabled = retained; });
+    role.hidden = kind.value !== "role"; person.hidden = kind.value !== "collaborator";
+    opsRow.querySelectorAll("input").forEach(c => { c.disabled = retained || !r.plan_section; if (c.disabled) c.checked = false; });
+    if (kind.value === "role") approval.value = "each_change";
+    drawScope();
+    syncOps();
+  };
+  if (init) {
+    resp.value = init.responsibility; level.value = init.project_id ? "project" : "workspace"; mode.value = init.mode;
+    if (init.assignee_kind !== "founder") { kind.value = init.assignee_kind; if (init.assignee_kind === "role") role.value = init.assignee; else person.value = init.assignee; }
+    approval.value = init.approval; task.value = init.task; deliv.value = init.deliverables.join("; ");
+    init.operations.forEach(o => { ops[o].checked = true; });
+  } else mode.value = "delegated";
+  [resp, level, mode, kind].forEach(el => el.addEventListener("change", sync));
+  sync();
+  if (init) init.operations.forEach(o => { if (!ops[o].disabled) ops[o].checked = true; });
+  const save = h("button", { type: "button", id: id("save"), text: init ? "Save revision" : "Record" });
+  save.addEventListener("click", () => {
+    const body = { mode: mode.value, task: task.value, deliverables: deliv.value.split(";").map(x => x.trim()).filter(Boolean),
+      operations: opt.operations.filter(o => ops[o].checked), scope: mode.value === "retained" ? null : scope() };
+    if (init) Object.assign(body, { version: init.version, inputs: init.inputs });
+    else { body.responsibility = resp.value; if (level.value === "project") body.project_id = p; }
+    if (mode.value !== "retained") Object.assign(body, { assignee_kind: kind.value, assignee: kind.value === "role" ? role.value : person.value, approval: approval.value });
+    return onSave(body);
+  });
+  return h("div", { "data-testid": init ? "dlg-revise-form" : "dlg-new-form" }, h("div", { class: "form-grid" },
+    h("label", {}, h("span", { class: "label", text: "Responsibility" }), resp), h("label", {}, h("span", { class: "label", text: "For" }), level),
+    h("label", {}, h("span", { class: "label", text: "Mode" }), mode), h("label", {}, h("span", { class: "label", text: "Held by" }), kind, role, person),
+    h("div", {}, h("span", { class: "label", text: "May propose (plan items only)" }), opsRow),
+    h("label", {}, h("span", { class: "label", text: "Approval" }), approval),
+    h("label", {}, h("span", { class: "label", text: "Task" }), task), h("label", {}, h("span", { class: "label", text: "Deliverables" }), deliv),
+    h("div", { class: "wide" }, scopeBox)),
+    h("div", { class: "actions" }, save));
+}
+
+const DLG_FIELD_TEXT = { mode: "mode", assignee_kind: "holder type", assignee: "holder", operations: "operations", scope: "scope", inputs: "inputs",
+  deliverables: "deliverables", approval: "approval", task: "task", status: "status" };
 function delegationsSection(b, p, d, reload) {
   const opt = d.options, sec = h("section", { class: "block", "data-testid": "office-delegations" });
-  const respLabel = Object.fromEntries(opt.responsibilities.map(r => [r.key, r.label]));
   const msg = h("div", {});
+  const fail = e => msg.replaceChildren(errorBox(e));
   const rows = d.delegations.map(x => {
-    const act = async (path, body) => { try { await api("POST", `/api/brands/${b}/delegations/${x.id}/${path}`, body); reload(); } catch (e) { msg.replaceChildren(errorBox(e)); } };
+    const act = async (path, body) => { try { await api("POST", `/api/brands/${b}/delegations/${x.id}/${path}`, body); reload(); } catch (e) { fail(e); } };
     const hist = h("details", { class: "small" }, h("summary", { text: `History (${x.version} version${x.version > 1 ? "s" : ""})` }),
       h("div", { "data-history": x.id }, h("p", { class: "muted", text: "Loading…" })));
     hist.addEventListener("toggle", async () => {
       if (!hist.open) return;
       const full = await api("GET", `/api/brands/${b}/delegations/${x.id}`);
-      hist.querySelector("[data-history]").replaceChildren(h("ol", {}, full.history.map(r => h("li", {},
-        `v${r.version} · ${r.action} · ${fmtDate(r.created_at)} · ${MODE_TEXT[r.snapshot.mode]} · ${r.snapshot.assignee_kind === "founder" ? "you" : r.snapshot.assignee}`))));
+      hist.querySelector("[data-history]").replaceChildren(h("ol", {}, full.history.map(r => h("li", { "data-version": r.version },
+        `v${r.version} · ${r.action} · ${fmtDate(r.created_at)} · ${MODE_TEXT[r.snapshot.mode]} · ${r.snapshot.assignee_kind === "founder" ? "you" : r.snapshot.assignee}`
+        + (r.snapshot.operations.length ? ` · may ${r.snapshot.operations.join(", ")}` : "")
+        + (r.changes.length ? ` · changed: ${r.changes.map(k => DLG_FIELD_TEXT[k] || k).join(", ")}` : "")))));
     });
-    return h("li", { class: "dlg", "data-delegation": x.id, "data-status": x.status },
+    let revise = null;
+    if (x.status === "active") {
+      revise = h("details", { class: "dlg-form", "data-testid": "dlg-revise" }, h("summary", { text: "Revise" }),
+        delegationForm(opt, d.scope_choices, p, x, `rv-${x.id}`, async body => {
+          try { await api("PUT", `/api/brands/${b}/delegations/${x.id}`, body); reload(); } catch (e) { fail(e); } }));
+    }
+    return h("li", { class: "dlg", "data-delegation": x.id, "data-status": x.status, "data-version": x.version },
       h("div", { class: "item-head" }, h("strong", { text: x.responsibility_label }),
         h("span", { class: `tag ${x.status === "ended" ? "superseded" : x.mode === "retained" ? "" : "approved"}`, text: x.status === "ended" ? "ended" : MODE_TEXT[x.mode] }),
         h("span", { class: "small muted", text: (x.project_id ? "this project" : "whole workspace") + (x.status === "active" && x.effective === false ? " · overridden here by the project record" : "") })),
@@ -102,56 +252,19 @@ function delegationsSection(b, p, d, reload) {
         x.mode === "retained" ? "only you change it" : `may propose: ${x.operations.join(", ") || "nothing"}` + (x.scope_text ? ` · only ${x.scope_text}` : "") +
         " · locks, rejected changes and your approval of each change still apply") : null,
       x.deliverables.length ? h("p", { class: "small" }, h("span", { class: "label", text: "Deliverables " }), x.deliverables.join(" · ")) : null,
-      h("p", { class: "small muted", text: `Approval: ${x.approval === "deliverable" ? "you review the delivered work" : "you approve each change"} · recorded ${fmtDate(x.created_at)}` }),
+      h("p", { class: "small muted", text: `Approval: ${x.approval === "deliverable" ? "you review the delivered work" : "you approve each change"} · version ${x.version} · recorded ${fmtDate(x.created_at)}` }),
       x.status === "active" ? h("div", { class: "actions" },
         x.mode !== "retained" ? h("button", { type: "button", class: "secondary", "data-reclaim": x.id, text: "Reclaim", onclick: () => act("reclaim", { version: x.version }) }) : null,
         h("button", { type: "button", class: "secondary", "data-end": x.id, text: "End record", onclick: () => act("end", { version: x.version }) })) : null,
-      hist);
+      revise, hist);
   });
-  // record a responsibility
-  const resp = h("select", { id: "dlg-resp" }, opt.responsibilities.map(r => h("option", { value: r.key, text: r.label })));
-  const level = h("select", { id: "dlg-level" }, h("option", { value: "project", text: "This project" }), h("option", { value: "workspace", text: "Whole workspace" }));
-  const mode = h("select", { id: "dlg-mode" }, opt.modes.map(k => h("option", { value: k, text: MODE_TEXT[k] })));
-  mode.value = "delegated";
-  const kind = h("select", { id: "dlg-kind" }, h("option", { value: "role", text: "A functional role (coordination only)" }), h("option", { value: "collaborator", text: "A person (collaborator)" }));
-  const role = h("select", { id: "dlg-role" }, opt.roles.map(r => h("option", { value: r.key, text: r.label })));
-  const person = h("input", { type: "text", id: "dlg-person", maxlength: 120, placeholder: "Name of the person" });
-  const ops = Object.fromEntries(opt.operations.map(o => [o, h("input", { type: "checkbox", "data-op": o })]));
-  const opsRow = h("div", { class: "chk-row", id: "dlg-ops" }, opt.operations.map(o => h("label", { class: "inline" }, ops[o], ` ${o}`)));
-  const approval = h("select", { id: "dlg-approval" }, h("option", { value: "each_change", text: "I approve each change" }), h("option", { value: "deliverable", text: "I review the delivered work (people only)" }));
-  const task = h("input", { type: "text", id: "dlg-task", maxlength: 1000, placeholder: "What is delegated, in your words" });
-  const deliv = h("input", { type: "text", id: "dlg-deliv", maxlength: 600, placeholder: "Expected deliverables, separated by ;" });
-  const sync = () => {
-    const r = opt.responsibilities.find(x => x.key === resp.value);
-    const retained = mode.value === "retained" || r.founder_only;
-    if (r.founder_only) mode.value = "retained";
-    [kind, role, person, approval].forEach(el => { el.disabled = retained; });
-    role.hidden = kind.value !== "role"; person.hidden = kind.value !== "collaborator";
-    opsRow.querySelectorAll("input").forEach(c => { c.disabled = retained || !r.plan_section; if (c.disabled) c.checked = false; });
-    if (kind.value === "role") approval.value = "each_change";
-  };
-  [resp, mode, kind].forEach(el => el.addEventListener("change", sync));
-  sync();
-  const save = h("button", { type: "button", id: "dlg-save", text: "Record" });
-  save.addEventListener("click", async () => {
-    const body = { responsibility: resp.value, mode: mode.value, task: task.value,
-      deliverables: deliv.value.split(";").map(x => x.trim()).filter(Boolean), operations: opt.operations.filter(o => ops[o].checked) };
-    if (level.value === "project") body.project_id = p;
-    if (mode.value !== "retained") Object.assign(body, { assignee_kind: kind.value, assignee: kind.value === "role" ? role.value : person.value, approval: approval.value });
-    try { await api("POST", `/api/brands/${b}/delegations`, body); reload(); } catch (e) { msg.replaceChildren(errorBox(e)); }
-  });
+  const form = delegationForm(opt, d.scope_choices, p, null, "dlg", async body => {
+    try { await api("POST", `/api/brands/${b}/delegations`, body); reload(); } catch (e) { fail(e); } });
   sec.append(h("h2", { text: "Responsibilities" }),
     h("p", { class: "small muted", text: "No record means you hold it. Final approval always stays with you." }),
     rows.length ? h("ol", { class: "pl-items" }, rows) : h("p", { class: "empty", "data-testid": "dlg-none", text: "No responsibility recorded yet: you hold all of them." }),
     msg,
-    h("details", { class: "dlg-form", "data-testid": "dlg-form" }, h("summary", { text: "Record who holds a responsibility" }),
-      h("div", { class: "form-grid" },
-        h("label", {}, h("span", { class: "label", text: "Responsibility" }), resp), h("label", {}, h("span", { class: "label", text: "For" }), level),
-        h("label", {}, h("span", { class: "label", text: "Mode" }), mode), h("label", {}, h("span", { class: "label", text: "Held by" }), kind, role, person),
-        h("div", {}, h("span", { class: "label", text: "May propose (plan items only)" }), opsRow),
-        h("label", {}, h("span", { class: "label", text: "Approval" }), approval),
-        h("label", {}, h("span", { class: "label", text: "Task" }), task), h("label", {}, h("span", { class: "label", text: "Deliverables" }), deliv)),
-      h("div", { class: "actions" }, save)));
+    h("details", { class: "dlg-form", "data-testid": "dlg-form" }, h("summary", { text: "Record who holds a responsibility" }), form));
   return sec;
 }
 
@@ -160,7 +273,7 @@ function tasksSection(b, p, d, reload) {
   const opt = d.options, sec = h("section", { class: "block", "data-testid": "office-tasks" });
   const base = `/api/brands/${b}/projects/${p}/office/tasks`;
   const msg = h("div", {});
-  const cards = d.tasks.map(t => taskCard(b, p, base, t, d.records, msg, reload));
+  const cards = d.tasks.map(t => taskCard(b, p, base, t, d.records, msg, reload, d));
   // new task
   const resp = h("select", { id: "ot-resp" }, opt.responsibilities.map(r => h("option", { value: r.key, text: r.label })));
   const title = h("input", { type: "text", id: "ot-title", maxlength: 160, placeholder: "What needs doing" });
@@ -196,7 +309,8 @@ function tasksSection(b, p, d, reload) {
   return sec;
 }
 
-function taskCard(b, p, base, t, records, msg, reload) {
+function taskCard(b, p, base, t, records, msg, reload, d) {
+  const sh = t.since_handoff;
   const act = async (action, extra) => {
     try { await api("POST", `${base}/${t.id}/action`, { action, version: t.version, ...extra }); reload(); } catch (e) { msg.replaceChildren(errorBox(e)); }
   };
@@ -209,14 +323,15 @@ function taskCard(b, p, base, t, records, msg, reload) {
   let handoff = null;
   if (t.status === "in_progress" || t.status === "handed_off") {  // handed_off: a refreshed handoff of changed deliverables
     const picks = records.map(r => [r, h("input", { type: "checkbox", "data-ref": `${r.kind}:${r.id}` })]);
-    handoff = h("details", { "data-testid": "ot-handoff" }, h("summary", { class: "small", text: t.status === "handed_off" ? "Record a refreshed handoff (current revisions)" : founder ? "Or hand off with deliverables" : "Hand off for your review" }),
+    handoff = h("details", { "data-testid": "ot-handoff", open: !!(sh && sh.blocking) }, h("summary", { class: "small", text: t.status === "handed_off" ? "Record a refreshed handoff (current revisions)" : founder ? "Or hand off with deliverables" : "Hand off for your review" }),
       picks.length ? h("div", { class: "chk-row" }, picks.map(([r, c]) => h("label", { class: "inline" }, c, ` ${r.label}`))) :
         h("p", { class: "small muted", text: "This project has no records to hand off yet." }),
       h("div", { class: "actions" }, h("button", { type: "button", "data-act": "handoff", text: "Record handoff",
         onclick: () => act("handoff", { deliverables: picks.filter(([, c]) => c.checked).map(([r]) => ({ kind: r.kind, id: r.id })), note: note.value }) })));
   }
   if (t.status === "handed_off") acts.append(
-    h("button", { type: "button", "data-act": "approve", text: "Approve", onclick: () => act("approve", { note: note.value }) }),
+    h("button", { type: "button", "data-act": "approve", text: "Approve", disabled: !!(sh && sh.blocking),
+      title: sh && sh.blocking ? "Changed since the handoff: record a refreshed handoff first" : null, onclick: () => act("approve", { note: note.value }) }),
     h("button", { type: "button", class: "secondary", "data-act": "request_changes", text: "Request changes", onclick: () => act("request_changes", { note: note.value }) }));
   if (!["approved", "cancelled"].includes(t.status))
     acts.append(h("button", { type: "button", class: "link", "data-act": "cancel", text: "Cancel task", onclick: () => act("cancel") }));
@@ -230,6 +345,22 @@ function taskCard(b, p, base, t, records, msg, reload) {
     return h("li", { "data-input-ok": String(it.available) }, h("span", { class: `tag ${it.available ? "approved" : "warn"}`, text: it.available ? "available" : "missing" }),
       ` ${it.label} · ${it.kind === "info" && it.value ? `“${it.value}” (yours)` : it.detail}`, provide);
   })) : null;
+  // W2-B: what changed since the handoff (deliverables and the inputs the work was produced against)
+  let since = null;
+  if (sh && (sh.deliverables.length || sh.inputs.length || sh.inputs_unknown)) {
+    since = h("div", { class: `notice ${sh.blocking ? "warn" : ""}`, "data-testid": "ot-since-handoff", "data-blocking": String(sh.blocking) },
+      h("p", {}, h("strong", { text: t.status === "approved" ? "Changed since your approval " : "Changed since the handoff " }),
+        sh.blocking ? "· check the work against the current records, then record a refreshed handoff before approving." : t.status === "approved" ? "· your approval stays a record of what was handed off." : "· nothing here blocks approval."),
+      h("ul", { class: "small" },
+        sh.deliverables.map(x => h("li", { "data-changed": "deliverable" }, h("span", { class: "tag warn", text: "deliverable" }), ` ${x}`)),
+        sh.inputs.map(x => h("li", { "data-changed": x.material ? "material" : "informational" }, h("span", { class: `tag ${x.material ? "warn" : ""}`, text: x.material ? "input · material" : "input · not relied on" }), ` ${x.label}: ${x.detail}`)),
+        sh.inputs_unknown ? h("li", { "data-changed": "unknown" }, "Input revisions were not recorded with this handoff.") : null));
+  }
+  const upstream = (t.upstream || []).length ? h("div", { class: "small", "data-testid": "ot-upstream" }, h("span", { class: "label", text: "Relies on " }),
+    h("ul", {}, t.upstream.map(u => h("li", {}, `“${u.task}” (${u.responsibility}, ${TASK_STATUS_TEXT[u.status].toLowerCase()})`,
+      u.deliverables && u.deliverables.length ? `: ${u.deliverables.map(r => r.label).join(" · ")}` : "",
+      u.moved_since_approval && u.moved_since_approval.length ? h("span", { class: "tag warn", text: `moved since approval: ${u.moved_since_approval.join(", ")}` }) : null)))) : null;
+  const need = workPackageView(b, p, base, t, d, msg, reload);
   const events = h("details", { class: "small" }, h("summary", { text: "History" }), h("div", { "data-events": t.id }));
   events.addEventListener("toggle", async () => {
     if (!events.open) return;
@@ -249,7 +380,71 @@ function taskCard(b, p, base, t, records, msg, reload) {
     t.handoff ? h("p", { class: "small", "data-testid": "ot-handoff-refs" }, h("span", { class: "label", text: "Handed off " }),
       t.handoff.deliverables.map(r => r.label).join(" · ") + (t.handoff.note ? ` — “${t.handoff.note}”` : "")) : null,
     t.review_note ? h("p", { class: "small" }, h("span", { class: "label", text: "Your review " }), t.review_note) : null,
-    ["in_progress", "handed_off"].includes(t.status) ? note : null, acts, handoff, events);
+    upstream, since,
+    ["in_progress", "handed_off"].includes(t.status) ? note : null, acts, handoff, need, events);
+}
+
+// ---------- W2-B: the specialist work package, and a bridge request prepared from it ----------
+function workPackageView(b, p, base, t, d, msg, reload) {
+  const box = h("div", { "data-package": t.id });
+  const det = h("details", { class: "small", "data-testid": "ot-package" }, h("summary", { text: "What this needs (work package)" }), box);
+  det.addEventListener("toggle", async () => {
+    if (!det.open || box.dataset.loaded) return;
+    let k;
+    try { k = await api("GET", `${base}/${t.id}/package`); } catch (e) { box.replaceChildren(errorBox(e)); return; }
+    box.dataset.loaded = "1";
+    const fi = k.founder_instructions, au = k.authority, dir = k.decisions.approved_direction;
+    const kv = (label, val) => val === null || val === undefined || val === "" || (Array.isArray(val) && !val.length) ? null : [h("dt", { text: label }), h("dd", {}, val)];
+    box.replaceChildren(
+      h("p", { class: "muted", "data-testid": "package-capability", text: k.capability }),
+      h("dl", { class: "kv" },
+        kv("Held by", `${k.holder.label} · ${MODE_TEXT[k.holder.mode]}${k.holder.runs_nothing ? " · a coordination label, runs nothing" : ""}`),
+        kv("Your instructions", [fi.delegation_task, fi.task_description].filter(Boolean).join(" — ")),
+        kv("Changes you requested", fi.change_requests.length ? h("ol", {}, fi.change_requests.map(n => h("li", { text: n }))) : null),
+        kv("Information you provided", fi.provided_information.map(x => `${x.label}: ${x.value}`).join(" · ")),
+        kv("Creative decisions", [dir ? `approved direction ${dir.number}` : "", k.decisions.brand_decisions.length ? `${k.decisions.brand_decisions.length} approved brand decision(s)` : ""].filter(Boolean).join(" · ")),
+        kv("Brand context", Object.keys(k.brand).filter(x => !["name", "version"].includes(x)).join(", ")),
+        kv("Inputs", h("ul", {}, k.inputs.map(x => h("li", {}, h("span", { class: `tag ${x.available ? "approved" : "warn"}`, text: x.available ? "available" : "missing" }), ` ${x.label} · ${x.detail}`)))),
+        kv("Approved upstream work", k.upstream.filter(u => u.status === "approved").map(u => `“${u.task}”: ${(u.deliverables || []).map(r => r.label).join(" · ") || u.note || ""}`).join(" | ")),
+        kv("Missing", k.missing.join(" · ")),
+        kv("May change", au.plan_sections_changeable.length ? `${au.plan_sections_changeable.join(", ")} · ${au.operations.join(", ") || "nothing"}${au.scope ? " · only " + au.scope : ""}` : "no plan items (you or a collaborator record the result as a handoff)"),
+        kv("Expected deliverables", k.task.expected_deliverables.join(" · ")),
+        kv("Approval", `${au.approval}; ${au.locks}; final approval is ${au.final_approval}`),
+        kv("Plan context", k.plan ? `plan ${k.plan.number} (${k.plan.status}, revision ${k.plan.revision}): ${Object.keys(k.plan.sections).join(", ")}` : "no plan"),
+        kv("Left out to keep it short", k.omitted.join(" · "))),
+      h("div", { class: "actions" }, h("a", { class: "button secondary", href: `${base}/${t.id}/package.txt`, download: "", "data-testid": "package-download", text: "Download for a collaborator (.txt)" })),
+      bridgeFromTask(b, p, t, d, msg));
+  });
+  return det;
+}
+
+function bridgeFromTask(b, p, t, d, msg) {
+  const r = d.options.responsibilities.find(x => x.key === t.responsibility);
+  const ch = d.scope_choices;
+  if (!r.proposal_task || t.holder.assignee_kind !== "role" || !["open", "in_progress", "changes_requested"].includes(t.status)) return null;
+  const out = h("div", {});
+  if (!ch.plan || ch.plan.status !== "draft") return h("p", { class: "small muted", text: "A bridge request changes a draft plan only. Open or start a draft in Production planning first." });
+  const req = h("textarea", { rows: 3, maxlength: 2000, "data-task-request": t.id, placeholder: "Your request for this task, in your own words" });
+  req.value = t.description || "";
+  const base = `/api/brands/${b}/projects/${p}/proposals`;
+  const send = async extra => {
+    const body = { task: r.proposal_task, request: req.value, plan_id: ch.plan.id, plan_revision: ch.plan.revision,
+      include: { brand: false, brief: true, direction: true, annotations: false }, references: [], office_task_id: t.id, ...extra };
+    if (t.holder.scope) body.scope = t.holder.scope;
+    try { out.replaceChildren(packageView(b, p, base, await api("POST", `${base}/requests`, body))); }
+    catch (e) {
+      if (e.status === 409 && e.data && e.data.scope_confirmation) {
+        const pv = e.data.scope_confirmation;
+        out.replaceChildren(scopeChoice(pv, { scope: () => send({ scope: pv.scope }), widen: () => send({ widen: { confirmed: true } }),
+          reword: () => { out.replaceChildren(); req.focus(); }, cancel: () => out.replaceChildren() }));
+      } else out.replaceChildren(errorBox(e));
+    }
+  };
+  return h("div", { class: "bridge-from-task", "data-testid": "ot-bridge" }, h("h4", { text: "Ask for help through the manual AI bridge" }),
+    h("p", { class: "small muted", text: `Prepares a context package for ${t.holder.assignee_label} under its delegation, with this work package attached. Nothing is sent: you copy it into an AI chat yourself, paste the reply back and accept each change.` }),
+    req, h("div", { class: "actions" }, h("button", { type: "button", "data-bridge-prepare": t.id, text: "Prepare bridge request", onclick: () => send({}) })),
+    (t.requests || []).length ? h("p", { class: "small muted", "data-testid": "ot-requests", text: `${t.requests.length} request(s) prepared for this task: ` +
+      t.requests.map(q => `${q.id} (${q.replies || "no reply yet"})`).join(", ") }) : null, out);
 }
 
 // ---------- compact state of play for the Creative Partner page ----------

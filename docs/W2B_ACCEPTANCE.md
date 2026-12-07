@@ -81,4 +81,53 @@ E. All of it inside the existing Production office page. No unrelated redesign.
 | B19 | Complete regression | All suites pass in one full run, saved to `evidence/w2b/test_run.txt`. Any changed earlier test is disclosed with its reason. |
 
 ## Results
-_Not yet run._
+Builder-run, 2026-12-07. Engineering acceptance only: Q1 remains unpassed; nothing here accepts AI output as creative work.
+No schema change (v8). No dependency, spend, runtime change or model call.
+
+**Full regression: 217/217 passed** in one run (`evidence/w2b/test_run.txt`, 269.6 s, **0 socket warnings**). The first full
+run is kept: `evidence/w2b/test_run_1.txt` (216/217; one W1f-C browser timing race, analysed below). W2-B adds 9 server tests
+(`tests/test_w2b.py`) and 1 end-to-end click-through (`tests/test_w2b_browser.py`).
+
+| # | Result | Evidence |
+|---|--------|----------|
+| B1 | Pass | Browser: shot list revised role → role (add untick) → named collaborator, shared, deliverable review; stored record and history v2/v3 match; a stale page revision shows the 409 and changes nothing (`w2b_03`). Reclaim/End remain on the page (W2-A browser test). |
+| B2 | Pass | Browser: scope editor, scene 1 locked and disabled, scene 2 · voiceover stored exactly (`w2b_02`). Server `test_b2_scope_validation`: locked item 409, unknown item / wrong field / add with scope / item scope on workspace record / project without plan 400, nothing stored; A5 still refuses an op outside the scope. |
+| B3 | Pass | `test_b3_precedence_and_b4_history` (none, workspace, project retained, project narrower, project ended); browser: page `data-level` per responsibility equals the API; "Overrides the workspace record" shown (`w2b_04`). |
+| B4 | Pass | History `changes` per version from immutable snapshots; page lists "changed: holder, operations"; revision rows still cannot be updated. |
+| B5 | Pass | `test_b5_authority_continuity`: override created then ended → import invalid ("changed after this request was prepared") and accept 409 with the plan unchanged; a record of another project does not interrupt; accepted proposals stay accepted; pre-W2-B snapshots use the request time. |
+| B6 | Pass | `test_b6_relevance_and_b16_labels`: script → treatment+scenes, tone/audience, no palette; colour → treatment+shots, palette, no tone, direction present, missing "Monitor calibration"; editing → upstream plan with the exact approved revision, and drift shown after a later edit; change-request notes included. |
+| B7 | Pass | `test_b7_isolation_and_size`: 60 long scenes + 60 shots → ≤ 12 KiB, cuts named in `omitted`, byte-identical repeat, no other workspace/project name or id; cross-scope routes 404. W7 sweep 106 requests, 0 non-404 (`evidence/w2b/w7_route_sweep.json`). |
+| B8 | Pass | `test_b8_bridge_and_b9_no_inference`: request with `office_task_id` uses the effective delegation and carries `assignment` + the ASSIGNMENT rule; refused (nothing stored) for a non-plan, founder-held, cancelled or unknown task; requests without it carry neither (W1e/W2-A package tests unchanged); starting the task keeps a request valid, changing provided information makes it stale (import 409). Browser: request prepared from the task, fixture reply imported and accepted per change (`w2b_06`). |
+| B9 | Pass | Fixture runtime request log unchanged across every W2-B route, preparation, import and actions. |
+| B10 | Pass | `test_b10_input_integrity`: irrelevant schedule edit shown "not relied on", approval allowed; plan scenes, brief version, information value and a new approved direction each refuse approval (409 naming the input) until a refreshed handoff; all 6 handoffs kept; a legacy handoff without input identities needs a refresh. |
+| B11 | Pass | Browser: after handoff, plan edit + information change → card lists 1 deliverable and 2 material inputs, Approve disabled, API approve 409 naming "Narrator", work view flags "changed since handoff" (`w2b_07`); refreshed handoff through the page → Approve → approved; 3 handoffs in history. |
+| B12 | Pass | Note required (400); change request recorded, shown in the next package and the card; restart → handoff → approve; role-held task cannot be completed (409); reload keeps every status (browser). |
+| B13 | Pass | `test_b12_b13_b15…`: pre-written groups per responsibility (in progress, blocked with reasons, review-ready, changes requested, approved), downstream available after upstream approval with the exact plan revision relied on; browser groups agree (`w2b_08`). |
+| B14 | Pass | `test_b14_restart_and_concurrency`: office, coordination, task, package and delegation identical after restart; concurrent revisions and concurrent actions at one version → [200, 409]. |
+| B15 | Pass | Bare project with no brief/plan/specialist: task, package, complete; one specialist only and several specialists (browser); tasks in any order. No new required step. |
+| B16 | Pass | Package `capability` ("No AI was involved … runs nothing"), text download header, holder `runs_nothing`, page labels "runs nothing", fixture declared "Test fixture (not AI)". Every list on the page is read from stored records. |
+| B17 | Pass | Traced with tracemalloc: (1) the test stub provider (`tests/test_w1f_b.py` `Stub.stop`) called `shutdown()` without `server_close()`, leaving listening sockets — **test lifecycle**, fixed; (2) the runtime adapter did not close a `urllib` `HTTPError` (it holds the response socket) — **application**, fixed in `cw/runtime.py`. Full run: 0 socket warnings. Not sockets and not in B17's scope, still present and recorded: 42 "unclosed database" and 8 "unclosed file" warnings (earlier tests' sqlite handles; subprocess pipes in `cw/analysis.py` / experiment 005). |
+| B18 | Pass | `test_w2b_browser` one fictional project, all by clicks: script (narrow), shot list (revised twice), editing (person), colour (workspace + override); three dependent tasks; package viewed; bridge request from the task; fixture reply accepted; handoff, change request, refreshed handoff, approval; downstream unblocked. Screenshots `evidence/w2b/screenshots/w2b_01`–`w2b_08`. |
+| B19 | Pass | 217/217 in one run. |
+
+**Authority contract (D1).** Current authority is the effective record now. A request is valid only while the authority
+it was prepared under is **continuous**: same record, same version, still effective, and no delegation revision for that
+responsibility in this project or the workspace since preparation. An interruption is never healed for older requests,
+even if the original record becomes effective again; the founder prepares a new request. Historical approvals (accepted
+proposals, approved tasks, the holder named in each handoff) are records of what was true then and are never re-evaluated.
+
+**Disclosed changes to earlier tests** (behaviour changed on purpose, not a relaxed check):
+- `test_w2a_closeout` R1 (c): accept after the override ended was 200; now 409 (D1, the residual limitation W2-B was asked to close).
+- `test_w2a_closeout` R4: an information value changed after the handoff (Studio 2 → Studio 3) now needs a refreshed handoff before approval (D2).
+- `test_w1f_b` `Stub.stop`: adds `server_close()` (B17).
+- `test_w1f_c_browser` `open_project_conv`: waits for the new conversation. The old wait could be met by the previous test's
+  conversation, so the next click hit a replaced element (the one error in `test_run_1.txt`; a pre-existing timing race,
+  not a product defect).
+
+**Limitations:** builder-verified only. Material change is identity-based (versions, revisions, per-section hashes), not a
+judgement of meaning: any wording change in a relied-on plan section counts. The relevance map is fixed and judgement-free;
+it may include or omit context a human would choose differently. Upstream drift (a plan moving after an upstream approval)
+is shown, not blocking; the downstream task's own plan input is what blocks. The bridge integration covers plan
+responsibilities only; other responsibilities get a text package for a person and report back through a handoff. The
+integrated conversation path does not take `office_task_id`. W2-A screenshots and other suite-regenerated evidence were
+restored from git.

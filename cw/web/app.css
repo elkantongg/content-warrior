@@ -488,3 +488,14 @@ li.dlg { border: 1px solid var(--rule); background: var(--surface); padding: 10p
 .ot-inputs { padding-left: 0; list-style: none; } .ot-inputs li { margin: 3px 0; } .ot-inputs input[type=text] { width: auto; padding: 3px 6px; }
 .tag.ot-handed_off { background: var(--warn-bg); } .tag.ot-approved { border-color: var(--ink); color: var(--ink); } .tag.ot-cancelled { color: var(--muted); text-decoration: line-through; }
 .tk-suggest { margin: 4px 0 0; }
+/* W2-B: specialist coordination */
+.scope-editor { border-top: 1px solid var(--rule-strong); padding-top: 10px; margin-top: 6px; }
+.scope-item { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 4px 0; }
+.work-resp h3 { margin: 16px 0 6px; }
+.work-groups { list-style: none; padding: 0; margin: 0; }
+.work-groups li { margin: 4px 0; }
+li.ot .notice { margin: 10px 0; padding: 10px 14px; }
+.bridge-from-task { border-top: 1px solid var(--rule-strong); margin-top: 12px; padding-top: 8px; }
+.bridge-from-task textarea { width: 100%; }
+[data-testid=office-holders] table { table-layout: fixed; width: 100%; }
+[data-testid=office-holders] td, [data-testid=office-holders] th { overflow-wrap: anywhere; }

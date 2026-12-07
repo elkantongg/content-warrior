@@ -109,6 +109,13 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
   *Record handoff* (naming existing project records), then *Approve* or *Request changes*. Nothing moves without you.
   In *Creative request* you may pick a delegated responsibility: it only narrows what the proposal may change.
   The first W2-A start migrates schema v7 to v8 (four new tables; existing rows unchanged).
+- **Specialist coordination (W2-B):** the office shows *Who holds each responsibility* (project record, whole-workspace
+  record or you) and *Work by responsibility* (available, blocked and why, in progress, ready for review). On a
+  responsibility, *Revise* changes holder, mode, operations and approval, and narrows it to chosen plan items and fields.
+  On a task, *What this needs (work package)* shows the instructions, inputs, upstream deliverables and limits, with a
+  text download for a collaborator; for plan work held by a role, *Prepare bridge request* attaches it to a manual-bridge
+  request. If a deliverable or input changes after a handoff, the card says what changed and approval waits for a
+  refreshed handoff.
 - **Suggested dates (W2-A):** an AI schedule date that is not in your request or brief is kept as a *suggested date*,
   not scheduled. In the plan's schedule tab choose *Use this date* or *Dismiss*, then *Save draft*.
 

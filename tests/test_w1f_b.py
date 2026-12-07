@@ -75,6 +75,7 @@ class Stub:
 
     def stop(self):
         self.httpd.shutdown()
+        self.httpd.server_close()  # W2-B B17: shutdown() stops serving but leaves the listening socket open
 
 
 class W1fBAdapter(unittest.TestCase):
