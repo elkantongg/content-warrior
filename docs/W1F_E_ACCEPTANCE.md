@@ -185,3 +185,51 @@ time passes). The probe in fixture mode goes to a server without a runtime (noth
 - **Tests after the live fixes:** first full run 172/173. The failure was `test_w1c` r5/r6, which already existed: its one raw
   `recv` got the 507 headers without the body. It passed 3/3 in isolation, and a second full run passed 173/173
   (`evidence/w1f_e/test_run_live_fixes.txt`, `…_rerun.txt`). It is a flaky test, not changed here.
+
+## Part 4: bounded Gemini runtime diagnostics (session 22, 2026-12-07). Fixed before any Part 4 code change or live call
+Baseline `e86f553`. Independent review: Groq control completed; Gemini 3.8 Flash has no evaluable result; neither candidate is
+newly accepted for Q1. No third full Gemini evaluation. Diagnostics never count as creative-quality evidence.
+
+**Verified facts (official model, thinking, OpenAI, troubleshooting and api-errors pages, 2026-12-07):**
+| | `gemini-3.8-flash` | `gemini-3.5-flash-lite` |
+|---|---|---|
+| Status | Stable; 1,048,576 in / 65,536 out | Stable; 1,048,576 in / 65,536 out |
+| Thinking | default "On (medium)"; low/medium/high; `minimal` errors | default "On (minimal)"; minimal/low/medium/high |
+| `reasoning_effort` on the OpenAI endpoint | accepted values inferred from the thinking page (the OpenAI mapping table has no row for either model) | same |
+| Temperature | ignored (Gemini 3.6+) | "keep at default" (earlier Gemini 3). The app always sends 0.7: a recorded deviation, not changed (no per-provider code, identical config rule) |
+| Structured output | listed as supported; raw `json_schema` on the OpenAI endpoint not documented. The app does not use `response_format` (it asks for JSON in text and validates) | same |
+| Founder dashboard (free) | 5 RPM, 250K TPM, 20 RPD | 15 RPM, 250K TPM, 500 RPD |
+Errors: 503 `service_unavailable` "temporarily overloaded or down" (wait, retry with backoff); 504 `deadline_exceeded`. No
+recommended client timeout; thinking "increases both response latency and total token consumption". `max_tokens` on the
+OpenAI endpoint is not documented (the native `max_output_tokens` includes thought tokens).
+
+**Hypotheses for run 2 (5 × 60 s timeout, 2 × 503):** H1 provider availability/overload (503 is that by definition);
+H2 latency above 60 s with the full Creative Partner context (thinking); H3 endpoint or parameter incompatibility (would
+normally give a fast 4xx, not a timeout, so least likely). The diagnostic separates them: a minimal request isolates
+availability and compatibility from context size; the representative and structured requests use the unchanged app path.
+
+**Requests (at most three per model, six in total), each through the existing adapter with the founder's `gemini-eval.json`
+(same key, `reasoning_effort` low, 2,048 output tokens, 16 KiB context) with only `model` and the evaluation-only
+`timeout_s` = 120 changed:**
+| # | Request | Path | Pass |
+|---|---|---|---|
+| G1 | Minimal text: system "You are a test endpoint.", user "Reply with the single word READY." | adapter directly (no app context) | HTTP 200, non-empty text, within 120 s |
+| G2 | Representative Creative Partner context: S1 wording in the fictional W1f workspace (`WS_X`), discuss | app conversation path (core rules + behaviour block + workspace context) | reply `ok` within 120 s |
+| G3 | Structured proposal: SB-P wording ("Propose a shot list for my three scenes: 2 shots per scene.", task `shot_list`) on the fictional three-scene draft | app proposal path | reply `ok` and the app parsed it into a proposal (status `proposed`, or `invalid` only for authority/validation rules, never for an unreadable reply) |
+Recorded for each: outcome, HTTP status or error text, wall latency, `finish_reason`, usage field names and values, reply length.
+
+**Stop conditions (fixed now):** any 429, 402 or billing/payment/credit/quota text stops every remaining request. For a
+model, a G1 failure skips its G2 and G3; a G2 failure skips its G3. Models run in order 3.8 Flash then 3.5 Flash-Lite;
+neither result changes the other's config (no automatic switching). 25 s between requests. One diagnostic run per model;
+no retries.
+**Budget:** ≤ 6 requests; ≤ 50K tokens counted (a failed request counts the 7,509 projection; a G1 projection is 2,048 +
+its tiny context); daily quota impact ≤ 3 of 20 (3.8 Flash) and ≤ 3 of 500 (Flash-Lite); $0; no billing, project or key.
+**Reading:** a model is *operational for evaluation* only if G1, G2 and G3 all pass. G1 failing with 503 or timeout reads
+as *unavailable*; a fast 4xx naming a parameter reads as *incompatible*; G1 passing with G2/G3 slower than 60 s reads as
+*latency-bound* (supports the eval-only 120 s timeout). If 3.8 Flash is still unavailable, it is not pursued further now.
+
+| # | Criterion (code, before any live call) | Pass check |
+|---|---|---|
+| T1 | Eval-only timeout | Optional runtime config `timeout_s` (5–120), accepted only with `data: "fictional_only"`; default stays 60 s; the comparison harness client waits longer than any allowed adapter timeout. Tests. |
+| T2 | Diagnostic runner | `tests/diag_gemini.py` refuses without `--authorised`, derives configs from the founder's file (model and `timeout_s` only), runs in temp data dirs outside the real data dir (E6 preflight, snapshot unchanged), enforces the stop conditions and budget, refuses a second run per model, writes evidence. Stub tests (not AI) for success, timeout, 503 and 429 paths. |
+| T3 | Regressions | Complete suite passes; earlier tests unchanged except a disclosed test-helper addition. |
