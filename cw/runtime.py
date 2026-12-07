@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 TIMEOUT_S = 60
+MAX_EVAL_TIMEOUT_S = 120  # W1f-E Part 4: cap for the evaluation-only `timeout_s`
 MAX_OUTPUT_TOKENS = 1200
 RETRIES = 0
 DAILY_CAP = 50
@@ -47,7 +48,7 @@ class RuntimeFailed(Exception):
 
 def _limits(cfg=None):
     cfg = cfg or {}
-    return {"timeout_s": TIMEOUT_S, "max_output_tokens": cfg.get("max_output_tokens") or MAX_OUTPUT_TOKENS,
+    return {"timeout_s": cfg.get("timeout_s") or TIMEOUT_S, "max_output_tokens": cfg.get("max_output_tokens") or MAX_OUTPUT_TOKENS,
             "retries": RETRIES, "daily_request_cap": DAILY_CAP,
             "max_context_kib": cfg.get("max_context_kib") or 32}
 
@@ -178,14 +179,14 @@ class Runtime:
                                      method="POST")
         t0 = time.time()
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+            with urllib.request.urlopen(req, timeout=c.get("timeout_s") or TIMEOUT_S) as r:
                 out = json.loads(r.read(2 * 1024 * 1024))
         except urllib.error.HTTPError as e:
             raise RuntimeFailed(self._clean(_http_error(e), key))
         except (TimeoutError, OSError) as e:
             if "timed out" in str(e).lower() or isinstance(e, TimeoutError) or \
                     isinstance(getattr(e, "reason", None), TimeoutError):
-                raise RuntimeFailed(f"no reply within {TIMEOUT_S} s (timeout); nothing was retried")
+                raise RuntimeFailed(f"no reply within {c.get('timeout_s') or TIMEOUT_S} s (timeout); nothing was retried")
             raise RuntimeFailed(f"the runtime could not be reached ({type(e).__name__}); nothing was retried")
         except ValueError:
             raise RuntimeFailed("the runtime returned a malformed response (not JSON)")
@@ -256,7 +257,7 @@ def validate_config(cfg, env):
     if not isinstance(cfg, dict):
         raise ValueError("it must be a JSON object")
     allowed = {"provider", "base_url", "model", "key_env", "key_keychain", "authorised_by_founder", "data",
-               "max_output_tokens", "reasoning_effort", "max_context_kib"}
+               "max_output_tokens", "reasoning_effort", "max_context_kib", "timeout_s"}
     extra = set(cfg) - allowed
     if extra:
         raise ValueError("unknown keys " + ", ".join(sorted(extra)))
@@ -286,12 +287,15 @@ def validate_config(cfg, env):
     re_ = cfg.get("reasoning_effort")
     if re_ is not None and re_ not in REASONING:
         raise ValueError("reasoning_effort must be low, medium or high")
+    to = cfg.get("timeout_s")  # W1f-E Part 4: evaluation-only; real workspaces keep the fixed 60 s
+    if to is not None and (type(to) is not int or not 5 <= to <= MAX_EVAL_TIMEOUT_S or data != "fictional_only"):
+        raise ValueError(f"timeout_s must be an integer 5–{MAX_EVAL_TIMEOUT_S} and is allowed only with data fictional_only")
     mck = cfg.get("max_context_kib")
     if mck is not None and (type(mck) is not int or not 4 <= mck <= 32):
         raise ValueError("max_context_kib must be an integer 4–32")
     return {"provider": cfg["provider"], "base_url": cfg["base_url"], "model": cfg["model"], "key_env": key_env,
             "key_keychain": kc, "data": data, "max_output_tokens": mot, "reasoning_effort": re_,
-            "max_context_kib": mck}
+            "max_context_kib": mck, "timeout_s": to}
 
 
 def today():

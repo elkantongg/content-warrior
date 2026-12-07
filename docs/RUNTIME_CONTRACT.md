@@ -441,3 +441,22 @@ The Content Warrior app stays closed during every session. Any 429 pauses the ru
 
 **Live outcome (session 21):** control complete; challenger produced no evaluable output (run 1 harness timeout, fixed; run 2:
 5 timeouts at 60 s and 2 × 503). Founder decision pending (`docs/W1F_E_ACCEPTANCE.md` → Live comparison log).
+
+### 11.7 Bounded Gemini diagnostics (session 22). Prepared; live calls wait for founder approval
+Criteria, budget and stop conditions (fixed before code): `docs/W1F_E_ACCEPTANCE.md` Part 4. Runner: `tests/diag_gemini.py`.
+- **Models:** `gemini-3.8-flash` and `gemini-3.5-flash-lite` (both Stable per the official model pages), the existing
+  `cw-gemini-key` and `gemini-eval.json`; only `model` and the evaluation-only `timeout_s` 120 are changed in temp data dirs.
+- **Requests:** ≤ 3 per model (G1 minimal, G2 Creative Partner context, G3 structured proposal), ≤ 6 total, ≤ 50K tokens
+  counted, 25 s apart; quota impact ≤ 3/20 and ≤ 3/500; $0. Any 429/402/billing text stops everything; a G1 failure skips
+  that model's G2/G3. One run per model; no retries; no automatic switching.
+- **Evaluation-only timeout:** `timeout_s` (5–120) is accepted only with `data: "fictional_only"`; the application's 60 s
+  default is unchanged for real workspaces.
+- **Founder approval needed to run** (one line in chat): "Authorise the Gemini diagnostics (≤ 6 requests)". Keep the
+  Content Warrior app closed. Command: `python3 tests/diag_gemini.py --authorised`.
+- **If 3.8 Flash is unavailable again:** stop pursuing it now. **If 3.5 Flash-Lite is operational:** recommendation to
+  prepare (separate approval): one controlled run as a new candidate through `tests/eval_compare.py` with the unchanged
+  W1f-D scenarios, Q1, authority checks and blind scoring against the existing Groq control run; config identical to the
+  control except candidate keys (and `timeout_s` only if the diagnostic shows latency above 60 s, in which case the control
+  is re-run with the same `timeout_s` so the configs stay identical); RPD 500 lets it finish in one session; caps 26 requests
+  / 60K tokens; comparison totals so far 32 / 110,168 of 104 / 240K. Note the app's fixed temperature 0.7 deviates from the
+  "keep at default" advice for this model (recorded, not changed). Diagnostic success is not creative-quality acceptance.

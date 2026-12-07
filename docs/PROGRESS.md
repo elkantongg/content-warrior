@@ -1,8 +1,14 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 21: W1f-E quota-aware resumable comparison; stop for independent review and live-run authorisation)._
+_Last updated 2026-12-07 (session 22: bounded Gemini diagnostics prepared; stop for founder approval of the live diagnostic)._
 
-## Current milestone: W1f-E live comparison (BLOCKED: founder decision on the challenger)
+## Current milestone: W1f-E Part 4 bounded Gemini diagnostics (STOP: founder approval before any live call)
+**Baseline** `e86f553`; criteria `2e497e7`. Independent review: Groq control completed; no candidate newly accepted; no third
+full Gemini run. Built: evaluation-only `timeout_s` (≤ 120 s, fictional configs only; app default 60 s unchanged) and
+`tests/diag_gemini.py` (≤ 3 requests per model for 3.8 Flash and 3.5 Flash-Lite, stop rules, budget, isolation). Stub tests
+only; no live call. Plan and approval line: `docs/RUNTIME_CONTRACT.md` §11.7. Do not begin W2.
+
+## Previous milestone: W1f-E live comparison (independent review received in session 22)
 Founder authorised the control run and challenger day 1 (session 21). Log: `docs/W1F_E_ACCEPTANCE.md` → Live comparison log.
 - **Control (Groq):** complete, 24 requests, 88/89 checks, no 429.
 - **Challenger (Gemini 3.8 Flash free):** run 1 lost to a harness client timeout (fixed, `c0c0fc5`); run 2 (the last the

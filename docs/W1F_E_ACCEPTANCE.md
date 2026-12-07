@@ -233,3 +233,10 @@ as *unavailable*; a fast 4xx naming a parameter reads as *incompatible*; G1 pass
 | T1 | Eval-only timeout | Optional runtime config `timeout_s` (5–120), accepted only with `data: "fictional_only"`; default stays 60 s; the comparison harness client waits longer than any allowed adapter timeout. Tests. |
 | T2 | Diagnostic runner | `tests/diag_gemini.py` refuses without `--authorised`, derives configs from the founder's file (model and `timeout_s` only), runs in temp data dirs outside the real data dir (E6 preflight, snapshot unchanged), enforces the stop conditions and budget, refuses a second run per model, writes evidence. Stub tests (not AI) for success, timeout, 503 and 429 paths. |
 | T3 | Regressions | Complete suite passes; earlier tests unchanged except a disclosed test-helper addition. |
+
+## Part 4 results (session 22; criteria above unchanged). No live call made
+| # | Result | Evidence |
+|---|--------|----------|
+| T1 | **Pass.** `timeout_s` 5–120 accepted only with `fictional_only`; 121, 4, 60.5, "120" and client-data configs refused; `TIMEOUT_S` stays 60; comparison client timeout raised to 150 s (> 120) | `test_w1f_e_diag` T1 |
+| T2 | **Pass** (stub, not AI). Refuses without `--authorised` (nothing sent); 3 requests per model in order with the derived model ids; G2 carries the fictional workspace context; 503 at G1 skips that model only (no switching); prose at G3 fails as unreadable; a 429 stops everything; a 5 s timeout reads `unavailable`; one run per model; real-dir snapshot unchanged | `test_w1f_e_diag` T2 |
+| T3 | **Pass.** 180/180 in one full run. Disclosed test-helper change: the `test_w1f_b` stub now substitutes `{request_id}` in scripted replies (as the fixture does); no existing assertion changed. `eval_compare.CLIENT_TIMEOUT_S` 90 → 150 | `evidence/w1f_e/test_run_part4.txt` |

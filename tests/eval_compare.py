@@ -133,7 +133,7 @@ def admit_run(ledger, candidate, rerun_reason):
 # ---------------------------------------------------------------- quota-aware resumable runs (W1f-E Part 3)
 PT = ZoneInfo("America/Los_Angeles")  # official policy: "RPD quotas reset at midnight Pacific time"
 DEFAULT_RESERVE = 2
-CLIENT_TIMEOUT_S = 90  # W1f-E live finding: Gemini took > 10 s (the harness default); must exceed the adapter's 60 s timeout
+CLIENT_TIMEOUT_S = 150  # W1f-E: Gemini took > 10 s (the harness default); must exceed any adapter timeout (≤ 120 s eval-only)
 
 
 def pacific_day(now):

@@ -5,6 +5,7 @@ The stub is a tiny HTTP server on 127.0.0.1 inside this test process. It returns
 error and key handling end to end through `python3 -m cw`. Brands are FICTIONAL.
 """
 import json
+import re
 import os
 import shutil
 import sys
@@ -41,6 +42,9 @@ class Stub:
                 kind = stub.queue.pop(0) if stub.queue else ("ok", "STUB TEXT (not AI)")
                 code, headers, out = 200, {}, None
                 if kind[0] == "ok":
+                    if "{request_id}" in kind[1]:  # W1f-E Part 4 (test helper): echo the package's request id, as the fixture does
+                        m = re.search(r"Request id: (rq_[0-9a-f]{16})", json.dumps(body))
+                        kind = ("ok", kind[1].replace("{request_id}", m.group(1) if m else ""))
                     out = json.dumps({"choices": [{"message": {"content": kind[1]}, "finish_reason": "stop"}],
                                       "usage": {"prompt_tokens": 11, "completion_tokens": 7}})
                 elif kind[0] == "http":
