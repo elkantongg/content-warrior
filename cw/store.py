@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -737,6 +737,143 @@ CREATE TRIGGER office_task_events_no_delete BEFORE DELETE ON office_task_events
   BEGIN SELECT RAISE(ABORT, 'task history cannot be deleted'); END;
 """
 
+# v9 (W3-B): Editing Studio records. Resolve stays the authoritative timeline: these tables hold the binding of a CW project
+# to ONE bridge-registered Resolve project, immutable snapshots (evidence of what was read), the observed revision history,
+# execution history of explicit founder operations and verified render deliverables. Nothing here can rebuild a timeline.
+MIGRATION_V9 = """
+CREATE TABLE edit_bindings (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'eb_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  bridge_root TEXT NOT NULL,
+  bridge_project_id TEXT NOT NULL UNIQUE,
+  resolve_name TEXT NOT NULL,
+  resolve_uid TEXT,
+  timeline TEXT,
+  version INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (brand_id, project_id),
+  UNIQUE (id, brand_id, project_id),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE TRIGGER edit_bindings_identity_fixed BEFORE UPDATE OF id, brand_id, project_id, bridge_root, bridge_project_id,
+  resolve_name, resolve_uid, created_at ON edit_bindings
+  BEGIN SELECT RAISE(ABORT, 'a binding keeps its workspace, project and Resolve project'); END;
+CREATE TRIGGER edit_bindings_no_delete BEFORE DELETE ON edit_bindings
+  BEGIN SELECT RAISE(ABORT, 'bindings cannot be deleted'); END;
+
+CREATE TABLE edit_snapshots (
+  id INTEGER PRIMARY KEY,
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  timeline TEXT NOT NULL,
+  revision TEXT NOT NULL CHECK (length(revision) = 64),
+  snapshot TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (binding_id, timeline, revision),
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE TRIGGER edit_snapshots_immutable BEFORE UPDATE ON edit_snapshots
+  BEGIN SELECT RAISE(ABORT, 'snapshots are immutable'); END;
+CREATE TRIGGER edit_snapshots_no_delete BEFORE DELETE ON edit_snapshots
+  BEGIN SELECT RAISE(ABORT, 'snapshots cannot be deleted'); END;
+
+CREATE TABLE edit_revision_log (
+  id INTEGER PRIMARY KEY,
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  timeline TEXT NOT NULL,
+  revision TEXT NOT NULL,
+  prev_revision TEXT,
+  source TEXT NOT NULL CHECK (source IN ('initial', 'cw_op', 'external')),
+  op_id TEXT,
+  diff TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE INDEX edit_revision_log_tl ON edit_revision_log(binding_id, timeline);
+CREATE TRIGGER edit_revision_log_immutable BEFORE UPDATE ON edit_revision_log
+  BEGIN SELECT RAISE(ABORT, 'revision history is immutable'); END;
+CREATE TRIGGER edit_revision_log_no_delete BEFORE DELETE ON edit_revision_log
+  BEGIN SELECT RAISE(ABORT, 'revision history cannot be deleted'); END;
+
+CREATE TABLE edit_ops (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'eo_[0-9a-f]*' AND length(id) = 19),
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  request_id TEXT NOT NULL UNIQUE,
+  op TEXT NOT NULL,
+  timeline TEXT,
+  args TEXT NOT NULL,
+  digest TEXT NOT NULL,
+  expected_revision TEXT,
+  confirmation TEXT NOT NULL DEFAULT '{}',
+  task_id TEXT,
+  status TEXT NOT NULL CHECK (status IN ('pending', 'done', 'refused', 'failed', 'cancelled', 'needs_reconciliation', 'reconciled')),
+  http_status INTEGER,
+  result TEXT,
+  error TEXT,
+  result_revision TEXT,
+  bridge_instance TEXT,
+  actor TEXT NOT NULL DEFAULT 'founder' CHECK (actor = 'founder'),
+  created_at TEXT NOT NULL,
+  finished_at TEXT,
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE INDEX edit_ops_binding ON edit_ops(binding_id);
+CREATE TRIGGER edit_ops_request_fixed BEFORE UPDATE OF id, binding_id, brand_id, project_id, request_id, op, timeline, args,
+  digest, expected_revision, confirmation, task_id, actor, created_at ON edit_ops
+  BEGIN SELECT RAISE(ABORT, 'an operation request is immutable'); END;
+CREATE TRIGGER edit_ops_outcome_once BEFORE UPDATE ON edit_ops
+  WHEN NOT (OLD.status = 'pending' OR (OLD.status = 'needs_reconciliation' AND NEW.status = 'reconciled'
+            AND NEW.result IS OLD.result AND NEW.error IS OLD.error AND NEW.http_status IS OLD.http_status))
+  BEGIN SELECT RAISE(ABORT, 'an operation outcome is recorded once'); END;
+CREATE TRIGGER edit_ops_no_delete BEFORE DELETE ON edit_ops
+  BEGIN SELECT RAISE(ABORT, 'operations cannot be deleted'); END;
+
+CREATE TABLE edit_deliverables (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'ed_[0-9a-f]*' AND length(id) = 19),
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  op_id TEXT NOT NULL UNIQUE,
+  timeline TEXT NOT NULL,
+  revision TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  bytes INTEGER NOT NULL CHECK (bytes > 0),
+  sha256 TEXT NOT NULL CHECK (length(sha256) = 64),
+  verification TEXT NOT NULL,
+  task_id TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE TRIGGER edit_deliverables_immutable BEFORE UPDATE ON edit_deliverables
+  BEGIN SELECT RAISE(ABORT, 'deliverables are immutable'); END;
+CREATE TRIGGER edit_deliverables_no_delete BEFORE DELETE ON edit_deliverables
+  BEGIN SELECT RAISE(ABORT, 'deliverables cannot be deleted'); END;
+
+CREATE TABLE edit_events (
+  id INTEGER PRIMARY KEY,
+  brand_id TEXT,
+  project_id TEXT,
+  binding_id TEXT,
+  kind TEXT NOT NULL CHECK (kind IN ('bound', 'timeline_selected', 'project_opened', 'reconciled', 'outcome_checked',
+    'bridge_instance', 'bridge_stopped', 'interrupted')),
+  detail TEXT NOT NULL DEFAULT '{}',
+  actor TEXT NOT NULL CHECK (actor IN ('founder', 'system')),
+  created_at TEXT NOT NULL
+);
+CREATE INDEX edit_events_project ON edit_events(brand_id, project_id);
+CREATE TRIGGER edit_events_immutable BEFORE UPDATE ON edit_events
+  BEGIN SELECT RAISE(ABORT, 'editing events are immutable'); END;
+CREATE TRIGGER edit_events_no_delete BEFORE DELETE ON edit_events
+  BEGIN SELECT RAISE(ABORT, 'editing events cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -764,10 +901,11 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8
+            V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + MIGRATION_V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
-                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8,
-                     5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8, 6: MIGRATION_V7 + MIGRATION_V8, 7: MIGRATION_V8}
+                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + MIGRATION_V9,
+                     5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + MIGRATION_V9,
+                     6: MIGRATION_V7 + MIGRATION_V8 + MIGRATION_V9, 7: MIGRATION_V8 + MIGRATION_V9, 8: MIGRATION_V9}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

@@ -17,6 +17,8 @@ sys.path.insert(0, HERE)
 import fake_resolve as F  # noqa: E402
 import readback  # noqa: E402
 
+# W3-B: CW_BRIDGE_FILE runs these tests against another bridge file (v2.3); default unchanged.
+BRIDGE = os.environ.get("CW_BRIDGE_FILE") or os.path.join(HERE, "cw_bridge.py")
 RESULTS, TESTS = [], []
 
 
@@ -33,7 +35,7 @@ def bridge(root):
     F.reset()
     os.environ["CW_BRIDGE_ROOT"], os.environ["CW_BRIDGE_NO_MAIN"] = root, "1"
     ns = {"resolve": F.Res(), "__name__": "cw_bridge"}
-    exec(compile(open(os.path.join(HERE, "cw_bridge.py")).read(), "cw_bridge.py", "exec"), ns)
+    exec(compile(open(BRIDGE).read(), "cw_bridge.py", "exec"), ns)
     for d in (ns["MEDIA"], ns["STAGING"], ns["CANCEL"], ns["STATE_DIR"]):
         os.makedirs(d, exist_ok=True)
     for n in ("a", "b", "s", "r"):
@@ -419,7 +421,7 @@ def run_v21_on_v22():
     finally:
         sys.path.remove(d4)
         sys.modules["fake_resolve"] = mine
-    src = os.path.join(HERE, "cw_bridge.py")
+    src = BRIDGE
 
     def bridge4(root):
         T.F.P = T.F.PM()

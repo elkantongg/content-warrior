@@ -1,0 +1,59 @@
+{
+ "note": "FAKE Resolve; CW records after the click-through",
+ "ops": [
+  [
+   "render",
+   "done"
+  ],
+  [
+   "place_clip",
+   "reconciled"
+  ],
+  [
+   "add_track",
+   "refused"
+  ],
+  [
+   "move_item",
+   "done"
+  ],
+  [
+   "remove_items",
+   "done"
+  ],
+  [
+   "place_clip",
+   "done"
+  ],
+  [
+   "add_track",
+   "done"
+  ],
+  [
+   "build_timeline",
+   "done"
+  ],
+  [
+   "import_assets",
+   "done"
+  ],
+  [
+   "import_assets",
+   "done"
+  ],
+  [
+   "import_assets",
+   "done"
+  ]
+ ],
+ "revisions": [
+  "external",
+  "cw_op",
+  "external",
+  "cw_op",
+  "cw_op",
+  "cw_op",
+  "initial"
+ ],
+ "deliverables": 1
+}

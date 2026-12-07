@@ -40,6 +40,7 @@ from . import proposals as props
 from .office import Office
 from .proposals import Bridge
 from . import conversations as conv
+from . import editing as ed
 from .conversations import Conversations
 from .runtime import Runtime
 from .store import new_id
@@ -62,6 +63,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/bridge.js": ("bridge.js", "text/javascript; charset=utf-8"),
     "/static/partner.js": ("partner.js", "text/javascript; charset=utf-8"),
     "/static/office.js": ("office.js", "text/javascript; charset=utf-8"),
+    "/static/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -98,8 +100,10 @@ CAPABILITIES = [
     # W1.5: future offices of every workspace, honestly unavailable (their api paths return 404).
     {"key": "marketing", "label": "Marketing office", "status": "unavailable", "api": "/api/marketing",
      "detail": "Not built. Planned per workspace: campaign planning and publishing support. Nothing here is simulated."},
-    {"key": "editing", "label": "Editing studio", "status": "unavailable", "api": "/api/editing",
-     "detail": "Not built. Planned per workspace: editing through the Resolve bridge. No native timeline editor is planned."},
+    {"key": "editing", "label": "Editing studio", "status": "partial", "api": "/api/editing/status",
+     "detail": "W3-B: Resolve stays the authoritative timeline. Read the timeline Resolve holds, place and remove clips, and send "
+               "explicit, disclosed item replacements, against the revision on screen; verified renders become deliverables. Trim, "
+               "move and split belong in Resolve's own timeline (read back here). Needs the cw_bridge_w3b script running in Resolve."},
 ]
 
 SEG = r"([A-Za-z0-9_%.\-]{1,64})"  # captured raw; validated by check_id, never trusted
@@ -190,6 +194,33 @@ ROUTES = [  # (method, pattern, handler name)
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/input", "otask_input"),
     # W2-B: specialist coordination (pure readings of stored records; nothing calls a model)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/coordination", "office_coordination"),
+    # W3-B Editing Studio (cw/editing.py)
+    ("GET", r"/api/editing/status", "ed_status"),
+    ("POST", r"/api/editing/bridge/stop", "ed_stop"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing", "ed_overview"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/registry", "ed_registry"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/bind", "ed_bind"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/open", "ed_open"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/timelines", "ed_timelines"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/timeline", "ed_timeline"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/refresh", "ed_refresh"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/media", "ed_media"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/snapshots/{SEG}", "ed_snapshot"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/preflight", "ed_preflight"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/ops", "ed_execute"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/ops/{SEG}", "ed_op"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/ops/{SEG}/resend", "ed_resend"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/ops/{SEG}/cancel", "ed_cancel"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/reconcile", "ed_reconcile_get"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/reconcile", "ed_reconcile_post"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/playhead", "ed_playhead_get"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/playhead", "ed_playhead_set"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/still", "ed_still"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/stills/{SEG}", "ed_still_get"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/source-frame", "ed_source_frame"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/deliverables/{SEG}", "ed_deliverable"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/deliverables/{SEG}/video", "ed_deliverable_video"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/deliverables/{SEG}/download", "ed_deliverable_download"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/package", "otask_package"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/package\.txt", "otask_package_text"),
 ]
@@ -208,6 +239,7 @@ class AppState:
         self.store = store
         self.port = port
         self.media = media  # dict: paths, limits, uploader, runner (None in W1a-only use)
+        self.editing = getattr(self, "editing", None)  # W3-B: cw.editing.Editing, attached at startup
         self.runtime = getattr(self, "runtime", None) or Runtime(None)  # W1f: replaced at startup with the data dir's config
         self.origins = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
         self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
@@ -324,6 +356,10 @@ class Handler(BaseHTTPRequestHandler):
             self._error(400, str(e))
         except NotFound as e:
             self._error(404, f"{e} not found")
+        except ed.Needs as e:  # W3-B: a 409 that carries what the founder must see (stale diff, ripple impact, disclosure)
+            self._json(409, {"error": str(e), **e.data})
+        except ed.Invalid as e:
+            self._error(400, str(e))
         except props.ScopeConfirmationNeeded as e:  # W1f-D N2: the interpretation goes back for the user to confirm
             self._json(409, {"error": str(e), "scope_confirmation": e.preview})
         except Conflict as e:
@@ -781,7 +817,11 @@ class Handler(BaseHTTPRequestHandler):
         return 201, self._office().create_task(b, p, body)
 
     def h_otask_get(self, bid, pid, tid, body, sess):
-        return 200, self._office().get_task(*self._otask(bid, pid, tid))
+        b, p, t = self._otask(bid, pid, tid)
+        out = self._office().get_task(b, p, t)
+        if self.app.editing:  # W3-B: editing ops and deliverables linked to this task (read-only join)
+            out["editing"] = self.app.editing.for_task(b, p, t)
+        return 200, out
 
     def h_otask_edit(self, bid, pid, tid, body, sess):
         return 200, self._office().edit_task(*self._otask(bid, pid, tid), body)
@@ -840,6 +880,121 @@ class Handler(BaseHTTPRequestHandler):
             raise
 
     # ---------- references (W1b) ----------
+    # ---------- W3-B Editing Studio ----------
+    def _ed(self):
+        if not self.app.editing:
+            raise HttpError(404, "not found")
+        return self.app.editing
+
+    def _q(self, name):
+        return parse_qs(urlsplit(self.path).query).get(name, [""])[0]
+
+    def h_ed_status(self, body, sess):
+        e = self._ed()
+        st = e.client.status()
+        proj = self._q("project")
+        if proj and self._q("brand"):
+            b, p = self._scope(self._q("brand"), proj)
+            st["instance_change"] = e.note_instance(b, p, st)
+        return 200, st
+
+    def h_ed_stop(self, body, sess):
+        return 200, self._ed().stop_bridge()
+
+    def h_ed_overview(self, bid, pid, body, sess):
+        return 200, self._ed().overview(*self._scope(bid, pid))
+
+    def h_ed_registry(self, bid, pid, body, sess):
+        self._scope(bid, pid)
+        return 200, {"projects": self._ed().unbound_projects()}
+
+    def h_ed_bind(self, bid, pid, body, sess):
+        return 201, self._ed().register(*self._scope(bid, pid), body)
+
+    def h_ed_open(self, bid, pid, body, sess):
+        return 200, self._ed().open_project(*self._scope(bid, pid))
+
+    def h_ed_timelines(self, bid, pid, body, sess):
+        return 200, {"timelines": self._ed().timelines(*self._scope(bid, pid))}
+
+    def h_ed_timeline(self, bid, pid, body, sess):
+        return 200, self._ed().select_timeline(*self._scope(bid, pid), body)
+
+    def h_ed_refresh(self, bid, pid, body, sess):
+        return 200, self._ed().refresh(*self._scope(bid, pid))
+
+    def h_ed_media(self, bid, pid, body, sess):
+        return 200, self._ed().media(*self._scope(bid, pid))
+
+    def h_ed_snapshot(self, bid, pid, rev, body, sess):
+        b, p = self._scope(bid, pid)
+        if not ed.REV_RX.match(rev):
+            raise HttpError(404, "not found")
+        return 200, self._ed().snapshot_at(b, p, rev)
+
+    def h_ed_preflight(self, bid, pid, body, sess):
+        return 200, self._ed().preflight(*self._scope(bid, pid), body)
+
+    def h_ed_execute(self, bid, pid, body, sess):
+        out = self._ed().execute(*self._scope(bid, pid), body)
+        return (202 if out.get("status") == "pending" else 200), out
+
+    def h_ed_op(self, bid, pid, oid, body, sess):
+        return 200, self._ed().get_op(*self._scope(bid, pid), v.check_id(oid, "eo"))
+
+    def h_ed_resend(self, bid, pid, oid, body, sess):
+        return 200, self._ed().resend(*self._scope(bid, pid), v.check_id(oid, "eo"))
+
+    def h_ed_cancel(self, bid, pid, oid, body, sess):
+        return 200, self._ed().cancel_render(*self._scope(bid, pid), v.check_id(oid, "eo"))
+
+    def h_ed_reconcile_get(self, bid, pid, body, sess):
+        return 200, self._ed().reconcile_inspect(*self._scope(bid, pid))
+
+    def h_ed_reconcile_post(self, bid, pid, body, sess):
+        return 200, self._ed().reconcile_ack(*self._scope(bid, pid), body)
+
+    def h_ed_playhead_get(self, bid, pid, body, sess):
+        return 200, self._ed().playhead(*self._scope(bid, pid))
+
+    def h_ed_playhead_set(self, bid, pid, body, sess):
+        return 200, self._ed().playhead(*self._scope(bid, pid), body)
+
+    def h_ed_still(self, bid, pid, body, sess):
+        return 200, self._ed().still(*self._scope(bid, pid), body)
+
+    def h_ed_still_get(self, bid, pid, name, body, sess):
+        data = self._ed().still_bytes(*self._scope(bid, pid), name)
+        self._send(200, data, "image/png")
+        return None
+
+    def h_ed_source_frame(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        try:
+            frame = int(self._q("frame"))
+        except ValueError:
+            raise HttpError(400, "frame must be an integer")
+        data = self._ed().source_frame(b, p, self._q("asset"), frame)
+        self._send(200, data, "image/png", {"X-CW-Preview": "source media frame; not the edited timeline"})
+        return None
+
+    def h_ed_deliverable(self, bid, pid, did, body, sess):
+        return 200, self._ed().deliverable(*self._scope(bid, pid), v.check_id(did, "ed"))
+
+    def h_ed_deliverable_video(self, bid, pid, did, body, sess):
+        e = self._ed()
+        d = e.deliverable(*self._scope(bid, pid), v.check_id(did, "ed"))
+        return self._stream(e.deliverable_path(d), "video/mp4")
+
+    def h_ed_deliverable_download(self, bid, pid, did, body, sess):
+        e = self._ed()
+        d = e.deliverable(*self._scope(bid, pid), v.check_id(did, "ed"))
+        f = e.deliverable_path(d)
+        if not f.is_file() or f.is_symlink():
+            raise HttpError(404, "not found")
+        self._send(200, f.read_bytes(), "video/mp4", {"Content-Disposition": f'attachment; filename="{d["file_name"]}"'})
+        return None
+
     def _scope(self, bid, pid):
         """W1.5: the workspace scope is checked first, before any body is read or validated: a project
         that is not in this workspace (brand) is 404 here. Every store query below is scoped again."""
@@ -966,8 +1121,13 @@ class Handler(BaseHTTPRequestHandler):
         b, p = self._scope(bid, pid)
         asset = self.app.store.get_asset(b, p, v.check_id(aid, "as"))
         path = self.app.media["paths"].original(asset)
+        return self._stream(path, "video/quicktime" if asset["container"] == "mov" else "video/mp4")
+
+    def _stream(self, path, ctype):
+        """Bounded Range streaming of a local file (W1b; shared with W3-B deliverables)."""
+        if not path.is_file() or path.is_symlink():
+            raise HttpError(404, "not found")
         size = path.stat().st_size
-        ctype = "video/quicktime" if asset["container"] == "mov" else "video/mp4"
         rng = self.headers.get("Range")
         if rng is None:
             start, end, status = 0, min(size, MAX_RANGE) - 1, 200 if size <= MAX_RANGE else 206

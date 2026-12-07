@@ -1,8 +1,23 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 27: W3-A editing engine feasibility; live L1–L9 pass; stop for review)._
+_Last updated 2026-12-07 (session 28: W3-B Editing Studio; fixture criteria built and tested; live L1–L10 not run; stop for review)._
 
-## Current milestone: W3-A editing engine integration and feasibility (criteria met; architecture decision with founder)
+## Current milestone: W3-B Integrated Editing Studio (Partial: live verification pending founder approval)
+**Baseline** `30c787c`; criteria F1–F18 and L1–L10 committed before build `5d3f163` (`docs/W3B_ACCEPTANCE.md`). Founder decision:
+options (a) + (b). Resolve stays authoritative. Trim, move and split stay in Resolve's GUI with readback, or are an explicit,
+disclosed replacement of eligible items. $0; no model call; no new dependency.
+- **Built:**
+  - Bridge v2.3 (`experiments/009-editing-studio/cw_bridge.py`; own root `~/Movies/CW-W3B`, watchdog, instance, `list_timelines`, `export_still` unverified; not installed).
+  - `cw/editing.py`, plus schema v9: bindings, immutable snapshots, ops, deliverables and events.
+  - The *Editing studio* page (`cw/web/studio.js`): registration, connection status, media library, multi-track timeline, inspector, playhead and zoom, ripple confirmation, replacement disclosure and approval, stale and external-change banners, reconciliation lock, verified renders and deliverables, Office task link, and *stop bridge*.
+- **Tests:** W3-B fixture tests pass (19 + browser 1; FAKE Resolve), and W3-A's 150/150 pass on v2.3.
+  - Full regression (239 tests): **not passed in one run** across 4 runs. Only browser click-through tests failed: W1b (also fails on the unmodified baseline), W1e and W1d (not proven pre-existing; a W3-B regression is not ruled out) and W1f-D. All failed runs are kept in `evidence/w3b/`.
+  - Found and fixed: the studio CSS broke the brand and office layouts (classes renamed); there is no polling (A10 guard kept).
+- **Founder action:** approve the live run (`experiments/009-editing-studio/README.md`): install `cw_bridge_w3b.py` as a new
+  file, copy 3 synthetic fixtures, live mutations and renders in `CW-W3B-` projects, one GUI edit, one restart, one quit and relaunch.
+- **Q1 remains unpassed.** Next task: independent review of W3-B, then the founder-approved live run. Do not begin W2-C, W3-C or W4.
+
+## Previous milestone: W3-A editing engine integration and feasibility (accepted; founder chose (a) + (b))
 **Baseline** `1a01715`; criteria A1–A3, F1–F11, L1–L9 committed before build `163cf48` (`docs/W3A_ACCEPTANCE.md`). Founder
 amendment: W2-B accepted for its tested supervised scope; W2-C deferred (Q1 unpassed). $0; no model call, dependency or schema change.
 - **Audit:** Resolve 21.0.3 (App Store free build). v2 is installed in both Scripts folders (live-verified, exp 004). v2.1 was
@@ -13,10 +28,6 @@ amendment: W2-B accepted for its tested supervised scope; W2-C deferred (Q1 unpa
   items, discloses unprotected attributes), playhead, pre-mutation snapshots, `readback.diff`; live driver `run_live.py`.
 - **Tests:** fixture 119/119 + v2.1 30/30 on v2.2 + v2.1 30/30 unchanged (fake Resolve, logic only); mutation-checked
   (`evidence/w3a/`). Full regression **219/219** (`evidence/w3a/test_run.txt`; an earlier run failed 5 W1b/W1c browser tests on a timing flake, kept). **Live L1–L9: pass** on attempt 4 (`out/run-20261207-193901/`; attempts 1–3 and L9's first try failed, kept). Live findings: no native trim/move/split, so replacement works only for eligible items and changes identity; ripple delete shifts every track; `SetProperty` returns False on equal values (fixed in v2.2.1); bridge processes outlive a Resolve quit.
-- **Founder action:** decide the trim/move/split architecture option (`docs/W3A_ACCEPTANCE.md` "Architecture decision needed":
-  recommended (a) Resolve GUI + readback, plus (b) disclosed replacement). Optional cleanup of test projects listed there.
-- **Q1 remains unpassed.** Next task: independent review of W3-A, then the founder's architecture decision. Do not begin W2-C,
-  W3-B, W3-C or W4.
 
 ## Previous milestone: W2-B specialist coordination and production handoffs (independently accepted for its tested scope, session 27)
 **Baseline** `c10dd13`; criteria B1–B19 committed before build `08f9af2` (`docs/W2B_ACCEPTANCE.md`). 217/217. Residual

@@ -217,6 +217,7 @@ function noWorkspace(head) {
 const ROUTE_OF = { partner: "#/partner", brands: "#/brands", projects: "#/projects",
   references: "#/references", consultation: "#/consult", deliverables: "#/plan", office: "#/office", marketing: "#/marketing", editing: "#/editing" };
 const STATUS_TEXT = { available: "Available", partial: "Conversations + manual AI bridge", unavailable: "Not yet available" };
+const STATUS_TEXT_BY_KEY = { editing: { partial: "Resolve bridge · partial" } };  // W3-B
 function renderNav(activeKey) {
   const nav = document.getElementById("nav");
   nav.replaceChildren(...state.caps.map(c => h("a", {
@@ -225,7 +226,7 @@ function renderNav(activeKey) {
       c.key === activeKey ? "active" : ""].join(" ").trim(),
     "aria-current": c.key === activeKey ? "page" : null,
     title: c.detail,
-  }, h("span", { class: "nav-label", text: c.label }), h("span", { class: "nav-status", text: STATUS_TEXT[c.status] }))));
+  }, h("span", { class: "nav-label", text: c.label }), h("span", { class: "nav-status", text: (STATUS_TEXT_BY_KEY[c.key] || {})[c.status] || STATUS_TEXT[c.status] }))));
 }
 
 function pageHead(kicker, title, lede, ...actions) {
@@ -255,7 +256,7 @@ const routes = [
   [/^#\/office(?:\?(.*))?$/, "office", m => officePage(m)],  // W2-A (office.js)
   [/^#\/settings$/, "settings", () => settingsPage()],
   [/^#\/marketing$/, "marketing", () => unavailablePage("marketing")],
-  [/^#\/editing$/, "editing", () => unavailablePage("editing")],
+  [/^#\/editing(?:\?(.*))?$/, "editing", m => studioPage(m)],  // W3-B (studio.js)
 ];
 async function route() {
   const hash = location.hash || "#/partner";
@@ -278,6 +279,7 @@ async function route() {
     if (wsOf(named)) setWorkspace(named);
   }
   applyWorkspace();
+  main().classList.toggle("studio-wide", /^#\/editing/.test(hash));  // W3-B: the editing studio uses the full width
   for (const [rx, key, fn] of routes) {
     const m = hash.match(rx);
     if (m) {

@@ -1,0 +1,11 @@
+Baseline 5d3f163 (git archive, media symlinked), tests.test_w1b_browser B15 instrumented with scratch dbg_w1b.py (patched cdp click logging):
+Ran 1 test in 32.741s
+FAILED (errors=1)
+BEFORE {"hash":"#/partner?brand=br_5d27af9054b1e852&project=pr_b581a45e95a3eef5","n":1,"box":[1013.21875,1508.75,171.34375,39.6875,1440,1000]}
+AFTER {"hash":"#/partner?brand=br_5d27af9054b1e852&project=pr_b581a45e95a3eef5","href":"http://127.0.0.1:63965/#/references?brand=br_5d27af9054b1e852&project=pr_b581a45e95a3eef5"}
+
+W3-B tree, same instrumentation:
+Ran 1 test in 32.690s
+FAILED (errors=1)
+BEFORE {"hash":"#/partner?brand=br_5de42af54efb4507&project=pr_6576a236295be3f0","n":1,"box":[1013.21875,1508.75,171.34375,39.6875,1440,1000]}
+AFTER {"hash":"#/partner?brand=br_5de42af54efb4507&project=pr_6576a236295be3f0","href":"http://127.0.0.1:63979/#/references?brand=br_5de42af54efb4507&project=pr_6576a236295be3f0"}

@@ -32,6 +32,8 @@ def main(argv=None):
     ap.add_argument("--max-duration-s", type=float, default=600, help="reference duration limit (seconds)")
     ap.add_argument("--max-workspace-mb", type=float, default=50 * 1024,
                     help="workspace storage quota: originals + analysis outputs (MiB)")
+    ap.add_argument("--bridge-root", type=Path, default=None,
+                    help="state root of the Resolve bridge v2.3 (default ~/Movies/CW-W3B); W3-B Editing Studio")
     a = ap.parse_args(argv)
 
     if a.new_link:
@@ -73,6 +75,11 @@ def main(argv=None):
              "storage_scan": storage_scan}
     app.store, app.media = store, media  # no request is served before serve_forever below
     app.runtime = Runtime(data_dir)  # W1f: disabled unless the founder authorised a runtime in runtime.json
+    from .editing import DEFAULT_ROOT, BridgeClient, Editing  # W3-B
+    app.editing = Editing(store, data_dir, BridgeClient((a.bridge_root or DEFAULT_ROOT).expanduser()))
+    n_edit = app.editing.recover_interrupted()
+    if n_edit:
+        print(f"{n_edit} editing request(s) were in progress when Content Warrior stopped: marked for reconciliation.", flush=True)
 
     url = f"http://127.0.0.1:{app.port}/launch?code={app.new_launch_code()}"
     (data_dir / "server.json").write_text(json.dumps({"port": app.port, "pid": os.getpid()}))

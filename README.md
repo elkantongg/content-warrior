@@ -24,7 +24,7 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
 - **Stop:** press Ctrl-C in that terminal, or run `kill <pid>` with the process id it printed.
   A running analysis is stopped and shows as failed (interrupted) at the next start.
 - **Options:** `--port 8765` (if the port is busy the app stops with a message and touches no
-  other program; pick another port), `--data-dir PATH`, `--max-workspace-mb` (default 51200).
+  other program; pick another port), `--data-dir PATH`, `--max-workspace-mb` (default 51200), `--bridge-root PATH` (W3-B editing studio: the Resolve bridge's state folder, default `~/Movies/CW-W3B`).
   The app only ever listens on 127.0.0.1.
 - **One app per workspace:** the app takes an exclusive OS lock (`workspace.lock`) before it opens
   the database or recovers anything. A second start on the same workspace (any port) exits with

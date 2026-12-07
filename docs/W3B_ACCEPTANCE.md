@@ -81,3 +81,45 @@ criteria; the criteria are not changed after results are seen.
 
 **Overall.** **Completed** only if F1–F18 and L1–L10 pass. If L has not run, status is **Partial** and L is reported as not run.
 Failed runs are kept with their denominators.
+
+## Results (session 28; criteria above unchanged)
+**Status: Partial.** The fixture criteria were run against the FAKE Resolve, and F17 ran in headless Chrome. The live L1–L10
+criteria have **not run**: they need founder approval. F18 did not pass in one run (see below).
+
+### Fixture results (FAKE Resolve: CW and bridge logic only)
+| ID | Result | Evidence |
+|----|--------|----------|
+| F1 | Pass | W3-A tests against v2.3: 120/120 + v2.1 30/30 (`evidence/w3b/f1_w3a_tests_on_v23.json`). The only test change is the `CW_BRIDGE_FILE` path parameter. The v2.3 additions and the watchdog were tested with real subprocesses (`tests/test_w3b.py` f01a–c). |
+| F2–F16 | Pass | `tests/test_w3b.py` (19 tests, one per criterion plus the F1 and F14 splits). F4 covers all five states; the unresponsive test process survives every CW call. F14 checks statically that CW's only `os.kill` is the existence probe. |
+| F17 | Pass | `tests/test_w3b_browser.py`: one click-through, 10/10 consecutive passes after the fixes below. Screenshots `evidence/w3b/screenshots/01–09`. The page records are compared with the API (`evidence/w3b/browser_records.json`). |
+| F18 | **Fail (not passed in one run)** | Four full runs of 239 tests. Run 1: 238/239 (W1f-D browser). Runs 2 and 3: 234/239 (W1b browser ×4, W1e browser ×1). Run 4: 237/239 (W1e browser; W1d browser line 285, saved treatment references empty). Kept as `test_run_{1..4}_FAILED.txt`. Every non-browser test passed in every run, and every failure was a CDP click on a partner-page control below the fold that did not navigate. The **unmodified baseline `5d3f163`** fails W1b the same way (`evidence/w3b/w1b_flake_baseline_vs_w3b.txt`; 2 of 4 isolated baseline runs failed). It was **not** proven pre-existing for W1e (baseline 0/3 failures, W3-B tree 1/3) or for the W1d line-285 failure (baseline: 4/4 isolated passes and a pass in its full run; W3-B tree: 3/3 isolated passes after the CSS fix, then 1 failure in run 4). **The W1d and W1e failures are open items for review: a W3-B regression is not ruled out.** |
+
+### Found and fixed during the build (before acceptance was claimed)
+- **The studio CSS changed existing pages.** The generic `.row` and `.form-grid` rules altered the brand editor and the office forms, and made the W1d browser test fail. The studio classes are now `st-*` / `et-*`. W1d then passed 3/3.
+- **Timers.** The W1a A10 guard forbids `setInterval`/`setTimeout`. Rather than weaken an earlier milestone's guard, the studio has **no polling**. Resolve is read when the page opens, on *Read Resolve now* and before every change; render progress uses *Check render progress*.
+- **Status codes.** A record lookup (snapshot or still) on a project with no registration answered 409. It now answers 404, like every other scoped record.
+- **Browser test races.** Selection redraws the page, and dialogs open after a fetch. The test now waits for the redraw and the dialog. The fault in the reconciliation step is cleared only after the op has landed.
+
+### Earlier tests changed (contract changes, disclosed)
+- `tests/test_w1a.py` A9: editing is `partial` with api `/api/editing/status`.
+- `tests/test_w1_5.py`, `tests/test_w1e.py`, `tests/test_w2a.py`: schema 9, and the six v9 tables are listed as new and empty after migration.
+- `tests/test_w1_5.py` W7 route sweep: the editing routes are included. The sweep runs without a bridge, so its editing ids are well formed but exist nowhere. Cross-workspace refusal with **real** editing records is F2.
+- `experiments/008-editing-engine/test_editing.py`: the bridge path parameter only.
+
+### Live verification (not run)
+`experiments/009-editing-studio/run_live.py` (phases prepare → install → phase1 … phase4) drives L1–L10 through CW's API. It was dry-run against the FAKE in scratch folders, which found and fixed two driver bugs (not evidence; `experiments/009-editing-studio/README.md`).
+
+**Founder approval is needed for:**
+1. installing `cw_bridge_w3b.py` as a new file in both Scripts/Utility folders;
+2. copying three synthetic fixtures into `~/Movies/CW-W3B/media/`;
+3. live mutations in new `CW-W3B-` projects, including renders;
+4. one GUI edit, one bridge restart, and one Resolve quit and relaunch.
+
+`STILL_EXPORT_LIVE_VERIFIED` stays `False` until L9b passes live.
+
+### Limitations (true now)
+- This is not the integrated direct-manipulation vision (D7). There is no drag trim, move or split, and no CW timeline composite. Grades, effects, retime, audio levels, fades, keyframes and transitions are invisible.
+- External edits are detected when Resolve is read, not continuously. A request against a changed timeline is still blocked and shown.
+- Preview is Resolve's own viewer (playhead driven from CW) plus a labelled source-media frame. The Resolve still is unverified.
+- Recovery: revert placement is the only verified reversal. Other ops show the pre-op revision and diff, and state that there is no API undo.
+- The fixture's fake infers clip rate and audio from file names. Fixture results say nothing about Resolve.

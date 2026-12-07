@@ -410,7 +410,8 @@ class Workflow(unittest.TestCase):
         self.assertEqual(status, {"partner": "partial", "brands": "available", "projects": "available",
                                   "references": "available", "consultation": "available", "deliverables": "available",
                                   "office": "available",  # W2-A contract change: the Production office section
-                                  "marketing": "unavailable", "editing": "unavailable"})  # W1d, W1.5
+                                  "marketing": "unavailable",
+                                  "editing": "partial"})  # W1d, W1.5; W3-B contract change: the Resolve bridge studio (docs/W3B_ACCEPTANCE.md)
         for c in caps:
             s, _ = self.call("GET", c["api"])
             self.assertEqual(s, 404 if c["status"] == "unavailable" else 200, c)

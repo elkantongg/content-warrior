@@ -125,12 +125,16 @@ class W15Isolation(unittest.TestCase, PlanSeed):
         return {"br": self.A, "pr": self.pA, "as": R["asset"], "jb": R["job"], "frame": self.frame, "dc": self.decision["id"],
                 "cd": self.dirA["id"], "an": self.annot["id"], "pl": self.plans[self.A]["id"], "board": self.board["id"],
                 "rq": self.req["id"], "pp": self.proposal, "cv": self.conv,
-                "dl": self.dlg["id"], "ot": self.otask["id"]}
+                "dl": self.dlg["id"], "ot": self.otask["id"],
+                # W3-B contract change: editing routes. This sweep runs without a Resolve bridge, so these ids are well formed
+                # but exist nowhere; cross-workspace refusal with REAL editing records is tests/test_w3b.py F2.
+                "rev": "0123456789abcdef" * 4, "eo": "eo_0123456789abcdef", "still": "still-0123456789ab.png", "ed": "ed_0123456789abcdef"}
 
     # ---------------------------------------------------------------- W7 every scoped route
     KIND = {"brands": "br", "projects": "pr", "assets": "as", "jobs": "jb", "frames": "frame", "decisions": "dc",
             "directions": "cd", "annotations": "an", "plans": "pl", "board-images": "board", "requests": "rq", "proposals": "pp",
-            "conversations": "cv", "delegations": "dl", "tasks": "ot"}
+            "conversations": "cv", "delegations": "dl", "tasks": "ot",
+            "snapshots": "rev", "ops": "eo", "stills": "still", "deliverables": "ed"}  # W3-B
 
     def bodies(self):
         pl = self.plans[self.A]
@@ -384,12 +388,13 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 8)  # W1f/W2-A contract change: v5 migrates through v6, v7 to v8
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 9)  # W1f/W2-A/W3-B contract change: v5 migrates through v6-v8 to v9
             con.close()
             after, _ = table_hashes(db, cols)
             new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, W2-A: v8 tables, empty after migration
             self.assertEqual(set(new), {"conversations", "messages", "rejected_ops",
-                                        "delegations", "delegation_revisions", "office_tasks", "office_task_events"})
+                                        "delegations", "delegation_revisions", "office_tasks", "office_task_events",
+                                        "edit_bindings", "edit_snapshots", "edit_revision_log", "edit_ops", "edit_deliverables", "edit_events"})  # W3-B: v9 tables
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             after = {t: x for t, x in after.items() if t not in new}
             self.assertEqual(after, before)
