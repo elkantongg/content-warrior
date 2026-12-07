@@ -1,0 +1,1202 @@
+{
+ "L1a": {
+  "attempts": [
+   {
+    "installed": {
+     "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/scripts/cw_bridge_w3b.py": "97e1fc234dbe1a2ccc65bc8b25d371dd2a20f6e610d1a0ab1baca635c9d1a027"
+    },
+    "others_unchanged": true,
+    "passed": true,
+    "t": "02:23:17"
+   }
+  ],
+  "passed": true
+ },
+ "L2a": {
+  "attempts": [
+   {
+    "status": {
+     "root": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/root",
+     "processes": [],
+     "pid": 62866,
+     "instance": "54266acf28ba8a1c",
+     "version": "2.3.0",
+     "state": "connected",
+     "probe": {
+      "product": "FAKE Resolve",
+      "version": "0.0-fake",
+      "root": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/root",
+      "bridge": "2.3.0",
+      "current_project": "Untitled Project",
+      "project_uid_supported": true,
+      "uptime_s": 0.3,
+      "instance": "54266acf28ba8a1c",
+      "pid": 62866,
+      "parent_pid": 62864,
+      "pending_reconciliation": []
+     },
+     "detail": "FAKE Resolve 0.0-fake, bridge 2.3.0",
+     "instance_change": null
+    },
+    "passed": true,
+    "t": "02:23:17"
+   }
+  ],
+  "passed": true
+ },
+ "L2b": {
+  "attempts": [
+   {
+    "bind": {
+     "id": "eb_d25e7e0dddf90cda",
+     "brand_id": "br_a91717940cfab309",
+     "project_id": "pr_f29a92e81ab988a9",
+     "bridge_root": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/root",
+     "bridge_project_id": "p_75d9e46ee22e87fe",
+     "resolve_name": "CW-W3B-live",
+     "resolve_uid": "pr-3",
+     "timeline": null,
+     "version": 1,
+     "created_at": "2026-12-07T18:23:17.493+00:00",
+     "updated_at": "2026-12-07T18:23:17.493+00:00"
+    },
+    "b_registry": {
+     "projects": []
+    },
+    "b_bind": [
+     409,
+     {
+      "error": "that Resolve project is already registered to another Content Warrior project"
+     }
+    ],
+    "b_binding_after": null,
+    "passed": true,
+    "t": "02:23:17"
+   }
+  ],
+  "passed": true
+ },
+ "L3": {
+  "attempts": [
+   {
+    "reasons": [
+     "F1 frames: registry 200 vs ffprobe 100",
+     "F3 frames: registry 200 vs ffprobe 120",
+     "F6 frames: registry 200 vs ffprobe 50"
+    ],
+    "frames": {
+     "F1": [
+      200,
+      100
+     ],
+     "F3": [
+      200,
+      120
+     ],
+     "F6": [
+      200,
+      50
+     ]
+    },
+    "bridge_revision": "69590bce2b5cba9f613e5258a5e0a46e870bc9d5608673bd6d3ae9dcbfd3079f",
+    "displayed": {
+     "revision": "69590bce2b5cba9f613e5258a5e0a46e870bc9d5608673bd6d3ae9dcbfd3079f",
+     "tracks": [
+      "V2",
+      "V1",
+      "A1",
+      "A2"
+     ],
+     "items": [
+      {
+       "uid": "item-8",
+       "track": "V1",
+       "start": 0,
+       "end": 50
+      },
+      {
+       "uid": "item-10",
+       "track": "V1",
+       "start": 50,
+       "end": 100
+      },
+      {
+       "uid": "item-9",
+       "track": "A1",
+       "start": 0,
+       "end": 50
+      },
+      {
+       "uid": "item-11",
+       "track": "A1",
+       "start": 50,
+       "end": 100
+      }
+     ]
+    },
+    "screenshot": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/out/run-20261208-022317/screenshots/L3_studio_after_build.png",
+    "passed": false,
+    "t": "02:23:18"
+   }
+  ],
+  "passed": false
+ },
+ "L4": {
+  "attempts": [
+   {
+    "add_track": "done",
+    "revert": {
+     "passed": true,
+     "reasons": []
+    },
+    "ripple": {
+     "passed": true,
+     "reasons": [],
+     "impact": {
+      "revision": "01a45fd2f52d245768a522b7e7a6601405b3c61a73c6e3fa41d18064da4b12f3",
+      "removed": [
+       "item-8",
+       "item-9"
+      ],
+      "removed_ranges": [
+       [
+        0,
+        50
+       ]
+      ],
+      "shifts": [
+       {
+        "unique_id": "item-11",
+        "name": "F6_endcard25_h264.mp4",
+        "track": "A1",
+        "from": 50,
+        "to": 0
+       },
+       {
+        "unique_id": "item-10",
+        "name": "F6_endcard25_h264.mp4",
+        "track": "V1",
+        "from": 50,
+        "to": 0
+       },
+       {
+        "unique_id": "item-13",
+        "name": "F6_endcard25_h264.mp4",
+        "track": "V2",
+        "from": 60,
+        "to": 10
+       }
+      ],
+      "tracks_shifted": [
+       "A1",
+       "V1",
+       "V2"
+      ],
+      "other_tracks_shifted": [
+       "V2"
+      ],
+      "unobserved": [],
+      "basis": "W3-A live run 20261207-193901: a ripple delete moved later items on every track (V1, V2, A1, A2). This is a prediction; the observed shift is reported after the operation.",
+      "digest": "2564e85462eed6d44171355cc10242a49760051b7182f4b8cd616f427f5749a5"
+     },
+     "check": {
+      "predicted": {
+       "item-11": 0,
+       "item-10": 0,
+       "item-13": 10
+      },
+      "observed": {
+       "item-10": 0,
+       "item-13": 10,
+       "item-11": 0
+      },
+      "matches_prediction": true,
+      "unexpected": [],
+      "missing": [],
+      "mismatched": []
+     }
+    },
+    "replacement": {
+     "trim_item": {
+      "passed": true,
+      "reasons": [],
+      "eligibility_reasons": [],
+      "status": "done",
+      "ids": {
+       "old": [
+        "item-10",
+        "item-11"
+       ],
+       "new": [
+        "item-14",
+        "item-15"
+       ]
+      }
+     },
+     "move_item": {
+      "passed": true,
+      "reasons": [],
+      "eligibility_reasons": [],
+      "status": "done",
+      "ids": {
+       "old": [
+        "item-14",
+        "item-15"
+       ],
+       "new": [
+        "item-16",
+        "item-17"
+       ]
+      }
+     },
+     "split_item": {
+      "passed": true,
+      "reasons": [],
+      "eligibility_reasons": [],
+      "status": "done",
+      "ids": {
+       "old": [
+        "item-16",
+        "item-17"
+       ],
+       "new": [
+        "item-18",
+        "item-19",
+        "item-20",
+        "item-21"
+       ]
+      }
+     }
+    },
+    "after": {
+     "V1": [
+      [
+       120,
+       130,
+       1
+      ],
+      [
+       130,
+       160,
+       1
+      ]
+     ],
+     "A1": [
+      [
+       120,
+       130,
+       1
+      ],
+      [
+       130,
+       160,
+       1
+      ]
+     ],
+     "V2": [
+      [
+       10,
+       30,
+       0
+      ]
+     ]
+    },
+    "remove_gap": {
+     "status": "done",
+     "v2_after": []
+    },
+    "passed": true,
+    "t": "02:23:19"
+   }
+  ],
+  "passed": true
+ },
+ "L9a": {
+  "attempts": [
+   {
+    "playhead": {
+     "requested": "01:00:01:05",
+     "set_returned": true,
+     "read_back": "01:00:01:05",
+     "match": true,
+     "revision_unchanged": true
+    },
+    "read_back": {
+     "timecode": "01:00:01:05",
+     "frame": 30,
+     "page": "edit"
+    },
+    "passed": true,
+    "t": "02:23:19"
+   }
+  ],
+  "passed": true
+ },
+ "L9b_export": {
+  "attempts": [
+   {
+    "reasons": [
+     "still size (4, 2), timeline 1920x1080"
+    ],
+    "status": 200,
+    "still": {
+     "file": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/root/staging/stills/still-c642824ecba4.png",
+     "bytes": 71,
+     "requested": "01:00:05:00",
+     "read_back": "01:00:05:00",
+     "frame": 125,
+     "attempts": [
+      {
+       "page": "edit",
+       "returned": true,
+       "file_written": true
+      }
+     ],
+     "revision": "4303d12ef52217aba37aa84c37616873d286489c406bb87aade94054b6378428",
+     "revision_unchanged": true,
+     "name": "still-c642824ecba4.png",
+     "label": "Still exported by Resolve (ExportCurrentFrameAsStill) at timeline frame 125."
+    },
+    "file": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/out/run-20261208-022317/still_frame125.png",
+    "note": "export only; content and frame identity are L9b_identity and the founder's L9b_founder",
+    "passed": false,
+    "t": "02:23:19"
+   }
+  ],
+  "passed": false
+ },
+ "L9b_identity": {
+  "attempts": [
+   {
+    "reasons": [
+     "no comparison for the expected frame"
+    ],
+    "expected_source_frame": 10,
+    "errors": {},
+    "item": {
+     "asset_id": "ea828bc811bd1a",
+     "clip_color": "",
+     "duration": 10,
+     "enabled": true,
+     "end": 130,
+     "file": "br_a91717940cfab309/F6_endcard25_h264.mp4",
+     "left_offset": 5,
+     "linked": [
+      "A1@120"
+     ],
+     "markers": {},
+     "mpi_uid": "mpi-6",
+     "name": "F6_endcard25_h264.mp4",
+     "properties": {
+      "CropLeft": 0.0,
+      "Pan": 0.0,
+      "ZoomX": 1.0
+     },
+     "right_offset": 185,
+     "source_end": 15,
+     "source_start": 5,
+     "start": 120,
+     "state": {
+      "flags": [],
+      "fusion_comps": 0,
+      "takes": 0,
+      "versions": 1
+     },
+     "track": "V1",
+     "uid": "item-18"
+    },
+    "passed": false,
+    "t": "02:23:19"
+   }
+  ],
+  "passed": false
+ },
+ "L7a": {
+  "attempts": [
+   {
+    "render": {
+     "id": "eo_ebd9fce243be6809",
+     "binding_id": "eb_d25e7e0dddf90cda",
+     "brand_id": "br_a91717940cfab309",
+     "project_id": "pr_f29a92e81ab988a9",
+     "request_id": "er_4318a6f483ce4935",
+     "op": "render",
+     "timeline": "main",
+     "args": {
+      "output_name": "w3b_live",
+      "width": 1920,
+      "height": 1080,
+      "max_seconds": 300
+     },
+     "digest": "84d8d7cff5a8ce6293243e6768c9a19ead7b5fb13909914b7060008f163d712c",
+     "expected_revision": "4303d12ef52217aba37aa84c37616873d286489c406bb87aade94054b6378428",
+     "confirmation": {},
+     "task_id": null,
+     "status": "done",
+     "http_status": 200,
+     "result": {
+      "completed": true,
+      "status": {
+       "CompletionPercentage": 100,
+       "JobStatus": "Complete"
+      },
+      "stop_reason": null,
+      "seconds": 0.84,
+      "peak_percent": 0,
+      "staging_dir": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/root/staging/er_4318a6f483ce4935",
+      "files": [
+       "w3b_live.mp4"
+      ],
+      "rendered_revision": "4303d12ef52217aba37aa84c37616873d286489c406bb87aade94054b6378428",
+      "expect": {
+       "width": 1920,
+       "height": 1080,
+       "fps": 25.0,
+       "frames": 160,
+       "codec": "h264",
+       "audio": "required"
+      },
+      "request_id": "er_4318a6f483ce4935",
+      "revision_changed_during_render": false,
+      "verification": {
+       "checks": {
+        "exists": true,
+        "ffprobe_rc0": true,
+        "one_video_stream": true,
+        "codec_h264": true,
+        "dimensions": true,
+        "fps": true,
+        "frame_count": true,
+        "audio": true,
+        "decode_clean": true
+       },
+       "codec": "h264",
+       "width": 1920,
+       "height": 1080,
+       "fps": 25.0,
+       "frames": 160,
+       "expected": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 25.0,
+        "frames": 160,
+        "audio": "required"
+       },
+       "audio_streams": 1,
+       "duration": 6.4
+      },
+      "deliverable_id": "ed_a2b15bc1b3906a63"
+     },
+     "error": null,
+     "result_revision": "4303d12ef52217aba37aa84c37616873d286489c406bb87aade94054b6378428",
+     "bridge_instance": "54266acf28ba8a1c",
+     "actor": "founder",
+     "created_at": "2026-12-07T18:23:19.036+00:00",
+     "finished_at": "2026-12-07T18:23:20.422+00:00",
+     "recovery": "Not a timeline change."
+    },
+    "deliverable": [
+     {
+      "id": "ed_a2b15bc1b3906a63",
+      "binding_id": "eb_d25e7e0dddf90cda",
+      "brand_id": "br_a91717940cfab309",
+      "project_id": "pr_f29a92e81ab988a9",
+      "op_id": "eo_ebd9fce243be6809",
+      "timeline": "main",
+      "revision": "4303d12ef52217aba37aa84c37616873d286489c406bb87aade94054b6378428",
+      "file_name": "w3b_live.mp4",
+      "bytes": 4622322,
+      "sha256": "7bcc15dbd4f4cf766a1b8a867162dd0ac2a5ad6719a802173fda011360faa34a",
+      "verification": {
+       "checks": {
+        "exists": true,
+        "ffprobe_rc0": true,
+        "one_video_stream": true,
+        "codec_h264": true,
+        "dimensions": true,
+        "fps": true,
+        "frame_count": true,
+        "audio": true,
+        "decode_clean": true
+       },
+       "codec": "h264",
+       "width": 1920,
+       "height": 1080,
+       "fps": 25.0,
+       "frames": 160,
+       "expected": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 25.0,
+        "frames": 160,
+        "audio": "required"
+       },
+       "audio_streams": 1,
+       "duration": 6.4
+      },
+      "task_id": null,
+      "created_at": "2026-12-07T18:23:20.421+00:00"
+     }
+    ],
+    "stored": [
+     "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/out/run-20261208-022317/cwdata/editing/br_a91717940cfab309/pr_f29a92e81ab988a9/ed_a2b15bc1b3906a63.mp4"
+    ],
+    "sha256_matches": [
+     true
+    ],
+    "passed": true,
+    "t": "02:23:22"
+   }
+  ],
+  "passed": true
+ },
+ "L7b": {
+  "attempts": [
+   {
+    "reasons": [],
+    "cancel": [
+     200,
+     {
+      "cancel_requested": true,
+      "request_id": "er_1bbe387bdf3a48d4"
+     }
+    ],
+    "op": {
+     "id": "eo_2fa4462dbea5d116",
+     "binding_id": "eb_d25e7e0dddf90cda",
+     "brand_id": "br_a91717940cfab309",
+     "project_id": "pr_f29a92e81ab988a9",
+     "request_id": "er_1bbe387bdf3a48d4",
+     "op": "render",
+     "timeline": "main",
+     "args": {
+      "output_name": "w3b_cancel",
+      "width": 1920,
+      "height": 1080,
+      "max_seconds": 300
+     },
+     "digest": "6ca84058bc5f5d9a477c403031e2ec83dc23c7ffcabf9b0074359de80df43182",
+     "expected_revision": "4303d12ef52217aba37aa84c37616873d286489c406bb87aade94054b6378428",
+     "confirmation": {},
+     "task_id": null,
+     "status": "cancelled",
+     "http_status": 200,
+     "result": {
+      "completed": false,
+      "status": {
+       "CompletionPercentage": 10,
+       "JobStatus": "Cancelled"
+      },
+      "stop_reason": "cancel_file",
+      "seconds": 0.11,
+      "peak_percent": 10,
+      "staging_dir": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/root/staging/er_1bbe387bdf3a48d4",
+      "files": [],
+      "rendered_revision": "4303d12ef52217aba37aa84c37616873d286489c406bb87aade94054b6378428",
+      "expect": {
+       "width": 1920,
+       "height": 1080,
+       "fps": 25.0,
+       "frames": 160,
+       "codec": "h264",
+       "audio": "required"
+      },
+      "request_id": "er_1bbe387bdf3a48d4",
+      "revision_changed_during_render": false
+     },
+     "error": "render did not complete (cancel_file): no deliverable",
+     "result_revision": null,
+     "bridge_instance": "54266acf28ba8a1c",
+     "actor": "founder",
+     "created_at": "2026-12-07T18:23:21.100+00:00",
+     "finished_at": "2026-12-07T18:23:21.217+00:00",
+     "recovery": "Not a timeline change."
+    },
+    "note": "a render that finished or failed before the cancel took effect fails",
+    "passed": true,
+    "t": "02:23:22"
+   }
+  ],
+  "passed": true
+ },
+ "L5a": {
+  "attempts": [
+   {
+    "reasons": [],
+    "refresh": {
+     "snapshot": {
+      "name": "main",
+      "unique_id": "tl-7",
+      "start_frame": 90000,
+      "length": 150,
+      "start_timecode": "01:00:00:00",
+      "settings": {
+       "timelineResolutionWidth": "1920",
+       "timelineResolutionHeight": "1080",
+       "timelineFrameRate": "25",
+       "useCustomSettings": "",
+       "timelineInputResMismatchBehavior": "",
+       "timelineOutputResMatchTimelineRes": ""
+      },
+      "markers": {},
+      "tracks": {
+       "V1": {
+        "name": "video 1",
+        "enabled": true,
+        "locked": false,
+        "items": [
+         {
+          "name": "F6_endcard25_h264.mp4",
+          "track": "V1",
+          "start": 120,
+          "end": 130,
+          "duration": 10,
+          "source_start": 5,
+          "source_end": 15,
+          "left_offset": 5,
+          "right_offset": 185,
+          "enabled": true,
+          "clip_color": "",
+          "mpi_uid": "mpi-6",
+          "asset_id": "ea828bc811bd1a",
+          "file": "br_a91717940cfab309/F6_endcard25_h264.mp4",
+          "properties": {
+           "CropLeft": 0.0,
+           "Pan": 0.0,
+           "ZoomX": 1.0
+          },
+          "markers": {
+           "0": {
+            "color": "Blue",
+            "customData": "",
+            "duration": 1,
+            "name": "gui",
+            "note": ""
+           }
+          },
+          "state": {
+           "fusion_comps": 0,
+           "takes": 0,
+           "flags": [],
+           "versions": 1
+          },
+          "linked": [
+           "A1@120"
+          ]
+         },
+         {
+          "name": "F6_endcard25_h264.mp4",
+          "track": "V1",
+          "start": 130,
+          "end": 150,
+          "duration": 20,
+          "source_start": 15,
+          "source_end": 35,
+          "left_offset": 15,
+          "right_offset": 165,
+          "enabled": true,
+          "clip_color": "",
+          "mpi_uid": "mpi-6",
+          "asset_id": "ea828bc811bd1a",
+          "file": "br_a91717940cfab309/F6_endcard25_h264.mp4",
+          "properties": {
+           "CropLeft": 0.0,
+           "Pan": 0.0,
+           "ZoomX": 1.0
+          },
+          "markers": {},
+          "state": {
+           "fusion_comps": 0,
+           "takes": 0,
+           "flags": [],
+           "versions": 1
+          },
+          "linked": [
+           "A1@130"
+          ]
+         }
+        ],
+        "gaps": [
+         [
+          0,
+          120
+         ]
+        ]
+       },
+       "V2": {
+        "name": "video 2",
+        "enabled": true,
+        "locked": false,
+        "items": [],
+        "gaps": []
+       },
+       "V3": {
+        "name": "video 3",
+        "enabled": true,
+        "locked": false,
+        "items": [],
+        "gaps": []
+       },
+       "A1": {
+        "name": "audio 1",
+        "enabled": true,
+        "locked": false,
+        "items": [
+         {
+          "name": "F6_endcard25_h264.mp4",
+          "track": "A1",
+          "start": 120,
+          "end": 130,
+          "duration": 10,
+          "source_start": 5,
+          "source_end": 15,
+          "left_offset": 5,
+          "right_offset": 185,
+          "enabled": true,
+          "clip_color": "",
+          "mpi_uid": "mpi-6",
+          "asset_id": "ea828bc811bd1a",
+          "file": "br_a91717940cfab309/F6_endcard25_h264.mp4",
+          "properties": {},
+          "markers": {},
+          "state": {
+           "fusion_comps": 0,
+           "takes": 0,
+           "flags": [],
+           "versions": 1
+          },
+          "linked": [
+           "V1@120"
+          ]
+         },
+         {
+          "name": "F6_endcard25_h264.mp4",
+          "track": "A1",
+          "start": 130,
+          "end": 150,
+          "duration": 20,
+          "source_start": 15,
+          "source_end": 35,
+          "left_offset": 15,
+          "right_offset": 165,
+          "enabled": true,
+          "clip_color": "",
+          "mpi_uid": "mpi-6",
+          "asset_id": "ea828bc811bd1a",
+          "file": "br_a91717940cfab309/F6_endcard25_h264.mp4",
+          "properties": {},
+          "markers": {},
+          "state": {
+           "fusion_comps": 0,
+           "takes": 0,
+           "flags": [],
+           "versions": 1
+          },
+          "linked": [
+           "V1@130"
+          ]
+         }
+        ],
+        "gaps": [
+         [
+          0,
+          120
+         ]
+        ]
+       },
+       "A2": {
+        "name": "audio 2",
+        "enabled": true,
+        "locked": false,
+        "items": [],
+        "gaps": []
+       }
+      },
+      "revision": "f437279f074db28f85c51e3e1b96358d665814d96d1c2edfcebd64b150968c81",
+      "item_unique_ids": {
+       "V1": [
+        "item-18",
+        "item-20"
+       ],
+       "A1": [
+        "item-19",
+        "item-21"
+       ]
+      }
+     },
+     "revision": "f437279f074db28f85c51e3e1b96358d665814d96d1c2edfcebd64b150968c81",
+     "previous_revision": "4303d12ef52217aba37aa84c37616873d286489c406bb87aade94054b6378428",
+     "changed": true,
+     "external": true,
+     "diff": {
+      "added": {},
+      "removed": {},
+      "changed": {
+       "item-18": {
+        "name": "F6_endcard25_h264.mp4",
+        "track": "V1",
+        "fields": {
+         "markers": [
+          {},
+          {
+           "0": {
+            "color": "Blue",
+            "customData": "",
+            "duration": 1,
+            "name": "gui",
+            "note": ""
+           }
+          }
+         ]
+        }
+       },
+       "item-20": {
+        "name": "F6_endcard25_h264.mp4",
+        "track": "V1",
+        "fields": {
+         "duration": [
+          30,
+          20
+         ],
+         "end": [
+          160,
+          150
+         ],
+         "right_offset": [
+          155,
+          165
+         ],
+         "source_end": [
+          45,
+          35
+         ]
+        }
+       },
+       "item-21": {
+        "name": "F6_endcard25_h264.mp4",
+        "track": "A1",
+        "fields": {
+         "duration": [
+          30,
+          20
+         ],
+         "end": [
+          160,
+          150
+         ],
+         "right_offset": [
+          155,
+          165
+         ],
+         "source_end": [
+          45,
+          35
+         ]
+        }
+       }
+      },
+      "tracks": {},
+      "settings": {},
+      "markers_changed": false,
+      "length": [
+       160,
+       150
+      ],
+      "any": true,
+      "revision_changed": true
+     }
+    },
+    "passed": true,
+    "t": "02:23:23"
+   }
+  ],
+  "passed": true
+ },
+ "L5b": {
+  "attempts": [
+   {
+    "status": 409,
+    "answer": {
+     "error": "stale: the timeline changed since the revision on screen; review the changes and retry",
+     "stale": true,
+     "expected": "4303d12ef52217aba37aa84c37616873d286489c406bb87aade94054b6378428",
+     "current": "f437279f074db28f85c51e3e1b96358d665814d96d1c2edfcebd64b150968c81",
+     "diff": {
+      "added": {},
+      "removed": {},
+      "changed": {
+       "item-18": {
+        "name": "F6_endcard25_h264.mp4",
+        "track": "V1",
+        "fields": {
+         "markers": [
+          {},
+          {
+           "0": {
+            "color": "Blue",
+            "customData": "",
+            "duration": 1,
+            "name": "gui",
+            "note": ""
+           }
+          }
+         ]
+        }
+       },
+       "item-20": {
+        "name": "F6_endcard25_h264.mp4",
+        "track": "V1",
+        "fields": {
+         "duration": [
+          30,
+          20
+         ],
+         "end": [
+          160,
+          150
+         ],
+         "right_offset": [
+          155,
+          165
+         ],
+         "source_end": [
+          45,
+          35
+         ]
+        }
+       },
+       "item-21": {
+        "name": "F6_endcard25_h264.mp4",
+        "track": "A1",
+        "fields": {
+         "duration": [
+          30,
+          20
+         ],
+         "end": [
+          160,
+          150
+         ],
+         "right_offset": [
+          155,
+          165
+         ],
+         "source_end": [
+          45,
+          35
+         ]
+        }
+       }
+      },
+      "tracks": {},
+      "settings": {},
+      "markers_changed": false,
+      "length": [
+       160,
+       150
+      ],
+      "any": true,
+      "revision_changed": true
+     }
+    },
+    "passed": true,
+    "t": "02:23:23"
+   }
+  ],
+  "passed": true
+ },
+ "L5c": {
+  "attempts": [
+   {
+    "reasons": [],
+    "op": {
+     "id": "eo_0ecfb818a7fc9eea",
+     "binding_id": "eb_d25e7e0dddf90cda",
+     "brand_id": "br_a91717940cfab309",
+     "project_id": "pr_f29a92e81ab988a9",
+     "request_id": "er_9c5fdbfdb2ab4de4",
+     "op": "add_track",
+     "timeline": "main",
+     "args": {
+      "kind": "audio"
+     },
+     "digest": "6fb0f35c852c4cbb6dbbc7944a5154e7ebd822e395b93ce2cac6724b46302f7b",
+     "expected_revision": "f437279f074db28f85c51e3e1b96358d665814d96d1c2edfcebd64b150968c81",
+     "confirmation": {},
+     "task_id": null,
+     "status": "done",
+     "http_status": 200,
+     "result": {
+      "track": "A3",
+      "snapshot_revision": "aa7c175f9e7e79b0b65aeb541fcd70f24daf524374c25366875b7211b8f0ebf4"
+     },
+     "error": null,
+     "result_revision": "aa7c175f9e7e79b0b65aeb541fcd70f24daf524374c25366875b7211b8f0ebf4",
+     "bridge_instance": "54266acf28ba8a1c",
+     "actor": "founder",
+     "created_at": "2026-12-07T18:23:23.233+00:00",
+     "finished_at": "2026-12-07T18:23:23.239+00:00",
+     "recovery": "The Resolve scripting API has no undo. This operation's pre-operation revision and snapshot are kept; Resolve's own Edit > Undo may or may not include scripted changes (not verified)."
+    },
+    "passed": true,
+    "t": "02:23:23"
+   }
+  ],
+  "passed": true
+ },
+ "L5d": {
+  "attempts": [
+   {
+    "answer": {
+     "error": "refused: this item cannot be replaced safely",
+     "replacement": {
+      "revision": "aa7c175f9e7e79b0b65aeb541fcd70f24daf524374c25366875b7211b8f0ebf4",
+      "op": "move_item",
+      "unique_id": "item-18",
+      "params": {
+       "new_start": 400
+      },
+      "group": [
+       {
+        "unique_id": "item-18",
+        "track": "V1",
+        "name": "F6_endcard25_h264.mp4"
+       },
+       {
+        "unique_id": "item-19",
+        "track": "A1",
+        "name": "F6_endcard25_h264.mp4"
+       }
+      ],
+      "pieces": [
+       {
+        "start": 400,
+        "src_in": 5,
+        "src_out": 15
+       }
+      ],
+      "eligible": false,
+      "reasons": [
+       "V1: has 1 item marker(s)"
+      ],
+      "identity_change": "Every item in the link group is deleted and new items are placed: Resolve unique ids change.",
+      "copied_and_read_back": [
+       "transform, crop and composite properties (read back)",
+       "clip colour",
+       "enabled state",
+       "link group (relinked)"
+      ],
+      "not_preserved_unverifiable": [
+       "grades and node graphs",
+       "effects and OFX",
+       "retime/speed",
+       "audio levels, fades and keyframes",
+       "transitions",
+       "Fusion comp internals",
+       "any item state this API does not expose"
+      ],
+      "digest": "c573378b97655c3702310c9321208bbe65cccade881920ff5175416d46204677"
+     }
+    },
+    "passed": true,
+    "t": "02:23:23"
+   }
+  ],
+  "passed": true
+ },
+ "L6": {
+  "attempts": [
+   {
+    "answer": {
+     "id": "eo_0ecfb818a7fc9eea",
+     "binding_id": "eb_d25e7e0dddf90cda",
+     "brand_id": "br_a91717940cfab309",
+     "project_id": "pr_f29a92e81ab988a9",
+     "request_id": "er_9c5fdbfdb2ab4de4",
+     "op": "add_track",
+     "timeline": "main",
+     "args": {
+      "kind": "audio"
+     },
+     "digest": "6fb0f35c852c4cbb6dbbc7944a5154e7ebd822e395b93ce2cac6724b46302f7b",
+     "expected_revision": "f437279f074db28f85c51e3e1b96358d665814d96d1c2edfcebd64b150968c81",
+     "confirmation": {},
+     "task_id": null,
+     "status": "done",
+     "http_status": 200,
+     "result": {
+      "track": "A3",
+      "snapshot_revision": "aa7c175f9e7e79b0b65aeb541fcd70f24daf524374c25366875b7211b8f0ebf4"
+     },
+     "error": null,
+     "result_revision": "aa7c175f9e7e79b0b65aeb541fcd70f24daf524374c25366875b7211b8f0ebf4",
+     "bridge_instance": "54266acf28ba8a1c",
+     "actor": "founder",
+     "created_at": "2026-12-07T18:23:23.233+00:00",
+     "finished_at": "2026-12-07T18:23:23.239+00:00",
+     "recovery": "The Resolve scripting API has no undo. This operation's pre-operation revision and snapshot are kept; Resolve's own Edit > Undo may or may not include scripted changes (not verified).",
+     "replayed": true
+    },
+    "live_revisions": [
+     "aa7c175f9e7e79b0b65aeb541fcd70f24daf524374c25366875b7211b8f0ebf4",
+     "aa7c175f9e7e79b0b65aeb541fcd70f24daf524374c25366875b7211b8f0ebf4"
+    ],
+    "passed": true,
+    "t": "02:23:23"
+   }
+  ],
+  "passed": true
+ },
+ "L8a": {
+  "attempts": [
+   {
+    "reasons": [
+     "bridge process still alive"
+    ],
+    "before": {
+     "root": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/root",
+     "processes": [],
+     "pid": 62866,
+     "instance": "54266acf28ba8a1c",
+     "version": "2.3.0",
+     "state": "connected",
+     "probe": {
+      "product": "FAKE Resolve",
+      "version": "0.0-fake",
+      "root": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/root",
+      "bridge": "2.3.0",
+      "current_project": "CW-W3B-live",
+      "project_uid_supported": true,
+      "uptime_s": 6.1,
+      "instance": "54266acf28ba8a1c",
+      "pid": 62866,
+      "parent_pid": 62864,
+      "pending_reconciliation": []
+     },
+     "detail": "FAKE Resolve 0.0-fake, bridge 2.3.0"
+    },
+    "answer": {
+     "stopped": true,
+     "answer": {
+      "ok": true,
+      "op": "stop",
+      "result": {
+       "stopping": true,
+       "requests_served": 48
+      }
+     }
+    },
+    "after": {
+     "root": "/private/tmp/claude-501/s/030369529108/scratchpad/dry4/root",
+     "processes": [],
+     "state": "not_running",
+     "detail": "No bridge.json. In Resolve: Workspace > Scripts > cw_bridge_w3b (one click per Resolve session)."
+    },
+    "pid_alive": true,
+    "passed": false,
+    "t": "02:23:25"
+   }
+  ],
+  "passed": false
+ }
+}

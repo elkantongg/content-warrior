@@ -388,13 +388,14 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 9)  # W1f/W2-A/W3-B contract change: v5 migrates through v6-v8 to v9
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 10)  # W1f/W2-A/W3-B contract change: v5 migrates through v6-v9 to v10 (v10: W3-B closeout uid maps)
             con.close()
             after, _ = table_hashes(db, cols)
             new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, W2-A: v8 tables, empty after migration
             self.assertEqual(set(new), {"conversations", "messages", "rejected_ops",
                                         "delegations", "delegation_revisions", "office_tasks", "office_task_events",
-                                        "edit_bindings", "edit_snapshots", "edit_revision_log", "edit_ops", "edit_deliverables", "edit_events"})  # W3-B: v9 tables
+                                        "edit_bindings", "edit_snapshots", "edit_revision_log", "edit_ops", "edit_deliverables", "edit_events",
+                                        "edit_uid_maps"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             after = {t: x for t, x in after.items() if t not in new}
             self.assertEqual(after, before)

@@ -19,6 +19,8 @@ Criteria: `docs/W3B_ACCEPTANCE.md` (F1–F18, L1–L10, fixed before build). Res
   - `gui_*` helpers that stand in for human edits in Resolve's GUI.
 
   It proves CW and bridge logic only, never Resolve behaviour.
+- `live_checks.py`: the pass conditions as pure judges (tested by `tests/test_w3b_live_checks.py` against wrong outcomes).
+- `dry_run.py`: runs prepare → phase2 in-process against the FAKE bridge, with simulated GUI edits (not evidence).
 - `run_live.py`: the live driver. It runs only with founder approval. Every step goes through CW's own HTTP API, using a CW server it starts with `--bridge-root ~/Movies/CW-W3B` and a data dir in the run folder. Synthetic exp 004 fixtures F1, F3 and F6 only; fictional workspaces.
 
 ## Live run (founder-approved steps, in order)
@@ -26,8 +28,10 @@ Criteria: `docs/W3B_ACCEPTANCE.md` (F1–F18, L1–L10, fixed before build). Res
 python3 experiments/009-editing-studio/run_live.py prepare   # no Resolve: run dir, workspaces, media copies, hashes
 python3 experiments/009-editing-studio/run_live.py install   # APPROVAL: new file cw_bridge_w3b.py in both Scripts folders
 # Resolve: Workspace > Scripts > cw_bridge_w3b
-python3 experiments/009-editing-studio/run_live.py phase1    # L1a L2 L3 L4 L9 L7, screenshot
-# founder GUI edit in Resolve (trim end of first V1 clip; clip marker on the clip at 120)
+python3 experiments/009-editing-studio/run_live.py phase1    # L1a L2 L3 L4 L9a L9b_export L9b_identity L7, screenshots
+# founder: compare the still with Resolve's viewer at frame 125, then:
+python3 experiments/009-editing-studio/run_live.py still-verdict yes|no '<timecode>'   # L9b_founder
+# founder GUI edit in Resolve: trim the END of the V1 clip at 130 by ~10 frames; clip marker on the V1 clip at 120
 python3 experiments/009-editing-studio/run_live.py phase2    # L5 L6 L8a (CW stops the bridge)
 # start the bridge again
 python3 experiments/009-editing-studio/run_live.py phase3    # quit Resolve while it waits: L8b watchdog
@@ -37,10 +41,13 @@ python3 experiments/009-editing-studio/run_live.py phase4    # L8c L10 L1b
 Output goes to `experiments/009-editing-studio/out/run-*/`: `results.json` keeps every attempt, plus `calls.jsonl`, `state.json` and `still_frame12.png`. Screenshots, renders and the CW data dir are gitignored. After a pass of L9b, `cw/editing.py` `STILL_EXPORT_LIVE_VERIFIED` may be set to `True`, by a separate disclosed change.
 
 ## Dry run (FAKE Resolve, scratch folders; not evidence)
-The driver was exercised end to end against `fake_live.py` with `CW_BRIDGE_ROOT`, `CW_W3B_OUT` and `CW_W3B_SCRIPTS` pointing at scratch folders. Two driver bugs were found and fixed: the status key, and the playhead read after the still moved it. L8c was hardened so that an unreadable revision cannot pass. Expected fake-only failures:
+`python3 experiments/009-editing-studio/dry_run.py <scratch dir>` (session 29 closeout). Expected fake-only failures:
 - L3: the fake reports 200 frames per clip;
-- L5: there is no GUI edit;
-- L7a: the fake render is not the timeline;
-- L8b: a SIGTERM kill leaves `bridge.json`, which the driver correctly reports as a FAIL.
+- L8a: the in-process fake's pid is the dry-run process;
+- L9b: a 4×2 placeholder still.
+
+Everything else passes (`evidence/w3b_closeout/dry_run_FAKE_results.json`). Session 28 fixed two driver bugs, the status
+key and the playhead read. Session 29 fixed L7a (stored name `<id>.mp4`) and found a CW unique-id defect (fixed; see
+`docs/W3B_ACCEPTANCE.md` closeout).
 
 The live L criteria have **not run**.

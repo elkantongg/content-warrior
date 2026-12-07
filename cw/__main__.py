@@ -80,6 +80,8 @@ def main(argv=None):
     n_edit = app.editing.recover_interrupted()
     if n_edit:
         print(f"{n_edit} editing request(s) were in progress when Content Warrior stopped: marked for reconciliation.", flush=True)
+    if app.editing.cleaned:
+        print(f"{len(app.editing.cleaned)} unpublished render file(s) removed from deliverable folders: {app.editing.cleaned}", flush=True)
 
     url = f"http://127.0.0.1:{app.port}/launch?code={app.new_launch_code()}"
     (data_dir / "server.json").write_text(json.dumps({"port": app.port, "pid": os.getpid()}))

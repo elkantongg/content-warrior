@@ -428,7 +428,7 @@ label.inline .label { margin: 0; }
 .pl-table input[type=text], .pl-table input[type=number] { width: 100%; min-width: 70px; }
 .chk-row { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 2px 0 6px; }
 .pl-frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; }
-.pl-frame { margin: 0; } .pl-frame img { width: 100%; display: block; border: 1px solid var(--rule); }
+.pl-frame { margin: 0; } .pl-frame img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); }
 .pl-refs { padding-left: 18px; }
 .plan-sum { margin-bottom: 10px; }
 @media (max-width: 1180px) { .sc-grid { grid-template-columns: minmax(0, 1fr); } }

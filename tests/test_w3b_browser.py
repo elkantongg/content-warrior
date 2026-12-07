@@ -70,6 +70,7 @@ class W3bClickThrough(unittest.TestCase):
         S.media(A, ("a.mp4", "b.mp4", "s.mp4"))
         base = self.base = S.base(A, p)
         br.navigate(f"{S.server.origin}/#/editing?brand={A}&project={p}")
+        br.wait_route(f"#/editing?brand={A}&project={p}")
         br.wait("document.querySelector('[data-testid=register-panel]')")
         self.assertEqual(self.js("document.querySelector('[data-testid=bridge-bar]').dataset.state"), "connected")
         self.assertIn("FAKE Resolve", self.js("document.querySelector('[data-testid=bridge-detail]').textContent"))

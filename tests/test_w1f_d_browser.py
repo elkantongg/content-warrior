@@ -66,6 +66,7 @@ class W1fDClickThrough(unittest.TestCase):
 
     def open_project_conv(self):
         self.js(f"location.hash = '#/partner?brand={self.A}&project={self.pA}'")
+        self.br.wait_route(f"#/partner?brand={self.A}&project={self.pA}")  # W3-B closeout
         # wait for the list view (no open thread), so the click never lands on the previous page's button
         self.br.wait("document.querySelector('#conv-new-project') && !document.querySelector('[data-testid=conv-messages]')")
         self.br.click("#conv-new-project")

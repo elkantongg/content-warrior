@@ -57,6 +57,7 @@ class BridgeClickThrough(unittest.TestCase, PlanSeed):
 
     def go(self, hash_):
         self.js(f"location.hash = {json.dumps(hash_)}")
+        self.br.wait_route(hash_)  # W3-B closeout: the current route has drawn the page
 
     def capture(self, name, sel=None):
         if not CAPTURE:

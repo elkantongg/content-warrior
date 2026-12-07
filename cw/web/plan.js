@@ -119,7 +119,7 @@ class PlanEditor {
       const v = await api("GET", assetBase(this.b, this.p, r.asset_id));
       if (!v.analysis) continue;
       const ev = v.analysis.evidence;
-      out.push({ asset_id: r.asset_id, file: r.original_filename, job: v.analysis.job_id,
+      out.push({ asset_id: r.asset_id, file: r.original_filename, job: v.analysis.job_id, display: { width: (v.asset.media || {}).display_width, height: (v.asset.media || {}).display_height },
         frames: ev.filter(e => e.type === "frame_image" && !e.value.error), shots: ev.filter(e => e.type === "shot"), pacing: ev.find(e => e.type === "pacing") });
     }
     this.refs = out;
@@ -536,7 +536,9 @@ class PlanEditor {
         return h("section", { class: "block", "data-ref-asset": R.asset_id }, h("h3", { text: R.file }),
           R.pacing && R.pacing.value.median_s !== undefined ? h("p", {}, prov("measurement"), ` Pacing: median shot ${R.pacing.value.median_s.toFixed(3)} s over ${R.pacing.value.shots} shots `, evLink(this.b, this.p, L(R.pacing.ref)), " ", toggle(L(R.pacing.ref), "Link to treatment")) : null,
           h("div", { class: "pl-frames" }, R.frames.map(f => h("figure", { class: "pl-frame" },
-            h("img", { src: `${assetBase(this.b, this.p, R.asset_id)}/jobs/${R.job}/frames/${f.value.jpg}`, alt: `Frame ${f.ref}` }),
+            // W3-B closeout: the frame's known size reserves its space, so controls below do not move while images load
+            h("img", { src: `${assetBase(this.b, this.p, R.asset_id)}/jobs/${R.job}/frames/${f.value.jpg}`, alt: `Frame ${f.ref}`,
+              width: R.display.width || null, height: R.display.height || null }),
             h("figcaption", { class: "small" }, evLink(this.b, this.p, L(f.ref)), ` · ${f.t_start.toFixed(2)} s `, toggle(L(f.ref), "Link"))))),
           h("table", { class: "pl-table small" }, h("thead", {}, h("tr", {}, ["Shot", "Time", "Duration", "Evidence", ""].map(x => h("th", { text: x })))),
             h("tbody", {}, R.shots.map((s, k) => h("tr", {}, h("td", { text: String(k + 1) }), h("td", { text: `${s.t_start.toFixed(2)}–${s.t_end.toFixed(2)} s` }),

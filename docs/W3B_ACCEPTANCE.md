@@ -92,7 +92,7 @@ criteria have **not run**: they need founder approval. F18 did not pass in one r
 | F1 | Pass | W3-A tests against v2.3: 120/120 + v2.1 30/30 (`evidence/w3b/f1_w3a_tests_on_v23.json`). The only test change is the `CW_BRIDGE_FILE` path parameter. The v2.3 additions and the watchdog were tested with real subprocesses (`tests/test_w3b.py` f01a–c). |
 | F2–F16 | Pass | `tests/test_w3b.py` (19 tests, one per criterion plus the F1 and F14 splits). F4 covers all five states; the unresponsive test process survives every CW call. F14 checks statically that CW's only `os.kill` is the existence probe. |
 | F17 | Pass | `tests/test_w3b_browser.py`: one click-through, 10/10 consecutive passes after the fixes below. Screenshots `evidence/w3b/screenshots/01–09`. The page records are compared with the API (`evidence/w3b/browser_records.json`). |
-| F18 | **Fail (not passed in one run)** | Four full runs of 239 tests. Run 1: 238/239 (W1f-D browser). Runs 2 and 3: 234/239 (W1b browser ×4, W1e browser ×1). Run 4: 237/239 (W1e browser; W1d browser line 285, saved treatment references empty). Kept as `test_run_{1..4}_FAILED.txt`. Every non-browser test passed in every run, and every failure was a CDP click on a partner-page control below the fold that did not navigate. The **unmodified baseline `5d3f163`** fails W1b the same way (`evidence/w3b/w1b_flake_baseline_vs_w3b.txt`; 2 of 4 isolated baseline runs failed). It was **not** proven pre-existing for W1e (baseline 0/3 failures, W3-B tree 1/3) or for the W1d line-285 failure (baseline: 4/4 isolated passes and a pass in its full run; W3-B tree: 3/3 isolated passes after the CSS fix, then 1 failure in run 4). **The W1d and W1e failures are open items for review: a W3-B regression is not ruled out.** |
+| F18 | **Fail in session 28; passes in the session 29 closeout (261/261, see below)** | Four full runs of 239 tests. Run 1: 238/239 (W1f-D browser). Runs 2 and 3: 234/239 (W1b browser ×4, W1e browser ×1). Run 4: 237/239 (W1e browser; W1d browser line 285, saved treatment references empty). Kept as `test_run_{1..4}_FAILED.txt`. Every non-browser test passed in every run, and every failure was a CDP click on a partner-page control below the fold that did not navigate. The **unmodified baseline `5d3f163`** fails W1b the same way (`evidence/w3b/w1b_flake_baseline_vs_w3b.txt`; 2 of 4 isolated baseline runs failed). It was **not** proven pre-existing for W1e (baseline 0/3 failures, W3-B tree 1/3) or for the W1d line-285 failure (baseline: 4/4 isolated passes and a pass in its full run; W3-B tree: 3/3 isolated passes after the CSS fix, then 1 failure in run 4). **The W1d and W1e failures are open items for review: a W3-B regression is not ruled out.** |
 
 ### Found and fixed during the build (before acceptance was claimed)
 - **The studio CSS changed existing pages.** The generic `.row` and `.form-grid` rules altered the brand editor and the office forms, and made the W1d browser test fail. The studio classes are now `st-*` / `et-*`. W1d then passed 3/3.
@@ -123,3 +123,96 @@ criteria have **not run**: they need founder approval. F18 did not pass in one r
 - Preview is Resolve's own viewer (playhead driven from CW) plus a labelled source-media frame. The Resolve still is unverified.
 - Recovery: revert placement is the only verified reversal. Other ops show the pre-op revision and diff, and state that there is no API undo.
 - The fixture's fake infers clip rate and audio from file names. Fixture results say nothing about Resolve.
+
+## Corrective closeout (session 29; independent review of `ef874e0`; criteria F1–F18, L1–L10 unchanged)
+Scope: regression root causes, live-driver hardening, recovery and concurrency review. No live Resolve mutation, no bridge
+install, no deletion of Resolve projects or evidence, $0. Failed runs from session 28 stay in `evidence/w3b/`.
+
+### 1. Browser regression: root causes (compared with baseline `30c787c`; reproduced before correction)
+Tool: `evidence/w3b_closeout/click_tracer.py`. It runs one browser test under CDP, with options for request delay
+(Fetch interception), CPU throttling, network latency and a logged `render()`. It records each click's target point,
+the element hit and the page's render sequence.
+- **Harness defect: stale-route DOM (W1b; W1d line 130).** `go()` set `location.hash` and waited for a selector that the
+  *previous* route's page also satisfied. The click then landed just before the new route's `render()`, which replaces
+  `<main>` and scrolls to the top, so the click hit nothing and the hash never changed. Delaying the route's API responses
+  reproduced it deterministically on the W3-B tree, and the same code is in the baseline (consistent with the session-28
+  baseline failures of W1b). Fix: `render()` stamps `main[data-nav]` with the navigation counter (`cw/web/app.js`; one
+  attribute, no behaviour change), and `tests/cdp.py` `wait_route(hash)` waits until the hash, `state.shownHash` and that
+  stamp all belong to the current route. The tests' `go()` / `open_project_conv` call it (W1b, W1c, W1d, W1e, W1f-C,
+  W1f-D, W3-B). No assertion was removed or weakened, and no sleep was added.
+- **App defect: layout shift in the saved treatment references (W1d line 285, "references empty").** The reference frame
+  `<img>` had no reserved size. When it loaded between the harness's hit-test and its click, the *link* toggle below it
+  moved from y≈602 to y≈692. The click hit the panel `DIV`, the reference was never linked, and the saved treatment had
+  no references. A forced image delay reproduced it deterministically. Fix: `cw/web/plan.js` gives the frame its
+  intrinsic `width`/`height` from the asset's `display_width/height`, and `.pl-frame img` uses `height: auto`. After the
+  fix the toggle stays at 602 and the click hits the `INPUT`. A user clicking while frames load hit the same shift.
+- **W1e and W1f-D: not deterministically reproduced.** Uniform API delay and holds after navigation passed on both trees.
+  Both tests navigate through the same `go()` / `open_project_conv` path, now covered by `wait_route`. Whether that was
+  their cause is **inferred, not demonstrated**.
+- CSS leakage: none remains (the session-28 `.row` / `.form-grid` leak was already fixed). State persistence between tests
+  was not implicated.
+- Targeted stability after the fixes: W1b, W1d, W1e and W1f-D each 5 consecutive isolated runs, **20/20**
+  (`evidence/w3b_closeout/stability_isolated.txt`).
+
+### 2. Live driver hardening (`experiments/009-editing-studio/run_live.py`, `live_checks.py`)
+Each pass condition is now a pure judge in `live_checks.py`. `tests/test_w3b_live_checks.py` (17 tests) shows that the
+wrong outcomes named in the review cannot pass.
+- **L3:** the displayed studio (DOM `.et-lane` / `.et-item`: tracks, items, positions) must equal the bridge's own
+  read-only snapshot. CW's stored revision must equal Resolve's. Registry frames must equal ffprobe.
+- **L4:** each check must succeed explicitly. Revert restores the pre-placement revision. Ripple: the observed shift
+  equals the confirmed prediction, item for item. Replacement: new ids map the disclosed old ids, linked A/V partners
+  are preserved, and spans equal the expected spans.
+- **L5:** both founder GUI edits must be detected with identity and fields. The trim must be on the recorded `trim_uid`
+  (end changed, start unchanged). The clip marker must be on the recorded `marker_uid`. An arbitrary diff fails. The
+  founder instructions were corrected, because the "first V1 clip" and the "clip at 120" were the same item after the
+  split: trim the clip at 130, mark the clip at 120.
+- **L7:** cancellation requires an accepted cancel request, `status == cancelled`, `stop_reason == "cancel_file"` (the
+  bridge saw the cancel), no deliverable record and no new file. A render that failed for another reason fails L7b. L7a
+  now checks the stored file `<deliverable id>.mp4` against its sha256 (the driver had looked for the output name).
+- **L9 split:**
+  - L9a: the playhead.
+  - L9b_export: a PNG at the timeline's 1920×1080.
+  - L9b_identity: frame identity. The still's error against the expected source frame must be lowest, and each
+    neighbour (±3) more than 1.5× larger.
+  - L9b_founder: a recorded founder comparison with the viewer (`run_live.py still-verdict yes|no '<tc>'`; `by: founder`).
+  - `STILL_EXPORT_LIVE_VERIFIED` stays `False`.
+- **Adjacent conditions:**
+  - L2b: B's registry must actually be read, and B must stay unbound.
+  - L5c: non-vacuous; both founder-edited items must survive unchanged.
+  - L6: Resolve's own revision must be unchanged by the replay, not only CW's copy.
+  - L8a/L8b: a known integer pid is required.
+  - L8c: requires the `bridge_instance` event naming the pre-quit instance.
+  - L10: requires the specific screenshot files.
+- **Dry run (FAKE only, not evidence about Resolve):** `experiments/009-editing-studio/dry_run.py` loads the driver by path.
+  It simulates the founder's GUI trim and marker, and runs phases 1–2 against the fake bridge
+  (`evidence/w3b_closeout/dry_run_FAKE_results.json`).
+  - Pass: L1a, L2a, L2b, L4, L5a–d, L6, L7a, L7b, L9a.
+  - Expected fake-only failures: L3 (the fake reports 200 frames per clip), L8a (the in-process fake's pid is the dry-run
+    process) and L9b (a 4×2 placeholder still).
+  - It found the L7a driver bug and the uid defect below.
+
+### 3. Recovery and concurrency review (each defect reproduced by a failing test first)
+| Defect | Reproduction (failed before the fix) | Fix |
+|---|---|---|
+| **Revisited revision kept stale unique ids.** The revision excludes ids, so place → revert → the same place returns an earlier revision, while Resolve issues a new id. CW drew, preflighted and predicted with the old id, and the ripple check reported a mismatch. | `test_f16_revisited_revision_keeps_current_unique_ids`: CW `item-12` vs Resolve `item-13` | Schema **v10**: append-only, immutable `edit_uid_maps`. `observe` records the ids when a stored revision is seen with different ids; `snap_of` uses the latest. Snapshots stay immutable. |
+| **Reconciliation gate bypassed by a concurrent request.** The gate was checked before the bridge lock was taken. A request waiting while another ended `needs_reconciliation` was still sent; only the bridge's own gate refused it. | `test_f10_gate_holds_for_a_request_waiting_on_the_bridge`: 200 (sent, bridge-refused) instead of 409 | `_gate_locked` re-checks the gate and a duplicate `request_id` while holding the lock (ops and renders). Closeout run 1 then showed a remaining window: `_run` released the lock before `_outcome` recorded the uncertain status. `_mark_uncertain` now records it under the lock (an outcome is still recorded once; the DB trigger enforces that). The test then passed 3/3 isolated. |
+| **Verification crash left a `.part` copy** in the workspace deliverable folder. | `test_verification_crash_leaves_no_file` | `_deliver` removes `.part` and any not-yet-registered final file unless the DB commit succeeded. |
+| **Stop mid-publication left unregistered files.** A `.part` from a stop mid-copy, or an `ed_*.mp4` from a stop before the commit. | `test_startup_removes_incomplete_and_unregistered_outputs` | At startup, `clean_unpublished` removes them. Both are copies of the bridge staging output, which is kept. The count is printed. |
+- **Checked, no defect:**
+  - Duplicate concurrent `request_id` never executed twice (the UNIQUE insert); it now answers 409 instead of an error.
+  - Stale expected revision: the bridge enforces it.
+  - Render publication: a failed or cancelled render, or a revision change during it, never publishes (existing F12 tests).
+  - Pending ops at shutdown are marked `needs_reconciliation` and block. A new test, `W3bShutdown`, stops CW during a
+    pending render with a `.part` present. After restart: op reconciled-required, `interrupted` event, gate 409, empty
+    folder, no deliverable.
+- Earlier tests changed (contract): `test_w1_5`, `test_w1e`, `test_w2a` expect schema 10.
+
+### Closeout results
+- W3-A fixture tests on v2.2.1: 120/120 (`evidence/w3b_closeout/w3a_fixture_tests.json`); also 120/120 on v2.3.
+- `tests/test_w3b.py`: 24 (19 from session 28 plus 5 closeout tests). `tests/test_w3b_live_checks.py`: 17.
+- **F18:** closeout run 1 **failed**, 250/261 (`evidence/w3b_closeout/test_run_1_FAILED.txt`, kept). Every browser test passed. Two causes:
+  - The migration tests' new-table lists lacked v10's `edit_uid_maps` (contract change, now listed).
+  - The concurrent-gate race described above. The gate test failed, and the fake bridge's own reconciliation lock then cascaded into 8 later W3-B studio tests.
+
+  Run 2: **261/261 in one run** (`evidence/w3b_closeout/test_run.txt`). **F18 passes.**
+- Live L1–L10: **not run**. Founder approval for the live run remains a separate decision.

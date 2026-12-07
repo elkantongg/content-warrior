@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -874,6 +874,28 @@ CREATE TRIGGER edit_events_no_delete BEFORE DELETE ON edit_events
   BEGIN SELECT RAISE(ABORT, 'editing events cannot be deleted'); END;
 """
 
+# v10 (W3-B closeout): a timeline revision excludes Resolve unique ids (so a revert can restore it), but Resolve issues new
+# ids when the same layout returns (place -> revert -> place). Snapshots stay immutable; each later observation of a stored
+# revision whose ids differ appends the ids Resolve holds now, and reads use the latest map.
+MIGRATION_V10 = """
+CREATE TABLE edit_uid_maps (
+  id INTEGER PRIMARY KEY,
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  timeline TEXT NOT NULL,
+  revision TEXT NOT NULL CHECK (length(revision) = 64),
+  item_unique_ids TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE INDEX edit_uid_maps_rev ON edit_uid_maps(binding_id, timeline, revision);
+CREATE TRIGGER edit_uid_maps_immutable BEFORE UPDATE ON edit_uid_maps
+  BEGIN SELECT RAISE(ABORT, 'unique id observations are immutable'); END;
+CREATE TRIGGER edit_uid_maps_no_delete BEFORE DELETE ON edit_uid_maps
+  BEGIN SELECT RAISE(ABORT, 'unique id observations cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -901,11 +923,12 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + MIGRATION_V9
+            V9 = MIGRATION_V9 + MIGRATION_V10
+            V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
-                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + MIGRATION_V9,
-                     5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + MIGRATION_V9,
-                     6: MIGRATION_V7 + MIGRATION_V8 + MIGRATION_V9, 7: MIGRATION_V8 + MIGRATION_V9, 8: MIGRATION_V9}
+                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
+                     5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
+                     6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

@@ -93,6 +93,7 @@ class ClickThrough(unittest.TestCase, Base):
 
     def go(self, hash_):
         self.br.navigate(f"{self.server.origin}/{hash_}")
+        self.br.wait_route(hash_)  # W3-B closeout: the current route has drawn the page
 
     def video_time(self):
         self.br.wait("!document.querySelector('#ref-video').seeking", 10)

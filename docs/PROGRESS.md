@@ -1,8 +1,27 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 28: W3-B Editing Studio; fixture criteria built and tested; live L1–L10 not run; stop for review)._
+_Last updated 2026-12-08 (session 29: W3-B corrective closeout; live L1–L10 not run; stop for founder decision)._
 
 ## Current milestone: W3-B Integrated Editing Studio (Partial: live verification pending founder approval)
+**Session 29 corrective closeout** (independent review of `ef874e0`; criteria unchanged; details: `docs/W3B_ACCEPTANCE.md`
+closeout; evidence `evidence/w3b_closeout/`).
+- **Browser flakes root-caused, then fixed.**
+  - Harness: the stale-route DOM race (W1b, W1d:130), fixed with `wait_route` and the `main[data-nav]` stamp.
+  - App: an image layout shift in the treatment references (W1d:285), fixed in `plan.js` with the frame size.
+  - W1e and W1f-D were not deterministically reproduced; covered by the same fix (inferred).
+  - Isolated runs: 20/20.
+- **Live driver hardened.** L3, L4, L5, L7 and L9 now use explicit judges (17 wrong-outcome tests). L9 is split into
+  export, frame identity and a founder verdict. L2b, L6, L8 and L10 were tightened. Dry run against the FAKE only.
+- **Recovery/concurrency: 4 defects reproduced, then fixed.**
+  - Stale unique ids on a revisited revision (schema **v10** `edit_uid_maps`).
+  - The reconciliation gate was bypassed by a request waiting for the lock.
+  - A `.part` file was left after a verification crash.
+  - Unregistered outputs were left after a stop mid-publication (startup cleanup).
+- **F18 passes:** 261/261 in one run (`evidence/w3b_closeout/test_run.txt`). Closeout run 1 failed 250/261 and is kept as
+  evidence: the v10 table lists were missing and the gate race was still open.
+- **Live L1–L10: not run.**
+- **Next:** founder decision on the live run (same approvals as below). Do not begin W2-C, W3-C or W4.
+
 **Baseline** `30c787c`; criteria F1–F18 and L1–L10 committed before build `5d3f163` (`docs/W3B_ACCEPTANCE.md`). Founder decision:
 options (a) + (b). Resolve stays authoritative. Trim, move and split stay in Resolve's GUI with readback, or are an explicit,
 disclosed replacement of eligible items. $0; no model call; no new dependency.

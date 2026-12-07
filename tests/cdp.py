@@ -111,6 +111,14 @@ class Browser:
             where = "?"
         raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
 
+    def wait_route(self, hash_, timeout=30):
+        """Wait until the app's route for `hash_` has drawn the page. Waiting for an element alone can match the PREVIOUS
+        route's page (same page type, e.g. partner -> partner): a click then lands just before the new route re-renders and
+        scrolls to the top (root cause of the W1b/W1d/W1e/W1f-D flakes, docs/W3B_ACCEPTANCE.md closeout)."""
+        h = json.dumps(hash_)
+        self.wait(f"location.hash === {h} && state.shownHash === {h} && document.querySelector('main').dataset.nav === String(state.nav)",
+                  timeout)
+
     def box(self, selector):
         b = self.eval(f"""(() => {{ const el = document.querySelector({json.dumps(selector)});
             if (!el) return null; el.scrollIntoView({{block: 'center', inline: 'center'}});

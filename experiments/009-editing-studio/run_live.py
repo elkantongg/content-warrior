@@ -31,6 +31,9 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "tests"))
 from harness import Client, Server  # noqa: E402
 
+sys.path.insert(0, str(HERE))
+import live_checks as LC  # noqa: E402  (pass conditions; tests/test_w3b_live_checks.py)
+
 HOME = Path.home()
 ROOT = Path(os.environ.get("CW_BRIDGE_ROOT") or HOME / "Movies" / "CW-W3B")
 W3A_ROOT = HOME / "Movies" / "CW-W3A"
@@ -167,27 +170,43 @@ class CW:
             time.sleep(1)
         return o
 
-    def screenshot(self, name):
-        try:
-            from cdp import Browser
-            from test_w1b_browser import new_link
-        except Exception as e:  # noqa: BLE001
-            print("screenshot skipped:", e)
-            return None
+    def page(self, name):
+        """Open the studio in headless Chrome; return what its timeline DISPLAYS (from the DOM) and save a screenshot."""
+        from cdp import Browser
+        from test_w1b_browser import new_link
         s = state()
         br = Browser(width=1600, height=1100)
         try:
             br.navigate(new_link(run_dir() / "cwdata").replace("127.0.0.1:0", f"127.0.0.1:{self.server.port}"))
             br.wait("document.querySelector('#nav a') && document.body.dataset.workspace")
-            br.navigate(f"{self.server.origin}/#/editing?brand={s['A']}&project={s['pA']}")
+            h = f"#/editing?brand={s['A']}&project={s['pA']}"
+            br.navigate(f"{self.server.origin}/{h}")
+            br.wait_route(h)
             br.wait("document.querySelector('[data-testid=bridge-bar]')")
-            br.pump(1.5)
+            dom = br.eval("""JSON.stringify({revision: (document.querySelector('[data-testid=timeline]') || {dataset: {}}).dataset.revision,
+                tracks: [...document.querySelectorAll('.et-lane')].map(l => l.dataset.track),
+                items: [...document.querySelectorAll('.et-item')].map(e => ({uid: e.dataset.uid, track: e.dataset.track,
+                  start: +e.dataset.start, end: +e.dataset.end}))})""")
             p = run_dir() / "screenshots" / f"{name}.png"
             p.parent.mkdir(exist_ok=True)
             br.screenshot(p, full=True)
-            return str(p)
+            return json.loads(dom), str(p)
         finally:
             br.close()
+
+    def bridge_snapshot(self):
+        """Resolve's timeline read directly from the bridge (read-only `snapshot`), independent of CW's stored copy."""
+        sys.path.insert(0, str(REPO))
+        from cw.editing import BridgeClient
+        ov = self.call("GET", self.b)[1]
+        bind = ov.get("binding") or {}
+        st, r = BridgeClient(ROOT).call("snapshot", {"project_id": bind.get("bridge_project_id"), "timeline": bind.get("timeline")}, 60)
+        return ((r or {}).get("result") or {}).get("snapshot") if st == 200 else None
+
+    def deliverable_files(self):
+        s = state()
+        d = run_dir() / "cwdata" / "editing" / s["A"] / s["pA"]
+        return sorted(x.name for x in d.iterdir()) if d.exists() else []
 
 
 # ------------------------------------------------------------------------------------------------ prepare / install
@@ -241,10 +260,15 @@ def phase1():
         stb, bind = cw.call("POST", f"{cw.b}/bind", {"create": {"label": "live", "fps": "25", "width": 1920, "height": 1080},
                                                      "request_id": rid()})
         bB = f"/api/brands/{s['B']}/projects/{s['pB']}/editing"
-        reg_b = cw.call("GET", f"{bB}/registry")[1]
+        reg_st, reg_b = cw.call("GET", f"{bB}/registry")
         cross = cw.call("POST", f"{bB}/bind", {"bridge_project_id": bind.get("bridge_project_id", "x")})
-        record("L2b", stb == 201 and bind["bridge_project_id"] not in [x["bridge_project_id"] for x in reg_b.get("projects", [])]
-               and cross[0] in (403, 404, 409), bind=bind, b_registry=reg_b, b_bind=cross)
+        b_after = cw.call("GET", bB)[1]
+        # closeout: B's registry must have been READ (an error answer has no projects and would pass vacuously), the cross
+        # bind refused, and B still unbound afterwards
+        record("L2b", stb == 201 and reg_st == 200 and isinstance(reg_b.get("projects"), list)
+               and bind["bridge_project_id"] not in [x["bridge_project_id"] for x in reg_b["projects"]]
+               and cross[0] in (403, 404, 409) and not (b_after.get("binding") or {}).get("bridge_project_id"),
+               bind=bind, b_registry=reg_b, b_bind=cross, b_binding_after=b_after.get("binding"))
         # L3: real import, timeline, readback vs ffprobe
         st, o, _ = cw.op("import_assets", {"files": list(FIX.values())})
         media = cw.call("GET", f"{cw.b}/media")[1]["assets"]
@@ -255,10 +279,11 @@ def phase1():
         snap = cw.snap()
         frames = {k: (int(next(a for a in media if a["asset_id"] == aid[k])["frames"]), ffprobe_frames(ROOT / "media" / s["A"] / n))
                   for k, n in FIX.items()}
-        v1 = cw.items("V1")
-        record("L3", o.get("status") == "done" and rf.get("revision") == snap["revision"]
-               and [(x["start"], x["end"]) for x in v1] == [(0, 50), (50, 100)]
-               and all(abs(a - b) <= 1 for a, b in frames.values()), frames=frames, v1=v1, refresh=rf)
+        live = cw.bridge_snapshot()
+        dom, shot = cw.page("L3_studio_after_build")
+        ok3, why3 = LC.judge_l3(live, snap, dom, frames)
+        record("L3", o.get("status") == "done" and ok3, reasons=why3, frames=frames, bridge_revision=(live or {}).get("revision"),
+               displayed=dom, screenshot=shot)
         save_state(aid=aid)
         # L4: operations through CW
         res = {}
@@ -267,15 +292,16 @@ def phase1():
         rev0 = cw.snap()["revision"]
         st, pl, _ = cw.op("place_clip", {"asset_id": aid["F6"], "src_in": 0, "src_out": 20, "track": 2, "record_frame": 60, "media": "video"})
         st, rv, _ = cw.op("revert_placement", {"op_id": pl["id"]})
-        res["revert"] = {"place": pl.get("status"), "revert": rv.get("status"), "restored": cw.snap()["revision"] == rev0,
-                         "check": (rv.get("result") or {}).get("revert_check")}
+        res["revert"] = dict(zip(("passed", "reasons"), LC.judge_revert(pl, rv, rev0, cw.snap()["revision"])))
         st, pl, _ = cw.op("place_clip", {"asset_id": aid["F6"], "src_in": 0, "src_out": 20, "track": 2, "record_frame": 60, "media": "video"})
         first = [cw.items("V1")[0]["uid"], cw.items("A1")[0]["uid"]]
         rev = cw.snap()["revision"]
         pf = cw.call("POST", f"{cw.b}/preflight", {"op": "remove_items", "args": {"unique_ids": first, "ripple": True},
                                                     "expected_revision": rev})[1]
+        before = cw.snap()
         st, rp, _ = cw.op("remove_items", {"unique_ids": first, "ripple": True}, rev=rev, confirm={"ripple": pf["ripple_impact"]["digest"]})
-        res["ripple"] = {"impact": pf["ripple_impact"], "status": rp.get("status"), "check": (rp.get("result") or {}).get("ripple_check")}
+        res["ripple"] = dict(zip(("passed", "reasons"), LC.judge_ripple(pf["ripple_impact"], rp, before, cw.snap())),
+                             impact=pf["ripple_impact"], check=(rp.get("result") or {}).get("ripple_check"))
         repl = {}
         u = cw.items("V1")[0]["uid"]
         for op, args in (("trim_item", {"unique_id": u, "new_start": 5, "new_end": 45}), ("move_item", None), ("split_item", None)):
@@ -283,50 +309,73 @@ def phase1():
                 args = {"unique_id": cw.items("V1")[0]["uid"], "new_start": 120}
             if op == "split_item":
                 args = {"unique_id": next(x["uid"] for x in cw.items("V1") if x["start"] == 120), "at": 130}
-            rev = cw.snap()["revision"]
+            before = cw.snap()
+            rev = before["revision"]
             d = cw.call("POST", f"{cw.b}/preflight", {"op": op, "args": args, "expected_revision": rev})[1].get("replacement", {})
             st, o, _ = cw.op(op, args, rev=rev, confirm={"replacement": d.get("digest", "")}) if d.get("eligible") else (None, {}, None)
-            repl[op] = {"eligible": d.get("eligible"), "reasons": d.get("reasons"), "status": o.get("status"),
+            # after the ripple removal V1/A1 hold one linked item at (0, 50); expected results of each replacement:
+            want = {"trim_item": {"V1": [(5, 45)], "A1": [(5, 45)]},
+                    "move_item": {"V1": [(120, 160)], "A1": [(120, 160)]},
+                    "split_item": {"V1": [(120, 130), (130, 160)], "A1": [(120, 130), (130, 160)]}}[op]
+            ok, why = LC.judge_replacement(d, o, before, cw.snap(), want)
+            repl[op] = {"passed": ok, "reasons": why, "eligibility_reasons": d.get("reasons"), "status": o.get("status"),
                         "ids": (o.get("result") or {}).get("identity_changed")}
         res["replacement"] = repl
         res["after"] = {k: [(x["start"], x["end"], len(x["linked"])) for x in cw.items(k)] for k in ("V1", "A1", "V2")}
         v2 = cw.items("V2")
         st, o, _ = cw.op("remove_items", {"unique_ids": [x["uid"] for x in v2], "ripple": False})
         res["remove_gap"] = {"status": o.get("status"), "v2_after": cw.items("V2")}
-        ok4 = (res["revert"]["restored"] and res["ripple"]["status"] == "done" and all(r["status"] == "done" for r in repl.values())
+        ok4 = (res["revert"]["passed"] and res["ripple"]["passed"] and all(r["passed"] for r in repl.values())
                and res["remove_gap"]["status"] == "done" and not res["remove_gap"]["v2_after"])
         record("L4", ok4, **res)
         # L9: playhead and still
         rev = cw.snap()["revision"]
         ph = cw.call("POST", f"{cw.b}/playhead", {"frame": 30})[1]
         ph_read = cw.call("GET", f"{cw.b}/playhead")[1]  # read before the still, which moves the playhead to its frame
-        st, still = cw.call("POST", f"{cw.b}/still", {"frame": 12, "verification_run": True})
-        sp = None
+        target = next(x for x in cw.items("V1") if x["start"] <= 125 < x["end"])
+        st, still = cw.call("POST", f"{cw.b}/still", {"frame": 125, "verification_run": True})
+        sp, img = None, b""
         if st == 200:
             stt, hh, img = cw.c.raw("GET", f"{cw.b}/stills/{still['name']}", headers={"Cookie": f"cw_session={cw.c.cookie}"})
-            sp = run_dir() / "still_frame12.png"
+            sp = run_dir() / "still_frame125.png"
             sp.write_bytes(img)
         record("L9a", ph.get("match") is True and ph_read.get("frame") == 30, playhead=ph, read_back=ph_read)
-        record("L9b", st == 200 and sp is not None and cw.snap()["revision"] == rev, status=st, still=still, file=str(sp),
-               note="pass/fail of ExportCurrentFrameAsStill on this machine; the founder compares the PNG with Resolve's viewer")
+        ok, why = LC.judge_still_export(st, img, png_size(img), rev, cw.snap()["revision"])
+        record("L9b_export", ok, reasons=why, status=st, still=still, file=str(sp),
+               note="export only; content and frame identity are L9b_identity and the founder's L9b_founder")
+        expected = target["source_start"] + (125 - target["start"])
+        errs = frame_errors(sp, ROOT / "media" / s["A"] / Path(target["file"]).name, range(expected - 3, expected + 4)) if ok else {}
+        ok, why = LC.judge_still_identity(errs, expected)
+        record("L9b_identity", ok, reasons=why, expected_source_frame=expected, errors=errs, item=target)
+        print("\nFOUNDER STEP (L9b_founder): in Resolve, put the playhead on timeline frame 125 (01:00:05:00), open\n  %s\n"
+              "  and compare it with the viewer. Then record what you saw yourself:\n"
+              "  python3 run_live.py still-verdict yes|no '<timecode shown in Resolve>'\n" % sp)
         # L7: render -> verified deliverable; cancelled render -> none
         st, rn, _ = cw.op("render", {"output_name": "w3b_live", "width": 1920, "height": 1080, "max_seconds": 300})
         ov = cw.call("GET", cw.b)[1]
         dl = [d for d in ov["deliverables"] if d["op_id"] == rn.get("id")]
+        files_before = cw.deliverable_files()
         body = {"request_id": rid(), "op": "render", "args": {"output_name": "w3b_cancel", "width": 1920, "height": 1080,
                                                                "max_seconds": 300}, "expected_revision": cw.snap()["revision"]}
         st2, rc = cw.call("POST", f"{cw.b}/ops", body)
         cancel = cw.call("POST", f"{cw.b}/ops/{rc['id']}/cancel", {}) if rc.get("status") == "pending" else (None, "already finished")
         rc = cw.wait(rc["id"])
         dl2 = [d for d in cw.call("GET", cw.b)[1]["deliverables"] if d["op_id"] == rc["id"]]
-        record("L7a", rn.get("status") == "done" and len(dl) == 1, render=rn, deliverable=dl)
-        record("L7b", rc["status"] in ("cancelled", "failed") and not dl2, cancel=cancel, op=rc,
-               note="if the render finished before the cancel arrived this attempt fails and is kept")
-        save_state(pre_gui_revision=cw.snap()["revision"], pre_gui_items=cw.items())
-        cw.screenshot("L10_phase1_studio_live")
-    print("\nFOUNDER STEP: in Resolve, project CW-W3B-live-*, timeline 'main':\n"
-          "  1. trim the END of the first clip on V1 by about 10 frames (drag its right edge left);\n"
-          "  2. add a clip marker on the clip at 120 on V1 (select it, press M).\n"
+        # CW stores a deliverable as <deliverable id>.mp4 (file_name is the bridge's output name); bytes must match its sha256
+        stored = [run_dir() / "cwdata" / "editing" / state()["A"] / state()["pA"] / (d["id"] + ".mp4") for d in dl]
+        same = [p.exists() and hashlib.sha256(p.read_bytes()).hexdigest() == d["sha256"] for p, d in zip(stored, dl)]
+        record("L7a", rn.get("status") == "done" and len(dl) == 1 and all(same), render=rn, deliverable=dl,
+               stored=[str(p) for p in stored], sha256_matches=same)
+        ok, why = LC.judge_cancel(cancel, rc, dl2, files_before, cw.deliverable_files())
+        record("L7b", ok, reasons=why, cancel=cancel, op=rc, note="a render that finished or failed before the cancel took effect fails")
+        pre = cw.snap()
+        v1 = cw.items("V1")
+        save_state(pre_gui_revision=pre["revision"], pre_gui_snapshot=pre,
+                   trim_uid=next(x["uid"] for x in v1 if x["start"] == 130), marker_uid=next(x["uid"] for x in v1 if x["start"] == 120))
+        cw.page("L10_phase1_studio_live")
+    print("\nFOUNDER STEP: in Resolve, project CW-W3B-live-*, timeline 'main' (V1 holds clips at 120-130 and 130-160):\n"
+          "  1. trim the END of the clip that starts at 130 by about 10 frames (drag its right edge left; linked audio may follow);\n"
+          "  2. add a clip marker on the clip that starts at 120 (select it, press M).\n"
           "Do not touch anything else. Then run: python3 run_live.py phase2")
 
 
@@ -336,15 +385,16 @@ def phase2():
     with CW() as cw:
         rf = cw.call("POST", f"{cw.b}/refresh", {})[1]
         diff = rf.get("diff") or {}
-        record("L5a", rf.get("changed") is True and bool(diff), refresh=rf)
+        ok, why = LC.judge_l5_detection(s["pre_gui_snapshot"], cw.snap(), diff, s["trim_uid"], s["marker_uid"])
+        record("L5a", rf.get("changed") is True and ok, reasons=why, refresh=rf)
         st, d, _ = cw.op("add_track", {"kind": "audio"}, rev=s["pre_gui_revision"])
         record("L5b", st == 409 and d.get("current") == cw.snap()["revision"], status=st, answer=d)
         human = {x["uid"]: x for x in cw.items()}
         st, o, body = cw.op("add_track", {"kind": "audio"})
         after = {x["uid"]: x for x in cw.items()}
-        same = {u: after.get(u) == x for u, x in human.items()}
-        record("L5c", o.get("status") == "done" and all(same.values()), op=o, unchanged=same)
-        marked = [x for x in cw.items("V1") if x.get("markers")]
+        ok, why = LC.judge_unchanged(human, after, [s["trim_uid"], s["marker_uid"]])
+        record("L5c", o.get("status") == "done" and ok, reasons=why, op=o)
+        marked = [x for x in cw.items("V1") if x["uid"] == s["marker_uid"] and x.get("markers")]
         if marked:
             st, d, _ = cw.op("move_item", {"unique_id": marked[0]["uid"], "new_start": 400}, confirm={"replacement": "a" * 64})
             rp = d.get("replacement") or {}
@@ -353,8 +403,12 @@ def phase2():
             record("L5d", False, note="no V1 item with a clip marker was read back")
         # L6: identical retry
         rev = cw.snap()["revision"]
+        live0 = cw.bridge_snapshot()
         st, o2 = cw.call("POST", f"{cw.b}/ops", body)
-        record("L6", st == 200 and o2.get("replayed") is True and o2.get("id") == o.get("id") and cw.snap()["revision"] == rev, answer=o2)
+        live1 = cw.bridge_snapshot()  # closeout: Resolve itself, not only CW's stored copy, must be unchanged by the replay
+        record("L6", st == 200 and o2.get("replayed") is True and o2.get("id") == o.get("id") and cw.snap()["revision"] == rev
+               and live0 is not None and live1 is not None and live0["revision"] == live1["revision"] == rev,
+               answer=o2, live_revisions=[(live0 or {}).get("revision"), (live1 or {}).get("revision")])
         # L8a: stop through CW
         st0 = cw.call("GET", "/api/editing/status")[1]
         r = cw.call("POST", "/api/editing/bridge/stop", {})[1]
@@ -368,8 +422,9 @@ def phase2():
                 alive = True
             except OSError:
                 alive = False
-        record("L8a", r.get("stopped") is True and not (ROOT / "bridge.json").exists() and st1.get("state") == "not_running"
-               and not alive, before=st0, answer=r, after=st1, pid_alive=alive)
+        ok, why = LC.judge_pid_gone(pid if isinstance(pid, int) else None, alive, (ROOT / "bridge.json").exists())
+        record("L8a", r.get("stopped") is True and st1.get("state") == "not_running" and ok, reasons=why,
+               before=st0, answer=r, after=st1, pid_alive=alive)
     print("\nFOUNDER STEP: start the bridge again (Workspace > Scripts > cw_bridge_w3b), then run: python3 run_live.py phase3")
 
 
@@ -385,15 +440,15 @@ def phase3():
         print("bridge instance", st.get("instance"), "pid", st.get("pid"))
         print("\nFOUNDER STEP: quit DaVinci Resolve now (Cmd-Q). This waits up to 180 s for the bridge to stop by itself.")
         pid, t0, gone = st.get("pid"), time.time(), False
-        while time.time() - t0 < 180:
+        while isinstance(pid, int) and time.time() - t0 < 180:
             try:
-                os.kill(int(pid), 0)  # existence probe only
-            except (OSError, TypeError, ValueError):
+                os.kill(pid, 0)  # existence probe only; nothing is signalled
+            except OSError:
                 gone = True
                 break
             time.sleep(1)
-        record("L8b", gone and not (ROOT / "bridge.json").exists(), pid=pid, seconds=round(time.time() - t0, 1),
-               bridge_json_left=(ROOT / "bridge.json").exists())
+        ok, why = LC.judge_pid_gone(pid if isinstance(pid, int) else None, not gone, (ROOT / "bridge.json").exists())
+        record("L8b", ok, reasons=why, pid=pid, seconds=round(time.time() - t0, 1))
     print("\nFOUNDER STEP: relaunch Resolve, start the bridge (Workspace > Scripts > cw_bridge_w3b), then run: python3 run_live.py phase4")
 
 
@@ -403,14 +458,16 @@ def phase4():
         st = cw.call("GET", f"/api/editing/status?brand={s['A']}&project={s['pA']}")[1]
         op = cw.call("POST", f"{cw.b}/open", {})
         rev = cw.call("POST", f"{cw.b}/refresh", {})[1].get("revision")
-        ev = [e for e in cw.call("GET", cw.b)[1]["events"] if e["kind"] == "bridge_instance"]
+        ev = [e for e in cw.call("GET", cw.b)[1]["events"] if e["kind"] == "bridge_instance"
+              and (e.get("detail") or {}).get("previous") == s["pre_quit"].get("instance")]
         record("L8c", st.get("state") == "connected" and st.get("instance") != s["pre_quit"].get("instance")
                and op[0] == 200 and rev is not None and rev == s["pre_quit_revision"] and bool(ev), status=st, open=op, revision=rev, expected=s["pre_quit_revision"])
-        cw.screenshot("L10_phase4_after_relaunch")
+        cw.page("L10_phase4_after_relaunch")
     src_now = fixture_facts(SRC_MEDIA)
     copies_now = fixture_facts(ROOT / "media" / s["A"])
-    record("L10", src_now == s["src_fixtures"] and copies_now == s["copies"]
-           and len(list((run_dir() / "screenshots").glob("*.png"))) >= 2, src=src_now, copies=copies_now)
+    shots = [run_dir() / "screenshots" / f"{n}.png" for n in ("L10_phase1_studio_live", "L10_phase4_after_relaunch")]
+    record("L10", src_now == s["src_fixtures"] and copies_now == s["copies"] and all(p.exists() for p in shots),
+           src=src_now, copies=copies_now, screenshots=[str(p) for p in shots])
     others = {k: v for k, v in scripts_hashes().items() if not k.endswith(INSTALL_NAME)}
     record("L1b", others == s["scripts_before"] and w3a_state_hashes() == s["w3a_state_before"],
            w3a_state_unchanged=w3a_state_hashes() == s["w3a_state_before"])
@@ -418,5 +475,37 @@ def phase4():
     print({k: v["passed"] for k, v in sorted(r.items())})
 
 
+def still_verdict():
+    """Run BY THE FOUNDER after comparing the exported still with Resolve's viewer: still-verdict yes|no '<timecode>'."""
+    yes = sys.argv[2].lower() == "yes"
+    v = {"by": "founder", "matches_viewer": yes, "frame_seen": sys.argv[3] if len(sys.argv) > 3 else "", "t": time.strftime("%H:%M:%S")}
+    save_state(still_verdict=v)
+    ok, why = LC.judge_founder_still(v)
+    record("L9b_founder", ok, reasons=why, verdict=v)
+
+
+def png_size(b):
+    return (int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")) if b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) >= 24 else None
+
+
+def _gray(args):
+    """One frame as 160x90 8-bit grey bytes, by ffmpeg (args select the input and frame)."""
+    cmd = ["ffmpeg", "-v", "error", *args, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-s", "160x90", "-"]
+    return subprocess.run(cmd, capture_output=True, timeout=120).stdout
+
+
+def frame_errors(still, media, frames):
+    """Mean absolute difference (160x90 grey) between the still and each candidate source frame (frame-exact select)."""
+    s = _gray(["-i", str(still)])
+    out = {}
+    for n in frames:
+        if n < 0:
+            continue
+        f = _gray(["-i", str(media), "-vf", f"select=eq(n\\,{n})", "-vsync", "0"])
+        if len(f) == len(s) == 160 * 90:
+            out[n] = round(sum(abs(x - y) for x, y in zip(s, f)) / len(s), 3)
+    return out
+
+
 if __name__ == "__main__":
-    {"prepare": prepare, "install": install, "phase1": phase1, "phase2": phase2, "phase3": phase3, "phase4": phase4}[sys.argv[1]]()
+    {"still-verdict": still_verdict, "prepare": prepare, "install": install, "phase1": phase1, "phase2": phase2, "phase3": phase3, "phase4": phase4}[sys.argv[1]]()

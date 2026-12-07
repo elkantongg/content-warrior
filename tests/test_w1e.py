@@ -482,7 +482,7 @@ class W1eMigration(unittest.TestCase):
                 sys.path.remove(str(repo))
             Store(db)
             c = sqlite3.connect(db)
-            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 9)  # W1.5/W1f/W2-A/W3-B contract change: v4 migrates through v5–v8 to v9
+            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 10)  # W1.5/W1f/W2-A/W3-B contract change: v4 migrates through v5–v9 to v10
             self.assertEqual(c.execute("SELECT action FROM plan_revisions").fetchall(), [("created",)])
             c.execute("INSERT INTO plan_revisions (plan_id, brand_id, project_id, revision, action, status, deliverables, content, sources, created_at)"
                       " VALUES ('pl_00000000000000aa', ?, ?, 2, 'proposal_accepted', 'draft', '[]', '{}', '{}', 't')", (b["id"], p["id"]))

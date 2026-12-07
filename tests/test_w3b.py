@@ -418,6 +418,39 @@ class W3bStudio(unittest.TestCase):
                                               "expected_revision": S.snap(b)["revision"]})[1]["replacement"]
         self.assertTrue(any("clip rate" in r for r in d["reasons"]), d["reasons"])
 
+    # ---------- F10 closeout: the reconciliation gate under concurrent submission
+    def test_f10_gate_holds_for_a_request_waiting_on_the_bridge(self):
+        """A request submitted while another is executing waits for the bridge lock. If the first ends with an uncertain
+        outcome, the waiting request must be refused by the reconciliation gate, not sent to Resolve."""
+        import threading
+        S, c = self.S, self.c
+        A, p, b, assets = S.studio()
+        rev = S.snap(b)["revision"]
+        orig, entered = F.MP.AppendToTimeline, threading.Event()
+
+        def slow_uncertain(self_, infos):
+            entered.set()
+            time.sleep(1.5)
+            raise RuntimeError("injected AppendToTimeline fault after a delay")
+        F.MP.AppendToTimeline = slow_uncertain
+        out = {}
+        try:
+            t = threading.Thread(target=lambda: out.update(first=S.op(b, "place_clip", {
+                "asset_id": assets["a"], "src_in": 0, "src_out": 10, "track": 1, "record_frame": 300, "media": "both"}, rev=rev)))
+            t.start()
+            self.assertTrue(entered.wait(10))
+            n = self.jrn()
+            second = S.op(b, "add_track", {"kind": "video"}, rev=rev)  # waits for the lock while the first runs
+            t.join(10)
+        finally:
+            F.MP.AppendToTimeline = orig
+        self.assertEqual(out["first"][1].get("status"), "needs_reconciliation", out["first"])
+        self.assertEqual(second[0], 409, second)
+        self.assertEqual(second[1].get("blocked"), [out["first"][1]["id"]], second)
+        self.assertEqual(self.jrn(), n, "the waiting request reached the bridge")
+        insp = c.call("GET", f"{b}/reconcile")[1]  # leave the shared fake bridge clear for the other tests
+        self.assertEqual(c.call("POST", f"{b}/reconcile", {"state_digest": insp["state_digest"]})[0], 200)
+
     # ---------- F10 reconciliation
     def test_f10_reconciliation_block(self):
         S, c = self.S, self.c
@@ -616,6 +649,112 @@ class W3bStudio(unittest.TestCase):
         st, d = S.op(b, "revert_placement", {"op_id": pl2["id"]})
         self.assertEqual(st, 409)
         self.assertIn("changed after that placement", d["error"])
+
+    def test_f16_revisited_revision_keeps_current_unique_ids(self):
+        """Closeout defect (dry run of the live driver): place -> revert -> the same place again returns to an earlier
+        revision (the revision excludes unique ids), but Resolve gives the new item a new unique id. CW must show and
+        preflight with the ids Resolve holds now, not those stored when the revision was first seen."""
+        S, c = self.S, self.c
+        A, p, b, assets = S.studio()
+        S.op(b, "add_track", {"kind": "video"})
+        args = {"asset_id": assets["b"], "src_in": 0, "src_out": 20, "track": 2, "record_frame": 60, "media": "video"}
+        st, pl = S.op(b, "place_clip", args)
+        first_uid = [x["uid"] for x in S.items(b, "V2")]
+        S.op(b, "revert_placement", {"op_id": pl["id"]})
+        st, pl2 = S.op(b, "place_clip", args)
+        self.assertEqual(pl2["status"], "done", pl2)
+        bind = c.call("GET", b)[1]["binding"]
+        st, r = ED.BridgeClient(S.root).call("snapshot", {"project_id": bind["bridge_project_id"], "timeline": "main"}, 30)
+        live_v2 = r["result"]["snapshot"]["item_unique_ids"]["V2"]
+        self.assertNotEqual(live_v2, first_uid)  # Resolve (fake) issued a new id
+        self.assertEqual([x["uid"] for x in S.items(b, "V2")], live_v2)
+        v1 = [x["uid"] for x in S.items(b, "V1")[:1]] + [x["uid"] for x in S.items(b, "A1")[:1]]
+        pf = c.call("POST", f"{b}/preflight", {"op": "remove_items", "args": {"unique_ids": v1, "ripple": True},
+                                               "expected_revision": S.snap(b)["revision"]})[1]
+        self.assertIn(live_v2[0], [s["unique_id"] for s in pf["ripple_impact"]["shifts"]])
+        st, rp = S.op(b, "remove_items", {"unique_ids": v1, "ripple": True}, confirm={"ripple": pf["ripple_impact"]["digest"]})
+        self.assertEqual(rp["status"], "done", rp)
+        self.assertTrue(rp["result"]["ripple_check"]["matches_prediction"], rp["result"]["ripple_check"])
+
+
+
+class W3bPublishRecovery(unittest.TestCase):
+    """Closeout review of render publication: no incomplete or unregistered file may remain in a workspace's deliverable
+    folder after a verification crash, nor after CW stopped mid-publication (in-process, no bridge needed)."""
+
+    def setUp(self):
+        from cw.store import Store
+        self.tmp = Path(tempfile.mkdtemp(prefix="cw-w3b-pub-"))
+        self.store = Store(self.tmp / "cw.sqlite3")
+        self.root = self.tmp / "bridge"
+        self.E = ED.Editing(self.store, self.tmp, ED.BridgeClient(self.root))
+        self.bind = {"id": "eb_0000000000000000", "brand_id": "br_x", "project_id": "pr_x", "timeline": "main"}
+        self.staging = self.root / "staging" / "er_1"
+        self.staging.mkdir(parents=True)
+        make_clip(self.staging / "out.mp4", 10)
+        self.r = {"completed": True, "staging_dir": str(self.staging), "files": ["out.mp4"], "rendered_revision": "a" * 64,
+                  "expect": {"width": 320, "height": 180, "fps": 25.0, "frames": 10, "audio": "required"}}
+        self.bargs = {"request_id": "er_1", "output_name": "out"}
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def folder(self):
+        d = self.tmp / "editing" / "br_x" / "pr_x"
+        return sorted(x.name for x in d.iterdir()) if d.exists() else []
+
+    def test_verification_crash_leaves_no_file(self):
+        orig = ED.verify_render
+        ED.verify_render = lambda *a: (_ for _ in ()).throw(subprocess.TimeoutExpired("ffprobe", 600))
+        try:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                self.E._deliver(self.bind, "eo_0000000000000000", self.bargs, self.r)
+        finally:
+            ED.verify_render = orig
+        self.assertEqual(self.folder(), [])
+
+    def test_startup_removes_incomplete_and_unregistered_outputs(self):
+        d = self.tmp / "editing" / "br_x" / "pr_x"
+        d.mkdir(parents=True)
+        (d / "ed_1111111111111111.part").write_bytes(b"half a copy")           # stopped mid-copy
+        (d / "ed_2222222222222222.mp4").write_bytes(b"published, never registered")  # stopped before the DB commit
+        self.E.recover_interrupted()
+        self.assertEqual(self.folder(), [])
+
+
+
+class W3bShutdown(unittest.TestCase):
+    """Closeout review: CW stops (SIGINT, its own child process) while a render is pending and after a stop mid-publication
+    left a .part copy. On restart the op is marked for reconciliation, the gate holds, and the folder holds no unpublished file."""
+
+    def test_pending_render_at_shutdown(self):
+        from harness import Client, Server
+        S = Studio(prefix="cw-w3b-stop-")
+        try:
+            A, p, b, assets = S.studio()
+            os.environ["FAKE_RENDER_MODE"] = "slow"
+            st, o = S.op(b, "render", {"output_name": "stopcase", "width": 1920, "height": 1080, "max_seconds": 60})
+            self.assertEqual(o["status"], "pending", o)
+            d = S.tmp / "data" / "editing" / A / p
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "ed_3333333333333333.part").write_bytes(b"copy interrupted by the stop")
+            S.server.stop()
+            (S.root / "cancel").mkdir(exist_ok=True)
+            (S.root / "cancel" / o["request_id"]).write_text("test: stop the fake render\n")  # the bridge outlives CW
+            S.server = Server(S.tmp / "data", extra=("--bridge-root", str(S.root)))
+            S.c = Client(S.server)
+            S.c.login()
+            o2 = S.c.call("GET", f"{b}/ops/{o['id']}")[1]
+            self.assertEqual(o2["status"], "needs_reconciliation", o2)
+            self.assertIn("stopped while this request was in progress", o2["error"])
+            self.assertIn("interrupted", [e["kind"] for e in S.c.call("GET", b)[1]["events"]])
+            self.assertEqual(S.op(b, "add_track", {"kind": "video"})[0], 409)
+            self.assertEqual(sorted(x.name for x in d.iterdir()), [])
+            self.assertEqual(S.c.call("GET", b)[1]["deliverables"], [])
+        finally:
+            os.environ.pop("FAKE_RENDER_MODE", None)
+            S.close()
 
 
 if __name__ == "__main__":

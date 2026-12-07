@@ -62,6 +62,7 @@ class PlanningClickThrough(unittest.TestCase, PlanSeed):
     # ---- helpers ----
     def go(self, hash_):
         self.br.eval(f"location.hash = {json.dumps(hash_)}")
+        self.br.wait_route(hash_)  # W3-B closeout: the current route has drawn the page
 
     def reload(self, ready):
         self.br.eval("window.__cwOld = true; location.reload()")

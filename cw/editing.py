@@ -495,6 +495,7 @@ class Editing:
     def __init__(self, store, data_dir, client):
         self.store, self.client = store, client
         self.dir = Path(data_dir) / "editing"
+        self.cleaned = []
 
     # ---- helpers
     @staticmethod
@@ -549,7 +550,14 @@ class Editing:
     def snap_of(self, c, bid, timeline, rev):
         r = c.execute("SELECT snapshot FROM edit_snapshots WHERE binding_id=? AND timeline=? AND revision=?",
                       (bid, timeline, rev)).fetchone()
-        return json.loads(r["snapshot"]) if r else None
+        if not r:
+            return None
+        snap = json.loads(r["snapshot"])
+        m = c.execute("SELECT item_unique_ids FROM edit_uid_maps WHERE binding_id=? AND timeline=? AND revision=? ORDER BY id DESC"
+                      " LIMIT 1", (bid, timeline, rev)).fetchone()
+        if m:  # the revision returned with new Resolve ids (schema v10): show the ids Resolve held at the latest observation
+            snap["item_unique_ids"] = json.loads(m["item_unique_ids"])
+        return snap
 
     def observe(self, bind, snap, source, op_id=None):
         """Store a snapshot read from the bridge (once per revision) and log the revision when it differs from the last one."""
@@ -559,6 +567,11 @@ class Editing:
             c.execute("INSERT OR IGNORE INTO edit_snapshots (binding_id, brand_id, project_id, timeline, revision, snapshot, created_at)"
                       " VALUES (?,?,?,?,?,?,?)", (bind["id"], bind["brand_id"], bind["project_id"], tl, rev,
                                                    json.dumps(snap, sort_keys=True), now()))
+            stored = self.snap_of(c, bind["id"], tl, rev)
+            if stored.get("item_unique_ids") != snap.get("item_unique_ids"):
+                c.execute("INSERT INTO edit_uid_maps (binding_id, brand_id, project_id, timeline, revision, item_unique_ids, created_at)"
+                          " VALUES (?,?,?,?,?,?,?)", (bind["id"], bind["brand_id"], bind["project_id"], tl, rev,
+                                                      json.dumps(snap.get("item_unique_ids"), sort_keys=True), now()))
             last = self.latest(c, bind["id"], tl)
             d = None
             if last != rev:
@@ -889,10 +902,23 @@ class Editing:
                       (status, http_status, json.dumps(result, default=str) if result is not None else None,
                        (error or "")[:2000] or None, result_revision, now(), oid))
 
+    def _gate_locked(self, bind, body):
+        """Closeout: re-checked while holding the bridge lock. A request that waited for the lock must still meet the
+        reconciliation gate and must not run twice: an operation that ended uncertain while it waited blocks it."""
+        with self.store._conn() as c:
+            blocked = c.execute("SELECT id FROM edit_ops WHERE binding_id=? AND status='needs_reconciliation'", (bind["id"],)).fetchall()
+            dup = c.execute("SELECT id FROM edit_ops WHERE request_id=?", (body["request_id"],)).fetchone()
+        if blocked:
+            raise Needs("reconciliation required: an earlier operation's outcome is uncertain; inspect and acknowledge it first",
+                        blocked=[r["id"] for r in blocked])
+        if dup:
+            raise Conflict("this request is already recorded (submitted twice at the same time); open it instead")
+
     def _run(self, bind, body, dg, conf, bop, bargs, timeline):
         if not self.client.lock.acquire(timeout=5):
             raise Busy("the bridge is busy (%s)" % (self.client.activity or "another request"))
         try:
+            self._gate_locked(bind, body)
             oid = self._insert(bind, body, dg, conf, timeline)
             try:
                 st, res = self.client.call(bop, bargs, timeout=120)
@@ -902,9 +928,18 @@ class Editing:
             except BridgeLost as e:
                 self._finish(oid, "needs_reconciliation", error="no answer after sending (%s): outcome unknown" % e)
                 return self.get_op(bind["brand_id"], bind["project_id"], oid)
+            self._mark_uncertain(oid, st, res)
         finally:
             self.client.lock.release()
         return self._outcome(bind, oid, st, res, conf)
+
+    def _mark_uncertain(self, oid, st, res):
+        """Closeout: an uncertain outcome is recorded BEFORE the bridge lock is released, so a request waiting for the lock
+        meets the reconciliation gate (_outcome then leaves it: an outcome is recorded once)."""
+        if not (st == 200 and res.get("ok")) and res.get("needs_reconciliation"):
+            self._finish(oid, "needs_reconciliation", st, error=res.get("error") or "bridge error")
+            return True
+        return False
 
     def _outcome(self, bind, oid, st, res, conf):
         b, p = bind["brand_id"], bind["project_id"]
@@ -926,7 +961,7 @@ class Editing:
             return self.get_op(b, p, oid)
         err = res.get("error") or "bridge error"
         if res.get("needs_reconciliation"):
-            self._finish(oid, "needs_reconciliation", st, error=err)
+            pass  # recorded by _mark_uncertain while the bridge lock was held
         elif st == 500:
             self._finish(oid, "failed", st, error=err)
         else:
@@ -970,6 +1005,7 @@ class Editing:
         if not self.client.lock.acquire(timeout=5):
             raise Busy("the bridge is busy (%s)" % (self.client.activity or "another request"))
         try:
+            self._gate_locked(bind, body)
             oid = self._insert(bind, body, dg, {}, bind["timeline"])
         except BaseException:
             self.client.lock.release()
@@ -986,6 +1022,8 @@ class Editing:
                 return self._finish(oid, "refused", error="bridge unavailable, nothing was sent: %s" % e)
             except BridgeLost as e:
                 return self._finish(oid, "needs_reconciliation", error="no answer after sending (%s): outcome unknown" % e)
+            if self._mark_uncertain(oid, st, res):
+                return
         finally:
             self.client.activity = None
             self.client.lock.release()
@@ -1015,25 +1053,32 @@ class Editing:
         d = self.dir / bind["brand_id"] / bind["project_id"]
         d.mkdir(parents=True, exist_ok=True, mode=0o700)
         part, final = d / (did + ".part"), d / (did + ".mp4")
-        shutil.copyfile(staging / want, part)
-        exp = r["expect"]
-        rep, ok = verify_render(part, exp["width"], exp["height"], exp["fps"], exp["frames"], exp["audio"])
-        if not ok:
-            part.unlink(missing_ok=True)
-            return self._finish(oid, "failed", 200, dict(r, verification=rep), error="render failed verification: no deliverable")
-        sha = sha256_file(part)
-        os.chmod(part, 0o400)
-        os.replace(part, final)
-        with self.store._conn() as c:
-            c.execute("BEGIN IMMEDIATE")
-            c.execute("INSERT INTO edit_deliverables (id, binding_id, brand_id, project_id, op_id, timeline, revision, file_name, bytes,"
-                      " sha256, verification, task_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,"
-                      "(SELECT task_id FROM edit_ops WHERE id=?),?)",
-                      (did, bind["id"], bind["brand_id"], bind["project_id"], oid, bind["timeline"], r["rendered_revision"],
-                       bargs["output_name"] + ".mp4", final.stat().st_size, sha, json.dumps(rep), oid, now()))
-            c.execute("UPDATE edit_ops SET status='done', http_status=200, result=?, result_revision=?, finished_at=? WHERE id=?",
-                      (json.dumps(dict(r, verification=rep, deliverable_id=did)), r["rendered_revision"], now(), oid))
-            c.execute("COMMIT")
+        published = False
+        try:  # closeout: a crash anywhere before the commit leaves neither the .part copy nor an unregistered file
+            shutil.copyfile(staging / want, part)
+            exp = r["expect"]
+            rep, ok = verify_render(part, exp["width"], exp["height"], exp["fps"], exp["frames"], exp["audio"])
+            if not ok:
+                part.unlink(missing_ok=True)
+                return self._finish(oid, "failed", 200, dict(r, verification=rep), error="render failed verification: no deliverable")
+            sha = sha256_file(part)
+            os.chmod(part, 0o400)
+            os.replace(part, final)
+            with self.store._conn() as c:
+                c.execute("BEGIN IMMEDIATE")
+                c.execute("INSERT INTO edit_deliverables (id, binding_id, brand_id, project_id, op_id, timeline, revision, file_name, bytes,"
+                          " sha256, verification, task_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,"
+                          "(SELECT task_id FROM edit_ops WHERE id=?),?)",
+                          (did, bind["id"], bind["brand_id"], bind["project_id"], oid, bind["timeline"], r["rendered_revision"],
+                           bargs["output_name"] + ".mp4", final.stat().st_size, sha, json.dumps(rep), oid, now()))
+                c.execute("UPDATE edit_ops SET status='done', http_status=200, result=?, result_revision=?, finished_at=? WHERE id=?",
+                          (json.dumps(dict(r, verification=rep, deliverable_id=did)), r["rendered_revision"], now(), oid))
+                c.execute("COMMIT")
+                published = True
+        finally:
+            if not published:
+                part.unlink(missing_ok=True)
+                final.unlink(missing_ok=True)
 
     def cancel_render(self, b, p, oid):
         op = self.get_op(b, p, oid)
@@ -1232,8 +1277,24 @@ class Editing:
                 return {"instance": inst, "previous": last}
         return None
 
+    def clean_unpublished(self):
+        """Startup (closeout): a deliverable folder may hold only registered deliverables. A `.part` copy or an `ed_*.mp4`
+        without its edit_deliverables row is what a stop mid-publication left; both are copies of the bridge's staging
+        output (kept there), never served, and are removed. Returns the removed names."""
+        gone = []
+        if not self.dir.is_dir():
+            return gone
+        with self.store._conn() as c:
+            known = {r["id"] for r in c.execute("SELECT id FROM edit_deliverables")}
+        for f in sorted(self.dir.glob("*/*/*")):
+            if f.is_file() and not f.is_symlink() and (f.suffix == ".part" or (f.suffix == ".mp4" and f.stem not in known)):
+                f.unlink()
+                gone.append(str(f.relative_to(self.dir)))
+        return gone
+
     def recover_interrupted(self):
         """Startup: an op left pending by a CW restart has an unknown outcome."""
+        self.cleaned = self.clean_unpublished()
         with self.store._conn() as c:
             rows = c.execute("SELECT id, brand_id, project_id, binding_id FROM edit_ops WHERE status='pending'").fetchall()
             for r in rows:

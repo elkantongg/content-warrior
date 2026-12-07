@@ -30,7 +30,11 @@ function h(tag, attrs, ...children) {
   return el;
 }
 const main = () => document.getElementById("main");
-function render(...nodes) { const m = main(); m.replaceChildren(...nodes.filter(n => n !== null && n !== undefined)); m.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+function render(...nodes) {
+  const m = main(); m.replaceChildren(...nodes.filter(n => n !== null && n !== undefined));
+  m.dataset.nav = String(state.nav);  // which route drew this page (browser tests wait for the CURRENT route's render)
+  m.focus({ preventScroll: true }); window.scrollTo(0, 0);
+}
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 function chip(hex) { const s = h("span"); if (HEX.test(hex)) s.style.backgroundColor = hex; return s; }
 function fmtDate(iso) { if (!iso) return "—"; const d = new Date(iso); return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); }
