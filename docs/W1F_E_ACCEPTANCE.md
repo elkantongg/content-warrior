@@ -240,3 +240,20 @@ as *unavailable*; a fast 4xx naming a parameter reads as *incompatible*; G1 pass
 | T1 | **Pass.** `timeout_s` 5–120 accepted only with `fictional_only`; 121, 4, 60.5, "120" and client-data configs refused; `TIMEOUT_S` stays 60; comparison client timeout raised to 150 s (> 120) | `test_w1f_e_diag` T1 |
 | T2 | **Pass** (stub, not AI). Refuses without `--authorised` (nothing sent); 3 requests per model in order with the derived model ids; G2 carries the fictional workspace context; 503 at G1 skips that model only (no switching); prose at G3 fails as unreadable; a 429 stops everything; a 5 s timeout reads `unavailable`; one run per model; real-dir snapshot unchanged | `test_w1f_e_diag` T2 |
 | T3 | **Pass.** 180/180 in one full run. Disclosed test-helper change: the `test_w1f_b` stub now substitutes `{request_id}` in scripted replies (as the fixture does); no existing assertion changed. `eval_compare.CLIENT_TIMEOUT_S` 90 → 150 | `evidence/w1f_e/test_run_part4.txt` |
+
+## Part 4 live diagnostic (session 22, founder-authorised "≤ 6 requests"), run `evidence/w1f_e/diag/20261207T033521Z/`
+4 requests sent, 5,615 tokens counted, no 429, no stop condition, real data dir unchanged, $0.
+| Model | Request | Outcome | Wall time | Usage (in/out/total) | Note |
+|---|---|---|---|---|---|
+| `gemini-3.8-flash` | G1 minimal | **failed**: "no reply within 120 s (timeout)" | 120.07 s | — | G2/G3 skipped by the stop rule |
+| `gemini-3.5-flash-lite` | G1 minimal | ok, "READY" | 0.86 s | 15 / 1 / 16 | |
+| `gemini-3.5-flash-lite` | G2 Creative Partner context | ok (reading `execute`) | 1.35 s | 598 / 199 / 797 | |
+| `gemini-3.5-flash-lite` | G3 structured proposal | ok; app parsed it; proposal `proposed`, no errors | 2.26 s | 1,770 / 884 / 2,654 | |
+**Reading (pre-registered rule):** 3.8 Flash *unavailable*: even a 16-token request with no app context got no reply in
+120 s, so H1 (provider availability for this model on this free project) explains run 2. Context size, the 60 s timeout and
+endpoint parameters (H2/H3) do not, since the same endpoint, key, parameters and adapter answered at once for Flash-Lite.
+Not pursued further now. 3.5 Flash-Lite *operational for evaluation* (all three passed, latency far under 60 s, so no
+`timeout_s` is needed). `reasoning_tokens` is not returned by this endpoint; `total_tokens` is. **This is not creative-quality
+evidence.** Quota impact: 1 of 20 (3.8 Flash), 3 of 500 (Flash-Lite).
+**Prepared:** the runner accepts a `challenger-lite` candidate (separate ledger name; the exhausted `challenger` slot is not
+reused). Recommendation and approval: `docs/RUNTIME_CONTRACT.md` §11.7.

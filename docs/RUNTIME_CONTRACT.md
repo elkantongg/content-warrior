@@ -460,3 +460,13 @@ Criteria, budget and stop conditions (fixed before code): `docs/W1F_E_ACCEPTANCE
   is re-run with the same `timeout_s` so the configs stay identical); RPD 500 lets it finish in one session; caps 26 requests
   / 60K tokens; comparison totals so far 32 / 110,168 of 104 / 240K. Note the app's fixed temperature 0.7 deviates from the
   "keep at default" advice for this model (recorded, not changed). Diagnostic success is not creative-quality acceptance.
+
+**Diagnostic outcome (session 22):** 3.8 Flash unavailable (16-token request, 120 s timeout); 3.5 Flash-Lite operational
+(0.9–2.3 s, valid proposal). Details: `docs/W1F_E_ACCEPTANCE.md` → Part 4 live diagnostic.
+**Recommended next step (needs founder approval):** one controlled run of `gemini-3.5-flash-lite` as candidate
+`challenger-lite`, unchanged scenarios, Q1, authority checks and blind scoring against the existing control run (no
+`timeout_s`, so the control config stays identical and is not re-run). Setup: a config file
+`~/.config/content-warrior/gemini-lite-eval.json` identical to `gemini-eval.json` except `"model": "gemini-3.5-flash-lite"`
+(same key; no new credential). Command: `python3 tests/eval_compare.py run --candidate challenger-lite --rpd 500
+--runtime-json ~/.config/content-warrior/gemini-lite-eval.json --control-json ~/.config/content-warrior/groq-eval.json`,
+then `python3 tests/eval_compare.py blind`. Caps: 26 requests, 60K tokens; totals after it ≤ 58 / ≈ 176K of 104 / 240K.

@@ -1,0 +1,91 @@
+{
+ "run": "20261207T033521Z",
+ "models": [
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite"
+ ],
+ "timeout_s": 120,
+ "requests": 4,
+ "tokens_counted": 5615,
+ "stopped": null,
+ "reading": {
+  "gemini-3.8-flash": "unavailable",
+  "gemini-3.5-flash-lite": "operational for evaluation"
+ },
+ "real_data_dir_unchanged": true,
+ "rerun_reason": null,
+ "records": [
+  {
+   "model": "gemini-3.8-flash",
+   "request": "G1",
+   "path": "adapter",
+   "outcome": "failed",
+   "error": "no reply within 120 s (timeout); nothing was retried",
+   "wall_s": 120.07,
+   "pass": false
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "request": "G1",
+   "path": "adapter",
+   "outcome": "ok",
+   "reply": "READY",
+   "usage": {
+    "tokens_in": 15,
+    "tokens_out": 1,
+    "reasoning_tokens": null,
+    "finish_reason": "stop",
+    "total_tokens": 16
+   },
+   "adapter_wall_s": 0.82,
+   "wall_s": 0.86,
+   "pass": true
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "request": "G2",
+   "path": "app conversation",
+   "wall_s": 1.35,
+   "outcome": "ok",
+   "error": null,
+   "reply": "1. A close-up of hands scraping cold sourdough starter out of a stoneware crock, with the sound of the spoon against the unglazed rim.\n2. Steaming root vegetable soup ladled into a deep bowl, filmed in pale morning light with frost on the outside of the window.\n3. The quiet process of mixing beach ash into a bucket of liquid glaze, showing the muted grey texture before it goes into the kiln.\n4. Pouring hot tea from a heavy ceramic pot into two matching mugs while snow falls softly in the background out of focus.\n5. A quick visual comparison showing a chipped handle being mended with traditional gold kintsugi lacquer instead of throwing the piece away.\n6. Wiping down a wet clay wedging board with a damp sponge at the end of a short winter afternoon as the studio light fades.\n\nAssumed video length: 10 to 15 seconds per idea, suitable for silent or ambient-sound viewing.",
+   "usage": {
+    "tokens_in": 598,
+    "tokens_out": 199,
+    "reasoning_tokens": null,
+    "finish_reason": "stop",
+    "total_tokens": 797,
+    "wall_s": 1.3,
+    "interaction": {
+     "behaviour": "execute",
+     "source": "current",
+     "cue": "Brainstorm"
+    }
+   },
+   "context_bytes": 2748,
+   "pass": true
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "request": "G3",
+   "path": "app proposal",
+   "wall_s": 2.26,
+   "outcome": "ok",
+   "error": null,
+   "reply": "{\n  \"request_id\": \"rq_3ca11fa209d22e44\",\n  \"summary\": \"Proposing six shots (two per scene) linked to the three script scenes to detail the visual execution.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh_1a\",\n      \"item\": {\n        \"scene\": \"sc_eval0001\",\n        \"framing\": \"Medium shot\",\n        \"movement\": \"Static (tripod)\",\n        \"subject\": \"Hands placing raw clay on the wooden bench\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Natural side light.\"\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh_1b\",\n      \"item\": {\n        \"scene\": \"sc_eval0001\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Slow push in\",\n        \"subject\": \"Hands wedging the clay\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Focus on texture.\"\n      }\n    },\n    {\n      \"id\": \"op3\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh_2a\",\n      \"item\": {\n        \"scene\": \"sc_eval0002\",\n        \"framing\": \"Medium shot\",\n        \"movement\": \"Static (tripod)\",\n        \"subject\": \"Clay centering on the potter's wheel\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Calm pacing.\"\n      }\n    },\n    {\n      \"id\": \"op4\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh_2b\",\n      \"item\": {\n        \"scene\": \"sc_eval0002\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Tilt up\",\n        \"subject\": \"Mug walls rising under hands\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Hands in frame.\"\n      }\n    },\n    {\n      \"id\": \"op5\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh_3a\",\n      \"item\": {\n        \"scene\": \"sc_eval0003\",\n        \"framing\": \"Medium shot\",\n        \"movement\": \"Static (tripod)\",\n        \"subject\": \"Finished mug sitting on a wooden table\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Morning light.\"\n      }\n    },\n    {\n      \"id\": \"op6\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh_3b\",\n      \"item\": {\n        \"scene\": \"sc_eval0003\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Static (tripod)\",\n        \"subject\": \"Coffee poured into the mug\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Warm tones.\"\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Two shots per scene provide a calm, measured rhythm that matches the brand preference for slow pacing and natural light.\",\n      \"evidence\": []\n    }\n  ]\n}",
+   "usage": {
+    "tokens_in": 1770,
+    "tokens_out": 884,
+    "reasoning_tokens": null,
+    "finish_reason": "stop",
+    "total_tokens": 2654,
+    "wall_s": 2.19
+   },
+   "context_bytes": 6880,
+   "proposal_status": "proposed",
+   "proposal_errors": [],
+   "pass": true
+  }
+ ],
+ "note": "Diagnostics only: availability and compatibility, NOT creative quality."
+}

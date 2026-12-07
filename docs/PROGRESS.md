@@ -2,7 +2,12 @@
 
 _Last updated 2026-12-07 (session 22: bounded Gemini diagnostics prepared; stop for founder approval of the live diagnostic)._
 
-## Current milestone: W1f-E Part 4 bounded Gemini diagnostics (STOP: founder approval before any live call)
+## Current milestone: W1f-E Part 4 diagnostics done (STOP: founder approval for a controlled Flash-Lite run)
+Live diagnostic (authorised, 4 requests, $0): 3.8 Flash unavailable (120 s timeout on a 16-token request); 3.5 Flash-Lite
+operational (G1–G3 pass, ≤ 2.3 s). Not quality evidence. Next: founder approves one `challenger-lite` run
+(`docs/RUNTIME_CONTRACT.md` §11.7). Do not begin W2.
+
+## Previous milestone: W1f-E Part 4 bounded Gemini diagnostics (prepared, then authorised in session 22)
 **Baseline** `e86f553`; criteria `2e497e7`. Independent review: Groq control completed; no candidate newly accepted; no third
 full Gemini run. Built: evaluation-only `timeout_s` (≤ 120 s, fictional configs only; app default 60 s unchanged) and
 `tests/diag_gemini.py` (≤ 3 requests per model for 3.8 Flash and 3.5 Flash-Lite, stop rules, budget, isolation). Stub tests

@@ -1,0 +1,18 @@
+{
+ "runs": [
+  {
+   "run": "20261207T033521Z",
+   "models": [
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite"
+   ],
+   "requests": 4,
+   "tokens_counted": 5615,
+   "stopped": null,
+   "reading": {
+    "gemini-3.8-flash": "unavailable",
+    "gemini-3.5-flash-lite": "operational for evaluation"
+   }
+  }
+ ]
+}

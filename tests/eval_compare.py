@@ -562,7 +562,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("run", "resume"):
         r = sub.add_parser(name)
-        r.add_argument("--candidate", required=True, choices=["control", "challenger"])
+        r.add_argument("--candidate", required=True, choices=["control", "challenger", "challenger-lite"])
         r.add_argument("--runtime-json", required=True)
         r.add_argument("--control-json", required=True)
         r.add_argument("--external-usage", type=int, default=0, help="requests already used today on this project outside the runner")
