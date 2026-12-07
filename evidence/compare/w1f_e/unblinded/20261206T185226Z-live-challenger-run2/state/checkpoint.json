@@ -1,0 +1,31 @@
+{
+ "candidate": "challenger",
+ "run": "20261206T185226Z-live-challenger-run2",
+ "status": "stopped",
+ "rpd": 20,
+ "reserve": 2,
+ "quota": {
+  "2026-12-06": 7
+ },
+ "external": {
+  "2026-12-06": 1
+ },
+ "sessions": [
+  {
+   "started": "2026-12-06T18:52:26.277038+00:00",
+   "pacific_day": "2026-12-06",
+   "resume": false,
+   "journal_at_start": 0,
+   "ended": "2026-12-06T19:00:01.955708+00:00",
+   "status": "stopped",
+   "journal_at_end": 26,
+   "requests_total": 7
+  }
+ ],
+ "pending": null,
+ "paused_day": null,
+ "head": "a0a8c39acacc3a7bf323fd48b5c4d5a4d90d585f ef0f3434280b65ed42583a6a6d788ed6b522ac50",
+ "config_sha256": "6deb01f6028ca52bc1264fc783d8d540fccff0602c0264ce4c6cc7196dced439",
+ "start_date": "2026-12-06",
+ "probe_live": false
+}

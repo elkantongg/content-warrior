@@ -1,0 +1,42 @@
+{
+ "candidate": "challenger",
+ "run": "20261206T184608Z-live-challenger",
+ "status": "error",
+ "rpd": 20,
+ "reserve": 2,
+ "quota": {
+  "2026-12-06": 1
+ },
+ "external": {
+  "2026-12-06": 1
+ },
+ "sessions": [
+  {
+   "started": "2026-12-06T18:46:08.301384+00:00",
+   "pacific_day": "2026-12-06",
+   "resume": false,
+   "journal_at_start": 0,
+   "ended": "2026-12-06T18:46:18.458076+00:00",
+   "status": "complete",
+   "journal_at_end": 11,
+   "requests_total": 1
+  }
+ ],
+ "pending": {
+  "kind": "call",
+  "args": [
+   "POST",
+   "/api/brands/br_4943ff4d91fac754/conversations/cv_1e562fff24da6086/messages",
+   {
+    "text": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+    "assistance": "discuss"
+   }
+  ],
+  "at": "2026-12-06T18:46:08.432753+00:00"
+ },
+ "paused_day": null,
+ "head": "5bbc5856de51d42aa09e8dc6eef5521e1fb851a5",
+ "config_sha256": "6deb01f6028ca52bc1264fc783d8d540fccff0602c0264ce4c6cc7196dced439",
+ "start_date": "2026-12-06",
+ "probe_live": false
+}

@@ -364,6 +364,9 @@ is sent as `low` where the provider documents it; otherwise omitted and disclose
 **Selection rule (fixed now):** among candidates that pass Q1 and all app checks, prefer (1) stronger data terms (no
 training, ZDR), then (2) fewer recorded reliability faults, then (3) higher free limits. If none passes, no free runtime
 is adopted; the founder decides between §11.3 (a) and (b). Groq stays the default until a decision.
+**Outcome (session 23, rule applied unchanged):** Groq control and Gemini 3.5 Flash-Lite both fail independent Q1
+(`docs/W1F_E_ACCEPTANCE.md`, blind scores and unblinding). No free runtime is adopted; Groq stays the default; the founder
+decides (a) or (b).
 
 **Limits (per candidate, fixed now):** one run; at most **26 model requests** and **60K tokens** (prompt + completion);
 a second run only if the first stopped for a non-quality reason (429, 5xx, harness defect), never to retry wording.

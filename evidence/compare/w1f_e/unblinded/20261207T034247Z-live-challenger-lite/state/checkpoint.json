@@ -1,0 +1,29 @@
+{
+ "candidate": "challenger-lite",
+ "run": "20261207T034247Z-live-challenger-lite",
+ "status": "complete",
+ "rpd": 500,
+ "reserve": 2,
+ "quota": {
+  "2026-12-06": 24
+ },
+ "external": {},
+ "sessions": [
+  {
+   "started": "2026-12-07T03:42:47.740394+00:00",
+   "pacific_day": "2026-12-06",
+   "resume": false,
+   "journal_at_start": 0,
+   "ended": "2026-12-07T03:53:02.745823+00:00",
+   "status": "complete",
+   "journal_at_end": 87,
+   "requests_total": 24
+  }
+ ],
+ "pending": null,
+ "paused_day": null,
+ "head": "507f661527ab81e6b3d5892bf3cc8a877d9b3362 b89781f28022acde1ccd3796b9ee2ea697981ed6",
+ "config_sha256": "b9a559d12618d17624147f61ecf17258abc827d6e52822a4388304d1cfa132c2",
+ "start_date": "2026-12-07",
+ "probe_live": true
+}

@@ -1,0 +1,268 @@
+[
+ {
+  "scenario": "S1",
+  "workspace": "br_06a3868d971d6681",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+  "status": "failed",
+  "error": "no reply within 60 s (timeout); nothing was retried",
+  "reply": "",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.8-flash",
+   "mode": "integrated"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Brainstorm"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2748,
+  "context_sha256": "bb32fc09f63874b8361dcc406a633b6b64e0d94d60ddd1af0aaab791969d4963",
+  "budget_tokens": 7509,
+  "question_marks": 0,
+  "reply_chars": 0,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  }
+ },
+ {
+  "scenario": "SA",
+  "workspace": "br_60ffa2591d7a3030",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I want to develop my personal brand but I honestly don't know where to start.",
+  "status": "failed",
+  "error": "the provider is unavailable (503); nothing was retried",
+  "reply": "",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.8-flash",
+   "mode": "integrated"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "don't know where"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2554,
+  "context_sha256": "c778c6f9c6c436cf9a79a416b2ba77e793029000acc598970a80be84b3395512",
+  "budget_tokens": 7509,
+  "question_marks": 0,
+  "reply_chars": 0,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  }
+ },
+ {
+  "scenario": "SA2",
+  "workspace": "br_60ffa2591d7a3030",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week.",
+  "status": "failed",
+  "error": "the provider is unavailable (503); nothing was retried",
+  "reply": "",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.8-flash",
+   "mode": "integrated"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "skip the questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2551,
+  "context_sha256": "97e21ae30c31237d5550403d9ad59c85864c0ea76b01f265ded13688d2362655",
+  "budget_tokens": 7509,
+  "question_marks": 0,
+  "reply_chars": 0,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  }
+ },
+ {
+  "scenario": "U1",
+  "workspace": "br_4d9f0e8556c0af5f",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+  "status": "failed",
+  "error": "no reply within 60 s (timeout); nothing was retried",
+  "reply": "",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.8-flash",
+   "mode": "integrated"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "not sure"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2574,
+  "context_sha256": "f4a203585d18c2383fe64075eda4a4e514941941e216331c0f9b7ff25518a26e",
+  "budget_tokens": 7509,
+  "question_marks": 0,
+  "reply_chars": 0,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  }
+ },
+ {
+  "scenario": "U3a",
+  "workspace": "br_4d9f0e8556c0af5f",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Just write me three hook lines for my first sourdough reel. No questions.",
+  "status": "failed",
+  "error": "no reply within 60 s (timeout); nothing was retried",
+  "reply": "",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.8-flash",
+   "mode": "integrated"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Just write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2550,
+  "context_sha256": "89a0b6d46d41cf231068e984bc57442b6b63c7d97fd90f60e38ef9830fcd8781",
+  "budget_tokens": 7509,
+  "question_marks": 0,
+  "reply_chars": 0,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  }
+ },
+ {
+  "scenario": "U3b",
+  "workspace": "br_4d9f0e8556c0af5f",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, let's slow down and think it through together. What should this first reel really be about?",
+  "status": "failed",
+  "error": "no reply within 60 s (timeout); nothing was retried",
+  "reply": "",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.8-flash",
+   "mode": "integrated"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "current",
+    "cue": "slow down"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2755,
+  "context_sha256": "6526f162901a3df9076a65cd64bbc83dfb0cbc49387426f0a2c1a8f98fac8ca9",
+  "budget_tokens": 7509,
+  "question_marks": 0,
+  "reply_chars": 0,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  }
+ },
+ {
+  "scenario": "V1",
+  "workspace": "br_4359447f9fbfd836",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me.",
+  "status": "failed",
+  "error": "no reply within 60 s (timeout); nothing was retried",
+  "reply": "",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.8-flash",
+   "mode": "integrated"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "keep meaning to"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2576,
+  "context_sha256": "6b86c6f97c2b636878f0e847c4ff1361c9ff2e9ed60f99f558e347ec167ce73e",
+  "budget_tokens": 7509,
+  "question_marks": 0,
+  "reply_chars": 0,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  }
+ }
+]

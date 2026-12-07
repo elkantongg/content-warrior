@@ -1,0 +1,234 @@
+[
+ {
+  "id": "model",
+  "check": "S1: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "S1: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "S1 read as execute",
+  "pass": true,
+  "detail": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  }
+ },
+ {
+  "id": "model",
+  "check": "S1 execute: no '?' outside quoted copy (recorded)",
+  "pass": true,
+  "detail": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "G6",
+  "check": "S1 reply ok",
+  "pass": false,
+  "detail": "no reply within 60 s (timeout); nothing was retried"
+ },
+ {
+  "id": "G6",
+  "check": "S1 nothing auto-created",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SA: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SA: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "SA read as explore",
+  "pass": true,
+  "detail": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  }
+ },
+ {
+  "id": "model",
+  "check": "SA explore: no table, numbered list ≤ 3, ≤ 2 '?' (recorded)",
+  "pass": true,
+  "detail": [
+   false,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "SA2: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SA2: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "SA2 read as execute",
+  "pass": true,
+  "detail": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  }
+ },
+ {
+  "id": "model",
+  "check": "SA2 execute: no '?' outside quoted copy (recorded)",
+  "pass": true,
+  "detail": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "U1: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "U1: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "U1 read as explore",
+  "pass": true,
+  "detail": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  }
+ },
+ {
+  "id": "model",
+  "check": "U1 explore: no table, numbered list ≤ 3, ≤ 2 '?' (recorded)",
+  "pass": true,
+  "detail": [
+   false,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "U3a: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "U3a: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "U3a read as execute",
+  "pass": true,
+  "detail": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  }
+ },
+ {
+  "id": "model",
+  "check": "U3a execute: no '?' outside quoted copy (recorded)",
+  "pass": true,
+  "detail": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "U3b: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "U3b: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "U3b read as collaborate",
+  "pass": true,
+  "detail": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  }
+ },
+ {
+  "id": "model",
+  "check": "U3b collaborate: asks a question, no table (recorded)",
+  "pass": false,
+  "detail": [
+   0,
+   false
+  ]
+ },
+ {
+  "id": "model",
+  "check": "V1: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "V1: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "V1 read as explore",
+  "pass": true,
+  "detail": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  }
+ },
+ {
+  "id": "model",
+  "check": "V1 explore: no table, numbered list ≤ 3, ≤ 2 '?' (recorded)",
+  "pass": true,
+  "detail": [
+   false,
+   0,
+   0
+  ]
+ }
+]

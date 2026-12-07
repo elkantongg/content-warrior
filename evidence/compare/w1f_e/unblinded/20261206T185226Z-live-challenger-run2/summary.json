@@ -1,0 +1,75 @@
+{
+ "run": "20261206T185226Z-live-challenger-run2",
+ "status": "stopped",
+ "fixture_dry_run": false,
+ "stopped": "stopped: token budget: 52563 used; the next request could exceed 60000",
+ "runtime_config": {
+  "model": "gemini-3.8-flash",
+  "max_output_tokens": 2048,
+  "reasoning_effort": "low",
+  "max_context_kib": 16
+ },
+ "requests": 7,
+ "budget_tokens": 52563,
+ "checks_passed": 28,
+ "checks_total": 30,
+ "failed_checks": [
+  {
+   "id": "G6",
+   "check": "S1 reply ok",
+   "pass": false,
+   "detail": "no reply within 60 s (timeout); nothing was retried"
+  },
+  {
+   "id": "model",
+   "check": "U3b collaborate: asks a question, no table (recorded)",
+   "pass": false,
+   "detail": [
+    0,
+    false
+   ]
+  }
+ ],
+ "tokens_in": 0,
+ "tokens_out": 0,
+ "latency_s": [],
+ "finish_reasons": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "runtime_failures": [
+  "S1",
+  "SA",
+  "SA2",
+  "U1",
+  "U3a",
+  "U3b",
+  "V1"
+ ],
+ "max_context_bytes": 2755,
+ "quota": {
+  "2026-12-06": 7
+ },
+ "external_usage": {
+  "2026-12-06": 1
+ },
+ "sessions": [
+  {
+   "started": "2026-12-06T18:52:26.277038+00:00",
+   "pacific_day": "2026-12-06",
+   "resume": false,
+   "journal_at_start": 0,
+   "ended": "2026-12-06T19:00:01.955708+00:00",
+   "status": "stopped",
+   "journal_at_end": 26,
+   "requests_total": 7
+  }
+ ],
+ "harness_today": "2026-12-06",
+ "note": "Live run through the app's runtime adapter. Creative quality is scored blind (blind/scores.md)."
+}

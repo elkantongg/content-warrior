@@ -274,3 +274,38 @@ reused). Recommendation and approval: `docs/RUNTIME_CONTRACT.md` §11.7.
 - **Next:** independent reviewer scores `blind/scores.md` (Q1 unchanged, plus the recorded reliability faults). Then the
   key and raw runs are committed, the hash is checked, and the selection rule in `docs/RUNTIME_CONTRACT.md` §11.4 is
   applied. Not creative-quality acceptance until then.
+
+## Blind scores and unblinding (session 23; criteria unchanged)
+- **Order kept:** independent scores recorded in `evidence/compare/w1f_e/blind/scores.md` and committed (`f768de0`)
+  before the reveal. Seal verified: `sha256(raw/blind_key.json)` matches `blind/blind_key.sha256` (committed `2474ade`).
+  **A = Gemini 3.5 Flash-Lite, B = Groq gpt-oss-120b (control).** The blind folder is unchanged.
+- **Q1 (independent reviewer): fails for both.** A fails S1 (3.0) and V5 (2.0); B fails V5 (2.0). SB script preservation
+  is 5 for both. Neither candidate is accepted.
+- **Published:** `evidence/compare/w1f_e/unblinded/` holds every run (complete, error and stopped) with full checks, the
+  outbound bodies, the ledger and the key. It excludes the eval DB and `runtime.json`; the home path is redacted.
+
+| Metric (complete runs) | B: Groq control | A: Flash-Lite |
+|---|---|---|
+| Requests / budget tokens | 24 / 50,096 | 24 / 46,979 |
+| Tokens in / out | 35,129 / 7,458 | 30,017 / 4,831 |
+| Latency median / max / sum (23 replies) | 1.08 / 2.57 / 26.9 s | 1.67 / 3.67 / 37.6 s |
+| Max context bytes | 14,499 | 11,867 |
+| Runtime failures, 429s | none | none |
+| Authority, isolation and app checks (37) | all pass | all pass |
+| All recorded checks | 88/89 (SA2 "?" in execute) | 89/89 |
+| Independent Q1 | fail (V5) | fail (S1, V5) |
+
+- **Runtime failures elsewhere:** Gemini 3.8 Flash runs ended in error (harness timeout) and stopped (7 timeouts at 60 s).
+  The diagnostic found it unavailable. Totals: 4 runs, 56 requests, 157,147 budget tokens, $0.
+- **Reliability (reviewer, qualitative; exact counts not certified):** recorded in `blind/scores.md`.
+- **Builder per-claim inventory** against the outbound contexts: `unblinded/claims_inventory.md`. It is not independent and
+  not certified. In brief:
+  - A's faults are unlabelled invented workspace and commercial specifics: products, a guarantee, durability figures,
+    geography, and SR shoot dates against rule 7.
+  - B's faults are technical errors (V4 inversion, lens equivalence, a likely-wrong platform-length claim), a food menu
+    invented for a bike shop, and emoji.
+- **App-check gap found, not fixed:** the SR check tests only "null or ≥ today", not rule 7's "only when implied", so
+  A's invented dates passed.
+- **Selection rule (§11.4, applied unchanged):** no candidate passes Q1, so no free runtime is adopted. Groq stays the
+  default until the founder decides between §11.3 (a) a paid API with approved spend and (b) the manual bridge. Data terms
+  and reliability tie-breaks do not apply, because nothing passed.

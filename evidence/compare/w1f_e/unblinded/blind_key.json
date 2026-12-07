@@ -1,0 +1,16 @@
+{
+ "created": "2026-12-07T03:53:37+00:00",
+ "labels": {
+  "A": {
+   "candidate": "challenger-lite",
+   "redactions": 0,
+   "run": "20261207T034247Z-live-challenger-lite"
+  },
+  "B": {
+   "candidate": "control",
+   "redactions": 1,
+   "run": "20261206T183551Z-live-control"
+  }
+ },
+ "salt": "a4a22cd3c0e0e3620f10b8a36794b0c7"
+}

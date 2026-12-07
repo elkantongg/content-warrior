@@ -1,11 +1,19 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 22: bounded Gemini diagnostics prepared; stop for founder approval of the live diagnostic)._
+_Last updated 2026-12-07 (session 23: blind scores recorded, unblinded, selection rule applied; stop for founder decision)._
 
-## Current milestone: W1f-E blind comparison ready (STOP: independent blind scoring)
-Flash-Lite controlled run complete (24 requests, all authority/app checks pass, $0). Blind A/B export:
-`evidence/compare/w1f_e/blind/` (Groq control vs Flash-Lite, labels sealed). Next: independent scores; then unseal and
-apply the §11.4 selection rule. Do not begin W2.
+## Current milestone: W1f-E comparison closed (STOP: founder runtime and roadmap decision)
+- Scores committed before the reveal (`f768de0`), and the seal verified. A = Flash-Lite (fails Q1 on S1 and V5);
+  B = Groq control (fails Q1 on V5).
+- Evidence: `evidence/compare/w1f_e/unblinded/`, with a builder per-claim inventory that is not certified.
+- Results: `docs/W1F_E_ACCEPTANCE.md`, blind scores and unblinding. The §11.4 rule, applied unchanged, adopts no free runtime,
+  and Groq stays the default.
+- Open gap: the SR date check misses rule 7's "only when implied".
+- **Founder action:** choose §11.3 (a) a paid API with approved spend or (b) the manual bridge, and decide the next
+  roadmap step. Do not begin W2.
+
+## Previous milestone: W1f-E blind comparison ready (independent blind scores received in session 23)
+Flash-Lite controlled run complete (24 requests, all authority/app checks pass, $0); blind A/B export.
 
 ## Previous milestone: W1f-E Part 4 diagnostics done (Flash-Lite run approved in session 22)
 Live diagnostic (authorised, 4 requests, $0): 3.8 Flash unavailable (120 s timeout on a 16-token request); 3.5 Flash-Lite

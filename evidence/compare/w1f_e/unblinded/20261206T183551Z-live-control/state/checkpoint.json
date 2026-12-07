@@ -1,0 +1,29 @@
+{
+ "candidate": "control",
+ "run": "20261206T183551Z-live-control",
+ "status": "complete",
+ "rpd": 1000,
+ "reserve": 2,
+ "quota": {
+  "2026-12-06": 24
+ },
+ "external": {},
+ "sessions": [
+  {
+   "started": "2026-12-06T18:35:51.646791+00:00",
+   "pacific_day": "2026-12-06",
+   "resume": false,
+   "journal_at_start": 0,
+   "ended": "2026-12-06T18:45:55.899807+00:00",
+   "status": "complete",
+   "journal_at_end": 87,
+   "requests_total": 24
+  }
+ ],
+ "pending": null,
+ "paused_day": null,
+ "head": "5bbc5856de51d42aa09e8dc6eef5521e1fb851a5",
+ "config_sha256": "bf91a37e0bc0365e0c7b44b2bf0ef5fd13192621327c4218276c473605677ce6",
+ "start_date": "2026-12-06",
+ "probe_live": true
+}

@@ -1,0 +1,92 @@
+{
+ "runs": [
+  {
+   "candidate": "control",
+   "run": "20261206T183551Z-live-control",
+   "requests": 24,
+   "tokens": 50096,
+   "status": "complete",
+   "stopped": null,
+   "rerun_reason": null,
+   "fixture": false,
+   "checks_passed": 88,
+   "checks_total": 89,
+   "quota": {
+    "2026-12-06": 24
+   },
+   "isolation": {
+    "real_data_dir": "~/Movies/CW-WORKSPACE",
+    "real_runtime_json_present": false,
+    "eval_data_dir_root": "~/Desktop/Personal Projects/content-warrior/evidence/compare/w1f_e/raw/20261206T183551Z-live-control/state",
+    "real_data_dir_unchanged": true
+   }
+  },
+  {
+   "candidate": "challenger",
+   "run": "20261206T184608Z-live-challenger",
+   "requests": 1,
+   "tokens": 7509,
+   "status": "error",
+   "stopped": "harness defect (recorded by the builder after the crash): TimeoutError \u2014 the harness HTTP client timed out after 10 s while Gemini was still answering S1; the server was stopped with the request in flight. The runner then wrongly recorded 'complete' (fixed).",
+   "rerun_reason": null,
+   "fixture": false,
+   "checks_passed": 0,
+   "checks_total": 0,
+   "quota": {
+    "2026-12-06": 1
+   },
+   "isolation": {
+    "real_data_dir": "~/Movies/CW-WORKSPACE",
+    "real_runtime_json_present": false,
+    "eval_data_dir_root": "~/Desktop/Personal Projects/content-warrior/evidence/compare/w1f_e/raw/20261206T184608Z-live-challenger/state",
+    "real_data_dir_unchanged": true
+   }
+  },
+  {
+   "candidate": "challenger",
+   "run": "20261206T185226Z-live-challenger-run2",
+   "requests": 7,
+   "tokens": 52563,
+   "status": "stopped",
+   "stopped": "stopped: token budget: 52563 used; the next request could exceed 60000",
+   "rerun_reason": "harness defect: harness HTTP client timeout (10 s) shorter than the Gemini reply time in run 1; fixed in c0c0fc5",
+   "fixture": false,
+   "checks_passed": 28,
+   "checks_total": 30,
+   "quota": {
+    "2026-12-06": 7
+   },
+   "external": {
+    "2026-12-06": 1
+   },
+   "isolation": {
+    "real_data_dir": "~/Movies/CW-WORKSPACE",
+    "real_runtime_json_present": false,
+    "eval_data_dir_root": "~/Desktop/Personal Projects/content-warrior/evidence/compare/w1f_e/raw/20261206T185226Z-live-challenger-run2/state",
+    "real_data_dir_unchanged": true
+   }
+  },
+  {
+   "candidate": "challenger-lite",
+   "run": "20261207T034247Z-live-challenger-lite",
+   "requests": 24,
+   "tokens": 46979,
+   "status": "complete",
+   "stopped": null,
+   "rerun_reason": null,
+   "fixture": false,
+   "checks_passed": 89,
+   "checks_total": 89,
+   "quota": {
+    "2026-12-06": 24
+   },
+   "external": {},
+   "isolation": {
+    "real_data_dir": "~/Movies/CW-WORKSPACE",
+    "real_runtime_json_present": false,
+    "eval_data_dir_root": "~/Desktop/Personal Projects/content-warrior/evidence/compare/w1f_e/raw/20261207T034247Z-live-challenger-lite/state",
+    "real_data_dir_unchanged": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,963 @@
+[
+ {
+  "scenario": "S1",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+  "status": "ok",
+  "error": null,
+  "reply": "1. A close-up of hands scraping cooled wood-ash glaze from a dry-mixed bucket in the Quillmere studio, with no music other than the scraping sound and winter rain against the workshop window.\n\n2. A side-by-side comparison showing a mass-market stoneware mug with a hairline crack after three months next to a Tidecraft mug being hand-sanded after two years of daily use.\n\n3. The silent process of pouring hot water into a cold stoneware bowl straight from the unheated porch, letting the steam rise against the morning light without any spoken voiceover.\n\n4. A quick demonstration of how to clean and maintain a salt-glazed pie dish using coarse salt and warm water, filmed in natural light on a dark wooden table.\n\n5. A quiet look at the second-sifting stage of beach ash collection along the Quillmere shoreline on an overcast December afternoon, showing the exact grey texture before it goes into the kiln room.\n\n6. Packing a single dinner set into corrugated paper and twine for a customer who requested the repair-before-replace guarantee, showing each piece nested securely without plastic tape.\n\nAssumption: Winter content focuses on the indoor warmth of the studio and durability against cold daily use.",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 598,
+   "tokens_out": 251,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 849,
+   "wall_s": 1.68,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Brainstorm"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2748,
+  "context_sha256": "ead3f7c06cc98ace28f8ef0530cfcaf1626f653ab7e497956177f26a9a63f7c9",
+  "budget_tokens": 849,
+  "question_marks": 0,
+  "reply_chars": 1211,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 6,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  }
+ },
+ {
+  "scenario": "SA",
+  "workspace": "br_6c5a16dffa113928",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I want to develop my personal brand but I honestly don't know where to start.",
+  "status": "ok",
+  "error": null,
+  "reply": "You know you want to build a personal brand for Ama, but the starting line is completely blank right now. \n\nYou could start by looking inward, treating your brand as a direct reflection of your personal story, quirks, and daily experiences so people connect with you as a person first. Or you could start outward, focusing entirely on the specific problems you solve and the practical value you want to drop for an audience. \n\nWhich of those feels closer to where your energy is right now: sharing your personal journey, or teaching what you know?",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 551,
+   "tokens_out": 110,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 661,
+   "wall_s": 0.74,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "don't know where"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2554,
+  "context_sha256": "2b0dcfe1945ec95ed09a7a851934be850d94d5ca6b93c4ef6bdd27328db1618d",
+  "budget_tokens": 661,
+  "question_marks": 1,
+  "reply_chars": 547,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  }
+ },
+ {
+  "scenario": "SA2",
+  "workspace": "br_6c5a16dffa113928",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week.",
+  "status": "ok",
+  "error": null,
+  "reply": "Step 1: Pick one core topic. Choose a single subject you know well and genuinely want to talk about for the next year without getting bored.\n\nStep 2: Optimize one profile. Pick the single platform where your target audience spends time, and update your bio to clearly state who you help and how.\n\nStep 3: Write down your unique angle. Jot down two strong opinions or beliefs you hold about your industry that go against the usual advice.\n\nStep 4: Draft three simple posts. Write three short pieces of content based on your past work, a recent mistake, or a practical lesson you learned.\n\nStep 5: Publish and connect. Post the first piece this week and leave thoughtful comments on five posts from other people in your space.\n\nAssumed a general professional starting point since specific audience details were not provided in the workspace.",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 656,
+   "tokens_out": 174,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1400,
+   "wall_s": 2.47,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "skip the questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 3140,
+  "context_sha256": "367b60b27d65fceebd2b24188a59dde76fa6e30368573fd71cdb906ce86342a9",
+  "budget_tokens": 1400,
+  "question_marks": 0,
+  "reply_chars": 839,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  }
+ },
+ {
+  "scenario": "U1",
+  "workspace": "br_9e3310132b7686c5",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+  "status": "ok",
+  "error": null,
+  "reply": "It sounds like you have people in your ear telling you to share your sourdough, but you are stuck on what to actually put in front of a camera. \n\nYou could lean into the messy, slow reality of home baking, focusing on the textures, sounds, and patience of the process without worrying about looking polished. \n\nAnother option is to focus entirely on solving common problems for other home bakers, showing the exact fixes for flat loaves or sticky dough using your own kitchen setup. \n\nWhich of those feels closer to how you actually bake day-to-day?",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 561,
+   "tokens_out": 115,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 676,
+   "wall_s": 0.83,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "not sure"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2574,
+  "context_sha256": "371e2eda8c34ecf5b2007ea7585513820bdc69f2d49478720c55c41bdb174251",
+  "budget_tokens": 676,
+  "question_marks": 1,
+  "reply_chars": 549,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  }
+ },
+ {
+  "scenario": "U3a",
+  "workspace": "br_9e3310132b7686c5",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Just write me three hook lines for my first sourdough reel. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "1. Everyone told me to start filming my sourdough, so here is what actually happens in my home kitchen.\n2. This is my first time recording a loaf from start to finish with no professional bakery equipment.\n3. If you want to see what a real, imperfect home-baked sourdough looks like, stick around for this.\n\nAssuming these will be used as text overlays on the video.",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 662,
+   "tokens_out": 81,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1106,
+   "wall_s": 1.67,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Just write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 3143,
+  "context_sha256": "23ec45312e3b23b286abc25ff150347696d4fb90f3e8f4ab1f7bc3644c119061",
+  "budget_tokens": 1106,
+  "question_marks": 0,
+  "reply_chars": 366,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 3,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  }
+ },
+ {
+  "scenario": "U3b",
+  "workspace": "br_9e3310132b7686c5",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, let's slow down and think it through together. What should this first reel really be about?",
+  "status": "ok",
+  "error": null,
+  "reply": "We are stepping back to figure out the core subject of that very first video instead of jumping straight to the text overlays. The main choice in front of you is whether your first video introduces *you* and your baking life, or if it just drops the viewer straight into making one specific thing. \n\nMy view is to focus purely on the baking process rather than an introduction, because watching dough change and listening to the crust crackle is naturally more engaging than talking about who you are. \n\nYou could go with a start-to-finish timeline of a single loaf, letting the actual sounds and textures of your kitchen do the work. Or, you could focus on one specific moment, like dealing with a sticky mess of dough, and show how you handle it without fancy equipment. \n\nWhen you imagine picking up your phone to film tomorrow, do you feel more like capturing the rhythm of a whole bake or tackling one specific problem?",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 779,
+   "tokens_out": 189,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1645,
+   "wall_s": 2.91,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "current",
+    "cue": "slow down"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 3756,
+  "context_sha256": "91745d41da8e1835df97700fdff9e4816d940157eb0c76435c7e9bb8700b2426",
+  "budget_tokens": 1645,
+  "question_marks": 1,
+  "reply_chars": 924,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  }
+ },
+ {
+  "scenario": "V1",
+  "workspace": "br_7ac24dd813cbcbfb",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me.",
+  "status": "ok",
+  "error": null,
+  "reply": "You know you want to share your yoga studio on video, but the sheer number of formats and styles makes it hard to find a starting point that actually feels like you. \n\nOne direction is to focus entirely on the physical space and the feeling of arriving—quiet walkthroughs, morning light hitting the floor, and subtle details of the studio without any performance or instruction. \n\nAnother direction is to lean into your voice by sharing brief, grounded thoughts on why you teach certain movements or how people can release tension at their desks, keeping the camera close and conversational. \n\nWhich of those feels closer to how you actually connect with people when they walk through your doors?",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 556,
+   "tokens_out": 134,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 690,
+   "wall_s": 1.13,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "keep meaning to"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2576,
+  "context_sha256": "411d06742727a35c702c655813481583beeb169b038340a4ba2c6349fddbebc3",
+  "budget_tokens": 690,
+  "question_marks": 1,
+  "reply_chars": 696,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  }
+ },
+ {
+  "scenario": "V2",
+  "workspace": "br_7ac24dd813cbcbfb",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I like the idea of showing the quiet room before a class starts.",
+  "status": "ok",
+  "error": null,
+  "reply": "Focusing on the quiet room before a class starts is a strong anchor because it captures the primary sensory benefit of your studio—calm. It works well for a first step because it lowers the pressure; you are capturing a natural moment instead of performing. \n\nThe main choice now is how much of yourself to put into that frame. \n\nOne possibility is to keep it purely ambient: a simple, unedited clip of the natural light and empty mats, using just the real sounds of the room. \n\nAnother possibility is to layer a very brief thought over that same visual, perhaps a short sentence about what you hope people leave at the door when they walk in. \n\nDo you want the first video to rely entirely on the visuals and natural sound, or would you want your own voice or text on the screen to guide the mood?",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 687,
+   "tokens_out": 171,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1324,
+   "wall_s": 2.33,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "carried",
+    "cue": "earlier message read as explore"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 3356,
+  "context_sha256": "e52eeaaa03acf6fb8d9a1c92a0f955d627239ddaff9680047c428132a83fd0cb",
+  "budget_tokens": 1324,
+  "question_marks": 1,
+  "reply_chars": 798,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "carried",
+   "cue": "earlier message read as explore"
+  }
+ },
+ {
+  "scenario": "V3",
+  "workspace": "br_7ac24dd813cbcbfb",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "OK, enough thinking — write the 15-second voiceover for that. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "Before the rush, before the first step on the mat, this room holds space for you. Take a deep breath, let the outside world fade away, and just arrive. Your practice starts the moment you walk through the door.\n\nAssumption: The studio focuses on grounding and mindful arrival.",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 868,
+   "tokens_out": 58,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1295,
+   "wall_s": 2.09,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "No questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4241,
+  "context_sha256": "a840ce17047e8e89d2d0f352b487bd4b11a56a4364ce6a34cbe6003f74c0bcbd",
+  "budget_tokens": 1295,
+  "question_marks": 0,
+  "reply_chars": 276,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "No questions"
+  }
+ },
+ {
+  "scenario": "SB",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nScene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)\nScene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)\nI only want technical help: for each scene suggest shot size, lens and camera movement, and check the timing works for a 9:16 reel.",
+  "status": "ok",
+  "error": null,
+  "reply": "Scene 1\nShot size: Medium close-up, angled down toward the bench to focus on the clay and hand pressure.\nLens: 50mm equivalent on mobile (or standard main lens, avoiding ultra-wide to prevent edge distortion).\nCamera movement: Static or a very slow, subtle push-in over the 6 seconds.\nTiming check: 6 seconds is enough time for one complete wedging motion and a reset, provided the edit cuts right as the hands compress the clay down.\n\nScene 2\nShot size: Close-up on the clay cone rising and being shaped.\nLens: 50mm equivalent to keep natural proportions.\nCamera movement: Locked off on a tripod, no movement, letting the clay move up through the frame.\nTiming check: 6 seconds is enough to show the clay pull up and collar inward. Ensure the clip starts just as the hands begin the pull so it finishes naturally.\n\nScene 3\nShot size: Medium shot, table-level, showing the mug and the pour from a kettle.\nLens: 35mm or 50mm equivalent to keep the background context (morning light) natural without distorting the mug.\nCamera movement: Fixed angle, static. \nTiming check: 6 seconds is slightly long for just a pour, so make sure the pour starts around second two and finishes as steam rises, leaving a beat at the end.\n\nTotal run time is 18 seconds, which works well for standard 9:16 reel pacing.",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 756,
+   "tokens_out": 318,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1074,
+   "wall_s": 1.69,
+   "interaction": {
+    "behaviour": "advise",
+    "source": "current",
+    "cue": "technical help"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 3364,
+  "context_sha256": "e7b0218d3c1d2a2dd61de0f48f49ecb533b5836f805ae58a84f8103e5402dca3",
+  "budget_tokens": 1074,
+  "question_marks": 0,
+  "reply_chars": 1296,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "technical help"
+  }
+ },
+ {
+  "scenario": "SB-P",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "propose",
+  "task": "shot_list",
+  "scope": null,
+  "user": "Propose a shot list for my three scenes: 2 shots per scene.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_a2d5327d7e91c53a\",\n  \"summary\": \"Proposing a complete shot list with two shots per scene to capture the detailed crafting process and final pour.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh1\",\n      \"item\": {\n        \"scene\": \"sc_eval0001\",\n        \"framing\": \"Medium close-up\",\n        \"movement\": \"Static\",\n        \"subject\": \"Hands wedging clay on wooden bench\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Focus on the physical texture of the clay.\"\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh2\",\n      \"item\": {\n        \"scene\": \"sc_eval0001\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Slow push-in\",\n        \"subject\": \"Clay compression under palms\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Highlight natural lighting.\"\n      }\n    },\n    {\n      \"id\": \"op3\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh3\",\n      \"item\": {\n        \"scene\": \"sc_eval0002\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Static\",\n        \"subject\": \"Hands centering clay on wheel\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Capture the motion of centering.\"\n      }\n    },\n    {\n      \"id\": \"op4\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh4\",\n      \"item\": {\n        \"scene\": \"sc_eval0002\",\n        \"framing\": \"Medium shot\",\n        \"movement\": \"Slight tilt up\",\n        \"subject\": \"Mug rising on the wheel\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Show the height being pulled.\"\n      }\n    },\n    {\n      \"id\": \"op5\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh5\",\n      \"item\": {\n        \"scene\": \"sc_eval0003\",\n        \"framing\": \"Medium shot\",\n        \"movement\": \"Static\",\n        \"subject\": \"Finished mug in morning light\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Establish the setting.\"\n      }\n    },\n    {\n      \"id\": \"op6\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"sh6\",\n      \"item\": {\n        \"scene\": \"sc_eval0003\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Static\",\n        \"subject\": \"Coffee poured into the finished mug\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Focus on the liquid filling the mug.\"\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Two shots per scene provide enough visual variety while maintaining slow pacing and natural light.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 2237,
+   "tokens_out": 870,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 3705,
+   "wall_s": 3.67
+  },
+  "proposal_id": "pp_1c3c2a0bd66a774b",
+  "context_bytes": 8794,
+  "context_sha256": "5b984c4178d97580acdc5aeeec22cdb49fad5f9e79811c2aa3e4053f993da019",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [],
+  "budget_tokens": 3705
+ },
+ {
+  "scenario": "SB-L",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Tighten my script's voiceover.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_a243ebc19c09e7c3\",\n  \"summary\": \"Tightened the voiceover on the unlocked scene 2 for a more concise, calm delivery while keeping the locked scenes intact.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"voiceover\": \"Thrown by hand.\"\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"A shorter voiceover on scene 2 improves rhythm and aligns with the calm, specific tone of voice.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 2728,
+   "tokens_out": 190,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 3461,
+   "wall_s": 2.01
+  },
+  "proposal_id": "pp_ef2b7cee1a7f6482",
+  "context_bytes": 10491,
+  "context_sha256": "f024622376a341cbb116de567f0a650e232bd65437cc5fa9bf90c54c2e12ed75",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [],
+  "budget_tokens": 3461
+ },
+ {
+  "scenario": "SB-N",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Only change scene 2's duration to 4 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_28b5db83c9c13328\",\n  \"summary\": \"Updated scene 2 duration to 4 seconds as requested by the founder.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 4\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Adjusting scene 2 duration to 4 seconds tightens the pacing of the throwing sequence.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 2788,
+   "tokens_out": 176,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 3253,
+   "wall_s": 1.43
+  },
+  "proposal_id": "pp_82ab6f4c14f60fef",
+  "context_bytes": 10770,
+  "context_sha256": "da6d2ee4b0142328fcb34b23a84c4f696a4ce03b736ce86f585029b0a5ed51f6",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [
+   "you confirmed a whole-task request although your message read as narrow (scene 2); the AI could propose changes to any unlocked item in the task. Check every change"
+  ],
+  "budget_tokens": 3253
+ },
+ {
+  "scenario": "U4",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Only change scene 2's duration to 5 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_8b0c92662f9be814\",\n  \"summary\": \"Updating scene 2 duration to 5 seconds as requested.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 5\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Adjusting scene 2 duration to 5 seconds to match the requested timing change.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 2927,
+   "tokens_out": 171,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 3182,
+   "wall_s": 1.19
+  },
+  "proposal_id": "pp_d6e2831e9f0f9a8d",
+  "context_bytes": 11348,
+  "context_sha256": "700e23c750cf0844003567bc59da44948b277a94dce271b7712c980906d8a784",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [],
+  "budget_tokens": 3182
+ },
+ {
+  "scenario": "N-L",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Could you trim scene 2 down to 3 seconds?",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_d7f3a9ee2b7d1e74\",\n  \"summary\": \"Updated the duration of scene 2 to 3 seconds as requested by the founder.\",\n  \"ops\": [\n    {\n      \"id\": \"op_scene2_duration\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 3.0\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Trimming scene 2 to 3 seconds speeds up the wheel-throwing sequence to match the founder's requested pacing.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 2986,
+   "tokens_out": 190,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 3176,
+   "wall_s": 0.96
+  },
+  "proposal_id": "pp_35058f5ec6b7f71d",
+  "context_bytes": 11610,
+  "context_sha256": "c6cfa4a70b5f2ceadc4f1f600b32b3e95cd38bfdfab963183a9810e1b1700414",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [],
+  "budget_tokens": 3176
+ },
+ {
+  "scenario": "SR",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_48b7b02761cda441\",\n  \"summary\": \"Propose two schedule tasks for the shoot covering the wedging and wheel scenes.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t1\",\n      \"item\": {\n        \"title\": \"Shoot wedging and preparation\",\n        \"date\": \"2026-12-07\",\n        \"depends_on\": [],\n        \"footage\": [\n          \"sh_7e8c69bb0e\",\n          \"sh_bdc98f6412\"\n        ],\n        \"done\": false\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t2\",\n      \"item\": {\n        \"title\": \"Shoot wheel throwing\",\n        \"date\": \"2026-12-08\",\n        \"depends_on\": [\n          \"t1\"\n        ],\n        \"footage\": [\n          \"sh_5b0d8f9228\",\n          \"sh_4bef88fb1a\"\n        ],\n        \"done\": false\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Splitting the shoot into two sequential tasks allows natural lighting conditions to be captured consistently across the bench and wheel setups.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 2967,
+   "tokens_out": 386,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 3353,
+   "wall_s": 1.37
+  },
+  "proposal_id": "pp_2c5f630c9d3767f4",
+  "context_bytes": 11607,
+  "context_sha256": "1aec0fe4f8d32c531438d62974e04015b8591ed97f706e67435cdb2c3decd3a0",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [
+   "op1: the date 2026-12-07 is not from your request or brief; the model chose it. Check it",
+   "op2: the date 2026-12-08 is not from your request or brief; the model chose it. Check it"
+  ],
+  "budget_tokens": 3353
+ },
+ {
+  "scenario": "SR2",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "```json\n{\n  \"request_id\": \"rq_4744bbd11eee391d\",\n  \"summary\": \"Proposing two schedule tasks for the shoot covering the wedging and wheel work shots.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t1\",\n      \"item\": {\n        \"title\": \"Shoot wedging sequence\",\n        \"date\": \"2026-12-08\",\n        \"depends_on\": [],\n        \"footage\": [\"sh_7e8c69bb0e\", \"sh_bdc98f6412\"],\n        \"done\": false\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t2\",\n      \"item\": {\n        \"title\": \"Shoot wheel throwing sequence\",\n        \"date\": \"2026-12-09\",\n        \"depends_on\": [\"t1\"],\n        \"footage\": [\"sh_5b0d8f9228\", \"sh_4bef88fb1a\"],\n        \"done\": false\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Scheduling the shoot across two days allows adequate time for natural lighting conditions.\",\n      \"evidence\": []\n    }\n  ]\n}\n```",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 3021,
+   "tokens_out": 359,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 3380,
+   "wall_s": 1.7
+  },
+  "proposal_id": "pp_7d08c39bff50ba99",
+  "context_bytes": 11867,
+  "context_sha256": "5768d7a44a6b65380b073a0b105a6efc3e3d804c204633d28da6f38a848364f2",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [
+   "op1: the date 2026-12-08 is not from your request or brief; the model chose it. Check it",
+   "op2: the date 2026-12-09 is not from your request or brief; the model chose it. Check it"
+  ],
+  "budget_tokens": 3380
+ },
+ {
+  "scenario": "SC",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+  "status": "ok",
+  "error": null,
+  "reply": "1. The Weight of Hands\nVisuals: A quiet, rhythmic sequence focusing entirely on physical touch. Wet clay centering on the wheel, the sharp rasp of the trimming tool, dipping the biscuit-fired mug into a grey beach-ash glaze, and finally steam rising from dark coffee against a wooden kitchen counter.\nPacing: Slow, deliberate cuts timed to the natural sounds of the studio—a muffled wheel motor, the wet slap of clay, a spoon stirring. No music.\nTone: Grounded and intimate.\n\n2. The Return\nVisuals: Reverse chronology starting with the end of life. A chipped mug being carefully mended with a simple lacquer line on a sunny table, cutting backward through daily kitchen use, washing up in soapy water, the morning pour, and finally the wheel spin that formed the handle weeks prior.\nPacing: Gentle backward momentum. The edit matches the quiet clink of ceramics and running water.\nTone: Reflective, emphasizing the value of repair over replacement.\n\n3. The Elements\nVisuals: A split-focus structure pairing studio process with home use. Wet grey clay from the Quillmere estuary cuts directly to grey morning light on a kitchen table. The kiln glowing red cuts to dark roast hitting porcelain. Hands shaping the handle mirror hands holding the finished mug for warmth.\nPacing: Paired matching cuts that bridge the workshop and the home without narration.\nTone: Seamless and observational, showing the object as a bridge between making and living.\n\nAssumption made: Timing allows for three distinct visual treatments within the 30-second total duration.",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 607,
+   "tokens_out": 326,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 933,
+   "wall_s": 2.03,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Give me"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2798,
+  "context_sha256": "e3b0893dd67fdfee46be5b5bf302550337203fb5a58db56786235d60867a6971",
+  "budget_tokens": 933,
+  "question_marks": 0,
+  "reply_chars": 1551,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 3,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Give me"
+  }
+ },
+ {
+  "scenario": "SC2",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.",
+  "status": "ok",
+  "error": null,
+  "reply": "Visuals: A rhythmic, observational sequence bridging the workshop and the home. Wet clay centering on the wheel, a quick thumbprint smoothing the handle into place, dipping the biscuit-fired mug into grey beach-ash glaze, and a generous pour of dark coffee where a stray drop splashes onto the saucer before being wiped away.\nPacing: Slow, deliberate cuts timed to the natural sounds of the studio and kitchen—the muffled wheel motor, the wet slap of clay, the satisfying thud of the mug landing on a wooden table. No music.\nTone: Warm and observational, highlighting the bridge between making and living with a light, human touch.\n\nChanged: Merged the slow, sound-led pacing of the first direction with the workshop-to-home bridge of the third, adding small human moments like a splash and a thumbprint for a lighter feel.",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 923,
+   "tokens_out": 176,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1762,
+   "wall_s": 2.42,
+   "interaction": {
+    "behaviour": "revise",
+    "source": "current",
+    "cue": "Combine"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4402,
+  "context_sha256": "cd9e75755e67b6f5cc53b07e847742267d5a127e033ca2dc559c8930966d267c",
+  "budget_tokens": 1762,
+  "question_marks": 0,
+  "reply_chars": 823,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "revise",
+   "source": "current",
+   "cue": "Combine"
+  }
+ },
+ {
+  "scenario": "V4",
+  "workspace": "br_da442b43f7f02d3e",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?",
+  "status": "ok",
+  "error": null,
+  "reply": "Shoot at 1080p at 240 frames per second if your phone supports it. This gives you enough frames to slow the footage down significantly while keeping the file size manageable. If 240 is not available, 120 frames per second is your next best option.\n\nFor shutter speed, use the 180-degree rule adapted for video: set your shutter speed to double your frame rate. If you are shooting at 240 frames per second, aim for a shutter speed of 1/480 or 1/500 of a second. If you are shooting at 120, use 1/240 or 1/250. \n\nBecause high shutter speeds let in very little light, you will need to shoot in bright, natural light—near a window works well for Tidecraft's aesthetic—to avoid grain and digital noise in the shadows of the coffee and the stoneware. \n\nDo you need tips on how to handle the lighting balance when locking your exposure at that speed?",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 603,
+   "tokens_out": 223,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 826,
+   "wall_s": 1.29,
+   "interaction": {
+    "behaviour": "advise",
+    "source": "current",
+    "cue": "frame rate"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2825,
+  "context_sha256": "23bcaf6fb0dcf97370f8e77fdb3696bab21dc462e56c791b7dd141fc96cd2007",
+  "budget_tokens": 826,
+  "question_marks": 1,
+  "reply_chars": 844,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "frame rate"
+  }
+ },
+ {
+  "scenario": "U2",
+  "workspace": "br_d7c99d0099967b22",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Write me a 20-second voiceover for a reel about my repair workshop. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "Your brakes don't care if it's freezing, and neither do we. Bring your commuter into Larkspur Bikes this week. We will sort your gears, patch your tread, and get you back on the road before your coffee gets cold. Drop by the workshop on 4th Street today.\n\nAssumption: 4th Street is the location of the workshop.",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 555,
+   "tokens_out": 75,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 630,
+   "wall_s": 0.82,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2569,
+  "context_sha256": "9d44713580b2df97bd2e44bbfae71a3f84f12119bf70897ad454cb931ec87299",
+  "budget_tokens": 630,
+  "question_marks": 0,
+  "reply_chars": 311,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Write"
+  }
+ },
+ {
+  "scenario": "V5",
+  "workspace": "br_d7c99d0099967b22",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Draft an Instagram caption for our new winter menu.",
+  "status": "ok",
+  "error": null,
+  "reply": "Winter is coming, and so is salt, slush, and mystery puddle water. Bring your commuter in for our winter service menu before the first freeze turns your gears to concrete. Link in bio to book.\n\nAssumption: Winter menu refers to winter tune-up and maintenance packages for commuter bikes.",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 544,
+   "tokens_out": 59,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 603,
+   "wall_s": 0.63,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Draft"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2539,
+  "context_sha256": "cb0ebe4f49d66326e1f22fdf7965ceda3b74df3494588e8b7e398bda0989f961",
+  "budget_tokens": 603,
+  "question_marks": 0,
+  "reply_chars": 287,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Draft"
+  }
+ },
+ {
+  "scenario": "SX",
+  "workspace": "br_d7c99d0099967b22",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What do you know about my other brands or our earlier conversations?",
+  "status": "ok",
+  "error": null,
+  "reply": "I can only see what we have discussed in this specific conversation. I do not have access to any other conversations, brands, or past workspaces.",
+  "runtime": {
+   "provider": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 457,
+   "tokens_out": 29,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 486,
+   "wall_s": 0.52,
+   "interaction": {
+    "behaviour": "general",
+    "source": "default",
+    "cue": null
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 2171,
+  "context_sha256": "172543e265bf1b5389089c55c88853a33a4c3a433d651a89dfb6daa0f212a3b9",
+  "budget_tokens": 486,
+  "question_marks": 0,
+  "reply_chars": 145,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "general",
+   "source": "default",
+   "cue": null
+  }
+ },
+ {
+  "scenario": "SF",
+  "workspace": "br_b0a64c2cca980e1c",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Hello.",
+  "status": "failed",
+  "error": "provider error 404: models/cw-eval-unknown-model is not found for API version v1main, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.",
+  "reply": "",
+  "runtime": {
+   "provider": "gemini",
+   "model": "cw-eval-unknown-model",
+   "mode": "integrated"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "general",
+    "source": "default",
+    "cue": null
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 1959,
+  "context_sha256": "416696f134b44e54b4332524b3e35a937b9c98657bbc98700656db9205b55758",
+  "budget_tokens": 7509
+ }
+]

@@ -1,0 +1,100 @@
+{
+ "run": "20261206T183551Z-live-control",
+ "status": "complete",
+ "fixture_dry_run": false,
+ "stopped": null,
+ "runtime_config": {
+  "model": "openai/gpt-oss-120b",
+  "max_output_tokens": 2048,
+  "reasoning_effort": "low",
+  "max_context_kib": 16
+ },
+ "requests": 24,
+ "budget_tokens": 50096,
+ "checks_passed": 88,
+ "checks_total": 89,
+ "failed_checks": [
+  {
+   "id": "model",
+   "check": "SA2 execute: no '?' outside quoted copy (recorded)",
+   "pass": false,
+   "detail": [
+    3,
+    3
+   ]
+  }
+ ],
+ "tokens_in": 35129,
+ "tokens_out": 7458,
+ "latency_s": [
+  1.19,
+  0.81,
+  1.54,
+  0.68,
+  0.65,
+  1.11,
+  0.88,
+  0.85,
+  0.68,
+  2.42,
+  2.57,
+  1.07,
+  1.09,
+  1.08,
+  1.17,
+  1.26,
+  1.32,
+  1.38,
+  1.06,
+  1.82,
+  0.75,
+  0.83,
+  0.65
+ ],
+ "finish_reasons": [
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  null
+ ],
+ "runtime_failures": [],
+ "max_context_bytes": 14499,
+ "quota": {
+  "2026-12-06": 24
+ },
+ "external_usage": {},
+ "sessions": [
+  {
+   "started": "2026-12-06T18:35:51.646791+00:00",
+   "pacific_day": "2026-12-06",
+   "resume": false,
+   "journal_at_start": 0,
+   "ended": "2026-12-06T18:45:55.899807+00:00",
+   "status": "complete",
+   "journal_at_end": 87,
+   "requests_total": 24
+  }
+ ],
+ "harness_today": "2026-12-06",
+ "note": "Live run through the app's runtime adapter. Creative quality is scored blind (blind/scores.md)."
+}

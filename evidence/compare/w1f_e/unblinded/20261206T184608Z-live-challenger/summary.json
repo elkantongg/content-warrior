@@ -1,0 +1,43 @@
+{
+ "run": "20261206T184608Z-live-challenger",
+ "status": "complete",
+ "fixture_dry_run": false,
+ "stopped": null,
+ "runtime_config": {
+  "model": "gemini-3.8-flash",
+  "max_output_tokens": 2048,
+  "reasoning_effort": "low",
+  "max_context_kib": 16
+ },
+ "requests": 1,
+ "budget_tokens": 0,
+ "checks_passed": 0,
+ "checks_total": 0,
+ "failed_checks": [],
+ "tokens_in": 0,
+ "tokens_out": 0,
+ "latency_s": [],
+ "finish_reasons": [],
+ "runtime_failures": [],
+ "max_context_bytes": 0,
+ "quota": {
+  "2026-12-06": 1
+ },
+ "external_usage": {
+  "2026-12-06": 1
+ },
+ "sessions": [
+  {
+   "started": "2026-12-06T18:46:08.301384+00:00",
+   "pacific_day": "2026-12-06",
+   "resume": false,
+   "journal_at_start": 0,
+   "ended": "2026-12-06T18:46:18.458076+00:00",
+   "status": "complete",
+   "journal_at_end": 11,
+   "requests_total": 1
+  }
+ ],
+ "harness_today": "2026-12-06",
+ "note": "Live run through the app's runtime adapter. Creative quality is scored blind (blind/scores.md)."
+}
