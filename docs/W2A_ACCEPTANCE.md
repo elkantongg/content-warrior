@@ -112,3 +112,18 @@ a superseded render could repaint over a newer page (surfaced by `test_w1b_brows
 **Limitations:** builder-verified only, awaiting independent review. No delegation scope editor in the page (API only).
 Roles are coordination labels and run nothing. Office tasks are not the plan's shoot schedule. Suite-regenerated
 screenshots of earlier milestones were restored from git, not replaced.
+
+## Independent review closeout — criteria (fixed before correction, session 25)
+Baseline `4626e3b`. The founder conditionally accepted W2-A. An independent source review raised possible authority and
+coordination integrity gaps. Each one is reproduced by a targeted test **before** it is corrected. A finding that cannot be
+reproduced is documented, and its diagnostic test is kept. A1–A15 above are not weakened, and historical evidence is not rewritten.
+No inference, spend, dependency or runtime change.
+
+| # | Criterion | Pass means |
+|---|-----------|------------|
+| R1 | Effective delegation precedence | The effective holder of a responsibility for a project is that project's active record if it has one, otherwise the workspace's active record, otherwise the founder. A request may name only the **effective** delegation. A workspace delegation inherited by a project works. A workspace delegation overridden by a project record (retained, or a narrower delegation) is refused at request preparation, with nothing stored, on both the manual-bridge and the conversation paths. If the effective delegation changes after preparation (a project record is created, revised, reclaimed or ended), import stores the reply as invalid and accept fails with 409. Locks, rejected-op memory, confirmed scope and per-op founder accept are unchanged. |
+| R2 | Handoff revision integrity | A handoff records the revision of every mutable deliverable (plan, creative direction). Approval is refused (409, nothing changes) when a handed-off deliverable has changed since the handoff, or when its handed-off revision is unknown. The founder may record a refreshed handoff on a handed-off task. That handoff names the current revision and is kept in the event history next to the earlier one. Approval then succeeds. Immutable kinds (brief version, asset, accepted proposal, approved task) are unaffected. |
+| R3 | Dependency integrity | Cycle detection covers every edge that gates a task's availability: `depends_on` **and** required inputs of kind `task`. Direct, indirect and mixed-edge cycles are refused on create and on edit, and nothing changes. |
+| R4 | Inputs after start | A required input that is missing (for example an information input cleared after start) blocks handoff, approval and direct completion, with the same message start gives. Providing it again unblocks them. No new stage or mandatory step. |
+| R5 | Interface limitations recorded | The missing delegation-revision and narrow-scope editing interfaces are recorded as W2-B follow-ups. No substantial UI expansion. |
+| R6 | Regression | Full suite passes in one run (`evidence/w2a/closeout_test_run.txt`). The earlier `evidence/w2a/test_run.txt` is kept unchanged. |
