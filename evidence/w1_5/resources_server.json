@@ -1,9 +1,9 @@
 {
  "workspaces_for_latency": 50,
- "list_brands_median_ms": 1.69,
- "list_brands_max_ms": 1.93,
+ "list_brands_median_ms": 1.49,
+ "list_brands_max_ms": 1.86,
  "cap": 200,
  "cap_status": 409,
- "server_rss_mb_with_200_workspaces": 39.6,
- "idle_cpu_percent_10s": 0.4
+ "server_rss_mb_with_200_workspaces": 33.1,
+ "idle_cpu_percent_10s": 0.5
 }

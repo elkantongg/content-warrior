@@ -1,5 +1,5 @@
 {
- "proposal": "pp_a7382cc4e8141cc6",
+ "proposal": "pp_9a967fb86727f449",
  "accepted": [
   "op1",
   "op3"
@@ -19,7 +19,7 @@
    "notes": "",
    "origin": "ai_proposal",
    "provenance": {
-    "proposal_id": "pp_a7382cc4e8141cc6",
+    "proposal_id": "pp_9a967fb86727f449",
     "op": "op1"
    }
   },
@@ -34,7 +34,7 @@
    "notes": "",
    "origin": "ai_proposal",
    "provenance": {
-    "proposal_id": "pp_a7382cc4e8141cc6",
+    "proposal_id": "pp_9a967fb86727f449",
     "op": "op3"
    }
   }

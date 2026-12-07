@@ -1,746 +1,536 @@
 {
- "requests": 106,
+ "requests": 76,
  "non_404": [],
  "results": [
   {
    "method": "PUT",
-   "path": "/api/brands/<B>/decisions/dc_077daf77d7c67596",
+   "path": "/api/brands/<B>/decisions/dc_b3eb7174d4d9619e",
    "handler": "decision_update",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/decisions/dc_077daf77d7c67596/transition",
+   "path": "/api/brands/<B>/decisions/dc_b3eb7174d4d9619e/transition",
    "handler": "decision_transition",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319",
    "handler": "project_get",
    "b_project": false,
    "status": 404
   },
   {
    "method": "PUT",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319",
    "handler": "project_update",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/briefs",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/briefs",
    "handler": "briefs_list",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/briefs",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/briefs",
    "handler": "brief_create",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/assets",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/assets",
    "handler": "assets_list",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/assets",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/assets",
    "handler": "asset_upload",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/uploads",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/uploads",
    "handler": "uploads_list",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/assets/as_c5dbbd39dbe077a8",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/assets/as_35ad3248cb8613ce",
    "handler": "asset_get",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/assets/as_c5dbbd39dbe077a8/video",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/assets/as_35ad3248cb8613ce/video",
    "handler": "asset_video",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/assets/as_c5dbbd39dbe077a8/jobs/jb_a694cfb2d753bd27/evidence",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/assets/as_35ad3248cb8613ce/jobs/jb_c916b9487f9674d1/evidence",
    "handler": "evidence_list",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/assets/as_c5dbbd39dbe077a8/jobs/jb_a694cfb2d753bd27/frames/f000018.jpg",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/assets/as_35ad3248cb8613ce/jobs/jb_c916b9487f9674d1/frames/f000018.jpg",
    "handler": "frame_get",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/assets/as_c5dbbd39dbe077a8/analyse",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/assets/as_35ad3248cb8613ce/analyse",
    "handler": "asset_analyse",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/jobs/jb_a694cfb2d753bd27",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/jobs/jb_c916b9487f9674d1",
    "handler": "job_get",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/jobs/jb_a694cfb2d753bd27/cancel",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/jobs/jb_c916b9487f9674d1/cancel",
    "handler": "job_cancel",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/jobs/jb_a694cfb2d753bd27/wait",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/jobs/jb_c916b9487f9674d1/wait",
    "handler": "job_wait",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/consultation",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/consultation",
    "handler": "consult_get",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/consultation/directions",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/consultation/directions",
    "handler": "direction_create",
    "b_project": false,
    "status": 404
   },
   {
    "method": "PUT",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/consultation/directions/cd_7fae3c558719bc53",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/consultation/directions/cd_a1a608f54c641490",
    "handler": "direction_save",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/consultation/directions/cd_7fae3c558719bc53/revisions",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/consultation/directions/cd_a1a608f54c641490/revisions",
    "handler": "direction_revisions",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/consultation/directions/cd_7fae3c558719bc53/approve",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/consultation/directions/cd_a1a608f54c641490/approve",
    "handler": "direction_approve",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/consultation/directions/cd_7fae3c558719bc53/discard",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/consultation/directions/cd_a1a608f54c641490/discard",
    "handler": "direction_discard",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/consultation/promote",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/consultation/promote",
    "handler": "direction_promote",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/assets/as_c5dbbd39dbe077a8/annotations",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/assets/as_35ad3248cb8613ce/annotations",
    "handler": "annotations_list",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/assets/as_c5dbbd39dbe077a8/annotations",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/assets/as_35ad3248cb8613ce/annotations",
    "handler": "annotation_create",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/assets/as_c5dbbd39dbe077a8/annotations/an_ac738f0f5cad4419/retract",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/assets/as_35ad3248cb8613ce/annotations/an_58d4695f9205bd40/retract",
    "handler": "annotation_retract",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/planning",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/planning",
    "handler": "planning_get",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/planning/plans",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/planning/plans",
    "handler": "plan_create",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/planning/plans/pl_87a73f2e34069720",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/planning/plans/pl_3e46b7fc4d36feac",
    "handler": "plan_get",
    "b_project": false,
    "status": 404
   },
   {
    "method": "PUT",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/planning/plans/pl_87a73f2e34069720",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/planning/plans/pl_3e46b7fc4d36feac",
    "handler": "plan_save",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/planning/plans/pl_87a73f2e34069720/revisions",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/planning/plans/pl_3e46b7fc4d36feac/revisions",
    "handler": "plan_revisions",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/planning/plans/pl_87a73f2e34069720/approve",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/planning/plans/pl_3e46b7fc4d36feac/approve",
    "handler": "plan_approve",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/planning/plans/pl_87a73f2e34069720/repin",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/planning/plans/pl_3e46b7fc4d36feac/repin",
    "handler": "plan_repin",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/planning/plans/pl_87a73f2e34069720/discard",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/planning/plans/pl_3e46b7fc4d36feac/discard",
    "handler": "plan_discard",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/planning/plans/pl_87a73f2e34069720/export.json",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/planning/plans/pl_3e46b7fc4d36feac/export.json",
    "handler": "plan_export_json",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/planning/plans/pl_87a73f2e34069720/export.html",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/planning/plans/pl_3e46b7fc4d36feac/export.html",
    "handler": "plan_export_html",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/board-images/im_318afd7dc8b31ab1",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/board-images/im_b8970687d97faa06",
    "handler": "board_image_get",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/proposals",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/proposals",
    "handler": "bridge_overview",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/proposals/requests",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/proposals/requests",
    "handler": "bridge_request",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/proposals/requests/rq_6943ae01cffa7b31/package.txt",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/proposals/requests/rq_3fbed45053eebcb4/package.txt",
    "handler": "bridge_package",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/proposals/requests/rq_6943ae01cffa7b31/import",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/proposals/requests/rq_3fbed45053eebcb4/import",
    "handler": "bridge_import",
    "b_project": false,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/proposals/pp_f9e47f381032ce42",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/proposals/pp_3b04837703d05b34",
    "handler": "proposal_get",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/proposals/pp_f9e47f381032ce42/accept",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/proposals/pp_3b04837703d05b34/accept",
    "handler": "proposal_accept",
    "b_project": false,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/proposals/pp_f9e47f381032ce42/reject",
+   "path": "/api/brands/<B>/projects/pr_dc6a4fd5b089a319/proposals/pp_3b04837703d05b34/reject",
    "handler": "proposal_reject",
    "b_project": false,
    "status": 404
   },
   {
-   "method": "GET",
-   "path": "/api/brands/<B>/conversations/cv_a23c58f04f27af1d",
-   "handler": "conversation_get",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/conversations/cv_a23c58f04f27af1d/messages",
-   "handler": "message_send",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/conversations/cv_a23c58f04f27af1d/scope-preview",
-   "handler": "scope_preview",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/delegations/dl_1ccb69ef5c24313f",
-   "handler": "delegation_get",
-   "b_project": false,
-   "status": 404
-  },
-  {
    "method": "PUT",
-   "path": "/api/brands/<B>/delegations/dl_1ccb69ef5c24313f",
-   "handler": "delegation_revise",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/delegations/dl_1ccb69ef5c24313f/reclaim",
-   "handler": "delegation_reclaim",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/delegations/dl_1ccb69ef5c24313f/end",
-   "handler": "delegation_end",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/office",
-   "handler": "office_get",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/office/state",
-   "handler": "office_state",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/office/tasks",
-   "handler": "otask_create",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/office/tasks/ot_87edba725836b0b4",
-   "handler": "otask_get",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "PUT",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/office/tasks/ot_87edba725836b0b4",
-   "handler": "otask_edit",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/office/tasks/ot_87edba725836b0b4/action",
-   "handler": "otask_action",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/office/tasks/ot_87edba725836b0b4/input",
-   "handler": "otask_input",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/office/coordination",
-   "handler": "office_coordination",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/office/tasks/ot_87edba725836b0b4/package",
-   "handler": "otask_package",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_2af96783bb88d188/office/tasks/ot_87edba725836b0b4/package.txt",
-   "handler": "otask_package_text",
-   "b_project": false,
-   "status": 404
-  },
-  {
-   "method": "PUT",
-   "path": "/api/brands/<B>/decisions/dc_077daf77d7c67596",
+   "path": "/api/brands/<B>/decisions/dc_b3eb7174d4d9619e",
    "handler": "decision_update",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/decisions/dc_077daf77d7c67596/transition",
+   "path": "/api/brands/<B>/decisions/dc_b3eb7174d4d9619e/transition",
    "handler": "decision_transition",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/assets/as_c5dbbd39dbe077a8",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/assets/as_35ad3248cb8613ce",
    "handler": "asset_get",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/assets/as_c5dbbd39dbe077a8/video",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/assets/as_35ad3248cb8613ce/video",
    "handler": "asset_video",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/assets/as_c5dbbd39dbe077a8/jobs/jb_a694cfb2d753bd27/evidence",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/assets/as_35ad3248cb8613ce/jobs/jb_c916b9487f9674d1/evidence",
    "handler": "evidence_list",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/assets/as_c5dbbd39dbe077a8/jobs/jb_a694cfb2d753bd27/frames/f000018.jpg",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/assets/as_35ad3248cb8613ce/jobs/jb_c916b9487f9674d1/frames/f000018.jpg",
    "handler": "frame_get",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/assets/as_c5dbbd39dbe077a8/analyse",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/assets/as_35ad3248cb8613ce/analyse",
    "handler": "asset_analyse",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/jobs/jb_a694cfb2d753bd27",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/jobs/jb_c916b9487f9674d1",
    "handler": "job_get",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/jobs/jb_a694cfb2d753bd27/cancel",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/jobs/jb_c916b9487f9674d1/cancel",
    "handler": "job_cancel",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/jobs/jb_a694cfb2d753bd27/wait",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/jobs/jb_c916b9487f9674d1/wait",
    "handler": "job_wait",
    "b_project": true,
    "status": 404
   },
   {
    "method": "PUT",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/consultation/directions/cd_7fae3c558719bc53",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/consultation/directions/cd_a1a608f54c641490",
    "handler": "direction_save",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/consultation/directions/cd_7fae3c558719bc53/revisions",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/consultation/directions/cd_a1a608f54c641490/revisions",
    "handler": "direction_revisions",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/consultation/directions/cd_7fae3c558719bc53/approve",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/consultation/directions/cd_a1a608f54c641490/approve",
    "handler": "direction_approve",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/consultation/directions/cd_7fae3c558719bc53/discard",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/consultation/directions/cd_a1a608f54c641490/discard",
    "handler": "direction_discard",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/assets/as_c5dbbd39dbe077a8/annotations",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/assets/as_35ad3248cb8613ce/annotations",
    "handler": "annotations_list",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/assets/as_c5dbbd39dbe077a8/annotations",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/assets/as_35ad3248cb8613ce/annotations",
    "handler": "annotation_create",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/assets/as_c5dbbd39dbe077a8/annotations/an_ac738f0f5cad4419/retract",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/assets/as_35ad3248cb8613ce/annotations/an_58d4695f9205bd40/retract",
    "handler": "annotation_retract",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/planning/plans/pl_87a73f2e34069720",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/planning/plans/pl_3e46b7fc4d36feac",
    "handler": "plan_get",
    "b_project": true,
    "status": 404
   },
   {
    "method": "PUT",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/planning/plans/pl_87a73f2e34069720",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/planning/plans/pl_3e46b7fc4d36feac",
    "handler": "plan_save",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/planning/plans/pl_87a73f2e34069720/revisions",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/planning/plans/pl_3e46b7fc4d36feac/revisions",
    "handler": "plan_revisions",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/planning/plans/pl_87a73f2e34069720/approve",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/planning/plans/pl_3e46b7fc4d36feac/approve",
    "handler": "plan_approve",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/planning/plans/pl_87a73f2e34069720/repin",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/planning/plans/pl_3e46b7fc4d36feac/repin",
    "handler": "plan_repin",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/planning/plans/pl_87a73f2e34069720/discard",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/planning/plans/pl_3e46b7fc4d36feac/discard",
    "handler": "plan_discard",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/planning/plans/pl_87a73f2e34069720/export.json",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/planning/plans/pl_3e46b7fc4d36feac/export.json",
    "handler": "plan_export_json",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/planning/plans/pl_87a73f2e34069720/export.html",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/planning/plans/pl_3e46b7fc4d36feac/export.html",
    "handler": "plan_export_html",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/board-images/im_318afd7dc8b31ab1",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/board-images/im_b8970687d97faa06",
    "handler": "board_image_get",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/proposals/requests/rq_6943ae01cffa7b31/package.txt",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/proposals/requests/rq_3fbed45053eebcb4/package.txt",
    "handler": "bridge_package",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/proposals/requests/rq_6943ae01cffa7b31/import",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/proposals/requests/rq_3fbed45053eebcb4/import",
    "handler": "bridge_import",
    "b_project": true,
    "status": 404
   },
   {
    "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/proposals/pp_f9e47f381032ce42",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/proposals/pp_3b04837703d05b34",
    "handler": "proposal_get",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/proposals/pp_f9e47f381032ce42/accept",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/proposals/pp_3b04837703d05b34/accept",
    "handler": "proposal_accept",
    "b_project": true,
    "status": 404
   },
   {
    "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/proposals/pp_f9e47f381032ce42/reject",
+   "path": "/api/brands/<B>/projects/pr_711a3a9254b6c859/proposals/pp_3b04837703d05b34/reject",
    "handler": "proposal_reject",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/conversations/cv_a23c58f04f27af1d",
-   "handler": "conversation_get",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/conversations/cv_a23c58f04f27af1d/messages",
-   "handler": "message_send",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/conversations/cv_a23c58f04f27af1d/scope-preview",
-   "handler": "scope_preview",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/delegations/dl_1ccb69ef5c24313f",
-   "handler": "delegation_get",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "PUT",
-   "path": "/api/brands/<B>/delegations/dl_1ccb69ef5c24313f",
-   "handler": "delegation_revise",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/delegations/dl_1ccb69ef5c24313f/reclaim",
-   "handler": "delegation_reclaim",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/delegations/dl_1ccb69ef5c24313f/end",
-   "handler": "delegation_end",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/office/tasks/ot_87edba725836b0b4",
-   "handler": "otask_get",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "PUT",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/office/tasks/ot_87edba725836b0b4",
-   "handler": "otask_edit",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/office/tasks/ot_87edba725836b0b4/action",
-   "handler": "otask_action",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "POST",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/office/tasks/ot_87edba725836b0b4/input",
-   "handler": "otask_input",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/office/tasks/ot_87edba725836b0b4/package",
-   "handler": "otask_package",
-   "b_project": true,
-   "status": 404
-  },
-  {
-   "method": "GET",
-   "path": "/api/brands/<B>/projects/pr_d0ba3977601ff303/office/tasks/ot_87edba725836b0b4/package.txt",
-   "handler": "otask_package_text",
    "b_project": true,
    "status": 404
   }
