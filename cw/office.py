@@ -240,13 +240,43 @@ def snapshot(d):
             "assignee": d["assignee"], "assignee_kind": d["assignee_kind"]}
 
 
+class DelegationChanged(Conflict):
+    """The delegation a request works under is no longer the effective, unchanged record (W2-A closeout R1)."""
+
+
+def effective_record(c, b, p, resp):
+    """The active record that governs a responsibility for a project: the project's own, else the workspace's, else None
+    (the founder holds it by default). A project record always overrides a workspace record."""
+    for sql, args in (("project_id=?", (p,)), ("project_id IS NULL", ())):
+        if sql == "project_id=?" and not p:
+            continue
+        r = c.execute(f"SELECT * FROM delegations WHERE brand_id=? AND {sql} AND responsibility=? AND status='active'",
+                      (b, *args, resp)).fetchone()
+        if r:
+            return _drow(r)
+    return None
+
+
+def _overridden(d, eff):
+    if eff is None:
+        return None
+    if eff["project_id"] and not d["project_id"]:
+        return (f"a project record overrides this workspace delegation for {RESP_LABEL[d['responsibility']]} "
+                f"(held by {eff['assignee_label']}{', ' + eff['mode'] if eff['mode'] == 'retained' else ''})")
+    return "a different record now governs this responsibility"
+
+
 def request_delegation(c, b, p, delegation_id, task, scope):
-    """Validate that a proposal request may work under this delegation; returns its snapshot. Only narrows."""
+    """Validate that a proposal request may work under this delegation; returns its snapshot. Only narrows. The delegation
+    must be the EFFECTIVE record for this project (a project record overrides a workspace record)."""
     d = _get_delegation(c, b, delegation_id)
     if d["project_id"] not in (None, p):
         raise NotFound("delegation")
     if d["status"] != "active":
         raise Conflict("this delegation has ended; nothing can be requested under it")
+    eff = effective_record(c, b, p, d["responsibility"])
+    if not eff or eff["id"] != d["id"]:
+        raise Conflict(_overridden(d, eff) + "; nothing can be requested under it")
     if d["assignee_kind"] != "role":
         raise Conflict("a request can work only under a responsibility delegated or shared with a role "
                        f"({RESP_LABEL[d['responsibility']]} is {'retained by you' if d['mode'] == 'retained' else 'with a human collaborator'})")
@@ -303,12 +333,17 @@ def check_ops(ops, snap, selected=None):
         raise v.ValidationError("; ".join(errs))
 
 
-def check_current(c, b, snap):
-    """At accept: the delegation must still be active and unchanged since the request was prepared."""
+def check_current(c, b, p, snap):
+    """At import and accept: the delegation must still be active, unchanged since the request was prepared, and still the
+    effective record for this project (W2-A closeout R1)."""
     d = _get_delegation(c, b, snap["id"])
     if d["status"] != "active" or d["version"] != snap["version"]:
-        raise Conflict(f"the delegation this proposal worked under was {'ended' if d['status'] != 'active' else 'changed'} "
-                       f"(version {snap['version']} → {d['version']}); prepare a new request")
+        raise DelegationChanged(f"the delegation this proposal worked under was {'ended' if d['status'] != 'active' else 'changed'} "
+                                f"(version {snap['version']} → {d['version']}); prepare a new request")
+    eff = effective_record(c, b, p, d["responsibility"])
+    if not eff or eff["id"] != d["id"]:
+        raise DelegationChanged(f"the delegation this proposal worked under no longer governs this project: {_overridden(d, eff)}; "
+                                "prepare a new request")
 
 
 def _get_delegation(c, b, did):
@@ -367,7 +402,12 @@ class Office:
             q = "SELECT * FROM delegations WHERE brand_id=?" + (" AND (project_id=? OR project_id IS NULL)" if p else "")
             q += "" if include_ended else " AND status='active'"
             rows = c.execute(q + " ORDER BY status, created_at, id", (b, p) if p else (b,)).fetchall()
-        return [_drow(r) for r in rows]
+            out = [_drow(r) for r in rows]
+            if p:  # closeout R1: only the effective record governs this project (a project record overrides the workspace's)
+                eff = {d["responsibility"]: (effective_record(c, b, p, d["responsibility"]) or {}).get("id") for d in out}
+                for d in out:
+                    d["effective"] = d["status"] == "active" and eff[d["responsibility"]] == d["id"]
+        return out
 
     def get_delegation(self, b, did):
         with self.store._conn() as c:
@@ -464,19 +504,12 @@ class Office:
 
     def holder(self, c, b, p, resp):
         """Who holds a responsibility now: the project record, else the workspace record, else the founder (default)."""
-        rows = []
-        if p:
-            rows.append(c.execute("SELECT * FROM delegations WHERE brand_id=? AND project_id=? AND responsibility=? AND"
-                                  " status='active'", (b, p, resp)).fetchone())
-        rows.append(c.execute("SELECT * FROM delegations WHERE brand_id=? AND project_id IS NULL AND responsibility=? AND"
-                              " status='active'", (b, resp)).fetchone())
-        for r in rows:
-            if r:
-                d = _drow(r)
-                return {"mode": d["mode"], "assignee_kind": d["assignee_kind"], "assignee": d["assignee"],
-                        "assignee_label": d["assignee_label"], "delegation_id": d["id"], "recorded": True,
-                        "level": "project" if d["project_id"] else "workspace", "operations": d["operations"],
-                        "scope_text": d.get("scope_text"), "approval": d["approval"], "version": d["version"]}
+        d = effective_record(c, b, p, resp)
+        if d:
+            return {"mode": d["mode"], "assignee_kind": d["assignee_kind"], "assignee": d["assignee"],
+                    "assignee_label": d["assignee_label"], "delegation_id": d["id"], "recorded": True,
+                    "level": "project" if d["project_id"] else "workspace", "operations": d["operations"],
+                    "scope_text": d.get("scope_text"), "approval": d["approval"], "version": d["version"]}
         return dict(DEFAULT_HOLDER)
 
     # ----- production tasks
@@ -566,25 +599,28 @@ class Office:
                   " snapshot, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
                   (t["id"], t["brand_id"], t["project_id"], t["version"], action, frm, t["status"], detail, json.dumps(snap), now()))
 
-    def _check_deps(self, c, b, p, tid, deps):
+    @staticmethod
+    def _gating(deps, inputs):
+        """Every edge that gates a task: explicit dependencies and required inputs of kind task (closeout R3)."""
+        return list(deps) + [it["id"] for it in inputs if it["kind"] == "task"]
+
+    def _check_deps(self, c, b, p, tid, deps, inputs=()):
         for d in deps:
             if d == tid or not c.execute("SELECT 1 FROM office_tasks WHERE id=? AND brand_id=? AND project_id=?", (d, b, p)).fetchone():
                 raise NotFound(f"task {d} in this project")
-        graph = {r["id"]: json.loads(r["depends_on"]) for r in c.execute(
-            "SELECT id, depends_on FROM office_tasks WHERE brand_id=? AND project_id=?", (b, p))}
-        graph[tid] = deps
-        state = {}
-        def visit(n):
-            if state.get(n) == 1:
-                raise v.ValidationError("task dependencies would form a cycle")
-            if state.get(n) == 2:
-                return
-            state[n] = 1
-            for x in graph.get(n, []):
-                visit(x)
-            state[n] = 2
-        for n in graph:
-            visit(n)
+        graph = {r["id"]: self._gating(json.loads(r["depends_on"]), json.loads(r["inputs"])) for r in c.execute(
+            "SELECT id, depends_on, inputs FROM office_tasks WHERE brand_id=? AND project_id=?", (b, p))}
+        graph[tid] = self._gating(deps, inputs)
+        # only this task's edges change, so a new cycle must lead back to it (a pre-existing cycle elsewhere never
+        # blocks unrelated edits)
+        seen, todo = set(), list(graph[tid])
+        while todo:
+            n = todo.pop()
+            if n == tid:
+                raise v.ValidationError("task dependencies would form a cycle (through dependencies or task inputs)")
+            if n not in seen:
+                seen.add(n)
+                todo.extend(graph.get(n, []))
 
     def create_task(self, b, p, body):
         self.store.get_project(b, p)
@@ -593,7 +629,7 @@ class Office:
             if c.execute("SELECT count(*) FROM office_tasks WHERE brand_id=? AND project_id=?", (b, p)).fetchone()[0] >= MAX_TASKS:
                 raise Conflict(f"this project has {MAX_TASKS} tasks, the limit")
             tid, t = new_id("ot"), now()
-            self._check_deps(c, b, p, tid, rec["depends_on"])
+            self._check_deps(c, b, p, tid, rec["depends_on"], rec["inputs"])
             self._check_input_ids(c, b, p, rec["inputs"], own=tid)
             c.execute("INSERT INTO office_tasks (id, brand_id, project_id, responsibility, title, description, depends_on, inputs,"
                       " deliverables, status, version, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?, 'open', 1, ?, ?)",
@@ -614,7 +650,7 @@ class Office:
             if cur["version"] != ver:
                 raise Conflict(f"this task changed (version {cur['version']}); reload")
             new = {**cur, **rec}
-            self._check_deps(c, b, p, tid, new["depends_on"])
+            self._check_deps(c, b, p, tid, new["depends_on"], new["inputs"])
             self._check_input_ids(c, b, p, new["inputs"], own=tid)
             c.execute("UPDATE office_tasks SET responsibility=?, title=?, description=?, depends_on=?, inputs=?, deliverables=?,"
                       " version=version+1, updated_at=? WHERE id=? AND brand_id=? AND project_id=? AND version=?",
@@ -656,8 +692,10 @@ class Office:
                 lbl = row and f"Plan {row['number']} ({row['status']}, revision {row['revision']})"
                 extra = row and {"revision": row["revision"]}
             elif k == "direction":
-                row = c.execute("SELECT number, status FROM directions WHERE id=? AND brand_id=? AND project_id=?", (i, b, p)).fetchone()
-                lbl, extra = row and f"Creative direction {row['number']} ({row['status']})", {}
+                row = c.execute("SELECT number, status, revision FROM directions WHERE id=? AND brand_id=? AND project_id=?",
+                                (i, b, p)).fetchone()
+                lbl = row and f"Creative direction {row['number']} ({row['status']}, revision {row['revision']})"
+                extra = row and {"revision": row["revision"]}
             elif k == "asset":
                 ids = [x[0] for x in c.execute("SELECT id FROM assets WHERE brand_id=? AND project_id=? ORDER BY created_at", (b, p))]
                 row = i in ids
@@ -699,8 +737,9 @@ class Office:
                     raise Conflict("missing inputs: " + ", ".join(t["missing"]))
                 new, ev = "in_progress", "started"
             elif a["action"] == "handoff":
-                if st != "in_progress":
-                    raise Conflict("only a task in progress can be handed off")
+                if st not in ("in_progress", "handed_off"):  # handed_off: a refreshed handoff (closeout R2)
+                    raise Conflict("only a task in progress (or already handed off, to refresh it) can be handed off")
+                self._need_inputs(t)
                 if not a["deliverables"]:
                     raise v.ValidationError("a handoff names at least one deliverable: an existing record of this project")
                 refs = self._check_refs(c, b, p, a["deliverables"])
@@ -713,7 +752,8 @@ class Office:
                 if a["action"] == "request_changes" and not a["note"]:
                     raise v.ValidationError("say what needs to change")
                 if a["action"] == "approve":
-                    self._check_refs(c, b, p, [{"kind": r["kind"], "id": r["id"]} for r in cur["handoff"]["deliverables"]])
+                    self._need_inputs(t)
+                    self._check_handed_off(c, b, p, cur["handoff"])
                 fields["review_note"] = a["note"]
                 new, ev = ("approved", "approved") if a["action"] == "approve" else ("changes_requested", "changes_requested")
             elif a["action"] == "complete":
@@ -724,6 +764,7 @@ class Office:
                     raise Conflict("start the task before completing it")
                 if a["deliverables"]:
                     raise v.ValidationError("deliverable references belong to a handoff")
+                self._need_inputs(t)
                 new, ev = "approved", "completed"
             else:
                 if st in ("approved", "cancelled"):
@@ -737,6 +778,25 @@ class Office:
             self._event(c, self._task(c, b, p, tid), ev, st, detail)
         self._tx(run)
         return self.get_task(b, p, tid)
+
+    @staticmethod
+    def _need_inputs(t):
+        """Closeout R4: an input that is missing now (for example information cleared after start) blocks handoff,
+        approval and completion exactly as it blocks start."""
+        if t["missing"]:
+            raise Conflict("missing inputs: " + ", ".join(t["missing"]))
+
+    MUTABLE = ("plan", "direction")
+
+    def _check_handed_off(self, c, b, p, handoff):
+        """Closeout R2: approval reviews exactly what was handed off. A mutable deliverable that changed since the
+        handoff (or whose handed-off revision is unknown) needs a refreshed handoff first."""
+        now_refs = self._check_refs(c, b, p, [{"kind": r["kind"], "id": r["id"]} for r in handoff["deliverables"]])
+        changed = [n["label"] for r, n in zip(handoff["deliverables"], now_refs)
+                   if r["kind"] in self.MUTABLE and r.get("revision") != n.get("revision")]
+        if changed:
+            raise Conflict("changed since the handoff: " + ", ".join(changed) + ". Record a refreshed handoff of the current "
+                           "revision, then review it")
 
     def records(self, b, p):
         """Existing records of this project a handoff can name as deliverables (nothing else can be named)."""

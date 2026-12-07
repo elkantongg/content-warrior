@@ -525,6 +525,7 @@ class Bridge:
 
     def _import(self, c, b, p, rid, raw, declared):
         """Validate and store one reply inside the caller's transaction. Returns (proposal id, stale list)."""
+        from .office import DelegationChanged
         req = self._request(c, b, p, rid)
         stale = self.staleness(c, b, p, req)
         errors, warnings, parsed, pid = [], [], None, new_id("pp")
@@ -540,6 +541,8 @@ class Bridge:
                 errors, parsed = [str(e)], None
             except NotFound as e:
                 errors, parsed = [f"{e} not found"], None
+            except DelegationChanged as e:  # W2-A closeout R1: stored as invalid, with the reason
+                errors, parsed = [str(e)], None
         c.execute("INSERT INTO proposals (id, request_id, brand_id, project_id, status, raw_text, raw_sha256, declared_runtime,"
                   " parsed, errors, warnings, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                   (pid, rid, b, p, "invalid" if errors else "proposed", raw, _sha(raw), declared,
@@ -554,7 +557,7 @@ class Bridge:
         snap = req["selection"].get("delegation")
         if snap:  # W2-A: still inside the delegation, and the delegation unchanged since the request
             from . import office
-            office.check_current(c, b, snap)
+            office.check_current(c, b, p, snap)
             office.check_ops(parsed["ops"], snap, selected)
         ct, granted = apply_ops(d["content"], parsed["ops"], selected, pid, req["selection"]["refmap"],
                                 suggest=ungrounded_dates(parsed["ops"], req))

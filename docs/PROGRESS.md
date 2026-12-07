@@ -1,6 +1,6 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 24: W2-A Production Office foundations built; stop for independent review)._
+_Last updated 2026-12-07 (session 25: W2-A independent review closeout; stop for review)._
 
 ## Current milestone: W2-A Production Office foundations (STOP: independent ChatGPT review before anything beyond W2-A)
 **Baseline** `312fc36`; criteria committed before build `b376220` (`docs/W2A_ACCEPTANCE.md`). Bounded founder amendment:
@@ -18,7 +18,14 @@ deterministic infrastructure only; autonomous AI execution stays unauthorised; $
   disclosed earlier-test changes). Fixed during the run: the state panel swallowed stale-navigation and could repaint a newer page.
 - **Limitations:** no scope editor for delegations in the page (API only); roles run nothing; office tasks are coordination
   records, not the plan's shoot schedule; builder-verified only.
-- **Next task:** independent review of W2-A. Do not begin later W2 phases, W3 or W4.
+- **Review closeout (session 25, baseline `4626e3b`, criteria R1–R6 committed first `40555eb`):** all four findings reproduced
+  before correction (`evidence/w2a/closeout_reproduction_before_fix.txt`). Fixed: effective delegation precedence (project
+  record overrides workspace; enforced at preparation, import, accept, both paths); handoff bound to deliverable revisions
+  (plan, direction) with explicit refreshed handoff; cycle check over dependencies and task inputs; missing inputs block
+  handoff/approve/complete. 207/207 (`evidence/w2a/closeout_test_run.txt`). Details: `docs/W2A_ACCEPTANCE.md` closeout.
+- **W2-B follow-ups (not built):** delegation revision UI; narrow-scope editor; refreshed-handoff click-through test.
+- **Q1 remains unpassed.**
+- **Next task:** founder/independent review of the closeout. Do not begin W2-B, W2-C, W3 or W4.
 
 ## Previous milestone: W1f-E comparison closed (founder runtime decision received in session 23)
 - Scores committed before the reveal (`f768de0`), and the seal verified. A = Flash-Lite (fails Q1 on S1 and V5);

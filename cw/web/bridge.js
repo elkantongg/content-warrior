@@ -44,7 +44,7 @@ async function bridgePanel(b, p) {
     const refs = h("div", { class: "ctx" }, refBoxes.length ? refBoxes.map(([c, r]) => h("label", {}, c, ` ${r.label} (measurements)`)) : h("span", { class: "small muted", text: "No analysed references in this project." }));
     // W2-A: optionally work under a responsibility delegated to a role; it can only narrow what the proposal may change
     let dlgs = [];
-    try { dlgs = (await api("GET", `/api/brands/${b}/delegations?project=${p}`)).delegations.filter(x => x.status === "active" && x.assignee_kind === "role" && x.operations.length); }
+    try { dlgs = (await api("GET", `/api/brands/${b}/delegations?project=${p}`)).delegations.filter(x => x.status === "active" && x.effective !== false && x.assignee_kind === "role" && x.operations.length); }
     catch (e) { dlgs = []; }
     const dlg = h("select", { id: "bridge-delegation" }, h("option", { value: "", text: "None: my own request" }),
       dlgs.map(x => h("option", { value: x.id, text: `${x.responsibility_label} → ${x.assignee_label} · may ${x.operations.join(", ")}${x.scope_text ? " · only " + x.scope_text : ""}` })));

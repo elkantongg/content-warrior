@@ -93,7 +93,7 @@ function delegationsSection(b, p, d, reload) {
     return h("li", { class: "dlg", "data-delegation": x.id, "data-status": x.status },
       h("div", { class: "item-head" }, h("strong", { text: x.responsibility_label }),
         h("span", { class: `tag ${x.status === "ended" ? "superseded" : x.mode === "retained" ? "" : "approved"}`, text: x.status === "ended" ? "ended" : MODE_TEXT[x.mode] }),
-        h("span", { class: "small muted", text: x.project_id ? "this project" : "whole workspace" })),
+        h("span", { class: "small muted", text: (x.project_id ? "this project" : "whole workspace") + (x.status === "active" && x.effective === false ? " · overridden here by the project record" : "") })),
       h("p", { class: "small" }, h("span", { class: "label", text: "Held by " }), x.assignee_label,
         x.assignee_kind === "role" ? h("span", { class: "small muted", text: " · coordination label, runs nothing" }) : null),
       x.task ? h("p", { class: "small", text: x.task }) : null,
@@ -207,9 +207,9 @@ function taskCard(b, p, base, t, records, msg, reload) {
     acts.append(h("button", { type: "button", "data-act": "start", disabled: t.blocked, text: "Start", onclick: () => act("start") }));
   if (t.status === "in_progress" && founder) acts.append(h("button", { type: "button", "data-act": "complete", text: "Mark complete", onclick: () => act("complete") }));
   let handoff = null;
-  if (t.status === "in_progress") {
+  if (t.status === "in_progress" || t.status === "handed_off") {  // handed_off: a refreshed handoff of changed deliverables
     const picks = records.map(r => [r, h("input", { type: "checkbox", "data-ref": `${r.kind}:${r.id}` })]);
-    handoff = h("details", { "data-testid": "ot-handoff" }, h("summary", { class: "small", text: founder ? "Or hand off with deliverables" : "Hand off for your review" }),
+    handoff = h("details", { "data-testid": "ot-handoff" }, h("summary", { class: "small", text: t.status === "handed_off" ? "Record a refreshed handoff (current revisions)" : founder ? "Or hand off with deliverables" : "Hand off for your review" }),
       picks.length ? h("div", { class: "chk-row" }, picks.map(([r, c]) => h("label", { class: "inline" }, c, ` ${r.label}`))) :
         h("p", { class: "small muted", text: "This project has no records to hand off yet." }),
       h("div", { class: "actions" }, h("button", { type: "button", "data-act": "handoff", text: "Record handoff",

@@ -127,3 +127,24 @@ No inference, spend, dependency or runtime change.
 | R4 | Inputs after start | A required input that is missing (for example an information input cleared after start) blocks handoff, approval and direct completion, with the same message start gives. Providing it again unblocks them. No new stage or mandatory step. |
 | R5 | Interface limitations recorded | The missing delegation-revision and narrow-scope editing interfaces are recorded as W2-B follow-ups. No substantial UI expansion. |
 | R6 | Regression | Full suite passes in one run (`evidence/w2a/closeout_test_run.txt`). The earlier `evidence/w2a/test_run.txt` is kept unchanged. |
+
+## Independent review closeout — results
+Builder-run, 2026-12-07. Before the corrections, the targeted tests (`tests/test_w2a_closeout.py`) were run against the
+unchanged code (`evidence/w2a/closeout_reproduction_before_fix.txt`: 9 tests, 6 failures, 1 error). **Every finding
+reproduced.** After the corrections: **full regression 207/207** in one run (`evidence/w2a/closeout_test_run.txt`). The
+earlier `test_run.txt` (198/198) is unchanged. No earlier test was edited.
+
+| # | Finding (reproduced) | Correction | Result |
+|---|----------------------|------------|--------|
+| R1 | A workspace delegation could be named for a project whose own active record overrides it: retained (request accepted, 201) or narrower (an `add` was permitted that the project record forbids). A project record created after preparation did not invalidate import or accept. | `effective_record` (project record, else workspace record) is the single source for `holder`, request preparation (bridge and conversation), import and accept. `check_current` also requires the delegation to still be effective. Import stores the reply as **invalid** with the reason, and accept returns 409. The delegation list marks `effective`. The bridge offers only effective delegations, and the office page labels an overridden workspace record. | Pass: inherited, overridden by retained, overridden by narrower (bridge and conversation, nothing stored or sent), change after preparation, change after import. Locks, rejected ops, scope and per-op accept are unchanged (A3–A5 tests pass). |
+| R2 | A plan edited after handoff could be approved on the old handoff record. Direction handoffs stored no revision at all. | A handoff records the revision of plans **and** directions. Approval compares each mutable deliverable with its handed-off revision and refuses (409) when it has changed or the revision is unknown. A **refreshed handoff** is allowed on a handed-off task. It names the current revision, and both handoffs stay in the event history. | Pass: plan and direction both refused, then approved after refresh; brief (immutable) unaffected. |
+| R3 | A task input of kind `task` gates start but was not in the cycle check. A↔B through inputs was accepted, leaving two permanently blocked tasks. | The cycle check uses every gating edge (`depends_on` and task inputs). It reports a cycle only when the edited task can reach itself again, so a cycle elsewhere never blocks unrelated edits. | Pass: direct input-edge, mixed-edge and indirect explicit cycles are refused on edit, with nothing changed. A non-cyclic input edge is accepted. |
+| R4 | An information input cleared after start did not block anything: a founder task was completed and a handoff approved with the input missing. | Handoff, approval and direct completion apply the same "missing inputs" rule as start. Providing the input again unblocks them. No new stage. | Pass. |
+| R5 | — | Recorded as W2-B follow-ups (below). The only UI changes are a refreshed-handoff option and an "overridden" label. | Pass. |
+| R6 | — | — | 207/207. |
+
+**W2-B follow-ups (not built):** (1) a page interface to revise a delegation (today: API only, besides Reclaim and End);
+(2) a narrow-scope editor for delegations (today: API only); (3) a click-through test of the refreshed-handoff path
+(server-tested only).
+**Remaining limitations:** builder-verified only. A deliverable's identity is its revision number, not a content hash.
+An asset, brief version, accepted proposal or approved task is treated as immutable by its own rules.
