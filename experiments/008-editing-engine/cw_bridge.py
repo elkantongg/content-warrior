@@ -35,7 +35,7 @@ MEDIA, STAGING, CANCEL, STATE_DIR = (os.path.join(ROOT, d) for d in ("media", "s
 CFG, LOG = os.path.join(ROOT, "bridge.json"), os.path.join(ROOT, "bridge.log")
 REGISTRY, JOURNAL = os.path.join(STATE_DIR, "registry.json"), os.path.join(STATE_DIR, "journal.json")
 PREFIX = "CW-W3A-"
-VERSION = "2.2"
+VERSION = "2.2.1"  # 2.2.1: live-run corrections (SetProperty read-back verdict, single instance)
 UNTITLED = ("Untitled Project",)
 MAX_BODY = 64 * 1024
 
@@ -876,6 +876,7 @@ def replace(a, plan_fn):
             check_free(before, d["track"], pc["start"], pc["start"] + pc["src_out"] - pc["src_in"], exclude_uids=group)
     keep_pre(a["request_id"], before)
     clip = media_item(proj, ref["asset_id"], pid)
+    setter_false = []
     begin_mutation(pid)
     ensure_current(proj, tl)
     objs = find_items(tl, group)
@@ -891,9 +892,13 @@ def replace(a, plan_fn):
         if len(made) > 1 and not tl.SetClipsLinked(made, True):
             raise Uncertain("SetClipsLinked returned False")
         for it, d in zip(made, members):
+            # W3-A live finding (run 20261207-190028): Resolve 21.0.3 SetProperty("AnchorPointX", 0.0) returned False on
+            # a new item whose AnchorPointX already read 0.0. A setter's return value is therefore not the verdict: equal
+            # values are not set, and the read-back postcondition below decides. False returns are recorded.
             for k in COPIED_PROPS:
-                if k in d["properties"] and not it.SetProperty(k, d["properties"][k]):
-                    raise Uncertain("SetProperty(%s) failed while carrying over item state" % k)
+                if k in d["properties"] and plain(g(it, "GetProperty", k)) != d["properties"][k]:
+                    if it.SetProperty(k, d["properties"][k]) is not True:
+                        setter_false.append("%s:%s" % (d["track"], k))
             if d["clip_color"] and not it.SetClipColor(d["clip_color"]):
                 raise Uncertain("SetClipColor failed")
             if d["enabled"] is False and not it.SetClipEnabled(False):
@@ -923,7 +928,8 @@ def replace(a, plan_fn):
     return {"method": "replace_item", "replaced": group, "new_items": new,
             "identity_changed": {"old": group, "new": sorted(new)},
             "carried_over": ["position/source range as requested", "link group"] + ["properties: " + ", ".join(COPIED_PROPS), "clip colour", "enabled"],
-            "unprotected_attributes": list(UNPROTECTED), "before_revision": before["revision"], "snapshot": after}
+            "unprotected_attributes": list(UNPROTECTED), "setter_returned_false": setter_false,
+            "before_revision": before["revision"], "snapshot": after}
 
 
 def op_trim_item(a):
@@ -1242,6 +1248,19 @@ def main():
     if not R:
         log("no resolve object")
         return
+    # W3-A live finding: a second Scripts click started a second bridge process, which overwrote bridge.json and left
+    # the first one running with an unknown token. Refuse to start while a recorded instance is alive.
+    other = load(CFG, None)
+    if other and other.get("pid") and other["pid"] != os.getpid():
+        try:
+            os.kill(other["pid"], 0)
+            log("another bridge instance is running (pid %s); this start is refused" % other["pid"])
+            return
+        except ProcessLookupError:
+            log("stale bridge.json from pid %s (not running); replacing it" % other["pid"])
+        except PermissionError:
+            log("bridge.json pid %s exists but cannot be checked; refusing to start" % other["pid"])
+            return
     load_state()
     srv = HTTPServer(("127.0.0.1", 0), H)
     srv.timeout = 0.5

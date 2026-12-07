@@ -63,6 +63,8 @@ class Item:
             return False
         if FAULT.get("prop") == "ignore":  # reports success, changes nothing
             return True
+        if FAULT.get("prop") == "false_if_equal" and s.props.get(k) == v:  # as observed live for AnchorPointX
+            return False
         s.props[k] = v; return True
     def GetMarkers(s): return dict(s.markers)
     def GetUniqueId(s): return s.uid

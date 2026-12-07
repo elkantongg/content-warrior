@@ -231,6 +231,22 @@ def f5_replace(root):
 
 
 @test
+def f5_setter_false_on_equal_value(root):
+    """W3-A live finding: SetProperty returned False for a value already equal. Read-back is the verdict."""
+    x = Ctx(root)
+    b = x.uid("V1", 1)
+    x.obj(b).props["ZoomX"] = 1.5
+    F.FAULT["prop"] = "false_if_equal"
+    for o in x.tl().all():
+        o.props.setdefault("AnchorPointX", 0.0)
+    c, r = x.op("trim_item", expected_revision=x.rev(), unique_id=b, new_start=55, new_end=95, method="replace_item")
+    F.FAULT.clear()
+    v = next((d for d in r.get("new_items", {}).values() if d["track"] == "V1"), {}) if c == 200 else {}
+    check("F5 setter False on an equal value does not fail a correct replacement", c == 200
+          and v.get("properties", {}).get("ZoomX") == 1.5, (c, r.get("error")))
+
+
+@test
 def f5_refusals(root):
     for label, mut in (("Fusion comp", lambda o: setattr(o, "fusion", 1)), ("take", lambda o: setattr(o, "takes", 2)),
                        ("flag", lambda o: setattr(o, "flags", ["Blue"])), ("item marker", lambda o: o.markers.update({5: {}})),
@@ -320,8 +336,10 @@ def f8_faults(root):
         ("property set reports success but is not applied (postcondition)", "prop", "ignore", "move_item",
          lambda y: (setattr(y.obj(y.uid("V1", 1)), "props", {"Pan": 0.0, "ZoomX": 2.0, "CropLeft": 0.0}),
                     dict(unique_id=y.uid("V1", 1), new_start=400, method="replace_item"))[1]),
-        ("split property carry-over fails", "prop", "false", "split_item",
-         lambda y: dict(unique_id=y.uid("V1", 1), at=70, method="replace_item")),
+        # Changed after the live run (W3-A L4 attempt 1): a False return alone is no longer a failure. The fault is now a
+        # DIFFERING value the setter refuses and does not apply; the read-back must catch it.
+        ("split: a differing property is refused and not applied (read-back)", "prop", "false", "split_item",
+         lambda y: (y.obj(y.uid("V1", 1)).props.update(ZoomX=2.0), dict(unique_id=y.uid("V1", 1), at=70, method="replace_item"))[1]),
     ]
     for n, (label, key, val, op, kw) in enumerate(plans):
         y = Ctx("%s-%d" % (root, n))

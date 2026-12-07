@@ -148,7 +148,7 @@ def phase1():
     v2_same = all(now.get(os.path.join(d, "cw_bridge.py")) == before.get(os.path.join(d, "cw_bridge.py")) == v2 for d in SCRIPTS)
     others_same = all(now.get(k) == h for k, h in before.items())  # nothing that existed before was changed
     installed = any(k.endswith("cw_bridge_w3a.py") for k in now)
-    record("L1", ok(p) and pr.get("bridge") == "2.2" and str(pr.get("version", "")).startswith("21.0.3")
+    record("L1", ok(p) and str(pr.get("bridge", "")).startswith("2.2") and str(pr.get("version", "")).startswith("21.0.3")
            and v2_same and others_same and installed, probe=pr, scripts=now)
 
     # L2: isolation

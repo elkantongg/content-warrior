@@ -185,7 +185,31 @@ evidence**) found one runner defect (phase 2 would send its "stale" request with
 stops when no edit is detected.
 
 ## Results — live Resolve (L1–L9)
-**Not run.** It needs founder approval and involvement (below). No live criterion is claimed.
+Founder approved the four live-run items (session 27). v2.2 was installed as `cw_bridge_w3a.py` in both Scripts folders; the v2
+files are unchanged.
+
+**Attempt 1 (`experiments/008-editing-engine/out/run-20261207-190028/`, kept): stopped at L4.**
+- L1 pass: Resolve `21.0.3.7`, bridge 2.2. L2 pass: unregistered id → 403; op on A while B open → 409, B stays open; reopen A.
+- L3 pass (`l3_readback.json`). Resolve agrees with ffprobe on frame count (exact for all six), audio presence and orientation
+  (portrait F3 1080×1920; rotated F5 reported 1080×1920). F4 (VFR) is read as 24 fps CFR, which matches ffprobe's average rate,
+  not its 30 fps base. Link groups are read live: every clip with audio is linked to its A1 item, and silent F3 has none.
+- **L4 fail.** Live behaviour: `add_track` (V2, A2), video-only, audio-only and linked A/V placement at arbitrary frames and
+  tracks all passed every postcondition. Linked placement on track 2 put video on V2 and audio on A2, linked. Overlap was refused
+  (409, no change). Playhead set/get round-tripped (`01:00:01:15`) with the revision unchanged. **Trim (replacement)**: Resolve
+  deleted the linked pair and placed the new pair at 55–95 with source 5, relinked. But `SetProperty("AnchorPointX", 0.0)`
+  **returned False although the new item already read 0.0**. v2.2 treated the False return as failure → `needs_reconciliation`,
+  and the bridge refused split, move and both removals (409), as designed. A read-only diff (`l4_trim_failure_diag.json`) showed
+  the timeline exactly as the trim intended, with every property equal. The flag was cleared through `reconcile` (inspect →
+  acknowledge digest). The reconcile report listed 2 media-pool items not in the registry. These are taken to be the two
+  timelines (`main`, `lab`); this is not verified.
+- **Second live finding:** the script was started twice (two `listening` log lines, two `fuscript` processes 22782/22786). The
+  second overwrote `bridge.json`, leaving the first running with an unknown token (unreachable, not stopped by the agent).
+- **Corrections (v2.2.1, fixture-tested; installing them needs founder approval):** (1) a setter's return value is not the
+  verdict: equal values are not set, and the read-back postcondition decides; False returns are recorded in `setter_returned_false`;
+  (2) the bridge refuses to start while `bridge.json` names a live process. Test changes, disclosed: F8 "split property carry-over
+  fails" assumed a False return means failure. It now uses a differing value the setter refuses, which the read-back must catch.
+  A new case covers False on an equal value. Fixture result after the change: 120/120 + v2.1 30/30 on v2.2.1.
+- L5–L9 not run in attempt 1.
 
 ## Live run instructions (founder)
 Approve, or not, these four items: **(1)** copy `experiments/008-editing-engine/cw_bridge.py` into both Resolve Scripts/Utility

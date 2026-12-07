@@ -166,6 +166,11 @@
    "detail": ""
   },
   {
+   "test": "F5 setter False on an equal value does not fail a correct replacement",
+   "pass": true,
+   "detail": ""
+  },
+  {
    "test": "F5 item with Fusion comp refused 409, unchanged",
    "pass": true,
    "detail": ""
@@ -521,22 +526,22 @@
    "detail": ""
   },
   {
-   "test": "F8 split property carry-over fails -> needs_reconciliation, pre-snapshot kept",
+   "test": "F8 split: a differing property is refused and not applied (read-back) -> needs_reconciliation, pre-snapshot kept",
    "pass": true,
    "detail": ""
   },
   {
-   "test": "F8 split property carry-over fails -> further mutations blocked",
+   "test": "F8 split: a differing property is refused and not applied (read-back) -> further mutations blocked",
    "pass": true,
    "detail": ""
   },
   {
-   "test": "F8 split property carry-over fails -> report lists the pre-snapshot",
+   "test": "F8 split: a differing property is refused and not applied (read-back) -> report lists the pre-snapshot",
    "pass": true,
    "detail": ""
   },
   {
-   "test": "F8 split property carry-over fails -> fresh digest clears, automation resumes",
+   "test": "F8 split: a differing property is refused and not applied (read-back) -> fresh digest clears, automation resumes",
    "pass": true,
    "detail": ""
   },
@@ -624,7 +629,7 @@
    "test": "C1 identical retry refused (409), not replayed",
    "pass": true,
    "detail": {
-    "error": "reconciliation required before further automated changes: ['p_bb066f8dbddf3cf3']",
+    "error": "reconciliation required before further automated changes: ['p_638515055a03ece2']",
     "uncertain": false
    }
   },
@@ -712,7 +717,7 @@
    "test": "C6 reuse of the id refused",
    "pass": true,
    "detail": {
-    "error": "reconciliation required before further automated changes: ['p_aafe87f2acc9d060']",
+    "error": "reconciliation required before further automated changes: ['p_0d3b6c87428c929e']",
     "uncertain": false
    }
   },
@@ -970,7 +975,7 @@
    ]
   }
  ],
- "passed": 149,
- "total": 149,
+ "passed": 150,
+ "total": 150,
  "note": "FAKE Resolve: bridge logic only, nothing about Resolve behaviour"
 }

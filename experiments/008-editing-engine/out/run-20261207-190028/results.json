@@ -1,0 +1,277 @@
+{
+ "L1": {
+  "attempts": [
+   {
+    "probe": {
+     "product": "DaVinci Resolve",
+     "version": "21.0.3.7",
+     "root": "/Users/elkantongg/Movies/CW-W3A",
+     "bridge": "2.2",
+     "current_project": "Untitled Project",
+     "project_uid_supported": true,
+     "uptime_s": 227.2
+    },
+    "scripts": {
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3a.py": "9f96cb3adf767a2e9f50dfb73fa91ab8ba4a376d4e9f3f6c14fcc679c979c376",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge.py": "cfcdeef0eb50def0e69567db983ecf088e1c683073eff43b078b59d6ad4aa528",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge_canary.lua": "ee86b5396ed41880e196091872dcb74dc117a59ea07e08a523e88d06106f1a8f",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3a.py": "9f96cb3adf767a2e9f50dfb73fa91ab8ba4a376d4e9f3f6c14fcc679c979c376",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge.py": "540aff4967bbb6b024f8021c31ac41e78e6022e8d3c160e3d77af3e01f2f095a",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge_canary.lua": "ee86b5396ed41880e196091872dcb74dc117a59ea07e08a523e88d06106f1a8f",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376"
+    },
+    "passed": true,
+    "t": "19:22:34"
+   }
+  ],
+  "passed": true
+ },
+ "L2": {
+  "attempts": [
+   {
+    "unregistered": 403,
+    "create_A": 200,
+    "op_on_A_while_B_open": 409,
+    "open_after": "CW-W3A-B-20261207-190028",
+    "reopen_A": 200,
+    "passed": true,
+    "t": "19:22:37"
+   }
+  ],
+  "passed": true
+ },
+ "L3": {
+  "attempts": [
+   {
+    "rows": {
+     "F1": {
+      "resolve": {
+       "File Name": "F1_land25_h264.mp4",
+       "FPS": 25.0,
+       "Resolution": "1920x1080",
+       "Frames": "100",
+       "Duration": "00:00:04:00",
+       "Video Codec": "H.264 High L4.0",
+       "Audio Codec": "AAC",
+       "Audio Ch": "1",
+       "Format": "QuickTime",
+       "Type": "Video + Audio",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "25/1",
+       "avg_fps": 25.0,
+       "frames": 100,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": false
+      }
+     },
+     "F2": {
+      "resolve": {
+       "File Name": "F2_land2997_hevc.mp4",
+       "FPS": 29.97,
+       "Resolution": "1920x1080",
+       "Frames": "120",
+       "Duration": "00:00:04:00",
+       "Video Codec": "H.265 Main L4.0",
+       "Audio Codec": "AAC",
+       "Audio Ch": "1",
+       "Format": "QuickTime",
+       "Type": "Video + Audio",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "30000/1001",
+       "avg_fps": 29.97,
+       "frames": 120,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": false
+      }
+     },
+     "F3": {
+      "resolve": {
+       "File Name": "F3_port30_h264_noaudio.mp4",
+       "FPS": 30.0,
+       "Resolution": "1080x1920",
+       "Frames": "120",
+       "Duration": "00:00:04:00",
+       "Video Codec": "H.264 High L4.0",
+       "Audio Codec": "",
+       "Audio Ch": "0",
+       "Format": "QuickTime",
+       "Type": "Video",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": false,
+      "ffprobe": {
+       "r_frame_rate": "30/1",
+       "avg_fps": 30.0,
+       "frames": 120,
+       "audio": false,
+       "display_size": [
+        1080,
+        1920
+       ],
+       "orientation": "portrait",
+       "vfr": false
+      }
+     },
+     "F4": {
+      "resolve": {
+       "File Name": "F4_land_vfr_h264.mp4",
+       "FPS": 24.0,
+       "Resolution": "1920x1080",
+       "Frames": "96",
+       "Duration": "00:00:04:00",
+       "Video Codec": "H.264 High L4.0",
+       "Audio Codec": "AAC",
+       "Audio Ch": "1",
+       "Format": "QuickTime",
+       "Type": "Video + Audio",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "30/1",
+       "avg_fps": 24.0,
+       "frames": 96,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": true
+      }
+     },
+     "F5": {
+      "resolve": {
+       "File Name": "F5_rot90_50_hevc.mp4",
+       "FPS": 50.0,
+       "Resolution": "1080x1920",
+       "Frames": "200",
+       "Duration": "00:00:04:00",
+       "Video Codec": "H.265 Main L4.1",
+       "Audio Codec": "AAC",
+       "Audio Ch": "1",
+       "Format": "QuickTime",
+       "Type": "Video + Audio",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "50/1",
+       "avg_fps": 50.0,
+       "frames": 200,
+       "audio": true,
+       "display_size": [
+        1080,
+        1920
+       ],
+       "orientation": "portrait",
+       "vfr": false
+      }
+     },
+     "F6": {
+      "resolve": {
+       "File Name": "F6_endcard25_h264.mp4",
+       "FPS": 25.0,
+       "Resolution": "1920x1080",
+       "Frames": "50",
+       "Duration": "00:00:02:00",
+       "Video Codec": "H.264 High L4.0",
+       "Audio Codec": "AAC",
+       "Audio Ch": "1",
+       "Format": "QuickTime",
+       "Type": "Video + Audio",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "25/1",
+       "avg_fps": 25.0,
+       "frames": 50,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": false
+      }
+     }
+    },
+    "linked": {
+     "F1": [
+      "A1@0"
+     ],
+     "F2": [
+      "A1@75"
+     ],
+     "F3": [],
+     "F4": [
+      "A1@212"
+     ],
+     "F5": [
+      "A1@287"
+     ]
+    },
+    "build": 200,
+    "note": "frame-rate/frame-count agreement is judged from l3_readback.json by the reviewer (tolerance \u00b11)",
+    "passed": true,
+    "t": "19:22:38"
+   }
+  ],
+  "passed": true
+ },
+ "L4": {
+  "attempts": [
+   {
+    "summary": {
+     "build_lab": 200,
+     "add_video": 200,
+     "add_audio": 200,
+     "place_video": 200,
+     "place_audio": 200,
+     "place_both": 200,
+     "place_overlap_refused": 409,
+     "trim": 500,
+     "split": 409,
+     "move": 409,
+     "remove_no_ripple": 409,
+     "remove_ripple": 409,
+     "playhead": [
+      200,
+      200
+     ]
+    },
+    "passed": false,
+    "t": "19:22:41"
+   }
+  ],
+  "passed": false
+ }
+}
