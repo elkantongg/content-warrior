@@ -18,6 +18,7 @@ from . import interaction as ix
 from . import proposals as props
 from . import validation as v
 from .runtime import DAILY_CAP, RuntimeFailed, RuntimeUnavailable, today
+from .office import Office
 from .store import Conflict, NotFound, new_id, now
 
 MAX_TEXT = 4000
@@ -50,14 +51,14 @@ def create_body(body):
 
 
 def message_body(body):
-    v._check_keys(body, ["text", "assistance", "task", "include", "scope", "widen"], required=("text", "assistance"))
+    v._check_keys(body, ["text", "assistance", "task", "include", "scope", "widen", "delegation_id"], required=("text", "assistance"))
     text = v._str("text", body["text"], MAX_TEXT)
     if not text.strip():
         raise v.ValidationError("write a message")
     a = body["assistance"]
     if a not in ASSISTANCE:
         raise v.ValidationError("assistance must be discuss or propose")
-    out = {"text": text, "assistance": a, "task": None, "include": None, "scope": None, "widen": None}
+    out = {"text": text, "assistance": a, "task": None, "include": None, "scope": None, "widen": None, "delegation_id": None}
     if a == "propose":
         if body.get("task") not in props.TASKS:
             raise v.ValidationError("a proposal needs a task: " + ", ".join(props.TASKS))
@@ -69,8 +70,10 @@ def message_body(body):
         out["include"] = inc
         out["scope"] = props.scope_body(body.get("scope"), out["task"])  # only a scope the user confirmed is ever sent
         out["widen"] = props.widen_body(body.get("widen"), out["scope"])
-    elif any(body.get(k) is not None for k in ("task", "include", "scope", "widen")):
-        raise v.ValidationError("task, include, scope and widen belong to a proposal request only")
+        if body.get("delegation_id"):  # W2-A: work under a recorded delegation (it can only narrow)
+            out["delegation_id"] = v.check_id(body["delegation_id"], "dl")
+    elif any(body.get(k) is not None for k in ("task", "include", "scope", "widen", "delegation_id")):
+        raise v.ValidationError("task, include, scope, widen and delegation_id belong to a proposal request only")
     return out
 
 
@@ -142,7 +145,9 @@ class Conversations:
             brief = c.execute("SELECT * FROM briefs WHERE brand_id=? AND project_id=? ORDER BY version DESC LIMIT 1",
                               (b, conv["project_id"])).fetchone()
             ctx["project"] = {"name": pr["name"], "summary": pr.get("summary", ""), "status": pr.get("status"),
-                              "latest_brief": {k: brief[k] for k in BRIEF_FIELDS} if brief else None}
+                              "latest_brief": {k: brief[k] for k in BRIEF_FIELDS} if brief else None,
+                              # W2-A: the deterministic state of play (stored records only, ≤ 2 KiB)
+                              "state_of_play": Office(self.store).compact(b, conv["project_id"])}
         else:
             ctx["project"] = None
         return ctx
@@ -199,6 +204,9 @@ class Conversations:
                 # before anything is stored or sent (re-checked when the request is created)
                 props.scope_gate(msg["text"][:props.MAX_REQUEST_TEXT], self.bridge.planning._get(c, b, conv["project_id"], dr["id"])["content"],
                                  msg["task"], msg["scope"], msg["widen"])
+                if msg.get("delegation_id"):  # W2-A: refused before anything is stored or sent (re-checked on create)
+                    from .office import request_delegation
+                    request_delegation(c, b, conv["project_id"], msg["delegation_id"], msg["task"], msg["scope"])
             if rt.config:
                 used = c.execute("SELECT count(*) FROM messages WHERE role='assistant' AND status IN ('ok','failed')"
                                  " AND substr(created_at, 1, 10)=?", (today(),)).fetchone()[0]
@@ -227,6 +235,8 @@ class Conversations:
                        "plan_revision": dr["revision"], "include": msg["include"], "references": [], "scope": msg["scope"]}
                 if msg.get("widen"):
                     sel["widen"] = msg["widen"]
+                if msg.get("delegation_id"):
+                    sel["delegation_id"] = msg["delegation_id"]
                 req = self.bridge._create_request(c, b, conv["project_id"], sel, mode="integrated", conversation_id=cid)
         # the model call happens outside any database transaction (bounded by the runtime's timeout)
         ctx_text = json.dumps(ctx, ensure_ascii=False, sort_keys=True)

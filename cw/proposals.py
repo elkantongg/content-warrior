@@ -80,8 +80,8 @@ def _sha(x):
 
 # ---------------------------------------------------------------- request validation
 def request_body(body):
-    v._check_keys(body, ["task", "request", "plan_id", "plan_revision", "include", "references", "scope", "widen"],
-                  required=("task", "request", "plan_id", "plan_revision", "include", "references"))
+    v._check_keys(body, ["task", "request", "plan_id", "plan_revision", "include", "references", "scope", "widen",
+                         "delegation_id"], required=("task", "request", "plan_id", "plan_revision", "include", "references"))
     task = body["task"]
     if task not in TASKS:
         raise v.ValidationError("task must be one of " + ", ".join(TASKS))
@@ -99,7 +99,8 @@ def request_body(body):
             "plan_revision": v._int("plan_revision", body["plan_revision"], 1),
             "include": {k: inc[k] for k in OPTIONAL}, "references": [v.check_id(a, "as") for a in refs],
             "scope": scope_body(body.get("scope"), task),
-            "widen": widen_body(body.get("widen"), scope_body(body.get("scope"), task))}
+            "widen": widen_body(body.get("widen"), scope_body(body.get("scope"), task)),
+            **({"delegation_id": v.check_id(body["delegation_id"], "dl")} if body.get("delegation_id") else {})}
 
 
 # ---------------------------------------------------------------- W1f-C narrow scope (confirmed by the user)
@@ -435,6 +436,11 @@ class Bridge:
             return self._create_request(c, b, p, sel, mode, conversation_id)
 
     def _create_request(self, c, b, p, sel, mode="manual_bridge", conversation_id=None):
+        from . import office
+        did = sel.get("delegation_id")
+        sel = {k: x for k, x in sel.items() if k != "delegation_id"}
+        if did:  # W2-A: a delegation can only narrow what this request may change (recorded with the request)
+            sel["delegation"] = office.request_delegation(c, b, p, did, sel["task"], sel.get("scope"))
         sec, refmap, d = self.build(c, b, p, sel)
         widen = scope_gate(sel["request"], d["content"], sel["task"], sel.get("scope"), sel.get("widen"))  # W1f-D N2/N3
         sel = {k: x for k, x in sel.items() if k != "widen"}
@@ -545,7 +551,13 @@ class Bridge:
         save runs. Returns (new content, granted provenance set)."""
         d = self.planning._get(c, b, p, req["plan_id"])
         check_authority(parsed["ops"], d["content"], req["task"], selected, req["selection"].get("scope"))
-        ct, granted = apply_ops(d["content"], parsed["ops"], selected, pid, req["selection"]["refmap"])
+        snap = req["selection"].get("delegation")
+        if snap:  # W2-A: still inside the delegation, and the delegation unchanged since the request
+            from . import office
+            office.check_current(c, b, snap)
+            office.check_ops(parsed["ops"], snap, selected)
+        ct, granted = apply_ops(d["content"], parsed["ops"], selected, pid, req["selection"]["refmap"],
+                                suggest=ungrounded_dates(parsed["ops"], req))
         try:
             ct = plan.content(ct)
         except v.ValidationError as e:
@@ -570,11 +582,12 @@ class Bridge:
             req = self._request(c, b, p, d["request_id"])
             d["stale"] = self.staleness(c, b, p, req) if d["status"] == "proposed" else []
             d["review"] = review(d["parsed"], self.planning._get(c, b, p, req["plan_id"])["content"] if d["parsed"] else None,
-                                 req["context"]) if d["parsed"] else None
+                                 req["context"], ungrounded_dates(d["parsed"]["ops"], req)) if d["parsed"] else None
         d["request"] = {k: req[k] for k in ("id", "task", "request_text", "plan_id", "plan_revision", "created_at", "package_bytes",
                                             "mode", "conversation_id")}
         d["request"]["scope"] = req["selection"].get("scope")
         d["request"]["widen"] = req["selection"].get("widen")
+        d["request"]["delegation"] = req["selection"].get("delegation")
         if d["request"]["scope"]:
             d["request"]["scope_text"] = scope_text(d["request"]["scope"], _as_content(req["context"]["plan"]["content"]))
         if req["mode"] == "integrated":
@@ -793,6 +806,11 @@ def v2_rules(sel, sec):
         if pc[key]:
             lines.append(f"- {name.capitalize()} positions: " + ", ".join(f"{name} {k} = {it['id']}"
                                                                           for k, it in enumerate(pc[key][:60], 1)))
+    if sel.get("delegation"):  # W2-A; absent without a delegation, so earlier packages stay byte-identical
+        dg = sel["delegation"]
+        lines.append(f"- DELEGATION recorded by the founder: this request works under the responsibility '{dg['responsibility']}' "
+                     f"({', '.join(SECTION_NAMES[x] for x in dg['sections'])} only), permitted operations: "
+                     f"{', '.join(dg['operations'])}. Ops outside it are refused. The founder still approves every change.")
     if sel.get("scope"):
         lines.append("- NARROW SCOPE confirmed by the founder: " + scope_text(sel["scope"], _as_content(pc)) + " Use only 'update' ops on those items (or 'set_field' on those "
             "treatment fields), changing only those fields. Anything else is refused.")
@@ -954,6 +972,9 @@ def validate_reply(raw, req, plan_row, rejected=frozenset()):
                                 "measurement claims with evidence; review this text.")
                 break
     check_authority(out_ops, ct, req["task"], scope=req["selection"].get("scope"))
+    if req["selection"].get("delegation"):
+        from . import office
+        office.check_ops(out_ops, req["selection"]["delegation"])
     warnings += check_dates(out_ops, req)
     warnings += widen_warnings(out_ops, ct, req["selection"].get("widen"))
     for o in out_ops:
@@ -1009,20 +1030,33 @@ def check_authority(ops, ct, task, selected=None, scope=None):
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def check_dates(ops, req):
-    """W1f-C (C7): an AI-proposed date before today is refused; a date found in neither the request nor the brief is
-    flagged for review (the model may have invented it)."""
-    t = today()
+def _op_date(o):
+    it = o.get("item") if o["op"] == "add" else o.get("changes") if o["op"] == "update" else None
+    return (it or {}).get("date") if o.get("section") == "tasks" else None
+
+
+def ungrounded_dates(ops, req):
+    """W2-A (E, rule 7 "only when the request or brief gives or implies one"): ids of task ops whose date appears in
+    neither the founder's request nor the brief. Such a date is a SUGGESTION: on accept it is stored as `suggested_date`,
+    never as the established `date`, until the founder approves it. Deterministic from the stored request."""
     support = req["request_text"] + " " + json.dumps(req["context"].get("brief") or {}, ensure_ascii=False)
+    return {o["id"] for o in ops if isinstance(_op_date(o), str) and DATE_RE.match(_op_date(o)) and _op_date(o) not in support}
+
+
+def check_dates(ops, req):
+    """W1f-C (C7): an AI-proposed date before today is refused. W2-A: a date found in neither the request nor the brief
+    is held as a suggested date (not established) until the founder approves it."""
+    t = today()
+    sug = ungrounded_dates(ops, req)
     errs, warns = [], []
     for o in ops:
-        it = o.get("item") if o["op"] == "add" else o.get("changes") if o["op"] == "update" else None
-        d = (it or {}).get("date") if o.get("section") == "tasks" else None
+        d = _op_date(o)
         if isinstance(d, str) and DATE_RE.match(d):
             if d < t:
                 errs.append(f"{o['id']} proposes the date {d}, which is before today ({t})")
-            elif d not in support:
-                warns.append(f"{o['id']}: the date {d} is not from your request or brief; the model chose it. Check it")
+            elif o["id"] in sug:
+                warns.append(f"{o['id']}: the date {d} is not from your request or brief; the model chose it. If accepted it is "
+                             "kept as a suggested date, not a scheduled one, until you approve it in the plan")
     if errs:
         raise v.ValidationError("; ".join(errs) + ". Past dates are refused")
     return warns
@@ -1117,7 +1151,7 @@ def _new_id(prefix, oid, taken):
         i += 1
 
 
-def apply_ops(ct, ops, selected, pid, refmap):
+def apply_ops(ct, ops, selected, pid, refmap, suggest=frozenset()):
     """Pure function: the draft content with the selected ops applied. `selected` maps op id -> founder
     edit (or None). Returns (content, granted provenance set). New ids are derived deterministically."""
     ct = json.loads(json.dumps(ct))
@@ -1144,12 +1178,15 @@ def apply_ops(ct, ops, selected, pid, refmap):
             ct[top][key] = [i for i in items if i["id"] != o["target"]]
             continue
         src = {**(o["item"] if o["op"] == "add" else o["changes"]), **edit}
+        sug = src.pop("date", None) if o["id"] in suggest and o["section"] == "tasks" else None
         if o["op"] == "add":
             item = _blank(o["section"])
             item["id"] = newid.get(o.get("ref")) or _new_id(PREFIX[o["section"]], o["id"], taken)
         else:
             item = next(i for i in items if i["id"] == o["target"])
         _fill(item, o["section"], src, rid, refmap)
+        if sug:  # W2-A: an ungrounded AI date is a suggestion; the established date is left as it was
+            item["suggested_date"] = sug
         item.update(origin(o["id"]))
         granted.add((o["section"], item["id"]))
         if o["op"] == "add":
@@ -1194,8 +1231,8 @@ def _fill(item, sec, src, rid, refmap):
             item[k] = x
 
 
-def review(parsed, ct, context):
-    """What the founder sees per op: before and after, in plain fields."""
+def review(parsed, ct, context, suggested=frozenset()):
+    """What the founder sees per op: before and after, in plain fields. W2-A: ops whose date is only a suggestion say so."""
     out = []
     by = {sec: {i["id"]: i for i in ct[top][key]} for sec, (top, key) in plan.SECTIONS.items()}
     for o in parsed["ops"]:
@@ -1213,5 +1250,5 @@ def review(parsed, ct, context):
                 else f"Update {o['section'][:-1]} {o['target']}"
             out.append({"op": o["id"], "kind": o["op"], "label": label, "section": o["section"], "before": before,
                         "after": after, "editable": [k for k in TEXT_KEYS[o["section"]] if k in after or o["op"] == "add"],
-                        "needs": o["needs"]})
+                        "needs": o["needs"], **({"date_suggested": after.get("date")} if o["id"] in suggested else {})})
     return out

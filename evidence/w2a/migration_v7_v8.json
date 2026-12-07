@@ -1,0 +1,99 @@
+{
+ "tables": {
+  "brands": {
+   "rows": 1,
+   "sha256": "30cad60eee709ed9aebc7c899d51e047c882108765fc10610e67551a1d5d6361"
+  },
+  "brand_revisions": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "decisions": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "projects": {
+   "rows": 1,
+   "sha256": "c273ef95fe091193e3398d23e0d40d7feafb5c1a302957ca82193105dd8f2ab0"
+  },
+  "briefs": {
+   "rows": 1,
+   "sha256": "3f16536cf4794ad1fe6e012075996523e00efec3379eeecc527790e49acdbc94"
+  },
+  "founder_preferences": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "uploads": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "assets": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "jobs": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "evidence": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "job_storage": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "directions": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "direction_revisions": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "annotations": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "plans": {
+   "rows": 1,
+   "sha256": "60bcbf986cc28317da39b514e8a3d1d1a29d21d153b6223793b15ea9d062d3cf"
+  },
+  "board_images": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "proposals": {
+   "rows": 1,
+   "sha256": "49a106dd686b96e9079636b82ca6f24c6de78a1c1514425e6438bade50aeecc1"
+  },
+  "plan_revisions": {
+   "rows": 2,
+   "sha256": "584074726bb472804fd992cc0c480e76d0903d05ca97422052fcdab087e9d262"
+  },
+  "conversations": {
+   "rows": 1,
+   "sha256": "233699ead5a0e15e4490bb1235a5930c0877cfcfd9a3f3fb44c0bf6623465bcd"
+  },
+  "messages": {
+   "rows": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "rejected_ops": {
+   "rows": 1,
+   "sha256": "63ceaa5510fabc2c9e1cc16075ae1a47f2fa73416592866e344397482d29c1ad"
+  },
+  "ai_requests": {
+   "rows": 1,
+   "sha256": "6bc07aee7b2aad70cd171de4b9de4b09968d9b42fdc233af3d1467553152a76a"
+  }
+ },
+ "identical_after_v8": true,
+ "new_tables": [
+  "delegation_revisions",
+  "delegations",
+  "office_task_events",
+  "office_tasks"
+ ]
+}

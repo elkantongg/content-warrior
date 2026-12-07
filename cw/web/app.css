@@ -469,3 +469,22 @@ label.inline .label { margin: 0; }
 .conversation .conv-list button.current { font-weight: 600; }
 .lock-label { margin-left: 8px; white-space: nowrap; }
 .conversation pre.raw { white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow: auto; }
+
+/* W2-A: Production office */
+.office-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (max-width: 1100px) { .office-grid { grid-template-columns: minmax(0, 1fr); } }
+table.sop { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.sop th, table.sop td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); }
+table.sop thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 400; }
+table.sop tbody th { font-weight: 600; white-space: nowrap; }
+.sop-states { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag.sop-available { background: #E2E8DA; } .tag.sop-missing { background: #F2D9D3; } .tag.sop-proposed { background: #F1ECF8; color: #5A3591; }
+.tag.sop-approved { border-color: var(--ink); color: var(--ink); } .tag.sop-locked { background: var(--ink); color: var(--accent-ink); border-color: var(--ink); }
+.tag.sop-delegated { background: #E6EEF0; color: #2F5B6B; border-color: #2F5B6B; } .tag.sop-rejected, .tag.sop-superseded { color: var(--muted); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 12px 0; }
+.form-grid .wide { grid-column: 1 / -1; }
+.dlg-form > summary { cursor: pointer; font-weight: 600; margin: 8px 0; }
+li.dlg { border: 1px solid var(--rule); background: var(--surface); padding: 10px 14px; margin-bottom: 10px; list-style: none; }
+.ot-inputs { padding-left: 0; list-style: none; } .ot-inputs li { margin: 3px 0; } .ot-inputs input[type=text] { width: auto; padding: 3px 6px; }
+.tag.ot-handed_off { background: var(--warn-bg); } .tag.ot-approved { border-color: var(--ink); color: var(--ink); } .tag.ot-cancelled { color: var(--muted); text-decoration: line-through; }
+.tk-suggest { margin: 4px 0 0; }

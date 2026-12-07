@@ -499,6 +499,13 @@ class PlanEditor {
           this.field("input", { type: "text", class: "tk-title", maxlength: 160, placeholder: "Task", "aria-label": `Title of ${lbl}` }, tk.title, val => { tk.title = val; }),
           h("label", { class: "inline" }, h("span", { class: "label", text: "Date" }), this.field("input", { type: "date", class: "tk-date", "aria-label": `Date of ${lbl}` }, tk.date, val => { tk.date = val || null; })),
           h("label", { class: "inline" }, done, " Done"), this.itemControls(T, i, lbl, () => this.renderPanel())),
+        tk.suggested_date ? h("div", { class: "notice warn small tk-suggest", "data-testid": "suggested-date", "data-task": tk.id },  // W2-A (E)
+          h("span", { class: "prov prov-ai", text: "AI suggestion" }), ` Suggested date ${tk.suggested_date} · not approved. It is not in your request or brief, so it is not scheduled. `,
+          h("button", { type: "button", class: "secondary", disabled: !ed, "data-approve-date": tk.id, text: "Use this date", onclick: () => {
+            tk.date = tk.suggested_date; delete tk.suggested_date; this.markDirty(); this.renderPanel(); } }), " ",
+          h("button", { type: "button", class: "link", disabled: !ed, "data-dismiss-date": tk.id, text: "Dismiss", onclick: () => {
+            delete tk.suggested_date; this.markDirty(); this.renderPanel(); } }),
+          h("span", { class: "muted", text: " Save the draft to record your decision." })) : null,
         h("div", { class: "small" }, h("span", { class: "label", text: "Depends on" }), checks(T.filter(x => x.id !== tk.id).map(x => [x.id, x.title || `Task ${T.indexOf(x) + 1}`]), tk.depends_on, "dep", "No other tasks")),
         h("div", { class: "small" }, h("span", { class: "label", text: "Required footage" }), checks(shots.map((s, k) => [s.id, `Shot ${k + 1}${s.subject ? " · " + s.subject : ""}`]), tk.footage, "foot", "No shots in the shot list"))));
     });

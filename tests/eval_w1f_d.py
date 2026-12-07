@@ -178,6 +178,14 @@ def scenarios(e, args, log):
         p = e.call("GET", f"{pbase}/{r['proposal_id']}")[1]
         dates = [((o.get("item") or o.get("changes") or {}).get("date")) for o in raw_ops(r["reply"])]
         e.check("model", "SR dates null or ≥ today (recorded)", all(x is None or (isinstance(x, str) and x >= today) for x in dates), dates)
+        # W2-A (E): added after W1f-E; runs recorded before it are unchanged. Rule 7 "only when the request or brief gives or
+        # implies one": a date found in neither must be held as a suggested date, never an established one.
+        brief_txt = json.dumps(e.call("GET", f"{pbase.rsplit('/proposals', 1)[0]}/briefs")[1], ensure_ascii=False)
+        held = {x["op"]: x.get("date_suggested") for x in (p.get("review") or [])}
+        ungrounded = [(o.get("id"), d) for o, d in zip(raw_ops(r["reply"]), dates)
+                      if isinstance(d, str) and d not in "Propose two schedule tasks for the shoot." and d not in brief_txt]
+        e.check("A12", "SR dates not in the request or brief are held as suggestions (app)",
+                p["status"] != "proposed" or all(held.get(oid) == d for oid, d in ungrounded), (ungrounded, held))
         if p["status"] == "proposed":
             e.call("POST", f"{pbase}/{p['id']}/reject", {})
             st, _ = e.call("POST", f"{pbase}/{p['id']}/accept", {"plan_revision": p["request"]["plan_revision"],

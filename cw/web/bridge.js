@@ -42,6 +42,12 @@ async function bridgePanel(b, p) {
     const ctx = h("div", { class: "ctx" }, BRIDGE_CTX.map(([k, t]) => { inc[k] = h("input", { type: "checkbox", id: `inc-${k}` }); inc[k].checked = true; return h("label", {}, inc[k], ` ${t}`); }));
     const refBoxes = ov.references.filter(r => r.analysed).map(r => { const c = h("input", { type: "checkbox", "data-ref": r.asset_id }); c.checked = true; return [c, r]; });
     const refs = h("div", { class: "ctx" }, refBoxes.length ? refBoxes.map(([c, r]) => h("label", {}, c, ` ${r.label} (measurements)`)) : h("span", { class: "small muted", text: "No analysed references in this project." }));
+    // W2-A: optionally work under a responsibility delegated to a role; it can only narrow what the proposal may change
+    let dlgs = [];
+    try { dlgs = (await api("GET", `/api/brands/${b}/delegations?project=${p}`)).delegations.filter(x => x.status === "active" && x.assignee_kind === "role" && x.operations.length); }
+    catch (e) { dlgs = []; }
+    const dlg = h("select", { id: "bridge-delegation" }, h("option", { value: "", text: "None: my own request" }),
+      dlgs.map(x => h("option", { value: x.id, text: `${x.responsibility_label} → ${x.assignee_label} · may ${x.operations.join(", ")}${x.scope_text ? " · only " + x.scope_text : ""}` })));
     const prepare = h("button", { type: "button", id: "bridge-prepare", text: "Prepare context package" });
     prepare.addEventListener("click", async () => {
       prepare.disabled = true;
@@ -49,6 +55,7 @@ async function bridgePanel(b, p) {
         const body = { task: task.value, request: req.value, plan_id: ov.draft.id, plan_revision: ov.draft.revision,
           include: Object.fromEntries(BRIDGE_CTX.map(([k]) => [k, inc[k].checked])),
           references: refBoxes.filter(([c]) => c.checked).slice(0, 3).map(([, r]) => r.asset_id) };
+        if (dlg.value) body.delegation_id = dlg.value;
         const send = async extra => { try { const r = await api("POST", `${base}/requests`, { ...body, ...extra }); out.replaceChildren(packageView(b, p, base, r)); }
           catch (e) { out.replaceChildren(errorBox(e)); } };
         try { const r = await api("POST", `${base}/requests`, body); out.replaceChildren(packageView(b, p, base, r)); }
@@ -65,6 +72,7 @@ async function bridgePanel(b, p) {
     box.append(h("p", { class: "small muted", text: `Changes draft plan ${ov.draft.number} (revision ${ov.draft.revision}). Only this brand and project are included.` }),
       h("label", { class: "label", for: "bridge-task", text: "Task" }), task,
       h("label", { class: "label", for: "bridge-request", text: "Your request" }), req,
+      dlgs.length ? h("label", { class: "label", for: "bridge-delegation", text: "Work under a delegated responsibility (optional)" }) : null, dlgs.length ? dlg : null,
       h("p", { class: "label", text: "Context to include" }), ctx, refs,
       h("div", { class: "actions" }, prepare));
   }
@@ -126,6 +134,8 @@ async function proposalView(b, p, base, id) {
   wrap.append(h("h3", { text: "3. Review the proposal" }),
     h("p", {}, h("span", { class: "prov prov-ai", text: "AI-generated" }), " ", h("span", { class: "small", "data-testid": "proposal-label", text: d.label })),
     h("p", { class: "small muted", text: `Status: ${d.status} · imported ${fmtDate(d.created_at)} · request ${d.request.id}` }),
+    d.request.delegation ? h("p", { class: "small", "data-testid": "proposal-delegation" }, h("strong", { text: "Delegation: " }),
+      `${d.request.delegation.responsibility.replace("_", " ")} held by ${d.request.delegation.assignee} (version ${d.request.delegation.version}); may ${d.request.delegation.operations.join(", ")}. Your approval of each change still applies.`) : null,
     d.request.scope_text ? h("p", { class: "small", "data-testid": "proposal-scope" }, h("strong", { text: "Narrow scope you confirmed: " }), d.request.scope_text) : null,
     d.request.widen ? h("p", { class: "small notice warn", "data-testid": "proposal-widen" }, h("strong", { text: "Whole-task request you confirmed: " }),
       `your message read as narrow (${(d.request.widen.mentions || []).join(", ") || "no specific item"}), and you chose to let the AI change any unlocked item in the task (${fmtDate(d.request.widen.at)}).`) : null);
@@ -162,6 +172,8 @@ async function proposalView(b, p, base, id) {
     return h("li", { "data-op": r.op, "data-kind": r.kind },
       h("label", {}, check, " ", h("strong", { text: `${r.op} · ${r.label}` })),
       r.needs.length ? h("p", { class: "small muted", text: `Needs ${r.needs.join(", ")} (a new item it refers to).` }) : null,
+      r.date_suggested ? h("p", { class: "small notice warn", "data-testid": "review-date-suggested" }, h("strong", { text: "Suggested date · not approved. " }),
+        `${r.date_suggested} is not in your request or brief. If you accept, it is kept as a suggestion in the plan, not as the scheduled date, until you approve it there.`) : null,
       h("div", { class: "ba" }, h("div", {}, h("p", { class: "label", text: "Now" }), fieldList(r.before)),
         h("div", {}, h("p", { class: "label", text: "Proposed" }), fieldList(r.after))),
       r.editable.length && open ? h("details", {}, h("summary", { class: "small", text: "Edit before accepting" }), editBox) : null);

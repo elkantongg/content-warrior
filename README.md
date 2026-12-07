@@ -101,6 +101,17 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
   retention and training settings apply. Use fictional or non-confidential data until you decide on
   client-data handling.
 
+- **Production office (W2-A):** sidebar *Production office* (or *Open the production office* on the creative partner
+  page). It shows the project's **state of play** read from stored records, what **waits for you** and what
+  information is **missing**. Under *Responsibilities*, record who holds each responsibility: you, a functional role
+  (a coordination label that runs nothing) or a named collaborator; *Reclaim* or *End record* at any time, with full
+  history. Under *Production tasks*, add tasks with dependencies, required inputs and expected deliverables; *Start*,
+  *Record handoff* (naming existing project records), then *Approve* or *Request changes*. Nothing moves without you.
+  In *Creative request* you may pick a delegated responsibility: it only narrows what the proposal may change.
+  The first W2-A start migrates schema v7 to v8 (four new tables; existing rows unchanged).
+- **Suggested dates (W2-A):** an AI schedule date that is not in your request or brief is kept as a *suggested date*,
+  not scheduled. In the plan's schedule tab choose *Use this date* or *Dismiss*, then *Save draft*.
+
 ## Test
 ```bash
 python3 -m unittest discover -s tests -v

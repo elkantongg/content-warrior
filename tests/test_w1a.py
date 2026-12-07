@@ -404,11 +404,12 @@ class Workflow(unittest.TestCase):
         # W1.5 contract change (docs/W1_5_ACCEPTANCE.md): each workspace lists its future marketing office and
         # editing studio as honestly unavailable sections.
         self.assertEqual([c["label"] for c in caps], ["Creative partner", "Brand knowledge", "Projects", "References",
-                                                      "Creative consultation", "Production planning",
-                                                      "Marketing office", "Editing studio"])  # W1d, W1.5
+                                                      "Creative consultation", "Production planning", "Production office",
+                                                      "Marketing office", "Editing studio"])  # W1d, W1.5, W2-A
         status = {c["key"]: c["status"] for c in caps}
         self.assertEqual(status, {"partner": "partial", "brands": "available", "projects": "available",
                                   "references": "available", "consultation": "available", "deliverables": "available",
+                                  "office": "available",  # W2-A contract change: the Production office section
                                   "marketing": "unavailable", "editing": "unavailable"})  # W1d, W1.5
         for c in caps:
             s, _ = self.call("GET", c["api"])

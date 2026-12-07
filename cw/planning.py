@@ -255,7 +255,8 @@ def content(x):
     raw_tasks = _items("schedule.tasks", sd["tasks"])
     task_ids = set()
     for i, tk in enumerate(raw_tasks):
-        _keys(f"schedule.tasks[{i}]", tk, ("id", "title", "date", "depends_on", "footage", "done", "origin", "provenance", "locked"),
+        _keys(f"schedule.tasks[{i}]", tk, ("id", "title", "date", "depends_on", "footage", "done", "origin", "provenance", "locked",
+                                           "suggested_date"),
               ("id", "title", "date", "depends_on", "footage", "done", "origin"))
         task_ids.add(_item_id(f"schedule.tasks[{i}].id", tk["id"], "tk"))
     tasks = []
@@ -270,9 +271,11 @@ def content(x):
             raise v.ValidationError(f"{n}.footage must list shots of this shot list, once each")
         if not isinstance(tk["done"], bool):
             raise v.ValidationError(f"{n}.done must be true or false")
+        sug = _date(f"{n}.suggested_date", tk.get("suggested_date"))  # W2-A: an AI date suggestion, not an established date
         tasks.append({"id": uniq(n, tk["id"]), "title": v._str(f"{n}.title", tk["title"], 160), "date": _date(f"{n}.date", tk["date"]),
                       "depends_on": list(dep), "footage": list(foot), "done": tk["done"],
-                      "origin": _enum(f"{n}.origin", tk["origin"], ORIGINS), **_prov(n, tk), **_lock(n, tk)})
+                      "origin": _enum(f"{n}.origin", tk["origin"], ORIGINS), **_prov(n, tk), **_lock(n, tk),
+                      **({"suggested_date": sug} if sug else {})})
     _no_cycles(tasks)
     return {"treatment": treatment, "script": {"scenes": scenes}, "storyboard": {"cards": cards},
             "shot_list": {"shots": shots}, "schedule": {"tasks": tasks}}
@@ -412,6 +415,11 @@ def provenance_rules(prev, ct, granted):
             else:
                 same = new["text"] == old["text"] and old["origin"] == "ai_proposal"
                 new.update(origin="ai_proposal" if same else "ai_proposal_edited", provenance=dict(old["provenance"]))
+    old_sug = {i["id"]: i.get("suggested_date") for i in prev["schedule"]["tasks"]}
+    for item in ct["schedule"]["tasks"]:  # W2-A (E): only an accepted AI proposal adds a suggested date; a save may clear it
+        if ("tasks", item["id"]) not in granted and item.get("suggested_date") and item["suggested_date"] != old_sug.get(item["id"]):
+            raise v.ValidationError(f"tasks item {item['id']}: a suggested date comes only from an accepted AI proposal; "
+                                    "set the date itself instead")
     for sec, (top, key) in SECTIONS.items():
         before = {i["id"]: i for i in prev[top][key]}
         for item in ct[top][key]:

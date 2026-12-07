@@ -77,4 +77,38 @@ W3 editing, W4, new dependencies, paid APIs, new runtimes, runtime comparisons, 
 | A15 | Complete regression | All suites (W1a … W1f-E plus W2-A server and browser tests) pass in one full run, saved to `evidence/w2a/test_run.txt`. Any changed earlier test is disclosed with its reason. |
 
 ## Results
-_Not yet run._
+Builder-run, 2026-12-07. Engineering acceptance only: this says nothing about creative quality (Q1 remains unpassed).
+
+**Full regression: 198/198 passed** in one run (`evidence/w2a/test_run.txt`, 255.6 s). W2-A adds 15 server tests and
+3 click-through tests (`tests/test_w2a.py`, `tests/test_w2a_browser.py`).
+
+| # | Result | Evidence |
+|---|--------|----------|
+| A1 | Pass | `test_a1_isolation`; W1.5 W7 route sweep now also covers the 13 new scoped routes (101 requests, 0 non-404). |
+| A2 | Pass | `test_a2_delegation_history` (revision history, triggers, 409 on stale version). |
+| A3 | Pass | `test_a3_authority`, `test_a10_conversation_propose_with_delegation` (refused before any row is stored). |
+| A4 | Pass | `test_a4_locks_and_rejections`. |
+| A5 | Pass | `test_a5_narrow_and_compound` (every violation listed; compound refused whole). |
+| A6 | Pass | `test_a6_fixture_states` (pre-written expectations; byte-identical repeat); `evidence/w2a/state_of_play_example.json`. |
+| A7 | Pass | `test_a7_a8_tasks` (same-project deps, no cycles, start gated, handoff needs a real record). |
+| A8 | Pass | `test_a7_a8_tasks`; browser `test_a_office_workflow`. |
+| A9 | Pass | `test_a9_restart`; `test_a9_v7_to_v8_migration` against a 312fc36 database (`evidence/w2a/migration_v7_v8.json`). |
+| A10 | Pass | `test_a10_state_in_partner_context` (≤ 2 KiB); packages without a delegation byte-identical; all W1f suites pass. |
+| A11 | Pass | `test_a11_no_mandatory_sequence`. |
+| A12 | Pass | `test_a12_schedule_dates`; browser `test_b_suggested_date_decision`; eval harness check A12 added. Historical runs and Q1 records not edited. |
+| A13 | Pass | `test_a13_no_model_requests` (fixture runtime log unchanged by every W2-A route). |
+| A14 | Pass | `test_a14_capability`; screenshots `evidence/w2a/screenshots/w2a_01`–`w2a_06`. |
+| A15 | Pass | 198/198, one run. |
+
+**Disclosed changes to earlier tests** (reason: new capability or schema, not a relaxed check):
+- `test_w1a` a09: capability list includes Production office.
+- `test_w1e`, `test_w1_5` migration: `user_version` 8 and the four new tables.
+- `test_w1_5` W7: seeds one delegation and one office task in workspace A so the sweep covers the new routes.
+- `tests/eval_w1f_d.py`: added check A12 (new rule; earlier results not re-scored).
+
+**Defect found during the run and fixed:** the partner page's state panel swallowed the app's stale-navigation signal, so
+a superseded render could repaint over a newer page (surfaced by `test_w1b_browser` B15). It now rethrows; W1b passes.
+
+**Limitations:** builder-verified only, awaiting independent review. No delegation scope editor in the page (API only).
+Roles are coordination labels and run nothing. Office tasks are not the plan's shoot schedule. Suite-regenerated
+screenshots of earlier milestones were restored from git, not replaced.

@@ -37,6 +37,7 @@ from . import planning as plan
 from .planning import Planning
 from .planning_export import render_html
 from . import proposals as props
+from .office import Office
 from .proposals import Bridge
 from . import conversations as conv
 from .conversations import Conversations
@@ -60,6 +61,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/plan.js": ("plan.js", "text/javascript; charset=utf-8"),
     "/static/bridge.js": ("bridge.js", "text/javascript; charset=utf-8"),
     "/static/partner.js": ("partner.js", "text/javascript; charset=utf-8"),
+    "/static/office.js": ("office.js", "text/javascript; charset=utf-8"),
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -89,6 +91,10 @@ CAPABILITIES = [
      "detail": "Choose a project's deliverables and write its treatment, script, storyboard, shot list and schedule as one "
                "versioned plan linked to the approved direction and reference evidence. Founder-written: nothing is "
                "generated. Video project and final export are planned outputs only; production is not built."},
+    {"key": "office", "label": "Production office", "status": "available", "api": "/api/office/options",
+     "detail": "W2-A: who holds each responsibility (you, a functional role or a collaborator), the project's state of play "
+               "from stored records, production tasks with dependencies, inputs, handoffs and your review. Coordination "
+               "records only: no AI runs on its own and nothing changes without you."},
     # W1.5: future offices of every workspace, honestly unavailable (their api paths return 404).
     {"key": "marketing", "label": "Marketing office", "status": "unavailable", "api": "/api/marketing",
      "detail": "Not built. Planned per workspace: campaign planning and publishing support. Nothing here is simulated."},
@@ -167,6 +173,21 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/conversations/{SEG}", "conversation_get"),
     ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/messages", "message_send"),
     ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/scope-preview", "scope_preview"),
+    # W2-A: Production office (delegations are workspace-scoped, optionally per project; tasks are project-scoped)
+    ("GET", r"/api/office/options", "office_options"),
+    ("GET", rf"/api/brands/{SEG}/delegations", "delegations_list"),
+    ("POST", rf"/api/brands/{SEG}/delegations", "delegation_create"),
+    ("GET", rf"/api/brands/{SEG}/delegations/{SEG}", "delegation_get"),
+    ("PUT", rf"/api/brands/{SEG}/delegations/{SEG}", "delegation_revise"),
+    ("POST", rf"/api/brands/{SEG}/delegations/{SEG}/reclaim", "delegation_reclaim"),
+    ("POST", rf"/api/brands/{SEG}/delegations/{SEG}/end", "delegation_end"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office", "office_get"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/state", "office_state"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks", "otask_create"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}", "otask_get"),
+    ("PUT", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}", "otask_edit"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/action", "otask_action"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/input", "otask_input"),
 ]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
 LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept"}
@@ -674,6 +695,83 @@ class Handler(BaseHTTPRequestHandler):
             if not db.execute("SELECT 1 FROM conversations WHERE id=? AND brand_id=?", (c, b)).fetchone():
                 raise NotFound("conversation")
         return 200, self._convs().preview_scope(b, c, body)
+
+    # ----- W2-A: Production office (scope checked before the body is used; every query is scoped again)
+    def _office(self):
+        return Office(self.app.store)
+
+    def _dlg(self, bid, did):
+        b = self._ws(bid)
+        d = v.check_id(did, "dl")
+        with self.app.store._conn() as db:
+            if not db.execute("SELECT 1 FROM delegations WHERE id=? AND brand_id=?", (d, b)).fetchone():
+                raise NotFound("delegation")
+        return b, d
+
+    def h_office_options(self, body, sess):
+        return 200, Office.options()
+
+    def h_delegations_list(self, bid, body, sess):
+        b = self._ws(bid)
+        proj = parse_qs(urlsplit(self.path).query).get("project", [""])[0]
+        if proj:
+            proj = v.check_id(proj, "pr")
+            self.app.store.get_project(b, proj)
+        return 200, {"delegations": self._office().list_delegations(b, proj or None)}
+
+    def h_delegation_create(self, bid, body, sess):
+        b = self._ws(bid)
+        return 201, self._office().create_delegation(b, body)
+
+    def h_delegation_get(self, bid, did, body, sess):
+        return 200, self._office().get_delegation(*self._dlg(bid, did))
+
+    def h_delegation_revise(self, bid, did, body, sess):
+        b, d = self._dlg(bid, did)
+        return 200, self._office().revise_delegation(b, d, body)
+
+    def h_delegation_reclaim(self, bid, did, body, sess):
+        b, d = self._dlg(bid, did)
+        v._check_keys(body, ["version", "note"], required=("version",))
+        return 200, self._office().revise_delegation(b, d, body, action="reclaimed")
+
+    def h_delegation_end(self, bid, did, body, sess):
+        b, d = self._dlg(bid, did)
+        return 200, self._office().end_delegation(b, d, body)
+
+    def h_office_get(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        o = self._office()
+        return 200, {"state": o.state_of_play(b, p), "tasks": o.list_tasks(b, p), "delegations": o.list_delegations(b, p),
+                     "records": o.records(b, p), "options": Office.options()}
+
+    def h_office_state(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._office().state_of_play(b, p)
+
+    def _otask(self, bid, pid, tid):
+        b, p = self._scope(bid, pid)
+        t = v.check_id(tid, "ot")
+        with self.app.store._conn() as db:
+            if not db.execute("SELECT 1 FROM office_tasks WHERE id=? AND brand_id=? AND project_id=?", (t, b, p)).fetchone():
+                raise NotFound("task")
+        return b, p, t
+
+    def h_otask_create(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 201, self._office().create_task(b, p, body)
+
+    def h_otask_get(self, bid, pid, tid, body, sess):
+        return 200, self._office().get_task(*self._otask(bid, pid, tid))
+
+    def h_otask_edit(self, bid, pid, tid, body, sess):
+        return 200, self._office().edit_task(*self._otask(bid, pid, tid), body)
+
+    def h_otask_action(self, bid, pid, tid, body, sess):
+        return 200, self._office().act(*self._otask(bid, pid, tid), body)
+
+    def h_otask_input(self, bid, pid, tid, body, sess):
+        return 200, self._office().provide_input(*self._otask(bid, pid, tid), body)
 
     def h_board_image_get(self, bid, pid, iid, body, sess):
         b, p = self._scope(bid, pid)

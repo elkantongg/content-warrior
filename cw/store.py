@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -633,6 +633,110 @@ CREATE TRIGGER ai_requests_no_delete BEFORE DELETE ON ai_requests
   BEGIN SELECT RAISE(ABORT, 'requests cannot be deleted'); END;
 """
 
+# v8 (W2-A): Production Office foundations. Founder-recorded delegation records with an immutable revision history, and
+# project production tasks with an immutable event log. Additive only: no existing table or row changes.
+MIGRATION_V8 = """
+CREATE TABLE delegations (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'dl_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL REFERENCES brands(id),
+  project_id TEXT,
+  responsibility TEXT NOT NULL,
+  task TEXT NOT NULL DEFAULT '',
+  mode TEXT NOT NULL CHECK (mode IN ('retained', 'shared', 'delegated')),
+  assignee_kind TEXT NOT NULL CHECK (assignee_kind IN ('founder', 'role', 'collaborator')),
+  assignee TEXT NOT NULL,
+  operations TEXT NOT NULL DEFAULT '[]',
+  scope TEXT,
+  inputs TEXT NOT NULL DEFAULT '[]',
+  deliverables TEXT NOT NULL DEFAULT '[]',
+  approval TEXT NOT NULL CHECK (approval IN ('each_change', 'deliverable')),
+  status TEXT NOT NULL CHECK (status IN ('active', 'ended')),
+  version INTEGER NOT NULL DEFAULT 1,
+  source TEXT NOT NULL DEFAULT 'founder' CHECK (source = 'founder'),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (id, brand_id),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id),
+  CHECK (responsibility <> 'final_approval' OR mode = 'retained'),
+  CHECK ((mode = 'retained') = (assignee_kind = 'founder'))
+);
+CREATE UNIQUE INDEX delegations_one_active ON delegations(brand_id, ifnull(project_id, ''), responsibility) WHERE status = 'active';
+CREATE TRIGGER delegations_scope_fixed BEFORE UPDATE OF id, brand_id, project_id, responsibility, created_at, source ON delegations
+  BEGIN SELECT RAISE(ABORT, 'a delegation keeps its workspace, project and responsibility'); END;
+CREATE TRIGGER delegations_ended_locked BEFORE UPDATE ON delegations WHEN OLD.status = 'ended'
+  BEGIN SELECT RAISE(ABORT, 'ended delegations are locked'); END;
+CREATE TRIGGER delegations_no_delete BEFORE DELETE ON delegations
+  BEGIN SELECT RAISE(ABORT, 'delegations cannot be deleted'); END;
+
+CREATE TABLE delegation_revisions (
+  id INTEGER PRIMARY KEY,
+  delegation_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('created', 'revised', 'reclaimed', 'ended')),
+  snapshot TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  actor TEXT NOT NULL DEFAULT 'founder' CHECK (actor = 'founder'),
+  created_at TEXT NOT NULL,
+  UNIQUE (delegation_id, version),
+  FOREIGN KEY (delegation_id, brand_id) REFERENCES delegations(id, brand_id)
+);
+CREATE TRIGGER delegation_revisions_immutable BEFORE UPDATE ON delegation_revisions
+  BEGIN SELECT RAISE(ABORT, 'delegation history is immutable'); END;
+CREATE TRIGGER delegation_revisions_no_delete BEFORE DELETE ON delegation_revisions
+  BEGIN SELECT RAISE(ABORT, 'delegation history cannot be deleted'); END;
+
+CREATE TABLE office_tasks (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'ot_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  responsibility TEXT NOT NULL,
+  title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 160),
+  description TEXT NOT NULL DEFAULT '',
+  depends_on TEXT NOT NULL DEFAULT '[]',
+  inputs TEXT NOT NULL DEFAULT '[]',
+  deliverables TEXT NOT NULL DEFAULT '[]',
+  handoff TEXT,
+  review_note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL CHECK (status IN ('open', 'in_progress', 'handed_off', 'changes_requested', 'approved', 'cancelled')),
+  version INTEGER NOT NULL DEFAULT 1,
+  source TEXT NOT NULL DEFAULT 'founder' CHECK (source = 'founder'),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (id, brand_id, project_id),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE INDEX office_tasks_project ON office_tasks(brand_id, project_id);
+CREATE TRIGGER office_tasks_scope_fixed BEFORE UPDATE OF id, brand_id, project_id, created_at, source ON office_tasks
+  BEGIN SELECT RAISE(ABORT, 'a task keeps its workspace and project'); END;
+CREATE TRIGGER office_tasks_closed_locked BEFORE UPDATE ON office_tasks WHEN OLD.status IN ('approved', 'cancelled')
+  BEGIN SELECT RAISE(ABORT, 'approved and cancelled tasks are locked'); END;
+CREATE TRIGGER office_tasks_no_delete BEFORE DELETE ON office_tasks
+  BEGIN SELECT RAISE(ABORT, 'tasks cannot be deleted'); END;
+
+CREATE TABLE office_task_events (
+  id INTEGER PRIMARY KEY,
+  task_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('created', 'edited', 'input_provided', 'started', 'handed_off', 'approved',
+    'changes_requested', 'completed', 'cancelled')),
+  from_status TEXT,
+  to_status TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  snapshot TEXT NOT NULL,
+  actor TEXT NOT NULL DEFAULT 'founder' CHECK (actor = 'founder'),
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (task_id, brand_id, project_id) REFERENCES office_tasks(id, brand_id, project_id)
+);
+CREATE INDEX office_task_events_task ON office_task_events(task_id);
+CREATE TRIGGER office_task_events_immutable BEFORE UPDATE ON office_task_events
+  BEGIN SELECT RAISE(ABORT, 'task history is immutable'); END;
+CREATE TRIGGER office_task_events_no_delete BEFORE DELETE ON office_task_events
+  BEGIN SELECT RAISE(ABORT, 'task history cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -660,10 +764,10 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7
+            V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
-                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7,
-                     5: MIGRATION_V6 + MIGRATION_V7, 6: MIGRATION_V7}
+                     2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8,
+                     5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8, 6: MIGRATION_V7 + MIGRATION_V8, 7: MIGRATION_V8}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

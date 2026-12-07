@@ -1,0 +1,319 @@
+{
+ "project": {
+  "id": "pr_e35f5642a776bd33",
+  "name": "State fixture (fictional)"
+ },
+ "items": [
+  {
+   "key": "brief",
+   "label": "Brief",
+   "states": [
+    "available"
+   ],
+   "detail": "version 1",
+   "record": {
+    "kind": "brief",
+    "version": 1
+   },
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "creative_direction",
+   "label": "Creative direction",
+   "states": [
+    "available",
+    "approved",
+    "locked",
+    "superseded"
+   ],
+   "detail": "direction 2 approved; 1 earlier direction superseded",
+   "record": {
+    "kind": "direction",
+    "id": "cd_9aa655861a24777a"
+   },
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "plan",
+   "label": "Production plan",
+   "states": [
+    "available",
+    "approved",
+    "locked"
+   ],
+   "detail": "plan 1 approved",
+   "record": {
+    "kind": "plan",
+    "id": "pl_3216f4c47078c628",
+    "status": "approved",
+    "revision": 3
+   },
+   "holder": null
+  },
+  {
+   "key": "treatment",
+   "label": "Creative treatment",
+   "states": [
+    "available",
+    "approved",
+    "locked"
+   ],
+   "detail": "8 of 8 fields written",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "script",
+   "label": "Script",
+   "states": [
+    "available",
+    "approved",
+    "locked"
+   ],
+   "detail": "3 scenes; 1 locked by you; 1 from accepted AI proposals",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "storyboard",
+   "label": "Storyboard",
+   "states": [
+    "missing",
+    "delegated"
+   ],
+   "detail": "0 cards",
+   "record": null,
+   "holder": {
+    "mode": "delegated",
+    "assignee_kind": "role",
+    "assignee": "production_planning",
+    "assignee_label": "Production planning (role)",
+    "delegation_id": "dl_5e929001b9c36fa7",
+    "recorded": true,
+    "level": "project",
+    "operations": [
+     "add"
+    ],
+    "scope_text": null,
+    "approval": "each_change",
+    "version": 1
+   }
+  },
+  {
+   "key": "shot_list",
+   "label": "Shot list",
+   "states": [
+    "missing"
+   ],
+   "detail": "0 shots",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "schedule",
+   "label": "Production schedule",
+   "states": [
+    "missing"
+   ],
+   "detail": "0 tasks",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "references",
+   "label": "Reference footage",
+   "states": [
+    "missing"
+   ],
+   "detail": "no reference uploaded",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "proposals",
+   "label": "AI proposals",
+   "states": [
+    "rejected"
+   ],
+   "detail": "1 accepted, 1 rejected; 1 rejected change remembered",
+   "record": null,
+   "holder": null
+  },
+  {
+   "key": "footage_capture",
+   "label": "Filming / footage capture",
+   "states": [],
+   "detail": "no record type in the app yet (production is not built)",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "b_roll_selection",
+   "label": "B-roll selection",
+   "states": [],
+   "detail": "no record type in the app yet (production is not built)",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "editing",
+   "label": "Video editing",
+   "states": [],
+   "detail": "no record type in the app yet (production is not built)",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "sound",
+   "label": "Sound design",
+   "states": [],
+   "detail": "no record type in the app yet (production is not built)",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "colour",
+   "label": "Colour treatment",
+   "states": [],
+   "detail": "no record type in the app yet (production is not built)",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "graphics",
+   "label": "Motion graphics",
+   "states": [],
+   "detail": "no record type in the app yet (production is not built)",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  },
+  {
+   "key": "final_approval",
+   "label": "Final approval",
+   "states": [],
+   "detail": "always yours (final approval is never delegated)",
+   "record": null,
+   "holder": {
+    "mode": "retained",
+    "assignee_kind": "founder",
+    "assignee": "founder",
+    "assignee_label": "You (founder)",
+    "delegation_id": null,
+    "recorded": false
+   }
+  }
+ ],
+ "pending": [],
+ "missing": [],
+ "tasks": {
+  "open": 1,
+  "in_progress": 0,
+  "handed_off": 0,
+  "changes_requested": 0,
+  "approved": 1,
+  "cancelled": 0,
+  "blocked": 0
+ },
+ "vocabulary": [
+  "available",
+  "missing",
+  "proposed",
+  "approved",
+  "locked",
+  "delegated",
+  "rejected",
+  "superseded"
+ ],
+ "basis": "Derived by Content Warrior from stored records only. No AI is involved."
+}

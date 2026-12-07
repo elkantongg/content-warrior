@@ -169,7 +169,7 @@ def render_html(exp, frame_fn, image_fn, budget=EMBED_BUDGET):
     if tasks:
         out.append("<table><tr><th>Task</th><th>Date</th><th>Depends on</th><th>Footage (shots)</th><th>Done</th></tr>")
         for t in tasks:
-            out.append(f'<tr data-task="{t["id"]}"><td>{_txt(t["title"], "Untitled")}{_ai(t)}</td><td>{_e(t["date"] or "no date")}</td>'
+            out.append(f'<tr data-task="{t["id"]}"><td>{_txt(t["title"], "Untitled")}{_ai(t)}</td><td>{_e(t["date"] or "no date")}{(" · suggested " + _e(t["suggested_date"]) + " (AI, not approved)") if t.get("suggested_date") else ""}</td>'
                        f'<td>{_e(", ".join(task_title[x] for x in t["depends_on"]) or "—")}</td>'
                        f'<td>{_e(", ".join(str(shot_no[x]) for x in t["footage"]) or "—")}</td><td>{"Yes" if t["done"] else "No"}</td></tr>')
         out.append("</table>")

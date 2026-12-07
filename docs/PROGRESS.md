@@ -1,8 +1,26 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 23: blind scores recorded, unblinded, selection rule applied; stop for founder decision)._
+_Last updated 2026-12-07 (session 24: W2-A Production Office foundations built; stop for independent review)._
 
-## Current milestone: W1f-E comparison closed (STOP: founder runtime and roadmap decision)
+## Current milestone: W2-A Production Office foundations (STOP: independent ChatGPT review before anything beyond W2-A)
+**Baseline** `312fc36`; criteria committed before build `b376220` (`docs/W2A_ACCEPTANCE.md`). Bounded founder amendment:
+deterministic infrastructure only; autonomous AI execution stays unauthorised; $0; no model call.
+- **Runtime position recorded** (`RUNTIME_CONTRACT.md` §12): W1f-E concluded; Groq low-reasoning stays experimental
+  (fictional data); manual bridge for quality-critical help; Gemini fictional-only. Accepted engineering capabilities ≠
+  accepted creative intelligence: Q1 has not passed.
+- **Built:** schema v8 (delegations + revisions, office tasks + events; additive). `cw/office.py`: delegation records,
+  delegation-narrowed proposal requests (bridge and conversation), production tasks (dependencies, inputs, handoffs, founder
+  review), deterministic state of play, ≤ 2 KiB state section in project conversations. `cw/web/office.js`: Production
+  office page, partner state panel, delegation choice in Creative request, suggested-date decision in the plan.
+- **SR date defect fixed:** an AI date not in the request or brief becomes `suggested_date`, never `date`, until the
+  founder approves it. Eval harness gained check A12; historical runs and Q1 records untouched.
+- **Tests:** 198/198 full regression (`evidence/w2a/test_run.txt`); A1–A15 pass (`docs/W2A_ACCEPTANCE.md` Results, with
+  disclosed earlier-test changes). Fixed during the run: the state panel swallowed stale-navigation and could repaint a newer page.
+- **Limitations:** no scope editor for delegations in the page (API only); roles run nothing; office tasks are coordination
+  records, not the plan's shoot schedule; builder-verified only.
+- **Next task:** independent review of W2-A. Do not begin later W2 phases, W3 or W4.
+
+## Previous milestone: W1f-E comparison closed (founder runtime decision received in session 23)
 - Scores committed before the reveal (`f768de0`), and the seal verified. A = Flash-Lite (fails Q1 on S1 and V5);
   B = Groq control (fails Q1 on V5).
 - Evidence: `evidence/compare/w1f_e/unblinded/`, with a builder per-claim inventory that is not certified.

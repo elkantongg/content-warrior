@@ -215,7 +215,7 @@ function noWorkspace(head) {
 
 // ---------- Navigation (rendered from the server's capability list) ----------
 const ROUTE_OF = { partner: "#/partner", brands: "#/brands", projects: "#/projects",
-  references: "#/references", consultation: "#/consult", deliverables: "#/plan", marketing: "#/marketing", editing: "#/editing" };
+  references: "#/references", consultation: "#/consult", deliverables: "#/plan", office: "#/office", marketing: "#/marketing", editing: "#/editing" };
 const STATUS_TEXT = { available: "Available", partial: "Conversations + manual AI bridge", unavailable: "Not yet available" };
 function renderNav(activeKey) {
   const nav = document.getElementById("nav");
@@ -252,6 +252,7 @@ const routes = [
   [/^#\/storage$/, "storage", () => storagePage()],
   [/^#\/plan(?:\?(.*))?$/, "deliverables", m => planPage(m)],
   [/^#\/(deliverables)$/, "deliverables", () => { location.hash = "#/plan"; }],
+  [/^#\/office(?:\?(.*))?$/, "office", m => officePage(m)],  // W2-A (office.js)
   [/^#\/settings$/, "settings", () => settingsPage()],
   [/^#\/marketing$/, "marketing", () => unavailablePage("marketing")],
   [/^#\/editing$/, "editing", () => unavailablePage("editing")],
@@ -332,8 +333,9 @@ async function partnerPage(m) {
 
   const refs = projectId ? await referencesPanel(brandId, projectId) : null;
   const dir = projectId ? await directionPanel(brandId, projectId) : null;  // W1c: brief -> references -> consultation -> direction
+  const sop = projectId ? await partnerStatePanel(brandId, projectId) : null;  // W2-A: deterministic state of play (office.js)
   render(head, notice, selectors, talk, dir ? dir.strip : null, h("div", { class: "grid-2" }, h("div", {}, composer, left),
-    h("div", {}, dir ? dir.panel : null, dir ? planSummary(brandId, projectId, dir.planning) : null, refs, brandContext(brand, projects.find(p => p.id === projectId)))));
+    h("div", {}, sop, dir ? dir.panel : null, dir ? planSummary(brandId, projectId, dir.planning) : null, refs, brandContext(brand, projects.find(p => p.id === projectId)))));
 }
 
 const BRIEF_FIELDS = [

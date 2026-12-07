@@ -354,6 +354,27 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   No asset delete, no brand delete or archive. Single founder and local only; brand isolation is
   not multi-user client permissions. Real-advert accuracy is untested.
 
+## C-W2A — Production Office foundations (deterministic coordination, no AI)
+- **Maturity:** technically verified for its tested scope (session 24, `docs/W2A_ACCEPTANCE.md`). Builder-verified, not
+  independently reviewed.
+- **Accepted engineering vs unaccepted creative intelligence:** everything here is deterministic engineering. It does not
+  make any AI output acceptable as creative work. W1f's creative-quality gate (Q1) has not passed for any runtime
+  (`RUNTIME_CONTRACT.md` §12).
+- **Operations verified:** founder-recorded delegation records per responsibility (retained / shared / delegated to a
+  functional role or a named collaborator), with operations, an optional narrow scope, inputs, deliverables, approval
+  requirement and an immutable revision history; reclaim and end. A proposal request may work under a role delegation,
+  which only narrows it (task sections, permitted operations, scope); locks, task scope, confirmed scope, rejected-op
+  memory, stale checks and per-change acceptance still apply, and a revised or reclaimed delegation blocks accept.
+  Production tasks with dependencies (acyclic), required inputs (brief, direction, plan, reference, task handoff,
+  founder-supplied information), deliverable references to existing project records, handoff and founder review, all
+  founder actions recorded as immutable events. A deterministic state of play (available, missing, proposed, approved,
+  locked, delegated, rejected, superseded), pending founder decisions and missing information, also given to project
+  conversations as a ≤ 2 KiB section. Schedule-date grounding: an AI date not in the request or brief is stored as a
+  `suggested_date` and only the founder moves it into `date`.
+- **Not:** autonomous execution, agents, simulated specialists or activity. A role runs nothing. No model call is made by
+  any office route (tested with a request-counting fixture). Narrow delegation scopes are set through the API only; the
+  page shows them but has no scope editor. Exact-match rejection memory only (unchanged).
+
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's
   Scripts folder already holds third-party "resolve_bridge" scripts from an earlier project

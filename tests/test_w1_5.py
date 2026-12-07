@@ -104,6 +104,13 @@ class W15Isolation(unittest.TestCase, PlanSeed):
         frame = next(e for e in cls.ref["A"]["view"]["analysis"]["evidence"] if e["type"] == "frame_image")
         cls.frame = frame["value"]["jpg"]
         cls.dirA = c.call("GET", f"/api/brands/{cls.A}/projects/{cls.pA}/consultation")[1]["directions"][0]
+        # W2-A: one delegation and one office task in workspace A, so the W7 sweep covers the new routes
+        st, cls.dlg = c.call("POST", f"/api/brands/{cls.A}/delegations", {
+            "responsibility": "script", "mode": "delegated", "task": "Script work (fictional)", "assignee_kind": "role",
+            "assignee": "copywriting", "operations": ["update"], "project_id": cls.pA})
+        assert st == 201, cls.dlg
+        st, cls.otask = c.call("POST", f"/api/brands/{cls.A}/projects/{cls.pA}/office/tasks", {"responsibility": "sound", "title": "Sound (fictional)"})
+        assert st == 201, cls.otask
 
     @classmethod
     def tearDownClass(cls):
@@ -117,12 +124,13 @@ class W15Isolation(unittest.TestCase, PlanSeed):
         R = self.ref["A"]
         return {"br": self.A, "pr": self.pA, "as": R["asset"], "jb": R["job"], "frame": self.frame, "dc": self.decision["id"],
                 "cd": self.dirA["id"], "an": self.annot["id"], "pl": self.plans[self.A]["id"], "board": self.board["id"],
-                "rq": self.req["id"], "pp": self.proposal, "cv": self.conv}
+                "rq": self.req["id"], "pp": self.proposal, "cv": self.conv,
+                "dl": self.dlg["id"], "ot": self.otask["id"]}
 
     # ---------------------------------------------------------------- W7 every scoped route
     KIND = {"brands": "br", "projects": "pr", "assets": "as", "jobs": "jb", "frames": "frame", "decisions": "dc",
             "directions": "cd", "annotations": "an", "plans": "pl", "board-images": "board", "requests": "rq", "proposals": "pp",
-            "conversations": "cv"}
+            "conversations": "cv", "delegations": "dl", "tasks": "ot"}
 
     def bodies(self):
         pl = self.plans[self.A]
@@ -376,11 +384,12 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 7)  # W1f contract change: v5 migrates through v6 to v7
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 8)  # W1f/W2-A contract change: v5 migrates through v6, v7 to v8
             con.close()
             after, _ = table_hashes(db, cols)
-            new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, empty after migration
-            self.assertEqual(set(new), {"conversations", "messages", "rejected_ops"})
+            new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, W2-A: v8 tables, empty after migration
+            self.assertEqual(set(new), {"conversations", "messages", "rejected_ops",
+                                        "delegations", "delegation_revisions", "office_tasks", "office_task_events"})
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             after = {t: x for t, x in after.items() if t not in new}
             self.assertEqual(after, before)
