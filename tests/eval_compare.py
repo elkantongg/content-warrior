@@ -540,11 +540,10 @@ def blind_export(base, rng=None):
             rec, n = blind_record(t)
             recs.append(rec)
             red += n
-        checks = [{"criterion": c["id"], "check": c["check"], "pass": c["pass"]}  # details withheld (may name a provider)
-                  for c in json.loads((run / "checks.json").read_text()) if c["id"] != "G10"]
+        # W1f-E live finding: per-label check results are not exported. The control's earlier published result (88/89)
+        # would identify its label; app checks are released with the raw runs after the independent scores.
         (out / label).mkdir(exist_ok=True)
         (out / label / "transcript.json").write_text(json.dumps(recs, indent=1, ensure_ascii=False))
-        (out / label / "checks.json").write_text(json.dumps(checks, indent=1, ensure_ascii=False))
         key["labels"][label] = {"candidate": cand, "run": latest[cand]["run"], "redactions": red}
     kf = base / "raw" / "blind_key.json"
     kb = json.dumps(key, indent=1, sort_keys=True).encode()

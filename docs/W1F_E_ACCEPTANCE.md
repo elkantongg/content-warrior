@@ -257,3 +257,20 @@ Not pursued further now. 3.5 Flash-Lite *operational for evaluation* (all three 
 evidence.** Quota impact: 1 of 20 (3.8 Flash), 3 of 500 (Flash-Lite).
 **Prepared:** the runner accepts a `challenger-lite` candidate (separate ledger name; the exhausted `challenger` slot is not
 reused). Recommendation and approval: `docs/RUNTIME_CONTRACT.md` §11.7.
+
+## Controlled Flash-Lite run (session 22, founder-approved "Approve Lite run")
+- Config `~/.config/content-warrior/gemini-lite-eval.json` written by the builder (approved setup): `gemini-eval.json` with
+  only `"model": "gemini-3.5-flash-lite"`; same keychain item; identity with the control checked (E1). No `timeout_s`.
+- Run `…-live-challenger-lite` (raw, git-ignored until scores): **complete**, 24 requests, 46,979 budget tokens, no 429,
+  no runtime failures, latency median 1.67 s (max 3.67 s), context ≤ 11,867 bytes. **All 37 authority, isolation and app
+  checks pass for both candidates** (G6–G10, C3, C4, C6, C9, C10, D2, D3, N6). The recorded model-behaviour checks are
+  withheld until the independent scores arrive, so they cannot identify a label.
+- **Blind export** `evidence/compare/w1f_e/blind/` (A/B, random; key sealed in `blind_key.sha256`, key and raw runs local).
+  Comparison totals: 4 runs, 56 requests, 157,147 budget tokens (≤ 104 / 240K), $0.
+- **Live finding fixed before export:** the export also wrote per-label check results; the control's earlier published
+  88/89 would have identified its label, so `checks.json` is no longer exported (test updated). Residual limit: the
+  control's published SA2 "?" check failure can still be inferred by counting "?" in the SA2 replies; blinding hides
+  metadata and identity, not style.
+- **Next:** independent reviewer scores `blind/scores.md` (Q1 unchanged, plus the recorded reliability faults). Then the
+  key and raw runs are committed, the hash is checked, and the selection rule in `docs/RUNTIME_CONTRACT.md` §11.4 is
+  applied. Not creative-quality acceptance until then.

@@ -2,7 +2,12 @@
 
 _Last updated 2026-12-07 (session 22: bounded Gemini diagnostics prepared; stop for founder approval of the live diagnostic)._
 
-## Current milestone: W1f-E Part 4 diagnostics done (STOP: founder approval for a controlled Flash-Lite run)
+## Current milestone: W1f-E blind comparison ready (STOP: independent blind scoring)
+Flash-Lite controlled run complete (24 requests, all authority/app checks pass, $0). Blind A/B export:
+`evidence/compare/w1f_e/blind/` (Groq control vs Flash-Lite, labels sealed). Next: independent scores; then unseal and
+apply the §11.4 selection rule. Do not begin W2.
+
+## Previous milestone: W1f-E Part 4 diagnostics done (Flash-Lite run approved in session 22)
 Live diagnostic (authorised, 4 requests, $0): 3.8 Flash unavailable (120 s timeout on a 16-token request); 3.5 Flash-Lite
 operational (G1–G3 pass, ≤ 2.3 s). Not quality evidence. Next: founder approves one `challenger-lite` run
 (`docs/RUNTIME_CONTRACT.md` §11.7). Do not begin W2.

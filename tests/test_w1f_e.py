@@ -239,7 +239,8 @@ class E5Blind(unittest.TestCase):
         self.assertEqual(labels, ["A", "B"])
         blind = self.base / "blind"
         for lab in labels:
-            text = (blind / lab / "transcript.json").read_text() + (blind / lab / "checks.json").read_text()
+            self.assertFalse((blind / lab / "checks.json").exists())  # check results would identify a label
+            text = (blind / lab / "transcript.json").read_text()
             for leak in ("control", "challenger", "m-", "Gemini", "Google", "OpenAI", "GPT-OSS", "wall_s", "tokens_in",
                          "\"runtime\"", "context_sha256", "provider error", "unknown-model"):
                 self.assertNotIn(leak, text, (lab, leak))
