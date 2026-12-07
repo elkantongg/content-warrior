@@ -1,0 +1,30 @@
+{
+ "ok": true,
+ "op": "render",
+ "result": {
+  "completed": true,
+  "status": {
+   "CompletionPercentage": 100,
+   "JobStatus": "Complete",
+   "TimeTakenToRenderInMs": 2131
+  },
+  "stop_reason": null,
+  "seconds": 2.26,
+  "peak_percent": 0,
+  "staging_dir": "/Users/elkantongg/Movies/CW-W3A/staging/r9x16-20261207-193901",
+  "files": [
+   "w3a_main_9x16.mp4"
+  ],
+  "rendered_revision": "b13fa7d5b60ff6091d2d5b5470e8533360268d57ea87069623cdf6ca039fea4d",
+  "expect": {
+   "width": 1080,
+   "height": 1920,
+   "fps": 25.0,
+   "frames": 387,
+   "codec": "h264",
+   "audio": "required"
+  },
+  "request_id": "r9x16-20261207-193901",
+  "revision_changed_during_render": false
+ }
+}

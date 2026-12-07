@@ -146,12 +146,12 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   crash or power-loss recovery, concurrent clients, titles, graphics, brand overlays, smart
   reframing, a human editor (all GUI edits so far were made by the agent via computer-use).
 
-- **v2.2 (W3-A, session 27), fixture-tested only, not installed, not run live:** all-track readback (link groups by position,
+- **v2.2.1 (W3-A, session 27), installed as `cw_bridge_w3a.py` by approval, live-verified L1–L9 on synthetic fixtures (one human GUI edit by the founder):** all-track readback (link groups by position,
   gaps, detectable item state), `add_track`, `place_clip` (track/frame/media type, no overwrite), `remove_items` (whole link
   group, ripple observed), `trim/move/split_item` as **explicit item replacement** (Resolve 21.0.3's API has no native
   trim/move/split; replacement changes identity and cannot protect grades, effects, retime, audio levels or transitions),
-  playhead get/set, a readback diff of human edits, pre-mutation snapshots for recovery. 119/119 fixture checks plus v2.1 30/30
-  on v2.2 (fake Resolve). Inventory, live plan and decision: `docs/W3A_ACCEPTANCE.md`. Exp 004 evidence shows
+  playhead get/set, a readback diff of human edits, pre-mutation snapshots for recovery. 120/120 fixture checks plus v2.1 30/30
+  on v2.2.1 (fake Resolve); live: ripple delete shifts every track, bridge processes outlive a Resolve quit. Inventory, live plan and decision: `docs/W3A_ACCEPTANCE.md`. Exp 004 evidence shows
   `AppendToTimeline` returns one item when it places V1+A1.
 
 ## C5 — Reference video inspection (deterministic evidence)
@@ -400,7 +400,7 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   Scripts folder already holds third-party "resolve_bridge" scripts from an earlier project
   (2026-08-03). They are unverified and were not used. `cw_bridge.py` (v2, sha256 `f6194474…`) is installed in both container Scripts/Utility folders
   (`Application Support/Fusion/…` and `Application Support/Blackmagic Design/DaVinci Resolve/Fusion/…`; re-checked session 27;
-  v2.1 and v2.2 are not installed).
+  v2.1 is not installed; v2.2.1 is installed as `cw_bridge_w3a.py` in both, by founder approval).
 - **CapCut 9.0, iMovie 10.4.3** are installed. No scripting interface is known; they were not
   tested.
 - **Ollama 0.40.15** (model weights run inside `ollama serve`; GPU memory is not visible as process RSS) with `qwen2.5-coder:7b` (a coding model, text only), `qwen3-vl:4b` (thinking build, exp 006) and `qwen3-vl:4b-instruct` (exp 007). Tested in exp 005 (R9):

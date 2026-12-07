@@ -1,0 +1,79 @@
+{
+ "added": {},
+ "removed": {},
+ "changed": {
+  "0d4b7571-e8c2-440b-b82c-5d120510188d": {
+   "name": "F4_land_vfr_h264.mp4",
+   "track": "A1",
+   "fields": {
+    "clip_color": [
+     "",
+     "Orange"
+    ]
+   }
+  },
+  "9934d444-8433-45ad-a618-991725e7b3d2": {
+   "name": "F2_land2997_hevc.mp4",
+   "track": "A1",
+   "fields": {
+    "duration": [
+     75,
+     65
+    ],
+    "end": [
+     150,
+     140
+    ],
+    "right_offset": [
+     25,
+     35
+    ],
+    "source_end": [
+     89,
+     77
+    ]
+   }
+  },
+  "a4d013c6-f39f-4c6f-a109-7b1117e54ca1": {
+   "name": "F2_land2997_hevc.mp4",
+   "track": "V1",
+   "fields": {
+    "duration": [
+     75,
+     65
+    ],
+    "end": [
+     150,
+     140
+    ],
+    "right_offset": [
+     25,
+     35
+    ],
+    "source_end": [
+     89,
+     77
+    ]
+   }
+  },
+  "c0e66d00-c5ef-43da-82b4-3f1dfbc7ceec": {
+   "name": "F4_land_vfr_h264.mp4",
+   "track": "V1",
+   "fields": {
+    "clip_color": [
+     "",
+     "Orange"
+    ]
+   }
+  }
+ },
+ "tracks": {},
+ "settings": {},
+ "markers_changed": false,
+ "length": [
+  337,
+  337
+ ],
+ "any": true,
+ "revision_changed": true
+}

@@ -1,0 +1,56 @@
+{
+ "scripts_before": {
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3a.py": "5c2e5e6621fde9b0d2d8fa2cb9e7fc7ae9a78106d0bf134cc5aeb7df6e6bce68",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge.py": "cfcdeef0eb50def0e69567db983ecf088e1c683073eff43b078b59d6ad4aa528",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge_canary.lua": "ee86b5396ed41880e196091872dcb74dc117a59ea07e08a523e88d06106f1a8f",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3a.py": "5c2e5e6621fde9b0d2d8fa2cb9e7fc7ae9a78106d0bf134cc5aeb7df6e6bce68",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge.py": "540aff4967bbb6b024f8021c31ac41e78e6022e8d3c160e3d77af3e01f2f095a",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge_canary.lua": "ee86b5396ed41880e196091872dcb74dc117a59ea07e08a523e88d06106f1a8f",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376"
+ },
+ "media": {
+  "F1_land25_h264.mp4": {
+   "sha256": "7a8e89fdb9ae28644b3360718de6ba8bf3388aae73b8ba127b1f450431a5b4f7",
+   "size": 217679,
+   "mtime": 1796380856.6203315
+  },
+  "F2_land2997_hevc.mp4": {
+   "sha256": "9338eef44929424f66f1ea891e5bfef2bb746ebef3f49e4aa62dc7eac665e0fe",
+   "size": 293099,
+   "mtime": 1796380857.4016433
+  },
+  "F3_port30_h264_noaudio.mp4": {
+   "sha256": "664d19056d11c8a85593bf85afb2ff4ca8867f1489a62108c8114a73b9f3df8f",
+   "size": 175658,
+   "mtime": 1796380857.5787048
+  },
+  "F4_land_vfr_h264.mp4": {
+   "sha256": "592283ee21b4619c8a6808795d5b090d9c06065629a768f523bc3df092a60e2b",
+   "size": 211296,
+   "mtime": 1796380857.726943
+  },
+  "F5_rot90_50_hevc.mp4": {
+   "sha256": "2213961ec1e6ea86a2146271f4ea443c1ac250f5358c313972e6c30761e1bee0",
+   "size": 307533,
+   "mtime": 1796380859.012544
+  },
+  "F6_endcard25_h264.mp4": {
+   "sha256": "02fb8b9d5f4623763749f02922b7be76548e802b09c70543bdb1c4918b739ed5",
+   "size": 105169,
+   "mtime": 1796380859.0985014
+  }
+ },
+ "exp004_sources": {
+  "F1_land25_h264.mp4": "7a8e89fdb9ae28644b3360718de6ba8bf3388aae73b8ba127b1f450431a5b4f7",
+  "F2_land2997_hevc.mp4": "9338eef44929424f66f1ea891e5bfef2bb746ebef3f49e4aa62dc7eac665e0fe",
+  "F3_port30_h264_noaudio.mp4": "664d19056d11c8a85593bf85afb2ff4ca8867f1489a62108c8114a73b9f3df8f",
+  "F4_land_vfr_h264.mp4": "592283ee21b4619c8a6808795d5b090d9c06065629a768f523bc3df092a60e2b",
+  "F5_rot90_50_hevc.mp4": "2213961ec1e6ea86a2146271f4ea443c1ac250f5358c313972e6c30761e1bee0",
+  "F6_endcard25_h264.mp4": "02fb8b9d5f4623763749f02922b7be76548e802b09c70543bdb1c4918b739ed5"
+ }
+}

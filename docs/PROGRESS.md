@@ -1,22 +1,21 @@
 # Progress — active record
 
-_Last updated 2026-12-07 (session 27: W3-A editing engine feasibility; Partial, live run awaits founder; stop for review)._
+_Last updated 2026-12-07 (session 27: W3-A editing engine feasibility; live L1–L9 pass; stop for review)._
 
-## Current milestone: W3-A editing engine integration and feasibility (PARTIAL: live Resolve run needs founder approval)
+## Current milestone: W3-A editing engine integration and feasibility (criteria met; architecture decision with founder)
 **Baseline** `1a01715`; criteria A1–A3, F1–F11, L1–L9 committed before build `163cf48` (`docs/W3A_ACCEPTANCE.md`). Founder
 amendment: W2-B accepted for its tested supervised scope; W2-C deferred (Q1 unpassed). $0; no model call, dependency or schema change.
 - **Audit:** Resolve 21.0.3 (App Store free build). v2 is installed in both Scripts folders (live-verified, exp 004). v2.1 was
   never installed (fake only). The documented API has **no native trim, move or split** (no item start/end/offset setter, no
   blade). Exp 004 evidence: `AppendToTimeline` returns one item when it places V1+A1.
-- **Built (`experiments/008-editing-engine/`, not installed):** bridge v2.2 = v2.1 + all-track readback (links, gaps, item
+- **Built (`experiments/008-editing-engine/`; installed as `cw_bridge_w3a.py` by approval):** bridge v2.2.1 = v2.1 + all-track readback (links, gaps, item
   state), `add_track`, `place_clip`, `remove_items`, explicit-only `trim/move/split_item` by item replacement (refuses unsafe
   items, discloses unprotected attributes), playhead, pre-mutation snapshots, `readback.diff`; live driver `run_live.py`.
 - **Tests:** fixture 119/119 + v2.1 30/30 on v2.2 + v2.1 30/30 unchanged (fake Resolve, logic only); mutation-checked
-  (`evidence/w3a/`). Full regression **219/219** (`evidence/w3a/test_run.txt`; an earlier run failed 5 W1b/W1c browser tests on a timing flake, kept). **Live L1–L9: not run.**
-- **Founder action:** approve the four live-run items and do the GUI edit (`docs/W3A_ACCEPTANCE.md` "Live run instructions"); decide
-  the trim/move/split architecture option ("Architecture decision needed": recommended (a) Resolve GUI + readback, plus (b)
-  disclosed replacement, after L4).
-- **Q1 remains unpassed.** Next task: founder approval → live run → fill in L1–L9; then independent review. Do not begin W2-C,
+  (`evidence/w3a/`). Full regression **219/219** (`evidence/w3a/test_run.txt`; an earlier run failed 5 W1b/W1c browser tests on a timing flake, kept). **Live L1–L9: pass** on attempt 4 (`out/run-20261207-193901/`; attempts 1–3 and L9's first try failed, kept). Live findings: no native trim/move/split, so replacement works only for eligible items and changes identity; ripple delete shifts every track; `SetProperty` returns False on equal values (fixed in v2.2.1); bridge processes outlive a Resolve quit.
+- **Founder action:** decide the trim/move/split architecture option (`docs/W3A_ACCEPTANCE.md` "Architecture decision needed":
+  recommended (a) Resolve GUI + readback, plus (b) disclosed replacement). Optional cleanup of test projects listed there.
+- **Q1 remains unpassed.** Next task: independent review of W3-A, then the founder's architecture decision. Do not begin W2-C,
   W3-B, W3-C or W4.
 
 ## Previous milestone: W2-B specialist coordination and production handoffs (independently accepted for its tested scope, session 27)

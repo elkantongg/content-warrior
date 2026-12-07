@@ -104,6 +104,15 @@ def snap(st, tl, name=None):
     return s
 
 
+def A(k):
+    """Asset ids are global in the bridge registry: suffix them per run (attempt 3 found the collision)."""
+    return "%s-%s" % (k, open(RUN_TXT).read().strip()[-15:])
+
+
+def base(aid):
+    return aid.split("-")[0] if aid else aid
+
+
 def rid(tag):
     return "%s-%s" % (tag, open(RUN_TXT).read().strip()[-15:])
 
@@ -148,6 +157,9 @@ def phase1():
     v2_same = all(now.get(os.path.join(d, "cw_bridge.py")) == before.get(os.path.join(d, "cw_bridge.py")) == v2 for d in SCRIPTS)
     others_same = all(now.get(k) == h for k, h in before.items())  # nothing that existed before was changed
     installed = any(k.endswith("cw_bridge_w3a.py") for k in now)
+    if not ok(p) or pr.get("bridge") != "2.2.1":  # e.g. an orphaned older bridge answering: send nothing else
+        record("L1", False, probe=p["response"], note="probe failed or wrong bridge version; nothing else sent")
+        return
     record("L1", ok(p) and str(pr.get("bridge", "")).startswith("2.2") and str(pr.get("version", "")).startswith("21.0.3")
            and v2_same and others_same and installed, probe=pr, scripts=now)
 
@@ -175,22 +187,22 @@ def phase1():
 
     # L3: import + readback vs ffprobe
     r = call("import_assets", {"request_id": rid("im"), "project_id": st["pid"],
-                               "assets": [{"asset_id": k, "file": v} for k, v in FIX.items()]}, "L3")
+                               "assets": [{"asset_id": A(k), "file": v} for k, v in FIX.items()]}, "L3")
     imported = res(r).get("imported", {})
     mb = jload(os.path.join(run_dir(), "media_before.json"))
     reg = jload(os.path.join(ROOT, "state", "registry.json"))
     rows = {}
     for k, f in FIX.items():
         m = mb.get(f, {}) if isinstance(mb, dict) else {}
-        a = reg["assets"].get(k, {})
-        rows[k] = {"resolve": imported.get(k), "registry_has_audio": a.get("has_audio"), "ffprobe": {
+        a = reg["assets"].get(A(k), {})
+        rows[k] = {"resolve": imported.get(A(k)), "registry_has_audio": a.get("has_audio"), "ffprobe": {
             x: m.get(x) for x in ("r_frame_rate", "avg_fps", "frames", "audio", "display_size", "orientation", "vfr")}}
     jsave(os.path.join(run_dir(), "l3_readback.json"), rows)
-    segs = [{"asset_id": k, "src_in": 0, "src_out": n} for k, n in (("F1", 75), ("F2", 90), ("F3", 75), ("F4", 72), ("F5", 100))]
+    segs = [{"asset_id": A(k), "src_in": 0, "src_out": n} for k, n in (("F1", 75), ("F2", 90), ("F3", 75), ("F4", 72), ("F5", 100))]
     r = call("build_timeline", {"request_id": rid("bt"), "project_id": st["pid"], "timeline": "main",
                                 "expected_revision": "absent", "segments": segs}, "L3/L5 main")
     main = snap(st, "main", "main_built") if ok(r) else {}
-    linked = {d["asset_id"]: d["linked"] for d in main.get("tracks", {}).get("V1", {}).get("items", [])}
+    linked = {base(d["asset_id"]): d["linked"] for d in main.get("tracks", {}).get("V1", {}).get("items", [])}
     l3 = ok(r) and all(rows[k]["registry_has_audio"] == rows[k]["ffprobe"]["audio"] for k in FIX) and all(
         (linked.get(k) not in (None, []) if rows[k]["ffprobe"]["audio"] else linked.get(k) == []) for k in linked)
     record("L3", l3, rows=rows, linked=linked, build=r["http"],
@@ -199,8 +211,8 @@ def phase1():
     # L4: primitive matrix on timeline `lab` (25p clips with audio: replacement-eligible)
     m = {}
     r = call("build_timeline", {"request_id": rid("lab"), "project_id": st["pid"], "timeline": "lab", "expected_revision": "absent",
-                                "segments": [{"asset_id": "F1", "src_in": 0, "src_out": 50},
-                                             {"asset_id": "F6", "src_in": 0, "src_out": 50}]}, "L4 lab")
+                                "segments": [{"asset_id": A("F1"), "src_in": 0, "src_out": 50},
+                                             {"asset_id": A("F6"), "src_in": 0, "src_out": 50}]}, "L4 lab")
     m["build_lab"] = r["http"]
 
     def step(name, op, **kw):
@@ -217,10 +229,10 @@ def phase1():
 
     for kind in ("video", "audio"):
         step("add_" + kind, "add_track", kind=kind)
-    step("place_video", "place_clip", asset_id="F6", src_in=0, src_out=20, track=2, record_frame=10, media="video")
-    step("place_audio", "place_clip", asset_id="F1", src_in=0, src_out=20, track=2, record_frame=0, media="audio")
-    step("place_both", "place_clip", asset_id="F1", src_in=10, src_out=40, track=2, record_frame=200, media="both")
-    step("place_overlap_refused", "place_clip", asset_id="F6", src_in=0, src_out=20, track=1, record_frame=40, media="video")
+    step("place_video", "place_clip", asset_id=A("F6"), src_in=0, src_out=20, track=2, record_frame=10, media="video")
+    step("place_audio", "place_clip", asset_id=A("F1"), src_in=0, src_out=20, track=2, record_frame=0, media="audio")
+    step("place_both", "place_clip", asset_id=A("F1"), src_in=10, src_out=40, track=2, record_frame=200, media="both")
+    step("place_overlap_refused", "place_clip", asset_id=A("F6"), src_in=0, src_out=20, track=1, record_frame=40, media="video")
     s = snap(st, "lab")
     step("trim", "trim_item", unique_id=uid(s, "V1", 1), new_start=55, new_end=95, method="replace_item")
     s = snap(st, "lab")
@@ -252,26 +264,42 @@ def phase1():
 def phase2():
     st = S()
     before = jload(os.path.join(run_dir(), "snap_main_built.json"))
-    after = snap(st, "main", "main_after_gui")
+    resuming = os.path.exists(os.path.join(run_dir(), "snap_main_final.json"))
+    after = jload(os.path.join(run_dir(), "snap_main_after_gui.json")) if resuming else snap(st, "main", "main_after_gui")
     d = readback.diff(before, after)
     jsave(os.path.join(run_dir(), "l5_gui_diff.json"), d)
     if not d["any"]:  # nothing to protect yet: sending the "stale" request now would mutate the timeline
         record("L5", False, note="no GUI edit detected on `main`; make the edit, then rerun phase2")
         return
     by = readback.items_by_uid(before)
-    changed_assets = {(by[u]["asset_id"], by[u]["track"]): sorted(c["fields"]) for u, c in d["changed"].items()}
+    changed_assets = {(base(by[u]["asset_id"]), by[u]["track"]): sorted(c["fields"]) for u, c in d["changed"].items()}
     f2_trim = any(a == "F2" and {"end", "duration"} <= set(f) for (a, t), f in changed_assets.items())
     f4_colour = any(a == "F4" and "clip_color" in f for (a, t), f in changed_assets.items())
-    stale = call("place_clip", {"request_id": rid("stale"), "project_id": st["pid"], "timeline": "main",
-                                "expected_revision": before["revision"], "asset_id": "F6", "src_in": 0, "src_out": 50,
-                                "track": 1, "record_frame": after["length"] + 10, "media": "both"}, "L5 stale")
-    args = {"request_id": rid("rev"), "project_id": st["pid"], "timeline": "main", "expected_revision": after["revision"],
-            "asset_id": "F6", "src_in": 0, "src_out": 50, "track": 1, "record_frame": after["length"], "media": "both"}
-    tgt = call("place_clip", args, "L5 targeted revision")
-    final = snap(st, "main", "main_final")
+    finalf = os.path.join(run_dir(), "snap_main_final.json")
+    if resuming:
+        # Resume after a recorder crash: the L5 requests were already sent. Do not resend them; reuse the kept
+        # snapshots and the logged responses (calls.jsonl), so the evidence is of the original requests.
+        after = jload(os.path.join(run_dir(), "snap_main_after_gui.json"))
+        d = readback.diff(before, after)
+        logged = {c["note"]: c for c in map(json.loads, open(os.path.join(run_dir(), "calls.jsonl")))
+                  if c.get("note") in ("L5 stale", "L5 targeted revision")}
+        stale, tgt = logged["L5 stale"], logged["L5 targeted revision"]
+        args, final = tgt["args"], jload(finalf)
+        print("phase2 resumed from kept L5 evidence (requests not resent)")
+    else:
+        stale = call("place_clip", {"request_id": rid("stale"), "project_id": st["pid"], "timeline": "main",
+                                    "expected_revision": before["revision"], "asset_id": A("F6"), "src_in": 0,
+                                    "src_out": 50, "track": 1, "record_frame": after["length"] + 10, "media": "both"},
+                     "L5 stale")
+        args = {"request_id": rid("rev"), "project_id": st["pid"], "timeline": "main",
+                "expected_revision": after["revision"], "asset_id": A("F6"), "src_in": 0, "src_out": 50, "track": 1,
+                "record_frame": after["length"], "media": "both"}
+        tgt = call("place_clip", args, "L5 targeted revision")
+        final = snap(st, "main", "main_final")
     d2 = readback.diff(after, final)
     record("L5", d["any"] and f2_trim and f4_colour and stale["http"] == 409 and ok(tgt) and d2["changed"] == {}
-           and not d2["removed"] and len(d2["added"]) == 2, gui_changes=changed_assets, stale=stale["http"],
+           and not d2["removed"] and len(d2["added"]) == 2,
+           gui_changes={"%s@%s" % k: v for k, v in changed_assets.items()}, stale=stale["http"],
            targeted=tgt["http"], after_targeted=d2)
     rep = call("place_clip", args, "L6 replay")
     record("L6", ok(rep) and rep["response"]["result"].get("replayed") is True and snap(st, "main")["revision"] == final["revision"],

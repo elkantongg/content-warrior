@@ -1,0 +1,443 @@
+{
+ "name": "main",
+ "unique_id": "0355c273-059b-4a8b-aa57-618bae34a762",
+ "start_frame": 90000,
+ "length": 337,
+ "start_timecode": "01:00:00:00",
+ "settings": {
+  "timelineResolutionWidth": "1920",
+  "timelineResolutionHeight": "1080",
+  "timelineFrameRate": 25.0,
+  "useCustomSettings": "0",
+  "timelineInputResMismatchBehavior": "scaleToFit",
+  "timelineOutputResMatchTimelineRes": "1"
+ },
+ "markers": {},
+ "tracks": {
+  "V1": {
+   "name": "Video 1",
+   "enabled": true,
+   "locked": false,
+   "items": [
+    {
+     "name": "F1_land25_h264.mp4",
+     "track": "V1",
+     "start": 0,
+     "end": 75,
+     "duration": 75,
+     "source_start": 0,
+     "source_end": 75,
+     "left_offset": 0,
+     "right_offset": 25,
+     "enabled": true,
+     "clip_color": "",
+     "mpi_uid": "41476d76-a098-4294-b628-73e2603fa6f9",
+     "asset_id": "F1-20261207-193901",
+     "file": "F1_land25_h264.mp4",
+     "properties": {
+      "AnchorPointX": 0.0,
+      "AnchorPointY": 0.0,
+      "CompositeMode": 0,
+      "CropBottom": 0.0,
+      "CropLeft": 0.0,
+      "CropRetain": false,
+      "CropRight": 0.0,
+      "CropSoftness": 0.0,
+      "CropTop": 0.0,
+      "Distortion": 0.0,
+      "DynamicZoomEase": 0,
+      "FlipX": false,
+      "FlipY": false,
+      "MotionEstimation": 0,
+      "Opacity": 100.0,
+      "Pan": 0.0,
+      "Pitch": 0.0,
+      "ResizeFilter": 0,
+      "RetimeProcess": 0,
+      "RotationAngle": 0.0,
+      "Scaling": 0,
+      "Tilt": 0.0,
+      "Yaw": 0.0,
+      "ZoomGang": true,
+      "ZoomX": 1.0,
+      "ZoomY": 1.0
+     },
+     "markers": {},
+     "state": {
+      "fusion_comps": 0,
+      "takes": 0,
+      "flags": [],
+      "versions": 1
+     },
+     "linked": [
+      "A1@0"
+     ]
+    },
+    {
+     "name": "F2_land2997_hevc.mp4",
+     "track": "V1",
+     "start": 75,
+     "end": 140,
+     "duration": 65,
+     "source_start": 0,
+     "source_end": 77,
+     "left_offset": 0,
+     "right_offset": 35,
+     "enabled": true,
+     "clip_color": "",
+     "mpi_uid": "b2a60d45-832b-40d8-acb9-2299ffffb4bb",
+     "asset_id": "F2-20261207-193901",
+     "file": "F2_land2997_hevc.mp4",
+     "properties": {
+      "AnchorPointX": 0.0,
+      "AnchorPointY": 0.0,
+      "CompositeMode": 0,
+      "CropBottom": 0.0,
+      "CropLeft": 0.0,
+      "CropRetain": false,
+      "CropRight": 0.0,
+      "CropSoftness": 0.0,
+      "CropTop": 0.0,
+      "Distortion": 0.0,
+      "DynamicZoomEase": 0,
+      "FlipX": false,
+      "FlipY": false,
+      "MotionEstimation": 0,
+      "Opacity": 100.0,
+      "Pan": 0.0,
+      "Pitch": 0.0,
+      "ResizeFilter": 0,
+      "RetimeProcess": 0,
+      "RotationAngle": 0.0,
+      "Scaling": 0,
+      "Tilt": 0.0,
+      "Yaw": 0.0,
+      "ZoomGang": true,
+      "ZoomX": 1.0,
+      "ZoomY": 1.0
+     },
+     "markers": {},
+     "state": {
+      "fusion_comps": 0,
+      "takes": 0,
+      "flags": [],
+      "versions": 1
+     },
+     "linked": [
+      "A1@75"
+     ]
+    },
+    {
+     "name": "F3_port30_h264_noaudio.mp4",
+     "track": "V1",
+     "start": 150,
+     "end": 212,
+     "duration": 62,
+     "source_start": 0,
+     "source_end": 74,
+     "left_offset": 0,
+     "right_offset": 38,
+     "enabled": true,
+     "clip_color": "",
+     "mpi_uid": "a342d3ad-9c2d-4369-9843-0333dceb59d5",
+     "asset_id": "F3-20261207-193901",
+     "file": "F3_port30_h264_noaudio.mp4",
+     "properties": {
+      "AnchorPointX": 0.0,
+      "AnchorPointY": 0.0,
+      "CompositeMode": 0,
+      "CropBottom": 0.0,
+      "CropLeft": 0.0,
+      "CropRetain": false,
+      "CropRight": 0.0,
+      "CropSoftness": 0.0,
+      "CropTop": 0.0,
+      "Distortion": 0.0,
+      "DynamicZoomEase": 0,
+      "FlipX": false,
+      "FlipY": false,
+      "MotionEstimation": 0,
+      "Opacity": 100.0,
+      "Pan": 0.0,
+      "Pitch": 0.0,
+      "ResizeFilter": 0,
+      "RetimeProcess": 0,
+      "RotationAngle": 0.0,
+      "Scaling": 0,
+      "Tilt": 0.0,
+      "Yaw": 0.0,
+      "ZoomGang": true,
+      "ZoomX": 1.0,
+      "ZoomY": 1.0
+     },
+     "markers": {},
+     "state": {
+      "fusion_comps": 0,
+      "takes": 0,
+      "flags": [],
+      "versions": 1
+     },
+     "linked": []
+    },
+    {
+     "name": "F4_land_vfr_h264.mp4",
+     "track": "V1",
+     "start": 212,
+     "end": 287,
+     "duration": 75,
+     "source_start": 0,
+     "source_end": 72,
+     "left_offset": 0,
+     "right_offset": 25,
+     "enabled": true,
+     "clip_color": "Orange",
+     "mpi_uid": "e7421cea-c504-4eb8-b918-58d673f275ae",
+     "asset_id": "F4-20261207-193901",
+     "file": "F4_land_vfr_h264.mp4",
+     "properties": {
+      "AnchorPointX": 0.0,
+      "AnchorPointY": 0.0,
+      "CompositeMode": 0,
+      "CropBottom": 0.0,
+      "CropLeft": 0.0,
+      "CropRetain": false,
+      "CropRight": 0.0,
+      "CropSoftness": 0.0,
+      "CropTop": 0.0,
+      "Distortion": 0.0,
+      "DynamicZoomEase": 0,
+      "FlipX": false,
+      "FlipY": false,
+      "MotionEstimation": 0,
+      "Opacity": 100.0,
+      "Pan": 0.0,
+      "Pitch": 0.0,
+      "ResizeFilter": 0,
+      "RetimeProcess": 0,
+      "RotationAngle": 0.0,
+      "Scaling": 0,
+      "Tilt": 0.0,
+      "Yaw": 0.0,
+      "ZoomGang": true,
+      "ZoomX": 1.0,
+      "ZoomY": 1.0
+     },
+     "markers": {},
+     "state": {
+      "fusion_comps": 0,
+      "takes": 0,
+      "flags": [],
+      "versions": 1
+     },
+     "linked": [
+      "A1@212"
+     ]
+    },
+    {
+     "name": "F5_rot90_50_hevc.mp4",
+     "track": "V1",
+     "start": 287,
+     "end": 337,
+     "duration": 50,
+     "source_start": 0,
+     "source_end": 100,
+     "left_offset": 0,
+     "right_offset": 50,
+     "enabled": true,
+     "clip_color": "",
+     "mpi_uid": "8d4e6211-d618-4a4e-9ad0-2d172ff5bca0",
+     "asset_id": "F5-20261207-193901",
+     "file": "F5_rot90_50_hevc.mp4",
+     "properties": {
+      "AnchorPointX": 0.0,
+      "AnchorPointY": 0.0,
+      "CompositeMode": 0,
+      "CropBottom": 0.0,
+      "CropLeft": 0.0,
+      "CropRetain": false,
+      "CropRight": 0.0,
+      "CropSoftness": 0.0,
+      "CropTop": 0.0,
+      "Distortion": 0.0,
+      "DynamicZoomEase": 0,
+      "FlipX": false,
+      "FlipY": false,
+      "MotionEstimation": 0,
+      "Opacity": 100.0,
+      "Pan": 0.0,
+      "Pitch": 0.0,
+      "ResizeFilter": 0,
+      "RetimeProcess": 0,
+      "RotationAngle": 0.0,
+      "Scaling": 0,
+      "Tilt": 0.0,
+      "Yaw": 0.0,
+      "ZoomGang": true,
+      "ZoomX": 1.0,
+      "ZoomY": 1.0
+     },
+     "markers": {},
+     "state": {
+      "fusion_comps": 0,
+      "takes": 0,
+      "flags": [],
+      "versions": 1
+     },
+     "linked": [
+      "A1@287"
+     ]
+    }
+   ],
+   "gaps": [
+    [
+     140,
+     150
+    ]
+   ]
+  },
+  "A1": {
+   "name": "Audio 1",
+   "enabled": true,
+   "locked": false,
+   "items": [
+    {
+     "name": "F1_land25_h264.mp4",
+     "track": "A1",
+     "start": 0,
+     "end": 75,
+     "duration": 75,
+     "source_start": 0,
+     "source_end": 75,
+     "left_offset": 0,
+     "right_offset": 25,
+     "enabled": true,
+     "clip_color": "",
+     "mpi_uid": "41476d76-a098-4294-b628-73e2603fa6f9",
+     "asset_id": "F1-20261207-193901",
+     "file": "F1_land25_h264.mp4",
+     "properties": {},
+     "markers": {},
+     "state": {
+      "fusion_comps": 0,
+      "takes": null,
+      "flags": [],
+      "versions": 1
+     },
+     "linked": [
+      "V1@0"
+     ]
+    },
+    {
+     "name": "F2_land2997_hevc.mp4",
+     "track": "A1",
+     "start": 75,
+     "end": 140,
+     "duration": 65,
+     "source_start": 0,
+     "source_end": 77,
+     "left_offset": 0,
+     "right_offset": 35,
+     "enabled": true,
+     "clip_color": "",
+     "mpi_uid": "b2a60d45-832b-40d8-acb9-2299ffffb4bb",
+     "asset_id": "F2-20261207-193901",
+     "file": "F2_land2997_hevc.mp4",
+     "properties": {},
+     "markers": {},
+     "state": {
+      "fusion_comps": 0,
+      "takes": null,
+      "flags": [],
+      "versions": 1
+     },
+     "linked": [
+      "V1@75"
+     ]
+    },
+    {
+     "name": "F4_land_vfr_h264.mp4",
+     "track": "A1",
+     "start": 212,
+     "end": 287,
+     "duration": 75,
+     "source_start": 0,
+     "source_end": 72,
+     "left_offset": 0,
+     "right_offset": 25,
+     "enabled": true,
+     "clip_color": "Orange",
+     "mpi_uid": "e7421cea-c504-4eb8-b918-58d673f275ae",
+     "asset_id": "F4-20261207-193901",
+     "file": "F4_land_vfr_h264.mp4",
+     "properties": {},
+     "markers": {},
+     "state": {
+      "fusion_comps": 0,
+      "takes": null,
+      "flags": [],
+      "versions": 1
+     },
+     "linked": [
+      "V1@212"
+     ]
+    },
+    {
+     "name": "F5_rot90_50_hevc.mp4",
+     "track": "A1",
+     "start": 287,
+     "end": 337,
+     "duration": 50,
+     "source_start": 0,
+     "source_end": 100,
+     "left_offset": 0,
+     "right_offset": 50,
+     "enabled": true,
+     "clip_color": "",
+     "mpi_uid": "8d4e6211-d618-4a4e-9ad0-2d172ff5bca0",
+     "asset_id": "F5-20261207-193901",
+     "file": "F5_rot90_50_hevc.mp4",
+     "properties": {},
+     "markers": {},
+     "state": {
+      "fusion_comps": 0,
+      "takes": null,
+      "flags": [],
+      "versions": 1
+     },
+     "linked": [
+      "V1@287"
+     ]
+    }
+   ],
+   "gaps": [
+    [
+     140,
+     212
+    ]
+   ]
+  },
+  "S1": {
+   "name": "Subtitle 1",
+   "enabled": true,
+   "locked": false,
+   "items": [],
+   "gaps": []
+  }
+ },
+ "revision": "2ffabf50b626ec559c0c3c2b0e3adecb9ee5877bf0a986fca1a667b08bc0bd30",
+ "item_unique_ids": {
+  "V1": [
+   "1f195f7f-1b43-43f1-a392-3afce7d83f35",
+   "a4d013c6-f39f-4c6f-a109-7b1117e54ca1",
+   "d204f250-2507-4b70-8766-9151607ffd37",
+   "c0e66d00-c5ef-43da-82b4-3f1dfbc7ceec",
+   "08f7a05e-011a-467b-b858-5adf973c7be5"
+  ],
+  "A1": [
+   "07509a21-63da-4fa6-ad86-47d57d953423",
+   "9934d444-8433-45ad-a618-991725e7b3d2",
+   "0d4b7571-e8c2-440b-b82c-5d120510188d",
+   "419e2c5c-8d87-421f-9ecb-cece05bb550b"
+  ]
+ }
+}

@@ -130,19 +130,19 @@ v2.1 suite passes 30/30 against v2.2. Corrected: the `build_timeline` return-cou
 ## B. Direct-manipulation inventory (documented = Resolve 21.0.3 README; fixture = fake, logic only; live = exp 002–004 or the W3-A run)
 | Primitive | Documented API | Native? | Fixture-tested (v2.2) | Live-tested | Limitations / implication for the editing surface |
 |---|---|---|---|---|---|
-| Timeline and track inspection | `GetTrackCount`, `GetItemListInTrack`, `GetTrackName`, `GetIsTrackEnabled/Locked`, `GetSetting` | yes | F2 | V1/A1/S1 read, exp 004; multi-track **pending L3/L4** | Enabled state is wrong on non-current timelines (the bridge switches the timeline and restores it). Reading is cheap (median 35 ms in exp 004). |
-| Media identity and source metadata | `MediaPoolItem.GetUniqueId`, `GetClipProperty` | yes | F2 | exp 004 (props recorded) | VFR is read as CFR (F4: 24 fps). `has_audio` is derived from `Type`/`Audio Ch` and **checked against ffprobe in L3**. |
+| Timeline and track inspection | `GetTrackCount`, `GetItemListInTrack`, `GetTrackName`, `GetIsTrackEnabled/Locked`, `GetSetting` | yes | F2 | V1/V2/A1/A2 read, live W3-A (run 193901) | Enabled state is wrong on non-current timelines (the bridge switches the timeline and restores it). Reading is cheap (median 35 ms in exp 004). |
+| Media identity and source metadata | `MediaPoolItem.GetUniqueId`, `GetClipProperty` | yes | F2 | exp 004 (props recorded) | VFR is read as CFR (F4: 24 fps). `has_audio` (from `Type`/`Audio Ch`) agreed with ffprobe for all six fixtures (L3). |
 | Clip identity and source ranges | `TimelineItem.GetUniqueId`, `GetSourceStart/EndFrame`, `GetLeft/RightOffset` | yes | F2 | ids stable across restart (exp 004 T11) | `GetSourceEndFrame` is inconsistent at mixed rates (105→104). Exact source mapping is only trusted when clip rate = timeline rate. |
-| Clip placement | `AppendToTimeline([{…, trackIndex, recordFrame, mediaType}])` | yes | F3 | end-of-V1 append (exp 004); arbitrary frame/track/media type **pending L4** | The return value is not a count. No overwrite: the bridge refuses overlaps and locked tracks. Mixed-rate duration is converted by Resolve. |
-| Trimming | **none** (no start/end/offset setter) | **no** | F5 (replacement) | GUI trim read back, exp 002/004; replacement **pending L4** | Only by **explicit item replacement**: new identity, and grades, effects, retime, audio levels and transitions lost and **undetectable**. Same-rate clips only. A trim UI can preview a drag but must route the commit to Resolve's GUI or to an explicit, disclosed replacement. |
-| Moving and reordering | **none** | **no** | F5 | **pending L4** | Same as trimming. Moving to another track is not offered. Reordering = several moves (several replacements). |
-| Splitting | **none** (no blade) | **no** | F5 | **pending L4** | Same as trimming: two new items with abutting source ranges. |
-| Removing | `DeleteClips(items, ripple)` | yes | F4 | **pending L4** | The bridge requires the whole link group. Ripple's effect on other tracks is **observed and reported, not assumed** (the fake's same-track ripple is an assumption). |
-| Gap handling | derived from item ranges | n/a | F2/F4 | **pending L4** | Gaps are computed. Closing a gap exists natively only as a ripple delete. A standalone "close gap" would mean many replacements, so it is not offered. |
-| Audio/video relationships | `GetLinkedItems`, `SetClipsLinked`, `GetTrackTypeAndIndex`, `mediaType` | yes | F3/F6 | A1 follows V1 on append (exp 004); links **pending L3/L4** | Link groups are recorded by partner position (`A1@376`). Inconsistent groups (different asset/range/position) are refused for replacement. |
-| Preview and playhead | `Timeline.Get/SetCurrentTimecode` (Cut/Edit/Color/Fairlight/Deliver pages), `ExportCurrentFrameAsStill`, `GetCurrentClipThumbnailImage` (Color page) | yes | F10 | **pending L4** | Integer frame rates only (drop-frame unverified). Not part of the revision. Still export and thumbnails are documented only and not built. Live preview stays in Resolve's viewer. |
-| Reading back human edits | snapshot + `readback.diff` | n/a | F9 | GUI edits detected via revision (exp 004 T4) | Sees only what the snapshot covers. A GUI edit to grades, effects, transitions, audio levels or retime is **invisible** to readback and to conflict detection. |
-| Track creation | `AddTrack(type, subType)` | yes | F3 | **pending L4** | Audio tracks are added as stereo. Track deletion is not offered. |
+| Clip placement | `AppendToTimeline([{…, trackIndex, recordFrame, mediaType}])` | yes | F3 | video-only, audio-only and linked A/V at arbitrary frame/track; overlap refused (L4) | The return value is not a count. No overwrite: the bridge refuses overlaps and locked tracks. Mixed-rate duration is converted by Resolve. |
+| Trimming | **none** (no start/end/offset setter) | **no** | F5 (replacement) | replacement trim pass, L4 (attempt 1: false failure on a setter, fixed in v2.2.1); founder GUI trim read back, L5 | Only by **explicit item replacement**: new identity, and grades, effects, retime, audio levels and transitions lost and **undetectable**. Same-rate clips only. A trim UI can preview a drag but must route the commit to Resolve's GUI or to an explicit, disclosed replacement. |
+| Moving and reordering | **none** | **no** | F5 | replacement move pass, L4 | Same as trimming. Moving to another track is not offered. Reordering = several moves (several replacements). |
+| Splitting | **none** (no blade) | **no** | F5 | replacement split pass, L4 | Same as trimming: two new items with abutting source ranges. |
+| Removing | `DeleteClips(items, ripple)` | yes | F4 | without and with ripple pass, L4 | The bridge requires the whole link group. **Live: ripple delete shifts later items on every track** (V1, V2, A1, A2 all moved left by the removed length, 25 frames), unlike the fake's same-track assumption. A ripple remove is therefore a timeline-wide edit and must be presented as one. | |
+| Gap handling | derived from item ranges | n/a | F2/F4 | gaps per track read after removal, L4 | Gaps are computed. Closing a gap exists natively only as a ripple delete. A standalone "close gap" would mean many replacements, so it is not offered. |
+| Audio/video relationships | `GetLinkedItems`, `SetClipsLinked`, `GetTrackTypeAndIndex`, `mediaType` | yes | F3/F6 | links read for every clip with audio, none for silent F3 (L3); relinked after replacement (L4) | Link groups are recorded by partner position (`A1@376`). Inconsistent groups (different asset/range/position) are refused for replacement. |
+| Preview and playhead | `Timeline.Get/SetCurrentTimecode` (Cut/Edit/Color/Fairlight/Deliver pages), `ExportCurrentFrameAsStill`, `GetCurrentClipThumbnailImage` (Color page) | yes | F10 | set/get round-trip, revision unchanged (L4) | Integer frame rates only (drop-frame unverified). Not part of the revision. Still export and thumbnails are documented only and not built. Live preview stays in Resolve's viewer. |
+| Reading back human edits | snapshot + `readback.diff` | n/a | F9 | founder GUI trim and clip colour named by uid and field on V1 and A1 (L5) | Sees only what the snapshot covers. A GUI edit to grades, effects, transitions, audio levels or retime is **invisible** to readback and to conflict detection. |
+| Track creation | `AddTrack(type, subType)` | yes | F3 | V2, A2 added (L4) | Audio tracks are added as stereo. Track deletion is not offered. |
 
 **Implication (raised as a decision, not a silent reduction):** Resolve 21.0.3's API supports targeted **placement, removal,
 linking, inspection and readback**. It does **not** support targeted **trim, move or split** of an existing item. Doing those
@@ -173,7 +173,7 @@ races on covered properties but cannot prevent them.
 
 **A1–A3:** A1 and A2: pass (sections A and B below). A3: pass. Scripts/Utility hashes are identical at mid-session
 (`evidence/w3a/scripts_hashes_mid.txt`; the first folder also matches the session-start read) and at the end
-(`scripts_hashes_end.txt`). No Resolve process was started. `~/Movies` gained nothing (the dry run used a scratch root).
+(`scripts_hashes_end.txt`). No Resolve process was started. *Later, by founder approval:* `cw_bridge_w3a.py` (v2.2.1, sha256 `5c2e5e66…`) was added to both folders; every other file there, both v2 `cw_bridge.py` included, kept its hash (phase 3 listing in the live run). `~/Movies` gained nothing (the dry run used a scratch root).
 
 Test strength was checked by mutation (`evidence/w3a/mutation_checks.json`). Each of 11 checks in the bridge was disabled one
 at a time. Ten make 1–12 fixture checks fail. The placement item-count check is redundant with the per-track check (its fault
@@ -211,6 +211,39 @@ files are unchanged.
   A new case covers False on an equal value. Fixture result after the change: 120/120 + v2.1 30/30 on v2.2.1.
 - L5–L9 not run in attempt 1.
 
+**Attempt 2 (`out/run-20261207-192744/`, kept): no state change.** After the Resolve restart for v2.2.1 the v2.2 `fuscript`
+processes (22782/22786) were still running. The new bridge refused to start (single-instance guard: pid "cannot be checked" in
+the sandbox), and the orphan answered 500. The agent's attempt to send `stop` was denied by its permission layer; the founder
+ended the orphans. The runner now aborts when the probe fails.
+
+**Attempt 3 (`out/run-20261207-193301/`, kept): stopped at import.** Asset ids were global (`F1`…), so they collided with attempt
+1's registry entries. Fixed: ids carry the run stamp (`F1-<stamp>`), checked by two dry runs on one root. Projects
+`CW-W3A-A/B-20261207-193301` exist and are empty.
+
+**Attempt 4 (`out/run-20261207-193901/`): L1–L9 pass** (bridge v2.2.1).
+| ID | Result | Evidence (run folder) |
+|----|--------|----------|
+| L1 | Pass | Resolve 21.0.3.7, bridge 2.2.1; v2 hashes unchanged in both folders |
+| L2 | Pass | 403 unregistered, 409 not-open; project B stays open (`results.json`) |
+| L3 | Pass | `l3_readback.json`: frame counts exact, audio presence, orientation; F4 VFR read as 24 fps (average) |
+| L4 | Pass | `l4_primitives.json`: add_track ×2, place V/A/both, overlap 409, trim/split/move by replacement (no `setter_returned_false`, identity changed and disclosed), remove without ripple (gap left) and with ripple (cross-track shift, above), playhead |
+| L5 | Pass | `l5_gui_diff.json`: founder trim of F2 (end 150→140, source_end 89→77 on V1 and A1) and F4 clip colour (V1 and A1); stale request 409; targeted `place_clip` at the end added exactly V1+A1 F6, every other item unchanged |
+| L6 | Pass | identical retry → `replayed`, revision unchanged |
+| L7 | Pass | `render_*.json`, `content_*.json`: 1920×1080 (387 frames, 25 fps, audio) and 1080×1920 pass `verify_export.py` and the content checks (30 and 36 samples, 0 failed); published to `~/Movies/CW-W3A/deliverables`. **Both are fit (letterbox/pillarbox), not reframe**: portrait F3 is pillarboxed in 16:9, landscape clips letterboxed in 9:16 |
+| L8 | Pass | fixture sha256/size/mtime unchanged |
+| L9 | Pass (2nd try) | 1st try failed: the pre-restart bridge (pid 23496) survived the quit, the new one refused to start, the orphan answered 500 (`calls.jsonl`, `bridge.log` copied into the run folder); phase 3's `stop` ended it. After one more Scripts click: project reopened by registry id, both revisions equal the pre-quit ones |
+
+**Runner defect during attempt 4 (disclosed):** phase 2's result recorder crashed on tuple keys **after** the stale and targeted
+L5 requests had been sent, leaving `results.json` truncated mid-L5. The truncated L5 entry was removed (backup kept outside
+the repo), and phase 2 was made resumable: on resume it reads the kept snapshots and the logged L5 responses from `calls.jsonl`
+and does **not** resend them. L5 was scored from those original responses; L6–L8 ran normally.
+
+**Live findings beyond the criteria:** (1) `SetProperty` returns False when the value is already equal; (2) a ripple delete
+moves items on all tracks; (3) bridge `fuscript` processes outlive Resolve: every restart needs the old bridge stopped (`stop`
+before quitting, or by the founder) before the new click; (4) `AppendToTimeline` returns one item for a linked V+A placement.
+Housekeeping left for the founder: test projects `CW-W3A-A/B-*` for runs 190028, 193301, 193901; `cw_bridge_w3a.py` in both
+Scripts folders; renders in `~/Movies/CW-W3A`.
+
 ## Live run instructions (founder)
 Approve, or not, these four items: **(1)** copy `experiments/008-editing-engine/cw_bridge.py` into both Resolve Scripts/Utility
 folders (where v2 is installed) as a new file `cw_bridge_w3a.py` (the v2 files stay as they are); **(2)** live mutations in **new** projects `CW-W3A-A-…` and
@@ -226,7 +259,7 @@ Then:
    green) about 10 frames to the left; (b) right-click the **4th clip** (F4, orange) ▸ Clip Color ▸ **Orange**. Nothing else.
    Leave the project open.
 5. `python3 experiments/008-editing-engine/run_live.py phase2`
-6. Quit Resolve, relaunch it, click **cw_bridge_w3a** once, then `python3 experiments/008-editing-engine/run_live.py phase3`.
+6. Quit Resolve (check no `fuscript` survives; end it if it does), relaunch it, click **cw_bridge_w3a** once, then `python3 experiments/008-editing-engine/run_live.py phase3`.
 Evidence goes to `experiments/008-editing-engine/out/run-*/`. Afterwards the agent fills in L1–L9 and the inventory's live
 column from those files only.
 
@@ -267,8 +300,8 @@ D7 asks for direct manipulation with targeted revision that preserves unrelated 
   does readback and conflicts); **(b)** CW offers explicit, disclosed item replacement for eligible items only, as built and
   fixture-tested here; **(c)** whole-timeline interchange (FCPXML/OTIO export → edit → `ImportTimelineFromFile`), which
   creates a **new** timeline and loses Resolve-only state. That is destructive reconstruction, so not recommended as an
-  editing path; **(d)** reconsider the engine for W3-B+. Recommendation: **(a) + (b)**, decided after L4 shows how
-  replacement behaves live.
+  editing path; **(d)** reconsider the engine for W3-B+. Recommendation: **(a) + (b)**. Live L4 showed replacement working for
+  eligible items (identity changes; unobservable state is not carried), so (b) is viable only as an explicit, disclosed action.
 
 ## W2-B residual limitations (recorded for later work, not addressed in W3-A)
 - Upstream drift: material change after handoff is identity-based (versions, revisions, hashes), not semantic, and an upstream

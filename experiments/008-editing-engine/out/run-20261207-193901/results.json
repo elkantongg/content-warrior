@@ -1,0 +1,507 @@
+{
+ "L1": {
+  "attempts": [
+   {
+    "probe": {
+     "product": "DaVinci Resolve",
+     "version": "21.0.3.7",
+     "root": "/Users/elkantongg/Movies/CW-W3A",
+     "bridge": "2.2.1",
+     "current_project": "CW-W3A-A-20261207-193301",
+     "project_uid_supported": true,
+     "uptime_s": 43.6
+    },
+    "scripts": {
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3a.py": "5c2e5e6621fde9b0d2d8fa2cb9e7fc7ae9a78106d0bf134cc5aeb7df6e6bce68",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge.py": "cfcdeef0eb50def0e69567db983ecf088e1c683073eff43b078b59d6ad4aa528",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge_canary.lua": "ee86b5396ed41880e196091872dcb74dc117a59ea07e08a523e88d06106f1a8f",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3a.py": "5c2e5e6621fde9b0d2d8fa2cb9e7fc7ae9a78106d0bf134cc5aeb7df6e6bce68",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge.py": "540aff4967bbb6b024f8021c31ac41e78e6022e8d3c160e3d77af3e01f2f095a",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge_canary.lua": "ee86b5396ed41880e196091872dcb74dc117a59ea07e08a523e88d06106f1a8f",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376"
+    },
+    "passed": true,
+    "t": "19:39:02"
+   }
+  ],
+  "passed": true
+ },
+ "L2": {
+  "attempts": [
+   {
+    "unregistered": 403,
+    "create_A": 200,
+    "op_on_A_while_B_open": 409,
+    "open_after": "CW-W3A-B-20261207-193901",
+    "reopen_A": 200,
+    "passed": true,
+    "t": "19:39:06"
+   }
+  ],
+  "passed": true
+ },
+ "L3": {
+  "attempts": [
+   {
+    "rows": {
+     "F1": {
+      "resolve": {
+       "File Name": "F1_land25_h264.mp4",
+       "FPS": 25.0,
+       "Resolution": "1920x1080",
+       "Frames": "100",
+       "Duration": "00:00:04:00",
+       "Video Codec": "H.264 High L4.0",
+       "Audio Codec": "AAC",
+       "Audio Ch": "1",
+       "Format": "QuickTime",
+       "Type": "Video + Audio",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "25/1",
+       "avg_fps": 25.0,
+       "frames": 100,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": false
+      }
+     },
+     "F2": {
+      "resolve": {
+       "File Name": "F2_land2997_hevc.mp4",
+       "FPS": 29.97,
+       "Resolution": "1920x1080",
+       "Frames": "120",
+       "Duration": "00:00:04:00",
+       "Video Codec": "H.265 Main L4.0",
+       "Audio Codec": "AAC",
+       "Audio Ch": "1",
+       "Format": "QuickTime",
+       "Type": "Video + Audio",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "30000/1001",
+       "avg_fps": 29.97,
+       "frames": 120,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": false
+      }
+     },
+     "F3": {
+      "resolve": {
+       "File Name": "F3_port30_h264_noaudio.mp4",
+       "FPS": 30.0,
+       "Resolution": "1080x1920",
+       "Frames": "120",
+       "Duration": "00:00:04:00",
+       "Video Codec": "H.264 High L4.0",
+       "Audio Codec": "",
+       "Audio Ch": "0",
+       "Format": "QuickTime",
+       "Type": "Video",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": false,
+      "ffprobe": {
+       "r_frame_rate": "30/1",
+       "avg_fps": 30.0,
+       "frames": 120,
+       "audio": false,
+       "display_size": [
+        1080,
+        1920
+       ],
+       "orientation": "portrait",
+       "vfr": false
+      }
+     },
+     "F4": {
+      "resolve": {
+       "File Name": "F4_land_vfr_h264.mp4",
+       "FPS": 24.0,
+       "Resolution": "1920x1080",
+       "Frames": "96",
+       "Duration": "00:00:04:00",
+       "Video Codec": "H.264 High L4.0",
+       "Audio Codec": "AAC",
+       "Audio Ch": "1",
+       "Format": "QuickTime",
+       "Type": "Video + Audio",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "30/1",
+       "avg_fps": 24.0,
+       "frames": 96,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": true
+      }
+     },
+     "F5": {
+      "resolve": {
+       "File Name": "F5_rot90_50_hevc.mp4",
+       "FPS": 50.0,
+       "Resolution": "1080x1920",
+       "Frames": "200",
+       "Duration": "00:00:04:00",
+       "Video Codec": "H.265 Main L4.1",
+       "Audio Codec": "AAC",
+       "Audio Ch": "1",
+       "Format": "QuickTime",
+       "Type": "Video + Audio",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "50/1",
+       "avg_fps": 50.0,
+       "frames": 200,
+       "audio": true,
+       "display_size": [
+        1080,
+        1920
+       ],
+       "orientation": "portrait",
+       "vfr": false
+      }
+     },
+     "F6": {
+      "resolve": {
+       "File Name": "F6_endcard25_h264.mp4",
+       "FPS": 25.0,
+       "Resolution": "1920x1080",
+       "Frames": "50",
+       "Duration": "00:00:02:00",
+       "Video Codec": "H.264 High L4.0",
+       "Audio Codec": "AAC",
+       "Audio Ch": "1",
+       "Format": "QuickTime",
+       "Type": "Video + Audio",
+       "Start TC": "00:00:00:00",
+       "Field Dominance": "Auto"
+      },
+      "registry_has_audio": true,
+      "ffprobe": {
+       "r_frame_rate": "25/1",
+       "avg_fps": 25.0,
+       "frames": 50,
+       "audio": true,
+       "display_size": [
+        1920,
+        1080
+       ],
+       "orientation": "landscape",
+       "vfr": false
+      }
+     }
+    },
+    "linked": {
+     "F1": [
+      "A1@0"
+     ],
+     "F2": [
+      "A1@75"
+     ],
+     "F3": [],
+     "F4": [
+      "A1@212"
+     ],
+     "F5": [
+      "A1@287"
+     ]
+    },
+    "build": 200,
+    "note": "frame-rate/frame-count agreement is judged from l3_readback.json by the reviewer (tolerance \u00b11)",
+    "passed": true,
+    "t": "19:39:06"
+   }
+  ],
+  "passed": true
+ },
+ "L4": {
+  "attempts": [
+   {
+    "summary": {
+     "build_lab": 200,
+     "add_video": 200,
+     "add_audio": 200,
+     "place_video": 200,
+     "place_audio": 200,
+     "place_both": 200,
+     "place_overlap_refused": 409,
+     "trim": 200,
+     "split": 200,
+     "move": 200,
+     "remove_no_ripple": 200,
+     "remove_ripple": 200,
+     "playhead": [
+      200,
+      200
+     ]
+    },
+    "passed": true,
+    "t": "19:39:10"
+   }
+  ],
+  "passed": true
+ },
+ "L5": {
+  "attempts": [
+   {
+    "gui_changes": {
+     "F4@A1": [
+      "clip_color"
+     ],
+     "F2@A1": [
+      "duration",
+      "end",
+      "right_offset",
+      "source_end"
+     ],
+     "F2@V1": [
+      "duration",
+      "end",
+      "right_offset",
+      "source_end"
+     ],
+     "F4@V1": [
+      "clip_color"
+     ]
+    },
+    "stale": 409,
+    "targeted": 200,
+    "after_targeted": {
+     "added": {
+      "02d9578d-668a-41cd-912d-d9e549f3b8c6": {
+       "name": "F6_endcard25_h264.mp4",
+       "track": "A1",
+       "start": 337,
+       "end": 387,
+       "duration": 50,
+       "source_start": 0,
+       "source_end": 49,
+       "left_offset": 0,
+       "right_offset": 0,
+       "enabled": true,
+       "clip_color": "",
+       "mpi_uid": "c05a82b2-9fbf-49d6-a40b-10ccda4efc89",
+       "asset_id": "F6-20261207-193901",
+       "file": "F6_endcard25_h264.mp4",
+       "properties": {},
+       "markers": {},
+       "state": {
+        "fusion_comps": 0,
+        "takes": null,
+        "flags": [],
+        "versions": 1
+       },
+       "linked": [
+        "V1@337"
+       ]
+      },
+      "f301e45b-f89c-4531-870b-123a985c05c6": {
+       "name": "F6_endcard25_h264.mp4",
+       "track": "V1",
+       "start": 337,
+       "end": 387,
+       "duration": 50,
+       "source_start": 0,
+       "source_end": 49,
+       "left_offset": 0,
+       "right_offset": 0,
+       "enabled": true,
+       "clip_color": "",
+       "mpi_uid": "c05a82b2-9fbf-49d6-a40b-10ccda4efc89",
+       "asset_id": "F6-20261207-193901",
+       "file": "F6_endcard25_h264.mp4",
+       "properties": {
+        "AnchorPointX": 0.0,
+        "AnchorPointY": 0.0,
+        "CompositeMode": 0,
+        "CropBottom": 0.0,
+        "CropLeft": 0.0,
+        "CropRetain": false,
+        "CropRight": 0.0,
+        "CropSoftness": 0.0,
+        "CropTop": 0.0,
+        "Distortion": 0.0,
+        "DynamicZoomEase": 0,
+        "FlipX": false,
+        "FlipY": false,
+        "MotionEstimation": 0,
+        "Opacity": 100.0,
+        "Pan": 0.0,
+        "Pitch": 0.0,
+        "ResizeFilter": 0,
+        "RetimeProcess": 0,
+        "RotationAngle": 0.0,
+        "Scaling": 0,
+        "Tilt": 0.0,
+        "Yaw": 0.0,
+        "ZoomGang": true,
+        "ZoomX": 1.0,
+        "ZoomY": 1.0
+       },
+       "markers": {},
+       "state": {
+        "fusion_comps": 0,
+        "takes": 0,
+        "flags": [],
+        "versions": 1
+       },
+       "linked": [
+        "A1@337"
+       ]
+      }
+     },
+     "removed": {},
+     "changed": {},
+     "tracks": {},
+     "settings": {},
+     "markers_changed": false,
+     "length": [
+      337,
+      387
+     ],
+     "any": true,
+     "revision_changed": true
+    },
+    "passed": true,
+    "t": "21:14:28"
+   }
+  ],
+  "passed": true
+ },
+ "L6": {
+  "attempts": [
+   {
+    "replay": 200,
+    "passed": true,
+    "t": "21:14:28"
+   }
+  ],
+  "passed": true
+ },
+ "L7": {
+  "attempts": [
+   {
+    "outputs": {
+     "w3a_main_16x9": {
+      "render": 200,
+      "completed": true,
+      "publish_exit": 0,
+      "publish": ":14:33\", \"render\": {\"completed\": true, \"stop_reason\": null, \"status\": {\"CompletionPercentage\": 100, \"JobStatus\": \"Complete\", \"TimeTakenToRenderInMs\": 2302}, \"rendered_revision\": \"c45b3c8381d738923faaeb1d05b66a1a4883594e337c565f7f7a17c69ade8935\", \"revision_changed_during_render\": false, \"staging_dir\": \"/Users/elkantongg/Movies/CW-W3A/staging/r16x9-20261207-193901\", \"files\": [\"w3a_main_16x9.mp4\"], \"expect\": {\"audio\": \"required\", \"codec\": \"h264\", \"fps\": 25.0, \"frames\": 387, \"height\": 1080, \"width\": 1920}}, \"sha256\": \"a45cd6362c0767952c19b5d93324b490c36345a7375a33a11c335e8170ea8731\", \"verify_rc\": 0, \"verify\": \"{\\\"file\\\": \\\"/Users/elkantongg/Movies/CW-W3A/deliverables/.w3a_main_16x9.25335.tmp.mp4\\\", \\\"checks\\\": {\\\"exists\\\": true, \\\"non_empty\\\": true, \\\"ffprobe_rc0\\\": true, \\\"one_video_stream\\\": true, \\\"codec\\\": true, \\\"dimensions\\\": true, \\\"fps\\\": true, \\\"frame_count\\\": true, \\\"duration_consistent\\\": true, \\\"audio\\\": true, \\\"decode_clean\\\": true}, \\\"bytes\\\": 1453689, \\\"ffprobe_stderr\\\": \\\"\\\", \\\"codec\\\": \\\"h264\\\", \\\"width\\\": 1920, \\\"height\\\": 1080, \\\"fps\\\": 25.0, \\\"frames\\\": 387, \\\"expected_frames\\\": 387, \\\"duration\\\": 15.552, \\\"audio_streams\\\": 1, \\\"decode_stderr\\\": \\\"\\\", \\\"valid\\\": true}\", \"content_rc\": 0, \"content\": \"{\\\"file\\\": \\\"/Users/elkantongg/Movies/CW-W3A/deliverables/.w3a_main_16x9.25335.tmp.mp4\\\", \\\"size\\\": [1920, 1080], \\\"samples\\\": 30, \\\"failed\\\": [], \\\"fit\\\": \\\"scale-to-fit (letterbox/pillarbox), not a reframe\\\", \\\"valid\\\": true}\", \"published\": true, \"refused\": null}\n"
+     },
+     "w3a_main_9x16": {
+      "render": 200,
+      "completed": true,
+      "publish_exit": 0,
+      "publish": ":14:38\", \"render\": {\"completed\": true, \"stop_reason\": null, \"status\": {\"CompletionPercentage\": 100, \"JobStatus\": \"Complete\", \"TimeTakenToRenderInMs\": 2131}, \"rendered_revision\": \"b13fa7d5b60ff6091d2d5b5470e8533360268d57ea87069623cdf6ca039fea4d\", \"revision_changed_during_render\": false, \"staging_dir\": \"/Users/elkantongg/Movies/CW-W3A/staging/r9x16-20261207-193901\", \"files\": [\"w3a_main_9x16.mp4\"], \"expect\": {\"audio\": \"required\", \"codec\": \"h264\", \"fps\": 25.0, \"frames\": 387, \"height\": 1920, \"width\": 1080}}, \"sha256\": \"744aa3f21806240f9a96f6fdb67105a4b4e2f23f93b526cf12117a8acc5c4497\", \"verify_rc\": 0, \"verify\": \"{\\\"file\\\": \\\"/Users/elkantongg/Movies/CW-W3A/deliverables/.w3a_main_9x16.25364.tmp.mp4\\\", \\\"checks\\\": {\\\"exists\\\": true, \\\"non_empty\\\": true, \\\"ffprobe_rc0\\\": true, \\\"one_video_stream\\\": true, \\\"codec\\\": true, \\\"dimensions\\\": true, \\\"fps\\\": true, \\\"frame_count\\\": true, \\\"duration_consistent\\\": true, \\\"audio\\\": true, \\\"decode_clean\\\": true}, \\\"bytes\\\": 1232419, \\\"ffprobe_stderr\\\": \\\"\\\", \\\"codec\\\": \\\"h264\\\", \\\"width\\\": 1080, \\\"height\\\": 1920, \\\"fps\\\": 25.0, \\\"frames\\\": 387, \\\"expected_frames\\\": 387, \\\"duration\\\": 15.552, \\\"audio_streams\\\": 1, \\\"decode_stderr\\\": \\\"\\\", \\\"valid\\\": true}\", \"content_rc\": 0, \"content\": \"{\\\"file\\\": \\\"/Users/elkantongg/Movies/CW-W3A/deliverables/.w3a_main_9x16.25364.tmp.mp4\\\", \\\"size\\\": [1080, 1920], \\\"samples\\\": 36, \\\"failed\\\": [], \\\"fit\\\": \\\"scale-to-fit (letterbox/pillarbox), not a reframe\\\", \\\"valid\\\": true}\", \"published\": true, \"refused\": null}\n"
+     }
+    },
+    "vertical_method": "fit/letterbox (scaleToFit), NOT reframing",
+    "passed": true,
+    "t": "21:14:40"
+   }
+  ],
+  "passed": true
+ },
+ "L8": {
+  "attempts": [
+   {
+    "media": {
+     "F1_land25_h264.mp4": {
+      "sha256": "7a8e89fdb9ae28644b3360718de6ba8bf3388aae73b8ba127b1f450431a5b4f7",
+      "size": 217679,
+      "mtime": 1796380856.6203315
+     },
+     "F2_land2997_hevc.mp4": {
+      "sha256": "9338eef44929424f66f1ea891e5bfef2bb746ebef3f49e4aa62dc7eac665e0fe",
+      "size": 293099,
+      "mtime": 1796380857.4016433
+     },
+     "F3_port30_h264_noaudio.mp4": {
+      "sha256": "664d19056d11c8a85593bf85afb2ff4ca8867f1489a62108c8114a73b9f3df8f",
+      "size": 175658,
+      "mtime": 1796380857.5787048
+     },
+     "F4_land_vfr_h264.mp4": {
+      "sha256": "592283ee21b4619c8a6808795d5b090d9c06065629a768f523bc3df092a60e2b",
+      "size": 211296,
+      "mtime": 1796380857.726943
+     },
+     "F5_rot90_50_hevc.mp4": {
+      "sha256": "2213961ec1e6ea86a2146271f4ea443c1ac250f5358c313972e6c30761e1bee0",
+      "size": 307533,
+      "mtime": 1796380859.012544
+     },
+     "F6_endcard25_h264.mp4": {
+      "sha256": "02fb8b9d5f4623763749f02922b7be76548e802b09c70543bdb1c4918b739ed5",
+      "size": 105169,
+      "mtime": 1796380859.0985014
+     }
+    },
+    "passed": true,
+    "t": "21:14:40"
+   }
+  ],
+  "passed": true
+ },
+ "L9": {
+  "attempts": [
+   {
+    "open": 500,
+    "revisions": {},
+    "expected": {
+     "main": "c45b3c8381d738923faaeb1d05b66a1a4883594e337c565f7f7a17c69ade8935",
+     "main_9x16": "b13fa7d5b60ff6091d2d5b5470e8533360268d57ea87069623cdf6ca039fea4d"
+    },
+    "passed": false,
+    "t": "21:17:12"
+   },
+   {
+    "open": 200,
+    "revisions": {
+     "main": "c45b3c8381d738923faaeb1d05b66a1a4883594e337c565f7f7a17c69ade8935",
+     "main_9x16": "b13fa7d5b60ff6091d2d5b5470e8533360268d57ea87069623cdf6ca039fea4d"
+    },
+    "expected": {
+     "main": "c45b3c8381d738923faaeb1d05b66a1a4883594e337c565f7f7a17c69ade8935",
+     "main_9x16": "b13fa7d5b60ff6091d2d5b5470e8533360268d57ea87069623cdf6ca039fea4d"
+    },
+    "passed": true,
+    "t": "21:17:54"
+   }
+  ],
+  "passed": true
+ }
+}

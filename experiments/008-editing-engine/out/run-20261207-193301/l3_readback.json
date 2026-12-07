@@ -1,0 +1,98 @@
+{
+ "F1": {
+  "resolve": null,
+  "registry_has_audio": true,
+  "ffprobe": {
+   "r_frame_rate": "25/1",
+   "avg_fps": 25.0,
+   "frames": 100,
+   "audio": true,
+   "display_size": [
+    1920,
+    1080
+   ],
+   "orientation": "landscape",
+   "vfr": false
+  }
+ },
+ "F2": {
+  "resolve": null,
+  "registry_has_audio": true,
+  "ffprobe": {
+   "r_frame_rate": "30000/1001",
+   "avg_fps": 29.97,
+   "frames": 120,
+   "audio": true,
+   "display_size": [
+    1920,
+    1080
+   ],
+   "orientation": "landscape",
+   "vfr": false
+  }
+ },
+ "F3": {
+  "resolve": null,
+  "registry_has_audio": false,
+  "ffprobe": {
+   "r_frame_rate": "30/1",
+   "avg_fps": 30.0,
+   "frames": 120,
+   "audio": false,
+   "display_size": [
+    1080,
+    1920
+   ],
+   "orientation": "portrait",
+   "vfr": false
+  }
+ },
+ "F4": {
+  "resolve": null,
+  "registry_has_audio": true,
+  "ffprobe": {
+   "r_frame_rate": "30/1",
+   "avg_fps": 24.0,
+   "frames": 96,
+   "audio": true,
+   "display_size": [
+    1920,
+    1080
+   ],
+   "orientation": "landscape",
+   "vfr": true
+  }
+ },
+ "F5": {
+  "resolve": null,
+  "registry_has_audio": true,
+  "ffprobe": {
+   "r_frame_rate": "50/1",
+   "avg_fps": 50.0,
+   "frames": 200,
+   "audio": true,
+   "display_size": [
+    1080,
+    1920
+   ],
+   "orientation": "portrait",
+   "vfr": false
+  }
+ },
+ "F6": {
+  "resolve": null,
+  "registry_has_audio": true,
+  "ffprobe": {
+   "r_frame_rate": "25/1",
+   "avg_fps": 25.0,
+   "frames": 50,
+   "audio": true,
+   "display_size": [
+    1920,
+    1080
+   ],
+   "orientation": "landscape",
+   "vfr": false
+  }
+ }
+}
