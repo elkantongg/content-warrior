@@ -9,8 +9,9 @@ _Last updated 2026-12-07 (session 23: blind scores recorded, unblinded, selectio
 - Results: `docs/W1F_E_ACCEPTANCE.md`, blind scores and unblinding. The §11.4 rule, applied unchanged, adopts no free runtime,
   and Groq stays the default.
 - Open gap: the SR date check misses rule 7's "only when implied".
-- **Founder action:** choose §11.3 (a) a paid API with approved spend or (b) the manual bridge, and decide the next
-  roadmap step. Do not begin W2.
+- **Founder decision (session 23): §11.3 (b) the manual bridge** for quality-critical requests; Groq for routine ones; no
+  spend (`docs/RUNTIME_CONTRACT.md` §11.4).
+- **Founder action:** decide the next roadmap step. Do not begin W2.
 
 ## Previous milestone: W1f-E blind comparison ready (independent blind scores received in session 23)
 Flash-Lite controlled run complete (24 requests, all authority/app checks pass, $0); blind A/B export.

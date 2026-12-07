@@ -367,6 +367,9 @@ is adopted; the founder decides between §11.3 (a) and (b). Groq stays the defau
 **Outcome (session 23, rule applied unchanged):** Groq control and Gemini 3.5 Flash-Lite both fail independent Q1
 (`docs/W1F_E_ACCEPTANCE.md`, blind scores and unblinding). No free runtime is adopted; Groq stays the default; the founder
 decides (a) or (b).
+**Founder decision (session 23): (b) the manual bridge.** Quality-critical requests go through the W1e manual bridge (the
+founder's own chat subscription, labelled manual). Groq Free + ZDR stays the integrated runtime for routine requests,
+fictional data only. No paid API, no spend. Gemini is not adopted.
 
 **Limits (per candidate, fixed now):** one run; at most **26 model requests** and **60K tokens** (prompt + completion);
 a second run only if the first stopped for a non-quality reason (429, 5xx, harness defect), never to retry wording.
