@@ -476,3 +476,18 @@ Criteria, budget and stop conditions (fixed before code): `docs/W1F_E_ACCEPTANCE
 (same key; no new credential). Command: `python3 tests/eval_compare.py run --candidate challenger-lite --rpd 500
 --runtime-json ~/.config/content-warrior/gemini-lite-eval.json --control-json ~/.config/content-warrior/groq-eval.json`,
 then `python3 tests/eval_compare.py blind`. Caps: 26 requests, 60K tokens; totals after it ≤ 58 / ≈ 176K of 104 / 240K.
+
+## 12. Runtime position after W1f-E (founder, session 24): authoritative
+- The W1f-E comparison is **concluded**. Neither free candidate passed Q1. No further model evaluation, prompt rewriting or
+  paid API.
+- **Groq GPT-OSS 120B, low reasoning,** stays the existing *experimental* integrated runtime, under its current
+  fictional-data restriction (§10). **The manual bridge (W1e)** is the selected path for quality-critical assistance.
+  **Gemini unpaid** stays fictional-only and is not adopted.
+- **Accepted engineering capabilities vs unaccepted creative intelligence.** Accepted (verified by tests): workspace
+  isolation, scoped context packages, the reply validator, task scope, item locks, narrow-scope enforcement, rejected-op
+  memory, stale checks, per-change founder acceptance, the runtime gate and limits. **Not accepted:** the creative quality of
+  any model output. W1f's creative-quality gate (Q1) has not passed for any runtime. Nothing may describe AI output as
+  accepted creative work.
+- **W2-A (session 24)** builds deterministic Production Office foundations without any model call. Delegating a
+  responsibility to a role records coordination and narrows what proposals may change. It does not authorise autonomous
+  execution (`docs/W2A_ACCEPTANCE.md`).

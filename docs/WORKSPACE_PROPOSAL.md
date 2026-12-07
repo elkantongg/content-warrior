@@ -195,7 +195,7 @@ from the separate product-vision session:**
 | W1e | Manual AI proposal bridge | Built |
 | W1f-A | Creative authority and flexible workflow: task scope, item locks, rejected-op memory, no hidden stages, unnumbered status | Built (W1f, `W1F_ACCEPTANCE.md`), plus the flow strip fix in session 15 |
 | W1f-B | Real adaptive conversational Creative Partner: real in-app inference (Groq Free + ZDR, fictional data) | Adapter, tests and eval harness built. Live run waits for the founder's key confirmation (`W1F_B_ACCEPTANCE.md`) |
-| W2 | Autonomous production office: delegation records, state of play, specialist coordination | Not started; do not begin before W1f review |
+| W2 | Autonomous production office: delegation records, state of play, specialist coordination | **W2-A (session 24): deterministic foundations only** (bounded founder amendment: infrastructure may progress independently of runtime quality acceptance; autonomous AI execution stays unauthorised; `W2A_ACCEPTANCE.md`). Later W2 phases need a new review |
 | W3 | Integrated direct-manipulation editing studio over the authoritative Resolve timeline (`VIDEO_REQUIREMENTS.md`, architecture decision) | Not started |
 | W4 | Complete creative agency ecosystem | Not started |
 
