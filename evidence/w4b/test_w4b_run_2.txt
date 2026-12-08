@@ -1,0 +1,20 @@
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/fake_live.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/cw_bridge.py' mode='r' encoding='utf-8'>
+  exec(compile(open(bridge_file).read(), bridge_file, "exec"), ns)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........F
+======================================================================
+FAIL: test_source_guards (tests.test_w4b.W4bProduction.test_source_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b.py", line 388, in test_source_guards
+    self.assertTrue("LIMIT" in sql or "count(" in sql or "WHERE id=?" in sql or "deliverable_id=?" in sql
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    or "shot_id=?" in sql or "FROM edit_bindings WHERE brand_id=? AND project_id=?" in sql, sql)  # unique key
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : SELECT timeline FROM edit_ops WHERE brand_id=? AND project_id=? AND op='build_timeline'
+                                             AND status='done'
+
+----------------------------------------------------------------------
+Ran 10 tests in 6.818s
+
+FAILED (failures=1)

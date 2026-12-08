@@ -1,22 +1,23 @@
 # Progress — active record
 
-_Last updated 2026-12-09 (session 34: W3-C accepted; W4-A unified creative workspace)._
+_Last updated 2026-12-09 (session 35: W4-A accepted; W4-B end-to-end production)._
 
-## Current milestone: W4-A Unified creative workspace (U1–U10 pass on fixtures; stop for review)
-Baseline `7b5acc6`; audit (G1–G6), scope and criteria committed before build `7076f7b` (`docs/W4A_ACCEPTANCE.md`).
-- **Built:** active project per workspace in every project-scoped sidebar link; *Project overview* (read-only composition of
-  progress, pending decisions with links, blockers, editing, conversations, record relationships, entry points); editing
-  records in the state of play, pending decisions and Partner context; Partner/Office/Studio/overview links. No schema change,
-  no model call, no Resolve contact, $0.
-- **Tests:** `test_w4a.py` 6, `test_w4a_browser.py` 1; full regression **316/316** in one run (`evidence/w4a/test_run_1.txt`).
-  Failed attempts kept; no existing test changed; behaviour changes disclosed in the acceptance doc.
-- **Limitations:** active project restored after restart only if the last page named it; renders are not linked to the planned
-  deliverable (founder decision); Q1 unpassed; still export disabled.
-- **Founder action:** independent review. Do not begin W4-B/C/D or W2-C.
-- **W3-C accepted** (founder, session 34) for its verified engineering scope; disclosures, Q1 unpassed and disabled still export
-  stand (`docs/W3C_ACCEPTANCE.md`).
-- **Orphan maintenance:** 5 of 6 recorded test servers stopped gracefully after identity re-check; 25058 skipped (parent
-  mismatch). `evidence/w4a/orphan_cleanup.txt`.
+## Current milestone: W4-B End-to-end production (P1–P13 pass on fixtures; P14 plan written; stop for review)
+Baseline `2421840`; audit B1–B8 and criteria P1–P14 committed before build `3cb9782` (`docs/W4B_ACCEPTANCE.md`).
+- **Built:** schema **v13** (footage links, assemblies, output decisions, active project); `cw/production.py`; `#/production`.
+  Shots ↔ founder-declared footage, coverage and gaps, digest-bound assembly into a new Resolve timeline via `build_timeline`,
+  and per render: intended deliverable, review, stale review, rejection, acceptance with supersession, local download with a
+  sha256 re-check. Overview/state of play disclose truncation; the active project survives a reload. $0, no model call.
+- **Tests:** `test_w4b.py` 10, `test_w4b_browser.py` 1; full regression **327/327** (`evidence/w4b/test_run_2.txt`); run 1
+  323/327 kept (four disclosed contract changes).
+- **Limitations:** one `final_export` per project; a second `build_timeline` beside a selected timeline is not live-verified;
+  no real footage; Q1 unpassed.
+- **Founder action:** independent review; then approve or decline the bounded real verification plan (R1–R7). Decide whether
+  landscape and vertical should be separate intended deliverables. Do not begin W2-C, W4-C or W4-D.
+- **W4-A accepted** (founder, session 35) for its fixture-verified scope; its disclosed limitations stand.
+
+## Previous milestone: W4-A Unified creative workspace (accepted for its fixture-verified scope, founder session 35)
+- U1–U10 pass on fixtures; regression 316/316 (`evidence/w4a/test_run_1.txt`); details `docs/W4A_ACCEPTANCE.md`.
 
 ## Previous milestone: W3-C Targeted editing assistance (accepted for its verified engineering scope, founder session 34)
 **Session 33 live run** (founder-approved; Resolve 21.0.3.7; installed bridge v2.3.1 unchanged; details `docs/W3C_ACCEPTANCE.md`

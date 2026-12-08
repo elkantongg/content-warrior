@@ -63,3 +63,69 @@ planning change left for a founder decision).
 | P12 | **Resources.** No timer or polling in `production.js` (source guard); one production read per page render; every production query bounded with truncation disclosed; sha256 read in chunks; all test servers and bridges started by tests are stopped (process check before/after the suite). |
 | P13 | **Regression.** Full suite passes in one run; failed runs kept; every change to an existing test disclosed. |
 | P14 | **Real verification plan** for independent review is written (bounded: one project, synthetic or founder-chosen footage only after approval, one render), not run. |
+
+## Real production verification plan (P14; for independent review; NOT run)
+Bounded to one project, one Resolve project, one render, on this Mac. Each step needs the founder's approval before it runs;
+nothing is sent off the machine. Q1 stays unpassed: this checks the workflow, not creative quality.
+- **Inputs (founder decision first):** either the three synthetic fixtures already used in W3-B/W3-C (default), or at most three
+  short clips the founder chooses and copies into `~/Movies/CW-W3B/media/<workspace>/` themself. No ingestion of anything else.
+- **Bridge:** the installed `cw_bridge_w3b.py` v2.3.1, unchanged. One Scripts-menu click.
+- **Steps and pass conditions** (one attempt each; failures kept):
+  - R1 register a new `CW-W4B-` Resolve project from a fictional CW project; import the clips; the production page lists them
+    with Resolve's frame counts equal to `ffprobe` of the same files.
+  - R2 approved plan with three shots; link two, leave one missing; coverage reads 2 covered / 1 missing.
+  - R3 the founder selects `main` (built first, as in W3-B), then assembles `assembly-1` from the production page: a new timeline
+    exists in Resolve with the two segments in order and the expected frame count; `main` is unchanged (snapshot revision equal
+    before/after). This is the first live use of `build_timeline` beside a selected timeline.
+  - R4 one manual edit in Resolve's GUI on `assembly-1`; the studio reads the new revision.
+  - R5 one 1920×1080 render of `assembly-1`; W3-B verification passes; the production page shows it with its revision.
+  - R6 assign, approve, accept; download once; downloaded sha256 equals the recorded sha256; a `delivered` record exists.
+  - R7 preservation: other Resolve projects' list and the W3-B/W3-C test projects unchanged (hash check as in W3-C live).
+- **Resources:** one Resolve session; no concurrent heavy job; stop only processes started for the run, by PID.
+- **Out:** no external transfer, no phone delivery, no AI, no bridge change, no second render.
+
+## Results (session 35; FAKE Resolve; synthetic media; fixture-tested logic only)
+Built: schema **v13** (`footage_links`, `production_assemblies`, `output_decisions`, `workspace_ui.active_project`);
+`cw/production.py`; production routes in `cw/server.py`; `cw/web/production.js` (`#/production`, sidebar *Production*);
+production summary and truncation disclosure in the overview; `footage_capture`/`final_approval` in the state of play when
+W4-B records exist; chunked attachment streaming (`_send_file`, also used by the W3-B download). No model call, no bridge
+change, no dependency, $0.
+
+| ID | Result | Evidence |
+|----|--------|----------|
+| P1 | Pass | `test_j1_plan_first_full_journey` (shot → link → asset; assembly → plan → op → timeline; render → decisions; schedule task per shot; ids checked in their tables) |
+| P2 | Pass | `test_j1…`, `test_j3_coverage_states` (all five states; founder-declared label; no content claim), `test_source_guards` |
+| P3 | Pass | `test_j1…` (deterministic preview, wrong digest → 409 with preview and no op sent, existing name refused, one `build_timeline` op, selected timeline untouched), `test_j3…` (zero segments refused) |
+| P4 | Pass | `test_j1…` (review/accept/download before their prerequisite → 409; separate stage fields), `test_j6…` (failed render: no deliverable, 404) |
+| P5 | Pass | `test_j5_stale_review_after_spec_change`, `test_j4_j8…` (R1 approval never applies to R2), `test_j3…` (stale link excluded) |
+| P6 | Pass | `test_j7_rejected_render_stays_rejected` |
+| P7 | Pass | `test_j4_j8_revision_and_preservation` (superseded R1 unchanged and downloadable; triggers refuse UPDATE/DELETE; editable source recorded) |
+| P8 | Pass | `test_j1…` (exact bytes, attachment, `delivered`), `test_j6…` (tampered file → 409, nothing sent, `integrity_failed`; acceptance refused), `test_source_guards` |
+| P9 | Pass | `test_j9_cross_workspace_refusal`; W1.5 W7 route sweep covers the new routes; W3-C tests unchanged and passing |
+| P10 | Pass | (a) `test_w4b_browser` step 5 and `test_j9…` (other workspace's project → 404); (b) `test_p10b_truncation_disclosed` |
+| P11 | Pass | J1–J9 above; `test_w4b_browser` (real clicks: link, preview, assemble, assign, approve, accept, download link; screenshots `evidence/w4b/screenshots/`) |
+| P12 | Pass | `test_source_guards` (no timer, one read per render, bounded queries, chunked download); process list after the suite shows no test server or browser left (only PID 25058, untouched, and unrelated apps) |
+| P13 | Pass | full regression **327/327** in one run (`evidence/w4b/test_run_2.txt`) |
+| P14 | Written, not run | "Real production verification plan" above |
+
+**Failed attempts kept** (`evidence/w4b/`): `test_w4b_run_1` (an `fl_` id prefix missing from validation → 400 instead of 404;
+the source guard caught one unbounded query in `assemble`, now a keyed `LIMIT 1` lookup); `test_w4b_run_2` (that guard);
+`test_run_1` full regression 323/327 (four expected contract changes, below).
+
+**Disclosed changes to existing behaviour and tests:**
+- `Editing.execute` no longer refuses `build_timeline` when a timeline is selected: it creates a new timeline beside it, the
+  selected timeline stays selected and is not observed as the new one. The bridge already refused existing names. **Live
+  behaviour of a second timeline creation is not verified** (plan step R3).
+- The W3-B deliverable download now streams in chunks instead of reading the whole file.
+- Office state of play gains a `truncated` list; pending/missing lists say "N more … not shown" when cut; the Partner context
+  says "(+N more)". `footage_capture` and `final_approval` gain states only when W4-B records exist (W2-A A6 unchanged).
+- Tests changed (contract changes, each commented in place): schema version 12 → 13 in `test_w1_5`, `test_w1e`, `test_w2a`;
+  new tables in `test_w1_5` W10 and `test_w2a` A9; capability list in `test_w1a` A9 (*Production*); W1.5 W7 route-sweep id kinds
+  (`links`, `outputs`); W4-A entry points 7 → 8 (`test_w4a` U5, `test_w4a_browser`).
+- Test harness: `fake_live.load` closes the bridge file it reads (ResourceWarning seen in the run).
+
+**Limitations.** One intended deliverable (`final_export`) per project: separate landscape/vertical outputs need a planning
+catalogue change (founder decision). Coverage uses the latest approved plan, else the latest draft; the specification only the
+latest approved plan. Assembly places video+audio of each segment as `build_timeline` does; no transitions, sound or graphics.
+The render step remains in the Editing studio. Download is a browser download on this Mac; no phone delivery. Builder-verified
+on fixtures only; Q1 unpassed.

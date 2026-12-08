@@ -95,7 +95,7 @@ class W4aJourney(unittest.TestCase):
         self.assertEqual(self.js("document.querySelector('#overview-project').value"), p)
         sel = f"[data-testid=ov-pending] li[data-pending=edit_proposal] a[data-ref='{prop['id']}']"
         br.wait(f"document.querySelector({json.dumps(sel)})")
-        self.assertEqual(self.js("document.querySelectorAll('[data-testid=ov-entry] li[data-entry]').length"), 7)
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=ov-entry] li[data-entry]').length"), 8)  # W4-B contract change: Production entry point
         self.assertEqual(self.js("[...document.querySelectorAll('main button')].filter(x => /approve|execute|reject|acknowledge|lock/i.test(x.textContent)).length"), 0)
         br.screenshot(SHOTS / "overview.png", full=True)
         self.follow(sel)

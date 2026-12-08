@@ -94,7 +94,8 @@ async function studioPage(m) {
     projects.map(p => h("option", { value: p.id, selected: p.id === projectId, text: p.name })));
   const selectors = h("div", { class: "selectors" }, h("div", {}, h("span", { class: "label", text: "Workspace" }), wsChip()),
     h("label", {}, h("span", { class: "label", text: "Project" }), projSel),
-    h("a", { class: "small", href: `#/overview?${projectQuery(brandId, projectId)}`, "data-testid": "studio-overview", text: "Project overview" }));
+    h("a", { class: "small", href: `#/overview?${projectQuery(brandId, projectId)}`, "data-testid": "studio-overview", text: "Project overview" }),
+    h("a", { class: "small", href: `#/production?${projectQuery(brandId, projectId)}`, "data-testid": "studio-production", text: "Production" }));  // W4-B
   const notice = h("div", { class: "notice", role: "note", "data-testid": "studio-notice" }, h("p", {}, h("strong", { text: "Resolve is authoritative. " }), d.notice));
 
   // ---- bridge status bar

@@ -854,8 +854,8 @@ class Editing:
             bargs.update(project_id=bind["bridge_project_id"], assets=specs)
             return self._run(bind, body, dg, conf, "import_assets", bargs, None)
         if op == "build_timeline":
-            if bind["timeline"]:
-                raise Conflict("a timeline is already selected; build_timeline creates the first one")
+            # W4-B: an assembly or a revised assembly creates a NEW timeline beside the selected one (the bridge refuses an
+            # existing name). The selected timeline stays selected; the founder chooses the new one explicitly.
             assets = self.known_assets(bind)
             for s in a["segments"]:
                 if s["asset_id"] not in assets:
@@ -984,6 +984,10 @@ class Editing:
         if st == 200 and res.get("ok"):
             r = res["result"]
             snap = r.get("snapshot")
+            if snap and bind["timeline"] and snap.get("name") and snap["name"] != bind["timeline"]:
+                # W4-B: a build_timeline beside the selected timeline: the new timeline is not observed as the selected one
+                self._finish(oid, "done", 200, self._trim(r, conf), result_revision=snap["revision"])
+                return self.get_op(b, p, oid)
             if snap and bind["timeline"] is None and r.get("snapshot", {}).get("name"):
                 self._finish(oid, "done", 200, self._trim(r, conf), result_revision=snap["revision"])
                 self._set_timeline(bind, snap["name"])

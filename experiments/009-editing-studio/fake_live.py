@@ -149,7 +149,9 @@ def serve(bridge_file, root):
     os.environ["CW_BRIDGE_ROOT"] = root
     os.environ.pop("CW_BRIDGE_NO_MAIN", None)
     ns = {"resolve": F.Res(), "__name__": "__main__"}
-    exec(compile(open(bridge_file).read(), bridge_file, "exec"), ns)
+    with open(bridge_file) as f:  # W4-B: close the file (ResourceWarning seen in the test run); test harness only
+        src = f.read()
+    exec(compile(src, bridge_file, "exec"), ns)
     return ns
 
 
@@ -157,7 +159,9 @@ def load(bridge_file, root):
     """Load the bridge module without serving (tests then call ns['main'] in a thread)."""
     os.environ["CW_BRIDGE_ROOT"], os.environ["CW_BRIDGE_NO_MAIN"] = root, "1"
     ns = {"resolve": F.Res(), "__name__": "cw_bridge"}
-    exec(compile(open(bridge_file).read(), bridge_file, "exec"), ns)
+    with open(bridge_file) as f:  # W4-B: close the file (ResourceWarning seen in the test run); test harness only
+        src = f.read()
+    exec(compile(src, bridge_file, "exec"), ns)
     return ns
 
 

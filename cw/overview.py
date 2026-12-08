@@ -17,6 +17,7 @@ ENTRY_POINTS = [  # U5: any of these can come first; none is required before ano
     ("plan", "Plan production", "Treatment, script, storyboard, shot list and schedule; bring your own script if you have one."),
     ("office", "Coordinate responsibilities and tasks", "Who holds what, what is missing, what waits for you."),
     ("editing", "Work on the Resolve timeline", "Register a Resolve project, edit, render and verify."),
+    ("production", "Connect footage, assembly and outputs", "Link footage to shots, assemble, and decide on renders."),  # W4-B
 ]
 
 
@@ -28,8 +29,10 @@ class Overview:
     def project(self, b, p):
         pr = self.store.get_project(b, p)  # 404 if the project is not this workspace's
         state = self.office.state_of_play(b, p)
+        from .production import Production
+        prod = Production(self.store).state(b, p)
         with self.store._conn() as c:
-            return {
+            out = {
                 "project": {"id": p, "brand_id": b, "name": pr["name"], "status": pr["status"], "summary": pr.get("summary") or ""},
                 "state": state,
                 "editing": self._editing(c, b, p),
@@ -38,8 +41,37 @@ class Overview:
                     " FROM conversations v WHERE v.brand_id=? AND v.project_id=? ORDER BY v.updated_at DESC LIMIT ?", (b, p, LIMIT))],
                 "relationships": self._relationships(c, b, p),
                 "entry_points": [{"key": k, "label": lbl, "hint": hint} for k, lbl, hint in ENTRY_POINTS],
+                "production": {  # W4-B: a summary; decisions are made on the Production page
+                    "reference_plan": prod["reference_plan"], "coverage": prod["coverage_totals"],
+                    "assemblies": [{k: a[k] for k in ("id", "timeline", "op_id", "plan_number", "created_at")} for a in prod["assemblies"][:10]],
+                    "current_output": prod["current_output"],
+                    "renders": [{k: r[k] for k in ("id", "file_name", "intended", "review", "acceptance", "deliveries")} for r in prod["renders"][:10]],
+                    "renders_total": prod["truncated"].get("renders", len(prod["renders"])),
+                },
                 "basis": "Composed by Content Warrior from stored records only. Reading it changes nothing. No AI is involved.",
             }
+            out["truncated"] = self._truncation(c, b, p, out)  # W4-B P10b: every cut list says so
+            return out
+
+    @staticmethod
+    def _truncation(c, b, p, out):
+        """Total vs shown for every bounded list of the overview; only cut lists are named."""
+        def n(sql):
+            return c.execute(sql, (b, p)).fetchone()[0]
+        ed, rel, pr = out["editing"], out["relationships"], out["production"]
+        checks = [("conversations", n("SELECT count(*) FROM conversations WHERE brand_id=? AND project_id=?"), len(out["conversations"])),
+                  ("tasks", n("SELECT count(*) FROM office_tasks WHERE brand_id=? AND project_id=?"), len(rel["tasks"])),
+                  ("editing_requests", n("SELECT count(*) FROM edit_assist_requests WHERE brand_id=? AND project_id=?"),
+                   len(rel["editing_requests"])),
+                  ("production_renders", pr["renders_total"], len(pr["renders"]))]
+        if ed.get("bound"):
+            checks += [("renders", n("SELECT count(*) FROM edit_deliverables WHERE brand_id=? AND project_id=?"), len(ed["renders"])),
+                       ("reconciliation", n("SELECT count(*) FROM edit_ops WHERE brand_id=? AND project_id=? AND status='needs_reconciliation'"),
+                        len(ed["reconciliation"]))]
+        res = {k: {"total": t, "shown": s} for k, t, s in checks if t > s}
+        if out["state"].get("truncated"):
+            res["state"] = out["state"]["truncated"]
+        return res
 
     @staticmethod
     def _editing(c, b, p):

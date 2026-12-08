@@ -1,0 +1,43 @@
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/fake_live.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/cw_bridge.py' mode='r' encoding='utf-8'>
+  exec(compile(open(bridge_file).read(), bridge_file, "exec"), ns)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:476: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1025b3d30>
+  for lineno, line in enumerate(lines):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:476: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1025b3e20>
+  for lineno, line in enumerate(lines):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:476: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1025b3c40>
+  for lineno, line in enumerate(lines):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102841f30>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:415: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102842020>
+  def _iterencode(o, _current_indent_level):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+F.F
+======================================================================
+FAIL: test_j9_cross_workspace_refusal (tests.test_w4b.W4bProduction.test_j9_cross_workspace_refusal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b.py", line 347, in test_j9_cross_workspace_refusal
+    self.assertEqual(self.c.call(m, u, body)[0], 404, (m, u))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 400 != 404 : ('POST', '/api/brands/br_ab0981ee850f328c/projects/pr_ba56f83a85eb4923/production/links/fl_e200c357f472148e/withdraw')
+
+======================================================================
+FAIL: test_source_guards (tests.test_w4b.W4bProduction.test_source_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b.py", line 387, in test_source_guards
+    self.assertTrue("LIMIT" in sql or "count(" in sql or "WHERE id=?" in sql or "deliverable_id=?" in sql
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    or "shot_id=?" in sql, sql)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : SELECT id, resolve_name, timeline FROM edit_bindings WHERE brand_id=? AND project_id=?
+
+----------------------------------------------------------------------
+Ran 10 tests in 6.687s
+
+FAILED (failures=2)

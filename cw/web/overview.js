@@ -4,7 +4,7 @@
 "use strict";
 
 const ENTRY_HREF = { partner: "#/partner", brief: "#/partner", references: "#/references", consultation: "#/consult",
-  plan: "#/plan", office: "#/office", editing: "#/editing" };
+  plan: "#/plan", office: "#/office", editing: "#/editing", production: "#/production" };
 
 async function overviewPage(m) {
   const params = new URLSearchParams(m[1] || "");
@@ -50,6 +50,16 @@ async function overviewPage(m) {
         h("dt", { text: "Needs reconciliation" }), h("dd", { text: ed.reconciliation.length ? ed.reconciliation.map(r => `${r.id} (${r.op})`).join(" · ") : "nothing" })),
         h("a", { class: "button secondary", href: `#/editing?${q}`, "data-testid": "ov-open-studio", text: "Open the Editing studio" })));
 
+  const P = d.production, cv = P.coverage;  // W4-B: summary only; decisions on the Production page
+  const production = h("section", { class: "block", "data-testid": "ov-production" }, h("h2", { text: "Production" }),
+    h("p", { class: "small", "data-testid": "ov-coverage", text: cv.shots ? `${cv.covered} of ${cv.shots} shots have footage linked (your declarations) · ${cv.missing} missing · ${cv.stale} to re-confirm` : "No shot list to measure footage against." }),
+    h("p", { class: "small", "data-testid": "ov-output", text: P.current_output ? `Accepted output: render ${P.current_output}` : "No output accepted yet." }),
+    P.renders.length ? h("ul", { class: "list small" }, P.renders.map(r => h("li", { "data-render": r.id, text: `${r.file_name} · review ${r.review} · ${r.acceptance}${r.deliveries ? ` · ${r.deliveries} downloads` : ""}` }))) : null,
+    h("a", { class: "button secondary", href: `#/production?${q}`, "data-testid": "ov-open-production", text: "Open Production" }));
+  const cut = Object.entries(d.truncated || {}).filter(([k]) => k !== "state");
+  const truncNote = (cut.length || (d.truncated || {}).state) ? h("p", { class: "notice small", "data-testid": "ov-truncated",
+    text: "Not everything is shown: " + cut.map(([k, v]) => `${k.replace("_", " ")} ${v.shown} of ${v.total}`).concat((d.truncated.state || [])).join("; ") + "." }) : null;
+
   const R = d.relationships;
   const rel = h("section", { class: "block", "data-testid": "ov-relationships" }, h("h2", { text: "How the records connect" }));
   if (R.plan) {
@@ -79,6 +89,6 @@ async function overviewPage(m) {
     h("ul", { class: "list" }, d.entry_points.map(e => h("li", { "data-entry": e.key }, h("a", { href: `${ENTRY_HREF[e.key]}?${q}`, text: e.label }),
       h("span", { class: "small muted", text: ` · ${e.hint}` })))));
 
-  render(head, selectors, h("p", { class: "small muted", "data-testid": "ov-basis", text: d.basis }),
-    h("div", { class: "grid-2" }, h("div", {}, pending, progress), h("div", {}, editing, rel, convs, entry)));
+  render(head, selectors, h("p", { class: "small muted", "data-testid": "ov-basis", text: d.basis }), truncNote,
+    h("div", { class: "grid-2" }, h("div", {}, pending, progress), h("div", {}, editing, production, rel, convs, entry)));
 }

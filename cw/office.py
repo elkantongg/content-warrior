@@ -1421,10 +1421,16 @@ class Office:
                       "detail": (", ".join(f"{n} {s}" for s, n in cnt.items() if n) or "none") +
                       (f"; {rej} rejected change{'s' if rej != 1 else ''} remembered" if rej else ""), "record": None, "holder": None})
 
+        from .production import Production  # W4-B: footage and output records, only when they exist (A6 stays exact)
+        prod = Production(self.store).state_items(c, b, p, pending, missing)
         for key in ("footage_capture", "b_roll_selection", "editing", "sound", "colour", "graphics", "final_approval"):
             if key == "editing":
                 st, det = self._editing_state(c, b, p, pending, missing)
                 add(key, RESP_LABEL[key], st, det)
+                continue
+            if key in prod:
+                st, det = prod[key]
+                add(key, RESP_LABEL[key], [x for x in STATES if x in set(st)], det)
                 continue
             det = "always yours (final approval is never delegated)" if key == "final_approval" else \
                 "no record type in the app yet (production is not built)"
@@ -1440,8 +1446,9 @@ class Office:
             if t["status"] in ("open", "changes_requested", "in_progress"):
                 for m in t["missing"]:
                     missing.append({"label": m, "for": t["title"], "ref": {"kind": "task", "id": t["id"]}})
+        trunc = [x["label"] for x in pending + missing if x.get("truncated")]  # W4-B P10b: what was cut, said explicitly
         return {"project": {"id": p, "name": pr["name"]}, "items": items, "pending": pending, "missing": missing,
-                "tasks": counts, "vocabulary": list(STATES),
+                "tasks": counts, "vocabulary": list(STATES), "truncated": trunc,
                 "basis": "Derived by Content Warrior from stored records only. No AI is involved."}
 
     @staticmethod
@@ -1464,12 +1471,21 @@ class Office:
             missing.append({"label": f"Reconcile operation {r['id']} ({r['op']}): its outcome is unknown", "for": "Editing studio",
                             "ref": {"kind": "edit_op", "id": r["id"]}})
             det.append(f"operation {r['id']} needs reconciliation")
-        props = c.execute("SELECT id, status, acknowledged_at FROM edit_proposals WHERE binding_id=? AND (status IN ('proposed','approved')"
-                          " OR (status='verification_failed' AND acknowledged_at IS NULL)) ORDER BY created_at LIMIT 50", q).fetchall()
+        n_rec = c.execute("SELECT count(*) FROM edit_ops WHERE binding_id=? AND status='needs_reconciliation'", q).fetchone()[0]
+        if n_rec > 20:  # W4-B P10b: never cut silently
+            missing.append({"label": f"{n_rec - 20} more operations need reconciliation (not shown here)", "for": "Editing studio",
+                            "ref": {"kind": "edit_op"}, "truncated": True})
+        cond = "binding_id=? AND (status IN ('proposed','approved') OR (status='verification_failed' AND acknowledged_at IS NULL))"
+        props = c.execute("SELECT id, status, acknowledged_at FROM edit_proposals WHERE " + cond + " ORDER BY created_at LIMIT 50",
+                          q).fetchall()
         text = {"proposed": "Review editing proposal {}", "approved": "Execute or reject approved editing proposal {}",
                 "verification_failed": "Acknowledge the unauthorised changes found after editing proposal {}"}
         for r in props:
             pending.append({"kind": "edit_proposal", "label": text[r["status"]].format(r["id"]), "ref": {"kind": "edit_proposal", "id": r["id"]}})
+        n_props = c.execute("SELECT count(*) FROM edit_proposals WHERE " + cond, q).fetchone()[0]
+        if n_props > 50:  # W4-B P10b
+            pending.append({"kind": "edit_proposal", "label": f"{n_props - 50} more editing proposals wait for you (not shown here)",
+                            "ref": {"kind": "edit_proposal"}, "truncated": True})
         if any(r["status"] == "proposed" for r in props):
             st.append("proposed")
         if any(r["status"] == "approved" for r in props):
@@ -1495,9 +1511,11 @@ class Office:
                 continue
             lines.append(f"{it['label']}: {', '.join(it['states']) or 'not tracked'} — {it['detail']}{who}")
         if s["pending"]:
-            lines.append("Pending founder decisions: " + "; ".join(x["label"] for x in s["pending"][:8]))
+            more = f" (+{len(s['pending']) - 8} more)" if len(s["pending"]) > 8 else ""  # W4-B P10b
+            lines.append("Pending founder decisions: " + "; ".join(x["label"] for x in s["pending"][:8]) + more)
         if s["missing"]:
-            lines.append("Missing information: " + "; ".join(f"{m['label']} (for {m['for']})" for m in s["missing"][:8]))
+            more = f" (+{len(s['missing']) - 8} more)" if len(s["missing"]) > 8 else ""
+            lines.append("Missing information: " + "; ".join(f"{m['label']} (for {m['for']})" for m in s["missing"][:8]) + more)
         t = s["tasks"]
         if any(t.values()):
             lines.append("Production tasks: " + ", ".join(f"{n} {k.replace('_', ' ')}" for k, n in t.items() if n))

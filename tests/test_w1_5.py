@@ -130,13 +130,16 @@ class W15Isolation(unittest.TestCase, PlanSeed):
                 # but exist nowhere; cross-workspace refusal with REAL editing records is tests/test_w3b.py F2.
                 "rev": "0123456789abcdef" * 4, "eo": "eo_0123456789abcdef", "still": "still-0123456789ab.png", "ed": "ed_0123456789abcdef",
                 # W3-C contract change: editing-assistance routes (same no-bridge rule; real records: tests/test_w3c.py C13)
-                "xr": "xr_0123456789abcdef", "xp": "xp_0123456789abcdef"}
+                "xr": "xr_0123456789abcdef", "xp": "xp_0123456789abcdef",
+                # W4-B contract change: production routes (same no-bridge rule; real records: tests/test_w4b.py J9)
+                "fl": "fl_0123456789abcdef"}
 
     # ---------------------------------------------------------------- W7 every scoped route
     KIND = {"brands": "br", "projects": "pr", "assets": "as", "jobs": "jb", "frames": "frame", "decisions": "dc",
             "directions": "cd", "annotations": "an", "plans": "pl", "board-images": "board", "requests": "rq", "proposals": "pp",
             "conversations": "cv", "delegations": "dl", "tasks": "ot",
-            "snapshots": "rev", "ops": "eo", "stills": "still", "deliverables": "ed"}  # W3-B
+            "snapshots": "rev", "ops": "eo", "stills": "still", "deliverables": "ed",  # W3-B
+            "links": "fl", "outputs": "ed"}  # W4-B contract change: production links and outputs
 
     def bodies(self):
         pl = self.plans[self.A]
@@ -393,7 +396,7 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 12)  # W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 13)  # W4-B: v13 production records; W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
             con.close()
             after, _ = table_hashes(db, cols)
             new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, W2-A: v8 tables, empty after migration
@@ -401,7 +404,8 @@ class W15Migration(unittest.TestCase, Base):
                                         "delegations", "delegation_revisions", "office_tasks", "office_task_events",
                                         "edit_bindings", "edit_snapshots", "edit_revision_log", "edit_ops", "edit_deliverables", "edit_events",
                                         "edit_uid_maps", "edit_locks", "edit_assist_requests", "edit_proposals",
-                                        "edit_rejected_ops"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C)
+                                        "edit_rejected_ops",
+                                "footage_links", "production_assemblies", "output_decisions"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13 contract change
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             after = {t: x for t, x in after.items() if t not in new}
             self.assertEqual(after, before)

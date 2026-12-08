@@ -66,6 +66,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
     "/static/assist.js": ("assist.js", "text/javascript; charset=utf-8"),  # W3-C
     "/static/overview.js": ("overview.js", "text/javascript; charset=utf-8"),  # W4-A
+    "/static/production.js": ("production.js", "text/javascript; charset=utf-8"),  # W4-B
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -106,6 +107,10 @@ CAPABILITIES = [
      "detail": "W3-B: Resolve stays the authoritative timeline. Read the timeline Resolve holds, place and remove clips, and send "
                "explicit, disclosed item replacements, against the revision on screen; verified renders become deliverables. Trim, "
                "move and split belong in Resolve's own timeline (read back here). Needs the cw_bridge_w3b script running in Resolve."},
+    {"key": "production", "label": "Production", "status": "partial", "api": "/api/production/options",
+     "detail": "W4-B: which shots have footage (your declarations; content not inspected), supervised assembly into a new Resolve "
+               "timeline, and your decisions on verified renders: intended deliverable, creative review, final acceptance and "
+               "local download. Fixture-verified only; no AI."},
 ]
 
 SEG = r"([A-Za-z0-9_%.\-]{1,64})"  # captured raw; validated by check_id, never trusted
@@ -235,6 +240,16 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/deliverables/{SEG}", "ed_deliverable"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/deliverables/{SEG}/video", "ed_deliverable_video"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/deliverables/{SEG}/download", "ed_deliverable_download"),
+    # W4-B end-to-end production (cw/production.py)
+    ("GET", r"/api/production/options", "prod_options"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/production", "prod_state"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/production/assembly", "prod_preview"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/assembly", "prod_assemble"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/links", "prod_link"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/links/{SEG}/withdraw", "prod_withdraw"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/production/outputs/{SEG}", "prod_output"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/outputs/{SEG}/(assign|review|accept)", "prod_decide"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/production/outputs/{SEG}/download", "prod_download"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/package", "otask_package"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/package\.txt", "otask_package_text"),
 ]
@@ -1070,11 +1085,66 @@ class Handler(BaseHTTPRequestHandler):
     def h_ed_deliverable_download(self, bid, pid, did, body, sess):
         e = self._ed()
         d = e.deliverable(*self._scope(bid, pid), v.check_id(did, "ed"))
-        f = e.deliverable_path(d)
-        if not f.is_file() or f.is_symlink():
+        return self._send_file(e.deliverable_path(d), d["file_name"])
+
+    def _send_file(self, path, name, extra=None):
+        """W4-B P8/P12: a whole-file attachment streamed in bounded chunks (no whole-file read into memory)."""
+        if not path.is_file() or path.is_symlink():
             raise HttpError(404, "not found")
-        self._send(200, f.read_bytes(), "video/mp4", {"Content-Disposition": f'attachment; filename="{d["file_name"]}"'})
+        size = path.stat().st_size
+        self.send_response(200)
+        self._headers_common()
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Content-Length", str(size))
+        self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+        for k, val in (extra or {}).items():
+            self.send_header(k, val)
+        self.end_headers()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(STREAM_CHUNK), b""):
+                self.wfile.write(chunk)
         return None
+
+    # ---------- W4-B end-to-end production ----------
+    def _prod(self):
+        from .production import Production
+        return Production(self.app.store, self.app.editing)
+
+    def h_prod_options(self, body, sess):
+        from .production import COVERAGE, DELIVERABLE, LINK_LABEL, STAGES_NOTE
+        return 200, {"coverage": list(COVERAGE), "deliverables": [DELIVERABLE], "footage_label": LINK_LABEL, "stages": STAGES_NOTE}
+
+    def h_prod_state(self, bid, pid, body, sess):
+        return 200, self._prod().state(*self._scope(bid, pid))
+
+    def h_prod_preview(self, bid, pid, body, sess):
+        return 200, self._prod().assembly_preview(*self._scope(bid, pid))
+
+    def h_prod_assemble(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._prod().assemble(b, p, body)
+
+    def h_prod_link(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 201, self._prod().link(b, p, body)
+
+    def h_prod_withdraw(self, bid, pid, lid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._prod().withdraw(b, p, v.check_id(lid, "fl"), body)
+
+    def h_prod_output(self, bid, pid, did, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._prod().render_state(b, p, v.check_id(did, "ed"))
+
+    def h_prod_decide(self, bid, pid, did, action, body, sess):
+        b, p = self._scope(bid, pid)
+        pr = self._prod()
+        return 200, getattr(pr, action)(b, p, v.check_id(did, "ed"), body)
+
+    def h_prod_download(self, bid, pid, did, body, sess):
+        b, p = self._scope(bid, pid)
+        d = self._prod().prepare_delivery(b, p, v.check_id(did, "ed"))
+        return self._send_file(d["path"], d["file_name"], {"X-CW-Acceptance": d["acceptance"]})
 
     def _scope(self, bid, pid):
         """W1.5: the workspace scope is checked first, before any body is read or validated: a project

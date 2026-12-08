@@ -6,7 +6,7 @@ database access.
 """
 import re
 
-ID_RE = re.compile(r"^(br|pr|dc|as|jb|up|cd|an|pl|im|rq|pp|cv|ms|dl|ot|eb|eo|ed|xr|xp)_[0-9a-f]{16}$")  # W3-B: eb, eo, ed; W3-C: xr, xp
+ID_RE = re.compile(r"^(br|pr|dc|as|jb|up|cd|an|pl|im|rq|pp|cv|ms|dl|ot|eb|eo|ed|xr|xp|fl|pa)_[0-9a-f]{16}$")  # W3-B: eb, eo, ed; W3-C: xr, xp; W4-B: fl, pa
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -162,16 +162,19 @@ ROUTE_RE = re.compile(r"#/[A-Za-z0-9_/?=&.\-]{0,298}")
 
 
 def ui_state(body):
-    """{active: br_id, route?: '#/...'} — the route may reference no other workspace."""
-    _check_keys(body, ["active", "route"], required=("active",))
+    """{active: br_id, route?: '#/...', project?: pr_id} — the route may reference no other workspace."""
+    _check_keys(body, ["active", "route", "project"], required=("active",))
     active = check_id(body["active"], "br")
+    project = body.get("project")  # W4-B P10a: the workspace's active project (checked against the workspace in the store)
+    if project is not None:
+        check_id(project, "pr")
     route = body.get("route")
     if route is not None:
         if not isinstance(route, str) or not ROUTE_RE.fullmatch(route):
             raise ValidationError("route must be an app route starting with #/")
         if any(b != active for b in re.findall(r"br_[0-9a-f]{16}", route)):
             raise ValidationError("route names another workspace")
-    return active, route
+    return active, route, project
 
 
 DECISION_STATUSES_CREATE = ("proposed", "approved")

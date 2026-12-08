@@ -1,0 +1,119 @@
+"use strict";
+// W4-B Production (docs/W4B_ACCEPTANCE.md). One read of GET /production per render; no timer. Footage links are the founder's
+// declarations (content never inspected); assembly runs through the Editing studio's build_timeline; renders are the studio's
+// verified deliverables. Editing, rendering, technical verification, review, acceptance and delivery are shown separately.
+// Uses app.js helpers (h, api, render, pageHead, contextFor, projectQuery, fmtDate, noWorkspace, wsChip, errorBox).
+
+const COVER_TEXT = { covered: "Footage linked", missing: "Missing", stale: "Re-confirm (shot changed)", unavailable: "Not in Resolve project",
+  out_of_range: "Range past clip end" };
+
+function prodRid() { const a = new Uint8Array(8); crypto.getRandomValues(a); return "er_" + [...a].map(x => x.toString(16).padStart(2, "0")).join(""); }
+
+async function productionPage(m) {
+  const params = new URLSearchParams(m[1] || "");
+  const head = pageHead("Project", "Production",
+    "From shots and footage to an accepted output. Footage links are your declarations; Resolve holds the timeline; every decision here is yours.");
+  const ctx = await contextFor(params);
+  if (!ctx.all.length || !curWs()) return noWorkspace(head);
+  const { brandId: b, projects, projectId: p } = ctx;
+  if (!p) return render(head, h("section", { class: "block" }, h("h2", { text: "No project in this workspace yet" }),
+    h("a", { class: "button", href: `#/brand/${b}/projects/new`, text: "Create a project" })));
+  const base = `/api/brands/${b}/projects/${p}/production`;
+  const d = await api("GET", base);
+  const q = projectQuery(b, p);
+  const msg = h("div", { "data-testid": "prod-msg" });
+  const act = fn => async e => { e.preventDefault(); msg.replaceChildren(); try { await fn(); route(); } catch (err) { msg.replaceChildren(errorBox(err)); } };
+
+  const projSel = h("select", { id: "prod-project", onchange: e => { location.hash = `#/production?brand=${b}&project=${e.target.value}`; } },
+    projects.map(x => h("option", { value: x.id, selected: x.id === p, text: x.name })));
+  const selectors = h("div", { class: "selectors" }, h("div", {}, h("span", { class: "label", text: "Workspace" }), wsChip()),
+    h("label", {}, h("span", { class: "label", text: "Project" }), projSel),
+    h("a", { class: "small", href: `#/overview?${q}`, "data-testid": "prod-overview", text: "Project overview" }),
+    h("a", { class: "small", href: `#/editing?${q}`, text: "Editing studio" }));
+
+  // ---- shots and footage
+  const t = d.coverage_totals;
+  const shots = h("section", { class: "block", "data-testid": "prod-shots" }, h("h2", { text: "Shots and footage" }),
+    h("p", { class: "small muted", text: d.reference_plan ? `Shots of plan ${d.reference_plan.number} (${d.reference_plan.status}). ${d.reference_note}` : d.reference_note }),
+    h("p", { class: "small", "data-testid": "prod-totals", text: `${t.covered} of ${t.shots} shots have footage linked · ${t.missing} missing · ${t.stale} to re-confirm · ${t.unavailable + t.out_of_range} unusable` }),
+    h("p", { class: "small muted", text: d.footage_label }));
+  if (d.shots.length) {
+    const opts = d.footage.map(a => h("option", { value: a.asset_id, text: `${a.file || a.asset_id} · ${a.frames ?? "?"} frames @ ${a.fps ?? "?"} fps` }));
+    shots.append(h("table", { class: "sop" }, h("thead", {}, h("tr", {}, ["Shot", "Coverage", "Footage (your link)", "Schedule", ""].map(x => h("th", { scope: "col", text: x })))),
+      h("tbody", {}, d.shots.map(s => {
+        const asset = h("select", { "aria-label": `Footage for ${s.shot_id}`, "data-testid": `link-asset-${s.shot_id}` }, opts.map(o => o.cloneNode(true)));
+        const si = h("input", { type: "number", min: 0, value: s.link ? s.link.src_in : 0, "aria-label": "In frame", "data-testid": `link-in-${s.shot_id}`, class: "num" });
+        const so = h("input", { type: "number", min: 1, value: s.link ? s.link.src_out : 50, "aria-label": "Out frame", "data-testid": `link-out-${s.shot_id}`, class: "num" });
+        if (s.link) asset.value = s.link.asset_id;
+        const form = d.footage.length ? h("form", { class: "inline", onsubmit: act(() => api("POST", `${base}/links`,
+          { shot_id: s.shot_id, asset_id: asset.value, src_in: +si.value, src_out: +so.value, replace: !!s.link })) },
+          asset, si, so, h("button", { class: "button secondary small", type: "submit", "data-testid": `link-save-${s.shot_id}`, text: s.link ? "Replace link" : "Link footage" }))
+          : h("span", { class: "small muted", text: "Import footage in the Editing studio first." });
+        return h("tr", { "data-shot": s.shot_id, "data-coverage": s.coverage },
+          h("th", { scope: "row" }, h("div", { text: s.subject || s.shot_id }), h("div", { class: "small muted", text: `${s.shot_id}${s.scene ? ` · ${s.scene}` : ""}${s.duration_s ? ` · ${s.duration_s}s` : ""}` })),
+          h("td", {}, h("span", { class: `tag cov-${s.coverage}`, text: COVER_TEXT[s.coverage] }), s.reason ? h("div", { class: "small muted", text: s.reason }) : null),
+          h("td", { class: "small" }, s.link ? `${(s.link.asset && s.link.asset.file) || s.link.asset_id} · frames ${s.link.src_in}–${s.link.src_out}` : "—", h("div", {}, form)),
+          h("td", { class: "small", text: s.schedule_tasks.map(x => `${x.title}${x.date ? ` (${x.date})` : ""}${x.done ? " ✓" : ""}`).join("; ") || "—" }),
+          h("td", {}, s.link ? h("button", { class: "button secondary small", onclick: act(() => api("POST", `${base}/links/${s.link.id}/withdraw`, { reason: "withdrawn by you" })), text: "Withdraw" }) : null));
+      }))));
+  } else {
+    shots.append(h("p", { class: "empty" }, "No shot list yet. ", h("a", { href: `#/plan?${q}`, text: "Plan shots" }), " — or skip straight to renders below."));
+  }
+
+  // ---- assembly
+  const assembly = h("section", { class: "block", "data-testid": "prod-assembly" }, h("h2", { text: "Assembly (a new Resolve timeline)" }));
+  if (!d.binding) {
+    assembly.append(h("p", { class: "empty" }, "No Resolve project registered. ", h("a", { href: `#/editing?${q}`, text: "Open the Editing studio" })));
+  } else {
+    const prev = h("div", { "data-testid": "prod-preview" });
+    const name = h("input", { type: "text", id: "assembly-name", value: `assembly-${d.assemblies.length + 1}`, maxlength: 64, "aria-label": "New timeline name" });
+    const show = async () => {
+      const pv = await api("GET", `${base}/assembly`);
+      prev.replaceChildren(h("p", { class: "small", text: pv.note }),
+        h("ol", { class: "list small" }, pv.segments.map(s => h("li", { "data-seg": s.shot_id, text: `${s.shot_id}: ${s.asset_id} frames ${s.src_in}–${s.src_out}` }))),
+        pv.gaps.length ? h("p", { class: "small", "data-testid": "prod-gaps", text: `Gaps (not filled): ${pv.gaps.map(g => `${g.shot_id} — ${g.reason}`).join("; ")}` }) : null,
+        h("form", { class: "inline", onsubmit: act(() => api("POST", `${base}/assembly`, { timeline: name.value, preview_digest: pv.digest, request_id: prodRid() })) },
+          name, h("button", { class: "button", type: "submit", "data-testid": "prod-assemble", disabled: !pv.segments.length, text: "Assemble into a new timeline" })));
+    };
+    assembly.append(h("p", { class: "small muted", text: "Deterministic: script order, then shot order, current links only. The timeline you have selected stays untouched." }),
+      h("button", { class: "button secondary", "data-testid": "prod-preview-btn", onclick: e => { e.preventDefault(); show().catch(err => msg.replaceChildren(errorBox(err))); }, text: "Preview assembly" }), prev,
+      d.assemblies.length ? h("ul", { class: "list small", "data-testid": "prod-assemblies" }, d.assemblies.map(a => h("li", { "data-assembly": a.id },
+        `${a.timeline} · plan ${a.plan_number} rev ${a.plan_revision} · ${a.segments.length} shot${a.segments.length === 1 ? "" : "s"}, ${a.gaps.length} gap${a.gaps.length === 1 ? "" : "s"} · operation ${a.op_id} (${a.op_status}) · ${fmtDate(a.created_at)}`))) : null);
+  }
+
+  // ---- outputs
+  const it = d.intended;
+  const outputs = h("section", { class: "block", "data-testid": "prod-outputs" }, h("h2", { text: "Renders and outputs" }),
+    h("p", { class: "small muted", text: d.stages_note }),
+    h("p", { class: "small", "data-testid": "prod-intended", text: `Intended deliverable: ${it.label}. ${it.note}${it.spec ? ` Aspect ${it.spec.aspect || "not set"}, length ${it.spec.target_length_s ?? "not set"} s.` : ""}` }));
+  if (!d.renders.length) outputs.append(h("p", { class: "empty" }, "No verified render yet. Render from the ", h("a", { href: `#/editing?${q}`, text: "Editing studio" }), "."));
+  for (const r of d.renders) {
+    const tv = r.technical_verification;
+    const note = h("input", { type: "text", maxlength: 2000, placeholder: "What should change (required to request changes)", "aria-label": "Review note", "data-testid": `review-note-${r.id}` });
+    const ctl = [];
+    if (!r.intended) ctl.push(h("button", { class: "button secondary small", "data-testid": `assign-${r.id}`, onclick: act(() => api("POST", `${base}/outputs/${r.id}/assign`, { deliverable: "final_export" })), text: "Assign to the final export" }));
+    else if (r.acceptance === "not accepted" && r.review !== "changes requested" && !r.integrity_failed) {
+      if (r.review !== "approved") ctl.push(h("button", { class: "button small", "data-testid": `approve-${r.id}`, onclick: act(() => api("POST", `${base}/outputs/${r.id}/review`, { verdict: "approved", note: note.value })), text: "Approve in review" }));
+      ctl.push(note, h("button", { class: "button secondary small", "data-testid": `changes-${r.id}`, onclick: act(() => api("POST", `${base}/outputs/${r.id}/review`, { verdict: "changes_requested", note: note.value })), text: "Request changes" }));
+      if (r.review === "approved") ctl.push(h("button", { class: "button small", "data-testid": `accept-${r.id}`, onclick: act(() => api("POST", `${base}/outputs/${r.id}/accept`, {})), text: "Accept as final" }));
+    }
+    if (r.acceptance !== "not accepted") ctl.push(h("a", { class: "button secondary small", href: `${base}/outputs/${r.id}/download`, download: r.file_name, "data-testid": `download-${r.id}`, text: r.acceptance === "current" ? "Download (accepted)" : "Download (superseded)" }));
+    outputs.append(h("article", { class: "card", "data-render": r.id, "data-acceptance": r.acceptance, "data-review": r.review },
+      h("h3", { text: r.file_name }),
+      h("dl", { class: "kv small" },
+        h("dt", { text: "Editing source" }), h("dd", { class: "mono", text: `${r.editing_source.timeline} @ ${r.editing_source.revision.slice(0, 12)}…` }),
+        h("dt", { text: "Rendering" }), h("dd", { text: `operation ${r.rendering.op_id} · ${r.rendering.status}` }),
+        h("dt", { text: "Technical verification" }), h("dd", { "data-testid": `tv-${r.id}`, text: tv.passed ? `passed · ${tv.width}×${tv.height}, ${tv.frames} frames @ ${tv.fps} fps` : "failed" }),
+        h("dt", { text: "Intended deliverable" }), h("dd", { text: r.intended ? `final export${r.spec_check && r.spec_check.matches === false ? " · does not match the planned aspect" : ""}` : "not assigned" }),
+        h("dt", { text: "Creative review" }), h("dd", { "data-testid": `review-${r.id}`, text: r.review + (r.review_note ? ` — “${r.review_note}”` : "") }),
+        h("dt", { text: "Final acceptance" }), h("dd", { "data-testid": `acceptance-${r.id}`, text: r.acceptance + (r.accepted_at ? ` · ${fmtDate(r.accepted_at)}` : "") }),
+        h("dt", { text: "Delivery" }), h("dd", { text: r.integrity_failed ? "integrity check failed: not deliverable" : `${r.deliveries} local download${r.deliveries === 1 ? "" : "s"}` })),
+      h("div", { class: "actions" }, ctl)));
+  }
+  if (d.failed_renders.length) outputs.append(h("h3", { text: "Renders that did not pass" }), h("ul", { class: "list small", "data-testid": "prod-failed" },
+    d.failed_renders.map(f => h("li", { text: `${f.op_id} · ${f.status} · ${f.error || ""} · no deliverable` }))));
+  const cut = Object.entries(d.truncated || {});
+  const trunc = cut.length ? h("p", { class: "notice small", "data-testid": "prod-truncated", text: `Not everything is shown: ${cut.map(([k, n]) => `${k} (${n} in total)`).join(", ")}.` }) : null;
+
+  render(head, selectors, h("p", { class: "small muted", "data-testid": "prod-basis", text: d.basis }), trunc, msg, shots, assembly, outputs);
+}

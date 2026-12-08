@@ -406,7 +406,8 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   semantic.
 
 ## C-W4A — Unified creative workspace (read-only composition, no AI)
-- **Maturity:** fixture-verified (session 34, `docs/W4A_ACCEPTANCE.md` U1–U10; FAKE Resolve). Builder-verified; awaits review.
+- **Maturity:** fixture-verified (session 34, `docs/W4A_ACCEPTANCE.md` U1–U10; FAKE Resolve). Accepted for its fixture-verified
+  scope (founder, session 35). W4-B: active project now remembered server-side; truncated lists are disclosed.
 - **Operations verified:** the workspace's active project carried by every project-scoped sidebar link and restored from the
   remembered route; *Project overview* (`GET …/overview`, `#/overview`) composing state of play, pending decisions with links
   to their owning page, blockers, editing summary, conversations, plan pins, task → studio ops/renders and editing request →
@@ -414,6 +415,18 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   context; links between Partner, Office, Studio and overview.
 - **Not:** no decision control on the overview; no new records; a verified render is never treated as the planned deliverable;
   no model call; no Resolve contact on read.
+
+## C-W4B — End-to-end production records (supervised, no AI)
+- **Maturity:** fixture-verified (session 35, `docs/W4B_ACCEPTANCE.md` P1–P14; FAKE Resolve, synthetic media). Builder-verified;
+  awaits review. Not run on real footage or live Resolve.
+- **Operations verified:** founder-declared footage links (shot ↔ imported asset range; content never inspected; Resolve import
+  metadata only), coverage per shot (covered / missing / stale / unavailable / out-of-range), deterministic assembly preview with
+  gaps and a digest-bound `build_timeline` into a NEW timeline through the Editing studio, assembly records; per render the
+  separate states editing source, rendering, technical verification, intended deliverable, creative review (approve / request
+  changes, final per render), stale review after a spec change, final acceptance with editable-source identity and supersession,
+  local download of accepted outputs (sha256 re-checked; streamed); schema v13; Production page `#/production`.
+- **Not:** no AI, no autonomous step, no footage understanding, no external or phone delivery, one intended deliverable
+  (`final_export`) per project, live `build_timeline` beside a selected timeline not live-verified, no real-footage evidence.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

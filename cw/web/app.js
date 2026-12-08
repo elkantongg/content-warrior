@@ -158,10 +158,11 @@ function rememberRoute(hash) {  // last route per workspace, stored server-side 
   const clean = hash.replace(/&saved=\d+/, "");
   if (!/^#\/[A-Za-z0-9_/?=&.\-]{0,298}$/.test(clean) || (clean.match(/br_[0-9a-f]{16}/g) || []).some(b => b !== ws)) return;
   state.routes[ws] = clean;
-  if (lastSaved === ws + clean) return;
-  lastSaved = ws + clean;
+  const pr = state.proj[ws] && state.proj[ws].id;  // W4-B P10a: the active project is remembered server-side too
+  if (lastSaved === ws + clean + (pr || "")) return;
+  lastSaved = ws + clean + (pr || "");
   fetch("/api/workspace-state", { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CW-CSRF": state.csrf || "" },
-    body: JSON.stringify({ active: ws, route: clean }) }).catch(() => { lastSaved = ""; });
+    body: JSON.stringify(Object.assign({ active: ws, route: clean }, pr ? { project: pr } : {})) }).catch(() => { lastSaved = ""; });
 }
 function wsForm(ws) {
   let color = ws.ws_color, icon = ws.ws_icon;
@@ -221,11 +222,12 @@ function noWorkspace(head) {
 
 // ---------- Navigation (rendered from the server's capability list) ----------
 const ROUTE_OF = { partner: "#/partner", brands: "#/brands", projects: "#/projects",
-  references: "#/references", consultation: "#/consult", deliverables: "#/plan", office: "#/office", marketing: "#/marketing", editing: "#/editing" };
+  references: "#/references", consultation: "#/consult", deliverables: "#/plan", office: "#/office", marketing: "#/marketing", editing: "#/editing",
+  production: "#/production" };  // W4-B
 const STATUS_TEXT = { available: "Available", partial: "Conversations + manual AI bridge", unavailable: "Not yet available" };
-const STATUS_TEXT_BY_KEY = { editing: { partial: "Resolve bridge · partial" } };  // W3-B
+const STATUS_TEXT_BY_KEY = { editing: { partial: "Resolve bridge · partial" }, production: { partial: "Fixture-verified · partial" } };  // W3-B, W4-B
 // W4-A U1: modules that work on one project carry the workspace's active project in their sidebar link.
-const PROJECT_SCOPED = new Set(["partner", "references", "consultation", "deliverables", "office", "editing"]);
+const PROJECT_SCOPED = new Set(["partner", "references", "consultation", "deliverables", "office", "editing", "production"]);
 function navHref(key) {
   const base = ROUTE_OF[key], pr = state.ws && state.proj[state.ws];
   return pr && PROJECT_SCOPED.has(key) ? `${base}?brand=${state.ws}&project=${pr.id}` : base;
@@ -237,7 +239,8 @@ function refHref(b, p, ref) {
   if (!ref) return null;
   return { brief: `#/partner?${q}`, direction: `#/consult?${q}`, plan: `#/plan?${q}${ref.id ? `&plan=${ref.id}` : ""}`,
     proposal: `#/partner?${q}`, task: `#/office?${q}&task=${ref.id}`, edit_proposal: `#/editing?${q}`, edit_op: `#/editing?${q}`,
-    asset: `#/brand/${b}/project/${p}/asset/${ref.id}`, conversation: `#/partner?${q}&conv=${ref.id}` }[ref.kind] || null;
+    asset: `#/brand/${b}/project/${p}/asset/${ref.id}`, conversation: `#/partner?${q}&conv=${ref.id}`,
+    production: `#/production?${q}` }[ref.kind] || null;  // W4-B
 }
 function noteProject(b, project) {  // a page showed `project` of workspace `b`: it becomes that workspace's active project
   if (!b || b !== state.ws || !project) return;
@@ -294,6 +297,7 @@ const routes = [
   [/^#\/marketing$/, "marketing", () => unavailablePage("marketing")],
   [/^#\/editing(?:\?(.*))?$/, "editing", m => studioPage(m)],  // W3-B (studio.js)
   [/^#\/overview(?:\?(.*))?$/, "projects", m => overviewPage(m)],  // W4-A (overview.js)
+  [/^#\/production(?:\?(.*))?$/, "production", m => productionPage(m)],  // W4-B (production.js)
 ];
 async function route() {
   const hash = location.hash || "#/partner";
@@ -1104,8 +1108,14 @@ async function boot() {
     state.routes = ws.last_routes || {}; state.maxWs = ws.max_workspaces || 200;
     // W4-A U1: a remembered route that names a project restores that workspace's active project (checked again on use)
     for (const [b, r] of Object.entries(state.routes)) { const m = r.match(/pr_[0-9a-f]{16}/); if (m) state.proj[b] = { id: m[0], name: "" }; }
+    // W4-B P10a: the server-side active project wins (kept even when the last route named no project)
+    for (const [b, pid] of Object.entries(ws.active_projects || {})) state.proj[b] = { id: pid, name: "" };
     state.ws = wsOf(ws.active) ? ws.active : (state.brands[0] ? state.brands[0].id : null);
     state.wsPrev = wsOf(ws.previous) ? ws.previous : null;
+    if (state.ws && state.proj[state.ws] && !state.proj[state.ws].name) {  // W4-B P10a: name the restored project (one read)
+      const pr = (await api("GET", `/api/brands/${state.ws}/projects`)).projects.find(x => x.id === state.proj[state.ws].id);
+      if (pr) state.proj[state.ws].name = pr.name; else delete state.proj[state.ws];
+    }
     // reopen where the founder left off: the last route of the last active workspace
     if (state.ws && ["", "#", "#/", "#/partner"].includes(location.hash) && state.routes[state.ws]) history.replaceState(null, "", state.routes[state.ws]);
   } catch (e) {

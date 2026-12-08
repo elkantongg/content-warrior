@@ -405,13 +405,13 @@ class Workflow(unittest.TestCase):
         # editing studio as honestly unavailable sections.
         self.assertEqual([c["label"] for c in caps], ["Creative partner", "Brand knowledge", "Projects", "References",
                                                       "Creative consultation", "Production planning", "Production office",
-                                                      "Marketing office", "Editing studio"])  # W1d, W1.5, W2-A
+                                                      "Marketing office", "Editing studio", "Production"])  # W1d, W1.5, W2-A; W4-B contract change: Production section
         status = {c["key"]: c["status"] for c in caps}
         self.assertEqual(status, {"partner": "partial", "brands": "available", "projects": "available",
                                   "references": "available", "consultation": "available", "deliverables": "available",
                                   "office": "available",  # W2-A contract change: the Production office section
                                   "marketing": "unavailable",
-                                  "editing": "partial"})  # W1d, W1.5; W3-B contract change: the Resolve bridge studio (docs/W3B_ACCEPTANCE.md)
+                                  "editing": "partial", "production": "partial"})  # W1d, W1.5; W4-B contract change; W3-B contract change: the Resolve bridge studio (docs/W3B_ACCEPTANCE.md)
         for c in caps:
             s, _ = self.call("GET", c["api"])
             self.assertEqual(s, 404 if c["status"] == "unavailable" else 200, c)

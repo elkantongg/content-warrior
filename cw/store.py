@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 12
+SCHEMA_VERSION = 13
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1003,6 +1003,87 @@ CREATE TRIGGER edit_proposals_ack_once BEFORE UPDATE OF acknowledged_at ON edit_
   BEGIN SELECT RAISE(ABORT, 'an acknowledgement is recorded once, for a verification failure only'); END;
 """
 
+# v13 (W4-B end-to-end production, docs/W4B_ACCEPTANCE.md): the founder's production records only. Resolve stays the timeline
+# and renderer; renders stay edit_deliverables; shots stay plan items. Footage links are founder declarations (CW has not
+# inspected the footage); assemblies record which shot each build_timeline segment serves; output decisions are an append-only
+# log from which assignment, review, acceptance (current or superseded) and delivery are derived. workspace_ui remembers the
+# active project of each workspace (W4-A limitation).
+MIGRATION_V13 = """
+CREATE TABLE footage_links (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'fl_[0-9a-f]*' AND length(id) = 19),
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  plan_id TEXT NOT NULL,
+  shot_id TEXT NOT NULL,
+  shot_digest TEXT NOT NULL CHECK (length(shot_digest) = 64),
+  asset_id TEXT NOT NULL,
+  src_in INTEGER NOT NULL CHECK (src_in >= 0),
+  src_out INTEGER NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  withdrawn_at TEXT,
+  withdraw_reason TEXT,
+  CHECK (src_out > src_in),
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE UNIQUE INDEX footage_links_active ON footage_links(brand_id, project_id, shot_id) WHERE withdrawn_at IS NULL;
+CREATE TRIGGER footage_links_withdraw_only BEFORE UPDATE ON footage_links
+  WHEN NOT (OLD.withdrawn_at IS NULL AND NEW.withdrawn_at IS NOT NULL AND NEW.id = OLD.id AND NEW.binding_id = OLD.binding_id
+            AND NEW.brand_id = OLD.brand_id AND NEW.project_id = OLD.project_id AND NEW.plan_id = OLD.plan_id
+            AND NEW.shot_id = OLD.shot_id AND NEW.shot_digest = OLD.shot_digest AND NEW.asset_id = OLD.asset_id
+            AND NEW.src_in = OLD.src_in AND NEW.src_out = OLD.src_out AND NEW.note = OLD.note AND NEW.created_at = OLD.created_at)
+  BEGIN SELECT RAISE(ABORT, 'a footage link is only ever withdrawn'); END;
+CREATE TRIGGER footage_links_no_delete BEFORE DELETE ON footage_links
+  BEGIN SELECT RAISE(ABORT, 'footage links cannot be deleted'); END;
+
+CREATE TABLE production_assemblies (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'pa_[0-9a-f]*' AND length(id) = 19),
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  plan_id TEXT NOT NULL,
+  plan_number INTEGER NOT NULL,
+  plan_revision INTEGER NOT NULL,
+  timeline TEXT NOT NULL,
+  op_id TEXT NOT NULL UNIQUE REFERENCES edit_ops(id),
+  segments TEXT NOT NULL,
+  gaps TEXT NOT NULL,
+  preview_digest TEXT NOT NULL CHECK (length(preview_digest) = 64),
+  task_id TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE INDEX production_assemblies_project ON production_assemblies(brand_id, project_id);
+CREATE TRIGGER production_assemblies_immutable BEFORE UPDATE ON production_assemblies
+  BEGIN SELECT RAISE(ABORT, 'assembly records are immutable'); END;
+CREATE TRIGGER production_assemblies_no_delete BEFORE DELETE ON production_assemblies
+  BEGIN SELECT RAISE(ABORT, 'assembly records cannot be deleted'); END;
+
+CREATE TABLE output_decisions (
+  id INTEGER PRIMARY KEY,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  deliverable_id TEXT NOT NULL REFERENCES edit_deliverables(id),
+  deliverable_key TEXT NOT NULL CHECK (deliverable_key IN ('final_export')),
+  kind TEXT NOT NULL CHECK (kind IN ('assigned', 'review_approved', 'changes_requested', 'accepted', 'delivered', 'integrity_failed')),
+  spec_digest TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT '{}',
+  actor TEXT NOT NULL DEFAULT 'founder' CHECK (actor IN ('founder', 'system')),
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE INDEX output_decisions_render ON output_decisions(deliverable_id);
+CREATE INDEX output_decisions_project ON output_decisions(brand_id, project_id);
+CREATE TRIGGER output_decisions_immutable BEFORE UPDATE ON output_decisions
+  BEGIN SELECT RAISE(ABORT, 'output decisions are immutable'); END;
+CREATE TRIGGER output_decisions_no_delete BEFORE DELETE ON output_decisions
+  BEGIN SELECT RAISE(ABORT, 'output decisions cannot be deleted'); END;
+
+ALTER TABLE workspace_ui ADD COLUMN active_project TEXT;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1030,12 +1111,13 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12
+            V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + MIGRATION_V13
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
-                     6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12, 10: MIGRATION_V11 + MIGRATION_V12, 11: MIGRATION_V12}
+                     6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + MIGRATION_V13,
+                     10: MIGRATION_V11 + MIGRATION_V12 + MIGRATION_V13, 11: MIGRATION_V12 + MIGRATION_V13, 12: MIGRATION_V13}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:
@@ -1312,11 +1394,13 @@ class Store:
     def get_ui_state(self):
         with self._conn() as c:
             row = c.execute("SELECT active_workspace, previous_workspace FROM ui_state WHERE id = 1").fetchone()
-            routes = {r["brand_id"]: r["last_route"] for r in c.execute("SELECT brand_id, last_route FROM workspace_ui")}
+            rows = c.execute("SELECT brand_id, last_route, active_project FROM workspace_ui").fetchall()
         return {"active": row["active_workspace"] if row else None,
-                "previous": row["previous_workspace"] if row else None, "last_routes": routes}
+                "previous": row["previous_workspace"] if row else None,
+                "last_routes": {r["brand_id"]: r["last_route"] for r in rows},
+                "active_projects": {r["brand_id"]: r["active_project"] for r in rows if r["active_project"]}}  # W4-B P10a
 
-    def set_ui_state(self, active, route):
+    def set_ui_state(self, active, route, project=None):
         """Make `active` the active workspace (the old one becomes previous) and remember its route.
         The route may name no other workspace (checked in validation and again here)."""
         self.get_brand(active)
@@ -1332,10 +1416,16 @@ class Store:
                           " ON CONFLICT(id) DO UPDATE SET active_workspace=excluded.active_workspace,"
                           " previous_workspace=excluded.previous_workspace, updated_at=excluded.updated_at",
                           (active, prev, ts))
+                if project is not None and not c.execute("SELECT 1 FROM projects WHERE id=? AND brand_id=?", (project, active)).fetchone():
+                    raise NotFound("project")  # W4-B P10a: never another workspace's project
                 if route is not None:
                     c.execute("INSERT INTO workspace_ui (brand_id, last_route, updated_at) VALUES (?, ?, ?)"
                               " ON CONFLICT(brand_id) DO UPDATE SET last_route=excluded.last_route, updated_at=excluded.updated_at",
                               (active, route, ts))
+                if project is not None:
+                    c.execute("INSERT INTO workspace_ui (brand_id, last_route, active_project, updated_at) VALUES (?, ?, ?, ?)"
+                              " ON CONFLICT(brand_id) DO UPDATE SET active_project=excluded.active_project, updated_at=excluded.updated_at",
+                              (active, route or "#/partner", project, ts))
                 c.execute("COMMIT")
             except BaseException:
                 if c.in_transaction:

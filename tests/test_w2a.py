@@ -764,7 +764,7 @@ class W2aRestart(Env, unittest.TestCase):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 12)  # W3-B/W3-C contract change: v7 migrates through v8-v10 to v12; v12: W3-C closeout acknowledgement
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 13)  # W4-B: v13 production records; W3-B/W3-C contract change: v7 migrates through v8-v10 to v12; v12: W3-C closeout acknowledgement
             self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
             con.close()
             after, _ = table_hashes(db, cols)
@@ -772,7 +772,8 @@ class W2aRestart(Env, unittest.TestCase):
             self.assertEqual(set(new), {"delegations", "delegation_revisions", "office_tasks", "office_task_events",
                                         "edit_bindings", "edit_snapshots", "edit_revision_log", "edit_ops", "edit_deliverables", "edit_events",
                                         "edit_uid_maps", "edit_locks", "edit_assist_requests", "edit_proposals",
-                                        "edit_rejected_ops"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C)
+                                        "edit_rejected_ops",
+                                "footage_links", "production_assemblies", "output_decisions"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13 contract change
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             self.assertEqual({k: x for k, x in after.items() if k not in new}, before)
             OUT.mkdir(parents=True, exist_ok=True)
