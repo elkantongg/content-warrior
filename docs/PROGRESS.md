@@ -1,8 +1,15 @@
 # Progress — active record
 
-_Last updated 2026-12-08 (session 30: W3-B live Resolve verification; stop for independent review)._
+_Last updated 2026-12-08 (session 31: W3-B accepted; W3-C criteria fixed before build)._
 
-## Current milestone: W3-B Integrated Editing Studio (Partial: live run done; L9b still identity failed; independent review pending)
+## Current milestone: W3-C Targeted editing assistance (criteria committed; build in progress)
+Baseline `5e33859`. Criteria C1–C16: `docs/W3C_ACCEPTANCE.md` (committed before any W3-C code).
+
+## Previous milestone: W3-B Integrated Editing Studio (accepted for its verified engineering scope, founder session 31)
+**Founder decision (session 31):** accepted for its verified engineering scope. L9 is satisfied by its disabled-still fallback.
+L9b_identity stays failed 2/2 (not relabelled); `STILL_EXPORT_LIVE_VERIFIED` stays `False`; Resolve's viewer and labelled
+source-media frames remain the previews; no further still investigation now. Inset ratio corrected to ≈ 1.14×
+(`docs/W3B_ACCEPTANCE.md`). All earlier evidence and limitations stand.
 **Session 30 live run** (founder-approved; Resolve 21.0.3.7; synthetic fixtures; details `docs/W3B_ACCEPTANCE.md`
 "Live verification"; evidence `experiments/009-editing-studio/out/run-20261208-033900/`, run 1 `run-20261208-024445` kept).
 - **Pass:** L1a/b, L2a/b, L3, L4 (including reciprocal A/V link identities), L5a–d, L6, L7a/b, L8a/b/c (watchdog 16.2 s), L9a,

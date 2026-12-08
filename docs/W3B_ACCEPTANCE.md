@@ -217,6 +217,14 @@ wrong outcomes named in the review cannot pass.
   Run 2: **261/261 in one run** (`evidence/w3b_closeout/test_run.txt`). **F18 passes.**
 - Live L1–L10: **not run**. Founder approval for the live run remains a separate decision.
 
+## Founder decision (session 31, after independent review of `5e33859`)
+- **W3-B is accepted for its verified engineering scope.**
+- **L9 is satisfied through its originally defined disabled-feature fallback** ("on fail the still is disabled").
+- **L9b_identity stays failed in both attempts.** Neither result is relabelled. `STILL_EXPORT_LIVE_VERIFIED` stays `False`.
+- Resolve's own viewer and the labelled source-media frames remain the available previews. No further still-preview
+  investigation now; still-preview re-enablement is out of scope.
+- The inset comparison ratio is corrected to ≈ 1.14× (row L9b_identity). All earlier evidence and residual limitations stand.
+
 ## Live verification (session 30; founder-approved; criteria F1–F18, L1–L10 unchanged)
 Resolve 21.0.3.7 (App Store free build), bridge **v2.3.1**, synthetic exp 004 fixtures F1/F3/F6 only, fictional workspaces,
 `CW-W3B-` projects only. Evidence: `experiments/009-editing-studio/out/run-20261208-033900/` (`results.json` keeps every
@@ -244,7 +252,7 @@ is a founder decision. The criterion's text is "pass/fail recorded; on fail the 
 | L8c | Pass | 1 | New instance recorded. CW reopened `CW-W3B-live` through the bridge; the revision equals the pre-quit revision. |
 | L9a | Pass | 1 | The playhead was set to 01:00:01:05 and read back identically; the revision was unchanged. |
 | L9b_export | Pass | 1 | 1920×1080 PNG. |
-| L9b_identity | **Fail** | 2 (2 fail) | 1 (whole frame, threshold fixed before the run): errors for source frames 7–13 were 3.380/3.345/3.292/**3.262**/3.278/3.311/3.354. The expected frame 10 is lowest, but it is not >1.5× clear of its neighbours. 2 (founder-approved inset-region method, defined before the rerun with an unchanged 1.5× threshold; `l9b_identity_inset_method.json`, sha `6b2383a4…`): 19.404/17.918/15.718/**13.412**/15.329/16.842/18.827. Again lowest at 10, again not clear (ratio 1.17). |
+| L9b_identity | **Fail** | 2 (2 fail) | 1 (whole frame, threshold fixed before the run): errors for source frames 7–13 were 3.380/3.345/3.292/**3.262**/3.278/3.311/3.354. The expected frame 10 is lowest, but it is not >1.5× clear of its neighbours. 2 (founder-approved inset-region method, defined before the rerun with an unchanged 1.5× threshold; `l9b_identity_inset_method.json`, sha `6b2383a4…`): 19.404/17.918/15.718/**13.412**/15.329/16.842/18.827. Again lowest at 10, again not clear: the nearest neighbour (frame 11, 15.329) is ≈ **1.14×** the expected frame's error (15.329/13.412 = 1.143). _Corrected in session 31: this row first said "ratio 1.17", which is frame 9's ratio (15.718/13.412), not the nearest neighbour's._ |
 | L9b_founder | Pass | 1 | The viewer showed 01:00:05:00 (= the recorded expected timecode). The founder judged the still to be the same frame, inset included. |
 | L10 | Pass | 1 | Screenshots are present; every fixture's sha256, size and mtime are unchanged. |
 
