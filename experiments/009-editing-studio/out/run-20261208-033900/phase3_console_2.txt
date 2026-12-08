@@ -1,0 +1,6 @@
+bridge instance daa3a64af1c92299 pid 72842
+
+FOUNDER STEP: quit DaVinci Resolve now (Cmd-Q). This waits up to 180 s for the bridge to stop by itself.
+L8b   PASS
+
+FOUNDER STEP: relaunch Resolve, start the bridge (Workspace > Scripts > cw_bridge_w3b), then run: python3 run_live.py phase4

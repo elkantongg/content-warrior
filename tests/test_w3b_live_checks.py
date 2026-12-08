@@ -133,6 +133,23 @@ class L4(unittest.TestCase):
         del nomap["result"]["identity_changed"]
         self.assertFalse(LC.judge_replacement(disc, nomap, before, after)[0])
 
+    def test_replacement_link_identities(self):
+        """Live brief: reciprocal link IDENTITIES. Matching spans and a link count of one are not enough."""
+        disc, op, before, after = self.replacement_case()
+        # the new video points at the OLD audio's position partner on another track; the span matches, count is one
+        cross = snap("r2", {"V1": [("n1", item("V1", 5, 45, ["A2@5"])), ("v2", item("V1", 50, 100, ["A1@50"]))],
+                            "A1": [("n2", item("A1", 5, 45, ["V1@5"])), ("a2", item("A1", 50, 100, ["V1@50"]))],
+                            "A2": [("x", item("A2", 5, 45, ["V1@5"]))]})
+        self.assertFalse(LC.judge_replacement(disc, op, before, cross)[0])
+        # one-way link: video -> audio, but the audio links nowhere
+        oneway = snap("r2", {"V1": [("n1", item("V1", 5, 45, ["A1@5"])), ("v2", item("V1", 50, 100, ["A1@50"]))],
+                             "A1": [("n2", item("A1", 5, 45)), ("a2", item("A1", 50, 100, ["V1@50"]))]})
+        self.assertFalse(LC.judge_replacement(disc, op, before, oneway)[0])
+        # the new video links to an untouched audio item (not a new id) that happens to sit at its start
+        foreign = snap("r2", {"V1": [("n1", item("V1", 5, 45, ["A1@50"])), ("v2", item("V1", 50, 100, ["A1@50"]))],
+                              "A1": [("n2", item("A1", 5, 45, ["V1@5"])), ("a2", item("A1", 50, 100, ["V1@50"]))]})
+        self.assertFalse(LC.judge_replacement(disc, op, before, foreign)[0])
+
 
 class L5(unittest.TestCase):
     pre = snap("r1", {"V1": [("t", item("V1", 5, 45, ["A1@5"])), ("m", item("V1", 120, 130, ["A1@120"]))],
@@ -180,6 +197,22 @@ class L5(unittest.TestCase):
         replaced["item_unique_ids"]["V1"][0] = "t2"  # trim reported as a new identity
         self.assertFalse(LC.judge_l5_detection(self.pre, replaced, self.diff(replaced), "t", "m")[0])
 
+    def test_marker_copied_to_linked_audio(self):
+        """Resolve 21 copies a clip marker on a linked V item to its A partner (W3-B run 2, L5a attempt 1)."""
+        mk = {"0": {"color": "Blue"}}
+        post = self.edited(extra=lambda by: by["ma"].update(markers=dict(mk)))
+        self.assertTrue(LC.judge_l5_detection(self.pre, post, self.diff(post), "t", "m")[0])
+        post = self.edited(extra=lambda by: by["ma"].update(markers={"3": {"color": "Red"}}))  # not the same marker
+        self.assertFalse(LC.judge_l5_detection(self.pre, post, self.diff(post), "t", "m")[0])
+        post = self.edited(extra=lambda by: by["ma"].update(markers=dict(mk), end=128))  # marker plus another change
+        self.assertFalse(LC.judge_l5_detection(self.pre, post, self.diff(post), "t", "m")[0])
+        post = self.edited(extra=lambda by: by["ta"].update(markers=dict(mk)))  # marker on a non-partner of m
+        self.assertFalse(LC.judge_l5_detection(self.pre, post, self.diff(post), "t", "m")[0])
+        post = self.edited(extra=lambda by: by["ta"].update(end=30))  # trim partner cut by a different amount
+        self.assertFalse(LC.judge_l5_detection(self.pre, post, self.diff(post), "t", "m")[0])
+        post = self.edited(marker=False, extra=lambda by: by["ma"].update(markers=dict(mk)))  # marker only on audio
+        self.assertFalse(LC.judge_l5_detection(self.pre, post, self.diff(post), "t", "m")[0])
+
     def test_unchanged_requires_the_edited_items(self):
         b = {"t": {"end": 35}, "m": {"markers": {"0": 1}}}
         self.assertTrue(LC.judge_unchanged(b, dict(b), ["t", "m"])[0])
@@ -211,6 +244,14 @@ class L8(unittest.TestCase):
         self.assertFalse(LC.judge_pid_gone(4242, True, False)[0])
         self.assertFalse(LC.judge_pid_gone(4242, False, True)[0])
 
+    def test_zombie_is_not_running(self):
+        """W3-B run 2, L8a attempt 1: the stopped bridge stayed as a zombie until Resolve reaped it."""
+        for stat in ("", "Z", "Z+", "Zs"):
+            self.assertFalse(LC.proc_running(stat), stat)
+        for stat in ("S", "S+", "R", "Ss", "U", "T", "I"):
+            self.assertTrue(LC.proc_running(stat), stat)
+        self.assertFalse(LC.proc_running(None))
+
 
 class L9(unittest.TestCase):
     png = b"\x89PNG\r\n\x1a\n" + b"x" * 10
@@ -228,10 +269,107 @@ class L9(unittest.TestCase):
         self.assertFalse(LC.judge_still_identity({}, 12)[0])
 
     def test_founder_comparison_required(self):
-        self.assertTrue(LC.judge_founder_still({"by": "founder", "matches_viewer": True, "frame_seen": "01:00:00:12"})[0])
-        self.assertFalse(LC.judge_founder_still(None)[0])
-        self.assertFalse(LC.judge_founder_still({"by": "driver", "matches_viewer": True, "frame_seen": "x"})[0])
-        self.assertFalse(LC.judge_founder_still({"by": "founder", "matches_viewer": False, "frame_seen": "x"})[0])
+        tc = "01:00:05:00"
+        ok = {"by": "founder", "matches_viewer": True, "frame_seen": tc}
+        self.assertTrue(LC.judge_founder_still(ok, tc)[0])
+        self.assertTrue(LC.judge_founder_still(dict(ok, frame_seen=" 01;00;05;00"), tc)[0])  # drop-frame separators as typed
+        self.assertFalse(LC.judge_founder_still(None, tc)[0])
+        self.assertFalse(LC.judge_founder_still(dict(ok, by="driver"), tc)[0])
+        self.assertFalse(LC.judge_founder_still(dict(ok, matches_viewer=False), tc)[0])
+        self.assertFalse(LC.judge_founder_still(dict(ok, frame_seen="01:00:05:01"), tc)[0])  # viewer one frame off
+        self.assertFalse(LC.judge_founder_still(dict(ok, frame_seen=""), tc)[0])
+        self.assertFalse(LC.judge_founder_still(ok, None)[0])  # phase1 recorded no expected timecode
+
+    def test_expected_timecode(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("w3b_run_live", REPO / "experiments" / "009-editing-studio" / "run_live.py")
+        RL = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(RL)
+        s = {"start_timecode": "01:00:00:00", "settings": {"timelineFrameRate": "25"}}
+        self.assertEqual(RL.tc_at(s, 125), "01:00:05:00")
+        self.assertEqual(RL.tc_at(s, 24), "01:00:00:24")
+        self.assertIsNone(RL.tc_at({"settings": {}}, 125))
+
+
+
+class L9Inset(unittest.TestCase):
+    """Founder-approved L9b_identity attempt 2: the moving region comes from the SOURCE clip, and the unchanged judge must
+    still refuse a wrong frame. Synthetic clip: a static yellow card with a small moving testsrc2 inset (like F6)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        import subprocess
+        import tempfile
+        spec = importlib.util.spec_from_file_location("w3b_run_live", REPO / "experiments" / "009-editing-studio" / "run_live.py")
+        cls.RL = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.RL)
+        cls.tmp = Path(tempfile.mkdtemp(prefix="cw-l9inset-"))
+        cls.clip = cls.tmp / "card.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0xE8C020:s=1920x1080:r=25:d=1.2",
+                        "-f", "lavfi", "-i", "testsrc2=s=320x180:r=25:d=1.2", "-filter_complex", "[0][1]overlay=40:40",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-qp", "0", str(cls.clip)], check=True)
+        cls.still = {}
+        for n in (10, 12):  # a "Resolve still": the frame as PNG with a small level offset, like the live still
+            out = cls.tmp / f"still{n}.png"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(cls.clip), "-vf", f"select=eq(n\\,{n}),lutyuv=y=val+3",
+                            "-vsync", "0", "-frames:v", "1", str(out)], check=True)
+            cls.still[n] = out
+
+    @classmethod
+    def tearDownClass(cls):
+        import shutil
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_region_from_source(self):
+        x0, y0, x1, y1 = self.RL.moving_region(self.clip)
+        self.assertTrue(36 <= x0 <= 48 and 36 <= y0 <= 48 and 352 <= x1 <= 364 and 212 <= y1 <= 224, (x0, y0, x1, y1))
+
+    def test_right_frame_passes_wrong_frame_fails(self):
+        box = self.RL.moving_region(self.clip)
+        ok, why = LC.judge_still_identity(self.RL.region_errors(self.still[10], self.clip, range(7, 14), box), 10)
+        self.assertTrue(ok, why)
+        self.assertFalse(LC.judge_still_identity(self.RL.region_errors(self.still[12], self.clip, range(7, 14), box), 10)[0])
+
+
+class L1Comparison(unittest.TestCase):
+    """W3-B run 2, L1a/L1b attempt 1: an earlier cw_bridge_w3b.py present at prepare stayed on the `before` side of the
+    'other scripts unchanged' comparison. Both sides now exclude it; the installed file is checked by hash instead."""
+
+    @staticmethod
+    def module():
+        """Load exp 009's driver by path: other experiments also have a run_live.py on sys.path."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("w3b_run_live", REPO / "experiments" / "009-editing-studio" / "run_live.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def run_check(self, fn, before, after, w3a_same=True):
+        R = self.R
+        got = []
+        saved = (R.scripts_hashes, R.w3a_state_hashes, R.record, R.SCRIPTS)
+        try:
+            R.scripts_hashes = lambda: dict(after)
+            R.w3a_state_hashes = lambda: "w" if w3a_same else "x"
+            R.record = lambda test, passed, **ev: got.append(passed)
+            R.SCRIPTS = ["/s1", "/s2"]
+            fn({"scripts_before": before, "bridge_sha": "B", "w3a_state_before": "w"})
+        finally:
+            R.scripts_hashes, R.w3a_state_hashes, R.record, R.SCRIPTS = saved
+        return got[0]
+
+    def test_l1_checks(self):
+        R = self.R = self.module()
+        before = {"/s1/other.py": "o", "/s1/cw_bridge_w3b.py": "OLD", "/s2/cw_bridge_w3b.py": "OLD"}
+        good = {"/s1/other.py": "o", "/s1/cw_bridge_w3b.py": "B", "/s2/cw_bridge_w3b.py": "B"}
+        for fn in (R.check_l1a, R.check_l1b):
+            self.assertTrue(self.run_check(fn, before, good), fn.__name__)
+            self.assertFalse(self.run_check(fn, before, dict(good, **{"/s1/other.py": "changed"})), fn.__name__)
+            self.assertFalse(self.run_check(fn, before, dict(good, **{"/s1/new.py": "n"})), fn.__name__)  # file added
+            self.assertFalse(self.run_check(fn, before, dict(good, **{"/s2/cw_bridge_w3b.py": "OLD"})), fn.__name__)
+            self.assertFalse(self.run_check(fn, before, {k: v for k, v in good.items() if k != "/s2/cw_bridge_w3b.py"}), fn.__name__)
+        self.assertFalse(self.run_check(R.check_l1b, before, good, w3a_same=False))  # W3-A state changed
 
 
 if __name__ == "__main__":

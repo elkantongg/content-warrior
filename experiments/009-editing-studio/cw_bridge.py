@@ -40,8 +40,9 @@ MEDIA, STAGING, CANCEL, STATE_DIR = (os.path.join(ROOT, d) for d in ("media", "s
 CFG, LOG = os.path.join(ROOT, "bridge.json"), os.path.join(ROOT, "bridge.log")
 REGISTRY, JOURNAL = os.path.join(STATE_DIR, "registry.json"), os.path.join(STATE_DIR, "journal.json")
 PREFIX = "CW-W3B-"
-VERSION = "2.3.0"  # 2.3.0 (W3-B): watchdog, instance id, list_timelines, export_still; 2.2.1: SetProperty read-back verdict, single instance
+VERSION = "2.3.1"  # 2.3.1 (W3-B live setup): an exactly named, provably empty scratch project may be left; 2.3.0 (W3-B): watchdog, instance id, list_timelines, export_still; 2.2.1: SetProperty read-back verdict, single instance
 UNTITLED = ("Untitled Project",)
+SCRATCH = PREFIX + "Scratch"  # founder-created empty start project (Resolve 21 had no reachable "Untitled Project")
 MAX_BODY = 64 * 1024
 
 R = globals().get("resolve") or (globals().get("bmd") and bmd.scriptapp("Resolve"))  # noqa: F821
@@ -271,7 +272,18 @@ def may_leave_current():
     if not cur:
         return True
     name = cur.GetName()
-    return name in UNTITLED or any(is_target(cur, p) for p in REG["projects"].values())
+    return name in UNTITLED or is_empty_scratch(cur) or any(is_target(cur, p) for p in REG["projects"].values())
+
+
+def is_empty_scratch(cur):
+    """v2.3.1: the founder's start project may be left only if it is named exactly CW-W3B-Scratch, is not a registered
+    project, and is provably empty: no timelines, no clips or sub-bins in the media pool root, no render jobs. Anything
+    unreadable (None or an error marker) counts as not empty. Nothing is ever written to it except Resolve's save."""
+    if g(cur, "GetName") != SCRATCH or any(p.get("name") == SCRATCH for p in REG["projects"].values()):
+        return False
+    root = g(g(cur, "GetMediaPool"), "GetRootFolder")
+    return (g(cur, "GetTimelineCount") == 0 and g(root, "GetClipList") in ([], {}) and
+            g(root, "GetSubFolderList") in ([], {}) and g(cur, "GetRenderJobList") in ([], {}))
 
 
 def timeline(proj, name, must=True):

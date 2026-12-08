@@ -1,0 +1,9 @@
+{
+ "applies_to": "L9b_identity attempt 2, on the SAME exported still (still_frame125.png); attempt 1 (whole-frame) stays recorded as FAIL",
+ "approved_by": "founder (session 30, 'Approve amended method')",
+ "comparison": "The still and each candidate source frame (expected source frame +/-3, frame-exact select) are cropped to the region at 1920x1080 and converted to 8-bit grey; error = mean absolute difference over the crop.",
+ "defined_at": "2026-12-08T11:09:24+0800",
+ "not_changed": "Threshold (1.5x), candidate window (+/-3), grey conversion, judge code.",
+ "pass": "Unchanged from attempt 1 (live_checks.judge_still_identity): the expected source frame has the lowest error AND every other candidate's error is more than 1.5x the expected frame's error.",
+ "region": "Derived from the SOURCE clip only (never from the still): every frame of the clip under timeline frame 125 is decoded to 8-bit grey at 480x270; a pixel belongs to the moving region if max-min over all frames > 16 grey levels; the region is the bounding box of those pixels, scaled x4 to 1920x1080 coordinates. If no pixel qualifies, the check fails."
+}

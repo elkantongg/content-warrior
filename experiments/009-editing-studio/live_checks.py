@@ -124,15 +124,29 @@ def judge_replacement(disclosure, op, snap_before, snap_after, expect_spans=None
         r.append("new ids missing from readback")
     if new & set(b):
         r.append("new ids existed before")
-    vids = [a[u] for u in new if u in a and a[u]["track"].startswith("V")]
-    auds = [a[u] for u in new if u in a and a[u]["track"].startswith("A")]
+    vids = sorted(u for u in new if u in a and a[u]["track"].startswith("V"))
+    auds = sorted(u for u in new if u in a and a[u]["track"].startswith("A"))
     had_audio = any(b[u]["track"].startswith("A") for u in old if u in b)
     if had_audio:
+        # founder live brief: actual reciprocal link IDENTITIES, not matching spans or link counts. Each new video item
+        # is linked to exactly one item, a NEW audio item with its span, and that audio item links back to it alone.
+        used = set()
         for v in vids:
-            if not any(x["start"] == v["start"] and x["end"] == v["end"] for x in auds):
-                r.append("video %s-%s has no audio partner with the same span" % (v["start"], v["end"]))
-            if len(v.get("linked", [])) != 1:
-                r.append("video %s-%s is not relinked to one partner" % (v["start"], v["end"]))
+            pv = partners(snap_after or {}, v)
+            mates = [x for x in auds if a[x]["start"] == a[v]["start"] and a[x]["end"] == a[v]["end"]]
+            if len(pv) != 1 or not pv <= set(auds):
+                r.append("video %s is linked to %s, not to exactly one new audio item" % (v, sorted(pv)))
+                continue
+            (m,) = pv
+            if m not in mates:
+                r.append("video %s is linked to %s, whose span differs" % (v, m))
+            if partners(snap_after or {}, m) != {v}:
+                r.append("audio %s does not link back to %s alone (links %s)" % (m, v, sorted(partners(snap_after or {}, m))))
+            if m in used:
+                r.append("audio %s is linked to more than one new video item" % m)
+            used.add(m)
+        if set(auds) - used:
+            r.append("new audio items without a video partner: %s" % sorted(set(auds) - used))
     for key, want in (expect_spans or {}).items():
         if spans(snap_after or {}, key) != sorted(want):
             r.append("%s spans %s, expected %s" % (key, spans(snap_after or {}, key), sorted(want)))
@@ -181,7 +195,24 @@ def judge_l5_detection(pre_snap, post_snap, diff, trim_uid, marker_uid, trim_ran
             r.append("no clip marker read back on %s" % marker_uid)
         if "markers" not in (ch.get(marker_uid) or {}).get("fields", {}):
             r.append("diff does not name the marker change")
-    allowed = {trim_uid, marker_uid} | partners(pre_snap or {}, trim_uid)
+    allowed = {trim_uid, marker_uid}
+    # The trim's linked audio may follow the trim: only its end-side fields, by the same number of frames.
+    for u in partners(pre_snap or {}, trim_uid):
+        f = (ch.get(u) or {}).get("fields", {})
+        if u not in ch:
+            continue
+        if (set(f) <= {"end", "duration", "right_offset", "source_end"} and u in post and u in pre_items
+                and trim_uid in post and trim_uid in pre_items and post[u]["start"] == pre_items[u]["start"]
+                and pre_items[u]["end"] - post[u]["end"] == pre_items[trim_uid]["end"] - post[trim_uid]["end"]):
+            allowed.add(u)
+    # Resolve 21 copies a clip marker added on a linked video item to its linked audio item (observed live, W3-B run 2,
+    # L5a attempt 1). That copy is part of the same founder edit only if the partner's ONLY change is the markers field
+    # and its markers equal the marked item's markers. Any other change on it stays unexpected.
+    for u in partners(pre_snap or {}, marker_uid):
+        f = (ch.get(u) or {}).get("fields", {})
+        if (u in ch and set(f) == {"markers"} and u in post and marker_uid in post
+                and post[u].get("markers") == post[marker_uid].get("markers") and not (pre_items.get(u) or {}).get("markers")):
+            allowed.add(u)
     others = sorted(u for u in ch if u not in allowed)
     if others:
         r.append("unexpected changes on %s" % others)
@@ -221,6 +252,13 @@ def judge_cancel(cancel_answer, op, deliverables_for_op, files_before, files_aft
 
 
 # ------------------------------------------------------------------------------------------------ L8
+def proc_running(stat):
+    """Classify `ps -o stat=` output. Empty = no such process. 'Z' = a zombie: the process has exited and only its
+    process-table entry remains until the parent (Resolve) reaps it, so it runs no code. W3-B run 2, L8a attempt 1."""
+    stat = (stat or "").strip()
+    return bool(stat) and not stat.startswith("Z")
+
+
 def judge_pid_gone(pid, alive_after, bridge_json_left):
     r = []
     if not isinstance(pid, int) or pid <= 1:
@@ -263,14 +301,17 @@ def judge_still_identity(errors, expected_frame):
     return _ok(r)
 
 
-def judge_founder_still(verdict):
-    """The founder compared the exported still with Resolve's viewer at the same frame and recorded it."""
+def judge_founder_still(verdict, expected_tc):
+    """The founder put Resolve's viewer on the EXACT expected timecode (typed as Resolve shows it) and confirmed that the
+    exported still depicts that frame. A different timecode fails even when the images look alike."""
     r = []
     v = verdict or {}
     if v.get("by") != "founder":
         r.append("no founder comparison recorded")
+    if not expected_tc:
+        r.append("no expected timecode recorded by phase1")
+    if (v.get("frame_seen") or "").strip().replace(";", ":") != (expected_tc or "-"):
+        r.append("viewer timecode %r is not the expected %r" % (v.get("frame_seen"), expected_tc))
     if v.get("matches_viewer") is not True:
-        r.append("founder did not confirm the still matches Resolve's viewer")
-    if not v.get("frame_seen"):
-        r.append("the frame shown in Resolve's viewer was not recorded")
+        r.append("founder did not confirm the still depicts the viewer's frame")
     return _ok(r)

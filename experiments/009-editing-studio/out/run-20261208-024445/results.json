@@ -1,0 +1,77 @@
+{
+ "L1a": {
+  "attempts": [
+   {
+    "installed": {
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3b.py": "97e1fc234dbe1a2ccc65bc8b25d371dd2a20f6e610d1a0ab1baca635c9d1a027",
+     "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3b.py": "97e1fc234dbe1a2ccc65bc8b25d371dd2a20f6e610d1a0ab1baca635c9d1a027"
+    },
+    "others_unchanged": true,
+    "passed": true,
+    "t": "02:51:07"
+   }
+  ],
+  "passed": true
+ },
+ "L2a": {
+  "attempts": [
+   {
+    "status": {
+     "root": "/Users/elkantongg/Movies/CW-W3B",
+     "processes": [
+      {
+       "pid": 68512,
+       "ppid": 25509,
+       "elapsed": "00:07",
+       "parent_gone": false
+      }
+     ],
+     "pid": 68512,
+     "instance": "4a971edd95feafdc",
+     "version": "2.3.0",
+     "state": "connected",
+     "probe": {
+      "product": "DaVinci Resolve",
+      "version": "21.0.3.7",
+      "root": "/Users/elkantongg/Movies/CW-W3B",
+      "bridge": "2.3.0",
+      "current_project": "CW-W3A-A-20261207-193901",
+      "project_uid_supported": true,
+      "uptime_s": 6.5,
+      "instance": "4a971edd95feafdc",
+      "pid": 68512,
+      "parent_pid": 25509,
+      "pending_reconciliation": []
+     },
+     "detail": "DaVinci Resolve 21.0.3.7, bridge 2.3.0",
+     "instance_change": null
+    },
+    "passed": true,
+    "t": "02:51:07"
+   }
+  ],
+  "passed": true
+ },
+ "L2b": {
+  "attempts": [
+   {
+    "bind": {
+     "error": "bridge create_project: open project is not bridge-registered; refusing to switch away from it"
+    },
+    "b_registry": {
+     "projects": []
+    },
+    "b_bind": [
+     409,
+     {
+      "error": "bridge project x is not registered with the bridge"
+     }
+    ],
+    "b_binding_after": null,
+    "passed": false,
+    "t": "02:51:07"
+   }
+  ],
+  "passed": false
+ }
+}

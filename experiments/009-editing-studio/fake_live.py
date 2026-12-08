@@ -41,6 +41,7 @@ def _delete(s, items, ripple=False):
 
 
 F.TL.DeleteClips = _delete
+F.Folder.GetSubFolderList = lambda s: getattr(s, "subs", [])  # v2.3.1 scratch guard reads it
 
 
 def _png(path, w=4, h=2):

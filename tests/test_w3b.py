@@ -37,6 +37,55 @@ class W3bBridge(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout[-3000:] + p.stderr[-2000:])
         self.assertIn("150/150 passed (F: 120/120, v2.1-on-v2.2: 30/30)", p.stdout)
 
+    def test_f01d_scratch_start_project_guard(self):
+        """v2.3.1 (live setup): the bridge may leave the founder's start project only if it is named exactly
+        CW-W3B-Scratch AND provably empty. Every other unregistered project stays protected (no switch, no save)."""
+        with tempfile.TemporaryDirectory() as root:
+            ns = FL.load(str(BRIDGE), root)
+            F.reset()
+            ns["R"] = F.Res()
+            for d in (ns["MEDIA"], ns["STAGING"], ns["CANCEL"], ns["STATE_DIR"]):
+                os.makedirs(d, exist_ok=True)
+            d = ns["dispatch"]
+            create = {"request_id": "c", "label": "x", "fps": "25", "width": 1920, "height": 1080}
+            saves, orig_save = [], F.PM.SaveProject
+            F.PM.SaveProject = lambda s_: saves.append(s_.cur.GetName()) or True
+            self.addCleanup(setattr, F.PM, "SaveProject", orig_save)
+
+            def founder_project(name, timeline=False, clip=False, bin_=False, job=False):
+                p_ = F.P.CreateProject(name)  # opened by hand in Resolve (not through the bridge)
+                if timeline:
+                    p_.mp.CreateEmptyTimeline("t")
+                if clip:
+                    p_.mp.root.clips.append(F.MPI("/x.mp4"))
+                if bin_:
+                    p_.mp.root.subs = [F.Folder()]
+                if job:
+                    p_.jobs = {"j": {}}
+                return p_
+            protected = [("CW-W3A-A-20261207-193901", {}), ("My client film", {}), ("CW-W3B-scratch", {}),
+                         ("CW-W3B-Scratch ", {}), ("CW-W3B-Scratch", {"timeline": True}), ("CW-W3B-Scratch", {"clip": True}),
+                         ("CW-W3B-Scratch", {"bin_": True}), ("CW-W3B-Scratch", {"job": True})]
+            for i, (name, kw) in enumerate(protected):
+                F.P.projects.clear()
+                cur = founder_project(name, **kw)
+                with self.assertRaises(ns["Conflict"], msg=(name, kw)):
+                    d("create_project", dict(create, request_id="c%d" % i, label="p%d" % i))
+                self.assertIs(F.P.cur, cur, (name, kw))  # still open, nothing created
+                self.assertEqual(list(F.P.projects), [name])
+            self.assertEqual(saves, [])
+            F.P.projects.clear()
+            scratch = founder_project("CW-W3B-Scratch")
+            pid = d("create_project", dict(create, request_id="ok", label="live"))["project_id"]
+            self.assertEqual(F.P.cur.GetName(), "CW-W3B-live")
+            self.assertEqual(scratch.GetTimelineCount(), 0)  # the scratch project was saved, never changed
+            self.assertEqual(saves[0], "CW-W3B-Scratch")  # saved (unchanged) before switching; later saves are the bridge's own
+            self.assertTrue(all(n.startswith("CW-W3B-") and n != "CW-W3B-Scratch" for n in saves[1:]), saves)
+            # a registered project's name can never be adopted as scratch: the bridge refuses to create one so named
+            with self.assertRaises(ns["Conflict"]):
+                d("create_project", dict(create, request_id="dup", label="Scratch"))
+            self.assertTrue(pid)
+
     def test_f01b_v23_additions(self):
         with tempfile.TemporaryDirectory() as root:
             ns = FL.load(str(BRIDGE), root)
@@ -48,7 +97,7 @@ class W3bBridge(unittest.TestCase):
             open(os.path.join(ns["MEDIA"], "br_x", "a.mp4"), "wb").write(b"x")
             d = ns["dispatch"]
             pr = d("probe", {})
-            self.assertEqual((pr["bridge"], len(pr["instance"])), ("2.3.0", 16))
+            self.assertEqual((pr["bridge"], len(pr["instance"])), ("2.3.1", 16))
             self.assertEqual(ns["PREFIX"], "CW-W3B-")
             self.assertTrue(ns["ROOT"] == root)
             pid = d("create_project", {"request_id": "c1", "label": "x", "fps": "25", "width": 1920, "height": 1080})["project_id"]
@@ -152,7 +201,7 @@ class W3bStatus(unittest.TestCase):
             try:
                 st = ED.BridgeClient(r / "w3b").status()
                 self.assertEqual(st["state"], "connected")
-                self.assertEqual((st["probe"]["product"], st["probe"]["bridge"]), ("FAKE Resolve", "2.3.0"))
+                self.assertEqual((st["probe"]["product"], st["probe"]["bridge"]), ("FAKE Resolve", "2.3.1"))
                 self.assertTrue(st["instance"])
                 self.assertIsInstance(st["processes"], list)
             finally:

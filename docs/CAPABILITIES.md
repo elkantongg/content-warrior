@@ -153,9 +153,10 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   playhead get/set, a readback diff of human edits, pre-mutation snapshots for recovery. 120/120 fixture checks plus v2.1 30/30
   on v2.2.1 (fake Resolve); live: ripple delete shifts every track, bridge processes outlive a Resolve quit. Inventory, live plan and decision: `docs/W3A_ACCEPTANCE.md`. Exp 004 evidence shows
   `AppendToTimeline` returns one item when it places V1+A1.
-- **v2.3 + CW Editing Studio (W3-B, session 28): fixture-verified only (FAKE Resolve + headless Chrome); not installed; live L1–L10 not run.**
+- **v2.3.1 + CW Editing Studio (W3-B, sessions 28–30): fixture-verified, and live-verified on Resolve 21.0.3.7 for L1–L8 and L10 (synthetic fixtures; failed attempts kept). The Resolve still export is NOT verified: L9b frame identity failed 2/2, so it stays disabled. Pending independent review.**
   - `cw/editing.py` and the *Editing studio* page: explicit registration of one CW project to one `CW-W3B-` Resolve project, connection status (5 states), immutable snapshots per revision, op history with request-id replay, a stale-revision block with diff, external-edit detection on read, ripple confirmation bound to the cross-track impact, replacement approval bound to a disclosure (ineligible items refused), a reconciliation lock, verified renders as workspace deliverables (failed or cancelled renders never become deliverables), Office task link, and *stop bridge* through the bridge's own op.
-  - Bridge v2.3 adds a parent-process watchdog, an instance id, `list_timelines` and `export_still`. `export_still` is refused in the studio until it is live-verified.
+  - Bridge v2.3 adds a parent-process watchdog (live: the bridge stopped 16.2 s after Resolve quit), an instance id, `list_timelines` and `export_still`. `export_still` writes a 1920×1080 PNG live, but frame identity was not shown, so it is refused in the studio. v2.3.1 also allows leaving an empty `CW-W3B-Scratch` start project.
+  - Live Resolve behaviour observed: a GUI clip marker on a linked video item is copied to its linked audio item; a bridge stopped by CW stays a zombie until Resolve exits.
   - Criteria and results: `docs/W3B_ACCEPTANCE.md`.
 
 ## C5 — Reference video inspection (deterministic evidence)

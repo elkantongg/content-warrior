@@ -216,3 +216,50 @@ wrong outcomes named in the review cannot pass.
 
   Run 2: **261/261 in one run** (`evidence/w3b_closeout/test_run.txt`). **F18 passes.**
 - Live L1–L10: **not run**. Founder approval for the live run remains a separate decision.
+
+## Live verification (session 30; founder-approved; criteria F1–F18, L1–L10 unchanged)
+Resolve 21.0.3.7 (App Store free build), bridge **v2.3.1**, synthetic exp 004 fixtures F1/F3/F6 only, fictional workspaces,
+`CW-W3B-` projects only. Evidence: `experiments/009-editing-studio/out/run-20261208-033900/` (`results.json` keeps every
+attempt; `calls.jsonl`, `state.json`, `l9b_identity_inset_method.json`, phase 3 consoles). Run 1 `run-20261208-024445` is kept
+(failed, see below). Stills, screenshots, renders and CW data dirs are gitignored.
+
+**Status: Partial (stop for independent review).** All L criteria pass except L9b frame identity, which failed in both of its attempts.
+`STILL_EXPORT_LIVE_VERIFIED` stays `False`, and the still stays disabled in the studio. Whether L9 counts as satisfied
+is a founder decision. The criterion's text is "pass/fail recorded; on fail the still is disabled".
+
+### Results (attempts / passes; failed attempts kept)
+| ID | Result | Attempts | Notes |
+|----|--------|----------|-------|
+| L1a | Pass | 2 (1 fail) | Attempt 1 failed on a driver comparison bug. The fix and re-evaluation are described below. Both Scripts files have sha256 `658938ec…` (= `cw_bridge.py` v2.3.1). The v2.3.0 file was replaced only after its sha matched `703e9ab`. |
+| L1b | Pass | 2 (1 fail) | Attempt 1 failed on the same comparison bug. Re-evaluated: the 10 other script files are unchanged, the W3-A state hashes are unchanged, and the installed file is still v2.3.1. |
+| L2a/L2b | Pass | 1 / 1 in run 2 | Run 1 L2b failed: the open project was a W3-A project, and the bridge correctly refused to switch away (my instructions were wrong). |
+| L3 | Pass | 1 | The studio's items equal the bridge snapshot. Frames F1 100/100, F3 120/120, F6 50/50 (Resolve/ffprobe). |
+| L4 | Pass | 1 | Placement, gap removal and ripple removal all passed; ripple observed = predicted for every item. Trim, move and split replacement were approved and executed, and the **reciprocal A/V link identities** checked (each new V item ⇄ exactly one new A item with the same span). Revert placement restored the pre-op revision. |
+| L5a | Pass | 2 (1 fail) | Attempt 1 failed because Resolve copied the founder's clip marker onto the linked A1 item. The judge's correction is described below; attempt 2 is a re-judgement of the same recorded refresh, with no new Resolve read. |
+| L5b–d | Pass | 1 each | Pre-edit revision → 409 with a diff by uid and field. A later CW op left the human-edited items unchanged. Replacement of the marked item was refused. |
+| L6 | Pass | 1 | Replayed; Resolve's own revision was unchanged. |
+| L7a/L7b | Pass | 1 / 1 | A verified deliverable (sha256 recorded). A render cancelled from CW produced no deliverable and no file. |
+| L8a | Pass | 2 (1 fail) | Attempt 1: `bridge.json` was removed and the status was `not_running`, but pid 70342 still answered the existence probe. `ps` showed `Z <defunct>`: a zombie of Resolve (pid 69261) that had not been reaped. Attempt 2 re-judged it with the process state read by `ps`. |
+| L8b | Pass | 2 (1 fail) | Attempt 1 is invalid: Resolve had not been quit before the 180 s wait ran out, so the watchdog was not exercised. It is annotated and kept. Attempt 2: the watchdog stopped bridge pid 72842 and removed `bridge.json` **16.2 s** after the quit. |
+| L8c | Pass | 1 | New instance recorded. CW reopened `CW-W3B-live` through the bridge; the revision equals the pre-quit revision. |
+| L9a | Pass | 1 | The playhead was set to 01:00:01:05 and read back identically; the revision was unchanged. |
+| L9b_export | Pass | 1 | 1920×1080 PNG. |
+| L9b_identity | **Fail** | 2 (2 fail) | 1 (whole frame, threshold fixed before the run): errors for source frames 7–13 were 3.380/3.345/3.292/**3.262**/3.278/3.311/3.354. The expected frame 10 is lowest, but it is not >1.5× clear of its neighbours. 2 (founder-approved inset-region method, defined before the rerun with an unchanged 1.5× threshold; `l9b_identity_inset_method.json`, sha `6b2383a4…`): 19.404/17.918/15.718/**13.412**/15.329/16.842/18.827. Again lowest at 10, again not clear (ratio 1.17). |
+| L9b_founder | Pass | 1 | The viewer showed 01:00:05:00 (= the recorded expected timecode). The founder judged the still to be the same frame, inset included. |
+| L10 | Pass | 1 | Screenshots are present; every fixture's sha256, size and mtime are unchanged. |
+
+### Live findings and corrections (each with a regression test; failed attempts kept)
+- **Bridge v2.3.1: scratch start project.** Resolve 21 would not create "Untitled Project": it reported the name as existing, but the Project Manager did not list it. The guard therefore had no allowed project to leave. At the founder's request, `may_leave_current` also allows leaving a project named exactly `CW-W3B-Scratch`, and only when it is provably empty: no timeline, clip, bin or render job, and not registered with the bridge. All other protection is unchanged. `test_f01d_scratch_start_project_guard` covers W3-A names, ordinary projects, case and space variants, and a scratch project with a timeline, clip, bin or job. Each is refused, with nothing saved, created or switched.
+- **Driver: L1a/L1b comparison.** `scripts_before` was captured while the v2.3.0 `cw_bridge_w3b.py` was installed, and only the `after` side excluded it. Both sides now exclude it, and the installed file is checked by hash (`check_l1a`, `check_l1b`; test `L1Comparison`).
+- **Judge: L5a marker copy (Resolve behaviour, observed).** A clip marker added in the GUI to a linked video item also appears on its linked audio item. The judge now allows that partner only when its **only** changed field is `markers` and they equal the marked item's markers. It was also **tightened**: the trim's audio partner may change only its end-side fields, by the same cut (before this, any change was allowed). Tests: `test_marker_copied_to_linked_audio`, which covers a different marker, the marker plus another change, a marker on a non-partner, a marker on the audio item only, and a partner cut by a different amount.
+- **Driver: zombie counted as alive (L8a; also used by L8b).** `os.kill(pid, 0)` succeeds on a zombie. Liveness now uses `ps -o stat=`, and `Z` counts as not running (`live_checks.proc_running`, `test_zombie_is_not_running`). Resolve leaves the stopped bridge unreaped until Resolve exits. CW never signals it.
+- **Watchdog, observed during setup:** when Resolve quit, bridge pid 68512 exited and removed `bridge.json`, before any criterion ran (not counted).
+- No unexpected mutation and no safety failure. W3-A projects, scripts, state and evidence were not touched (L1b). No process was ended by CW or by me.
+
+### Regression after the live corrections
+- `tests/test_w3b.py`: 25 tests (adds `test_f01d_scratch_start_project_guard`). `tests/test_w3b_live_checks.py`: 24 tests (adds
+  link identities, timecode, inset, marker copy, zombie and L1 comparison).
+- W3-A fixture tests on v2.3.1: 150/150 (`evidence/w3b_live/f1_w3a_tests_on_v231.json`; FAKE Resolve).
+- Full regression: **269/269 in one run**, the first run after the corrections (`evidence/w3b_live/test_run_1.txt`). F18 still holds.
+- Not verified live after the corrections: the v2.3.1 scratch exception was exercised live (the bridge left `CW-W3B-Scratch`
+  for phase 1 and phase 4), and its refusals are fixture-tested only.

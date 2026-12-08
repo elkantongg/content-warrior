@@ -1,8 +1,25 @@
 # Progress — active record
 
-_Last updated 2026-12-08 (session 29: W3-B corrective closeout; live L1–L10 not run; stop for founder decision)._
+_Last updated 2026-12-08 (session 30: W3-B live Resolve verification; stop for independent review)._
 
-## Current milestone: W3-B Integrated Editing Studio (Partial: live verification pending founder approval)
+## Current milestone: W3-B Integrated Editing Studio (Partial: live run done; L9b still identity failed; independent review pending)
+**Session 30 live run** (founder-approved; Resolve 21.0.3.7; synthetic fixtures; details `docs/W3B_ACCEPTANCE.md`
+"Live verification"; evidence `experiments/009-editing-studio/out/run-20261208-033900/`, run 1 `run-20261208-024445` kept).
+- **Pass:** L1a/b, L2a/b, L3, L4 (including reciprocal A/V link identities), L5a–d, L6, L7a/b, L8a/b/c (watchdog 16.2 s), L9a,
+  L9b_export, L9b_founder (viewer at the expected 01:00:05:00) and L10. Failed attempts are kept: run 1 L2b; L1a, L1b, L5a, L8a, L8b attempt 1.
+- **Fail:** L9b_identity, 2/2 (whole frame; founder-approved inset region with the unchanged 1.5× threshold). The expected
+  frame was lowest both times but not clear of its neighbours. `STILL_EXPORT_LIVE_VERIFIED` stays `False`.
+- **Corrections, each with tests:**
+  - Bridge v2.3.1 allows leaving an empty `CW-W3B-Scratch`. Resolve 21 would not create "Untitled Project". All other protection is unchanged.
+  - The L1a/L1b comparison had a one-sided exclusion.
+  - The L5a judge: the marker copied to the linked audio is allowed, and the trim partner is tightened.
+  - A zombie was counted as alive in L8a/L8b.
+- **Tests:** full regression **269/269 in one run** (`evidence/w3b_live/test_run_1.txt`). `test_w3b.py` 25 tests, `test_w3b_live_checks.py` 24 tests. W3-A fixture tests on v2.3.1: 150/150 (`evidence/w3b_live/f1_w3a_tests_on_v231.json`). Earlier milestones' evidence was restored after the run.
+- W1e and W1f-D flake root causes remain inferred, not demonstrated.
+- **Founder decision:** whether L9 is satisfied by its fail branch ("on fail the still is disabled"), or whether the still needs
+  another approach. Next task: independent review. Do not begin W3-C, W4 or W2-C.
+
+### Session 29 (W3-B corrective closeout)
 **Session 29 corrective closeout** (independent review of `ef874e0`; criteria unchanged; details: `docs/W3B_ACCEPTANCE.md`
 closeout; evidence `evidence/w3b_closeout/`).
 - **Browser flakes root-caused, then fixed.**

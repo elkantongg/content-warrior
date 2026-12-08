@@ -91,6 +91,32 @@ def record(test, passed, **ev):
     return passed
 
 
+def ps_stat(pid):
+    """`ps -o stat=` for pid ('' if no such process). Read-only; nothing is signalled."""
+    if not pid:
+        return ""
+    return subprocess.run(["ps", "-o", "stat=", "-p", str(int(pid))], capture_output=True, text=True).stdout.strip()
+
+
+def rejudge_p2():
+    """Re-judge L5a and L8a attempt 1 (W3-B run 2) with the corrected judges, from the recorded refresh and the pid's
+    current process state. Attempt 1 stays recorded as failed; this adds attempt 2 with the judge change named."""
+    s, r = state(), jload(run_dir() / "results.json", {})
+    a = r["L5a"]["attempts"][0]
+    rf = a["refresh"]
+    ok, why = LC.judge_l5_detection(s["pre_gui_snapshot"], rf["snapshot"], rf.get("diff") or {}, s["trim_uid"], s["marker_uid"])
+    record("L5a", rf.get("changed") is True and ok, reasons=why, rejudged_from="L5a attempt 1 refresh (no new Resolve read)",
+           judge_change="linked audio partner of the marked item may carry the identical copied clip marker, nothing else")
+    b = r["L8a"]["attempts"][0]
+    pid = b["before"].get("pid")
+    stat = ps_stat(pid)
+    ok, why = LC.judge_pid_gone(pid if isinstance(pid, int) else None, LC.proc_running(stat), (ROOT / "bridge.json").exists())
+    record("L8a", b["answer"].get("stopped") is True and b["after"].get("state") == "not_running" and ok, reasons=why,
+           ps_stat=stat, parent=subprocess.run(["ps", "-o", "ppid=,command=", "-p", str(pid)], capture_output=True, text=True).stdout.strip(),
+           rejudged_from="L8a attempt 1 stop answer and status; process state read now",
+           judge_change="a zombie (ps stat Z: exited, not yet reaped by Resolve) is not a running bridge")
+
+
 def rid():
     return "er_" + uuid.uuid4().hex[:16]
 
@@ -230,16 +256,48 @@ def prepare():
     print("run", name, "| workspaces", A, B, "| media copied to", dst)
 
 
+def check_l1a(s, note=None):
+    """L1a: the installed file is this bridge in every Scripts folder; every OTHER script file is unchanged. Live run 2
+    found that the comparison kept the earlier cw_bridge_w3b.py (v2.3.0, present at prepare) on the `before` side: it is
+    now excluded on both sides (the installed file itself is checked by hash)."""
+    after = scripts_hashes()
+    others = {k: v for k, v in after.items() if not k.endswith(INSTALL_NAME)}
+    before = {k: v for k, v in s["scripts_before"].items() if not k.endswith(INSTALL_NAME)}
+    new = {k: v for k, v in after.items() if k.endswith(INSTALL_NAME)}
+    record("L1a", others == before and len(new) == len(SCRIPTS) and set(new.values()) == {s["bridge_sha"]},
+           installed=new, others_unchanged=others == before, other_files=len(others), note=note)
+
+
+def check_l1b(s, note=None):
+    """L1b: after the whole run, every script file other than cw_bridge_w3b.py is unchanged, the installed W3-B file is
+    still exactly this bridge, and the W3-A state is unchanged. Live run 2 L1b attempt 1 hit the same one-sided
+    exclusion as L1a attempt 1 (the v2.3.0 file was in `scripts_before`); both sides now exclude it."""
+    after = scripts_hashes()
+    others = {k: v for k, v in after.items() if not k.endswith(INSTALL_NAME)}
+    before = {k: v for k, v in s["scripts_before"].items() if not k.endswith(INSTALL_NAME)}
+    new = {k: v for k, v in after.items() if k.endswith(INSTALL_NAME)}
+    w3a = w3a_state_hashes() == s["w3a_state_before"]
+    record("L1b", others == before and len(new) == len(SCRIPTS) and set(new.values()) == {s["bridge_sha"]} and w3a,
+           installed=new, others_unchanged=others == before, other_files=len(others), w3a_state_unchanged=w3a, note=note)
+
+
 def install():
     src = HERE / "cw_bridge.py"
     done = []
     for d in SCRIPTS:
         t = d / INSTALL_NAME
+        prev = None
         if t.exists() and sha(t) != sha(src):
-            sys.exit(f"refused: {t} exists with different content; nothing was changed")
+            # v2.3.1 live setup: only OUR earlier v2.3.0 file (byte-identical to commit 703e9ab) may be replaced
+            old = subprocess.run(["git", "show", "703e9ab:experiments/009-editing-studio/cw_bridge.py"], cwd=REPO,
+                                 capture_output=True).stdout
+            if not old or sha(t) != hashlib.sha256(old).hexdigest():
+                sys.exit(f"refused: {t} exists with different content; nothing was changed")
+            prev = sha(t)
+            shutil.copyfile(src, t)
         if not t.exists():
             shutil.copyfile(src, t)
-        done.append({"file": str(t), "sha256": sha(t)})
+        done.append({"file": str(t), "sha256": sha(t), "replaced_v230_sha256": prev})
     save_state(installed=done, scripts_after_install=scripts_hashes())
     print("installed", [x["file"] for x in done])
 
@@ -249,11 +307,7 @@ def phase1():
     s = state()
     with CW() as cw:
         # L1: the new file is v2.3; every other script file is unchanged
-        after = scripts_hashes()
-        others = {k: v for k, v in after.items() if not k.endswith(INSTALL_NAME)}
-        new = {k: v for k, v in after.items() if k.endswith(INSTALL_NAME)}
-        record("L1a", others == s["scripts_before"] and len(new) == len(SCRIPTS) and set(new.values()) == {s["bridge_sha"]},
-               installed=new, others_unchanged=others == s["scripts_before"])
+        check_l1a(s)
         # L2: connection and explicit registration, isolation
         st = cw.call("GET", f"/api/editing/status?brand={s['A']}&project={s['pA']}")[1]
         record("L2a", st.get("state") == "connected" and str(st.get("version", "")).startswith("2.3"), status=st)
@@ -347,9 +401,10 @@ def phase1():
         errs = frame_errors(sp, ROOT / "media" / s["A"] / Path(target["file"]).name, range(expected - 3, expected + 4)) if ok else {}
         ok, why = LC.judge_still_identity(errs, expected)
         record("L9b_identity", ok, reasons=why, expected_source_frame=expected, errors=errs, item=target)
-        print("\nFOUNDER STEP (L9b_founder): in Resolve, put the playhead on timeline frame 125 (01:00:05:00), open\n  %s\n"
-              "  and compare it with the viewer. Then record what you saw yourself:\n"
-              "  python3 run_live.py still-verdict yes|no '<timecode shown in Resolve>'\n" % sp)
+        tl_snap = cw.snap()
+        expected_tc = tc_at(tl_snap, 125)
+        save_state(still_expected_tc=expected_tc, still_file=str(sp))
+        print("\nFOUNDER STEP (L9b_founder): see docs; expected viewer timecode %s, still %s" % (expected_tc, sp))
         # L7: render -> verified deliverable; cancelled render -> none
         st, rn, _ = cw.op("render", {"output_name": "w3b_live", "width": 1920, "height": 1080, "max_seconds": 300})
         ov = cw.call("GET", cw.b)[1]
@@ -415,16 +470,11 @@ def phase2():
         time.sleep(2)
         st1 = cw.call("GET", "/api/editing/status")[1]
         pid = st0.get("pid")
-        alive = False
-        if pid:
-            try:
-                os.kill(int(pid), 0)  # existence probe only; nothing is signalled
-                alive = True
-            except OSError:
-                alive = False
+        stat = ps_stat(pid)
+        alive = LC.proc_running(stat)
         ok, why = LC.judge_pid_gone(pid if isinstance(pid, int) else None, alive, (ROOT / "bridge.json").exists())
         record("L8a", r.get("stopped") is True and st1.get("state") == "not_running" and ok, reasons=why,
-               before=st0, answer=r, after=st1, pid_alive=alive)
+               before=st0, answer=r, after=st1, pid_alive=alive, ps_stat=stat)
     print("\nFOUNDER STEP: start the bridge again (Workspace > Scripts > cw_bridge_w3b), then run: python3 run_live.py phase3")
 
 
@@ -441,14 +491,13 @@ def phase3():
         print("\nFOUNDER STEP: quit DaVinci Resolve now (Cmd-Q). This waits up to 180 s for the bridge to stop by itself.")
         pid, t0, gone = st.get("pid"), time.time(), False
         while isinstance(pid, int) and time.time() - t0 < 180:
-            try:
-                os.kill(pid, 0)  # existence probe only; nothing is signalled
-            except OSError:
+            stat = ps_stat(pid)
+            if not LC.proc_running(stat):
                 gone = True
                 break
             time.sleep(1)
         ok, why = LC.judge_pid_gone(pid if isinstance(pid, int) else None, not gone, (ROOT / "bridge.json").exists())
-        record("L8b", ok, reasons=why, pid=pid, seconds=round(time.time() - t0, 1))
+        record("L8b", ok, reasons=why, pid=pid, seconds=round(time.time() - t0, 1), ps_stat=ps_stat(pid) if isinstance(pid, int) else None)
     print("\nFOUNDER STEP: relaunch Resolve, start the bridge (Workspace > Scripts > cw_bridge_w3b), then run: python3 run_live.py phase4")
 
 
@@ -468,9 +517,7 @@ def phase4():
     shots = [run_dir() / "screenshots" / f"{n}.png" for n in ("L10_phase1_studio_live", "L10_phase4_after_relaunch")]
     record("L10", src_now == s["src_fixtures"] and copies_now == s["copies"] and all(p.exists() for p in shots),
            src=src_now, copies=copies_now, screenshots=[str(p) for p in shots])
-    others = {k: v for k, v in scripts_hashes().items() if not k.endswith(INSTALL_NAME)}
-    record("L1b", others == s["scripts_before"] and w3a_state_hashes() == s["w3a_state_before"],
-           w3a_state_unchanged=w3a_state_hashes() == s["w3a_state_before"])
+    check_l1b(s)
     r = jload(run_dir() / "results.json", {})
     print({k: v["passed"] for k, v in sorted(r.items())})
 
@@ -480,8 +527,20 @@ def still_verdict():
     yes = sys.argv[2].lower() == "yes"
     v = {"by": "founder", "matches_viewer": yes, "frame_seen": sys.argv[3] if len(sys.argv) > 3 else "", "t": time.strftime("%H:%M:%S")}
     save_state(still_verdict=v)
-    ok, why = LC.judge_founder_still(v)
-    record("L9b_founder", ok, reasons=why, verdict=v)
+    ok, why = LC.judge_founder_still(v, state().get("still_expected_tc"))
+    record("L9b_founder", ok, reasons=why, verdict=v, expected_tc=state().get("still_expected_tc"))
+
+
+def tc_at(snap, frame):
+    """Timeline timecode of `frame` (relative to the timeline start), from the snapshot's start timecode and rate."""
+    tc, fps = snap.get("start_timecode"), snap.get("settings", {}).get("timelineFrameRate")
+    try:
+        n = int(round(float(fps)))
+        h, m, sec, f = (int(x) for x in str(tc).replace(";", ":").split(":"))
+    except (TypeError, ValueError):
+        return None
+    t = ((h * 60 + m) * 60 + sec) * n + f + frame
+    return "%02d:%02d:%02d:%02d" % (t // (3600 * n), t // (60 * n) % 60, t // n % 60, t % n)
 
 
 def png_size(b):
@@ -507,5 +566,68 @@ def frame_errors(still, media, frames):
     return out
 
 
+def _raw(args, w, h):
+    cmd = ["ffmpeg", "-v", "error", *args, "-f", "rawvideo", "-pix_fmt", "gray", "-s", f"{w}x{h}", "-"]
+    return subprocess.run(cmd, capture_output=True, timeout=300).stdout
+
+
+def moving_region(media, thresh=16):
+    """Founder-approved L9b_identity attempt 2 (out/run-*/l9b_identity_inset_method.json): bounding box, in 1920x1080
+    coordinates, of the pixels whose grey value varies by more than `thresh` over all frames of the SOURCE clip (480x270
+    analysis, scaled x4). None if nothing moves."""
+    w, h = 480, 270
+    b = _raw(["-i", str(media)], w, h)
+    n = len(b) // (w * h)
+    if n < 2:
+        return None
+    lo, hi = bytearray(b[:w * h]), bytearray(b[:w * h])
+    for k in range(1, n):
+        fr = b[k * w * h:(k + 1) * w * h]
+        for i, v in enumerate(fr):
+            if v < lo[i]:
+                lo[i] = v
+            elif v > hi[i]:
+                hi[i] = v
+    pts = [i for i in range(w * h) if hi[i] - lo[i] > thresh]
+    if not pts:
+        return None
+    xs, ys = [i % w for i in pts], [i // w for i in pts]
+    return (min(xs) * 4, min(ys) * 4, (max(xs) + 1) * 4, (max(ys) + 1) * 4)
+
+
+def region_errors(still, media, frames, box):
+    """MAD (8-bit grey) between the still and each candidate source frame, both cropped to `box` at 1920x1080."""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    crop = f"scale=1920:1080,crop={w}:{h}:{x0}:{y0}"
+    s = _raw(["-i", str(still), "-vf", crop, "-frames:v", "1"], w, h)
+    out = {}
+    for n in frames:
+        if n < 0:
+            continue
+        f = _raw(["-i", str(media), "-vf", f"select=eq(n\\,{n}),{crop}", "-vsync", "0", "-frames:v", "1"], w, h)
+        if len(f) == len(s) == w * h:
+            out[n] = round(sum(abs(x - y) for x, y in zip(s, f)) / len(s), 3)
+    return out
+
+
+def identity_inset():
+    """L9b_identity attempt 2 with the inset-region method fixed in l9b_identity_inset_method.json BEFORE this ran."""
+    s = state()
+    method = run_dir() / "l9b_identity_inset_method.json"
+    if not method.exists():
+        sys.exit("refused: the method definition is not recorded")
+    att = jload(run_dir() / "results.json", {}).get("L9b_identity", {}).get("attempts", [])
+    item, expected = att[0]["item"], att[0]["expected_source_frame"]
+    media = ROOT / "media" / s["A"] / Path(item["file"]).name
+    box = moving_region(media)
+    errs = region_errors(run_dir() / "still_frame125.png", media, range(expected - 3, expected + 4), box) if box else {}
+    ok, why = LC.judge_still_identity(errs, expected)
+    record("L9b_identity", ok, reasons=why, method="inset region (attempt 2, founder-approved; definition sha256 %s)" %
+           hashlib.sha256(method.read_bytes()).hexdigest(), region=box, expected_source_frame=expected, errors=errs, item=item)
+
+
 if __name__ == "__main__":
-    {"still-verdict": still_verdict, "prepare": prepare, "install": install, "phase1": phase1, "phase2": phase2, "phase3": phase3, "phase4": phase4}[sys.argv[1]]()
+    {"l1a": lambda: check_l1a(state(), "re-evaluated after the driver fix (comparison bug); the failed attempt is kept"),
+     "identity-inset": identity_inset, "rejudge-p2": rejudge_p2,
+     "l1b": lambda: check_l1b(state(), note="re-evaluated after the one-sided exclusion fix (attempt 1 kept)"), "still-verdict": still_verdict, "prepare": prepare, "install": install, "phase1": phase1, "phase2": phase2, "phase3": phase3, "phase4": phase4}[sys.argv[1]]()

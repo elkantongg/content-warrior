@@ -1,0 +1,379 @@
+{
+ "A": "br_3eca15fa4c4d9bc1",
+ "B": "br_18172dd5e60e3bc7",
+ "pA": "pr_3bcddd047219f2ef",
+ "pB": "pr_1977759df1822c95",
+ "src_fixtures": {
+  "F1": {
+   "file": "/Users/elkantongg/Movies/CW-EXP004/media/F1_land25_h264.mp4",
+   "sha256": "7a8e89fdb9ae28644b3360718de6ba8bf3388aae73b8ba127b1f450431a5b4f7",
+   "size": 217679,
+   "mtime": 1796380856.6203315
+  },
+  "F3": {
+   "file": "/Users/elkantongg/Movies/CW-EXP004/media/F3_port30_h264_noaudio.mp4",
+   "sha256": "664d19056d11c8a85593bf85afb2ff4ca8867f1489a62108c8114a73b9f3df8f",
+   "size": 175658,
+   "mtime": 1796380857.5787048
+  },
+  "F6": {
+   "file": "/Users/elkantongg/Movies/CW-EXP004/media/F6_endcard25_h264.mp4",
+   "sha256": "02fb8b9d5f4623763749f02922b7be76548e802b09c70543bdb1c4918b739ed5",
+   "size": 105169,
+   "mtime": 1796380859.0985014
+  }
+ },
+ "copies": {
+  "F1": {
+   "file": "/Users/elkantongg/Movies/CW-W3B/media/br_3eca15fa4c4d9bc1/F1_land25_h264.mp4",
+   "sha256": "7a8e89fdb9ae28644b3360718de6ba8bf3388aae73b8ba127b1f450431a5b4f7",
+   "size": 217679,
+   "mtime": 1796672340.2948306
+  },
+  "F3": {
+   "file": "/Users/elkantongg/Movies/CW-W3B/media/br_3eca15fa4c4d9bc1/F3_port30_h264_noaudio.mp4",
+   "sha256": "664d19056d11c8a85593bf85afb2ff4ca8867f1489a62108c8114a73b9f3df8f",
+   "size": 175658,
+   "mtime": 1796672340.2953131
+  },
+  "F6": {
+   "file": "/Users/elkantongg/Movies/CW-W3B/media/br_3eca15fa4c4d9bc1/F6_endcard25_h264.mp4",
+   "sha256": "02fb8b9d5f4623763749f02922b7be76548e802b09c70543bdb1c4918b739ed5",
+   "size": 105169,
+   "mtime": 1796672340.2961001
+  }
+ },
+ "scripts_before": {
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3a.py": "5c2e5e6621fde9b0d2d8fa2cb9e7fc7ae9a78106d0bf134cc5aeb7df6e6bce68",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3b.py": "97e1fc234dbe1a2ccc65bc8b25d371dd2a20f6e610d1a0ab1baca635c9d1a027",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge.py": "cfcdeef0eb50def0e69567db983ecf088e1c683073eff43b078b59d6ad4aa528",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3a.py": "5c2e5e6621fde9b0d2d8fa2cb9e7fc7ae9a78106d0bf134cc5aeb7df6e6bce68",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3b.py": "97e1fc234dbe1a2ccc65bc8b25d371dd2a20f6e610d1a0ab1baca635c9d1a027",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge.py": "540aff4967bbb6b024f8021c31ac41e78e6022e8d3c160e3d77af3e01f2f095a",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376"
+ },
+ "w3a_state_before": {
+  "/Users/elkantongg/Movies/CW-W3A/state/journal.json": "cfcd55f417c5cdf125e0608bf2ff4c9b613e62403769dd3b6c9a848ae7b9d8a4",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/add_audio-20261207-190028.json": "085957a1cabd0c6609cf464c2fa8e8da58a7c207750a6767dc1b2b3e6278f471",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/add_audio-20261207-193901.json": "b4113ae2d7a8d55368f39835cbba8308e1267303cd1edc46401f89a5339181be",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/add_video-20261207-190028.json": "05a1d9d2c5ccb90c466ee8424d48edc19eb60bd9ef06ac05302df482af36a0c9",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/add_video-20261207-193901.json": "29ab51e4c00bf1dc89ccfa09cb2fe1e976a19d5362942703a21758c217d7f780",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/move-20261207-193901.json": "2c0091e10d9f400300d0b7322f278447e4af524460a038a7432e88a442e8a1b9",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/place_audio-20261207-190028.json": "8f3197632a09ef43f02fd7c3796a0e84fa91265f32b1215cf4cf6b06b69c8a70",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/place_audio-20261207-193901.json": "cf39fb4211bb4e619f2ee543f2c3e80291be251f5daf448dbe02272c1e933a10",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/place_both-20261207-190028.json": "f5b16bda115e6cc31cab2cdb9ae98e105e53ec582609276ff3846ed03c1dafc5",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/place_both-20261207-193901.json": "1eb8b42d3834ce8b9813283c56e2f12fdf4d7d2286734c889f48dbd8f8b39bdf",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/place_video-20261207-190028.json": "95859c21f2f3e1c6f7e8981d5328afee101db1c3e6bab20ece4eb4bbdedb6f09",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/place_video-20261207-193901.json": "b934c74263c2bebcbda89f6d4ff2ecfcb9ee8006d4fdfbd01e98578bc5e1617a",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/remove_no_ripple-20261207-193901.json": "73f79bba6fd0a26c2934c9e035893ba004eba630b40712519797c645b7c2d86a",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/remove_ripple-20261207-193901.json": "b2af55dd9d5c22e85f17eda8b1b755b432a375b7216a12c90a230c813847558d",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/rev-20261207-193901.json": "915df915e0ed8d4c4ac9b9518309a38178e069cf70b44148b790237a993bcf3e",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/split-20261207-193901.json": "596e3f62a91ca08cc5a91371e3542120f188fc84ff152194295c4f4a434ec182",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/trim-20261207-190028.json": "e04f5943413b2cfda535609791bbd0ab14328a0d843a9d939ece41f3720ca3a3",
+  "/Users/elkantongg/Movies/CW-W3A/state/pre/trim-20261207-193901.json": "6608dc1b7573faab5761324bb49149d69c79ff814f824b5235b70efe54a4d565",
+  "/Users/elkantongg/Movies/CW-W3A/state/registry.json": "2b2e97fbaaa0a2f39930d7e329b05c439f1e7112e6c023ba14c92a33f92cdf4e"
+ },
+ "bridge_sha": "658938ec883fc2c8326513cdbcdc4ba67418ba17b7a9f89eb5f81da32c981065",
+ "installed": [
+  {
+   "file": "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3b.py",
+   "sha256": "658938ec883fc2c8326513cdbcdc4ba67418ba17b7a9f89eb5f81da32c981065",
+   "replaced_v230_sha256": "97e1fc234dbe1a2ccc65bc8b25d371dd2a20f6e610d1a0ab1baca635c9d1a027"
+  },
+  {
+   "file": "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3b.py",
+   "sha256": "658938ec883fc2c8326513cdbcdc4ba67418ba17b7a9f89eb5f81da32c981065",
+   "replaced_v230_sha256": "97e1fc234dbe1a2ccc65bc8b25d371dd2a20f6e610d1a0ab1baca635c9d1a027"
+  }
+ ],
+ "scripts_after_install": {
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3a.py": "5c2e5e6621fde9b0d2d8fa2cb9e7fc7ae9a78106d0bf134cc5aeb7df6e6bce68",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3b.py": "658938ec883fc2c8326513cdbcdc4ba67418ba17b7a9f89eb5f81da32c981065",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge.py": "cfcdeef0eb50def0e69567db983ecf088e1c683073eff43b078b59d6ad4aa528",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3a.py": "5c2e5e6621fde9b0d2d8fa2cb9e7fc7ae9a78106d0bf134cc5aeb7df6e6bce68",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3b.py": "658938ec883fc2c8326513cdbcdc4ba67418ba17b7a9f89eb5f81da32c981065",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge.py": "540aff4967bbb6b024f8021c31ac41e78e6022e8d3c160e3d77af3e01f2f095a",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376"
+ },
+ "aid": {
+  "F1": "ea688a8b7ac608",
+  "F3": "eac04e051cd5f2",
+  "F6": "ea24c81b0b8e8a"
+ },
+ "still_expected_tc": "01:00:05:00",
+ "still_file": "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/still_frame125.png",
+ "pre_gui_revision": "119f27aa2d2d8fa80389a4f1a18baa51604372930417686e5cf29f9117724039",
+ "pre_gui_snapshot": {
+  "item_unique_ids": {
+   "A1": [
+    "f28a1019-6799-4aa8-8a52-2429ad13afa7",
+    "5ee22a5e-aa25-490f-a956-a27ee00bdd38"
+   ],
+   "V1": [
+    "a8e6073b-d815-47cb-8121-ac078d9d915a",
+    "2742abd6-d19f-48f4-b97d-4e30aba9c008"
+   ]
+  },
+  "length": 160,
+  "markers": {},
+  "name": "main",
+  "revision": "119f27aa2d2d8fa80389a4f1a18baa51604372930417686e5cf29f9117724039",
+  "settings": {
+   "timelineFrameRate": 25.0,
+   "timelineInputResMismatchBehavior": "scaleToFit",
+   "timelineOutputResMatchTimelineRes": "1",
+   "timelineResolutionHeight": "1080",
+   "timelineResolutionWidth": "1920",
+   "useCustomSettings": "0"
+  },
+  "start_frame": 90000,
+  "start_timecode": "01:00:00:00",
+  "tracks": {
+   "A1": {
+    "enabled": true,
+    "gaps": [
+     [
+      0,
+      120
+     ]
+    ],
+    "items": [
+     {
+      "asset_id": "ea24c81b0b8e8a",
+      "clip_color": "",
+      "duration": 10,
+      "enabled": true,
+      "end": 130,
+      "file": "br_3eca15fa4c4d9bc1/F6_endcard25_h264.mp4",
+      "left_offset": 5,
+      "linked": [
+       "V1@120"
+      ],
+      "markers": {},
+      "mpi_uid": "644f9440-12f9-497b-90d9-c5801a72fa8e",
+      "name": "F6_endcard25_h264.mp4",
+      "properties": {},
+      "right_offset": 35,
+      "source_end": 15,
+      "source_start": 5,
+      "start": 120,
+      "state": {
+       "flags": [],
+       "fusion_comps": 0,
+       "takes": null,
+       "versions": 1
+      },
+      "track": "A1"
+     },
+     {
+      "asset_id": "ea24c81b0b8e8a",
+      "clip_color": "",
+      "duration": 30,
+      "enabled": true,
+      "end": 160,
+      "file": "br_3eca15fa4c4d9bc1/F6_endcard25_h264.mp4",
+      "left_offset": 15,
+      "linked": [
+       "V1@130"
+      ],
+      "markers": {},
+      "mpi_uid": "644f9440-12f9-497b-90d9-c5801a72fa8e",
+      "name": "F6_endcard25_h264.mp4",
+      "properties": {},
+      "right_offset": 5,
+      "source_end": 45,
+      "source_start": 15,
+      "start": 130,
+      "state": {
+       "flags": [],
+       "fusion_comps": 0,
+       "takes": null,
+       "versions": 1
+      },
+      "track": "A1"
+     }
+    ],
+    "locked": false,
+    "name": "Audio 1"
+   },
+   "V1": {
+    "enabled": true,
+    "gaps": [
+     [
+      0,
+      120
+     ]
+    ],
+    "items": [
+     {
+      "asset_id": "ea24c81b0b8e8a",
+      "clip_color": "",
+      "duration": 10,
+      "enabled": true,
+      "end": 130,
+      "file": "br_3eca15fa4c4d9bc1/F6_endcard25_h264.mp4",
+      "left_offset": 5,
+      "linked": [
+       "A1@120"
+      ],
+      "markers": {},
+      "mpi_uid": "644f9440-12f9-497b-90d9-c5801a72fa8e",
+      "name": "F6_endcard25_h264.mp4",
+      "properties": {
+       "AnchorPointX": 0.0,
+       "AnchorPointY": 0.0,
+       "CompositeMode": 0,
+       "CropBottom": 0.0,
+       "CropLeft": 0.0,
+       "CropRetain": false,
+       "CropRight": 0.0,
+       "CropSoftness": 0.0,
+       "CropTop": 0.0,
+       "Distortion": 0.0,
+       "DynamicZoomEase": 0,
+       "FlipX": false,
+       "FlipY": false,
+       "MotionEstimation": 0,
+       "Opacity": 100.0,
+       "Pan": 0.0,
+       "Pitch": 0.0,
+       "ResizeFilter": 0,
+       "RetimeProcess": 0,
+       "RotationAngle": 0.0,
+       "Scaling": 0,
+       "Tilt": 0.0,
+       "Yaw": 0.0,
+       "ZoomGang": true,
+       "ZoomX": 1.0,
+       "ZoomY": 1.0
+      },
+      "right_offset": 35,
+      "source_end": 15,
+      "source_start": 5,
+      "start": 120,
+      "state": {
+       "flags": [],
+       "fusion_comps": 0,
+       "takes": 0,
+       "versions": 1
+      },
+      "track": "V1"
+     },
+     {
+      "asset_id": "ea24c81b0b8e8a",
+      "clip_color": "",
+      "duration": 30,
+      "enabled": true,
+      "end": 160,
+      "file": "br_3eca15fa4c4d9bc1/F6_endcard25_h264.mp4",
+      "left_offset": 15,
+      "linked": [
+       "A1@130"
+      ],
+      "markers": {},
+      "mpi_uid": "644f9440-12f9-497b-90d9-c5801a72fa8e",
+      "name": "F6_endcard25_h264.mp4",
+      "properties": {
+       "AnchorPointX": 0.0,
+       "AnchorPointY": 0.0,
+       "CompositeMode": 0,
+       "CropBottom": 0.0,
+       "CropLeft": 0.0,
+       "CropRetain": false,
+       "CropRight": 0.0,
+       "CropSoftness": 0.0,
+       "CropTop": 0.0,
+       "Distortion": 0.0,
+       "DynamicZoomEase": 0,
+       "FlipX": false,
+       "FlipY": false,
+       "MotionEstimation": 0,
+       "Opacity": 100.0,
+       "Pan": 0.0,
+       "Pitch": 0.0,
+       "ResizeFilter": 0,
+       "RetimeProcess": 0,
+       "RotationAngle": 0.0,
+       "Scaling": 0,
+       "Tilt": 0.0,
+       "Yaw": 0.0,
+       "ZoomGang": true,
+       "ZoomX": 1.0,
+       "ZoomY": 1.0
+      },
+      "right_offset": 5,
+      "source_end": 45,
+      "source_start": 15,
+      "start": 130,
+      "state": {
+       "flags": [],
+       "fusion_comps": 0,
+       "takes": 0,
+       "versions": 1
+      },
+      "track": "V1"
+     }
+    ],
+    "locked": false,
+    "name": "Video 1"
+   },
+   "V2": {
+    "enabled": true,
+    "gaps": [],
+    "items": [],
+    "locked": false,
+    "name": "Video 2"
+   }
+  },
+  "unique_id": "c6f0c7a5-2135-40c9-b9b9-7d5de859ac0d"
+ },
+ "trim_uid": "2742abd6-d19f-48f4-b97d-4e30aba9c008",
+ "marker_uid": "a8e6073b-d815-47cb-8121-ac078d9d915a",
+ "still_verdict": {
+  "by": "founder",
+  "matches_viewer": true,
+  "frame_seen": "01:00:05:00",
+  "t": "13:20:21"
+ },
+ "pre_quit": {
+  "root": "/Users/elkantongg/Movies/CW-W3B",
+  "processes": [
+   {
+    "pid": 72842,
+    "ppid": 69261,
+    "elapsed": "03:15:46",
+    "parent_gone": false
+   }
+  ],
+  "pid": 72842,
+  "instance": "daa3a64af1c92299",
+  "version": "2.3.1",
+  "state": "connected",
+  "probe": {
+   "product": "DaVinci Resolve",
+   "version": "21.0.3.7",
+   "root": "/Users/elkantongg/Movies/CW-W3B",
+   "bridge": "2.3.1",
+   "current_project": "CW-W3B-live",
+   "project_uid_supported": true,
+   "uptime_s": 11745.9,
+   "instance": "daa3a64af1c92299",
+   "pid": 72842,
+   "parent_pid": 69261,
+   "pending_reconciliation": []
+  },
+  "detail": "DaVinci Resolve 21.0.3.7, bridge 2.3.1",
+  "instance_change": null
+ },
+ "pre_quit_revision": "58122f70299e1daf4c3b121eb14870c6fa90cb0feb20fd51c226b043d60d243e"
+}
