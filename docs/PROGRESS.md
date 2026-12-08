@@ -2,8 +2,17 @@
 
 _Last updated 2026-12-09 (session 34: W3-C accepted; W4-A unified creative workspace)._
 
-## Current milestone: W4-A Unified creative workspace (criteria U1–U10 committed before build)
-Baseline `7b5acc6`. Audit, scope and criteria: `docs/W4A_ACCEPTANCE.md`. Build in progress.
+## Current milestone: W4-A Unified creative workspace (U1–U10 pass on fixtures; stop for review)
+Baseline `7b5acc6`; audit (G1–G6), scope and criteria committed before build `7076f7b` (`docs/W4A_ACCEPTANCE.md`).
+- **Built:** active project per workspace in every project-scoped sidebar link; *Project overview* (read-only composition of
+  progress, pending decisions with links, blockers, editing, conversations, record relationships, entry points); editing
+  records in the state of play, pending decisions and Partner context; Partner/Office/Studio/overview links. No schema change,
+  no model call, no Resolve contact, $0.
+- **Tests:** `test_w4a.py` 6, `test_w4a_browser.py` 1; full regression **316/316** in one run (`evidence/w4a/test_run_1.txt`).
+  Failed attempts kept; no existing test changed; behaviour changes disclosed in the acceptance doc.
+- **Limitations:** active project restored after restart only if the last page named it; renders are not linked to the planned
+  deliverable (founder decision); Q1 unpassed; still export disabled.
+- **Founder action:** independent review. Do not begin W4-B/C/D or W2-C.
 - **W3-C accepted** (founder, session 34) for its verified engineering scope; disclosures, Q1 unpassed and disabled still export
   stand (`docs/W3C_ACCEPTANCE.md`).
 - **Orphan maintenance:** 5 of 6 recorded test servers stopped gracefully after identity re-check; 25058 skipped (parent

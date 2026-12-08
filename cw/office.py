@@ -39,7 +39,7 @@ RESP_KEYS = [k for k, *_ in RESPONSIBILITIES]
 RESP_LABEL = {k: lbl for k, lbl, *_ in RESPONSIBILITIES}
 RESP_SECTION = {k: sec for k, _, sec, _ in RESPONSIBILITIES if sec}
 RESP_TASK = {k: t for k, _, _, t in RESPONSIBILITIES if t}
-NOT_TRACKED = {"footage_capture", "b_roll_selection", "editing", "sound", "colour", "graphics"}
+NOT_TRACKED = {"footage_capture", "b_roll_selection", "sound", "colour", "graphics"}  # W4-A: editing has studio records (W3-B)
 ROLES = [  # spec §9 functional responsibilities: coordination labels, not running agents
     ("content_strategy", "Content strategy"), ("creative_direction", "Creative direction"), ("research", "Research"),
     ("copywriting", "Copywriting and scripting"), ("production_planning", "Production planning"),
@@ -1422,6 +1422,10 @@ class Office:
                       (f"; {rej} rejected change{'s' if rej != 1 else ''} remembered" if rej else ""), "record": None, "holder": None})
 
         for key in ("footage_capture", "b_roll_selection", "editing", "sound", "colour", "graphics", "final_approval"):
+            if key == "editing":
+                st, det = self._editing_state(c, b, p, pending, missing)
+                add(key, RESP_LABEL[key], st, det)
+                continue
             det = "always yours (final approval is never delegated)" if key == "final_approval" else \
                 "no record type in the app yet (production is not built)"
             add(key, RESP_LABEL[key], [], det)
@@ -1439,6 +1443,46 @@ class Office:
         return {"project": {"id": p, "name": pr["name"]}, "items": items, "pending": pending, "missing": missing,
                 "tasks": counts, "vocabulary": list(STATES),
                 "basis": "Derived by Content Warrior from stored records only. No AI is involved."}
+
+    @staticmethod
+    def _editing_state(c, b, p, pending, missing):
+        """W4-A U3: the Editing studio's records (W3-B/W3-C) in the state of play. No binding: no states, as in W2-A."""
+        bind = c.execute("SELECT id, timeline, resolve_name FROM edit_bindings WHERE brand_id=? AND project_id=?", (b, p)).fetchone()
+        if not bind:
+            return [], "no Resolve timeline registered in the Editing studio"
+        q = (bind["id"],)
+        det = [f"Resolve project {bind['resolve_name']}" + (f", timeline {bind['timeline']}" if bind["timeline"] else ", no timeline chosen")]
+        st = ["available"] if bind["timeline"] else []
+        done = c.execute("SELECT count(*) FROM edit_ops WHERE binding_id=? AND status='done' AND op NOT IN ('render','import_assets')",
+                         q).fetchone()[0]
+        if done:
+            det.append(f"{done} timeline change{'s' if done != 1 else ''} made from Content Warrior")
+        renders = c.execute("SELECT count(*) FROM edit_deliverables WHERE binding_id=?", q).fetchone()[0]
+        if renders:
+            det.append(f"{renders} verified render{'s' if renders != 1 else ''}")
+        for r in c.execute("SELECT id, op FROM edit_ops WHERE binding_id=? AND status='needs_reconciliation' ORDER BY created_at LIMIT 20", q):
+            missing.append({"label": f"Reconcile operation {r['id']} ({r['op']}): its outcome is unknown", "for": "Editing studio",
+                            "ref": {"kind": "edit_op", "id": r["id"]}})
+            det.append(f"operation {r['id']} needs reconciliation")
+        props = c.execute("SELECT id, status, acknowledged_at FROM edit_proposals WHERE binding_id=? AND (status IN ('proposed','approved')"
+                          " OR (status='verification_failed' AND acknowledged_at IS NULL)) ORDER BY created_at LIMIT 50", q).fetchall()
+        text = {"proposed": "Review editing proposal {}", "approved": "Execute or reject approved editing proposal {}",
+                "verification_failed": "Acknowledge the unauthorised changes found after editing proposal {}"}
+        for r in props:
+            pending.append({"kind": "edit_proposal", "label": text[r["status"]].format(r["id"]), "ref": {"kind": "edit_proposal", "id": r["id"]}})
+        if any(r["status"] == "proposed" for r in props):
+            st.append("proposed")
+        if any(r["status"] == "approved" for r in props):
+            st.append("approved")
+        rej = c.execute("SELECT count(*) FROM edit_proposals WHERE binding_id=? AND status='rejected'", q).fetchone()[0]
+        if rej:
+            st.append("rejected")
+            det.append(f"{rej} editing proposal{'s' if rej != 1 else ''} rejected")
+        locks = c.execute("SELECT count(*) FROM edit_locks WHERE binding_id=? AND released_at IS NULL", q).fetchone()[0]
+        if locks:
+            st.append("locked")
+            det.append(f"{locks} timeline item{'s' if locks != 1 else ''} locked by you")
+        return [s for s in STATES if s in set(st)], "; ".join(det)
 
     def compact(self, b, p, limit=2048):
         """A short text view of the state of play for the Creative Partner's discussion context (≤ `limit` bytes)."""

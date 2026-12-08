@@ -65,6 +65,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/office.js": ("office.js", "text/javascript; charset=utf-8"),
     "/static/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
     "/static/assist.js": ("assist.js", "text/javascript; charset=utf-8"),  # W3-C
+    "/static/overview.js": ("overview.js", "text/javascript; charset=utf-8"),  # W4-A
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -188,6 +189,8 @@ ROUTES = [  # (method, pattern, handler name)
     ("POST", rf"/api/brands/{SEG}/delegations/{SEG}/end", "delegation_end"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office", "office_get"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/state", "office_state"),
+    # W4-A: read-only project overview composed from existing records (cw/overview.py)
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/overview", "project_overview"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks", "otask_create"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}", "otask_get"),
     ("PUT", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}", "otask_edit"),
@@ -819,6 +822,11 @@ class Handler(BaseHTTPRequestHandler):
     def h_office_state(self, bid, pid, body, sess):
         b, p = self._scope(bid, pid)
         return 200, self._office().state_of_play(b, p)
+
+    def h_project_overview(self, bid, pid, body, sess):  # W4-A U2/U6: GET only; composes, stores nothing
+        from .overview import Overview
+        b, p = self._scope(bid, pid)
+        return 200, Overview(self.app.store).project(b, p)
 
     def _otask(self, bid, pid, tid):
         b, p = self._scope(bid, pid)

@@ -1,0 +1,9 @@
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/fake_live.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/cw_bridge.py' mode='r' encoding='utf-8'>
+  exec(compile(open(bridge_file).read(), bridge_file, "exec"), ns)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_u1_u7_u9_project_context_journey (tests.test_w4a_browser.W4aJourney.test_u1_u7_u9_project_context_journey) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.400s
+
+OK

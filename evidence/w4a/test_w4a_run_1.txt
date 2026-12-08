@@ -1,0 +1,35 @@
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/fake_live.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/cw_bridge.py' mode='r' encoding='utf-8'>
+  exec(compile(open(bridge_file).read(), bridge_file, "exec"), ns)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_u2_u3_u4_overview_composes_records (tests.test_w4a.W4aOverview.test_u2_u3_u4_overview_composes_records) ... FAIL
+test_u3_reconciliation_is_a_blocker (tests.test_w4a.W4aOverview.test_u3_reconciliation_is_a_blocker) ... ok
+test_u3_unbound_project_unchanged (tests.test_w4a.W4aOverview.test_u3_unbound_project_unchanged) ... ok
+test_u5_empty_project_entry_points (tests.test_w4a.W4aOverview.test_u5_empty_project_entry_points) ... ok
+test_u6_read_only_and_isolated (tests.test_w4a.W4aOverview.test_u6_read_only_and_isolated) ... FAIL
+test_u6_u8_source_guards (tests.test_w4a.W4aOverview.test_u6_u8_source_guards) ... ok
+
+======================================================================
+FAIL: test_u2_u3_u4_overview_composes_records (tests.test_w4a.W4aOverview.test_u2_u3_u4_overview_composes_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4a.py", line 138, in test_u2_u3_u4_overview_composes_records
+    self.assertEqual(self.act(b, p2["id"], "approve", {})[0], 200)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409 != 200
+
+======================================================================
+FAIL: test_u6_read_only_and_isolated (tests.test_w4a.W4aOverview.test_u6_read_only_and_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4a.py", line 229, in test_u6_read_only_and_isolated
+    A, p, b, assets = S.studio()
+                      ~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/w3b_fixture.py", line 113, in studio
+    assert st == 201, bind
+           ^^^^^^^^^
+AssertionError: {'error': "bridge create_project: reconciliation required before further automated changes: ['p_7f51e32324606558']"}
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.777s
+
+FAILED (failures=2)

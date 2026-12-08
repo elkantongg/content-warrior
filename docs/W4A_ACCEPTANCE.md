@@ -46,3 +46,37 @@ renders as planned deliverables, a project-level editor of any record.
 | U8 | **Resources.** One overview request per render; no timer or polling added (A10-style source guard); every overview query bounded (LIMIT or per-project key). |
 | U9 | **Browser journey** (headless Chrome, FAKE Resolve): Partner on project B → sidebar Office shows B → sidebar Studio shows B → overview shows B's pending editing proposal → its link opens the Studio for B. Real clicks. |
 | U10 | **Regression.** Full suite passes in one run; failed runs kept; every change to an existing test disclosed. |
+
+## Results (session 34; FAKE Resolve; fixture-tested logic only)
+Built: `cw/overview.py` (composition, bounded per-project queries), `GET /api/brands/{b}/projects/{p}/overview`,
+`Office._editing_state` (state of play), `cw/web/overview.js`, project context in `app.js` (`pickProject`, `noteProject`,
+`navHref`, `refHref`), links in `office.js` and `studio.js`. No schema change, no dependency, no model call, $0.
+
+| ID | Result | Evidence |
+|----|--------|----------|
+| U1 | Pass | `test_w4a_browser` steps 2, 4, 5 (sidebar links, reload, workspace B never carries A's project) |
+| U2 | Pass | `test_u2_u3_u4_overview_composes_records` (state equals `office/state`; editing equals the studio's records) |
+| U3 | Pass | same test + `test_u3_unbound_project_unchanged`, `test_u3_reconciliation_is_a_blocker`; W2-A A6 unchanged and passing |
+| U4 | Pass | same test (plan pins, task → render op, request → conversation → proposal → op; ids checked against their tables) |
+| U5 | Pass | `test_u5_empty_project_entry_points` |
+| U6 | Pass | `test_u6_read_only_and_isolated` (DB content hash equal over 3 reads; POST/PUT/DELETE refused; cross-workspace 404) |
+| U7 | Pass | `test_w4a_browser` steps 1–3 (Partner and Office pending links to the studio; Studio and Office overview links) |
+| U8 | Pass | `test_u6_u8_source_guards` (no timer; one `api(` call; every query bounded) |
+| U9 | Pass | `test_w4a_browser` (real clicks; screenshots `evidence/w4a/screenshots/`) |
+| U10 | Pass | full regression **316/316** in one run (`evidence/w4a/test_run_1.txt`) |
+
+**Failed attempts kept** (`evidence/w4a/`): `test_w4a_run_1` (2 test-design errors: an approval was attempted while an
+unacknowledged `verification_failed` blocked it, which is W3-C's correct gate; the reconciliation test left the bridge in its
+reconciliation lock for the next test, now reconciled in cleanup); `test_w4a_run_2` (test opened the DB at the wrong path);
+`test_w4a_browser_run_1` (harness race: the link was read before the asynchronous workspace switch had re-rendered).
+
+**Disclosed changes to existing behaviour** (no existing test was changed):
+- Project-scoped pages without a project in the URL now show the workspace's active project; before, the first project.
+- The `editing` state-of-play detail for an unbound project now reads "no Resolve timeline registered in the Editing studio"
+  (was the false "no record type in the app yet"); its states stay `[]`. `editing` left `NOT_TRACKED` (`tracked_in_app`).
+- Office pending decisions for tasks now link to the task (`#/office?…&task=`), and editing items appear there.
+
+**Limitations.** The active project survives a restart only through the remembered route: if the last page shown in a workspace
+named no project (e.g. *Brand knowledge*), the first project is shown after restart. The planned "Final video export" label is
+unchanged ("not produced"); the overview shows the verified renders beside it and says none is accepted unless the founder
+decides so. Footage capture, sound, colour and graphics still have no records. Builder-verified only; Q1 remains unpassed.

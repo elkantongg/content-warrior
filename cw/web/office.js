@@ -37,9 +37,13 @@ async function officePage(m) {
   const selectors = h("div", { class: "selectors" }, h("div", {}, h("span", { class: "label", text: "Workspace" }), wsChip()),
     h("label", {}, h("span", { class: "label", text: "Project" }), projSel));
   const notice = h("div", { class: "notice", role: "note", "data-testid": "office-notice" }, h("p", {}, h("strong", { text: "Coordination records. " }), opt.notice));
+  selectors.append(h("a", { class: "small", href: `#/overview?${projectQuery(brandId, projectId)}`, "data-testid": "office-overview", text: "Project overview" }));
   render(head, notice, selectors, h("div", { class: "office-grid" },
     h("div", {}, sopSection(d.state), workSection(d.coordination), tasksSection(brandId, projectId, d, reload)),
     h("div", {}, pendingSection(d.state, brandId, projectId), holdersSection(d.coordination), delegationsSection(brandId, projectId, d, reload))));
+  const focus = params.get("task");  // W4-A U7: a link to one task scrolls to it
+  const el = focus && /^ot_[0-9a-f]{16}$/.test(focus) ? document.querySelector(`li[data-task="${focus}"]`) : null;
+  if (el) { el.classList.add("focus"); el.scrollIntoView({ block: "center" }); }
 }
 
 // ---------- W2-B: who holds what, and work by responsibility ----------
@@ -94,10 +98,8 @@ function sopSection(s) {
     h("p", { class: "small muted", text: "No stage is required before another. Start from whatever you already have." }));
 }
 
-function refLink(b, p, r) {
-  const map = { plan: `#/plan?brand=${b}&project=${p}`, direction: `#/consult?brand=${b}&project=${p}`, proposal: `#/partner?brand=${b}&project=${p}`,
-    task: null, brief: `#/partner?brand=${b}&project=${p}` };
-  return map[r.kind] || null;
+function refLink(b, p, r) {  // W4-A U7: one link map for every page (app.js refHref); tasks link to the task here
+  return refHref(b, p, r);
 }
 
 function pendingSection(s, b, p) {
@@ -455,5 +457,11 @@ async function partnerStatePanel(b, p) {
   return h("section", { class: "block", "data-testid": "partner-sop" }, h("h2", { text: "State of play" }),
     h("dl", { class: "kv" }, s.items.filter(i => keys.includes(i.key)).map(i => [h("dt", { text: i.label }), h("dd", {}, stateChips(i.states))])),
     h("p", { class: "small", text: s.pending.length ? `${s.pending.length} decision${s.pending.length > 1 ? "s" : ""} wait for you.` : "Nothing waits for your decision." }),
-    h("a", { class: "button secondary", href: `#/office?brand=${b}&project=${p}`, "data-testid": "open-office", text: "Open the production office" }));
+    s.pending.length ? h("ul", { class: "list small", "data-testid": "partner-pending" }, s.pending.slice(0, 8).map(x => {  // W4-A U7
+      const href = refHref(b, p, x.ref);
+      return h("li", { "data-pending": x.kind }, href ? h("a", { href, text: x.label }) : h("span", { text: x.label }));
+    })) : null,
+    h("div", { class: "actions" },
+      h("a", { class: "button secondary", href: `#/overview?${projectQuery(b, p)}`, "data-testid": "open-overview", text: "Open project overview" }),
+      h("a", { class: "button secondary", href: `#/office?brand=${b}&project=${p}`, "data-testid": "open-office", text: "Open the production office" })));
 }

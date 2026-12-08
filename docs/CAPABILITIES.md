@@ -405,6 +405,16 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Not:** a role runs nothing; no specialist executes; no model call on any route. Material change is identity-based, not
   semantic.
 
+## C-W4A — Unified creative workspace (read-only composition, no AI)
+- **Maturity:** fixture-verified (session 34, `docs/W4A_ACCEPTANCE.md` U1–U10; FAKE Resolve). Builder-verified; awaits review.
+- **Operations verified:** the workspace's active project carried by every project-scoped sidebar link and restored from the
+  remembered route; *Project overview* (`GET …/overview`, `#/overview`) composing state of play, pending decisions with links
+  to their owning page, blockers, editing summary, conversations, plan pins, task → studio ops/renders and editing request →
+  conversation → proposal → op; editing records (W3-B/W3-C) in the state of play, pending decisions and the Partner's ≤ 2 KiB
+  context; links between Partner, Office, Studio and overview.
+- **Not:** no decision control on the overview; no new records; a verified render is never treated as the planned deliverable;
+  no model call; no Resolve contact on read.
+
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's
   Scripts folder already holds third-party "resolve_bridge" scripts from an earlier project

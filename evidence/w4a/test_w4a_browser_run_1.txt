@@ -1,0 +1,34 @@
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/fake_live.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/cw_bridge.py' mode='r' encoding='utf-8'>
+  exec(compile(open(bridge_file).read(), bridge_file, "exec"), ns)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_u1_u7_u9_project_context_journey (tests.test_w4a_browser.W4aJourney.test_u1_u7_u9_project_context_journey) ... ERROR
+
+======================================================================
+ERROR: test_u1_u7_u9_project_context_journey (tests.test_w4a_browser.W4aJourney.test_u1_u7_u9_project_context_journey)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4a_browser.py", line 120, in test_u1_u7_u9_project_context_journey
+    self.follow("#nav a[data-cap=office]")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4a_browser.py", line 42, in follow
+    self.br.wait_route(href)
+    ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 119, in wait_route
+    self.wait(f"location.hash === {h} && state.shownHash === {h} && document.querySelector('main').dataset.nav === String(state.nav)",
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              timeout)
+              ^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: location.hash === "#/office" && state.shownHash === "#/office" && document.querySelector('main').dataset.nav === String(state.nav) (last False); page: #/office?brand=br_1c410fd575e07c92&project=pr_70e772e7daa9c40b | WORKSPACE OFFICE
+
+Production office
+
+Who holds each creative responsibility, where the project stands, what is missing and what waits for your decision. Read from stored records; no AI is involved.
+
+Coordination records. Roles are coordination records. Nothing here runs on its own: work by a role ha
+
+----------------------------------------------------------------------
+Ran 1 test in 33.173s
+
+FAILED (errors=1)

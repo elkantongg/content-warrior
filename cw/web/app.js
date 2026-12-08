@@ -6,7 +6,9 @@ const state = { csrf: null, caps: [], brands: null, nav: 0,
   // W1.5: the active workspace (a brand record). Every page reads only this workspace's records.
   // wsEpoch increments on every switch; any response (GET or mutation) that started under an older
   // epoch is discarded, so a slow reply can never render or navigate into another workspace.
-  ws: null, wsPrev: null, wsEpoch: 0, routes: {}, maxWs: 200, formDirty: false, guards: [] };
+  ws: null, wsPrev: null, wsEpoch: 0, routes: {}, maxWs: 200, formDirty: false, guards: [],
+  // W4-A U1: the active project of each workspace (ws -> {id, name}); never applied to another workspace.
+  proj: {} };
 // W1b C2: every route change increments state.nav. A GET response that arrives after the route
 // changed is discarded (StaleNavigation) instead of rendering over the newer page.
 class StaleNavigation extends Error {}
@@ -222,10 +224,40 @@ const ROUTE_OF = { partner: "#/partner", brands: "#/brands", projects: "#/projec
   references: "#/references", consultation: "#/consult", deliverables: "#/plan", office: "#/office", marketing: "#/marketing", editing: "#/editing" };
 const STATUS_TEXT = { available: "Available", partial: "Conversations + manual AI bridge", unavailable: "Not yet available" };
 const STATUS_TEXT_BY_KEY = { editing: { partial: "Resolve bridge · partial" } };  // W3-B
+// W4-A U1: modules that work on one project carry the workspace's active project in their sidebar link.
+const PROJECT_SCOPED = new Set(["partner", "references", "consultation", "deliverables", "office", "editing"]);
+function navHref(key) {
+  const base = ROUTE_OF[key], pr = state.ws && state.proj[state.ws];
+  return pr && PROJECT_SCOPED.has(key) ? `${base}?brand=${state.ws}&project=${pr.id}` : base;
+}
+function projectQuery(b, p) { return `brand=${b}&project=${p}`; }
+// W4-A U2/U7: where a pending decision or blocker is decided. Links only: the owning page holds the control.
+function refHref(b, p, ref) {
+  const q = projectQuery(b, p);
+  if (!ref) return null;
+  return { brief: `#/partner?${q}`, direction: `#/consult?${q}`, plan: `#/plan?${q}${ref.id ? `&plan=${ref.id}` : ""}`,
+    proposal: `#/partner?${q}`, task: `#/office?${q}&task=${ref.id}`, edit_proposal: `#/editing?${q}`, edit_op: `#/editing?${q}`,
+    asset: `#/brand/${b}/project/${p}/asset/${ref.id}`, conversation: `#/partner?${q}&conv=${ref.id}` }[ref.kind] || null;
+}
+function noteProject(b, project) {  // a page showed `project` of workspace `b`: it becomes that workspace's active project
+  if (!b || b !== state.ws || !project) return;
+  state.proj[b] = { id: project.id, name: project.name };
+  document.querySelectorAll("#nav a[data-cap]").forEach(a => { a.setAttribute("href", navHref(a.dataset.cap)); });
+  renderProjectContext();
+}
+function renderProjectContext() {
+  const box = document.getElementById("proj-ctx");
+  if (!box) return;
+  const pr = state.ws && state.proj[state.ws];
+  box.replaceChildren(...(pr && pr.name ? [h("p", { class: "ws-kicker", text: "Project" }),
+    h("p", { class: "proj-name", "data-testid": "proj-ctx-name", "data-project": pr.id, text: pr.name }),
+    h("a", { href: `#/overview?${projectQuery(state.ws, pr.id)}`, "data-testid": "proj-ctx-overview", text: "Project overview" })] : []));
+}
 function renderNav(activeKey) {
   const nav = document.getElementById("nav");
+  renderProjectContext();
   nav.replaceChildren(...state.caps.map(c => h("a", {
-    href: ROUTE_OF[c.key], "data-cap": c.key, "data-status": c.status,
+    href: navHref(c.key), "data-cap": c.key, "data-status": c.status,
     class: [c.status === "unavailable" ? "unavailable" : "", c.key === "partner" ? "primary" : "",
       c.key === activeKey ? "active" : ""].join(" ").trim(),
     "aria-current": c.key === activeKey ? "page" : null,
@@ -261,6 +293,7 @@ const routes = [
   [/^#\/settings$/, "settings", () => settingsPage()],
   [/^#\/marketing$/, "marketing", () => unavailablePage("marketing")],
   [/^#\/editing(?:\?(.*))?$/, "editing", m => studioPage(m)],  // W3-B (studio.js)
+  [/^#\/overview(?:\?(.*))?$/, "projects", m => overviewPage(m)],  // W4-A (overview.js)
 ];
 async function route() {
   const hash = location.hash || "#/partner";
@@ -316,7 +349,8 @@ async function partnerPage(m) {
   if (!all.length || !curWs()) return noWorkspace(head);
   const brandId = state.ws;  // W1.5: always the active workspace
   const [brand, projects] = await Promise.all([api("GET", `/api/brands/${brandId}`), api("GET", `/api/brands/${brandId}/projects`).then(r => r.projects)]);
-  const projectId = projects.some(p => p.id === params.get("project")) ? params.get("project") : (projects[0] && projects[0].id);
+  const projectId = pickProject(brandId, projects, params);
+  noteProject(brandId, projects.find(p => p.id === projectId));
   const go = (b, p) => { location.hash = `#/partner?brand=${b}${p ? `&project=${p}` : ""}`; };
 
   const projSel = h("select", { id: "ctx-project", disabled: !projects.length, onchange: e => go(brandId, e.target.value) },
@@ -589,7 +623,9 @@ async function projectPage(bid, pid) {
   const [b, p, briefs] = await Promise.all([api("GET", `/api/brands/${bid}`), api("GET", `/api/brands/${bid}/projects/${pid}`),
     api("GET", `/api/brands/${bid}/projects/${pid}/briefs`).then(r => r.briefs)]);
   const latest = briefs[0];
+  noteProject(bid, p);
   render(pageHead(`Project · ${b.name}`, p.name, p.summary || null,
+      h("a", { class: "button secondary", href: `#/overview?${projectQuery(bid, pid)}`, "data-testid": "open-overview", text: "Project overview" }),
       h("a", { class: "button secondary", href: `#/brand/${bid}/project/${pid}/edit`, text: "Edit project" }),
       h("a", { class: "button", href: `#/partner?brand=${bid}&project=${pid}`, text: "Work on brief" })),
     h("p", { class: "meta" }, h("span", { class: "tag", text: p.status.replace("_", " ") }), ` · created ${fmtDate(p.created_at)} · updated ${fmtDate(p.updated_at)}`),
@@ -664,12 +700,20 @@ const JOB_TEXT = { queued: "Queued", processing: "Processing", completed: "Measu
 const STAGE_TEXT = { probe: "Read metadata", frame_timestamps: "Frame timestamps", decode_measure: "Decode and measure frames",
   detect_shots: "Detect shot boundaries", extract_frames: "Extract representative frames", audio: "Measure audio", evidence: "Write evidence" };
 
+// W4-A U1: the project named in the route if it is this workspace's, else the workspace's active project, else its first.
+function pickProject(brandId, projects, params) {
+  const named = params.get("project"), act = state.proj[brandId];
+  if (projects.some(p => p.id === named)) return named;
+  if (act && projects.some(p => p.id === act.id)) return act.id;
+  return projects[0] && projects[0].id;
+}
 async function contextFor(params) {
   const all = await brands(true);
   if (!all.length || !curWs()) return { all: [] };
   const brandId = state.ws;  // W1.5: the active workspace (a brand named in the route was made active)
   const projects = (await api("GET", `/api/brands/${brandId}/projects`)).projects;
-  const projectId = projects.some(p => p.id === params.get("project")) ? params.get("project") : (projects[0] && projects[0].id);
+  const projectId = pickProject(brandId, projects, params);
+  noteProject(brandId, projects.find(p => p.id === projectId));
   return { all, brandId, projects, projectId };
 }
 
@@ -1058,6 +1102,8 @@ async function boot() {
     await brands(true);
     const ws = await api("GET", "/api/workspace-state");
     state.routes = ws.last_routes || {}; state.maxWs = ws.max_workspaces || 200;
+    // W4-A U1: a remembered route that names a project restores that workspace's active project (checked again on use)
+    for (const [b, r] of Object.entries(state.routes)) { const m = r.match(/pr_[0-9a-f]{16}/); if (m) state.proj[b] = { id: m[0], name: "" }; }
     state.ws = wsOf(ws.active) ? ws.active : (state.brands[0] ? state.brands[0].id : null);
     state.wsPrev = wsOf(ws.previous) ? ws.previous : null;
     // reopen where the founder left off: the last route of the last active workspace

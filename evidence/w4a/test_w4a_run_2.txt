@@ -1,0 +1,31 @@
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/fake_live.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/cw_bridge.py' mode='r' encoding='utf-8'>
+  exec(compile(open(bridge_file).read(), bridge_file, "exec"), ns)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_u2_u3_u4_overview_composes_records (tests.test_w4a.W4aOverview.test_u2_u3_u4_overview_composes_records) ... ERROR
+test_u3_reconciliation_is_a_blocker (tests.test_w4a.W4aOverview.test_u3_reconciliation_is_a_blocker) ... ok
+test_u3_unbound_project_unchanged (tests.test_w4a.W4aOverview.test_u3_unbound_project_unchanged) ... ok
+test_u5_empty_project_entry_points (tests.test_w4a.W4aOverview.test_u5_empty_project_entry_points) ... ok
+test_u6_read_only_and_isolated (tests.test_w4a.W4aOverview.test_u6_read_only_and_isolated) ... ok
+test_u6_u8_source_guards (tests.test_w4a.W4aOverview.test_u6_u8_source_guards) ... ok
+
+======================================================================
+ERROR: test_u2_u3_u4_overview_composes_records (tests.test_w4a.W4aOverview.test_u2_u3_u4_overview_composes_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4a.py", line 204, in test_u2_u3_u4_overview_composes_records
+    comp = Office(_St(S.tmp / "data")).compact(A, p)
+                  ~~~^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4a.py", line 200, in __init__
+    self.s = Store(root)
+             ~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1030, in __init__
+    with self._conn() as c:
+         ~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1045, in _conn
+    c = sqlite3.connect(self.path, timeout=5, isolation_level=None)
+sqlite3.OperationalError: unable to open database file
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.831s
+
+FAILED (errors=1)
