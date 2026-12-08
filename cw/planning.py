@@ -34,7 +34,13 @@ DELIVERABLES = [  # (key, label, kind)
     ("schedule", "Production schedule", "document"),
     ("video_project", "Editable video project", "planned_output"),
     ("final_export", "Final video export", "planned_output"),
+    # W4-B closeout (founder decision, session 36): two separate intended deliverables, each optional. Their resolution and
+    # aspect are the format's own definition; final_export stays for existing plans and declares no resolution.
+    ("final_landscape", "Landscape export (1920×1080, 16:9)", "planned_output"),
+    ("final_vertical", "Vertical export (1080×1920, 9:16)", "planned_output"),
 ]
+FORMATS = {"final_landscape": {"width": 1920, "height": 1080, "aspect": "16:9"},
+           "final_vertical": {"width": 1080, "height": 1920, "aspect": "9:16"}}
 DELIV_KEYS = [k for k, _, _ in DELIVERABLES]
 DELIV_KIND = {k: kind for k, _, kind in DELIVERABLES}
 PLANNED_TEXT = "Planned output · not produced (production is not built)"
@@ -139,6 +145,10 @@ def deliverables(x):
         aspect, length = d.get("aspect"), d.get("target_length_s")
         if DELIV_KIND[key] == "document" and (aspect is not None or length is not None):
             raise v.ValidationError(f"{n}: aspect and length apply only to video outputs")
+        if key in FORMATS:
+            if aspect is not None and aspect != FORMATS[key]["aspect"]:
+                raise v.ValidationError(f"{n}: the {key} format is {FORMATS[key]['aspect']}; another aspect is a different deliverable")
+            aspect = FORMATS[key]["aspect"]
         out[key] = {"key": key, "notes": v._str(f"{n}.notes", d.get("notes"), 500),
                     "aspect": None if aspect is None else _enum(f"{n}.aspect", aspect, ASPECTS),
                     "target_length_s": _dur(f"{n}.target_length_s", length)}

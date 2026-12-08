@@ -85,6 +85,10 @@ def main(argv=None):
     n_assist = app.assist.recover()  # W3-C closeout: proposals left executing by a stop are settled from the op record
     if n_assist:
         print(f"{len(n_assist)} assisted edit(s) were executing when Content Warrior stopped: settled as {n_assist}.", flush=True)
+    from .production import Production  # W4-B closeout S6: a download whose outcome was never recorded is settled, never completed
+    n_dl = Production(store, app.editing).recover()
+    if n_dl:
+        print(f"{n_dl} download(s) were in progress when Content Warrior stopped: recorded as interrupted.", flush=True)
     if app.editing.cleaned:
         print(f"{len(app.editing.cleaned)} unpublished render file(s) removed from deliverable folders: {app.editing.cleaned}", flush=True)
 

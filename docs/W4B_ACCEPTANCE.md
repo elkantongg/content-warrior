@@ -155,3 +155,75 @@ cut). Resolution complies only on exact width × height equality. Aspect complie
 | S8 | **No hashing under the write lock (defect 5).** Accept and download hash outside the SQLite write transaction; acceptance state and file identity are re-checked inside the transaction before anything is recorded (a decision during a hash is not blocked for its duration). |
 | S9 | **Concurrency and recovery (defect 5).** Concurrent accepts of two renders for one deliverable leave exactly one `current` and the later records `supersedes` the earlier; concurrent accepts of one render record one acceptance. Assembly re-checks the preview digest under the bridge lock right before sending (a link change between check and send → 409, nothing sent). A replay of a completed `build_timeline` request whose assembly record is missing (stop between the op and the record) creates the record once; replays never duplicate it. |
 | S10 | **Regression and evidence.** Each defect is reproduced by a failing test on `6404b1c` before the fix (output kept); full suite passes in one run; failed runs kept; every existing-test change disclosed. |
+
+### Amended real verification plan (closeout; replaces R1–R7 above for execution; NOT run)
+The original R1–R7 stay above as written. Execution follows this amended plan only, after independent review. One attempt per
+step; failures kept; Q1 stays unpassed (workflow only, not creative quality).
+- **Three separate founder approvals, each asked for and granted on its own:** (A) **fixture copy**: the three synthetic
+  W3-B fixtures (ffmpeg test patterns) copied into `~/Movies/CW-W3B/media/<workspace>/`; no founder footage, no real footage;
+  (B) **live mutations**: one new isolated Resolve project `CW-W4B-<id>`, its imports, timeline `main`, the assembly timeline,
+  one manual GUI edit; (C) **rendering**: exactly one landscape 1920×1080 render of the assembly. No step of B runs on A's
+  approval, and no render runs on B's.
+- **Bridge:** installed `cw_bridge_w3b.py` v2.3.1, unchanged. It has **no read-only operation that lists Resolve projects**
+  (known since W3-C live). CW therefore does not claim that other Resolve projects are preserved.
+- AR1 (A, B) register `CW-W4B-` from a fictional CW project with a `final_landscape` plan (target 4 s); import the three
+  synthetic clips; the production page lists them with Resolve's frame counts equal to `ffprobe` of the copied files.
+- AR2 approved plan with three shots; link two, leave one missing; coverage 2 covered / 1 missing.
+- AR3 (B) build `main` and select it; read its snapshot revision and `list_timelines`; assemble `assembly-1` from the production
+  page. **Pass:** `list_timelines` returns both `main` and `assembly-1` (second timeline created, first live use of
+  `build_timeline` beside a selected timeline); `assembly-1` holds the two segments in shot order with the expected frame count;
+  `main` re-read has the same revision as before; the selected timeline is still `main` until the founder chooses otherwise.
+- AR4 (B) one manual GUI edit on `assembly-1`; the studio reads a new revision.
+- AR5 (C) one 1920×1080 render of `assembly-1`; W3-B verification passes; production page shows its revision.
+- AR6 assign to `final_landscape` (framing `native`), approve, accept: spec check `compliant` (resolution, aspect, duration
+  within 0.5 s) or the specific failed requirement shown; download once; downloaded sha256 equals the recorded sha256;
+  `download_started` then `download_completed` recorded (server-side transfer; receipt by the browser is the founder's
+  observation, recorded as such).
+- AR7 preservation, split by who can verify it: **CW-verified** — CW's own records outside the new project unchanged (hash
+  check of the W3-B/W3-C/W4-B rows as in W3-C live); `main` unchanged (AR3). **Founder-verified (read-only)** — before AR1 the
+  founder opens Resolve's Project Manager and notes (or screenshots) the project names and count; after AR6 the founder
+  compares and states the result; CW records it as a founder observation, not a machine check. Nothing in CW opens, saves or
+  closes another Resolve project for this check.
+- **Formats on fixtures only:** vertical output, both-format independence, supersession and rejection across formats stay
+  fixture-verified (S5); no vertical render live.
+- **Resources:** one Resolve session; no concurrent heavy job; bridges and servers started for the run stopped by PID; PID
+  25058 and its parent untouched. **Out:** real footage, external transfer, phone delivery, AI, bridge change, second render.
+
+### Closeout results (session 36; FAKE Resolve; synthetic media; fixture-tested logic only)
+Reproduction before the fix: `tests/test_w4b_closeout.py` on `6404b1c`, 12 of 13 fail (S9 concurrent accepts was already
+serialised: positive control) — `evidence/w4b_closeout/reproduction_before_fix.txt`, committed with the criteria in `39977b2`.
+
+| ID | Result | Evidence |
+|----|--------|----------|
+| S1 | Pass | `test_s1_plan_formats` (either/both formats; wrong aspect refused; fixed resolutions; final_export unplanned) |
+| S2 | Pass | `test_s2_v13_records_preserved` (rows identical; triggers kept; new `delivered` refused; v13 review not stale; legacy delivery "outcome not recorded") |
+| S3 | Pass | `test_s3_duration_outside_tolerance_is_not_compliant`, `test_s3_resolution_checked_not_only_aspect`; `test_w4b` J5 |
+| S4 | Pass | `test_s5…` (framing declaration recorded and labelled; no reframing claim); source guards unchanged |
+| S5 | Pass | `test_s5_formats_have_independent_histories` (stale, rejection, acceptance, supersession per deliverable) |
+| S6 | Pass | `test_s6_nothing_recorded_as_delivered_before_transfer` (start/complete/interrupt; startup recovery; HTTP) |
+| S7 | Pass | `test_s7_substituted_path…`, `test_s7_in_place_change…`, `test_s7_size_mismatch…` |
+| S8 | Pass | `test_s8_accept_hashes_outside_the_write_transaction` |
+| S9 | Pass | `test_s9_concurrent_accepts…`, `test_s9_assembly_digest_rechecked…`, `test_s9_assembly_record_recovered_on_replay` |
+| S10 | Pass | full regression **340/340** in one run (`evidence/w4b_closeout/test_run_3.txt`); runs 1 and 2 kept |
+
+**Failed runs kept:** `test_run_1` 339/340 — W1d browser expected two planned-output tags; the catalogue now has four (contract
+change, test updated). `test_run_2` 339/340 — W1b `test_z_reload_and_restart`: the server exited −6 (SIGABRT) on SIGINT;
+not reproduced in 3 isolated runs or in run 3; root cause **not established** (no link to this change shown, none ruled out).
+P1–P14 results stand; P8's single `delivered` record is now two records (S6).
+
+**Changes:** schema **v14** (output_decisions rebuilt: keys `final_landscape`/`final_vertical`, kinds `download_started`/
+`download_completed`/`download_interrupted`; v13 rows copied unchanged); planning catalogue + `FORMATS`; `cw/production.py`
+(per-deliverable specs, currents and derivation; `_check` with requirements and compliance; framing; verified handle,
+`stream_delivery`, `recover`; accept/download hash outside the write lock; assembly authority hook and replay recovery);
+`h_prod_download` streams the handle; startup `recover()`; production page (deliverable and framing choice, exception
+acceptance, delivery outcomes); plan page (fixed format size). No bridge change, no dependency, no model call, $0.
+
+**Disclosed test changes:** `test_w4b` J1 (P8 kinds → start + completion; bounded wait for the post-transfer record), J2
+(`intended` → `deliverables`), J5 (4 s render against the new 6 s target is now a founder exception); schema 13 → 14 in
+`test_w1_5`, `test_w1e`, `test_w2a`; `test_w1d_browser` planned-output tags 2 → 4. Closeout test fixes after the reproduction
+run: S1 separate project for the refused case; S5 case-insensitive label check; S6 clears the in-process active marker to
+simulate a stopped process; S7 swap no longer chmods the held file; S2 inserts the decisions' parent rows.
+
+**Limitations:** one deliverable per render; in-transfer change detection uses size and mtime (a writer restoring mtime is not
+caught mid-transfer); W3-B's own render download still streams by path without an integrity check (unchanged, not a delivery);
+download hashing is one full read per download; vertical/landscape independence is fixture-only; Q1 unpassed.

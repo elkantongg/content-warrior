@@ -140,7 +140,7 @@ class PlanningClickThrough(unittest.TestCase, PlanSeed):
         self.br.type_into("[data-dv-length=final_export]", "30")
         self.br.type_into("[data-dv-notes=final_export]", "Reel for the launch week (fictional)")
         self.assertEqual(self.js("[...document.querySelectorAll('[data-planned]')].map(e => e.textContent)"),
-                         ["Planned output · not produced (production is not built)"] * 2)
+                         ["Planned output · not produced (production is not built)"] * 4)  # W4-B closeout: + final_landscape, final_vertical in the catalogue
         self.capture("deliverables", "[data-testid=deliverables]")
         self.save()
         self.reload("document.querySelector('[data-deliverable]')")

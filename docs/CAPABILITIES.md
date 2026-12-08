@@ -425,8 +425,15 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   separate states editing source, rendering, technical verification, intended deliverable, creative review (approve / request
   changes, final per render), stale review after a spec change, final acceptance with editable-source identity and supersession,
   local download of accepted outputs (sha256 re-checked; streamed); schema v13; Production page `#/production`.
-- **Not:** no AI, no autonomous step, no footage understanding, no external or phone delivery, one intended deliverable
-  (`final_export`) per project, live `build_timeline` beside a selected timeline not live-verified, no real-footage evidence.
+- **Closeout (session 36, S1–S10, fixture-verified):** landscape (1920×1080) and vertical (1080×1920) are separate, optional
+  intended deliverables with their own spec, review, rejection, acceptance, supersession and delivery history; `final_export`
+  kept (format not declared); spec check covers resolution, aspect and duration (±0.5 s) with compliance vs founder exception;
+  framing is a founder declaration only (CW never reframes); delivery records started / completed by the server / interrupted
+  (client receipt never claimed); one verified handle hashed once and streamed; no hashing under the write lock; assembly
+  digest re-checked under the bridge lock and its record recovered on replay; schema v14.
+- **Not:** no AI, no autonomous step, no footage understanding, no reframing or letterbox detection, no external or phone
+  delivery, live `build_timeline` beside a selected timeline not live-verified, no real-footage evidence. In-transfer change
+  detection compares size and mtime (a writer that restores mtime is not detected during that transfer).
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

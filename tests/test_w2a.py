@@ -764,7 +764,7 @@ class W2aRestart(Env, unittest.TestCase):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 13)  # W4-B: v13 production records; W3-B/W3-C contract change: v7 migrates through v8-v10 to v12; v12: W3-C closeout acknowledgement
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 14)  # W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W3-B/W3-C contract change: v7 migrates through v8-v10 to v12; v12: W3-C closeout acknowledgement
             self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
             con.close()
             after, _ = table_hashes(db, cols)

@@ -82,20 +82,30 @@ async function productionPage(m) {
   }
 
   // ---- outputs
-  const it = d.intended;
+  const specText = x => x.spec ? [x.spec.width ? `${x.spec.width}×${x.spec.height}` : "resolution not declared", `aspect ${x.spec.aspect || "not set"}`,
+    `length ${x.spec.target_length_s ?? "not set"} s`].join(", ") : "no specification";
+  const offered = d.deliverables.filter(x => x.planned !== false);
   const outputs = h("section", { class: "block", "data-testid": "prod-outputs" }, h("h2", { text: "Renders and outputs" }),
     h("p", { class: "small muted", text: d.stages_note }),
-    h("p", { class: "small", "data-testid": "prod-intended", text: `Intended deliverable: ${it.label}. ${it.note}${it.spec ? ` Aspect ${it.spec.aspect || "not set"}, length ${it.spec.target_length_s ?? "not set"} s.` : ""}` }));
+    h("ul", { class: "list small", "data-testid": "prod-intended" }, d.deliverables.map(x => h("li", { "data-deliverable": x.key },
+      `${x.label}: ${x.planned === false ? "not planned" : `${specText(x)}. ${x.note}`}${x.current_output ? ` · accepted output ${x.current_output}` : ""}`))),
+    h("p", { class: "small muted", text: `${d.framing_label} ${d.delivery_label}` }));
   if (!d.renders.length) outputs.append(h("p", { class: "empty" }, "No verified render yet. Render from the ", h("a", { href: `#/editing?${q}`, text: "Editing studio" }), "."));
   for (const r of d.renders) {
     const tv = r.technical_verification;
     const note = h("input", { type: "text", maxlength: 2000, placeholder: "What should change (required to request changes)", "aria-label": "Review note", "data-testid": `review-note-${r.id}` });
     const ctl = [];
-    if (!r.intended) ctl.push(h("button", { class: "button secondary small", "data-testid": `assign-${r.id}`, onclick: act(() => api("POST", `${base}/outputs/${r.id}/assign`, { deliverable: "final_export" })), text: "Assign to the final export" }));
+    if (!r.intended && offered.length) {
+      const pick = h("select", { "aria-label": "Intended deliverable", "data-testid": `deliverable-${r.id}` }, offered.map(x => h("option", { value: x.key, text: x.label })));
+      const framing = h("select", { "aria-label": "Framing (your declaration)", "data-testid": `framing-${r.id}` },
+        [["not_declared", "Framing not declared"], ["native", "Native to this format"], ["reframed", "Reframed by you"], ["fit_letterbox", "Fitted / letterboxed"]].map(([v, t]) => h("option", { value: v, text: t })));
+      ctl.push(pick, framing, h("button", { class: "button secondary small", "data-testid": `assign-${r.id}`, onclick: act(() => api("POST", `${base}/outputs/${r.id}/assign`, { deliverable: pick.value, framing: framing.value })), text: "Assign" }));
+    }
     else if (r.acceptance === "not accepted" && r.review !== "changes requested" && !r.integrity_failed) {
       if (r.review !== "approved") ctl.push(h("button", { class: "button small", "data-testid": `approve-${r.id}`, onclick: act(() => api("POST", `${base}/outputs/${r.id}/review`, { verdict: "approved", note: note.value })), text: "Approve in review" }));
       ctl.push(note, h("button", { class: "button secondary small", "data-testid": `changes-${r.id}`, onclick: act(() => api("POST", `${base}/outputs/${r.id}/review`, { verdict: "changes_requested", note: note.value })), text: "Request changes" }));
       if (r.review === "approved") ctl.push(h("button", { class: "button small", "data-testid": `accept-${r.id}`, onclick: act(() => api("POST", `${base}/outputs/${r.id}/accept`, {})), text: "Accept as final" }));
+      if (r.review === "approved" && r.spec_check && r.spec_check.matches === false) ctl.push(h("button", { class: "button secondary small", "data-testid": `accept-exception-${r.id}`, onclick: act(() => api("POST", `${base}/outputs/${r.id}/accept`, { confirm_spec_mismatch: true })), text: `Accept as a specification exception (${r.spec_check.failed_requirements.join(", ")})` }));
     }
     if (r.acceptance !== "not accepted") ctl.push(h("a", { class: "button secondary small", href: `${base}/outputs/${r.id}/download`, download: r.file_name, "data-testid": `download-${r.id}`, text: r.acceptance === "current" ? "Download (accepted)" : "Download (superseded)" }));
     outputs.append(h("article", { class: "card", "data-render": r.id, "data-acceptance": r.acceptance, "data-review": r.review },
@@ -104,10 +114,10 @@ async function productionPage(m) {
         h("dt", { text: "Editing source" }), h("dd", { class: "mono", text: `${r.editing_source.timeline} @ ${r.editing_source.revision.slice(0, 12)}…` }),
         h("dt", { text: "Rendering" }), h("dd", { text: `operation ${r.rendering.op_id} · ${r.rendering.status}` }),
         h("dt", { text: "Technical verification" }), h("dd", { "data-testid": `tv-${r.id}`, text: tv.passed ? `passed · ${tv.width}×${tv.height}, ${tv.frames} frames @ ${tv.fps} fps` : "failed" }),
-        h("dt", { text: "Intended deliverable" }), h("dd", { text: r.intended ? `final export${r.spec_check && r.spec_check.matches === false ? " · does not match the planned aspect" : ""}` : "not assigned" }),
+        h("dt", { text: "Intended deliverable" }), h("dd", { "data-testid": `intended-${r.id}`, text: r.intended ? `${r.intended_label} · ${r.spec_check ? r.spec_check.compliance.replace("_", " ") : ""}${r.spec_check && r.spec_check.failed_requirements.length ? ` (${r.spec_check.failed_requirements.join(", ")})` : ""} · framing ${r.framing.declared.replace("_", " ")} (your declaration)` : "not assigned" }),
         h("dt", { text: "Creative review" }), h("dd", { "data-testid": `review-${r.id}`, text: r.review + (r.review_note ? ` — “${r.review_note}”` : "") }),
-        h("dt", { text: "Final acceptance" }), h("dd", { "data-testid": `acceptance-${r.id}`, text: r.acceptance + (r.accepted_at ? ` · ${fmtDate(r.accepted_at)}` : "") }),
-        h("dt", { text: "Delivery" }), h("dd", { text: r.integrity_failed ? "integrity check failed: not deliverable" : `${r.deliveries} local download${r.deliveries === 1 ? "" : "s"}` })),
+        h("dt", { text: "Final acceptance" }), h("dd", { "data-testid": `acceptance-${r.id}`, text: r.acceptance + (r.accepted_at ? ` · ${fmtDate(r.accepted_at)}` : "") + (r.acceptance_basis === "founder_exception" ? " · specification exception" : "") }),
+        h("dt", { text: "Delivery" }), h("dd", { "data-testid": `delivery-${r.id}`, text: (r.integrity_failed ? "integrity check failed · " : "") + `${r.delivery.completed} sent completely (receipt not confirmed) · ${r.delivery.interrupted} interrupted · ${r.delivery.outcome_not_recorded + r.delivery.legacy_started} outcome not recorded` + (r.delivery.in_progress ? ` · ${r.delivery.in_progress} in progress` : "") })),
       h("div", { class: "actions" }, ctl)));
   }
   if (d.failed_renders.length) outputs.append(h("h3", { text: "Renders that did not pass" }), h("ul", { class: "list small", "data-testid": "prod-failed" },

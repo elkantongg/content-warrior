@@ -1,8 +1,19 @@
 # Progress — active record
 
-_Last updated 2026-12-09 (session 35: W4-A accepted; W4-B end-to-end production)._
+_Last updated 2026-12-09 (session 36: W4-B corrective closeout and deliverable formats)._
 
-## Current milestone: W4-B End-to-end production (P1–P13 pass on fixtures; P14 plan written; stop for review)
+## Current milestone: W4-B corrective closeout (S1–S10 pass on fixtures; amended live plan written; stop for review)
+Independent review of `6404b1c`; criteria S1–S10 and reproduction tests committed first `39977b2` (12/13 failed before the fix).
+- **Built:** landscape/vertical as separate optional deliverables (schema **v14**, v13 records preserved); resolution, aspect and
+  duration (±0.5 s) compliance vs founder exception; framing as founder declaration only; delivery started/completed/interrupted
+  (no receipt claim); one verified handle hashed once and streamed; hashing outside the write lock; assembly digest re-checked
+  under the bridge lock, replay recovery. Details `docs/W4B_ACCEPTANCE.md` "Corrective closeout".
+- **Tests:** `test_w4b_closeout.py` 13; full regression **340/340** run 3 (`evidence/w4b_closeout/test_run_3.txt`); runs 1–2
+  kept (W1d contract change; one unexplained W1b SIGABRT on shutdown, not reproduced).
+- **Founder action:** independent review; then the three separate approvals of the amended live plan (fixture copy, live
+  mutations, one landscape render). Q1 unpassed. Do not begin W2-C, W4-C or W4-D.
+
+## Previous: W4-B End-to-end production (P1–P13 pass on fixtures; P14 plan written)
 Baseline `2421840`; audit B1–B8 and criteria P1–P14 committed before build `3cb9782` (`docs/W4B_ACCEPTANCE.md`).
 - **Built:** schema **v13** (footage links, assemblies, output decisions, active project); `cw/production.py`; `#/production`.
   Shots ↔ founder-declared footage, coverage and gaps, digest-bound assembly into a new Resolve timeline via `build_timeline`,

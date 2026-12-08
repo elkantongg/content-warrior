@@ -44,7 +44,7 @@ class Overview:
                 "production": {  # W4-B: a summary; decisions are made on the Production page
                     "reference_plan": prod["reference_plan"], "coverage": prod["coverage_totals"],
                     "assemblies": [{k: a[k] for k in ("id", "timeline", "op_id", "plan_number", "created_at")} for a in prod["assemblies"][:10]],
-                    "current_output": prod["current_output"],
+                    "current_output": prod["current_output"], "current_outputs": prod["current_outputs"],
                     "renders": [{k: r[k] for k in ("id", "file_name", "intended", "review", "acceptance", "deliveries")} for r in prod["renders"][:10]],
                     "renders_total": prod["truncated"].get("renders", len(prod["renders"])),
                 },

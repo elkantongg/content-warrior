@@ -239,7 +239,8 @@ class PlanEditor {
       box.checked = !!cur;
       const extra = [];
       if (cur && planned) {
-        extra.push(h("label", { class: "inline" }, h("span", { class: "label", text: "Aspect" }),
+        extra.push(d.format ? h("span", { class: "small", "data-dv-format": d.key, text: `${d.format.width}×${d.format.height}, ${d.format.aspect} (this format's own)` })
+          : h("label", { class: "inline" }, h("span", { class: "label", text: "Aspect" }),
           h("select", { "data-dv-aspect": d.key, disabled: !ed, onchange: e => { cur.aspect = e.target.value || null; this.markDirty(); } },
             h("option", { value: "", text: "Not set" }), this.opts.aspects.map(a => h("option", { value: a, selected: cur.aspect === a, text: a })))),
           h("label", { class: "inline" }, h("span", { class: "label", text: "Target length (s)" }),
@@ -570,5 +571,6 @@ function planSummary(b, p, planning) {
   return h("section", { class: "block", "data-testid": "partner-plan" }, head, ...body, open);
 }
 const PLAN_DELIV_LABEL = { treatment: "Creative treatment", script: "Video script", storyboard: "Storyboard", shot_list: "Shot list",
-  schedule: "Production schedule", video_project: "Editable video project", final_export: "Final video export" };
+  schedule: "Production schedule", video_project: "Editable video project", final_export: "Final video export",
+  final_landscape: "Landscape export (1920×1080)", final_vertical: "Vertical export (1080×1920)" };
 function planning_label(k) { return PLAN_DELIV_LABEL[k] || k; }

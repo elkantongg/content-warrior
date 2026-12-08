@@ -177,7 +177,7 @@ class W4bCloseout(unittest.TestCase):
         self.approve(A, p, L, "final_landscape")
         a = self.decide(A, p, V, "assign", {"deliverable": "final_vertical", "framing": "fit_letterbox"})
         self.assertEqual(a["framing"]["declared"], "fit_letterbox")
-        self.assertIn("founder-declared", a["framing"]["label"])
+        self.assertIn("founder-declared", a["framing"]["label"].lower())
         self.decide(A, p, V, "review", {"verdict": "approved"})
         self.decide(A, p, V, "assign", {"deliverable": "final_landscape"}, 409)  # one deliverable per render
         # a landscape specification change makes only landscape reviews stale
@@ -239,6 +239,7 @@ class W4bCloseout(unittest.TestCase):
         # a start whose outcome was never recorded (server stopped) is settled at startup, never reported as completed
         out = prd.prepare_delivery(A, p, did)
         out["fh"].close()
+        PM._ACTIVE.discard(out["start_id"])  # the process that started it is gone (a stop between the start and the outcome)
         self.assertEqual(self.call("GET", f"{self.pb(A, p)}/outputs/{did}")["delivery"]["outcome_not_recorded"], 1)
         self.assertEqual(prd.recover(), 1)
         self.assertEqual(self.kinds(did)[-1], "download_interrupted")
@@ -259,7 +260,6 @@ class W4bCloseout(unittest.TestCase):
         other.write_bytes(b"\x00" * len(good))
 
         def swap():
-            os.chmod(f, 0o600)
             os.replace(other, f)  # same size, different bytes, swapped in after the integrity check
         got = self.serve(self.prod(), A, p, did, swap)
         self.assertEqual(hashlib.sha256(got["bytes"]).hexdigest(), hashlib.sha256(good).hexdigest())
@@ -417,7 +417,14 @@ class W4bMigration(unittest.TestCase):
                      "2026-12-09T00:00:0%d.000+00:00" % i)
                     for i, (k, det) in enumerate([("assigned", {"spec": legacy}), ("review_approved", {}), ("accepted", {"supersedes": None}),
                                                   ("delivered", {"method": "local download", "acceptance": "current"})])]
-            con.executemany("INSERT INTO output_decisions VALUES (?,?,?,?,?,?,?,?,?,?,?)", rows)  # foreign keys off: rows only
+            B, P, E, T = "br_" + "1" * 16, "pr_" + "1" * 16, "ed_" + "1" * 16, "2026-12-09T00:00:00.000+00:00"
+            con.execute("INSERT INTO brands (id, name, created_at, updated_at) VALUES (?,?,?,?)", (B, "Legacy (fictional)", T, T))
+            con.execute("INSERT INTO projects (id, brand_id, name, status, created_at, updated_at) VALUES (?,?,?,?,?,?)",
+                        (P, B, "Legacy film (fictional)", "active", T, T))
+            con.execute("INSERT INTO edit_deliverables (id, binding_id, brand_id, project_id, op_id, timeline, revision, file_name, bytes,"
+                        " sha256, verification, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (E, "eb_" + "1" * 16, B, P, "eo_1", "main", "1", "x.mp4", 1, "0" * 64, "{}", T))  # parents of the decisions only
+            con.executemany("INSERT INTO output_decisions VALUES (?,?,?,?,?,?,?,?,?,?,?)", rows)
             con.close()
             if SM.SCHEMA_VERSION == 13:
                 self.fail("no v14 migration: a format-scoped deliverable key and delivery outcomes cannot be recorded")

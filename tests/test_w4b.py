@@ -10,6 +10,7 @@ import os
 import re
 import sqlite3
 import sys
+import time
 import unittest
 from contextlib import closing
 from pathlib import Path
@@ -157,6 +158,10 @@ class W4bProduction(unittest.TestCase):
         self.assertEqual(stc, 200)
         self.assertIn("attachment", hd["Content-Disposition"])
         self.assertEqual(hashlib.sha256(body).hexdigest(), r["sha256"])
+        for _ in range(50):  # closeout S6 (disclosed): the outcome is recorded after the last byte; bounded wait in the test only
+            if self.call("GET", f"{base}/outputs/{did}")["delivery"]["completed"]:
+                break
+            time.sleep(0.05)
         st = self.call("GET", base)
         rr = next(x for x in st["renders"] if x["id"] == did)
         for k in ("editing_source", "rendering", "technical_verification", "intended", "review", "acceptance", "deliveries"):
@@ -172,7 +177,8 @@ class W4bProduction(unittest.TestCase):
                 self.assertEqual(q("SELECT shot_id, asset_id FROM footage_links WHERE id=? AND project_id=?", s["link_id"], p), (s["shot_id"], s["asset_id"]))
             self.assertEqual(q("SELECT op_id FROM edit_deliverables WHERE id=? AND project_id=?", did, p)[0], rr["rendering"]["op_id"])
             kinds = [x[0] for x in con.execute("SELECT kind FROM output_decisions WHERE deliverable_id=? ORDER BY id", (did,))]
-        self.assertEqual(kinds, ["assigned", "review_approved", "accepted", "delivered"])
+        # closeout S6 (disclosed): P8's single `delivered` record is now a start and a server-side completion
+        self.assertEqual(kinds, ["assigned", "review_approved", "accepted", "download_started", "download_completed"])
         # state of play and overview show it (only now that records exist)
         sop = self.call("GET", f"/api/brands/{A}/projects/{p}/office/state")
         items = {i["key"]: i for i in sop["items"]}
@@ -186,7 +192,9 @@ class W4bProduction(unittest.TestCase):
     def test_j2_footage_first_without_plan(self):
         A, p, b, assets = self.S.studio()
         st = self.call("GET", self.pb(A, p))
-        self.assertEqual((st["reference_plan"], st["shots"], st["intended"]["spec"]), (None, [], None))
+        # closeout S1 (disclosed): the single `intended` became `deliverables`, one entry per intended deliverable
+        fe = next(x for x in st["deliverables"] if x["key"] == "final_export")
+        self.assertEqual((st["reference_plan"], st["shots"], fe["spec"]), (None, [], None))
         self.call("POST", f"{self.pb(A, p)}/links", {"shot_id": "sh_open01", "asset_id": assets["a"], "src_in": 0, "src_out": 9}, 404)
         o = self.render(self.S.base(A, p), "j2_cut", 320, 320)
         r = self.accept_flow(A, p, o["result"]["deliverable_id"])
@@ -275,7 +283,10 @@ class W4bProduction(unittest.TestCase):
         sop = self.call("GET", f"/api/brands/{A}/projects/{p}/office/state")
         self.assertTrue(any(x["kind"] == "output_decision" and "again" in x["label"] for x in sop["pending"]))
         self.decide(A, p, did, "review", {"verdict": "approved"})
-        self.assertEqual(self.decide(A, p, did, "accept")["acceptance"], "current")
+        # closeout S3 (disclosed): the 4 s render is outside the new 6 s target (tolerance 0.5 s), so it is an exception now
+        self.assertEqual(self.decide(A, p, did, "accept", {}, 409)["spec_check"]["failed_requirements"], ["duration"])
+        r = self.decide(A, p, did, "accept", {"confirm_spec_mismatch": True})
+        self.assertEqual((r["acceptance"], r["acceptance_basis"]), ("current", "founder_exception"))
         # a planned aspect the render does not match needs explicit confirmation
         did2 = self.render(b, "j5_square", 320, 320)["result"]["deliverable_id"]
         self.decide(A, p, did2, "assign", {"deliverable": "final_export"})

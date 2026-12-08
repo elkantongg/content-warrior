@@ -613,7 +613,8 @@ class Handler(BaseHTTPRequestHandler):
         return Planning(self.app.store)
 
     def h_planning_options(self, body, sess):
-        return 200, {"deliverables": [{"key": k, "label": lbl, "kind": kind} for k, lbl, kind in plan.DELIVERABLES],
+        return 200, {"deliverables": [{"key": k, "label": lbl, "kind": kind, "format": plan.FORMATS.get(k)}
+                                      for k, lbl, kind in plan.DELIVERABLES],
                      "planned_output_text": plan.PLANNED_TEXT, "aspects": list(plan.ASPECTS),
                      "treatment_fields": list(plan.TREATMENT_FIELDS), "field_sources": plan.FIELD_SOURCES,
                      "framings": list(plan.FRAMINGS), "movements": list(plan.MOVEMENTS), "max_items": plan.MAX_ITEMS,
@@ -1111,8 +1112,9 @@ class Handler(BaseHTTPRequestHandler):
         return Production(self.app.store, self.app.editing)
 
     def h_prod_options(self, body, sess):
-        from .production import COVERAGE, DELIVERABLE, LINK_LABEL, STAGES_NOTE
-        return 200, {"coverage": list(COVERAGE), "deliverables": [DELIVERABLE], "footage_label": LINK_LABEL, "stages": STAGES_NOTE}
+        from .production import COVERAGE, DELIVERABLES, FRAMING_LABEL, FRAMINGS, LINK_LABEL, STAGES_NOTE
+        return 200, {"coverage": list(COVERAGE), "deliverables": [{"key": k, "label": lbl} for k, lbl in DELIVERABLES.items()],
+                     "framings": list(FRAMINGS), "framing_label": FRAMING_LABEL, "footage_label": LINK_LABEL, "stages": STAGES_NOTE}
 
     def h_prod_state(self, bid, pid, body, sess):
         return 200, self._prod().state(*self._scope(bid, pid))
@@ -1142,9 +1144,26 @@ class Handler(BaseHTTPRequestHandler):
         return 200, getattr(pr, action)(b, p, v.check_id(did, "ed"), body)
 
     def h_prod_download(self, bid, pid, did, body, sess):
+        """W4-B closeout S6/S7: the verified handle is streamed in STREAM_CHUNK pieces (never a whole-file read); the outcome
+        (completed by the server, or interrupted) is recorded after the transfer, never before it."""
         b, p = self._scope(bid, pid)
-        d = self._prod().prepare_delivery(b, p, v.check_id(did, "ed"))
-        return self._send_file(d["path"], d["file_name"], {"X-CW-Acceptance": d["acceptance"]})
+        did = v.check_id(did, "ed")
+        pr = self._prod()
+        dl = pr.prepare_delivery(b, p, did)
+
+        def headers():
+            self.send_response(200)
+            self._headers_common()
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Length", str(dl["size"]))
+            self.send_header("Content-Disposition", f'attachment; filename="{dl["file_name"]}"')
+            self.send_header("X-CW-Acceptance", dl["acceptance"])
+            self.end_headers()
+        assert STREAM_CHUNK <= (256 << 10)  # production.CHUNK streams in the same bounded pieces
+        res = pr.stream_delivery(b, p, did, dl, self.wfile.write, self.wfile.flush, before=headers)
+        if res["outcome"] != "completed":
+            self.close_connection = True  # a withheld or broken transfer ends the connection: the client sees it incomplete
+        return None
 
     def _scope(self, bid, pid):
         """W1.5: the workspace scope is checked first, before any body is read or validated: a project

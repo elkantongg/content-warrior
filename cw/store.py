@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 13
+SCHEMA_VERSION = 14
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1084,6 +1084,43 @@ CREATE TRIGGER output_decisions_no_delete BEFORE DELETE ON output_decisions
 ALTER TABLE workspace_ui ADD COLUMN active_project TEXT;
 """
 
+# v14 (W4-B corrective closeout, docs/W4B_ACCEPTANCE.md S1-S9): output decisions are scoped to one of three intended
+# deliverables (final_export as before, final_landscape, final_vertical) and delivery has three outcomes (started, completed by
+# the server, interrupted). SQLite cannot change a CHECK in place, so the append-only table is rebuilt: every v13 row is copied
+# unchanged (same ids and columns), then the table, its indexes and its triggers are recreated. DROP TABLE fires no trigger.
+# v13 `delivered` rows stay as written (meaning: a download started; its outcome was not recorded); new ones are refused.
+MIGRATION_V14 = """
+CREATE TABLE output_decisions_v14 (
+  id INTEGER PRIMARY KEY,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  deliverable_id TEXT NOT NULL REFERENCES edit_deliverables(id),
+  deliverable_key TEXT NOT NULL CHECK (deliverable_key IN ('final_export', 'final_landscape', 'final_vertical')),
+  kind TEXT NOT NULL CHECK (kind IN ('assigned', 'review_approved', 'changes_requested', 'accepted', 'delivered', 'integrity_failed',
+                                     'download_started', 'download_completed', 'download_interrupted')),
+  spec_digest TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT '{}',
+  actor TEXT NOT NULL DEFAULT 'founder' CHECK (actor IN ('founder', 'system')),
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+INSERT INTO output_decisions_v14 (id, brand_id, project_id, deliverable_id, deliverable_key, kind, spec_digest, note, detail, actor,
+  created_at) SELECT id, brand_id, project_id, deliverable_id, deliverable_key, kind, spec_digest, note, detail, actor, created_at
+  FROM output_decisions ORDER BY id;
+DROP TABLE output_decisions;
+ALTER TABLE output_decisions_v14 RENAME TO output_decisions;
+CREATE INDEX output_decisions_render ON output_decisions(deliverable_id);
+CREATE INDEX output_decisions_project ON output_decisions(brand_id, project_id);
+CREATE INDEX output_decisions_key ON output_decisions(brand_id, project_id, deliverable_key, kind);
+CREATE TRIGGER output_decisions_immutable BEFORE UPDATE ON output_decisions
+  BEGIN SELECT RAISE(ABORT, 'output decisions are immutable'); END;
+CREATE TRIGGER output_decisions_no_delete BEFORE DELETE ON output_decisions
+  BEGIN SELECT RAISE(ABORT, 'output decisions cannot be deleted'); END;
+CREATE TRIGGER output_decisions_no_new_delivered BEFORE INSERT ON output_decisions WHEN NEW.kind = 'delivered'
+  BEGIN SELECT RAISE(ABORT, 'delivery is recorded as download_started / download_completed / download_interrupted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1111,13 +1148,14 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + MIGRATION_V13
+            V13 = MIGRATION_V13 + MIGRATION_V14
+            V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
-                     6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + MIGRATION_V13,
-                     10: MIGRATION_V11 + MIGRATION_V12 + MIGRATION_V13, 11: MIGRATION_V12 + MIGRATION_V13, 12: MIGRATION_V13}
+                     6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13,
+                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:
