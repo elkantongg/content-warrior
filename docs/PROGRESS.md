@@ -1,8 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-08 (session 32: W3-C corrective closeout)._
+_Last updated 2026-12-09 (session 33: W3-C live verification)._
 
-## Current milestone: W3-C Targeted editing assistance (Partial: fixture C1–C16 pass; live not run; stop for review)
+## Current milestone: W3-C Targeted editing assistance (fixture C1–C16 and live LC1–LC9 pass; stop for review)
+**Session 33 live run** (founder-approved; Resolve 21.0.3.7; installed bridge v2.3.1 unchanged; details `docs/W3C_ACCEPTANCE.md`
+"Live verification"; evidence `experiments/010-edit-assist-live/out/run-20261209-001405/`).
+- LC1–LC9 pass first attempt; preservation hash check passes (only the new `CW-W3B-w3c` project and its records added).
+- Disclosed: creating the project saved the open W3-B project unchanged (bridge behaviour); Resolve's project list was not
+  read (no read-only op). Resource observations recorded; six orphaned CW test servers from 6–7 Dec found, not stopped.
+- Permanent rule added to CLAUDE.md: resource and energy discipline.
+- Tests: `test_w3c_live_checks.py` 5; full regression **309/309** in one run (`evidence/w3c_live/test_run_1.txt`).
+- **Founder action:** independent review. Optionally stop the six orphaned test servers (PIDs in the acceptance doc).
+  Do not begin W2-C or W4.
+
 **Session 32 corrective closeout** (independent review of `4235090`; criteria unchanged; details: `docs/W3C_ACCEPTANCE.md`
 "Corrective closeout"; evidence `evidence/w3c_closeout/`).
 - R1–R6 reproduced before the fix by `tests/test_w3c_closeout.py` (19 tests; 17 fail on the baseline, 2 positive controls).

@@ -92,6 +92,12 @@ the vision, mission or values.
 - Local machine (Apple M4, 16 GB): one intensive job at a time. No continuously running models or
   heavy animation. Stop only processes you started, by exact PID (see global CLAUDE.md).
 
+## Resource and energy discipline (permanent, founder, session 33)
+Content Warrior runs alongside Resolve: minimise unnecessary CPU, GPU, memory and energy use. No continuous polling, duplicate
+processes, unnecessary subprocesses, concurrent heavy workloads or background media processing. Clean up temporary servers,
+browser instances and resources after tests. Investigate relevant resource warnings when practical. Claim no thermal or
+performance improvement without evidence.
+
 ## Git
 - Use the founder's configured identity. **Do not add AI co-author trailers** (founder rule, spec
   §31). It overrides any default attribution.

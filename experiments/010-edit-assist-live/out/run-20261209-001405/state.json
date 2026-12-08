@@ -1,0 +1,1011 @@
+{
+ "preservation_before": {
+  "registry_projects": {
+   "p_48876b7f04a95810": "5c31c70edeb06dcd4f352b1fa99a5bc1ae53763e472bb7c6e3e52c32af822bfd"
+  },
+  "registry_assets": {
+   "ea24c81b0b8e8a": "3be9203ed043e511b50c548b817d83ae3e82c5291f2ec8aacf63ecf3399c1927",
+   "ea688a8b7ac608": "98307d3e0a93ef0648bab67554e26491894f1fd13ea47e3775e86cb4ff771142",
+   "eac04e051cd5f2": "5b9d28bb2f27921118f225b054aadcbf7276dd435388d699ce817df398406c26"
+  },
+  "journal": {
+   "er_05956b51a37e4f39": "667d2c6a8202fc83e53dc0981a4dc3a15221aeba0c2e9524122aed7f59db2d61",
+   "er_39fd2b3372514f10": "d7917788452b725cfe9970d39a91cf37effbc9480b7a3339313263fb67265269",
+   "er_3d0a4a59be2e4371": "0707f503c8c08d22e18eb604c52c923200d70bded3f4404951e99259997fea21",
+   "er_50d0db28a3ad454e": "656f0af9a3e0828456446778fc463fde2280bc3f66024d6fa3f28b85ec55f8e5",
+   "er_620b809416b640da": "7de73f9c0f3baf14732fa3f688d2c6daeeef92ccee14151194b0272d3a0d7218",
+   "er_6807d3d938fd4f51": "33ab5661766faa5f96ba5669a78aa6887193ec96aafa1d6614eed0e0e64d4b4a",
+   "er_6a2e0d3561234ca0": "c0f84ee2d191f32fe3145f678032cc4662fb9ee39f1b446e280391c6184e0937",
+   "er_6dd4d47a574044ef": "0412f31dbddfaef8de30b2e0eba944707aa4e0c283d7a6f6fbe9bd8e4ef6c5bf",
+   "er_6e6841bae27c439e": "75fb5f6925fd96441399dec5e2a4fbec2d2fc314536c5bf3236c23b018838c2e",
+   "er_741902d9e34d43c0": "4d664c88d12d57564117ee8afafd4374e160b7fe33c7d83d45547226ceedc9e5",
+   "er_89faeb82818c464d": "7a95e9a7e9c85240d08d43ca8047614a0e08f61059cb9dd4e992d875ffa8d8a8",
+   "er_9acf630356c94093": "fa09e8d1f46b8618d6de1b8dca135551713a0b7fa615cf33c21d8c2ea54656b4",
+   "er_9dde182e7b934b6a": "d71233dea4e9e40c3f9eb728c459b54781ac4fabc5e6be16c3ee7b22c6f6e811",
+   "er_b6f69bcee2bb4cf4": "ee8f703878fa0377a1606cb212b5b0536afde8970d85278e8498fb8090b5cdb1",
+   "er_d5649423405a4442": "14e24063ddf492a4d42d1ccb6005fe206b1a2e2ac166249107bb91853f47d121"
+  },
+  "bridge_files": {
+   "state/pre/er_05956b51a37e4f39.json": "175daddf7d5ef07291005f93256943f8a37b5096d95e29f9e29fb8a852b3ca68",
+   "state/pre/er_39fd2b3372514f10.json": "07865dc721770f8d9f49d8ba2bb5c8f2670bab7c96e26f4ec7b674e134fce767",
+   "state/pre/er_3d0a4a59be2e4371.json": "4627e99e0175465c6494d5e4203c02ef992e39bd7803f830f4a03a45697811eb",
+   "state/pre/er_6807d3d938fd4f51.json": "fa4b25c525056ec39524a644f5bc19d541be362668724b9697fe7277732ac353",
+   "state/pre/er_6a2e0d3561234ca0.json": "fe21a4b2e39e4920e3321810d9f0af11838e088c8eb8dc84934d7bc8abfd8aad",
+   "state/pre/er_6dd4d47a574044ef.json": "cfacaec2cda97efa604ca1e6c38aabe03e711046c7e071bfd6220a4893254bc5",
+   "state/pre/er_89faeb82818c464d.json": "b7830f63c2c3ea29e9bee3f80479f4e6dbcf9a7856b64573c8afd5d025e780a6",
+   "state/pre/er_9acf630356c94093.json": "cfacaec2cda97efa604ca1e6c38aabe03e711046c7e071bfd6220a4893254bc5",
+   "state/pre/er_9dde182e7b934b6a.json": "5ee9ca0d898382edd610d5795920f56db1d6c5e14d064484d7d521ef93e14368",
+   "state/pre/er_d5649423405a4442.json": "3ea72dec82489266706c296bdab6813b6bce4c975611747471cb1bd82a3eb567",
+   "media/br_3eca15fa4c4d9bc1/F1_land25_h264.mp4": "7a8e89fdb9ae28644b3360718de6ba8bf3388aae73b8ba127b1f450431a5b4f7",
+   "media/br_3eca15fa4c4d9bc1/F3_port30_h264_noaudio.mp4": "664d19056d11c8a85593bf85afb2ff4ca8867f1489a62108c8114a73b9f3df8f",
+   "media/br_3eca15fa4c4d9bc1/F6_endcard25_h264.mp4": "02fb8b9d5f4623763749f02922b7be76548e802b09c70543bdb1c4918b739ed5",
+   "media/br_f82e91d4da550a85/F1_land25_h264.mp4": "7a8e89fdb9ae28644b3360718de6ba8bf3388aae73b8ba127b1f450431a5b4f7",
+   "media/br_f82e91d4da550a85/F3_port30_h264_noaudio.mp4": "664d19056d11c8a85593bf85afb2ff4ca8867f1489a62108c8114a73b9f3df8f",
+   "media/br_f82e91d4da550a85/F6_endcard25_h264.mp4": "02fb8b9d5f4623763749f02922b7be76548e802b09c70543bdb1c4918b739ed5",
+   "staging/er_50d0db28a3ad454e/w3b_cancel.mp4": "1cd90bf34fac486832eadfbfe0253bde41c69f1c0e17e956c0fe6fd756667bf1",
+   "staging/er_741902d9e34d43c0/w3b_live.mp4": "630c976ce326fa5b340917614ff2755104fa79eefa72d18afe8eca77fbe448c5",
+   "staging/stills/still-81cbf1cdf9a8.png": "90f8d5e9d3cf70d6220f2c2770b5143e28b39fba0d7e964d563755f0b9cc761d",
+   "cancel/er_50d0db28a3ad454e": "80f3c3a6036703b3d4659bd5cfc7f7efe6f94a405aef44b8376c35f2f51fb51f"
+  },
+  "scripts": {
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3a.py": "5c2e5e6621fde9b0d2d8fa2cb9e7fc7ae9a78106d0bf134cc5aeb7df6e6bce68",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3b.py": "658938ec883fc2c8326513cdbcdc4ba67418ba17b7a9f89eb5f81da32c981065",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge.py": "cfcdeef0eb50def0e69567db983ecf088e1c683073eff43b078b59d6ad4aa528",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge_canary.lua": "ee86b5396ed41880e196091872dcb74dc117a59ea07e08a523e88d06106f1a8f",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge.py": "f619447493a7c4d1165ad47e07e4059264d334be31e40e93f8d7ea7b73cb7e18",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3a.py": "5c2e5e6621fde9b0d2d8fa2cb9e7fc7ae9a78106d0bf134cc5aeb7df6e6bce68",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3b.py": "658938ec883fc2c8326513cdbcdc4ba67418ba17b7a9f89eb5f81da32c981065",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge.py": "540aff4967bbb6b024f8021c31ac41e78e6022e8d3c160e3d77af3e01f2f095a",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge_canary.lua": "ee86b5396ed41880e196091872dcb74dc117a59ea07e08a523e88d06106f1a8f",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_bridge_probe.py": "4a57d44ba600857ae9cb5ec011bd368cc5b268ce336745761888e5201e422399",
+   "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve_capability_probe.py": "80b315ebe6da04b7e55a8b1087513b2630989eca6fd4e23074d1347e6b0b8376"
+  },
+  "trees": {
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-190028/calls.jsonl": "b4ff1611c30d48582abcf3952891678755f95c13e276f02b91274925790bcb92",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-190028/l3_readback.json": "97a948118f75d4bbcede2ca95288fa66876d080458126b8fc9c216fbc7175337",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-190028/l4_primitives.json": "fff000f0edcad6f9a8b003e736f768b164169050cbae7af0c5596e49d9e8fd59",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-190028/l4_trim_failure_diag.json": "d7551adf938fea962ce5198fd536a5917c0df2d2c1fa68ad1feb1b0a74d5bde5",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-190028/media_before.json": "4df434617a63088bde24fbafbd2e522781b89fc4078316a2b64e67b1a2230d52",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-190028/prepare.json": "6c3d096001aa4f13f31a5a709a041e69e3e8a7cfb977531acf7ba976be7956e2",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-190028/results.json": "71d85b6a418f5e6a4d44e7bcb818abe3f2bac4086bf083d74fac3261640c12dc",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-190028/snap_main_built.json": "243e41dd320da5c7b403046d9acbd74d1461f665259564ab7689c3d74d896633",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-190028/state.json": "c7687e6f5990f10b2efb2ffb1131202d11452f779182992b24ca7f2a5b7b9d4b",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-192744/calls.jsonl": "b3c79866913edce6b73adfc42e647d70b4f3c27a6c6ddd0d4f63e8ed5a93a332",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-192744/media_before.json": "4df434617a63088bde24fbafbd2e522781b89fc4078316a2b64e67b1a2230d52",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-192744/prepare.json": "8823b76a2119891700524da0a8c69ab4e26c6fd9a0daaa8df24533b886b1c00a",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-192744/results.json": "4456bbbf7094433d396d2326d2e8ee4314568d8604319d70f2e0f4e2c9dc3820",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193301/calls.jsonl": "416365aaf44086482b2484b352567a25b847e4fc3225a9edd763ca6946c215ba",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193301/l3_readback.json": "db5028e843837eec7261e0834a47dc26db71846391cac56bd90027bd59ceadd5",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193301/media_before.json": "4df434617a63088bde24fbafbd2e522781b89fc4078316a2b64e67b1a2230d52",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193301/prepare.json": "8823b76a2119891700524da0a8c69ab4e26c6fd9a0daaa8df24533b886b1c00a",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193301/results.json": "137d6f2bbd0d7e05c59df7e887900c9a35071ac8e172a8024915c8ef050ee9f3",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193301/state.json": "e8e96363216441d1c505e01930ea1306a06e760a98b5f319d5106fd5ce5863df",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/bridge.log": "25ad47ec2dbc4a5f9b705a2df1f9ce4e2b82a2ee25c25cc36c71bb2d474bfa76",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/calls.jsonl": "6273c8c14485c8a69158ceb4a794277c441644042f68ba4f575f153ece47eda4",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/content_w3a_main_16x9.json": "660a0043eed51b426d6456e049ebc4aa7d6e8e9c913faa327f6e44ffc898abee",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/content_w3a_main_9x16.json": "4308710e4534965870229d21d99066ad489c5f159a7615cc94a05727d4007fdc",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/l3_readback.json": "97a948118f75d4bbcede2ca95288fa66876d080458126b8fc9c216fbc7175337",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/l4_primitives.json": "2ad5dfe81af0eda2977b7725c8efbc12e6629170c797af4a4be7e09657aa7fe7",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/l5_gui_diff.json": "fa473f264e1fe23ad7cf5fb2677143575b7d0617b3802bdf9847c974b2c9f31e",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/media_before.json": "4df434617a63088bde24fbafbd2e522781b89fc4078316a2b64e67b1a2230d52",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/prepare.json": "8823b76a2119891700524da0a8c69ab4e26c6fd9a0daaa8df24533b886b1c00a",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/render_w3a_main_16x9.json": "b24d01bf9737386ad91b0f5ca7953cf37fdf725e0d782021e63c0c6f89d76a18",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/render_w3a_main_9x16.json": "bb82ef0ca576cb96c231992e6e689fd3bbcb720d5159a694fa109c7bcebffb2a",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/results.json": "4cb9c14fe3f775f5070ff683005832cef28f721ead483d4ea8fbefb1e5858c1e",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/snap_main_9x16.json": "c346bd51325d489d5ee24098bb8c27a7442bf9e0f569b5d8a346154ab8c3c50e",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/snap_main_9x16_after_restart.json": "c346bd51325d489d5ee24098bb8c27a7442bf9e0f569b5d8a346154ab8c3c50e",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/snap_main_after_gui.json": "10f27ba347dc524ab76430133b1883330d18791ef40aa5da41c2d64b883106b3",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/snap_main_after_restart.json": "9905596b3863c1b97a3e40443115478e7e0e092dbe5d9808c391c73fa8d57276",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/snap_main_built.json": "b4adb497a7f48105a499e2d882e3d339d36a10366ec40c20eb3a3cec71020702",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/snap_main_final.json": "9905596b3863c1b97a3e40443115478e7e0e092dbe5d9808c391c73fa8d57276",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/008-editing-engine/out/run-20261207-193901/state.json": "3f4e966deddcca361ff71b5db44a341b4f1de1d335e0f99aabab8307a12a4a9c",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-024445/calls.jsonl": "2d9684ca569cbcc9af4b3e53fc53657b4638ebb282a1fda18bd66f56fbeabe8a",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-024445/cwdata/cw.sqlite3": "568ae6f3a3b61ed0b33b6069e263b76fed0748074465a3efa2640d6b56755bfe",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-024445/cwdata/workspace.lock": "ae87e6b56a030fbcdea6f42324ec893fcd6dba0f5ab80028d7651eb3b4102c1b",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-024445/results.json": "89e496ec2d6c8566cbaf8a7a81eba1187e5e4f5f25e951a6e95131af322e9cfe",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-024445/state.json": "9135421eaeec467b16d305a8418924f015853684510818d216ee283fb3a7b0d2",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/calls.jsonl": "057d44368e36a08c0070b48349a4fee324ec981697f5116b2fc72abf6e37b9a3",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/cwdata/cw.sqlite3": "c7dfe371396e14534d62c8c23a3eaddcd1238e10a837d2535e2596ea5ba87343",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/cwdata/editing/br_3eca15fa4c4d9bc1/pr_3bcddd047219f2ef/ed_4c1a666f6d578e0c.mp4": "630c976ce326fa5b340917614ff2755104fa79eefa72d18afe8eca77fbe448c5",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/cwdata/workspace.lock": "fcf96d99ab6118f7252164ed2424d2eb23872047e2eb0f83aba7eec8286c869a",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/l9b_identity_inset_method.json": "6b2383a4c772497c0aee0e2e559738f519e16d092ccf04b39eb9b368a690c413",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/phase3_console.txt": "12cc22587e8a88b78e5147f6f0e3c0da8bcc58ebfd7908881faa1fa9cc2be269",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/phase3_console_2.txt": "025575a9a3ddb6f58984c3ff1561ea75c77611de8c45e9239408e4a1610787b9",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/results.json": "5b0cd2d7122888527150d06a69ab52702b7e3c86c2c30d13779d7571a39e4d58",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/screenshots/L10_phase1_studio_live.png": "7b7230d8b7e30fd09cffa979481c564b75b93f5af61dd47547f0f5d67dfe8caa",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/screenshots/L10_phase4_after_relaunch.png": "621e8a80433fc5ea85808a59806874b8537b25e61df872734ba7e42fdd6d3521",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/screenshots/L3_studio_after_build.png": "0ee1c2588e4b121d2aca868f6d4f37efc3cea039ab2a81e4eeebbae3021b10a0",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/state.json": "657b983530f26959c80ca0e842f012789a979b6864e351d769f4efa6b3545441",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run-20261208-033900/still_frame125.png": "90f8d5e9d3cf70d6220f2c2770b5143e28b39fba0d7e964d563755f0b9cc761d",
+   "/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/out/run.txt": "ff65c4d0612086974d487e53f291d283b742f1fd823d6373b485ed4cb06e5f4d",
+   "/Users/elkantongg/Movies/CW-W3A/bridge.log": "25ad47ec2dbc4a5f9b705a2df1f9ce4e2b82a2ee25c25cc36c71bb2d474bfa76",
+   "/Users/elkantongg/Movies/CW-W3A/deliverables/w3a_main_16x9.json": "9c8561febfe39d90b8c799cb3fb4cf78746b73700f1334b3767b9270b583b1b8",
+   "/Users/elkantongg/Movies/CW-W3A/deliverables/w3a_main_16x9.mp4": "a45cd6362c0767952c19b5d93324b490c36345a7375a33a11c335e8170ea8731",
+   "/Users/elkantongg/Movies/CW-W3A/deliverables/w3a_main_9x16.json": "129a297a7931cf93c1986df9ab819241b1b66ecbf2174694cfa9163dfd9d5d7d",
+   "/Users/elkantongg/Movies/CW-W3A/deliverables/w3a_main_9x16.mp4": "744aa3f21806240f9a96f6fdb67105a4b4e2f23f93b526cf12117a8acc5c4497",
+   "/Users/elkantongg/Movies/CW-W3A/media/F1_land25_h264.mp4": "7a8e89fdb9ae28644b3360718de6ba8bf3388aae73b8ba127b1f450431a5b4f7",
+   "/Users/elkantongg/Movies/CW-W3A/media/F2_land2997_hevc.mp4": "9338eef44929424f66f1ea891e5bfef2bb746ebef3f49e4aa62dc7eac665e0fe",
+   "/Users/elkantongg/Movies/CW-W3A/media/F3_port30_h264_noaudio.mp4": "664d19056d11c8a85593bf85afb2ff4ca8867f1489a62108c8114a73b9f3df8f",
+   "/Users/elkantongg/Movies/CW-W3A/media/F4_land_vfr_h264.mp4": "592283ee21b4619c8a6808795d5b090d9c06065629a768f523bc3df092a60e2b",
+   "/Users/elkantongg/Movies/CW-W3A/media/F5_rot90_50_hevc.mp4": "2213961ec1e6ea86a2146271f4ea443c1ac250f5358c313972e6c30761e1bee0",
+   "/Users/elkantongg/Movies/CW-W3A/media/F6_endcard25_h264.mp4": "02fb8b9d5f4623763749f02922b7be76548e802b09c70543bdb1c4918b739ed5",
+   "/Users/elkantongg/Movies/CW-W3A/run.txt": "59d9cd82377cb2a4715f04ecd85451242db69db36216c2f59b0aa895bf3b73ad",
+   "/Users/elkantongg/Movies/CW-W3A/staging/r16x9-20261207-193901/w3a_main_16x9.mp4": "a45cd6362c0767952c19b5d93324b490c36345a7375a33a11c335e8170ea8731",
+   "/Users/elkantongg/Movies/CW-W3A/staging/r9x16-20261207-193901/w3a_main_9x16.mp4": "744aa3f21806240f9a96f6fdb67105a4b4e2f23f93b526cf12117a8acc5c4497",
+   "/Users/elkantongg/Movies/CW-W3A/state/journal.json": "cfcd55f417c5cdf125e0608bf2ff4c9b613e62403769dd3b6c9a848ae7b9d8a4",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/add_audio-20261207-190028.json": "085957a1cabd0c6609cf464c2fa8e8da58a7c207750a6767dc1b2b3e6278f471",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/add_audio-20261207-193901.json": "b4113ae2d7a8d55368f39835cbba8308e1267303cd1edc46401f89a5339181be",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/add_video-20261207-190028.json": "05a1d9d2c5ccb90c466ee8424d48edc19eb60bd9ef06ac05302df482af36a0c9",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/add_video-20261207-193901.json": "29ab51e4c00bf1dc89ccfa09cb2fe1e976a19d5362942703a21758c217d7f780",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/move-20261207-193901.json": "2c0091e10d9f400300d0b7322f278447e4af524460a038a7432e88a442e8a1b9",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/place_audio-20261207-190028.json": "8f3197632a09ef43f02fd7c3796a0e84fa91265f32b1215cf4cf6b06b69c8a70",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/place_audio-20261207-193901.json": "cf39fb4211bb4e619f2ee543f2c3e80291be251f5daf448dbe02272c1e933a10",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/place_both-20261207-190028.json": "f5b16bda115e6cc31cab2cdb9ae98e105e53ec582609276ff3846ed03c1dafc5",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/place_both-20261207-193901.json": "1eb8b42d3834ce8b9813283c56e2f12fdf4d7d2286734c889f48dbd8f8b39bdf",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/place_video-20261207-190028.json": "95859c21f2f3e1c6f7e8981d5328afee101db1c3e6bab20ece4eb4bbdedb6f09",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/place_video-20261207-193901.json": "b934c74263c2bebcbda89f6d4ff2ecfcb9ee8006d4fdfbd01e98578bc5e1617a",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/remove_no_ripple-20261207-193901.json": "73f79bba6fd0a26c2934c9e035893ba004eba630b40712519797c645b7c2d86a",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/remove_ripple-20261207-193901.json": "b2af55dd9d5c22e85f17eda8b1b755b432a375b7216a12c90a230c813847558d",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/rev-20261207-193901.json": "915df915e0ed8d4c4ac9b9518309a38178e069cf70b44148b790237a993bcf3e",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/split-20261207-193901.json": "596e3f62a91ca08cc5a91371e3542120f188fc84ff152194295c4f4a434ec182",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/trim-20261207-190028.json": "e04f5943413b2cfda535609791bbd0ab14328a0d843a9d939ece41f3720ca3a3",
+   "/Users/elkantongg/Movies/CW-W3A/state/pre/trim-20261207-193901.json": "6608dc1b7573faab5761324bb49149d69c79ff814f824b5235b70efe54a4d565",
+   "/Users/elkantongg/Movies/CW-W3A/state/registry.json": "2b2e97fbaaa0a2f39930d7e329b05c439f1e7112e6c023ba14c92a33f92cdf4e"
+  }
+ },
+ "installed": {
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Fusion/Scripts/Utility/cw_bridge_w3b.py": "658938ec883fc2c8326513cdbcdc4ba67418ba17b7a9f89eb5f81da32c981065",
+  "/Users/elkantongg/Library/Containers/com.blackmagic-design.DaVinciResolveLite/Data/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/cw_bridge_w3b.py": "658938ec883fc2c8326513cdbcdc4ba67418ba17b7a9f89eb5f81da32c981065"
+ },
+ "bridge_src_sha": "658938ec883fc2c8326513cdbcdc4ba67418ba17b7a9f89eb5f81da32c981065",
+ "cw_pid": null,
+ "probe_start": {
+  "product": "DaVinci Resolve",
+  "version": "21.0.3.7",
+  "root": "/Users/elkantongg/Movies/CW-W3B",
+  "bridge": "2.3.1",
+  "current_project": "CW-W3B-live",
+  "project_uid_supported": true,
+  "uptime_s": 26605.8,
+  "instance": "9a56927b01e51f21",
+  "pid": 73707,
+  "parent_pid": 73690,
+  "pending_reconciliation": []
+ },
+ "resources": [
+  {
+   "label": "idle: Resolve open, bridge idle, CW server started, before any operation",
+   "t": "00:14:15",
+   "resolve": {
+    "pid": 73690,
+    "cpu_percent": "7.1",
+    "mem": "1572M",
+    "threads": "133/1"
+   },
+   "bridge_fuscript": {
+    "pid": 73707,
+    "cpu_percent": "0.0",
+    "mem": "22M",
+    "threads": "3"
+   },
+   "cw_server": {
+    "pid": 89793,
+    "cpu_percent": "0.3",
+    "mem": "39M+",
+    "threads": "2"
+   },
+   "loadavg": "{ 1.95 1.73 1.55 }"
+  },
+  {
+   "label": "after setup (project, import, build, track, place)",
+   "t": "00:14:22",
+   "resolve": {
+    "pid": 73690,
+    "cpu_percent": "7.6",
+    "mem": "1831M-",
+    "threads": "145"
+   },
+   "bridge_fuscript": {
+    "pid": 73707,
+    "cpu_percent": "0.0",
+    "mem": "23M",
+    "threads": "3"
+   },
+   "cw_server": {
+    "pid": 89793,
+    "cpu_percent": "0.2",
+    "mem": "41M",
+    "threads": "2"
+   },
+   "loadavg": "{ 1.96 1.74 1.55 }"
+  },
+  {
+   "label": "after LC3 (ripple removal executed)",
+   "t": "00:14:28",
+   "resolve": {
+    "pid": 73690,
+    "cpu_percent": "7.6",
+    "mem": "1837M-",
+    "threads": "143"
+   },
+   "bridge_fuscript": {
+    "pid": 73707,
+    "cpu_percent": "0.0",
+    "mem": "23M",
+    "threads": "3"
+   },
+   "cw_server": {
+    "pid": 89793,
+    "cpu_percent": "0.3",
+    "mem": "42M",
+    "threads": "2"
+   },
+   "loadavg": "{ 1.96 1.74 1.55 }"
+  },
+  {
+   "label": "end of phase 1",
+   "t": "00:14:36",
+   "resolve": {
+    "pid": 73690,
+    "cpu_percent": "8.3",
+    "mem": "1817M-",
+    "threads": "143"
+   },
+   "bridge_fuscript": {
+    "pid": 73707,
+    "cpu_percent": "0.0",
+    "mem": "23M",
+    "threads": "3"
+   },
+   "cw_server": {
+    "pid": 89793,
+    "cpu_percent": "0.2",
+    "mem": "43M+",
+    "threads": "2"
+   },
+   "loadavg": "{ 1.82 1.72 1.55 }"
+  },
+  {
+   "label": "phase 2 after LC5",
+   "t": "00:32:06",
+   "resolve": {
+    "pid": 73690,
+    "cpu_percent": "6.8",
+    "mem": "1817M-",
+    "threads": "138"
+   },
+   "bridge_fuscript": {
+    "pid": 73707,
+    "cpu_percent": "0.0",
+    "mem": "23M",
+    "threads": "3"
+   },
+   "cw_server": {
+    "pid": 90105,
+    "cpu_percent": "0.3",
+    "mem": "40M+",
+    "threads": "2"
+   },
+   "loadavg": "{ 1.23 1.41 1.35 }"
+  }
+ ],
+ "A": "br_d0d6fc30a7f3fdff",
+ "pA": "pr_b252bbf2611aeff0",
+ "copies": {
+  "F1": "7a8e89fdb9ae28644b3360718de6ba8bf3388aae73b8ba127b1f450431a5b4f7",
+  "F3": "664d19056d11c8a85593bf85afb2ff4ca8867f1489a62108c8114a73b9f3df8f",
+  "F6": "02fb8b9d5f4623763749f02922b7be76548e802b09c70543bdb1c4918b739ed5"
+ },
+ "sources": {
+  "F1": "7a8e89fdb9ae28644b3360718de6ba8bf3388aae73b8ba127b1f450431a5b4f7",
+  "F3": "664d19056d11c8a85593bf85afb2ff4ca8867f1489a62108c8114a73b9f3df8f",
+  "F6": "02fb8b9d5f4623763749f02922b7be76548e802b09c70543bdb1c4918b739ed5"
+ },
+ "bind_request_id": "er_3b41e07ab4e142d7",
+ "binding": {
+  "id": "eb_47b089ca1486c546",
+  "brand_id": "br_d0d6fc30a7f3fdff",
+  "project_id": "pr_b252bbf2611aeff0",
+  "bridge_root": "/Users/elkantongg/Movies/CW-W3B",
+  "bridge_project_id": "p_b5451eae866d6495",
+  "resolve_name": "CW-W3B-w3c",
+  "resolve_uid": "330f882c-b8cf-43b1-aaad-59a95b674649",
+  "timeline": null,
+  "version": 1,
+  "created_at": "2026-12-08T16:14:21.866+00:00",
+  "updated_at": "2026-12-08T16:14:21.866+00:00"
+ },
+ "aid": {
+  "F1": "ea2aedc730cb3d",
+  "F3": "eaa98ae2a51be0",
+  "F6": "ea613cdd63c2d9"
+ },
+ "setup_snapshot": {
+  "name": "main",
+  "unique_id": "51029c24-5b58-45c8-a6a1-d4519ea530b6",
+  "start_frame": 90000,
+  "length": 180,
+  "start_timecode": "01:00:00:00",
+  "settings": {
+   "timelineResolutionWidth": "1920",
+   "timelineResolutionHeight": "1080",
+   "timelineFrameRate": 25.0,
+   "useCustomSettings": "0",
+   "timelineInputResMismatchBehavior": "scaleToFit",
+   "timelineOutputResMatchTimelineRes": "1"
+  },
+  "markers": {},
+  "tracks": {
+   "V1": {
+    "name": "Video 1",
+    "enabled": true,
+    "locked": false,
+    "items": [
+     {
+      "name": "F6_endcard25_h264.mp4",
+      "track": "V1",
+      "start": 0,
+      "end": 50,
+      "duration": 50,
+      "source_start": 0,
+      "source_end": 49,
+      "left_offset": 0,
+      "right_offset": 0,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "b3f300e1-f03c-45c3-ad2e-a90fb248af37",
+      "asset_id": "ea613cdd63c2d9",
+      "file": "br_d0d6fc30a7f3fdff/F6_endcard25_h264.mp4",
+      "properties": {
+       "AnchorPointX": 0.0,
+       "AnchorPointY": 0.0,
+       "CompositeMode": 0,
+       "CropBottom": 0.0,
+       "CropLeft": 0.0,
+       "CropRetain": false,
+       "CropRight": 0.0,
+       "CropSoftness": 0.0,
+       "CropTop": 0.0,
+       "Distortion": 0.0,
+       "DynamicZoomEase": 0,
+       "FlipX": false,
+       "FlipY": false,
+       "MotionEstimation": 0,
+       "Opacity": 100.0,
+       "Pan": 0.0,
+       "Pitch": 0.0,
+       "ResizeFilter": 0,
+       "RetimeProcess": 0,
+       "RotationAngle": 0.0,
+       "Scaling": 0,
+       "Tilt": 0.0,
+       "Yaw": 0.0,
+       "ZoomGang": true,
+       "ZoomX": 1.0,
+       "ZoomY": 1.0
+      },
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": 0,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": [
+       "A1@0"
+      ]
+     },
+     {
+      "name": "F1_land25_h264.mp4",
+      "track": "V1",
+      "start": 50,
+      "end": 100,
+      "duration": 50,
+      "source_start": 0,
+      "source_end": 50,
+      "left_offset": 0,
+      "right_offset": 50,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "cfbf004a-1c30-4263-abb3-f93f9d9ed295",
+      "asset_id": "ea2aedc730cb3d",
+      "file": "br_d0d6fc30a7f3fdff/F1_land25_h264.mp4",
+      "properties": {
+       "AnchorPointX": 0.0,
+       "AnchorPointY": 0.0,
+       "CompositeMode": 0,
+       "CropBottom": 0.0,
+       "CropLeft": 0.0,
+       "CropRetain": false,
+       "CropRight": 0.0,
+       "CropSoftness": 0.0,
+       "CropTop": 0.0,
+       "Distortion": 0.0,
+       "DynamicZoomEase": 0,
+       "FlipX": false,
+       "FlipY": false,
+       "MotionEstimation": 0,
+       "Opacity": 100.0,
+       "Pan": 0.0,
+       "Pitch": 0.0,
+       "ResizeFilter": 0,
+       "RetimeProcess": 0,
+       "RotationAngle": 0.0,
+       "Scaling": 0,
+       "Tilt": 0.0,
+       "Yaw": 0.0,
+       "ZoomGang": true,
+       "ZoomX": 1.0,
+       "ZoomY": 1.0
+      },
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": 0,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": [
+       "A1@50"
+      ]
+     },
+     {
+      "name": "F1_land25_h264.mp4",
+      "track": "V1",
+      "start": 100,
+      "end": 150,
+      "duration": 50,
+      "source_start": 50,
+      "source_end": 99,
+      "left_offset": 50,
+      "right_offset": 0,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "cfbf004a-1c30-4263-abb3-f93f9d9ed295",
+      "asset_id": "ea2aedc730cb3d",
+      "file": "br_d0d6fc30a7f3fdff/F1_land25_h264.mp4",
+      "properties": {
+       "AnchorPointX": 0.0,
+       "AnchorPointY": 0.0,
+       "CompositeMode": 0,
+       "CropBottom": 0.0,
+       "CropLeft": 0.0,
+       "CropRetain": false,
+       "CropRight": 0.0,
+       "CropSoftness": 0.0,
+       "CropTop": 0.0,
+       "Distortion": 0.0,
+       "DynamicZoomEase": 0,
+       "FlipX": false,
+       "FlipY": false,
+       "MotionEstimation": 0,
+       "Opacity": 100.0,
+       "Pan": 0.0,
+       "Pitch": 0.0,
+       "ResizeFilter": 0,
+       "RetimeProcess": 0,
+       "RotationAngle": 0.0,
+       "Scaling": 0,
+       "Tilt": 0.0,
+       "Yaw": 0.0,
+       "ZoomGang": true,
+       "ZoomX": 1.0,
+       "ZoomY": 1.0
+      },
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": 0,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": [
+       "A1@100"
+      ]
+     }
+    ],
+    "gaps": []
+   },
+   "V2": {
+    "name": "Video 2",
+    "enabled": true,
+    "locked": false,
+    "items": [
+     {
+      "name": "F6_endcard25_h264.mp4",
+      "track": "V2",
+      "start": 160,
+      "end": 180,
+      "duration": 20,
+      "source_start": 0,
+      "source_end": 20,
+      "left_offset": 0,
+      "right_offset": 30,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "b3f300e1-f03c-45c3-ad2e-a90fb248af37",
+      "asset_id": "ea613cdd63c2d9",
+      "file": "br_d0d6fc30a7f3fdff/F6_endcard25_h264.mp4",
+      "properties": {
+       "AnchorPointX": 0.0,
+       "AnchorPointY": 0.0,
+       "CompositeMode": 0,
+       "CropBottom": 0.0,
+       "CropLeft": 0.0,
+       "CropRetain": false,
+       "CropRight": 0.0,
+       "CropSoftness": 0.0,
+       "CropTop": 0.0,
+       "Distortion": 0.0,
+       "DynamicZoomEase": 0,
+       "FlipX": false,
+       "FlipY": false,
+       "MotionEstimation": 0,
+       "Opacity": 100.0,
+       "Pan": 0.0,
+       "Pitch": 0.0,
+       "ResizeFilter": 0,
+       "RetimeProcess": 0,
+       "RotationAngle": 0.0,
+       "Scaling": 0,
+       "Tilt": 0.0,
+       "Yaw": 0.0,
+       "ZoomGang": true,
+       "ZoomX": 1.0,
+       "ZoomY": 1.0
+      },
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": 0,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": []
+     }
+    ],
+    "gaps": [
+     [
+      0,
+      160
+     ]
+    ]
+   },
+   "A1": {
+    "name": "Audio 1",
+    "enabled": true,
+    "locked": false,
+    "items": [
+     {
+      "name": "F6_endcard25_h264.mp4",
+      "track": "A1",
+      "start": 0,
+      "end": 50,
+      "duration": 50,
+      "source_start": 0,
+      "source_end": 49,
+      "left_offset": 0,
+      "right_offset": 0,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "b3f300e1-f03c-45c3-ad2e-a90fb248af37",
+      "asset_id": "ea613cdd63c2d9",
+      "file": "br_d0d6fc30a7f3fdff/F6_endcard25_h264.mp4",
+      "properties": {},
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": null,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": [
+       "V1@0"
+      ]
+     },
+     {
+      "name": "F1_land25_h264.mp4",
+      "track": "A1",
+      "start": 50,
+      "end": 100,
+      "duration": 50,
+      "source_start": 0,
+      "source_end": 50,
+      "left_offset": 0,
+      "right_offset": 50,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "cfbf004a-1c30-4263-abb3-f93f9d9ed295",
+      "asset_id": "ea2aedc730cb3d",
+      "file": "br_d0d6fc30a7f3fdff/F1_land25_h264.mp4",
+      "properties": {},
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": null,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": [
+       "V1@50"
+      ]
+     },
+     {
+      "name": "F1_land25_h264.mp4",
+      "track": "A1",
+      "start": 100,
+      "end": 150,
+      "duration": 50,
+      "source_start": 50,
+      "source_end": 99,
+      "left_offset": 50,
+      "right_offset": 0,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "cfbf004a-1c30-4263-abb3-f93f9d9ed295",
+      "asset_id": "ea2aedc730cb3d",
+      "file": "br_d0d6fc30a7f3fdff/F1_land25_h264.mp4",
+      "properties": {},
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": null,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": [
+       "V1@100"
+      ]
+     }
+    ],
+    "gaps": []
+   }
+  },
+  "revision": "e4a42d7076291a12e30a16cb242d78d1990fa14dbcdd90e607a62f9207c5201b",
+  "item_unique_ids": {
+   "V1": [
+    "e55c3326-6ecd-4aa0-8b36-9eea3cf8374b",
+    "8d38b990-e998-45c1-83a2-20983375157c",
+    "ff573727-ab04-4d3f-8654-12af90b2e796"
+   ],
+   "V2": [
+    "441acc27-dc44-4a31-bded-aa933ba727be"
+   ],
+   "A1": [
+    "59685917-7745-48f7-b76d-c5b6480a1dce",
+    "a46c1618-1607-49a2-9acf-40afc077ec6f",
+    "d185586b-c21f-4c46-bf5f-f41d0fe082eb"
+   ]
+  }
+ },
+ "lc5": [
+  "xp_57459b4cdca4477b",
+  "xp_a2d16c07df81c61a"
+ ],
+ "lc5_pre": {
+  "name": "main",
+  "unique_id": "51029c24-5b58-45c8-a6a1-d4519ea530b6",
+  "start_frame": 90000,
+  "length": 220,
+  "start_timecode": "01:00:00:00",
+  "settings": {
+   "timelineResolutionWidth": "1920",
+   "timelineResolutionHeight": "1080",
+   "timelineFrameRate": 25.0,
+   "useCustomSettings": "0",
+   "timelineInputResMismatchBehavior": "scaleToFit",
+   "timelineOutputResMatchTimelineRes": "1"
+  },
+  "markers": {},
+  "tracks": {
+   "V1": {
+    "name": "Video 1",
+    "enabled": true,
+    "locked": false,
+    "items": [
+     {
+      "name": "F1_land25_h264.mp4",
+      "track": "V1",
+      "start": 5,
+      "end": 45,
+      "duration": 40,
+      "source_start": 5,
+      "source_end": 45,
+      "left_offset": 5,
+      "right_offset": 55,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "cfbf004a-1c30-4263-abb3-f93f9d9ed295",
+      "asset_id": "ea2aedc730cb3d",
+      "file": "br_d0d6fc30a7f3fdff/F1_land25_h264.mp4",
+      "properties": {
+       "AnchorPointX": 0.0,
+       "AnchorPointY": 0.0,
+       "CompositeMode": 0,
+       "CropBottom": 0.0,
+       "CropLeft": 0.0,
+       "CropRetain": false,
+       "CropRight": 0.0,
+       "CropSoftness": 0.0,
+       "CropTop": 0.0,
+       "Distortion": 0.0,
+       "DynamicZoomEase": 0,
+       "FlipX": false,
+       "FlipY": false,
+       "MotionEstimation": 0,
+       "Opacity": 100.0,
+       "Pan": 0.0,
+       "Pitch": 0.0,
+       "ResizeFilter": 0,
+       "RetimeProcess": 0,
+       "RotationAngle": 0.0,
+       "Scaling": 0,
+       "Tilt": 0.0,
+       "Yaw": 0.0,
+       "ZoomGang": true,
+       "ZoomX": 1.0,
+       "ZoomY": 1.0
+      },
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": 0,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": [
+       "A1@5"
+      ]
+     },
+     {
+      "name": "F1_land25_h264.mp4",
+      "track": "V1",
+      "start": 200,
+      "end": 220,
+      "duration": 20,
+      "source_start": 60,
+      "source_end": 80,
+      "left_offset": 60,
+      "right_offset": 20,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "cfbf004a-1c30-4263-abb3-f93f9d9ed295",
+      "asset_id": "ea2aedc730cb3d",
+      "file": "br_d0d6fc30a7f3fdff/F1_land25_h264.mp4",
+      "properties": {
+       "AnchorPointX": 0.0,
+       "AnchorPointY": 0.0,
+       "CompositeMode": 0,
+       "CropBottom": 0.0,
+       "CropLeft": 0.0,
+       "CropRetain": false,
+       "CropRight": 0.0,
+       "CropSoftness": 0.0,
+       "CropTop": 0.0,
+       "Distortion": 0.0,
+       "DynamicZoomEase": 0,
+       "FlipX": false,
+       "FlipY": false,
+       "MotionEstimation": 0,
+       "Opacity": 100.0,
+       "Pan": 0.0,
+       "Pitch": 0.0,
+       "ResizeFilter": 0,
+       "RetimeProcess": 0,
+       "RotationAngle": 0.0,
+       "Scaling": 0,
+       "Tilt": 0.0,
+       "Yaw": 0.0,
+       "ZoomGang": true,
+       "ZoomX": 1.0,
+       "ZoomY": 1.0
+      },
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": 0,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": [
+       "A1@200"
+      ]
+     }
+    ],
+    "gaps": [
+     [
+      0,
+      5
+     ],
+     [
+      45,
+      200
+     ]
+    ]
+   },
+   "V2": {
+    "name": "Video 2",
+    "enabled": true,
+    "locked": false,
+    "items": [
+     {
+      "name": "F6_endcard25_h264.mp4",
+      "track": "V2",
+      "start": 110,
+      "end": 130,
+      "duration": 20,
+      "source_start": 0,
+      "source_end": 20,
+      "left_offset": 0,
+      "right_offset": 30,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "b3f300e1-f03c-45c3-ad2e-a90fb248af37",
+      "asset_id": "ea613cdd63c2d9",
+      "file": "br_d0d6fc30a7f3fdff/F6_endcard25_h264.mp4",
+      "properties": {
+       "AnchorPointX": 0.0,
+       "AnchorPointY": 0.0,
+       "CompositeMode": 0,
+       "CropBottom": 0.0,
+       "CropLeft": 0.0,
+       "CropRetain": false,
+       "CropRight": 0.0,
+       "CropSoftness": 0.0,
+       "CropTop": 0.0,
+       "Distortion": 0.0,
+       "DynamicZoomEase": 0,
+       "FlipX": false,
+       "FlipY": false,
+       "MotionEstimation": 0,
+       "Opacity": 100.0,
+       "Pan": 0.0,
+       "Pitch": 0.0,
+       "ResizeFilter": 0,
+       "RetimeProcess": 0,
+       "RotationAngle": 0.0,
+       "Scaling": 0,
+       "Tilt": 0.0,
+       "Yaw": 0.0,
+       "ZoomGang": true,
+       "ZoomX": 1.0,
+       "ZoomY": 1.0
+      },
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": 0,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": []
+     }
+    ],
+    "gaps": [
+     [
+      0,
+      110
+     ]
+    ]
+   },
+   "A1": {
+    "name": "Audio 1",
+    "enabled": true,
+    "locked": false,
+    "items": [
+     {
+      "name": "F1_land25_h264.mp4",
+      "track": "A1",
+      "start": 5,
+      "end": 45,
+      "duration": 40,
+      "source_start": 5,
+      "source_end": 45,
+      "left_offset": 5,
+      "right_offset": 55,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "cfbf004a-1c30-4263-abb3-f93f9d9ed295",
+      "asset_id": "ea2aedc730cb3d",
+      "file": "br_d0d6fc30a7f3fdff/F1_land25_h264.mp4",
+      "properties": {},
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": null,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": [
+       "V1@5"
+      ]
+     },
+     {
+      "name": "F1_land25_h264.mp4",
+      "track": "A1",
+      "start": 200,
+      "end": 220,
+      "duration": 20,
+      "source_start": 60,
+      "source_end": 80,
+      "left_offset": 60,
+      "right_offset": 20,
+      "enabled": true,
+      "clip_color": "",
+      "mpi_uid": "cfbf004a-1c30-4263-abb3-f93f9d9ed295",
+      "asset_id": "ea2aedc730cb3d",
+      "file": "br_d0d6fc30a7f3fdff/F1_land25_h264.mp4",
+      "properties": {},
+      "markers": {},
+      "state": {
+       "fusion_comps": 0,
+       "takes": null,
+       "flags": [],
+       "versions": 1
+      },
+      "linked": [
+       "V1@200"
+      ]
+     }
+    ],
+    "gaps": [
+     [
+      0,
+      5
+     ],
+     [
+      45,
+      200
+     ]
+    ]
+   }
+  },
+  "revision": "438669303d20e16eeeb4cdcbc67f555209348875a3dec218563554e7f4730160",
+  "item_unique_ids": {
+   "V1": [
+    "56ca3119-8350-4a0f-b880-239bb84920a5",
+    "e1d5875d-b86a-4ad8-9409-a17863696056"
+   ],
+   "V2": [
+    "441acc27-dc44-4a31-bded-aa933ba727be"
+   ],
+   "A1": [
+    "8cf20f00-cccf-4dbe-bc34-204d6c1eddfa",
+    "4566571a-3ef8-484e-ac7d-464b26fcdf95"
+   ]
+  }
+ },
+ "lc5_target": "441acc27-dc44-4a31-bded-aa933ba727be",
+ "journal_pre_gui": [
+  "er_05956b51a37e4f39",
+  "er_39fd2b3372514f10",
+  "er_3b41e07ab4e142d7",
+  "er_3c60590fb9e34648",
+  "er_3d0a4a59be2e4371",
+  "er_46d42a3f60c54418",
+  "er_50d0db28a3ad454e",
+  "er_620b809416b640da",
+  "er_6807d3d938fd4f51",
+  "er_6a2e0d3561234ca0",
+  "er_6dd4d47a574044ef",
+  "er_6e6841bae27c439e",
+  "er_6e8a99ad3d8a4470",
+  "er_741902d9e34d43c0",
+  "er_89ce310f2b77f833",
+  "er_89faeb82818c464d",
+  "er_8d53fb0ab25a43cf",
+  "er_9acf630356c94093",
+  "er_9dde182e7b934b6a",
+  "er_a352f3171f985048",
+  "er_a36b5214c11a417b",
+  "er_ac14848082d24ed0",
+  "er_b373522b492442e6",
+  "er_b6f69bcee2bb4cf4",
+  "er_d5649423405a4442",
+  "er_d875315736fbac6d"
+ ],
+ "lc5_approved": "approved"
+}

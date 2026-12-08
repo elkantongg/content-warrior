@@ -44,7 +44,7 @@ Studio, bridge v2.3.1 (unchanged), the manual AI bridge pattern (W1e) and the Cr
 | C15 | **Studio and conversation UI** (headless Chrome, FAKE Resolve, real clicks): select clips → prepare request → package shown → paste reply → review card (intent, operation, targets, linked items, expected effects, risks, required confirmations, advisory) → approve with the ripple confirmation → execute → verification shown; a stale proposal shows the changes and a refresh control; reject works; the conversation page lists the editing request and links to the studio. |
 | C16 | **Regression.** Full suite passes in one run; failed runs kept with their output. |
 
-## Live verification plan (not run; separate founder approval needed)
+## Live verification plan (run session 33 with founder approval; results below)
 No Resolve script install or change, footage copy, live mutation or render happens without that approval. Pass/fail is fixed
 here, before any run.
 - **Setup:** Resolve 21.0.3.x with the already installed `cw_bridge_w3b.py` **v2.3.1 unchanged** (sha checked, no install).
@@ -145,3 +145,41 @@ new problem wording ("moved differently", was "did not happen"); the verdict `ve
   journal entry, existing `state/pre` files, the W3-A/W3-B run folders and CW data dirs, the installed scripts (sha), and the
   Resolve project list apart from the one new project. Existing projects are not opened (opening is itself a change).
 - Approvals needed are unchanged (fixture copy, live mutations in one new project, one GUI edit).
+
+## Live verification (session 33; founder-approved; Resolve 21.0.3.7, installed bridge v2.3.1 unchanged)
+**Status: LC1–LC9 pass in one attempt each; preservation check passes.** Run `experiments/010-edit-assist-live/out/run-20261209-001405/`
+(`results.json` holds the before/after bridge snapshots, the proposal records with their `op` rows and `verification`, and the
+new journal entries per step; `calls.jsonl` every CW call; `state.json` the preservation hashes and resource observations).
+Driver `run_live.py`, judges `checks.py` (wrong-outcome tests `tests/test_w3c_live_checks.py`), FAKE dry run `dry_run.py`
+(not evidence). The driver checked the installed `cw_bridge_w3b.py` against the committed v2.3.1 by sha before acting.
+Proposals were founder-written test text or a manual-bridge reply declared as test fixture text: **no AI was used**.
+
+| ID | Result | Observed |
+|----|--------|----------|
+| LC1 | Pass | package revision = the bridge's live snapshot revision; no fixture file name, `.mp4`, media path or clip name in the package |
+| LC2 | Pass | founder-written non-ripple removal of the third link group: executed, verification passed, exactly one journal entry (the proposal's request id); every other item equal in every field |
+| LC3 | Pass | ripple removal: approval refused (409) without the digest, proposal stayed `proposed`; with it executed and verified; observed = prediction on V1, A1 and V2 (V2 160→110) |
+| LC4 | Pass | trim by replacement 0–50 → 5–45: disclosure required (409 first); new V1/A1 pieces equal the disclosed piece (span, source start), reciprocal links `V1@5`↔`A1@5`; rest unchanged |
+| LC5 | Pass | founder GUI edit (V2 clip colour → Orange) after two proposals: approve and execute both refused as stale, diff `clip_color: "" → "Orange"` on that item; no journal entry; live revision unchanged by CW; refresh → new request at the new revision; statuses superseded / stale |
+| LC6 | Pass | place → approve → revert → place: same revision, new unique ids; execute refused ("no longer the item"), nothing sent; re-placed item present |
+| LC7 | Pass | proposal imported after a CW lock → `invalid` (locked); direct removal → 409 `locked`; no journal entry |
+| LC8 | Pass | second execute of LC2's proposal → `replayed`, journal and live revision unchanged |
+| LC9 | Pass | conversation request has the conversation id and is listed by the studio page (headless Chrome DOM `data-request`, `screenshots/LC9_studio.png`) |
+| Preservation | Pass | every existing registry project/asset and journal entry, `state/pre`, media, staging and cancel file, Scripts-folder file, exp 008/009 `out/` file and `~/Movies/CW-W3A` file hash-equal before/after; new entries only the new project `CW-W3B-w3c`, its 3 assets, 11 journal entries (all request ids in the new CW data dir: bind + 10 ops), their `state/pre` files and the 3 fixture copies; fixture sources and copies hash-equal |
+
+Full regression after the run: **309/309** in one run (`evidence/w3c_live/test_run_1.txt`); no CW test server left running.
+
+**Disclosures.**
+- The bridge's `create_project` saves the open project before switching away. Resolve had `CW-W3B-live`, the W3-B project, open, so it was saved without changes. No step modified it, and its registry entry is hash-equal.
+- The Resolve project list itself was not read. Bridge v2.3.1 has no read-only list op, and adding one would be a bridge change. New-project evidence comes from the registry only.
+- The live run needed no correction. The driver's preservation rule (allowing the bind request id in the journal) was fixed during the FAKE dry run, before the live run.
+
+**Resource observations** (one `top` interval sample per point, no monitoring; `state.json` `resources`):
+- Resolve used 6.8–8.3 % CPU and about 1.6–1.8 GB, both idle and between steps.
+- The bridge `fuscript` used 0.0 % CPU and about 23 MB.
+- The CW server used 0.2–0.3 % CPU and about 40 MB.
+- Load average was 1.2–2.0.
+- No thermal claim is made.
+- **Found:** six orphaned CW test servers (`python -m cw --data-dir …/cw-w1c-*`, `…/cw-w1f-*`, PIDs 25058, 34281, 34284, 34287, 34290, 49058; parent pid 1), started 6–7 December by earlier interrupted test runs, not this session. Each uses about 10 MB and 0–1 % CPU.
+  - They were not stopped, under the rule on processes not started here.
+  - A fresh run of `test_w1c` and `test_w1f` left no new process behind.
