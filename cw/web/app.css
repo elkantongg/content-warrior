@@ -559,3 +559,14 @@ li.ot .notice { margin: 10px 0; padding: 10px 14px; }
 @media (max-width: 1300px) { .studio-grid { grid-template-columns: minmax(0, 1fr); } .studio-history { grid-template-columns: 1fr; } }
 .st-plain { list-style: none; margin: 0; padding: 0; }
 main.studio-wide { max-width: none; }
+
+/* W3-C editing assistance (assist.js) */
+.xa-form { display: grid; gap: 0.4rem; margin: 0.5rem 0 1rem; }
+.xa-scope { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; max-height: 12rem; overflow: auto; }
+.xa-request { border-top: 1px solid var(--line, #ddd); padding-top: 0.6rem; margin-top: 0.6rem; }
+.xa-card { border: 1px solid var(--line, #ddd); border-radius: 6px; padding: 0.6rem 0.8rem; margin: 0.5rem 0; }
+.xa-card.xa-stale, .xa-card.xa-verification_failed, .xa-card.xa-uncertain, .xa-card.xa-failed { border-color: #b5523b; }
+.xa-card.xa-executed { border-color: #2e7d5b; }
+.xa-import { display: grid; gap: 0.4rem; margin-top: 0.5rem; }
+.xa-conv { margin-top: 1rem; }
+textarea.mono { font-family: ui-monospace, Menlo, monospace; width: 100%; }

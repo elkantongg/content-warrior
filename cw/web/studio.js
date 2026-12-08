@@ -154,6 +154,7 @@ async function studioPage(m) {
   const viewer = viewerPanel(d, base, connected, handle);
   render(head, notice, selectors, bar, identity, banners, toolbar,
     h("div", { class: "studio-grid" }, lib, h("div", { class: "studio-center" }, viewer, tl), insp),
+    await assistPanel(d, base, connected),  // W3-C (assist.js)
     historyPanels(d, base, connected, handle, after));
 
 }
@@ -370,6 +371,10 @@ function inspector(d, base, connected, send, rev, handle, after) {
   sec.append(h("div", { class: "st-row st-tight" },
     h("button", { type: "button", class: "secondary st-btn", disabled: !connected, text: "Show in Resolve viewer", onclick: () => setPlayhead(base, it.start, handle) }),
     it.asset_id ? h("button", { type: "button", class: "secondary st-btn", "data-testid": "insp-source", text: "Source frame", onclick: () => { const f = srcFrame(); ST.preview = { kind: "source", asset: it.asset_id, frame: f.frame, file: (it.file || "").split("/").pop() }; route(); } }) : null));
+  const locked = (d.locks || []).includes(it.uid);  // W3-C: a CW lock protects the item from every edit path
+  sec.append(h("div", { class: "st-row st-tight" }, locked ? h("span", { class: "tag", "data-testid": "insp-locked", text: "locked by you" }) : null,
+    h("button", { type: "button", class: "secondary st-btn", "data-testid": "insp-lock", text: locked ? "Unlock" : "Lock (no removal, replacement or ripple move)",
+      onclick: () => handle(async () => { await api("POST", `${base}/locks`, { unique_id: it.uid, locked: !locked }); route(); }) })));
   sec.append(h("h3", { text: "Remove" }), h("p", { class: "small muted", text: group.length > 1 ? `Removes the whole link group (${group.length} items: video and its audio).` : "Removes this item." }),
     h("div", { class: "st-row st-tight" },
       h("button", { type: "button", class: "secondary", "data-testid": "remove-gap", disabled: !connected, text: "Remove, leave gap", onclick: () => removeFlow(base, group, false, send, rev, handle, after) }),

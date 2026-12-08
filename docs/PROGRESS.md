@@ -2,8 +2,17 @@
 
 _Last updated 2026-12-08 (session 31: W3-B accepted; W3-C criteria fixed before build)._
 
-## Current milestone: W3-C Targeted editing assistance (criteria committed; build in progress)
-Baseline `5e33859`. Criteria C1–C16: `docs/W3C_ACCEPTANCE.md` (committed before any W3-C code).
+## Current milestone: W3-C Targeted editing assistance (Partial: fixture C1–C16 pass; live not run; stop for review)
+Baseline `5e33859`. Criteria C1–C16 committed before build `5ec29c7` (`docs/W3C_ACCEPTANCE.md`, results and live plan there).
+- **Built:** `cw/edit_assist.py` + schema **v11** (locks, assistance requests, proposals, rejected ops); `cw/web/assist.js`
+  (studio panel; conversation request form); inspector lock control; one executable op per proposal through W3-B's
+  `Editing.execute`; fresh Resolve read before request, approval and execution; post-execution verification. No model call,
+  no bridge change, no dependency, $0.
+- **Tests:** `test_w3c.py` 15, `test_w3c_browser.py` 1 (FAKE Resolve). Full regression **285/285** run 2; run 1 284/285 kept
+  (W1c harness recv race, fixed).
+- **Not done:** live LC1–LC9; creative-quality assessment (Q1 unpassed).
+- **Founder action:** independent review; then approve or decline the live plan (fixture copy, live mutations in one new
+  `CW-W3B-` project, one GUI edit). Do not begin W2-C or W4.
 
 ## Previous milestone: W3-B Integrated Editing Studio (accepted for its verified engineering scope, founder session 31)
 **Founder decision (session 31):** accepted for its verified engineering scope. L9 is satisfied by its disabled-still fallback.

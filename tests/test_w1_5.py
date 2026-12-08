@@ -128,7 +128,9 @@ class W15Isolation(unittest.TestCase, PlanSeed):
                 "dl": self.dlg["id"], "ot": self.otask["id"],
                 # W3-B contract change: editing routes. This sweep runs without a Resolve bridge, so these ids are well formed
                 # but exist nowhere; cross-workspace refusal with REAL editing records is tests/test_w3b.py F2.
-                "rev": "0123456789abcdef" * 4, "eo": "eo_0123456789abcdef", "still": "still-0123456789ab.png", "ed": "ed_0123456789abcdef"}
+                "rev": "0123456789abcdef" * 4, "eo": "eo_0123456789abcdef", "still": "still-0123456789ab.png", "ed": "ed_0123456789abcdef",
+                # W3-C contract change: editing-assistance routes (same no-bridge rule; real records: tests/test_w3c.py C13)
+                "xr": "xr_0123456789abcdef", "xp": "xp_0123456789abcdef"}
 
     # ---------------------------------------------------------------- W7 every scoped route
     KIND = {"brands": "br", "projects": "pr", "assets": "as", "jobs": "jb", "frames": "frame", "decisions": "dc",
@@ -161,7 +163,10 @@ class W15Isolation(unittest.TestCase, PlanSeed):
             parts = pat.split(cw_server.SEG)
             path = ""
             for i, lit in enumerate(parts[:-1]):
-                kind = self.KIND[lit.rstrip("/").split("/")[-1]]
+                seg = lit.rstrip("/").split("/")[-1]
+                kind = self.KIND[seg]
+                if "/assist/" in lit and seg in ("requests", "proposals"):  # W3-C: editing-assistance ids
+                    kind = {"requests": "xr", "proposals": "xp"}[seg]
                 val = self.B if kind == "br" else (self.pB if kind == "pr" and keep_b_project else ids[kind])
                 path += lit + val
             path += parts[-1].replace("\\.", ".")
@@ -388,14 +393,15 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 10)  # W1f/W2-A/W3-B contract change: v5 migrates through v6-v9 to v10 (v10: W3-B closeout uid maps)
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 11)  # W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v11 (v10: W3-B closeout uid maps; v11: W3-C)
             con.close()
             after, _ = table_hashes(db, cols)
             new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, W2-A: v8 tables, empty after migration
             self.assertEqual(set(new), {"conversations", "messages", "rejected_ops",
                                         "delegations", "delegation_revisions", "office_tasks", "office_task_events",
                                         "edit_bindings", "edit_snapshots", "edit_revision_log", "edit_ops", "edit_deliverables", "edit_events",
-                                        "edit_uid_maps"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps
+                                        "edit_uid_maps", "edit_locks", "edit_assist_requests", "edit_proposals",
+                                        "edit_rejected_ops"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C)
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             after = {t: x for t, x in after.items() if t not in new}
             self.assertEqual(after, before)

@@ -45,8 +45,62 @@ Studio, bridge v2.3.1 (unchanged), the manual AI bridge pattern (W1e) and the Cr
 | C16 | **Regression.** Full suite passes in one run; failed runs kept with their output. |
 
 ## Live verification plan (not run; separate founder approval needed)
-See "Live plan" below once written. No Resolve script install or change, footage copy, live mutation or render happens
-without that approval.
+No Resolve script install or change, footage copy, live mutation or render happens without that approval. Pass/fail is fixed
+here, before any run.
+- **Setup:** Resolve 21.0.3.x with the already installed `cw_bridge_w3b.py` **v2.3.1 unchanged** (sha checked, no install).
+  A fresh CW data dir and one fictional workspace; one new `CW-W3B-` project created through the bridge. The three synthetic
+  exp 004 fixtures (F1/F3/F6) are copied into that workspace's bridge media folder (**copy needs approval**). Existing W3-A and
+  W3-B projects, scripts, state and evidence are not touched (hash check before and after, as W3-B L1b). No render.
+- **LC1** Request: the package revision equals the bridge's live snapshot revision; no file name, path or clip name in it.
+- **LC2** Founder-written non-ripple removal → approve → execute: `executed`, verification passed; every other item unchanged.
+- **LC3** Ripple removal with a V2 item after the range: approval refused without the digest; executed result verified (observed shift = confirmed prediction on every track).
+- **LC4** Trim by replacement on an eligible item: disclosure digest required; added items equal the disclosed pieces.
+- **LC5** One founder GUI edit in Resolve after a proposal: approve **and** execute refused as stale with the edit in the diff; refresh creates a new request; nothing changed in Resolve (revision unchanged by CW).
+- **LC6** place → revert → place (same revision, new unique ids): the old proposal is refused; the re-placed item survives.
+- **LC7** A CW-locked item: proposal invalid; direct removal refused.
+- **LC8** Identical execute twice: one bridge journal entry; Resolve revision unchanged by the second call.
+- **LC9** A request prepared from a project conversation appears in the studio with the same id.
+- **Stop rules:** any unexpected mutation, any mutation of a non-`CW-W3B-` project, or any reconciliation flag not caused by
+  a planned step stops the run; failed attempts are kept.
+- **Founder action needed:** approve (a) copying the 3 synthetic fixtures, (b) live mutations in one new `CW-W3B-` project,
+  (c) one GUI edit for LC5.
 
 ## Creative quality
 Not assessed. No AI proposal quality is claimed by these criteria. Q1 remains unpassed.
+
+## Results (session 31; FAKE Resolve; fixture-tested logic only)
+**Status: Partial — fixture criteria C1–C16 pass; live LC1–LC9 not run (founder approval needed); creative quality not assessed.**
+
+| ID | Result | Evidence |
+|----|--------|----------|
+| C1 | Pass | `test_c01_context_package` (fresh-read revision, all unique ids, founder colour edit visible, no file name/path/clip name/workspace name, sha reproducible), `test_c01_item_bound_in_process` (201 items refused, stub editing object) |
+| C2 | Pass | `test_c02_scope` (empty, unknown id, bad ops, unconfirmed link partner → refused; nothing stored; no journal entry) |
+| C3 | Pass | `test_c03_validation_and_advisory` (12 invalid replies each stored with its reason; CW lock, locked track incl. ripple-moved items; founder-written source; unsupported op and `operation: null` → advisory, approve/execute 409) |
+| C4 | Pass | C3 and `test_c04_c08_c10_narrow_execution`: import and approval leave the bridge journal and revision unchanged; execute before approve → 409 |
+| C5 | Pass | `test_c05_ripple_and_replacement_confirmations` (missing/wrong/extra digest refused; ineligible replacement refused with its digest; nothing sent) |
+| C6 | Pass | `test_c06_stale_refusal_and_refresh` (GUI edit after proposal → stale with the field diff; after approval → execute stale; refresh → new request, old superseded and unusable) |
+| C7 | Pass | `test_c07_changed_identities_cannot_mistarget` (same revision, new ids → refused; re-placed item survives) |
+| C8 | Pass | `test_c04_c08_c10_narrow_execution` (op/args equal; founder colour edit preserved; only the group removed), `test_c08_unexpected_change_is_not_executed` (injected partial ripple → `verification_failed`) |
+| C9 | Pass | `test_c09_failed_and_uncertain` (500 before mutation → failed; mutation fault → uncertain + W3-B gate blocks; lost answer → uncertain; no re-execution) |
+| C10 | Pass | sequential replay (no bridge call) and `test_c10_concurrent_execute` (2 threads → 1 journal entry, 1 `edit_ops` row) |
+| C11 | Pass | `test_c11_rejection` (rejected op listed in the next package; identical op re-imported → invalid) |
+| C12 | Pass | `test_c12_locks_bind_direct_ops_too` (direct removal, ripple that would move it and replacement refused; history kept; delete refused by trigger) |
+| C13 | Pass | `test_c13_workspace_isolation` (11 endpoints with workspace B → 404, no bridge mutation; proposal id from another project → 404) |
+| C14 | Pass | `test_c14_conversation_uses_the_same_records` (same record, live status; no message sent; no-project and unbound → 409) |
+| C15 | Pass | `tests/test_w3c_browser.py` (request → package → import → ripple approval refused until acknowledged → execute → verified; stale shown with the changed uid, refresh; reject; conversation request listed and linked). Screenshots `evidence/w3c/screenshots/` |
+| C16 | Pass | Run 2: **285/285** (`evidence/w3c/test_run_2.txt`). Run 1 failed 284/285 and is kept (`test_run_1.txt`): `test_w1c` R5/R6 read a 507 reply with one `recv()` and got headers only; 5/5 isolated passes; harness fixed to read until the server closes. Not a W3-C code path. |
+
+### Disclosed changes to earlier tests and behaviour
+- Schema v11 (additive): migration tests in `test_w1_5`, `test_w1e`, `test_w2a` now expect version 11 and the four new tables.
+- `test_w1_5` W7 route sweep: `assist/requests|proposals` segments use `xr_`/`xp_` ids (well formed, nonexistent; real records: C13). `import` now checks the record (404) before the body (400).
+- `test_w1c` R5/R6: the recv loop above.
+- W3-B behaviour change: a CW lock now also refuses direct removal, ripple moves and replacement of the locked item (C12). The W3-B tests pass unchanged.
+
+### Limitations (recorded, not hidden)
+- No AI was called; replies were written by tests. Whether any AI produces useful editing proposals is **not assessed** (Q1 unpassed).
+- The package carries no picture or sound, clip names or file names: an AI cannot judge footage content from it.
+- One operation per proposal; `place_clip`, `add_track`, overwrite, insert and transitions are advisory only.
+- A CW lock follows a Resolve unique id; if Resolve issues new ids (revisit of a layout), the lock no longer matches the item and the studio shows the lock against a missing id.
+- `place_clip` does not check CW locks (it never overwrites in the verified bridge).
+- Verification sees only what the snapshot covers (no grades, effects, retime, audio levels, transitions).
+- Review, approval and execution controls are in the Editing studio; the conversation prepares requests and shows status with a link.

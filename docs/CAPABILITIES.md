@@ -158,6 +158,11 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   - Bridge v2.3 adds a parent-process watchdog (live: the bridge stopped 16.2 s after Resolve quit), an instance id, `list_timelines` and `export_still`. `export_still` writes a 1920×1080 PNG live, but frame identity was not shown, so it is refused in the studio. v2.3.1 also allows leaving an empty `CW-W3B-Scratch` start project.
   - Live Resolve behaviour observed: a GUI clip marker on a linked video item is copied to its linked audio item; a bridge stopped by CW stays a zombie until Resolve exits.
   - Criteria and results: `docs/W3B_ACCEPTANCE.md`.
+- **W3-C targeted editing assistance (session 31): fixture-verified only (FAKE Resolve); live not run; creative quality not assessed.**
+  Manual-bridge editing requests (bounded, workspace-scoped package from a fresh Resolve read), deterministic proposal
+  validation (scope, link groups, allowed ops, ripple boundary, CW locks and locked tracks, rejected ops, exact identities),
+  explicit approve then execute with fresh reads and W3-B digests, stale refusal with diff and refresh, post-execution
+  verification, idempotent execution, conversation-prepared requests on the same records. `docs/W3C_ACCEPTANCE.md`.
 
 ## C5 — Reference video inspection (deterministic evidence)
 - W1c note: upload validation is now *ingest validation* (first and last second decoded); full

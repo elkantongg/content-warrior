@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -896,6 +896,104 @@ CREATE TRIGGER edit_uid_maps_no_delete BEFORE DELETE ON edit_uid_maps
   BEGIN SELECT RAISE(ABORT, 'unique id observations cannot be deleted'); END;
 """
 
+# v11 (W3-C targeted editing assistance, docs/W3C_ACCEPTANCE.md): founder item locks, editing-assistance requests (immutable
+# context packages), imported editing proposals (status moves forward only) and rejected editing operations.
+MIGRATION_V11 = """
+CREATE TABLE edit_locks (
+  id INTEGER PRIMARY KEY,
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  unique_id TEXT NOT NULL,
+  label TEXT NOT NULL DEFAULT '',
+  locked_at TEXT NOT NULL,
+  released_at TEXT,
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE UNIQUE INDEX edit_locks_active ON edit_locks(binding_id, unique_id) WHERE released_at IS NULL;
+CREATE TRIGGER edit_locks_release_only BEFORE UPDATE ON edit_locks
+  WHEN NOT (OLD.released_at IS NULL AND NEW.released_at IS NOT NULL AND NEW.unique_id = OLD.unique_id
+            AND NEW.binding_id = OLD.binding_id AND NEW.locked_at = OLD.locked_at)
+  BEGIN SELECT RAISE(ABORT, 'a lock is only ever released'); END;
+CREATE TRIGGER edit_locks_no_delete BEFORE DELETE ON edit_locks
+  BEGIN SELECT RAISE(ABORT, 'lock history cannot be deleted'); END;
+
+CREATE TABLE edit_assist_requests (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'xr_[0-9a-f]*' AND length(id) = 19),
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  timeline TEXT NOT NULL,
+  revision TEXT NOT NULL CHECK (length(revision) = 64),
+  instruction TEXT NOT NULL,
+  boundaries TEXT NOT NULL,
+  context TEXT NOT NULL,
+  package_sha256 TEXT NOT NULL,
+  package_bytes INTEGER NOT NULL,
+  conversation_id TEXT,
+  refreshed_from TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE INDEX edit_assist_requests_project ON edit_assist_requests(brand_id, project_id);
+CREATE INDEX edit_assist_requests_conv ON edit_assist_requests(conversation_id);
+CREATE TRIGGER edit_assist_requests_immutable BEFORE UPDATE ON edit_assist_requests
+  BEGIN SELECT RAISE(ABORT, 'an editing request is immutable'); END;
+CREATE TRIGGER edit_assist_requests_no_delete BEFORE DELETE ON edit_assist_requests
+  BEGIN SELECT RAISE(ABORT, 'editing requests cannot be deleted'); END;
+
+CREATE TABLE edit_proposals (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'xp_[0-9a-f]*' AND length(id) = 19),
+  request_id TEXT NOT NULL REFERENCES edit_assist_requests(id),
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  source TEXT NOT NULL CHECK (source IN ('manual_ai_bridge', 'founder')),
+  declared_runtime TEXT,
+  raw_text TEXT NOT NULL,
+  raw_sha256 TEXT NOT NULL,
+  parsed TEXT,
+  errors TEXT NOT NULL DEFAULT '[]',
+  warnings TEXT NOT NULL DEFAULT '[]',
+  fingerprint TEXT,
+  status TEXT NOT NULL CHECK (status IN ('invalid', 'advisory', 'proposed', 'approved', 'rejected', 'stale', 'superseded',
+    'executing', 'executed', 'verification_failed', 'failed', 'uncertain')),
+  approval TEXT,
+  exec_request_id TEXT UNIQUE,
+  op_id TEXT,
+  verification TEXT,
+  status_detail TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE INDEX edit_proposals_project ON edit_proposals(brand_id, project_id);
+CREATE TRIGGER edit_proposals_import_fixed BEFORE UPDATE OF id, request_id, binding_id, brand_id, project_id, source,
+  declared_runtime, raw_text, raw_sha256, parsed, errors, warnings, fingerprint, created_at ON edit_proposals
+  BEGIN SELECT RAISE(ABORT, 'an imported proposal is immutable'); END;
+CREATE TRIGGER edit_proposals_forward_only BEFORE UPDATE OF status ON edit_proposals
+  WHEN NOT ((OLD.status = 'proposed' AND NEW.status IN ('approved', 'rejected', 'stale', 'superseded'))
+         OR (OLD.status = 'approved' AND NEW.status IN ('executing', 'rejected', 'stale', 'superseded'))
+         OR (OLD.status = 'stale' AND NEW.status = 'superseded')
+         OR (OLD.status = 'executing' AND NEW.status IN ('approved', 'executed', 'verification_failed', 'failed', 'uncertain', 'stale')))
+  BEGIN SELECT RAISE(ABORT, 'proposal status moves forward only'); END;
+CREATE TRIGGER edit_proposals_no_delete BEFORE DELETE ON edit_proposals
+  BEGIN SELECT RAISE(ABORT, 'editing proposals cannot be deleted'); END;
+
+CREATE TABLE edit_rejected_ops (
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  fingerprint TEXT NOT NULL,
+  proposal_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (binding_id, fingerprint),
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE TRIGGER edit_rejected_ops_no_delete BEFORE DELETE ON edit_rejected_ops
+  BEGIN SELECT RAISE(ABORT, 'rejections cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -923,12 +1021,12 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V9 = MIGRATION_V9 + MIGRATION_V10
+            V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
-                     6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10}
+                     6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11, 10: MIGRATION_V11}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

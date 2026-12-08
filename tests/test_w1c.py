@@ -461,7 +461,12 @@ class W1cReliability(unittest.TestCase, Base):
                               "Origin: %s\r\nX-CW-CSRF: %s\r\nContent-Type: application/octet-stream\r\nX-CW-Filename: q.mp4\r\n"
                               "X-CW-Authorisation: confirmed\r\nContent-Length: %d\r\n\r\n" % (b, p, s.port, c.cookie, s.origin, c.csrf, declared)).encode())
                 sock.settimeout(5)
-                resp = sock.recv(4096)
+                resp = b""
+                while True:  # W3-C run 1: one recv() could return the headers before the body; the server closes after replying
+                    chunk = sock.recv(4096)
+                    if not chunk:
+                        break
+                    resp += chunk
                 sock.close()
                 self.assertIn(b" 507 ", resp)
                 self.assertIn(b"originals + analysis outputs", resp)

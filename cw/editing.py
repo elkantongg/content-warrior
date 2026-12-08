@@ -691,6 +691,7 @@ class Editing:
             out["blocked"] = [r["id"] for r in c.execute("SELECT id FROM edit_ops WHERE binding_id=? AND status='needs_reconciliation'", q)]
             latest = self.latest(c, bind["id"], bind["timeline"]) if bind["timeline"] else None
             out["snapshot"] = self.snap_of(c, bind["id"], bind["timeline"], latest) if latest else None
+            out["locks"] = [r[0] for r in c.execute("SELECT unique_id FROM edit_locks WHERE binding_id=? AND released_at IS NULL", q)]  # W3-C
             out["tasks"] = [dict(r) for r in c.execute(
                 "SELECT id, title, status, responsibility FROM office_tasks WHERE brand_id=? AND project_id=? AND status NOT IN"
                 " ('approved','cancelled') ORDER BY created_at", (b, p))]
@@ -857,6 +858,7 @@ class Editing:
         elif op == "remove_items":
             uids = sorted(set(a["unique_ids"]))
             self._whole_groups(snap, uids)
+            self._unlocked(bind, uids + ([s["unique_id"] for s in ripple_impact(snap, uids)["shifts"]] if a["ripple"] else []))
             if a["ripple"]:
                 imp = ripple_impact(snap, uids)
                 if body.get("confirm", {}).get("ripple") != imp["digest"]:
@@ -864,6 +866,8 @@ class Editing:
                 conf["ripple"] = imp
             bargs.update(unique_ids=uids, ripple=a["ripple"])
         elif op in REPLACE_OPS:
+            if a["unique_id"] in by_uid(snap):
+                self._unlocked(bind, link_group(snap, a["unique_id"])[0])
             disc = replacement_disclosure(snap, op, a, self.assets(bind))
             if not disc["eligible"]:
                 raise Needs("refused: this item cannot be replaced safely", replacement=disc)
@@ -885,6 +889,14 @@ class Editing:
             bop = "remove_items"
             bargs.update(unique_ids=uids, ripple=False)
         return self._run(bind, body, dg, conf, bop, bargs, bind["timeline"])
+
+    def _unlocked(self, bind, uids):
+        """W3-C (C12): an item the founder locked in CW is never removed, replaced or ripple-shifted, by any path."""
+        with self.store._conn() as c:
+            held = {r[0] for r in c.execute("SELECT unique_id FROM edit_locks WHERE binding_id=? AND released_at IS NULL", (bind["id"],))}
+        bad = sorted(set(uids) & held)
+        if bad:
+            raise Needs("locked in Content Warrior: %s; unlock it first (a ripple that would move it counts)" % bad, locked=bad)
 
     def _insert(self, bind, body, dg, conf, timeline):
         oid = new_id("eo")

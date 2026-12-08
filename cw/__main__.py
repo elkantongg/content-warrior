@@ -77,6 +77,8 @@ def main(argv=None):
     app.runtime = Runtime(data_dir)  # W1f: disabled unless the founder authorised a runtime in runtime.json
     from .editing import DEFAULT_ROOT, BridgeClient, Editing  # W3-B
     app.editing = Editing(store, data_dir, BridgeClient((a.bridge_root or DEFAULT_ROOT).expanduser()))
+    from .edit_assist import EditAssist  # W3-C
+    app.assist = EditAssist(store, app.editing)
     n_edit = app.editing.recover_interrupted()
     if n_edit:
         print(f"{n_edit} editing request(s) were in progress when Content Warrior stopped: marked for reconciliation.", flush=True)

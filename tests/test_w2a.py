@@ -764,14 +764,15 @@ class W2aRestart(Env, unittest.TestCase):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 10)  # W3-B contract change: v7 migrates through v8-v9 to v10
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 11)  # W3-B/W3-C contract change: v7 migrates through v8-v10 to v11
             self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
             con.close()
             after, _ = table_hashes(db, cols)
             new = {k: x for k, x in after.items() if x[1] == "new table"}
             self.assertEqual(set(new), {"delegations", "delegation_revisions", "office_tasks", "office_task_events",
                                         "edit_bindings", "edit_snapshots", "edit_revision_log", "edit_ops", "edit_deliverables", "edit_events",
-                                        "edit_uid_maps"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps
+                                        "edit_uid_maps", "edit_locks", "edit_assist_requests", "edit_proposals",
+                                        "edit_rejected_ops"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C)
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             self.assertEqual({k: x for k, x in after.items() if k not in new}, before)
             OUT.mkdir(parents=True, exist_ok=True)

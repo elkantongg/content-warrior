@@ -1,0 +1,18 @@
+{
+ "note": "FAKE Resolve; replies written by the test, not AI; CW records after the click-through",
+ "requests": 4,
+ "proposals": [
+  [
+   "xp_8267dda53b925cc1",
+   "rejected"
+  ],
+  [
+   "xp_eedd5c63dd89c29c",
+   "superseded"
+  ],
+  [
+   "xp_a22c40ee1702fcce",
+   "executed"
+  ]
+ ]
+}

@@ -64,6 +64,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/partner.js": ("partner.js", "text/javascript; charset=utf-8"),
     "/static/office.js": ("office.js", "text/javascript; charset=utf-8"),
     "/static/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
+    "/static/assist.js": ("assist.js", "text/javascript; charset=utf-8"),  # W3-C
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -218,6 +219,16 @@ ROUTES = [  # (method, pattern, handler name)
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/still", "ed_still"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/stills/{SEG}", "ed_still_get"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/source-frame", "ed_source_frame"),
+    # W3-C targeted editing assistance (cw/edit_assist.py)
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist", "xa_overview"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist/requests", "xa_request_create"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist/requests/{SEG}", "xa_request_get"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist/requests/{SEG}/import", "xa_import"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist/proposals/{SEG}", "xa_proposal_get"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist/proposals/{SEG}/(approve|reject|execute|refresh)", "xa_action"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/locks", "xa_locks"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/locks", "xa_lock"),
+    ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/edit-requests", "xa_conv_request"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/deliverables/{SEG}", "ed_deliverable"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/deliverables/{SEG}/video", "ed_deliverable_video"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/deliverables/{SEG}/download", "ed_deliverable_download"),
@@ -715,7 +726,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def h_conversation_get(self, bid, cid, body, sess):
         b = self._ws(bid)
-        return 200, self._convs().get(b, v.check_id(cid, "cv"))
+        out = self._convs().get(b, v.check_id(cid, "cv"))
+        if out.get("project_id") and getattr(self.app, "assist", None):  # W3-C (C14): the same editing records, read-only here
+            bind = self.app.editing.binding(b, out["project_id"], must=False)
+            out["editing"] = {"bound": bool(bind), "timeline": bind["timeline"] if bind else None,
+                              **self.app.assist.overview(b, out["project_id"], conversation_id=out["id"])}
+        return 200, out
 
     def h_message_send(self, bid, cid, body, sess):
         b = self._ws(bid)
@@ -897,6 +913,63 @@ class Handler(BaseHTTPRequestHandler):
             b, p = self._scope(self._q("brand"), proj)
             st["instance_change"] = e.note_instance(b, p, st)
         return 200, st
+
+    # ---------- W3-C targeted editing assistance ----------
+    def _xa(self):
+        if not getattr(self.app, "assist", None):
+            raise HttpError(404, "not found")
+        return self.app.assist
+
+    def h_xa_overview(self, bid, pid, body, sess):
+        return 200, self._xa().overview(*self._scope(bid, pid))
+
+    def h_xa_request_create(self, bid, pid, body, sess):
+        return 201, self._xa().create_request(*self._scope(bid, pid), body)
+
+    def h_xa_request_get(self, bid, pid, rid, body, sess):
+        b, p = self._scope(bid, pid)
+        x = self._xa()
+        rid = v.check_id(rid, "xr")
+        return 200, dict(x.get_request(b, p, rid), package=x.package(b, p, rid))
+
+    def h_xa_import(self, bid, pid, rid, body, sess):
+        return 201, self._xa().import_reply(*self._scope(bid, pid), v.check_id(rid, "xr"), body)
+
+    def h_xa_proposal_get(self, bid, pid, xid, body, sess):
+        return 200, self._xa().get(*self._scope(bid, pid), v.check_id(xid, "xp"))
+
+    def h_xa_action(self, bid, pid, xid, action, body, sess):
+        b, p = self._scope(bid, pid)
+        x, xid = self._xa(), v.check_id(xid, "xp")
+        x.get(b, p, xid)  # the record in this project first (404), then the body
+        if action == "approve":
+            return 200, x.approve(b, p, xid, body or {})
+        if body not in (None, {}):
+            raise HttpError(400, "%s takes no body" % action)
+        if action == "refresh":
+            return 201, x.refresh(b, p, xid)
+        return 200, getattr(x, action)(b, p, xid)
+
+    def h_xa_locks(self, bid, pid, body, sess):
+        return 200, {"locks": self._xa().lock_list(*self._scope(bid, pid))}
+
+    def h_xa_lock(self, bid, pid, body, sess):
+        return 200, {"locks": self._xa().lock(*self._scope(bid, pid), body)}
+
+    def h_xa_conv_request(self, bid, cid, body, sess):
+        """C14: a project conversation prepares an editing request (the same record as the studio). No runtime is called."""
+        b = self._ws(bid)
+        cid = v.check_id(cid, "cv")
+        with self.app.store._conn() as db:
+            r = db.execute("SELECT project_id FROM conversations WHERE id=? AND brand_id=?", (cid, b)).fetchone()
+        if not r:
+            raise NotFound("conversation")
+        if not r["project_id"]:
+            raise Conflict("this conversation has no project; editing assistance works in a project conversation")
+        x = self._xa()
+        if not x.ed.binding(b, r["project_id"], must=False):
+            raise Conflict("this project is not registered with a Resolve project; register it in the Editing studio first")
+        return 201, x.create_request(b, r["project_id"], body, conversation_id=cid)
 
     def h_ed_stop(self, body, sess):
         return 200, self._ed().stop_bridge()
