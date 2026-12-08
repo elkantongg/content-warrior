@@ -1,0 +1,149 @@
+FFFFFFFFFFF.F
+======================================================================
+FAIL: test_s1_plan_formats (tests.test_w4b_closeout.W4bCloseout.test_s1_plan_formats)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 133, in test_s1_plan_formats
+    pl = self.plan(A, p, [{"key": "final_vertical", "target_length_s": 4}])     # one format only: valid
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 81, in plan
+    pl = self.call("POST", pb, {"from": src}, 201)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 76, in call
+    self.assertEqual(st, status, (method, url, d))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409 != 201 : ('POST', '/api/brands/br_c55411d1424406a9/projects/pr_e64435d3d01263e0/planning/plans', {'error': 'this project already has a draft plan; open it instead'})
+
+======================================================================
+FAIL: test_s3_duration_outside_tolerance_is_not_compliant (tests.test_w4b_closeout.W4bCloseout.test_s3_duration_outside_tolerance_is_not_compliant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 149, in test_s3_duration_outside_tolerance_is_not_compliant
+    need = self.decide(A, p, did, "accept", {}, 409)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 103, in decide
+    return self.call("POST", f"{self.pb(A, p)}/outputs/{did}/{action}", body if body is not None else {}, status)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 76, in call
+    self.assertEqual(st, status, (method, url, d))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 != 409 : ('POST', '/api/brands/br_c55411d1424406a9/projects/pr_ce466f5354a07bd7/production/outputs/ed_7c93a6b0e30fac43/accept', {'id': 'ed_7c93a6b0e30fac43', 'file_name': 's3_dur.mp4', 'bytes': 429392, 'sha256': '492be8836eee798a788165797a4dbdbd2ffdc6b78b2482e56b2d11977d1b114b', 'created_at': '2026-12-08T19:07:14.063+00:00', 'editing_source': {'timeline': 'main', 'revision': '55860ecca96bad74c479d6b04a41c6ff2bf21364748069b65c8bb495d12c4ee6'}, 'rendering': {'op_id': 'eo_c9a4f66106c86b57', 'status': 'done'}, 'technical_verification': {'passed': True, 'checks': {'exists': True, 'ffprobe_rc0': True, 'one_video_stream': True, 'codec_h264': True, 'dimensions': True, 'fps': True, 'frame_count': True, 'audio': True, 'decode_clean': True}, 'width': 640, 'height': 360, 'fps': 25.0, 'frames': 100, 'duration': 4.0}, 'intended': 'final_export', 'spec_check': {'aspect_matches': True, 'height': 360, 'length_difference_s': -6.0, 'matches': True, 'planned_aspect': '16:9', 'planned_length_s': 10, 'render_aspect': '16:9', 'render_duration_s': 4.0, 'width': 640}, 'review': 'approved', 'review_note': '', 'acceptance': 'current', 'accepted_at': '2026-12-08T19:07:14.227+00:00', 'deliveries': 0, 'integrity_failed': False, 'task_id': None, 'decisions': [{'id': 1, 'deliverable_key': 'final_export', 'kind': 'assigned', 'spec_digest': '39a5e9fc22953f675e67a472bfa9364ae0eb0b301feca977a5f06dec116e509b', 'note': '', 'detail': {'check': {'aspect_matches': True, 'height': 360, 'length_difference_s': -6.0, 'matches': True, 'planned_aspect': '16:9', 'planned_length_s': 10, 'render_aspect': '16:9', 'render_duration_s': 4.0, 'width': 640}, 'plan': {'id': 'pl_7522c094646a703a', 'number': 1}, 'spec': {'aspect': '16:9', 'notes': '', 'target_length_s': 10}}, 'actor': 'founder', 'created_at': '2026-12-08T19:07:14.212+00:00'}, {'id': 2, 'deliverable_key': 'final_export', 'kind': 'review_approved', 'spec_digest': '39a5e9fc22953f675e67a472bfa9364ae0eb0b301feca977a5f06dec116e509b', 'note': '', 'detail': {'plan': {'id': 'pl_7522c094646a703a', 'number': 1}, 'spec': {'aspect': '16:9', 'notes': '', 'target_length_s': 10}}, 'actor': 'founder', 'created_at': '2026-12-08T19:07:14.219+00:00'}, {'id': 3, 'deliverable_key': 'final_export', 'kind': 'accepted', 'spec_digest': '39a5e9fc22953f675e67a472bfa9364ae0eb0b301feca977a5f06dec116e509b', 'note': '', 'detail': {'bytes': 429392, 'editable_source': {'resolve_project': 'CW-W3B-t2-5cf8ef', 'revision': '55860ecca96bad74c479d6b04a41c6ff2bf21364748069b65c8bb495d12c4ee6', 'timeline': 'main'}, 'file_name': 's3_dur.mp4', 'sha256': '492be8836eee798a788165797a4dbdbd2ffdc6b78b2482e56b2d11977d1b114b', 'spec_check': {'aspect_matches': True, 'height': 360, 'length_difference_s': -6.0, 'matches': True, 'planned_aspect': '16:9', 'planned_length_s': 10, 'render_aspect': '16:9', 'render_duration_s': 4.0, 'width': 640}, 'spec_mismatch_confirmed': False, 'supersedes': None}, 'actor': 'founder', 'created_at': '2026-12-08T19:07:14.227+00:00'}]})
+
+======================================================================
+FAIL: test_s3_resolution_checked_not_only_aspect (tests.test_w4b_closeout.W4bCloseout.test_s3_resolution_checked_not_only_aspect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 160, in test_s3_resolution_checked_not_only_aspect
+    self.plan(A, p, [{"key": "final_landscape", "target_length_s": 4}])
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 86, in plan
+    self.assertEqual(st, status, d)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 400 != 200 : {'error': "deliverables[0].key must be one of ['treatment', 'script', 'storyboard', 'shot_list', 'schedule', 'video_project', 'final_export']"}
+
+======================================================================
+FAIL: test_s5_formats_have_independent_histories (tests.test_w4b_closeout.W4bCloseout.test_s5_formats_have_independent_histories)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 174, in test_s5_formats_have_independent_histories
+    pl = self.plan(A, p, [{"key": "final_landscape", "target_length_s": 4}, {"key": "final_vertical", "target_length_s": 4}])
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 86, in plan
+    self.assertEqual(st, status, d)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 400 != 200 : {'error': "deliverables[0].key must be one of ['treatment', 'script', 'storyboard', 'shot_list', 'schedule', 'video_project', 'final_export']"}
+
+======================================================================
+FAIL: test_s6_nothing_recorded_as_delivered_before_transfer (tests.test_w4b_closeout.W4bCloseout.test_s6_nothing_recorded_as_delivered_before_transfer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 222, in test_s6_nothing_recorded_as_delivered_before_transfer
+    self.assertNotIn("delivered", self.kinds(did))  # 6404b1c: recorded before a byte was sent
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'delivered' unexpectedly found in ['assigned', 'review_approved', 'accepted', 'delivered']
+
+======================================================================
+FAIL: test_s7_in_place_change_during_transfer_withholds_the_end (tests.test_w4b_closeout.W4bCloseout.test_s7_in_place_change_during_transfer_withholds_the_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 278, in test_s7_in_place_change_during_transfer_withholds_the_end
+    self.assertEqual(got["outcome"], "interrupted")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'completed' != 'interrupted'
+- completed
++ interrupted
+
+
+======================================================================
+FAIL: test_s7_size_mismatch_refused_before_hashing (tests.test_w4b_closeout.W4bCloseout.test_s7_size_mismatch_refused_before_hashing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 297, in test_s7_size_mismatch_refused_before_hashing
+    self.assertEqual((calls, self.kinds(did)[-1]), ([], "integrity_failed"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ([1], 'integrity_failed') != ([], 'integrity_failed')
+
+First differing element 0:
+[1]
+[]
+
+- ([1], 'integrity_failed')
+?   -
+
++ ([], 'integrity_failed')
+
+======================================================================
+FAIL: test_s7_substituted_path_after_verification_is_not_served (tests.test_w4b_closeout.W4bCloseout.test_s7_substituted_path_after_verification_is_not_served)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 265, in test_s7_substituted_path_after_verification_is_not_served
+    self.assertEqual(hashlib.sha256(got["bytes"]).hexdigest(), hashlib.sha256(good).hexdigest())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '103496530ba7e26915ad1676a11b7a8e3be025ccf5ba532453068324ccb95629' != '492be8836eee798a788165797a4dbdbd2ffdc6b78b2482e56b2d11977d1b114b'
+- 103496530ba7e26915ad1676a11b7a8e3be025ccf5ba532453068324ccb95629
++ 492be8836eee798a788165797a4dbdbd2ffdc6b78b2482e56b2d11977d1b114b
+
+
+======================================================================
+FAIL: test_s8_accept_hashes_outside_the_write_transaction (tests.test_w4b_closeout.W4bCloseout.test_s8_accept_hashes_outside_the_write_transaction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 330, in test_s8_accept_hashes_outside_the_write_transaction
+    self.assertFalse(blocked, "the write lock was held for the whole hash")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : the write lock was held for the whole hash
+
+======================================================================
+FAIL: test_s9_assembly_digest_rechecked_under_the_bridge_lock (tests.test_w4b_closeout.W4bCloseout.test_s9_assembly_digest_rechecked_under_the_bridge_lock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 378, in test_s9_assembly_digest_rechecked_under_the_bridge_lock
+    with self.assertRaises(Needs):
+         ~~~~~~~~~~~~~~~~~^^^^^^^
+AssertionError: Needs not raised
+
+======================================================================
+FAIL: test_s9_assembly_record_recovered_on_replay (tests.test_w4b_closeout.W4bCloseout.test_s9_assembly_record_recovered_on_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 393, in test_s9_assembly_record_recovered_on_replay
+    r1 = self.call("POST", f"{self.pb(A, p)}/assembly", body)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 76, in call
+    self.assertEqual(st, status, (method, url, d))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409 != 200 : ('POST', '/api/brands/br_c55411d1424406a9/projects/pr_23b144adb9740279/production/assembly', {'error': 'timeline asm-r already exists: an assembly always creates a new timeline'})
+
+======================================================================
+FAIL: test_s2_v13_records_preserved (tests.test_w4b_closeout.W4bMigration.test_s2_v13_records_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b_closeout.py", line 423, in test_s2_v13_records_preserved
+    self.fail("no v14 migration: a format-scoped deliverable key and delivery outcomes cannot be recorded")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: no v14 migration: a format-scoped deliverable key and delivery outcomes cannot be recorded
+
+----------------------------------------------------------------------
+Ran 13 tests in 5.750s
+
+FAILED (failures=12)
+python3 -m unittest tests.test_w4b_closeout 2>&1  6.86s user 1.01s system 133% cpu 5.886 total
+
+Note (after this run): test_s1_plan_formats had a test-setup bug (a second 'new' plan on a project that already had a draft);
+fixed before the code change by using a separate project for the refused case. The defect it reproduces is unchanged
+(final_landscape/final_vertical are not in the catalogue on 6404b1c).
