@@ -104,3 +104,44 @@ Not assessed. No AI proposal quality is claimed by these criteria. Q1 remains un
 - `place_clip` does not check CW locks (it never overwrites in the verified bridge).
 - Verification sees only what the snapshot covers (no grades, effects, retime, audio levels, transitions).
 - Review, approval and execution controls are in the Editing studio; the conversation prepares requests and shows status with a link.
+
+## Corrective closeout (session 32; independent review of `4235090`; criteria C1–C16 unchanged)
+Every finding was reproduced by a test before the fix (`tests/test_w3c_closeout.py`, 19 tests, run with `cw/` as committed in
+`4235090`: 17 fail or error, `evidence/w3c_closeout/reproduction_before_fix.txt`; after the fixes 19/19, `after_fix.txt`).
+Two tests first passed on the baseline for the wrong reason and were tightened before the fix, then re-run on the baseline:
+`test_r3b` blocked on the pre-execution Resolve read instead of the submission (now a lock spy blocks the 2nd acquire), and
+`test_r5b`'s synthetic item also changed `source_end` (now only `end` differs). `test_r5a`/`test_r5e` (correct results pass)
+pass before and after.
+Full regression: run 1 OK 303/303 (`test_run_1.txt`, before `test_r3d` and the r3b/r5b tightening, kept); run 2 **304/304**
+(`test_run_2.txt`). Other milestones' evidence overwritten by the runs was restored.
+
+| ID | Finding | Reproduced | Fix |
+|----|---------|------------|-----|
+| R1a | `revert_placement` removed items without the lock check (C12) | `test_r1a` 200 instead of 409 | `_unlocked()` on the placed items |
+| R1b | Audit: `resend` of an unknown outcome RUNS the removal/replacement if it never arrived, without a lock check | `test_r1b` | lock check (incl. ripple-moved items, link groups) under the bridge lock before resending |
+| R2 | Execution did not re-check rejections after approval (an identical proposal rejected later) | `test_r2` executed | `_authorise()` (locks, rejections, gates) before the state change and again under the bridge lock |
+| R3 | Lock/authority checks ran before waiting for the bridge lock; a lock or rejection committed while queued was missed | `test_r3a` (direct op), `test_r3b` (proposal, lock), `test_r3d` (proposal, rejection) mutated; `test_r3c` a lock was taken during an in-flight mutation | checks re-run inside `_run` while holding the lock, right before recording/sending; `lock`, `reject`, `acknowledge` take the same lock (`mutation_guard`), so they are ordered before or after a mutation, never between check and send |
+| R4 | A second execute call arriving between `approved→executing` and the `edit_ops` row reset the proposal to `approved`; the first caller then could not record its outcome | `test_r4a` (deterministic interleaving: the second call is made from inside the first one's submission) | per-process active-execution registry, entered BEFORE the state change; a non-owner never changes state (409 "in progress") |
+| R4b | Audit: a stop between `executing` and sending left the proposal `executing` | `test_r4b` (no recovery) | `EditAssist.recover()` at startup, after W3-B's `recover_interrupted`: no op row → `approved` (nothing was sent); uncertain op → `uncertain` |
+| R5 | Ripple verification checked only the start of shifted items; replacement verification only (track, start, end) | `test_r5b/c/d/f/g/h/i` passed bad results | expected-state verification: every surviving item equals its earlier reading in every observed field, except start/end shifted by the confirmed amount and link positions recomputed reciprocally; new pieces must match source range, source end offset, asset, carried attributes (bridge `COPIED_PROPS`, colour, enabled), empty markers and reciprocal links. A verifier exception is a failed verification |
+| R6 | Audit: after `verification_failed`, further assisted edits could be approved and executed | `test_r6` | schema **v12** `acknowledged_at`; unacknowledged failure blocks approve/execute of assisted edits on that binding; *acknowledge* records the founder's review once; the failed record is never rewritten |
+
+Audit with no defect found: `place_clip` cannot touch a locked item (bridge refuses overlap, `check_free`); `add_track`,
+`import_assets`, `build_timeline`, `render` and reconciliation do not change existing items; same-revision identity changes
+are refused at approve and execute (C7) and resend/preflight read the latest uid map (W3-B v10).
+Not changed: direct W3-B ops are not blocked by an unacknowledged assisted-edit verification failure (founder actions on the
+timeline shown); locking now waits for the bridge (`Busy` during a render).
+
+Disclosed earlier-test changes: migration version 11 → 12 (`test_w1_5`, `test_w1e`, `test_w2a`); `test_w3c` C8 asserts the
+new problem wording ("moved differently", was "did not happen"); the verdict `verification_failed` is unchanged.
+
+### Live plan review (LC1–LC9 unchanged; evidence and preservation made explicit)
+- **Evidence per step:** full before/after snapshots, the proposal record, the `edit_ops` row and the bridge journal entry;
+  LC2–LC4 also the per-item expected-vs-observed table from `verify()`; LC3 the predicted and observed shifts; LC4 the
+  reciprocal link identities of the new pieces.
+- **Expected new records** (allowed): one new `CW-W3B-` project in the bridge registry, its assets, new journal entries whose
+  request ids appear in the new CW data dir, new `state/pre/<request>.json` files.
+- **Must be unchanged** (byte/hash check before and after): every existing registry project and asset entry, every existing
+  journal entry, existing `state/pre` files, the W3-A/W3-B run folders and CW data dirs, the installed scripts (sha), and the
+  Resolve project list apart from the one new project. Existing projects are not opened (opening is itself a change).
+- Approvals needed are unchanged (fixture copy, live mutations in one new project, one GUI edit).

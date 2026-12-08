@@ -9,6 +9,7 @@ Enforced here, in code: workspace scope (every query names brand and project), e
 digest of what was disclosed, a reconciliation block after any uncertain outcome, render verification before a deliverable
 exists. CW never ends a process: the only signal it sends is the existence probe (signal 0).
 """
+import contextlib
 import hashlib
 import http.client
 import json
@@ -513,13 +514,26 @@ class Editing:
         c.execute("INSERT INTO edit_events (brand_id, project_id, binding_id, kind, detail, actor, created_at) VALUES (?,?,?,?,?,?,?)",
                   (b, p, bid, kind, json.dumps(detail, default=str), actor, now()))
 
-    def _call(self, op, args, timeout=30, wait=5):
+    def _call(self, op, args, timeout=30, wait=5, check=None):
         if not self.client.lock.acquire(timeout=wait):
             raise Busy("the bridge is busy (%s); try again when it finishes" % (self.client.activity or "another request"))
         try:
+            if check:  # W3-C closeout: authority re-checked while holding the bridge lock, right before sending
+                check()
             return self.client.call(op, args, timeout=timeout)
         except BridgeDown as e:
             raise Conflict("bridge unavailable, nothing was sent: %s" % e)
+        finally:
+            self.client.lock.release()
+
+    @contextlib.contextmanager
+    def mutation_guard(self, wait=5):
+        """W3-C closeout: an authority change (lock, rejection, acknowledgement) is serialised with mutation submission by
+        holding the same bridge lock, so a queued mutation either sees it or finished before it."""
+        if not self.client.lock.acquire(timeout=wait):
+            raise Busy("the bridge is busy (%s); try again when it finishes" % (self.client.activity or "another request"))
+        try:
+            yield
         finally:
             self.client.lock.release()
 
@@ -800,7 +814,9 @@ class Editing:
             if rest:
                 raise Needs("item %s is linked to %s; name the whole link group" % (u, rest), group=g)
 
-    def execute(self, b, p, body):
+    def execute(self, b, p, body, authority=None):
+        """`authority` (W3-C): an extra check run under the bridge lock, after the gates, right before the request is
+        recorded and sent. Locks are checked there too (closeout R3), not only before waiting for the lock."""
         body = validate_request(body)
         bind = self.binding(b, p)
         op, a = body["op"], body["args"]
@@ -848,7 +864,7 @@ class Editing:
             return self._run(bind, body, dg, conf, "build_timeline", bargs, a["timeline"])
         snap = self._stale_check(bind, body["expected_revision"])
         bargs.update(project_id=bind["bridge_project_id"], timeline=bind["timeline"], expected_revision=body["expected_revision"])
-        bop = op
+        bop, guard = op, []
         if op == "place_clip":
             if a["asset_id"] not in self.known_assets(bind):
                 raise Invalid("asset %s is not registered for this Resolve project" % a["asset_id"])
@@ -858,7 +874,8 @@ class Editing:
         elif op == "remove_items":
             uids = sorted(set(a["unique_ids"]))
             self._whole_groups(snap, uids)
-            self._unlocked(bind, uids + ([s["unique_id"] for s in ripple_impact(snap, uids)["shifts"]] if a["ripple"] else []))
+            guard = uids + ([s["unique_id"] for s in ripple_impact(snap, uids)["shifts"]] if a["ripple"] else [])
+            self._unlocked(bind, guard)
             if a["ripple"]:
                 imp = ripple_impact(snap, uids)
                 if body.get("confirm", {}).get("ripple") != imp["digest"]:
@@ -867,7 +884,8 @@ class Editing:
             bargs.update(unique_ids=uids, ripple=a["ripple"])
         elif op in REPLACE_OPS:
             if a["unique_id"] in by_uid(snap):
-                self._unlocked(bind, link_group(snap, a["unique_id"])[0])
+                guard = link_group(snap, a["unique_id"])[0]
+                self._unlocked(bind, guard)
             disc = replacement_disclosure(snap, op, a, self.assets(bind))
             if not disc["eligible"]:
                 raise Needs("refused: this item cannot be replaced safely", replacement=disc)
@@ -885,10 +903,16 @@ class Editing:
             if src["result_revision"] != body["expected_revision"]:
                 raise Conflict("the timeline changed after that placement; revert is offered only while its result is current")
             uids = sorted(src["result"]["new_items"])
+            guard = uids
+            self._unlocked(bind, guard)  # W3-C closeout R1: a revert removes items, so a lock binds it too
             conf["revert_of"] = {"op_id": src["id"], "target_revision": src["expected_revision"]}
             bop = "remove_items"
             bargs.update(unique_ids=uids, ripple=False)
-        return self._run(bind, body, dg, conf, bop, bargs, bind["timeline"])
+        def check():
+            self._unlocked(bind, guard)
+            if authority:
+                authority()
+        return self._run(bind, body, dg, conf, bop, bargs, bind["timeline"], check)
 
     def _unlocked(self, bind, uids):
         """W3-C (C12): an item the founder locked in CW is never removed, replaced or ripple-shifted, by any path."""
@@ -926,11 +950,13 @@ class Editing:
         if dup:
             raise Conflict("this request is already recorded (submitted twice at the same time); open it instead")
 
-    def _run(self, bind, body, dg, conf, bop, bargs, timeline):
+    def _run(self, bind, body, dg, conf, bop, bargs, timeline, check=None):
         if not self.client.lock.acquire(timeout=5):
             raise Busy("the bridge is busy (%s)" % (self.client.activity or "another request"))
         try:
             self._gate_locked(bind, body)
+            if check:
+                check()
             oid = self._insert(bind, body, dg, conf, timeline)
             try:
                 st, res = self.client.call(bop, bargs, timeout=120)
@@ -1162,8 +1188,15 @@ class Editing:
             raise Conflict("only an operation whose outcome is unknown can be checked this way")
         bind = self.binding(b, p)
         bargs = self._bridge_args_again(bind, op)
-        try:
-            st, res = self._call(bargs.pop("_op"), bargs, timeout=120)
+        guard = list(bargs.get("unique_ids") or [])
+        with self.store._conn() as c:
+            snap = self.snap_of(c, bind["id"], op["timeline"], op["expected_revision"]) if op["expected_revision"] else None
+        if bargs.get("ripple") and snap and all(u in by_uid(snap) for u in guard):
+            guard += [x["unique_id"] for x in ripple_impact(snap, guard)["shifts"]]
+        if "unique_id" in bargs:
+            guard = link_group(snap, bargs["unique_id"])[0] if snap and bargs["unique_id"] in by_uid(snap) else [bargs["unique_id"]]
+        try:  # W3-C closeout R1: if the request never arrived, resending RUNS it; a lock placed since must stop that
+            st, res = self._call(bargs.pop("_op"), bargs, timeout=120, check=lambda: self._unlocked(bind, guard))
         except BridgeLost as e:
             raise Conflict("still no answer: %s" % e)
         with self.store._conn() as c:

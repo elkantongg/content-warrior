@@ -1,8 +1,19 @@
 # Progress — active record
 
-_Last updated 2026-12-08 (session 31: W3-B accepted; W3-C criteria fixed before build)._
+_Last updated 2026-12-08 (session 32: W3-C corrective closeout)._
 
 ## Current milestone: W3-C Targeted editing assistance (Partial: fixture C1–C16 pass; live not run; stop for review)
+**Session 32 corrective closeout** (independent review of `4235090`; criteria unchanged; details: `docs/W3C_ACCEPTANCE.md`
+"Corrective closeout"; evidence `evidence/w3c_closeout/`).
+- R1–R6 reproduced before the fix by `tests/test_w3c_closeout.py` (19 tests; 17 fail on the baseline, 2 positive controls).
+- Fixed: the lock bypass in `revert_placement` and every direct/resend path (locks re-checked under the bridge lock); rejection
+  fingerprints revalidated at execution; authority checks moved inside the bridge lock (`mutation_guard` for lock, reject and
+  acknowledge); active vs interrupted execution distinguished (startup `recover()`); ripple/replacement verification compares
+  the whole expected state; an unacknowledged `verification_failed` blocks further approvals and executions. Schema **v12**
+  (`acknowledged_at`).
+- Full regression **304/304** run 2 (`evidence/w3c_closeout/test_run_2.txt`); run 1 OK kept (made before the last test tightening).
+- **Founder action:** independent review, then approve or decline the live plan (reviewed LC1–LC9). Do not begin W2-C or W4.
+
 Baseline `5e33859`. Criteria C1–C16 committed before build `5ec29c7` (`docs/W3C_ACCEPTANCE.md`, results and live plan there).
 - **Built:** `cw/edit_assist.py` + schema **v11** (locks, assistance requests, proposals, rejected ops); `cw/web/assist.js`
   (studio panel; conversation request form); inspector lock control; one executable op per proposal through W3-B's

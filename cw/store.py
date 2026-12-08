@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -994,6 +994,15 @@ CREATE TRIGGER edit_rejected_ops_no_delete BEFORE DELETE ON edit_rejected_ops
   BEGIN SELECT RAISE(ABORT, 'rejections cannot be deleted'); END;
 """
 
+# v12 (W3-C closeout R6): the founder's acknowledgement of an execution whose result included unauthorised changes. Set
+# once; the proposal's own record (status, verification) is never rewritten.
+MIGRATION_V12 = """
+ALTER TABLE edit_proposals ADD COLUMN acknowledged_at TEXT;
+CREATE TRIGGER edit_proposals_ack_once BEFORE UPDATE OF acknowledged_at ON edit_proposals
+  WHEN OLD.acknowledged_at IS NOT NULL OR OLD.status != 'verification_failed'
+  BEGIN SELECT RAISE(ABORT, 'an acknowledgement is recorded once, for a verification failure only'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1021,12 +1030,12 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11
+            V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
-                     6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11, 10: MIGRATION_V11}
+                     6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12, 10: MIGRATION_V11 + MIGRATION_V12, 11: MIGRATION_V12}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

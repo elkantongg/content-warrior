@@ -16,6 +16,8 @@ import hashlib
 import json
 import re
 
+import threading
+
 from . import editing as ed
 from .editing import Invalid, Needs, by_uid, diff, digest, link_group, replacement_disclosure, ripple_impact
 from .store import Conflict, NotFound, new_id, now
@@ -168,6 +170,7 @@ def package_text(rid, ctx):
 class EditAssist:
     def __init__(self, store, editing):
         self.store, self.ed = store, editing
+        self.guard, self.active = threading.Lock(), set()  # proposals this process is executing now (closeout R4)
 
     # ---------------------------------------------------------------- records
     def _bind(self, b, p):
@@ -216,7 +219,7 @@ class EditAssist:
             raise Invalid("locked must be true or false")
         label = body.get("label") or ""
         _text(label or "x", "label", 1, 120)
-        with self.store._conn() as c:
+        with self.ed.mutation_guard(), self.store._conn() as c:  # closeout R3: serialised with mutation submission
             c.execute("BEGIN IMMEDIATE")
             active = c.execute("SELECT id FROM edit_locks WHERE binding_id=? AND unique_id=? AND released_at IS NULL",
                                (bind["id"], uid)).fetchone()
@@ -514,6 +517,8 @@ class EditAssist:
             req = self._req(c, b, p, d["request_id"])
         if d["status"] != "proposed":
             raise Conflict("this proposal is %s; only a proposal awaiting review can be approved" % d["status"])
+        with self.store._conn() as c:
+            self._vf_gate(c, bind)
         snap = self._live_check(bind, d, req)
         with self.store._conn() as c:  # re-check what may have changed since import: locks and rejections
             _, errors, _, fp, status = self._validate(c, bind, req, json.dumps(d["parsed"]))
@@ -545,7 +550,7 @@ class EditAssist:
         return self.get(b, p, pid)
 
     def reject(self, b, p, pid):
-        with self.store._conn() as c:
+        with self.ed.mutation_guard(), self.store._conn() as c:  # closeout R2/R3: serialised with mutation submission
             c.execute("BEGIN IMMEDIATE")
             try:
                 d = self._prop(c, b, p, pid)
@@ -581,6 +586,36 @@ class EditAssist:
         return new
 
     # ---------------------------------------------------------------- execution
+    def _vf_gate(self, c, bind):
+        """Closeout R6: an execution whose result included unauthorised changes blocks further ASSISTED edits on this binding
+        until the founder acknowledges it (the record itself is never rewritten)."""
+        r = c.execute("SELECT id FROM edit_proposals WHERE binding_id=? AND status='verification_failed' AND acknowledged_at IS NULL"
+                      " LIMIT 1", (bind["id"],)).fetchone()
+        if r:
+            raise Conflict("proposal %s executed with changes that were not authorised; review and acknowledge it before any "
+                           "further assisted edit" % r["id"])
+
+    def acknowledge(self, b, p, pid):
+        bind = self.ed.binding(b, p)
+        with self.ed.mutation_guard(), self.store._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            d = self._prop(c, b, p, pid)
+            if d["status"] != "verification_failed" or d.get("acknowledged_at"):
+                c.execute("ROLLBACK")
+                raise Conflict("only an unacknowledged verification failure can be acknowledged")
+            c.execute("UPDATE edit_proposals SET acknowledged_at=?, updated_at=? WHERE id=? AND binding_id=?", (now(), now(), pid, bind["id"]))
+            c.execute("COMMIT")
+        return self.get(b, p, pid)
+
+    def _authorise(self, bind, d, req):
+        """Every rule that applies at execution time (closeout R2/R3): current locks, current rejections, the
+        verification-failure gate. Runs before the state change AND again under the bridge lock right before sending."""
+        with self.store._conn() as c:
+            self._vf_gate(c, bind)
+            _, errors, _, fp, status = self._validate(c, bind, req, json.dumps(d["parsed"]))
+        if status != "proposed" or fp != d["fingerprint"]:
+            raise Needs("refused at execution: %s. Nothing was sent." % ("; ".join(errors) or status), refused=errors or [status])
+
     def execute(self, b, p, pid):
         bind = self._bind(b, p)
         with self.store._conn() as c:
@@ -589,34 +624,71 @@ class EditAssist:
         if d["status"] in ("executed", "verification_failed", "failed", "uncertain"):
             return dict(self.get(b, p, pid), replayed=True)  # an identical retry never executes twice
         if d["status"] == "executing":
-            return self._settle(bind, d, req)
+            return self._settle(bind, d, req, owner=False)
         if d["status"] != "approved":
             raise Conflict("this proposal is %s; only an approved proposal can be executed" % d["status"])
         self._live_check(bind, d, req)
-        with self.store._conn() as c:
-            c.execute("BEGIN IMMEDIATE")
-            self._set(c, pid, ("approved",), "executing")
-            c.execute("COMMIT")
-        o, appr = d["parsed"]["operation"], d["approval"]
-        body = {"request_id": d["exec_request_id"], "op": o["op"], "args": o["args"], "expected_revision": req["revision"]}
-        if appr["confirm"]:
-            body["confirm"] = appr["confirm"]
+        self._authorise(bind, d, req)
+        with self.guard:  # closeout R4: registered as active BEFORE the state change, so a concurrent caller never mistakes it
+            if pid in self.active:
+                raise Conflict("this execution is already in progress")
+            self.active.add(pid)
         try:
-            self.ed.execute(b, p, body)
-        except Exception as e:  # noqa: BLE001
-            return self._settle(bind, dict(d, status="executing"), req, error=e)
-        return self._settle(bind, dict(d, status="executing"), req)
+            with self.store._conn() as c:
+                c.execute("BEGIN IMMEDIATE")
+                self._set(c, pid, ("approved",), "executing")
+                c.execute("COMMIT")
+            o, appr = d["parsed"]["operation"], d["approval"]
+            body = {"request_id": d["exec_request_id"], "op": o["op"], "args": o["args"], "expected_revision": req["revision"]}
+            if appr["confirm"]:
+                body["confirm"] = appr["confirm"]
 
-    def _settle(self, bind, d, req, error=None):
-        """Record the outcome from W3-B's op record (the single source of truth for what was sent)."""
+            def under_lock():
+                with self.store._conn() as c:
+                    if c.execute("SELECT status FROM edit_proposals WHERE id=?", (pid,)).fetchone()[0] != "executing":
+                        raise Conflict("this proposal is no longer being executed")
+                self._authorise(bind, d, req)
+            try:
+                self.ed.execute(b, p, body, authority=under_lock)
+            except Exception as e:  # noqa: BLE001
+                return self._settle(bind, dict(d, status="executing"), req, error=e)
+            return self._settle(bind, dict(d, status="executing"), req)
+        finally:
+            with self.guard:
+                self.active.discard(pid)
+
+    def recover(self):
+        """Startup (closeout R4): settle executions interrupted by a stop. Run after Editing.recover_interrupted, so a request
+        that was recorded but never answered is already marked uncertain."""
+        with self.store._conn() as c:
+            rows = c.execute("SELECT id, brand_id, project_id, request_id FROM edit_proposals WHERE status='executing'").fetchall()
+        out = []
+        for r in rows:
+            bind = self.ed.binding(r["brand_id"], r["project_id"])
+            with self.store._conn() as c:
+                d, req = self._prop(c, r["brand_id"], r["project_id"], r["id"]), self._req(c, r["brand_id"], r["project_id"], r["request_id"])
+            try:
+                out.append(self._settle(bind, d, req, owner=True, interrupted=True)["status"])
+            except Conflict as e:
+                out.append(str(e))
+        return out
+
+    def _settle(self, bind, d, req, error=None, owner=True, interrupted=False):
+        """Record the outcome from W3-B's op record (the single source of truth for what was sent). A non-owner (another
+        request arriving while this process executes it) never changes the state (closeout R4)."""
         b, p, pid = bind["brand_id"], bind["project_id"], d["id"]
+        if not owner:
+            with self.guard:
+                if pid in self.active:
+                    raise Conflict("this execution is in progress; reload when it finishes")
         with self.store._conn() as c:
             op = c.execute("SELECT * FROM edit_ops WHERE request_id=?", (d["exec_request_id"],)).fetchone()
-        if op is None:  # refused before anything was recorded or sent: the approval stands
+        if op is None:  # nothing was recorded, so nothing was sent: the approval stands (or the proposal is stale)
             with self.store._conn() as c:
                 c.execute("BEGIN IMMEDIATE")
                 stale = isinstance(error, Needs) and error.data.get("stale")
-                self._set(c, pid, ("executing",), "stale" if stale else "approved", status_detail=str(error)[:500] if error else None)
+                why = str(error)[:500] if error else ("Content Warrior stopped before sending; nothing was sent" if interrupted else None)
+                self._set(c, pid, ("executing",), "stale" if stale else "approved", status_detail=why)
                 c.execute("COMMIT")
             if error is not None:
                 raise error
@@ -629,7 +701,10 @@ class EditAssist:
             with self.store._conn() as c:
                 before = self.ed.snap_of(c, bind["id"], req["timeline"], req["revision"])
                 after = self.ed.snap_of(c, bind["id"], req["timeline"], op["result_revision"]) if op["result_revision"] else None
-            ver = verify(before, after, d["parsed"]["operation"], op)
+            try:
+                ver = verify(before, after, d["parsed"]["operation"], op)
+            except Exception as e:  # noqa: BLE001  a verifier fault is a failed verification, never a pass
+                ver = {"passed": False, "problems": ["verification could not be completed: %r" % e], "diff": None}
             status = "executed" if ver["passed"] else "verification_failed"
         elif op["status"] in ("needs_reconciliation", "reconciled"):
             status = "uncertain"
@@ -647,11 +722,22 @@ class EditAssist:
         return out
 
 
+# The bridge's COPIED_PROPS (experiments/009-editing-studio/cw_bridge.py): properties a replacement copies and reads back.
+COPIED_PROPS = ("Pan", "Tilt", "ZoomX", "ZoomY", "ZoomGang", "RotationAngle", "AnchorPointX", "AnchorPointY", "Pitch", "Yaw",
+                "FlipX", "FlipY", "CropLeft", "CropRight", "CropTop", "CropBottom", "CropSoftness", "CropRetain", "CompositeMode",
+                "Opacity")
+REPLACED_FIELDS = ("name", "asset_id", "mpi_uid", "file", "enabled", "clip_color", "state")
+
+
 def verify(before, after, operation, op):
-    """Compare the expected-revision snapshot with the result: only the authorised items may have changed (C8)."""
+    """Closeout R5: the result must equal the EXPECTED state, item by item. Every surviving item equals its earlier reading
+    in every observed field, except start/end shifted by the confirmed ripple and link positions that follow their partners
+    (reciprocal); a replacement adds exactly the disclosed pieces, with the source range, asset, carried attributes and
+    reciprocal links expected. Not checked: left/right offsets of new pieces, timeline length, anything unobservable."""
     if not before or not after:
         return {"passed": False, "problems": ["a snapshot needed for verification is missing"], "diff": None}
     d = diff(before, after)
+    B, A = by_uid(before), by_uid(after)
     o, a = operation["op"], operation["args"]
     group = set(touched(before, o, a))
     probs = []
@@ -659,27 +745,54 @@ def verify(before, after, operation, op):
         probs.append("removed %s, authorised %s" % (sorted(d["removed"]), sorted(group)))
     if d["tracks"] or d["settings"] or d["markers_changed"]:
         probs.append("track, timeline setting or timeline marker changes")
+    shift = {}
+    if o == "remove_items" and a["ripple"]:
+        shift = {x["unique_id"]: x["from"] - x["to"] for x in ripple_impact(before, sorted(group))["shifts"]}
+    pos = {"%s@%s" % (x["track"], x["start"]): "%s@%s" % (x["track"], x["start"] - shift.get(u, 0))
+           for u, x in B.items() if u not in group}
+    for u, x in sorted(B.items()):
+        if u in group:
+            continue
+        if u not in A:
+            continue  # reported through `removed`
+        exp = dict(x, start=x["start"] - shift.get(u, 0), end=x["end"] - shift.get(u, 0))
+        if isinstance(x.get("linked"), list):
+            exp["linked"] = sorted(pos.get(l, l) for l in x["linked"])
+        bad = sorted(k for k in set(exp) | set(A[u]) if exp.get(k) != A[u].get(k))
+        if bad:
+            probs.append("%s %s: %s" % (u, "moved differently from the confirmed ripple impact" if u in shift else
+                                        "changed without authorisation", {k: [exp.get(k), A[u].get(k)] for k in bad}))
+    added = {u: A[u] for u in d["added"]}
     if o == "remove_items":
-        if d["added"]:
-            probs.append("items added: %s" % sorted(d["added"]))
-        pred = {s["unique_id"]: s["to"] for s in ripple_impact(before, sorted(group))["shifts"]} if a["ripple"] else {}
-        for u, ch in d["changed"].items():
-            if u not in pred:
-                probs.append("unauthorised change to %s (%s)" % (u, ", ".join(ch["fields"])))
-            elif set(ch["fields"]) - {"start", "end", "linked"} or ch["fields"].get("start", [None, None])[1] != pred[u]:
-                probs.append("%s moved differently from the confirmed ripple impact" % u)
-        missing = sorted(u for u in pred if u not in d["changed"])
-        if missing:
-            probs.append("predicted ripple shifts did not happen: %s" % missing)
+        if added:
+            probs.append("items added: %s" % sorted(added))
     else:
-        if d["changed"]:
-            probs.append("unauthorised changes: %s" % {u: sorted(c["fields"]) for u, c in d["changed"].items()})
         disc = (op.get("confirmation") or {}).get("replacement") or {}
-        spans = sorted((g["track"], pc["start"], pc["start"] + pc["src_out"] - pc["src_in"])
-                       for g in disc.get("group", []) for pc in disc.get("pieces", []))
-        got = sorted((x["track"], x["start"], x["end"]) for x in d["added"].values())
-        if got != spans:
-            probs.append("added items %s, disclosed %s" % (got, spans))
+        members = [B[g["unique_id"]] for g in disc.get("group", []) if g["unique_id"] in B]
+        want = {}
+        for m in members:
+            k = (m.get("source_end") - m.get("source_start") - (m["end"] - m["start"])
+                 if all(isinstance(m.get(f), int) for f in ("source_end", "source_start")) else None)
+            for pc in disc.get("pieces", []):
+                end = pc["start"] + pc["src_out"] - pc["src_in"]
+                e = {f: m.get(f) for f in REPLACED_FIELDS}
+                e.update(track=m["track"], start=pc["start"], end=end, duration=end - pc["start"], source_start=pc["src_in"],
+                         markers={}, linked=sorted("%s@%s" % (x["track"], pc["start"]) for x in members if x is not m))
+                if k is not None:
+                    e["source_end"] = pc["src_in"] + (end - pc["start"]) + k
+                e["properties"] = {pk: (m.get("properties") or {}).get(pk) for pk in COPIED_PROPS if pk in (m.get("properties") or {})}
+                want[(m["track"], pc["start"])] = e
+        got = {(x["track"], x["start"]): x for x in added.values()}
+        if sorted(got) != sorted(want) or len(got) != len(added):
+            probs.append("added items at %s, disclosed %s" % (sorted(got), sorted(want)))
+        for key in sorted(set(got) & set(want)):
+            x, e = got[key], want[key]
+            bad = {f: [e[f], (x.get("properties") or {}).get(f) if f in COPIED_PROPS else x.get(f)] for f in e if f != "properties"
+                   and e[f] != x.get(f)}
+            bad.update({"properties." + pk: [v, (x.get("properties") or {}).get(pk)] for pk, v in e["properties"].items()
+                        if (x.get("properties") or {}).get(pk) != v})
+            if bad:
+                probs.append("new item %s@%s differs from the disclosed replacement: %s" % (key[0], key[1], bad))
     return {"passed": not probs, "problems": probs,
             "summary": {"removed": sorted(d["removed"]), "added": sorted(d["added"]), "changed": sorted(d["changed"]),
                         "length": d["length"]}, "diff": d}

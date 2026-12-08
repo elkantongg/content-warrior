@@ -390,7 +390,7 @@ class W3cAssist(unittest.TestCase):
         finally:
             F.TL.DeleteClips = orig
         self.assertEqual(ex["status"], "verification_failed", ex)
-        self.assertTrue(any("did not happen" in x for x in ex["verification"]["problems"]), ex["verification"])
+        self.assertTrue(any("moved differently" in x for x in ex["verification"]["problems"]), ex["verification"])  # closeout R5 wording (was "did not happen")
         self.assertEqual(self.act(b, prop["id"], "execute")[1]["replayed"], True)
 
     # ---------- C9 failure and uncertainty

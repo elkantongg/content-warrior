@@ -393,7 +393,7 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 11)  # W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v11 (v10: W3-B closeout uid maps; v11: W3-C)
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 12)  # W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
             con.close()
             after, _ = table_hashes(db, cols)
             new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, W2-A: v8 tables, empty after migration

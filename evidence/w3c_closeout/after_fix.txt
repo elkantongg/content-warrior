@@ -1,0 +1,19 @@
+After fixes
+test_r1a_revert_placement_respects_locks ... ok
+test_r1b_resend_respects_locks ... ok
+test_r2_rejecting_an_identical_proposal_stops_an_approved_one ... ok
+test_r3a_direct_op_queued_then_target_locked ... ok
+test_r3b_proposal_queued_then_target_locked ... ok
+test_r3d_proposal_queued_then_identical_operation_rejected ... ok
+test_r4b_interrupted_execution_recovered_at_startup ... ok
+test_r5a_ripple_good_passes ... ok
+test_r5b_ripple_duration_changed ... ok
+test_r5c_ripple_wrong_link ... ok
+test_r5d_ripple_link_partner_dropped ... ok
+test_r5e_replacement_good_passes ... ok
+test_r5f_replacement_wrong_source ... ok
+test_r5g_replacement_not_relinked ... ok
+test_r5h_replacement_attributes_not_carried ... ok
+test_r5i_replacement_other_asset ... ok
+Ran 19 tests in 11.322s
+OK

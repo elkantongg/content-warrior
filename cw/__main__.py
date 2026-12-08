@@ -82,6 +82,9 @@ def main(argv=None):
     n_edit = app.editing.recover_interrupted()
     if n_edit:
         print(f"{n_edit} editing request(s) were in progress when Content Warrior stopped: marked for reconciliation.", flush=True)
+    n_assist = app.assist.recover()  # W3-C closeout: proposals left executing by a stop are settled from the op record
+    if n_assist:
+        print(f"{len(n_assist)} assisted edit(s) were executing when Content Warrior stopped: settled as {n_assist}.", flush=True)
     if app.editing.cleaned:
         print(f"{len(app.editing.cleaned)} unpublished render file(s) removed from deliverable folders: {app.editing.cleaned}", flush=True)
 

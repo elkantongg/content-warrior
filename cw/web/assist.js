@@ -147,7 +147,9 @@ function xaProposalCard(xbase, p, reload, connected) {
       p.status === "proposed" ? btn("Approve…", "xa-approve", () => xaApprove(xbase, p, reload, fail), "st-btn") : null,
       p.status === "approved" ? btn("Execute in Resolve", "xa-execute", act("execute"), "st-btn") : null,
       ["proposed", "approved"].includes(p.status) ? btn("Reject", "xa-reject", act("reject")) : null,
-      ["proposed", "approved", "stale"].includes(p.status) ? btn("Refresh request", "xa-refresh", act("refresh")) : null),
+      ["proposed", "approved", "stale"].includes(p.status) ? btn("Refresh request", "xa-refresh", act("refresh")) : null,
+      p.status === "verification_failed" && !p.acknowledged_at ? btn("I have reviewed these changes: acknowledge", "xa-ack", act("acknowledge"), "st-btn") : null),
+    p.status === "verification_failed" && !p.acknowledged_at ? h("p", { class: "error", "data-testid": "xa-vf-block", text: "Further assisted edits are blocked until you acknowledge this result. Resolve keeps the changes shown; nothing is undone automatically." }) : null,
     out);
 }
 

@@ -225,7 +225,7 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist/requests/{SEG}", "xa_request_get"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist/requests/{SEG}/import", "xa_import"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist/proposals/{SEG}", "xa_proposal_get"),
-    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist/proposals/{SEG}/(approve|reject|execute|refresh)", "xa_action"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/assist/proposals/{SEG}/(approve|reject|execute|refresh|acknowledge)", "xa_action"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/editing/locks", "xa_locks"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/editing/locks", "xa_lock"),
     ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/edit-requests", "xa_conv_request"),
