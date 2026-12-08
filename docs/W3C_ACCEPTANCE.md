@@ -1,5 +1,10 @@
 # W3-C Targeted editing assistance — acceptance
 
+**Founder decision (session 34): accepted for its verified engineering scope** after independent review: C1–C16
+fixture-tested; LC1–LC9 passed live; full regression 309/309; R1–R6 corrective closeout accepted. Both preservation
+disclosures stand (the open W3-B project was re-saved unchanged; Resolve's project list was not independently checked).
+Q1 remains unpassed; still export remains disabled. All earlier evidence and limitations stand.
+
 **Baseline** `5e33859` (W3-B accepted for its verified engineering scope, founder session 31). These criteria were committed
 **before** any W3-C code. They are not to be changed after results are seen.
 
@@ -183,3 +188,9 @@ Full regression after the run: **309/309** in one run (`evidence/w3c_live/test_r
 - **Found:** six orphaned CW test servers (`python -m cw --data-dir …/cw-w1c-*`, `…/cw-w1f-*`, PIDs 25058, 34281, 34284, 34287, 34290, 49058; parent pid 1), started 6–7 December by earlier interrupted test runs, not this session. Each uses about 10 MB and 0–1 % CPU.
   - They were not stopped, under the rule on processes not started here.
   - A fresh run of `test_w1c` and `test_w1f` left no new process behind.
+
+**Orphan maintenance (session 34, founder-approved, graceful only; `evidence/w4a/orphan_cleanup.txt`).** Each PID was
+re-checked against the recorded identity (`python -m cw --data-dir …/cw-w1c-*|cw-w1f-*`, parent pid 1, started 6–7 Dec,
+the data directory's `server.json` naming the same pid, 127.0.0.1 listener). 34281, 34284, 34287, 34290 and 49058 matched
+and exited on SIGTERM. **25058 was skipped:** its parent is 25056 (a live `demo.py` from another session's scratchpad),
+not pid 1 as recorded, so its identity is uncertain. Nothing else was signalled.

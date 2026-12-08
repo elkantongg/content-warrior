@@ -1,0 +1,17 @@
+# before 2026-12-09 01:18:05
+25056     1 Sun Dec  6 03:04:00 2026       1648   0.0 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python /private/tmp/claude-501/s/356689739684/scratchpad/demo.py
+25058 25056 Sun Dec  6 03:04:00 2026       9312   1.2 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -m cw --data-dir /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-w1c-k76mym3t --port 0
+34281     1 Mon Dec  7 22:15:42 2026       9680   0.1 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -m cw --data-dir /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-w1c-lyydb4ml --port 0
+34284     1 Mon Dec  7 22:15:42 2026       9776   0.3 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -m cw --data-dir /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-w1c-olsdjev2 --port 0
+34287     1 Mon Dec  7 22:15:42 2026       9616   0.5 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -m cw --data-dir /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-w1c-7pr2xr3_ --port 0
+34290     1 Mon Dec  7 22:15:42 2026       9792   0.5 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -m cw --data-dir /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-w1c-gbwfg6l3 --port 0
+49058     1 Sun Dec  6 14:26:55 2026       9648   0.3 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -m cw --data-dir /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-w1f-r8su1te2/data --port 0
+SIGTERM sent to 34281
+SIGTERM sent to 34284
+SIGTERM sent to 34287
+SIGTERM sent to 34290
+SIGTERM sent to 49058
+# 25058 skipped: parent 25056 (live scratchpad demo.py from another session), not pid 1 as recorded
+# after 2026-12-09 01:18:08 (pids still present listed; absent = exited)
+25056     1 Sun Dec  6 03:04:00 2026     /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python /private/tmp/claude-501/s/356689739684/scratchpad/demo.py
+25058 25056 Sun Dec  6 03:04:00 2026     /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -m cw --data-dir /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-w1c-k76mym3t --port 0

@@ -1,8 +1,15 @@
 # Progress — active record
 
-_Last updated 2026-12-09 (session 33: W3-C live verification)._
+_Last updated 2026-12-09 (session 34: W3-C accepted; W4-A unified creative workspace)._
 
-## Current milestone: W3-C Targeted editing assistance (fixture C1–C16 and live LC1–LC9 pass; stop for review)
+## Current milestone: W4-A Unified creative workspace (criteria U1–U10 committed before build)
+Baseline `7b5acc6`. Audit, scope and criteria: `docs/W4A_ACCEPTANCE.md`. Build in progress.
+- **W3-C accepted** (founder, session 34) for its verified engineering scope; disclosures, Q1 unpassed and disabled still export
+  stand (`docs/W3C_ACCEPTANCE.md`).
+- **Orphan maintenance:** 5 of 6 recorded test servers stopped gracefully after identity re-check; 25058 skipped (parent
+  mismatch). `evidence/w4a/orphan_cleanup.txt`.
+
+## Previous milestone: W3-C Targeted editing assistance (accepted for its verified engineering scope, founder session 34)
 **Session 33 live run** (founder-approved; Resolve 21.0.3.7; installed bridge v2.3.1 unchanged; details `docs/W3C_ACCEPTANCE.md`
 "Live verification"; evidence `experiments/010-edit-assist-live/out/run-20261209-001405/`).
 - LC1–LC9 pass first attempt; preservation hash check passes (only the new `CW-W3B-w3c` project and its records added).
