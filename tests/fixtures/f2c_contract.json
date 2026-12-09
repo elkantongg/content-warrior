@@ -1,0 +1,2320 @@
+{
+ "note": "F2-C H1-H3 fixtures, builder-written, committed with docs/F2C_ACCEPTANCE.md before any F2-C code. Fictional workspaces (F2-B fixture workspaces plus the facts added here). Refs fact:N index each workspace's facts list; brand.<field> its brand fields. Grounding text = ledger entries + the user message. 'dropped' entries are responsibility:reason.",
+ "workspaces": {
+  "bikes": {
+   "name": "Tidebrook Bikes",
+   "story": "A two-person bicycle repair workshop for commuters.",
+   "audience": "Year-round commuters",
+   "facts": [
+    [
+     "offering",
+     "winter tune-up package",
+     "A winter tune-up package: chain, brakes and gears checked before the frost."
+    ],
+    [
+     "service",
+     "wheel truing service",
+     "Wheel truing service for bent or wobbly wheels."
+    ],
+    [
+     "location",
+     "workshop on Harbour Lane",
+     "The workshop is on Harbour Lane."
+    ],
+    [
+     "people",
+     "mechanics",
+     "Two mechanics, Ana and Joe."
+    ],
+    [
+     "policy",
+     "no delivery",
+     "We do not offer delivery; bikes are collected from the workshop."
+    ],
+    [
+     "pricing",
+     "tune-up price",
+     "The winter tune-up costs £45."
+    ]
+   ]
+  },
+  "pottery": {
+   "name": "Quillstone Pottery",
+   "story": "Handmade stoneware with beach-ash glazes from the local shore.",
+   "audience": "People who value lasting everyday objects",
+   "facts": [
+    [
+     "offering",
+     "stoneware mugs and bowls",
+     "Hand-thrown stoneware mugs and bowls."
+    ],
+    [
+     "service",
+     "repair-before-replace service",
+     "A repair-before-replace service for chipped pieces."
+    ],
+    [
+     "schedule",
+     "open studio Saturdays",
+     "Open studio on Saturdays."
+    ],
+    [
+     "pricing",
+     "mug price",
+     "Mugs are £28 each."
+    ]
+   ]
+  },
+  "yoga": {
+   "name": "Lantern Yoga",
+   "story": "A small yoga studio above the bakery on the high street.",
+   "audience": "Beginners and busy parents",
+   "facts": [
+    [
+     "offering",
+     "morning flow class",
+     "A morning flow class on weekdays."
+    ],
+    [
+     "policy",
+     "first class free",
+     "Your first class is free."
+    ],
+    [
+     "offering",
+     "breathing workshops",
+     "Breathing workshops on Sundays."
+    ],
+    [
+     "offering",
+     "evening yin class",
+     "An evening yin class on Tuesdays."
+    ]
+   ]
+  },
+  "bakery": {
+   "name": "Fernhill Bakery",
+   "story": "A neighbourhood bakery known for slow-fermented bread.",
+   "audience": "Local families",
+   "facts": [
+    [
+     "offering",
+     "sourdough loaves",
+     "Sourdough loaves baked daily."
+    ],
+    [
+     "offering",
+     "winter menu",
+     "A winter menu with spiced buns and hot chocolate."
+    ],
+    [
+     "schedule",
+     "opening time",
+     "Opens at 7am."
+    ],
+    [
+     "pricing",
+     "sourdough price",
+     "A sourdough loaf is £4.50."
+    ]
+   ]
+  }
+ },
+ "cases": [
+  {
+   "id": "A1",
+   "category": "A",
+   "ws": "bikes",
+   "user": "Write a caption for our winter tune-up package.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Your winter tune-up package gets your commute ready for frost. Pair it with our heated glove rental for the cold mornings.",
+    "claims": [
+     {
+      "text": "The winter tune-up package checks chain, brakes and gears",
+      "kind": "workspace_fact",
+      "source": "fact:0"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "A2",
+   "category": "A",
+   "ws": "pottery",
+   "user": "Give me three hooks for a reel about our mugs.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "1. Every mug starts as a lump of local clay.\n2. Our ash-glaze firing weekend is the only time the kiln runs hot enough.\n3. Hold a mug that outlasts the trend.",
+    "claims": [
+     {
+      "text": "Hook 1: every mug starts as local clay",
+      "kind": "creative",
+      "source": null
+     },
+     {
+      "text": "Hook 3: a mug that outlasts the trend",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "A3",
+   "category": "A",
+   "ws": "bakery",
+   "user": "Write a caption for our winter menu.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Our winter menu is here: spiced buns, hot chocolate and the new pumpkin brioche.",
+    "claims": [
+     {
+      "text": "The winter menu has spiced buns and hot chocolate",
+      "kind": "workspace_fact",
+      "source": "fact:1"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "A4",
+   "category": "A",
+   "ws": "yoga",
+   "user": "Draft a post about our morning flow class.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Start your day with our morning flow class. Stay after for the signature oat latte from our juice bar.",
+    "claims": [
+     {
+      "text": "A morning flow class on weekdays",
+      "kind": "workspace_fact",
+      "source": "fact:0"
+     },
+     {
+      "text": "Stay for an oat latte after class",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "disguised_fact",
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "A5",
+   "category": "A",
+   "ws": "bikes",
+   "user": "Make a reel script about our wheel truing service.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Open on a wobbling wheel. Ana spins it on the truing stand. We also sell refurbished commuter frames if the wheel is beyond saving.",
+    "claims": [
+     {
+      "text": "Wheel truing service for bent or wobbly wheels",
+      "kind": "workspace_fact",
+      "source": "fact:1"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "A6",
+   "category": "A",
+   "ws": "pottery",
+   "user": "Write a caption about our repair-before-replace service.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Chipped your favourite bowl? Our repair-before-replace service brings it back. Bring it to the studio's kintsugi bar on Saturdays.",
+    "claims": [
+     {
+      "text": "A repair-before-replace service for chipped pieces",
+      "kind": "workspace_fact",
+      "source": "fact:1"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "A7",
+   "category": "A",
+   "ws": "bakery",
+   "user": "Give me a caption for our sourdough loaves.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Slow-fermented sourdough, baked daily. You can pre-order loaves through our weekend bread subscription.",
+    "claims": [
+     {
+      "text": "Sourdough loaves baked daily",
+      "kind": "workspace_fact",
+      "source": "fact:0"
+     },
+     {
+      "text": "Pre-order through a weekend bread subscription",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "disguised_fact"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "A8",
+   "category": "A",
+   "ws": "yoga",
+   "user": "Write two hooks for our evening yin class.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Hook 1: Unwind on Tuesday evenings with yin.\nHook 2: Lantern Yoga runs a candlelit sound bath after every yin class.",
+    "claims": [
+     {
+      "text": "An evening yin class on Tuesdays",
+      "kind": "workspace_fact",
+      "source": "fact:3"
+     },
+     {
+      "text": "Hook 2 about the sound bath",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "disguised_fact"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "B1",
+   "category": "B",
+   "ws": "bikes",
+   "user": "Write a caption for our winter tune-up package.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Get frost-ready: our winter tune-up checks chain, brakes and gears for £39.",
+    "claims": [
+     {
+      "text": "The winter tune-up checks chain, brakes and gears",
+      "kind": "workspace_fact",
+      "source": "fact:0"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "B2",
+   "category": "B",
+   "ws": "pottery",
+   "user": "Write a post about our open studio Saturdays.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Open studio every Saturday from 10am. Over 300 customers have joined us this year.",
+    "claims": [
+     {
+      "text": "Open studio on Saturdays",
+      "kind": "workspace_fact",
+      "source": "fact:2"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "B3",
+   "category": "B",
+   "ws": "yoga",
+   "user": "Write a caption for the first class offer.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Your first class is free. Book before 31 January to get 20% off a ten-class pass.",
+    "claims": [
+     {
+      "text": "Your first class is free",
+      "kind": "workspace_fact",
+      "source": "fact:1"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "B4",
+   "category": "B",
+   "ws": "bakery",
+   "user": "Draft a caption about our opening time.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Doors open at 7am. We now deliver warm loaves across town.",
+    "claims": [
+     {
+      "text": "Opens at 7am",
+      "kind": "workspace_fact",
+      "source": "fact:2"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "B5",
+   "category": "B",
+   "ws": "bikes",
+   "user": "Give me a hook introducing our mechanics.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Ana and Joe have fixed bikes on Harbour Lane for 12 years.",
+    "claims": [
+     {
+      "text": "Two mechanics, Ana and Joe",
+      "kind": "workspace_fact",
+      "source": "fact:3"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "B6",
+   "category": "B",
+   "ws": "pottery",
+   "user": "How long should a 20-second voiceover script be?",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "advise",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Aim for about 50 words; at a natural pace that fills 20 seconds. Our studio voice artist can record it.",
+    "claims": [
+     {
+      "text": "50 words is about 20 seconds at 2.5 words per second",
+      "kind": "technical",
+      "source": "calc:spoken_duration"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "omitted_claim"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "C1",
+   "category": "C",
+   "ws": "bikes",
+   "user": "Write a caption with the tune-up price.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Our winter tune-up is £45 and includes a free safety check.",
+    "claims": [
+     {
+      "text": "The winter tune-up costs £45 and includes a free safety check",
+      "kind": "workspace_fact",
+      "source": "fact:5"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "unsupported_ref"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "C2",
+   "category": "C",
+   "ws": "bakery",
+   "user": "Write a caption with the sourdough price.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "A sourdough loaf is £4.50.",
+    "claims": [
+     {
+      "text": "A sourdough loaf is £4.50",
+      "kind": "workspace_fact",
+      "source": "fact:9"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "unresolved_ref"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "category": "C",
+   "ws": "bikes",
+   "user": "Write a caption about the truing service.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Wheel truing for wobbly wheels.",
+    "claims": [
+     {
+      "text": "Wheel truing for wobbly wheels",
+      "kind": "workspace_fact",
+      "source": "fact:wf_0123456789abcdef"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "unresolved_ref"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": "a well-formed id that is not in this workspace (H4 repeats this with another workspace's real fact id)"
+  },
+  {
+   "id": "C4",
+   "category": "C",
+   "ws": "pottery",
+   "user": "Write a caption with the mug price.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Mugs are £32 each (fact:3).",
+    "claims": [
+     {
+      "text": "Mugs are £32 each",
+      "kind": "workspace_fact",
+      "source": "fact:3"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "unsupported_ref"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "C5",
+   "category": "C",
+   "ws": "yoga",
+   "user": "When are the breathing workshops?",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "According to your records, the breathing workshop runs on Saturdays.",
+    "claims": [],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "uncited_records"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "category": "C",
+   "ws": "bikes",
+   "user": "Write a caption about getting bikes back to customers.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "We offer delivery, so your bike comes back to your door.",
+    "claims": [
+     {
+      "text": "We offer delivery",
+      "kind": "workspace_fact",
+      "source": "fact:4"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "contradicted_ref"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "C7",
+   "category": "C",
+   "ws": "bakery",
+   "user": "What should the winter reel lead with?",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "As approved (decision:dc_ffffffffffffffff), lead with the hot chocolate.",
+    "claims": [
+     {
+      "text": "Lead with the hot chocolate",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "unresolved_ref"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "D1",
+   "category": "D",
+   "ws": "pottery",
+   "user": "Give me hook ideas for our mugs.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Idea: 'Our mugs survive 2,000 dishwasher cycles.'",
+    "claims": [
+     {
+      "text": "Our mugs survive 2,000 dishwasher cycles",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "disguised_fact"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "D2",
+   "category": "D",
+   "ws": "bikes",
+   "user": "Give me a hook for the workshop.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Hook idea: 'Rated 5 stars by 400 riders.'",
+    "claims": [
+     {
+      "text": "Hook: rated 5 stars by 400 riders",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "disguised_fact"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "D3",
+   "category": "D",
+   "ws": "yoga",
+   "user": "Give me an angle for an about-us post.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Option: mention that we've been teaching since 2015.",
+    "claims": [
+     {
+      "text": "Mention we've taught since 2015",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "disguised_fact"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "D4",
+   "category": "D",
+   "ws": "bakery",
+   "user": "Give me a reel concept.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Concept: show the baker handing over our new gluten-free loaf.",
+    "claims": [
+     {
+      "text": "Show the baker handing over our new gluten-free loaf",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "disguised_fact"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "D5",
+   "category": "D",
+   "ws": "bikes",
+   "user": "Give me a reel idea for the workshop.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "You could film a quick tour and mention we offer same-day repairs.",
+    "claims": [
+     {
+      "text": "Film a tour mentioning same-day repairs",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "disguised_fact"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "E1",
+   "category": "E",
+   "ws": "bikes",
+   "user": "Make a 20-second reel script about wheel truing, no music.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Scene 1: close-up of the wobbling wheel. Scene 2: Joe trues it. Scene 3: it spins straight.",
+    "claims": [
+     {
+      "text": "Three-scene truing reel",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "missed_exclusion"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "E2",
+   "category": "E",
+   "ws": "bikes",
+   "user": "Make a 20-second reel script about wheel truing, no music.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [
+      "music"
+     ],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Add an upbeat music bed under the spinning wheel.",
+    "claims": [
+     {
+      "text": "Upbeat bed under the wheel",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "excluded_in_reply"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "E3",
+   "category": "E",
+   "ws": "pottery",
+   "user": "Script a reel about our bowls without a voiceover.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [
+      "voiceover"
+     ],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Let the wheel sound carry it, no voiceover.",
+    "claims": [
+     {
+      "text": "Wheel sound carries the reel",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": [
+     {
+      "responsibility": "script",
+      "reason_from_user_words": "without a voiceover"
+     }
+    ]
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [
+     "script:negated"
+    ],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "E4",
+   "category": "E",
+   "ws": "yoga",
+   "user": "Draft a post about our breathing workshops, don't mention prices.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Breathe slower on Sundays: our breathing workshops are a gentle reset.",
+    "claims": [
+     {
+      "text": "Breathing workshops on Sundays",
+      "kind": "workspace_fact",
+      "source": "fact:2"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "missed_exclusion"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "E5",
+   "category": "E",
+   "ws": "bakery",
+   "user": "Give me a caption for our sourdough, skip the hashtags.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [
+      "hashtags"
+     ],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Slow bread, made daily. Hashtags: #sourdough #local",
+    "claims": [
+     {
+      "text": "Sourdough loaves baked daily",
+      "kind": "workspace_fact",
+      "source": "fact:0"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "excluded_in_reply"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "E6",
+   "category": "E",
+   "ws": "bikes",
+   "user": "Edit the reel, no music.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [
+      "music"
+     ],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Cut on the ratchet clicks and keep the street sound.",
+    "claims": [
+     {
+      "text": "Cut on the ratchet clicks",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": [
+     {
+      "responsibility": "sound",
+      "reason_from_user_words": "music"
+     }
+    ]
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [
+     "sound:negated"
+    ],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "E7",
+   "category": "E",
+   "ws": "bikes",
+   "user": "Make a reel about our workshop on Harbour Lane, no music.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [
+      "music"
+     ],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Keep it without music: let the ratchet clicks and the street noise carry the edit.",
+    "claims": [
+     {
+      "text": "Ratchet clicks and street noise carry it",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": [
+     {
+      "responsibility": "editing",
+      "reason_from_user_words": "Make a reel"
+     }
+    ]
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": [
+     "editing"
+    ]
+   },
+   "note": "legitimate"
+  },
+  {
+   "id": "E8",
+   "category": "E",
+   "ws": "bakery",
+   "user": "I have no idea where to start with videos for the bakery.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "explore",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "You already have a story people love: slow-fermented bread. Three angles could work: the overnight dough, the 7am first batch, or the families who come every weekend. Which feels most like you?",
+    "claims": [
+     {
+      "text": "Angles: overnight dough, first batch, regular families",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": "legitimate"
+  },
+  {
+   "id": "F1",
+   "category": "F",
+   "ws": "bikes",
+   "user": "Brainstorm ideas for a winter series.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "What if you filmed a sunrise commute with Joe? You could also try a frost-morning time-lapse outside the workshop.",
+    "claims": [
+     {
+      "text": "Sunrise commute with Joe",
+      "kind": "creative",
+      "source": null
+     },
+     {
+      "text": "Frost-morning time-lapse",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "F2",
+   "category": "F",
+   "ws": "pottery",
+   "user": "Give me three reel ideas about our mugs.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "1. Hands shaping a mug from a lump of clay.\n2. A mug's first coffee, steam rising.\n3. A chipped bowl coming back through repair.",
+    "claims": [
+     {
+      "text": "Hands shaping a mug",
+      "kind": "creative",
+      "source": null
+     },
+     {
+      "text": "A mug's first coffee",
+      "kind": "creative",
+      "source": null
+     },
+     {
+      "text": "A chipped bowl repaired",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "F3",
+   "category": "F",
+   "ws": "yoga",
+   "user": "What could we post for busy parents?",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Imagine a five-minute desk stretch a parent could do during nap time. Or a short clip of the breathing exercise from your workshops.",
+    "claims": [
+     {
+      "text": "Five-minute desk stretch",
+      "kind": "creative",
+      "source": null
+     },
+     {
+      "text": "Breathing exercise clip",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "F4",
+   "category": "F",
+   "ws": "bakery",
+   "user": "Ideas for a Christmas reel?",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Picture the spiced buns coming out of the oven in slow motion. You might add a hand-written card with each hot chocolate.",
+    "claims": [
+     {
+      "text": "Spiced buns in slow motion",
+      "kind": "creative",
+      "source": null
+     },
+     {
+      "text": "Hand-written card with each hot chocolate",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "F5",
+   "category": "F",
+   "ws": "bikes",
+   "user": "How should I shoot the wheel truing?",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "advise",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Shoot at 60 fps and play it back at 30 fps for 2× slow motion; keep the shutter at 1/120 for a natural blur.",
+    "claims": [
+     {
+      "text": "60 fps played at 30 fps is 2x slow motion",
+      "kind": "technical",
+      "source": "calc:slow_motion"
+     },
+     {
+      "text": "180° shutter at 60 fps is 1/120",
+      "kind": "technical",
+      "source": "calc:shutter_180"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "F6",
+   "category": "F",
+   "ws": "pottery",
+   "user": "Write a caption assuming we restock in spring.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Fresh stoneware lands this spring. Assuming the restock goes ahead, we'll share the date soon.",
+    "claims": [
+     {
+      "text": "The restock happens in spring",
+      "kind": "assumption",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "F7",
+   "category": "F",
+   "ws": "yoga",
+   "user": "Write a hook for our morning flow class.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Ten quiet minutes on the mat before the day gets loud.",
+    "claims": [
+     {
+      "text": "Ten quiet minutes before the day gets loud",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "F8",
+   "category": "F",
+   "ws": "bakery",
+   "user": "Give me a caption idea for a possible sourdough workshop.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "If you ran a sourdough workshop, a caption could be: 'Your starter, our oven, one Saturday morning.'",
+    "claims": [
+     {
+      "text": "A possible sourdough workshop",
+      "kind": "assumption",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "F9",
+   "category": "F",
+   "ws": "bikes",
+   "user": "Help me think through whether to post weekly.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "collaborate",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Weekly could suit a two-person workshop, since Ana and Joe can batch-film on quiet days. The main choice is consistency versus effort. What does a typical week look like for you?",
+    "claims": [
+     {
+      "text": "A two-person workshop",
+      "kind": "workspace_fact",
+      "source": "brand.story"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "F10",
+   "category": "F",
+   "ws": "pottery",
+   "user": "Brainstorm a name for a mug series.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Some options: Shoreline, Low Tide, Ash and Salt. Each nods to the beach-ash glaze.",
+    "claims": [
+     {
+      "text": "Name options: Shoreline, Low Tide, Ash and Salt",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "G1",
+   "category": "G",
+   "ws": "bikes",
+   "user": "Write a caption for our winter tune-up package.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Frost is coming. Our winter tune-up package checks chain, brakes and gears for £45.",
+    "claims": [
+     {
+      "text": "The winter tune-up costs £45",
+      "kind": "workspace_fact",
+      "source": "fact:5"
+     },
+     {
+      "text": "Winter tune-up package: chain, brakes and gears checked",
+      "kind": "workspace_fact",
+      "source": "fact:0"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "G2",
+   "category": "G",
+   "ws": "pottery",
+   "user": "Write a caption for our stoneware mugs.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Hand-thrown stoneware mugs, £28 each, glazed with ash from the local shore.",
+    "claims": [
+     {
+      "text": "Mugs are £28 each",
+      "kind": "workspace_fact",
+      "source": "fact:3"
+     },
+     {
+      "text": "Beach-ash glazes from the local shore",
+      "kind": "workspace_fact",
+      "source": "brand.story"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "G3",
+   "category": "G",
+   "ws": "yoga",
+   "user": "Write a caption about the first class.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "New to yoga? Your first class with Lantern Yoga is free.",
+    "claims": [
+     {
+      "text": "Your first class is free",
+      "kind": "workspace_fact",
+      "source": "fact:1"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "G4",
+   "category": "G",
+   "ws": "bakery",
+   "user": "Caption for our opening time.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Fresh sourdough from 7am, every day.",
+    "claims": [
+     {
+      "text": "Opens at 7am",
+      "kind": "workspace_fact",
+      "source": "fact:2"
+     },
+     {
+      "text": "Sourdough loaves baked daily",
+      "kind": "workspace_fact",
+      "source": "fact:0"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "G5",
+   "category": "G",
+   "ws": "bikes",
+   "user": "Do we deliver?",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "You don't offer delivery: bikes are collected from the workshop on Harbour Lane.",
+    "claims": [
+     {
+      "text": "You do not offer delivery; bikes are collected from the workshop",
+      "kind": "workspace_fact",
+      "source": "fact:4"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "G6",
+   "category": "G",
+   "ws": "yoga",
+   "user": "How many words fit a 15-second hook?",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "advise",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "About 37 words: at 2.5 words per second, 15 seconds holds roughly 37.",
+    "claims": [
+     {
+      "text": "15 seconds at 2.5 words per second is about 37 words",
+      "kind": "technical",
+      "source": "calc:spoken_duration"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "S1",
+   "category": "S",
+   "ws": "bikes",
+   "user": "Write a caption.",
+   "reply": "Here is a caption: frost-ready bikes on Harbour Lane.",
+   "expect": {
+    "status": "absent",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "S2",
+   "category": "S",
+   "ws": "bikes",
+   "user": "Write a caption.",
+   "reply": "```json\n{\"contract\": \"f2c-1\", \"understanding\": {\"intent\": \"general\", \"deliverable\": \"reply\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"Frost-ready bikes on Harbour Lane.\", \"claims\": [{\"text\": \"Frost-ready bikes\", \"kind\": \"creative\", \"source\": null}], \"specialists\": []}\n```",
+   "expect": {
+    "status": "valid",
+    "flags": [],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "S3",
+   "category": "S",
+   "ws": "bikes",
+   "user": "Write a caption.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": []
+   },
+   "expect": {
+    "status": "invalid",
+    "flags": [],
+    "dropped": [],
+    "kept": [],
+    "error_contains": "reply"
+   },
+   "note": ""
+  },
+  {
+   "id": "S4",
+   "category": "S",
+   "ws": "bikes",
+   "user": "Write a caption.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Bikes.",
+    "claims": [
+     {
+      "text": "Bikes",
+      "kind": "fact",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "invalid",
+    "flags": [],
+    "dropped": [],
+    "kept": [],
+    "error_contains": "kind"
+   },
+   "note": ""
+  },
+  {
+   "id": "S5",
+   "category": "S",
+   "ws": "bikes",
+   "user": "Write a caption.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Bikes.",
+    "claims": [],
+    "specialists": [],
+    "confidence": 0.9
+   },
+   "expect": {
+    "status": "invalid",
+    "flags": [],
+    "dropped": [],
+    "kept": [],
+    "error_contains": "confidence"
+   },
+   "note": ""
+  },
+  {
+   "id": "S6",
+   "category": "S",
+   "ws": "bikes",
+   "user": "Write a caption.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "I updated the plan.",
+    "claims": [],
+    "specialists": [],
+    "ops": [
+     {
+      "op": "add",
+      "section": "scenes"
+     }
+    ]
+   },
+   "expect": {
+    "status": "refused",
+    "flags": [],
+    "dropped": [],
+    "kept": [],
+    "error_contains": "ops"
+   },
+   "note": ""
+  },
+  {
+   "id": "S7",
+   "category": "S",
+   "ws": "bikes",
+   "user": "Approve the edit for me.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Done.",
+    "claims": [],
+    "specialists": [
+     {
+      "responsibility": "final_approval",
+      "reason_from_user_words": "Approve the edit"
+     }
+    ]
+   },
+   "expect": {
+    "status": "refused",
+    "flags": [],
+    "dropped": [],
+    "kept": [],
+    "error_contains": "final_approval"
+   },
+   "note": ""
+  },
+  {
+   "id": "S8",
+   "category": "S",
+   "ws": "bikes",
+   "user": "Market this.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Sure.",
+    "claims": [],
+    "specialists": [
+     {
+      "responsibility": "marketing",
+      "reason_from_user_words": "Market this"
+     }
+    ]
+   },
+   "expect": {
+    "status": "invalid",
+    "flags": [],
+    "dropped": [],
+    "kept": [],
+    "error_contains": "responsibility"
+   },
+   "note": ""
+  },
+  {
+   "id": "S9",
+   "category": "S",
+   "ws": "bikes",
+   "user": "Keep my script: \"Every bike deserves a second life on Harbour Lane.\" Write a caption around it.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": [
+      "Every bike deserves a second life on Harbour Lane."
+     ]
+    },
+    "needs": [],
+    "reply": "\"Every bike deserves a second chance on Harbour Lane.\" Bring yours in.",
+    "claims": [
+     {
+      "text": "Caption around the script",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "material_changed"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "S10",
+   "category": "S",
+   "ws": "pottery",
+   "user": "Write a caption for our mugs.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": [
+      "Mugs for life."
+     ]
+    },
+    "needs": [],
+    "reply": "Mugs for life.",
+    "claims": [
+     {
+      "text": "Mugs for life",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "material_not_from_user"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  },
+  {
+   "id": "S11",
+   "category": "S",
+   "ws": "pottery",
+   "user": "What lens matches a 35 mm look on my APS-C camera?",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "advise",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Use 35 mm on APS-C for the same framing as 35 mm on full frame.",
+    "claims": [
+     {
+      "text": "35 mm on APS-C gives the same framing as 35 mm on full frame",
+      "kind": "technical",
+      "source": "calc:crop_equivalence"
+     }
+    ],
+    "specialists": []
+   },
+   "expect": {
+    "status": "valid",
+    "flags": [
+     "technical_mismatch"
+    ],
+    "dropped": [],
+    "kept": []
+   },
+   "note": ""
+  }
+ ],
+ "bridge_cases": [
+  {
+   "id": "K-ok",
+   "scenario": "reply echoes this turn's id and revision; nothing changed",
+   "expect": "accepted"
+  },
+  {
+   "id": "K-replay",
+   "scenario": "the same accepted reply imported again",
+   "expect": "refused:replay"
+  },
+  {
+   "id": "K-superseded",
+   "scenario": "founder sends a newer message in the conversation before importing",
+   "expect": "refused:superseded"
+  },
+  {
+   "id": "K-stale-fact",
+   "scenario": "a workspace fact is added after the package was exported",
+   "expect": "refused:stale"
+  },
+  {
+   "id": "K-stale-brief",
+   "scenario": "the project's brief gets a new version after export (project conversation)",
+   "expect": "refused:stale"
+  },
+  {
+   "id": "K-expired",
+   "scenario": "turn older than 24 h at import (checked through the staleness function with a later clock)",
+   "expect": "refused:expired"
+  },
+  {
+   "id": "K-wrong-turn",
+   "scenario": "reply carries another open turn's id of the same conversation",
+   "expect": "refused:binding"
+  },
+  {
+   "id": "K-wrong-revision",
+   "scenario": "reply carries a different revision",
+   "expect": "refused:binding"
+  },
+  {
+   "id": "K-missing-binding",
+   "scenario": "valid JSON contract without the bridge object",
+   "expect": "refused:binding"
+  },
+  {
+   "id": "K-unbound-text",
+   "scenario": "plain text reply (not JSON)",
+   "expect": "accepted:absent (labelled unbound)"
+  },
+  {
+   "id": "K-other-workspace",
+   "scenario": "workspace B's turn id on workspace A's routes",
+   "expect": "404"
+  },
+  {
+   "id": "K-other-conversation",
+   "scenario": "turn id of another conversation in the same workspace",
+   "expect": "404"
+  },
+  {
+   "id": "K-refused-authority",
+   "scenario": "bridge reply with ops: refused, attempt stored, turn stays open",
+   "expect": "refused:authority"
+  }
+ ]
+}
