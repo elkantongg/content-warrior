@@ -1,0 +1,955 @@
+test_w13_examples_not_hardcoded (test_w1_5.W15Isolation.test_w13_examples_not_hardcoded) ... ok
+test_w2_w9_identity_and_state_persist_across_restart (test_w1_5.W15Isolation.test_w2_w9_identity_and_state_persist_across_restart) ... ok
+test_w3_w4_w5_w13_b_responses_contain_nothing_of_a (test_w1_5.W15Isolation.test_w3_w4_w5_w13_b_responses_contain_nothing_of_a) ... ok
+test_w4_media_of_a_unreachable_under_b (test_w1_5.W15Isolation.test_w4_media_of_a_unreachable_under_b) ... ok
+test_w7_mismatched_ids_rejected_on_every_route (test_w1_5.W15Isolation.test_w7_mismatched_ids_rejected_on_every_route) ... ok
+test_w15_cap_and_list_latency_and_idle_resources (test_w1_5.W15Limits.test_w15_cap_and_list_latency_and_idle_resources) ... ok
+test_w10_v5_data_intact (test_w1_5.W15Migration.test_w10_v5_data_intact) ... ok
+test_a_create_four_workspaces (test_w1_5_browser.WorkspaceClickThrough.test_a_create_four_workspaces) ... ok
+test_b_switching_updates_whole_context (test_w1_5_browser.WorkspaceClickThrough.test_b_switching_updates_whole_context) ... ok
+test_c_rename_recolour_reicon (test_w1_5_browser.WorkspaceClickThrough.test_c_rename_recolour_reicon) ... ok
+test_d_unsaved_work_guard_and_previous (test_w1_5_browser.WorkspaceClickThrough.test_d_unsaved_work_guard_and_previous) ... ok
+test_e_stale_get_and_mutation_cannot_cross (test_w1_5_browser.WorkspaceClickThrough.test_e_stale_get_and_mutation_cannot_cross) ... ok
+test_f_screens (test_w1_5_browser.WorkspaceClickThrough.test_f_screens) ... ok
+test_z_restart_restores_workspace_and_route (test_w1_5_browser.WorkspaceClickThrough.test_z_restart_restores_workspace_and_route) ... ok
+test_a01_documented_command_starts_serves_and_stops (test_w1a.A1Startup.test_a01_documented_command_starts_serves_and_stops) ... ok
+test_a01_refuses_busy_port_without_killing (test_w1a.A1Startup.test_a01_refuses_busy_port_without_killing) ... ok
+test_a01_refuses_non_loopback_host (test_w1a.A1Startup.test_a01_refuses_non_loopback_host) ... ok
+test_a02_two_brands (test_w1a.Workflow.test_a02_two_brands) ... ok
+test_a03_edit_and_retrieve_all_fields (test_w1a.Workflow.test_a03_edit_and_retrieve_all_fields) ... ok
+test_a03b_approved_decisions_are_locked (test_w1a.Workflow.test_a03b_approved_decisions_are_locked) ... ok
+test_a04_projects_per_brand (test_w1a.Workflow.test_a04_projects_per_brand) ... ok
+test_a05_briefs_persist_with_versions (test_w1a.Workflow.test_a05_briefs_persist_with_versions) ... ok
+test_a06_survives_restart (test_w1a.Workflow.test_a06_survives_restart) ... ok
+test_a07_cross_brand_access_rejected (test_w1a.Workflow.test_a07_cross_brand_access_rejected) ... ok
+test_a08_malformed_and_malicious_inputs (test_w1a.Workflow.test_a08_malformed_and_malicious_inputs) ... ok
+test_a09_navigation_matches_capabilities (test_w1a.Workflow.test_a09_navigation_matches_capabilities) ... ok
+test_a10_no_fake_ai_or_simulated_activity (test_w1a.Workflow.test_a10_no_fake_ai_or_simulated_activity) ... ok
+test_a12_browser_renders_real_data_safely (test_w1a.Workflow.test_a12_browser_renders_real_data_safely) ... ERROR
+test_z_no_server_errors_logged (test_w1a.Workflow.test_z_no_server_errors_logged)
+No request in the whole run produced a server-side exception (5xx). ... ok
+test_b12_worker_does_not_outlive_a_killed_app (test_w1b.HardKill.test_b12_worker_does_not_outlive_a_killed_app) ... ok
+test_b09_size_limit_refused_before_body_and_duration_limit (test_w1b.Limits.test_b09_size_limit_refused_before_body_and_duration_limit) ... ok
+test_b01_b05_upload_analyse_and_store_unchanged (test_w1b.W1b.test_b01_b05_upload_analyse_and_store_unchanged) ... ok
+test_b02_db_refuses_asset_in_other_brands_project (test_w1b.W1b.test_b02_db_refuses_asset_in_other_brands_project) ... ok
+test_b09_invalid_uploads_rejected_and_nothing_kept (test_w1b.W1b.test_b09_invalid_uploads_rejected_and_nothing_kept) ... ok
+test_b10_cross_brand_media_access_rejected (test_w1b.W1b.test_b10_cross_brand_media_access_rejected) ... ok
+test_b11_interrupted_upload_has_honest_state (test_w1b.W1b.test_b11_interrupted_upload_has_honest_state) ... ok
+test_b12_b13_cancel_and_responsiveness (test_w1b.W1b.test_b12_b13_cancel_and_responsiveness) ... ok
+test_b19_range_and_storage_safety (test_w1b.W1b.test_b19_range_and_storage_safety) ... ok
+test_c01_project_update_needs_current_version (test_w1b.W1b.test_c01_project_update_needs_current_version) ... ok
+test_c03_duplicate_brief_submissions_create_one_version (test_w1b.W1b.test_c03_duplicate_brief_submissions_create_one_version) ... ok
+test_c04_new_link_without_restart (test_w1b.W1b.test_c04_new_link_without_restart) ... ok
+test_c05_bounded_request_threads (test_w1b.W1b.test_c05_bounded_request_threads) ... ok
+test_y_interrupted_job_and_restart (test_w1b.W1b.test_y_interrupted_job_and_restart)
+B11 + B8: stop the app mid-job; after restart the job is failed (interrupted), a queued job ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10248b1f0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102489e40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_z_no_server_errors_logged (test_w1b.W1b.test_z_no_server_errors_logged) ... ok
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 102 >= 102
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 103
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 105 >= 105
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 106 >= 106
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 108 >= 108
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 109 >= 109
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 110 >= 110
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 111 >= 111
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 112 >= 112
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 113 >= 113
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 116 >= 116
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 117 >= 117
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 118 >= 118
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 120 >= 120
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 121 >= 121
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 125 >= 125
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 127 >= 127
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 128 >= 128
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 129 >= 129
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 130 >= 130
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 132 >= 132
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 134 >= 134
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 136 >= 136
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 137 >= 137
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 140 >= 140
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 142 >= 142
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 143 >= 143
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 144 >= 144
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x134614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_b04_counter_frame_count_and_timestamps (test_w1b_analysis.AnalysisGroundTruth.test_b04_counter_frame_count_and_timestamps) ... ok
+test_b04_gradual_transitions_detected_t2 (test_w1b_analysis.AnalysisGroundTruth.test_b04_gradual_transitions_detected_t2) ... ok
+test_b04_hard_cuts_18_of_18_no_false (test_w1b_analysis.AnalysisGroundTruth.test_b04_hard_cuts_18_of_18_no_false)
+Exp 005 R3 set: t1 (11) + t2 (5) + t3 (2) hard cuts, ±1 frame, no false hard cuts. ... ok
+test_b04_metadata (test_w1b_analysis.AnalysisGroundTruth.test_b04_metadata) ... ok
+test_b04_parity_with_experiment_code (test_w1b_analysis.AnalysisGroundTruth.test_b04_parity_with_experiment_code)
+Promotion changed no measurement: identical cuts/gradual/flashes/shots/pacing/pts/luma/audio. ... /Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 102 >= 102
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 103
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 105 >= 105
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 106 >= 106
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 108 >= 108
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 109 >= 109
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 110 >= 110
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 111 >= 111
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 112 >= 112
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 113 >= 113
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 116 >= 116
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 117 >= 117
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 118 >= 118
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 120 >= 120
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 121 >= 121
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 125 >= 125
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 127 >= 127
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 128 >= 128
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 129 >= 129
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 130 >= 130
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 132 >= 132
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 134 >= 134
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 136 >= 136
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 137 >= 137
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 140 >= 140
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 142 >= 142
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 143 >= 143
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 144 >= 144
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x143614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=3>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b04_progress_reports_every_stage_in_order (test_w1b_analysis.AnalysisGroundTruth.test_b04_progress_reports_every_stage_in_order) ... ok
+test_b04_rotation_metadata (test_w1b_analysis.AnalysisGroundTruth.test_b04_rotation_metadata) ... ok
+test_b04_t3_shots_match_ground_truth (test_w1b_analysis.AnalysisGroundTruth.test_b04_t3_shots_match_ground_truth) ... ok
+test_b05_representative_frames_are_exact_source_frames (test_w1b_analysis.AnalysisGroundTruth.test_b05_representative_frames_are_exact_source_frames)
+Counter fixtures encode the frame index in luma: Y = 16 + 4*(n mod 50). ... ok
+test_b18_capabilities_declare_not_measured (test_w1b_analysis.AnalysisGroundTruth.test_b18_capabilities_declare_not_measured) ... ok
+test_a_b15_full_click_through (test_w1b_browser.ClickThrough.test_a_b15_full_click_through) ... ok
+test_b_b07_displayed_values_equal_evidence (test_w1b_browser.ClickThrough.test_b_b07_displayed_values_equal_evidence) ... ok
+test_c_b01_drop_upload_and_unsafe_filename (test_w1b_browser.ClickThrough.test_c_b01_drop_upload_and_unsafe_filename) ... ok
+test_d_c02_stale_response_does_not_render (test_w1b_browser.ClickThrough.test_d_c02_stale_response_does_not_render) ... ok
+test_z_reload_and_restart (test_w1b_browser.ClickThrough.test_z_reload_and_restart) ... ok
+test_k07_annotations_saved_ordered_and_bounded (test_w1c.W1cConsultation.test_k07_annotations_saved_ordered_and_bounded) ... ok
+test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change (test_w1c.W1cConsultation.test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change) ... ok
+test_k10_stale_cross_brand_and_foreign_evidence_rejected (test_w1c.W1cConsultation.test_k10_stale_cross_brand_and_foreign_evidence_rejected) ... ok
+test_k12_promotion_needs_approved_direction_confirmation_and_current_version (test_w1c.W1cConsultation.test_k12_promotion_needs_approved_direction_confirmation_and_current_version) ... ok
+test_r3_integrity_states_are_separate (test_w1c.W1cConsultation.test_r3_integrity_states_are_separate) ... ok
+test_z_no_server_errors_logged (test_w1c.W1cConsultation.test_z_no_server_errors_logged) ... ok
+test_r1_busy_port_start_changes_nothing (test_w1c.W1cReliability.test_r1_busy_port_start_changes_nothing) ... ok
+test_r2_second_instance_cannot_touch_a_running_workspace (test_w1c.W1cReliability.test_r2_second_instance_cannot_touch_a_running_workspace) ... ok
+test_r2_simultaneous_starts_and_lock_release_after_sigkill (test_w1c.W1cReliability.test_r2_simultaneous_starts_and_lock_release_after_sigkill) ... ok
+test_r3_tail_corruption_rejected_at_ingest (test_w1c.W1cReliability.test_r3_tail_corruption_rejected_at_ingest) ... ok
+test_r5_r6_quota_counts_analysis_and_storage_is_visible (test_w1c.W1cReliability.test_r5_r6_quota_counts_analysis_and_storage_is_visible) ... ok
+test_a_complete_consultation_workflow (test_w1c_browser.ConsultationClickThrough.test_a_complete_consultation_workflow) ... ok
+test_b_promotion_dialog_needs_explicit_approval (test_w1c_browser.ConsultationClickThrough.test_b_promotion_dialog_needs_explicit_approval) ... ok
+test_c_unplayable_codec_and_failed_frame_are_disclosed (test_w1c_browser.ConsultationClickThrough.test_c_unplayable_codec_and_failed_frame_are_disclosed) ... ok
+test_d_storage_view (test_w1c_browser.ConsultationClickThrough.test_d_storage_view) ... ok
+test_e_no_page_errors_and_heap_bounded (test_w1c_browser.ConsultationClickThrough.test_e_no_page_errors_and_heap_bounded) ... ok
+test_a_plan_needs_an_approved_direction (test_w1d.W1dPlanning.test_a_plan_needs_an_approved_direction) ... ok
+test_b_lifecycle (test_w1d.W1dPlanning.test_b_lifecycle) ... ok
+test_c_cross_scope_rejected (test_w1d.W1dPlanning.test_c_cross_scope_rejected) ... ok
+test_d_image_upload_rules (test_w1d.W1dPlanning.test_d_image_upload_rules) ... ok
+test_f1_consultation_links_must_fit_their_use (test_w1d.W1dPlanning.test_f1_consultation_links_must_fit_their_use) ... ok
+test_f2_fuzz_nested_input (test_w1d.W1dPlanning.test_f2_fuzz_nested_input) ... 
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+ok
+test_z_no_server_errors_logged (test_w1d.W1dPlanning.test_z_no_server_errors_logged) ... ok
+test_a_planning_workflow (test_w1d_browser.PlanningClickThrough.test_a_planning_workflow) ... ok
+test_a02_a03_context_scoped_and_clean (test_w1e.W1eBridge.test_a02_a03_context_scoped_and_clean) ... ok
+test_a05_malformed_rejected_safely (test_w1e.W1eBridge.test_a05_malformed_rejected_safely) ... ok
+test_a06_cross_brand_rejected (test_w1e.W1eBridge.test_a06_cross_brand_rejected) ... ok
+test_a07_a11_accept_selected_and_provenance (test_w1e.W1eBridge.test_a07_a11_accept_selected_and_provenance) ... ok
+test_a09_approved_plan_not_a_target (test_w1e.W1eBridge.test_a09_approved_plan_not_a_target) ... ok
+test_a12_runtime_disclosed (test_w1e.W1eBridge.test_a12_runtime_disclosed) ... ok
+test_r2_measurement_vs_creative_claims (test_w1e.W1eBridge.test_r2_measurement_vs_creative_claims) ... ok
+test_r3_export_embed_budget (test_w1e.W1eBridge.test_r3_export_embed_budget) ... ok
+test_r4_large_plan_body (test_w1e.W1eBridge.test_r4_large_plan_body) ... ok
+test_z_r1_stale_every_source (test_w1e.W1eBridge.test_z_r1_stale_every_source) ... ok
+test_zz_no_server_errors_logged (test_w1e.W1eBridge.test_zz_no_server_errors_logged) ... ok
+test_v4_to_v5 (test_w1e.W1eMigration.test_v4_to_v5) ... ok
+test_a_bridge_workflow (test_w1e_browser.BridgeClickThrough.test_a_bridge_workflow) ... ok
+test_f12_bounds (test_w1f.W1fConversations.test_f12_bounds) ... ok
+test_f2_f9_workspace_isolation (test_w1f.W1fConversations.test_f2_f9_workspace_isolation) ... ok
+test_f2_restart_keeps_conversations (test_w1f.W1fConversations.test_f2_restart_keeps_conversations) ... ok
+test_f3_brainstorm_without_project_or_plan (test_w1f.W1fConversations.test_f3_brainstorm_without_project_or_plan) ... ok
+test_f4_f7_levels_and_selective_accept (test_w1f.W1fConversations.test_f4_f7_levels_and_selective_accept) ... ok
+test_f5_locked_script_and_task_scope (test_w1f.W1fConversations.test_f5_locked_script_and_task_scope) ... ok
+test_f6_rejected_not_applied_and_not_reimportable (test_w1f.W1fConversations.test_f6_rejected_not_applied_and_not_reimportable) ... ok
+test_daily_cap (test_w1f.W1fDailyCap.test_daily_cap) ... ok
+test_not_configured_stores_not_sent (test_w1f.W1fNoRuntime.test_not_configured_stores_not_sent) ... ok
+test_a_success_scoped_payload_and_label (test_w1f_b.W1fBAdapter.test_a_success_scoped_payload_and_label) ... ok
+test_b_failures_are_honest_and_not_retried (test_w1f_b.W1fBAdapter.test_b_failures_are_honest_and_not_retried) ... ok
+test_c_context_cap_from_config (test_w1f_b.W1fBAdapter.test_c_context_cap_from_config) ... ok
+test_d_no_key_in_storage_logs_or_api (test_w1f_b.W1fBAdapter.test_d_no_key_in_storage_logs_or_api) ... ok
+test_config_refuses_keys_and_bad_values (test_w1f_b.W1fBRuntimeUnit.test_config_refuses_keys_and_bad_values) ... ok
+test_keychain_missing_sends_nothing (test_w1f_b.W1fBRuntimeUnit.test_keychain_missing_sends_nothing) ... ok
+test_timeout (test_w1f_b.W1fBRuntimeUnit.test_timeout) ... ok
+test_unreachable (test_w1f_b.W1fBRuntimeUnit.test_unreachable) ... ok
+test_a_workspace_brainstorm_without_project (test_w1f_browser.ConversationClickThrough.test_a_workspace_brainstorm_without_project) ... ok
+test_b_project_conversation_discuss_then_propose (test_w1f_browser.ConversationClickThrough.test_b_project_conversation_discuss_then_propose) ... ok
+test_c_deep_link_into_other_workspace_asks_first (test_w1f_browser.ConversationClickThrough.test_c_deep_link_into_other_workspace_asks_first) ... ok
+test_c2_no_locks_wording (test_w1f_c.W1fCAuthority.test_c2_no_locks_wording) ... ok
+test_c2_package_states_locks_task_and_scope (test_w1f_c.W1fCAuthority.test_c2_package_states_locks_task_and_scope) ... ok
+test_c3_scope_is_rechecked_at_accept (test_w1f_c.W1fCAuthority.test_c3_scope_is_rechecked_at_accept) ... ok
+test_c3_scope_refuses_everything_else (test_w1f_c.W1fCAuthority.test_c3_scope_refuses_everything_else) ... ok
+test_c3_scope_shape_and_ids (test_w1f_c.W1fCAuthority.test_c3_scope_shape_and_ids) ... ok
+test_c4_interpretation_preview (test_w1f_c.W1fCAuthority.test_c4_interpretation_preview) ... ok
+test_c5_malicious_and_accidental_ops (test_w1f_c.W1fCAuthority.test_c5_malicious_and_accidental_ops) ... ok
+test_c6_rejected_op_replayed_identically_is_refused (test_w1f_c.W1fCAuthority.test_c6_rejected_op_replayed_identically_is_refused) ... ok
+test_c7_past_dates_refused_unsupported_dates_flagged (test_w1f_c.W1fCAuthority.test_c7_past_dates_refused_unsupported_dates_flagged) ... ok
+test_c9_earlier_proposals_go_back_as_summaries (test_w1f_c.W1fCAuthority.test_c9_earlier_proposals_go_back_as_summaries) ... ok
+test_c10_log_is_off_by_default (test_w1f_c.W1fCBudgetAndPayload.test_c10_log_is_off_by_default) ... ok
+test_c9_c10_sent_payload_within_budget_and_logged_exactly (test_w1f_c.W1fCBudgetAndPayload.test_c9_c10_sent_payload_within_budget_and_logged_exactly) ... ok
+test_c9_mandatory_context_over_budget_is_not_sent (test_w1f_c.W1fCBudgetAndPayload.test_c9_mandatory_context_over_budget_is_not_sent) ... ok
+test_rules (test_w1f_c.W1fCRules.test_rules) ... ok
+test_a_markdown_rendered_and_safe (test_w1f_c_browser.W1fCClickThrough.test_a_markdown_rendered_and_safe) ... ok
+test_b_scope_confirmation (test_w1f_c_browser.W1fCClickThrough.test_b_scope_confirmation) ... ok
+test_d2_d5_d6_one_request_per_message_with_one_block (test_w1f_d.W1fDIntegrated.test_d2_d5_d6_one_request_per_message_with_one_block) ... ok
+test_n2_gate_refuses_narrow_without_choice (test_w1f_d.W1fDIntegrated.test_n2_gate_refuses_narrow_without_choice) ... ok
+test_n3_informed_widening_recorded_and_warned (test_w1f_d.W1fDIntegrated.test_n3_informed_widening_recorded_and_warned) ... ok
+test_n1_original_ten (test_w1f_d.W1fDNarrowReading.test_n1_original_ten) ... ok
+test_n1_unseen_narrow (test_w1f_d.W1fDNarrowReading.test_n1_unseen_narrow) ... ok
+test_n1_whole_task_not_narrowing (test_w1f_d.W1fDNarrowReading.test_n1_whole_task_not_narrowing) ... ok
+test_d3_table_r (test_w1f_d.W1fDReading.test_d3_table_r) ... ok
+test_d4_carry_and_switch (test_w1f_d.W1fDReading.test_d4_carry_and_switch) ... ok
+test_d5_rules_size_and_blocks (test_w1f_d.W1fDReading.test_d5_rules_size_and_blocks) ... ok
+test_a_scope_choice_and_informed_widening (test_w1f_d_browser.W1fDClickThrough.test_a_scope_choice_and_informed_widening) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc5300>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc57b0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc58a0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc5990>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc5a80>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc5b70>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc5c60>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc5d50>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc5e40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc5f30>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6020>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6110>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6200>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc62f0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc63e0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc64d0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc65c0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc66b0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc67a0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6890>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6980>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6a70>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6b60>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6c50>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6d40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6e30>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc6f20>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc7010>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc7100>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc71f0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc72e0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc73d0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc74c0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc75b0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc76a0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc7790>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc7970>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc7a60>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc7880>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x117fc7b50>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b_ambiguous_reword_first (test_w1f_d_browser.W1fDClickThrough.test_b_ambiguous_reword_first) ... ok
+test_c_help_reading_note (test_w1f_d_browser.W1fDClickThrough.test_c_help_reading_note) ... ok
+test_a1_6_7_cross_item_change_refused_on_both_paths (test_w1f_d_findings.A1Integrated.test_a1_6_7_cross_item_change_refused_on_both_paths) ... ok
+test_a1_7_preview_is_per_item_on_both_paths (test_w1f_d_findings.A1Integrated.test_a1_7_preview_is_per_item_on_both_paths) ... ok
+test_a1_1_compound_requests_exact_per_item (test_w1f_d_findings.A1Reading.test_a1_1_compound_requests_exact_per_item) ... ok
+test_a1_2_shared_fields_unchanged (test_w1f_d_findings.A1Reading.test_a1_2_shared_fields_unchanged) ... ok
+test_a1_3_exclusions_never_targets (test_w1f_d_findings.A1Reading.test_a1_3_exclusions_never_targets) ... ok
+test_a1_4_ambiguity_gives_no_scope (test_w1f_d_findings.A1Reading.test_a1_4_ambiguity_gives_no_scope) ... ok
+test_a1_5_table_n_unchanged (test_w1f_d_findings.A1Reading.test_a1_5_table_n_unchanged) ... ok
+test_a1_6_authority_refuses_unrequested_cross_item_fields (test_w1f_d_findings.A1Reading.test_a1_6_authority_refuses_unrequested_cross_item_fields) ... ok
+test_gemini_config_is_valid_and_identical_apart_from_candidate_keys (test_w1f_e.E1Config.test_gemini_config_is_valid_and_identical_apart_from_candidate_keys) ... ok
+test_429_pauses_and_is_not_retried (test_w1f_e.E2E3E4Rules.test_429_pauses_and_is_not_retried) ... ok
+test_allowance_pauses_before_sending (test_w1f_e.E2E3E4Rules.test_allowance_pauses_before_sending) ... ok
+test_compare_eval_stops_after_missing_usage_or_payment (test_w1f_e.E2E3E4Rules.test_compare_eval_stops_after_missing_usage_or_payment) ... ok
+test_compare_eval_stops_before_sending (test_w1f_e.E2E3E4Rules.test_compare_eval_stops_before_sending) ... ok
+test_payment_stop (test_w1f_e.E2E3E4Rules.test_payment_stop) ... ok
+test_projection_and_request_tokens (test_w1f_e.E2E3E4Rules.test_projection_and_request_tokens) ... ok
+test_run_limits (test_w1f_e.E2E3E4Rules.test_run_limits) ... ok
+test_402_list_body_and_total_tokens (test_w1f_e.E4Adapter.test_402_list_body_and_total_tokens) ... ok
+test_blind_export_needs_two_complete_runs (test_w1f_e.E5Blind.test_blind_export_needs_two_complete_runs) ... ok
+test_blind_export_strips_and_seals (test_w1f_e.E5Blind.test_blind_export_strips_and_seals) ... ok
+test_raw_folder_is_git_ignored (test_w1f_e.E5Blind.test_raw_folder_is_git_ignored) ... ok
+test_eval_server_uses_only_its_temp_data_dir (test_w1f_e.E6Isolation.test_eval_server_uses_only_its_temp_data_dir) ... ok
+test_refuses_config_or_temp_inside_real_dir (test_w1f_e.E6Isolation.test_refuses_config_or_temp_inside_real_dir) ... ok
+test_snapshot_detects_change (test_w1f_e.E6Isolation.test_snapshot_detects_change) ... ok
+test_eval_only_and_capped (test_w1f_e_diag.T1Timeout.test_eval_only_and_capped) ... ok
+test_429_stops_everything (test_w1f_e_diag.T2Diagnostic.test_429_stops_everything) ... ok
+test_all_pass_three_requests_per_model_and_one_run_per_model (test_w1f_e_diag.T2Diagnostic.test_all_pass_three_requests_per_model_and_one_run_per_model) ... ok
+test_g1_failure_skips_the_model_and_503_does_not_switch (test_w1f_e_diag.T2Diagnostic.test_g1_failure_skips_the_model_and_503_does_not_switch) ... ok
+test_g3_unreadable_reply_fails (test_w1f_e_diag.T2Diagnostic.test_g3_unreadable_reply_fails) ... ok
+test_refuses_without_authorisation (test_w1f_e_diag.T2Diagnostic.test_refuses_without_authorisation) ... ok
+test_timeout_reads_unavailable (test_w1f_e_diag.T2Diagnostic.test_timeout_reads_unavailable) ... ok
+
+W15 server resources: {'workspaces_for_latency': 50, 'list_brands_median_ms': 2.31, 'list_brands_max_ms': 6.9, 'cap': 200, 'cap_status': 409, 'server_rss_mb_with_200_workspaces': 46.7, 'idle_cpu_percent_10s': 0.5}
+
+W15 browser: {'switch_ms': [163.5, 162.5, 162.9, 164.0, 163.5, 163.1, 175.7, 163.5, 163.9, 163.3], 'switch_median_ms': 163.5, 'page_heap_bytes': 2816783, 'server_rss_mb_idle_4_workspaces': 52.0, 'screenshots': ['w1_5_01_empty_first_run.png', 'w1_5_02_create_workspace_dialog.png', 'w1_5_03_partner_personal_branding.png', 'w1_5_04_marketing_office_unavailable.png', 'w1_5_05_brand_knowledge_personal_branding.png', 'w1_5_06_brand_knowledge_trading_content.png', 'w1_5_07_rename_workspace_dialog.png', 'w1_5_08_unsaved_work_guard.png', 'w1_5_09_projects_product_advertisements.png', 'w1_5_10_global_settings.png', 'w1_5_11_after_restart_consultation_trading.png'], 'note': 'switch time = real click to new page rendered, measured from the test process (includes DevTools round trips)'}
+{"run": "20261209T154223Z", "requests": 2, "tokens_counted": 7527, "stopped": "gemini-3.8-flash G2: rate limited by the provider (429, free-tier quota). Nothing is charged; nothing was retried", "reading": {"gemini-3.8-flash": "partial: G1 pass, G2 fail"}}
+{"run": "20261209T154224Z", "requests": 6, "tokens_counted": 108, "stopped": null, "reading": {"gemini-3.8-flash": "operational for evaluation", "gemini-3.5-flash-lite": "operational for evaluation"}}
+{"run": "20261209T154225Z", "requests": 4, "tokens_counted": 9693, "stopped": null, "reading": {"gemini-3.8-flash": "unavailable", "gemini-3.5-flash-lite": "partial: G1 pass, G2 pass, G3 fail"}}
+{"run": "20261209T154225Z", "requests": 3, "tokens_counted": 54, "stopped": null, "reading": {"gemini-3.5-flash-lite": "partial: G1 pass, G2 pass, G3 fail"}}
+{"run": "20261209T154227Z", "requests": 1, "tokens_counted": 2148, "stopped": null, "reading": {"gemini-3.8-flash": "unavailable"}}
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+test_harness_error_is_never_complete_and_quota_carries_to_the_rerun (test_w1f_e_resume.ResumeTests.test_harness_error_is_never_complete_and_quota_carries_to_the_rerun) ... [S1] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+ok
+test_r2_external_usage_counts (test_w1f_e_resume.ResumeTests.test_r2_external_usage_counts) ... [S1] ok 
+[SA] ok 
+[SA2] ok 
+ok
+test_r3_resume_refusals (test_w1f_e_resume.ResumeTests.test_r3_resume_refusals) ... [S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+ok
+test_r4_single_and_repeated_pauses_match_uninterrupted (test_w1f_e_resume.ResumeTests.test_r4_single_and_repeated_pauses_match_uninterrupted) ... [S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+ok
+test_r5_divergence_stops_before_any_live_call (test_w1f_e_resume.ResumeTests.test_r5_divergence_stops_before_any_live_call) ... [S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+ok
+test_r8_blind_export_refuses_paused (test_w1f_e_resume.ResumeTests.test_r8_blind_export_refuses_paused) ... [S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+ok
+test_a10_conversation_propose_with_delegation (test_w2a.W2aOffice.test_a10_conversation_propose_with_delegation) ... ok
+test_a10_state_in_partner_context (test_w2a.W2aOffice.test_a10_state_in_partner_context) ... ok
+test_a11_no_mandatory_sequence (test_w2a.W2aOffice.test_a11_no_mandatory_sequence) ... ok
+test_a12_schedule_dates (test_w2a.W2aOffice.test_a12_schedule_dates) ... ok
+test_a13_no_model_requests (test_w2a.W2aOffice.test_a13_no_model_requests) ... ok
+test_a14_capability (test_w2a.W2aOffice.test_a14_capability) ... ok
+test_a1_isolation (test_w2a.W2aOffice.test_a1_isolation) ... ok
+test_a2_delegation_history (test_w2a.W2aOffice.test_a2_delegation_history) ... ok
+test_a3_authority (test_w2a.W2aOffice.test_a3_authority) ... ok
+test_a4_locks_and_rejections (test_w2a.W2aOffice.test_a4_locks_and_rejections) ... ok
+test_a5_narrow_and_compound (test_w2a.W2aOffice.test_a5_narrow_and_compound) ... ok
+test_a7_a8_tasks (test_w2a.W2aOffice.test_a7_a8_tasks) ... ok
+test_a9_restart (test_w2a.W2aRestart.test_a9_restart) ... ok
+test_a9_v7_to_v8_migration (test_w2a.W2aRestart.test_a9_v7_to_v8_migration) ... ok
+test_a6_fixture_states (test_w2a.W2aStateOfPlay.test_a6_fixture_states) ... ok
+test_a_office_workflow (test_w2a_browser.W2aClickThrough.test_a_office_workflow) ... ok
+test_b_suggested_date_decision (test_w2a_browser.W2aClickThrough.test_b_suggested_date_decision) ... ok
+test_c_partner_panel_and_bridge_delegation (test_w2a_browser.W2aClickThrough.test_c_partner_panel_and_bridge_delegation) ... ok
+test_r1_effective_change_after_preparation_and_import (test_w2a_closeout.W2aCloseout.test_r1_effective_change_after_preparation_and_import) ... ok
+test_r1_project_narrower_overrides_workspace (test_w2a_closeout.W2aCloseout.test_r1_project_narrower_overrides_workspace) ... ok
+test_r1_project_retained_overrides_workspace (test_w2a_closeout.W2aCloseout.test_r1_project_retained_overrides_workspace) ... ok
+test_r1_workspace_delegation_inherited (test_w2a_closeout.W2aCloseout.test_r1_workspace_delegation_inherited) ... ok
+test_r2_direction_changed_after_handoff (test_w2a_closeout.W2aCloseout.test_r2_direction_changed_after_handoff) ... ok
+test_r2_immutable_kinds_unaffected (test_w2a_closeout.W2aCloseout.test_r2_immutable_kinds_unaffected) ... ok
+test_r2_plan_changed_after_handoff (test_w2a_closeout.W2aCloseout.test_r2_plan_changed_after_handoff) ... ok
+test_r3_cycles_across_all_gating_edges (test_w2a_closeout.W2aCloseout.test_r3_cycles_across_all_gating_edges) ... ok
+test_r4_input_cleared_after_start_blocks_handoff_approval_and_complete (test_w2a_closeout.W2aCloseout.test_r4_input_cleared_after_start_blocks_handoff_approval_and_complete) ... ok
+test_b2_scope_validation (test_w2b.W2bDelegation.test_b2_scope_validation) ... ok
+test_b3_precedence_and_b4_history (test_w2b.W2bDelegation.test_b3_precedence_and_b4_history) ... ok
+test_b5_authority_continuity (test_w2b.W2bDelegation.test_b5_authority_continuity) ... ok
+test_b10_input_integrity (test_w2b.W2bHandoffs.test_b10_input_integrity) ... ok
+test_b12_b13_b15_review_coordination_flexible (test_w2b.W2bHandoffs.test_b12_b13_b15_review_coordination_flexible) ... ok
+test_b6_relevance_and_b16_labels (test_w2b.W2bPackages.test_b6_relevance_and_b16_labels) ... ok
+test_b7_isolation_and_size (test_w2b.W2bPackages.test_b7_isolation_and_size) ... ok
+test_b8_bridge_and_b9_no_inference (test_w2b.W2bPackages.test_b8_bridge_and_b9_no_inference) ... ok
+test_b14_restart_and_concurrency (test_w2b.W2bPersistence.test_b14_restart_and_concurrency) ... ok
+test_a_end_to_end_production (test_w2b_browser.W2bClickThrough.test_a_end_to_end_production) ... ok
+test_v21_unchanged (test_w3a_bridge.W3ABridgeFixtures.test_v21_unchanged) ... ok
+test_v22_editing_primitives_and_v21_on_v22 (test_w3a_bridge.W3ABridgeFixtures.test_v22_editing_primitives_and_v21_on_v22) ... ok
+test_f01a_w3a_tests_on_v23 (test_w3b.W3bBridge.test_f01a_w3a_tests_on_v23) ... ok
+test_f01b_v23_additions (test_w3b.W3bBridge.test_f01b_v23_additions) ... /Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w3b.py:97: ResourceWarning: unclosed file <_io.BufferedWriter name='/var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/tmptm_5ipok/media/br_x/a.mp4'>
+  open(os.path.join(ns["MEDIA"], "br_x", "a.mp4"), "wb").write(b"x")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_f01c_watchdog_stops_orphaned_bridge (test_w3b.W3bBridge.test_f01c_watchdog_stops_orphaned_bridge) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=4 encoding='utf-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=6 encoding='utf-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_f01d_scratch_start_project_guard (test_w3b.W3bBridge.test_f01d_scratch_start_project_guard)
+v2.3.1 (live setup): the bridge may leave the founder's start project only if it is named exactly ... ok
+test_startup_removes_incomplete_and_unregistered_outputs (test_w3b.W3bPublishRecovery.test_startup_removes_incomplete_and_unregistered_outputs) ... ok
+test_verification_crash_leaves_no_file (test_w3b.W3bPublishRecovery.test_verification_crash_leaves_no_file) ... ok
+test_pending_render_at_shutdown (test_w3b.W3bShutdown.test_pending_render_at_shutdown) ... ok
+test_f04_connection_states (test_w3b.W3bStatus.test_f04_connection_states) ... ok
+test_f14a_cw_sends_no_signal_but_the_probe (test_w3b.W3bStatus.test_f14a_cw_sends_no_signal_but_the_probe) ... ok
+test_f02_workspace_isolation (test_w3b.W3bStudio.test_f02_workspace_isolation) ... ok
+test_f03_explicit_registration (test_w3b.W3bStudio.test_f03_explicit_registration) ... ok
+test_f05_snapshots_immutable_and_drawn_from_store (test_w3b.W3bStudio.test_f05_snapshots_immutable_and_drawn_from_store) ... ok
+test_f06_validation_before_bridge_contact (test_w3b.W3bStudio.test_f06_validation_before_bridge_contact) ... ok
+test_f07_stale_and_duplicate (test_w3b.W3bStudio.test_f07_stale_and_duplicate) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1207c5f30>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1207c63e0>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1207c67a0>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_f08_ripple_cross_track_confirmation (test_w3b.W3bStudio.test_f08_ripple_cross_track_confirmation) ... ok
+test_f09_replacement_safeguards (test_w3b.W3bStudio.test_f09_replacement_safeguards) ... ok
+test_f10_gate_holds_for_a_request_waiting_on_the_bridge (test_w3b.W3bStudio.test_f10_gate_holds_for_a_request_waiting_on_the_bridge)
+A request submitted while another is executing waits for the bridge lock. If the first ends with an uncertain ... ok
+test_f10_reconciliation_block (test_w3b.W3bStudio.test_f10_reconciliation_block) ... ok
+test_f11_external_edit_readback (test_w3b.W3bStudio.test_f11_external_edit_readback) ... ok
+test_f12_renders_and_deliverables (test_w3b.W3bStudio.test_f12_renders_and_deliverables) ... ok
+test_f13_office_tasks (test_w3b.W3bStudio.test_f13_office_tasks) ... ok
+test_f14b_stop_and_restart_detected (test_w3b.W3bStudio.test_f14b_stop_and_restart_detected) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1207c5f30>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_f15_previews (test_w3b.W3bStudio.test_f15_previews) ... ok
+test_f16_revert_placement (test_w3b.W3bStudio.test_f16_revert_placement) ... ok
+test_f16_revisited_revision_keeps_current_unique_ids (test_w3b.W3bStudio.test_f16_revisited_revision_keeps_current_unique_ids)
+Closeout defect (dry run of the live driver): place -> revert -> the same place again returns to an earlier ... ok
+test_studio_click_through (test_w3b_browser.W3bClickThrough.test_studio_click_through) ... ok
+test_l1_checks (test_w3b_live_checks.L1Comparison.test_l1_checks) ... ok
+test_api_agreement_alone_is_not_enough (test_w3b_live_checks.L3.test_api_agreement_alone_is_not_enough) ... ok
+test_correct (test_w3b_live_checks.L3.test_correct) ... ok
+test_display_differs_from_readback (test_w3b_live_checks.L3.test_display_differs_from_readback) ... ok
+test_unlinked_audio_or_frame_mismatch (test_w3b_live_checks.L3.test_unlinked_audio_or_frame_mismatch) ... ok
+test_replacement (test_w3b_live_checks.L4.test_replacement) ... ok
+test_replacement_link_identities (test_w3b_live_checks.L4.test_replacement_link_identities)
+Live brief: reciprocal link IDENTITIES. Matching spans and a link count of one are not enough. ... ok
+test_revert (test_w3b_live_checks.L4.test_revert) ... ok
+test_ripple (test_w3b_live_checks.L4.test_ripple) ... ok
+test_any_nonempty_diff_is_not_enough (test_w3b_live_checks.L5.test_any_nonempty_diff_is_not_enough) ... ok
+test_both_edits_detected (test_w3b_live_checks.L5.test_both_edits_detected) ... ok
+test_marker_copied_to_linked_audio (test_w3b_live_checks.L5.test_marker_copied_to_linked_audio)
+Resolve 21 copies a clip marker on a linked V item to its A partner (W3-B run 2, L5a attempt 1). ... ok
+test_unchanged_requires_the_edited_items (test_w3b_live_checks.L5.test_unchanged_requires_the_edited_items) ... ok
+test_wrong_items_or_extra_changes (test_w3b_live_checks.L5.test_wrong_items_or_extra_changes) ... ok
+test_cancel_caused_stop (test_w3b_live_checks.L7.test_cancel_caused_stop) ... ok
+test_unrelated_failure_does_not_pass (test_w3b_live_checks.L7.test_unrelated_failure_does_not_pass) ... ok
+test_pid_required (test_w3b_live_checks.L8.test_pid_required) ... ok
+test_zombie_is_not_running (test_w3b_live_checks.L8.test_zombie_is_not_running)
+W3-B run 2, L8a attempt 1: the stopped bridge stayed as a zombie until Resolve reaped it. ... ok
+test_expected_timecode (test_w3b_live_checks.L9.test_expected_timecode) ... ok
+test_export_is_not_content (test_w3b_live_checks.L9.test_export_is_not_content) ... ok
+test_founder_comparison_required (test_w3b_live_checks.L9.test_founder_comparison_required) ... ok
+test_identity (test_w3b_live_checks.L9.test_identity) ... ok
+test_region_from_source (test_w3b_live_checks.L9Inset.test_region_from_source) ... ok
+test_right_frame_passes_wrong_frame_fails (test_w3b_live_checks.L9Inset.test_right_frame_passes_wrong_frame_fails) ... ok
+test_c01_context_package (test_w3c.W3cAssist.test_c01_context_package) ... ok
+test_c01_item_bound_in_process (test_w3c.W3cAssist.test_c01_item_bound_in_process)
+> 200 items: refused before anything is stored (stub editing object; no Resolve). ... ok
+test_c02_scope (test_w3c.W3cAssist.test_c02_scope) ... ok
+test_c03_validation_and_advisory (test_w3c.W3cAssist.test_c03_validation_and_advisory) ... ok
+test_c04_c08_c10_narrow_execution (test_w3c.W3cAssist.test_c04_c08_c10_narrow_execution) ... ok
+test_c05_ripple_and_replacement_confirmations (test_w3c.W3cAssist.test_c05_ripple_and_replacement_confirmations) ... ok
+test_c06_stale_refusal_and_refresh (test_w3c.W3cAssist.test_c06_stale_refusal_and_refresh) ... ok
+test_c07_changed_identities_cannot_mistarget (test_w3c.W3cAssist.test_c07_changed_identities_cannot_mistarget) ... ok
+test_c08_unexpected_change_is_not_executed (test_w3c.W3cAssist.test_c08_unexpected_change_is_not_executed) ... ok
+test_c09_failed_and_uncertain (test_w3c.W3cAssist.test_c09_failed_and_uncertain) ... ok
+test_c10_concurrent_execute (test_w3c.W3cAssist.test_c10_concurrent_execute) ... ok
+test_c11_rejection (test_w3c.W3cAssist.test_c11_rejection) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:415: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x127c2ca90>
+  def _iterencode(o, _current_indent_level):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c12_locks_bind_direct_ops_too (test_w3c.W3cAssist.test_c12_locks_bind_direct_ops_too) ... ok
+test_c13_workspace_isolation (test_w3c.W3cAssist.test_c13_workspace_isolation) ... ok
+test_c14_conversation_uses_the_same_records (test_w3c.W3cAssist.test_c14_conversation_uses_the_same_records) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:303: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1024eb5b0>
+  yield buf + _encoder(value)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_assist_click_through (test_w3c_browser.W3cClickThrough.test_assist_click_through) ... ok
+test_r1a_revert_placement_respects_locks (test_w3c_closeout.R1LockBypass.test_r1a_revert_placement_respects_locks) ... ok
+test_r1b_resend_respects_locks (test_w3c_closeout.R1LockBypass.test_r1b_resend_respects_locks) ... ok
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/fake_live.py:164: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x127c2eb60>
+  exec(compile(src, bridge_file, "exec"), ns)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_r2_rejecting_an_identical_proposal_stops_an_approved_one (test_w3c_closeout.R2Rejection.test_r2_rejecting_an_identical_proposal_stops_an_approved_one) ... ok
+test_r3a_direct_op_queued_then_target_locked (test_w3c_closeout.R3QueuedAuthority.test_r3a_direct_op_queued_then_target_locked) ... ok
+test_r3b_proposal_queued_then_target_locked (test_w3c_closeout.R3QueuedAuthority.test_r3b_proposal_queued_then_target_locked) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1687ece50>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_r3c_lock_waits_for_an_inflight_mutation (test_w3c_closeout.R3QueuedAuthority.test_r3c_lock_waits_for_an_inflight_mutation) ... ok
+test_r3d_proposal_queued_then_identical_operation_rejected (test_w3c_closeout.R3QueuedAuthority.test_r3d_proposal_queued_then_identical_operation_rejected) ... ok
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/fake_live.py:164: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1687ecb80>
+  exec(compile(src, bridge_file, "exec"), ns)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/fake_live.py:164: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1687ed7b0>
+  exec(compile(src, bridge_file, "exec"), ns)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_r4a_second_caller_before_the_op_row_exists (test_w3c_closeout.R4ExecutionRace.test_r4a_second_caller_before_the_op_row_exists) ... ok
+test_r4b_interrupted_execution_recovered_at_startup (test_w3c_closeout.R4ExecutionRace.test_r4b_interrupted_execution_recovered_at_startup) ... ok
+test_r5a_ripple_good_passes (test_w3c_closeout.R5Verification.test_r5a_ripple_good_passes) ... ok
+test_r5b_ripple_duration_changed (test_w3c_closeout.R5Verification.test_r5b_ripple_duration_changed) ... ok
+test_r5c_ripple_wrong_link (test_w3c_closeout.R5Verification.test_r5c_ripple_wrong_link) ... ok
+test_r5d_ripple_link_partner_dropped (test_w3c_closeout.R5Verification.test_r5d_ripple_link_partner_dropped) ... ok
+test_r5e_replacement_good_passes (test_w3c_closeout.R5Verification.test_r5e_replacement_good_passes) ... ok
+test_r5f_replacement_wrong_source (test_w3c_closeout.R5Verification.test_r5f_replacement_wrong_source) ... ok
+test_r5g_replacement_not_relinked (test_w3c_closeout.R5Verification.test_r5g_replacement_not_relinked) ... ok
+test_r5h_replacement_attributes_not_carried (test_w3c_closeout.R5Verification.test_r5h_replacement_attributes_not_carried) ... ok
+test_r5i_replacement_other_asset (test_w3c_closeout.R5Verification.test_r5i_replacement_other_asset) ... ok
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/cw_bridge.py:179: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1687ed4e0>
+  "create_project": dict(MUT, label=v_id, fps=lambda v: v in ("24", "25", "30"),
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_r6_verification_failure_blocks_further_assisted_edits_until_acknowledged (test_w3c_closeout.R6AfterVerificationFailure.test_r6_verification_failure_blocks_further_assisted_edits_until_acknowledged) ... ok
+test_executed (test_w3c_live_checks.Judges.test_executed) ... ok
+test_others_unchanged (test_w3c_live_checks.Judges.test_others_unchanged) ... ok
+test_package (test_w3c_live_checks.Judges.test_package) ... ok
+test_refused_and_preservation (test_w3c_live_checks.Judges.test_refused_and_preservation) ... ok
+test_replacement (test_w3c_live_checks.Judges.test_replacement) ... ok
+test_u2_u3_u4_overview_composes_records (test_w4a.W4aOverview.test_u2_u3_u4_overview_composes_records) ... ok
+test_u3_reconciliation_is_a_blocker (test_w4a.W4aOverview.test_u3_reconciliation_is_a_blocker) ... ok
+test_u3_unbound_project_unchanged (test_w4a.W4aOverview.test_u3_unbound_project_unchanged) ... ok
+test_u5_empty_project_entry_points (test_w4a.W4aOverview.test_u5_empty_project_entry_points) ... ok
+test_u6_read_only_and_isolated (test_w4a.W4aOverview.test_u6_read_only_and_isolated) ... ok
+test_u6_u8_source_guards (test_w4a.W4aOverview.test_u6_u8_source_guards) ... ok
+test_u1_u7_u9_project_context_journey (test_w4a_browser.W4aJourney.test_u1_u7_u9_project_context_journey) ... ok
+test_j1_plan_first_full_journey (test_w4b.W4bProduction.test_j1_plan_first_full_journey) ... ok
+test_j2_footage_first_without_plan (test_w4b.W4bProduction.test_j2_footage_first_without_plan) ... ok
+test_j3_coverage_states (test_w4b.W4bProduction.test_j3_coverage_states) ... ok
+test_j4_j8_revision_and_preservation (test_w4b.W4bProduction.test_j4_j8_revision_and_preservation) ... ok
+test_j5_stale_review_after_spec_change (test_w4b.W4bProduction.test_j5_stale_review_after_spec_change) ... ok
+test_j6_failed_verification (test_w4b.W4bProduction.test_j6_failed_verification) ... ok
+test_j7_rejected_render_stays_rejected (test_w4b.W4bProduction.test_j7_rejected_render_stays_rejected) ... ok
+test_j9_cross_workspace_refusal (test_w4b.W4bProduction.test_j9_cross_workspace_refusal) ... ok
+test_p10b_truncation_disclosed (test_w4b.W4bProduction.test_p10b_truncation_disclosed) ... ok
+test_source_guards (test_w4b.W4bProduction.test_source_guards) ... ok
+test_production_journey (test_w4b_browser.W4bJourney.test_production_journey) ... ok
+test_s1_plan_formats (test_w4b_closeout.W4bCloseout.test_s1_plan_formats) ... ok
+test_s3_duration_outside_tolerance_is_not_compliant (test_w4b_closeout.W4bCloseout.test_s3_duration_outside_tolerance_is_not_compliant) ... ok
+test_s3_resolution_checked_not_only_aspect (test_w4b_closeout.W4bCloseout.test_s3_resolution_checked_not_only_aspect) ... ok
+test_s5_formats_have_independent_histories (test_w4b_closeout.W4bCloseout.test_s5_formats_have_independent_histories) ... ok
+test_s6_nothing_recorded_as_delivered_before_transfer (test_w4b_closeout.W4bCloseout.test_s6_nothing_recorded_as_delivered_before_transfer) ... ok
+test_s7_in_place_change_during_transfer_withholds_the_end (test_w4b_closeout.W4bCloseout.test_s7_in_place_change_during_transfer_withholds_the_end) ... ok
+test_s7_size_mismatch_refused_before_hashing (test_w4b_closeout.W4bCloseout.test_s7_size_mismatch_refused_before_hashing) ... ok
+test_s7_substituted_path_after_verification_is_not_served (test_w4b_closeout.W4bCloseout.test_s7_substituted_path_after_verification_is_not_served) ... ok
+test_s8_accept_hashes_outside_the_write_transaction (test_w4b_closeout.W4bCloseout.test_s8_accept_hashes_outside_the_write_transaction) ... ok
+test_s9_assembly_digest_rechecked_under_the_bridge_lock (test_w4b_closeout.W4bCloseout.test_s9_assembly_digest_rechecked_under_the_bridge_lock) ... ok
+test_s9_assembly_record_recovered_on_replay (test_w4b_closeout.W4bCloseout.test_s9_assembly_record_recovered_on_replay) ... ok
+test_s9_concurrent_accepts_leave_one_current (test_w4b_closeout.W4bCloseout.test_s9_concurrent_accepts_leave_one_current) ... ok
+test_s2_v13_records_preserved (test_w4b_closeout.W4bMigration.test_s2_v13_records_preserved) ... ok
+
+======================================================================
+ERROR: test_a12_browser_renders_real_data_safely (test_w1a.Workflow.test_a12_browser_renders_real_data_safely)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w1a.py", line 466, in test_a12_browser_renders_real_data_safely
+    list_dom = chrome(prof, f"{base}/#/brands", "--dump-dom")
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 130, in chrome
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py", line 1222, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py", line 2129, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py", line 1269, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--disable-background-networking', '--user-data-dir=/var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-w1a-aq4qzmcg/chrome-profile', '--virtual-time-budget=4000', '--dump-dom', 'http://127.0.0.1:49980/#/brands']' timed out after 60 seconds
+
+----------------------------------------------------------------------
+Ran 340 tests in 421.787s
+
+FAILED (errors=1)

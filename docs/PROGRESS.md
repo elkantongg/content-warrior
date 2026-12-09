@@ -1,8 +1,20 @@
 # Progress — active record
 
-_Last updated 2026-12-09 (session 36: W4-B corrective closeout and deliverable formats)._
+_Last updated 2026-12-09 (session 37: W4-B staged live verification)._
 
-## Current milestone: W4-B corrective closeout (S1–S10 pass on fixtures; amended live plan written; stop for review)
+## Current milestone: W4-B staged live verification (session 37; AR1–AR7 pass; stop for independent review)
+- Review of `ae7f005`: S1–S10 accepted (fixture scope). Open limitations kept: W1b SIGABRT, final-chunk race, assembly
+  recovery after a changed plan.
+- Approvals A, B, C given separately. Exp 011 run `run-20261209-130715`: AR1–AR7 pass, one attempt each, on Resolve 21.0.3.7
+  with installed bridge v2.3.1 unchanged: new project `CW-W3B-w4b-a6f353` (naming deviation disclosed), `assembly-1` beside
+  `main` (unchanged), one GUI edit read back, one 1920×1080 render verified once and compliant, founder review/acceptance,
+  one download with sha256 equal and start + completion recorded; CW-verified and founder-observed preservation (16 projects).
+- Observed: Chrome used up a launch link early; in-pane sidebar hides *Production*. Details `docs/W4B_ACCEPTANCE.md`.
+- Regression after the run: 338/340 and 339/340 (browser-harness timeouts, code unchanged since 340/340); failing modules
+  20/20 in isolation. Not passed in one run this session.
+- **Founder action:** independent review. Q1 unpassed. Do not begin W4-C or W4-D.
+
+## Previous: W4-B corrective closeout (S1–S10 pass on fixtures; amended live plan written; stop for review)
 Independent review of `6404b1c`; criteria S1–S10 and reproduction tests committed first `39977b2` (12/13 failed before the fix).
 - **Built:** landscape/vertical as separate optional deliverables (schema **v14**, v13 records preserved); resolution, aspect and
   duration (±0.5 s) compliance vs founder exception; framing as founder declaration only; delivery started/completed/interrupted

@@ -227,3 +227,72 @@ simulate a stopped process; S7 swap no longer chmods the held file; S2 inserts t
 **Limitations:** one deliverable per render; in-transfer change detection uses size and mtime (a writer restoring mtime is not
 caught mid-transfer); W3-B's own render download still streams by path without an integrity check (unchanged, not a delivery);
 download hashing is one full read per download; vertical/landscape independence is fixture-only; Q1 unpassed.
+
+## Staged live verification (session 37)
+Independent review of `ae7f005`: S1–S10 accepted for their fixture-verified scope. **Open readiness limitations (not
+resolved, no evidence of resolution):** (1) the unexplained SIGABRT on W1b server shutdown (`evidence/w4b_closeout/test_run_2.txt`);
+(2) a residual final-chunk integrity race: identity is checked before each chunk is read, so a change made between that check
+and the read of the last chunk is not caught during that transfer; (3) assembly recovery after a changed plan: a replayed
+request whose preview digest no longer matches is refused (409), so a `build_timeline` op that finished before a stop is left
+without its assembly record when the links or plan changed in between.
+
+**Approval A (fixture copy only) — done.** `experiments/011-production-live/run_live.py phase_a`, run `run-20261209-130715`: run-scoped CW
+data dir; one fictional workspace; F1, F3, F6 (synthetic) copied into `~/Movies/CW-W3B/media/<workspace>/`; copies' sha256
+equal the sources'; no other file under the bridge media folder changed (names and sizes); CW server stopped by its PID. The
+bridge and Resolve were not contacted (Resolve 73690 and bridge 73707 were already running; untouched). **Pass.**
+Approvals B (live mutations) and C (one landscape render) are not granted; AR1–AR7 not started. Founder read-only Project
+Manager check: in progress before any project is created.
+**Founder read-only baseline (founder observation, not a machine check):** Project Manager screenshot 13:35 SGT, 9 Dec 2026:
+15 projects containing 13 timelines, all names recorded by the founder; open project `CW-W3B-w3c`; nothing opened, renamed or
+deleted. **Plan discrepancy found before approval B:** bridge v2.3.1 only creates projects named `CW-W3B-…` (fixed prefix);
+with the bridge unchanged, the new project will be `CW-W3B-w4b-<id>`, not `CW-W4B-…` as AR1 says. Disclosed in the approval B
+request. As in W3-C live, creating a project through the bridge saves the open project (`CW-W3B-w3c`) unchanged.
+**Approval B (live mutations AR1–AR4, founder session 37) — phase_b1 run `run-20261209-130715`** (installed bridge v2.3.1,
+sha equal to the committed source; Resolve 21.0.3.7; one attempt each; driver dry-run on the FAKE first, not evidence):
+- AR1 **pass**: new project `CW-W3B-w4b-a6f353` (naming deviation from AR1's `CW-W4B-`, disclosed above); F1/F3/F6 imported;
+  Resolve's frame counts 100/120/50 equal `ffprobe` nb_frames of the copies (container header, no decoding).
+- AR2 **pass**: approved plan (3 shots, `final_landscape` 4 s); two links, coverage 2 covered / 1 missing.
+- AR3 **pass**: `main` built and selected; `assembly-1` created beside it (first live `build_timeline` beside a selected
+  timeline); `list_timelines` = `assembly-1`, `main`; `assembly-1` V1 = F1 50 frames then F6 50 frames, length 100; `main`
+  revision unchanged; selected timeline still `main`; bridge journal grew by exactly the expected entries; nothing pending
+  reconciliation; CW server stopped by its PID. Re-save of the open `CW-W3B-w3c` on project creation: acknowledged by the founder.
+- AR4 **pass** (phase_b2): the founder opened `assembly-1` and set clip 1 on V1 to Orange (one GUI edit); CW selected
+  `assembly-1` and read a new revision (`b433a6…` → `4a80cf…`); `main` revision unchanged (`5a739f…`).
+- AR7 CW-verified **pass**: outside the new project nothing changed — bridge registry projects/assets and journal (only the new
+  project, its 3 assets and 4 journal entries added), bridge snapshot/staging/cancel files, other workspaces' media, both
+  Scripts folders. Nothing pending reconciliation; CW server stopped by its PID. Founder-verified part: the founder's
+  Project Manager after-check reports "16 projects, as expected" (15 original + `CW-W3B-w4b-a6f353`); founder observation, not a
+  machine check; the founder then clarified (approval C message): the screenshot comparison shows 16 projects and 15 timelines, all 15 original
+  names with their individual timeline counts matching the baseline, the new project with two timelines — a founder-observed
+  screenshot comparison, not machine verification. Approval C (render, AR5–AR6) not granted.
+
+**Approval C (one render, founder session 37) — phase_c1, same run:**
+- AR5 **pass**: exactly one 1920×1080 render of `assembly-1` at the revision read after the GUI edit (`ed_376709b4ae023a84`);
+  W3-B technical verification ran once and passed (all nine checks; 1920×1080, 25 fps, 100 frames, 4.075 s); bridge journal +1.
+- AR6 assignment **pass**: assigned to `final_landscape`, framing `native` (founder-declared); spec check `compliant`
+  (resolution 1920×1080 pass, aspect 16:9 pass, duration 4.075 s vs 4 s within 0.5 s pass). Creative review, acceptance and the
+  download are the founder's, in the Production page (CW server PID 18943, session-owned, stopped after AR6).
+**Phase_c2 (after the founder's review, acceptance and one download, same run):**
+- Founder decisions in the Production page (Chrome): `review_approved` (founder), then `accepted` — basis `compliant`,
+  supersedes nothing, sha256 `df7708e4…f113`, editable source `CW-W3B-w4b-a6f353` / `assembly-1` @ `4a80cf…`.
+- AR6 **pass**: one download by the founder to `~/Downloads/w4b_assembly1_landscape.mp4`; 368 910 bytes; sha256 equal to the
+  recorded one; records `download_started` then `download_completed` (server-side; the founder confirmed the file in Finder —
+  founder observation); delivery 1 started / 1 completed / 0 interrupted / 0 outcome not recorded.
+- AR7 CW-verified final **pass**: no pre-existing entry changed; added only the new project, its 3 assets, 5 journal entries
+  (project, import, `main`, `assembly-1`, render) and one bridge staging file (`staging/<request>/w4b_assembly1_landscape.mp4`,
+  the bridge's staging-only render output, kept by the bridge). Founder-verified Project Manager comparison was done before
+  the render (above); the render touched only the new project per the bridge records.
+- **Result: AR1–AR7 pass, one attempt each** (AR5–AR6 landscape only; vertical stays fixture-only). Q1 unpassed.
+
+**Observed during the run (not fixed; recorded for review):**
+- Chrome consumed a single-use launch link with an early request (page preloading suspected, not proven): the server log
+  shows two `/launch` requests for one code; the second was refused. A third link worked when pasted and opened at once.
+- In the narrow in-app browser pane the sidebar is cut off below *Editing studio*, so *Production* is unreachable there
+  (layout defect; the page itself works by link or URL).
+- The session's CW server (PID 18943) exited 0 on SIGINT: one clean data point; the W1b SIGABRT stays open and unexplained.
+
+**Regression after the live run** (no change under `cw/` or `tests/` since `ae7f005`, which passed 340/340): run 1 338/340
+(two W1c browser video-seek timeouts), run 2 339/340 (W1a headless-Chrome `--dump-dom` 60 s timeout); load average ≈ 3.6 with
+Resolve open. The two failing modules pass in isolation (20/20, `evidence/w4b_live/targeted_rerun.txt`). **The full suite did
+not pass in one run in this session**; the failures are browser-harness timeouts in areas unchanged since 340/340 — inferred
+load-related, not demonstrated.

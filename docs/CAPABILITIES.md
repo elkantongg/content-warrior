@@ -431,8 +431,11 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   framing is a founder declaration only (CW never reframes); delivery records started / completed by the server / interrupted
   (client receipt never claimed); one verified handle hashed once and streamed; no hashing under the write lock; assembly
   digest re-checked under the bridge lock and its record recovered on replay; schema v14.
+- **Live (session 37, AR1–AR7 pass once, synthetic fixtures, Resolve 21.0.3.7, bridge v2.3.1):** second timeline created beside
+  a selected one with the first unchanged; one landscape render verified and compliant; founder review, acceptance and one
+  local download with sha256 equal and start + completion recorded. Vertical output live-unverified.
 - **Not:** no AI, no autonomous step, no footage understanding, no reframing or letterbox detection, no external or phone
-  delivery, live `build_timeline` beside a selected timeline not live-verified, no real-footage evidence. In-transfer change
+  delivery, no real-footage evidence. In-transfer change
   detection compares size and mtime (a writer that restores mtime is not detected during that transfer).
 
 ## Present but unassessed (inventory only, not capabilities)
