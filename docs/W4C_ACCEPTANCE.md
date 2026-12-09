@@ -154,3 +154,41 @@ project conversations). The route panel scrolls into view inside the 520 px mess
 **Limitations.** Cue words are literal: synonyms, misspellings and negation ("don't touch the music") are not understood;
 a word can suggest a responsibility the founder did not mean (the founder unticks it). No duplicate detection beyond showing
 existing active tasks. A-G6 (roles vs responsibilities) unchanged. Q1 unpassed.
+
+## W4-C.1 Functional closeout (session 40) — criteria fixed before the fix
+Baseline `8786e8f`. Independent review: deterministic coordination foundation provisionally accepted; final W4-C acceptance
+pending six material defects. C1–C13 above are **not re-worded**; where a fix changes behaviour a C-criterion asserted, the
+F-criterion below governs and the change is disclosed in the results. Routing stays fixed word rules plus the founder's own
+choice: **no keyword is added** (semantic understanding is a separate AI milestone). Each defect is reproduced by
+`tests/test_w4c1.py` on `8786e8f` before any fix (`evidence/w4c1/repro_before.txt`).
+
+**Rules added (deterministic).**
+- *Retry key*: confirm and Office task create accept an optional `request_key` (`[A-Za-z0-9_-]{8,64}`), unique per project.
+  Same key and same body → the stored result, HTTP 200, `replayed: true`, nothing created. Same key, different body → 409.
+- *Duplicate guard* (no key needed): a chosen responsibility that already has an **active** task (open, in progress, handed
+  off, changes requested) from an earlier request with the same source (same founder message; or, with no message, the same
+  conversation-or-none and the same text after whitespace collapse and lower-casing) → 409 naming the task; nothing created.
+- *Scope*: each request task carries a scope derived from the immutable request: its own responsibility and matched words,
+  the other parts routed with their task ids, and the suggested-but-not-routed parts. The work package carries the scope and
+  the statement “This task covers only X …”. The founder's words stay verbatim (request text and task description).
+- *Upstream wiring* for upstream U of a chosen responsibility K (first that holds): U in `skip_upstream` (founder's choice,
+  must be an upstream of a chosen responsibility) → nothing; U chosen in the same request → depends on its new task;
+  U **usable** (C2 `satisfied`, or its state-of-play record is `available`) → no dependency, recorded as using the existing
+  input; U has active tasks → depends on them; else → a **missing-upstream blocker**: a `brief` input (U = brief), a
+  `direction` input (U = creative direction), otherwise an `info` input “<U>: none recorded yet (needed for <K>)”. The founder
+  resolves it by providing the information, by the record appearing, or by editing the input out; never auto-created tasks.
+- *Disclosure*: every wiring decision per task, including linked and **omitted** task ids when more than 20 upstream tasks
+  exist, is stored with the request (schema v16) and shown on the request, the Agency view and the Office task. Suggestion
+  lists that are cut report how many were left out.
+- *Status codes*: validation refusals of `agency/suggest` and `agency/requests` are **422** (C2/C5 as written). Every other
+  route keeps 400.
+
+| ID | Criterion (pass condition; fixture data) |
+|----|----------------------------|
+| F1 | **Retry and duplicates.** Confirm replay with the same key → 200, same id, `replayed`, row counts of `work_requests`, `work_request_tasks`, `office_tasks` unchanged; same key + other body → 409, nothing created; 8 concurrent identical keyed confirms → exactly one request. Without a key: the same message (and, separately, the same free text) re-routed for a responsibility with an active task → 409, nothing created; a different responsibility from the same message → 201 with only that task; after the task is cancelled, re-routing → 201. Office task create: keyed replay → 200 one task; other body → 409; unkeyed create unchanged (201 each). |
+| F2 | **Scope.** For a request routing script, storyboard and editing from the C1 fixture 11 words with footage capture unticked: each task's `work_request.scope` names only its responsibility, its matched words, the other two parts with their task ids, and footage capture as not routed; the work package `task.scope.statement` starts “This task covers only”; task description and request text equal the words verbatim. |
+| F3 | **No unnecessary dependency.** With an available script (fixture plan) and an active script task, a storyboard request → `depends_on` `[]` and wiring `uses_existing`; the same with `skip_upstream: ["script"]` when the script is missing → no dependency and no blocker, wiring `skipped`; upstream in the same request → new task id; `skip_upstream` naming a non-upstream → 422. |
+| F4 | **Missing upstream is a real blocker.** Editing requested with no footage and no footage task → the task has an `info` input for footage capture, `blocked` true, `missing` names it, start → 409; providing the information → not blocked, start → 200. A creative-direction request with no brief → a `brief` input; once a brief is saved the task is not blocked. Nothing else is created. |
+| F5 | **Truncation persisted.** 21 active shot-list tasks, then a schedule request: the task links 20, the stored wiring lists the 21st as omitted, and the request GET, the Agency view and the task GET show it after a server restart; a suggestion for that project reports the cut count. |
+| F6 | **422 locally.** Every C2/C5 validation refusal of suggest/confirm → 422; an Office task create with no title, a project create with an empty name → still 400. |
+| F7 | **Migration and regression.** A v15 database with W4-C rows migrates to v16 in one transaction with every v15 row unchanged and new columns at defaults; full suite with Resolve closed in one run; failed runs kept; every existing-test change disclosed. |

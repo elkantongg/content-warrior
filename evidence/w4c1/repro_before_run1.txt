@@ -1,0 +1,247 @@
+Exception in thread Thread-4 (go):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 59, in go
+    cl.login()
+    ~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 107, in login
+    assert status == 303, status
+           ^^^^^^^^^^^^^
+AssertionError: 403
+Exception in thread Thread-3 (go):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 59, in go
+    cl.login()
+    ~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 107, in login
+    assert status == 303, status
+           ^^^^^^^^^^^^^
+AssertionError: 403
+Exception in thread Thread-6 (go):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 59, in go
+    cl.login()
+    ~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 107, in login
+    assert status == 303, status
+           ^^^^^^^^^^^^^
+AssertionError: 403
+Exception in thread Thread-9 (go):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 59, in go
+    cl.login()
+    ~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 107, in login
+    assert status == 303, status
+           ^^^^^^^^^^^^^
+AssertionError: 403
+Exception in thread Thread-8 (go):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 59, in go
+    cl.login()
+    ~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 107, in login
+    assert status == 303, status
+           ^^^^^^^^^^^^^
+AssertionError: 403
+Exception in thread Thread-5 (go):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 59, in go
+    cl.login()
+    ~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 107, in login
+    assert status == 303, status
+           ^^^^^^^^^^^^^
+AssertionError: 403
+Exception in thread Thread-10 (go):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 59, in go
+    cl.login()
+    ~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 107, in login
+    assert status == 303, status
+           ^^^^^^^^^^^^^
+AssertionError: 403
+Exception in thread Thread-7 (go):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 59, in go
+    cl.login()
+    ~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 107, in login
+    assert status == 303, status
+           ^^^^^^^^^^^^^
+AssertionError: 403
+FFFFFEFFFFF
+======================================================================
+ERROR: test_f2_scope (tests.test_w4c1.W4c1.test_f2_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 124, in test_f2_scope
+    sc = t["work_request"]["scope"]
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyError: 'scope'
+
+======================================================================
+FAIL: test_f1_concurrent_keyed (tests.test_w4c1.W4c1.test_f1_concurrent_keyed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 66, in test_f1_concurrent_keyed
+    self.assertEqual(sorted(codes), [200] * 7 + [201], codes)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [200, 200, 200, 200, 200, 200, 200, 201]
+
+Second list contains 8 additional elements.
+First extra element 0:
+200
+
+- []
++ [200, 200, 200, 200, 200, 200, 200, 201] : []
+
+======================================================================
+FAIL: test_f1_duplicate_free_text (tests.test_w4c1.W4c1.test_f1_duplicate_free_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 96, in test_f1_duplicate_free_text
+    self.assertEqual(st, 409, d)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 201 != 409 : {'id': 'wr_e494f323b42edb65', 'text': 'add MUSIC to the   opening', 'created_at': '2026-12-09T16:56:33.895+00:00', 'chosen': ['sound'], 'suggested': ['sound'], 'conversation': None, 'status': 'open', 'tasks': [{'id': 'ot_5011b5690ffe8063', 'responsibility': 'sound', 'label': 'Sound design', 'title': 'Sound design: add MUSIC to the opening', 'status': 'open', 'blocked': False, 'blocked_by': [], 'missing': [], 'holder': 'You (founder)'}], 'upstream': [{'key': 'editing', 'label': 'Video editing', 'status': 'not_started', 'tasks': []}], 'notes': []}
+
+======================================================================
+FAIL: test_f1_duplicate_message (tests.test_w4c1.W4c1.test_f1_duplicate_message)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 79, in test_f1_duplicate_message
+    self.assertEqual(st, 409, d)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 201 != 409 : {'id': 'wr_cccceb20c5cc776a', 'text': 'Tighten the voiceover and add music', 'created_at': '2026-12-09T16:56:33.972+00:00', 'chosen': ['script'], 'suggested': ['script', 'sound'], 'conversation': {'id': 'cv_feac261f4d78cba4', 'title': 'Tighten the voiceover and add music', 'message_id': 'ms_2b20a00884347d97'}, 'status': 'open', 'tasks': [{'id': 'ot_01d04d2511f04295', 'responsibility': 'script', 'label': 'Script', 'title': 'Script: Tighten the voiceover and add music', 'status': 'open', 'blocked': False, 'blocked_by': [], 'missing': [], 'holder': 'You (founder)'}], 'upstream': [{'key': 'treatment', 'label': 'Creative treatment', 'status': 'not_started', 'tasks': []}], 'notes': []}
+
+======================================================================
+FAIL: test_f1_office_task_key (tests.test_w4c1.W4c1.test_f1_office_task_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 104, in test_f1_office_task_key
+    self.assertEqual(st, 201, t1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 201 : {'error': "unknown field(s) ['request_key']"}
+
+======================================================================
+FAIL: test_f1_retry_key (tests.test_w4c1.W4c1.test_f1_retry_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 40, in test_f1_retry_key
+    first = self.confirm(p, body)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c.py", line 97, in confirm
+    self.assertEqual(st, code, d)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 201 : {'error': "unknown field(s) ['request_key']"}
+
+======================================================================
+FAIL: test_f3_no_unnecessary_dependency (tests.test_w4c1.W4c1.test_f3_no_unnecessary_dependency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 141, in test_f3_no_unnecessary_dependency
+    self.assertEqual(t["depends_on"], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['ot_26297483ae138e2e'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'ot_26297483ae138e2e'
+
+- ['ot_26297483ae138e2e']
++ []
+
+======================================================================
+FAIL: test_f4_missing_upstream_blocks (tests.test_w4c1.W4c1.test_f4_missing_upstream_blocks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 164, in test_f4_missing_upstream_blocks
+    self.assertEqual(len(info), 1, t["inputs"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : []
+
+======================================================================
+FAIL: test_f5_truncation_persisted (tests.test_w4c1.W4c1.test_f5_truncation_persisted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 190, in test_f5_truncation_persisted
+    self.assertEqual((len(sl["tasks"]), sl.get("more_tasks")), (20, 1))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (20, None) != (20, 1)
+
+First differing element 1:
+None
+1
+
+- (20, None)
++ (20, 1)
+
+======================================================================
+FAIL: test_f6_status_codes (tests.test_w4c1.W4c1.test_f6_status_codes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 211, in test_f6_status_codes
+    self.assertEqual(self.post(p, body)[0], 422, body)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 400 != 422 : {'responsibilities': []}
+
+======================================================================
+FAIL: test_f7_v15_to_v16 (tests.test_w4c1.W4c1Migration.test_f7_v15_to_v16)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4c1.py", line 250, in test_f7_v15_to_v16
+    self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 16)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 15 != 16
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.820s
+
+FAILED (failures=10, errors=1)
