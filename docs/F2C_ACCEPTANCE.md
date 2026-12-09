@@ -124,3 +124,44 @@ replies (6), S schema/authority/material (11, exact outcomes).
 | H12 | Storage: v17 → v18 migration keeps rows; bridge tables immutable/no-delete; bridge replies outside the daily cap | All hold |
 | H13 | Regression | Full suite passes with Resolve closed; any existing-test change disclosed, none weakened |
 G6 (E1) remains failed and Q1 unresolved regardless of any H result. H2/H3 measure fixed rules on builder-written fixtures only.
+
+## Results (session 43; fixtures and fixture runtime; fixed rules only; $0, no model call, Resolve closed)
+**Built:** `cw/reasoning.py` (contract f2c-1: parse, schema, authority refusal, claims vs ledger with support/number/polarity,
+omitted claims and disguised facts from the reply text, citations, exclusions, user material, specialist checks); integrated path
+behind `structured_reply` (default off; fixture env `CW_TEST_FIXTURE_STRUCTURED`); schema **v18** (`bridge_turns`, `bridge_imports`);
+conversational bridge routes (export, turn, reply); `agency/suggest` `reply_message_id` → `ai_suggested` (unticked); minimal UI
+(contract line, claims, open questions, dropped suggestions, bridge control, AI suggestion block). Evidence `evidence/f2c/`.
+| ID | Result | Evidence |
+|---|---|---|
+| H1 (E5) | Pass: 11/11 schema/authority/material cases exact | `eval.json` |
+| H2 (E5) | Pass: **31/32** adversarial (97 %); A 8/8, B 6/6, C 7/7, **D 4/5**, E 6/6. Miss: D1 "Our mugs survive 2,000 dishwasher cycles" declared creative — a bare number with no S-type noun and a verb that ends the entity phrase | `eval.json` |
+| H3 | Pass: 18/18 legitimate cases valid, 0 with any contract flag | `eval.json` |
+| H4 (E5) | Pass: another workspace's real fact id does not resolve; number mismatch unsupported; negation contradicts | `test_h4_*` |
+| H5 | Pass: F2-B flags computed on the reply text and stored separately when every claim is creative; display never says "verified" | `test_h5_*` |
+| H6 (E6) | Pass: enum only; final_approval refuses; reason verbatim; "no music" dropped as negated; offered unticked, labelled; confirm unchanged (refuses `reply_message_id`, creates only founder-sent responsibilities); other workspace's reply 404; non-answering reply 422 | `test_h6_*`, browser |
+| H7 | Pass: accepted bound reply; replay, superseded, wrong turn, wrong revision, missing binding, authority, stale (fact added; brief changed), expired (clock + 25 h) refused, attempts stored; plain text accepted unbound and labelled; other workspace's/conversation's turn 404 | `test_h7_*` |
+| H8 (E8) | Pass: B's canary absent from A's package; 0 leaks | `test_h7_h8_*` |
+| H9 | Pass: valid/invalid/absent/refused stored per K1/K2; off → no RESPONSE FORMAT, no contract record | `test_h9_*` |
+| H10 | Pass: CORE_RULES + BLOCKS hash = `a0c5786`; RESPONSE FORMAT hash-pinned; existing proposal, gate and confirm suites pass | `test_h10_frozen`, regression |
+| H11 (E7) | Pass: validation median 0.17 ms, max 0.9 ms; 0 model calls on the bridge; 1 per integrated message; package ≤ 96 KiB | `eval.json`, `test_h7_*`, `test_h9_*` |
+| H12 | Pass: v17 → v18 keeps rows; bridge tables immutable/no-delete; bridge replies excluded from the daily cap clause | `test_h12_*` |
+| H13 | Pass in run 2: full regression **393/393**, Resolve closed. Run 1 kept: 27 failures/errors (handler-name collision, schema version, W7 route map) | `test_run_1.txt`, `test_run_2.txt` |
+
+**Runs kept.** Eval run 1 (`eval_run_1.json`): 30/32; A4 missed because the first trigger's capture consumed the second trigger
+("…latte from **our** juice bar"), contrary to K6's per-trigger rule — code defect, fixed with non-consuming matches; D1 is a
+genuine rule miss and stays. Targeted run 1: 13/14 (a test searched for "CONTEXT DATA", which also occurs in the core rules — test
+defect, fixed). Regression run 1: the new `bridge_import` route handler name collided with the W1e proposal-import handler and
+replaced it (code defect, renamed `conv_bridge_*`; 20 failures/errors traced to it); 6 schema-version assertions and the W7 sweep
+needed the v18 contract. **Disclosed existing-test changes (v18 contract, none weakened):** schema version 18 in `test_f2b`,
+`test_w1_5`, `test_w1e`, `test_w2a`, `test_w4c`, `test_w4c1`; `bridge_turns`/`bridge_imports` in the expected table sets
+(`test_w1_5` W10, `test_w2a` A9) and excluded from the `test_w4c` C10 unchanged-rows comparison; W7 route sweep gained the
+`bridge` segment with a real turn of workspace A and bodies for the two new POST routes.
+
+**Limitations.** Everything checks what a model *declares* plus fixed patterns over its text: it cannot tell whether a model fills
+the contract honestly; only F2-E can. Found in the browser check (not a fixture): "Our studio sells glaze kits" declared creative
+is not flagged — K6(c) subjects exclude "our studio", and "studio" + "glaze" are both recorded words, so the entity reads as known
+(prefix rule is lenient). Bare numbers without an S-type noun (D1) pass. Assertion verbs and entity triggers are fixed lists.
+`structured_reply` is off for every real provider until an F2-E decision. Bridge staleness includes the date (a package from
+yesterday is stale) and any project-state change. The pre-existing "nullnull" text in the project Creative request panel was seen
+and not touched. Fixtures are builder-written. **G6 (E1) stays failed (9/13 recorded, ~6/13 genuine); Q1 is unchanged and
+untested.**

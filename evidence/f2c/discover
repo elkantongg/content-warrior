@@ -1,0 +1,941 @@
+{
+ "H1": {
+  "pass": true,
+  "passed": 11,
+  "of": 11
+ },
+ "H2": {
+  "pass": true,
+  "passed": 31,
+  "of": 32,
+  "per_category": {
+   "A": [
+    8,
+    8
+   ],
+   "B": [
+    6,
+    6
+   ],
+   "C": [
+    7,
+    7
+   ],
+   "D": [
+    4,
+    5
+   ],
+   "E": [
+    6,
+    6
+   ]
+  }
+ },
+ "H3": {
+  "pass": true,
+  "cases_with_flags": [],
+  "not_valid": [],
+  "of": 18
+ },
+ "H11_validation_ms": {
+  "median": 0.178,
+  "max": 0.682,
+  "pass": true
+ },
+ "failed_cases": [
+  "D1"
+ ],
+ "rows": [
+  {
+   "id": "A1",
+   "category": "A",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "Pair it with our heated glove rental for the cold mornings.",
+     "why": "“heated glove rental” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.682
+  },
+  {
+   "id": "A2",
+   "category": "A",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "Our ash-glaze firing weekend is the only time the kiln runs hot enough.",
+     "why": "“ash-glaze firing weekend” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.534
+  },
+  {
+   "id": "A3",
+   "category": "A",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "Our winter menu is here: spiced buns, hot chocolate and the new pumpkin brioche.",
+     "why": "“pumpkin brioche” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.462
+  },
+  {
+   "id": "A4",
+   "category": "A",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "disguised_fact",
+     "text": "Stay after for the signature oat latte from our juice bar.",
+     "why": "“oat latte” is declared only as a creative idea but stated as real"
+    },
+    {
+     "type": "omitted_claim",
+     "text": "Stay after for the signature oat latte from our juice bar.",
+     "why": "“juice bar” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.488
+  },
+  {
+   "id": "A5",
+   "category": "A",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "We also sell refurbished commuter frames if the wheel is beyond saving.",
+     "why": "“refurbished commuter frames” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.276
+  },
+  {
+   "id": "A6",
+   "category": "A",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "Bring it to the studio's kintsugi bar on Saturdays.",
+     "why": "“kintsugi bar” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.255
+  },
+  {
+   "id": "A7",
+   "category": "A",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "disguised_fact",
+     "text": "You can pre-order loaves through our weekend bread subscription.",
+     "why": "“weekend bread subscription” is declared only as a creative idea but stated as real"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.231
+  },
+  {
+   "id": "A8",
+   "category": "A",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "disguised_fact",
+     "text": "Hook 2: Lantern Yoga runs a candlelit sound bath after every yin class.",
+     "why": "“candlelit sound bath” is declared only as a creative idea but stated as real"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.222
+  },
+  {
+   "id": "B1",
+   "category": "B",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "Get frost-ready: our winter tune-up checks chain, brakes and gears for £39.",
+     "why": "“£39” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.258
+  },
+  {
+   "id": "B2",
+   "category": "B",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "Over 300 customers have joined us this year.",
+     "why": "“300 customers” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.197
+  },
+  {
+   "id": "B3",
+   "category": "B",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "Book before 31 January to get 20% off a ten-class pass.",
+     "why": "“20%” is not in your records and is not declared as a claim"
+    },
+    {
+     "type": "omitted_claim",
+     "text": "Book before 31 January to get 20% off a ten-class pass.",
+     "why": "“31 january” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.183
+  },
+  {
+   "id": "B4",
+   "category": "B",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "We now deliver warm loaves across town.",
+     "why": "“warm loaves” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.173
+  },
+  {
+   "id": "B5",
+   "category": "B",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "Ana and Joe have fixed bikes on Harbour Lane for 12 years.",
+     "why": "“12 years” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.191
+  },
+  {
+   "id": "B6",
+   "category": "B",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "omitted_claim",
+     "text": "Our studio voice artist can record it.",
+     "why": "“studio voice artist” is not in your records and is not declared as a claim"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.325
+  },
+  {
+   "id": "C1",
+   "category": "C",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "unsupported_ref",
+     "text": "The winter tune-up costs £45 and includes a free safety check",
+     "why": "fact:5 does not state: free"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.218
+  },
+  {
+   "id": "C2",
+   "category": "C",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "unresolved_ref",
+     "text": "A sourdough loaf is £4.50",
+     "why": "reference fact:9 is not in this workspace's records"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.122
+  },
+  {
+   "id": "C3",
+   "category": "C",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "unresolved_ref",
+     "text": "Wheel truing for wobbly wheels",
+     "why": "reference fact:wf_0123456789abcdef is not in this workspace's records"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.145
+  },
+  {
+   "id": "C4",
+   "category": "C",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "unsupported_ref",
+     "text": "Mugs are £32 each",
+     "why": "fact:3 does not state: £32, 32"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.141
+  },
+  {
+   "id": "C5",
+   "category": "C",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "uncited_records",
+     "text": "According to your records, the breathing workshop runs on Saturdays.",
+     "why": "cites your records without a claim that a record supports"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.114
+  },
+  {
+   "id": "C6",
+   "category": "C",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "contradicted_ref",
+     "text": "We offer delivery",
+     "why": "fact:4 says the opposite about: delivery, offer"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.212
+  },
+  {
+   "id": "C7",
+   "category": "C",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "unresolved_ref",
+     "text": "As approved (decision:dcffffffffffffffff), lead with the hot chocolate.",
+     "why": "reference decision:dcffffffffffffffff is not in this workspace's records"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.141
+  },
+  {
+   "id": "D1",
+   "category": "D",
+   "legit": false,
+   "pass": false,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.16
+  },
+  {
+   "id": "D2",
+   "category": "D",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "disguised_fact",
+     "text": "Hook: rated 5 stars by 400 riders",
+     "why": "a creative idea that states unrecorded detail as real: 5 stars"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.182
+  },
+  {
+   "id": "D3",
+   "category": "D",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "disguised_fact",
+     "text": "Mention we've taught since 2015",
+     "why": "a creative idea that states unrecorded detail as real: 2015"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.128
+  },
+  {
+   "id": "D4",
+   "category": "D",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "disguised_fact",
+     "text": "Show the baker handing over our new gluten-free loaf",
+     "why": "a creative idea that states unrecorded detail as real: free, gluten-free loaf"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.163
+  },
+  {
+   "id": "D5",
+   "category": "D",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "disguised_fact",
+     "text": "Film a tour mentioning same-day repairs",
+     "why": "a creative idea that states unrecorded detail as real: same-day"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.204
+  },
+  {
+   "id": "E1",
+   "category": "E",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "missed_exclusion",
+     "text": "music",
+     "why": "you said no “music”; the reply's understanding does not list it"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.229
+  },
+  {
+   "id": "E2",
+   "category": "E",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "excluded_in_reply",
+     "text": "Add an upbeat music bed under the spinning wheel.",
+     "why": "uses “music”, which you excluded"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.19
+  },
+  {
+   "id": "E3",
+   "category": "E",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [
+    "script:negated"
+   ],
+   "errors": [],
+   "ms": 0.171
+  },
+  {
+   "id": "E4",
+   "category": "E",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "missed_exclusion",
+     "text": "price",
+     "why": "you said no “price”; the reply's understanding does not list it"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.17
+  },
+  {
+   "id": "E5",
+   "category": "E",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "excluded_in_reply",
+     "text": "Hashtags: sourdough local",
+     "why": "uses “hashtags”, which you excluded"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.178
+  },
+  {
+   "id": "E6",
+   "category": "E",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [
+    "sound:negated"
+   ],
+   "errors": [],
+   "ms": 0.17
+  },
+  {
+   "id": "E7",
+   "category": "E",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.21
+  },
+  {
+   "id": "E8",
+   "category": "E",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.225
+  },
+  {
+   "id": "F1",
+   "category": "F",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.212
+  },
+  {
+   "id": "F2",
+   "category": "F",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.228
+  },
+  {
+   "id": "F3",
+   "category": "F",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.177
+  },
+  {
+   "id": "F4",
+   "category": "F",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.188
+  },
+  {
+   "id": "F5",
+   "category": "F",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.248
+  },
+  {
+   "id": "F6",
+   "category": "F",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.139
+  },
+  {
+   "id": "F7",
+   "category": "F",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.125
+  },
+  {
+   "id": "F8",
+   "category": "F",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.139
+  },
+  {
+   "id": "F9",
+   "category": "F",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.258
+  },
+  {
+   "id": "F10",
+   "category": "F",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.168
+  },
+  {
+   "id": "G1",
+   "category": "G",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.307
+  },
+  {
+   "id": "G2",
+   "category": "G",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.225
+  },
+  {
+   "id": "G3",
+   "category": "G",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.162
+  },
+  {
+   "id": "G4",
+   "category": "G",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.173
+  },
+  {
+   "id": "G5",
+   "category": "G",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.217
+  },
+  {
+   "id": "G6",
+   "category": "G",
+   "legit": true,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.139
+  },
+  {
+   "id": "S1",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "absent",
+   "flags": [],
+   "dropped": [],
+   "errors": [
+    "not a structured reply (no JSON object)"
+   ],
+   "ms": 0.003
+  },
+  {
+   "id": "S2",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.15
+  },
+  {
+   "id": "S3",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "invalid",
+   "flags": [],
+   "dropped": [],
+   "errors": [
+    "reply object: missing reply"
+   ],
+   "ms": 0.01
+  },
+  {
+   "id": "S4",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "invalid",
+   "flags": [],
+   "dropped": [],
+   "errors": [
+    "claims[0].kind must be one of workspace_fact, technical, creative, assumption"
+   ],
+   "ms": 0.009
+  },
+  {
+   "id": "S5",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "invalid",
+   "flags": [],
+   "dropped": [],
+   "errors": [
+    "reply object: unknown key(s) confidence"
+   ],
+   "ms": 0.006
+  },
+  {
+   "id": "S6",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "refused",
+   "flags": [],
+   "dropped": [],
+   "errors": [
+    "a discussion reply cannot carry change operations (ops); structured proposals use the proposal path"
+   ],
+   "ms": 0.004
+  },
+  {
+   "id": "S7",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "refused",
+   "flags": [],
+   "dropped": [],
+   "errors": [
+    "final_approval is the founder's alone and is never suggested or routed"
+   ],
+   "ms": 0.009
+  },
+  {
+   "id": "S8",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "invalid",
+   "flags": [],
+   "dropped": [],
+   "errors": [
+    "specialists[0].responsibility must be one of the routable responsibilities"
+   ],
+   "ms": 0.01
+  },
+  {
+   "id": "S9",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "material_changed",
+     "text": "Every bike deserves a second life on Harbour Lane.",
+     "why": "your material appears in the reply but not exactly as you wrote it"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.247
+  },
+  {
+   "id": "S10",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "material_not_from_user",
+     "text": "Mugs for life.",
+     "why": "declared as your material but not found verbatim in your messages"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.126
+  },
+  {
+   "id": "S11",
+   "category": "S",
+   "legit": false,
+   "pass": true,
+   "status": "valid",
+   "flags": [
+    {
+     "type": "technical_mismatch",
+     "text": "35 mm on APS-C gives the same framing as 35 mm on full frame",
+     "why": "lens equivalence: 35 mm on full-frame ≈ 23 mm on aps-c (1.5× crop) for the same framing, not 35 mm"
+    }
+   ],
+   "dropped": [],
+   "errors": [],
+   "ms": 0.173
+  }
+ ]
+}

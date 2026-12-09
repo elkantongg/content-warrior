@@ -188,6 +188,10 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/conversations/{SEG}", "conversation_get"),
     ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/messages", "message_send"),
     ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/scope-preview", "scope_preview"),
+    # F2-C K10: manual conversational bridge (package out, reply in; bound to turn, revision, conversation and workspace)
+    ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/bridge", "conv_bridge_export"),
+    ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/bridge/{SEG}", "conv_bridge_turn"),
+    ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/bridge/{SEG}/reply", "conv_bridge_import"),
     # W2-A: Production office (delegations are workspace-scoped, optionally per project; tasks are project-scoped)
     ("GET", r"/api/office/options", "office_options"),
     ("GET", rf"/api/brands/{SEG}/delegations", "delegations_list"),
@@ -796,6 +800,29 @@ class Handler(BaseHTTPRequestHandler):
             if not db.execute("SELECT 1 FROM conversations WHERE id=? AND brand_id=?", (c, b)).fetchone():
                 raise NotFound("conversation")
         return 200, self._convs().preview_scope(b, c, body)
+
+    # ----- F2-C K10: conversational bridge (workspace and conversation checked before the body is used)
+    def _conv_scope(self, bid, cid):
+        b = self._ws(bid)
+        c = v.check_id(cid, "cv")
+        with self.app.store._conn() as db:
+            if not db.execute("SELECT 1 FROM conversations WHERE id=? AND brand_id=?", (c, b)).fetchone():
+                raise NotFound("conversation")
+        return b, c
+
+    def h_conv_bridge_export(self, bid, cid, body, sess):
+        b, c = self._conv_scope(bid, cid)
+        return 201, self._convs().bridge_export(b, c, body)
+
+    def h_conv_bridge_turn(self, bid, cid, tid, body, sess):
+        b, c = self._conv_scope(bid, cid)
+        return 200, self._convs().bridge_turn(b, c, v.check_id(tid, "bt"))
+
+    def h_conv_bridge_import(self, bid, cid, tid, body, sess):
+        b, c = self._conv_scope(bid, cid)
+        t = v.check_id(tid, "bt")
+        self._convs().bridge_turn(b, c, t)  # 404 for another workspace's or conversation's turn before the body is read
+        return 201, self._convs().bridge_import(b, c, t, body)
 
     # ----- W2-A: Production office (scope checked before the body is used; every query is scoped again)
     def _office(self):

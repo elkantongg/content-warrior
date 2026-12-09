@@ -91,7 +91,8 @@ class Runtime:
         # Honoured only for a fictional-data config, so real workspace data is never written to it.
         self.payload_log = env.get("CW_EVAL_PAYLOAD_LOG") or None
         if env.get("CW_TEST_FIXTURE_RUNTIME") == "1":
-            self.config = {"provider": "test_fixture", "model": "fixture", "data": "fictional_only"}
+            self.config = {"provider": "test_fixture", "model": "fixture", "data": "fictional_only",
+                           "structured_reply": env.get("CW_TEST_FIXTURE_STRUCTURED") == "1"}  # F2-C K3 (tests only)
             self.replies_path = env.get("CW_TEST_FIXTURE_REPLIES")
             self.log_path = env.get("CW_TEST_FIXTURE_LOG")
             return
@@ -261,7 +262,7 @@ def validate_config(cfg, env):
     if not isinstance(cfg, dict):
         raise ValueError("it must be a JSON object")
     allowed = {"provider", "base_url", "model", "key_env", "key_keychain", "authorised_by_founder", "data",
-               "max_output_tokens", "reasoning_effort", "max_context_kib", "timeout_s"}
+               "max_output_tokens", "reasoning_effort", "max_context_kib", "timeout_s", "structured_reply"}
     extra = set(cfg) - allowed
     if extra:
         raise ValueError("unknown keys " + ", ".join(sorted(extra)))
@@ -297,9 +298,12 @@ def validate_config(cfg, env):
     mck = cfg.get("max_context_kib")
     if mck is not None and (type(mck) is not int or not 4 <= mck <= 32):
         raise ValueError("max_context_kib must be an integer 4–32")
+    sr = cfg.get("structured_reply", False)  # F2-C K3: request the f2c-1 contract (default off; an F2-E decision)
+    if type(sr) is not bool:
+        raise ValueError("structured_reply must be true or false")
     return {"provider": cfg["provider"], "base_url": cfg["base_url"], "model": cfg["model"], "key_env": key_env,
             "key_keychain": kc, "data": data, "max_output_tokens": mot, "reasoning_effort": re_,
-            "max_context_kib": mck, "timeout_s": to}
+            "max_context_kib": mck, "timeout_s": to, "structured_reply": sr}
 
 
 def today():

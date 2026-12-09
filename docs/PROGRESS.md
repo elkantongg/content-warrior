@@ -1,8 +1,23 @@
 # Progress — active record
 
-_Last updated 2026-12-10 (session 42: F2-B grounding foundation)._
+_Last updated 2026-12-10 (session 43: F2-C structured reasoning contract and conversational bridge)._
 
-## Current milestone: F2-B Grounding foundation (session 42)
+## Current milestone: F2-C Structured reasoning contract and conversational bridge (session 43)
+Baseline `e8fc024`; F2-B partially accepted (G6/E1 stays FAILED 9/13, ~6/13 genuine; not re-tuned). Rules K1–K11, criteria H1–H13 and
+adversarial fixtures committed before code (`740052e`). Details `docs/F2C_ACCEPTANCE.md`; evidence `evidence/f2c/`. $0, no model call.
+- **Built:** `cw/reasoning.py` contract f2c-1 shared by both transports (schema, authority refusal, claims vs ledger with support,
+  numbers and polarity, omitted claims/disguised facts from the reply text, citations, exclusions, user material, specialist
+  checks); integrated path behind `structured_reply` (default off); schema **v18** bridge turns/imports; conversational bridge
+  bound to turn, revision, conversation and workspace (replay, superseded, expired, stale, wrong binding refused; attempts kept);
+  AI specialist suggestions offered unticked via `agency/suggest`, confirm unchanged; minimal UI. F2-B free-text check retained.
+- **Results:** H1–H13 pass. H2 31/32 (D1 bare-number disguised fact missed), H3 0/18 legitimate flagged. Browser check found an
+  unfixtured miss ("Our studio sells glaze kits" as creative). Core rules frozen (hash). **G6 failed and Q1 untested, unchanged.**
+- **Tests:** `test_f2c.py` 14, `test_f2c_browser.py` 1 (+ `eval_f2c.py`); full regression **393/393 run 2**, Resolve closed; run 1
+  kept (handler-name collision fixed; v18 contract test updates disclosed). Eval run 1 30/32 kept (A4 code defect fixed).
+- **Founder action:** independent review. `structured_reply` for a live provider and any bridge Q1 run are F2-E decisions. Do not
+  begin F2-D.
+
+## Previous: F2-B Grounding foundation (session 42; partially accepted session 43)
 Baseline `74a9348`; F2-A reviewed; founder decisions 1–7 recorded in `docs/F2A_ARCHITECTURE.md`. Rules R1–R8, criteria G1–G11 and
 held-out fixtures committed before code (`8c113a1`). Details `docs/F2B_ACCEPTANCE.md`; evidence `evidence/f2b/`. $0, no model call.
 - **Built:** schema **v17** (workspace facts with user-only provenance, immutable, supersede-to-correct; `messages.grounding`);

@@ -127,7 +127,9 @@ function runtimeBox(R) {
 const IX_LABELS = { explore: "exploring a direction with you", collaborate: "thinking it through together", execute: "doing it directly",
   revise: "a targeted revision", advise: "specialist advice", general: "a direct answer" };
 function messageItem(m, b, conv) {
-  const who = m.role === "user" ? "You" : (m.runtime && m.runtime.mode === "test_fixture" ? "Test fixture (not AI)" : `Creative partner · ${m.runtime ? `${m.runtime.provider} · ${m.runtime.model}` : ""}`);
+  const who = m.role === "user" ? "You" : (m.runtime && m.runtime.mode === "test_fixture" ? "Test fixture (not AI)"
+    : m.runtime && m.runtime.provider === "manual_bridge" ? `Creative partner · your own AI chat via the bridge · ${m.runtime.model} (declared, not verified)`
+    : `Creative partner · ${m.runtime ? `${m.runtime.provider} · ${m.runtime.model}` : ""}`);
   const li = h("li", { class: `msg msg-${m.role}`, "data-role": m.role, "data-status": m.status, "data-assistance": m.assistance, "data-message": m.id },
     h("p", { class: "small muted" }, h("strong", { text: who }), ` · ${fmtDate(m.created_at)} · ${m.assistance === "propose" ? `proposal request (${(m.task || "").replace("_", " ")})` : "discussion"}`),
     !m.text ? null : m.role === "assistant" && m.assistance === "propose"
@@ -142,6 +144,8 @@ function messageItem(m, b, conv) {
     text: `Help read as: ${IX_LABELS[ix.behaviour] || ix.behaviour}${ix.source === "carried" ? " (continuing from earlier)" : ""}. Say so in your own words if you want a different kind of help.` }));
   const gline = groundingLine(m);  // F2-B R8: fixed-rule grounding check, shown, never blocking
   if (gline) li.append(gline);
+  const cblock = contractBlock(m);  // F2-C K11: the declared contract and its fixed-rule check
+  if (cblock) li.append(cblock);
   const routing = messageRouting(b, m, conv);  // W4-C (agency.js): route a founder message to chosen responsibilities
   if (routing) li.append(routing);
   if (m.proposal_id && conv.project_id) {
@@ -167,6 +171,59 @@ function groundingLine(m) {
   return h("p", { class: "small muted", "data-testid": "msg-grounding", "data-flags": String(n),
     text: n ? `Grounding check (fixed rules, not AI; a flag is not a verdict): ${n} specific${n === 1 ? "" : "s"} not found in your records or messages: ${shown.join("; ")}${n > 5 ? `; and ${n - 5} more` : ""}.`
       : "Grounding check (fixed rules, not AI): no unrecorded specifics found. This does not verify the reply." });
+}
+
+const CLAIM_KIND = { workspace_fact: "recorded fact", technical: "technical", creative: "creative idea", assumption: "assumption" };
+function contractBlock(m) {
+  const c = m.grounding && m.grounding.contract;
+  if (!c || m.role !== "assistant") return null;
+  const box = h("div", { class: "small", "data-testid": "msg-contract", "data-contract": c.status, "data-flags": String((c.flags || []).length) });
+  if (c.status === "refused") return box.appendChild(h("p", { class: "error small", text: `Contract check (fixed rules, not AI): reply refused — ${c.errors.join("; ")}` })) && box;
+  if (c.status !== "valid") {
+    box.append(h("p", { class: "small notice warn", text: c.status === "absent" ? "Not a structured reply: free-text checks only. No flag does not mean verified."
+      : `Structured reply invalid (${c.errors.join("; ")}): shown as received, free-text checks only. No flag does not mean verified.` }));
+    if (c.bridge_note) box.append(h("p", { class: "small muted", text: "Bridge: " + c.bridge_note }));
+    return box;
+  }
+  const fl = c.flags || [];
+  box.append(h("p", { class: "small muted", "data-testid": "msg-contract-line",
+    text: `Contract check (fixed rules, not AI; a flag is not a verdict and no flag does not mean verified): ${fl.length} flag${fl.length === 1 ? "" : "s"}` +
+      (fl.length ? ": " + fl.slice(0, 5).map(f => `${f.type.replace(/_/g, " ")} — ${f.why}`).join("; ") + (fl.length > 5 ? `; and ${fl.length - 5} more` : "") : ".") }));
+  if ((c.notes || []).length) box.append(h("p", { class: "small muted", text: "Note: " + c.notes.join("; ") }));
+  if ((c.claims || []).length) box.append(h("details", {}, h("summary", { class: "small", text: `Claims declared by the reply (${c.claims.length})` }),
+    h("ul", { class: "small", "data-testid": "msg-claims" }, c.claims.map(x => h("li", { "data-kind": x.kind },
+      h("span", { class: "tag", text: CLAIM_KIND[x.kind] }), ` ${x.text}`, h("span", { class: "muted", text: ` · ${x.source ? x.source + " · " : ""}${x.check}` }))))));
+  if ((c.needs || []).length) box.append(h("div", { "data-testid": "msg-needs" }, h("p", { class: "small", text: "Open questions:" }),
+    h("ul", { class: "small" }, c.needs.map(n => h("li", { text: n })))));
+  const sp = (c.specialists || []).filter(x => x.status === "dropped");
+  if (sp.length) box.append(h("p", { class: "small muted", text: "AI specialist suggestions not offered: " + sp.map(x => `${x.key} (${x.why})`).join(", ") }));
+  return box;
+}
+
+function bridgeBox(b, conv, text, done) {  // F2-C K10: package out to your own AI chat, JSON reply back in (no model is called here)
+  const out = h("div", { class: "notice", "data-testid": "bridge-box" });
+  const start = h("button", { type: "button", class: "secondary", "data-testid": "bridge-export", text: "Use my own AI chat (bridge)…" });
+  start.addEventListener("click", async () => {
+    if (!text.value.trim()) return out.replaceChildren(h("p", { class: "small error", text: "Write your message first." }));
+    let t;
+    try { t = await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge`, { text: text.value }); }
+    catch (e) { if (!(e instanceof StaleNavigation)) out.replaceChildren(errorBox(e)); return; }
+    text.value = "";
+    const pkg = h("textarea", { rows: 8, readonly: true, "data-testid": "bridge-package" }); pkg.value = t.package;
+    const reply = h("textarea", { rows: 6, "data-testid": "bridge-reply", placeholder: "Paste the AI chat's JSON reply here." });
+    const tool = h("input", { type: "text", maxlength: 200, "data-testid": "bridge-tool", placeholder: "AI tool or model you used (recorded as declared)" });
+    const res = h("div", {});
+    const imp = h("button", { type: "button", "data-testid": "bridge-import", text: "Add the reply" });
+    imp.addEventListener("click", async () => {
+      try { await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge/${t.turn.id}/reply`, { raw: reply.value, declared_runtime: tool.value }); done(); }
+      catch (e) { if (!(e instanceof StaleNavigation)) res.replaceChildren(errorBox(e)); }
+    });
+    out.replaceChildren(h("p", { class: "small muted", text: `Turn ${t.turn.id} · ${t.turn.package_bytes} bytes. Copy the package into an AI chat you already use. Its reply is bound to this message and these records: a newer message, changed records or 24 hours make it stale. Your chat service's own data settings apply; use fictional or non-confidential data unless authorised.` }),
+      pkg, h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", text: "Copy package", onclick: () => navigator.clipboard && navigator.clipboard.writeText(t.package) })),
+      reply, tool, h("div", { class: "actions" }, imp), res);
+  });
+  out.append(start);
+  return out;
 }
 
 async function conversationPanel(b, project, convId) {
@@ -229,7 +286,7 @@ async function conversationPanel(b, project, convId) {
     conv.project_id ? (conv.draft ? h("p", { class: "small muted", text: `Proposals change draft plan ${conv.draft.number} only, within the chosen task. Locked items and changes you rejected are refused. You review and accept each change.` })
       : h("p", { class: "small muted", "data-testid": "conv-no-draft", text: "This project has no draft plan, so proposals are off. Discussion works without one." }))
       : h("p", { class: "small muted", text: "Workspace conversation: discussion only. Open a project conversation for structured proposals." }),
-    h("div", { class: "actions" }, send), result);
+    h("div", { class: "actions" }, send), result, bridgeBox(b, conv, text, () => route()));
   if (conv.editing) box.append(await conversationEditing(b, conv));  // W3-C (assist.js): the same editing records as the studio
   return box;
 }

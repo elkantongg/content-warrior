@@ -18,6 +18,8 @@ BASIS = ("Suggested by fixed word rules applied to your own words. No AI is invo
 MAX_TEXT = 2000
 LIMIT = 50
 ACTIVE = ("open", "in_progress", "handed_off", "changes_requested")
+AI_BASIS = ("AI suggestion from the reply's structured contract, checked by fixed rules (enum, your exact words, not negated, not "
+            "excluded). Not ticked: nothing is created unless you choose it.")
 ROUTABLE = [k for k in RESP_KEYS if k != "final_approval"]  # final approval is the founder's alone: never routed
 
 # Fixed cue words (C1). Longer alternatives first so "rough cut" is reported rather than "cut".
@@ -235,9 +237,10 @@ class Agency:
         self.store.get_project(b, p)
         if not isinstance(body, dict):
             raise v.ValidationError("expected an object")
-        v._check_keys(body, ["text", "conversation_id", "message_id"])
+        v._check_keys(body, ["text", "conversation_id", "message_id", "reply_message_id"])
         with self.store._conn() as c:
             text, cid, mid = self._source(c, b, p, body)
+            ai = self._ai_suggested(c, b, cid, mid, body.get("reply_message_id"))
             sug = match(text)
             keys = [s["key"] for s in sug]
             upstream = self._upstream_status(c, b, p, keys, set(keys), self._items(c, b, p))
@@ -251,7 +254,36 @@ class Agency:
         return {"text": text, "conversation_id": cid, "message_id": mid, "suggested": sug, "upstream": upstream,
                 "existing_active_tasks": existing, "existing_active_more": more,
                 "choosable": [{"key": k, "label": RESP_LABEL[k]} for k in ROUTABLE],
-                "basis": BASIS}
+                "basis": BASIS, "ai_suggested": ai, "ai_basis": AI_BASIS if ai else None}
+
+    @staticmethod
+    def _ai_suggested(c, b, cid, mid, rid):
+        """F2-C K9: the kept specialist suggestions of the AI reply to the named founder message. Never ticked; confirm is
+        unchanged, so nothing is created unless the founder sends the responsibility."""
+        if rid is None:
+            return []
+        if cid is None or mid is None:
+            raise v.ValidationError("an AI reply is named together with its conversation and your message")
+        rid = v.check_id(rid, "ms")
+        r = c.execute("SELECT role, grounding, created_at, rowid FROM messages WHERE id=? AND conversation_id=? AND brand_id=?",
+                      (rid, cid, b)).fetchone()
+        if not r:
+            raise NotFound("message")
+        if r["role"] != "assistant":
+            raise v.ValidationError("reply_message_id must be an AI reply")
+        prev = c.execute("SELECT id FROM messages WHERE conversation_id=? AND brand_id=? AND role='user' AND"
+                         " (created_at < ? OR (created_at = ? AND rowid < ?)) ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                         (cid, b, r["created_at"], r["created_at"], r["rowid"])).fetchone()
+        if not prev or prev["id"] != mid:
+            raise v.ValidationError("that AI reply does not answer this message")
+        con = (json.loads(r["grounding"]) if r["grounding"] else {}).get("contract") or {}
+        out, seen = [], set()
+        for s_ in con.get("specialists") or []:
+            if s_.get("status") == "suggested" and s_.get("key") in ROUTABLE and s_["key"] not in seen:
+                seen.add(s_["key"])
+                out.append({"key": s_["key"], "label": RESP_LABEL[s_["key"]], "reason": s_.get("reason", ""), "ticked": False,
+                            "label_text": "AI suggestion"})
+        return out
 
     def confirm(self, b, p, body):
         """C4/C5 + W4-C.1 F1-F5: one Office task per chosen responsibility, in one transaction, through Office.insert_task.

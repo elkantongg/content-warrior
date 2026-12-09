@@ -2,7 +2,7 @@
 
 Baseline `a0c5786`. Design only: no implementation, model call, paid API, installation, new runtime authorisation or
 external data transfer. **Founder decisions received (session 42): 1–6 as recommended (structured contract approved as an
-architectural exception, repair calls off); real client data transfer prohibited. F2-B built: `docs/F2B_ACCEPTANCE.md`.** The runtime position in `RUNTIME_CONTRACT.md` §12 stays authoritative. Q1 (`W1F_B_ACCEPTANCE.md`,
+architectural exception, repair calls off); real client data transfer prohibited. F2-B built: `docs/F2B_ACCEPTANCE.md`; F2-C built: `docs/F2C_ACCEPTANCE.md`.** The runtime position in `RUNTIME_CONTRACT.md` §12 stays authoritative. Q1 (`W1F_B_ACCEPTANCE.md`,
 extended by W1f-C U1–U3 and W1f-D V1–V5) is unchanged and is not re-worded here. Status of everything below: **proposed**.
 
 ## 1. Why Q1 has not passed (evidence, then code audit)

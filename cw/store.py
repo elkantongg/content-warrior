@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 17
+SCHEMA_VERSION = 18
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1217,6 +1217,50 @@ CREATE TRIGGER workspace_facts_no_delete BEFORE DELETE ON workspace_facts
 ALTER TABLE messages ADD COLUMN grounding TEXT;
 """
 
+# v18 (F2-C K10): manual conversational bridge turns, bound to one founder message, its context revision, conversation and
+# workspace (open -> answered once; no delete), and every import attempt for a resolvable turn (immutable, no delete).
+MIGRATION_V18 = """
+CREATE TABLE bridge_turns (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'bt_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  conversation_id TEXT NOT NULL,
+  user_message_id TEXT NOT NULL,
+  revision TEXT NOT NULL CHECK (length(revision) = 16),
+  package TEXT NOT NULL,
+  package_sha256 TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','answered')),
+  reply_message_id TEXT,
+  created_at TEXT NOT NULL,
+  answered_at TEXT,
+  FOREIGN KEY (conversation_id, brand_id) REFERENCES conversations(id, brand_id)
+);
+CREATE INDEX bridge_turns_conv ON bridge_turns(brand_id, conversation_id, created_at);
+CREATE TRIGGER bridge_turns_once BEFORE UPDATE ON bridge_turns
+  WHEN NEW.id IS NOT OLD.id OR NEW.brand_id IS NOT OLD.brand_id OR NEW.conversation_id IS NOT OLD.conversation_id
+    OR NEW.user_message_id IS NOT OLD.user_message_id OR NEW.revision IS NOT OLD.revision OR NEW.package IS NOT OLD.package
+    OR NEW.package_sha256 IS NOT OLD.package_sha256 OR NEW.created_at IS NOT OLD.created_at
+    OR OLD.status != 'open' OR NEW.status != 'answered' OR NEW.reply_message_id IS NULL OR NEW.answered_at IS NULL
+  BEGIN SELECT RAISE(ABORT, 'a bridge turn is answered once and is otherwise immutable'); END;
+CREATE TRIGGER bridge_turns_no_delete BEFORE DELETE ON bridge_turns
+  BEGIN SELECT RAISE(ABORT, 'bridge turns cannot be deleted'); END;
+CREATE TABLE bridge_imports (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'bi_[0-9a-f]*' AND length(id) = 19),
+  turn_id TEXT NOT NULL REFERENCES bridge_turns(id),
+  brand_id TEXT NOT NULL,
+  outcome TEXT NOT NULL CHECK (outcome IN ('accepted','refused')),
+  reason TEXT NOT NULL DEFAULT '',
+  raw_sha256 TEXT NOT NULL,
+  raw_bytes INTEGER NOT NULL,
+  declared_runtime TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX bridge_imports_turn ON bridge_imports(turn_id, created_at);
+CREATE TRIGGER bridge_imports_immutable BEFORE UPDATE ON bridge_imports
+  BEGIN SELECT RAISE(ABORT, 'bridge imports are immutable'); END;
+CREATE TRIGGER bridge_imports_no_delete BEFORE DELETE ON bridge_imports
+  BEGIN SELECT RAISE(ABORT, 'bridge imports cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1244,16 +1288,16 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17
+            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18
             V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13,
-                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17,
-                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17, 15: MIGRATION_V16 + MIGRATION_V17,
-                     16: MIGRATION_V17}
+                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18,
+                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18,
+                     16: MIGRATION_V17 + MIGRATION_V18, 17: MIGRATION_V18}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

@@ -12,7 +12,8 @@ function routePanel(b, p, src, done) {
   api("POST", `/api/brands/${b}/projects/${p}/agency/suggest`, src).then(s => {
     const pick = (x, on, extra) => h("label", { class: "route-pick" },
       h("input", { type: "checkbox", value: x.key, "data-resp": x.key, checked: on }), ` ${x.label}`, extra ? h("span", { class: "small muted", text: extra }) : null);
-    const shown = new Set(s.suggested.map(x => x.key).concat(s.upstream.map(x => x.key)));
+    const ai = s.ai_suggested || [];  // F2-C K9: AI suggestions, never ticked
+    const shown = new Set(s.suggested.map(x => x.key).concat(s.upstream.map(x => x.key), ai.map(x => x.key)));
     const others = s.choosable.filter(x => !shown.has(x.key));
     const result = h("div", {});
     const create = h("button", { type: "button", "data-testid": "route-create", text: "Create tasks for the chosen responsibilities" });
@@ -23,7 +24,8 @@ function routePanel(b, p, src, done) {
       const chosen = [...box.querySelectorAll("input[data-resp]:checked")].map(i => i.value);
       const skip = [...box.querySelectorAll("input[data-skip]:checked")].map(i => i.value);
       create.disabled = true;
-      try { done(await api("POST", `/api/brands/${b}/projects/${p}/agency/requests`, { ...src, responsibilities: chosen, skip_upstream: skip, request_key: rk })); }
+      const { reply_message_id, ...base } = src;  // confirm is unchanged: only the founder's words and choices are sent
+      try { done(await api("POST", `/api/brands/${b}/projects/${p}/agency/requests`, { ...base, responsibilities: chosen, skip_upstream: skip, request_key: rk })); }
       catch (e) { if (!(e instanceof StaleNavigation)) { result.replaceChildren(errorBox(e)); create.disabled = false; } }
     });
     box.replaceChildren(
@@ -31,6 +33,8 @@ function routePanel(b, p, src, done) {
       h("h4", { text: s.suggested.length ? "Your words point to" : "No responsibility matched your words. Choose any yourself." }),
       s.suggested.length ? h("div", { "data-testid": "route-suggested" }, s.suggested.map(x => pick(x, true,
         ` · matched “${x.matched.join("”, “")}”${s.existing_active_tasks[x.key] ? ` · already has ${s.existing_active_tasks[x.key].length + ((s.existing_active_more || {})[x.key] || 0)} active task(s)` : ""}`))) : null,
+      ai.length ? h("div", { "data-testid": "route-ai" }, h("h4", { text: "AI suggestion (not ticked)" }), h("p", { class: "small muted", text: s.ai_basis }),
+        ai.map(x => h("div", { "data-ai": x.key }, pick(x, false, ` · AI suggestion · your words: “${x.reason}”`)))) : null,
       s.upstream.length ? h("div", { "data-testid": "route-upstream" }, h("h4", { text: "Upstream work these rely on (not included unless you tick it)" }),
         s.upstream.map(x => h("div", { "data-up": x.key, "data-up-status": x.status }, x.status === "in_request"
           ? h("span", { class: "small muted", text: `${x.label} · ${UP_STATUS_TEXT[x.status]} (above)` })
@@ -67,7 +71,10 @@ function messageRouting(b, m, conv) {  // partner.js: founder messages in a proj
   const btn = h("button", { type: "button", class: "link small", "data-testid": "route-btn", "data-message": m.id, text: "Route to specialists…" });
   btn.addEventListener("click", () => {
     if (wrap.querySelector("[data-testid=route-panel]")) return;
-    const panel = routePanel(b, p, { conversation_id: conv.id, message_id: m.id }, () => route());
+    const i = conv.messages.indexOf(m), nxt = conv.messages[i + 1];  // F2-C K9: the AI reply to this message, if it suggested any
+    const rep = nxt && nxt.role === "assistant" && nxt.grounding && nxt.grounding.contract &&
+      (nxt.grounding.contract.specialists || []).some(x => x.status === "suggested") ? nxt.id : null;
+    const panel = routePanel(b, p, { conversation_id: conv.id, message_id: m.id, ...(rep ? { reply_message_id: rep } : {}) }, () => route());
     wrap.append(panel);
     panel.scrollIntoView({ block: "nearest" });  // the message list scrolls on its own (max-height)
   });
