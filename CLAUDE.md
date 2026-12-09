@@ -69,6 +69,14 @@ Prioritise implementation, testing and verification over conversational output.
 * Communicate only when founder approval is required, a consequential decision is needed, or a blocker prevents further execution.
 * Do not sacrifice implementation quality, testing rigour or documentation accuracy for token efficiency.
 
+## Context discipline (permanent, founder, session 39)
+* Repository documentation is the persistent memory; chat is not.
+* Search first (grep, headings, symbols); read targeted sections, symbols and diffs, never whole large files by default.
+* Keep verbose logs and tool output in files (e.g. `evidence/`), and read back only the lines needed.
+* No repeated instructions, routine narration or unnecessary summaries.
+* At 50% context, assess a handover at the next safe checkpoint. Use fresh sessions between milestones.
+* Never weaken testing or correctness to conserve tokens.
+
 After completing and pushing a milestone, limit the final chat response to:
 Commit: [SHA]
 Status: Completed / Partial / Blocked
