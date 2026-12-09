@@ -228,3 +228,7 @@ is not detected (the founder sees existing active tasks in the suggestion). “U
 record (for example draft scenes); the founder can add a dependency in Office. A missing-upstream `info` input is resolved by
 the founder's own statement; CW does not verify it. Requests stored before v16 show “wiring not recorded”. Routing remains
 literal cue words with no synonyms or negation; A-G6 and Q1 unchanged.
+
+## Acceptance (independent review, recorded session 41)
+W4-C and W4-C.1 **accepted for their deterministic engineering scope** at `a0c5786`; regression 364/364. Not accepted or
+claimed: routing as understanding (literal cue words), A-G6, Q1. Every limitation above stands.

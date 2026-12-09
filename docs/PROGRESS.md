@@ -1,8 +1,24 @@
 # Progress — active record
 
-_Last updated 2026-12-10 (session 40: W4-C.1 functional closeout)._
+_Last updated 2026-12-10 (session 41: F2-A creative intelligence architecture)._
 
-## Current milestone: W4-C.1 Functional closeout (session 40)
+## Current milestone: F2-A Creative intelligence architecture (session 41; design only)
+Baseline `a0c5786`. **W4-C and W4-C.1 accepted** (independent review, session 41) for their deterministic engineering scope;
+regression 364/364; every W4-C/C.1 limitation stands. Proposal: `docs/F2A_ARCHITECTURE.md`. No code, model call, spend,
+install, runtime authorisation or data transfer. Runtime position `RUNTIME_CONTRACT.md` §12 unchanged; Q1 unchanged.
+- **Q1 diagnosis (new code audit A1–A8):** discussion replies (where every Q1 failure sits) pass no post-generation check;
+  grounding is prompt-only; no record of known vs unknown workspace facts, so V5's absent "winter menu" premise is invisible;
+  execute block vs no-invention rule conflict; computable technical facts left to the model; fixed thin context; the
+  founder's manual-bridge quality path does not reach conversation and was never Q1-scored.
+- **Recommended:** hybrid: deterministic context selection, fact ledger + premise check, one structured reasoning call via
+  the integrated adapter or the bridge (same contract), deterministic claim/calculator/authority validation; AI responsibility
+  suggestions through the W4-C.1 confirm flow; no persona agents, no extra calls.
+- **Plan:** F2-B grounding ($0, no calls) → F2-C contract + conversation bridge → F2-D specialist packs → F2-E live Q1
+  (needs authorisation). Criteria E1–E8 fixed; Q1 unchanged; stop rule if the integrated runtime fails F2-E.
+- **Founder action:** independent review; decisions 1–7 in `F2A_ARCHITECTURE.md` §8 (notably whether the output schema is
+  compatible with the session-19 stop rule). Do not begin F2-B.
+
+## Previous: W4-C.1 Functional closeout (session 40; accepted session 41)
 Baseline `8786e8f`. Review: coordination foundation provisionally accepted; final W4-C acceptance pending. Criteria F1–F7 and
 reproducing tests committed before the fix (`66febf2`; 11/11 failed on the baseline). Details `docs/W4C_ACCEPTANCE.md` W4-C.1.
 **F1–F7 pass on fixtures. Stop for independent review.**
@@ -17,7 +33,7 @@ reproducing tests committed before the fix (`66febf2`; 11/11 failed on the basel
   literal cue words; A-G6 and Q1 unchanged.
 - **Founder action:** independent review of W4-C/W4-C.1; choose the next milestone from the audit. Do not begin W2-C or W4-D.
 
-## Previous: W4-C Integrated creative agency (session 39)
+## Previous: W4-C Integrated creative agency (session 39; accepted session 41)
 Baseline `7671e2a`. Audit A-G1–A-G6, scope and criteria C1–C13 committed before build `4d5f904` (`docs/W4C_ACCEPTANCE.md`).
 **C1–C13 pass on fixtures. Stop for independent review.**
 - **W4-B accepted** (founder, session 39) for its verified engineering scope: AR1–AR7 pass live, regression 340/340. Every

@@ -22,7 +22,7 @@ The P-table status column in `VIDEO_REQUIREMENTS.md` predates W2–W4; this audi
 | P10 | Conversational revisions preserving manual edits | Partial | Targeted programmatic revisions with conflict detection (W3-B/C, live) | Conversational AI revision blocked (Q1) |
 | P11 | Version history, non-destructive editing | Partial | Immutable records, revision hashes, snapshots; originals untouched | User-facing version browser missing |
 | P12 | Full HD downloads to computer and phone | Partial | 1920×1080/1080×1920 render, compliance, local download with sha256 (W4-B, live once) | Phone delivery missing |
-| P13 | Virtual office showing genuine state | Verified (fixtures) | Office, state of play, Agency view (W2-A/B, W4-A, W4-C/C.1) | W4-C final acceptance pending review |
+| P13 | Virtual office showing genuine state | Verified (fixtures) | Office, state of play, Agency view (W2-A/B, W4-A, W4-C/C.1) | Fixture data; W4-C/C.1 accepted (session 41) |
 | P14 | Optional Notion integration | Missing | — | Not assessed (optional) |
 
 ## Adaptive delegation (D1–D8)
@@ -56,3 +56,6 @@ editable output (synthetic only). **Blocked:** 2 heterogeneous real footage (exp
 3. **Missing builds not blocked by AI:** moodboards (P7), version browser (P11), phone delivery (P12), Notion (P14, optional).
 
 Not implemented here: this audit proposes no milestone. The founder chooses the next one.
+
+**Session 41:** creative reasoning chosen as the next gap; architecture proposal and Q1 root-cause audit in
+`docs/F2A_ARCHITECTURE.md` (design only; statuses above unchanged).
