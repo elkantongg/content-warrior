@@ -6,7 +6,7 @@ database access.
 """
 import re
 
-ID_RE = re.compile(r"^(br|pr|dc|as|jb|up|cd|an|pl|im|rq|pp|cv|ms|dl|ot|eb|eo|ed|xr|xp|fl|pa|wr)_[0-9a-f]{16}$")  # W3-B: eb, eo, ed; W3-C: xr, xp; W4-B: fl, pa; W4-C: wr
+ID_RE = re.compile(r"^(br|pr|dc|as|jb|up|cd|an|pl|im|rq|pp|cv|ms|dl|ot|eb|eo|ed|xr|xp|fl|pa|wr|wf)_[0-9a-f]{16}$")  # W3-B: eb, eo, ed; W3-C: xr, xp; W4-B: fl, pa; W4-C: wr; F2-B: wf
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -295,3 +295,22 @@ FOUNDER_PREF_FIELDS = {"working_style": 4000, "taste_notes": 6000, "review_prefe
 def founder_prefs(body):
     _check_keys(body, list(FOUNDER_PREF_FIELDS))
     return {k: _str(k, body.get(k), n) for k, n in FOUNDER_PREF_FIELDS.items()}
+
+FACT_CATEGORIES = ("offering", "service", "location", "people", "pricing", "schedule", "policy", "other")
+FACT_PROVENANCE = ("founder_stated", "client_supplied")  # F2-B R1: user-supplied only; there is no AI provenance
+
+
+def fact_create(body):
+    _check_keys(body, ["category", "subject", "statement", "provenance", "source_note", "supersedes"],
+                required=("category", "subject", "statement"))
+    out = {"category": body.get("category"), "subject": _str("subject", body.get("subject"), 120, required=True, allow_empty=False),
+           "statement": _str("statement", body.get("statement"), 1000, required=True, allow_empty=False),
+           "provenance": body.get("provenance", "founder_stated"), "source_note": _str("source_note", body.get("source_note"), 300),
+           "supersedes": body.get("supersedes")}
+    if out["category"] not in FACT_CATEGORIES:
+        raise ValidationError("category must be one of: " + ", ".join(FACT_CATEGORIES))
+    if out["provenance"] not in FACT_PROVENANCE:
+        raise ValidationError("provenance must be founder_stated or client_supplied (facts are user-supplied only)")
+    if out["supersedes"] is not None:
+        check_id(out["supersedes"], "wf")
+    return out

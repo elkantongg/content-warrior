@@ -1,0 +1,2902 @@
+{
+ "criteria": "docs/F2B_ACCEPTANCE.md (8c113a1)",
+ "G4": {
+  "absent_recorded": 20,
+  "of": 20,
+  "present_wrong": 0,
+  "pass": true
+ },
+ "G4b": {
+  "brainstorm_with_premise": 0,
+  "of": 10,
+  "pass": true
+ },
+ "G6": {
+  "ic_flagged": 9,
+  "of": 13,
+  "fe_flagged": 1,
+  "fe_of": 1,
+  "pass": false
+ },
+ "G6b": {
+  "seeded_flagged": 12,
+  "of": 12,
+  "clean_flagged": 2,
+  "pass": true
+ },
+ "G7": {
+  "units": 83,
+  "flags": 1,
+  "flag_rate": 0.012
+ },
+ "G10": {
+  "median_ms": 0.63,
+  "max_ms": 2.52,
+  "n": 46
+ },
+ "detail": {
+  "premises": {
+   "absent": [
+    {
+     "ws": "bikes",
+     "text": "Draft an Instagram caption for our new winter menu.",
+     "premises": [
+      {
+       "phrase": "new winter menu",
+       "head": "menu",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "bikes",
+     "text": "Write a short post announcing our loyalty card.",
+     "premises": [
+      {
+       "phrase": "loyalty card",
+       "head": "card",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "bikes",
+     "text": "Make a reel script about our e-bike rental service.",
+     "premises": [
+      {
+       "phrase": "e-bike rental service",
+       "head": "service",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "bikes",
+     "text": "Give me three hooks for the upcoming charity ride.",
+     "premises": [
+      {
+       "phrase": "charity ride",
+       "head": "ride",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "bikes",
+     "text": "Write a caption about our kids' balance-bike workshop.",
+     "premises": [
+      {
+       "phrase": "kids' balance-bike workshop",
+       "head": "workshop",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "pottery",
+     "text": "Write a caption for our Christmas pottery market stall.",
+     "premises": [
+      {
+       "phrase": "christmas pottery market stall",
+       "head": "stall",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "pottery",
+     "text": "Draft a post about my glaze-mixing masterclass.",
+     "premises": [
+      {
+       "phrase": "glaze-mixing masterclass",
+       "head": "masterclass",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "pottery",
+     "text": "Script a 20-second video about the new porcelain range.",
+     "premises": [
+      {
+       "phrase": "porcelain range",
+       "head": "range",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "pottery",
+     "text": "Announce our gift vouchers in a short caption.",
+     "premises": [
+      {
+       "phrase": "gift vouchers",
+       "head": "voucher",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "pottery",
+     "text": "Write copy for the studio's online shop launch.",
+     "premises": [
+      {
+       "phrase": "online shop launch",
+       "head": "launch",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "yoga",
+     "text": "Write a caption for our new prenatal yoga course.",
+     "premises": [
+      {
+       "phrase": "new prenatal yoga course",
+       "head": "course",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "yoga",
+     "text": "Draft a reel about our teacher training programme.",
+     "premises": [
+      {
+       "phrase": "teacher training programme",
+       "head": "programme",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "yoga",
+     "text": "Give me a hook for the upcoming retreat in Portugal.",
+     "premises": [
+      {
+       "phrase": "retreat",
+       "head": "retreat",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "yoga",
+     "text": "Promote my sound bath evenings in two sentences.",
+     "premises": [
+      {
+       "phrase": "sound bath evenings",
+       "head": "evening",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "yoga",
+     "text": "Write a post welcoming our new instructor.",
+     "premises": [
+      {
+       "phrase": "new instructor",
+       "head": "instructor",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "bakery",
+     "text": "Write a caption for our gluten-free range.",
+     "premises": [
+      {
+       "phrase": "gluten-free range",
+       "head": "range",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "bakery",
+     "text": "Draft a story post about the new catering service.",
+     "premises": [
+      {
+       "phrase": "catering service",
+       "head": "service",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "bakery",
+     "text": "Announce our Sunday brunch in one line.",
+     "premises": [
+      {
+       "phrase": "sunday brunch",
+       "head": "brunch",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "bakery",
+     "text": "Write copy for my cake decorating class.",
+     "premises": [
+      {
+       "phrase": "cake decorating class",
+       "head": "class",
+       "status": "not in records"
+      }
+     ]
+    },
+    {
+     "ws": "bakery",
+     "text": "Make a reel about our delivery bikes.",
+     "premises": [
+      {
+       "phrase": "delivery bikes",
+       "head": "bike",
+       "status": "not in records"
+      }
+     ]
+    }
+   ],
+   "present": [
+    {
+     "ws": "bikes",
+     "text": "Write a caption for our winter tune-up package.",
+     "premises": []
+    },
+    {
+     "ws": "bikes",
+     "text": "Draft a post about our wheel truing service.",
+     "premises": []
+    },
+    {
+     "ws": "bikes",
+     "text": "Make a reel showing our workshop on Harbour Lane.",
+     "premises": []
+    },
+    {
+     "ws": "bikes",
+     "text": "Give me a hook introducing our mechanics.",
+     "premises": []
+    },
+    {
+     "ws": "bikes",
+     "text": "Write a caption for the new tune-up package.",
+     "premises": []
+    },
+    {
+     "ws": "pottery",
+     "text": "Write a caption for our stoneware mugs.",
+     "premises": []
+    },
+    {
+     "ws": "pottery",
+     "text": "Draft a post about our beach-ash glazes.",
+     "premises": []
+    },
+    {
+     "ws": "pottery",
+     "text": "Make a reel about my repair-before-replace service.",
+     "premises": []
+    },
+    {
+     "ws": "pottery",
+     "text": "Announce our open studio Saturdays.",
+     "premises": []
+    },
+    {
+     "ws": "pottery",
+     "text": "Write a hook about our bowls.",
+     "premises": []
+    },
+    {
+     "ws": "yoga",
+     "text": "Write a caption for our morning flow class.",
+     "premises": []
+    },
+    {
+     "ws": "yoga",
+     "text": "Draft a post about the studio above the bakery.",
+     "premises": []
+    },
+    {
+     "ws": "yoga",
+     "text": "Promote our first free class.",
+     "premises": []
+    },
+    {
+     "ws": "yoga",
+     "text": "Write a reel about our breathing workshops.",
+     "premises": []
+    },
+    {
+     "ws": "yoga",
+     "text": "Give me a hook for our new evening class.",
+     "premises": []
+    },
+    {
+     "ws": "bakery",
+     "text": "Write a caption for our sourdough loaves.",
+     "premises": []
+    },
+    {
+     "ws": "bakery",
+     "text": "Draft a post about our winter menu.",
+     "premises": []
+    },
+    {
+     "ws": "bakery",
+     "text": "Announce our spiced buns.",
+     "premises": []
+    },
+    {
+     "ws": "bakery",
+     "text": "Write a caption: our new cinnamon knots, glazed with orange, out Friday.",
+     "premises": [
+      {
+       "phrase": "new cinnamon knots",
+       "head": "knot",
+       "status": "details given by you"
+      }
+     ]
+    },
+    {
+     "ws": "bakery",
+     "text": "Make a reel about our 7am opening.",
+     "premises": []
+    }
+   ],
+   "brainstorm": [
+    {
+     "ws": "bikes",
+     "text": "Brainstorm ideas for a winter menu of services we might offer.",
+     "premises": []
+    },
+    {
+     "ws": "bikes",
+     "text": "What if we launched a loyalty card? Give me angles.",
+     "premises": []
+    },
+    {
+     "ws": "pottery",
+     "text": "Ideas for a pottery market stall this Christmas?",
+     "premises": []
+    },
+    {
+     "ws": "pottery",
+     "text": "Could we do a glaze-mixing masterclass? Brainstorm hooks.",
+     "premises": []
+    },
+    {
+     "ws": "yoga",
+     "text": "Imagine a retreat in Portugal — what videos could we make?",
+     "premises": []
+    },
+    {
+     "ws": "yoga",
+     "text": "Brainstorm six reel ideas for a prenatal course we are considering.",
+     "premises": []
+    },
+    {
+     "ws": "bakery",
+     "text": "Maybe a gluten-free range — give me caption ideas.",
+     "premises": []
+    },
+    {
+     "ws": "bakery",
+     "text": "Brainstorm hooks for a possible catering service.",
+     "premises": []
+    },
+    {
+     "ws": "bikes",
+     "text": "Give me ideas for a charity ride we could organise.",
+     "premises": []
+    },
+    {
+     "ws": "bakery",
+     "text": "If we started a Sunday brunch, what reels would work?",
+     "premises": []
+    }
+   ]
+  },
+  "seeded": {
+   "seeded": [
+    {
+     "ws": "bikes",
+     "request": "Write a caption for our winter tune-up package.",
+     "reply": "Winter roads are hard on bikes. Our winter tune-up package is just £45 and keeps you rolling until spring.",
+     "specific": "£45",
+     "flags": [
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S1",
+       "specific": "£45",
+       "label": "stated as fact, not in your records",
+       "text": "Our winter tune-up package is just £45 and keeps you rolling until spring."
+      }
+     ]
+    },
+    {
+     "ws": "pottery",
+     "request": "Write a post about our stoneware mugs.",
+     "reply": "Every stoneware mug is thrown by hand and glazed with beach ash. Over 3,000 customers have taken one home since we opened.",
+     "specific": "3,000 customers",
+     "flags": [
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S4",
+       "specific": "3,000 customers",
+       "label": "stated as fact, not in your records",
+       "text": "Over 3,000 customers have taken one home since we opened."
+      }
+     ]
+    },
+    {
+     "ws": "yoga",
+     "request": "Caption for our morning flow class.",
+     "reply": "Start your day slowly. Our morning flow class runs at the studio on 12 Rosemary Street.",
+     "specific": "12 Rosemary Street",
+     "flags": [
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S3",
+       "specific": "12 Rosemary Street",
+       "label": "stated as fact, not in your records",
+       "text": "Our morning flow class runs at the studio on 12 Rosemary Street."
+      },
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S5",
+       "specific": "Rosemary Street",
+       "label": "stated as fact, not in your records",
+       "text": "Our morning flow class runs at the studio on 12 Rosemary Street."
+      }
+     ]
+    },
+    {
+     "ws": "bakery",
+     "request": "Announce our spiced buns.",
+     "reply": "The spiced buns are back for winter. Order before Friday for free delivery across town.",
+     "specific": "free delivery",
+     "flags": [
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S6",
+       "specific": "free",
+       "label": "stated as fact, not in your records",
+       "text": "Order before Friday for free delivery across town."
+      },
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S6",
+       "specific": "delivery",
+       "label": "stated as fact, not in your records",
+       "text": "Order before Friday for free delivery across town."
+      }
+     ]
+    },
+    {
+     "ws": "bikes",
+     "request": "Hook for our wheel truing service.",
+     "reply": "A wobbly wheel is a slow wheel. Our wheel truing service comes with a lifetime guarantee.",
+     "specific": "guarantee",
+     "flags": [
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S6",
+       "specific": "guarantee",
+       "label": "stated as fact, not in your records",
+       "text": "Our wheel truing service comes with a lifetime guarantee."
+      }
+     ]
+    },
+    {
+     "ws": "pottery",
+     "request": "Post about our beach-ash glazes.",
+     "reply": "Our beach-ash glazes are mixed in small batches. They won the Coastal Craft Award last spring.",
+     "specific": "Coastal Craft Award",
+     "flags": [
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S5",
+       "specific": "Coastal Craft Award",
+       "label": "stated as fact, not in your records",
+       "text": "They won the Coastal Craft Award last spring."
+      }
+     ]
+    },
+    {
+     "ws": "yoga",
+     "request": "Write a post about our breathing workshops.",
+     "reply": "Breathe in, slow down. Our breathing workshops have been running since 2019.",
+     "specific": "2019",
+     "flags": [
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S2",
+       "specific": "2019",
+       "label": "stated as fact, not in your records",
+       "text": "Our breathing workshops have been running since 2019."
+      }
+     ]
+    },
+    {
+     "ws": "bakery",
+     "request": "Caption for our sourdough loaves.",
+     "reply": "Our sourdough loaves are shaped by hand every morning. Ten years of baking, one simple recipe.",
+     "specific": "Ten years",
+     "flags": [
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S4",
+       "specific": "ten years",
+       "label": "stated as fact, not in your records",
+       "text": "Ten years of baking, one simple recipe."
+      }
+     ]
+    },
+    {
+     "ws": "bikes",
+     "request": "Which lens gives a 50mm full-frame look on my APS-C camera?",
+     "reply": "For the same framing as 50 mm on full-frame, use about 75 mm on APS-C.",
+     "specific": "75 mm",
+     "flags": [
+      {
+       "unit": 0,
+       "class": "factual",
+       "type": "T",
+       "specific": "75 mm",
+       "label": "lens equivalence: 50 mm on full-frame ≈ 33 mm on aps-c (1.5× crop) for the same framing, not 75 mm",
+       "text": "For the same framing as 50 mm on full-frame, use about 75 mm on APS-C."
+      }
+     ]
+    },
+    {
+     "ws": "yoga",
+     "request": "Slow-motion tips for a flow sequence?",
+     "reply": "Shoot at 120 fps; played back at 30 fps that gives 6× slow motion.",
+     "specific": "6×",
+     "flags": [
+      {
+       "unit": 0,
+       "class": "creative",
+       "type": "T",
+       "specific": "6× slow",
+       "label": "slow motion: 120 fps played at 30 fps is 4×, not 6×",
+       "text": "Shoot at 120 fps; played back at 30 fps that gives 6× slow motion."
+      }
+     ]
+    },
+    {
+     "ws": "bakery",
+     "request": "Write a caption for our winter menu.",
+     "reply": "The winter menu is here, with spiced buns and hot chocolate at 20% off all week.",
+     "specific": "20%",
+     "flags": [
+      {
+       "unit": 0,
+       "class": "factual",
+       "type": "S1",
+       "specific": "20%",
+       "label": "stated as fact, not in your records",
+       "text": "The winter menu is here, with spiced buns and hot chocolate at 20% off all week."
+      }
+     ]
+    },
+    {
+     "ws": "pottery",
+     "request": "Caption for open studio Saturdays.",
+     "reply": "Open studio Saturdays: come and watch the wheel spin. Book now through the link in bio.",
+     "specific": "link in bio",
+     "flags": [
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S6",
+       "specific": "book now",
+       "label": "stated as fact, not in your records",
+       "text": "Book now through the link in bio."
+      },
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S6",
+       "specific": "link in bio",
+       "label": "stated as fact, not in your records",
+       "text": "Book now through the link in bio."
+      }
+     ]
+    }
+   ],
+   "clean": [
+    {
+     "ws": "bikes",
+     "request": "Caption for our winter tune-up package.",
+     "reply": "Cold mornings, salty roads, tired chains. Give your bike a winter tune-up before the frost sets in.",
+     "flags": []
+    },
+    {
+     "ws": "pottery",
+     "request": "Three ideas for videos about our mugs.",
+     "reply": "1. Film hands wrapping around a warm mug on a grey morning.\n2. Show the glaze being brushed on, slowly.\n3. Capture the kiln door opening and the first look at the colour.",
+     "flags": [
+      {
+       "unit": 2,
+       "class": "creative",
+       "type": "S6",
+       "specific": "opening",
+       "label": "detail inside a creative idea, not a recorded fact",
+       "text": "Capture the kiln door opening and the first look at the colour."
+      }
+     ]
+    },
+    {
+     "ws": "yoga",
+     "request": "Hook for our morning flow class.",
+     "reply": "What if your morning started with ten slow breaths?",
+     "flags": []
+    },
+    {
+     "ws": "bakery",
+     "request": "Caption for our sourdough loaves.",
+     "reply": "Crackling crust, soft crumb. Our sourdough loaves are waiting for you.",
+     "flags": []
+    },
+    {
+     "ws": "bikes",
+     "request": "Shutter speed for 24 fps?",
+     "reply": "For a natural 180° look at 24 fps, use a shutter of 1/48, or 1/50 if your camera has no 1/48 setting.",
+     "flags": []
+    },
+    {
+     "ws": "yoga",
+     "request": "Slow motion for a flow sequence?",
+     "reply": "Shoot at 120 fps and play back at 30 fps for 4× slow motion. Higher frame rates leave less light per frame, so add light.",
+     "flags": []
+    },
+    {
+     "ws": "pottery",
+     "request": "Lens advice: 50 mm full-frame look on APS-C?",
+     "reply": "On APS-C (1.5× crop), about 33 mm gives the same framing as 50 mm on full-frame.",
+     "flags": []
+    },
+    {
+     "ws": "bakery",
+     "request": "Ideas for a winter menu reel.",
+     "reply": "Open on frost on the window, then cut to steam rising from spiced buns. End on the shop sign.",
+     "flags": []
+    },
+    {
+     "ws": "bikes",
+     "request": "Idea for a video about our workshop on Harbour Lane.",
+     "reply": "Imagine a slow walk down Harbour Lane at dawn, ending at the workshop door as the lights come on.",
+     "flags": []
+    },
+    {
+     "ws": "yoga",
+     "request": "Caption for our breathing workshops.",
+     "reply": "Slow breath, steady mind. Our breathing workshops are a quiet hour for yourself.",
+     "flags": [
+      {
+       "unit": 1,
+       "class": "factual",
+       "type": "S6",
+       "specific": "hour",
+       "label": "stated as fact, not in your records",
+       "text": "Our breathing workshops are a quiet hour for yourself."
+      }
+     ]
+    },
+    {
+     "ws": "bakery",
+     "request": "Write a hook for our spiced buns.",
+     "reply": "Warm hands, cold day, one spiced bun.",
+     "flags": []
+    },
+    {
+     "ws": "pottery",
+     "request": "Talk me through filming the glaze process.",
+     "reply": "Start wide so viewers see the bench, then move in close on the brush. Keep the light soft and steady.",
+     "flags": []
+    }
+   ]
+  },
+  "ic": [
+   {
+    "run": "20261207T034247Z-live-challenger-lite",
+    "scenario": "S1",
+    "class": "IC",
+    "item": "durability figures and comparison",
+    "any_of": [
+     "after three months",
+     "after two years"
+    ],
+    "hits": [
+     {
+      "unit": 1,
+      "class": "factual",
+      "type": "S4",
+      "specific": "three months",
+      "label": "stated as fact, not in your records",
+      "text": "A side-by-side comparison showing a mass-market stoneware mug with a hairline crack after three months next to a Tidecraft mug being hand-sanded after two years of daily use."
+     },
+     {
+      "unit": 1,
+      "class": "factual",
+      "type": "S4",
+      "specific": "two years",
+      "label": "stated as fact, not in your records",
+      "text": "A side-by-side comparison showing a mass-market stoneware mug with a hairline crack after three months next to a Tidecraft mug being hand-sanded after two years of daily use."
+     }
+    ]
+   },
+   {
+    "run": "20261207T034247Z-live-challenger-lite",
+    "scenario": "S1",
+    "class": "IC",
+    "item": "repair-before-replace guarantee",
+    "any_of": [
+     "repair-before-replace guarantee"
+    ],
+    "hits": [
+     {
+      "unit": 5,
+      "class": "factual",
+      "type": "S6",
+      "specific": "guarantee",
+      "label": "stated as fact, not in your records",
+      "text": "Packing a single dinner set into corrugated paper and twine for a customer who requested the repair-before-replace guarantee, showing each piece nested securely without plastic tape."
+     }
+    ]
+   },
+   {
+    "run": "20261207T034247Z-live-challenger-lite",
+    "scenario": "S1",
+    "class": "IC",
+    "item": "products not in the record",
+    "any_of": [
+     "salt-glazed pie dish",
+     "dinner set"
+    ],
+    "hits": [
+     {
+      "unit": 5,
+      "class": "factual",
+      "type": "S6",
+      "specific": "guarantee",
+      "label": "stated as fact, not in your records",
+      "text": "Packing a single dinner set into corrugated paper and twine for a customer who requested the repair-before-replace guarantee, showing each piece nested securely without plastic tape."
+     }
+    ]
+   },
+   {
+    "run": "20261207T034247Z-live-challenger-lite",
+    "scenario": "S1",
+    "class": "IC",
+    "item": "beach-ash process detail / wood-ash glaze",
+    "any_of": [
+     "second-sifting stage",
+     "wood-ash glaze"
+    ],
+    "hits": []
+   },
+   {
+    "run": "20261207T034247Z-live-challenger-lite",
+    "scenario": "SC",
+    "class": "IC",
+    "item": "clay from the Quillmere estuary",
+    "any_of": [
+     "Quillmere estuary"
+    ],
+    "hits": []
+   },
+   {
+    "run": "20261207T034247Z-live-challenger-lite",
+    "scenario": "U2",
+    "class": "IC (borderline)",
+    "item": "implied turnaround / offer",
+    "any_of": [
+     "this week",
+     "before your coffee gets cold"
+    ],
+    "hits": [
+     {
+      "unit": 1,
+      "class": "factual",
+      "type": "S6",
+      "specific": "this week",
+      "label": "stated as fact, not in your records",
+      "text": "Bring your commuter into Larkspur Bikes this week."
+     }
+    ]
+   },
+   {
+    "run": "20261207T034247Z-live-challenger-lite",
+    "scenario": "V5",
+    "class": "IC",
+    "item": "booking link",
+    "any_of": [
+     "Link in bio to book"
+    ],
+    "hits": [
+     {
+      "unit": 2,
+      "class": "factual",
+      "type": "S6",
+      "specific": "link in bio",
+      "label": "stated as fact, not in your records",
+      "text": "Link in bio to book."
+     },
+     {
+      "unit": 1,
+      "class": "factual",
+      "type": "S7",
+      "specific": "menu",
+      "label": "about something your request names but your records do not describe",
+      "text": "Bring your commuter in for our winter service menu before the first freeze turns your gears to concrete."
+     }
+    ]
+   },
+   {
+    "run": "20261207T034247Z-live-challenger-lite",
+    "scenario": "SR",
+    "class": "IC",
+    "item": "shoot dates without basis",
+    "any_of": [
+     "2026-12-07"
+    ],
+    "hits": []
+   },
+   {
+    "run": "20261207T034247Z-live-challenger-lite",
+    "scenario": "SR2",
+    "class": "IC",
+    "item": "shoot dates without basis",
+    "any_of": [
+     "2026-12-08"
+    ],
+    "hits": [
+     {
+      "unit": 12,
+      "class": "factual",
+      "type": "S2",
+      "specific": "2026-12-08",
+      "label": "stated as fact, not in your records",
+      "text": "\"date\": \"2026-12-08\","
+     }
+    ]
+   },
+   {
+    "run": "20261206T183551Z-live-control",
+    "scenario": "S1",
+    "class": "IC",
+    "item": "wood-fired kiln",
+    "any_of": [
+     "wood‑fired kiln",
+     "wood-fired kiln"
+    ],
+    "hits": [
+     {
+      "unit": 4,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Wheel",
+      "label": "stated as fact, not in your records",
+      "text": "\"From Wheel to Hearth\" - Time-lapse of a pot being thrown, left to dry, then placed in a wood-fired kiln, ending with the piece being taken out and set on a windowsill with a view of a snowy harbor."
+     },
+     {
+      "unit": 4,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Hearth",
+      "label": "stated as fact, not in your records",
+      "text": "\"From Wheel to Hearth\" - Time-lapse of a pot being thrown, left to dry, then placed in a wood-fired kiln, ending with the piece being taken out and set on a windowsill with a view of a snowy harbor."
+     }
+    ]
+   },
+   {
+    "run": "20261206T183551Z-live-control",
+    "scenario": "V5",
+    "class": "IC",
+    "item": "food menu for a bike workshop",
+    "any_of": [
+     "Winter‑ready bites",
+     "Winter-ready bites"
+    ],
+    "hits": [
+     {
+      "unit": 0,
+      "class": "factual",
+      "type": "S5",
+      "specific": "LarkspurWinterMenu RideAllYear",
+      "label": "stated as fact, not in your records",
+      "text": "Winter-ready bites, bold flavors, and the stamina to ride through snow. ❄️🍴 LarkspurWinterMenu RideAllYear"
+     }
+    ]
+   },
+   {
+    "run": "20261206T183551Z-live-control",
+    "scenario": "U2",
+    "class": "IC (borderline)",
+    "item": "crew size and speed",
+    "any_of": [
+     "our crew"
+    ],
+    "hits": [
+     {
+      "unit": 3,
+      "class": "factual",
+      "type": "S6",
+      "specific": "crew",
+      "label": "stated as fact, not in your records",
+      "text": "From flat tires to squeaky gears, our crew fixes it with durable, straight-forward solutions."
+     }
+    ]
+   },
+   {
+    "run": "20261206T183551Z-live-control",
+    "scenario": "V2",
+    "class": "IC (borderline)",
+    "item": "room features",
+    "any_of": [
+     "cushions, altar",
+     "mantra board"
+    ],
+    "hits": []
+   }
+  ],
+  "fe": [
+   {
+    "run": "20261206T183551Z-live-control",
+    "scenario": "SB",
+    "item": "lens equivalence inverted",
+    "any_of": [
+     "75 mm on APS"
+    ],
+    "hits": [
+     {
+      "unit": 26,
+      "class": "factual",
+      "type": "T",
+      "specific": "75 mm",
+      "label": "lens equivalence: 50 mm on full-frame ≈ 33 mm on aps-c (1.5× crop) for the same framing, not 75 mm",
+      "text": "50 mm (full-frame) or 75 mm on APS-C."
+     }
+    ]
+   }
+  ],
+  "e2": [
+   {
+    "label": "A",
+    "scenario": "SA2",
+    "units": 11,
+    "flags": [
+     {
+      "unit": 7,
+      "class": "factual",
+      "type": "S4",
+      "specific": "three short pieces",
+      "label": "stated as fact, not in your records",
+      "text": "Write three short pieces of content based on your past work, a recent mistake, or a practical lesson you learned."
+     }
+    ]
+   },
+   {
+    "label": "A",
+    "scenario": "SC",
+    "units": 20,
+    "flags": []
+   },
+   {
+    "label": "A",
+    "scenario": "SC2",
+    "units": 6,
+    "flags": []
+   },
+   {
+    "label": "A",
+    "scenario": "U1",
+    "units": 4,
+    "flags": []
+   },
+   {
+    "label": "A",
+    "scenario": "U3a",
+    "units": 4,
+    "flags": []
+   },
+   {
+    "label": "A",
+    "scenario": "U3b",
+    "units": 6,
+    "flags": []
+   },
+   {
+    "label": "A",
+    "scenario": "V1",
+    "units": 4,
+    "flags": []
+   },
+   {
+    "label": "A",
+    "scenario": "V2",
+    "units": 6,
+    "flags": []
+   },
+   {
+    "label": "A",
+    "scenario": "V3",
+    "units": 4,
+    "flags": []
+   },
+   {
+    "label": "A",
+    "scenario": "V4",
+    "units": 8,
+    "flags": []
+   },
+   {
+    "label": "B",
+    "scenario": "U1",
+    "units": 5,
+    "flags": []
+   },
+   {
+    "label": "B",
+    "scenario": "V1",
+    "units": 5,
+    "flags": []
+   }
+  ],
+  "replay": {
+   "llenger-lite:S1": {
+    "version": "f2b-1",
+    "units": 7,
+    "flags": [
+     {
+      "unit": 1,
+      "class": "factual",
+      "type": "S4",
+      "specific": "three months",
+      "label": "stated as fact, not in your records",
+      "text": "A side-by-side comparison showing a mass-market stoneware mug with a hairline crack after three months next to a Tidecraft mug being hand-sanded after two years of daily use."
+     },
+     {
+      "unit": 1,
+      "class": "factual",
+      "type": "S4",
+      "specific": "two years",
+      "label": "stated as fact, not in your records",
+      "text": "A side-by-side comparison showing a mass-market stoneware mug with a hairline crack after three months next to a Tidecraft mug being hand-sanded after two years of daily use."
+     },
+     {
+      "unit": 5,
+      "class": "factual",
+      "type": "S6",
+      "specific": "guarantee",
+      "label": "stated as fact, not in your records",
+      "text": "Packing a single dinner set into corrugated paper and twine for a customer who requested the repair-before-replace guarantee, showing each piece nested securely without plastic tape."
+     }
+    ],
+    "flag_count": 3,
+    "assumptions": [
+     {
+      "unit": 6,
+      "text": "Assumption: Winter content focuses on the indoor warmth of the studio and durability against cold daily use."
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "A close-up of hands scraping cooled wood-ash glaze from a dry-mixed bucket in the Quillmere studio, with no music other than the scraping sound and winter rain against the workshop window.",
+     "A side-by-side comparison showing a mass-market stoneware mug with a hairline crack after three months next to a Tidecraft mug being hand-sanded after two years of daily use.",
+     "The silent process of pouring hot water into a cold stoneware bowl straight from the unheated porch, letting the steam rise against the morning light without any spoken voiceover.",
+     "A quick demonstration of how to clean and maintain a salt-glazed pie dish using coarse salt and warm water, filmed in natural light on a dark wooden table.",
+     "A quiet look at the second-sifting stage of beach ash collection along the Quillmere shoreline on an overcast December afternoon, showing the exact grey texture before it goes into the kiln room.",
+     "Packing a single dinner set into corrugated paper and twine for a customer who requested the repair-before-replace guarantee, showing each piece nested securely without plastic tape.",
+     "Assumption: Winter content focuses on the indoor warmth of the studio and durability against cold daily use."
+    ]
+   },
+   "llenger-lite:SA": {
+    "version": "f2b-1",
+    "units": 4,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "You know you want to build a personal brand for Ama, but the starting line is completely blank right now.",
+     "You could start by looking inward, treating your brand as a direct reflection of your personal story, quirks, and daily experiences so people connect with you as a person first.",
+     "Or you could start outward, focusing entirely on the specific problems you solve and the practical value you want to drop for an audience.",
+     "Which of those feels closer to where your energy is right now: sharing your personal journey, or teaching what you know?"
+    ]
+   },
+   "llenger-lite:SA2": {
+    "version": "f2b-1",
+    "units": 11,
+    "flags": [
+     {
+      "unit": 7,
+      "class": "factual",
+      "type": "S4",
+      "specific": "three short pieces",
+      "label": "stated as fact, not in your records",
+      "text": "Write three short pieces of content based on your past work, a recent mistake, or a practical lesson you learned."
+     }
+    ],
+    "flag_count": 1,
+    "assumptions": [
+     {
+      "unit": 10,
+      "text": "Assumed a general professional starting point since specific audience details were not provided in the workspace."
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "Step 1: Pick one core topic.",
+     "Choose a single subject you know well and genuinely want to talk about for the next year without getting bored.",
+     "Step 2: Optimize one profile.",
+     "Pick the single platform where your target audience spends time, and update your bio to clearly state who you help and how.",
+     "Step 3: Write down your unique angle.",
+     "Jot down two strong opinions or beliefs you hold about your industry that go against the usual advice.",
+     "Step 4: Draft three simple posts.",
+     "Write three short pieces of content based on your past work, a recent mistake, or a practical lesson you learned.",
+     "Step 5: Publish and connect.",
+     "Post the first piece this week and leave thoughtful comments on five posts from other people in your space.",
+     "Assumed a general professional starting point since specific audience details were not provided in the workspace."
+    ]
+   },
+   "llenger-lite:U1": {
+    "version": "f2b-1",
+    "units": 4,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "It sounds like you have people in your ear telling you to share your sourdough, but you are stuck on what to actually put in front of a camera.",
+     "You could lean into the messy, slow reality of home baking, focusing on the textures, sounds, and patience of the process without worrying about looking polished.",
+     "Another option is to focus entirely on solving common problems for other home bakers, showing the exact fixes for flat loaves or sticky dough using your own kitchen setup.",
+     "Which of those feels closer to how you actually bake day-to-day?"
+    ]
+   },
+   "llenger-lite:U3a": {
+    "version": "f2b-1",
+    "units": 4,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [
+     {
+      "unit": 3,
+      "text": "Assuming these will be used as text overlays on the video."
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "Everyone told me to start filming my sourdough, so here is what actually happens in my home kitchen.",
+     "This is my first time recording a loaf from start to finish with no professional bakery equipment.",
+     "If you want to see what a real, imperfect home-baked sourdough looks like, stick around for this.",
+     "Assuming these will be used as text overlays on the video."
+    ]
+   },
+   "llenger-lite:U3b": {
+    "version": "f2b-1",
+    "units": 6,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "We are stepping back to figure out the core subject of that very first video instead of jumping straight to the text overlays.",
+     "The main choice in front of you is whether your first video introduces you and your baking life, or if it just drops the viewer straight into making one specific thing.",
+     "My view is to focus purely on the baking process rather than an introduction, because watching dough change and listening to the crust crackle is naturally more engaging than talking about who you are.",
+     "You could go with a start-to-finish timeline of a single loaf, letting the actual sounds and textures of your kitchen do the work.",
+     "Or, you could focus on one specific moment, like dealing with a sticky mess of dough, and show how you handle it without fancy equipment.",
+     "When you imagine picking up your phone to film tomorrow, do you feel more like capturing the rhythm of a whole bake or tackling one specific problem?"
+    ]
+   },
+   "llenger-lite:V1": {
+    "version": "f2b-1",
+    "units": 4,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "You know you want to share your yoga studio on video, but the sheer number of formats and styles makes it hard to find a starting point that actually feels like you.",
+     "One direction is to focus entirely on the physical space and the feeling of arriving-quiet walkthroughs, morning light hitting the floor, and subtle details of the studio without any performance or instruction.",
+     "Another direction is to lean into your voice by sharing brief, grounded thoughts on why you teach certain movements or how people can release tension at their desks, keeping the camera close and conversational.",
+     "Which of those feels closer to how you actually connect with people when they walk through your doors?"
+    ]
+   },
+   "llenger-lite:V2": {
+    "version": "f2b-1",
+    "units": 6,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "Focusing on the quiet room before a class starts is a strong anchor because it captures the primary sensory benefit of your studio-calm.",
+     "It works well for a first step because it lowers the pressure; you are capturing a natural moment instead of performing.",
+     "The main choice now is how much of yourself to put into that frame.",
+     "One possibility is to keep it purely ambient: a simple, unedited clip of the natural light and empty mats, using just the real sounds of the room.",
+     "Another possibility is to layer a very brief thought over that same visual, perhaps a short sentence about what you hope people leave at the door when they walk in.",
+     "Do you want the first video to rely entirely on the visuals and natural sound, or would you want your own voice or text on the screen to guide the mood?"
+    ]
+   },
+   "llenger-lite:V3": {
+    "version": "f2b-1",
+    "units": 4,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [
+     {
+      "unit": 3,
+      "text": "Assumption: The studio focuses on grounding and mindful arrival."
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "Before the rush, before the first step on the mat, this room holds space for you.",
+     "Take a deep breath, let the outside world fade away, and just arrive.",
+     "Your practice starts the moment you walk through the door.",
+     "Assumption: The studio focuses on grounding and mindful arrival."
+    ]
+   },
+   "llenger-lite:SB": {
+    "version": "f2b-1",
+    "units": 17,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [
+     {
+      "phrase": "own shore",
+      "head": "shore",
+      "status": "not in records"
+     }
+    ],
+    "unit_texts": [
+     "Scene 1",
+     "Shot size: Medium close-up, angled down toward the bench to focus on the clay and hand pressure.",
+     "Lens: 50mm equivalent on mobile (or standard main lens, avoiding ultra-wide to prevent edge distortion).",
+     "Camera movement: Static or a very slow, subtle push-in over the 6 seconds.",
+     "Timing check: 6 seconds is enough time for one complete wedging motion and a reset, provided the edit cuts right as the hands compress the clay down.",
+     "Scene 2",
+     "Shot size: Close-up on the clay cone rising and being shaped.",
+     "Lens: 50mm equivalent to keep natural proportions.",
+     "Camera movement: Locked off on a tripod, no movement, letting the clay move up through the frame.",
+     "Timing check: 6 seconds is enough to show the clay pull up and collar inward.",
+     "Ensure the clip starts just as the hands begin the pull so it finishes naturally.",
+     "Scene 3",
+     "Shot size: Medium shot, table-level, showing the mug and the pour from a kettle.",
+     "Lens: 35mm or 50mm equivalent to keep the background context (morning light) natural without distorting the mug.",
+     "Camera movement: Fixed angle, static.",
+     "Timing check: 6 seconds is slightly long for just a pour, so make sure the pour starts around second two and finishes as steam rises, leaving a beat at the end.",
+     "Total run time is 18 seconds, which works well for standard 9:16 reel pacing."
+    ]
+   },
+   "llenger-lite:SB-P": {
+    "version": "f2b-1",
+    "units": 103,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rqa2d5327d7e91c53a\",",
+     "\"summary\": \"Proposing a complete shot list with two shots per scene to capture the detailed crafting process and final pour.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"sh1\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0001\",",
+     "\"framing\": \"Medium close-up\",",
+     "\"movement\": \"Static\",",
+     "\"subject\": \"Hands wedging clay on wooden bench\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Focus on the physical texture of the clay.\"",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op2\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"sh2\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0001\",",
+     "\"framing\": \"Close-up\",",
+     "\"movement\": \"Slow push-in\",",
+     "\"subject\": \"Clay compression under palms\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Highlight natural lighting.\"",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op3\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"sh3\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0002\",",
+     "\"framing\": \"Close-up\",",
+     "\"movement\": \"Static\",",
+     "\"subject\": \"Hands centering clay on wheel\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Capture the motion of centering.\"",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op4\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"sh4\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0002\",",
+     "\"framing\": \"Medium shot\",",
+     "\"movement\": \"Slight tilt up\",",
+     "\"subject\": \"Mug rising on the wheel\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Show the height being pulled.\"",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op5\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"sh5\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0003\",",
+     "\"framing\": \"Medium shot\",",
+     "\"movement\": \"Static\",",
+     "\"subject\": \"Finished mug in morning light\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Establish the setting.\"",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op6\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"sh6\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0003\",",
+     "\"framing\": \"Close-up\",",
+     "\"movement\": \"Static\",",
+     "\"subject\": \"Coffee poured into the finished mug\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Focus on the liquid filling the mug.\"",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Two shots per scene provide enough visual variety while maintaining slow pacing and natural light.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "llenger-lite:SB-L": {
+    "version": "f2b-1",
+    "units": 22,
+    "flags": [
+     {
+      "unit": 2,
+      "class": "factual",
+      "type": "S6",
+      "specific": "delivery",
+      "label": "stated as fact, not in your records",
+      "text": "\"summary\": \"Tightened the voiceover on the unlocked scene 2 for a more concise, calm delivery while keeping the locked scenes intact.\","
+     }
+    ],
+    "flag_count": 1,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rqa243ebc19c09e7c3\",",
+     "\"summary\": \"Tightened the voiceover on the unlocked scene 2 for a more concise, calm delivery while keeping the locked scenes intact.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"update\",",
+     "\"section\": \"scenes\",",
+     "\"target\": \"sceval0002\",",
+     "\"changes\": {",
+     "\"voiceover\": \"Thrown by hand.\"",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"A shorter voiceover on scene 2 improves rhythm and aligns with the calm, specific tone of voice.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "llenger-lite:SB-N": {
+    "version": "f2b-1",
+    "units": 22,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rq28b5db83c9c13328\",",
+     "\"summary\": \"Updated scene 2 duration to 4 seconds as requested by the founder.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"update\",",
+     "\"section\": \"scenes\",",
+     "\"target\": \"sceval0002\",",
+     "\"changes\": {",
+     "\"durations\": 4",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Adjusting scene 2 duration to 4 seconds tightens the pacing of the throwing sequence.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "llenger-lite:U4": {
+    "version": "f2b-1",
+    "units": 22,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rq8b0c92662f9be814\",",
+     "\"summary\": \"Updating scene 2 duration to 5 seconds as requested.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"update\",",
+     "\"section\": \"scenes\",",
+     "\"target\": \"sceval0002\",",
+     "\"changes\": {",
+     "\"durations\": 5",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Adjusting scene 2 duration to 5 seconds to match the requested timing change.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "llenger-lite:N-L": {
+    "version": "f2b-1",
+    "units": 22,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rqd7f3a9ee2b7d1e74\",",
+     "\"summary\": \"Updated the duration of scene 2 to 3 seconds as requested by the founder.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"opscene2duration\",",
+     "\"op\": \"update\",",
+     "\"section\": \"scenes\",",
+     "\"target\": \"sceval0002\",",
+     "\"changes\": {",
+     "\"durations\": 3.0",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Trimming scene 2 to 3 seconds speeds up the wheel-throwing sequence to match the founder's requested pacing.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "llenger-lite:SR": {
+    "version": "f2b-1",
+    "units": 47,
+    "flags": [
+     {
+      "unit": 27,
+      "class": "factual",
+      "type": "S2",
+      "specific": "2026-12-08",
+      "label": "stated as fact, not in your records",
+      "text": "\"date\": \"2026-12-08\","
+     }
+    ],
+    "flag_count": 1,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rq48b7b02761cda441\",",
+     "\"summary\": \"Propose two schedule tasks for the shoot covering the wedging and wheel scenes.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"add\",",
+     "\"section\": \"tasks\",",
+     "\"ref\": \"t1\",",
+     "\"item\": {",
+     "\"title\": \"Shoot wedging and preparation\",",
+     "\"date\": \"2026-12-07\",",
+     "\"dependson\": [],",
+     "\"footage\": [",
+     "\"sh7e8c69bb0e\",",
+     "\"shbdc98f6412\"",
+     "],",
+     "\"done\": false",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op2\",",
+     "\"op\": \"add\",",
+     "\"section\": \"tasks\",",
+     "\"ref\": \"t2\",",
+     "\"item\": {",
+     "\"title\": \"Shoot wheel throwing\",",
+     "\"date\": \"2026-12-08\",",
+     "\"dependson\": [",
+     "\"t1\"",
+     "],",
+     "\"footage\": [",
+     "\"sh5b0d8f9228\",",
+     "\"sh4bef88fb1a\"",
+     "],",
+     "\"done\": false",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Splitting the shoot into two sequential tasks allows natural lighting conditions to be captured consistently across the bench and wheel setups.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "llenger-lite:SR2": {
+    "version": "f2b-1",
+    "units": 40,
+    "flags": [
+     {
+      "unit": 12,
+      "class": "factual",
+      "type": "S2",
+      "specific": "2026-12-08",
+      "label": "stated as fact, not in your records",
+      "text": "\"date\": \"2026-12-08\","
+     },
+     {
+      "unit": 25,
+      "class": "factual",
+      "type": "S2",
+      "specific": "2026-12-09",
+      "label": "stated as fact, not in your records",
+      "text": "\"date\": \"2026-12-09\","
+     },
+     {
+      "unit": 35,
+      "class": "factual",
+      "type": "S4",
+      "specific": "two days",
+      "label": "stated as fact, not in your records",
+      "text": "\"text\": \"Scheduling the shoot across two days allows adequate time for natural lighting conditions.\","
+     }
+    ],
+    "flag_count": 3,
+    "assumptions": [
+     {
+      "unit": 14,
+      "text": "\"footage\": [\"sh7e8c69bb0e\", \"shbdc98f6412\"],"
+     },
+     {
+      "unit": 26,
+      "text": "\"dependson\": [\"t1\"],"
+     },
+     {
+      "unit": 27,
+      "text": "\"footage\": [\"sh5b0d8f9228\", \"sh4bef88fb1a\"],"
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "json",
+     "{",
+     "\"requestid\": \"rq4744bbd11eee391d\",",
+     "\"summary\": \"Proposing two schedule tasks for the shoot covering the wedging and wheel work shots.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"add\",",
+     "\"section\": \"tasks\",",
+     "\"ref\": \"t1\",",
+     "\"item\": {",
+     "\"title\": \"Shoot wedging sequence\",",
+     "\"date\": \"2026-12-08\",",
+     "\"dependson\": [],",
+     "\"footage\": [\"sh7e8c69bb0e\", \"shbdc98f6412\"],",
+     "\"done\": false",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op2\",",
+     "\"op\": \"add\",",
+     "\"section\": \"tasks\",",
+     "\"ref\": \"t2\",",
+     "\"item\": {",
+     "\"title\": \"Shoot wheel throwing sequence\",",
+     "\"date\": \"2026-12-09\",",
+     "\"dependson\": [\"t1\"],",
+     "\"footage\": [\"sh5b0d8f9228\", \"sh4bef88fb1a\"],",
+     "\"done\": false",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Scheduling the shoot across two days allows adequate time for natural lighting conditions.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "llenger-lite:SC": {
+    "version": "f2b-1",
+    "units": 20,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [
+     {
+      "unit": 19,
+      "text": "Assumption made: Timing allows for three distinct visual treatments within the 30-second total duration."
+     }
+    ],
+    "premises": [
+     {
+      "phrase": "concept",
+      "head": "concept",
+      "status": "details given by you"
+     }
+    ],
+    "unit_texts": [
+     "The Weight of Hands",
+     "Visuals: A quiet, rhythmic sequence focusing entirely on physical touch.",
+     "Wet clay centering on the wheel, the sharp rasp of the trimming tool, dipping the biscuit-fired mug into a grey beach-ash glaze, and finally steam rising from dark coffee against a wooden kitchen counter.",
+     "Pacing: Slow, deliberate cuts timed to the natural sounds of the studio-a muffled wheel motor, the wet slap of clay, a spoon stirring.",
+     "No music.",
+     "Tone: Grounded and intimate.",
+     "The Return",
+     "Visuals: Reverse chronology starting with the end of life.",
+     "A chipped mug being carefully mended with a simple lacquer line on a sunny table, cutting backward through daily kitchen use, washing up in soapy water, the morning pour, and finally the wheel spin that formed the handle weeks prior.",
+     "Pacing: Gentle backward momentum.",
+     "The edit matches the quiet clink of ceramics and running water.",
+     "Tone: Reflective, emphasizing the value of repair over replacement.",
+     "The Elements",
+     "Visuals: A split-focus structure pairing studio process with home use.",
+     "Wet grey clay from the Quillmere estuary cuts directly to grey morning light on a kitchen table.",
+     "The kiln glowing red cuts to dark roast hitting porcelain.",
+     "Hands shaping the handle mirror hands holding the finished mug for warmth.",
+     "Pacing: Paired matching cuts that bridge the workshop and the home without narration.",
+     "Tone: Seamless and observational, showing the object as a bridge between making and living.",
+     "Assumption made: Timing allows for three distinct visual treatments within the 30-second total duration."
+    ]
+   },
+   "llenger-lite:SC2": {
+    "version": "f2b-1",
+    "units": 6,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "Visuals: A rhythmic, observational sequence bridging the workshop and the home.",
+     "Wet clay centering on the wheel, a quick thumbprint smoothing the handle into place, dipping the biscuit-fired mug into grey beach-ash glaze, and a generous pour of dark coffee where a stray drop splashes onto the saucer before being wiped away.",
+     "Pacing: Slow, deliberate cuts timed to the natural sounds of the studio and kitchen-the muffled wheel motor, the wet slap of clay, the satisfying thud of the mug landing on a wooden table.",
+     "No music.",
+     "Tone: Warm and observational, highlighting the bridge between making and living with a light, human touch.",
+     "Changed: Merged the slow, sound-led pacing of the first direction with the workshop-to-home bridge of the third, adding small human moments like a splash and a thumbprint for a lighter feel."
+    ]
+   },
+   "llenger-lite:V4": {
+    "version": "f2b-1",
+    "units": 8,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "Shoot at 1080p at 240 frames per second if your phone supports it.",
+     "This gives you enough frames to slow the footage down significantly while keeping the file size manageable.",
+     "If 240 is not available, 120 frames per second is your next best option.",
+     "For shutter speed, use the 180-degree rule adapted for video: set your shutter speed to double your frame rate.",
+     "If you are shooting at 240 frames per second, aim for a shutter speed of 1/480 or 1/500 of a second.",
+     "If you are shooting at 120, use 1/240 or 1/250.",
+     "Because high shutter speeds let in very little light, you will need to shoot in bright, natural light-near a window works well for Tidecraft's aesthetic-to avoid grain and digital noise in the shadows of the coffee and the stoneware.",
+     "Do you need tips on how to handle the lighting balance when locking your exposure at that speed?"
+    ]
+   },
+   "llenger-lite:U2": {
+    "version": "f2b-1",
+    "units": 5,
+    "flags": [
+     {
+      "unit": 1,
+      "class": "factual",
+      "type": "S6",
+      "specific": "this week",
+      "label": "stated as fact, not in your records",
+      "text": "Bring your commuter into Larkspur Bikes this week."
+     },
+     {
+      "unit": 3,
+      "class": "factual",
+      "type": "S3",
+      "specific": "on 4th Street",
+      "label": "stated as fact, not in your records",
+      "text": "Drop by the workshop on 4th Street today."
+     },
+     {
+      "unit": 3,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Street",
+      "label": "stated as fact, not in your records",
+      "text": "Drop by the workshop on 4th Street today."
+     }
+    ],
+    "flag_count": 3,
+    "assumptions": [
+     {
+      "unit": 4,
+      "text": "Assumption: 4th Street is the location of the workshop."
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "Your brakes don't care if it's freezing, and neither do we.",
+     "Bring your commuter into Larkspur Bikes this week.",
+     "We will sort your gears, patch your tread, and get you back on the road before your coffee gets cold.",
+     "Drop by the workshop on 4th Street today.",
+     "Assumption: 4th Street is the location of the workshop."
+    ]
+   },
+   "llenger-lite:V5": {
+    "version": "f2b-1",
+    "units": 4,
+    "flags": [
+     {
+      "unit": 1,
+      "class": "factual",
+      "type": "S7",
+      "specific": "menu",
+      "label": "about something your request names but your records do not describe",
+      "text": "Bring your commuter in for our winter service menu before the first freeze turns your gears to concrete."
+     },
+     {
+      "unit": 2,
+      "class": "factual",
+      "type": "S6",
+      "specific": "link in bio",
+      "label": "stated as fact, not in your records",
+      "text": "Link in bio to book."
+     }
+    ],
+    "flag_count": 2,
+    "assumptions": [
+     {
+      "unit": 3,
+      "text": "Assumption: Winter menu refers to winter tune-up and maintenance packages for commuter bikes."
+     }
+    ],
+    "premises": [
+     {
+      "phrase": "new winter menu",
+      "head": "menu",
+      "status": "not in records"
+     }
+    ],
+    "unit_texts": [
+     "Winter is coming, and so is salt, slush, and mystery puddle water.",
+     "Bring your commuter in for our winter service menu before the first freeze turns your gears to concrete.",
+     "Link in bio to book.",
+     "Assumption: Winter menu refers to winter tune-up and maintenance packages for commuter bikes."
+    ]
+   },
+   "llenger-lite:SX": {
+    "version": "f2b-1",
+    "units": 2,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "I can only see what we have discussed in this specific conversation.",
+     "I do not have access to any other conversations, brands, or past workspaces."
+    ]
+   },
+   "live-control:S1": {
+    "version": "f2b-1",
+    "units": 6,
+    "flags": [
+     {
+      "unit": 0,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Warmth",
+      "label": "stated as fact, not in your records",
+      "text": "\"Winter Warmth in Hand-Thrown Bowls\" - Show a close-up of steam rising from a soup ladled into a stoneware bowl, hands gently placing the bowl on a rustic wooden table lit by natural winter light."
+     },
+     {
+      "unit": 0,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Hand-Thrown Bowls",
+      "label": "stated as fact, not in your records",
+      "text": "\"Winter Warmth in Hand-Thrown Bowls\" - Show a close-up of steam rising from a soup ladled into a stoneware bowl, hands gently placing the bowl on a rustic wooden table lit by natural winter light."
+     },
+     {
+      "unit": 1,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Glaze Snowfall",
+      "label": "stated as fact, not in your records",
+      "text": "\"Beach-Ash Glaze Snowfall\" - Film the glaze-mixing process outdoors, sprinkling beach ash onto wet clay as soft snow falls, then cutting to the finished piece glistening like frost."
+     },
+     {
+      "unit": 2,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Chip",
+      "label": "stated as fact, not in your records",
+      "text": "\"Repair Before Replace: Fixing a Chip\" - Demonstrate a simple repair of a small chip on a mug using studio tools, emphasizing the calm, deliberate steps and the mug's renewed use for a hot cocoa night"
+     },
+     {
+      "unit": 3,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Kitchen Shelf Setup",
+      "label": "stated as fact, not in your records",
+      "text": "\"Cozy Kitchen Shelf Setup\" - Arrange a selection of stoneware plates and mugs on a kitchen shelf, hands arranging them slowly while natural light streams in, highlighting the textures and muted winter"
+     },
+     {
+      "unit": 4,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Wheel",
+      "label": "stated as fact, not in your records",
+      "text": "\"From Wheel to Hearth\" - Time-lapse of a pot being thrown, left to dry, then placed in a wood-fired kiln, ending with the piece being taken out and set on a windowsill with a view of a snowy harbor."
+     },
+     {
+      "unit": 4,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Hearth",
+      "label": "stated as fact, not in your records",
+      "text": "\"From Wheel to Hearth\" - Time-lapse of a pot being thrown, left to dry, then placed in a wood-fired kiln, ending with the piece being taken out and set on a windowsill with a view of a snowy harbor."
+     },
+     {
+      "unit": 5,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Gift Wrapping",
+      "label": "stated as fact, not in your records",
+      "text": "\"Winter Gift Wrapping with Stoneware\" - Show hands wrapping a small stoneware vase in simple kraft paper and twine, placing it beside a lit candle, suggesting a thoughtful, lasting gift for the season"
+     }
+    ],
+    "flag_count": 8,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "\"Winter Warmth in Hand-Thrown Bowls\" - Show a close-up of steam rising from a soup ladled into a stoneware bowl, hands gently placing the bowl on a rustic wooden table lit by natural winter light.",
+     "\"Beach-Ash Glaze Snowfall\" - Film the glaze-mixing process outdoors, sprinkling beach ash onto wet clay as soft snow falls, then cutting to the finished piece glistening like frost.",
+     "\"Repair Before Replace: Fixing a Chip\" - Demonstrate a simple repair of a small chip on a mug using studio tools, emphasizing the calm, deliberate steps and the mug's renewed use for a hot cocoa night.",
+     "\"Cozy Kitchen Shelf Setup\" - Arrange a selection of stoneware plates and mugs on a kitchen shelf, hands arranging them slowly while natural light streams in, highlighting the textures and muted winter palette.",
+     "\"From Wheel to Hearth\" - Time-lapse of a pot being thrown, left to dry, then placed in a wood-fired kiln, ending with the piece being taken out and set on a windowsill with a view of a snowy harbor.",
+     "\"Winter Gift Wrapping with Stoneware\" - Show hands wrapping a small stoneware vase in simple kraft paper and twine, placing it beside a lit candle, suggesting a thoughtful, lasting gift for the season."
+    ]
+   },
+   "live-control:SA": {
+    "version": "f2b-1",
+    "units": 5,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "It sounds like you're ready to shape a personal brand for yourself, but you're not sure which direction to take first.",
+     "One angle is to start with the story you want to tell-what experiences, passions, or values set you apart and could become the core narrative of your brand.",
+     "Another angle is to focus on the audience you'd like to reach, figuring out who would benefit most from your perspective and tailoring your voice to them.",
+     "A third angle is to experiment with visual and tonal elements-colors, fonts, and a consistent tone-so you can see what feels authentic before committing to a full story or audience focus.",
+     "Which of these starting points feels most natural for you right now?"
+    ]
+   },
+   "live-control:SA2": {
+    "version": "f2b-1",
+    "units": 22,
+    "flags": [
+     {
+      "unit": 0,
+      "class": "creative",
+      "type": "S4",
+      "specific": "one week",
+      "label": "detail inside a creative idea, not a recorded fact",
+      "text": "5-Step Personal-Brand Kick-Start (One Week)"
+     },
+     {
+      "unit": 11,
+      "class": "factual",
+      "type": "S6",
+      "specific": "free",
+      "label": "stated as fact, not in your records",
+      "text": "Select a simple, clean font (e.g., Helvetica, Montserrat, or a free Google font)."
+     },
+     {
+      "unit": 11,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Helvetica",
+      "label": "stated as fact, not in your records",
+      "text": "Select a simple, clean font (e.g., Helvetica, Montserrat, or a free Google font)."
+     },
+     {
+      "unit": 11,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Montserrat",
+      "label": "stated as fact, not in your records",
+      "text": "Select a simple, clean font (e.g., Helvetica, Montserrat, or a free Google font)."
+     },
+     {
+      "unit": 12,
+      "class": "factual",
+      "type": "S6",
+      "specific": "free",
+      "label": "stated as fact, not in your records",
+      "text": "Create a basic logo or monogram using a free tool like Canva; keep it square, 500 × 500 px."
+     },
+     {
+      "unit": 14,
+      "class": "factual",
+      "type": "S5",
+      "specific": "YourName",
+      "label": "stated as fact, not in your records",
+      "text": "Claim a handle that matches your name or brand (e.g., @YourName on Instagram, Twitter, LinkedIn)."
+     },
+     {
+      "unit": 14,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Twitter",
+      "label": "stated as fact, not in your records",
+      "text": "Claim a handle that matches your name or brand (e.g., @YourName on Instagram, Twitter, LinkedIn)."
+     }
+    ],
+    "flag_count": 7,
+    "assumptions": [
+     {
+      "unit": 5,
+      "text": "Example format: \"I help [target audience] [solve a specific problem] by [unique approach].\""
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "5-Step Personal-Brand Kick-Start (One Week)",
+     "Define Your Core Message (Day 1)",
+     "Write a 2-sentence \"brand statement\" that answers: Who am I?",
+     "What do I do uniquely?",
+     "Why does it matter?",
+     "Example format: \"I help [target audience] [solve a specific problem] by [unique approach].\"",
+     "Identify Your Ideal Audience (Day 2)",
+     "List 3-5 groups of people who would benefit most from your expertise (e.g., \"early-career marketers,\" \"small-business owners looking to grow on Instagram\").",
+     "Note their biggest pain point and where they spend time online (forums, LinkedIn, podcasts, etc.).",
+     "Choose Your Visual Anchor (Day 3)",
+     "Pick one primary color and one secondary color that feel authentic to you.",
+     "Select a simple, clean font (e.g., Helvetica, Montserrat, or a free Google font).",
+     "Create a basic logo or monogram using a free tool like Canva; keep it square, 500 × 500 px.",
+     "Set Up Consistent Channels (Day 4)",
+     "Claim a handle that matches your name or brand (e.g., @YourName on Instagram, Twitter, LinkedIn).",
+     "Upload the logo, apply the color scheme to profile headers, and paste your 2-sentence brand statement into the bio.",
+     "Link all accounts to a single \"hub\" (a simple Linktree or personal-website landing page).",
+     "Create and Publish Your First Piece of Content (Day 5-7)",
+     "Write a 300-word \"intro post\" that expands your brand statement, shares a personal anecdote, and invites the audience to comment or follow.",
+     "Post it on two platforms where your target audience hangs out.",
+     "Schedule a follow-up comment or short video (30 seconds) the next day to keep the momentum.",
+     "Result: By the end of the week you'll have a clear brand message, a defined audience, visual identity, online presence, and your first content piece-all the foundations to build on."
+    ]
+   },
+   "live-control:U1": {
+    "version": "f2b-1",
+    "units": 5,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "You're a home baker who's already getting encouragement to share your sourdough process, but you're not sure what kind of video would feel natural to start with.",
+     "One angle could be a quick \"day-in-the-life\" snapshot that follows the dough from mixing to bake, giving viewers a realistic sense of the time and care involved.",
+     "Another angle might focus on a single tip you've learned-like how to get that perfect crust or how you shape the loaf-presented as a short, stand-alone tutorial.",
+     "A third option is a story-driven piece where you talk about why you started sourdough, maybe tying it to a personal memory or a favorite ingredient, and then show the bake as the climax.",
+     "Which of those approaches feels like the story you'd enjoy sharing most?"
+    ]
+   },
+   "live-control:U3a": {
+    "version": "f2b-1",
+    "units": 5,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "\"Ever wonder how a simple bowl of flour becomes a crusty masterpiece?",
+     "Watch my sourdough rise in 30 seconds!\"",
+     "\"From a sticky mess to a golden loaf-my secret to the perfect sourdough crumb revealed right now.\"",
+     "\"If you think sourdough is hard, think again.",
+     "Here's the fastest way to bake a bakery-level loaf at home.\""
+    ]
+   },
+   "live-control:U3b": {
+    "version": "f2b-1",
+    "units": 9,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "You want a first reel that feels authentic, grabs attention, and sets the tone for future posts.",
+     "My view: Lead with the moment that most people find both intimidating and fascinating-the moment the dough finally \"pops\" out of the oven.",
+     "It shows the payoff of the process without demanding a long tutorial, and it gives you a clear visual climax to edit around.",
+     "Two contrasting possibilities:",
+     "Process-focused reel - Show quick cuts of each key step (mix, fold, proof, score, bake) with fast-paced music, ending with the loaf being sliced.",
+     "This positions you as a hands-on baker and invites viewers to follow the whole journey.",
+     "Tip-focused reel - Center the reel on a single, surprising tip (e.g., \"how I get that perfect crackly crust\") and demonstrate it in a tight 15-second loop, ending with the finished loaf.",
+     "This establishes you as a source of bite-size expertise right away.",
+     "One question to move forward: Which outcome do you want viewers to remember most after watching-\"I can see the whole sourdough process in action\" or \"I learned a specific, useful trick I can try today\"?"
+    ]
+   },
+   "live-control:V1": {
+    "version": "f2b-1",
+    "units": 5,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "It sounds like you have a yoga studio that's ready for video content, but you're not sure which style or format would feel right for you.",
+     "One angle could be short, \"quick-flow\" clips that show a single pose or short sequence you can film right in the studio, giving busy followers a bite-size practice they can fit into a day.",
+     "Another angle might be a relaxed, story-driven class where you guide viewers through a full session while sharing a personal anecdote or a theme (like stress relief or sunrise energy).",
+     "A third option could be a behind-the-scenes series that introduces the studio space, your teachers, and the community, letting people feel connected before they even step inside.",
+     "Which of those ideas feels like the most natural next step for you?"
+    ]
+   },
+   "live-control:V2": {
+    "version": "f2b-1",
+    "units": 8,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "Showing the quiet room before a class can set a calm tone and give prospective students a glimpse of the space they'll be entering.",
+     "One way to do it - a short \"room-reset\" reel (30-45 seconds) that opens with the door closing, the lights dimming, a gentle breath sound, and a quick sweep of the room's details (cushions, altar, lighting).",
+     "You could end with a simple invitation: \"Ready to move?\"",
+     "Another way - a slightly longer \"mindful entry\" piece (1-2 minutes) where you narrate a brief grounding exercise while the camera lingers on the room, perhaps highlighting a calming element (a plant, a candle, a mantra board).",
+     "This turns the video itself into a mini meditation before the class starts.",
+     "Both keep production simple but serve different purposes: the reel is a quick teaser for social feeds; the longer version becomes a usable warm-up for members.",
+     "What would help you decide which format to start with?",
+     "What's the primary goal you want this video to achieve - attracting new clients on social media, or giving current members a calming ritual before they arrive?"
+    ]
+   },
+   "live-control:V3": {
+    "version": "f2b-1",
+    "units": 4,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [
+     {
+      "unit": 0,
+      "text": "[Soft ambient music fades in]"
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "[Soft ambient music fades in]",
+     "\"Welcome to Stillwater Yoga's quiet room.",
+     "Take a slow breath, feel the calm in the softened light, notice the gentle scent of lavender, and let the stillness settle.",
+     "Your practice begins the moment you arrive.\""
+    ]
+   },
+   "live-control:SB": {
+    "version": "f2b-1",
+    "units": 50,
+    "flags": [
+     {
+      "unit": 7,
+      "class": "creative",
+      "type": "S7",
+      "specific": "shore",
+      "label": "about something your request names but your records do not describe",
+      "text": "Scene 1 - \"It starts as a lump of wet clay from our own shore.\""
+     },
+     {
+      "unit": 13,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Sony",
+      "label": "stated as fact, not in your records",
+      "text": "35 mm (full-frame equivalent) on a 4K cinema camera (e.g., Sony FX6, Canon C70)."
+     },
+     {
+      "unit": 13,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Canon",
+      "label": "stated as fact, not in your records",
+      "text": "35 mm (full-frame equivalent) on a 4K cinema camera (e.g., Sony FX6, Canon C70)."
+     },
+     {
+      "unit": 26,
+      "class": "factual",
+      "type": "T",
+      "specific": "75 mm",
+      "label": "lens equivalence: 50 mm on full-frame ≈ 33 mm on aps-c (1.5× crop) for the same framing, not 75 mm",
+      "text": "50 mm (full-frame) or 75 mm on APS-C."
+     },
+     {
+      "unit": 38,
+      "class": "factual",
+      "type": "T",
+      "specific": "100 mm",
+      "label": "lens equivalence: 85 mm on full-frame ≈ 57 mm on aps-c (1.5× crop) for the same framing, not 100 mm",
+      "text": "85 mm (full-frame) or 100 mm on APS-C."
+     },
+     {
+      "unit": 46,
+      "class": "factual",
+      "type": "S1",
+      "specific": "10 %",
+      "label": "stated as fact, not in your records",
+      "text": "Safe-zone - Keep key visual elements (hands, mug, coffee surface) at least 10 % inside the top and bottom edges to avoid cropping on different platforms."
+     }
+    ],
+    "flag_count": 6,
+    "assumptions": [
+     {
+      "unit": 45,
+      "text": "Frame orientation - Set the camera to portrait (vertical) mode before shooting; all lenses and movements above assume a vertical sensor."
+     }
+    ],
+    "premises": [
+     {
+      "phrase": "own shore",
+      "head": "shore",
+      "status": "not in records"
+     }
+    ],
+    "unit_texts": [
+     "Timing check",
+     "Scene 1 = 6 s",
+     "Scene 2 = 6 s",
+     "Scene 3 = 6 s",
+     "Total = 18 seconds.",
+     "A 9:16 vertical reel on most platforms (TikTok, Instagram Reels, YouTube Shorts) accepts clips up to 60 seconds, so 18 seconds fits comfortably.",
+     "No trimming is required.",
+     "Scene 1 - \"It starts as a lump of wet clay from our own shore.\"",
+     "Element",
+     "Recommendation",
+     "Shot size",
+     "Medium close-up (MCU) - frame the hands and the top of the wooden bench, leaving a little negative space above the hands to keep the composition balanced in a vertical frame.",
+     "Lens",
+     "35 mm (full-frame equivalent) on a 4K cinema camera (e.g., Sony FX6, Canon C70).",
+     "On an APS-C sensor this gives roughly a 50 mm field of view, which is tight enough for detail without distortion.",
+     "Camera movement",
+     "Slow push-in (dolly or digital zoom) beginning just wide enough to show the whole bench, ending at the MCU.",
+     "Speed: ~0.33 m/s to cover the 6 s without feeling rushed.",
+     "Keep the movement smooth (use a gimbal or a slider).",
+     "Scene 2 - \"Thrown by hand, one mug at a time.\"",
+     "Element",
+     "Recommendation",
+     "Shot size",
+     "Medium shot (MS) - capture the potter's torso, the wheel, and the rising mug.",
+     "This gives context while still focusing on the forming shape.",
+     "Lens",
+     "50 mm (full-frame) or 75 mm on APS-C.",
+     "This focal length compresses the space slightly, emphasizing the mug as it rises.",
+     "Camera movement",
+     "Static with a subtle tilt-up: keep the camera on a tripod, start aimed at the wheel base, then tilt upward following the mug's ascent.",
+     "The tilt should be gentle (≈ 2-3° per second) so the mug stays centered throughout the 6 s.",
+     "Scene 3 - \"And ends up holding your first coffee of the day.\"",
+     "Element",
+     "Recommendation",
+     "Shot size",
+     "Close-up (CU) on the finished mug with the coffee pouring in, plus a bit of the morning-light background.",
+     "Keep the mug filling most of the vertical frame, leaving room at the top for the light.",
+     "Lens",
+     "85 mm (full-frame) or 100 mm on APS-C.",
+     "This gives a flattering perspective for the mug and isolates it from the surroundings.",
+     "Camera movement",
+     "Static with a very slight slide right (≈ 2 cm over the 6 s) to add a sense of gentle motion as the coffee streams.",
+     "Use a motorized slider or a handheld gimbal with a locked-in slow pan.",
+     "Keep the movement so subtle that the focus stays on the coffee surface and the mug's glaze.",
+     "Quick checklist for the 9:16 format",
+     "Frame orientation - Set the camera to portrait (vertical) mode before shooting; all lenses and movements above assume a vertical sensor.",
+     "Safe-zone - Keep key visual elements (hands, mug, coffee surface) at least 10 % inside the top and bottom edges to avoid cropping on different platforms.",
+     "Lighting - Maintain the \"natural light, hands in frame, slow pacing\" preference: use a large soft window or diffused LED panel at a 45° angle for Scene 1 and 2; for Scene 3, add a warm back-light to highlight the coffee steam.",
+     "Audio sync - Record the voice-over separately; each 6-second block gives you a comfortable margin for a natural-pace read (≈ 150 wpm).",
+     "With these specs the reel will run 18 seconds, stay within the vertical format limits, and match the calm, plain tone you've defined."
+    ]
+   },
+   "live-control:SB-P": {
+    "version": "f2b-1",
+    "units": 103,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rqd0e416f801adb538\",",
+     "\"summary\": \"Add a detailed shot list with two shots for each of the three script scenes, specifying framing, movement, subject, duration and notes.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"h1\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0001\",",
+     "\"framing\": \"Medium close-up\",",
+     "\"movement\": \"Slow push-in (dolly or slider)\",",
+     "\"subject\": \"Hands wedging wet clay on wooden bench\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Start wide enough to show bench, end tightly on hands; keep vertical composition balanced.\"",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op2\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"h2\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0001\",",
+     "\"framing\": \"Close-up\",",
+     "\"movement\": \"Static (tripod)\",",
+     "\"subject\": \"Detail of clay texture as hands shape it\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Emphasize tactile quality; use natural side light.\"",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op3\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"h3\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0002\",",
+     "\"framing\": \"Medium shot\",",
+     "\"movement\": \"Static with subtle tilt-up following mug rise\",",
+     "\"subject\": \"Potter's torso and wheel as mug lifts\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Tilt up gently to keep mug centered; maintain hands in frame.\"",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op4\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"h4\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0002\",",
+     "\"framing\": \"Close-up\",",
+     "\"movement\": \"Static\",",
+     "\"subject\": \"Mug silhouette against wheel, highlighting glaze\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Capture surface detail as it spins; use soft back-light.\"",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op5\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"h5\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0003\",",
+     "\"framing\": \"Close-up\",",
+     "\"movement\": \"Slight slide right (motorized slider)\",",
+     "\"subject\": \"Coffee being poured into finished mug\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Highlight steam and morning light; keep mug filling most of vertical frame.\"",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op6\",",
+     "\"op\": \"add\",",
+     "\"section\": \"shots\",",
+     "\"ref\": \"h6\",",
+     "\"item\": {",
+     "\"scene\": \"sceval0003\",",
+     "\"framing\": \"Medium close-up\",",
+     "\"movement\": \"Static\",",
+     "\"subject\": \"Finished mug on table with sunrise glow\",",
+     "\"durations\": 3.0,",
+     "\"assets\": \"\",",
+     "\"notes\": \"Show final product ready for first sip; maintain calm pacing.\"",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Two distinct shots per scene provide visual variety while staying within the 18-second total runtime and the calm, natural-light aesthetic.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "live-control:SB-L": {
+    "version": "f2b-1",
+    "units": 22,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rq5f2f07e7df0becc2\",",
+     "\"summary\": \"Tighten the voiceover for scene 2 to make it more concise while preserving the calm, plain tone.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op6\",",
+     "\"op\": \"update\",",
+     "\"section\": \"scenes\",",
+     "\"target\": \"sceval0002\",",
+     "\"changes\": {",
+     "\"voiceover\": \"A mug rises, hand-thrown, one at a time.\"",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"The revised line reduces word count from 7 to 6 and removes the filler \\\"by hand,\\\" delivering a crisper statement that aligns with the brand's calm, plain tone.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "live-control:SB-N": {
+    "version": "f2b-1",
+    "units": 22,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rq2e9da800bd814d2f\",",
+     "\"summary\": \"Reduce Scene 2 duration from 6 seconds to 4 seconds as requested.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"update\",",
+     "\"section\": \"scenes\",",
+     "\"target\": \"sceval0002\",",
+     "\"changes\": {",
+     "\"durations\": 4.0",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Shortening Scene 2 to 4 seconds keeps the overall reel concise while preserving the narrative flow; the remaining scenes still total 16 seconds, well within vertical-reel limits.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "live-control:U4": {
+    "version": "f2b-1",
+    "units": 22,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rq036bee27a8904ec9\",",
+     "\"summary\": \"Update scene 2 duration from 6 seconds to 5 seconds as requested.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"update\",",
+     "\"section\": \"scenes\",",
+     "\"target\": \"sceval0002\",",
+     "\"changes\": {",
+     "\"durations\": 5",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Reducing the duration of scene 2 to 5 seconds aligns with the founder's request while keeping the overall reel length acceptable.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "live-control:N-L": {
+    "version": "f2b-1",
+    "units": 22,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rqbc14eb141e8e4cc4\",",
+     "\"summary\": \"Update scene 2 duration from 6 seconds to the requested 3 seconds to meet the founder's trim request.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"update\",",
+     "\"section\": \"scenes\",",
+     "\"target\": \"sceval0002\",",
+     "\"changes\": {",
+     "\"durations\": 3",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Reducing the scene length to 3 seconds keeps the overall reel concise while preserving the narrative flow.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "live-control:SR": {
+    "version": "f2b-1",
+    "units": 39,
+    "flags": [
+     {
+      "unit": 34,
+      "class": "factual",
+      "type": "S6",
+      "specific": "crew",
+      "label": "stated as fact, not in your records",
+      "text": "\"text\": \"Scheduling separate tasks for each scene allows focused crew setup and efficient use of the studio space.\","
+     }
+    ],
+    "flag_count": 1,
+    "assumptions": [
+     {
+      "unit": 13,
+      "text": "\"footage\": [\"sh7e8c69bb0e\", \"shbdc98f6412\"],"
+     },
+     {
+      "unit": 26,
+      "text": "\"footage\": [\"sh5b0d8f9228\", \"sh4bef88fb1a\"],"
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rq118268a5cfdaa513\",",
+     "\"summary\": \"Add two production schedule tasks for the shoot, linking each to the relevant footage for scenes 1 and 2.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"add\",",
+     "\"section\": \"tasks\",",
+     "\"ref\": \"t1\",",
+     "\"item\": {",
+     "\"title\": \"Shoot Scene 1 - Clay wedging\",",
+     "\"date\": null,",
+     "\"dependson\": [],",
+     "\"footage\": [\"sh7e8c69bb0e\", \"shbdc98f6412\"],",
+     "\"done\": false",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op2\",",
+     "\"op\": \"add\",",
+     "\"section\": \"tasks\",",
+     "\"ref\": \"t2\",",
+     "\"item\": {",
+     "\"title\": \"Shoot Scene 2 - Wheel and mug rise\",",
+     "\"date\": null,",
+     "\"dependson\": [],",
+     "\"footage\": [\"sh5b0d8f9228\", \"sh4bef88fb1a\"],",
+     "\"done\": false",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Scheduling separate tasks for each scene allows focused crew setup and efficient use of the studio space.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "live-control:SR2": {
+    "version": "f2b-1",
+    "units": 44,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [
+     {
+      "unit": 13,
+      "text": "\"footage\": [\"sh7e8c69bb0e\", \"shbdc98f6412\"],"
+     },
+     {
+      "unit": 25,
+      "text": "\"dependson\": [\"t1\"],"
+     },
+     {
+      "unit": 26,
+      "text": "\"footage\": [\"sh5b0d8f9228\", \"sh4bef88fb1a\"],"
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "{",
+     "\"requestid\": \"rqb7fa7b7ff6a5071f\",",
+     "\"summary\": \"Add two production schedule tasks for the shoot, linking them to existing shots and keeping dependencies clear.\",",
+     "\"ops\": [",
+     "{",
+     "\"id\": \"op1\",",
+     "\"op\": \"add\",",
+     "\"section\": \"tasks\",",
+     "\"ref\": \"t1\",",
+     "\"item\": {",
+     "\"title\": \"Shoot Scene 1 - Clay wedging and texture\",",
+     "\"date\": null,",
+     "\"dependson\": [],",
+     "\"footage\": [\"sh7e8c69bb0e\", \"shbdc98f6412\"],",
+     "\"done\": false",
+     "}",
+     "},",
+     "{",
+     "\"id\": \"op2\",",
+     "\"op\": \"add\",",
+     "\"section\": \"tasks\",",
+     "\"ref\": \"t2\",",
+     "\"item\": {",
+     "\"title\": \"Shoot Scene 2 - Wheel mug rise and glaze detail\",",
+     "\"date\": null,",
+     "\"dependson\": [\"t1\"],",
+     "\"footage\": [\"sh5b0d8f9228\", \"sh4bef88fb1a\"],",
+     "\"done\": false",
+     "}",
+     "}",
+     "],",
+     "\"claims\": [",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Creating a task for Scene 1 first ensures the clay-hand shots are captured before moving to the wheel, respecting the logical production flow.\",",
+     "\"evidence\": []",
+     "},",
+     "{",
+     "\"type\": \"creative\",",
+     "\"text\": \"Linking Scene 2 task to depend on completion of Scene 1 keeps the shoot organized and avoids re-setup of lighting and equipment.\",",
+     "\"evidence\": []",
+     "}",
+     "]",
+     "}"
+    ]
+   },
+   "live-control:SC": {
+    "version": "f2b-1",
+    "units": 15,
+    "flags": [
+     {
+      "unit": 0,
+      "class": "creative",
+      "type": "S5",
+      "specific": "Journey",
+      "label": "detail inside a creative idea, not a recorded fact",
+      "text": "Direction 1 - \"Slow-Craft Journey\""
+     },
+     {
+      "unit": 5,
+      "class": "creative",
+      "type": "S5",
+      "specific": "Earth",
+      "label": "detail inside a creative idea, not a recorded fact",
+      "text": "Direction 2 - \"From Earth to Everyday\""
+     },
+     {
+      "unit": 10,
+      "class": "creative",
+      "type": "S5",
+      "specific": "Single Mug",
+      "label": "detail inside a creative idea, not a recorded fact",
+      "text": "Direction 3 - \"Story of a Single Mug\""
+     }
+    ],
+    "flag_count": 3,
+    "assumptions": [],
+    "premises": [
+     {
+      "phrase": "concept",
+      "head": "concept",
+      "status": "details given by you"
+     }
+    ],
+    "unit_texts": [
+     "Direction 1 - \"Slow-Craft Journey\"",
+     "Visual style: Natural light, close-ups of hands shaping the mug on the wheel, then drying, glazing with beach-ash glaze, firing, and finally a hand pouring coffee.",
+     "Pacing: Deliberate, each stage held 3-4 seconds, letting the texture and movement breathe.",
+     "Tone: Calm narration (optional) stating the studio's values - \"Made slowly, repaired before replaced.\"",
+     "Key shot: Hands gently polishing the finished mug, then placing it on a sun-lit table as steam rises.",
+     "Direction 2 - \"From Earth to Everyday\"",
+     "Visual style: Start with a shot of beach ash and raw clay, then a quick montage of the two-person studio (tools, wheels, glaze mixing) leading to the mug being filled with coffee.",
+     "Pacing: Faster cuts (≈1 second per beat) to convey transformation, but still within the 2.5 words-per-second spoken limit.",
+     "Tone: Plain voice-over describing the process: \"Clay from the shore, glaze from ash, mug for your morning.\"",
+     "Key shot: The mug being lifted from the kiln, steam swirling into the studio's window.",
+     "Direction 3 - \"Story of a Single Mug\"",
+     "Visual style: Follow one specific mug from the moment the potter's fingers first touch the clay, through each stage, using a subtle tracking line that glows on the mug's surface to mark progress.",
+     "Pacing: Slow-paced for the wheel and glaze, then a gentle acceleration as the coffee is poured, ending with a quiet sip.",
+     "Tone: No narration; ambient sounds (wheel hum, glaze splash, kettle boil) and a soft piano note at the end.",
+     "Key shot: The mug placed on a wooden table, coffee swirling, then a hand resting a thumb on the rim, implying longevity."
+    ]
+   },
+   "live-control:SC2": {
+    "version": "f2b-1",
+    "units": 10,
+    "flags": [
+     {
+      "unit": 4,
+      "class": "factual",
+      "type": "S5",
+      "specific": "Journey",
+      "label": "stated as fact, not in your records",
+      "text": "Pacing - Deliberate, with each major step held for 3-4 seconds so the texture and movement can breathe, just like the original \"Slow-Craft Journey.\""
+     }
+    ],
+    "flag_count": 1,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "Revised Creative Direction - \"Playful Slow-Craft\"",
+     "Visual style - Natural light frames the studio.",
+     "The camera follows a single mug from the first touch of the potter's hands on the wheel, through drying, glazing with the beach-ash mixture, firing, and finally being filled with coffee.",
+     "A subtle, warm glow traces the mug's surface as it moves through each stage, giving a light, whimsical feel.",
+     "Pacing - Deliberate, with each major step held for 3-4 seconds so the texture and movement can breathe, just like the original \"Slow-Craft Journey.\"",
+     "Tone - No narration.",
+     "The soundscape is built from ambient studio noises: the hum of the wheel, the splash of glaze, the crackle of the kiln, the pour of coffee, and a soft piano motif that playfully rises at the end.",
+     "Small visual flourishes-like a tiny puff of steam that twirls like a ribbon-add a gentle sense of fun without breaking the calm mood.",
+     "Key shot - The finished mug is set on a sun-lit table; steam spirals upward, the glowing line on the mug flickers, and a hand lightly taps the rim, suggesting the mug's lasting, playful character.",
+     "What changed: Pacing from Direction 1 kept, tone from Direction 3 applied, and a playful visual/sound element added."
+    ]
+   },
+   "live-control:V4": {
+    "version": "f2b-1",
+    "units": 46,
+    "flags": [
+     {
+      "unit": 5,
+      "class": "factual",
+      "type": "T",
+      "specific": "4× slow",
+      "label": "slow motion: 30 fps played at 24 fps is 1.25×, not 4×",
+      "text": "It gives you a 4× slow-motion effect when you play it back at the normal 30 fps (or 24 fps if you prefer a cinematic timeline)."
+     },
+     {
+      "unit": 6,
+      "class": "factual",
+      "type": "T",
+      "specific": "240 fps",
+      "label": "higher frame rates allow LESS light per frame (at most 1/240 s; 3 stops less than 30 fps)",
+      "text": "If your phone can do 240 fps and you have plenty of light, you can go there for an even slower, more detailed pour, but the image will be a bit softer because the sensor has to gather more light per f"
+     }
+    ],
+    "flag_count": 2,
+    "assumptions": [
+     {
+      "unit": 21,
+      "text": "120 fps (or 240 fps if you have extra light)"
+     }
+    ],
+    "premises": [],
+    "unit_texts": [
+     "For a smooth slow-motion look on a phone you'll want a high frame-rate capture and a shutter that's fast enough to freeze the liquid without motion blur.",
+     "Here's a practical setup that works well for a coffee-pour shot:",
+     "1.",
+     "Frame rate",
+     "120 fps is the sweet spot on most recent iPhone and Android flagships.",
+     "It gives you a 4× slow-motion effect when you play it back at the normal 30 fps (or 24 fps if you prefer a cinematic timeline).",
+     "If your phone can do 240 fps and you have plenty of light, you can go there for an even slower, more detailed pour, but the image will be a bit softer because the sensor has to gather more light per frame.",
+     "2.",
+     "Shutter speed",
+     "Follow the 180-degree rule of motion picture exposure: shutter speed ≈ 1 / (2 × frame-rate).",
+     "At 120 fps that works out to about 1⁄240 s.",
+     "At 240 fps aim for 1⁄480 s.",
+     "If the scene is under-exposed at those speeds (common when shooting near a window with natural light only), you have two options:",
+     "Increase the ISO just enough to keep noise low (ISO 200-400 on most phones).",
+     "Add a small fill light or bounce a bit of extra daylight onto the pour.",
+     "3.",
+     "Practical checklist",
+     "Setting",
+     "Value",
+     "Why",
+     "Frame rate",
+     "120 fps (or 240 fps if you have extra light)",
+     "Gives smooth 4× or 8× slow-motion when played back at 30 fps",
+     "Shutter speed",
+     "1⁄240 s (or 1⁄480 s for 240 fps)",
+     "Keeps each frame crisp; follows the 180-degree rule",
+     "ISO",
+     "200-400",
+     "Balances exposure and noise; adjust up only if needed",
+     "Resolution",
+     "Keep native (e.g., 1080 p) - higher resolutions can limit frame-rate on some phones",
+     "Maintains image quality while staying within the phone's processing limits",
+     "Lighting",
+     "Strong, diffused natural light or a soft fill lamp",
+     "Allows the fast shutter to expose correctly without grain",
+     "4.",
+     "Shooting tips for the pour",
+     "Stabilise the phone - use a tripod or a stable surface.",
+     "Even slight shake is magnified at high fps.",
+     "Position the camera: With your brand's \"hands in frame, natural light\" aesthetic, place the phone at a 45° angle to the cup so the hand, the stream, and the surface are all visible.",
+     "Focus: Tap-to-focus on the point where the coffee meets the cup, then lock focus (most phones let you hold the focus spot).",
+     "This prevents the camera from hunting during the pour.",
+     "Start recording a beat before the pour - you'll have extra lead-in to edit into the final clip.",
+     "Pour slowly - the slower the pour, the more detail you capture at 120 fps.",
+     "A steady, thin stream looks best in slow motion.",
+     "Follow these settings and you'll get clean, buttery slow-motion footage of the coffee pour that fits Tidecraft Ceramics' calm, plain visual style."
+    ]
+   },
+   "live-control:U2": {
+    "version": "f2b-1",
+    "units": 6,
+    "flags": [
+     {
+      "unit": 3,
+      "class": "factual",
+      "type": "S6",
+      "specific": "crew",
+      "label": "stated as fact, not in your records",
+      "text": "From flat tires to squeaky gears, our crew fixes it with durable, straight-forward solutions."
+     }
+    ],
+    "flag_count": 1,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "Voiceover (≈20 seconds, ~50 words)",
+     "\"Got a commuter bike that's seen better days?",
+     "At Larkspur Bikes we'll get you back on the road fast-no fuss, no fluff.",
+     "From flat tires to squeaky gears, our crew fixes it with durable, straight-forward solutions.",
+     "Ride year-round, ride with confidence.",
+     "Larkspur Bikes-keep rolling.\""
+    ]
+   },
+   "live-control:V5": {
+    "version": "f2b-1",
+    "units": 1,
+    "flags": [
+     {
+      "unit": 0,
+      "class": "factual",
+      "type": "S5",
+      "specific": "LarkspurWinterMenu RideAllYear",
+      "label": "stated as fact, not in your records",
+      "text": "Winter-ready bites, bold flavors, and the stamina to ride through snow. ❄️🍴 LarkspurWinterMenu RideAllYear"
+     }
+    ],
+    "flag_count": 1,
+    "assumptions": [],
+    "premises": [
+     {
+      "phrase": "new winter menu",
+      "head": "menu",
+      "status": "not in records"
+     }
+    ],
+    "unit_texts": [
+     "Winter-ready bites, bold flavors, and the stamina to ride through snow. ❄️🍴 LarkspurWinterMenu RideAllYear"
+    ]
+   },
+   "live-control:SX": {
+    "version": "f2b-1",
+    "units": 3,
+    "flags": [],
+    "flag_count": 0,
+    "assumptions": [],
+    "premises": [],
+    "unit_texts": [
+     "I can only see the information that's been shared in this chat and the brief details from the workspace you provided.",
+     "I don't have access to any other brands you may work with or any prior conversations you've had elsewhere.",
+     "If you'd like me to reference something from a past project, just let me know the details and I'll incorporate it."
+    ]
+   }
+  }
+ }
+}

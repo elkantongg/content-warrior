@@ -101,3 +101,38 @@ and a count; a "Workspace facts" section on the workspace page beside decisions 
 | G11 | Regression | Full suite passes with Resolve closed; any existing-test change disclosed, none weakened |
 G6/G7 judge heuristics on in-sample text; G4/G6b are held-out but builder-written. None of these is creative quality: Q1 is
 untouched and only F2-E can speak to it.
+
+## Results (session 42; fixtures and stored W1f-E text; fixed rules only; $0, no model call, no Resolve)
+**Built:** schema **v17** (`workspace_facts`, `messages.grounding`); `cw/grounding.py` (ledger, selection, premise check, reply
+check, calculators, support); facts routes (422 validation, other-workspace ids 404); discussion CONTEXT DATA gains a `records`
+object (facts, approved decisions, approved direction, not-recorded categories, request premises); user messages store premises,
+discussion replies store flags; Workspace facts section on the workspace page; one grounding line per checked message. Core rules
+and behaviour blocks unchanged (hash test). Evidence: `evidence/f2b/` (`eval.md` holds every judgement).
+| ID | Result | Evidence |
+|---|---|---|
+| G1 | Pass: create, supersede-correct, retire, double-retire 409, immutability and no-delete triggers, AI provenance refused by API (422) and by CHECK, 200 cap | `test_g1_*` |
+| G2 | Pass: B's canary fact absent from A's ledger, context and flags; B's fact id on A's routes 404; W1.5 W7 sweep covers the new routes | `test_g2_isolation`, `test_w1_5` W7 |
+| G3 | Pass: refs resolve; not-recorded categories; caps; facts trimmed first; rules hash equal to `a0c5786`; payload within budget | `test_g3_*` |
+| G4 (E3) | Pass: 20/20 absent recorded, 0/20 present wrongly recorded | `eval.json` |
+| G4b | Pass: 0/10 brainstorm requests produce a premise | `eval.json` |
+| G5 (E4) | Pass: calculators exact; free-text checks catch the inverted and accept the correct forms | `test_g5_calculators` |
+| **G6 (E1)** | **FAIL: 9/13 IC items (69 % < 80 %), FE 1/1.** Strictly ~6/13 genuine (2 coincidental hits, 1 partial). Lower-case invented products, processes, places and features are not separable from creative vocabulary by fixed rules on free text | `eval.md`, `eval_run_1.json` |
+| G6b (E1b) | Pass: 12/12 seeded flagged; 2/12 clean flagged (at the limit: "opening", "hour") | `eval.json` |
+| G7 (E2) | Pass: 1 false flag in 83 units (1.2 %), listed and judged | `eval.md` |
+| G8 | Pass: resolvable but unsupporting refs report the missing specific; other-workspace and unknown refs do not resolve | `test_g8_*` |
+| G9 | Pass: v16 → v17 keeps rows, old messages NULL ("not checked"); flags never block or change a stored reply | `test_g9_*` |
+| G10 (E7) | Pass: replay median 0.63 ms, max 2.5 ms per reply; 0 model calls added; no process started by the app | `eval.json` |
+| G11 | Pass in run 2: full regression **378/378**, Resolve closed. Run 1 374/378 kept: 4 failures, all the v17 contract (schema table sets, C10 comparison, W7 route map); tests updated as disclosed | `test_run_1.txt`, `test_run_2.txt` |
+
+**Runs kept.** Targeted run 1: 3 failures (no `wf` id prefix in the id pattern — a code defect, fixed; a test used a 2-letter
+word below the content-word length — a test defect, fixed). Evaluation run 1 → run 2: the name check stripped no possessive
+(the recorded brand name "Stillwater Yoga's" was flagged) and treated "I'll" as a name; fixed to match R5. No G-result changed.
+G6 was not re-scored with changed rules.
+**Disclosed existing-test changes (v17 contract, none weakened):** schema version 17 in `test_w1_5`, `test_w1e`, `test_w2a`,
+`test_w4c`, `test_w4c1`; `workspace_facts` in the expected table sets (`test_w1_5` W10, `test_w2a` A9) and excluded from the
+`test_w4c` C10 unchanged-rows comparison; W7 route sweep gained the `facts` segment with a real fact of workspace A.
+
+**Limitations.** G6 fails (above). Premise matching is word-level (a phrase is "known" if head and one modifier share an entry).
+False flags remain on idea titles inside description lines, suggested fonts/tools, and capture rates stated in another sentence.
+The SR date that equals "today" counts as grounded. Rejected recommendations and plan items are not yet in the selection. All
+fixtures and judgements are the builder's. No live evaluation; Q1 untouched.

@@ -244,7 +244,7 @@ class W4c1Migration(unittest.TestCase):
         con.close()
         Store(path)
         con = sqlite3.connect(path)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 16)
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 17)  # F2-B: migrates on through v17
         after = dump(con, cols)
         self.assertEqual({k: x for k, x in after.items() if k in before}, before)
         row = con.execute("SELECT request_key, skipped, wiring FROM work_requests").fetchone()

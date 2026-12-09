@@ -85,6 +85,12 @@ Applies to every runtime: manual bridge, integrated adapter or specialist role (
   - Evaluation only: `CW_EVAL_PAYLOAD_LOG` records the exact HTTP bodies sent. It works only with a
     `fictional_only` config, holds no key and is off by default.
 
+- **F2-B additions (session 42):** discussion CONTEXT DATA carries a `records` object built in code from this workspace only:
+  founder-entered workspace facts (≤ 4 KiB, trimmed before history), approved decisions (≤ 1 KiB), the approved direction
+  (≤ 1 KiB), the categories nothing is recorded for, and the request's premises not found in records. Core rules and behaviour
+  blocks are unchanged. Replies are checked after receipt by fixed rules (flags stored and shown; never blocked, rewritten or
+  retried). Real client data transfer stays prohibited. Details `docs/F2B_ACCEPTANCE.md`.
+
 ## 1. Shape
 One adapter interface, `propose(task, context) -> Proposal`. *W1e:* the only path is the manual bridge.
 The app builds the package, the founder carries it to an AI chat and pastes the reply back, and the app

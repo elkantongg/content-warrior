@@ -127,6 +127,9 @@ ROUTES = [  # (method, pattern, handler name)
     ("POST", rf"/api/brands/{SEG}/decisions", "decision_create"),
     ("PUT", rf"/api/brands/{SEG}/decisions/{SEG}", "decision_update"),
     ("POST", rf"/api/brands/{SEG}/decisions/{SEG}/transition", "decision_transition"),
+    ("GET", rf"/api/brands/{SEG}/facts", "facts_list"),
+    ("POST", rf"/api/brands/{SEG}/facts", "fact_create"),
+    ("POST", rf"/api/brands/{SEG}/facts/{SEG}/retire", "fact_retire"),
     ("GET", rf"/api/brands/{SEG}/projects", "projects_list"),
     ("POST", rf"/api/brands/{SEG}/projects", "project_create"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}", "project_get"),
@@ -481,6 +484,21 @@ class Handler(BaseHTTPRequestHandler):
 
     def h_revisions_list(self, bid, body, sess):
         return 200, {"revisions": self.app.store.list_revisions(v.check_id(bid, "br"))}
+
+    # F2-B R1: persistent workspace facts with user-only provenance (validation refusals 422, local to these routes)
+    def h_facts_list(self, bid, body, sess):
+        return 200, {"facts": self.app.store.list_facts(v.check_id(bid, "br"))}
+
+    def h_fact_create(self, bid, body, sess):
+        b = v.check_id(bid, "br")
+        try:
+            f = v.fact_create(body)
+        except v.ValidationError as e:
+            raise HttpError(422, str(e))
+        return 201, self.app.store.create_fact(b, f)
+
+    def h_fact_retire(self, bid, fid, body, sess):
+        return 200, self.app.store.retire_fact(v.check_id(bid, "br"), v.check_id(fid, "wf"))
 
     def h_decisions_list(self, bid, body, sess):
         return 200, {"decisions": self.app.store.list_decisions(v.check_id(bid, "br"))}

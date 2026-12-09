@@ -110,6 +110,8 @@ class W15Isolation(unittest.TestCase, PlanSeed):
             "assignee": "copywriting", "operations": ["update"], "project_id": cls.pA})
         assert st == 201, cls.dlg
         st, cls.otask = c.call("POST", f"/api/brands/{cls.A}/projects/{cls.pA}/office/tasks", {"responsibility": "sound", "title": "Sound (fictional)"})
+        cls.fact = c.call("POST", f"/api/brands/{cls.A}/facts", {"category": "other", "subject": "W7 fact (fictional)",
+                                                                  "statement": "Fictional."})[1]  # F2-B contract change: workspace facts
         assert st == 201, cls.otask
         # W4-C contract change: a REAL work request of workspace A for the agency routes
         st, cls.wreq = c.call("POST", f"/api/brands/{cls.A}/projects/{cls.pA}/agency/requests", {"text": "Add music (fictional)", "responsibilities": ["sound"]})
@@ -136,12 +138,13 @@ class W15Isolation(unittest.TestCase, PlanSeed):
                 "xr": "xr_0123456789abcdef", "xp": "xp_0123456789abcdef",
                 # W4-B contract change: production routes (same no-bridge rule; real records: tests/test_w4b.py J9)
                 "fl": "fl_0123456789abcdef",
-                "wr": self.wreq["id"]}  # W4-C contract change: agency work requests (real record)
+                "wr": self.wreq["id"],  # W4-C contract change: agency work requests (real record)
+                "wf": self.fact["id"]}  # F2-B contract change: workspace facts (real record)
 
     # ---------------------------------------------------------------- W7 every scoped route
     KIND = {"brands": "br", "projects": "pr", "assets": "as", "jobs": "jb", "frames": "frame", "decisions": "dc",
             "directions": "cd", "annotations": "an", "plans": "pl", "board-images": "board", "requests": "rq", "proposals": "pp",
-            "conversations": "cv", "delegations": "dl", "tasks": "ot",
+            "conversations": "cv", "delegations": "dl", "tasks": "ot", "facts": "wf",  # F2-B
             "snapshots": "rev", "ops": "eo", "stills": "still", "deliverables": "ed",  # W3-B
             "links": "fl", "outputs": "ed"}  # W4-B contract change: production links and outputs
 
@@ -402,7 +405,7 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 16)  # W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 17)  # F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
             con.close()
             after, _ = table_hashes(db, cols)
             new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, W2-A: v8 tables, empty after migration
@@ -412,7 +415,7 @@ class W15Migration(unittest.TestCase, Base):
                                         "edit_uid_maps", "edit_locks", "edit_assist_requests", "edit_proposals",
                                         "edit_rejected_ops",
                                 "footage_links", "production_assemblies", "output_decisions",
-                        "work_requests", "work_request_tasks", "office_task_keys"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys
+                        "work_requests", "work_request_tasks", "office_task_keys", "workspace_facts"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys; F2-B v17 workspace_facts
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             after = {t: x for t, x in after.items() if t not in new}
             self.assertEqual(after, before)

@@ -1,0 +1,36 @@
+.FFF..........
+======================================================================
+FAIL: test_g1_facts_lifecycle (tests.test_f2b.F2b.test_g1_facts_lifecycle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2b.py", line 62, in test_g1_facts_lifecycle
+    self.assertEqual(st, 201, f2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 422 != 201 : {'error': 'invalid identifier'}
+
+======================================================================
+FAIL: test_g2_isolation (tests.test_f2b.F2b.test_g2_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2b.py", line 99, in test_g2_isolation
+    self.assertEqual(self.call("POST", f"/api/brands/{self.A}/facts/{fb['id']}/retire", {})[0], 404)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 400 != 404
+
+======================================================================
+FAIL: test_g3_ledger_selection_frozen_rules (tests.test_f2b.F2b.test_g3_ledger_selection_frozen_rules)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2b.py", line 133, in test_g3_ledger_selection_frozen_rules
+    self.assertEqual(sel["workspace_facts"][0]["subject"], "s3")  # overlap with the message first
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 's39' != 's3'
+- s39
+?   -
++ s3
+
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.909s
+
+FAILED (failures=3)

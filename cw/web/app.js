@@ -468,9 +468,10 @@ function founderPrefs(prefs) {
 }
 
 async function brandPage(id) {
-  const [b, decisions, projects, revisions] = await Promise.all([
+  const [b, decisions, projects, revisions, facts] = await Promise.all([
     api("GET", `/api/brands/${id}`), api("GET", `/api/brands/${id}/decisions`).then(r => r.decisions),
-    api("GET", `/api/brands/${id}/projects`).then(r => r.projects), api("GET", `/api/brands/${id}/revisions`).then(r => r.revisions)]);
+    api("GET", `/api/brands/${id}/projects`).then(r => r.projects), api("GET", `/api/brands/${id}/revisions`).then(r => r.revisions),
+    api("GET", `/api/brands/${id}/facts`).then(r => r.facts)]);
   const sec = (title, ...body) => h("section", { class: "block" }, h("h3", { text: title }), ...body);
   render(
     pageHead("Brand knowledge · this workspace · founder-entered", b.name, b.description || null,
@@ -493,6 +494,7 @@ async function brandPage(id) {
       .concat(h("p", { class: "hint", text: "Samples use the typeface only if it is installed on this Mac; otherwise a fallback is shown." })) : textOr("")),
     sec("Content pillars", b.content_pillars.length ? h("ul", { class: "list" }, b.content_pillars.map(p => h("li", {}, h("div", {}, h("strong", { text: p.title }), p.description ? h("div", { class: "small muted", text: p.description }) : null)))) : textOr("")),
     decisionsSection(b, decisions),
+    factsSection(b, facts),
     sec("Projects", projects.length ? h("ul", { class: "list" }, projects.map(p => h("li", {},
       h("a", { href: `#/brand/${b.id}/project/${p.id}`, text: p.name }), h("span", { class: "tag", text: p.status.replace("_", " ") })))) : h("p", { class: "empty", text: "No projects yet." }),
       h("div", { class: "actions" }, h("a", { class: "button secondary", href: `#/brand/${b.id}/projects/new`, text: "New project" }))),
@@ -530,6 +532,41 @@ function decisionsSection(b, decisions) {
     h("label", { class: "small" }, approveBox, " Record as approved now (approved decisions are locked; they change only by being superseded)"),
     status, h("div", { class: "actions" }, h("button", { type: "submit", class: "secondary", text: "Record decision" })));
   return h("section", { class: "block" }, h("h3", { text: "Approved brand decisions" }), ...items, h("details", { class: "version" }, h("summary", { text: "Record a decision" }), form));
+}
+
+// F2-B R1/R8: workspace facts entered by the founder (user-supplied provenance only). Text is immutable: correct = supersede.
+const FACT_CATS = ["offering", "service", "location", "people", "pricing", "schedule", "policy", "other"];
+function factsSection(b, facts) {
+  const status = h("div", { "aria-live": "polite" });
+  const act = async (fn) => { try { await fn(); route(); } catch (e) { status.replaceChildren(errorBox(e)); } };
+  const active = facts.filter(f => f.status === "active"), retired = facts.filter(f => f.status !== "active");
+  const corrects = h("input", { type: "hidden", value: "" });
+  const cat = h("select", { id: "fact-category" }, FACT_CATS.map(c => h("option", { value: c, text: c })));
+  const subject = h("input", { type: "text", id: "fact-subject", maxlength: 120 });
+  const statement = h("textarea", { id: "fact-statement", maxlength: 1000 });
+  const prov = h("select", { id: "fact-provenance" }, h("option", { value: "founder_stated", text: "stated by me" }), h("option", { value: "client_supplied", text: "supplied by the client" }));
+  const note = h("input", { type: "text", id: "fact-source", maxlength: 300, placeholder: "Where it comes from (optional)" });
+  const formTitle = h("h3", { text: "Record a fact" });
+  const row = f => h("li", { "data-fact": f.id, "data-status": f.status },
+    h("div", {}, h("strong", { text: f.subject }), h("span", { class: "tag", text: f.category }), h("div", { class: "prose", text: f.statement }),
+      h("div", { class: "meta", text: `${f.provenance === "client_supplied" ? "Supplied by the client" : "Stated by you"}${f.source_note ? ` · ${f.source_note}` : ""} · ${fmtDate(f.created_at)}${f.status !== "active" ? ` · retired ${fmtDate(f.retired_at)}` : ""}` })),
+    f.status === "active" ? h("div", { class: "actions" },
+      h("button", { type: "button", class: "link", text: "Correct", onclick: () => { corrects.value = f.id; formTitle.textContent = `Correct “${f.subject}”`; cat.value = f.category; subject.value = f.subject; statement.value = f.statement; subject.focus(); } }),
+      h("button", { type: "button", class: "link", text: "Retire", onclick: () => act(() => api("POST", `/api/brands/${b.id}/facts/${f.id}/retire`, {})) })) : null);
+  const form = h("form", { id: "fact-form", onsubmit: e => { e.preventDefault(); act(() => api("POST", `/api/brands/${b.id}/facts`, {
+    category: cat.value, subject: subject.value, statement: statement.value, provenance: prov.value, source_note: note.value,
+    ...(corrects.value ? { supersedes: corrects.value } : {}) })); } },
+    formTitle, corrects,
+    h("div", { class: "field" }, h("label", { class: "label", for: "fact-category", text: "Category" }), cat),
+    h("div", { class: "field" }, h("label", { class: "label", for: "fact-subject", text: "Subject" }), subject),
+    h("div", { class: "field" }, h("label", { class: "label", for: "fact-statement", text: "Fact" }), statement),
+    h("div", { class: "field" }, h("label", { class: "label", for: "fact-provenance", text: "Source" }), prov, note),
+    status, h("div", { class: "actions" }, h("button", { type: "submit", class: "secondary", text: "Record fact" })));
+  return h("section", { class: "block", "data-testid": "workspace-facts" }, h("h3", { text: "Workspace facts" }),
+    h("p", { class: "small muted", text: "What this business actually offers, where and how. The Creative Partner receives these as records and Content Warrior's fixed-rule grounding check compares replies against them. Only you can add facts; AI never does." }),
+    active.length ? h("ul", { class: "list" }, active.map(row)) : h("p", { class: "empty", text: "No facts recorded." }),
+    retired.length ? h("details", {}, h("summary", { class: "small", text: `${retired.length} retired` }), h("ul", { class: "list" }, retired.map(row))) : null,
+    h("details", { class: "version" }, h("summary", { text: "Record a fact" }), form));
 }
 
 // ---------- Brand edit / create ----------

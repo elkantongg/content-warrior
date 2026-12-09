@@ -140,6 +140,8 @@ function messageItem(m, b, conv) {
   const ix = m.role === "assistant" && m.usage && m.usage.interaction;  // W1f-D (D6): provenance of this reply's help style
   if (ix) li.append(h("p", { class: "small muted", "data-testid": "msg-interaction", "data-behaviour": ix.behaviour,
     text: `Help read as: ${IX_LABELS[ix.behaviour] || ix.behaviour}${ix.source === "carried" ? " (continuing from earlier)" : ""}. Say so in your own words if you want a different kind of help.` }));
+  const gline = groundingLine(m);  // F2-B R8: fixed-rule grounding check, shown, never blocking
+  if (gline) li.append(gline);
   const routing = messageRouting(b, m, conv);  // W4-C (agency.js): route a founder message to chosen responsibilities
   if (routing) li.append(routing);
   if (m.proposal_id && conv.project_id) {
@@ -149,6 +151,22 @@ function messageItem(m, b, conv) {
     li.append(slot);
   }
   return li;
+}
+
+function groundingLine(m) {
+  const g = m.grounding;
+  if (m.role === "user") {
+    const un = g && (g.premises || []).filter(p => p.status === "not in records");
+    return un && un.length ? h("p", { class: "small muted", "data-testid": "msg-premises",
+      text: `Grounding check (fixed rules, not AI): your records do not describe ${un.map(p => `“${p.phrase}”`).join(", ")}. Add it under Workspace facts, or give the details in your message.` }) : null;
+  }
+  if (m.assistance !== "discuss" || m.status !== "ok") return null;
+  if (!g) return h("p", { class: "small muted", "data-testid": "msg-grounding", "data-state": "not_checked", text: "Grounding check: not checked (reply stored before this check existed)." });
+  const n = g.flag_count || 0;
+  const shown = (g.flags || []).slice(0, 5).map(f => `“${f.specific}” — ${f.label}`);
+  return h("p", { class: "small muted", "data-testid": "msg-grounding", "data-flags": String(n),
+    text: n ? `Grounding check (fixed rules, not AI; a flag is not a verdict): ${n} specific${n === 1 ? "" : "s"} not found in your records or messages: ${shown.join("; ")}${n > 5 ? `; and ${n - 5} more` : ""}.`
+      : "Grounding check (fixed rules, not AI): no unrecorded specifics found. This does not verify the reply." });
 }
 
 async function conversationPanel(b, project, convId) {

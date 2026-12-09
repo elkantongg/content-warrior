@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1186,6 +1186,37 @@ CREATE TRIGGER office_task_keys_no_delete BEFORE DELETE ON office_task_keys
   BEGIN SELECT RAISE(ABORT, 'task keys cannot be deleted'); END;
 """
 
+# v17 (F2-B): persistent workspace facts with user-only provenance (immutable text; the only change is active -> retired; a
+# correction supersedes) and the deterministic grounding record of each new message (NULL on older messages = not checked).
+MIGRATION_V17 = """
+CREATE TABLE workspace_facts (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'wf_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL REFERENCES brands(id),
+  category TEXT NOT NULL CHECK (category IN ('offering','service','location','people','pricing','schedule','policy','other')),
+  subject TEXT NOT NULL CHECK (length(subject) BETWEEN 1 AND 120),
+  statement TEXT NOT NULL CHECK (length(statement) BETWEEN 1 AND 1000),
+  provenance TEXT NOT NULL CHECK (provenance IN ('founder_stated','client_supplied')),
+  source_note TEXT NOT NULL DEFAULT '' CHECK (length(source_note) <= 300),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','retired')),
+  supersedes TEXT,
+  superseded_by TEXT,
+  created_at TEXT NOT NULL,
+  retired_at TEXT,
+  UNIQUE (id, brand_id),
+  FOREIGN KEY (supersedes, brand_id) REFERENCES workspace_facts(id, brand_id)
+);
+CREATE INDEX workspace_facts_brand ON workspace_facts(brand_id, status, created_at);
+CREATE TRIGGER workspace_facts_immutable BEFORE UPDATE ON workspace_facts
+  WHEN NEW.id IS NOT OLD.id OR NEW.brand_id IS NOT OLD.brand_id OR NEW.category IS NOT OLD.category
+    OR NEW.subject IS NOT OLD.subject OR NEW.statement IS NOT OLD.statement OR NEW.provenance IS NOT OLD.provenance
+    OR NEW.source_note IS NOT OLD.source_note OR NEW.supersedes IS NOT OLD.supersedes OR NEW.created_at IS NOT OLD.created_at
+    OR OLD.status != 'active' OR NEW.status != 'retired' OR NEW.retired_at IS NULL
+  BEGIN SELECT RAISE(ABORT, 'workspace facts are immutable; a fact can only be retired once'); END;
+CREATE TRIGGER workspace_facts_no_delete BEFORE DELETE ON workspace_facts
+  BEGIN SELECT RAISE(ABORT, 'workspace facts cannot be deleted'); END;
+ALTER TABLE messages ADD COLUMN grounding TEXT;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1213,15 +1244,16 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16
+            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17
             V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13,
-                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16,
-                     14: MIGRATION_V15 + MIGRATION_V16, 15: MIGRATION_V16}
+                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17,
+                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17, 15: MIGRATION_V16 + MIGRATION_V17,
+                     16: MIGRATION_V17}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:
@@ -1326,6 +1358,70 @@ class Store:
                  "previous_values": json.loads(r["previous_values"])} for r in rows]
 
     # ---------- decisions (brand-scoped) ----------
+    # ---------- workspace facts (F2-B R1) ----------
+    MAX_ACTIVE_FACTS = 200
+
+    def list_facts(self, brand_id, active_only=False, c=None):
+        if c is None:
+            self.get_brand(brand_id)
+            with self._conn() as c2:
+                return self.list_facts(brand_id, active_only, c2)
+        q = "SELECT * FROM workspace_facts WHERE brand_id = ?" + (" AND status = 'active'" if active_only else "")
+        return [dict(r) for r in c.execute(q + " ORDER BY created_at, id", (brand_id,)).fetchall()]
+
+    def get_fact(self, brand_id, fact_id, c=None):
+        if c is None:
+            with self._conn() as c2:
+                return self.get_fact(brand_id, fact_id, c2)
+        row = c.execute("SELECT * FROM workspace_facts WHERE id = ? AND brand_id = ?", (fact_id, brand_id)).fetchone()
+        if not row:
+            raise NotFound("fact")
+        return dict(row)
+
+    def create_fact(self, brand_id, f):
+        self.get_brand(brand_id)
+        fid, ts = new_id("wf"), now()
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                if f["supersedes"]:
+                    old = self.get_fact(brand_id, f["supersedes"], c)  # workspace-scoped: another workspace's id is 404
+                    if old["status"] != "active":
+                        raise Conflict("only an active fact can be corrected")
+                n = c.execute("SELECT count(*) FROM workspace_facts WHERE brand_id = ? AND status = 'active'", (brand_id,)).fetchone()[0]
+                if n - (1 if f["supersedes"] else 0) >= self.MAX_ACTIVE_FACTS:
+                    raise Conflict(f"this workspace already has {self.MAX_ACTIVE_FACTS} active facts; retire one first")
+                c.execute("INSERT INTO workspace_facts (id, brand_id, category, subject, statement, provenance, source_note,"
+                          " supersedes, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                          (fid, brand_id, f["category"], f["subject"], f["statement"], f["provenance"], f["source_note"],
+                           f["supersedes"], ts))
+                if f["supersedes"]:
+                    c.execute("UPDATE workspace_facts SET status = 'retired', retired_at = ?, superseded_by = ? WHERE id = ? AND brand_id = ?",
+                              (ts, fid, f["supersedes"], brand_id))
+                c.execute("COMMIT")
+            except BaseException:
+                if c.in_transaction:
+                    c.execute("ROLLBACK")
+                raise
+        return self.get_fact(brand_id, fid)
+
+    def retire_fact(self, brand_id, fact_id):
+        self.get_brand(brand_id)
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                old = self.get_fact(brand_id, fact_id, c)
+                if old["status"] != "active":
+                    raise Conflict("this fact is already retired")
+                c.execute("UPDATE workspace_facts SET status = 'retired', retired_at = ? WHERE id = ? AND brand_id = ?",
+                          (now(), fact_id, brand_id))
+                c.execute("COMMIT")
+            except BaseException:
+                if c.in_transaction:
+                    c.execute("ROLLBACK")
+                raise
+        return self.get_fact(brand_id, fact_id)
+
     def list_decisions(self, brand_id):
         self.get_brand(brand_id)
         with self._conn() as c:

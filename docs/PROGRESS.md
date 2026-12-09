@@ -1,8 +1,23 @@
 # Progress — active record
 
-_Last updated 2026-12-10 (session 41: F2-A creative intelligence architecture)._
+_Last updated 2026-12-10 (session 42: F2-B grounding foundation)._
 
-## Current milestone: F2-A Creative intelligence architecture (session 41; design only)
+## Current milestone: F2-B Grounding foundation (session 42)
+Baseline `74a9348`; F2-A reviewed; founder decisions 1–7 recorded in `docs/F2A_ARCHITECTURE.md`. Rules R1–R8, criteria G1–G11 and
+held-out fixtures committed before code (`8c113a1`). Details `docs/F2B_ACCEPTANCE.md`; evidence `evidence/f2b/`. $0, no model call.
+- **Built:** schema **v17** (workspace facts with user-only provenance, immutable, supersede-to-correct; `messages.grounding`);
+  `cw/grounding.py` (ledger, record selection into CONTEXT DATA, premise check that never fires on brainstorming, fixed-rule
+  reply check classing factual/creative/assumption units, calculators, support ≠ reference validity); facts UI section and one
+  grounding line per message. Core rules and behaviour blocks unchanged (hash-tested). Flags never block or alter a reply.
+- **Results:** G1–G5, G6b, G7–G11 pass. **G6 (E1) fails: 9/13 in-sample IC items (< 80 %), ~6/13 genuine** — invented
+  lower-case products, processes and places are not separable from creative wording by rules over free text. Held-out: premises
+  20/20 and 0/20 false, brainstorm 0/10, seeded 12/12 with 2/12 clean false flags.
+- **Tests:** `test_f2b.py` 14 (+ `eval_f2b.py`); full regression **378/378 run 2**, Resolve closed; run 1 374/378 kept (v17
+  contract; disclosed test updates). Targeted run 1 failures kept (id prefix defect fixed; test defect fixed).
+- **Founder action:** independent review; decide whether G6's failure changes F2-C (recommendation: proceed — the structured
+  contract plus ledger is the designed remedy; do not tune free-text rules to E1). Do not begin F2-C.
+
+## Previous: F2-A Creative intelligence architecture (session 41; reviewed session 42)
 Baseline `a0c5786`. **W4-C and W4-C.1 accepted** (independent review, session 41) for their deterministic engineering scope;
 regression 364/364; every W4-C/C.1 limitation stands. Proposal: `docs/F2A_ARCHITECTURE.md`. No code, model call, spend,
 install, runtime authorisation or data transfer. Runtime position `RUNTIME_CONTRACT.md` §12 unchanged; Q1 unchanged.

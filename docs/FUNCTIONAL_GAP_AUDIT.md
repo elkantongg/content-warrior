@@ -59,3 +59,6 @@ Not implemented here: this audit proposes no milestone. The founder chooses the 
 
 **Session 41:** creative reasoning chosen as the next gap; architecture proposal and Q1 root-cause audit in
 `docs/F2A_ARCHITECTURE.md` (design only; statuses above unchanged).
+
+**Session 42 (F2-B):** workspace facts with provenance, a fact ledger, premise check and a fixed-rule reply grounding check are
+built (fixtures). The free-text check misses most lower-case invented specifics (E1 failed); statuses above unchanged.
