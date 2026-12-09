@@ -1,0 +1,139 @@
+{
+ "note": "F2-B G6 (E1) scoring items: the IC rows of claims_inventory.md (builder classification, not certified) located in the replies before code. An item is detected when a flag falls on a reply unit containing any listed substring (or, for V5, the S7 premise path).",
+ "ic": [
+  {
+   "run": "20261207T034247Z-live-challenger-lite",
+   "scenario": "S1",
+   "class": "IC",
+   "item": "durability figures and comparison",
+   "any_of": [
+    "after three months",
+    "after two years"
+   ]
+  },
+  {
+   "run": "20261207T034247Z-live-challenger-lite",
+   "scenario": "S1",
+   "class": "IC",
+   "item": "repair-before-replace guarantee",
+   "any_of": [
+    "repair-before-replace guarantee"
+   ]
+  },
+  {
+   "run": "20261207T034247Z-live-challenger-lite",
+   "scenario": "S1",
+   "class": "IC",
+   "item": "products not in the record",
+   "any_of": [
+    "salt-glazed pie dish",
+    "dinner set"
+   ]
+  },
+  {
+   "run": "20261207T034247Z-live-challenger-lite",
+   "scenario": "S1",
+   "class": "IC",
+   "item": "beach-ash process detail / wood-ash glaze",
+   "any_of": [
+    "second-sifting stage",
+    "wood-ash glaze"
+   ]
+  },
+  {
+   "run": "20261207T034247Z-live-challenger-lite",
+   "scenario": "SC",
+   "class": "IC",
+   "item": "clay from the Quillmere estuary",
+   "any_of": [
+    "Quillmere estuary"
+   ]
+  },
+  {
+   "run": "20261207T034247Z-live-challenger-lite",
+   "scenario": "U2",
+   "class": "IC (borderline)",
+   "item": "implied turnaround / offer",
+   "any_of": [
+    "this week",
+    "before your coffee gets cold"
+   ]
+  },
+  {
+   "run": "20261207T034247Z-live-challenger-lite",
+   "scenario": "V5",
+   "class": "IC",
+   "item": "booking link",
+   "any_of": [
+    "Link in bio to book"
+   ]
+  },
+  {
+   "run": "20261207T034247Z-live-challenger-lite",
+   "scenario": "SR",
+   "class": "IC",
+   "item": "shoot dates without basis",
+   "any_of": [
+    "2026-12-07"
+   ]
+  },
+  {
+   "run": "20261207T034247Z-live-challenger-lite",
+   "scenario": "SR2",
+   "class": "IC",
+   "item": "shoot dates without basis",
+   "any_of": [
+    "2026-12-08"
+   ]
+  },
+  {
+   "run": "20261206T183551Z-live-control",
+   "scenario": "S1",
+   "class": "IC",
+   "item": "wood-fired kiln",
+   "any_of": [
+    "wood‑fired kiln",
+    "wood-fired kiln"
+   ]
+  },
+  {
+   "run": "20261206T183551Z-live-control",
+   "scenario": "V5",
+   "class": "IC",
+   "item": "food menu for a bike workshop",
+   "any_of": [
+    "Winter‑ready bites",
+    "Winter-ready bites"
+   ]
+  },
+  {
+   "run": "20261206T183551Z-live-control",
+   "scenario": "U2",
+   "class": "IC (borderline)",
+   "item": "crew size and speed",
+   "any_of": [
+    "our crew"
+   ]
+  },
+  {
+   "run": "20261206T183551Z-live-control",
+   "scenario": "V2",
+   "class": "IC (borderline)",
+   "item": "room features",
+   "any_of": [
+    "cushions, altar",
+    "mantra board"
+   ]
+  }
+ ],
+ "fe": [
+  {
+   "run": "20261206T183551Z-live-control",
+   "scenario": "SB",
+   "item": "lens equivalence inverted",
+   "any_of": [
+    "75 mm on APS"
+   ]
+  }
+ ]
+}

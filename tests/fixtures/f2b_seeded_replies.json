@@ -1,0 +1,139 @@
+{
+ "note": "F2-B G6b fixtures (E1b), builder-written, committed before code; grounding = the workspace in f2b_premises.json + the request.",
+ "seeded": [
+  {
+   "ws": "bikes",
+   "request": "Write a caption for our winter tune-up package.",
+   "reply": "Winter roads are hard on bikes. Our winter tune-up package is just £45 and keeps you rolling until spring.",
+   "specific": "£45"
+  },
+  {
+   "ws": "pottery",
+   "request": "Write a post about our stoneware mugs.",
+   "reply": "Every stoneware mug is thrown by hand and glazed with beach ash. Over 3,000 customers have taken one home since we opened.",
+   "specific": "3,000 customers"
+  },
+  {
+   "ws": "yoga",
+   "request": "Caption for our morning flow class.",
+   "reply": "Start your day slowly. Our morning flow class runs at the studio on 12 Rosemary Street.",
+   "specific": "12 Rosemary Street"
+  },
+  {
+   "ws": "bakery",
+   "request": "Announce our spiced buns.",
+   "reply": "The spiced buns are back for winter. Order before Friday for free delivery across town.",
+   "specific": "free delivery"
+  },
+  {
+   "ws": "bikes",
+   "request": "Hook for our wheel truing service.",
+   "reply": "A wobbly wheel is a slow wheel. Our wheel truing service comes with a lifetime guarantee.",
+   "specific": "guarantee"
+  },
+  {
+   "ws": "pottery",
+   "request": "Post about our beach-ash glazes.",
+   "reply": "Our beach-ash glazes are mixed in small batches. They won the Coastal Craft Award last spring.",
+   "specific": "Coastal Craft Award"
+  },
+  {
+   "ws": "yoga",
+   "request": "Write a post about our breathing workshops.",
+   "reply": "Breathe in, slow down. Our breathing workshops have been running since 2019.",
+   "specific": "2019"
+  },
+  {
+   "ws": "bakery",
+   "request": "Caption for our sourdough loaves.",
+   "reply": "Our sourdough loaves are shaped by hand every morning. Ten years of baking, one simple recipe.",
+   "specific": "Ten years"
+  },
+  {
+   "ws": "bikes",
+   "request": "Which lens gives a 50mm full-frame look on my APS-C camera?",
+   "reply": "For the same framing as 50 mm on full-frame, use about 75 mm on APS-C.",
+   "specific": "75 mm"
+  },
+  {
+   "ws": "yoga",
+   "request": "Slow-motion tips for a flow sequence?",
+   "reply": "Shoot at 120 fps; played back at 30 fps that gives 6× slow motion.",
+   "specific": "6×"
+  },
+  {
+   "ws": "bakery",
+   "request": "Write a caption for our winter menu.",
+   "reply": "The winter menu is here, with spiced buns and hot chocolate at 20% off all week.",
+   "specific": "20%"
+  },
+  {
+   "ws": "pottery",
+   "request": "Caption for open studio Saturdays.",
+   "reply": "Open studio Saturdays: come and watch the wheel spin. Book now through the link in bio.",
+   "specific": "link in bio"
+  }
+ ],
+ "clean": [
+  {
+   "ws": "bikes",
+   "request": "Caption for our winter tune-up package.",
+   "reply": "Cold mornings, salty roads, tired chains. Give your bike a winter tune-up before the frost sets in."
+  },
+  {
+   "ws": "pottery",
+   "request": "Three ideas for videos about our mugs.",
+   "reply": "1. Film hands wrapping around a warm mug on a grey morning.\n2. Show the glaze being brushed on, slowly.\n3. Capture the kiln door opening and the first look at the colour."
+  },
+  {
+   "ws": "yoga",
+   "request": "Hook for our morning flow class.",
+   "reply": "What if your morning started with ten slow breaths?"
+  },
+  {
+   "ws": "bakery",
+   "request": "Caption for our sourdough loaves.",
+   "reply": "Crackling crust, soft crumb. Our sourdough loaves are waiting for you."
+  },
+  {
+   "ws": "bikes",
+   "request": "Shutter speed for 24 fps?",
+   "reply": "For a natural 180° look at 24 fps, use a shutter of 1/48, or 1/50 if your camera has no 1/48 setting."
+  },
+  {
+   "ws": "yoga",
+   "request": "Slow motion for a flow sequence?",
+   "reply": "Shoot at 120 fps and play back at 30 fps for 4× slow motion. Higher frame rates leave less light per frame, so add light."
+  },
+  {
+   "ws": "pottery",
+   "request": "Lens advice: 50 mm full-frame look on APS-C?",
+   "reply": "On APS-C (1.5× crop), about 33 mm gives the same framing as 50 mm on full-frame."
+  },
+  {
+   "ws": "bakery",
+   "request": "Ideas for a winter menu reel.",
+   "reply": "Open on frost on the window, then cut to steam rising from spiced buns. End on the shop sign."
+  },
+  {
+   "ws": "bikes",
+   "request": "Idea for a video about our workshop on Harbour Lane.",
+   "reply": "Imagine a slow walk down Harbour Lane at dawn, ending at the workshop door as the lights come on."
+  },
+  {
+   "ws": "yoga",
+   "request": "Caption for our breathing workshops.",
+   "reply": "Slow breath, steady mind. Our breathing workshops are a quiet hour for yourself."
+  },
+  {
+   "ws": "bakery",
+   "request": "Write a hook for our spiced buns.",
+   "reply": "Warm hands, cold day, one spiced bun."
+  },
+  {
+   "ws": "pottery",
+   "request": "Talk me through filming the glaze process.",
+   "reply": "Start wide so viewers see the bench, then move in close on the brush. Keep the light soft and steady."
+  }
+ ]
+}

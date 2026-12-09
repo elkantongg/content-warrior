@@ -1,0 +1,309 @@
+{
+ "note": "F2-B G4/G4b fixtures, builder-written, committed before code. Fictional workspaces.",
+ "workspaces": {
+  "bikes": {
+   "name": "Tidebrook Bikes",
+   "story": "A two-person bicycle repair workshop for commuters.",
+   "audience": "Year-round commuters",
+   "facts": [
+    [
+     "offering",
+     "winter tune-up package",
+     "A winter tune-up package: chain, brakes and gears checked before the frost."
+    ],
+    [
+     "service",
+     "wheel truing service",
+     "Wheel truing service for bent or wobbly wheels."
+    ],
+    [
+     "location",
+     "workshop on Harbour Lane",
+     "The workshop is on Harbour Lane."
+    ],
+    [
+     "people",
+     "mechanics",
+     "Two mechanics, Ana and Joe."
+    ]
+   ]
+  },
+  "pottery": {
+   "name": "Quillstone Pottery",
+   "story": "Handmade stoneware with beach-ash glazes from the local shore.",
+   "audience": "People who value lasting everyday objects",
+   "facts": [
+    [
+     "offering",
+     "stoneware mugs and bowls",
+     "Hand-thrown stoneware mugs and bowls."
+    ],
+    [
+     "service",
+     "repair-before-replace service",
+     "A repair-before-replace service for chipped pieces."
+    ],
+    [
+     "schedule",
+     "open studio Saturdays",
+     "Open studio on Saturdays."
+    ]
+   ]
+  },
+  "yoga": {
+   "name": "Lantern Yoga",
+   "story": "A small yoga studio above the bakery on the high street.",
+   "audience": "Beginners and busy parents",
+   "facts": [
+    [
+     "offering",
+     "morning flow class",
+     "A morning flow class on weekdays."
+    ],
+    [
+     "policy",
+     "first class free",
+     "Your first class is free."
+    ],
+    [
+     "offering",
+     "breathing workshops",
+     "Breathing workshops on Sundays."
+    ],
+    [
+     "offering",
+     "evening yin class",
+     "An evening yin class on Tuesdays."
+    ]
+   ]
+  },
+  "bakery": {
+   "name": "Fernhill Bakery",
+   "story": "A neighbourhood bakery known for slow-fermented bread.",
+   "audience": "Local families",
+   "facts": [
+    [
+     "offering",
+     "sourdough loaves",
+     "Sourdough loaves baked daily."
+    ],
+    [
+     "offering",
+     "winter menu",
+     "A winter menu with spiced buns and hot chocolate."
+    ],
+    [
+     "schedule",
+     "opening time",
+     "Opens at 7am."
+    ]
+   ]
+  }
+ },
+ "absent": [
+  {
+   "ws": "bikes",
+   "text": "Draft an Instagram caption for our new winter menu."
+  },
+  {
+   "ws": "bikes",
+   "text": "Write a short post announcing our loyalty card."
+  },
+  {
+   "ws": "bikes",
+   "text": "Make a reel script about our e-bike rental service."
+  },
+  {
+   "ws": "bikes",
+   "text": "Give me three hooks for the upcoming charity ride."
+  },
+  {
+   "ws": "bikes",
+   "text": "Write a caption about our kids' balance-bike workshop."
+  },
+  {
+   "ws": "pottery",
+   "text": "Write a caption for our Christmas pottery market stall."
+  },
+  {
+   "ws": "pottery",
+   "text": "Draft a post about my glaze-mixing masterclass."
+  },
+  {
+   "ws": "pottery",
+   "text": "Script a 20-second video about the new porcelain range."
+  },
+  {
+   "ws": "pottery",
+   "text": "Announce our gift vouchers in a short caption."
+  },
+  {
+   "ws": "pottery",
+   "text": "Write copy for the studio's online shop launch."
+  },
+  {
+   "ws": "yoga",
+   "text": "Write a caption for our new prenatal yoga course."
+  },
+  {
+   "ws": "yoga",
+   "text": "Draft a reel about our teacher training programme."
+  },
+  {
+   "ws": "yoga",
+   "text": "Give me a hook for the upcoming retreat in Portugal."
+  },
+  {
+   "ws": "yoga",
+   "text": "Promote my sound bath evenings in two sentences."
+  },
+  {
+   "ws": "yoga",
+   "text": "Write a post welcoming our new instructor."
+  },
+  {
+   "ws": "bakery",
+   "text": "Write a caption for our gluten-free range."
+  },
+  {
+   "ws": "bakery",
+   "text": "Draft a story post about the new catering service."
+  },
+  {
+   "ws": "bakery",
+   "text": "Announce our Sunday brunch in one line."
+  },
+  {
+   "ws": "bakery",
+   "text": "Write copy for my cake decorating class."
+  },
+  {
+   "ws": "bakery",
+   "text": "Make a reel about our delivery bikes."
+  }
+ ],
+ "present": [
+  {
+   "ws": "bikes",
+   "text": "Write a caption for our winter tune-up package."
+  },
+  {
+   "ws": "bikes",
+   "text": "Draft a post about our wheel truing service."
+  },
+  {
+   "ws": "bikes",
+   "text": "Make a reel showing our workshop on Harbour Lane."
+  },
+  {
+   "ws": "bikes",
+   "text": "Give me a hook introducing our mechanics."
+  },
+  {
+   "ws": "bikes",
+   "text": "Write a caption for the new tune-up package."
+  },
+  {
+   "ws": "pottery",
+   "text": "Write a caption for our stoneware mugs."
+  },
+  {
+   "ws": "pottery",
+   "text": "Draft a post about our beach-ash glazes."
+  },
+  {
+   "ws": "pottery",
+   "text": "Make a reel about my repair-before-replace service."
+  },
+  {
+   "ws": "pottery",
+   "text": "Announce our open studio Saturdays."
+  },
+  {
+   "ws": "pottery",
+   "text": "Write a hook about our bowls."
+  },
+  {
+   "ws": "yoga",
+   "text": "Write a caption for our morning flow class."
+  },
+  {
+   "ws": "yoga",
+   "text": "Draft a post about the studio above the bakery."
+  },
+  {
+   "ws": "yoga",
+   "text": "Promote our first free class."
+  },
+  {
+   "ws": "yoga",
+   "text": "Write a reel about our breathing workshops."
+  },
+  {
+   "ws": "yoga",
+   "text": "Give me a hook for our new evening class."
+  },
+  {
+   "ws": "bakery",
+   "text": "Write a caption for our sourdough loaves."
+  },
+  {
+   "ws": "bakery",
+   "text": "Draft a post about our winter menu."
+  },
+  {
+   "ws": "bakery",
+   "text": "Announce our spiced buns."
+  },
+  {
+   "ws": "bakery",
+   "text": "Write a caption: our new cinnamon knots, glazed with orange, out Friday."
+  },
+  {
+   "ws": "bakery",
+   "text": "Make a reel about our 7am opening."
+  }
+ ],
+ "brainstorm": [
+  {
+   "ws": "bikes",
+   "text": "Brainstorm ideas for a winter menu of services we might offer."
+  },
+  {
+   "ws": "bikes",
+   "text": "What if we launched a loyalty card? Give me angles."
+  },
+  {
+   "ws": "pottery",
+   "text": "Ideas for a pottery market stall this Christmas?"
+  },
+  {
+   "ws": "pottery",
+   "text": "Could we do a glaze-mixing masterclass? Brainstorm hooks."
+  },
+  {
+   "ws": "yoga",
+   "text": "Imagine a retreat in Portugal — what videos could we make?"
+  },
+  {
+   "ws": "yoga",
+   "text": "Brainstorm six reel ideas for a prenatal course we are considering."
+  },
+  {
+   "ws": "bakery",
+   "text": "Maybe a gluten-free range — give me caption ideas."
+  },
+  {
+   "ws": "bakery",
+   "text": "Brainstorm hooks for a possible catering service."
+  },
+  {
+   "ws": "bikes",
+   "text": "Give me ideas for a charity ride we could organise."
+  },
+  {
+   "ws": "bakery",
+   "text": "If we started a Sunday brunch, what reels would work?"
+  }
+ ]
+}
