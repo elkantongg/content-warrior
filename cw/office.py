@@ -770,7 +770,16 @@ class Office:
                 t["since_handoff"] = self._since_handoff(c, b, p, t, idn)
                 t["upstream"] = self._upstream(c, b, p, t)
                 t["requests"] = self._task_requests(c, b, p, t["id"])
+                t["work_request"] = self._work_request(c, b, p, t["id"])
             return out
+
+    @staticmethod
+    def _work_request(c, b, p, tid):
+        """W4-C C8: the work request (founder's words, conversation) this task was created for, if any."""
+        wr = c.execute("SELECT w.id, w.conversation_id, w.message_id, w.text, w.created_at FROM work_request_tasks l"
+                       " JOIN work_requests w ON w.id=l.request_id WHERE l.task_id=? AND l.brand_id=? AND l.project_id=?",
+                       (tid, b, p)).fetchone()
+        return dict(wr) if wr else None
 
     @staticmethod
     def _task_requests(c, b, p, tid):
@@ -787,6 +796,7 @@ class Office:
             t["since_handoff"] = self._since_handoff(c, b, p, t, self._identities(c, b, p))
             t["upstream"] = self._upstream(c, b, p, t)
             t["requests"] = self._task_requests(c, b, p, tid)
+            t["work_request"] = self._work_request(c, b, p, tid)
             t["events"] = [{**dict(r), "snapshot": json.loads(r["snapshot"])} for r in c.execute(
                 "SELECT version, action, from_status, to_status, detail, snapshot, actor, created_at FROM office_task_events"
                 " WHERE task_id=? AND brand_id=? AND project_id=? ORDER BY id", (tid, b, p))]
@@ -825,19 +835,21 @@ class Office:
     def create_task(self, b, p, body):
         self.store.get_project(b, p)
         rec = task_body(body)
-        def run(c):
-            if c.execute("SELECT count(*) FROM office_tasks WHERE brand_id=? AND project_id=?", (b, p)).fetchone()[0] >= MAX_TASKS:
-                raise Conflict(f"this project has {MAX_TASKS} tasks, the limit")
-            tid, t = new_id("ot"), now()
-            self._check_deps(c, b, p, tid, rec["depends_on"], rec["inputs"])
-            self._check_input_ids(c, b, p, rec["inputs"], own=tid)
-            c.execute("INSERT INTO office_tasks (id, brand_id, project_id, responsibility, title, description, depends_on, inputs,"
-                      " deliverables, status, version, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?, 'open', 1, ?, ?)",
-                      (tid, b, p, rec["responsibility"], rec["title"], rec["description"], json.dumps(rec["depends_on"]),
-                       json.dumps(rec["inputs"]), json.dumps(rec["deliverables"]), t, t))
-            self._event(c, self._task(c, b, p, tid), "created", None)
-            return tid
-        return self.get_task(b, p, self._tx(run))
+        return self.get_task(b, p, self._tx(lambda c: self.insert_task(c, b, p, rec)))
+
+    def insert_task(self, c, b, p, rec):
+        """Create one task inside the caller's transaction (W4-C reuses it for a work request: the same rules apply)."""
+        if c.execute("SELECT count(*) FROM office_tasks WHERE brand_id=? AND project_id=?", (b, p)).fetchone()[0] >= MAX_TASKS:
+            raise Conflict(f"this project has {MAX_TASKS} tasks, the limit")
+        tid, t = new_id("ot"), now()
+        self._check_deps(c, b, p, tid, rec["depends_on"], rec["inputs"])
+        self._check_input_ids(c, b, p, rec["inputs"], own=tid)
+        c.execute("INSERT INTO office_tasks (id, brand_id, project_id, responsibility, title, description, depends_on, inputs,"
+                  " deliverables, status, version, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?, 'open', 1, ?, ?)",
+                  (tid, b, p, rec["responsibility"], rec["title"], rec["description"], json.dumps(rec["depends_on"]),
+                   json.dumps(rec["inputs"]), json.dumps(rec["deliverables"]), t, t))
+        self._event(c, self._task(c, b, p, tid), "created", None)
+        return tid
 
     def edit_task(self, b, p, tid, body):
         self.store.get_project(b, p)
@@ -1433,7 +1445,7 @@ class Office:
                 add(key, RESP_LABEL[key], [x for x in STATES if x in set(st)], det)
                 continue
             det = "always yours (final approval is never delegated)" if key == "final_approval" else \
-                "no record type in the app yet (production is not built)"
+                "no dedicated record type; tracked through Office tasks only"  # W4-C C9: production is built (W4-B)
             add(key, RESP_LABEL[key], [], det)
 
         tasks = self.list_tasks(b, p)

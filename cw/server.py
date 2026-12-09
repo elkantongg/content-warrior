@@ -66,6 +66,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
     "/static/assist.js": ("assist.js", "text/javascript; charset=utf-8"),  # W3-C
     "/static/overview.js": ("overview.js", "text/javascript; charset=utf-8"),  # W4-A
+    "/static/agency.js": ("agency.js", "text/javascript; charset=utf-8"),  # W4-C
     "/static/production.js": ("production.js", "text/javascript; charset=utf-8"),  # W4-B
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
@@ -196,6 +197,11 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/state", "office_state"),
     # W4-A: read-only project overview composed from existing records (cw/overview.py)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/overview", "project_overview"),
+    # W4-C: integrated agency (cw/agency.py): read-only suggestion, explicit confirmation, read-only view
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/agency/suggest", "agency_suggest"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/agency/requests", "agency_confirm"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/agency/requests/{SEG}", "agency_request"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/agency", "agency_view"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks", "otask_create"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}", "otask_get"),
     ("PUT", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}", "otask_edit"),
@@ -746,6 +752,8 @@ class Handler(BaseHTTPRequestHandler):
     def h_conversation_get(self, bid, cid, body, sess):
         b = self._ws(bid)
         out = self._convs().get(b, v.check_id(cid, "cv"))
+        from .agency import Agency  # W4-C C8: what each routed founder message became (read-only)
+        out["work_requests"] = Agency(self.app.store).for_conversation(b, out["id"])
         if out.get("project_id") and getattr(self.app, "assist", None):  # W3-C (C14): the same editing records, read-only here
             bind = self.app.editing.binding(b, out["project_id"], must=False)
             out["editing"] = {"bound": bool(bind), "timeline": bind["timeline"] if bind else None,
@@ -843,6 +851,26 @@ class Handler(BaseHTTPRequestHandler):
         from .overview import Overview
         b, p = self._scope(bid, pid)
         return 200, Overview(self.app.store).project(b, p)
+
+    def h_agency_suggest(self, bid, pid, body, sess):  # W4-C C1-C3: stores nothing
+        from .agency import Agency
+        b, p = self._scope(bid, pid)
+        return 200, Agency(self.app.store).suggest(b, p, body)
+
+    def h_agency_confirm(self, bid, pid, body, sess):  # W4-C C4/C5: the founder's explicit choice
+        from .agency import Agency
+        b, p = self._scope(bid, pid)
+        return 201, Agency(self.app.store).confirm(b, p, body)
+
+    def h_agency_request(self, bid, pid, rid, body, sess):
+        from .agency import Agency
+        b, p = self._scope(bid, pid)
+        return 200, Agency(self.app.store).request(b, p, v.check_id(rid, "wr"))
+
+    def h_agency_view(self, bid, pid, body, sess):  # W4-C C6: GET only
+        from .agency import Agency
+        b, p = self._scope(bid, pid)
+        return 200, Agency(self.app.store).view(b, p)
 
     def _otask(self, bid, pid, tid):
         b, p = self._scope(bid, pid)

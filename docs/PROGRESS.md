@@ -3,11 +3,22 @@
 _Last updated 2026-12-10 (session 39: W4-C integrated creative agency)._
 
 ## Current milestone: W4-C Integrated creative agency (session 39)
-Baseline `7671e2a`. Audit A-G1–A-G6, scope and criteria C1–C13 committed before build (`docs/W4C_ACCEPTANCE.md`).
+Baseline `7671e2a`. Audit A-G1–A-G6, scope and criteria C1–C13 committed before build `4d5f904` (`docs/W4C_ACCEPTANCE.md`).
+**C1–C13 pass on fixtures. Stop for independent review.**
 - **W4-B accepted** (founder, session 39) for its verified engineering scope: AR1–AR7 pass live, regression 340/340. Every
   limitation and failed run stands (W1b SIGABRT, final-chunk race, assembly recovery after a changed plan, 338/340 and 339/340
   runs, sidebar and launch-link issues for W4-D).
 - Context discipline rules added to CLAUDE.md.
+- **Built:** schema **v15** (immutable `work_requests`, `work_request_tasks`); `cw/agency.py` (fixed cue words and upstream
+  map; suggest → founder ticks → one Office task each via `Office.insert_task`); *Route to specialists* on founder messages;
+  *Agency* section on the overview (involved responsibilities, pending decisions, request status from Office actions);
+  origin shown on Office tasks; stale "production is not built" label fixed. $0, no model call, no Resolve.
+- **Tests:** `test_w4c.py` 12, `test_w4c_browser.py` 1. Full regression **353/353** run 2 (`evidence/w4c/test_run_2.txt`);
+  run 1 349/353 kept (v15 contract changes and the W7 sweep's `requests` mapping; disclosed test changes, none weakened).
+- **Deviation:** criteria said 422 for validation refusals; the app returns 400 for all of them (disclosed, not re-worded).
+- **Limitations:** literal cue words (no synonyms or negation); routing from workspace conversations only via the overview
+  form; roles vs responsibilities (A-G6) unchanged; Q1 unpassed.
+- **Founder action:** independent review. Do not begin W2-C or W4-D.
 
 ## Previous: W4-B staged live verification and final regression (sessions 37–38; accepted session 39)
 - Review of `ae7f005`: S1–S10 accepted (fixture scope). Open limitations kept: W1b SIGABRT, final-chunk race, assembly

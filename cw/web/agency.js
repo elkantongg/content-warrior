@@ -1,0 +1,90 @@
+// W4-C integrated agency (docs/W4C_ACCEPTANCE.md). Route a request to the responsibilities YOU choose. Suggestions come from
+// fixed word rules on your own words (no AI); upstreams are never pre-chosen; nothing is created until "Create tasks".
+// The tasks are ordinary Office tasks. Uses app.js helpers (h, api, errorBox, refHref, fmtDate, StaleNavigation).
+"use strict";
+
+const UP_STATUS_TEXT = { satisfied: "already in place", in_progress: "has an active task", not_started: "not started", in_request: "in this request" };
+const WR_STATUS_TEXT = { waiting_for_you: "waiting for you", changes_requested: "changes requested", blocked: "blocked",
+  in_progress: "in progress", open: "open", done: "done", cancelled: "cancelled" };
+
+function routePanel(b, p, src, done) {
+  const box = h("div", { class: "route-panel notice", "data-testid": "route-panel" }, h("p", { class: "small muted", role: "status", text: "Reading your words…" }));
+  api("POST", `/api/brands/${b}/projects/${p}/agency/suggest`, src).then(s => {
+    const pick = (x, on, extra) => h("label", { class: "route-pick" },
+      h("input", { type: "checkbox", value: x.key, "data-resp": x.key, checked: on }), ` ${x.label}`, extra ? h("span", { class: "small muted", text: extra }) : null);
+    const shown = new Set(s.suggested.map(x => x.key).concat(s.upstream.map(x => x.key)));
+    const others = s.choosable.filter(x => !shown.has(x.key));
+    const result = h("div", {});
+    const create = h("button", { type: "button", "data-testid": "route-create", text: "Create tasks for the chosen responsibilities" });
+    create.addEventListener("click", async () => {
+      const chosen = [...box.querySelectorAll("input[data-resp]:checked")].map(i => i.value);
+      create.disabled = true;
+      try { done(await api("POST", `/api/brands/${b}/projects/${p}/agency/requests`, { ...src, responsibilities: chosen })); }
+      catch (e) { if (!(e instanceof StaleNavigation)) { result.replaceChildren(errorBox(e)); create.disabled = false; } }
+    });
+    box.replaceChildren(
+      h("p", { class: "small muted", "data-testid": "route-basis", text: s.basis }),
+      h("h4", { text: s.suggested.length ? "Your words point to" : "No responsibility matched your words. Choose any yourself." }),
+      s.suggested.length ? h("div", { "data-testid": "route-suggested" }, s.suggested.map(x => pick(x, true,
+        ` · matched “${x.matched.join("”, “")}”${s.existing_active_tasks[x.key] ? ` · already has ${s.existing_active_tasks[x.key].length} active task(s)` : ""}`))) : null,
+      s.upstream.length ? h("div", { "data-testid": "route-upstream" }, h("h4", { text: "Upstream work these rely on (not included unless you tick it)" }),
+        s.upstream.map(x => h("div", { "data-up": x.key, "data-up-status": x.status }, x.status === "in_request"
+          ? h("span", { class: "small muted", text: `${x.label} · ${UP_STATUS_TEXT[x.status]} (above)` })
+          : pick(x, false, ` · ${UP_STATUS_TEXT[x.status]}${x.detail ? ` · ${x.detail}` : ""}`)))) : null,
+      others.length ? h("details", { open: !s.suggested.length }, h("summary", { class: "small", text: "Other responsibilities" }),
+        h("div", { "data-testid": "route-others" }, others.map(x => pick(x, false)))) : null,
+      h("p", { class: "small muted", text: "Each chosen responsibility becomes one Office task with your words as its instruction, held by whoever holds that responsibility now. Final approval stays yours and is never routed." }),
+      h("div", { class: "actions" }, create, h("button", { type: "button", class: "secondary", text: "Cancel", onclick: () => box.remove() })), result);
+  }).catch(e => { if (!(e instanceof StaleNavigation)) box.replaceChildren(errorBox(e)); });
+  return box;
+}
+
+function routedNote(b, p, reqs) {  // C8: what a founder message became
+  return h("div", { class: "small", "data-testid": "msg-routed" }, reqs.map(r => h("p", { "data-wr": r.id }, "Routed to: ",
+    ...r.tasks.flatMap((t, i) => [i ? " · " : "", h("a", { href: refHref(b, p, { kind: "task", id: t.id }), "data-task": t.id,
+      text: `${t.title.split(":")[0]} (${t.status.replace("_", " ")})` })]))));
+}
+
+function messageRouting(b, m, conv) {  // partner.js: founder messages in a project conversation can be routed
+  if (m.role !== "user" || !conv.project_id) return null;
+  const p = conv.project_id;
+  const mine = (conv.work_requests || []).filter(r => r.message_id === m.id);
+  const wrap = h("div", { class: "msg-route" }, mine.length ? routedNote(b, p, mine) : null);
+  const btn = h("button", { type: "button", class: "link small", "data-testid": "route-btn", "data-message": m.id, text: "Route to specialists…" });
+  btn.addEventListener("click", () => {
+    if (wrap.querySelector("[data-testid=route-panel]")) return;
+    const panel = routePanel(b, p, { conversation_id: conv.id, message_id: m.id }, () => route());
+    wrap.append(panel);
+    panel.scrollIntoView({ block: "nearest" });  // the message list scrolls on its own (max-height)
+  });
+  wrap.append(btn);
+  return wrap;
+}
+
+function agencySection(b, p, A) {  // overview.js: read-only agency state plus the free-text entry (no conversation needed)
+  const link = (ref, text, attrs) => h("a", Object.assign({ href: refHref(b, p, ref), text }, attrs || {}));
+  const text = h("textarea", { id: "wr-text", rows: 2, maxlength: 2000, placeholder: "What do you need? In your own words." });
+  const slot = h("div", {});
+  const ask = h("button", { type: "button", class: "secondary", "data-testid": "wr-suggest", text: "Suggest responsibilities" });
+  ask.addEventListener("click", () => slot.replaceChildren(routePanel(b, p, { text: text.value }, () => route())));
+  const reqs = A.requests.length ? h("ul", { class: "list small", "data-testid": "ag-requests" }, A.requests.map(r => h("li", { "data-wr": r.id, "data-wr-status": r.status },
+    h("span", { class: `tag wr-${r.status}`, text: WR_STATUS_TEXT[r.status] }), ` “${r.text.length > 140 ? r.text.slice(0, 139) + "…" : r.text}”`,
+    r.conversation ? h("span", {}, " · from ", link({ kind: "conversation", id: r.conversation.id }, r.conversation.title || "a conversation")) : " · from the overview",
+    h("ul", {}, r.tasks.map(t => h("li", {}, link({ kind: "task", id: t.id }, t.label, { "data-task": t.id }),
+      ` · ${t.status.replace("_", " ")} · held by ${t.holder}`, t.blocked ? ` · blocked: ${t.blocked_by.concat(t.missing.map(x => `missing ${x}`)).join(", ")}` : ""))),
+    r.upstream.length ? h("p", { class: "muted", text: "Upstream: " + r.upstream.map(u => `${u.label} ${UP_STATUS_TEXT[u.status]}`).join(" · ") }) : null)))
+    : h("p", { class: "empty", text: "No work requests yet." });
+  const inv = A.involved.length ? h("table", { class: "sop", "data-testid": "ag-involved" },
+    h("thead", {}, h("tr", {}, ["Responsibility", "Held by", "Tasks", "Blockers"].map(t => h("th", { scope: "col", text: t })))),
+    h("tbody", {}, A.involved.map(r => h("tr", { "data-resp": r.key }, h("th", { scope: "row", text: r.label }),
+      h("td", { class: "small", text: `${r.holder.assignee_label} (${r.holder.mode})` }),
+      h("td", { class: "small", text: Object.entries(r.groups).filter(([, v]) => v.length).map(([g, v]) => `${v.length} ${g.replace("_", " ")}`).join(", ") || "none" }),
+      h("td", { class: "small", text: r.groups.blocked.flatMap(t => t.reasons.map(x => `${t.title}: ${x}`)).join(" · ") || "—" })))))
+    : h("p", { class: "empty", text: "No responsibility is involved yet." });
+  return h("section", { class: "block", "data-testid": "ov-agency" }, h("h2", { text: "Agency" }),
+    h("p", { class: "small muted", text: A.basis }),
+    h("h3", { text: "Work requests" }), A.truncated ? h("p", { class: "notice small", text: `Showing ${A.requests.length} of ${A.requests_total} work requests.` }) : null, reqs,
+    h("h3", { text: "Responsibilities involved" }), inv,
+    h("p", { class: "small muted", "data-testid": "ag-not-involved", text: `${A.not_involved} other responsibilities are not involved in this project. ${A.notice}` }),
+    h("h3", { text: "New work request" }), h("label", { class: "label", for: "wr-text", text: "Request" }), text, h("div", { class: "actions" }, ask), slot);
+}

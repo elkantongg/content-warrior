@@ -451,3 +451,13 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **PostgreSQL 17 client, SQLite 3.43, Node 24, pnpm, uv** are candidate tooling for project state.
 - **Missing:** ImageMagick, Ghostscript/poppler (PDF rasterising), LibreOffice, Docker, MLT/melt,
   FFmpeg `drawtext` (no libfreetype in this build).
+
+## C-W4C — Integrated creative agency (work requests by fixed rules, no AI)
+- **Maturity:** fixture-verified (session 39, `docs/W4C_ACCEPTANCE.md` C1–C13; TEST FIXTURE runtime). Awaiting independent review.
+- **Operations verified:** a founder message (project conversation) or overview text routed to responsibilities the founder
+  ticks; suggestions from fixed cue words with matched words shown; upstream work listed unticked with its status from records
+  and tasks; one ordinary Office task per chosen responsibility (verbatim words, dependencies by a fixed map, existing holders);
+  immutable work requests (schema v15) linked to conversation, message and tasks; *Agency* view (involved responsibilities,
+  pending decisions, derived request status driven only by Office actions).
+- **Not:** no language understanding (literal cue words; no synonyms or negation); nothing created without the founder's
+  choice; no specialist runs; no model call; final approval never routed.

@@ -111,6 +111,9 @@ class W15Isolation(unittest.TestCase, PlanSeed):
         assert st == 201, cls.dlg
         st, cls.otask = c.call("POST", f"/api/brands/{cls.A}/projects/{cls.pA}/office/tasks", {"responsibility": "sound", "title": "Sound (fictional)"})
         assert st == 201, cls.otask
+        # W4-C contract change: a REAL work request of workspace A for the agency routes
+        st, cls.wreq = c.call("POST", f"/api/brands/{cls.A}/projects/{cls.pA}/agency/requests", {"text": "Add music (fictional)", "responsibilities": ["sound"]})
+        assert st == 201, cls.wreq
 
     @classmethod
     def tearDownClass(cls):
@@ -132,7 +135,8 @@ class W15Isolation(unittest.TestCase, PlanSeed):
                 # W3-C contract change: editing-assistance routes (same no-bridge rule; real records: tests/test_w3c.py C13)
                 "xr": "xr_0123456789abcdef", "xp": "xp_0123456789abcdef",
                 # W4-B contract change: production routes (same no-bridge rule; real records: tests/test_w4b.py J9)
-                "fl": "fl_0123456789abcdef"}
+                "fl": "fl_0123456789abcdef",
+                "wr": self.wreq["id"]}  # W4-C contract change: agency work requests (real record)
 
     # ---------------------------------------------------------------- W7 every scoped route
     KIND = {"brands": "br", "projects": "pr", "assets": "as", "jobs": "jb", "frames": "frame", "decisions": "dc",
@@ -170,6 +174,8 @@ class W15Isolation(unittest.TestCase, PlanSeed):
                 kind = self.KIND[seg]
                 if "/assist/" in lit and seg in ("requests", "proposals"):  # W3-C: editing-assistance ids
                     kind = {"requests": "xr", "proposals": "xp"}[seg]
+                if "/agency/" in lit and seg == "requests":  # W4-C contract change: agency work-request ids
+                    kind = "wr"
                 val = self.B if kind == "br" else (self.pB if kind == "pr" and keep_b_project else ids[kind])
                 path += lit + val
             path += parts[-1].replace("\\.", ".")
@@ -396,7 +402,7 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 14)  # W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 15)  # W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
             con.close()
             after, _ = table_hashes(db, cols)
             new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, W2-A: v8 tables, empty after migration
@@ -405,7 +411,8 @@ class W15Migration(unittest.TestCase, Base):
                                         "edit_bindings", "edit_snapshots", "edit_revision_log", "edit_ops", "edit_deliverables", "edit_events",
                                         "edit_uid_maps", "edit_locks", "edit_assist_requests", "edit_proposals",
                                         "edit_rejected_ops",
-                                "footage_links", "production_assemblies", "output_decisions"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13 contract change
+                                "footage_links", "production_assemblies", "output_decisions",
+                        "work_requests", "work_request_tasks"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             after = {t: x for t, x in after.items() if t not in new}
             self.assertEqual(after, before)

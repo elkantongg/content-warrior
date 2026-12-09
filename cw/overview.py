@@ -51,7 +51,9 @@ class Overview:
                 "basis": "Composed by Content Warrior from stored records only. Reading it changes nothing. No AI is involved.",
             }
             out["truncated"] = self._truncation(c, b, p, out)  # W4-B P10b: every cut list says so
-            return out
+        from .agency import Agency  # W4-C C6: the agency view travels with the overview (one request per render)
+        out["agency"] = Agency(self.store).view(b, p)
+        return out
 
     @staticmethod
     def _truncation(c, b, p, out):

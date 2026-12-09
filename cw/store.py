@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 15
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1121,6 +1121,47 @@ CREATE TRIGGER output_decisions_no_new_delivered BEFORE INSERT ON output_decisio
   BEGIN SELECT RAISE(ABORT, 'delivery is recorded as download_started / download_completed / download_interrupted'); END;
 """
 
+# v15 (W4-C): work requests. The founder's words and the responsibilities the founder chose, linked to the existing Office tasks
+# created for them. Both tables are immutable; status is derived from the tasks. No existing table changes.
+MIGRATION_V15 = """
+CREATE TABLE work_requests (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'wr_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  conversation_id TEXT,
+  message_id TEXT,
+  text TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 2000),
+  suggested TEXT NOT NULL DEFAULT '[]',
+  chosen TEXT NOT NULL,
+  actor TEXT NOT NULL DEFAULT 'founder' CHECK (actor = 'founder'),
+  created_at TEXT NOT NULL,
+  UNIQUE (id, brand_id, project_id),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id),
+  FOREIGN KEY (conversation_id, brand_id) REFERENCES conversations(id, brand_id)
+);
+CREATE INDEX work_requests_project ON work_requests(brand_id, project_id, created_at);
+CREATE INDEX work_requests_conv ON work_requests(conversation_id);
+CREATE TRIGGER work_requests_immutable BEFORE UPDATE ON work_requests
+  BEGIN SELECT RAISE(ABORT, 'work requests are immutable'); END;
+CREATE TRIGGER work_requests_no_delete BEFORE DELETE ON work_requests
+  BEGIN SELECT RAISE(ABORT, 'work requests cannot be deleted'); END;
+
+CREATE TABLE work_request_tasks (
+  request_id TEXT NOT NULL,
+  task_id TEXT NOT NULL UNIQUE,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  responsibility TEXT NOT NULL,
+  PRIMARY KEY (request_id, task_id),
+  FOREIGN KEY (request_id, brand_id, project_id) REFERENCES work_requests(id, brand_id, project_id),
+  FOREIGN KEY (task_id, brand_id, project_id) REFERENCES office_tasks(id, brand_id, project_id)
+);
+CREATE TRIGGER work_request_tasks_immutable BEFORE UPDATE ON work_request_tasks
+  BEGIN SELECT RAISE(ABORT, 'work request links are immutable'); END;
+CREATE TRIGGER work_request_tasks_no_delete BEFORE DELETE ON work_request_tasks
+  BEGIN SELECT RAISE(ABORT, 'work request links cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1148,14 +1189,14 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V13 = MIGRATION_V13 + MIGRATION_V14
+            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15
             V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13,
-                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14}
+                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15, 14: MIGRATION_V15}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

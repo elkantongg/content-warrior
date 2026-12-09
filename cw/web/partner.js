@@ -140,6 +140,8 @@ function messageItem(m, b, conv) {
   const ix = m.role === "assistant" && m.usage && m.usage.interaction;  // W1f-D (D6): provenance of this reply's help style
   if (ix) li.append(h("p", { class: "small muted", "data-testid": "msg-interaction", "data-behaviour": ix.behaviour,
     text: `Help read as: ${IX_LABELS[ix.behaviour] || ix.behaviour}${ix.source === "carried" ? " (continuing from earlier)" : ""}. Say so in your own words if you want a different kind of help.` }));
+  const routing = messageRouting(b, m, conv);  // W4-C (agency.js): route a founder message to chosen responsibilities
+  if (routing) li.append(routing);
   if (m.proposal_id && conv.project_id) {
     const slot = h("div", { "data-testid": "conv-proposal" });
     proposalView(b, conv.project_id, `/api/brands/${b}/projects/${conv.project_id}/proposals`, m.proposal_id)
