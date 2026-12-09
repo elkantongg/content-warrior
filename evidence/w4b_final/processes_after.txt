@@ -1,0 +1,8 @@
+Thu Dec 10 00:12:41 +08 2026
+{ 3.83 2.65 2.36 }
+25056     1 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python
+25058 25056 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python
+headless chrome:
+11324 /Users/elkantongg/Desktop/Visual Studio Code.app/Contents/Resources/app/node_modules.asar.unpacked/@microsoft/copilot-sdk-darwin-arm64/prebuilds/darwin-arm64/copilot-runtime --headless --no-auto-update --log-level info --stdio --no-auto-login
+cw servers:
+25058 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -m cw --data-dir /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-w1c-k76mym3t --port 0

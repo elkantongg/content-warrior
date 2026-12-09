@@ -296,3 +296,34 @@ sha equal to the committed source; Resolve 21.0.3.7; one attempt each; driver dr
 Resolve open. The two failing modules pass in isolation (20/20, `evidence/w4b_live/targeted_rerun.txt`). **The full suite did
 not pass in one run in this session**; the failures are browser-harness timeouts in areas unchanged since 340/340 — inferred
 load-related, not demonstrated.
+
+## Final regression closeout (session 38)
+Review of `78258a2`: AR1–AR7 live evidence accepted for its verified scope; final regression acceptance pending.
+
+**Investigation of the post-live failures (logs `evidence/w4b_live/test_run_1.txt`, `test_run_2.txt`; read before any run):**
+- Run 1, W1c `test_a_complete_consultation_workflow`: `cdp.wait` timed out (30 s) at `test_w1c_browser.py:197`, waiting for
+  `#cs-video.currentTime` to reach the clicked shot's start (3.8 s; the page seeks to start + half a frame, inside the 0.05 s
+  tolerance). The last value was "not within tolerance"; the log records no currentTime, readyState or network state, so
+  whether the seek was never applied or the media load stalled cannot be told. `test_b_promotion_dialog…` then failed at
+  line 373 waiting for `#promote`, which exists only after test_a's approval: a **cascade** of test_a, not a second defect.
+  The same two tests passed in run 2 and in isolation.
+- Run 2, W1a `test_a12_browser_renders_real_data_safely`: a headless Chrome `--dump-dom --virtual-time-budget=4000` process
+  did not exit within the harness's 60 s `subprocess` timeout. Passed in run 1 and in isolation.
+- Common factors observed, not shown to be causes: both are headless-Chrome waits; Resolve 21 (with the bridge) was open;
+  load average ≈ 3.6; `softwareupdated` was active at the run 2 check. No code under `cw/` or `tests/` changed since the
+  340/340 run (`git diff ae7f005`). **Root cause not established**; neither failure has been reproduced.
+- Action: no timeout increase, no assertion change. One controlled run with Resolve closed by the founder follows.
+
+**Usability issues recorded for W4-D (not fixed):** (1) the sidebar is cut off in a short/narrow window, below *Editing
+studio*, with no scroll, so *Production* cannot be reached from it; (2) a single-use launch link can be used up by an early
+browser request (two `/launch` requests for one code in the server log; Chrome preloading suspected), after which the founder
+sees only "launch code invalid" and needs a new link from `--new-link`.
+
+**Controlled full regression (founder quit Resolve first; its bridge 73707 exited with it):** load average 1.47 before, no
+other heavy job; **340/340 in one run** (361 s, `evidence/w4b_final/test_run_1.txt`); no code, timeout or assertion change.
+Process check before/after (`evidence/w4b_final/processes_*.txt`): no CW test server or headless test Chrome left; only the
+pre-existing PID 25058 and its parent (untouched) and an unrelated VS Code helper matching `--headless`. The two earlier
+browser timeouts did not recur; their cause stays **unestablished** (Resolve-open load is consistent with them but not shown).
+Failed runs kept: `evidence/w4b_live/test_run_1.txt` (338/340), `test_run_2.txt` (339/340), `evidence/w4b_closeout/test_run_1–2`.
+Open readiness limitations unchanged: W1b SIGABRT on shutdown, final-chunk integrity race, assembly recovery after a changed
+plan; W4-D usability items above.

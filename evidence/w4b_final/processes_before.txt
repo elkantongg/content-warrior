@@ -1,0 +1,4 @@
+Thu Dec 10 00:06:39 +08 2026
+{ 1.49 1.83 2.08 }
+25056     1 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python
+25058 25056 /Library/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python

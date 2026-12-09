@@ -1,8 +1,8 @@
 # Progress — active record
 
-_Last updated 2026-12-09 (session 37: W4-B staged live verification)._
+_Last updated 2026-12-10 (session 38: W4-B final regression closeout)._
 
-## Current milestone: W4-B staged live verification (session 37; AR1–AR7 pass; stop for independent review)
+## Current milestone: W4-B staged live verification and final regression (sessions 37–38; stop for independent review)
 - Review of `ae7f005`: S1–S10 accepted (fixture scope). Open limitations kept: W1b SIGABRT, final-chunk race, assembly
   recovery after a changed plan.
 - Approvals A, B, C given separately. Exp 011 run `run-20261209-130715`: AR1–AR7 pass, one attempt each, on Resolve 21.0.3.7
@@ -10,8 +10,10 @@ _Last updated 2026-12-09 (session 37: W4-B staged live verification)._
   `main` (unchanged), one GUI edit read back, one 1920×1080 render verified once and compliant, founder review/acceptance,
   one download with sha256 equal and start + completion recorded; CW-verified and founder-observed preservation (16 projects).
 - Observed: Chrome used up a launch link early; in-pane sidebar hides *Production*. Details `docs/W4B_ACCEPTANCE.md`.
-- Regression after the run: 338/340 and 339/340 (browser-harness timeouts, code unchanged since 340/340); failing modules
-  20/20 in isolation. Not passed in one run this session.
+- Regression after the run: 338/340 and 339/340 (browser-harness timeouts, code unchanged since 340/340); kept.
+- **Session 38 final regression:** timeouts investigated (W1c video-seek wait + its cascade; W1a headless Chrome exit) — root
+  cause not established; with Resolve closed by the founder, **340/340 in one run** without any change
+  (`evidence/w4b_final/`); no test process left. Sidebar cut-off and early-consumed launch links recorded for W4-D.
 - **Founder action:** independent review. Q1 unpassed. Do not begin W4-C or W4-D.
 
 ## Previous: W4-B corrective closeout (S1–S10 pass on fixtures; amended live plan written; stop for review)
