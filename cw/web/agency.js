@@ -16,27 +16,41 @@ function routePanel(b, p, src, done) {
     const others = s.choosable.filter(x => !shown.has(x.key));
     const result = h("div", {});
     const create = h("button", { type: "button", "data-testid": "route-create", text: "Create tasks for the chosen responsibilities" });
+    // W4-C.1 F1: one retry key per panel, so a repeated click or a retried request returns the same work request
+    const rk = "rk-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join("");
     create.addEventListener("click", async () => {
+      if (create.disabled) return;
       const chosen = [...box.querySelectorAll("input[data-resp]:checked")].map(i => i.value);
+      const skip = [...box.querySelectorAll("input[data-skip]:checked")].map(i => i.value);
       create.disabled = true;
-      try { done(await api("POST", `/api/brands/${b}/projects/${p}/agency/requests`, { ...src, responsibilities: chosen })); }
+      try { done(await api("POST", `/api/brands/${b}/projects/${p}/agency/requests`, { ...src, responsibilities: chosen, skip_upstream: skip, request_key: rk })); }
       catch (e) { if (!(e instanceof StaleNavigation)) { result.replaceChildren(errorBox(e)); create.disabled = false; } }
     });
     box.replaceChildren(
       h("p", { class: "small muted", "data-testid": "route-basis", text: s.basis }),
       h("h4", { text: s.suggested.length ? "Your words point to" : "No responsibility matched your words. Choose any yourself." }),
       s.suggested.length ? h("div", { "data-testid": "route-suggested" }, s.suggested.map(x => pick(x, true,
-        ` · matched “${x.matched.join("”, “")}”${s.existing_active_tasks[x.key] ? ` · already has ${s.existing_active_tasks[x.key].length} active task(s)` : ""}`))) : null,
+        ` · matched “${x.matched.join("”, “")}”${s.existing_active_tasks[x.key] ? ` · already has ${s.existing_active_tasks[x.key].length + ((s.existing_active_more || {})[x.key] || 0)} active task(s)` : ""}`))) : null,
       s.upstream.length ? h("div", { "data-testid": "route-upstream" }, h("h4", { text: "Upstream work these rely on (not included unless you tick it)" }),
         s.upstream.map(x => h("div", { "data-up": x.key, "data-up-status": x.status }, x.status === "in_request"
           ? h("span", { class: "small muted", text: `${x.label} · ${UP_STATUS_TEXT[x.status]} (above)` })
-          : pick(x, false, ` · ${UP_STATUS_TEXT[x.status]}${x.detail ? ` · ${x.detail}` : ""}`)))) : null,
+          : h("span", {}, pick(x, false, ` · ${UP_STATUS_TEXT[x.status]}${x.detail ? ` · ${x.detail}` : ""}`),
+            h("span", { class: "small muted", "data-up-effect": x.key, text: ` · if not ticked: ${upEffect(x)}` }),
+            x.usable ? null : h("label", { class: "route-pick small" }, h("input", { type: "checkbox", value: x.key, "data-skip": x.key }),
+              " Skip this stage (do not wait for it)"))))) : null,
       others.length ? h("details", { open: !s.suggested.length }, h("summary", { class: "small", text: "Other responsibilities" }),
         h("div", { "data-testid": "route-others" }, others.map(x => pick(x, false)))) : null,
       h("p", { class: "small muted", text: "Each chosen responsibility becomes one Office task with your words as its instruction, held by whoever holds that responsibility now. Final approval stays yours and is never routed." }),
       h("div", { class: "actions" }, create, h("button", { type: "button", class: "secondary", text: "Cancel", onclick: () => box.remove() })), result);
   }).catch(e => { if (!(e instanceof StaleNavigation)) box.replaceChildren(errorBox(e)); });
   return box;
+}
+
+function upEffect(x) {  // W4-C.1 F3/F4/F5: what confirming does about an upstream stage that is not in the request
+  if (x.usable) return "the existing record is used; no dependency is added";
+  if (x.tasks.length) return `the new task waits for ${x.tasks.length + (x.more_tasks || 0)} active task(s)` +
+    (x.more_tasks ? ` (only ${x.tasks.length} can be linked; the rest are listed on the request)` : "");
+  return "the new task is blocked until it exists or you provide it";
 }
 
 function routedNote(b, p, reqs) {  // C8: what a founder message became
@@ -72,7 +86,8 @@ function agencySection(b, p, A) {  // overview.js: read-only agency state plus t
     r.conversation ? h("span", {}, " · from ", link({ kind: "conversation", id: r.conversation.id }, r.conversation.title || "a conversation")) : " · from the overview",
     h("ul", {}, r.tasks.map(t => h("li", {}, link({ kind: "task", id: t.id }, t.label, { "data-task": t.id }),
       ` · ${t.status.replace("_", " ")} · held by ${t.holder}`, t.blocked ? ` · blocked: ${t.blocked_by.concat(t.missing.map(x => `missing ${x}`)).join(", ")}` : ""))),
-    r.upstream.length ? h("p", { class: "muted", text: "Upstream: " + r.upstream.map(u => `${u.label} ${UP_STATUS_TEXT[u.status]}`).join(" · ") }) : null)))
+    r.upstream.length ? h("p", { class: "muted", text: "Upstream: " + r.upstream.map(u => `${u.label} ${UP_STATUS_TEXT[u.status]}`).join(" · ") }) : null,
+    (r.notes || []).length ? h("ul", { class: "muted", "data-testid": "wr-notes" }, r.notes.map(n => h("li", { text: n }))) : null)))
     : h("p", { class: "empty", text: "No work requests yet." });
   const inv = A.involved.length ? h("table", { class: "sop", "data-testid": "ag-involved" },
     h("thead", {}, h("tr", {}, ["Responsibility", "Held by", "Tasks", "Blockers"].map(t => h("th", { scope: "col", text: t })))),

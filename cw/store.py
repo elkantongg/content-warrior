@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1162,6 +1162,30 @@ CREATE TRIGGER work_request_tasks_no_delete BEFORE DELETE ON work_request_tasks
   BEGIN SELECT RAISE(ABORT, 'work request links cannot be deleted'); END;
 """
 
+# v16 (W4-C.1): retry keys, the founder's skipped upstream stages and the stored wiring disclosure of each request (immutable rows,
+# new columns only); retry keys for Office task creation in their own immutable table. No existing row changes.
+MIGRATION_V16 = """
+ALTER TABLE work_requests ADD COLUMN request_key TEXT;
+ALTER TABLE work_requests ADD COLUMN request_digest TEXT;
+ALTER TABLE work_requests ADD COLUMN skipped TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE work_requests ADD COLUMN wiring TEXT NOT NULL DEFAULT '{}';
+CREATE UNIQUE INDEX work_requests_key ON work_requests(brand_id, project_id, request_key) WHERE request_key IS NOT NULL;
+CREATE TABLE office_task_keys (
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  request_key TEXT NOT NULL,
+  request_digest TEXT NOT NULL,
+  task_id TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (brand_id, project_id, request_key),
+  FOREIGN KEY (task_id, brand_id, project_id) REFERENCES office_tasks(id, brand_id, project_id)
+);
+CREATE TRIGGER office_task_keys_immutable BEFORE UPDATE ON office_task_keys
+  BEGIN SELECT RAISE(ABORT, 'task keys are immutable'); END;
+CREATE TRIGGER office_task_keys_no_delete BEFORE DELETE ON office_task_keys
+  BEGIN SELECT RAISE(ABORT, 'task keys cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1189,14 +1213,15 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15
+            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16
             V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13,
-                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15, 14: MIGRATION_V15}
+                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16,
+                     14: MIGRATION_V15 + MIGRATION_V16, 15: MIGRATION_V16}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

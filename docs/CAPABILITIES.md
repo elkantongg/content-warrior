@@ -453,7 +453,9 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   FFmpeg `drawtext` (no libfreetype in this build).
 
 ## C-W4C — Integrated creative agency (work requests by fixed rules, no AI)
-- **Maturity:** fixture-verified (session 39, `docs/W4C_ACCEPTANCE.md` C1–C13; TEST FIXTURE runtime). Awaiting independent review.
+- **Maturity:** fixture-verified (session 39, `docs/W4C_ACCEPTANCE.md` C1–C13; TEST FIXTURE runtime). W4-C.1 closeout (session 40, F1–F7): retry keys and a
+  duplicate guard, per-task scope, upstream wiring without unnecessary dependencies, missing-upstream blockers, stored wiring
+  and truncation disclosure (schema v16), agency validation 422. Final W4-C acceptance pending independent review.
 - **Operations verified:** a founder message (project conversation) or overview text routed to responsibilities the founder
   ticks; suggestions from fixed cue words with matched words shown; upstream work listed unticked with its status from records
   and tasks; one ordinary Office task per chosen responsibility (verbatim words, dependencies by a fixed map, existing holders);

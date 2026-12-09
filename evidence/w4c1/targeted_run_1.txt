@@ -1,0 +1,29 @@
+test_c10_v14_to_v15 (tests.test_w4c.W4cMigration.test_c10_v14_to_v15) ... ok
+test_c11_resources_and_no_model_call (tests.test_w4c.W4cRouting.test_c11_resources_and_no_model_call) ... ok
+test_c1_fixtures_exact_and_deterministic (tests.test_w4c.W4cRouting.test_c1_fixtures_exact_and_deterministic) ... ok
+test_c2_upstream_statuses_and_no_guess (tests.test_w4c.W4cRouting.test_c2_upstream_statuses_and_no_guess) ... ok
+test_c3_reads_and_messages_create_nothing (tests.test_w4c.W4cRouting.test_c3_reads_and_messages_create_nothing) ... ok
+test_c4_partial_and_broad (tests.test_w4c.W4cRouting.test_c4_partial_and_broad) ... ok
+test_c5_validation_and_isolation (tests.test_w4c.W4cRouting.test_c5_validation_and_isolation) ... ok
+test_c6_agency_view (tests.test_w4c.W4cRouting.test_c6_agency_view) ... ok
+test_c7_derived_status_follows_office_actions (tests.test_w4c.W4cRouting.test_c7_derived_status_follows_office_actions) ... ok
+test_c8_traceability (tests.test_w4c.W4cRouting.test_c8_traceability) ... ok
+test_c9_honest_labels (tests.test_w4c.W4cRouting.test_c9_honest_labels) ... ok
+test_rules_shape (tests.test_w4c.W4cRules.test_rules_shape)
+The fixed maps are acyclic upstream-first and never route final approval. ... ok
+test_f1_concurrent_keyed (tests.test_w4c1.W4c1.test_f1_concurrent_keyed) ... ok
+test_f1_duplicate_free_text (tests.test_w4c1.W4c1.test_f1_duplicate_free_text) ... ok
+test_f1_duplicate_message (tests.test_w4c1.W4c1.test_f1_duplicate_message) ... ok
+test_f1_office_task_key (tests.test_w4c1.W4c1.test_f1_office_task_key) ... ok
+test_f1_retry_key (tests.test_w4c1.W4c1.test_f1_retry_key) ... ok
+test_f2_scope (tests.test_w4c1.W4c1.test_f2_scope) ... ok
+test_f3_no_unnecessary_dependency (tests.test_w4c1.W4c1.test_f3_no_unnecessary_dependency) ... ok
+test_f4_missing_upstream_blocks (tests.test_w4c1.W4c1.test_f4_missing_upstream_blocks) ... ok
+test_f5_truncation_persisted (tests.test_w4c1.W4c1.test_f5_truncation_persisted) ... ok
+test_f6_status_codes (tests.test_w4c1.W4c1.test_f6_status_codes) ... ok
+test_f7_v15_to_v16 (tests.test_w4c1.W4c1Migration.test_f7_v15_to_v16) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 3.338s
+
+OK

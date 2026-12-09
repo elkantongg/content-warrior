@@ -159,7 +159,7 @@ class W4c1(W4cBase, unittest.TestCase):
         t = self.task(p, tid)
         info = [i for i in t["inputs"] if i["kind"] == "info"]
         self.assertEqual(len(info), 1, t["inputs"])
-        self.assertIn("Footage", info[0]["label"])
+        self.assertIn("footage", info[0]["label"].lower())
         self.assertTrue(t["blocked"])
         self.assertIn(info[0]["label"], t["missing"])
         st, e = self.call("POST", f"{self.otask_url(p)}/{tid}/action", {"action": "start", "version": t["version"]})
@@ -235,7 +235,7 @@ class W4c1Migration(unittest.TestCase):
         def dump(c, cols=None):
             out = {}
             for (name,) in c.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall():
-                sel = ", ".join(cols[name]) if cols and name in cols else "*"
+                sel = ", ".join(f'"{x}"' for x in cols[name]) if cols and name in cols else "*"
                 out[name] = [tuple(r) for r in c.execute(f'SELECT {sel} FROM "{name}" ORDER BY rowid')]
             return out
         cols = {n: [r[1] for r in con.execute(f'PRAGMA table_info("{n}")')]

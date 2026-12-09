@@ -43,6 +43,10 @@ authoritative timeline and renderer. A future CW editing surface reads and write
 with no competing timeline database and no native engine now. First live runtime: Groq Free + ZDR, fictional data
 only, key in the macOS keychain (`docs/RUNTIME_CONTRACT.md` §10). Never ask for a key in chat.
 
+## Functionality before aesthetics (permanent, founder, session 40)
+Complete intended capabilities, creative intelligence, integration, authority, reliability and functional verification
+before any aesthetic UI/UX overhaul. Fix usability defects when they obstruct functionality.
+
 ## Non-negotiables
 - **Never fabricate** evidence, test results, capabilities, integrations, client feedback or
   progress. Label synthetic data, mocks and fictional clients explicitly.
@@ -129,7 +133,8 @@ verify it?
 | `docs/CAPABILITIES.md` | Capability registry: what is verified, how, maturity, limits. |
 | `docs/WORKSPACE_PROPOSAL.md` | Workspace plan: W1a–W1e and W1.5 built; proposed W2–W4 roadmap (§7). |
 | `docs/W1A_ACCEPTANCE.md` | W1a criteria (fixed before build) and results. App run/test: `README.md`. |
-| `docs/W1B/C/D/E_ACCEPTANCE.md`, `docs/W1_5_ACCEPTANCE.md`, `docs/W1F_ACCEPTANCE.md`, `docs/W1F_B_ACCEPTANCE.md`, `docs/W1F_C_ACCEPTANCE.md`, `docs/W1F_D_ACCEPTANCE.md`, `docs/W1F_E_ACCEPTANCE.md`, `docs/W2A/W2B/W3A/W3B/W3C/W4A/W4B_ACCEPTANCE.md` | W1b–W1e, W1.5, W1f(-A…E), W2-A, W2-B, W3-A, W3-B, W3-C, W4-A and W4-B criteria (fixed before build) and results. W3A also holds the Resolve operation inventory and integration design; W3B the Editing Studio results (accepted); W3C targeted editing assistance results and its live plan. |
+| `docs/W1B/C/D/E_ACCEPTANCE.md`, `docs/W1_5_ACCEPTANCE.md`, `docs/W1F_ACCEPTANCE.md`, `docs/W1F_B_ACCEPTANCE.md`, `docs/W1F_C_ACCEPTANCE.md`, `docs/W1F_D_ACCEPTANCE.md`, `docs/W1F_E_ACCEPTANCE.md`, `docs/W2A/W2B/W3A/W3B/W3C/W4A/W4B/W4C_ACCEPTANCE.md` | W1b–W1e, W1.5, W1f(-A…E), W2-A, W2-B, W3-A, W3-B, W3-C, W4-A, W4-B and W4-C(.1) criteria (fixed before build) and results. W3A also holds the Resolve operation inventory and integration design; W3B the Editing Studio results (accepted); W3C targeted editing assistance results and its live plan. |
+| `docs/FUNCTIONAL_GAP_AUDIT.md` | Current capability status against the authoritative requirements: verified / partial / missing / blocked. |
 | `docs/RUNTIME_CONTRACT.md` | Minimum future AI runtime contract and the recommended runtime decision. |
 | `docs/SPECIFICATION.md` | Founding spec v10.0 + v10.1 + v10.2 product vision amendment, verbatim. Reference only. |
 | `experiments/NNN-*/README.md` | Per-experiment hypothesis, criteria (set before the run), results. |

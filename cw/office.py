@@ -13,6 +13,7 @@
 """
 import hashlib
 import json
+import re
 
 from . import planning as plan
 from . import validation as v
@@ -222,6 +223,16 @@ def task_body(body, edit=False):
     if "deliverables" in body or not edit:
         out["deliverables"] = _labels("deliverables", body.get("deliverables"))
     return out
+
+
+REQUEST_KEY_RX = re.compile(r"[A-Za-z0-9_-]{8,64}")
+
+
+def request_key(x):
+    """W4-C.1 F1: a client-chosen retry key (the same key means the same request)."""
+    if not isinstance(x, str) or not REQUEST_KEY_RX.fullmatch(x):
+        raise v.ValidationError("request_key must be 8-64 letters, digits, '-' or '_'")
+    return x
 
 
 def action_body(body):
@@ -776,10 +787,19 @@ class Office:
     @staticmethod
     def _work_request(c, b, p, tid):
         """W4-C C8: the work request (founder's words, conversation) this task was created for, if any."""
-        wr = c.execute("SELECT w.id, w.conversation_id, w.message_id, w.text, w.created_at FROM work_request_tasks l"
-                       " JOIN work_requests w ON w.id=l.request_id WHERE l.task_id=? AND l.brand_id=? AND l.project_id=?",
-                       (tid, b, p)).fetchone()
-        return dict(wr) if wr else None
+        wr = c.execute("SELECT w.id, w.conversation_id, w.message_id, w.text, w.created_at, w.chosen, w.wiring, l.responsibility"
+                       " FROM work_request_tasks l JOIN work_requests w ON w.id=l.request_id"
+                       " WHERE l.task_id=? AND l.brand_id=? AND l.project_id=?", (tid, b, p)).fetchone()
+        if not wr:
+            return None
+        from .agency import task_scope, wiring_notes  # W4-C.1 F2/F5: scope and stored wiring of this task
+        d = dict(wr)
+        chosen, wiring = json.loads(d.pop("chosen")), json.loads(d.pop("wiring"))
+        resp = d.pop("responsibility")
+        d["scope"] = task_scope(c, b, p, d["id"], tid)
+        d["wiring"] = wiring.get(resp, {})
+        d["notes"] = wiring_notes([resp], {resp: d["wiring"]}) if wiring else wiring_notes(chosen, wiring)
+        return d
 
     @staticmethod
     def _task_requests(c, b, p, tid):
@@ -833,9 +853,34 @@ class Office:
                 todo.extend(graph.get(n, []))
 
     def create_task(self, b, p, body):
+        """W4-C.1 F1: an optional `request_key` makes a retry return the task it already created (`replayed`); the same key
+        with a different body is refused. Without a key the contract is unchanged."""
         self.store.get_project(b, p)
+        key = None
+        if isinstance(body, dict) and "request_key" in body:
+            body = dict(body)
+            key = request_key(body.pop("request_key"))
         rec = task_body(body)
-        return self.get_task(b, p, self._tx(lambda c: self.insert_task(c, b, p, rec)))
+        if key is None:
+            return self.get_task(b, p, self._tx(lambda c: self.insert_task(c, b, p, rec)))
+        dig = hashlib.sha256(_canon(rec).encode()).hexdigest()
+
+        def run(c):
+            prev = c.execute("SELECT task_id, request_digest FROM office_task_keys WHERE brand_id=? AND project_id=? AND request_key=?",
+                             (b, p, key)).fetchone()
+            if prev:
+                if prev["request_digest"] != dig:
+                    raise Conflict("this request key was already used for a different task")
+                return prev["task_id"], True
+            tid = self.insert_task(c, b, p, rec)
+            c.execute("INSERT INTO office_task_keys (brand_id, project_id, request_key, request_digest, task_id, created_at)"
+                      " VALUES (?,?,?,?,?,?)", (b, p, key, dig, tid, now()))
+            return tid, False
+        tid, replayed = self._tx(run)
+        t = self.get_task(b, p, tid)
+        if replayed:
+            t["replayed"] = True
+        return t
 
     def insert_task(self, c, b, p, rec):
         """Create one task inside the caller's transaction (W4-C reuses it for a work request: the same rules apply)."""
@@ -1184,6 +1229,12 @@ class Office:
                           "final_approval": "always the founder's"},
             "omitted": [],
         }
+        wr = self._work_request(c, b, p, tid)
+        if wr:  # W4-C.1 F2: the part of the founder's request this task covers, and what it does not
+            sc = wr["scope"]
+            pkg["task"]["scope"] = {"statement": sc["statement"], "covers": sc["label"],
+                                    "other_parts": [f"{o['label']} ({o['task_id']})" for o in sc["other_parts"]],
+                                    "not_routed": [x["label"] for x in sc["not_routed"]]}
         if not for_bridge:
             pkg["task"].update(status=t["status"], version=t["version"])
             cur = self._current_plan(c, b, p)

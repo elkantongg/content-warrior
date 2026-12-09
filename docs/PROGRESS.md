@@ -1,8 +1,23 @@
 # Progress — active record
 
-_Last updated 2026-12-10 (session 39: W4-C integrated creative agency)._
+_Last updated 2026-12-10 (session 40: W4-C.1 functional closeout)._
 
-## Current milestone: W4-C Integrated creative agency (session 39)
+## Current milestone: W4-C.1 Functional closeout (session 40)
+Baseline `8786e8f`. Review: coordination foundation provisionally accepted; final W4-C acceptance pending. Criteria F1–F7 and
+reproducing tests committed before the fix (`66febf2`; 11/11 failed on the baseline). Details `docs/W4C_ACCEPTANCE.md` W4-C.1.
+**F1–F7 pass on fixtures. Stop for independent review.**
+- **Fixed:** retry keys (work requests, Office tasks) and a duplicate guard; per-task scope (verbatim words kept); no dependency
+  on a usable or skipped upstream; a missing upstream becomes a task input that blocks start until resolved by the founder;
+  wiring and truncation stored (schema **v16**) and shown; agency suggest/confirm validation 422, other routes 400.
+- **Tests:** `test_w4c1.py` 11; full regression **364/364 in run 1**, Resolve closed (`evidence/w4c1/test_run_1.txt`).
+  Disclosed existing-test changes: v16 assertions, C2/C5 422, C4 footage-capture dependency (F3).
+- **CLAUDE.md:** permanent principle *functionality before aesthetics*.
+- **Gap audit:** `docs/FUNCTIONAL_GAP_AUDIT.md` (verified/partial/missing/blocked). Largest gap: creative reasoning (Q1).
+- **Limitations:** re-worded duplicates not detected; “usable” includes unapproved drafts; founder-stated inputs unverified;
+  literal cue words; A-G6 and Q1 unchanged.
+- **Founder action:** independent review of W4-C/W4-C.1; choose the next milestone from the audit. Do not begin W2-C or W4-D.
+
+## Previous: W4-C Integrated creative agency (session 39)
 Baseline `7671e2a`. Audit A-G1–A-G6, scope and criteria C1–C13 committed before build `4d5f904` (`docs/W4C_ACCEPTANCE.md`).
 **C1–C13 pass on fixtures. Stop for independent review.**
 - **W4-B accepted** (founder, session 39) for its verified engineering scope: AR1–AR7 pass live, regression 340/340. Every
@@ -18,7 +33,7 @@ Baseline `7671e2a`. Audit A-G1–A-G6, scope and criteria C1–C13 committed bef
 - **Deviation:** criteria said 422 for validation refusals; the app returns 400 for all of them (disclosed, not re-worded).
 - **Limitations:** literal cue words (no synonyms or negation); routing from workspace conversations only via the overview
   form; roles vs responsibilities (A-G6) unchanged; Q1 unpassed.
-- **Founder action:** independent review. Do not begin W2-C or W4-D.
+- Superseded by W4-C.1 for the 422 deviation and dependency wiring.
 
 ## Previous: W4-B staged live verification and final regression (sessions 37–38; accepted session 39)
 - Review of `ae7f005`: S1–S10 accepted (fixture scope). Open limitations kept: W1b SIGABRT, final-chunk race, assembly

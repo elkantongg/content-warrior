@@ -5,12 +5,13 @@ on those words: not AI, not understanding, and labelled so. Nothing is created u
 creates ordinary Office tasks through the existing rules (cw/office.py), so delegation, dependencies, handoff and review are
 the W2 mechanisms, unchanged. Status is derived from those tasks; nothing advances on its own.
 """
+import hashlib
 import json
 import re
 
 from . import validation as v
-from .office import MAX_LIST, RESP_KEYS, RESP_LABEL, Office
-from .store import NotFound, new_id, now
+from .office import MAX_LIST, MAX_TASKS, RESP_KEYS, RESP_LABEL, Office, _canon, request_key
+from .store import Conflict, NotFound, new_id, now
 
 BASIS = ("Suggested by fixed word rules applied to your own words. No AI is involved, and nothing is created until you choose "
          "the responsibilities yourself.")
@@ -84,6 +85,79 @@ def _choice(x):
     return [k for k in ROUTABLE if k in x]  # canonical order (upstream first)
 
 
+def _skip(x, chosen):
+    """W4-C.1 F3: upstream stages the founder chose not to wait for. Each must be a direct upstream of a chosen responsibility."""
+    if x is None:
+        return []
+    if not isinstance(x, list) or len(set(map(str, x))) != len(x):
+        raise v.ValidationError("skip_upstream must list different responsibilities")
+    ups = {u for k in chosen for u in UPSTREAM.get(k, ())}
+    for u in x:
+        if u not in ups:
+            raise v.ValidationError("skip_upstream may only name an upstream stage of a chosen responsibility")
+    return [k for k in ROUTABLE if k in x]
+
+
+def _norm(text):
+    return " ".join(text.split()).lower()
+
+
+def _active_ids(c, b, p, resp):
+    """Active tasks of one responsibility: up to MAX_LIST ids and how many more exist (never cut silently)."""
+    ids = [r[0] for r in c.execute(
+        "SELECT id FROM office_tasks WHERE brand_id=? AND project_id=? AND responsibility=? AND status IN (?,?,?,?)"
+        " ORDER BY created_at, id LIMIT ?", (b, p, resp, *ACTIVE, MAX_TASKS))]
+    return ids[:MAX_LIST], len(ids) - min(len(ids), MAX_LIST), ids
+
+
+def wiring_notes(chosen, wiring):
+    """Plain statements of every stored wiring decision (F3-F5). Deterministic; derived from the immutable request."""
+    if not wiring:
+        return ["Upstream wiring was not recorded for this request (created before W4-C.1)."] if chosen else []
+    out = []
+    for k in chosen:
+        for u, w in (wiring.get(k) or {}).items():
+            a, b_ = RESP_LABEL[k], RESP_LABEL[u]
+            d = w["decision"]
+            if d == "skipped":
+                out.append(f"{a}: not waiting for {b_} (you chose to skip that stage).")
+            elif d == "in_request":
+                out.append(f"{a}: waits for the {b_} task of this request.")
+            elif d == "uses_existing":
+                out.append(f"{a}: uses the existing {b_} ({w.get('detail') or 'recorded'}); no dependency added.")
+            elif d == "depends":
+                out.append(f"{a}: waits for {len(w['tasks'])} active {b_} task(s).")
+            elif d == "blocker":
+                out.append(f"{a}: blocked until {b_} exists or you provide it (input “{w['input']}”).")
+            if w.get("omitted"):
+                out.append(f"{a}: {len(w['omitted'])} {b_} task(s) NOT linked (limit {MAX_LIST} dependencies): "
+                           + ", ".join(w["omitted"]) + ".")
+    return out
+
+
+def task_scope(c, b, p, rid, tid):
+    """W4-C.1 F2: what this task covers within its request, and what it does not. Derived from immutable rows."""
+    w = c.execute("SELECT text, suggested, chosen FROM work_requests WHERE id=? AND brand_id=? AND project_id=?", (rid, b, p)).fetchone()
+    links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+                                        " AND project_id=? ORDER BY rowid", (rid, b, p))]
+    own = next(x["responsibility"] for x in links if x["task_id"] == tid)
+    chosen = json.loads(w["chosen"])
+    matched = next((m["matched"] for m in match(w["text"]) if m["key"] == own), [])
+    others = [{"responsibility": x["responsibility"], "label": RESP_LABEL[x["responsibility"]], "task_id": x["task_id"]}
+              for x in links if x["task_id"] != tid]
+    not_routed = [{"key": k, "label": RESP_LABEL[k]} for k in json.loads(w["suggested"]) if k not in chosen]
+    st = f"This task covers only {RESP_LABEL[own]}."
+    if others:
+        st += " Other parts of the same request are separate tasks: " + ", ".join(f"{o['label']} ({o['task_id']})" for o in others) + "."
+    if not_routed:
+        st += " Mentioned in the request but not routed by the founder: " + ", ".join(x["label"] for x in not_routed) + "."
+    if others or not_routed:
+        st += " Do not perform those parts here."
+    st += " The founder's words are context for the whole request; final approval stays with the founder."
+    return {"responsibility": own, "label": RESP_LABEL[own], "matched": matched, "other_parts": others,
+            "not_routed": not_routed, "statement": st, "basis": "fixed word rules and the founder's own choice; no AI"}
+
+
 def derive_status(tasks):
     """C7 rules, first that holds. `tasks` are decorated Office tasks (status, blocked)."""
     st = [t["status"] for t in tasks]
@@ -136,20 +210,20 @@ class Agency:
         for u in [k for k in RESP_KEYS if any(u2 == k for x in keys for u2 in UPSTREAM.get(x, ()))]:
             needed_by = [x for x in keys if u in UPSTREAM.get(x, ())]
             if u in chosen:
-                out.append({"key": u, "label": RESP_LABEL[u], "for": needed_by, "status": "in_request", "tasks": [], "detail": ""})
+                out.append({"key": u, "label": RESP_LABEL[u], "for": needed_by, "status": "in_request", "tasks": [], "more_tasks": 0,
+                        "usable": False, "detail": ""})
                 continue
             it = items.get(u) or {"states": [], "detail": ""}
             st = set(it["states"])
-            tasks = [r[0] for r in c.execute(
-                "SELECT id FROM office_tasks WHERE brand_id=? AND project_id=? AND responsibility=? AND status IN (?,?,?,?)"
-                " ORDER BY created_at, id LIMIT ?", (b, p, u, *ACTIVE, MAX_LIST))]
+            tasks, more, _ = _active_ids(c, b, p, u)
             if st & {"approved", "locked"} or (u in SATISFIED_BY_AVAILABLE and "available" in st):
                 status = "satisfied"
             elif tasks:
                 status = "in_progress"
             else:
                 status = "not_started"
-            out.append({"key": u, "label": RESP_LABEL[u], "for": needed_by, "status": status, "tasks": tasks, "detail": it["detail"]})
+            out.append({"key": u, "label": RESP_LABEL[u], "for": needed_by, "status": status, "tasks": tasks, "more_tasks": more,
+                        "usable": status == "satisfied" or "available" in st, "detail": it["detail"]})
         return out
 
     def _items(self, c, b, p):
@@ -167,64 +241,117 @@ class Agency:
             sug = match(text)
             keys = [s["key"] for s in sug]
             upstream = self._upstream_status(c, b, p, keys, set(keys), self._items(c, b, p))
-            existing = {}
+            existing, more = {}, {}
             for k in keys:
-                ids = [r[0] for r in c.execute(
-                    "SELECT id FROM office_tasks WHERE brand_id=? AND project_id=? AND responsibility=? AND status IN (?,?,?,?)"
-                    " ORDER BY created_at, id LIMIT ?", (b, p, k, *ACTIVE, MAX_LIST))]
+                ids, n, _ = _active_ids(c, b, p, k)
                 if ids:
                     existing[k] = ids
+                if n:
+                    more[k] = n
         return {"text": text, "conversation_id": cid, "message_id": mid, "suggested": sug, "upstream": upstream,
-                "existing_active_tasks": existing, "choosable": [{"key": k, "label": RESP_LABEL[k]} for k in ROUTABLE],
+                "existing_active_tasks": existing, "existing_active_more": more,
+                "choosable": [{"key": k, "label": RESP_LABEL[k]} for k in ROUTABLE],
                 "basis": BASIS}
 
     def confirm(self, b, p, body):
-        """C4/C5: one Office task per chosen responsibility, in one transaction, through Office.insert_task."""
+        """C4/C5 + W4-C.1 F1-F5: one Office task per chosen responsibility, in one transaction, through Office.insert_task.
+        A retry key replays; an active task from the same words refuses a duplicate; every wiring decision is stored."""
         self.store.get_project(b, p)
         if not isinstance(body, dict):
             raise v.ValidationError("expected an object")
-        v._check_keys(body, ["text", "conversation_id", "message_id", "responsibilities"], required=("responsibilities",))
+        v._check_keys(body, ["text", "conversation_id", "message_id", "responsibilities", "request_key", "skip_upstream"],
+                      required=("responsibilities",))
         chosen = _choice(body["responsibilities"])
+        skipped = _skip(body.get("skip_upstream"), chosen)
+        key = request_key(body["request_key"]) if body.get("request_key") is not None else None
 
         def run(c):
             text, cid, mid = self._source(c, b, p, body)
-            rid, t = new_id("wr"), now()
-            c.execute("INSERT INTO work_requests (id, brand_id, project_id, conversation_id, message_id, text, suggested, chosen,"
-                      " created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                      (rid, b, p, cid, mid, text, json.dumps([s["key"] for s in match(text)]), json.dumps(chosen), t))
-            made, notes = {}, []
+            dig = hashlib.sha256(_canon({"text": text, "conversation_id": cid, "message_id": mid, "chosen": chosen,
+                                         "skipped": skipped}).encode()).hexdigest()
+            if key:
+                prev = c.execute("SELECT id, request_digest FROM work_requests WHERE brand_id=? AND project_id=? AND request_key=?",
+                                 (b, p, key)).fetchone()
+                if prev:
+                    if prev["request_digest"] != dig:
+                        raise Conflict("this request key was already used for a different request")
+                    return prev["id"], True
+            self._refuse_duplicate(c, b, p, text, cid, mid, chosen)
+            items = self._items(c, b, p)
+            ups = {u["key"]: u for u in self._upstream_status(c, b, p, chosen, set(chosen), items)}
+            made, wiring = {}, {}
             flat = " ".join(text.split())
             for k in chosen:
-                deps = []
+                deps, inputs, wk = [], [], {}
                 for u in UPSTREAM.get(k, ()):
-                    if u in made:
+                    us = ups[u]
+                    if u in skipped:
+                        wk[u] = {"decision": "skipped"}
+                    elif u in made:
+                        wk[u] = {"decision": "in_request", "tasks": [made[u]]}
                         deps.append(made[u])
+                    elif us["usable"]:
+                        wk[u] = {"decision": "uses_existing", "detail": us["detail"]}
                     else:
-                        deps += [r[0] for r in c.execute(
-                            "SELECT id FROM office_tasks WHERE brand_id=? AND project_id=? AND responsibility=? AND status IN (?,?,?,?)"
-                            " ORDER BY created_at, id LIMIT ?", (b, p, u, *ACTIVE, MAX_LIST + 1))]
-                if len(deps) > MAX_LIST:
-                    notes.append(f"{RESP_LABEL[k]}: only the first {MAX_LIST} upstream tasks were linked")
-                    deps = deps[:MAX_LIST]
+                        _, _, ids = _active_ids(c, b, p, u)
+                        if ids:
+                            room = max(0, MAX_LIST - len(deps))
+                            wk[u] = {"decision": "depends", "tasks": ids[:room], "omitted": ids[room:]}
+                            deps += ids[:room]
+                        else:
+                            if u == "brief":
+                                inp = {"kind": "brief"}
+                                lbl = "Brief"
+                            elif u == "creative_direction":
+                                inp = {"kind": "direction"}
+                                lbl = "Approved creative direction"
+                            else:
+                                lbl = f"{RESP_LABEL[u]}: none recorded yet (needed for {RESP_LABEL[k]})"
+                                inp = {"kind": "info", "label": lbl}
+                            inputs.append(inp)
+                            wk[u] = {"decision": "blocker", "input": lbl}
+                wiring[k] = wk
                 lbl = RESP_LABEL[k]
                 room = 160 - len(lbl) - 2
                 title = f"{lbl}: {flat if len(flat) <= room else flat[:room - 1].rstrip() + '…'}"
-                tid = self.office.insert_task(c, b, p, {"responsibility": k, "title": title, "description": text,
-                                                         "depends_on": deps, "inputs": [], "deliverables": []})
-                made[k] = tid
+                made[k] = self.office.insert_task(c, b, p, {"responsibility": k, "title": title, "description": text,
+                                                            "depends_on": deps, "inputs": inputs, "deliverables": []})
+            rid = new_id("wr")
+            c.execute("INSERT INTO work_requests (id, brand_id, project_id, conversation_id, message_id, text, suggested, chosen,"
+                      " created_at, request_key, request_digest, skipped, wiring) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                      (rid, b, p, cid, mid, text, json.dumps([s_["key"] for s_ in match(text)]), json.dumps(chosen), now(),
+                       key, dig, json.dumps(skipped), json.dumps(wiring)))
             for k, tid in made.items():
                 c.execute("INSERT INTO work_request_tasks (request_id, task_id, brand_id, project_id, responsibility)"
                           " VALUES (?,?,?,?,?)", (rid, tid, b, p, k))
-            return rid, notes
-        rid, notes = self.office._tx(run)
+            return rid, False
+        rid, replayed = self.office._tx(run)
         out = self.request(b, p, rid)
-        out["notes"] = notes
+        if replayed:
+            out["replayed"] = True
         return out
+
+    @staticmethod
+    def _refuse_duplicate(c, b, p, text, cid, mid, chosen):
+        """F1: the same words (the same founder message; or, without one, the same conversation-or-none and the same text after
+        whitespace collapse and lower-casing) already routed to a chosen responsibility whose task is still active."""
+        q = ("SELECT w.text, l.responsibility, l.task_id FROM work_requests w JOIN work_request_tasks l ON l.request_id=w.id"
+             " JOIN office_tasks t ON t.id=l.task_id AND t.brand_id=w.brand_id AND t.project_id=w.project_id"
+             f" WHERE w.brand_id=? AND w.project_id=? AND t.status IN (?,?,?,?) AND l.responsibility IN ({','.join('?' * len(chosen))})")
+        if mid:
+            rows = c.execute(q + " AND w.message_id=? LIMIT ?", (b, p, *ACTIVE, *chosen, mid, MAX_TASKS)).fetchall()
+        else:
+            rows = [r for r in c.execute(q + " AND w.message_id IS NULL AND w.conversation_id IS ? LIMIT ?",
+                                         (b, p, *ACTIVE, *chosen, cid, MAX_TASKS)).fetchall() if _norm(r["text"]) == _norm(text)]
+        if rows:
+            raise Conflict("already routed and still active: " + ", ".join(f"{RESP_LABEL[r['responsibility']]} ({r['task_id']})"
+                                                                          for r in rows)
+                           + ". Cancel or finish that task first, or choose other responsibilities.")
 
     # ----- reading (C6–C8)
     def _request_rows(self, c, b, p, where, args, limit=LIMIT):
         return [dict(r) for r in c.execute(
-            "SELECT id, conversation_id, message_id, text, suggested, chosen, created_at FROM work_requests"
+            "SELECT id, conversation_id, message_id, text, suggested, chosen, skipped, wiring, created_at FROM work_requests"
             f" WHERE brand_id=? AND project_id=? {where} ORDER BY created_at DESC, id DESC LIMIT ?", (b, p, *args, limit))]
 
     def _compose(self, c, b, p, r, tasks_by_id, items):
@@ -237,12 +364,15 @@ class Agency:
             cv = c.execute("SELECT title FROM conversations WHERE id=? AND brand_id=?", (r["conversation_id"], b)).fetchone()
             conv = {"id": r["conversation_id"], "title": cv["title"] if cv else None, "message_id": r["message_id"]}
         up = [u for u in self._upstream_status(c, b, p, chosen, set(chosen), items) if u["status"] != "in_request"]
+        wiring = json.loads(r["wiring"])
         return {"id": r["id"], "text": r["text"], "created_at": r["created_at"], "chosen": chosen,
                 "suggested": json.loads(r["suggested"]), "conversation": conv, "status": derive_status(tasks),
                 "tasks": [{"id": t["id"], "responsibility": t["responsibility"], "label": t["responsibility_label"],
                            "title": t["title"], "status": t["status"], "blocked": t["blocked"],
-                           "blocked_by": t["blocked_by"], "missing": t["missing"], "holder": t["holder"]["assignee_label"]}
+                           "blocked_by": t["blocked_by"], "missing": t["missing"], "holder": t["holder"]["assignee_label"],
+                           "wiring": wiring.get(t["responsibility"], {})}
                           for t in tasks],
+                "skipped": json.loads(r["skipped"]), "notes": wiring_notes(chosen, wiring),
                 "upstream": [{"key": u["key"], "label": u["label"], "status": u["status"], "tasks": u["tasks"]} for u in up]}
 
     def request(self, b, p, rid):

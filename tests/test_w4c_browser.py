@@ -88,6 +88,11 @@ class W4cJourney(W4cBase, unittest.TestCase):
         br.wait_route(href)
         br.wait(f"document.querySelector(\"#office-project\") && document.querySelector(\"li[data-task='{tasks[1]}']\")")
         self.assertIn(cid, self.js(f"document.querySelector(\"li[data-task='{tasks[1]}'] [data-testid=ot-work-request] a\").getAttribute('href')"))
+        # W4-C.1 F2: the Office task states what part of the request it covers and what it does not
+        scope = self.js(f"document.querySelector(\"li[data-task='{tasks[1]}'] [data-testid=ot-scope]\").textContent")
+        self.assertTrue(scope.startswith("This task covers only Storyboard."), scope)
+        self.assertIn(tasks[0], scope)
+        self.assertIn("not routed by the founder: Filming / footage capture, Video editing", scope)
         # flexible entry: the overview form, no conversation
         h = f"#/overview?brand={A}&project={p}"
         self.js(f"location.hash = {json.dumps(h)}")

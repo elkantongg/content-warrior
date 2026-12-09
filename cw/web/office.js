@@ -285,15 +285,19 @@ function tasksSection(b, p, d, reload) {
   const info = h("input", { type: "text", id: "ot-info", maxlength: 400, placeholder: "Information needed from you, separated by ; (e.g. Shoot date; Location)" });
   const deliv = h("input", { type: "text", id: "ot-deliv", maxlength: 600, placeholder: "Expected deliverables, separated by ;" });
   const add = h("button", { type: "button", id: "ot-add", text: "Add task" });
+  // W4-C.1 F1: one retry key per form, so a double click or a retried request creates one task
+  const rk = "rk-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join("");
   add.addEventListener("click", async () => {
+    if (add.disabled) return;
     const inputs = std.filter(([, c]) => c.checked).map(([k]) => ({ kind: k }))
       .concat(info.value.split(";").map(x => x.trim()).filter(Boolean).map(label => ({ kind: "info", label })))
       .concat(deps.filter(([, c]) => c.checked).map(([id]) => ({ kind: "task", id })));
+    add.disabled = true;
     try {
-      await api("POST", base, { responsibility: resp.value, title: title.value, description: desc.value, inputs,
+      await api("POST", base, { responsibility: resp.value, title: title.value, description: desc.value, inputs, request_key: rk,
         depends_on: deps.filter(([, c]) => c.checked).map(([id]) => id), deliverables: deliv.value.split(";").map(x => x.trim()).filter(Boolean) });
       reload();
-    } catch (e) { msg.replaceChildren(errorBox(e)); }
+    } catch (e) { add.disabled = false; msg.replaceChildren(errorBox(e)); }
   });
   const STD_LABEL = { brief: "Brief", direction: "Approved creative direction", plan: "Production plan" };
   sec.append(h("h2", { text: "Production tasks" }),
@@ -378,6 +382,8 @@ function taskCard(b, p, base, t, records, msg, reload, d) {
     t.work_request ? h("p", { class: "small muted", "data-testid": "ot-work-request", "data-wr": t.work_request.id },
       `From your work request ${t.work_request.id} · ${fmtDate(t.work_request.created_at)}`,
       t.work_request.conversation_id ? h("span", {}, " · ", h("a", { href: refHref(b, p, { kind: "conversation", id: t.work_request.conversation_id }), text: "open the conversation" })) : null) : null,
+    t.work_request ? h("div", { class: "notice small", "data-testid": "ot-scope" }, h("p", { text: t.work_request.scope.statement }),
+      (t.work_request.notes || []).length ? h("ul", { class: "muted" }, t.work_request.notes.map(n => h("li", { text: n }))) : null) : null,
     t.dependencies.length ? h("p", { class: "small" }, h("span", { class: "label", text: "After " }),
       t.dependencies.map(x => `${x.title} (${TASK_STATUS_TEXT[x.status].toLowerCase()})`).join(" · ")) : null,
     inputs,

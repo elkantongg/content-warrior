@@ -2,7 +2,7 @@
 
 Real server process with the TEST FIXTURE runtime (its request log proves no W4-C route causes a model request). All
 workspaces, projects and messages are FICTIONAL. Suggestions come from fixed word rules; nothing here is evidence of AI or of
-creative quality. Validation refusals are HTTP 400 in this app (the criteria text says 422; disclosed in the results).
+creative quality. Validation refusals of suggest/confirm are HTTP 422 since W4-C.1 F6 (C2/C5 as written; 400 in session 39).
 """
 import hashlib
 import json
@@ -167,7 +167,7 @@ class W4cRouting(W4cBase, unittest.TestCase):
         for text, _ in FIXTURES:
             self.assertNotIn("final_approval", [s["key"] for s in self.suggest(p, {"text": text})["suggested"]])
         st, e = self.call("POST", f"{self.ab(p)}/requests", {"text": "approve it", "responsibilities": ["final_approval"]})
-        self.assertEqual(st, 400, e)
+        self.assertEqual(st, 422, e)  # W4-C.1 F6 (was 400)
 
     # ---------- C3
     def test_c3_reads_and_messages_create_nothing(self):
@@ -210,7 +210,11 @@ class W4cRouting(W4cBase, unittest.TestCase):
         got = {t["responsibility"]: t["id"] for t in r2["tasks"]}
         self.assertEqual(list(got), ["script", "storyboard", "footage_capture", "editing"])
         deps = {k: self.task(p, i)["depends_on"] for k, i in got.items()}
-        self.assertEqual(deps, {"script": [], "storyboard": [got["script"]], "footage_capture": [shot["id"]], "editing": [got["footage_capture"]]})
+        # W4-C.1 F3 contract change: the fixture plan's shot list is available, so footage capture no longer waits for the
+        # active shot-list task (session 39 asserted [shot["id"]]); the decision is stored and shown instead
+        self.assertEqual(deps, {"script": [], "storyboard": [got["script"]], "footage_capture": [], "editing": [got["footage_capture"]]})
+        self.assertEqual(self.task(p, got["footage_capture"])["work_request"]["wiring"]["shot_list"]["decision"], "uses_existing")
+        self.assertTrue(shot["id"])
         for k, i in got.items():
             self.assertEqual(self.task(p, i)["description"], text2)
         self.assertIsNone(r2["conversation"])
@@ -252,10 +256,10 @@ class W4cRouting(W4cBase, unittest.TestCase):
         ]
         for body in bad:
             st, e = self.call("POST", url, body)
-            self.assertEqual(st, 400, (body, e))
+            self.assertEqual(st, 422, (body, e))  # W4-C.1 F6 (was 400)
         for body in bad[4:12]:
             src = {k: v for k, v in body.items() if k != "responsibilities"}
-            self.assertEqual(self.call("POST", f"{self.ab(p)}/suggest", src)[0], 400, src)
+            self.assertEqual(self.call("POST", f"{self.ab(p)}/suggest", src)[0], 422, src)  # W4-C.1 F6
         self.assertEqual(self.call("POST", url, {"conversation_id": cB, "responsibilities": ["script"], "text": "x"})[0], 404)
         self.assertEqual(self.call("POST", f"/api/brands/{self.A}/projects/{self.pB}/agency/requests", {"text": "x", "responsibilities": ["script"]})[0], 404)
         self.assertEqual(self.call("POST", f"/api/brands/{self.B}/projects/{p}/agency/suggest", {"text": "x"})[0], 404)
@@ -400,9 +404,9 @@ class W4cMigration(unittest.TestCase):
         con.close()
         Store(path)
         con = sqlite3.connect(path)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 15)
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 16)  # W4-C.1: migrates on through v16
         after = dump(con)
-        self.assertEqual({k: v for k, v in after.items() if k not in ("work_requests", "work_request_tasks")}, before)
+        self.assertEqual({k: v for k, v in after.items() if k not in ("work_requests", "work_request_tasks", "office_task_keys")}, before)
         self.assertEqual((after["work_requests"], after["work_request_tasks"]), ([], []))
         con.close()
 

@@ -855,12 +855,19 @@ class Handler(BaseHTTPRequestHandler):
     def h_agency_suggest(self, bid, pid, body, sess):  # W4-C C1-C3: stores nothing
         from .agency import Agency
         b, p = self._scope(bid, pid)
-        return 200, Agency(self.app.store).suggest(b, p, body)
+        try:
+            return 200, Agency(self.app.store).suggest(b, p, body)
+        except v.ValidationError as e:  # W4-C.1 F6: C2/C5 as written (422), local to these two routes
+            raise HttpError(422, str(e))
 
     def h_agency_confirm(self, bid, pid, body, sess):  # W4-C C4/C5: the founder's explicit choice
         from .agency import Agency
         b, p = self._scope(bid, pid)
-        return 201, Agency(self.app.store).confirm(b, p, body)
+        try:
+            out = Agency(self.app.store).confirm(b, p, body)
+        except v.ValidationError as e:  # W4-C.1 F6
+            raise HttpError(422, str(e))
+        return (200 if out.get("replayed") else 201), out
 
     def h_agency_request(self, bid, pid, rid, body, sess):
         from .agency import Agency
@@ -882,7 +889,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def h_otask_create(self, bid, pid, body, sess):
         b, p = self._scope(bid, pid)
-        return 201, self._office().create_task(b, p, body)
+        t = self._office().create_task(b, p, body)
+        return (200 if t.get("replayed") else 201), t
 
     def h_otask_get(self, bid, pid, tid, body, sess):
         b, p, t = self._otask(bid, pid, tid)
