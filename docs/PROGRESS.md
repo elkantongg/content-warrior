@@ -1,8 +1,21 @@
 # Progress — active record
 
-_Last updated 2026-12-10 (session 43: F2-C structured reasoning contract and conversational bridge)._
+_Last updated 2026-12-10 (session 44: F2-D context-aware specialist intelligence)._
 
-## Current milestone: F2-C Structured reasoning contract and conversational bridge (session 43)
+## Current milestone: F2-D Context-aware specialist intelligence (session 44)
+Baseline `f1cff3b`; F2-C accepted for H1–H13 fixture-verified scope (independent review). Rules Y1–Y11, criteria Z1–Z14 and the
+known-miss fixture committed before code (`72325e9`). Details `docs/F2D_ACCEPTANCE.md`; evidence `evidence/f2d/`. $0, no model call.
+- **Built:** `cw/specialist.py` responsibility profiles (fact categories, measured references) and selection with refs (facts,
+  not_known, rejected changes, locks, authorship, constraints, quoted material, references, left_out, identity) in Office work
+  packages and bridge assignments; written-by/in-scope marks; edit_assist CREATIVE CONTEXT with stale refusal. F2-C review
+  corrections: unbound bridge text is an unverified, non-routable note unless acknowledged; "computed" only when a calculation
+  ran and matched; heuristic matching labelled, never verification; disclosed misses kept as exact regression cases.
+- **Results:** Z1–Z14 pass. Weakness shown by Z10: the fixed cut order drops all facts/rejected changes before trimming plan
+  scenes in oversized projects (recorded). **G6 failed and Q1 untested, unchanged.**
+- **Tests:** `test_f2d.py` 16; full regression **409/409 run 1**, Resolve closed. Disclosed test changes: `test_f2c` H4 label, H7 note text.
+- **Founder action:** independent review; decide whether to change the Y5 cut order. F2-E (live Q1) needs separate approval.
+
+## Previous: F2-C Structured reasoning contract and conversational bridge (session 43; accepted session 44)
 Baseline `e8fc024`; F2-B partially accepted (G6/E1 stays FAILED 9/13, ~6/13 genuine; not re-tuned). Rules K1–K11, criteria H1–H13 and
 adversarial fixtures committed before code (`740052e`). Details `docs/F2C_ACCEPTANCE.md`; evidence `evidence/f2c/`. $0, no model call.
 - **Built:** `cw/reasoning.py` contract f2c-1 shared by both transports (schema, authority refusal, claims vs ledger with support,
@@ -14,8 +27,7 @@ adversarial fixtures committed before code (`740052e`). Details `docs/F2C_ACCEPT
   unfixtured miss ("Our studio sells glaze kits" as creative). Core rules frozen (hash). **G6 failed and Q1 untested, unchanged.**
 - **Tests:** `test_f2c.py` 14, `test_f2c_browser.py` 1 (+ `eval_f2c.py`); full regression **393/393 run 2**, Resolve closed; run 1
   kept (handler-name collision fixed; v18 contract test updates disclosed). Eval run 1 30/32 kept (A4 code defect fixed).
-- **Founder action:** independent review. `structured_reply` for a live provider and any bridge Q1 run are F2-E decisions. Do not
-  begin F2-D.
+- **Founder action (closed session 44):** accepted for H1–H13 scope; review corrections applied in F2-D.
 
 ## Previous: F2-B Grounding foundation (session 42; partially accepted session 43)
 Baseline `74a9348`; F2-A reviewed; founder decisions 1–7 recorded in `docs/F2A_ARCHITECTURE.md`. Rules R1–R8, criteria G1–G11 and

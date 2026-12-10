@@ -62,3 +62,8 @@ Not implemented here: this audit proposes no milestone. The founder chooses the 
 
 **Session 42 (F2-B):** workspace facts with provenance, a fact ledger, premise check and a fixed-rule reply grounding check are
 built (fixtures). The free-text check misses most lower-case invented specifics (E1 failed); statuses above unchanged.
+
+**Session 44 (F2-D):** specialist work packages and editing-assistance requests now carry the records each responsibility relies
+on (facts by category, not-known list, rejected changes, locks, constraints, quoted founder material, measured references,
+authorship marks), with stale refusal when those records change (fixtures). P3/D5 stay Partial / Blocked: no specialist performs
+work and no reasoning passes Q1.

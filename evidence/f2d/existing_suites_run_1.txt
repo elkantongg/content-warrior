@@ -1,0 +1,83 @@
+.F....F....../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105d2b970>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105d2b880>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105d2bf10>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105cec130>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.......................................
+======================================================================
+FAIL: test_h4_other_workspace_fact_unresolved (tests.test_f2c.F2c.test_h4_other_workspace_fact_unresolved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2c.py", line 135, in test_h4_other_workspace_fact_unresolved
+    self.assertTrue(cl[1]["check"].startswith("supported by"))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_h7_bridge_refusals (tests.test_f2c.F2c.test_h7_bridge_refusals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2c.py", line 249, in test_h7_bridge_refusals
+    self.assertIn("unbound", self.last(d)["grounding"]["contract"]["bridge_note"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'unbound' not found in 'Unverified note (not bound to this package): plain text carries no turn binding. It answers nothing and cannot be used for routing; import it again with your acknowledgement, or ask for a structured reply'
+
+----------------------------------------------------------------------
+Ran 52 tests in 7.809s
+
+FAILED (failures=2)
+{
+ "H1": {
+  "pass": true,
+  "passed": 11,
+  "of": 11
+ },
+ "H2": {
+  "pass": true,
+  "passed": 31,
+  "of": 32,
+  "per_category": {
+   "A": [
+    8,
+    8
+   ],
+   "B": [
+    6,
+    6
+   ],
+   "C": [
+    7,
+    7
+   ],
+   "D": [
+    4,
+    5
+   ],
+   "E": [
+    6,
+    6
+   ]
+  }
+ },
+ "H3": {
+  "pass": true,
+  "cases_with_flags": [],
+  "not_valid": [],
+  "of": 18
+ },
+ "H11_validation_ms": {
+  "median": 0.174,
+  "max": 0.651,
+  "pass": true
+ },
+ "failed_cases": [
+  "D1"
+ ]
+}

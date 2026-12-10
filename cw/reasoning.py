@@ -373,18 +373,23 @@ def validate(raw, *, led, user_texts, current, routable, cues, reading=None, bri
                             rec["check"] = "reference contradicts"
                             flag("contradicted_ref", cl["text"], f"{src} says the opposite about: " + ", ".join(diff), claim=i)
                         else:
-                            rec["check"] = "supported by " + src
+                            rec["check"], rec["match"] = heuristic(src), "heuristic"
         elif cl["kind"] == "technical":
-            if src.startswith("calc:") and src[5:] in CALCS:
-                bad = [m for _, m in gr.technical(cl["text"])] + _spoken(cl["text"])
+            if src.startswith("calc:") and src[5:] in CALCS:  # F2-D Y8: "computed" only when that calculation ran and matched
+                ran = gr.technical_checks(cl["text"]) + _spoken_checks(cl["text"])
+                bad = [x["message"] for x in ran if not x["ok"]]
                 if bad:
                     rec["check"] = "computed value differs"
                     flag("technical_mismatch", cl["text"], "; ".join(bad), claim=i)
+                elif any(x["calc"] == src[5:] and x["ok"] for x in ran):
+                    rec["check"], rec["computed"] = "computed (" + src[5:] + "): matched", True
                 else:
-                    rec["check"] = "computed (" + src[5:] + ")"
+                    rec["check"] = "not computed: no quantity Content Warrior can calculate for " + src[5:] + " was found"
             elif src and _resolve(entries, src):
                 sup = gr.supports(led, src, cl["text"])
-                rec["check"] = "supported by " + src if sup["supported"] else "reference does not support"
+                rec["check"] = heuristic(src) if sup["supported"] else "reference does not support"
+                if sup["supported"]:
+                    rec["match"] = "heuristic"
                 if not sup["supported"]:
                     flag("unsupported_ref", cl["text"], f"{src} does not state: " + ", ".join(sup["missing"]), claim=i)
             else:
@@ -491,7 +496,12 @@ def validate(raw, *, led, user_texts, current, routable, cues, reading=None, bri
             "reply": d["reply"]}
 
 
-def _spoken(t):
+def heuristic(ref):
+    """F2-D Y9: a word match against a record is a heuristic, never verification."""
+    return f"words match {ref} (heuristic word match, not verification)"
+
+
+def _spoken_checks(t):
     lo = gr.norm(t)
     w = re.search(r"(\d+(?:\.\d+)?)\s*words\b(?!\s*(?:per|a|/)\s*s)", lo)
     s = re.search(r"(\d+(?:\.\d+)?)[\s-]*(?:seconds|second|secs|sec|s)\b", lo)
@@ -499,6 +509,10 @@ def _spoken(t):
         return []
     words_n, secs = float(w.group(1)), float(s.group(1))
     exp = gr.spoken_seconds(words_n)
-    if abs(exp - secs) / max(secs, 0.1) > 0.10:
-        return [f"{words_n:g} words at {gr.WPS} words per second take about {exp:g} s, not {secs:g} s"]
-    return []
+    ok = abs(exp - secs) / max(secs, 0.1) <= 0.10
+    return [{"calc": "spoken_duration", "ok": ok, "specific": f"{secs:g} s",
+             "message": f"{words_n:g} words at {gr.WPS} words per second take about {exp:g} s" + ("" if ok else f", not {secs:g} s")}]
+
+
+def _spoken(t):
+    return [x["message"] for x in _spoken_checks(t) if not x["ok"]]

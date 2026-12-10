@@ -120,5 +120,41 @@ founder's per-change approval.
 E6 (specialist suggestions) is covered by the unchanged F2-C H6 tests plus Z11. Fixtures are builder-written and fictional.
 None of this measures creative quality; Q1 is unchanged.
 
-## Results
-_Pending implementation._
+## Results (session 44; fixtures, fixture runtime and the FAKE Resolve bridge; fixed rules only; $0, no model call, Resolve closed)
+**Built:** `cw/specialist.py` (Y1 profiles; selection of facts, not_known, rejected ops, locks, authorship, constraints, user
+material and measured references, each with a ref; `left_out`; identity); Office work package gains `selected` (and the bridge
+`assignment` with it), written-by and in-scope marks, `authority.scope_items`, new-section cuts first; edit_assist requests
+store `creative` with a CREATIVE CONTEXT package section and a stale refusal on import; unbound bridge notes (Y7) with an
+acknowledgement checkbox; `technical_checks` so "computed" needs a calculation that ran and matched (Y8); heuristic labels (Y9);
+known-miss fixture and test (Y10). Evidence `evidence/f2d/`.
+| ID | Result | Evidence |
+|---|---|---|
+| Z1 | Pass: fact categories, rejected sections, lock sections and not_known exact for script, colour, schedule, footage_capture, graphics, final_approval; editing assistance holds offering/policy facts, not schedule | `z1_selection.json`, `test_z1_*`, `test_z5_*` |
+| Z2 | Pass: storyboard package holds "Project reference 1" (measurements only; no filename, asset or job id); script package none, named in `left_out` | `test_z2_*` |
+| Z3 | Pass: in-scope marks and `scope_items`; out-of-scope op under the task's request invalid ("narrow scope"); founder-held → nothing changeable | `test_z3_*` |
+| Z4 | Pass: irrelevant (schedule) fact → import 201; relevant (offering) fact → 409 naming the assignment; newly rejected scene change → 409 | `test_z4_*` |
+| Z5 | Pass: irrelevant fact → proposed; relevant fact → invalid "stale: the creative context … (facts"; founder scene edit → invalid (scenes); legacy request without `creative` reproduces byte-identically and is not checked | `test_z5_*` |
+| Z6 (E8) | Pass: B's canary fact, decision, rejected op and scene absent from A's office JSON/text, bridge request and edit_assist packages; cross-workspace package 404; 0 leaks | `test_z6_*`, `test_z5_*` |
+| Z7 | Pass: empty workspace and bare project (no brief, direction, plan, facts, references) give empty sections and the expected not_known; editing task with no upstream; edit_assist with no plan | `test_z7_*` |
+| Z8 | Pass: AI-origin scene marked `by: ai_proposal`, founder scenes unmarked, rule stated; an older proposal cannot be accepted over a later founder edit (409); accepting one op leaves founder-written scenes byte-identical; edit_assist founder plan edit → stale | `test_z8_*`, `test_z5_*` |
+| Z9 | Pass: brief constraints; "music" (task description, sentence verbatim) and "voiceover" (delegation task) exclusions; quoted line verbatim | `test_z9_*` |
+| Z10 | Pass: 60 facts, 40 rejected ops, 60 long scenes → 11,177 B ≤ 12,288 with 9 named cuts; identical twice; edit `creative` within 8 KiB with cuts | `z10_size.json` |
+| Z11 | Pass: note (turn open, binding none, actionable false, suggest 409); acknowledged (turn answered, founder_acknowledged, unverified label, no AI suggestions); unbound JSON 409; non-boolean acknowledgement 400 | `test_z11_*` |
+| Z12 | Pass: crop and spoken calcs "computed (…): matched"; mismatched crop flagged; correct light-per-frame, aspect and slow-motion without numbers "not computed"; record match heuristic-labelled; no "supported/verified/confirmed" in any F2-C fixture check; F2-B G4/G6b/G6/G7 and F2-C failed cases/H3 unchanged | `test_z12_*` |
+| Z13 | Pass (recorded misses reproduced): G6 9/13 with IC items 3, 4, 7, 12 missed; D1 and glaze kits still unflagged | `known_misses.json` |
+| Z14 (E7) | Pass: 0 model requests; package build median 4.5 ms (max 11.0, n 30); frozen hashes equal. Regression **409/409 in run 1**, Resolve closed | `z14_resources.json`, `test_run_*.txt` |
+
+**Runs kept.** Existing-suite run 1 (`existing_suites_run_1.txt`): 2 failures, both intended contract changes — `test_f2c`
+H4 asserted the old "supported by" label (Y9) and H7 asserted "unbound" in the old note text (Y7). **Disclosed existing-test
+changes (none weakened):** H4 now asserts "words match" and `match: heuristic`; H7 asserts "not bound" and `actionable: false`.
+Targeted run 1 (`targeted_run_1.txt`): 1 error — the Z10 fixture's own proposal request exceeded the 96 KiB proposal package
+limit (test fixture defect; scene text cut to 600 characters). Targeted run 2: 91/91.
+
+**Limitations.** Selection is fixed tables over stored records: it does not judge relevance beyond category and word overlap,
+and a specialist package being better informed says nothing about a model's output (F2-E/Q1). **Y5's fixed cut order is a weak
+choice shown by Z10:** in an oversized project every fact and rejected change is cut before plan scenes are trimmed, so the
+largest projects lose exactly the records F2-D adds (recorded, not changed after results; a fix needs a new decision). The
+identity is computed before size cuts. Rejected-change memory is exact-op (W1f F6): a re-worded repeat is not caught. Facts are
+founder-entered and unverified. Exclusion and quote detection reuse the F2-C fixed rules (no new words, Y10). Editing assistance
+does not receive measured references (the timeline is in the package). An unacknowledged note leaves its turn open, so several
+notes can be stored against one turn. The acknowledgement checkbox is exercised by the API test only (the F2-C browser test still passes; no new browser check). **G6 (E1) stays failed; Q1 is unchanged and untested.**

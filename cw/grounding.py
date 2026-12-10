@@ -374,8 +374,9 @@ def _nearest(values, pos):
     return min(values, key=lambda m: min(abs(m.start() - pos), abs(m.end() - pos)))
 
 
-def technical(t):
-    """R6 free-text checks on one unit. Returns [(specific, message)]."""
+def technical_checks(t):
+    """The calculations actually performed on one unit's quantities (F2-D Y8): [{calc, ok, specific, message}]. A rule that can
+    only detect an inversion (light per frame) is recorded only when it fires (ok False): it never computes a match."""
     lo = norm(t)
     out = []
     mms = list(MM_RX.finditer(lo))
@@ -389,26 +390,36 @@ def technical(t):
             rest = [m for m in mms if m is not fv]
             cv = _nearest(rest, cm.start())
             ffmm, crmm = float(fv.group(1)), float(cv.group(1))
-            if not any(abs(crmm - focal_for_framing(ffmm, k)) / focal_for_framing(ffmm, k) <= 0.07 for k in CROP[fmt]):
-                k = CROP[fmt][0]
-                out.append((cv.group(0), f"lens equivalence: {ffmm:g} mm on full-frame ≈ {focal_for_framing(ffmm, k):.0f} mm on "
-                                         f"{fmt} ({k}× crop) for the same framing, not {crmm:g} mm"))
+            ok = any(abs(crmm - focal_for_framing(ffmm, k)) / focal_for_framing(ffmm, k) <= 0.07 for k in CROP[fmt])
+            k = CROP[fmt][0]
+            out.append({"calc": "crop_equivalence", "ok": ok, "specific": cv.group(0),
+                        "message": f"lens equivalence: {ffmm:g} mm on full-frame ≈ {focal_for_framing(ffmm, k):.0f} mm on "
+                                   f"{fmt} ({k}× crop) for the same framing" + ("" if ok else f", not {crmm:g} mm")})
             break
     fps = [float(x) for x in FPS_RX.findall(lo)]
     if fps and max(fps) >= 60 and re.search(r"more light per frame|gathers? more light|longer exposure", lo):
-        out.append((f"{max(fps):g} fps", f"higher frame rates allow LESS light per frame (at most 1/{max(fps):g} s; "
-                                          f"{abs(stops(light_per_frame_ratio(30, max(fps)))):.0f} stops less than 30 fps)"))
+        out.append({"calc": "light_per_frame", "ok": False, "specific": f"{max(fps):g} fps",
+                    "message": f"higher frame rates allow LESS light per frame (at most 1/{max(fps):g} s; "
+                               f"{abs(stops(light_per_frame_ratio(30, max(fps)))):.0f} stops less than 30 fps)"})
     sm = re.search(r"(\d+(?:\.\d+)?)\s?(?:×|x)\s+slow|(\d+(?:\.\d+)?)\s+times\s+slower", lo)
     if sm and len(set(fps)) >= 2:
         claimed = float(sm.group(1) or sm.group(2))
         f = slow_motion_factor(max(fps), min(fps))
-        if abs(claimed - f) / f > 0.05:
-            out.append((sm.group(0), f"slow motion: {max(fps):g} fps played at {min(fps):g} fps is {f:g}×, not {claimed:g}×"))
+        ok = abs(claimed - f) / f <= 0.05
+        out.append({"calc": "slow_motion", "ok": ok, "specific": sm.group(0),
+                    "message": f"slow motion: {max(fps):g} fps played at {min(fps):g} fps is {f:g}×" + ("" if ok else f", not {claimed:g}×")})
     if re.search(r"180\s?(?:°|-degree| degree)", lo) and fps:
         sh = [int(x) for x in re.findall(r"1/(\d+)", lo)]
-        if sh and all(abs(n - shutter_180(fps[0])) / shutter_180(fps[0]) > 0.10 for n in sh):
-            out.append((f"1/{sh[0]}", f"180° shutter at {fps[0]:g} fps is 1/{shutter_180(fps[0]):g}"))
+        if sh:
+            ok = not all(abs(n - shutter_180(fps[0])) / shutter_180(fps[0]) > 0.10 for n in sh)
+            out.append({"calc": "shutter_180", "ok": ok, "specific": f"1/{sh[0]}",
+                        "message": f"180° shutter at {fps[0]:g} fps is 1/{shutter_180(fps[0]):g}"})
     return out
+
+
+def technical(t):
+    """R6 free-text checks on one unit. Returns [(specific, message)] for the calculations that did not match."""
+    return [(x["specific"], x["message"]) for x in technical_checks(t) if not x["ok"]]
 
 
 def check_reply(reply, grounding_text, request_premises=()):

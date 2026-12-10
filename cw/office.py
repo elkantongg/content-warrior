@@ -1235,29 +1235,54 @@ class Office:
             pkg["task"]["scope"] = {"statement": sc["statement"], "covers": sc["label"],
                                     "other_parts": [f"{o['label']} ({o['task_id']})" for o in sc["other_parts"]],
                                     "not_routed": [x["label"] for x in sc["not_routed"]]}
+        # F2-D (docs/F2D_ACCEPTANCE.md Y1-Y4): the records this responsibility relies on, each with a ref
+        from . import specialist
+        cur = self._current_plan(c, b, p)
+        scope = eff.get("scope") if eff else None
+        words = [("delegation task", eff["task"] if eff else ""), ("task title", t["title"]), ("task description", t["description"])]
+        words += [(f"change request {k}", n) for k, n in enumerate(notes, 1)]
+        words += [(f"information “{it['label']}”", it["value"]) for it in t["inputs"] if it["kind"] == "info" and it.get("value")]
+        if wr:
+            words.append(("your request", wr["scope"]["statement"]))
+        sel, cuts = specialist.select(c, self.store, b, p, resp, brief=brief, cur=cur, sources=words,
+                                      task_words=" ".join(w for _, w in words if w), scope=scope)
+        if scope:
+            pkg["authority"]["scope_items"] = sel.pop("scope_items")
+        pkg["selected"] = sel
+        pkg["omitted"] += cuts
         if not for_bridge:
             pkg["task"].update(status=t["status"], version=t["version"])
-            cur = self._current_plan(c, b, p)
-            pkg["plan"] = self._plan_excerpt(cur, RESP_PLAN[resp]) if cur else None
+            pkg["plan"] = self._plan_excerpt(cur, RESP_PLAN[resp], scope) if cur else None
         return self._fit(pkg)
 
     @staticmethod
-    def _plan_excerpt(cur, sections, n=400):
+    def _plan_excerpt(cur, sections, scope=None, n=400):
         ct = cur["content"]
+        tg = (scope or {}).get("targets", [])
+        in_f = {x["field"] for x in tg if x["section"] == "treatment"}
+        in_i = {(x["section"], x["id"]) for x in tg if x["section"] != "treatment"}
+
+        def marks(sec, key, x):  # F2-D Y3: AI-origin and in-scope marks; unmarked = founder-written
+            m = {"by": x["origin"]} if str(x.get("origin", "founder")).startswith("ai_") else {}
+            if (sec == "treatment" and key in in_f) or (sec, key) in in_i:
+                m["in_scope"] = True
+            return m
         out = {"number": cur["number"], "status": cur["status"], "revision": cur["revision"], "sections": {}}
         keep = {"scenes": ("title", "voiceover", "on_screen_text", "visual", "duration_s"), "cards": ("scene_id", "caption"),
                 "shots": ("scene_id", "framing", "movement", "subject", "duration_s", "notes"),
                 "tasks": ("title", "date", "suggested_date", "depends_on", "done")}
         for sec in sections:
             if sec == "treatment":
-                out["sections"]["treatment"] = {f: {"text": x["text"][:n], **({"locked": True} if x.get("locked") else {})}
+                out["sections"]["treatment"] = {f: {"text": x["text"][:n], **({"locked": True} if x.get("locked") else {}),
+                                                    **marks("treatment", f, x)}
                                                 for f, x in ct["treatment"]["fields"].items() if x["text"].strip()}
                 continue
             top, key = plan.SECTIONS[sec]
             out["sections"][sec] = [{"id": i["id"], "position": k,
                                      **{f: (i[f][:n] if isinstance(i.get(f), str) else i.get(f)) for f in keep[sec]
                                         if i.get(f) not in (None, "", [])},
-                                     **({"locked": True} if i.get("locked") else {})} for k, i in enumerate(ct[top][key], 1)]
+                                     **({"locked": True} if i.get("locked") else {}), **marks(sec, i["id"], i)}
+                                    for k, i in enumerate(ct[top][key], 1)]
         return out
 
     @staticmethod
@@ -1277,7 +1302,18 @@ class Office:
                 for i in (items.values() if sec == "treatment" else items):
                     for k in list(i):
                         yield i, k
-        steps = [lambda: shorten("plan", plan_texts, 120)]
+        sel = pkg.get("selected") or {}
+
+        def drop(key, what, keep=0):  # F2-D Y5: new sections are cut first, each cut named
+            def step():
+                n0 = len(sel.get(key) or [])
+                while size() > limit and len(sel.get(key) or []) > keep:
+                    sel[key].pop()
+                if n0 > len(sel.get(key) or []):
+                    pkg["omitted"].append(f"{what}: {n0 - len(sel[key])} left out to fit the package")
+            return step
+        steps = [drop("references", "measured references"), drop("rejected", "rejected changes"), drop("facts", "workspace facts"),
+                 drop("user_material", "quoted founder material"), lambda: shorten("plan", plan_texts, 120)]
         def drop_items():
             while size() > limit:
                 big = max((s for s in secs if s != "treatment" and secs[s]), key=lambda s: len(_canon(secs[s])), default=None)
@@ -1311,6 +1347,10 @@ class Office:
             if size() <= limit:
                 break
             step()
+        if sel.get("context"):  # refs actually sent after any cut (the identity stays that of the full selection)
+            sent = {f["ref"] for f in sel["facts"]} | set(sel["locks"]) | \
+                {f"rejected:{x['proposal']}/{x['section']}:{x['target']}" for x in sel["rejected"]}
+            sel["context"]["selected_refs"] = [r for r in sel["context"]["selected_refs"] if r in sent]
         if size() > limit:
             raise Conflict(f"the work package cannot be cut to {limit // 1024} KiB")
         return pkg

@@ -1,0 +1,15 @@
+{
+ "bytes": 11177,
+ "limit": 12288,
+ "omitted": [
+  "facts: 48 less related workspace facts left out (see Workspace facts)",
+  "rejected: 30 older rejected changes left out",
+  "rejected changes: 10 left out to fit the package",
+  "workspace facts: 12 left out to fit the package",
+  "plan: 60 texts shortened to 120 characters",
+  "plan scenes: positions 46\u201360 left out (see the plan)",
+  "plan scenes: positions 35\u201345 left out (see the plan)",
+  "plan scenes: positions 27\u201334 left out (see the plan)",
+  "plan scenes: positions 21\u201326 left out (see the plan)"
+ ]
+}

@@ -1,0 +1,17 @@
+.....E........
+======================================================================
+ERROR: test_z10_size_and_determinism (tests.test_f2d.F2dSelection.test_z10_size_and_determinism)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d.py", line 289, in test_z10_size_and_determinism
+    st, prop = self.imp(pD, rq, *ops, b=D)
+               ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d.py", line 88, in imp
+    return self.call("POST", f"/api/brands/{b or self.A}/projects/{p}/proposals/requests/{rq['id']}/import",
+                                                                                          ~~^^^^^^
+KeyError: 'id'
+
+----------------------------------------------------------------------
+Ran 14 tests in 8.258s
+
+FAILED (errors=1)

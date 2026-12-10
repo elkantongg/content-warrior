@@ -1,0 +1,71 @@
+............................./Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:254: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x106761a80>
+  mods = tuple(gr.fold(w) for w in ph[:-1] if w not in REPLY_ADJ)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:254: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x106761990>
+  mods = tuple(gr.fold(w) for w in ph[:-1] if w not in REPLY_ADJ)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:254: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x106762110>
+  mods = tuple(gr.fold(w) for w in ph[:-1] if w not in REPLY_ADJ)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:254: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x106761c60>
+  mods = tuple(gr.fold(w) for w in ph[:-1] if w not in REPLY_ADJ)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...................................../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1069b24d0>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1068e3010>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........................
+----------------------------------------------------------------------
+Ran 91 tests in 21.793s
+
+OK
+{
+ "H1": {
+  "pass": true,
+  "passed": 11,
+  "of": 11
+ },
+ "H2": {
+  "pass": true,
+  "passed": 31,
+  "of": 32,
+  "per_category": {
+   "A": [
+    8,
+    8
+   ],
+   "B": [
+    6,
+    6
+   ],
+   "C": [
+    7,
+    7
+   ],
+   "D": [
+    4,
+    5
+   ],
+   "E": [
+    6,
+    6
+   ]
+  }
+ },
+ "H3": {
+  "pass": true,
+  "cases_with_flags": [],
+  "not_valid": [],
+  "of": 18
+ },
+ "H11_validation_ms": {
+  "median": 0.178,
+  "max": 5.644,
+  "pass": true
+ },
+ "failed_cases": [
+  "D1"
+ ]
+}

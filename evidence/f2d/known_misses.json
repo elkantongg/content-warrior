@@ -1,0 +1,38 @@
+{
+ "g6": {
+  "ic_flagged": 9,
+  "of": 13,
+  "missed_ic_indices": [
+   3,
+   4,
+   7,
+   12
+  ]
+ },
+ "contract_cases": [
+  {
+   "id": "D1",
+   "recorded": {
+    "status": "valid",
+    "flags": []
+   },
+   "now": {
+    "status": "valid",
+    "flags": []
+   },
+   "still_missed": true
+  },
+  {
+   "id": "K-glaze-kits",
+   "recorded": {
+    "status": "valid",
+    "flags": []
+   },
+   "now": {
+    "status": "valid",
+    "flags": []
+   },
+   "still_missed": true
+  }
+ ]
+}

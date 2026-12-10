@@ -445,7 +445,10 @@ class Conversations:
         return None, basis
 
     def bridge_import(self, b, cid, tid, body):
-        v._check_keys(body, ["raw", "declared_runtime"], required=("raw", "declared_runtime"))
+        v._check_keys(body, ["raw", "declared_runtime", "acknowledge_unbound"], required=("raw", "declared_runtime"))
+        ack = body.get("acknowledge_unbound", False)
+        if not isinstance(ack, bool):
+            raise v.ValidationError("acknowledge_unbound must be true or false")
         raw = body["raw"]
         if not isinstance(raw, str) or not raw.strip():
             raise v.ValidationError("paste the AI reply")
@@ -472,8 +475,14 @@ class Conversations:
                                                          bridge=True)
                     if st == "failed":
                         reason = "refused (authority): " + "; ".join(agr["contract"]["errors"])
-                    elif parsed is None:
-                        agr["contract"]["bridge_note"] = "unbound: plain text carries no turn binding"
+                    elif parsed is None:  # F2-D Y7: unbound plain text is a note unless the founder acknowledges it
+                        con = agr["contract"]
+                        con["binding"] = "founder_acknowledged" if ack else "none"
+                        con["actionable"] = ack
+                        con["bridge_note"] = ("unbound plain text; you confirmed it answers this package. Unverified: free-text "
+                                              "checks only" if ack else "Unverified note (not bound to this package): plain text "
+                                              "carries no turn binding. It answers nothing and cannot be used for routing; "
+                                              "import it again with your acknowledgement, or ask for a structured reply")
                 c.execute("INSERT INTO bridge_imports (id, turn_id, brand_id, outcome, reason, raw_sha256, raw_bytes, declared_runtime,"
                           " created_at) VALUES (?,?,?,?,?,?,?,?,?)",
                           (new_id("bi"), tid, b, "refused" if reason else "accepted", reason or "", _sha(raw), len(raw.encode()),
@@ -489,8 +498,9 @@ class Conversations:
                               (mid, cid, b, "assistant", "discuss", None, text, "ok", None, json.dumps(label),
                                json.dumps({"wall_s": None, "interaction": basis["reading"]}), turn["package_sha256"],
                                len(turn["package"].encode()), None, None, now(), json.dumps(agr)))
-                    c.execute("UPDATE bridge_turns SET status='answered', reply_message_id=?, answered_at=? WHERE id=? AND brand_id=?",
-                              (mid, now(), tid, b))
+                    if not (parsed is None and not ack):  # an unverified note leaves the turn open (Y7)
+                        c.execute("UPDATE bridge_turns SET status='answered', reply_message_id=?, answered_at=? WHERE id=? AND brand_id=?",
+                                  (mid, now(), tid, b))
                     c.execute("UPDATE conversations SET updated_at=? WHERE id=? AND brand_id=?", (now(), cid, b))
                 c.execute("COMMIT")
             except BaseException:

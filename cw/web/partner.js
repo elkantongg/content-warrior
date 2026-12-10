@@ -182,7 +182,7 @@ function contractBlock(m) {
   if (c.status !== "valid") {
     box.append(h("p", { class: "small notice warn", text: c.status === "absent" ? "Not a structured reply: free-text checks only. No flag does not mean verified."
       : `Structured reply invalid (${c.errors.join("; ")}): shown as received, free-text checks only. No flag does not mean verified.` }));
-    if (c.bridge_note) box.append(h("p", { class: "small muted", text: "Bridge: " + c.bridge_note }));
+    if (c.bridge_note) box.append(h("p", { class: "small muted", "data-testid": "msg-bridge-note", "data-binding": c.binding || "", text: "Bridge: " + c.bridge_note }));
     return box;
   }
   const fl = c.flags || [];
@@ -213,14 +213,16 @@ function bridgeBox(b, conv, text, done) {  // F2-C K10: package out to your own 
     const reply = h("textarea", { rows: 6, "data-testid": "bridge-reply", placeholder: "Paste the AI chat's JSON reply here." });
     const tool = h("input", { type: "text", maxlength: 200, "data-testid": "bridge-tool", placeholder: "AI tool or model you used (recorded as declared)" });
     const res = h("div", {});
+    const ack = h("input", { type: "checkbox", "data-testid": "bridge-ack" });  // F2-D Y7: plain text is a note unless acknowledged
+    const ackLabel = h("label", { class: "small" }, ack, " If the reply is plain text (not the JSON format): I confirm it answers this package. Without this it is kept as an unverified note.");
     const imp = h("button", { type: "button", "data-testid": "bridge-import", text: "Add the reply" });
     imp.addEventListener("click", async () => {
-      try { await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge/${t.turn.id}/reply`, { raw: reply.value, declared_runtime: tool.value }); done(); }
+      try { await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge/${t.turn.id}/reply`, { raw: reply.value, declared_runtime: tool.value, ...(ack.checked ? { acknowledge_unbound: true } : {}) }); done(); }
       catch (e) { if (!(e instanceof StaleNavigation)) res.replaceChildren(errorBox(e)); }
     });
     out.replaceChildren(h("p", { class: "small muted", text: `Turn ${t.turn.id} · ${t.turn.package_bytes} bytes. Copy the package into an AI chat you already use. Its reply is bound to this message and these records: a newer message, changed records or 24 hours make it stale. Your chat service's own data settings apply; use fictional or non-confidential data unless authorised.` }),
       pkg, h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", text: "Copy package", onclick: () => navigator.clipboard && navigator.clipboard.writeText(t.package) })),
-      reply, tool, h("div", { class: "actions" }, imp), res);
+      reply, tool, ackLabel, h("div", { class: "actions" }, imp), res);
   });
   out.append(start);
   return out;

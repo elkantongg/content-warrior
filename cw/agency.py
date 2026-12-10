@@ -277,6 +277,8 @@ class Agency:
         if not prev or prev["id"] != mid:
             raise v.ValidationError("that AI reply does not answer this message")
         con = (json.loads(r["grounding"]) if r["grounding"] else {}).get("contract") or {}
+        if con.get("actionable") is False:  # F2-D Y7: an unbound, unacknowledged bridge note is never routed from
+            raise Conflict("that reply is an unverified note (not bound to its package); it cannot be used for routing")
         out, seen = [], set()
         for s_ in con.get("specialists") or []:
             if s_.get("status") == "suggested" and s_.get("key") in ROUTABLE and s_["key"] not in seen:

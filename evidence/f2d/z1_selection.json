@@ -1,0 +1,112 @@
+{
+ "colour": {
+  "facts": [],
+  "left_out": [
+   "workspace facts of categories offering, service, location, people, pricing, schedule, policy, other (not relied on by this responsibility)",
+   "plan sections scenes, cards, tasks: rejected changes and locks there are not sent"
+  ],
+  "locks": [
+   "plan@r3.shots:sh_w2b00002"
+  ],
+  "rejected": [
+   "shots",
+   "treatment"
+  ]
+ },
+ "final_approval": {
+  "facts": [
+   "location",
+   "offering",
+   "other",
+   "people",
+   "policy",
+   "pricing",
+   "schedule",
+   "service"
+  ],
+  "left_out": [
+   "measured references (not relied on by this responsibility)",
+   "plan sections scenes, cards, shots, tasks: rejected changes and locks there are not sent"
+  ],
+  "locks": [],
+  "rejected": [
+   "treatment"
+  ]
+ },
+ "footage_capture": {
+  "facts": [
+   "location",
+   "people",
+   "policy",
+   "schedule"
+  ],
+  "left_out": [
+   "workspace facts of categories offering, service, pricing, other (not relied on by this responsibility)",
+   "plan sections treatment, scenes, cards: rejected changes and locks there are not sent"
+  ],
+  "locks": [
+   "plan@r3.shots:sh_w2b00002"
+  ],
+  "rejected": [
+   "shots"
+  ]
+ },
+ "graphics": {
+  "facts": [
+   "offering",
+   "policy",
+   "pricing"
+  ],
+  "left_out": [
+   "workspace facts of categories service, location, people, schedule, other (not relied on by this responsibility)",
+   "measured references (not relied on by this responsibility)",
+   "plan sections treatment, shots, tasks: rejected changes and locks there are not sent"
+  ],
+  "locks": [
+   "plan@r3.scenes:sc_w2b00002"
+  ],
+  "rejected": [
+   "scenes"
+  ]
+ },
+ "schedule": {
+  "facts": [
+   "location",
+   "people",
+   "schedule"
+  ],
+  "left_out": [
+   "workspace facts of categories offering, service, pricing, policy, other (not relied on by this responsibility)",
+   "measured references (not relied on by this responsibility)",
+   "plan sections treatment, scenes, cards: rejected changes and locks there are not sent"
+  ],
+  "locks": [
+   "plan@r3.shots:sh_w2b00002"
+  ],
+  "rejected": [
+   "shots"
+  ]
+ },
+ "script": {
+  "facts": [
+   "offering",
+   "other",
+   "people",
+   "policy",
+   "pricing",
+   "service"
+  ],
+  "left_out": [
+   "workspace facts of categories location, schedule (not relied on by this responsibility)",
+   "measured references (not relied on by this responsibility)",
+   "plan sections cards, shots, tasks: rejected changes and locks there are not sent"
+  ],
+  "locks": [
+   "plan@r3.scenes:sc_w2b00002"
+  ],
+  "rejected": [
+   "scenes",
+   "treatment"
+  ]
+ }
+}

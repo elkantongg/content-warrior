@@ -132,7 +132,8 @@ class F2c(StructuredEnv, unittest.TestCase):
         a = self.last(self.say(cid, "Caption for the bowls."))
         cl = a["grounding"]["contract"]["claims"]
         self.assertEqual(cl[0]["check"], "reference not found")
-        self.assertTrue(cl[1]["check"].startswith("supported by"))
+        self.assertTrue(cl[1]["check"].startswith("words match"))  # F2-D Y9 relabel (was "supported by"); same outcome
+        self.assertEqual(cl[1]["match"], "heuristic")
         self.assertEqual(cl[2]["check"], "reference does not support")
         self.assertNotIn(CANARY, json.dumps(a))
 
@@ -241,12 +242,13 @@ class F2c(StructuredEnv, unittest.TestCase):
         self.assertEqual([x["outcome"] for x in self.imports(t1["turn"]["id"])], ["refused"] * 5)
         msgs = self.call("GET", f"/api/brands/{self.A}/conversations/{cid}")[1]["messages"]
         self.assertFalse([m for m in msgs if m["role"] == "assistant"])
-        # plain text is accepted unbound and labelled
+        # plain text is accepted unbound and labelled (F2-D Y7: as an unverified note unless acknowledged; see test_f2d Z11)
         t2 = self.export(cid, "Bridge message three.")
         st, d = self.reply(cid, t2["turn"]["id"], "Plain reply from my chat (fictional).")
         self.assertEqual(st, 201, d)
         self.assertEqual(self.last(d)["grounding"]["contract"]["status"], "absent")
-        self.assertIn("unbound", self.last(d)["grounding"]["contract"]["bridge_note"])
+        self.assertIn("not bound", self.last(d)["grounding"]["contract"]["bridge_note"])
+        self.assertIs(self.last(d)["grounding"]["contract"]["actionable"], False)
 
     def test_h7_bridge_stale_brief_and_expired(self):
         cid = self.conv(project=self.pA2)
