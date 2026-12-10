@@ -1,4 +1,5 @@
-"""F2-D: responsibility-specific context selection (docs/F2D_ACCEPTANCE.md, rules Y1-Y6). Deterministic; nothing here calls a model.
+"""F2-D: responsibility-specific context selection (docs/F2D_ACCEPTANCE.md, rules Y1-Y6; size priority F2-D.1,
+docs/F2D1_ACCEPTANCE.md V1-V5). Deterministic; nothing here calls a model.
 
 A specialist is a responsibility-scoped selection of stored records plus an existing output schema (plan proposal ops,
 edit_assist ops). This module only selects: every record keeps a ref, every cut is named, and what a responsibility does not
@@ -11,6 +12,7 @@ import re
 from . import grounding as gr
 from . import planning as plan
 from . import reasoning as rs
+from .store import Conflict
 
 CATS = gr.FACT_CATEGORIES
 _CREATIVE = ("offering", "service", "location", "people", "policy", "other")
@@ -45,6 +47,36 @@ def _canon(x):
 
 def _sha(x):
     return hashlib.sha256(_canon(x).encode()).hexdigest()
+
+
+def rejected_ref(x):
+    return f"rejected:{x['proposal']}/{x['section']}:{x['target']}"
+
+
+def balanced_trim(pools, size, limit, omitted, sync=lambda: None):
+    """F2-D.1 V2 step 4 / V3: while over the limit, cut one record from the pool whose removable (above-floor) part is
+    largest in bytes, ties in pool order; a pool at its floor offers nothing. Each pool's cuts are named once, updated in place.
+    A pool: key, removable() -> records above the floor, cut() -> the removed record's position (or anything), name(n, positions)."""
+    where, count, pos = {}, {}, {}
+    while size() > limit:
+        best, bn = None, 0
+        for pool in pools:
+            n = sum(len(_canon(x).encode()) for x in pool["removable"]())
+            if n > bn:
+                best, bn = pool, n
+        if best is None:
+            return
+        r = best["cut"]()
+        k = best["key"]
+        count[k] = count.get(k, 0) + 1
+        pos.setdefault(k, []).append(r if isinstance(r, int) else None)
+        text = best["name"](count[k], pos[k])
+        if k in where:
+            omitted[where[k]] = text
+        else:
+            where[k] = len(omitted)
+            omitted.append(text)
+        sync()
 
 
 def _sections(resp, plan_sections):
@@ -205,7 +237,7 @@ def select(c, store, b, p, resp, *, brief, cur, sources, task_words, scope=None)
     other = [s for s in ("treatment",) + tuple(plan.SECTIONS) if s not in secs]
     if other:
         left.append(f"plan sections {', '.join(other)}: rejected changes and locks there are not sent")
-    out["context"] = {"selected_refs": [f["ref"] for f in fx] + lk + [f"rejected:{x['proposal']}/{x['section']}:{x['target']}" for x in rj],
+    out["context"] = {"selected_refs": [f["ref"] for f in fx] + lk + [rejected_ref(x) for x in rj],
                       "left_out": left}
     out["context"]["identity"] = _sha({k: out[k] for k in ("facts", "not_known", "rejected", "locks", "authorship", "constraints",
                                                          "user_material", "references")})
@@ -241,32 +273,67 @@ def creative_for_editing(c, store, b, p, instruction, cap=8 * 1024):
            "scenes": scenes, "locks": sel["locks"], "authorship_rule": AUTHORSHIP_RULE, "facts": sel["facts"],
            "not_known": sel["not_known"], "constraints": sel["constraints"], "user_material": sel["user_material"],
            "brand_decisions": decisions, "omitted": omitted}
+    # F2-D.1 V3/V5: the identity covers the full selection before any cut, so a change in a record left out still reads as stale
+    full_identity = identity(out)
+    selected = list(dict.fromkeys([f["ref"] for f in out["facts"]] + out["locks"] + [x["ref"] for x in out["scenes"]]))
+    out["refs"] = {"selected": selected, "transmitted": selected, "omitted": []}
+
+    def sync():
+        sent = set([f["ref"] for f in out["facts"]] + out["locks"] + [x["ref"] for x in out["scenes"]])
+        out["refs"] = {"selected": selected, "transmitted": [r for r in selected if r in sent],
+                       "omitted": [r for r in selected if r not in sent]}
     size = lambda: len(_canon(out).encode())  # noqa: E731
     if size() > cap:
-        for s in out["scenes"]:
+        hit = 0
+        for x in out["scenes"]:
             for f in ("visual", "voiceover"):
-                if isinstance(s.get(f), str) and len(s[f]) > 120:
-                    s[f] = s[f][:120] + "…"
-        out["omitted"].append("scenes: texts shortened to 120 characters")
-    while size() > cap and out["scenes"]:
-        n0 = len(out["scenes"])
-        cut = max(1, n0 // 4)
-        out["scenes"] = out["scenes"][:n0 - cut]
-        out["omitted"].append(f"scenes: positions {n0 - cut + 1}–{n0} left out (see the plan)")
-    while size() > cap and out["facts"]:
-        out["facts"].pop()
-        out["omitted"].append("facts: one less related fact left out")
+                if not x.get("locked") and isinstance(x.get(f), str) and len(x[f]) > 120:
+                    x[f], hit = x[f][:120] + "…", hit + 1
+        if hit:
+            out["omitted"].append(f"scenes: {hit} texts of unlocked scenes shortened to 120 characters")
+    if size() > cap and dirv:
+        hit = 0
+        for k in list(dirv):
+            if k not in ("ref", "number") and isinstance(dirv[k], str) and len(dirv[k]) > 200:
+                dirv[k], hit = dirv[k][:200] + "…", hit + 1
+        if hit:
+            out["omitted"].append(f"approved direction: {hit} texts shortened to 200 characters")
     if size() > cap:
-        out["brand_decisions"] = []
-        out["omitted"].append("approved brand decisions left out")
-    out["identity"] = identity(out)
+        sc = out["scenes"]
+
+        def free():
+            return [k for k, x in enumerate(sc) if not x.get("locked")][3:]
+
+        def cut_scene():
+            return sc.pop(free()[-1])["position"]
+        from .office import _ranges
+        pools = [
+            {"key": "facts", "removable": lambda: out["facts"][3:], "cut": lambda: out["facts"].pop(),
+             "name": lambda n, pos: f"facts: {n} less related left out to fit (see Workspace facts)"},
+            {"key": "scenes", "removable": lambda: [sc[k] for k in free()], "cut": cut_scene,
+             "name": lambda n, pos: f"scenes: positions {_ranges(pos)} left out to fit (see the plan)"},
+            {"key": "decisions", "removable": lambda: out["brand_decisions"][2:], "cut": lambda: out["brand_decisions"].pop(),
+             "name": lambda n, pos: f"approved brand decisions: {n} older left out to fit (see the brand record)"},
+        ]
+        sync()
+        balanced_trim(pools, size, cap, out["omitted"], sync)
+    if size() > cap:
+        parts = {"locked scenes": [x for x in out["scenes"] if x.get("locked")], "constraints": out["constraints"],
+                 "quoted material": out["user_material"], "locks": out["locks"]}
+        big = sorted(((len(_canon(x).encode()), k) for k, x in parts.items()), reverse=True)
+        raise Conflict(f"the essential creative context does not fit {cap // 1024} KiB ({size()} bytes of protected context and "
+                       "minimum relevant records): " + ", ".join(f"{k} {n} bytes" for n, k in big if n > 2)
+                       + "; nothing was cut from them. Unlock scenes that need no protection or shorten their text, or shorten "
+                       "the instruction.")
+    out["identity"] = full_identity
     return out
 
 
 def identity(creative):
-    return _sha({k: x for k, x in creative.items() if k not in ("identity",)})
+    return _sha({k: x for k, x in creative.items() if k not in ("identity", "refs")})
 
 
 def changed_sections(old, new):
     keys = sorted(set(old) | set(new) - {"identity"})
-    return [k for k in keys if k != "identity" and _canon(old.get(k)) != _canon(new.get(k))]
+    return [k for k in keys if k not in ("identity", "refs") and _canon(old.get(k)) != _canon(new.get(k))] \
+        or ["records left out of the package to fit"]

@@ -379,7 +379,10 @@ class EditAssist:
             return x, ["stale: the timeline changed after this request was prepared; refresh it"], [], None, "invalid"
         old_cr = req["context"].get("creative")
         if old_cr is not None:  # F2-D Y6: the creative records it was prepared with must still be the current ones
-            now_cr = specialist.creative_for_editing(c, self.store, req["brand_id"], req["project_id"], req["instruction"])
+            try:
+                now_cr = specialist.creative_for_editing(c, self.store, req["brand_id"], req["project_id"], req["instruction"])
+            except Conflict as e:  # F2-D.1 V3: the current essential context no longer fits
+                return x, ["stale: the creative context changed after this request was prepared (%s); refresh it" % e], [], None, "invalid"
             if now_cr["identity"] != old_cr.get("identity"):
                 return x, ["stale: the creative context changed after this request was prepared (%s); refresh it"
                            % ", ".join(specialist.changed_sections(old_cr, now_cr))], [], None, "invalid"

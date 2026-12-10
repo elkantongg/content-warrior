@@ -83,5 +83,13 @@ approval are untouched; a refusal never weakens them.
 
 None of this measures creative quality. Fixtures are builder-written and fictional.
 
-## Results
-_Not yet run._
+## Results (session 45; BLOCKED for a founder decision; implementation uncommitted)
+**Implementation run 1** (`evidence/f2d1/impl_run_1.txt`, V1–V5 implemented as written): **4/14 pass** (X9 Office and editing,
+X10 Office and editing). X1–X8 and X11 fail because the oversized fixtures are **refused**: at the floors the Office package is
+15,453 B (> 12,288) and editing `creative` 9,431 B (> 8,192). Office composition at refusal (measured): V4 ref lists
+**3,304 B** (`omitted_refs` 2,131 — 56 cut scene refs; `selected_refs` 883; `transmitted_refs` 290); protected in-scope/locked
+scenes 2,093; founder instructions 2,025; floors (3 facts 1,279, 3 rejected 553, 2 decisions + direction 939); plan floors
+and treatment ~1,300. Even with no ref lists the package would be ~12.1–12.6 KB. **Finding:** V4's bookkeeping and V1's
+floors cannot both fit the fixed limits on these fixtures; the criteria did not account for ref-list size. Not changed after
+results. Test-fixture defect fixed and disclosed: X9 bridge body used an unknown `include` field (400) → `INCLUDE_NONE`.
+Refusal messages also count the bookkeeping as "protected context and minimum relevant records" (inaccurate wording).

@@ -1,8 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-10 (session 44: F2-D context-aware specialist intelligence)._
+_Last updated 2026-12-10 (session 45: F2-D.1 context priority closeout — BLOCKED on a founder decision)._
 
-## Current milestone: F2-D Context-aware specialist intelligence (session 44)
+## Current milestone: F2-D.1 Context priority closeout (session 45) — BLOCKED
+Baseline `2c1bee5`. Rules V1–V8, criteria X1–X12 and reproduction tests committed before code (`c289488`; 13/14 fail on the
+baseline, which also 500s on an oversized change-request list). Details `docs/F2D1_ACCEPTANCE.md`; evidence `evidence/f2d1/`.
+- **Built (uncommitted):** priority cut in `Office._fit` (protected / peripheral / balanced relevant trimming to floors /
+  refusal), same principles for editing `creative`, transmitted/omitted refs, editing identity over the full selection.
+- **Result:** implementation run 1 **4/14**: oversized fixtures are refused, since V4 ref lists (3.3 KB) plus V1 floors and
+  protected parts exceed 12 KiB / 8 KiB. Criteria not changed after results. Full regression not run.
+- **Founder decision:** amend V4/V2 (disclosed, after results) or accept the refusal behaviour as the result.
+- **F2-E plan prepared, not executed:** `docs/F2E_EVALUATION_PLAN.md`.
+
+## Previous: F2-D Context-aware specialist intelligence (session 44)
 Baseline `f1cff3b`; F2-C accepted for H1–H13 fixture-verified scope (independent review). Rules Y1–Y11, criteria Z1–Z14 and the
 known-miss fixture committed before code (`72325e9`). Details `docs/F2D_ACCEPTANCE.md`; evidence `evidence/f2d/`. $0, no model call.
 - **Built:** `cw/specialist.py` responsibility profiles (fact categories, measured references) and selection with refs (facts,

@@ -1,0 +1,8 @@
+{
+ "office": {
+  "error": "the essential context for this task does not fit the 12 KiB package (20831 bytes of protected context and minimum relevant records): founder instructions 13578 bytes, authority 215 bytes, locks, constraints and quoted material 152 bytes, in-scope and locked plan items 28 bytes, inputs and upstream work 7 bytes; nothing was cut from them. Shorten or consolidate the task description or change requests, or narrow the scope."
+ },
+ "bridge_request": {
+  "error": "the essential context for this task does not fit the 12 KiB package (19738 bytes of protected context and minimum relevant records): founder instructions 13578 bytes, authority 215 bytes, locks, constraints and quoted material 152 bytes, inputs and upstream work 7 bytes; nothing was cut from them. Shorten or consolidate the task description or change requests, or narrow the scope."
+ }
+}

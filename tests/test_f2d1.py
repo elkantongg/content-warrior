@@ -17,7 +17,7 @@ from harness import REPO  # noqa: E402
 from test_f2b import FROZEN_RULES_SHA  # noqa: E402
 from test_f2c import RESPONSE_FORMAT_SHA  # noqa: E402
 from test_f2d import F2dBase  # noqa: E402
-from test_w2a import upd  # noqa: E402
+from test_w2a import INCLUDE_NONE, upd  # noqa: E402
 from test_w2b import LONG, fill_plan  # noqa: E402
 
 from cw import interaction as ix  # noqa: E402
@@ -211,7 +211,7 @@ class F2d1Office(F2dBase, unittest.TestCase):
         self.assertIn("founder instructions", e["error"])
         pl = next(x for x in self.call("GET", f"/api/brands/{self.A}/projects/{p}/planning")[1]["plans"] if x["status"] == "draft")
         body = {"task": "script", "request": "x (fictional)", "plan_id": pl["id"], "plan_revision": pl["revision"],
-                "include": {"brand": False, "brief": False, "direction": False, "decisions": False}, "references": [],
+                "include": INCLUDE_NONE, "references": [],
                 "office_task_id": t["id"]}
         st, e2 = self.call("POST", f"/api/brands/{self.A}/projects/{p}/proposals/requests", body)
         self.assertEqual(st, 409, e2)

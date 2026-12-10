@@ -1287,72 +1287,102 @@ class Office:
 
     @staticmethod
     def _fit(pkg, limit=PACKAGE_LIMIT):
-        """Cut deterministically until the package fits, naming every cut."""
+        """F2-D.1 (docs/F2D1_ACCEPTANCE.md V1-V2): cut deterministically until the package fits, naming every cut.
+        Protected parts are never cut; peripheral text goes first, then relevant records are trimmed together down to
+        floors; if the essential context still does not fit, refuse with an explanation."""
+        from .specialist import balanced_trim, rejected_ref
         size = lambda: len(_canon(pkg).encode())  # noqa: E731
-        def shorten(where, getter, n):
+        sel = pkg.get("selected") or {}
+        ctx = sel.get("context")
+        pl = pkg.get("plan") or {}
+        secs = pl.get("sections", {})
+        plan_cut = []
+
+        def sync():  # V4: transmitted and omitted refs travel in the package, so they are measured with it
+            if ctx is None:
+                return
+            sent = {f["ref"] for f in sel.get("facts", [])} | set(sel.get("locks", [])) | {rejected_ref(x) for x in sel.get("rejected", [])}
+            ctx["transmitted_refs"] = [r for r in ctx["selected_refs"] if r in sent]
+            ctx["omitted_refs"] = [r for r in ctx["selected_refs"] if r not in sent] + plan_cut
+        sync()
+
+        def protected(sec, i):
+            return bool(i.get("locked") or i.get("in_scope"))
+
+        def shorten(where, pairs, n):
             hit = 0
-            for obj, k in getter():
-                if isinstance(obj.get(k), str) and len(obj[k]) > n:
+            for obj, k in pairs:
+                if isinstance(obj, dict) and isinstance(obj.get(k), str) and len(obj[k]) > n:
                     obj[k], hit = obj[k][:n] + "…", hit + 1
             if hit:
                 pkg["omitted"].append(f"{where}: {hit} text{'s' if hit > 1 else ''} shortened to {n} characters")
-        secs = (pkg.get("plan") or {}).get("sections", {})
+
         def plan_texts():
             for sec, items in secs.items():
                 for i in (items.values() if sec == "treatment" else items):
-                    for k in list(i):
-                        yield i, k
-        sel = pkg.get("selected") or {}
+                    if not protected(sec, i):
+                        for k in list(i):
+                            if k not in ("id", "scene_id"):
+                                yield i, k
+        fi, task = pkg["founder_instructions"], pkg["task"]
 
-        def drop(key, what, keep=0):  # F2-D Y5: new sections are cut first, each cut named
-            def step():
-                n0 = len(sel.get(key) or [])
-                while size() > limit and len(sel.get(key) or []) > keep:
-                    sel[key].pop()
-                if n0 > len(sel.get(key) or []):
-                    pkg["omitted"].append(f"{what}: {n0 - len(sel[key])} left out to fit the package")
-            return step
-        steps = [drop("references", "measured references"), drop("rejected", "rejected changes"), drop("facts", "workspace facts"),
-                 drop("user_material", "quoted founder material"), lambda: shorten("plan", plan_texts, 120)]
-        def drop_items():
-            while size() > limit:
-                big = max((s for s in secs if s != "treatment" and secs[s]), key=lambda s: len(_canon(secs[s])), default=None)
-                if big is None:
-                    return
-                n0 = len(secs[big])
-                cut = max(1, n0 // 4)
-                secs[big] = secs[big][:n0 - cut]
-                pkg["omitted"].append(f"plan {big}: positions {n0 - cut + 1}–{n0} left out (see the plan)")
-        steps.append(drop_items)
+        def redundant():
+            if task.get("description") and task["description"] == fi.get("task_description"):
+                task["description"] = "(same as founder_instructions.task_description)"
+                pkg["omitted"].append("task description: the repeated copy in `task` left out (same as founder_instructions.task_description)")
         dv = pkg["decisions"]["approved_direction"]
-        steps.append(lambda: shorten("approved direction", lambda: ((dv, k) for k in list(dv or {})), 200))
-        def drop_decisions():
-            n0 = len(pkg["decisions"]["brand_decisions"])
+
+        def drop_refs():
+            n0 = len(sel.get("references") or [])
             if n0:
-                pkg["decisions"]["brand_decisions"] = []
-                pkg["omitted"].append(f"{n0} approved brand decision{'s' if n0 > 1 else ''} left out (see the brand record)")
-        steps.append(drop_decisions)
-        steps.append(lambda: shorten("brand", lambda: ((pkg["brand"], k) for k in list(pkg["brand"])), 200))
-        steps.append(lambda: shorten("brief", lambda: ((pkg["brief"], k) for k in list(pkg["brief"] or {})), 200))
-        fi = pkg["founder_instructions"]
-        def old_notes():
-            n0 = len(fi["change_requests"])
-            if n0 > 3:
-                fi["change_requests"] = fi["change_requests"][-3:]
-                pkg["omitted"].append(f"{n0 - 3} earlier change request{'s' if n0 - 3 > 1 else ''} left out (in the task history)")
-        steps.append(old_notes)
-        steps.append(lambda: shorten("founder instructions", lambda: [(fi, "delegation_task"), (fi, "task_description"), (pkg["task"], "description")]
-                                     + [(fi["change_requests"], i) for i in range(len(fi["change_requests"]))], 400))
+                sel["references"] = []
+                pkg["omitted"].append(f"measured references: {n0} left out to fit the package")
+        steps = [redundant,
+                 lambda: shorten("brand", [(pkg["brand"], k) for k in pkg["brand"] if k not in ("name", "version")], 200),
+                 lambda: shorten("brief", [(pkg["brief"], k) for k in (pkg["brief"] or {}) if k != "constraints"], 200),
+                 lambda: shorten("approved direction", [(dv, k) for k in (dv or {})], 300),
+                 lambda: shorten("plan", list(plan_texts()), 120),
+                 lambda: shorten("rejected changes", [(x, "text") for x in sel.get("rejected", [])], 80),
+                 drop_refs]
         for step in steps:
             if size() <= limit:
                 break
             step()
-        if sel.get("context"):  # refs actually sent after any cut (the identity stays that of the full selection)
-            sent = {f["ref"] for f in sel["facts"]} | set(sel["locks"]) | \
-                {f"rejected:{x['proposal']}/{x['section']}:{x['target']}" for x in sel["rejected"]}
-            sel["context"]["selected_refs"] = [r for r in sel["context"]["selected_refs"] if r in sent]
+            sync()
+        if size() > limit:  # V2 step 4: relevant records trimmed together, never below their floors
+            def plan_pool(sec):
+                def removable():
+                    free = [k for k, i in enumerate(secs[sec]) if not protected(sec, i)]
+                    return free[3:]
+
+                def cut():
+                    k = removable()[-1]
+                    i = secs[sec].pop(k)
+                    plan_cut.append(f"plan@r{pl['revision']}.{sec}:{i['id']}")
+                    return i.get("position")
+                return {"key": f"plan {sec}", "removable": lambda: [secs[sec][k] for k in removable()], "cut": cut,
+                        "name": lambda n, pos: f"plan {sec}: positions {_ranges(pos)} left out to fit the package (see the plan)"}
+            bd = pkg["decisions"]["brand_decisions"]
+            pools = [
+                {"key": "facts", "removable": lambda: sel.get("facts", [])[3:], "cut": lambda: sel["facts"].pop(),
+                 "name": lambda n, pos: f"workspace facts: {n} less related left out to fit the package (see Workspace facts)"},
+                {"key": "rejected", "removable": lambda: sel.get("rejected", [])[3:], "cut": lambda: sel["rejected"].pop(),
+                 "name": lambda n, pos: f"rejected changes: {n} older left out to fit the package"},
+                {"key": "decisions", "removable": lambda: bd[:max(0, len(bd) - 2)], "cut": lambda: bd.pop(0),
+                 "name": lambda n, pos: f"approved brand decisions: {n} older left out to fit the package (see the brand record)"},
+            ] + [plan_pool(sec) for sec in secs if sec != "treatment"]
+            balanced_trim(pools, size, limit, pkg["omitted"], sync)
         if size() > limit:
-            raise Conflict(f"the work package cannot be cut to {limit // 1024} KiB")
+            parts = {"founder instructions": fi, "authority": pkg["authority"],
+                     "locks, constraints and quoted material": {k: sel.get(k) for k in ("locks", "constraints", "user_material")},
+                     "in-scope and locked plan items": {s: [i for i in (xs.values() if s == "treatment" else xs) if protected(s, i)]
+                                                        for s, xs in secs.items()},
+                     "inputs and upstream work": [pkg["inputs"], pkg["upstream"]]}
+            big = sorted(((len(_canon(x).encode()), k) for k, x in parts.items()), reverse=True)
+            raise Conflict(f"the essential context for this task does not fit the {limit // 1024} KiB package ({size()} bytes of "
+                           "protected context and minimum relevant records): "
+                           + ", ".join(f"{k} {n} bytes" for n, k in big if n > 2) + "; nothing was cut from them. Shorten or "
+                           "consolidate the task description or change requests, or narrow the scope.")
         return pkg
 
     def work_package(self, b, p, tid):
@@ -1629,3 +1659,14 @@ class Office:
                 break
             out.append(ln)
         return out
+
+
+def _ranges(positions):
+    """[46, 47, 48, 52] -> "46–48, 52" (plan positions left out)."""
+    ps, out = sorted(p for p in positions if p is not None), []
+    for p in ps:
+        if out and p == out[-1][1] + 1:
+            out[-1][1] = p
+        else:
+            out.append([p, p])
+    return ", ".join(f"{a}–{b}" if a != b else f"{a}" for a, b in out)

@@ -1,0 +1,133 @@
+.EF..EFFFFFFF.
+======================================================================
+ERROR: test_x6_x7_editing_oversized (tests.test_f2d1.F2d1Editing.test_x6_x7_editing_oversized)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 324, in test_x6_x7_editing_oversized
+    cr = self.creative(A, p)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 319, in creative
+    return sp.creative_for_editing(c, s, A, p, instr or self.INSTR)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/specialist.py", line 324, in creative_for_editing
+    raise Conflict(f"the essential creative context does not fit {cap // 1024} KiB ({size()} bytes of protected context and "
+    ...<2 lines>...
+                   "the instruction.")
+cw.store.Conflict: the essential creative context does not fit 8 KiB (9359 bytes of protected context and minimum relevant records): locked scenes 927 bytes, constraints 102 bytes, locks 30 bytes, quoted material 29 bytes; nothing was cut from them. Unlock scenes that need no protection or shorten their text, or shorten the instruction.
+
+======================================================================
+ERROR: test_x11_determinism_and_resources (tests.test_f2d1.F2d1Office.test_x11_determinism_and_resources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 244, in test_x11_determinism_and_resources
+    o.work_package(self.A, p, t["id"])
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/office.py", line 1391, in work_package
+    return self._package(c, b, p, tid)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/office.py", line 1256, in _package
+    return self._fit(pkg)
+           ~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/office.py", line 1382, in _fit
+    raise Conflict(f"the essential context for this task does not fit the {limit // 1024} KiB package ({size()} bytes of "
+    ...<2 lines>...
+                   "consolidate the task description or change requests, or narrow the scope.")
+cw.store.Conflict: the essential context for this task does not fit the 12 KiB package (15453 bytes of protected context and minimum relevant records): in-scope and locked plan items 2093 bytes, founder instructions 2025 bytes, authority 357 bytes, locks, constraints and quoted material 329 bytes, inputs and upstream work 7 bytes; nothing was cut from them. Shorten or consolidate the task description or change requests, or narrow the scope.
+
+======================================================================
+FAIL: test_x8_stale_on_cut_record_editing (tests.test_f2d1.F2d1Editing.test_x8_stale_on_cut_record_editing)
+A plan save changes every plan ref's revision (and so the identity) either way. Here a fact that was selected but cut to
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 354, in test_x8_stale_on_cut_record_editing
+    req = self.request(b, v)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 289, in request
+    self.assertEqual(st, expect, req)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 409 != 201 : {'error': 'the essential creative context does not fit 8 KiB (9431 bytes of protected context and minimum relevant records): locked scenes 927 bytes, constraints 102 bytes, locks 30 bytes, quoted material 29 bytes; nothing was cut from them. Unlock scenes that need no protection or shorten their text, or shorten the instruction.'}
+
+======================================================================
+FAIL: test_x1_oversized_keeps_relevant_records (tests.test_f2d1.F2d1Office.test_x1_oversized_keeps_relevant_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 96, in test_x1_oversized_keeps_relevant_records
+    pk = self.pkg(p, t)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w2b.py", line 80, in pkg
+    self.assertEqual(st, 200, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 409 != 200 : {'error': 'the essential context for this task does not fit the 12 KiB package (15453 bytes of protected context and minimum relevant records): in-scope and locked plan items 2093 bytes, founder instructions 2025 bytes, authority 357 bytes, locks, constraints and quoted material 329 bytes, inputs and upstream work 7 bytes; nothing was cut from them. Shorten or consolidate the task description or change requests, or narrow the scope.'}
+
+======================================================================
+FAIL: test_x2_protected_parts_equal (tests.test_f2d1.F2d1Office.test_x2_protected_parts_equal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 118, in test_x2_protected_parts_equal
+    pk, full = self.pkg(p, t), self.uncut(p, t["id"])
+               ~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w2b.py", line 80, in pkg
+    self.assertEqual(st, 200, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 409 != 200 : {'error': 'the essential context for this task does not fit the 12 KiB package (15453 bytes of protected context and minimum relevant records): in-scope and locked plan items 2093 bytes, founder instructions 2025 bytes, authority 357 bytes, locks, constraints and quoted material 329 bytes, inputs and upstream work 7 bytes; nothing was cut from them. Shorten or consolidate the task description or change requests, or narrow the scope.'}
+
+======================================================================
+FAIL: test_x3_narrow_scope (tests.test_f2d1.F2d1Office.test_x3_narrow_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 130, in test_x3_narrow_scope
+    pk, full = self.pkg(p, t), self.uncut(p, t["id"])
+               ~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w2b.py", line 80, in pkg
+    self.assertEqual(st, 200, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 409 != 200 : {'error': 'the essential context for this task does not fit the 12 KiB package (15453 bytes of protected context and minimum relevant records): in-scope and locked plan items 2093 bytes, founder instructions 2025 bytes, authority 357 bytes, locks, constraints and quoted material 329 bytes, inputs and upstream work 7 bytes; nothing was cut from them. Shorten or consolidate the task description or change requests, or narrow the scope.'}
+
+======================================================================
+FAIL: test_x4_rejected_newest_kept (tests.test_f2d1.F2d1Office.test_x4_rejected_newest_kept)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 147, in test_x4_rejected_newest_kept
+    pk, full = self.pkg(p, t), self.uncut(p, t["id"])
+               ~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w2b.py", line 80, in pkg
+    self.assertEqual(st, 200, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 409 != 200 : {'error': 'the essential context for this task does not fit the 12 KiB package (15453 bytes of protected context and minimum relevant records): in-scope and locked plan items 2093 bytes, founder instructions 2025 bytes, authority 357 bytes, locks, constraints and quoted material 329 bytes, inputs and upstream work 7 bytes; nothing was cut from them. Shorten or consolidate the task description or change requests, or narrow the scope.'}
+
+======================================================================
+FAIL: test_x5_bridge_assignment (tests.test_f2d1.F2d1Office.test_x5_bridge_assignment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 160, in test_x5_bridge_assignment
+    a, pk = self.bridge(p, t["id"]), self.pkg(p, t)
+                                     ~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w2b.py", line 80, in pkg
+    self.assertEqual(st, 200, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 409 != 200 : {'error': 'the essential context for this task does not fit the 12 KiB package (15453 bytes of protected context and minimum relevant records): in-scope and locked plan items 2093 bytes, founder instructions 2025 bytes, authority 357 bytes, locks, constraints and quoted material 329 bytes, inputs and upstream work 7 bytes; nothing was cut from them. Shorten or consolidate the task description or change requests, or narrow the scope.'}
+
+======================================================================
+FAIL: test_x7_selected_transmitted_omitted (tests.test_f2d1.F2d1Office.test_x7_selected_transmitted_omitted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 172, in test_x7_selected_transmitted_omitted
+    pk, full = self.pkg(p, t), self.uncut(p, t["id"])
+               ~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w2b.py", line 80, in pkg
+    self.assertEqual(st, 200, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 409 != 200 : {'error': 'the essential context for this task does not fit the 12 KiB package (15453 bytes of protected context and minimum relevant records): in-scope and locked plan items 2093 bytes, founder instructions 2025 bytes, authority 357 bytes, locks, constraints and quoted material 329 bytes, inputs and upstream work 7 bytes; nothing was cut from them. Shorten or consolidate the task description or change requests, or narrow the scope.'}
+
+======================================================================
+FAIL: test_x8_stale_on_omitted_record_bridge (tests.test_f2d1.F2d1Office.test_x8_stale_on_omitted_record_bridge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 189, in test_x8_stale_on_omitted_record_bridge
+    pk = self.pkg(p, t)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w2b.py", line 80, in pkg
+    self.assertEqual(st, 200, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 409 != 200 : {'error': 'the essential context for this task does not fit the 12 KiB package (15453 bytes of protected context and minimum relevant records): in-scope and locked plan items 2093 bytes, founder instructions 2025 bytes, authority 357 bytes, locks, constraints and quoted material 329 bytes, inputs and upstream work 7 bytes; nothing was cut from them. Shorten or consolidate the task description or change requests, or narrow the scope.'}
+
+----------------------------------------------------------------------
+Ran 14 tests in 3.180s
+
+FAILED (failures=8, errors=2)
