@@ -1,0 +1,9 @@
+{
+ "fixture": "F2-D.1 X1 oversized (fictional)",
+ "package_limit": 12288,
+ "compact_measured_bytes": 12280,
+ "margin_bytes": 8,
+ "package_text_bytes": 15027,
+ "package_text_over_limit_by": 2739,
+ "note": "The 12 KiB limit is enforced on the compact object; package_text (indent 2 + header) is what is pasted."
+}

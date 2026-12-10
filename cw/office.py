@@ -1304,7 +1304,7 @@ class Office:
         secs = pl.get("sections", {})
         plan_cut = []
 
-        def sync():  # V4: transmitted and omitted refs travel in the package, so they are measured with it
+        def sync():  # V4 under A1: transmitted/omitted refs are recomputed into `_record` (internal, not measured or sent)
             if ctx is None:
                 return
             sent = {f["ref"] for f in sel.get("facts", [])} | set(sel.get("locks", [])) | {rejected_ref(x) for x in sel.get("rejected", [])}

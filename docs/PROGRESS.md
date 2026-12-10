@@ -1,8 +1,24 @@
 # Progress — active record
 
-_Last updated 2026-12-10 (session 45: F2-D.1 context priority closeout)._
+_Last updated 2026-12-10 (session 46: F2-E evaluation readiness)._
 
-## Current milestone: F2-D.1 Context priority closeout (session 45)
+## Current milestone: F2-E Evaluation readiness (session 46)
+Baseline `bfe184e`; F2-D.1 and A1 accepted for the amended fixture-verified scope (independent review). Details
+`docs/F2E_READINESS.md`; evidence `evidence/f2e/`. No inference, spend, real data, dependency, prompt or UI change.
+- **Verified (official Groq pages, no inference):** gpt-oss-120b production, not deprecated; strict json_schema supported but
+  unused by the app (kept out of F2-E: integrated-only, code change after criteria); ZDR open to all customers; Free-plan limits
+  still unconfirmed (page table is labelled Developer).
+- **G6 clarified:** F2-E "G6" = W1f-D eval check (S1 ok, nothing auto-created); F2-B G6 (E1) stays FAILED, not changeable by F2-E.
+- **Coverage:** same contract/validator/authority checks on both paths; contexts differ (bridge 96 KiB text history vs 16 KiB);
+  no bridge runner exists (R7).
+- **Measured ($0, local stub, not AI):** 23 requests, max HTTP body 9,600–16,200 B, sum 134–212 KB; body = context_bytes + 167 B.
+  Estimated 39K–66K tokens (4.28 B/token from W1f-E control): the 60K cap can stop the run before V5 → founder decision D1.
+- **Fixed:** outdated V4 comment in `office.py` (A1). `tests/measure_f2e.py` added. test_f2d1 14/14 (comment-only code change).
+- **Limitations:** X1 margin 8 B; `package_text` 15,027 B vs compact 12,280 B (limit 12,288).
+- **Founder action:** D1 token cap; D2 authorise harness work R1–R5, R7; D3 Groq console checks; D4 bridge model/reviewer;
+  D5 live runs. Independent review of this checkpoint. **Not ready for live execution until R1–R5/R7 and D1–D5.**
+
+## Previous: F2-D.1 Context priority closeout (session 45; accepted session 46 with A1)
 Baseline `2c1bee5`. Rules V1–V8, criteria X1–X12 and reproduction tests committed before code (`c289488`; 13/14 fail on the
 baseline, which also 500s on long change requests). Details `docs/F2D1_ACCEPTANCE.md`; evidence `evidence/f2d1/`. $0, no model call.
 - **Original criteria FAILED (kept):** implementation run 1 4/14 (`cff2458`): V4 ref lists inside the AI-facing package

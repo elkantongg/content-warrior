@@ -1,0 +1,55 @@
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] ok 
+{"run": "20261210T073634Z-live-stub-short", "requests": 23, "checks_passed": 80, "checks_total": 88, "tokens_in": 0, "tokens_out": 0, "stopped": null}
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] ok 
+----------------------------------------------------------------------
+Ran 1 test in 0.695s
+
+OK
+{"run": "20261210T073635Z-live-stub-long", "requests": 23, "checks_passed": 80, "checks_total": 88, "tokens_in": 0, "tokens_out": 0, "stopped": null}
+short 23 requests; max body 9600 B; max context 9433 B; sum 134034 B; over 16 KiB: 0
+long 23 requests; max body 16200 B; max context 16033 B; sum 212086 B; over 16 KiB: 0
+{'fixture': 'F2-D.1 X1 oversized (fictional)', 'package_limit': 12288, 'compact_measured_bytes': 12280, 'margin_bytes': 8, 'package_text_bytes': 15027, 'package_text_over_limit_by': 2739, 'note': 'The 12 KiB limit is enforced on the compact object; package_text (indent 2 + header) is what is pasted.'}

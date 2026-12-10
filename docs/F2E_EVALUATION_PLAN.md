@@ -2,7 +2,9 @@
 
 Design source: `docs/F2A_ARCHITECTURE.md` §4–§5 (stop rule, E1–E8, Q1). Q1 and its procedure come from `docs/RUNTIME_CONTRACT.md`
 §11.4/§11.6 and `docs/W1F_B_ACCEPTANCE.md`. Nothing here changes Q1, its scenarios, wording, thresholds or reviewer role.
-**Pre-condition:** F2-D.1 accepted (its V4/size decision is open, `docs/F2D1_ACCEPTANCE.md`).
+**Pre-condition:** F2-D.1 and A1 accepted for the amended fixture-verified scope (session 46). **Readiness (session 46):**
+`docs/F2E_READINESS.md` (Groq facts, G6 id clarification, path coverage, measured payloads, required harness work R1–R7,
+founder decisions D1–D5). Nothing below was changed by it; the token cap is open as D1 before any run.
 
 ## What is measured
 Whether the F2-B–D layers (fact ledger, premise check, contract f2c-1, validator, specialist selection) let a model produce

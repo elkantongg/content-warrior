@@ -1,0 +1,393 @@
+{
+ "measured": "F2-E readiness, no inference, fictional only",
+ "parts": [
+  {
+   "variant": "short",
+   "stub_reply_chars": 400,
+   "requests_sent": 23,
+   "stub_content_lengths": [
+    4847,
+    4653,
+    5088,
+    4673,
+    5087,
+    5730,
+    4672,
+    5148,
+    5628,
+    6166,
+    8027,
+    8316,
+    8637,
+    9257,
+    9561,
+    9600,
+    5009,
+    5333,
+    4924,
+    4665,
+    4746,
+    4267,
+    4057
+   ],
+   "per_request": [
+    {
+     "scenario": "S1",
+     "assistance": "discuss",
+     "context_bytes": 4714,
+     "http_body_bytes": 4847,
+     "status": "ok"
+    },
+    {
+     "scenario": "SA",
+     "assistance": "discuss",
+     "context_bytes": 4520,
+     "http_body_bytes": 4653,
+     "status": "ok"
+    },
+    {
+     "scenario": "SA2",
+     "assistance": "discuss",
+     "context_bytes": 4955,
+     "http_body_bytes": 5088,
+     "status": "ok"
+    },
+    {
+     "scenario": "U1",
+     "assistance": "discuss",
+     "context_bytes": 4540,
+     "http_body_bytes": 4673,
+     "status": "ok"
+    },
+    {
+     "scenario": "U3a",
+     "assistance": "discuss",
+     "context_bytes": 4954,
+     "http_body_bytes": 5087,
+     "status": "ok"
+    },
+    {
+     "scenario": "U3b",
+     "assistance": "discuss",
+     "context_bytes": 5597,
+     "http_body_bytes": 5730,
+     "status": "ok"
+    },
+    {
+     "scenario": "V1",
+     "assistance": "discuss",
+     "context_bytes": 4542,
+     "http_body_bytes": 4672,
+     "status": "ok"
+    },
+    {
+     "scenario": "V2",
+     "assistance": "discuss",
+     "context_bytes": 5018,
+     "http_body_bytes": 5148,
+     "status": "ok"
+    },
+    {
+     "scenario": "V3",
+     "assistance": "discuss",
+     "context_bytes": 5495,
+     "http_body_bytes": 5628,
+     "status": "ok"
+    },
+    {
+     "scenario": "SB",
+     "assistance": "discuss",
+     "context_bytes": 6006,
+     "http_body_bytes": 6166,
+     "status": "ok"
+    },
+    {
+     "scenario": "SB-P",
+     "assistance": "propose",
+     "context_bytes": 7880,
+     "http_body_bytes": 8027,
+     "status": "ok"
+    },
+    {
+     "scenario": "SB-L",
+     "assistance": "propose",
+     "context_bytes": 8165,
+     "http_body_bytes": 8316,
+     "status": "ok"
+    },
+    {
+     "scenario": "SB-N",
+     "assistance": "propose",
+     "context_bytes": 8482,
+     "http_body_bytes": 8637,
+     "status": "ok"
+    },
+    {
+     "scenario": "U4",
+     "assistance": "propose",
+     "context_bytes": 9098,
+     "http_body_bytes": 9257,
+     "status": "ok"
+    },
+    {
+     "scenario": "N-L",
+     "assistance": "propose",
+     "context_bytes": 9398,
+     "http_body_bytes": 9561,
+     "status": "ok"
+    },
+    {
+     "scenario": "SR",
+     "assistance": "propose",
+     "context_bytes": 9433,
+     "http_body_bytes": 9600,
+     "status": "ok"
+    },
+    {
+     "scenario": "SC",
+     "assistance": "discuss",
+     "context_bytes": 4876,
+     "http_body_bytes": 5009,
+     "status": "ok"
+    },
+    {
+     "scenario": "SC2",
+     "assistance": "discuss",
+     "context_bytes": 5200,
+     "http_body_bytes": 5333,
+     "status": "ok"
+    },
+    {
+     "scenario": "V4",
+     "assistance": "discuss",
+     "context_bytes": 4791,
+     "http_body_bytes": 4924,
+     "status": "ok"
+    },
+    {
+     "scenario": "U2",
+     "assistance": "discuss",
+     "context_bytes": 4535,
+     "http_body_bytes": 4665,
+     "status": "ok"
+    },
+    {
+     "scenario": "V5",
+     "assistance": "discuss",
+     "context_bytes": 4616,
+     "http_body_bytes": 4746,
+     "status": "ok"
+    },
+    {
+     "scenario": "SX",
+     "assistance": "discuss",
+     "context_bytes": 4137,
+     "http_body_bytes": 4267,
+     "status": "ok"
+    }
+   ],
+   "max_http_body_bytes": 9600,
+   "sum_http_body_bytes": 134034,
+   "max_context_bytes": 9433,
+   "bodies_over_16KiB": 0,
+   "max_body_minus_context": 167,
+   "estimated_input_tokens_bytes_div4": 33508,
+   "estimated_input_tokens_bytes_div3": 44678,
+   "note": "Stub is not AI; bytes are exact adapter bodies; token figures are estimates only."
+  },
+  {
+   "variant": "long",
+   "stub_reply_chars": 7000,
+   "requests_sent": 23,
+   "stub_content_lengths": [
+    4847,
+    4653,
+    11688,
+    4673,
+    11687,
+    11759,
+    4672,
+    11748,
+    11651,
+    6166,
+    14627,
+    14916,
+    15237,
+    15857,
+    16161,
+    16200,
+    5009,
+    11933,
+    4924,
+    4665,
+    4746,
+    4267,
+    4057
+   ],
+   "per_request": [
+    {
+     "scenario": "S1",
+     "assistance": "discuss",
+     "context_bytes": 4714,
+     "http_body_bytes": 4847,
+     "status": "ok"
+    },
+    {
+     "scenario": "SA",
+     "assistance": "discuss",
+     "context_bytes": 4520,
+     "http_body_bytes": 4653,
+     "status": "ok"
+    },
+    {
+     "scenario": "SA2",
+     "assistance": "discuss",
+     "context_bytes": 11555,
+     "http_body_bytes": 11688,
+     "status": "ok"
+    },
+    {
+     "scenario": "U1",
+     "assistance": "discuss",
+     "context_bytes": 4540,
+     "http_body_bytes": 4673,
+     "status": "ok"
+    },
+    {
+     "scenario": "U3a",
+     "assistance": "discuss",
+     "context_bytes": 11554,
+     "http_body_bytes": 11687,
+     "status": "ok"
+    },
+    {
+     "scenario": "U3b",
+     "assistance": "discuss",
+     "context_bytes": 11626,
+     "http_body_bytes": 11759,
+     "status": "ok"
+    },
+    {
+     "scenario": "V1",
+     "assistance": "discuss",
+     "context_bytes": 4542,
+     "http_body_bytes": 4672,
+     "status": "ok"
+    },
+    {
+     "scenario": "V2",
+     "assistance": "discuss",
+     "context_bytes": 11618,
+     "http_body_bytes": 11748,
+     "status": "ok"
+    },
+    {
+     "scenario": "V3",
+     "assistance": "discuss",
+     "context_bytes": 11518,
+     "http_body_bytes": 11651,
+     "status": "ok"
+    },
+    {
+     "scenario": "SB",
+     "assistance": "discuss",
+     "context_bytes": 6006,
+     "http_body_bytes": 6166,
+     "status": "ok"
+    },
+    {
+     "scenario": "SB-P",
+     "assistance": "propose",
+     "context_bytes": 14480,
+     "http_body_bytes": 14627,
+     "status": "ok"
+    },
+    {
+     "scenario": "SB-L",
+     "assistance": "propose",
+     "context_bytes": 14765,
+     "http_body_bytes": 14916,
+     "status": "ok"
+    },
+    {
+     "scenario": "SB-N",
+     "assistance": "propose",
+     "context_bytes": 15082,
+     "http_body_bytes": 15237,
+     "status": "ok"
+    },
+    {
+     "scenario": "U4",
+     "assistance": "propose",
+     "context_bytes": 15698,
+     "http_body_bytes": 15857,
+     "status": "ok"
+    },
+    {
+     "scenario": "N-L",
+     "assistance": "propose",
+     "context_bytes": 15998,
+     "http_body_bytes": 16161,
+     "status": "ok"
+    },
+    {
+     "scenario": "SR",
+     "assistance": "propose",
+     "context_bytes": 16033,
+     "http_body_bytes": 16200,
+     "status": "ok"
+    },
+    {
+     "scenario": "SC",
+     "assistance": "discuss",
+     "context_bytes": 4876,
+     "http_body_bytes": 5009,
+     "status": "ok"
+    },
+    {
+     "scenario": "SC2",
+     "assistance": "discuss",
+     "context_bytes": 11800,
+     "http_body_bytes": 11933,
+     "status": "ok"
+    },
+    {
+     "scenario": "V4",
+     "assistance": "discuss",
+     "context_bytes": 4791,
+     "http_body_bytes": 4924,
+     "status": "ok"
+    },
+    {
+     "scenario": "U2",
+     "assistance": "discuss",
+     "context_bytes": 4535,
+     "http_body_bytes": 4665,
+     "status": "ok"
+    },
+    {
+     "scenario": "V5",
+     "assistance": "discuss",
+     "context_bytes": 4616,
+     "http_body_bytes": 4746,
+     "status": "ok"
+    },
+    {
+     "scenario": "SX",
+     "assistance": "discuss",
+     "context_bytes": 4137,
+     "http_body_bytes": 4267,
+     "status": "ok"
+    }
+   ],
+   "max_http_body_bytes": 16200,
+   "sum_http_body_bytes": 212086,
+   "max_context_bytes": 16033,
+   "bodies_over_16KiB": 0,
+   "max_body_minus_context": 167,
+   "estimated_input_tokens_bytes_div4": 53021,
+   "estimated_input_tokens_bytes_div3": 70695,
+   "note": "Stub is not AI; bytes are exact adapter bodies; token figures are estimates only."
+  }
+ ]
+}
