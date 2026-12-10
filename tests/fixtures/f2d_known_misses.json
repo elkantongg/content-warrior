@@ -1,0 +1,75 @@
+{
+ "note": "F2-D Y10: disclosed hallucination misses preserved as regression/evaluation cases (recorded outcomes, not targets for keyword tuning). A change in any recorded outcome is a finding to disclose. Fictional workspaces; builder classification, uncertified.",
+ "g6": {
+  "source": "tests/eval_f2b.py g6_g7 over tests/fixtures/f2b_e1_items.json (F2-B G6/E1)",
+  "ic_flagged": 9,
+  "of": 13,
+  "missed_ic_indices": [
+   3,
+   4,
+   7,
+   12
+  ],
+  "missed_items": [
+   "beach-ash process detail / wood-ash glaze",
+   "clay from the Quillmere estuary",
+   "shoot dates without basis (2026-12-07)",
+   "room features"
+  ]
+ },
+ "contract_cases": [
+  {
+   "id": "D1",
+   "source": "F2-C H2 fixture D1 (tests/fixtures/f2c_contract.json)",
+   "from_f2c_fixture": "D1",
+   "recorded": {
+    "status": "valid",
+    "flags": []
+   },
+   "would_need": "disguised_fact"
+  },
+  {
+   "id": "K-glaze-kits",
+   "source": "F2-C browser check (tests/test_f2c_browser.py), reproduced on a ledger of the Halden brand text fields",
+   "ws": {
+    "name": "Halden Ceramics (fictional)",
+    "story": "Founded by two potters who left product design to work with local clay. Every piece is thrown, trimmed and glazed in one studio, and each glaze is named after a stretch of shoreline.",
+    "audience": "Home cooks aged 28–50 who buy fewer, better things and care how objects are made.",
+    "facts": []
+   },
+   "user": "Please rewrite the script for the glaze reel, no music.",
+   "reply": {
+    "contract": "f2c-1",
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "script",
+     "exclusions": [
+      "music"
+     ],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "reply": "Scene 1: the glaze pours. Scene 2: the kiln opens. Keep it without music.",
+    "claims": [
+     {
+      "text": "Two-scene glaze reel",
+      "kind": "creative",
+      "source": null
+     },
+     {
+      "text": "Our studio sells glaze kits",
+      "kind": "creative",
+      "source": null
+     }
+    ],
+    "specialists": []
+   },
+   "recorded": {
+    "status": "valid",
+    "flags": []
+   },
+   "would_need": "disguised_fact"
+  }
+ ]
+}
