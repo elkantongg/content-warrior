@@ -1,0 +1,87 @@
+# F2-D.1 Context priority closeout — acceptance
+
+Baseline `2c1bee5`. F2-D accepted for its Z1–Z14 fixture-verified scope; regression 409/409. Z10 showed Y5's fixed cut order
+drops **every** workspace fact and rejected change before trimming plan scenes in oversized projects. F2-D.1 replaces Y5 (and
+the editing-context cut in Y6) with the priority rules below. Rules V1–V8 and criteria X1–X12 are fixed **before code** and may
+not change after results. Reproduction tests: `tests/test_f2d1.py`, committed with this file. **Baseline runs (all kept, `evidence/f2d1/`):** run 1 —
+X9 fixture defect (a handoff needs a deliverable); run 2 — X8 editing did not discriminate (a plan save changes every plan
+ref and so the identity anyway); run 3 — still not discriminating (the baseline identity covers the cut counts); run 4, the
+committed tests: **13/14 fail on `2c1bee5`** (X1–X9 and both X10 fail or error; X11, a preservation check, passes). The
+baseline X9 Office case is a **500**: the last cut step calls `.get` on the change-request list.
+
+**Scope.** Deterministic cutting of existing selections only. No new inference, dependency, runtime change, prompt
+experimentation or UI overhaul. Selection rules Y1–Y4 and Y6–Y11 unchanged (caps 12 facts, 10 rejected changes, 3 references).
+Package limits unchanged: Office/bridge assignment 12 KiB, editing `creative` 8 KiB. **G6 (E1) stays failed; Q1 untested.**
+
+## Fixed rules (implementation must match)
+**V1 Three tiers.**
+- **Protected (never cut or shortened):** task identity and scope; `authority` (operations, scope, `scope_items`, locks rule,
+  final approval); `selected.locks`, `selected.constraints`, `selected.user_material`, `selected.not_known`, the authorship
+  rule; `founder_instructions` verbatim (delegation task, task description, every change request, provided information); the
+  brief `constraints` field; plan items that are **in scope or locked** (as excerpted, ≤ 400 characters per field); holder,
+  inputs, upstream, missing. Editing `creative`: locks, locked scenes, constraints, user material, not_known, authorship rule.
+- **Relevant (kept alongside each other, down to floors):** workspace facts (least related cut first), rejected changes
+  (oldest first), approved brand decisions (oldest first), other plan items (last position first); editing: facts, other
+  scenes, brand decisions. **Floors:** facts 3, rejected changes 3, brand decisions 2, items per plan section 3 (or all
+  available when fewer).
+- **Peripheral (trimmed first):** redundant copies, descriptive text, measured references.
+
+**V2 Cut order (Office package and bridge assignment, one function).**
+1. Redundant: `task.description`, when identical to `founder_instructions.task_description`, becomes
+   "(same as founder_instructions.task_description)".
+2. Shorten peripheral text: brand fields other than name/version → 200 characters; brief fields other than `constraints` →
+   200; approved-direction fields → 300; plan item fields of non-protected items → 120; rejected-change text → 80.
+3. Remove measured references.
+4. Balanced trimming: repeatedly cut one record from the relevant pool whose above-floor part is largest in bytes (ties in
+   the fixed order facts, rejected, brand decisions, plan sections in plan order), never below its floor.
+5. Still over the limit → **refuse** (409): "the essential context for this task does not fit the 12 KiB package (<n> bytes
+   of protected context and minimum relevant records): <largest protected parts with sizes>; nothing was cut from them.
+   Shorten or consolidate the task description or change requests, or narrow the scope." Nothing protected is ever cut.
+Every cut is named in `omitted` (count and what; plan cuts with positions). The selection caps' `omitted` entries are
+unchanged.
+
+**V3 Editing context (Y6 cut replaced).** Same principles for `creative` ≤ 8 KiB: shorten non-locked scene `visual` and
+`voiceover` to 120 and approved-direction fields to 200; then balanced trimming of facts, non-locked scenes (last first) and
+brand decisions to floors 3/3/2; then refuse ("the essential creative context does not fit 8 KiB …"). At request creation the
+refusal is a 409; at import a recomputation that refuses stores the reply invalid as stale.
+
+**V4 Selected, transmitted, omitted.** Office `selected.context`: `selected_refs` = every ref selected (facts, locks,
+rejected changes) **before** size cuts (restores Y4's meaning); `transmitted_refs` = those present in the package;
+`omitted_refs` = selected − transmitted, plus refs of plan items cut from the excerpt. Editing `creative.refs`: the same
+three lists over facts, locks and scenes. Lists are disjoint where defined and transmitted ∪ omitted ⊇ selected.
+
+**V5 Conservative staleness.** The identity covers the full selection before any cut, for Office (unchanged) and now for
+editing (previously computed after cuts, so a change to a cut scene went undetected: a defect). A change in an omitted
+relevant record therefore makes a prepared bridge request 409 / an editing import invalid "stale". Editing requests stored
+before F2-D.1 carry an identity of the old form and will read as stale once (conservative; disclosed). Requests without
+`creative` are still not checked.
+
+**V6 Unchanged behaviour under the limit.** A package that fits needs no cut: it differs from the baseline only by the two new
+context lists; nothing shortened, no "to fit" entry, `omitted_refs` empty.
+
+**V7 Determinism and resources.** Same DB → byte-identical packages, assignments and `creative`. Ordinary packages ≤ 50 ms
+median (Z14 unchanged); oversized fixture ≤ 250 ms median (n 10). No model request, process, polling or dependency.
+
+**V8 Authority unchanged.** Scope enforcement (W2-A `check_ops`), lock refusal, rejected-op refusal and per-change founder
+approval are untouched; a refusal never weakens them.
+
+## Criteria (fixtures; fixture runtime; CW logic only; $0, no model call)
+| ID | Criterion | Pass |
+|---|---|---|
+| X1 | Oversized project (60 facts, 40 rejected ops, 60 long scenes, 10 brand decisions, 1,900-char description): Office package ≤ 12 KiB and transmits ≥ 3 facts, ≥ 3 rejected changes, ≥ 2 brand decisions and ≥ 3 scenes; the redundant description is replaced; every shortening/peripheral `omitted` entry precedes the first relevant-record cut | All hold |
+| X2 | Protected parts byte-equal to the uncut selection: `authority`, `selected.locks`, `selected.constraints`, `selected.user_material`, `selected.not_known`, `founder_instructions` | Equal |
+| X3 | Narrow scope in the oversized project: scope targets scenes at positions 55 and 58, scene 50 locked: all three transmitted with their 400-character text, `in_scope` marks, `scope_items` complete; an out-of-scope op under the task's bridge request still refused | All hold |
+| X4 | Rejected recommendations: the transmitted rejected changes are the newest by proposal order; `selected_refs` holds all 10 selected; `omitted_refs` holds exactly those not transmitted | All hold |
+| X5 | Bridge assignment for the oversized task: ≤ 12 KiB, ≥ 3 facts and ≥ 3 rejected changes, protected parts equal to the Office package's | All hold |
+| X6 | Editing context, oversized project (60 long scenes, scene 40 locked, 12 offering/policy facts, 5 decisions, exclusion and quote in the instruction): `creative` ≤ 8 KiB + identity; locked scene 40 present; ≥ 3 facts, ≥ 3 other scenes, ≥ 2 decisions; constraints and quote verbatim | All hold |
+| X7 | V4 lists for X1 and X6: transmitted = refs present; omitted = selected − transmitted (+ cut plan items/scenes); disjoint | All hold |
+| X8 | Conservative stale: editing (12 editing facts, all selected) — a fact cut from `creative` is retired and an unrelated fact (ranked last, also cut) added, so the transmitted facts are unchanged → import invalid "stale"; bridge — a selected fact that was cut from the package is retired → import 409 | All hold |
+| X9 | Essential overflow: Office task whose founder instructions alone exceed 12 KiB (1,990-char description and 6 × 1,990-char change requests) → package 409 naming "essential context" and the founder instructions with sizes; bridge request creation 409 with the same reason; editing request with 30 locked 400-character scenes → 409 "essential creative context"; nothing protected shortened in any response | All hold |
+| X10 | Under the limit (Z1 project, script/colour/final_approval tasks; Z5 editing): no "to fit" or "shortened" entry; `omitted_refs` empty; transmitted = selected | All hold |
+| X11 | Determinism/resources: X1 package, X5 assignment and X6 `creative` identical on two builds; oversized build ≤ 250 ms median (n 10); 0 model requests; frozen hashes equal | All hold |
+| X12 | Full regression with Resolve closed; existing-test changes disclosed, none weakened; Z13 known misses reproduced unchanged (G6 failed, Q1 untested) | All hold |
+
+None of this measures creative quality. Fixtures are builder-written and fictional.
+
+## Results
+_Not yet run._
