@@ -1,4 +1,5 @@
-"""F2-D.1 context priority closeout X1-X11 (docs/F2D1_ACCEPTANCE.md; rules V1-V8 and these tests committed before the fix).
+"""F2-D.1 context priority closeout X1-X11 (docs/F2D1_ACCEPTANCE.md; rules V1-V8 and these tests committed before the fix;
+amendment A1 — ref bookkeeping internal, not AI-facing — committed before its implementation).
 
 Real server processes with the TEST FIXTURE runtime (not AI) and, for editing assistance, the FAKE Resolve bridge. All workspaces,
 media and replies are FICTIONAL test fixtures. Fixed rules over stored records only: nothing here is evidence of AI or of
@@ -150,7 +151,7 @@ class F2d1Office(F2dBase, unittest.TestCase):
         self.assertGreaterEqual(len(sent), 3)
         self.assertEqual(canon([{k: x[k] for k in ("proposal", "section", "target")} for x in sent]),
                          canon([{k: x[k] for k in ("proposal", "section", "target")} for x in allsel[:len(sent)]]))
-        ctx = pk["selected"]["context"]
+        ctx = pk["delivery_record"]  # A1
         self.assertTrue({rej_ref(x) for x in allsel} <= set(ctx["selected_refs"]))
         self.assertEqual({r for r in ctx["omitted_refs"] if r.startswith("rejected:")}, {rej_ref(x) for x in allsel[len(sent):]})
 
@@ -170,7 +171,7 @@ class F2d1Office(F2dBase, unittest.TestCase):
     def test_x7_selected_transmitted_omitted(self):
         p, t, _ = self.oversized()
         pk, full = self.pkg(p, t), self.uncut(p, t["id"])
-        ctx, sel = pk["selected"]["context"], pk["selected"]
+        ctx, sel = pk["delivery_record"], pk["selected"]  # A1: internal bookkeeping
         present = [f["ref"] for f in sel["facts"]] + sel["locks"] + [rej_ref(x) for x in sel["rejected"]]
         self.assertEqual(set(ctx["transmitted_refs"]), set(present))
         fs = full["selected"]
@@ -182,12 +183,25 @@ class F2d1Office(F2dBase, unittest.TestCase):
         self.assertTrue(plan_cut)
         self.assertEqual(set(ctx["omitted_refs"]), (set(allsel) - set(present)) | plan_cut)
         self.assertFalse(set(ctx["omitted_refs"]) & set(ctx["transmitted_refs"]))
+        # A1: none of the lists is AI-facing; the bridge request stores the assignment's record
+        keys = ("selected_refs", "transmitted_refs", "omitted_refs", "creative_refs")
+        self.assertFalse([k for k in keys if k in om.package_text(pk)])
+        self.assertFalse([k for k in keys if k in canon(self.bridge(p, t["id"]))])
+        rq = self.preq(p, "script", None, "Only the voiceover of scenes 55 and 58 (fictional).", office_task=t["id"],
+                       scope=F2d1Office.big[2])
+        self.assertFalse([k for k in keys if k in rq["package"]])
+        rec = rq["selection"]["assignment_record"]
+        a = self.bridge(p, t["id"])
+        sent = {f["ref"] for f in a["selected"]["facts"]} | set(a["selected"]["locks"]) | {rej_ref(x) for x in a["selected"]["rejected"]}
+        self.assertEqual(set(rec["transmitted_refs"]), sent)
+        self.assertEqual(set(rec["omitted_refs"]), set(rec["selected_refs"]) - sent)
+        self.assertEqual(rec["identity"], a["selected"]["context"]["identity"])
 
     # ---------------------------------------------------------------- X8 conservative stale (bridge)
     def test_x8_stale_on_omitted_record_bridge(self):
         p, t, scope = self.oversized()
         pk = self.pkg(p, t)
-        gone = next(r for r in pk["selected"]["context"]["omitted_refs"] if r.startswith("fact:"))
+        gone = next(r for r in pk["delivery_record"]["omitted_refs"] if r.startswith("fact:"))  # A1
         rq = self.preq(p, "script", None, "Only the voiceover of scenes 55 and 58 (fictional).", office_task=t["id"], scope=scope)
         st, out = self.call("POST", f"/api/brands/{self.A}/facts/{gone.split(':', 1)[1]}/retire", {})
         self.assertEqual(st, 200, out)
@@ -224,7 +238,7 @@ class F2d1Office(F2dBase, unittest.TestCase):
         for resp in ("script", "colour", "final_approval"):
             pk = self.pkg(p, self.mk_task(p, responsibility=resp, title=f"{resp} (fictional)"))
             self.assertFalse([x for x in pk["omitted"] if "to fit" in x or "shortened" in x], resp)
-            ctx = pk["selected"]["context"]
+            ctx = pk["delivery_record"]  # A1
             self.assertEqual(ctx["omitted_refs"], [], resp)
             self.assertEqual(ctx["transmitted_refs"], ctx["selected_refs"], resp)
             self.assertNotEqual(pk["task"]["description"], "(same as founder_instructions.task_description)")
@@ -313,16 +327,18 @@ class F2d1Editing(unittest.TestCase):
                   ct["script"]["scenes"][39].update(locked=True))
         return A, p, b, pl
 
-    def creative(self, A, p, instr=None):
+    def creative(self, A, p, instr=None, record=None):
         s = self.store()
         with s._conn() as c:
-            return sp.creative_for_editing(c, s, A, p, instr or self.INSTR)
+            return sp.creative_for_editing(c, s, A, p, instr or self.INSTR, record=record)
 
     # ---------------------------------------------------------------- X6 / X7 / X11 editing context
     def test_x6_x7_editing_oversized(self):
         A, p, b, pl = self.oversized()
-        cr = self.creative(A, p)
+        rec = {}
+        cr = self.creative(A, p, record=rec)  # A1: the ref lists are filled into `record`, not carried in `creative`
         self.assertEqual(canon(cr), canon(self.creative(A, p)))  # X11 determinism
+        self.assertNotIn("refs", cr)
         self.assertLessEqual(len(canon({k: x for k, x in cr.items() if k != "identity"}).encode()), 8 * 1024)
         ids = [s["ref"].rsplit(":", 1)[1] for s in cr["scenes"]]
         self.assertIn("sc_w2b00040", ids)
@@ -333,7 +349,7 @@ class F2d1Editing(unittest.TestCase):
         self.assertGreaterEqual(len(cr["brand_decisions"]), 2)
         self.assertIn(QUOTE, canon(cr["user_material"]))
         self.assertIn('"excluded":"music"', canon(cr["constraints"]))
-        refs = cr["refs"]
+        refs = rec
         present = [f["ref"] for f in cr["facts"]] + cr["locks"] + [s["ref"] for s in cr["scenes"]]
         self.assertEqual(set(refs["transmitted"]), set(present))
         self.assertEqual(set(refs["omitted"]), set(refs["selected"]) - set(refs["transmitted"]))
@@ -385,10 +401,21 @@ class F2d1Editing(unittest.TestCase):
     def test_x10_editing_under_limit(self):
         A, p, b, _ = self.S.studio()
         fill_plan(self.c, A, p)
-        cr = self.creative(A, p)
+        rec = {}
+        cr = self.creative(A, p, record=rec)
         self.assertFalse([x for x in cr["omitted"] if "left out" in x or "shortened" in x])
-        self.assertEqual(cr["refs"]["omitted"], [])
-        self.assertEqual(cr["refs"]["transmitted"], cr["refs"]["selected"])
+        self.assertEqual(rec["omitted"], [])
+        self.assertEqual(rec["transmitted"], rec["selected"])
+        # A1: the request stores the lists beside `creative`; the rendered package carries none of them
+        v, _ = self.first(b)
+        req = self.request(b, v)
+        self.assertNotIn("creative_refs", req["package"])
+        self.assertNotIn('"refs"', req["package"])
+        import sqlite3
+        con = sqlite3.connect(self.S.tmp / "data" / "cw.sqlite3")
+        stored = json.loads(con.execute("SELECT context FROM edit_assist_requests WHERE id=?", (req["id"],)).fetchone()[0])
+        con.close()
+        self.assertEqual(stored["creative_refs"]["selected"], rec["selected"])
 
 
 if __name__ == "__main__":

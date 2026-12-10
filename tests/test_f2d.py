@@ -130,7 +130,7 @@ class F2dSelection(F2dBase, unittest.TestCase):
             exp_nk = ALWAYS if cats else None
             self.assertEqual(sel["not_known"]["categories"] if sel["not_known"] else None, exp_nk, resp)
             self.assertIn("not verified", sel["label"])
-            self.assertTrue(all(r.startswith(("fact:", "plan@", "rejected:")) for r in sel["context"]["selected_refs"]))
+            self.assertTrue(all(r.startswith(("fact:", "plan@", "rejected:")) for r in pk["delivery_record"]["selected_refs"]))  # F2-D.1 A1
             rows[resp] = {"facts": sorted(got), "rejected": sorted(rej_secs), "locks": sel["locks"], "left_out": sel["context"]["left_out"]}
         EVID.mkdir(parents=True, exist_ok=True)
         (EVID / "z1_selection.json").write_text(json.dumps(rows, indent=1, sort_keys=True) + "\n")
@@ -301,7 +301,8 @@ class F2dSelection(F2dBase, unittest.TestCase):
         self.assertIn("facts: 48 less related workspace facts left out", om_)
         self.assertIn("rejected: 30 older rejected changes left out", om_)
         sent = {f["ref"] for f in a[1]["selected"]["facts"]}
-        self.assertTrue(set(r for r in a[1]["selected"]["context"]["selected_refs"] if r.startswith("fact:")) <= sent)
+        rec = a[1]["delivery_record"]  # F2-D.1 A1: bookkeeping is internal; transmitted refs are exactly those sent
+        self.assertEqual(set(r for r in rec["transmitted_refs"] if r.startswith("fact:")), sent)
         (EVID / "z10_size.json").write_text(json.dumps({"bytes": len(raw), "limit": om.PACKAGE_LIMIT, "omitted": a[1]["omitted"]}, indent=1) + "\n")
         # editing creative context cap
         s = Store(self.tmp / "data" / "cw.sqlite3")

@@ -83,7 +83,7 @@ approval are untouched; a refusal never weakens them.
 
 None of this measures creative quality. Fixtures are builder-written and fictional.
 
-## Results (session 45; BLOCKED for a founder decision; implementation uncommitted)
+## Results — original criteria (session 45; implementation run 1 FAILED, kept; checkpoint `cff2458`)
 **Implementation run 1** (`evidence/f2d1/impl_run_1.txt`, V1–V5 implemented as written): **4/14 pass** (X9 Office and editing,
 X10 Office and editing). X1–X8 and X11 fail because the oversized fixtures are **refused**: at the floors the Office package is
 15,453 B (> 12,288) and editing `creative` 9,431 B (> 8,192). Office composition at refusal (measured): V4 ref lists
@@ -93,3 +93,36 @@ and treatment ~1,300. Even with no ref lists the package would be ~12.1–12.6 K
 floors cannot both fit the fixed limits on these fixtures; the criteria did not account for ref-list size. Not changed after
 results. Test-fixture defect fixed and disclosed: X9 bridge body used an unknown `include` field (400) → `INCLUDE_NONE`.
 Refusal messages also count the bookkeeping as "protected context and minimum relevant records" (inaccurate wording).
+
+## Investigation and amendment A1 (session 45; founder instruction: compact/lossless metadata only; committed before further code)
+**Question:** is the conflict caused by redundant metadata rather than essential context? Measured at the floors on the X1
+and X6 fixtures (`tests/measure_f2d1.py`; `evidence/f2d1/bytes_office.json`, `bytes_editing.json`):
+| Office package (limit 12,288 B) | Bytes |
+|---|---|
+| As implemented (V4 lists inside `selected.context`) | 15,453 |
+| T1 drop `transmitted_refs` (derivable from the records present) | 15,143 |
+| T1 + T2 cut plan items as position ranges of the stored revision (lossless: plan revisions are stored) | 13,676 |
+| T1 + T2 + T3 drop `selected_refs` (= transmitted ∪ omitted) | 12,776 |
+| T4 all three ref lists internal (AI-facing `context` keeps `identity`, `left_out`) | **12,096** |
+| T4 + brief constraints stated once | 12,059 |
+| Editing `creative` (cap 8,192 B): as implemented 9,359 (refs 4,170: selected 2,065, omitted 1,868, transmitted 198); refs internal | **5,181** |
+
+**Finding:** the conflict is ref bookkeeping, not essential context. Compacting the lists inside the package (T1–T3) still
+fails (12,776 B); taking them out of the AI-facing package fits with every protected part and floor intact. The Office margin at
+the floors is small (192 B) on this fixture: a larger protected part would be refused (V2 step 5), never truncated.
+
+**A1 (amends V4 only; replaces it; original V4 kept above with its failed result).** The lists keep their exact definitions
+and ref form (lossless) but are **internal bookkeeping, not AI-facing context**:
+- Office: `delivery_record` = {`selected_refs`, `transmitted_refs`, `omitted_refs`, `identity`} in the work-package API
+  response, outside the AI-facing package: not counted in the 12 KiB measure, not in `package_text`, not in the bridge
+  assignment. AI-facing `selected.context` keeps `identity` and `left_out`; `omitted` still names every cut (counts and plan
+  positions).
+- Bridge requests: the assignment's record is stored as `selection.assignment_record` (not rendered, not hashed).
+- Editing: `context.creative_refs` = {`selected`, `transmitted`, `omitted`} stored with the request; `creative` itself (rendered,
+  8 KiB) no longer carries `refs`.
+- Identities and stale checks unchanged (full selection, V5). **Consequence disclosed:** F2-D Y4's `context.selected_refs`
+  moves from the package to `delivery_record` (test_f2d Z1/Z10 read the new location).
+No change to V1–V3, V5–V8 or any threshold. **Criteria A1:** X4, X7, X8 and X10 read the lists from these locations; X7 adds:
+the bridge request's `assignment_record` equals the lists of the bridge assignment, and no list key (`selected_refs`,
+`transmitted_refs`, `omitted_refs`, `creative_refs`) appears in `package_text`, the bridge request package or the editing
+package text.

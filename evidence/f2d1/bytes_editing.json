@@ -1,0 +1,25 @@
+{
+ "at_floors_as_implemented": {
+  "total": 9359,
+  "approved_direction": 4,
+  "authorship_rule": 244,
+  "brand_decisions": 765,
+  "constraints": 102,
+  "facts": 1281,
+  "label": 98,
+  "locks": 30,
+  "not_known": 174,
+  "omitted": 272,
+  "plan": 25,
+  "refs": 4170,
+  "scenes": 1995,
+  "user_material": 29,
+  "refs.selected": 2065,
+  "refs.transmitted": 198,
+  "refs.omitted": 1868
+ },
+ "cap": 8192,
+ "variants_bytes": {
+  "refs internal (stored with the request, not rendered)": 5181
+ }
+}
