@@ -1,0 +1,11 @@
+{
+ "bytes": 8252,
+ "facts": 5,
+ "scenes": 7,
+ "brand_decisions": 5,
+ "omitted": [
+  "scenes: 118 texts of unlocked scenes shortened to 120 characters",
+  "scenes: positions 7–39, 41–60 left out to fit (see the plan)",
+  "facts: 7 less related left out to fit (see Workspace facts)"
+ ]
+}

@@ -1,0 +1,14 @@
+......F.......
+======================================================================
+FAIL: test_x1_oversized_keeps_relevant_records (tests.test_f2d1.F2d1Office.test_x1_oversized_keeps_relevant_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 99, in test_x1_oversized_keeps_relevant_records
+    self.assertLessEqual(len(raw), om.PACKAGE_LIMIT)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 15735 not less than or equal to 12288
+
+----------------------------------------------------------------------
+Ran 14 tests in 3.705s
+
+FAILED (failures=1)

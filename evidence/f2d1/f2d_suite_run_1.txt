@@ -1,0 +1,14 @@
+.......F........
+======================================================================
+FAIL: test_z10_size_and_determinism (tests.test_f2d.F2dSelection.test_z10_size_and_determinism)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d.py", line 299, in test_z10_size_and_determinism
+    self.assertLessEqual(len(raw), om.PACKAGE_LIMIT)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 15317 not less than or equal to 12288
+
+----------------------------------------------------------------------
+Ran 16 tests in 10.535s
+
+FAILED (failures=1)

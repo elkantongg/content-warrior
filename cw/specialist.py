@@ -237,22 +237,22 @@ def select(c, store, b, p, resp, *, brief, cur, sources, task_words, scope=None)
     other = [s for s in ("treatment",) + tuple(plan.SECTIONS) if s not in secs]
     if other:
         left.append(f"plan sections {', '.join(other)}: rejected changes and locks there are not sent")
-    out["context"] = {"selected_refs": [f["ref"] for f in fx] + lk + [rejected_ref(x) for x in rj],
-                      "left_out": left}
+    out["context"] = {"left_out": left}
     out["context"]["identity"] = _sha({k: out[k] for k in ("facts", "not_known", "rejected", "locks", "authorship", "constraints",
                                                          "user_material", "references")})
-    return out, om1 + om2 + om3
+    # F2-D.1 A1: the selected refs are internal bookkeeping (delivery record), not AI-facing context
+    return out, om1 + om2 + om3, [f["ref"] for f in fx] + lk + [rejected_ref(x) for x in rj]
 
 
-def creative_for_editing(c, store, b, p, instruction, cap=8 * 1024):
+def creative_for_editing(c, store, b, p, instruction, cap=8 * 1024, record=None):
     """Y6: what editing assistance relies on, for one project: approved direction, scene intent, plan locks, editing facts,
     not_known, constraints, user material and approved brand decisions. ≤ cap bytes; every cut named."""
     from .office import Office
     from .planning import Planning
     _, brief, direction = Planning(store)._current(c, b, p)
     cur = Office(store)._current_plan(c, b, p)
-    sel, omitted = select(c, store, b, p, "editing", brief=brief, cur=cur, sources=[("your editing instruction", instruction)],
-                          task_words=instruction)
+    sel, omitted, _ = select(c, store, b, p, "editing", brief=brief, cur=cur, sources=[("your editing instruction", instruction)],
+                             task_words=instruction)
     sel.pop("references")  # the editing package already carries the timeline; references stay in the office package
     dirv = None
     if direction:
@@ -276,12 +276,14 @@ def creative_for_editing(c, store, b, p, instruction, cap=8 * 1024):
     # F2-D.1 V3/V5: the identity covers the full selection before any cut, so a change in a record left out still reads as stale
     full_identity = identity(out)
     selected = list(dict.fromkeys([f["ref"] for f in out["facts"]] + out["locks"] + [x["ref"] for x in out["scenes"]]))
-    out["refs"] = {"selected": selected, "transmitted": selected, "omitted": []}
 
-    def sync():
+    def sync():  # F2-D.1 A1: the lists are internal bookkeeping (stored beside `creative`), never rendered or measured
         sent = set([f["ref"] for f in out["facts"]] + out["locks"] + [x["ref"] for x in out["scenes"]])
-        out["refs"] = {"selected": selected, "transmitted": [r for r in selected if r in sent],
-                       "omitted": [r for r in selected if r not in sent]}
+        if record is not None:
+            record.clear()
+            record.update(selected=selected, transmitted=[r for r in selected if r in sent],
+                          omitted=[r for r in selected if r not in sent])
+    sync()
     size = lambda: len(_canon(out).encode())  # noqa: E731
     if size() > cap:
         hit = 0
@@ -315,7 +317,6 @@ def creative_for_editing(c, store, b, p, instruction, cap=8 * 1024):
             {"key": "decisions", "removable": lambda: out["brand_decisions"][2:], "cut": lambda: out["brand_decisions"].pop(),
              "name": lambda n, pos: f"approved brand decisions: {n} older left out to fit (see the brand record)"},
         ]
-        sync()
         balanced_trim(pools, size, cap, out["omitted"], sync)
     if size() > cap:
         parts = {"locked scenes": [x for x in out["scenes"] if x.get("locked")], "constraints": out["constraints"],
@@ -325,6 +326,7 @@ def creative_for_editing(c, store, b, p, instruction, cap=8 * 1024):
                        "minimum relevant records): " + ", ".join(f"{k} {n} bytes" for n, k in big if n > 2)
                        + "; nothing was cut from them. Unlock scenes that need no protection or shorten their text, or shorten "
                        "the instruction.")
+    sync()
     out["identity"] = full_identity
     return out
 

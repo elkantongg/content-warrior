@@ -461,6 +461,11 @@ class Bridge:
             raise v.ValidationError(f"the context package would be {len(text.encode()) // 1024} KiB (limit "
                                     f"{MAX_PACKAGE // 1024} KiB); select fewer references or sections")
         stored_sel = {**sel, "refmap": refmap}
+        if sel.get("office_task"):  # F2-D.1 A1: the assignment's ref bookkeeping, stored with the request (not rendered, not hashed)
+            from .office import Office
+            rec = {}
+            Office(self.store)._package(c, b, p, sel["office_task"]["id"], for_bridge=True, record=rec)
+            stored_sel["assignment_record"] = rec
         c.execute("INSERT INTO ai_requests (id, brand_id, project_id, plan_id, plan_revision, task, request_text, selection,"
                   " context, section_hashes, package_sha256, package_bytes, mode, conversation_id, created_at)"
                   " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",

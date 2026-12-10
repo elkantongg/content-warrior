@@ -286,7 +286,9 @@ class EditAssist:
                "boundaries": {"allowed_ops": [o for o in EXECUTABLE if o in body["allowed_ops"]], "allow_ripple": body["allow_ripple"]},
                "instruction": body["instruction"]}
         with self.store._conn() as c:  # F2-D Y6: what editing relies on (direction, scene intent, plan locks, facts, constraints)
-            ctx["creative"] = specialist.creative_for_editing(c, self.store, b, p, body["instruction"])
+            rec = {}  # F2-D.1 A1: ref bookkeeping stored beside `creative`, never rendered
+            ctx["creative"] = specialist.creative_for_editing(c, self.store, b, p, body["instruction"], record=rec)
+            ctx["creative_refs"] = rec
         rid = new_id("xr")
         text = package_text(rid, ctx)
         if len(text.encode()) > MAX_PACKAGE:

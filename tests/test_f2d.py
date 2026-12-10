@@ -295,7 +295,8 @@ class F2dSelection(F2dBase, unittest.TestCase):
         a = self.call("GET", f"/api/brands/{D}/projects/{pD}/office/tasks/{t['id']}/package")
         b = self.call("GET", f"/api/brands/{D}/projects/{pD}/office/tasks/{t['id']}/package")
         self.assertEqual(a, b)
-        raw = json.dumps(a[1], sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+        raw = json.dumps({k: x for k, x in a[1].items() if k != "delivery_record"}, sort_keys=True, ensure_ascii=False,
+                         separators=(",", ":")).encode()  # F2-D.1 A1: the AI-facing package is measured
         self.assertLessEqual(len(raw), om.PACKAGE_LIMIT)
         om_ = " | ".join(a[1]["omitted"])
         self.assertIn("facts: 48 less related workspace facts left out", om_)

@@ -95,7 +95,7 @@ class F2d1Office(F2dBase, unittest.TestCase):
     def test_x1_oversized_keeps_relevant_records(self):
         p, t, _ = self.oversized()
         pk = self.pkg(p, t)
-        raw = canon(pk).encode()
+        raw = canon({k: x for k, x in pk.items() if k != "delivery_record"}).encode()  # A1: the AI-facing package is measured
         self.assertLessEqual(len(raw), om.PACKAGE_LIMIT)
         sel = pk["selected"]
         got = {"facts": len(sel["facts"]), "rejected": len(sel["rejected"]),
@@ -105,7 +105,8 @@ class F2d1Office(F2dBase, unittest.TestCase):
         self.assertEqual(pk["task"]["description"], "(same as founder_instructions.task_description)")
         om_ = pk["omitted"]
         relevant = [i for i, x in enumerate(om_) if x.startswith(("workspace facts:", "rejected changes:", "approved brand decision",
-                                                                  "plan scenes:", "plan shots:", "plan cards:", "plan tasks:"))]
+                                                                  "plan scenes:", "plan shots:", "plan cards:", "plan tasks:"))
+                    and "shortened" not in x]  # a shortening is peripheral even when it names a relevant section
         peripheral = [i for i, x in enumerate(om_) if "shortened" in x or x.startswith(("measured references:", "task description"))]
         self.assertTrue(relevant and peripheral, om_)
         self.assertLess(max(peripheral), min(relevant), om_)

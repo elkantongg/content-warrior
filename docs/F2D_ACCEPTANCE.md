@@ -60,7 +60,7 @@ sections and references not sent because this responsibility does not rely on th
 selected records). The manual bridge request (`office_task_id`) already hashes its `assignment` section, so any change in a
 selected record makes import 409; a change in a record the responsibility does not rely on does not.
 
-**Y5 Size and determinism.** Office package ≤ 12 KiB (W2-B limit): new sections are cut first (references → rejected → facts →
+**Y5 Size and determinism** (cut order superseded by F2-D.1 V1–V3 and A1, `docs/F2D1_ACCEPTANCE.md`). Office package ≤ 12 KiB (W2-B limit): new sections are cut first (references → rejected → facts →
 user material), every cut named in `omitted`; then the existing W2-B steps. Same DB → byte-identical.
 
 **Y6 Editing assistance context (A8).** A new edit_assist request stores `creative` = the editing profile's selection for the

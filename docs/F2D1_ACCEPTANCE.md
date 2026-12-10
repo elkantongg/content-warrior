@@ -126,3 +126,30 @@ No change to V1–V3, V5–V8 or any threshold. **Criteria A1:** X4, X7, X8 and 
 the bridge request's `assignment_record` equals the lists of the bridge assignment, and no list key (`selected_refs`,
 `transmitted_refs`, `omitted_refs`, `creative_refs`) appears in `package_text`, the bridge request package or the editing
 package text.
+
+## Results — amended criteria A1 (session 45; fixtures; fixed rules only; $0, no model call, Resolve closed)
+**Runs kept (`evidence/f2d1/`):** impl run 2 13/14 (X1 measured the API response including `delivery_record`, which A1 excludes
+from the 12 KiB measure: test oversight under A1, fixed); impl run 3 13/14 (X1's classifier counted "rejected changes: … texts
+shortened" as both peripheral and relevant; the cut order itself was correct: test defect, fixed); **impl run 4 14/14**.
+| ID | Result | Evidence |
+|---|---|---|
+| X1 | Pass: AI-facing package 12,280 B ≤ 12,288; transmits facts 3, rejected 4, brand decisions 2, scenes 7 (baseline: 0/0/0/0); redundant description replaced; all shortenings precede relevant cuts | `x1_oversized.json` |
+| X2 | Pass: authority, founder instructions, locks, constraints, quoted material, not_known, brief constraints byte-equal to the uncut build | `test_x2_*` |
+| X3 | Pass: in-scope scenes 55/58 and locked 50/2 transmitted unshortened with marks; `scope_items` complete; out-of-scope op refused | `test_x3_*` |
+| X4 | Pass: transmitted rejected changes are the newest prefix of the 10 selected; `omitted_refs` holds exactly the rest | `test_x4_*` |
+| X5 | Pass: bridge assignment ≤ 12 KiB with ≥ 3 facts and rejected changes; protected parts equal to the Office package | `test_x5_*` |
+| X6 | Pass: `creative` 8,252 B (≤ 8 KiB plus identity); locked scene 40 unshortened; facts 5, scenes 7, decisions 5; exclusion and quote verbatim | `x6_editing.json` |
+| X7 | Pass (A1): lists exact in `delivery_record` and `creative_refs`; bridge `assignment_record` matches the assignment; no list key in package text, bridge request package or editing package | `test_x7_*`, `test_x6_*`, `test_x10_*` |
+| X8 | Pass: retiring a cut fact makes the bridge import 409; editing import invalid "stale" when only a cut fact changed (baseline: proposed) | `test_x8_*` |
+| X9 | Pass: Office package and bridge request 409 "essential context … founder instructions N bytes …"; editing 409 "essential creative context"; nothing truncated (baseline Office: 500) | `x9_overflow.json` |
+| X10 | Pass: under the limit no "to fit"/"shortened" entry, nothing omitted, transmitted = selected | `test_x10_*` |
+| X11 | Pass: identical builds; oversized build median 21.95 ms (n 10) ≤ 250; 0 model requests; frozen hashes equal | `x11_resources.json` |
+| X12 | Pass: full regression **423/423 in run 2**, Resolve closed; run 1 422/423 kept (W2-B B7 measured the API response including `delivery_record`; fixed per A1); Z13 known misses unchanged | `test_run_*.txt` |
+
+**Disclosed existing-test changes (none weakened):** `test_f2d` Z1 reads `delivery_record.selected_refs`; Z10 measures the
+AI-facing package and now asserts the transmitted fact refs equal those sent (Z10 now keeps 7 facts and 10 rejected changes
+where F2-D kept none, `z10_after_a1.json`); `test_w2b` B7 measures the AI-facing package (regression run 1 failure).
+**Limitations.** Floors are fixed counts, not judgement; on the X1 fixture the Office package fits with 8 B to spare, so a
+slightly larger protected part is refused (never truncated). Editing requests stored before F2-D.1 read as stale once (V5).
+The founder sees bookkeeping only through the API (no UI change). Nothing here measures creative quality; **G6 (E1) stays
+failed; Q1 unchanged and untested.** F2-E plan unchanged (`docs/F2E_EVALUATION_PLAN.md`).

@@ -1,0 +1,21 @@
+{
+ "bytes": 12280,
+ "limit": 12288,
+ "transmitted": {
+  "facts": 3,
+  "rejected": 4,
+  "brand_decisions": 2,
+  "scenes": 7
+ },
+ "omitted": [
+  "facts: 54 less related workspace facts left out (see Workspace facts)",
+  "rejected: 30 older rejected changes left out",
+  "task description: the repeated copy in `task` left out (same as founder_instructions.task_description)",
+  "plan: 56 texts shortened to 120 characters",
+  "rejected changes: 10 texts shortened to 80 characters",
+  "plan scenes: positions 5–49, 51–54, 56–57, 59–60 left out to fit the package (see the plan)",
+  "workspace facts: 9 less related left out to fit the package (see Workspace facts)",
+  "approved brand decisions: 8 older left out to fit the package (see the brand record)",
+  "rejected changes: 6 older left out to fit the package"
+ ]
+}

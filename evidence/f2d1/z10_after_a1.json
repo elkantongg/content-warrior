@@ -1,0 +1,13 @@
+{
+ "bytes": 12094,
+ "limit": 12288,
+ "omitted": [
+  "facts: 48 less related workspace facts left out (see Workspace facts)",
+  "rejected: 30 older rejected changes left out",
+  "task description: the repeated copy in `task` left out (same as founder_instructions.task_description)",
+  "plan: 60 texts shortened to 120 characters",
+  "rejected changes: 10 texts shortened to 80 characters",
+  "plan scenes: positions 12\u201360 left out to fit the package (see the plan)",
+  "workspace facts: 5 less related left out to fit the package (see Workspace facts)"
+ ]
+}

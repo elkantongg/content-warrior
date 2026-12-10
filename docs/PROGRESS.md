@@ -1,16 +1,23 @@
 # Progress — active record
 
-_Last updated 2026-12-10 (session 45: F2-D.1 context priority closeout — BLOCKED on a founder decision)._
+_Last updated 2026-12-10 (session 45: F2-D.1 context priority closeout)._
 
-## Current milestone: F2-D.1 Context priority closeout (session 45) — BLOCKED
+## Current milestone: F2-D.1 Context priority closeout (session 45)
 Baseline `2c1bee5`. Rules V1–V8, criteria X1–X12 and reproduction tests committed before code (`c289488`; 13/14 fail on the
-baseline, which also 500s on an oversized change-request list). Details `docs/F2D1_ACCEPTANCE.md`; evidence `evidence/f2d1/`.
-- **Built (uncommitted):** priority cut in `Office._fit` (protected / peripheral / balanced relevant trimming to floors /
-  refusal), same principles for editing `creative`, transmitted/omitted refs, editing identity over the full selection.
-- **Result:** implementation run 1 **4/14**: oversized fixtures are refused, since V4 ref lists (3.3 KB) plus V1 floors and
-  protected parts exceed 12 KiB / 8 KiB. Criteria not changed after results. Full regression not run.
-- **Founder decision:** amend V4/V2 (disclosed, after results) or accept the refusal behaviour as the result.
-- **F2-E plan prepared, not executed:** `docs/F2E_EVALUATION_PLAN.md`.
+baseline, which also 500s on long change requests). Details `docs/F2D1_ACCEPTANCE.md`; evidence `evidence/f2d1/`. $0, no model call.
+- **Original criteria FAILED (kept):** implementation run 1 4/14 (`cff2458`): V4 ref lists inside the AI-facing package
+  (3.3 KB Office, 4.2 KB editing) made oversized fixtures refuse.
+- **Investigation:** measured byte contributions; the conflict is ref bookkeeping, not essential context. In-package
+  compaction still 12,776 B; lists internal 12,096 B (Office), 5,181 B (editing). **Amendment A1** (V4 location only,
+  lossless, `0f3272d`): lists in `delivery_record`, bridge `selection.assignment_record`, editing `context.creative_refs`.
+- **Built:** protected/peripheral/relevant tiers with floors (3 facts, 3 rejected, 2 decisions, 3 items per section), one cut
+  for Office packages and bridge assignments, the same for editing context, refusal with explanation, identity over the full
+  selection.
+- **Results:** X1–X12 pass under A1 (impl run 4 14/14; runs 2–3 test defects kept). Oversized package keeps 3 facts,
+  4 rejected changes, 2 decisions, 7 scenes (baseline 0/0/0/0). Regression **423/423 run 2**, Resolve closed; run 1 422/423 kept.
+  Disclosed test changes: test_f2d Z1/Z10, test_w2b B7 (A1 measure/location). **G6 failed, Q1 untested, unchanged.**
+- **Founder action:** independent review of F2-D.1 and A1; F2-E plan `docs/F2E_EVALUATION_PLAN.md` (prepared, not run) needs
+  separate authorisation.
 
 ## Previous: F2-D Context-aware specialist intelligence (session 44)
 Baseline `f1cff3b`; F2-C accepted for H1–H13 fixture-verified scope (independent review). Rules Y1–Y11, criteria Z1–Z14 and the

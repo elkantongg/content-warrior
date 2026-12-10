@@ -1,0 +1,14 @@
+......F.......
+======================================================================
+FAIL: test_x1_oversized_keeps_relevant_records (tests.test_f2d1.F2d1Office.test_x1_oversized_keeps_relevant_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2d1.py", line 111, in test_x1_oversized_keeps_relevant_records
+    self.assertLess(max(peripheral), min(relevant), om_)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 not less than 4 : ['facts: 54 less related workspace facts left out (see Workspace facts)', 'rejected: 30 older rejected changes left out', 'task description: the repeated copy in `task` left out (same as founder_instructions.task_description)', 'plan: 56 texts shortened to 120 characters', 'rejected changes: 10 texts shortened to 80 characters', 'plan scenes: positions 5–49, 51–54, 56–57, 59–60 left out to fit the package (see the plan)', 'workspace facts: 9 less related left out to fit the package (see Workspace facts)', 'approved brand decisions: 8 older left out to fit the package (see the brand record)', 'rejected changes: 6 older left out to fit the package']
+
+----------------------------------------------------------------------
+Ran 14 tests in 3.673s
+
+FAILED (failures=1)

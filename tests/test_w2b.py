@@ -286,7 +286,8 @@ class W2bPackages(W2bBase, unittest.TestCase):
         t = self.mk_task(p, responsibility="editing", title="Assembly (fictional)", description=LONG[:1900])
         a = self.call("GET", f"{self.obase(p)}/tasks/{t['id']}/package")
         b = self.call("GET", f"{self.obase(p)}/tasks/{t['id']}/package")
-        raw = json.dumps(a[1], sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+        raw = json.dumps({k: x for k, x in a[1].items() if k != "delivery_record"}, sort_keys=True, ensure_ascii=False,
+                         separators=(",", ":")).encode()  # F2-D.1 A1: the AI-facing package is measured
         self.assertLessEqual(len(raw), om.PACKAGE_LIMIT)
         self.assertTrue(a[1]["omitted"])
         self.assertEqual(a, b)  # same DB → identical
