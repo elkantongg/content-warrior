@@ -85,3 +85,12 @@ quit the app; `python3 tests/eval_f2e.py integrated run --runtime-json ~/.config
 copy `NN-<scenario>.package.txt` into a new chat and save the first reply as `NN-<scenario>.reply.txt`
 (`evidence/f2e/bridge/raw/<run>/exchange/`); `bridge resume` after each if not interactive. Then `python3 tests/eval_f2e.py
 blind`, commit `evidence/f2e/blind/` (not `key/`), independent scoring.
+
+## Integrity amendment (session 46, after independent acceptance of `ef2f11e`): rules and criteria fixed BEFORE code
+T1–T16 and their results are unchanged. Three gaps found in review are closed by T17–T19; reproduction tests are written
+first and must fail on `ef2f11e`.
+| # | Criterion | Pass condition |
+|---|---|---|
+| T17 | Second run needs explicit founder approval | A second integrated or bridge run is refused unless `--founder-approved-rerun` is given **and** a non-quality reason; a reason alone is refused. The approval and reason are recorded in the ledger entry. The first run needs neither |
+| T18 | Sealed blind export is never replaced | `blind` refuses when the output folder already holds `blind_key.sha256`, a key or a labelled transcript; nothing in it changes. Moving a sealed export is a founder action outside the harness |
+| T19 | Package integrity | The saved `NN-<scenario>.package.txt` must hash as the package the app issued (journaled with the reply) before a reply is read, on every resume (replay) and at export (`verify_replies`); a changed, missing or pre-existing different package file is refused |
