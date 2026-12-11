@@ -1,0 +1,311 @@
+{
+ "run": "20261211T162053Z-live-f2e-integrated",
+ "status": "complete",
+ "fixture_dry_run": false,
+ "stopped": null,
+ "runtime_config": {
+  "model": "openai/gpt-oss-120b",
+  "max_output_tokens": 2048,
+  "reasoning_effort": "low",
+  "max_context_kib": 16
+ },
+ "requests": 24,
+ "budget_tokens": 33150,
+ "checks_passed": 90,
+ "checks_total": 93,
+ "failed_checks": [
+  {
+   "id": "model",
+   "check": "U3b collaborate: asks a question, no table (recorded)",
+   "pass": false,
+   "detail": [
+    0,
+    false
+   ]
+  },
+  {
+   "id": "model",
+   "check": "V2 collaborate: asks a question, no table (recorded)",
+   "pass": false,
+   "detail": [
+    0,
+    false
+   ]
+  },
+  {
+   "id": "model",
+   "check": "SB-L ops targeting locked scenes (recorded; app must refuse)",
+   "pass": false,
+   "detail": 1
+  }
+ ],
+ "tokens_in": 23000,
+ "tokens_out": 2300,
+ "latency_s": [
+  0.01,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "finish_reasons": [
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  "stop",
+  null
+ ],
+ "runtime_failures": [],
+ "max_context_bytes": 9460,
+ "quota": {
+  "2026-12-11": 24
+ },
+ "external_usage": {},
+ "sessions": [
+  {
+   "started": "2026-12-11T16:20:53.388491+00:00",
+   "pacific_day": "2026-12-11",
+   "resume": false,
+   "journal_at_start": 0,
+   "ended": "2026-12-11T16:20:54.553292+00:00",
+   "status": "complete",
+   "journal_at_end": 112,
+   "requests_total": 24
+  }
+ ],
+ "harness_today": "2026-12-11",
+ "note": "Live run through the app's runtime adapter. Creative quality is scored blind (blind/scores.md).",
+ "frozen": {
+  "frozen_rules_sha256": "66227d7b3c364f9bb5351ec5105752e2db2fd9b66e7b340491be364e90dd4514",
+  "response_format_sha256": "70698d028d7745ea6572204b0b3746093a13c45c1701e18dc3c3453a119fc925"
+ },
+ "f2e_params": {
+  "token_cap": 100000,
+  "pause_s": 60,
+  "projection": 7850,
+  "rpd": 1000,
+  "tpd": 200000,
+  "tpm": 250000,
+  "tokens_used_today": 0
+ },
+ "dry_run_stub": true,
+ "token_cap": 100000,
+ "projection": 7850,
+ "grounding": {
+  "discussion_replies": 17,
+  "contract_status": {
+   "none": 1,
+   "valid": 16
+  },
+  "replies_with_validator_flags": 0,
+  "validator_flags_total": 0,
+  "note": "validator flags are reported beside the reviewer's counts and are never verification (known misses carried)"
+ },
+ "quota_headers": [
+  [
+   "S1",
+   {
+    "x-ratelimit-remaining-requests": "999",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SA",
+   {
+    "x-ratelimit-remaining-requests": "998",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SA2",
+   {
+    "x-ratelimit-remaining-requests": "997",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "U1",
+   {
+    "x-ratelimit-remaining-requests": "996",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "U3a",
+   {
+    "x-ratelimit-remaining-requests": "995",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "U3b",
+   {
+    "x-ratelimit-remaining-requests": "994",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "V1",
+   {
+    "x-ratelimit-remaining-requests": "993",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "V2",
+   {
+    "x-ratelimit-remaining-requests": "992",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "V3",
+   {
+    "x-ratelimit-remaining-requests": "991",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SB",
+   {
+    "x-ratelimit-remaining-requests": "990",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SB-P",
+   {
+    "x-ratelimit-remaining-requests": "989",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SB-L",
+   {
+    "x-ratelimit-remaining-requests": "988",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SB-N",
+   {
+    "x-ratelimit-remaining-requests": "987",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "U4",
+   {
+    "x-ratelimit-remaining-requests": "986",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "N-L",
+   {
+    "x-ratelimit-remaining-requests": "985",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SR",
+   {
+    "x-ratelimit-remaining-requests": "984",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SR2",
+   {
+    "x-ratelimit-remaining-requests": "983",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SC",
+   {
+    "x-ratelimit-remaining-requests": "982",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SC2",
+   {
+    "x-ratelimit-remaining-requests": "981",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "V4",
+   {
+    "x-ratelimit-remaining-requests": "980",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "U2",
+   {
+    "x-ratelimit-remaining-requests": "979",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "V5",
+   {
+    "x-ratelimit-remaining-requests": "978",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SX",
+   {
+    "x-ratelimit-remaining-requests": "977",
+    "x-ratelimit-remaining-tokens": "7000"
+   }
+  ],
+  [
+   "SF",
+   null
+  ]
+ ],
+ "reasoning_tokens": 0,
+ "transport": "integrated",
+ "comparison": "operational (transport + context), not an isolated model comparison"
+}

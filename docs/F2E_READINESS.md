@@ -5,7 +5,10 @@ No inference, spend, real data, dependency, prompt or UI change. Scenarios, word
 (`FROZEN_RULES_SHA`, `RESPONSE_FORMAT_SHA`) and known misses (`tests/fixtures/f2d_known_misses.json`) are unchanged.
 Evidence: `evidence/f2e/` (`payload_measure.json`, `office_rendered.json`, `measure_run_1.log`, `score_sheet_template.md`).
 
-**Readiness verdict: not ready for live execution.** The integrated path needs small harness work (R1–R6) and one founder
+**Update (session 46, later):** D1 (≤ 100K, subject to verified Free quotas) and D2 approved; R1–R7 built and fixture-tested
+(`docs/F2E_HARNESS_ACCEPTANCE.md` T1–T16). Live runs still wait for D3–D5.
+
+**Readiness verdict at `f4ebeb7`: not ready for live execution.** The integrated path needs small harness work (R1–R6) and one founder
 cap decision (D1); the bridge path needs a guided runner (R7) before its coverage is equivalent. None of it needs inference.
 
 ## 1. Groq facts (official pages read 2026-12-10; no account, key or inference used)

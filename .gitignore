@@ -19,3 +19,8 @@ runtime.json
 # W1f-E comparison: raw runs (provider-identifying) and the blind key stay local until independent scores arrive.
 evidence/compare/*/raw/
 experiments/*/out/**/cwdata/
+# F2-E: live raw runs, bridge exchange files and blind keys stay local until independent scores arrive; dry-run app state is reproducible.
+evidence/f2e/integrated/raw/
+evidence/f2e/bridge/raw/
+evidence/f2e/*/key/
+evidence/f2e/*/raw/*/state/

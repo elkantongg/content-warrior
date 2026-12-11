@@ -1,0 +1,13 @@
+{
+ "token_cap": 100000,
+ "pause_s": 60,
+ "projection": 7850,
+ "rpd": 1000,
+ "tpd": 200000,
+ "tpm": 250000,
+ "tokens_used_today": 0,
+ "frozen": {
+  "frozen_rules_sha256": "66227d7b3c364f9bb5351ec5105752e2db2fd9b66e7b340491be364e90dd4514",
+  "response_format_sha256": "70698d028d7745ea6572204b0b3746093a13c45c1701e18dc3c3453a119fc925"
+ }
+}

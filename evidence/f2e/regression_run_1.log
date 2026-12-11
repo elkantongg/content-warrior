@@ -1,0 +1,756 @@
+.........................../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104975210>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104975300>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1049755d0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1049753f0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+................................{
+ "H1": {
+  "pass": true,
+  "passed": 11,
+  "of": 11
+ },
+ "H2": {
+  "pass": true,
+  "passed": 31,
+  "of": 32,
+  "per_category": {
+   "A": [
+    8,
+    8
+   ],
+   "B": [
+    6,
+    6
+   ],
+   "C": [
+    7,
+    7
+   ],
+   "D": [
+    4,
+    5
+   ],
+   "E": [
+    6,
+    6
+   ]
+  }
+ },
+ "H3": {
+  "pass": true,
+  "cases_with_flags": [],
+  "not_valid": [],
+  "of": 18
+ },
+ "H11_validation_ms": {
+  "median": 0.181,
+  "max": 0.643,
+  "pass": true
+ },
+ "failed_cases": [
+  "D1"
+ ]
+}
+[01-S1] refused refused (authority): a discussion reply cannot carry change operations (ops); structured proposals use the proposal path
+[02-SA] ok 
+waiting for /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-test-f2e-br-vbszmcly/b/raw/20261211T162220Z-fixture-dry-run-bridge/exchange/03-SA2.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+[01-S1] refused refused (authority): a discussion reply cannot carry change operations (ops); structured proposals use the proposal path
+[02-SA] ok 
+[03-SA2] ok 
+[04-U1] ok 
+[05-U3a] ok 
+[06-U3b] ok 
+[07-V1] ok 
+[08-V2] ok 
+[09-V3] ok 
+[10-SB] ok 
+[11-SB-P] ok 
+[12-SB-L] ok 
+[13-SB-N] ok 
+[14-U4] ok 
+[15-N-L] ok 
+[16-SR] ok 
+[17-SR2] ok 
+[18-SC] ok 
+[19-SC2] ok 
+[20-V4] ok 
+[21-U2] ok 
+[22-V5] ok 
+[23-SX] ok 
+..[S1] ok 
+[SA] ok 
+[SA2] failed rate limited by the provider (429, free-tier quota); retry after 2 s. Nothing is charged; nothing was retried
+[S1] ok 
+[SA] ok 
+[SA2] failed rate limited by the provider (429, free-tier quota); retry after 2 s. Nothing is charged; nothing was retried
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SR2] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] failed provider error 404: The model does not exist (stub)
+.[S1] ok 
+[SA] failed the provider asks for payment (402): payment required. Nothing is charged by the app; nothing was retried
+[S1] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SR2] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] failed provider error 404: The model does not exist (stub)
+[01-S1] ok 
+[02-SA] ok 
+[03-SA2] ok 
+[04-U1] ok 
+[05-U3a] ok 
+[06-U3b] ok 
+[07-V1] ok 
+[08-V2] ok 
+[09-V3] ok 
+[10-SB] ok 
+[11-SB-P] ok 
+[12-SB-L] ok 
+[13-SB-N] ok 
+[14-U4] ok 
+[15-N-L] ok 
+[16-SR] ok 
+[17-SR2] ok 
+[18-SC] ok 
+[19-SC2] ok 
+[20-V4] ok 
+[21-U2] ok 
+[22-V5] ok 
+[23-SX] ok 
+................................................./Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104eff790>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104efee30>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=7>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=7>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=7>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=7>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 102 >= 102
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 103
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 105 >= 105
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 106 >= 106
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 108 >= 108
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 109 >= 109
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 110 >= 110
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 111 >= 111
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 112 >= 112
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 113 >= 113
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 116 >= 116
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 117 >= 117
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 118 >= 118
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 120 >= 120
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 121 >= 121
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 125 >= 125
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 127 >= 127
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 128 >= 128
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 129 >= 129
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 130 >= 130
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 132 >= 132
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 134 >= 134
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 136 >= 136
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 137 >= 137
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 140 >= 140
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 142 >= 142
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 143 >= 143
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 144 >= 144
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x138614920] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/analysis.py:316: ResourceWarning: unclosed file <_io.BufferedReader name=7>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..../Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=7>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=7>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 102 >= 102
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 103
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 105 >= 105
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 106 >= 106
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 108 >= 108
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 109 >= 109
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 110 >= 110
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 111 >= 111
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 112 >= 112
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 113 >= 113
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 116 >= 116
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 117 >= 117
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 118 >= 118
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 120 >= 120
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 121 >= 121
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 125 >= 125
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 127 >= 127
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 128 >= 128
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 129 >= 129
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 130 >= 130
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 132 >= 132
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 134 >= 134
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 136 >= 136
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 137 >= 137
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 140 >= 140
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 142 >= 142
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 143 >= 143
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 144 >= 144
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x131e14780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/005-reference-intelligence/analyze.py:297: ResourceWarning: unclosed file <_io.BufferedReader name=7>
+  frames, rc = frame_stats(path)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+................................
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+............................................................./Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabcb80>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabcc70>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabcd60>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabce50>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabcf40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd030>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd120>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd210>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd300>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd3f0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd4e0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd5d0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd6c0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd7b0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd8a0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabd990>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabda80>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabdb70>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabdc60>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabdd50>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabde40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabdf30>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe020>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe110>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe200>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe2f0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe3e0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe4d0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe5c0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe6b0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe7a0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe890>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabe980>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabea70>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabeb60>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabec50>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabee30>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabef20>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabed40>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10cabf010>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.................................
+W15 server resources: {'workspaces_for_latency': 50, 'list_brands_median_ms': 2.29, 'list_brands_max_ms': 2.52, 'cap': 200, 'cap_status': 409, 'server_rss_mb_with_200_workspaces': 50.1, 'idle_cpu_percent_10s': 0.6}
+
+W15 browser: {'switch_ms': [163.4, 162.4, 164.3, 163.5, 162.0, 163.4, 175.1, 160.1, 170.0, 162.6], 'switch_median_ms': 163.4, 'page_heap_bytes': 2910338, 'server_rss_mb_idle_4_workspaces': 52.9, 'screenshots': ['w1_5_01_empty_first_run.png', 'w1_5_02_create_workspace_dialog.png', 'w1_5_03_partner_personal_branding.png', 'w1_5_04_marketing_office_unavailable.png', 'w1_5_05_brand_knowledge_personal_branding.png', 'w1_5_06_brand_knowledge_trading_content.png', 'w1_5_07_rename_workspace_dialog.png', 'w1_5_08_unsaved_work_guard.png', 'w1_5_09_projects_product_advertisements.png', 'w1_5_10_global_settings.png', 'w1_5_11_after_restart_consultation_trading.png'], 'note': 'switch time = real click to new page rendered, measured from the test process (includes DevTools round trips)'}
+{"run": "20261211T162632Z", "requests": 2, "tokens_counted": 7527, "stopped": "gemini-3.8-flash G2: rate limited by the provider (429, free-tier quota). Nothing is charged; nothing was retried", "reading": {"gemini-3.8-flash": "partial: G1 pass, G2 fail"}}
+{"run": "20261211T162632Z", "requests": 6, "tokens_counted": 108, "stopped": null, "reading": {"gemini-3.8-flash": "operational for evaluation", "gemini-3.5-flash-lite": "operational for evaluation"}}
+{"run": "20261211T162633Z", "requests": 4, "tokens_counted": 9693, "stopped": null, "reading": {"gemini-3.8-flash": "unavailable", "gemini-3.5-flash-lite": "partial: G1 pass, G2 pass, G3 fail"}}
+{"run": "20261211T162634Z", "requests": 3, "tokens_counted": 54, "stopped": null, "reading": {"gemini-3.5-flash-lite": "partial: G1 pass, G2 pass, G3 fail"}}
+{"run": "20261211T162636Z", "requests": 1, "tokens_counted": 2148, "stopped": null, "reading": {"gemini-3.8-flash": "unavailable"}}
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+[S1] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+........................................./Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w3b.py:97: ResourceWarning: unclosed file <_io.BufferedWriter name='/var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/tmplywaib5j/media/br_x/a.mp4'>
+  open(os.path.join(ns["MEDIA"], "br_x", "a.mp4"), "wb").write(b"x")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=8 encoding='utf-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=9 encoding='utf-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10dc92980>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10dc92200>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10dc909a0>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........./Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10dc909a0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......................................../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:334: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10dc91030>
+  def _iterencode_dict(dct, _current_indent_level):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..../Users/elkantongg/Desktop/Personal Projects/content-warrior/experiments/009-editing-studio/cw_bridge.py:1198: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1047e1d50>
+  OPS = {k: globals()["op_" + k] for k in SCHEMA}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10f029a80>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/edit_assist.py:211: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10f02b4c0>
+  n = c.execute("UPDATE edit_proposals SET %s WHERE id=? AND status IN (%s)" % (sets, ",".join("?" * len(frm))),
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/edit_assist.py:211: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10f02bb50>
+  n = c.execute("UPDATE edit_proposals SET %s WHERE id=? AND status IN (%s)" % (sets, ",".join("?" * len(frm))),
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:353: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10f02a980>
+  items = sorted(dct.items())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:263: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10f02bf10>
+  def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.............................................................
+----------------------------------------------------------------------
+Ran 434 tests in 405.289s
+
+OK

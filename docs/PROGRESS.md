@@ -1,8 +1,21 @@
 # Progress — active record
 
-_Last updated 2026-12-10 (session 46: F2-E evaluation readiness)._
+_Last updated 2026-12-12 (session 46: F2-E evaluation harness)._
 
-## Current milestone: F2-E Evaluation readiness (session 46)
+## Current milestone: F2-E Evaluation harness (session 46, continued)
+Readiness `f4ebeb7` accepted. Founder: **D1** ≤ 100K tokens per integrated run, subject to verified Free quotas; **D2** build
+R1–R7. Criteria T1–T16 committed before code (`ec060fb`). Details `docs/F2E_HARNESS_ACCEPTANCE.md`; evidence `evidence/f2e/`.
+No live inference, real data or spend.
+- **Built:** `tests/eval_f2e.py` integrated runner (own ledger, fixed config, frozen-hash and verified-quota preflights, cap
+  min(100K, TPD − used), pause ≥ 60 s, projection 7,850, every stop kept, no retries, body/request accounting, contract records),
+  bridge runner (same scenario script; discussion via conversational bridge, proposals via W1e; first reply imported once and
+  hash-checked; resumable; refusals are results), blind A/B export; adapter records `x-ratelimit-*` headers (`usage.quota`).
+- **Results:** T1–T16 pass on the stub and fixture replies (NOT AI). Dry runs complete: integrated 90/93, bridge 89/92 (3 recorded
+  model checks on canned text). `test_f2e` 11/11 (run 1 10/11: test defect, kept). Targeted 91/91; full regression **434/434 run 1** (Resolve closed).
+- **Disclosed:** operational comparison (transport + context), not an isolated model comparison; bridge runs must finish within a day.
+- **Founder action:** independent review; D3 Groq console checks, D4 bridge model/settings and reviewer, D5 live authorisation.
+
+## Previous: F2-E Evaluation readiness (session 46)
 Baseline `bfe184e`; F2-D.1 and A1 accepted for the amended fixture-verified scope (independent review). Details
 `docs/F2E_READINESS.md`; evidence `evidence/f2e/`. No inference, spend, real data, dependency, prompt or UI change.
 - **Verified (official Groq pages, no inference):** gpt-oss-120b production, not deprecated; strict json_schema supported but

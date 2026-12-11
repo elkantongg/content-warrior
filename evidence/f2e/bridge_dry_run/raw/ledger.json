@@ -1,0 +1,16 @@
+{
+ "runs": [
+  {
+   "run": "20261211T162055Z-fixture-dry-run-bridge",
+   "status": "complete",
+   "stopped": null,
+   "fixture": true,
+   "round_trips": 23,
+   "rerun_reason": null,
+   "declared": "fixture replies (NOT AI)",
+   "checks_passed": 89,
+   "checks_total": 92,
+   "real_data_dir_unchanged": true
+  }
+ ]
+}

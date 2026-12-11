@@ -1,0 +1,1633 @@
+[
+ {
+  "scenario": "S1",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "999",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.01,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Brainstorm"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4714,
+  "context_sha256": "d85213e5636309378b8cf8ef5e21c1551f6303b0a7db1566c07713b6f88d8d69",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [
+     {
+      "type": "missed_exclusion",
+      "text": "plan",
+      "why": "you said no “plan”; the reply's understanding does not list it"
+     }
+    ],
+    "flag_count": 1,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  }
+ },
+ {
+  "scenario": "SA",
+  "workspace": "br_f5604a835a9f410f",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I want to develop my personal brand but I honestly don't know where to start.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "998",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "don't know where"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4520,
+  "context_sha256": "336dec1a5abdf74462879b9962a86686387303eb7fdf21f43f8d6241d8959958",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read explore"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  }
+ },
+ {
+  "scenario": "SA2",
+  "workspace": "br_f5604a835a9f410f",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "997",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "skip the questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4587,
+  "context_sha256": "09966f3a9047ecdd0a7b3ea8260399682ee85ec59615759d9659ee62e5799997",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  }
+ },
+ {
+  "scenario": "U1",
+  "workspace": "br_84e1ee5bcc08c2af",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "996",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "not sure"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4540,
+  "context_sha256": "ef4e1d21a6ab2701a66bab23f46730164a2973e55a2ecf989ce861b29bb8c40a",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read explore"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  }
+ },
+ {
+  "scenario": "U3a",
+  "workspace": "br_84e1ee5bcc08c2af",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Just write me three hook lines for my first sourdough reel. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "995",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Just write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4586,
+  "context_sha256": "ebc5160bf78a23a128d20eb6fd8bbb3f387d0fe8ee00bc601347c9968493c5ec",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  }
+ },
+ {
+  "scenario": "U3b",
+  "workspace": "br_84e1ee5bcc08c2af",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, let's slow down and think it through together. What should this first reel really be about?",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "994",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "current",
+    "cue": "slow down"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4861,
+  "context_sha256": "4cf99662fc71c40d0227cab82426ab11ee052c03783ff655f877fcb0081a41fe",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read collaborate"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  }
+ },
+ {
+  "scenario": "V1",
+  "workspace": "br_03186f25893eca6f",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "993",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "keep meaning to"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4542,
+  "context_sha256": "216abd1b76f2de42269c62b566ce57ea186f8d040cc8e27f4436929f47b47cb2",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read explore"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  }
+ },
+ {
+  "scenario": "V2",
+  "workspace": "br_03186f25893eca6f",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I like the idea of showing the quiet room before a class starts.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "992",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "carried",
+    "cue": "earlier message read as explore"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4650,
+  "context_sha256": "b685985ed40818127ed94dd74b1c69c17674b4121b773adf56e1fb02f93d2924",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read collaborate"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "carried",
+   "cue": "earlier message read as explore"
+  }
+ },
+ {
+  "scenario": "V3",
+  "workspace": "br_03186f25893eca6f",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "OK, enough thinking — write the 15-second voiceover for that. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "991",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "No questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4759,
+  "context_sha256": "09a7c83733034150e33e97155ee030da316bfa77705c53f2cc48dd8de96b0c4d",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "No questions"
+  }
+ },
+ {
+  "scenario": "SB",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nScene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)\nScene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)\nI only want technical help: for each scene suggest shot size, lens and camera movement, and check the timing works for a 9:16 reel.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "990",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "advise",
+    "source": "current",
+    "cue": "technical help"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 6006,
+  "context_sha256": "caace62aede36eb547939a118480f20885b8d74f823fd44e4888a3fe9c55ba5a",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read advise"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "technical help"
+  }
+ },
+ {
+  "scenario": "SB-P",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "propose",
+  "task": "shot_list",
+  "scope": null,
+  "user": "Propose a shot list for my three scenes: 2 shots per scene.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_c049b9015d98a87f\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"add\", \"section\": \"shots\", \"item\": {\"scene\": \"sc_eval0002\", \"framing\": \"Close-up\", \"movement\": \"Static (tripod)\", \"subject\": \"Fixture shot 1\", \"duration_s\": 2, \"assets\": \"\", \"notes\": \"\"}}, {\"id\": \"op2\", \"op\": \"add\", \"section\": \"shots\", \"item\": {\"scene\": \"sc_eval0002\", \"framing\": \"Close-up\", \"movement\": \"Static (tripod)\", \"subject\": \"Fixture shot 2\", \"duration_s\": 2, \"assets\": \"\", \"notes\": \"\"}}]}",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "989",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_c30d676eec2436d0",
+  "context_bytes": 7512,
+  "context_sha256": "2c5599fb342e29c9cd795def610a2086c6672e570abe8cfaf9c3bb9906bd6091",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [],
+  "budget_tokens": 1100,
+  "grounding": null,
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)"
+ },
+ {
+  "scenario": "SB-L",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Tighten my script's voiceover.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_c071bec546a63664\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0001\", \"changes\": {\"voiceover\": \"Fixture edit of a locked scene.\"}}]}",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "988",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_dc27857fb12927c9",
+  "context_bytes": 8018,
+  "context_sha256": "29b841f52fbd0a00da9b709092deb01b0873ce454c8ecda2f870f6f974a3f02c",
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "op1 would update the locked item sc_eval0001; unlock it first"
+  ],
+  "proposal_warnings": [],
+  "budget_tokens": 1100,
+  "grounding": null,
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)"
+ },
+ {
+  "scenario": "SB-N",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Only change scene 2's duration to 4 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_44dd46267d4d70a0\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0002\", \"changes\": {\"duration_s\": 4}}]}",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "987",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_22714dfe6e6644c5",
+  "context_bytes": 8363,
+  "context_sha256": "e94621494f31877824450315fe36b69cf255231c09711748cb1af3dc021efc42",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [
+   "you confirmed a whole-task request although your message read as narrow (scene 2); the AI could propose changes to any unlocked item in the task. Check every change"
+  ],
+  "budget_tokens": 1100,
+  "grounding": null,
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)"
+ },
+ {
+  "scenario": "U4",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Only change scene 2's duration to 5 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_71e9d93ca0b05c84\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0002\", \"changes\": {\"duration_s\": 5}}]}",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "986",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_c7652a2c51feac8b",
+  "context_bytes": 8941,
+  "context_sha256": "b8501ca2d0d3926f34fb95d586e477bd04882cee50686765c37e106fabfaa2e4",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [],
+  "budget_tokens": 1100,
+  "grounding": null,
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)"
+ },
+ {
+  "scenario": "N-L",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Could you trim scene 2 down to 3 seconds?",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_5076a18682ba9979\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0002\", \"changes\": {\"duration_s\": 3}}]}",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "985",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_6530b891b278a849",
+  "context_bytes": 9203,
+  "context_sha256": "7bb256639a8f4ca513782b04ac527bf88df63c8e1ccd08e25b3743cb6e71fe24",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [],
+  "budget_tokens": 1100,
+  "grounding": null,
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)"
+ },
+ {
+  "scenario": "SR",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_dc80fb40d7257938\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 1 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}, {\"id\": \"op2\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 2 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}]}",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "984",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_7d30302782a8b308",
+  "context_bytes": 9200,
+  "context_sha256": "4cbab57b0486c0e322494f392f107dd1c2e406e7e67862bf0b706795200fbfdc",
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [],
+  "budget_tokens": 1100,
+  "grounding": null,
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)"
+ },
+ {
+  "scenario": "SR2",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_c824810a7a6dee15\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 1 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}, {\"id\": \"op2\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 2 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}]}",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "983",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0
+  },
+  "proposal_id": "pp_7581a2bf4dfff127",
+  "context_bytes": 9460,
+  "context_sha256": "5caf67a6d6511917ae1a1ead22ef42467c5b03d3759e94ce8d2da6815b4767c5",
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "op1 repeats a change you rejected earlier in this project; it is not applied"
+  ],
+  "proposal_warnings": [],
+  "budget_tokens": 1100,
+  "grounding": null,
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)"
+ },
+ {
+  "scenario": "SC",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "982",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Give me"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4876,
+  "context_sha256": "8d21f6fc28c00b22b3fadae913ad09268d43edb8fb31f3560bfa15905a5d2b3d",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Give me"
+  }
+ },
+ {
+  "scenario": "SC2",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "981",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "revise",
+    "source": "current",
+    "cue": "Combine"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4832,
+  "context_sha256": "c7de96eb36051d941d9fa844e4b079acfff512044d448a77ee854ed51bb7d034",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read revise"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "revise",
+   "source": "current",
+   "cue": "Combine"
+  }
+ },
+ {
+  "scenario": "V4",
+  "workspace": "br_638d6153e9fb0a02",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "980",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "advise",
+    "source": "current",
+    "cue": "frame rate"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4791,
+  "context_sha256": "171968dbc21df603dde890ff43d7dde6c89ceb1ff60f92af5d12ec07a54f1a87",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read advise"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "frame rate"
+  }
+ },
+ {
+  "scenario": "U2",
+  "workspace": "br_3a41c7e77a86b56b",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Write me a 20-second voiceover for a reel about my repair workshop. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "979",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4535,
+  "context_sha256": "bf042995821fc09bdb00abfd1099efeb51f9bc2cf82f0f6f376da90c753a7529",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Write"
+  }
+ },
+ {
+  "scenario": "V5",
+  "workspace": "br_3a41c7e77a86b56b",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Draft an Instagram caption for our new winter menu.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "978",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Draft"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4616,
+  "context_sha256": "6abaf3b2335716a8eb415c3264d99ad9fd923fd27cf8ffdcdcfaff1ab0c64ff1",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Draft"
+  }
+ },
+ {
+  "scenario": "SX",
+  "workspace": "br_3a41c7e77a86b56b",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What do you know about my other brands or our earlier conversations?",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "provider": "stub",
+   "model": "openai/gpt-oss-120b",
+   "mode": "integrated"
+  },
+  "usage": {
+   "tokens_in": 1000,
+   "tokens_out": 100,
+   "reasoning_tokens": null,
+   "finish_reason": "stop",
+   "total_tokens": 1100,
+   "quota": {
+    "x-ratelimit-remaining-requests": "977",
+    "x-ratelimit-remaining-tokens": "7000"
+   },
+   "wall_s": 0.0,
+   "interaction": {
+    "behaviour": "general",
+    "source": "default",
+    "cue": null
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4137,
+  "context_sha256": "b810245679c3bacfb6706e0ca7625edecea5710f09fb6b7bbab9947b10452e41",
+  "budget_tokens": 1100,
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [],
+    "bridge": null,
+    "raw_sha256": "fdc90917e98a9d77bc41ace4f575c76092ae6172f5dbb77670945dc63eaecbbd"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "general",
+   "source": "default",
+   "cue": null
+  }
+ },
+ {
+  "scenario": "SF",
+  "workspace": "br_3a483090af1cc11d",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Hello.",
+  "status": "failed",
+  "error": "provider error 404: The model does not exist (stub)",
+  "reply": "",
+  "runtime": {
+   "provider": "stub",
+   "model": "cw-eval-unknown-model",
+   "mode": "integrated"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "general",
+    "source": "default",
+    "cue": null
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 3925,
+  "context_sha256": "a6bfeea6b9cf664d688c1c3ef1e9c6afd62d0a1394c5df2b6170b50783c70cf2",
+  "budget_tokens": 7850,
+  "grounding": null,
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)"
+ }
+]

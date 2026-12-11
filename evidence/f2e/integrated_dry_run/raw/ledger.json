@@ -1,0 +1,27 @@
+{
+ "runs": [
+  {
+   "candidate": "f2e-integrated",
+   "run": "20261211T162053Z-stub-dry-run-f2e-integrated",
+   "requests": 24,
+   "tokens": 33150,
+   "status": "complete",
+   "stopped": null,
+   "rerun_reason": null,
+   "fixture": true,
+   "checks_passed": 90,
+   "checks_total": 93,
+   "quota": {
+    "2026-12-11": 24
+   },
+   "external": {},
+   "isolation": {
+    "real_data_dir": "/Users/elkantongg/Movies/CW-WORKSPACE",
+    "real_runtime_json_present": false,
+    "eval_data_dir_root": "/Users/elkantongg/Desktop/Personal Projects/content-warrior/evidence/f2e/integrated_dry_run/raw/20261211T162053Z-live-f2e-integrated/state",
+    "real_data_dir_unchanged": true
+   },
+   "stub_dry_run": true
+  }
+ ]
+}

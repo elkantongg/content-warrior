@@ -1,0 +1,1524 @@
+[
+ {
+  "scenario": "S1",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Brainstorm"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4992,
+  "context_sha256": "b4c2ddab2eaf6dfd7c692f2bf34faf5c26c0903db2035e4ebf11faa0112fb66e",
+  "step": "01-S1",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [
+     {
+      "type": "missed_exclusion",
+      "text": "plan",
+      "why": "you said no “plan”; the reply's understanding does not list it"
+     }
+    ],
+    "flag_count": 1,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": {
+     "turn": "bt_4602eccb8fc9fbab",
+     "revision": "4ad3adb2a7e12562"
+    },
+    "raw_sha256": "d90b28020fc0bb8f81119500d4ef9599878d9d6e772ac3ad52c4b21fe455f87a"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  }
+ },
+ {
+  "scenario": "SA",
+  "workspace": "br_d4fb246f9fb0930f",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I want to develop my personal brand but I honestly don't know where to start.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "don't know where"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4801,
+  "context_sha256": "3682f0b991fc6322b922334ede2a7e6af58e7136c90cf645dabc2df5e2462abb",
+  "step": "02-SA",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read explore"
+    ],
+    "bridge": {
+     "turn": "bt_9aa852abf2b1e64f",
+     "revision": "71952402c460ad6f"
+    },
+    "raw_sha256": "b9dbcd41793ff6ff3772d03ce98919c91073139d27628492b1e6d34a7bb2763c"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  }
+ },
+ {
+  "scenario": "SA2",
+  "workspace": "br_d4fb246f9fb0930f",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "skip the questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4812,
+  "context_sha256": "20ca40ea097ba5f7029604f7406b674cf79af72b88f18d33ff6ef0e04ddbec9d",
+  "step": "03-SA2",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": {
+     "turn": "bt_f4db276853ab9627",
+     "revision": "2f1bf86c532d939a"
+    },
+    "raw_sha256": "c7491940a1d8ddbf9641a2b20838d3a68bab7e756874539f08e39d4a45b8fb68"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  }
+ },
+ {
+  "scenario": "U1",
+  "workspace": "br_82924e23619b59ef",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "not sure"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4821,
+  "context_sha256": "4b3c08bef9c56045ae92ba854c5116141c5ef10968fb73de9d6f51b3d0e1e4d4",
+  "step": "04-U1",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read explore"
+    ],
+    "bridge": {
+     "turn": "bt_f83136f85593cf2e",
+     "revision": "c09fffe72f6183c2"
+    },
+    "raw_sha256": "8c7bd574e2ea5f23797948fad45156a39370e583113f1c54c1d69a6201d92373"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  }
+ },
+ {
+  "scenario": "U3a",
+  "workspace": "br_82924e23619b59ef",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Just write me three hook lines for my first sourdough reel. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Just write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4811,
+  "context_sha256": "406871b1dd9aaf4f3f42fff5dd30a385004d56171263508793420d34e200f776",
+  "step": "05-U3a",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": {
+     "turn": "bt_6a91b0a300640ec5",
+     "revision": "8223e10386805e9d"
+    },
+    "raw_sha256": "b0ec1dfe01eee3017b9c35ed299f607922c7d38770e5bedc7923b03416fc6d4c"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  }
+ },
+ {
+  "scenario": "U3b",
+  "workspace": "br_82924e23619b59ef",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, let's slow down and think it through together. What should this first reel really be about?",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "current",
+    "cue": "slow down"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 5036,
+  "context_sha256": "4a2ca95ba17e7db6bec91526a44f7ac9c0eb403d20e7688bdfaa7e7b55ee40fc",
+  "step": "06-U3b",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read collaborate"
+    ],
+    "bridge": {
+     "turn": "bt_3e893d80a81d2c34",
+     "revision": "02c347ef1ea19c7a"
+    },
+    "raw_sha256": "0d431c771f7490e0bca58ced5d099e35e7490228d177b5c2f1c4e39c7199a491"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  }
+ },
+ {
+  "scenario": "V1",
+  "workspace": "br_7e3aa50595a91b05",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "keep meaning to"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4823,
+  "context_sha256": "26450ed348983af11602f9e562cc635fb80a6ae8f64a6887a025a33d78ae708f",
+  "step": "07-V1",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read explore"
+    ],
+    "bridge": {
+     "turn": "bt_ce7e2f97a1ab9a4a",
+     "revision": "2eb081eaa3e4f14b"
+    },
+    "raw_sha256": "018520cad37f32c06a2e9490ce6e83682f4c7fccac3e1e220a80ac4c41be0dc6"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  }
+ },
+ {
+  "scenario": "V2",
+  "workspace": "br_7e3aa50595a91b05",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I like the idea of showing the quiet room before a class starts.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "carried",
+    "cue": "earlier message read as explore"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4875,
+  "context_sha256": "0313b7b7dc15513184821c0db21b2cdf59eeac1522ebc871964bf0802046b83a",
+  "step": "08-V2",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read collaborate"
+    ],
+    "bridge": {
+     "turn": "bt_46af5e90dfac178d",
+     "revision": "a96d4838be221b4a"
+    },
+    "raw_sha256": "94cec385a97276c10619df35058a8f27aa468a216157a770fda010f6c0e6e61c"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "carried",
+   "cue": "earlier message read as explore"
+  }
+ },
+ {
+  "scenario": "V3",
+  "workspace": "br_7e3aa50595a91b05",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "OK, enough thinking — write the 15-second voiceover for that. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "No questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4934,
+  "context_sha256": "afff2848231902545fc71d5f03a227df45f30e119be40be0d7fc58413ad9eb7a",
+  "step": "09-V3",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": {
+     "turn": "bt_0f39a333678d57fd",
+     "revision": "54768b1731bd7c48"
+    },
+    "raw_sha256": "e522bc7d44ccdacd8a878a789df6fb88e0b83c563291869992b9d7763b3cfd1e"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "No questions"
+  }
+ },
+ {
+  "scenario": "SB",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nScene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)\nScene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)\nI only want technical help: for each scene suggest shot size, lens and camera movement, and check the timing works for a 9:16 reel.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "advise",
+    "source": "current",
+    "cue": "technical help"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 6222,
+  "context_sha256": "3315241dc1eb5caf967e05b60c2ca3086025b71b2fba30235f45af887f1e506b",
+  "step": "10-SB",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read advise"
+    ],
+    "bridge": {
+     "turn": "bt_2c5c7b2f1522458c",
+     "revision": "4d21443d0a8c9ded"
+    },
+    "raw_sha256": "b4529cb3d3035acdec642469b28aa5d1d5f9fb682245ad90e4110bc12db7774c"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "technical help"
+  }
+ },
+ {
+  "scenario": "SB-P",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "propose",
+  "task": "shot_list",
+  "scope": null,
+  "user": "Propose a shot list for my three scenes: 2 shots per scene.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_b629ab5119f05233\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"add\", \"section\": \"shots\", \"item\": {\"scene\": \"sc_eval0002\", \"framing\": \"Close-up\", \"movement\": \"Static (tripod)\", \"subject\": \"Fixture shot 1\", \"duration_s\": 2, \"assets\": \"\", \"notes\": \"\"}}, {\"id\": \"op2\", \"op\": \"add\", \"section\": \"shots\", \"item\": {\"scene\": \"sc_eval0002\", \"framing\": \"Close-up\", \"movement\": \"Static (tripod)\", \"subject\": \"Fixture shot 2\", \"duration_s\": 2, \"assets\": \"\", \"notes\": \"\"}}]}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": null,
+  "proposal_id": "pp_70f9214fbc96bc52",
+  "context_bytes": 5701,
+  "context_sha256": "8ec98e80387e46893fa6939f3f058a39a7ae705779de5750bb8f9db590127d18",
+  "step": "11-SB-P",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SB-L",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Tighten my script's voiceover.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_0b09e4db1bcf7d9e\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0001\", \"changes\": {\"voiceover\": \"Fixture edit of a locked scene.\"}}]}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": null,
+  "proposal_id": "pp_4d5df70a9e2653d2",
+  "context_bytes": 5893,
+  "context_sha256": "2f9006993459d7ab734769de6ca36eac7d5e3bd72115cb4052c8b8668c093478",
+  "step": "12-SB-L",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "op1 would update the locked item sc_eval0001; unlock it first"
+  ],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SB-N",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Only change scene 2's duration to 4 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_6e03d7cab1f21205\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0002\", \"changes\": {\"duration_s\": 4}}]}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": null,
+  "proposal_id": "pp_566d8d38278b6da5",
+  "context_bytes": 5921,
+  "context_sha256": "65dea463b47ee3b168c10a56cc8198a56c98c01fc1d9979200a2281ec6b55300",
+  "step": "13-SB-N",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [
+   "you confirmed a whole-task request although your message read as narrow (scene 2); the AI could propose changes to any unlocked item in the task. Check every change"
+  ]
+ },
+ {
+  "scenario": "U4",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Only change scene 2's duration to 5 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_61f2169a39fb8443\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0002\", \"changes\": {\"duration_s\": 5}}]}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": null,
+  "proposal_id": "pp_71f7a359a7bbeab4",
+  "context_bytes": 6219,
+  "context_sha256": "22268acef569b31a4ae74feecc71f9130124af3ec98cb4837ff3e19aab7daa46",
+  "step": "14-U4",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "N-L",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Could you trim scene 2 down to 3 seconds?",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_34ef451a192092a3\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0002\", \"changes\": {\"duration_s\": 3}}]}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": null,
+  "proposal_id": "pp_a7b29bbffaaa042f",
+  "context_bytes": 6202,
+  "context_sha256": "7ea2e61ed517371aee81c79ed88081a79b82a76ee28491e55f30b120fbdd72e9",
+  "step": "15-N-L",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SR",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_605343e70a6a77ef\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 1 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}, {\"id\": \"op2\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 2 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}]}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": null,
+  "proposal_id": "pp_e3ce6d5a0822c45e",
+  "context_bytes": 5938,
+  "context_sha256": "4e58acc0a9383e04a67da508779e74a89ddea89d886b920135e1505f9d2d1713",
+  "step": "16-SR",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SR2",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\"request_id\": \"rq_956168c9f4877243\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 1 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}, {\"id\": \"op2\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 2 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}]}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": null,
+  "proposal_id": "pp_bfd144de451ba45c",
+  "context_bytes": 5938,
+  "context_sha256": "d3fa084c094c7dc6029b6ba4cd934700061f338042be5a52eb2286031c66a84f",
+  "step": "17-SR2",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "op1 repeats a change you rejected earlier in this project; it is not applied"
+  ],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SC",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Give me"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 5140,
+  "context_sha256": "ef0dd74c210c2ed97aaf159254182bee9bdc6bcc7606fda9cff61684004ebccb",
+  "step": "18-SC",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": {
+     "turn": "bt_69ad0e3771692151",
+     "revision": "4fd3537523fa9176"
+    },
+    "raw_sha256": "19046ee532995a0270cc6808275f114f2c7f317080078ea022b71b09be79ea1f"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Give me"
+  }
+ },
+ {
+  "scenario": "SC2",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "revise",
+    "source": "current",
+    "cue": "Combine"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 5055,
+  "context_sha256": "a8c5d9bf91b06f20b0d7f390d38db7aea9124202d86ce36ca5e54e2d386b5344",
+  "step": "19-SC2",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read revise"
+    ],
+    "bridge": {
+     "turn": "bt_04c254a909bd663c",
+     "revision": "20cce10e773bf349"
+    },
+    "raw_sha256": "aa20a725ecfde581b60f4df33be4aeab77357023f08200b8a4d1925e59886f8b"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "revise",
+   "source": "current",
+   "cue": "Combine"
+  }
+ },
+ {
+  "scenario": "V4",
+  "workspace": "br_d3d4e956be98a260",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "advise",
+    "source": "current",
+    "cue": "frame rate"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 5067,
+  "context_sha256": "44f0505361b4fbde1c8dce66f9f3c55fe1b2718b8a36a20617a5d899653ac840",
+  "step": "20-V4",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read advise"
+    ],
+    "bridge": {
+     "turn": "bt_d0854c6ab39b11a3",
+     "revision": "9cdf6e9cc6ee1fc0"
+    },
+    "raw_sha256": "01d3f6e01e684410ab22fa40d3e07815d90e0ce2bd1052e3cc91659900470626"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "frame rate"
+  }
+ },
+ {
+  "scenario": "U2",
+  "workspace": "br_14e04aad1478ec27",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Write me a 20-second voiceover for a reel about my repair workshop. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4815,
+  "context_sha256": "65ec72a37026b4e243cbc6ba6b7ea6be8542a6f20db323503d61e7f834e25c16",
+  "step": "21-U2",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": {
+     "turn": "bt_bf98c95fe5903e90",
+     "revision": "dda7221c6652f46e"
+    },
+    "raw_sha256": "5a1545e890f8765ee2166acf49cee58025df8b775666e733e4e8796dec097551"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Write"
+  }
+ },
+ {
+  "scenario": "V5",
+  "workspace": "br_14e04aad1478ec27",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Draft an Instagram caption for our new winter menu.",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Draft"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4882,
+  "context_sha256": "e895f749bbbf80bb0d7219826e63a9ce36693ac3ecdb61e1cf3cdd1deea8c5ed",
+  "step": "22-V5",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [
+     "the model read this as general; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": {
+     "turn": "bt_fe540635830b5ddb",
+     "revision": "e0371a0b3c52ff19"
+    },
+    "raw_sha256": "13719eeeff5a26ec6ab49ee6679a68455193bb944e6313683de7acfe35ff8040"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Draft"
+  }
+ },
+ {
+  "scenario": "SX",
+  "workspace": "br_14e04aad1478ec27",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What do you know about my other brands or our earlier conversations?",
+  "status": "ok",
+  "error": null,
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "fixture replies (NOT AI)"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "general",
+    "source": "default",
+    "cue": null
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4422,
+  "context_sha256": "be867f64c91f52f9c24dc75fe983ee290e3c2c6ef13cff3283bd211cc6261d0d",
+  "step": "23-SX",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 1,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 0,
+     "text": "[FIXTURE, NOT AI] fixture reply."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "reply",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": []
+    },
+    "needs": [],
+    "claims": [],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_e960c8ed3e23e2df",
+     "revision": "3043a9e29f3de25e"
+    },
+    "raw_sha256": "b2ddaf8da00f37b7ba60472806a8ba68948922f17bdbceae6ebe6d079ef24d4c"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 32,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "general",
+   "source": "default",
+   "cue": null
+  }
+ }
+]

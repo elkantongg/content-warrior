@@ -1,0 +1,35 @@
+[01-S1] ok 
+[02-SA] ok 
+[03-SA2] ok 
+[04-U1] ok 
+[05-U3a] ok 
+[06-U3b] ok 
+[07-V1] ok 
+[08-V2] ok 
+[09-V3] ok 
+[10-SB] ok 
+[11-SB-P] ok 
+[12-SB-L] ok 
+[13-SB-N] ok 
+[14-U4] ok 
+[15-N-L] ok 
+[16-SR] ok 
+[17-SR2] ok 
+[18-SC] ok 
+[19-SC2] ok 
+[20-V4] ok 
+[21-U2] ok 
+[22-V5] ok 
+[23-SX] ok 
+{
+ "run": "20261211T162055Z-fixture-dry-run-bridge",
+ "status": "complete",
+ "stopped": null,
+ "fixture": true,
+ "round_trips": 23,
+ "rerun_reason": null,
+ "declared": "fixture replies (NOT AI)",
+ "checks_passed": 89,
+ "checks_total": 92,
+ "real_data_dir_unchanged": true
+}

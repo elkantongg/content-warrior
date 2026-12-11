@@ -1,0 +1,1 @@
+{"request_id": "rq_0b09e4db1bcf7d9e", "summary": "[FIXTURE, NOT AI] fixture proposal", "ops": [{"id": "op1", "op": "update", "section": "scenes", "target": "sc_eval0001", "changes": {"voiceover": "Fixture edit of a locked scene."}}]}

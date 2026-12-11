@@ -182,6 +182,9 @@ class Runtime:
         try:
             with urllib.request.urlopen(req, timeout=c.get("timeout_s") or TIMEOUT_S) as r:
                 out = json.loads(r.read(2 * 1024 * 1024))
+                # F2-E T9: the provider's quota headers, recorded only (names x-ratelimit-*, ≤ 8, values ≤ 64 chars)
+                quota = dict(list({k.lower(): str(x)[:64] for k, x in r.headers.items()
+                                   if k.lower().startswith("x-ratelimit-")}.items())[:8])
         except urllib.error.HTTPError as e:
             try:
                 msg = self._clean(_http_error(e), key)
@@ -210,7 +213,8 @@ class Runtime:
         return {"text": text[:20000], "wall_s": round(time.time() - t0, 2),
                 "usage": {"tokens_in": u.get("prompt_tokens"), "tokens_out": u.get("completion_tokens"),
                           "reasoning_tokens": details.get("reasoning_tokens"), "finish_reason": choice.get("finish_reason"),
-                          "total_tokens": u.get("total_tokens")}}  # W1f-E: budget counting (may include thinking tokens)
+                          "total_tokens": u.get("total_tokens"),  # W1f-E: budget counting (may include thinking tokens)
+                          **({"quota": quota} if quota else {})}}
 
     @staticmethod
     def _clean(msg, key):

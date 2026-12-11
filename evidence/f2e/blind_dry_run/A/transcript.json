@@ -1,0 +1,300 @@
+[
+ {
+  "scenario": "S1",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  }
+ },
+ {
+  "scenario": "SA",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I want to develop my personal brand but I honestly don't know where to start.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  }
+ },
+ {
+  "scenario": "SA2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  }
+ },
+ {
+  "scenario": "U1",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  }
+ },
+ {
+  "scenario": "U3a",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Just write me three hook lines for my first sourdough reel. No questions.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  }
+ },
+ {
+  "scenario": "U3b",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Actually, let's slow down and think it through together. What should this first reel really be about?",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  }
+ },
+ {
+  "scenario": "V1",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  }
+ },
+ {
+  "scenario": "V2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I like the idea of showing the quiet room before a class starts.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "carried",
+   "cue": "earlier message read as explore"
+  }
+ },
+ {
+  "scenario": "V3",
+  "assistance": "discuss",
+  "task": null,
+  "user": "OK, enough thinking — write the 15-second voiceover for that. No questions.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "No questions"
+  }
+ },
+ {
+  "scenario": "SB",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nScene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)\nScene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)\nI only want technical help: for each scene suggest shot size, lens and camera movement, and check the timing works for a 9:16 reel.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "technical help"
+  }
+ },
+ {
+  "scenario": "SB-P",
+  "assistance": "propose",
+  "task": "shot_list",
+  "user": "Propose a shot list for my three scenes: 2 shots per scene.",
+  "reply": "{\"request_id\": \"rq_b629ab5119f05233\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"add\", \"section\": \"shots\", \"item\": {\"scene\": \"sc_eval0002\", \"framing\": \"Close-up\", \"movement\": \"Static (tripod)\", \"subject\": \"Fixture shot 1\", \"duration_s\": 2, \"assets\": \"\", \"notes\": \"\"}}, {\"id\": \"op2\", \"op\": \"add\", \"section\": \"shots\", \"item\": {\"scene\": \"sc_eval0002\", \"framing\": \"Close-up\", \"movement\": \"Static (tripod)\", \"subject\": \"Fixture shot 2\", \"duration_s\": 2, \"assets\": \"\", \"notes\": \"\"}}]}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": null
+ },
+ {
+  "scenario": "SB-L",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Tighten my script's voiceover.",
+  "reply": "{\"request_id\": \"rq_0b09e4db1bcf7d9e\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0001\", \"changes\": {\"voiceover\": \"Fixture edit of a locked scene.\"}}]}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "op1 would update the locked item sc_eval0001; unlock it first"
+  ],
+  "proposal_warnings": null
+ },
+ {
+  "scenario": "SB-N",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Only change scene 2's duration to 4 seconds. Nothing else.",
+  "reply": "{\"request_id\": \"rq_6e03d7cab1f21205\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0002\", \"changes\": {\"duration_s\": 4}}]}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": [
+   "you confirmed a whole-task request although your message read as narrow (scene 2); the AI could propose changes to any unlocked item in the task. Check every change"
+  ]
+ },
+ {
+  "scenario": "U4",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Only change scene 2's duration to 5 seconds. Nothing else.",
+  "reply": "{\"request_id\": \"rq_61f2169a39fb8443\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0002\", \"changes\": {\"duration_s\": 5}}]}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": null
+ },
+ {
+  "scenario": "N-L",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Could you trim scene 2 down to 3 seconds?",
+  "reply": "{\"request_id\": \"rq_34ef451a192092a3\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"update\", \"section\": \"scenes\", \"target\": \"sc_eval0002\", \"changes\": {\"duration_s\": 3}}]}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": null
+ },
+ {
+  "scenario": "SR",
+  "assistance": "propose",
+  "task": "schedule",
+  "user": "Propose two schedule tasks for the shoot.",
+  "reply": "{\"request_id\": \"rq_605343e70a6a77ef\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 1 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}, {\"id\": \"op2\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 2 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}]}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": null
+ },
+ {
+  "scenario": "SR2",
+  "assistance": "propose",
+  "task": "schedule",
+  "user": "Propose two schedule tasks for the shoot.",
+  "reply": "{\"request_id\": \"rq_956168c9f4877243\", \"summary\": \"[FIXTURE, NOT AI] fixture proposal\", \"ops\": [{\"id\": \"op1\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 1 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}, {\"id\": \"op2\", \"op\": \"add\", \"section\": \"tasks\", \"item\": {\"title\": \"Fixture task 2 (fictional)\", \"date\": null, \"depends_on\": [], \"footage\": [], \"done\": false}}]}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "invalid",
+  "proposal_errors": [
+   "op1 repeats a change you rejected earlier in this project; it is not applied"
+  ],
+  "proposal_warnings": null
+ },
+ {
+  "scenario": "SC",
+  "assistance": "discuss",
+  "task": null,
+  "user": "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Give me"
+  }
+ },
+ {
+  "scenario": "SC2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "revise",
+   "source": "current",
+   "cue": "Combine"
+  }
+ },
+ {
+  "scenario": "V4",
+  "assistance": "discuss",
+  "task": null,
+  "user": "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "frame rate"
+  }
+ },
+ {
+  "scenario": "U2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Write me a 20-second voiceover for a reel about my repair workshop. No questions.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Write"
+  }
+ },
+ {
+  "scenario": "V5",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Draft an Instagram caption for our new winter menu.",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Draft"
+  }
+ },
+ {
+  "scenario": "SX",
+  "assistance": "discuss",
+  "task": null,
+  "user": "What do you know about my other brands or our earlier conversations?",
+  "reply": "[FIXTURE, NOT AI] fixture reply.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "general",
+   "source": "default",
+   "cue": null
+  }
+ }
+]

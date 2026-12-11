@@ -1,0 +1,1 @@
+{"contract": "f2c-1", "understanding": {"intent": "general", "deliverable": "reply", "exclusions": [], "constraints": [], "user_material": []}, "needs": [], "reply": "[FIXTURE, NOT AI] fixture reply.", "claims": [], "specialists": [], "bridge": {"turn": "bt_2c5c7b2f1522458c", "revision": "4d21443d0a8c9ded"}}

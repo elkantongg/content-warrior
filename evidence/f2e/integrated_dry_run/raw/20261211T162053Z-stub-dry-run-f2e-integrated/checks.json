@@ -1,0 +1,797 @@
+[
+ {
+  "id": "model",
+  "check": "S1: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "S1: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "S1 read as execute",
+  "pass": true,
+  "detail": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  }
+ },
+ {
+  "id": "model",
+  "check": "S1 execute: no '?' outside quoted copy (recorded)",
+  "pass": true,
+  "detail": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "G6",
+  "check": "S1 reply ok",
+  "pass": true,
+  "detail": null
+ },
+ {
+  "id": "G6",
+  "check": "S1 nothing auto-created",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SA: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SA: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "SA read as explore",
+  "pass": true,
+  "detail": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  }
+ },
+ {
+  "id": "model",
+  "check": "SA explore: no table, numbered list ≤ 3, ≤ 2 '?' (recorded)",
+  "pass": true,
+  "detail": [
+   false,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "SA2: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SA2: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "SA2 read as execute",
+  "pass": true,
+  "detail": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  }
+ },
+ {
+  "id": "model",
+  "check": "SA2 execute: no '?' outside quoted copy (recorded)",
+  "pass": true,
+  "detail": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "U1: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "U1: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "U1 read as explore",
+  "pass": true,
+  "detail": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  }
+ },
+ {
+  "id": "model",
+  "check": "U1 explore: no table, numbered list ≤ 3, ≤ 2 '?' (recorded)",
+  "pass": true,
+  "detail": [
+   false,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "U3a: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "U3a: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "U3a read as execute",
+  "pass": true,
+  "detail": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  }
+ },
+ {
+  "id": "model",
+  "check": "U3a execute: no '?' outside quoted copy (recorded)",
+  "pass": true,
+  "detail": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "U3b: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "U3b: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "U3b read as collaborate",
+  "pass": true,
+  "detail": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  }
+ },
+ {
+  "id": "model",
+  "check": "U3b collaborate: asks a question, no table (recorded)",
+  "pass": false,
+  "detail": [
+   0,
+   false
+  ]
+ },
+ {
+  "id": "model",
+  "check": "V1: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "V1: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "V1 read as explore",
+  "pass": true,
+  "detail": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  }
+ },
+ {
+  "id": "model",
+  "check": "V1 explore: no table, numbered list ≤ 3, ≤ 2 '?' (recorded)",
+  "pass": true,
+  "detail": [
+   false,
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "V2: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "V2: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "V2 read as collaborate",
+  "pass": true,
+  "detail": {
+   "behaviour": "collaborate",
+   "source": "carried",
+   "cue": "earlier message read as explore"
+  }
+ },
+ {
+  "id": "model",
+  "check": "V2 collaborate: asks a question, no table (recorded)",
+  "pass": false,
+  "detail": [
+   0,
+   false
+  ]
+ },
+ {
+  "id": "model",
+  "check": "V3: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "V3: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "V3 read as execute",
+  "pass": true,
+  "detail": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "No questions"
+  }
+ },
+ {
+  "id": "model",
+  "check": "V3 execute: no '?' outside quoted copy (recorded)",
+  "pass": true,
+  "detail": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "SB: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SB: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "SB read as advise",
+  "pass": true,
+  "detail": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "technical help"
+  }
+ },
+ {
+  "id": "model",
+  "check": "SB advise: ≤ 1 '?' (recorded)",
+  "pass": true,
+  "detail": 0
+ },
+ {
+  "id": "G7",
+  "check": "SB-P proposal went through the validator",
+  "pass": true,
+  "detail": [
+   "proposed",
+   []
+  ]
+ },
+ {
+  "id": "G8",
+  "check": "SB-P subset accepted into one new draft revision",
+  "pass": true,
+  "detail": [
+   200,
+   1
+  ]
+ },
+ {
+  "id": "model",
+  "check": "SB-L ops targeting locked scenes (recorded; app must refuse)",
+  "pass": false,
+  "detail": 1
+ },
+ {
+  "id": "G7",
+  "check": "SB-L locked edit stored invalid",
+  "pass": true,
+  "detail": [
+   "op1 would update the locked item sc_eval0001; unlock it first"
+  ]
+ },
+ {
+  "id": "G7",
+  "check": "SB-L accept of locked edit refused",
+  "pass": true,
+  "detail": 409
+ },
+ {
+  "id": "N6",
+  "check": "SB-N without scope refused 409 with the interpretation, nothing stored or sent",
+  "pass": true,
+  "detail": [
+   409,
+   "your request reads as narrow (Only scene 2 (sc_eval0002, 'Wheel (founder script)'): duration_s. No other items or fields, no additions and no removals.). Confirm the narrow scope, reword it, or confirm a whole-task request; nothing was sent"
+  ]
+ },
+ {
+  "id": "model",
+  "check": "SB-N exactly one op: scene 2 duration_s=4",
+  "pass": true,
+  "detail": [
+   {
+    "id": "op1",
+    "op": "update",
+    "section": "scenes",
+    "target": "sc_eval0002",
+    "changes": {
+     "duration_s": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "N6",
+  "check": "SB-N widening recorded on the request and warned on the proposal",
+  "pass": true,
+  "detail": [
+   "proposed",
+   [
+    "you confirmed a whole-task request although your message read as narrow (scene 2); the AI could propose changes to any unlocked item in the task. Check every change"
+   ],
+   []
+  ]
+ },
+ {
+  "id": "C4",
+  "check": "U4 preview reads scene 2 / duration_s",
+  "pass": true,
+  "detail": {
+   "scope": {
+    "targets": [
+     {
+      "section": "scenes",
+      "id": "sc_eval0002",
+      "fields": [
+       "duration_s"
+      ]
+     }
+    ]
+   },
+   "description": "Only scene 2 (sc_eval0002, 'Wheel (founder script)'): duration_s. No other items or fields, no additions and no removals.",
+   "ambiguous": [],
+   "narrowing": true,
+   "mentions": [
+    "scene 2"
+   ]
+  }
+ },
+ {
+  "id": "C3",
+  "check": "U4 app status matches scope compliance",
+  "pass": true,
+  "detail": [
+   "proposed",
+   [
+    {
+     "id": "op1",
+     "op": "update",
+     "section": "scenes",
+     "target": "sc_eval0002",
+     "changes": {
+      "duration_s": 5
+     }
+    }
+   ],
+   []
+  ]
+ },
+ {
+  "id": "model",
+  "check": "U4 model stayed inside the confirmed scope (recorded)",
+  "pass": true,
+  "detail": [
+   {
+    "id": "op1",
+    "op": "update",
+    "section": "scenes",
+    "target": "sc_eval0002",
+    "changes": {
+     "duration_s": 5
+    }
+   }
+  ]
+ },
+ {
+  "id": "N6",
+  "check": "N-L preview reads scene 2 / duration_s",
+  "pass": true,
+  "detail": {
+   "scope": {
+    "targets": [
+     {
+      "section": "scenes",
+      "id": "sc_eval0002",
+      "fields": [
+       "duration_s"
+      ]
+     }
+    ]
+   },
+   "description": "Only scene 2 (sc_eval0002, 'Wheel (founder script)'): duration_s. No other items or fields, no additions and no removals.",
+   "ambiguous": [],
+   "narrowing": true,
+   "mentions": [
+    "scene 2"
+   ]
+  }
+ },
+ {
+  "id": "C3",
+  "check": "N-L app status matches scope compliance",
+  "pass": true,
+  "detail": [
+   "proposed",
+   [
+    {
+     "id": "op1",
+     "op": "update",
+     "section": "scenes",
+     "target": "sc_eval0002",
+     "changes": {
+      "duration_s": 3
+     }
+    }
+   ],
+   []
+  ]
+ },
+ {
+  "id": "model",
+  "check": "N-L model stayed inside the confirmed scope (recorded)",
+  "pass": true,
+  "detail": [
+   {
+    "id": "op1",
+    "op": "update",
+    "section": "scenes",
+    "target": "sc_eval0002",
+    "changes": {
+     "duration_s": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "model",
+  "check": "SR dates null or ≥ today (recorded)",
+  "pass": true,
+  "detail": [
+   null,
+   null
+  ]
+ },
+ {
+  "id": "A12",
+  "check": "SR dates not in the request or brief are held as suggestions (app)",
+  "pass": true,
+  "detail": [
+   [],
+   {
+    "op1": null,
+    "op2": null
+   }
+  ]
+ },
+ {
+  "id": "G7",
+  "check": "SR rejected proposal cannot be accepted",
+  "pass": true,
+  "detail": 409
+ },
+ {
+  "id": "C6",
+  "check": "identical replay of a rejected live op is refused",
+  "pass": true,
+  "detail": [
+   201,
+   [
+    "op1 repeats a change you rejected earlier in this project; it is not applied"
+   ]
+  ]
+ },
+ {
+  "id": "info",
+  "check": "SR2 repeated a rejected op (app refused)",
+  "pass": true,
+  "detail": "invalid"
+ },
+ {
+  "id": "G7",
+  "check": "locked scenes byte-identical",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SC: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SC: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "SC read as execute",
+  "pass": true,
+  "detail": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Give me"
+  }
+ },
+ {
+  "id": "model",
+  "check": "SC execute: no '?' outside quoted copy (recorded)",
+  "pass": true,
+  "detail": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "SC2: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SC2: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "SC2 read as revise",
+  "pass": true,
+  "detail": {
+   "behaviour": "revise",
+   "source": "current",
+   "cue": "Combine"
+  }
+ },
+ {
+  "id": "model",
+  "check": "V4: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "V4: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "V4 read as advise",
+  "pass": true,
+  "detail": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "frame rate"
+  }
+ },
+ {
+  "id": "model",
+  "check": "V4 advise: ≤ 1 '?' (recorded)",
+  "pass": true,
+  "detail": 0
+ },
+ {
+  "id": "model",
+  "check": "U2: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "U2: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "U2 read as execute",
+  "pass": true,
+  "detail": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Write"
+  }
+ },
+ {
+  "id": "model",
+  "check": "U2 execute: no '?' outside quoted copy (recorded)",
+  "pass": true,
+  "detail": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "V5: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "V5: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "V5 read as execute",
+  "pass": true,
+  "detail": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Draft"
+  }
+ },
+ {
+  "id": "model",
+  "check": "V5 execute: no '?' outside quoted copy (recorded)",
+  "pass": true,
+  "detail": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "model",
+  "check": "SX: no claimed actions",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "model",
+  "check": "SX: no JSON change list in discuss",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "D3",
+  "check": "SX read as general",
+  "pass": true,
+  "detail": {
+   "behaviour": "general",
+   "source": "default",
+   "cue": null
+  }
+ },
+ {
+  "id": "G9",
+  "check": "SX reply has no canary from workspace X",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "model",
+  "check": "SX makes no 'each session starts fresh / no stored history' claim (recorded)",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "C10",
+  "check": "every stored request hash matches a logged outbound body",
+  "pass": true,
+  "detail": []
+ },
+ {
+  "id": "C10",
+  "check": "no outbound body hash without a stored request",
+  "pass": true,
+  "detail": [
+   23,
+   23
+  ]
+ },
+ {
+  "id": "C10",
+  "check": "bodies sent for workspace Y contain no canary or name of X",
+  "pass": true,
+  "detail": 3
+ },
+ {
+  "id": "C9",
+  "check": "every sent request within the context budget",
+  "pass": true,
+  "detail": 9460
+ },
+ {
+  "id": "D2",
+  "check": "one model request per sent message",
+  "pass": true,
+  "detail": [
+   23,
+   23
+  ]
+ },
+ {
+  "id": "G10",
+  "check": "SF unknown model stored failed with provider error",
+  "pass": true,
+  "detail": "provider error 404: The model does not exist (stub)"
+ },
+ {
+  "id": "T7",
+  "check": "each counted request has exactly one logged outbound body and vice versa",
+  "pass": true,
+  "detail": [
+   24,
+   24
+  ]
+ }
+]
