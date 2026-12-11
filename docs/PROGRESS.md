@@ -2,7 +2,16 @@
 
 _Last updated 2026-12-12 (session 46: F2-E evaluation harness)._
 
-## Current milestone: F2-E harness integrity amendment (session 46, continued)
+## Current milestone: F2-E integrated live run (session 46, continued)
+Baseline `1772fa5`. Founder D3 verified (Free plan, no payment method, global ZDR, 0 requests/tokens used today; RPD 1000, TPD 200K,
+TPM 8K); D5 authorised the integrated run only. One run, `openai/gpt-oss-120b` low, structured reply on, 60 s pauses, fictional data.
+- **Outcome:** complete; no stop condition, 429, 402 or runtime failure; within 26 requests and the 100K cap (≤ 60K counted);
+  real data dir unchanged; $0. Status: `evidence/f2e/integrated/status_run_1.json`.
+- **Withheld until unblinding:** transcripts, exact counts and app-check results (git-ignored raw run).
+- **Not done:** Q1 quality scoring (needs the bridge run and the independent blind review). No retry or second run.
+- **Founder action:** D4 (bridge model, settings, reviewer) and authorisation of the bridge run; then blind export.
+
+## Previous: F2-E harness integrity amendment (session 46, continued)
 `ef2f11e` independently accepted for fixture-tested scope. Criteria T17–T19 committed before code (`eae2bd5`); reproduction
 tests failed 5/5 on `ef2f11e` (one test defect, kept). Details `docs/F2E_HARNESS_ACCEPTANCE.md`; evidence `evidence/f2e/integrity/`.
 - **Built:** second runs need `--founder-approved-rerun` plus a reason (recorded); a sealed blind export is never replaced; bridge

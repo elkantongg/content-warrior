@@ -1,0 +1,20 @@
+{
+ "run": "F2-E integrated live run 1 (single authorised run; founder D3 verified, D5 integrated only)",
+ "baseline": "1772fa5",
+ "status": "complete",
+ "stopped": null,
+ "stop_conditions_triggered": [],
+ "http_429_or_402_or_billing_text": 0,
+ "runtime_failures": 0,
+ "requests": "≤ 26 (exact count withheld until unblinding: it shows whether the conditional SR2 step ran)",
+ "budget_tokens": "≤ 60,000 counted of the 100,000 cap (exact figures withheld until unblinding)",
+ "preflight": {"founder_reported_requests_used_today": 0, "founder_reported_tokens_used_today": 0, "free_plan": true,
+               "payment_method": "none (founder)", "zdr": "global, enabled (founder)", "rpd": 1000, "tpd": 200000, "tpm": 8000,
+               "token_cap": 100000, "pause_s": 60, "app_and_resolve_closed": true},
+ "real_data_dir_unchanged": true,
+ "data": "fictional only",
+ "expenditure": "$0 (Free plan, no payment method)",
+ "app_checks": "recorded in the git-ignored raw run; withheld until unblinding (W1f-E lesson: published check results can identify a blind label)",
+ "creative_quality": "not scored; Q1 needs the independent blind review after the bridge run",
+ "raw_location": "evidence/f2e/integrated/raw/ (git-ignored until independent blind scoring)"
+}
