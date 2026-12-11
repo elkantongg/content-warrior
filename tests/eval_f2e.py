@@ -263,8 +263,15 @@ def params_path(base):
     return Path(base) / "f2e_params.json"
 
 
+def approve_rerun(runs, rerun_reason, founder_approved_rerun):
+    """T17: any second run needs the founder's explicit approval and a recorded non-quality reason."""
+    if runs and not (founder_approved_rerun and rerun_reason and str(rerun_reason).strip()):
+        raise SystemExit("refusing: a second run needs the founder's explicit approval (--founder-approved-rerun) and "
+                         "--rerun-reason naming the non-quality reason; a reason alone is not approval")
+
+
 def run_integrated(runtime_json, base, quota, real_dir=ec.REAL_DATA_DIR, resume=False, rerun_reason=None, fixed=F2E_FIXED,
-                   pause=None, clock=ec.utc_now, head=ec.git_head, dry=False):
+                   pause=None, clock=ec.utc_now, head=ec.git_head, dry=False, founder_approved_rerun=False):
     """T1-T9. `quota` from quota_plan (live: the founder's verified Free values). Returns the ledger entry."""
     base = Path(base)
     hashes = frozen_hashes()
@@ -276,6 +283,7 @@ def run_integrated(runtime_json, base, quota, real_dir=ec.REAL_DATA_DIR, resume=
         cap = min(saved["token_cap"], run_used + quota["tpd"] - quota["tokens_used_today"])
         params = {**saved, "resumed_with": quota, "token_cap": cap}
     else:
+        approve_rerun([r for r in ec.load_ledger(base)["runs"] if r["candidate"] == CANDIDATE], rerun_reason, founder_approved_rerun)
         cap, params = quota["token_cap"], dict(quota)
     base.mkdir(parents=True, exist_ok=True)
     params_path(base).write_text(json.dumps({**params, "frozen": hashes}, indent=1))
@@ -284,6 +292,12 @@ def run_integrated(runtime_json, base, quota, real_dir=ec.REAL_DATA_DIR, resume=
         entry = ec.run_candidate(CANDIDATE, runtime_json, runtime_json, base, real_dir, quota["pause_s"] if pause is None else pause,
                                  quota["rpd"], resume=resume, quota_verified=True, rerun_reason=rerun_reason, clock=clock,
                                  head=head, probe=True)
+    if not resume:  # T17: the approval is recorded with the run
+        led = ec.load_ledger(base)
+        for r in led["runs"]:
+            if r["run"] == entry["run"]:
+                r["founder_approved_rerun"] = bool(founder_approved_rerun) and len(led["runs"]) > 1
+        ec.ledger_path(base).write_text(json.dumps(led, indent=1))
     if dry:  # the stub is not AI: label the run so it can never be read as live (T15 refuses to mix)
         new = entry["run"].replace("-live-", "-stub-dry-run-") if entry["status"] != "paused" else entry["run"]
         if new != entry["run"]:
@@ -298,7 +312,7 @@ def run_integrated(runtime_json, base, quota, real_dir=ec.REAL_DATA_DIR, resume=
 
 
 def integrated_dry_run(base=None, real_dir=ec.REAL_DATA_DIR, script=None, usage=True, clock=ec.utc_now, head=ec.git_head,
-                       cap=None, resume=False, stub=None):
+                       cap=None, resume=False, stub=None, rerun_reason=None, founder_approved_rerun=False):
     """T16: the whole integrated path against the local stub (NOT AI), F2-E config except the transport fields."""
     base = Path(base or BASES[("integrated", True)])
     own = stub is None
@@ -311,7 +325,8 @@ def integrated_dry_run(base=None, real_dir=ec.REAL_DATA_DIR, script=None, usage=
     if cap:
         q["token_cap"] = cap
     try:
-        return run_integrated(rj, base, q, real_dir, resume=resume, fixed=stub.config(), pause=0, clock=clock, head=head, dry=True)
+        return run_integrated(rj, base, q, real_dir, resume=resume, fixed=stub.config(), pause=0, clock=clock, head=head, dry=True,
+                              rerun_reason=rerun_reason, founder_approved_rerun=founder_approved_rerun)
     finally:
         if own:
             stub.stop()
@@ -401,13 +416,18 @@ class BridgeEval(ec.CompareEval):
         """T11/T12: the founder's first reply for this package, imported once; its hash is journaled and re-checked."""
         pf, rf = self.exchange / f"{step}.package.txt", self.exchange / f"{step}.reply.txt"
         args = [step, sha(pkg)]
+        def package_ok():  # T19: the saved package must be the one the app issued
+            if not pf.exists() or sha(pf.read_bytes()) != args[1]:
+                raise ec.Divergence(f"{pf.name} differs from the package the app issued (or is missing); it must stay unedited")
         if self.st.replaying:
             ent = self.st.replay("reply", args)
+            package_ok()
             if not rf.exists() or sha(rf.read_bytes()) != ent["reply_sha256"]:
                 raise ec.Divergence(f"{rf.name} changed or disappeared after it was imported; the first reply must stay unedited")
             return rf.read_bytes().decode()
         if not pf.exists():
-            pf.write_text(pkg)
+            pf.write_bytes(pkg.encode())
+        package_ok()
         if not rf.exists() and self.source:  # fixture source (NOT AI): writes the reply file itself
             r = self.source(step, pkg)
             if r is not None:
@@ -419,6 +439,7 @@ class BridgeEval(ec.CompareEval):
                   f"unedited, as {rf}\n3. Press Return (q + Return to stop; resume later).", flush=True)
             if input().strip().lower() == "q":
                 raise Waiting(f"waiting for {rf}")
+        package_ok()  # again, after any wait for the founder
         raw = rf.read_bytes()
         if not raw.strip():
             raise SystemExit(f"refusing: {rf.name} is empty")
@@ -441,7 +462,7 @@ def fixture_source(step, pkg):
 
 
 def run_bridge(base, declared, fixture=False, resume=False, real_dir=ec.REAL_DATA_DIR, source=None, interactive=False,
-               attest=None, rerun_reason=None, clock=ec.utc_now, head=ec.git_head):
+               attest=None, rerun_reason=None, clock=ec.utc_now, head=ec.git_head, founder_approved_rerun=False):
     base = Path(base)
     hashes = frozen_hashes()
     ledger = ec.load_ledger(base)
@@ -459,8 +480,7 @@ def run_bridge(base, declared, fixture=False, resume=False, real_dir=ec.REAL_DAT
             raise SystemExit("refusing: a bridge run is waiting; resume it")
         if len(mine) >= MAX_RUNS:
             raise SystemExit(f"refusing: {len(mine)} bridge runs already (max {MAX_RUNS})")
-        if mine and not rerun_reason:
-            raise SystemExit("refusing: a second run needs --rerun-reason naming the non-quality reason")
+        approve_rerun(mine, rerun_reason, founder_approved_rerun)
         if not fixture and not (attest or {}).get("settings_confirmed") or not fixture and not (attest or {}).get("first_replies"):
             raise SystemExit("refusing: a live bridge run needs --settings-confirmed and --first-replies (founder attestations)")
         if not declared or not declared.strip():
@@ -474,7 +494,8 @@ def run_bridge(base, declared, fixture=False, resume=False, real_dir=ec.REAL_DAT
                  "rpd": 10 ** 6, "reserve": 0}
         st.save()
         entry = {"run": run, "status": "running", "stopped": None, "fixture": fixture, "round_trips": 0,
-                 "rerun_reason": rerun_reason, "declared": declared.strip()[:200]}
+                 "rerun_reason": rerun_reason, "founder_approved_rerun": bool(mine) and bool(founder_approved_rerun),
+                 "declared": declared.strip()[:200]}
         mine.append(entry)
     run = entry["run"]
     data, log, exch = st.dir / "data", st.dir / "payloads.jsonl", base / "raw" / run / "exchange"
@@ -551,6 +572,9 @@ def verify_replies(run_dir):
     st = ec.RunState(Path(run_dir) / "state", ec.utc_now)
     for j in st.journal:
         if j["kind"] == "reply":
+            pf = Path(run_dir) / "exchange" / f"{j['args'][0]}.package.txt"
+            if not pf.exists() or sha(pf.read_bytes()) != j["args"][1]:
+                raise SystemExit(f"refusing: {pf.name} differs from the package the app issued (T19)")
             rf = Path(run_dir) / "exchange" / f"{j['args'][0]}.reply.txt"
             if not rf.exists() or sha(rf.read_bytes()) != j["reply_sha256"]:
                 raise SystemExit(f"refusing: {rf.name} changed after import; the first reply must stay unedited")
@@ -584,6 +608,9 @@ def latest_complete(base):
 def blind(dry=False, bases=None, out=None, rng=None):
     bases = bases or {"integrated": BASES[("integrated", dry)], "bridge": BASES[("bridge", dry)]}
     out = Path(out or BLIND[dry])
+    sealed = [p.name for p in (out / "blind_key.sha256", out / "key", out / "A", out / "B") if p.exists()]
+    if sealed:  # T18: a sealed export is never replaced; moving it is a founder action
+        raise SystemExit(f"refusing: {out} already holds a sealed blind export ({', '.join(sealed)}); nothing was changed")
     pick = {k: latest_complete(b) for k, b in bases.items()}
     missing = [k for k, r in pick.items() if not r]
     if missing:
@@ -633,6 +660,7 @@ def main(argv=None):
         for k in ("--rpd", "--tpd", "--tpm", "--tokens-used-today"):
             r.add_argument(k, type=int, required=True)
         r.add_argument("--rerun-reason")
+        r.add_argument("--founder-approved-rerun", action="store_true", help="T17: the founder approved this second run")
     b = sub.add_parser("bridge")
     bsub = b.add_subparsers(dest="cmd", required=True)
     bsub.add_parser("dry-run")
@@ -641,6 +669,7 @@ def main(argv=None):
     br.add_argument("--settings-confirmed", action="store_true")
     br.add_argument("--first-replies", action="store_true")
     br.add_argument("--rerun-reason")
+    br.add_argument("--founder-approved-rerun", action="store_true", help="T17: the founder approved this second run")
     bsub.add_parser("resume")
     bl = sub.add_parser("blind")
     bl.add_argument("--dry-run", action="store_true")
@@ -651,13 +680,14 @@ def main(argv=None):
         else:
             q = quota_plan(a.rpd, a.tpd, a.tpm, a.tokens_used_today)
             print(json.dumps(run_integrated(a.runtime_json, BASES[("integrated", False)], q, resume=a.cmd == "resume",
-                                            rerun_reason=a.rerun_reason), indent=1))
+                                            rerun_reason=a.rerun_reason, founder_approved_rerun=a.founder_approved_rerun), indent=1))
     elif a.path == "bridge":
         tty = sys.stdin.isatty()
         if a.cmd == "dry-run":
             print(json.dumps(run_bridge(BASES[("bridge", True)], "fixture replies (NOT AI)", fixture=True), indent=1))
         elif a.cmd == "run":
             print(json.dumps(run_bridge(BASES[("bridge", False)], a.declared_model, interactive=tty, rerun_reason=a.rerun_reason,
+                                        founder_approved_rerun=a.founder_approved_rerun,
                                         attest={"settings_confirmed": a.settings_confirmed, "first_replies": a.first_replies}), indent=1))
         else:
             print(json.dumps(run_bridge(BASES[("bridge", False)], None, resume=True, interactive=tty), indent=1))

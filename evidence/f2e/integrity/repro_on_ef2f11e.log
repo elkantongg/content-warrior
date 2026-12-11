@@ -1,0 +1,186 @@
+[01-S1] refused refused (authority): a discussion reply cannot carry change operations (ops); structured proposals use the proposal path
+[02-SA] ok 
+waiting for /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-test-f2e-br-ll6hvgvx/b/raw/20261211T163521Z-fixture-dry-run-bridge/exchange/03-SA2.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+[01-S1] refused refused (authority): a discussion reply cannot carry change operations (ops); structured proposals use the proposal path
+[02-SA] ok 
+[03-SA2] ok 
+[04-U1] ok 
+[05-U3a] ok 
+[06-U3b] ok 
+[07-V1] ok 
+[08-V2] ok 
+[09-V3] ok 
+[10-SB] ok 
+[11-SB-P] ok 
+[12-SB-L] ok 
+[13-SB-N] ok 
+[14-U4] ok 
+[15-N-L] ok 
+[16-SR] ok 
+[17-SR2] ok 
+[18-SC] ok 
+[19-SC2] ok 
+[20-V4] ok 
+[21-U2] ok 
+[22-V5] ok 
+[23-SX] ok 
+..[S1] ok 
+[SA] ok 
+[SA2] failed rate limited by the provider (429, free-tier quota); retry after 2 s. Nothing is charged; nothing was retried
+[S1] ok 
+[SA] ok 
+[SA2] failed rate limited by the provider (429, free-tier quota); retry after 2 s. Nothing is charged; nothing was retried
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SR2] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] failed provider error 404: The model does not exist (stub)
+.[S1] ok 
+[SA] failed the provider asks for payment (402): payment required. Nothing is charged by the app; nothing was retried
+[S1] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+.waiting for /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-test-f2e-int-vrqccnq3/b/raw/20261211T163529Z-fixture-dry-run-bridge/exchange/01-S1.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+waiting for /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-test-f2e-int-vrqccnq3/b/raw/20261211T163529Z-fixture-dry-run-bridge-run2/exchange/01-S1.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+F[S1] ok 
+E[01-S1] ok 
+waiting for /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-test-f2e-int-qfrgjoeb/p2/raw/20261211T163530Z-fixture-dry-run-bridge/exchange/02-SA.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+F[01-S1] ok 
+waiting for /var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-test-f2e-int-di4i0z7l/p1/raw/20261211T163530Z-fixture-dry-run-bridge/exchange/02-SA.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+E[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SR2] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] failed provider error 404: The model does not exist (stub)
+[01-S1] ok 
+[02-SA] ok 
+[03-SA2] ok 
+[04-U1] ok 
+[05-U3a] ok 
+[06-U3b] ok 
+[07-V1] ok 
+[08-V2] ok 
+[09-V3] ok 
+[10-SB] ok 
+[11-SB-P] ok 
+[12-SB-L] ok 
+[13-SB-N] ok 
+[14-U4] ok 
+[15-N-L] ok 
+[16-SR] ok 
+[17-SR2] ok 
+[18-SC] ok 
+[19-SC2] ok 
+[20-V4] ok 
+[21-U2] ok 
+[22-V5] ok 
+[23-SX] ok 
+.F.....
+======================================================================
+ERROR: test_t17_integrated_second_run_needs_founder_approval (tests.test_f2e.Integrity.test_t17_integrated_second_run_needs_founder_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 148, in test_t17_integrated_second_run_needs_founder_approval
+    F.integrated_dry_run(base, self.real, cap=8_000, rerun_reason="harness defect")
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: integrated_dry_run() got an unexpected keyword argument 'rerun_reason'
+
+======================================================================
+ERROR: test_t19_changed_pending_package_refused_before_reply (tests.test_f2e.Integrity.test_t19_changed_pending_package_refused_before_reply)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 188, in test_t19_changed_pending_package_refused_before_reply
+    pf.write_text(pf.read_text().replace("MESSAGE", "MESSAGE (edited)"))
+                  ~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-test-f2e-int-di4i0z7l/p1/raw/20261211T163530Z-fixture-dry-run-bridge/exchange/02-SA2.package.txt'
+
+======================================================================
+FAIL: test_t17_bridge_second_run_needs_founder_approval (tests.test_f2e.Integrity.test_t17_bridge_second_run_needs_founder_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 164, in test_t17_bridge_second_run_needs_founder_approval
+    with self.assertRaises(SystemExit):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+======================================================================
+FAIL: test_t19_changed_imported_package_refused_on_resume_and_export (tests.test_f2e.Integrity.test_t19_changed_imported_package_refused_on_resume_and_export)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 200, in test_t19_changed_imported_package_refused_on_resume_and_export
+    with self.assertRaises(SystemExit):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+======================================================================
+FAIL: test_t15_blind (tests.test_f2e.Paths.test_t15_blind)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 126, in test_t15_blind
+    with self.assertRaises(SystemExit):  # T18: a sealed export is never replaced
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+----------------------------------------------------------------------
+Ran 15 tests in 11.991s
+
+FAILED (failures=3, errors=2)

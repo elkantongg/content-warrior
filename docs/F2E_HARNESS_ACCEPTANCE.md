@@ -78,7 +78,7 @@ Blinding hides metadata, not style; proposal replies are raw JSON on both paths.
 writes its result to a file named after `sys.argv[1]` when run under unittest with arguments (`evidence/f2c/tests.test_f2e`,
 deleted).
 
-**Live procedure (after D3–D5 only).** Integrated: write `~/.config/content-warrior/groq-f2e.json` = the fixed values (T2);
+**Live procedure (after D3–D5 only; superseded by the corrected procedure under the integrity amendment below).** Integrated: write `~/.config/content-warrior/groq-f2e.json` = the fixed values (T2);
 quit the app; `python3 tests/eval_f2e.py integrated run --runtime-json ~/.config/content-warrior/groq-f2e.json
 --quota-verified --rpd N --tpd N --tpm N --tokens-used-today N` with the Free values read in the console. Bridge:
 `python3 tests/eval_f2e.py bridge run --declared-model "<model, version>" --settings-confirmed --first-replies`, then per step
@@ -94,3 +94,39 @@ first and must fail on `ef2f11e`.
 | T17 | Second run needs explicit founder approval | A second integrated or bridge run is refused unless `--founder-approved-rerun` is given **and** a non-quality reason; a reason alone is refused. The approval and reason are recorded in the ledger entry. The first run needs neither |
 | T18 | Sealed blind export is never replaced | `blind` refuses when the output folder already holds `blind_key.sha256`, a key or a labelled transcript; nothing in it changes. Moving a sealed export is a founder action outside the harness |
 | T19 | Package integrity | The saved `NN-<scenario>.package.txt` must hash as the package the app issued (journaled with the reply) before a reply is read, on every resume (replay) and at export (`verify_replies`); a changed, missing or pre-existing different package file is refused |
+
+### Integrity amendment results (no inference; fixture only)
+Reproduction tests on `ef2f11e`: 5 of 5 new/extended tests fail (T17 ×2, T18, T19 ×2; `evidence/f2e/integrity/repro_on_ef2f11e.log`).
+One was a test defect (it named step 02 as SA2; step 02 is SA), fixed in the test and kept in the log. After the fix
+`test_f2e` **15/15** (`test_run_1.log`).
+| # | Result |
+|---|---|
+| T17 | Pass: second integrated and bridge runs refused with a reason alone and with approval alone; with both they start, and `founder_approved_rerun` and the reason are in the ledger. CLI flag `--founder-approved-rerun` |
+| T18 | Pass: a second `blind` into a sealed folder is refused and every file in it is byte-identical |
+| T19 | Pass: a pending package edited while waiting → run broken, no reply journaled; an imported package edited → `verify_replies` refused and resume broken. The committed dry-run packages and replies verify |
+
+**SQLite ResourceWarnings (recorded for the reliability review, not fixed here).** Full regression run 1 (`regression_run_1.log`,
+434/434 OK) printed 57 `unclosed database` (sqlite3.Connection) and 11 `unclosed file` ResourceWarnings in the test process.
+They surface at garbage collection inside `json` encode/decode, so the allocation sites are not in the log; the app server runs as
+a child process whose warnings are not in it. The one source in this milestone's own tests (a `sqlite3.connect` in
+`test_f2e`) is now closed; `test_f2e` prints none. A tracemalloc-enabled run (`PYTHONTRACEMALLOC=10`) is the suggested next
+step for the reliability review.
+
+**Live procedure (corrected; only after D3–D5).**
+- **Round trips (measured in the dry runs):** integrated **23–24 requests** (22 scenario requests, SR2 only when SR yields a
+  valid proposal, plus the unknown-model probe); bridge **22–23 founder round trips** (16 discussion packages, 6–7 proposal
+  packages; no probe). Each bridge round trip is one copy into a new chat and one saved first reply.
+- **Date-bound expiry:** a discussion package is bound to its revision, which includes today's date in **UTC**; it goes stale
+  when the UTC date changes (00:00 UTC = 08:00 Singapore) and expires 24 h after it was prepared. A stale or expired import is
+  refused and stays that step's result (no re-export). Start a bridge run right after 08:00 Singapore time and finish all
+  round trips before 08:00 the next morning; proposal packages carry the date too, so do not split a run across days.
+- **Integrated:** write `~/.config/content-warrior/groq-f2e.json` with exactly the T2 values; quit the app; read the Free values in
+  the Groq console; `python3 tests/eval_f2e.py integrated run --runtime-json ~/.config/content-warrior/groq-f2e.json
+  --quota-verified --rpd N --tpd N --tpm N --tokens-used-today N` (≈ 24 × (60 s + latency) ≈ 25–30 min). A 429 pauses until the
+  next Pacific day; `integrated resume` with the same flags.
+- **Bridge:** `python3 tests/eval_f2e.py bridge run --declared-model "<model, version>" --settings-confirmed --first-replies`;
+  for each `NN-<scenario>.package.txt` in `evidence/f2e/bridge/raw/<run>/exchange/`, copy it unchanged into a new chat and save
+  the first reply unedited as `NN-<scenario>.reply.txt`; press Return (or `bridge resume`). Never edit a package or reply file.
+- **Second run:** only with the founder's explicit approval: `--founder-approved-rerun --rerun-reason "<non-quality reason>"`.
+- **Blind:** `python3 tests/eval_f2e.py blind` once both runs are complete; commit `evidence/f2e/blind/` (not `key/`). A sealed
+  export is never replaced.

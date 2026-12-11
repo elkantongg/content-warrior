@@ -2,7 +2,17 @@
 
 _Last updated 2026-12-12 (session 46: F2-E evaluation harness)._
 
-## Current milestone: F2-E Evaluation harness (session 46, continued)
+## Current milestone: F2-E harness integrity amendment (session 46, continued)
+`ef2f11e` independently accepted for fixture-tested scope. Criteria T17–T19 committed before code (`eae2bd5`); reproduction
+tests failed 5/5 on `ef2f11e` (one test defect, kept). Details `docs/F2E_HARNESS_ACCEPTANCE.md`; evidence `evidence/f2e/integrity/`.
+- **Built:** second runs need `--founder-approved-rerun` plus a reason (recorded); a sealed blind export is never replaced; bridge
+  package hashes checked before a reply is read, on resume and at export.
+- **Results:** T17–T19 pass; `test_f2e` 15/15; targeted harness regression 43/43 (test_f2e, W1f-E runner tests). Full regression not re-run: harness and test files only, no app code changed (last full: 434/434 at `ef2f11e`).
+- **Recorded:** 57 unclosed-sqlite and 11 unclosed-file ResourceWarnings in regression run 1 (sites unknown; tracemalloc run
+  suggested). Live procedure corrected: integrated 23–24 requests, bridge 22–23 round trips, packages stale at the UTC date change.
+- **Founder action:** review; D3–D5 pending. No live inference.
+
+## Previous: F2-E Evaluation harness (session 46, continued)
 Readiness `f4ebeb7` accepted. Founder: **D1** ≤ 100K tokens per integrated run, subject to verified Free quotas; **D2** build
 R1–R7. Criteria T1–T16 committed before code (`ec060fb`). Details `docs/F2E_HARNESS_ACCEPTANCE.md`; evidence `evidence/f2e/`.
 No live inference, real data or spend.

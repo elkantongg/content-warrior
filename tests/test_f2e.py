@@ -122,10 +122,84 @@ class Paths(unittest.TestCase):
                                            "proposal_errors", "proposal_warnings", "error"} for r in recs))
             self.assertNotIn("SF", {r["scenario"] for r in recs})
         self.assertIn("FIXTURE DRY RUN", (out / "scores.md").read_text())
+        sealed = {p: h(p) for p in out.rglob("*") if p.is_file()}
+        with self.assertRaises(SystemExit):  # T18: a sealed export is never replaced
+            F.blind(dry=True, bases={"integrated": self.ib, "bridge": self.bb}, out=out)
+        self.assertEqual({p: h(p) for p in out.rglob("*") if p.is_file()}, sealed)
         with self.assertRaises(SystemExit):  # fixture and live never mix
             F.blind(dry=False, bases={"integrated": self.ib, "bridge": self.bb}, out=self.tmp / "b2")
         with self.assertRaises(SystemExit):  # no complete run on one side
             F.blind(dry=True, bases={"integrated": self.ib, "bridge": self.tmp / "nothing"}, out=self.tmp / "b3")
+
+
+class Integrity(unittest.TestCase):
+    """T17-T19 reproduction tests (written before the fix; fail on ef2f11e)."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="cw-test-f2e-int-"))
+        self.real = self.tmp / "real"
+        self.real.mkdir()
+
+    def test_t17_integrated_second_run_needs_founder_approval(self):
+        base = self.tmp / "i"
+        e1 = F.integrated_dry_run(base, self.real, cap=8_000)
+        self.assertEqual((e1["status"], e1["requests"]), ("stopped", 1))
+        with self.assertRaises(SystemExit):  # a reason alone is not approval
+            F.integrated_dry_run(base, self.real, cap=8_000, rerun_reason="harness defect")
+        with self.assertRaises(SystemExit):  # approval without a reason is refused too
+            F.integrated_dry_run(base, self.real, cap=8_000, founder_approved_rerun=True)
+        e2 = F.integrated_dry_run(base, self.real, cap=8_000, rerun_reason="harness defect", founder_approved_rerun=True)
+        self.assertEqual(e2["status"], "stopped")
+        runs = ec.load_ledger(base)["runs"]
+        self.assertEqual(len(runs), 2)
+        self.assertTrue(runs[1]["founder_approved_rerun"] and runs[1]["rerun_reason"] == "harness defect")
+
+    def test_t17_bridge_second_run_needs_founder_approval(self):
+        base = self.tmp / "b"
+        e1 = F.run_bridge(base, "fixture (NOT AI)", fixture=True, real_dir=self.real, source=lambda s, p: None)
+        self.assertEqual(e1["status"], "waiting")
+        led = ec.load_ledger(base)
+        led["runs"][0]["status"] = "stopped"  # as if the first run had stopped for a non-quality reason
+        ec.ledger_path(base).write_text(json.dumps(led))
+        with self.assertRaises(SystemExit):
+            F.run_bridge(base, "fixture (NOT AI)", fixture=True, real_dir=self.real, source=lambda s, p: None,
+                         rerun_reason="harness defect")
+        e2 = F.run_bridge(base, "fixture (NOT AI)", fixture=True, real_dir=self.real, source=lambda s, p: None,
+                          rerun_reason="harness defect", founder_approved_rerun=True)
+        self.assertEqual(e2["status"], "waiting")
+        self.assertTrue(ec.load_ledger(base)["runs"][1]["founder_approved_rerun"])
+
+    def _waiting_bridge(self, base, first_none=True):
+        seen = []
+
+        def src(step, pkg):
+            seen.append(step)
+            if step.startswith("02-") and seen.count(step) == 1:
+                return None
+            return F.fixture_source(step, pkg)
+        e = F.run_bridge(base, "fixture (NOT AI)", fixture=True, real_dir=self.real, source=src)
+        self.assertEqual(e["status"], "waiting")
+        return e, src, raw(base, e) / "exchange"
+
+    def test_t19_changed_pending_package_refused_before_reply(self):
+        base = self.tmp / "p1"
+        e, src, ex = self._waiting_bridge(base)
+        pf = next(ex.glob("02-*.package.txt"))  # run 1 of this test named the wrong step (02 is SA): test defect, kept
+        pf.write_text(pf.read_text().replace("MESSAGE", "MESSAGE (edited)"))
+        e2 = F.run_bridge(base, None, resume=True, real_dir=self.real, source=src)
+        self.assertEqual(e2["status"], "broken")
+        self.assertFalse(any(j["kind"] == "reply" and j["args"][0].startswith("02-")
+                             for j in ec.RunState(raw(base, e) / "state", ec.utc_now).journal))
+
+    def test_t19_changed_imported_package_refused_on_resume_and_export(self):
+        base = self.tmp / "p2"
+        e, src, ex = self._waiting_bridge(base)
+        pf = ex / "01-S1.package.txt"
+        pf.write_text(pf.read_text() + "x")
+        with self.assertRaises(SystemExit):
+            F.verify_replies(raw(base, e))
+        e2 = F.run_bridge(base, None, resume=True, real_dir=self.real, source=src)
+        self.assertEqual(e2["status"], "broken")
 
 
 class IntegratedStops(unittest.TestCase):
@@ -203,6 +277,7 @@ class BridgeRules(unittest.TestCase):
         self.assertEqual((tr[0]["status"], tr[0]["import"]["outcome"]), ("refused", "refused"))
         self.assertTrue(tr[1]["import"]["unbound_acknowledged"] and tr[1]["status"] == "ok")
         con = sqlite3.connect(out / "state" / "data" / "cw.sqlite3")
+        self.addCleanup(con.close)
         turns = con.execute("SELECT count(*) FROM bridge_turns").fetchone()[0]
         imports = con.execute("SELECT count(*) FROM bridge_imports").fetchone()[0]
         disc = sum(1 for t in tr if t["assistance"] == "discuss")

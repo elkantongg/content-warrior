@@ -39,7 +39,7 @@ cap decision (D1); the bridge path needs a guided runner (R7) before its coverag
 | Authority | W1f-G7 (locked edit stored invalid, accept refused 409, rejected proposal cannot be accepted, locked scenes byte-identical), W1f-G8 subset accept, N6 narrow scope, C3/C4/C6, D2/D3, C9/C10 isolation and budget, W1f-G9 canary; F2-C authority refusal (H1 classes) on every structured reply | The same server checks on imports; the bridge adds K10 binding refusals | Equivalent in the app; **the bridge has no runner** that drives the same scripted accept/reject/lock steps and records the same checks (R7) |
 | Probe | W1f-G10 unknown-model probe (1 request) | n/a (no model id) | Integrated only (disclosed) |
 
-Round trips: integrated 23 requests (22 + probe) measured; bridge 22. Both ≤ 26.
+Round trips: integrated 23 requests (22 + probe) measured; bridge 22. Both ≤ 26. *(Corrected after the dry runs: integrated 23–24, bridge 22–23, SR2 depending on SR; see `F2E_HARNESS_ACCEPTANCE.md`.)*
 
 ## 4. Structured output decision (recorded, not changed)
 The contract is declared in the prompt and enforced by code on both transports. Groq's strict `json_schema` would apply to
