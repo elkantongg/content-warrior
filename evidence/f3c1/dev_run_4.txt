@@ -1,0 +1,30 @@
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064b1e40>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064b1f30>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064b2020>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064b2110>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_d4_existing_hold_preserved (tests.test_f3c1.F3c1Server.test_d4_existing_hold_preserved) ... ERROR
+test_d8_isolation_regressions (tests.test_f3c1.F3c1Server.test_d8_isolation_regressions) ... ok
+test_d0_r4_unchanged (tests.test_f3c1.F3c1Unit.test_d0_r4_unchanged) ... ok
+
+======================================================================
+ERROR: test_d4_existing_hold_preserved (tests.test_f3c1.F3c1Server.test_d4_existing_hold_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c1.py", line 237, in test_d4_existing_hold_preserved
+    self.assertEqual([(e["phrase"], e["provenance"]) for e in m2["grounding"]["premise_provenance"]],
+                                                              ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'premise_provenance'
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.331s
+
+FAILED (errors=1)

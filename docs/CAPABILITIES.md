@@ -473,7 +473,9 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   final approval, acceptance and delivery. Reply states valid / refused / invalid_schema / envelope_broken / not_json; malformed
   contract JSON never shown as conversation; raw on a separate route; founder retry = one counted call. Migration v19 with
   DB triggers.
-- **Not:** no lenient extraction or auto-repair; fact matching is lexical (head word); carried-forward F3-B limits (rejected
+- **F3-C.1 provenance:** founder-origin plan text quoted verbatim, or a `<section> <field>` reference to a recorded founder
+  field, is not held and is labelled founder-entered (not a fact, not approved); regression 481/481 (`docs/F3C1_ACCEPTANCE.md`).
+- **Not:** no lenient extraction or auto-repair; paraphrased/unsaved scripts and third-party paste stay held; fact matching is lexical (head word); carried-forward F3-B limits (rejected
   proposal ids are not operation fingerprints, conversation scope null, lexical V-C2).
 
 ## C-F3B — Capability registry, contract f3-1 and state ladder (fixed rules, no AI)

@@ -1,0 +1,40 @@
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+......../Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:393: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1045d62f0>
+  def _core(d, led, user_texts, current, reading):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:393: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1045d6890>
+  def _core(d, led, user_texts, current, reading):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:393: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1045d5990>
+  def _core(d, led, user_texts, current, reading):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....
+----------------------------------------------------------------------
+Ran 33 tests in 21.028s
+
+OK

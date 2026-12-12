@@ -1,8 +1,22 @@
 # Progress — active record
 
-_Last updated 2026-12-12 (session 49: F3-C premise protection and reply integrity)._
+_Last updated 2026-12-13 (session 50: F3-C.1 premise provenance and regression closeout)._
 
-## Current milestone: F3-C Premise protection and reply integrity (session 49) — PARTIAL, stopped for founder decision and review
+## Current milestone: F3-C.1 Premise provenance and regression closeout (session 50) — COMPLETE, stopped for independent review
+Baseline `dd3ffb6`. Criteria D0–D9, rules Q1–Q5 and fixtures V01–V16 committed before code (`2df122b`); disclosed amendment A1
+(V17–V22) after dev run 1, before its code (`f56630a`). Results `docs/F3C1_ACCEPTANCE.md`. No hidden Q2 access, live inference,
+prompt, dependency or migration change; Resolve closed.
+- **Built:** provenance at hold creation (`cw/holds.py` `provenance`, `record_reference`; `grounding.premise_spans`, R4 unchanged):
+  founder-origin plan text quoted verbatim, or a two-word reference to a recorded founder field, is not held and is labelled
+  (not a fact, not approved); everything else as F3-C. Existing holds, inheritance, P3 authority and R1–R9 gates unchanged. One
+  UI provenance line.
+- **Tests:** D1 22 cases / 28 runs both transports, 0 mismatches; F2-E T6/T7/T10 and resume restored unchanged; isolation
+  regressions + W7 real ms/ph/pm; full regression **481/481 run 2** (run 1 480/481 kept).
+- **Limitations:** paraphrase/unsaved scripts and third-party paste held; an offering named inside verbatim founder text is not
+  held (L3); R4 user-message note unchanged; V15 prediction error disclosed.
+- **Next:** independent review of F3-C.1.
+
+## Previous: F3-C Premise protection and reply integrity (session 49) — C0–C5 accepted; C6 closed by F3-C.1
 Baseline `a61fab5`. Criteria C0–C6, rules P1–P9 and 59 public synthetic fixtures committed before code (`1b3de6b`); results
 `docs/F3C_ACCEPTANCE.md`. Hidden Q2 files not accessed; no live inference; Resolve closed.
 - **Built:** `cw/holds.py` (premise holds, conservative binding, founder-only confirm/placeholder/discard, taint marks); migration

@@ -118,6 +118,20 @@ class W15Isolation(unittest.TestCase, PlanSeed):
         # W4-C contract change: a REAL work request of workspace A for the agency routes
         st, cls.wreq = c.call("POST", f"/api/brands/{cls.A}/projects/{cls.pA}/agency/requests", {"text": "Add music (fictional)", "responsibilities": ["sound"]})
         assert st == 201, cls.wreq
+        # F3-C.1 Q5: REAL F3-C records of workspace A (a held bridge reply, its hold, a placeholder and a marked work request)
+        cls.conv2 = c.call("POST", f"/api/brands/{cls.A}/conversations", {"project_id": cls.pA})[1]["id"]
+        cbase = f"/api/brands/{cls.A}/conversations/{cls.conv2}"
+        t2 = c.call("POST", cbase + "/bridge", {"text": "Write an Instagram caption for our new winter menu (fictional)."})[1]["turn"]
+        st, d = c.call("POST", f"{cbase}/bridge/{t2['id']}/reply", {"raw": "Caption: soups for cold days (fictional).",
+                                                                     "declared_runtime": FIXTURE, "acknowledge_unbound": True})
+        assert st in (200, 201), d
+        cls.amsg = d["messages"][-1]
+        cls.hold = cls.amsg["hold"]["premises"][0]["hold_id"]
+        assert c.call("POST", f"/api/brands/{cls.A}/premise-holds/{cls.hold}/resolve", {"action": "placeholder"})[0] == 200
+        st, wr2 = c.call("POST", f"/api/brands/{cls.A}/projects/{cls.pA}/agency/requests",
+                         {"conversation_id": cls.conv2, "message_id": d["messages"][-2]["id"], "responsibilities": ["sound"]})
+        assert st == 201, wr2
+        cls.mark = c.call("GET", f"/api/brands/{cls.A}/projects/{cls.pA}/premise-marks")[1]["marks"][0]["id"]
 
     @classmethod
     def tearDownClass(cls):
@@ -141,14 +155,16 @@ class W15Isolation(unittest.TestCase, PlanSeed):
                 # W4-B contract change: production routes (same no-bridge rule; real records: tests/test_w4b.py J9)
                 "fl": "fl_0123456789abcdef",
                 "wr": self.wreq["id"],  # W4-C contract change: agency work requests (real record)
-                "wf": self.fact["id"], "bt": self.bturn}  # F2-B/F2-C contract change: workspace facts, bridge turns (real records)
+                "wf": self.fact["id"], "bt": self.bturn,  # F2-B/F2-C contract change: workspace facts, bridge turns (real records)
+                "ms": self.amsg["id"], "ph": self.hold, "pm": self.mark}  # F3-C.1 Q5: message, premise hold, premise mark (real records)
 
     # ---------------------------------------------------------------- W7 every scoped route
     KIND = {"brands": "br", "projects": "pr", "assets": "as", "jobs": "jb", "frames": "frame", "decisions": "dc",
             "directions": "cd", "annotations": "an", "plans": "pl", "board-images": "board", "requests": "rq", "proposals": "pp",
             "conversations": "cv", "delegations": "dl", "tasks": "ot", "facts": "wf", "bridge": "bt",  # F2-B; F2-C
             "snapshots": "rev", "ops": "eo", "stills": "still", "deliverables": "ed",  # W3-B
-            "links": "fl", "outputs": "ed"}  # W4-B contract change: production links and outputs
+            "links": "fl", "outputs": "ed",  # W4-B contract change: production links and outputs
+            "messages": "ms", "premise-holds": "ph", "premise-marks": "pm"}  # F3-C.1 Q5: F3-C routes
 
     def bodies(self):
         pl = self.plans[self.A]
@@ -164,7 +180,8 @@ class W15Isolation(unittest.TestCase, PlanSeed):
                                    "include": {"brand": True, "brief": True, "direction": True, "annotations": True}, "references": []},
                 "bridge_import": {"text": "{}", "declared_runtime": FIXTURE}, "proposal_accept": {"plan_revision": 1, "selected": [{"op": "op1"}]}, "proposal_reject": {},
                 "message_send": {"text": "x", "assistance": "discuss"},
-                "conv_bridge_export": {"text": "x"}, "conv_bridge_import": {"raw": "x", "declared_runtime": FIXTURE}}  # F2-C
+                "conv_bridge_export": {"text": "x"}, "conv_bridge_import": {"raw": "x", "declared_runtime": FIXTURE},  # F2-C
+                "hold_resolve": {"action": "placeholder"}, "conv_retry": {}, "conv_discard": {}, "mark_clear": {}}  # F3-C.1 Q5: valid bodies
 
     def scoped_paths(self, keep_b_project):
         """Every brand-scoped route, with workspace B and A's ids for everything else (or B's own project)."""
@@ -418,7 +435,7 @@ class W15Migration(unittest.TestCase, Base):
                                         "edit_uid_maps", "edit_locks", "edit_assist_requests", "edit_proposals",
                                         "edit_rejected_ops",
                                 "footage_links", "production_assemblies", "output_decisions",
-                        "work_requests", "work_request_tasks", "office_task_keys", "workspace_facts", "bridge_turns", "bridge_imports"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys; F2-B v17 workspace_facts; F2-C v18 bridge_turns, bridge_imports
+                        "work_requests", "work_request_tasks", "office_task_keys", "workspace_facts", "bridge_turns", "bridge_imports", "premise_holds", "premise_marks"})  # F3-C.1 Q5: v19 premise_holds, premise_marks; W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys; F2-B v17 workspace_facts; F2-C v18 bridge_turns, bridge_imports
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             after = {t: x for t, x in after.items() if t not in new}
             self.assertEqual(after, before)

@@ -404,9 +404,9 @@ class W4cMigration(unittest.TestCase):
         con.close()
         Store(path)
         con = sqlite3.connect(path)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 18)  # F2-C: v18 bridge turns/imports; F2-B: migrates on through v17; W4-C.1: through v16
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 19)  # F3-C.1 Q5: v19 premise holds/marks; F2-C: v18 bridge turns/imports; F2-B: migrates on through v17; W4-C.1: through v16
         after = dump(con)
-        self.assertEqual({k: v for k, v in after.items() if k not in ("work_requests", "work_request_tasks", "office_task_keys", "workspace_facts", "bridge_turns", "bridge_imports")}, before)  # F2-B: v17 table; F2-C: v18 tables
+        self.assertEqual({k: v for k, v in after.items() if k not in ("work_requests", "work_request_tasks", "office_task_keys", "workspace_facts", "bridge_turns", "bridge_imports", "premise_holds", "premise_marks")}, before)  # F3-C.1 Q5: v19 tables; F2-B: v17 table; F2-C: v18 tables
         self.assertEqual((after["work_requests"], after["work_request_tasks"]), ([], []))
         con.close()
 

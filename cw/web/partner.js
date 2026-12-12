@@ -139,6 +139,10 @@ function messageItem(m, b, conv) {
       ? h("details", {}, h("summary", { class: "small", text: "Raw structured reply (validated below)" }), h("pre", { class: "small raw", text: m.text }))
       : m.role === "assistant" ? markdown(m.text) : h("div", { class: "prose", text: m.text }));
   if (m.hold) li.append(holdBox(b, conv, m));  // F3-C: premise hold, founder resolution only
+  for (const pv of (m.grounding && m.grounding.premise_provenance) || [])  // F3-C.1 Q4: why a detail was not held (display only)
+    li.append(h("p", { class: "small muted", "data-testid": "msg-provenance", "data-provenance": pv.provenance,
+      text: pv.provenance === "user_stated_details" ? `Details you gave in this message (this message only; not a recorded fact): “${pv.phrase}”`
+        : `From your recorded ${pv.provenance === "founder_record_reference" ? "plan field" : "script/plan text"} (founder-entered; not a verified brand fact, not approved for publication): “${pv.phrase}”` }));
   if (m.status === "not_sent") li.append(h("p", { class: "small notice warn", "data-testid": "msg-not-sent", text: "Saved, not sent: no AI runtime is authorised." }));
   if (m.status === "failed") li.append(h("p", { class: "error small", role: "alert", text: `No reply: ${m.error}` }));
   if (m.role === "assistant" && m.assistance === "discuss" && m.status === "ok")

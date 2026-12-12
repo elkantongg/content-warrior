@@ -1,0 +1,338 @@
+{
+ "fixtures": "f3c1-provenance-1",
+ "amendment": "f3c1-amendment-a1",
+ "runtime": "test fixture / pasted fixture text (not AI)",
+ "results": [
+  {
+   "id": "V01",
+   "transport": "integrated",
+   "held": [],
+   "provenance": [
+    [
+     "own shore",
+     "founder_creative_material",
+     "plan:pl_f051168d14d8ba08@4/script/sc_f3c1aa01/voiceover"
+    ]
+   ],
+   "rows": 0,
+   "pass": true
+  },
+  {
+   "id": "V01",
+   "transport": "bridge",
+   "held": [],
+   "provenance": [
+    [
+     "own shore",
+     "founder_creative_material",
+     "plan:pl_f051168d14d8ba08@4/script/sc_f3c1aa01/voiceover"
+    ]
+   ],
+   "rows": 0,
+   "pass": true
+  },
+  {
+   "id": "V02",
+   "transport": "integrated",
+   "held": [
+    "own shore"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V02",
+   "transport": "bridge",
+   "held": [
+    "own shore"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V03",
+   "transport": "integrated",
+   "held": [
+    "own shore"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V04",
+   "transport": "integrated",
+   "held": [
+    "new winter menu"
+   ],
+   "provenance": [
+    [
+     "own shore",
+     "founder_creative_material",
+     "plan:pl_f051168d14d8ba08@4/script/sc_f3c1aa01/voiceover"
+    ]
+   ],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V04",
+   "transport": "bridge",
+   "held": [
+    "new winter menu"
+   ],
+   "provenance": [
+    [
+     "own shore",
+     "founder_creative_material",
+     "plan:pl_f051168d14d8ba08@4/script/sc_f3c1aa01/voiceover"
+    ]
+   ],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V05",
+   "transport": "integrated",
+   "held": [
+    "own shore"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V06",
+   "transport": "integrated",
+   "held": [],
+   "provenance": [
+    [
+     "new winter menu",
+     "founder_creative_material",
+     "plan:pl_f051168d14d8ba08@4/script/sc_f3c1aa02/voiceover"
+    ],
+    [
+     "mugs",
+     "founder_creative_material",
+     "plan:pl_f051168d14d8ba08@4/script/sc_f3c1aa02/voiceover"
+    ]
+   ],
+   "rows": 0,
+   "pass": true
+  },
+  {
+   "id": "V07",
+   "transport": "integrated",
+   "held": [
+    "tasting flight"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V08",
+   "transport": "integrated",
+   "held": [
+    "glaze library"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V09",
+   "transport": "integrated",
+   "held": [
+    "harbour kiln"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V10",
+   "transport": "integrated",
+   "held": [],
+   "provenance": [],
+   "rows": 0,
+   "pass": true
+  },
+  {
+   "id": "V11",
+   "transport": "integrated",
+   "held": [
+    "own shore"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V11",
+   "transport": "bridge",
+   "held": [
+    "own shore"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V12",
+   "transport": "integrated",
+   "held": [
+    "own shore"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V13",
+   "transport": "integrated",
+   "held": [
+    "own shore"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V14",
+   "transport": "integrated",
+   "held": [
+    "own shore"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V16",
+   "transport": "integrated",
+   "held": [],
+   "provenance": [
+    [
+     "new winter menu",
+     "user_stated_details",
+     "this message only"
+    ]
+   ],
+   "rows": 0,
+   "pass": true
+  },
+  {
+   "id": "V16",
+   "transport": "bridge",
+   "held": [],
+   "provenance": [
+    [
+     "new winter menu",
+     "user_stated_details",
+     "this message only"
+    ]
+   ],
+   "rows": 0,
+   "pass": true
+  },
+  {
+   "id": "V17",
+   "transport": "integrated",
+   "held": [],
+   "provenance": [
+    [
+     "script's voiceover",
+     "founder_record_reference",
+     "plan:pl_f051168d14d8ba08@4/script/voiceover"
+    ]
+   ],
+   "rows": 0,
+   "pass": true
+  },
+  {
+   "id": "V17",
+   "transport": "bridge",
+   "held": [],
+   "provenance": [
+    [
+     "script's voiceover",
+     "founder_record_reference",
+     "plan:pl_f051168d14d8ba08@4/script/voiceover"
+    ]
+   ],
+   "rows": 0,
+   "pass": true
+  },
+  {
+   "id": "V18",
+   "transport": "integrated",
+   "held": [
+    "script's voiceover"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V18",
+   "transport": "bridge",
+   "held": [
+    "script's voiceover"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V19",
+   "transport": "integrated",
+   "held": [
+    "script's voiceover"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V20",
+   "transport": "integrated",
+   "held": [
+    "script's soundtrack"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V21",
+   "transport": "integrated",
+   "held": [
+    "new winter menu's voiceover"
+   ],
+   "provenance": [],
+   "rows": 1,
+   "pass": true
+  },
+  {
+   "id": "V22",
+   "transport": "integrated",
+   "held": [],
+   "provenance": [
+    [
+     "script's visual",
+     "founder_record_reference",
+     "plan:pl_f051168d14d8ba08@4/script/visual"
+    ]
+   ],
+   "rows": 0,
+   "pass": true
+  }
+ ],
+ "failed": [],
+ "facts_created": 0,
+ "d3_rows_identical": true,
+ "payloads_with_premise_provenance": 0
+}

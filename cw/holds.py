@@ -22,6 +22,100 @@ def unresolved(prem):
     return [p for p in prem or [] if isinstance(p, dict) and p.get("status") == UNRESOLVED]
 
 
+# ---------------------------------------------------------------- F3-C.1 provenance at hold creation (Q1-Q3)
+CREATIVE_FIELDS = (("script", "scenes", ("title", "voiceover", "on_screen_text", "visual")), ("storyboard", "cards", ("caption",)),
+                   ("shot_list", "shots", ("subject", "notes")))
+PROVENANCE_NOTE = "founder-entered; not a verified brand fact, not approved for publication"
+
+
+def founder_fields(c, b, project_id):
+    """Q2: normalised text of founder-origin creative fields in this project's draft/approved plans, with refs."""
+    out = []
+    if not project_id:
+        return out
+    for r in c.execute("SELECT id, revision, content FROM plans WHERE brand_id=? AND project_id=? AND status IN ('draft','approved')"
+                       " ORDER BY number", (b, project_id)):
+        ct = json.loads(r["content"])
+        base = f"plan:{r['id']}@{r['revision']}"
+        for name, f in ((ct.get("treatment") or {}).get("fields") or {}).items():
+            if isinstance(f, dict) and f.get("origin", "founder") == "founder":
+                out.append((f"{base}/treatment/{name}/text", gr.norm(f.get("text"))))
+        for sec, key, fields in CREATIVE_FIELDS:
+            for it in (ct.get(sec) or {}).get(key) or []:
+                if isinstance(it, dict) and it.get("origin") == "founder":
+                    out += [(f"{base}/{sec}/{it.get('id')}/{fl}", gr.norm(it.get(fl))) for fl in fields if isinstance(it.get(fl), str)]
+    return [(ref, t) for ref, t in out if t]
+
+
+def _ref_fields():
+    """Q2a: {section word: single-word text fields}, from the plan schema (planning.TREATMENT_FIELDS and CREATIVE_FIELDS)."""
+    from .planning import TREATMENT_FIELDS
+    out = {sec: tuple(f for f in fields if "_" not in f) for sec, _, fields in CREATIVE_FIELDS if sec != "shot_list"}
+    out["treatment"] = tuple(f for f in TREATMENT_FIELDS if "_" not in f)
+    return out
+
+
+def record_reference(c, b, project_id, phrase):
+    """Q2a: ref of a recorded founder field named by a two-word `<section> <field>` premise, or None."""
+    ws = [gr.fold(w) for w in phrase.split()]
+    if not project_id or len(ws) != 2:
+        return None
+    sec, field = ws
+    if field not in {gr.fold(f): f for f in _ref_fields().get(sec, ())}:
+        return None
+    key = {gr.fold(f): f for f in _ref_fields()[sec]}[field]
+    for r in c.execute("SELECT id, revision, content FROM plans WHERE brand_id=? AND project_id=? AND status IN ('draft','approved')"
+                       " ORDER BY number", (b, project_id)):
+        ct = json.loads(r["content"])
+        if sec == "treatment":
+            f = ((ct.get("treatment") or {}).get("fields") or {}).get(key)
+            found = isinstance(f, dict) and f.get("origin", "founder") == "founder" and gr.norm(f.get("text"))
+        else:
+            items = (ct.get(sec) or {}).get(dict((s, k) for s, k, _ in CREATIVE_FIELDS)[sec]) or []
+            found = any(isinstance(it, dict) and it.get("origin") == "founder" and isinstance(it.get(key), str) and gr.norm(it[key])
+                        for it in items)
+        if found:
+            return f"plan:{r['id']}@{r['revision']}/{sec}/{key}"
+    return None
+
+
+def provenance(c, b, project_id, brand_name, text, prem):
+    """Q1-Q3 for one user turn. Returns (held premises in R4 order, provenance entries). Records only: no model output is read."""
+    t, fields, held, notes = gr.norm(text), None, [], []
+    for p in prem or []:
+        if not isinstance(p, dict):
+            continue
+        if p.get("status") != UNRESOLVED:
+            if p.get("status") == "details given by you":
+                notes.append({"phrase": p["phrase"], "provenance": "user_stated_details", "scope": "this message only"})
+            continue
+        if fields is None:
+            fields = founder_fields(c, b, project_id)
+        spans, ref = gr.premise_spans(text, brand_name, p["phrase"]), None
+        for s0, s1 in spans:
+            hit = None
+            for fref, ft in fields:
+                i = t.find(ft)
+                while i != -1 and hit is None:
+                    if i <= s0 and s1 <= i + len(ft):
+                        hit = fref
+                    i = t.find(ft, i + 1)
+                if hit:
+                    break
+            if not hit:
+                ref = None
+                break
+            ref = ref or hit
+        rref = None if (spans and ref) else record_reference(c, b, project_id, p["phrase"])
+        if spans and ref:
+            notes.append({"phrase": p["phrase"], "provenance": "founder_creative_material", "ref": ref, "note": PROVENANCE_NOTE})
+        elif rref:
+            notes.append({"phrase": p["phrase"], "provenance": "founder_record_reference", "ref": rref, "note": PROVENANCE_NOTE})
+        else:
+            held.append(p)
+    return held, notes
+
+
 def _mods(phrase):
     ws = phrase.split()
     return [gr.fold(w) for w in ws[:-1] if w not in gr.TRIGGER_ADJ]

@@ -1,0 +1,30 @@
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x108461d50>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x108461e40>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x108461f30>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x108462020>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x108462110>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.E..
+======================================================================
+ERROR: test_d4_existing_hold_preserved (tests.test_f3c1.F3c1Server.test_d4_existing_hold_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c1.py", line 229, in test_d4_existing_hold_preserved
+    self.save(B, p4, self.plan(B, p4, pl), [scene("F1"), scene("F2")])
+                     ~~~~~~~~~^^^^^^^^^^^
+TypeError: 'dict' object is not callable
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.314s
+
+FAILED (errors=1)

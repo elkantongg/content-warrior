@@ -277,7 +277,8 @@ class Conversations:
                 if title == "New conversation":
                     title = msg["text"].strip().splitlines()[0][:60] or title
                 c.execute("UPDATE conversations SET title=?, updated_at=? WHERE id=? AND brand_id=?", (title, now(), cid, b))
-            hctx = {"user_mid": uid, "own": holds.unresolved(prem), "inherit": inherit, "retry_of": retry_of}
+            own, pnotes = holds.provenance(c, b, conv["project_id"], led["brand_name"], msg["text"], prem)  # F3-C.1 Q1-Q3
+            hctx = {"user_mid": uid, "own": own, "inherit": inherit, "retry_of": retry_of, "provenance": pnotes}
             if not rt.config:
                 return self.get(b, cid)
             req = None
@@ -351,6 +352,8 @@ class Conversations:
                 if req and st == "ok":
                     declared = f"{label['provider']} · {label['model']}" + (" (TEST FIXTURE, not AI)" if rt.fixture else "")
                     pid, _ = self.bridge._import(c, b, conv["project_id"], req["id"], text, declared)
+                if st == "ok" and hctx and hctx.get("provenance"):  # F3-C.1 Q3: display only; no route reads it
+                    grounding = {**(grounding or {}), "premise_provenance": hctx["provenance"]}
                 held = st == "ok" and hctx and (hctx["own"] or hctx["inherit"])
                 if held:  # F3-C P2: binding decided by code before the record is stored
                     holds.bind(hctx["own"], (grounding or {}).get("contract"), any(x == "held" for _, x in hctx["inherit"]))
@@ -546,7 +549,11 @@ class Conversations:
                     refused = reason
                 else:
                     urow = c.execute("SELECT rowid FROM messages WHERE id=? AND brand_id=?", (turn["user_message_id"], b)).fetchone()[0]
-                    hctx = {"own": holds.unresolved(basis["prem"]), "inherit": holds.open_roots(c, b, cid, urow)}
+                    utext = c.execute("SELECT text FROM messages WHERE id=? AND brand_id=?", (turn["user_message_id"], b)).fetchone()[0]
+                    own, pnotes = holds.provenance(c, b, conv["project_id"], basis["led"]["brand_name"], utext, basis["prem"])
+                    hctx = {"own": own, "inherit": holds.open_roots(c, b, cid, urow)}  # F3-C.1 Q1: same rule as integrated
+                    if pnotes:
+                        agr = {**(agr or {}), "premise_provenance": pnotes}
                     if hctx["own"] or hctx["inherit"]:  # F3-C P1/P2 (bridge transport, same rules)
                         holds.bind(hctx["own"], agr["contract"], any(x == "held" for _, x in hctx["inherit"]))
                     mid = new_id("ms")

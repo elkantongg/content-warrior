@@ -774,7 +774,7 @@ class W2aRestart(Env, unittest.TestCase):
                                         "edit_uid_maps", "edit_locks", "edit_assist_requests", "edit_proposals",
                                         "edit_rejected_ops",
                                 "footage_links", "production_assemblies", "output_decisions",
-                        "work_requests", "work_request_tasks", "office_task_keys", "workspace_facts", "bridge_turns", "bridge_imports"})  # W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys; F2-B v17 workspace_facts; F2-C v18 bridge_turns, bridge_imports
+                        "work_requests", "work_request_tasks", "office_task_keys", "workspace_facts", "bridge_turns", "bridge_imports", "premise_holds", "premise_marks"})  # F3-C.1 Q5: v19 premise_holds, premise_marks; W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys; F2-B v17 workspace_facts; F2-C v18 bridge_turns, bridge_imports
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             self.assertEqual({k: x for k, x in after.items() if k not in new}, before)
             OUT.mkdir(parents=True, exist_ok=True)

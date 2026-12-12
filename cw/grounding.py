@@ -209,6 +209,27 @@ def premises(text, led, earlier_user_texts=()):
     return out
 
 
+def premise_spans(text, brand_name, phrase):
+    """F3-C.1 Q2: every occurrence of an R4 premise `phrase` in norm(text), as (start, end) from trigger start to phrase end.
+    Same sentence split, trigger regex, stop-word cut and hypothetical rule as premises(); premises() itself is unchanged."""
+    t = norm(text)
+    rx = _trigger_rx(brand_name)
+    out = []
+    for sent_m in re.finditer(r"[^.?!]+[.?!]?", t):
+        sent = sent_m.group(0)
+        if HYPOTHETICAL.search(sent):
+            continue
+        for m in rx.finditer(sent):
+            cut = []
+            for w in m.group(1).split():
+                if w in PREMISE_STOP:
+                    break
+                cut.append(w)
+            if cut and " ".join(cut) == phrase:
+                out.append((sent_m.start() + m.start(), sent_m.start() + m.start(1) + len(phrase)))
+    return out
+
+
 # ---------- R6 calculators ----------
 CROP = {"aps-c": (1.5, 1.6), "micro four thirds": (2.0,), "1-inch": (2.7,)}
 
