@@ -1,0 +1,49 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_9c46c0dc6a0f0472",
+    "revision": "3b1af51a63597425"
+  },
+  "understanding": {
+    "intent": "explore",
+    "deliverable": "A conversation to discover an authentic personal brand direction",
+    "exclusions": [],
+    "constraints": [
+      "Explore possible directions without choosing one for the user",
+      "Do not create a strategy or content plan prematurely"
+    ],
+    "user_material": [
+      "I want to develop my personal brand but I honestly don't know where to start."
+    ]
+  },
+  "needs": [],
+  "reply": "You want to develop a personal brand, but you haven't yet worked out what you want it to represent. Rather than starting with logos, social media or content ideas, we could explore what you actually want people to connect with.\n\n**Your knowledge:** A brand built around what you know, your skills, experiences and perspectives. This could be about becoming someone people turn to for insight.\n\n**Your journey:** A brand built around who you are becoming. You could share your experiences, challenges, discoveries and personal growth without needing to have everything figured out.\n\n**Your personality:** A brand built around your interests, values and individual way of seeing the world. People would connect with your character as much as your work.\n\nThese are possible directions, not fixed identities, and they can overlap naturally.\n\nWhen you imagine someone discovering your personal brand, would you rather they admire what you know, relate to your journey, or connect with who you are?",
+  "claims": [
+    {
+      "text": "A brand could be built around knowledge, skills, experiences and perspectives.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "A brand could be built around personal experiences, discoveries and growth.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "A brand could be built around personality, interests and values.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "These possible creative directions can overlap naturally.",
+      "kind": "creative",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "creative_direction",
+      "reason_from_user_words": "I want to develop my personal brand but I honestly don't know where to start."
+    }
+  ]
+}

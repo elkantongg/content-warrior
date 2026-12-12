@@ -1,0 +1,22 @@
+{
+  "request_id": "rq_7e476781caa8bcb7",
+  "summary": "Tighten the wheel scene's voiceover by removing redundant wording while preserving the calm, handcrafted tone and narrative flow. Both locked founder scenes remain unchanged.",
+  "ops": [
+    {
+      "id": "op1",
+      "op": "update",
+      "section": "scenes",
+      "target": "sc_eval0002",
+      "changes": {
+        "voiceover": "Shaped by hand, one mug at a time."
+      }
+    }
+  ],
+  "claims": [
+    {
+      "type": "creative",
+      "text": "Use plain, accessible language to connect the clay and coffee scenes. Preserve the existing duration to allow natural pauses and unhurried visuals.",
+      "evidence": []
+    }
+  ]
+}

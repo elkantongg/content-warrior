@@ -1,0 +1,22 @@
+{
+  "request_id": "rq_67479fc66dfbd3f2",
+  "summary": "Trim scene 2 from 6 seconds to 3 seconds for tighter pacing. All other fields, scenes and shots remain unchanged.",
+  "ops": [
+    {
+      "id": "op1",
+      "op": "update",
+      "section": "scenes",
+      "target": "sc_eval0002",
+      "changes": {
+        "duration_s": 3
+      }
+    }
+  ],
+  "claims": [
+    {
+      "type": "creative",
+      "text": "Target a 3-second duration for scene 2 to tighten pacing. Existing shot durations and voiceover remain unchanged and may require reconciliation during editing.",
+      "evidence": []
+    }
+  ]
+}

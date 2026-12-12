@@ -1,0 +1,39 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_5d917ce3b552c8bd",
+    "revision": "cbced9b127b1403b"
+  },
+  "understanding": {
+    "intent": "execute",
+    "deliverable": "Three ready-to-use opening hook lines for a first sourdough reel.",
+    "exclusions": ["Follow-up questions"],
+    "constraints": ["Exactly three hook lines", "Natural, everyday language"],
+    "user_material": ["Just write me three hook lines for my first sourdough reel. No questions."]
+  },
+  "needs": [],
+  "reply": "1. There's something special about turning flour and water into this.\n\n2. People keep telling me to share my sourdough, so here goes.\n\n3. My favourite part of baking sourdough is the moment I cut it open.",
+  "claims": [
+    {
+      "text": "There's something special about turning flour and water into this.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "People keep telling me to share my sourdough, so here goes.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "My favourite part of baking sourdough is the moment I cut it open.",
+      "kind": "assumption",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "script",
+      "reason_from_user_words": "three hook lines for my first sourdough reel"
+    }
+  ]
+}

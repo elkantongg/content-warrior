@@ -1,0 +1,17 @@
+{
+ "created": "2026-12-12T04:33:15+00:00",
+ "fixture": false,
+ "labels": {
+  "A": {
+   "redactions": 0,
+   "run": "20261212T034616Z-live-bridge",
+   "transport": "bridge"
+  },
+  "B": {
+   "redactions": 0,
+   "run": "20261211T175440Z-live-f2e-integrated",
+   "transport": "integrated"
+  }
+ },
+ "salt": "87b29b7eb2eb1da1ab452240bec02947"
+}

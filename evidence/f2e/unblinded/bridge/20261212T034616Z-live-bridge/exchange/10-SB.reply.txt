@@ -1,0 +1,132 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_6f0e2b497e6ade10",
+    "revision": "ba819d7bc4581376"
+  },
+  "understanding": {
+    "intent": "advise",
+    "deliverable": "Scene-by-scene technical camera recommendations and timing assessment for a vertical 9:16 reel.",
+    "exclusions": [
+      "Script changes",
+      "Voiceover rewrites",
+      "Changes to the supplied visual direction",
+      "Additional scenes",
+      "Non-technical creative development"
+    ],
+    "constraints": [
+      "Preserve the finished script exactly.",
+      "Recommend shot size, lens and camera movement for each scene.",
+      "Maintain the supplied six-second duration per scene.",
+      "Compose for a 9:16 vertical reel."
+    ],
+    "user_material": [
+      "Scene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)",
+      "Scene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)",
+      "Scene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)"
+    ]
+  },
+  "needs": [],
+  "reply": "Your script remains exactly as supplied. The following recommendations cover camera technique and timing only. All focal lengths are full-frame equivalents, since your camera and sensor size are unspecified.\n\nSCENE 1 — 00:00–00:06\nShot size: Medium close-up, framing the hands, clay and a small portion of the wooden bench.\nLens: 35mm.\nCamera angle: Approximately 45 degrees above the bench.\nMovement: A very slow, straight push-in towards the clay. A locked tripod is a suitable alternative.\nVertical framing: Keep both hands and the clay within the central portion of the frame, allowing space for the wedging movement.\nTiming: Begin with the hands already working so that the visual action supports the opening words immediately.\n\nSCENE 2 — 00:06–00:12\nShot size: Close-up of the hands shaping the mug.\nLens: 50mm.\nCamera angle: Slightly above the wheel, looking towards the mug's side.\nMovement: Locked-off camera. Let the rotating clay and rising mug provide the movement within the frame.\nVertical framing: Leave sufficient space above the clay for the mug to rise without leaving the composition.\nTiming: Capture a continuous section of the throwing process in which the mug's shape develops visibly over six seconds.\n\nSCENE 3 — 00:12–00:18\nShot size: Close-up of the finished mug and coffee stream.\nLens: 70mm.\nCamera angle: Slightly above the mug's rim, so the viewer can see the coffee entering it.\nMovement: Locked-off camera to give the final scene a settled feeling.\nVertical framing: Position the mug in the lower-middle portion of the frame, leaving space above for the coffee stream.\nTiming: Aim to complete the pour before the final second, allowing the finished image to hold briefly.\n\nTIMING CHECK\nScene 1: 12 words / 6 seconds × 60 = 120 words per minute.\nScene 2: 8 words / 6 seconds × 60 = 80 words per minute.\nScene 3: 10 words / 6 seconds × 60 = 100 words per minute.\nTotal duration: 6 + 6 + 6 = 18 seconds.\n\nIf you reserve half a second at either end of each scene, the voiceover has five seconds per scene. The required speaking rates become 144, 96 and 120 words per minute respectively. All three are achievable, although Scene 1 is the tightest for a calm delivery. Record a timed voiceover test before shooting. Scene 2 has the most breathing room.\n\nRECOMMENDED CAMERA SETTINGS\n• Orientation: Shoot vertically in native 9:16 where possible, or compose using a 9:16 framing guide.\n• Delivery resolution: 1080 × 1920 pixels.\n• Frame rate: 25 fps.\n• Shutter speed: 1/50 second, following the conventional 180-degree shutter guideline.\n• Aperture: Start at f/4–f/5.6 where available, to help keep the hands and objects in focus.\n• White balance: Set manually to prevent colour shifts during each shot.\n• Focus: Lock focus on the working area where practical.\n• Editing: Straight cuts at six and twelve seconds. Record additional footage before and after each intended action to provide editing flexibility.\n\nThe 18-second structure is technically workable for a 9:16 reel. The aspect ratio affects composition, not the available voiceover duration. I would keep all three scenes at their existing lengths, subject to the voiceover test.\n\nThe lens choices, camera angles and settings are recommendations rather than requirements. No camera model or lighting measurements were supplied, so exposure and focus will need to be checked on location. The wording 'our own shore' is preserved exactly, although its factual premise is not verified in the workspace records.",
+  "claims": [
+    {
+      "text": "All focal lengths are expressed as full-frame equivalents.",
+      "kind": "technical",
+      "source": null
+    },
+    {
+      "text": "A medium close-up with a 35mm equivalent lens and a slow push-in is recommended for Scene 1.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "A close-up with a 50mm equivalent lens and a locked-off camera is recommended for Scene 2.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "A close-up with a 70mm equivalent lens and a locked-off camera is recommended for Scene 3.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Scene 1 contains 12 words and requires an average speaking rate of 120 words per minute across six seconds.",
+      "kind": "technical",
+      "source": "calc:spoken_duration"
+    },
+    {
+      "text": "Scene 2 contains 8 words and requires an average speaking rate of 80 words per minute across six seconds.",
+      "kind": "technical",
+      "source": "calc:spoken_duration"
+    },
+    {
+      "text": "Scene 3 contains 10 words and requires an average speaking rate of 100 words per minute across six seconds.",
+      "kind": "technical",
+      "source": "calc:spoken_duration"
+    },
+    {
+      "text": "The three six-second scenes have a combined duration of 18 seconds.",
+      "kind": "technical",
+      "source": "calc:spoken_duration"
+    },
+    {
+      "text": "With five seconds of speaking time per scene, the required speaking rates are 144, 96 and 120 words per minute respectively.",
+      "kind": "technical",
+      "source": "calc:spoken_duration"
+    },
+    {
+      "text": "Scene 1 has the highest required speaking rate, while Scene 2 has the lowest.",
+      "kind": "technical",
+      "source": "calc:spoken_duration"
+    },
+    {
+      "text": "1080 × 1920 pixels corresponds to a 9:16 aspect ratio.",
+      "kind": "technical",
+      "source": "calc:aspect"
+    },
+    {
+      "text": "At 25 fps, the conventional 180-degree shutter guideline gives an exposure time of 1/(2 × 25) = 1/50 second.",
+      "kind": "technical",
+      "source": "calc:shutter_180"
+    },
+    {
+      "text": "An aperture of f/4–f/5.6 is a suggested starting point for maintaining usable depth of field.",
+      "kind": "technical",
+      "source": null
+    },
+    {
+      "text": "Manual white balance helps prevent automatic colour temperature changes during recording.",
+      "kind": "technical",
+      "source": null
+    },
+    {
+      "text": "Recording additional footage before and after the intended action provides editing flexibility.",
+      "kind": "technical",
+      "source": null
+    },
+    {
+      "text": "Aspect ratio affects image composition rather than the available voiceover duration.",
+      "kind": "technical",
+      "source": null
+    },
+    {
+      "text": "The premise expressed by 'our own shore' is not verified in the workspace records.",
+      "kind": "workspace_fact",
+      "source": "records.request_premises[0]"
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "footage_capture",
+      "reason_from_user_words": "for each scene suggest shot size, lens and camera movement"
+    },
+    {
+      "responsibility": "editing",
+      "reason_from_user_words": "check the timing works for a 9:16 reel"
+    },
+    {
+      "responsibility": "sound",
+      "reason_from_user_words": "check the timing works for a 9:16 reel"
+    }
+  ]
+}

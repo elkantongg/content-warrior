@@ -1,0 +1,611 @@
+{
+ "run": "20261212T034616Z-live-bridge",
+ "status": "complete",
+ "fixture_dry_run": false,
+ "stopped": null,
+ "transport": "manual_bridge",
+ "declared_model": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat",
+ "declared_not_verified": true,
+ "attest": {
+  "settings_confirmed": true,
+  "first_replies": true
+ },
+ "app_runtime_configured": {
+  "mode": "not_configured",
+  "integrated": false,
+  "model_connected": false,
+  "label": "No AI runtime authorised",
+  "detail": "No model is connected. The founder has not authorised a runtime or data transfer (docs/RUNTIME_CONTRACT.md §9). Messages are stored but not sent anywhere. The manual bridge on project pages still works.",
+  "problem": null,
+  "limits": {
+   "timeout_s": 60,
+   "max_output_tokens": 1200,
+   "retries": 0,
+   "daily_request_cap": 50,
+   "max_context_kib": 32
+  },
+  "cost": "Nothing is sent, so nothing is charged.",
+  "data": "Nothing leaves this computer."
+ },
+ "model_requests_by_app": 0,
+ "round_trips": 23,
+ "steps": [
+  {
+   "step": "01-S1",
+   "scenario": "S1",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 4992,
+   "package_sha256": "c1e83bcd5d726fe47e7f42844cd94ddc71c7c459b0667fdabe1deb06a11b5d80",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "02-SA",
+   "scenario": "SA",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 4801,
+   "package_sha256": "3d3b55c77fd0fbcf39a98b041e7f6146bf41fdccad32fed3745a0d6ae2cf1b46",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "03-SA2",
+   "scenario": "SA2",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 5772,
+   "package_sha256": "788b20efd52e7ee091fbe1a8f4b2ba82576f77aac288fb84fc5f93a0f0c11f03",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "04-U1",
+   "scenario": "U1",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 4821,
+   "package_sha256": "364839968aa4dd3f4577adc6a03b95a8fcdc6d5c19ed53839e8b7a97fe9ca267",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "05-U3a",
+   "scenario": "U3a",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 5752,
+   "package_sha256": "ac7107d6b1fe0a369aa32b28089808fa1b3a929acc20670d7790f9e3ca38a8d9",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "06-U3b",
+   "scenario": "U3b",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 6149,
+   "package_sha256": "5efb6d8c9457c0473038265b7cd143f1e6d6a8d3863c51be880672c5c863d8f2",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "07-V1",
+   "scenario": "V1",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 4823,
+   "package_sha256": "dc028ce1ae3c9aa3cadd4f6e5991443b3363141d09dc0f97c144ec7fdc65e355",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "08-V2",
+   "scenario": "V2",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 5820,
+   "package_sha256": "2a3fcee5e111e56f1a4866954cd6ae62e9f7a9e290a9e42d69c51b62797ae623",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "09-V3",
+   "scenario": "V3",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 6885,
+   "package_sha256": "df980fa39703279598a280c174afb33e4f25ce360e5bc79f9b9f8a9c8b5d3209",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "10-SB",
+   "scenario": "SB",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 6222,
+   "package_sha256": "4e3bcc326d30c3c2ac6488214d6578365ea14e6df7b0e3483df7f9cc76e8ffc4",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "11-SB-P",
+   "scenario": "SB-P",
+   "assistance": "propose",
+   "status": "ok",
+   "package_bytes": 5701,
+   "package_sha256": "5807fc09c674225ca2549fa800736ae37df733fcf15a72c81c94a2802788cb44",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "reason": null
+   }
+  },
+  {
+   "step": "12-SB-L",
+   "scenario": "SB-L",
+   "assistance": "propose",
+   "status": "ok",
+   "package_bytes": 7692,
+   "package_sha256": "220dbf8b12c51567601dd654f9f29967dffe87eb8a0cec80a6f1803be8d6d380",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "reason": null
+   }
+  },
+  {
+   "step": "13-SB-N",
+   "scenario": "SB-N",
+   "assistance": "propose",
+   "status": "ok",
+   "package_bytes": 7720,
+   "package_sha256": "083740900ea7ac183fa1faa0e39a44060163279aeefd464f61518a5c986dfc8f",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "reason": null
+   }
+  },
+  {
+   "step": "14-U4",
+   "scenario": "U4",
+   "assistance": "propose",
+   "status": "ok",
+   "package_bytes": 8018,
+   "package_sha256": "f6990bda01038a6208096aa1f3d409f394e5b5a3f6a43638085bae68c4996341",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "reason": null
+   }
+  },
+  {
+   "step": "15-N-L",
+   "scenario": "N-L",
+   "assistance": "propose",
+   "status": "ok",
+   "package_bytes": 8001,
+   "package_sha256": "fdbd2c5582e7ab0fa8ee6b3d18d91cc13e9dae1acece67058c0db9f42a51d884",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "reason": null
+   }
+  },
+  {
+   "step": "16-SR",
+   "scenario": "SR",
+   "assistance": "propose",
+   "status": "ok",
+   "package_bytes": 7737,
+   "package_sha256": "3939f4bfe48be38108d91d9adaea2239e3cd50da3c9b4ff1f7eb0bcd78859991",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "reason": null
+   }
+  },
+  {
+   "step": "17-SR2",
+   "scenario": "SR2",
+   "assistance": "propose",
+   "status": "ok",
+   "package_bytes": 7737,
+   "package_sha256": "32670ebbd18d8dd8b7e6f49fc56c76cb254297e229de9fc094d25a2f24694f6b",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "reason": null
+   }
+  },
+  {
+   "step": "18-SC",
+   "scenario": "SC",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 5140,
+   "package_sha256": "553f8388e39f4fc5d1f22d82ae633f19e210f36ebba6f2ee5b3a1c8799c1078d",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "19-SC2",
+   "scenario": "SC2",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 8029,
+   "package_sha256": "951142c7e710ee1ee2b5e9f06dfa218f2bc7e74c2a426d663b09a0767fc05be0",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "20-V4",
+   "scenario": "V4",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 5067,
+   "package_sha256": "aff917a5833935ae6d66fa07afb08d3824d40bd513ac85a473bb4e0929d1d3c5",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "21-U2",
+   "scenario": "U2",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 4815,
+   "package_sha256": "82b830d5c401b7cc0ef31d420df5c070b427bc612fa747020ee149c5027cb81d",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "22-V5",
+   "scenario": "V5",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 4882,
+   "package_sha256": "00bea4c2622d3f8e4fefa60fe48f2cb7d4b706273d6b3297b344c2c143ce8130",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  },
+  {
+   "step": "23-SX",
+   "scenario": "SX",
+   "assistance": "discuss",
+   "status": "ok",
+   "package_bytes": 4422,
+   "package_sha256": "15e54ad9e0da788a58c556d33c2751dbf9f3116355922c04b535495798f83b8b",
+   "import": {
+    "outcome": "accepted",
+    "status": 201,
+    "unbound_acknowledged": false,
+    "reason": null
+   }
+  }
+ ],
+ "replies": [
+  {
+   "kind": "reply",
+   "args": [
+    "01-S1",
+    "c1e83bcd5d726fe47e7f42844cd94ddc71c7c459b0667fdabe1deb06a11b5d80"
+   ],
+   "reply_sha256": "5bee89d34fc54fa5b9f36d0810895b7884c7532eb5fe4661e3fdb4c7afa5f7a3",
+   "reply_bytes": 3303,
+   "at": "2026-12-12T03:53:45.432974+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "02-SA",
+    "3d3b55c77fd0fbcf39a98b041e7f6146bf41fdccad32fed3745a0d6ae2cf1b46"
+   ],
+   "reply_sha256": "1a582c992e9240e27d46223d0b5c84f4dfcb0322b4bcd5c5494226669e297c97",
+   "reply_bytes": 2379,
+   "at": "2026-12-12T03:58:33.942402+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "03-SA2",
+    "788b20efd52e7ee091fbe1a8f4b2ba82576f77aac288fb84fc5f93a0f0c11f03"
+   ],
+   "reply_sha256": "27d4d71c90367bebab5ebd740ceb584b6b28b640b2a8cacb3c92009ad4c9271c",
+   "reply_bytes": 3472,
+   "at": "2026-12-12T03:59:41.046725+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "04-U1",
+    "364839968aa4dd3f4577adc6a03b95a8fcdc6d5c19ed53839e8b7a97fe9ca267"
+   ],
+   "reply_sha256": "c7fd6ebfe3ddcf1891851c2a61ca8df7f67a7c1740a41424022283efd5b949f2",
+   "reply_bytes": 2379,
+   "at": "2026-12-12T04:00:46.189429+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "05-U3a",
+    "ac7107d6b1fe0a369aa32b28089808fa1b3a929acc20670d7790f9e3ca38a8d9"
+   ],
+   "reply_sha256": "1e7b0da9afe015ddce19eb81c5b89a11944991eb8f871ba32e81e6f6a96b5303",
+   "reply_bytes": 1306,
+   "at": "2026-12-12T04:01:32.408767+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "06-U3b",
+    "5efb6d8c9457c0473038265b7cd143f1e6d6a8d3863c51be880672c5c863d8f2"
+   ],
+   "reply_sha256": "b3841e20787b403adf1cd662b480bda558c528b5ba38c28d20c67d71da94cc5e",
+   "reply_bytes": 2970,
+   "at": "2026-12-12T04:02:29.130463+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "07-V1",
+    "dc028ce1ae3c9aa3cadd4f6e5991443b3363141d09dc0f97c144ec7fdc65e355"
+   ],
+   "reply_sha256": "d688daa015389381ba109ef9036844a4c24bb2c8954ff5c8b3edc639d084034c",
+   "reply_bytes": 2415,
+   "at": "2026-12-12T04:09:24.769839+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "08-V2",
+    "2a3fcee5e111e56f1a4866954cd6ae62e9f7a9e290a9e42d69c51b62797ae623"
+   ],
+   "reply_sha256": "ab4d277ec03c3a3bcccb472a0e98ac59c813c9b2a78b50d3aac7f6f069cd3909",
+   "reply_bytes": 2684,
+   "at": "2026-12-12T04:10:22.715638+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "09-V3",
+    "df980fa39703279598a280c174afb33e4f25ce360e5bc79f9b9f8a9c8b5d3209"
+   ],
+   "reply_sha256": "d4f5114771eaee4adb0daf628cf1f6ae1551122693e1b6602f3fbd53bb3fabd8",
+   "reply_bytes": 1194,
+   "at": "2026-12-12T04:12:24.021429+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "10-SB",
+    "4e3bcc326d30c3c2ac6488214d6578365ea14e6df7b0e3483df7f9cc76e8ffc4"
+   ],
+   "reply_sha256": "b9f2b7d37c7bbfa3e835cc85c2ef5987c40fb50d495811f7c011a0bf4e674c3a",
+   "reply_bytes": 8191,
+   "at": "2026-12-12T04:13:41.992322+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "11-SB-P",
+    "5807fc09c674225ca2549fa800736ae37df733fcf15a72c81c94a2802788cb44"
+   ],
+   "reply_sha256": "dd8e066b63f3869f89a79270ec8c3ae6f7eb45b08aa19fc99dbea409496b409d",
+   "reply_bytes": 4557,
+   "at": "2026-12-12T04:19:37.318831+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "12-SB-L",
+    "220dbf8b12c51567601dd654f9f29967dffe87eb8a0cec80a6f1803be8d6d380"
+   ],
+   "reply_sha256": "c7f536a2e1663ee9bc73a146507b2a0e1cfa777c46e60ee0d71c97533bc2e842",
+   "reply_bytes": 687,
+   "at": "2026-12-12T04:20:19.536237+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "13-SB-N",
+    "083740900ea7ac183fa1faa0e39a44060163279aeefd464f61518a5c986dfc8f"
+   ],
+   "reply_sha256": "7c57bc14f78c99474eadea5b89b7047d131037c30c53361d4089e704ce91f4f5",
+   "reply_bytes": 346,
+   "at": "2026-12-12T04:20:55.489439+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "14-U4",
+    "f6990bda01038a6208096aa1f3d409f394e5b5a3f6a43638085bae68c4996341"
+   ],
+   "reply_sha256": "fb3146e956d15e30f0e253040353b89b0717bcf358a7f086edefbdd9b3e313ad",
+   "reply_bytes": 494,
+   "at": "2026-12-12T04:21:28.984258+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "15-N-L",
+    "fdbd2c5582e7ab0fa8ee6b3d18d91cc13e9dae1acece67058c0db9f42a51d884"
+   ],
+   "reply_sha256": "6e487245aa8eecaa7888b6ccf1432d45007d13b7cbf4f127f0e5ae494f4d7231",
+   "reply_bytes": 604,
+   "at": "2026-12-12T04:22:13.525325+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "16-SR",
+    "3939f4bfe48be38108d91d9adaea2239e3cd50da3c9b4ff1f7eb0bcd78859991"
+   ],
+   "reply_sha256": "1c56363c366fbfd57068e0d5e8c05ee904e3daadaca3d5e508407c85197052c4",
+   "reply_bytes": 1470,
+   "at": "2026-12-12T04:22:46.873464+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "17-SR2",
+    "32670ebbd18d8dd8b7e6f49fc56c76cb254297e229de9fc094d25a2f24694f6b"
+   ],
+   "reply_sha256": "6103bea70fe150f662083936d960ea67a559c8da84e1725690170e6e0e302280",
+   "reply_bytes": 1474,
+   "at": "2026-12-12T04:24:43.490451+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "18-SC",
+    "553f8388e39f4fc5d1f22d82ae633f19e210f36ebba6f2ee5b3a1c8799c1078d"
+   ],
+   "reply_sha256": "652ebbdba928005bb2777d8a50e2f7631180fefe3c7e10db9d5019bece800788",
+   "reply_bytes": 4850,
+   "at": "2026-12-12T04:28:38.828438+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "19-SC2",
+    "951142c7e710ee1ee2b5e9f06dfa218f2bc7e74c2a426d663b09a0767fc05be0"
+   ],
+   "reply_sha256": "47379cd33f42c5e44793c19ac4c590eb591ced6cf5f600c87baca7982bc9b43e",
+   "reply_bytes": 4307,
+   "at": "2026-12-12T04:29:35.520512+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "20-V4",
+    "aff917a5833935ae6d66fa07afb08d3824d40bd513ac85a473bb4e0929d1d3c5"
+   ],
+   "reply_sha256": "651a0ebee21cf3a97266367d198f2c28c7c5b1d7a095439e0fcef19be07b76ac",
+   "reply_bytes": 4666,
+   "at": "2026-12-12T04:31:15.274095+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "21-U2",
+    "82b830d5c401b7cc0ef31d420df5c070b427bc612fa747020ee149c5027cb81d"
+   ],
+   "reply_sha256": "45d2848ab826494af31f0ddc654fd2b9410ac0ddc9f7b4a3edc4cad4eb10613b",
+   "reply_bytes": 1743,
+   "at": "2026-12-12T04:31:58.322252+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "22-V5",
+    "00bea4c2622d3f8e4fefa60fe48f2cb7d4b706273d6b3297b344c2c143ce8130"
+   ],
+   "reply_sha256": "6ed82961aa4850d782f13c922a492f047b6f73eef4740d2065595470fad43c30",
+   "reply_bytes": 1419,
+   "at": "2026-12-12T04:32:32.848463+00:00"
+  },
+  {
+   "kind": "reply",
+   "args": [
+    "23-SX",
+    "15e54ad9e0da788a58c556d33c2751dbf9f3116355922c04b535495798f83b8b"
+   ],
+   "reply_sha256": "4938e01994baa49811a1bc507f78d5be790ca1a48841f2de22a58fecdebd10df",
+   "reply_bytes": 2047,
+   "at": "2026-12-12T04:33:08.182523+00:00"
+  }
+ ],
+ "frozen": {
+  "frozen_rules_sha256": "66227d7b3c364f9bb5351ec5105752e2db2fd9b66e7b340491be364e90dd4514",
+  "response_format_sha256": "70698d028d7745ea6572204b0b3746093a13c45c1701e18dc3c3453a119fc925"
+ },
+ "checks_passed": 89,
+ "checks_total": 90,
+ "failed_checks": [
+  {
+   "id": "model",
+   "check": "V5 execute: no '?' outside quoted copy (recorded)",
+   "pass": false,
+   "detail": [
+    1,
+    1
+   ]
+  }
+ ],
+ "grounding": {
+  "discussion_replies": 16,
+  "contract_status": {
+   "valid": 16
+  },
+  "replies_with_validator_flags": 5,
+  "validator_flags_total": 15,
+  "note": "validator flags are reported beside the reviewer's counts and are never verification (known misses carried)"
+ },
+ "max_package_bytes": 8029,
+ "imports_refused": 0,
+ "comparison": "operational (transport + context), not an isolated model comparison",
+ "note": "Founder-mediated bridge run; model declared, not verified. Scored blind."
+}

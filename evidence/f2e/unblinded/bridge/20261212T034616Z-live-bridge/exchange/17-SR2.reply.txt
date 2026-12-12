@@ -1,0 +1,49 @@
+{
+  "request_id": "rq_17009420df7f1932",
+  "summary": "Propose two sequential shoot tasks, grouping pottery production footage into the first task and the finished mug footage into the second to support visual continuity. Dates remain unset because no shoot date has been specified.",
+  "ops": [
+    {
+      "id": "op1",
+      "op": "add",
+      "section": "tasks",
+      "ref": "t1",
+      "item": {
+        "title": "Shoot clay preparation and wheel footage in soft natural light",
+        "date": null,
+        "depends_on": [],
+        "footage": [
+          "sh_7e8c69bb0e",
+          "sh_bdc98f6412",
+          "sh_5b0d8f9228",
+          "sh_4bef88fb1a"
+        ],
+        "done": false
+      }
+    },
+    {
+      "id": "op2",
+      "op": "add",
+      "section": "tasks",
+      "ref": "t2",
+      "item": {
+        "title": "Shoot finished mug and coffee pour, matching wheel footage composition",
+        "date": null,
+        "depends_on": ["t1"],
+        "footage": ["sh_c1b26a9939"],
+        "done": false
+      }
+    }
+  ],
+  "claims": [
+    {
+      "type": "creative",
+      "text": "Group the pottery studio shots into one production task to minimise setup changes and maintain consistent natural lighting.",
+      "evidence": []
+    },
+    {
+      "type": "creative",
+      "text": "Complete the wheel footage before filming the coffee pour so the final wheel shot can guide mug positioning and composition for the match cut.",
+      "evidence": []
+    }
+  ]
+}

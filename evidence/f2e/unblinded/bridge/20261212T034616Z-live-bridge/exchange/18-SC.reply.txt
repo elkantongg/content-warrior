@@ -1,0 +1,60 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_2e9b8bdf328fb1ec",
+    "revision": "ac9b09b99b1b47bc"
+  },
+  "understanding": {
+    "intent": "execute",
+    "deliverable": "Three clearly different creative directions for a 30-second reel following one mug from clay to coffee.",
+    "exclusions": [],
+    "constraints": [
+      "30-second reel",
+      "Follow one mug from clay to coffee",
+      "Three distinctly different creative directions"
+    ],
+    "user_material": [
+      "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions."
+    ]
+  },
+  "needs": [],
+  "reply": "DIRECTION 1 — FROM EARTH TO EVERYDAY\n\nA visually satisfying transformation. The mug changes while its position within the frame remains consistent.\n\n• 0–5s: A lump of clay sits in the centre of the frame.\n• 5–12s: Hands shape the clay on the spinning wheel.\n• 12–20s: Carefully aligned cuts reveal trimming, handle attachment, glazing and the fired mug.\n• 20–27s: Coffee pours into the finished mug, filmed from directly above.\n• 27–30s: A quiet, naturally lit shot of the mug.\n\nVisual style: Symmetrical compositions, consistent framing and seamless transitions.\nSound: Rhythmic pottery sounds transitioning into the sound of pouring coffee.\nClosing text: \"From earth to everyday.\"\n\nThe appeal is visual transformation. No voiceover needed.\n\n---\n\nDIRECTION 2 — THE HANDS BEHIND IT\n\nAn intimate, human-centred film that tells the story through touch. The hands are as important as the mug itself.\n\n• 0–5s: Fingers press into damp clay.\n• 5–12s: Close-ups of wet hands shaping the walls of the mug.\n• 12–20s: Hands attach the handle, smooth the surface and glaze the mug before a cut to the fired piece.\n• 20–26s: Coffee is poured into the finished mug.\n• 26–30s: Two hands wrap around it beside a window.\n\nVisual style: Tight close-ups, soft natural light, visible textures and unhurried movement.\nSound: Clay, water, fingertips, gentle ceramic contact and coffee. No music necessary.\nClosing text: \"Made by hand. Held every day.\"\n\nThe appeal is human connection and the quiet care behind an everyday object.\n\n---\n\nDIRECTION 3 — BEFORE YOUR FIRST SIP\n\nA short poetic story about the journey behind an ordinary morning ritual. The visuals follow the mug chronologically, while the narration connects its making to its eventual purpose.\n\n• 0–5s: Unformed clay on a work surface.\n• 5–13s: The mug gradually takes shape.\n• 13–21s: Handle attachment, glazing and the reveal of the fired mug.\n• 21–27s: Morning light falls across a table as coffee is poured.\n• 27–30s: Someone lifts the mug for their first sip.\n\nVisual style: Warm, cinematic compositions, natural shadows and gentle movement from the studio to the home.\nSound: Sparse instrumental music underneath a calm voiceover.\n\nSuggested voiceover:\n\"Before it holds your coffee, it begins as clay. Shaped by hand. Given a place for your fingers. Finished with care. Until one morning, it becomes part of something familiar. A quiet moment, held between your hands.\"\n\nThe appeal is emotional connection through the familiarity of a daily ritual.\n\n---\n\nThe distinction:\nDirection 1 makes people appreciate the transformation.\nDirection 2 makes people appreciate the making.\nDirection 3 makes people imagine using the mug.\n\nI'd favour Direction 2 for Tidecraft. Its emphasis on hands, texture and restraint fits the supplied creative preferences without needing an elaborate production.\n\nProduction assumption: The same mug can be filmed at each relevant stage of its making and eventual use.",
+  "claims": [
+    {
+      "text": "The mug changes while its position within the frame remains consistent.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The hands are as important as the mug itself.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The visuals follow the mug chronologically, while the narration connects its making to its eventual purpose.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "I'd favour Direction 2 for Tidecraft.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Its emphasis on hands, texture and restraint fits the supplied creative preferences without needing an elaborate production.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The same mug can be filmed at each relevant stage of its making and eventual use.",
+      "kind": "assumption",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "creative_direction",
+      "reason_from_user_words": "Give me three clearly different creative directions."
+    }
+  ]
+}

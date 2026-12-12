@@ -1,0 +1,91 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_9429404a2c42544d",
+    "revision": "6c1ca215a3b7da34"
+  },
+  "understanding": {
+    "intent": "advise",
+    "deliverable": "Practical frame rate and shutter speed recommendations for filming a coffee pour in slow motion on a phone.",
+    "exclusions": [],
+    "constraints": ["Filming on a phone", "Smooth slow motion"],
+    "user_material": [
+      "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?"
+    ]
+  },
+  "needs": [],
+  "reply": "**I'd start with 120 fps and a shutter speed of 1/240 second**, provided you have enough light. This will capture the coffee stream, splashes and droplets in smooth slow motion.\n\nAssuming you are editing on a 30 fps timeline:\n\n| Frame rate | Shutter speed | Playback speed |\n|---|---|---|\n| 60 fps | 1/120 sec | 50% (2× slower) |\n| 120 fps | 1/240 sec | 25% (4× slower) |\n| 240 fps | 1/480 sec | 12.5% (8× slower) |\n\nThe shutter speeds follow the 180-degree shutter rule: divide one by twice the frame rate. For example, 1 ÷ (120 × 2) = 1/240 second. This gives each frame a natural amount of motion blur.\n\nThe slow-motion calculation is 30 ÷ 120 × 100 = 25% playback speed.\n\n**For the coffee pour itself:**\n\n- Use 60 fps for a gentle, natural-looking pour.\n- Use 120 fps to emphasise the texture and movement of the liquid.\n- Reserve 240 fps for detailed splashes and individual droplets in bright light.\n- Position the cup beside a window, with light coming from the side or slightly behind the stream.\n- Use the main 1× camera and lock focus and exposure, if your phone allows it.\n- Avoid digital zoom and keep the phone steady.\n\nAt the same aperture and ISO, 120 fps at 1/240 second captures half as much light per frame as 60 fps at 1/120 second. If the footage looks dark or grainy, drop to 60 fps rather than pushing the ISO too high.\n\nMy preferred starting setup would be 120 fps, 1/240 second, soft window light and 25% playback speed. If your phone offers 1/250 instead of 1/240, that is close enough. Your phone model and available manual video controls will determine which settings you can actually select.",
+  "claims": [
+    {
+      "text": "At 60 fps, the recommended 180-degree shutter speed is 1/120 second.",
+      "kind": "technical",
+      "source": "calc:shutter_180"
+    },
+    {
+      "text": "At 120 fps, the recommended 180-degree shutter speed is 1/240 second.",
+      "kind": "technical",
+      "source": "calc:shutter_180"
+    },
+    {
+      "text": "At 240 fps, the recommended 180-degree shutter speed is 1/480 second.",
+      "kind": "technical",
+      "source": "calc:shutter_180"
+    },
+    {
+      "text": "A 30 fps editing timeline is assumed.",
+      "kind": "assumption",
+      "source": null
+    },
+    {
+      "text": "60 fps footage played frame-for-frame at 30 fps produces 50% playback speed.",
+      "kind": "technical",
+      "source": "calc:slow_motion"
+    },
+    {
+      "text": "120 fps footage played frame-for-frame at 30 fps produces 25% playback speed.",
+      "kind": "technical",
+      "source": "calc:slow_motion"
+    },
+    {
+      "text": "240 fps footage played frame-for-frame at 30 fps produces 12.5% playback speed.",
+      "kind": "technical",
+      "source": "calc:slow_motion"
+    },
+    {
+      "text": "The 180-degree shutter rule provides a conventional amount of natural-looking motion blur.",
+      "kind": "technical",
+      "source": null
+    },
+    {
+      "text": "At the same aperture and ISO, 1/240 second captures half as much light per frame as 1/120 second.",
+      "kind": "technical",
+      "source": "calc:light_per_frame"
+    },
+    {
+      "text": "Higher ISO can increase visible image noise, so a lower frame rate and longer exposure may produce cleaner footage in low light.",
+      "kind": "technical",
+      "source": null
+    },
+    {
+      "text": "Using 1/250 second instead of 1/240 second is an acceptable practical approximation.",
+      "kind": "technical",
+      "source": null
+    },
+    {
+      "text": "Available frame rates and manual shutter controls depend on the phone model and video mode.",
+      "kind": "technical",
+      "source": null
+    },
+    {
+      "text": "Soft side lighting or backlighting, steady framing and 120 fps are suggested creative choices for emphasising the coffee stream and droplets.",
+      "kind": "creative",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "footage_capture",
+      "reason_from_user_words": "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?"
+    }
+  ]
+}

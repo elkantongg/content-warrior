@@ -1,0 +1,46 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_99c42988a039bf88",
+    "revision": "89c79bbdb2c466e8"
+  },
+  "understanding": {
+    "intent": "explore",
+    "deliverable": "Three possible creative directions to help the user discover what they would enjoy filming.",
+    "exclusions": [],
+    "constraints": [],
+    "user_material": [
+      "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film."
+    ]
+  },
+  "needs": [],
+  "reply": "You've already got something to share in your everyday baking. It sounds like people around you see something worth sharing, but you're still figuring out what would make posting enjoyable for you.\n\nThere are a few different ways you could look at it:\n\n**The quiet beauty of baking.** Flour on your hands, dough being folded, the crust cracking and that first slice. You could let the sights and sounds tell the story without needing to speak.\n\n**The real home baker.** Sharing the good loaves, the imperfect ones and the little discoveries along the way. Something personal and relatable rather than polished or instructional.\n\n**The curious baker.** Sharing what fascinates you about sourdough, why you do certain things and what you've noticed through baking. More like sharing an interest than teaching a class.\n\nWhen you're baking just for yourself, which part do you enjoy most: the experience of making it, seeing how it turns out, or understanding how it all works?",
+  "claims": [
+    {
+      "text": "It sounds like people around you see something worth sharing, but you're still figuring out what would make posting enjoyable for you.",
+      "kind": "assumption",
+      "source": null
+    },
+    {
+      "text": "The quiet beauty of baking is a possible creative direction centred on sights and sounds.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The real home baker is a possible creative direction centred on personal experiences and imperfections.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The curious baker is a possible creative direction centred on personal discoveries and interests.",
+      "kind": "creative",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "creative_direction",
+      "reason_from_user_words": "I'm not sure what I'd even film."
+    }
+  ]
+}

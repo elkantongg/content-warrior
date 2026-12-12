@@ -1,0 +1,29 @@
+{
+ "candidate": "f2e-integrated",
+ "run": "20261211T175440Z-live-f2e-integrated",
+ "status": "complete",
+ "rpd": 1000,
+ "reserve": 2,
+ "quota": {
+  "2026-12-11": 24
+ },
+ "external": {},
+ "sessions": [
+  {
+   "started": "2026-12-11T17:54:40.794725+00:00",
+   "pacific_day": "2026-12-11",
+   "resume": false,
+   "journal_at_start": 0,
+   "ended": "2026-12-11T18:18:19.398637+00:00",
+   "status": "complete",
+   "journal_at_end": 112,
+   "requests_total": 24
+  }
+ ],
+ "pending": null,
+ "paused_day": null,
+ "head": "3b1e3e9ac5756f08c92f2aa1600445176638728a a246503d6f5fc5417d634279d0363a3be5a844ef",
+ "config_sha256": "a6ce7acd804276d1bfb383240c783615069d67cbf756c129c45ffee122ce9d32",
+ "start_date": "2026-12-11",
+ "probe_live": true
+}

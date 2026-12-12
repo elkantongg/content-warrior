@@ -1,0 +1,63 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_182311c210fbeeee",
+    "revision": "e31d9b45e56450a2"
+  },
+  "understanding": {
+    "intent": "execute",
+    "deliverable": "A simple, actionable five-step personal branding plan to start this week.",
+    "exclusions": [
+      "Exploratory questions",
+      "Unnecessary complexity"
+    ],
+    "constraints": [
+      "Exactly five steps",
+      "Simple and practical",
+      "Immediately actionable",
+      "No established brand direction required"
+    ],
+    "user_material": [
+      "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week."
+    ]
+  },
+  "needs": [],
+  "reply": "**Your 5-step personal brand plan for this week**\n\n**1. Define what you want to be known for.**\nSpend 20 minutes writing down your interests, skills, experiences and values. Pick two or three things you would genuinely enjoy being associated with. They don't have to be permanent.\n\n**2. Choose three content themes.**\nGive yourself a simple foundation for creating content. Start with:\n- What you know: share useful knowledge or experiences.\n- What you're learning: document your journey and discoveries.\n- Who you are: share your interests, perspectives and personality.\n\n**3. Set up one social media profile.**\nChoose a platform you're comfortable using. Use a clear profile photo, your name and a short bio that reflects what you intend to share. Don't worry about logos, colours or a polished visual identity yet.\n\n**4. Create and publish your first three posts.**\nKeep them simple:\n- An introduction to who you are and why you're starting.\n- Something useful you've learned or experienced.\n- A personal perspective on a topic you care about.\n\nUse your phone and whatever resources you already have.\n\n**5. Review and build a routine.**\nAt the end of your first week, note which content felt most natural to create and what responses you received, if any. Choose a manageable posting routine for the following week, starting with two or three posts.\n\nYour goal this week isn't to build a perfect brand. It's to establish a direction, start showing up and discover what feels authentic to you.\n\nAssumption: You're starting without a defined brand identity or established content strategy.",
+  "claims": [
+    {
+      "text": "Starting with interests, skills, experiences and values is a suggested approach to establishing a personal brand direction.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Knowledge, learning and personality are proposed content themes.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Starting with one social media profile and three introductory posts is a suggested first-week approach.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Two or three posts per week is a suggested initial posting routine, not an established requirement.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The user is starting without a defined brand identity or established content strategy.",
+      "kind": "assumption",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "creative_direction",
+      "reason_from_user_words": "I want to develop my personal brand"
+    },
+    {
+      "responsibility": "schedule",
+      "reason_from_user_words": "Just give me a simple 5-step plan I can start this week."
+    }
+  ]
+}

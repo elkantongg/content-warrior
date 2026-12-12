@@ -1,0 +1,123 @@
+{
+  "request_id": "rq_21a127c305c76c34",
+  "summary": "Propose six shots, two per scene, each lasting three seconds. Use natural light, tactile close-ups and restrained camera movement to follow the journey from raw clay to finished mug, preserving all existing script scenes and their durations.",
+  "ops": [
+    {
+      "id": "op1",
+      "op": "add",
+      "section": "shots",
+      "ref": "h1",
+      "item": {
+        "scene": "sc_eval0001",
+        "framing": "Medium close-up",
+        "movement": "Static (tripod)",
+        "subject": "Hands pressing and folding wet clay against the wooden workbench.",
+        "duration_s": 3.0,
+        "assets": "Wet clay, wooden workbench",
+        "notes": "Use soft natural side lighting. Frame from a 45-degree angle to establish the working environment."
+      }
+    },
+    {
+      "id": "op2",
+      "op": "add",
+      "section": "shots",
+      "ref": "h2",
+      "item": {
+        "scene": "sc_eval0001",
+        "framing": "Extreme close-up",
+        "movement": "Static (tripod)",
+        "subject": "Fingers pressing into the clay, revealing its texture and moisture.",
+        "duration_s": 3.0,
+        "assets": "Wet clay",
+        "notes": "Emphasise tactile detail. Retain the natural sound of clay against the bench beneath the voiceover."
+      }
+    },
+    {
+      "id": "op3",
+      "op": "add",
+      "section": "shots",
+      "ref": "h3",
+      "item": {
+        "scene": "sc_eval0002",
+        "framing": "Medium close-up",
+        "movement": "Static (tripod)",
+        "subject": "Potter's hands shaping the rotating clay on the wheel.",
+        "duration_s": 3.0,
+        "assets": "Pottery wheel, wet clay",
+        "notes": "Keep both hands and the emerging vessel visible. Maintain the natural lighting established in the previous scene."
+      }
+    },
+    {
+      "id": "op4",
+      "op": "add",
+      "section": "shots",
+      "ref": "h4",
+      "item": {
+        "scene": "sc_eval0002",
+        "framing": "Close-up",
+        "movement": "Slow push-in",
+        "subject": "The mug body rising between the potter's fingers as its walls take shape.",
+        "duration_s": 3.0,
+        "assets": "Pottery wheel, partially formed mug",
+        "notes": "Focus on the rim and fingertips. End with the vessel centred to enable a visual match cut into the finished mug."
+      }
+    },
+    {
+      "id": "op5",
+      "op": "add",
+      "section": "shots",
+      "ref": "h5",
+      "item": {
+        "scene": "sc_eval0003",
+        "framing": "Close-up",
+        "movement": "Static (tripod)",
+        "subject": "Coffee flowing into the finished ceramic mug beside a naturally lit window.",
+        "duration_s": 3.0,
+        "assets": "Finished ceramic mug, coffee, pouring vessel",
+        "notes": "Match the mug's screen position to the preceding shot. Capture the coffee pouring sound beneath the voiceover."
+      }
+    },
+    {
+      "id": "op6",
+      "op": "add",
+      "section": "shots",
+      "ref": "h6",
+      "item": {
+        "scene": "sc_eval0003",
+        "framing": "Medium close-up",
+        "movement": "Static (tripod)",
+        "subject": "A hand gently holding the finished mug in soft morning light.",
+        "duration_s": 3.0,
+        "assets": "Finished ceramic mug, coffee, tabletop",
+        "notes": "Leave negative space for the existing on-screen brand text. Hold the composition through the final frame."
+      }
+    }
+  ],
+  "claims": [
+    {
+      "type": "creative",
+      "text": "Allocate two three-second shots to each scene for a total proposed running time of 18 seconds, matching the existing script durations.",
+      "evidence": []
+    },
+    {
+      "type": "creative",
+      "text": "Alternate contextual framing with tactile details to emphasise craftsmanship while maintaining slow, calm pacing.",
+      "evidence": []
+    },
+    {
+      "type": "creative",
+      "text": "Use a visual match cut between the emerging vessel and finished mug to connect the making process with everyday use.",
+      "evidence": []
+    },
+    {
+      "type": "creative",
+      "text": "Natural side lighting, ambient production sounds and predominantly static compositions are proposed creative choices.",
+      "evidence": []
+    },
+    {
+      "type": "creative",
+      "text": "Shot durations, framing, camera movements, assets and transitions are creative proposals rather than measured footage observations. No reference footage was supplied, so their practical execution remains subject to production verification.",
+      "evidence": []
+    }
+  ]
+}

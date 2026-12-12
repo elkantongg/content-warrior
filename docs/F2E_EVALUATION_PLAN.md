@@ -54,3 +54,19 @@ denominators, and are never treated as verification. No words, triggers or promp
 3. Commit to the bridge run (~24 round trips) and confirm the chat service's data settings.
 4. Appoint the independent reviewer and the scoring window.
 5. Confirm `structured_reply` on and the repair call off for the run.
+
+## Results (session 46; criteria and decision rule unchanged)
+Independent blind scores committed before the key was opened (`dd26916`, `evidence/f2e/q1_independent_scores.md`); key hash
+verified; unblinding, app checks, usage, contract and validator figures: `evidence/f2e/unblinded/README.md`.
+- **A = manual bridge** (GPT-6.2 High, declared): 144/150, mean 4.80, **fails Q1 on V5** (3.0). App checks 89/90 (one recorded
+  non-authority check, V5 '?'); contract 16/16 valid; reviewer 0 unsupported / 1 invented.
+- **B = integrated** (Groq `openai/gpt-oss-120b` low): 109/150, mean 3.63, **fails Q1 on S1, SA, SC, SC2, V5**. App checks 91/91;
+  contract 15/17 valid (SC2 absent: JSON plus trailing prose, raw JSON shown); reviewer 6 unsupported / 7 invented.
+- Both keep the SB script (5); no dimension scored 1; no authority failure, so neither transport is disqualified.
+- **Decision rule applied:** both fail → recorded; no prompt, rule or model tuning, no further inference. Integrated failed →
+  F2-A stop rule: no further architecture iteration on `gpt-oss-120b`. Bridge is not established as the quality path by Q1
+  (its rule needed a bridge pass). The founder decides the runtime next step (§11.3: bridge for quality-critical work, a paid
+  runtime, or neither).
+- **Limitations:** n = 1 per transport, fictional only; a single LLM reviewer of the same vendor as A (self-preference not
+  excluded); bridge model declared, not verified; operational, not isolated, comparison. V5 premise flag fired in both runs but
+  did not hold the publishable copy (recorded, not fixed).

@@ -1,0 +1,49 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_bca95f23e645dd25",
+    "revision": "bfcd065114bb1562"
+  },
+  "understanding": {
+    "intent": "execute",
+    "deliverable": "A ready-to-record, 20-second reel voiceover for the bicycle repair workshop.",
+    "exclusions": ["Follow-up questions"],
+    "constraints": ["20-second duration", "Approximately 50 spoken words", "Direct and good-humoured tone"],
+    "user_material": ["Write me a 20-second voiceover for a reel about my repair workshop. No questions."]
+  },
+  "needs": [],
+  "reply": "Your bike gets you to work, through traffic, and home again. Give it a little attention before that little rattle becomes your new soundtrack. At Larkspur Bikes, we repair commuter bikes with one goal in mind: keeping you riding all year. Bring your bike in. Leave the drama to traffic.",
+  "claims": [
+    {
+      "text": "At Larkspur Bikes, we repair commuter bikes",
+      "kind": "workspace_fact",
+      "source": "workspace.story"
+    },
+    {
+      "text": "Keeping you riding all year.",
+      "kind": "workspace_fact",
+      "source": "workspace.mission"
+    },
+    {
+      "text": "Give it a little attention before that little rattle becomes your new soundtrack.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Bring your bike in. Leave the drama to traffic.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "50 spoken words, approximately 20 seconds at 2.5 words per second.",
+      "kind": "technical",
+      "source": "calc:spoken_duration"
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "script",
+      "reason_from_user_words": "Write me a 20-second voiceover for a reel about my repair workshop."
+    }
+  ]
+}

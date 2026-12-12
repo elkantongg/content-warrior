@@ -1,0 +1,1 @@
+01-S1: ChatGPT copy button produced markdown-escaped text (kept here, not imported); re-copied the same first reply by text selection (no regeneration).

@@ -1,8 +1,22 @@
 # Progress — active record
 
-_Last updated 2026-12-12 (session 46: F2-E bridge run and sealed blind export)._
+_Last updated 2026-12-12 (session 46: F2-E independent Q1 results and unblinding; stopped for runtime decision)._
 
-## Current milestone: F2-E manual bridge live run and sealed blind export (session 46, continued)
+## Current milestone: F2-E independent Q1 results and unblinding (session 46, continued) — STOPPED for founder runtime decision
+Baseline `c2e3788`. Independent scores (ChatGPT, separate project) committed and pushed before the key was opened (`dd26916`);
+key SHA-256 verified; sealed export and criteria unchanged. Details: `docs/F2E_EVALUATION_PLAN.md` Results;
+`evidence/f2e/q1_independent_scores.md`; `evidence/f2e/unblinded/` (raw runs, key, README).
+- **A = bridge (GPT-6.2 declared):** 144/150, mean 4.80, fails Q1 on V5. App checks 89/90 (non-authority V5 '?'); contract 16/16.
+- **B = integrated (Groq gpt-oss-120b):** 109/150, mean 3.63, fails Q1 on S1, SA, SC, SC2, V5. App checks 91/91; contract 15/17
+  (SC2: JSON plus trailing prose refused by the parser, raw JSON shown). 24 requests, 55,531 tokens, $0.
+- Both: SB script 5, no dimension 1, no authority failure. Reviewer unsupported/invented: A 0/1, B 6/7. Validator flagged V5's
+  premise in both, but did not hold the copy.
+- **Stop rule applied:** both fail; no further inference, tuning, model change or implementation. No iteration on gpt-oss-120b.
+- **Limitations:** n = 1 each, fictional; single LLM reviewer of A's own vendor (self-preference not excluded); bridge model
+  declared, not verified; operational comparison.
+- **Founder action:** independent runtime decision (§11.3: bridge for quality-critical work, paid runtime, or neither).
+
+## Previous: F2-E manual bridge live run and sealed blind export (session 46, continued)
 Baseline `cd6d0d0`. Founder D4: GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat (fresh chat per package, no tools or
 browsing); reviewer = ChatGPT in a separate project conversation. D5 authorised one bridge run.
 - **Bridge outcome:** complete, no stop condition; one UTC day, no stale or expired package; real data dir unchanged; $0 additional.

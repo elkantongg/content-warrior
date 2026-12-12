@@ -1,0 +1,29 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_56a648bfcffacc6e",
+    "revision": "76e8028a719f0c8f"
+  },
+  "understanding": {
+    "intent": "execute",
+    "deliverable": "A 15-second voiceover accompanying footage of the quiet yoga studio before class begins.",
+    "exclusions": ["Follow-up questions", "Further creative exploration"],
+    "constraints": ["15 seconds", "Quiet, understated and natural delivery"],
+    "user_material": ["I like the idea of showing the quiet room before a class starts."]
+  },
+  "needs": [],
+  "reply": "Before class begins, there's a little moment of quiet. A space between everything you've been doing and the time you're taking for yourself. Nothing to rush towards. Just a moment to arrive, and breathe.",
+  "claims": [
+    {
+      "text": "Before class begins, there's a little moment of quiet. A space between everything you've been doing and the time you're taking for yourself. Nothing to rush towards. Just a moment to arrive, and breathe.",
+      "kind": "creative",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "script",
+      "reason_from_user_words": "write the 15-second voiceover for that"
+    }
+  ]
+}

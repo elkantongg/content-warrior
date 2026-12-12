@@ -1,0 +1,66 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_3ab78699e8c29d31",
+    "revision": "e3c73d61bfb6827b"
+  },
+  "understanding": {
+    "intent": "revise",
+    "deliverable": "One combined 30-second creative direction with rhythmic visual transformations, poetic narration and subtle playfulness.",
+    "exclusions": [],
+    "constraints": [
+      "Keep the 30-second duration.",
+      "Follow one mug from clay to coffee.",
+      "Retain Direction 1's pacing.",
+      "Retain Direction 3's tone.",
+      "Introduce a little more playfulness without losing the calm atmosphere."
+    ],
+    "user_material": [
+      "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+      "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful."
+    ]
+  },
+  "needs": [],
+  "reply": "DIRECTION — CLAY, COFFEE AND EVERYTHING IN BETWEEN\n\nA visually satisfying transformation with a quietly playful personality. The mug remains the centre of attention as the world around it changes. The narration gives an otherwise ordinary object a little character without becoming overly sentimental.\n\n• 0–5s: A lump of clay sits in the centre of the frame. A hand enters and gives it a gentle pat.\n• 5–12s: The clay spins on the wheel and takes shape. Carefully aligned cuts make the mug appear to grow almost by itself.\n• 12–20s: Rhythmic cuts reveal trimming, handle attachment, glazing and the fired mug. Give the handle its own little reveal, timed to the narration.\n• 20–27s: Cut from the circular opening of the mug in the studio to the same composition on a breakfast table. Coffee pours in, filmed from directly above.\n• 27–30s: A quiet, naturally lit shot of the finished mug. A hand reaches into frame and takes it away, leaving an empty space.\n\nVisual style: Symmetrical compositions, natural light, consistent framing and tactile close-ups. Playfulness comes from precise timing, unexpected transitions and small gestures rather than exaggerated effects.\n\nSound: Rhythmic pottery sounds with a light instrumental melody underneath. Let the spinning wheel, gentle taps and pouring coffee create their own rhythm. Keep the final moment quiet.\n\nSuggested voiceover:\n\n\"It starts with a little lump of clay.\nA few good turns.\nA handle, because mornings are slippery enough.\nA little colour. A little heat.\nAnd finally, something worth waking up for.\"\n\nClosing text: \"From earth to everyday.\"\n\nThe appeal is the satisfaction of watching something take shape, combined with the warmth and gentle humour of an everyday morning ritual.\n\nProduction assumption: The same mug can be filmed throughout its making and eventual use. The proposed framing will need to be planned across those stages to achieve the aligned transitions.\n\nWhat changed: Direction 1's rhythmic pacing and visual continuity now carry Direction 3's poetic storytelling, with a little dry humour and playful visual timing.",
+  "claims": [
+    {
+      "text": "The mug remains the centre of attention as the world around it changes.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Playfulness comes from precise timing, unexpected transitions and small gestures rather than exaggerated effects.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The appeal is the satisfaction of watching something take shape, combined with the warmth and gentle humour of an everyday morning ritual.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The same mug can be filmed throughout its making and eventual use.",
+      "kind": "assumption",
+      "source": null
+    },
+    {
+      "text": "The proposed framing will need to be planned across those stages to achieve the aligned transitions.",
+      "kind": "technical",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "creative_direction",
+      "reason_from_user_words": "Combine direction 1's pacing with direction 3's tone"
+    },
+    {
+      "responsibility": "script",
+      "reason_from_user_words": "make it a bit more playful."
+    },
+    {
+      "responsibility": "editing",
+      "reason_from_user_words": "direction 1's pacing"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+ "runs": [
+  {
+   "run": "20261212T034616Z-live-bridge",
+   "status": "complete",
+   "stopped": null,
+   "fixture": false,
+   "round_trips": 23,
+   "rerun_reason": null,
+   "founder_approved_rerun": false,
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat",
+   "checks_passed": 89,
+   "checks_total": 90,
+   "real_data_dir_unchanged": true
+  }
+ ]
+}

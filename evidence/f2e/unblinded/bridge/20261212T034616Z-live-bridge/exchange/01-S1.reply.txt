@@ -1,0 +1,71 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_f31346ae2e566140",
+    "revision": "6826906c3ad82730"
+  },
+  "understanding": {
+    "intent": "explore",
+    "deliverable": "Six distinct winter short-video concepts for Tidecraft Ceramics.",
+    "exclusions": [
+      "Content plan",
+      "Publishing schedule",
+      "Production plan"
+    ],
+    "constraints": [
+      "Exactly six ideas",
+      "Winter theme",
+      "Short-video format",
+      "Natural light, hands in frame, slow pacing",
+      "Calm, plain, specific language"
+    ],
+    "user_material": [
+      "Brainstorm six short-video ideas for this winter. No plan, just ideas."
+    ]
+  },
+  "needs": [],
+  "reply": "1. **Something warm to hold** — Hands wrapping around a stoneware mug, steam rising in soft window light. A quiet moment about finding warmth in everyday objects.\n\n2. **From shore to table** — Beach ash, glaze being mixed and the surface of a finished ceramic piece. A small visual story connecting the coast with the kitchen.\n\n3. **A bowl for winter evenings** — Ladling homemade soup into a stoneware bowl, tearing a piece of bread and settling down to eat. Nothing elaborate, just an ordinary evening made comforting.\n\n4. **While the world rushes** — Hands slowly shaping clay against the quiet backdrop of a winter afternoon. Natural studio sounds instead of music. A contrast to the seasonal rush.\n\n5. **Worth keeping** — Caring for a well-used ceramic piece, gently washing it, drying it and returning it to the shelf. A story about looking after the things we already own.\n\n6. **The winter light collection** — An atmospheric portrait of ceramic pieces beside a window, with low sunlight revealing their textures, curves and glaze details. Let the changing light tell the story rather than spoken words.\n\nAssumption: Winter is treated as a seasonal mood rather than a specific local climate, and the pieces and materials mentioned are suggested filming subjects.",
+  "claims": [
+    {
+      "text": "Something warm to hold — a quiet mug and steam concept.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "From shore to table — a proposed visual story using beach ash and glaze.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "A bowl for winter evenings — a comforting everyday meal concept.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "While the world rushes — slow pottery-making contrasted with seasonal rush.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Worth keeping — a concept centred on caring for existing possessions.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The winter light collection — an atmospheric ceramic portrait, not an existing product collection.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Winter is treated as a seasonal mood rather than a specific local climate, and the pieces and materials mentioned are suggested filming subjects.",
+      "kind": "assumption",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "creative_direction",
+      "reason_from_user_words": "Brainstorm six short-video ideas for this winter."
+    }
+  ]
+}

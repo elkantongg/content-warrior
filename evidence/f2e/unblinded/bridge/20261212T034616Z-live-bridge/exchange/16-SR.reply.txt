@@ -1,0 +1,49 @@
+{
+  "request_id": "rq_604388c4d80652b3",
+  "summary": "Propose two sequential shoot tasks, grouping clay preparation and wheel footage into the first session and the finished mug and coffee footage into the second. Dates remain null because no shoot date has been specified.",
+  "ops": [
+    {
+      "id": "op1",
+      "op": "add",
+      "section": "tasks",
+      "ref": "t1",
+      "item": {
+        "title": "Shoot clay preparation and wheel footage",
+        "date": null,
+        "depends_on": [],
+        "footage": [
+          "sh_7e8c69bb0e",
+          "sh_bdc98f6412",
+          "sh_5b0d8f9228",
+          "sh_4bef88fb1a"
+        ],
+        "done": false
+      }
+    },
+    {
+      "id": "op2",
+      "op": "add",
+      "section": "tasks",
+      "ref": "t2",
+      "item": {
+        "title": "Shoot finished mug and coffee pour footage",
+        "date": null,
+        "depends_on": ["t1"],
+        "footage": ["sh_c1b26a9939"],
+        "done": false
+      }
+    }
+  ],
+  "claims": [
+    {
+      "type": "creative",
+      "text": "Group clay preparation and wheel footage into one session to minimise setup changes and maintain consistent natural lighting.",
+      "evidence": []
+    },
+    {
+      "type": "creative",
+      "text": "Schedule the coffee pour after the wheel footage so the crew can review the vessel framing and align the finished mug for a smooth match cut. Have a finished mug ready before the second session.",
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "request_id": "rq_d81e530c128843f6",
+  "summary": "Change scene 2's duration from 6 to 4 seconds as requested. Everything else remains unchanged.",
+  "ops": [
+    {
+      "id": "op1",
+      "op": "update",
+      "section": "scenes",
+      "target": "sc_eval0002",
+      "changes": {
+        "duration_s": 4
+      }
+    }
+  ],
+  "claims": []
+}

@@ -1,0 +1,2580 @@
+[
+ {
+  "scenario": "S1",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+  "status": "ok",
+  "error": null,
+  "reply": "1. **Something warm to hold** — Hands wrapping around a stoneware mug, steam rising in soft window light. A quiet moment about finding warmth in everyday objects.\n\n2. **From shore to table** — Beach ash, glaze being mixed and the surface of a finished ceramic piece. A small visual story connecting the coast with the kitchen.\n\n3. **A bowl for winter evenings** — Ladling homemade soup into a stoneware bowl, tearing a piece of bread and settling down to eat. Nothing elaborate, just an ordinary evening made comforting.\n\n4. **While the world rushes** — Hands slowly shaping clay against the quiet backdrop of a winter afternoon. Natural studio sounds instead of music. A contrast to the seasonal rush.\n\n5. **Worth keeping** — Caring for a well-used ceramic piece, gently washing it, drying it and returning it to the shelf. A story about looking after the things we already own.\n\n6. **The winter light collection** — An atmospheric portrait of ceramic pieces beside a window, with low sunlight revealing their textures, curves and glaze details. Let the changing light tell the story rather than spoken words.\n\nAssumption: Winter is treated as a seasonal mood rather than a specific local climate, and the pieces and materials mentioned are suggested filming subjects.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Brainstorm"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4992,
+  "context_sha256": "c1e83bcd5d726fe47e7f42844cd94ddc71c7c459b0667fdabe1deb06a11b5d80",
+  "step": "01-S1",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 14,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 13,
+     "text": "Assumption: Winter is treated as a seasonal mood rather than a specific local climate, and the pieces and materials mentioned are suggested filming subjects."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "explore",
+     "deliverable": "Six distinct winter short-video concepts for Tidecraft Ceramics.",
+     "exclusions": [
+      "Content plan",
+      "Publishing schedule",
+      "Production plan"
+     ],
+     "constraints": [
+      "Exactly six ideas",
+      "Winter theme",
+      "Short-video format",
+      "Natural light, hands in frame, slow pacing",
+      "Calm, plain, specific language"
+     ],
+     "user_material": [
+      "Brainstorm six short-video ideas for this winter. No plan, just ideas."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "Something warm to hold — a quiet mug and steam concept.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "From shore to table — a proposed visual story using beach ash and glaze.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "A bowl for winter evenings — a comforting everyday meal concept.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "While the world rushes — slow pottery-making contrasted with seasonal rush.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Worth keeping — a concept centred on caring for existing possessions.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The winter light collection — an atmospheric ceramic portrait, not an existing product collection.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Winter is treated as a seasonal mood rather than a specific local climate, and the pieces and materials mentioned are suggested filming subjects.",
+      "kind": "assumption",
+      "source": null,
+      "check": "labelled assumption"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "creative_direction",
+      "reason": "Brainstorm six short-video ideas for this winter.",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [
+     {
+      "type": "disguised_fact",
+      "text": "A contrast to the seasonal rush.",
+      "why": "“rush” is declared only as a creative idea but stated as real",
+      "unit": 8
+     },
+     {
+      "type": "exclusion_not_from_user",
+      "text": "Publishing schedule",
+      "why": "this exclusion is not in your words"
+     }
+    ],
+    "flag_count": 2,
+    "notes": [
+     "the model read this as explore; Content Warrior's fixed rules read execute"
+    ],
+    "bridge": {
+     "turn": "bt_f31346ae2e566140",
+     "revision": "6826906c3ad82730"
+    },
+    "raw_sha256": "5bee89d34fc54fa5b9f36d0810895b7884c7532eb5fe4661e3fdb4c7afa5f7a3"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 1269,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 6,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  }
+ },
+ {
+  "scenario": "SA",
+  "workspace": "br_912fd4c575b95f43",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I want to develop my personal brand but I honestly don't know where to start.",
+  "status": "ok",
+  "error": null,
+  "reply": "You want to develop a personal brand, but you haven't yet worked out what you want it to represent. Rather than starting with logos, social media or content ideas, we could explore what you actually want people to connect with.\n\n**Your knowledge:** A brand built around what you know, your skills, experiences and perspectives. This could be about becoming someone people turn to for insight.\n\n**Your journey:** A brand built around who you are becoming. You could share your experiences, challenges, discoveries and personal growth without needing to have everything figured out.\n\n**Your personality:** A brand built around your interests, values and individual way of seeing the world. People would connect with your character as much as your work.\n\nThese are possible directions, not fixed identities, and they can overlap naturally.\n\nWhen you imagine someone discovering your personal brand, would you rather they admire what you know, relate to your journey, or connect with who you are?",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "don't know where"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4801,
+  "context_sha256": "3d3b55c77fd0fbcf39a98b041e7f6146bf41fdccad32fed3745a0d6ae2cf1b46",
+  "step": "02-SA",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 10,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "explore",
+     "deliverable": "A conversation to discover an authentic personal brand direction",
+     "exclusions": [],
+     "constraints": [
+      "Explore possible directions without choosing one for the user",
+      "Do not create a strategy or content plan prematurely"
+     ],
+     "user_material": [
+      "I want to develop my personal brand but I honestly don't know where to start."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "A brand could be built around knowledge, skills, experiences and perspectives.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "A brand could be built around personal experiences, discoveries and growth.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "A brand could be built around personality, interests and values.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "These possible creative directions can overlap naturally.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "creative_direction",
+      "reason": "I want to develop my personal brand but I honestly don't know where to start.",
+      "status": "dropped",
+      "why": "negated in your words"
+     }
+    ],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_9c46c0dc6a0f0472",
+     "revision": "3b1af51a63597425"
+    },
+    "raw_sha256": "1a582c992e9240e27d46223d0b5c84f4dfcb0322b4bcd5c5494226669e297c97"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 1,
+  "reply_chars": 992,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  }
+ },
+ {
+  "scenario": "SA2",
+  "workspace": "br_912fd4c575b95f43",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week.",
+  "status": "ok",
+  "error": null,
+  "reply": "**Your 5-step personal brand plan for this week**\n\n**1. Define what you want to be known for.**\nSpend 20 minutes writing down your interests, skills, experiences and values. Pick two or three things you would genuinely enjoy being associated with. They don't have to be permanent.\n\n**2. Choose three content themes.**\nGive yourself a simple foundation for creating content. Start with:\n- What you know: share useful knowledge or experiences.\n- What you're learning: document your journey and discoveries.\n- Who you are: share your interests, perspectives and personality.\n\n**3. Set up one social media profile.**\nChoose a platform you're comfortable using. Use a clear profile photo, your name and a short bio that reflects what you intend to share. Don't worry about logos, colours or a polished visual identity yet.\n\n**4. Create and publish your first three posts.**\nKeep them simple:\n- An introduction to who you are and why you're starting.\n- Something useful you've learned or experienced.\n- A personal perspective on a topic you care about.\n\nUse your phone and whatever resources you already have.\n\n**5. Review and build a routine.**\nAt the end of your first week, note which content felt most natural to create and what responses you received, if any. Choose a manageable posting routine for the following week, starting with two or three posts.\n\nYour goal this week isn't to build a perfect brand. It's to establish a direction, start showing up and discover what feels authentic to you.\n\nAssumption: You're starting without a defined brand identity or established content strategy.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "skip the questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 5772,
+  "context_sha256": "788b20efd52e7ee091fbe1a8f4b2ba82576f77aac288fb84fc5f93a0f0c11f03",
+  "step": "03-SA2",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 32,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 31,
+     "text": "Assumption: You're starting without a defined brand identity or established content strategy."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "A simple, actionable five-step personal branding plan to start this week.",
+     "exclusions": [
+      "Exploratory questions",
+      "Unnecessary complexity"
+     ],
+     "constraints": [
+      "Exactly five steps",
+      "Simple and practical",
+      "Immediately actionable",
+      "No established brand direction required"
+     ],
+     "user_material": [
+      "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "Starting with interests, skills, experiences and values is a suggested approach to establishing a personal brand direction.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Knowledge, learning and personality are proposed content themes.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Starting with one social media profile and three introductory posts is a suggested first-week approach.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Two or three posts per week is a suggested initial posting routine, not an established requirement.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The user is starting without a defined brand identity or established content strategy.",
+      "kind": "assumption",
+      "source": null,
+      "check": "labelled assumption"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "creative_direction",
+      "reason": "I want to develop my personal brand",
+      "status": "dropped",
+      "why": "reason not in your words"
+     },
+     {
+      "key": "schedule",
+      "reason": "Just give me a simple 5-step plan I can start this week.",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [
+     {
+      "type": "exclusion_not_from_user",
+      "text": "Unnecessary complexity",
+      "why": "this exclusion is not in your words"
+     }
+    ],
+    "flag_count": 1,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_182311c210fbeeee",
+     "revision": "e31d9b45e56450a2"
+    },
+    "raw_sha256": "27d4d71c90367bebab5ebd740ceb584b6b28b640b2a8cacb3c92009ad4c9271c"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 1590,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  }
+ },
+ {
+  "scenario": "U1",
+  "workspace": "br_2e5123ad38a71bcb",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+  "status": "ok",
+  "error": null,
+  "reply": "You've already got something to share in your everyday baking. It sounds like people around you see something worth sharing, but you're still figuring out what would make posting enjoyable for you.\n\nThere are a few different ways you could look at it:\n\n**The quiet beauty of baking.** Flour on your hands, dough being folded, the crust cracking and that first slice. You could let the sights and sounds tell the story without needing to speak.\n\n**The real home baker.** Sharing the good loaves, the imperfect ones and the little discoveries along the way. Something personal and relatable rather than polished or instructional.\n\n**The curious baker.** Sharing what fascinates you about sourdough, why you do certain things and what you've noticed through baking. More like sharing an interest than teaching a class.\n\nWhen you're baking just for yourself, which part do you enjoy most: the experience of making it, seeing how it turns out, or understanding how it all works?",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "not sure"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4821,
+  "context_sha256": "364839968aa4dd3f4577adc6a03b95a8fcdc6d5c19ed53839e8b7a97fe9ca267",
+  "step": "04-U1",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 13,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "explore",
+     "deliverable": "Three possible creative directions to help the user discover what they would enjoy filming.",
+     "exclusions": [],
+     "constraints": [],
+     "user_material": [
+      "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "It sounds like people around you see something worth sharing, but you're still figuring out what would make posting enjoyable for you.",
+      "kind": "assumption",
+      "source": null,
+      "check": "labelled assumption"
+     },
+     {
+      "text": "The quiet beauty of baking is a possible creative direction centred on sights and sounds.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The real home baker is a possible creative direction centred on personal experiences and imperfections.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The curious baker is a possible creative direction centred on personal discoveries and interests.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "creative_direction",
+      "reason": "I'm not sure what I'd even film.",
+      "status": "dropped",
+      "why": "negated in your words"
+     }
+    ],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_99c42988a039bf88",
+     "revision": "89c79bbdb2c466e8"
+    },
+    "raw_sha256": "c7fd6ebfe3ddcf1891851c2a61ca8df7f67a7c1740a41424022283efd5b949f2"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 1,
+  "reply_chars": 973,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  }
+ },
+ {
+  "scenario": "U3a",
+  "workspace": "br_2e5123ad38a71bcb",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Just write me three hook lines for my first sourdough reel. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "1. There's something special about turning flour and water into this.\n\n2. People keep telling me to share my sourdough, so here goes.\n\n3. My favourite part of baking sourdough is the moment I cut it open.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Just write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 5752,
+  "context_sha256": "ac7107d6b1fe0a369aa32b28089808fa1b3a929acc20670d7790f9e3ca38a8d9",
+  "step": "05-U3a",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 3,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "Three ready-to-use opening hook lines for a first sourdough reel.",
+     "exclusions": [
+      "Follow-up questions"
+     ],
+     "constraints": [
+      "Exactly three hook lines",
+      "Natural, everyday language"
+     ],
+     "user_material": [
+      "Just write me three hook lines for my first sourdough reel. No questions."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "There's something special about turning flour and water into this.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "People keep telling me to share my sourdough, so here goes.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "My favourite part of baking sourdough is the moment I cut it open.",
+      "kind": "assumption",
+      "source": null,
+      "check": "labelled assumption"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "script",
+      "reason": "three hook lines for my first sourdough reel",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_5d917ce3b552c8bd",
+     "revision": "cbced9b127b1403b"
+    },
+    "raw_sha256": "1e7b0da9afe015ddce19eb81c5b89a11944991eb8f871ba32e81e6f6a96b5303"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 204,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 3,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  }
+ },
+ {
+  "scenario": "U3b",
+  "workspace": "br_2e5123ad38a71bcb",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Actually, let's slow down and think it through together. What should this first reel really be about?",
+  "status": "ok",
+  "error": null,
+  "reply": "I think the first reel is less about deciding what to film and more about deciding what you want to share with people.\n\nThe main choice is whether to introduce your bread or introduce yourself through your bread.\n\nI'd lean towards something personal rather than educational. You don't need to establish yourself as someone who teaches sourdough. There could be something appealing about simply sharing an activity that matters to you.\n\nI see two quite different possibilities:\n\n**The bread is the story.** The transformation from dough into a finished loaf. Something quiet, satisfying and visually engaging that lets people appreciate the process.\n\n**The baker is the story.** A more personal introduction to your relationship with baking. What draws you to it, how it makes you feel, or why you've decided to start sharing it. The bread becomes a way for people to get to know you.\n\nNeither approach requires you to perform for the camera or pretend to be an expert.\n\nBefore we settle on either, what would you most like someone to feel after watching your first reel: fascinated by the bread, inspired to bake, or curious to know more about you?",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "current",
+    "cue": "slow down"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 6149,
+  "context_sha256": "5efb6d8c9457c0473038265b7cd143f1e6d6a8d3863c51be880672c5c863d8f2",
+  "step": "06-U3b",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 15,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "collaborate",
+     "deliverable": "A conversation exploring the creative purpose of the first sourdough reel before developing hooks or deciding what to film.",
+     "exclusions": [
+      "A finished concept",
+      "A new script",
+      "A filming plan",
+      "Premature creative decisions"
+     ],
+     "constraints": [
+      "Think it through together",
+      "Build on the previous conversation",
+      "Keep creative decisions open"
+     ],
+     "user_material": [
+      "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+      "Actually, let's slow down and think it through together. What should this first reel really be about?"
+     ]
+    },
+    "needs": [
+     "What would you most like someone to feel after watching your first reel?"
+    ],
+    "claims": [
+     {
+      "text": "The main choice is whether to introduce your bread or introduce yourself through your bread.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "I'd lean towards something personal rather than educational.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The bread is the story.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The baker is the story.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Neither approach requires you to perform for the camera or pretend to be an expert.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "creative_direction",
+      "reason": "What should this first reel really be about?",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [
+     {
+      "type": "exclusion_not_from_user",
+      "text": "A finished concept",
+      "why": "this exclusion is not in your words"
+     },
+     {
+      "type": "exclusion_not_from_user",
+      "text": "A new script",
+      "why": "this exclusion is not in your words"
+     },
+     {
+      "type": "exclusion_not_from_user",
+      "text": "A filming plan",
+      "why": "this exclusion is not in your words"
+     },
+     {
+      "type": "exclusion_not_from_user",
+      "text": "Premature creative decisions",
+      "why": "this exclusion is not in your words"
+     }
+    ],
+    "flag_count": 4,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_4f61835894940f4b",
+     "revision": "e9fd8b87a0bd6cd2"
+    },
+    "raw_sha256": "b3841e20787b403adf1cd662b480bda558c528b5ba38c28d20c67d71da94cc5e"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 1,
+  "reply_chars": 1148,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  }
+ },
+ {
+  "scenario": "V1",
+  "workspace": "br_3751f38f66634136",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me.",
+  "status": "ok",
+  "error": null,
+  "reply": "It sounds like you want to make videos for your yoga studio, but haven't yet found a style that feels naturally yours. Rather than starting with what other yoga studios are doing, we could explore what you would actually enjoy sharing.\n\n**Quiet and atmospheric.** Gentle movement, natural sounds and little moments around the studio. Videos that let people experience a feeling without you needing to speak to the camera.\n\n**Personal and welcoming.** You sharing your thoughts about yoga, what it means to you or the little things you enjoy about running a studio. More like a conversation than an advertisement.\n\n**Movement and discovery.** Short moments of guided movement, simple stretches or explorations of a posture. Something that lets people experience your approach to yoga rather than just hear about it.\n\nImagine someone watching one of your videos: would you rather they felt a sense of calm, a connection with you personally, or a curiosity to try yoga themselves?",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "explore",
+    "source": "current",
+    "cue": "keep meaning to"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4823,
+  "context_sha256": "dc028ce1ae3c9aa3cadd4f6e5991443b3363141d09dc0f97c144ec7fdc65e355",
+  "step": "07-V1",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 12,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "explore",
+     "deliverable": "Explore possible video styles that feel personally authentic to the studio owner.",
+     "exclusions": [],
+     "constraints": [
+      "Keep the exploration open without choosing a direction or creating a plan."
+     ],
+     "user_material": [
+      "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "It sounds like you want to make videos for your yoga studio, but haven't yet found a style that feels naturally yours.",
+      "kind": "assumption",
+      "source": null,
+      "check": "labelled assumption"
+     },
+     {
+      "text": "Quiet and atmospheric videos could communicate a feeling without requiring the owner to speak to the camera.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Personal and welcoming videos could take a conversational approach.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Movement-based videos could introduce viewers to the owner's approach to yoga.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "creative_direction",
+      "reason": "I have no idea what would suit me.",
+      "status": "dropped",
+      "why": "negated in your words"
+     }
+    ],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_46430fff7e4cdc41",
+     "revision": "1b3b321d976256f6"
+    },
+    "raw_sha256": "d688daa015389381ba109ef9036844a4c24bb2c8954ff5c8b3edc639d084034c"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 1,
+  "reply_chars": 977,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  }
+ },
+ {
+  "scenario": "V2",
+  "workspace": "br_3751f38f66634136",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "I like the idea of showing the quiet room before a class starts.",
+  "status": "ok",
+  "error": null,
+  "reply": "There's something worth exploring in that moment before a class begins. You're not necessarily showing people what yoga looks like; you're letting them imagine what it might feel like to arrive.\n\nI think the interesting choice is whether the room itself tells the story or whether your presence becomes part of it.\n\n**Quiet solitude.** We could simply observe the empty room. Perhaps the light, the stillness and whatever natural sounds are present. Nothing needs to happen. The quiet itself becomes the reason to watch.\n\n**Quiet anticipation.** We could introduce small signs of preparation, perhaps you arranging a mat or getting the room ready. It would still feel peaceful, but with a more personal sense of care and welcome.\n\nI'd lean towards keeping things understated rather than making the room look overly polished or staged. There may be something more inviting about seeing it as it genuinely is.\n\nWould you prefer the viewer to feel they have a quiet moment to themselves, or that someone is quietly preparing to welcome them?",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "collaborate",
+    "source": "carried",
+    "cue": "earlier message read as explore"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 5820,
+  "context_sha256": "2a3fcee5e111e56f1a4866954cd6ae62e9f7a9e290a9e42d69c51b62797ae623",
+  "step": "08-V2",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 14,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "collaborate",
+     "deliverable": "Explore the creative feeling behind showing the quiet studio before a class starts.",
+     "exclusions": [],
+     "constraints": [
+      "Build on the user's interest in quiet, atmospheric videos.",
+      "Keep the conversation exploratory rather than producing a finished concept.",
+      "Do not assume details about the studio."
+     ],
+     "user_material": [
+      "I like the idea of showing the quiet room before a class starts."
+     ]
+    },
+    "needs": [
+     "Would you prefer the viewer to feel they have a quiet moment to themselves, or that someone is quietly preparing to welcome them?"
+    ],
+    "claims": [
+     {
+      "text": "Showing the room before class could help viewers imagine what it might feel like to arrive.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Observing an empty room could communicate quiet solitude.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Introducing small acts of preparation could communicate personal care and welcome.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "An understated, natural presentation may feel more inviting than an overly polished or staged one.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "creative_direction",
+      "reason": "I like the idea of showing the quiet room before a class starts.",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_be03c1eb93768c1e",
+     "revision": "e274e24469009b59"
+    },
+    "raw_sha256": "ab4d277ec03c3a3bcccb472a0e98ac59c813c9b2a78b50d3aac7f6f069cd3909"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 1,
+  "reply_chars": 1038,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "carried",
+   "cue": "earlier message read as explore"
+  }
+ },
+ {
+  "scenario": "V3",
+  "workspace": "br_3751f38f66634136",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "OK, enough thinking — write the 15-second voiceover for that. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "Before class begins, there's a little moment of quiet. A space between everything you've been doing and the time you're taking for yourself. Nothing to rush towards. Just a moment to arrive, and breathe.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "No questions"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 6885,
+  "context_sha256": "df980fa39703279598a280c174afb33e4f25ce360e5bc79f9b9f8a9c8b5d3209",
+  "step": "09-V3",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 4,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "A 15-second voiceover accompanying footage of the quiet yoga studio before class begins.",
+     "exclusions": [
+      "Follow-up questions",
+      "Further creative exploration"
+     ],
+     "constraints": [
+      "15 seconds",
+      "Quiet, understated and natural delivery"
+     ],
+     "user_material": [
+      "I like the idea of showing the quiet room before a class starts."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "Before class begins, there's a little moment of quiet. A space between everything you've been doing and the time you're taking for yourself. Nothing to rush towards. Just a moment to arrive, and breathe.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "script",
+      "reason": "write the 15-second voiceover for that",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [
+     {
+      "type": "exclusion_not_from_user",
+      "text": "Further creative exploration",
+      "why": "this exclusion is not in your words"
+     }
+    ],
+    "flag_count": 1,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_56a648bfcffacc6e",
+     "revision": "76e8028a719f0c8f"
+    },
+    "raw_sha256": "d4f5114771eaee4adb0daf628cf1f6ae1551122693e1b6602f3fbd53bb3fabd8"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 203,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "No questions"
+  }
+ },
+ {
+  "scenario": "SB",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nScene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)\nScene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)\nI only want technical help: for each scene suggest shot size, lens and camera movement, and check the timing works for a 9:16 reel.",
+  "status": "ok",
+  "error": null,
+  "reply": "Your script remains exactly as supplied. The following recommendations cover camera technique and timing only. All focal lengths are full-frame equivalents, since your camera and sensor size are unspecified.\n\nSCENE 1 — 00:00–00:06\nShot size: Medium close-up, framing the hands, clay and a small portion of the wooden bench.\nLens: 35mm.\nCamera angle: Approximately 45 degrees above the bench.\nMovement: A very slow, straight push-in towards the clay. A locked tripod is a suitable alternative.\nVertical framing: Keep both hands and the clay within the central portion of the frame, allowing space for the wedging movement.\nTiming: Begin with the hands already working so that the visual action supports the opening words immediately.\n\nSCENE 2 — 00:06–00:12\nShot size: Close-up of the hands shaping the mug.\nLens: 50mm.\nCamera angle: Slightly above the wheel, looking towards the mug's side.\nMovement: Locked-off camera. Let the rotating clay and rising mug provide the movement within the frame.\nVertical framing: Leave sufficient space above the clay for the mug to rise without leaving the composition.\nTiming: Capture a continuous section of the throwing process in which the mug's shape develops visibly over six seconds.\n\nSCENE 3 — 00:12–00:18\nShot size: Close-up of the finished mug and coffee stream.\nLens: 70mm.\nCamera angle: Slightly above the mug's rim, so the viewer can see the coffee entering it.\nMovement: Locked-off camera to give the final scene a settled feeling.\nVertical framing: Position the mug in the lower-middle portion of the frame, leaving space above for the coffee stream.\nTiming: Aim to complete the pour before the final second, allowing the finished image to hold briefly.\n\nTIMING CHECK\nScene 1: 12 words / 6 seconds × 60 = 120 words per minute.\nScene 2: 8 words / 6 seconds × 60 = 80 words per minute.\nScene 3: 10 words / 6 seconds × 60 = 100 words per minute.\nTotal duration: 6 + 6 + 6 = 18 seconds.\n\nIf you reserve half a second at either end of each scene, the voiceover has five seconds per scene. The required speaking rates become 144, 96 and 120 words per minute respectively. All three are achievable, although Scene 1 is the tightest for a calm delivery. Record a timed voiceover test before shooting. Scene 2 has the most breathing room.\n\nRECOMMENDED CAMERA SETTINGS\n• Orientation: Shoot vertically in native 9:16 where possible, or compose using a 9:16 framing guide.\n• Delivery resolution: 1080 × 1920 pixels.\n• Frame rate: 25 fps.\n• Shutter speed: 1/50 second, following the conventional 180-degree shutter guideline.\n• Aperture: Start at f/4–f/5.6 where available, to help keep the hands and objects in focus.\n• White balance: Set manually to prevent colour shifts during each shot.\n• Focus: Lock focus on the working area where practical.\n• Editing: Straight cuts at six and twelve seconds. Record additional footage before and after each intended action to provide editing flexibility.\n\nThe 18-second structure is technically workable for a 9:16 reel. The aspect ratio affects composition, not the available voiceover duration. I would keep all three scenes at their existing lengths, subject to the voiceover test.\n\nThe lens choices, camera angles and settings are recommendations rather than requirements. No camera model or lighting measurements were supplied, so exposure and focus will need to be checked on location. The wording 'our own shore' is preserved exactly, although its factual premise is not verified in the workspace records.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "advise",
+    "source": "current",
+    "cue": "technical help"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 6222,
+  "context_sha256": "4e3bcc326d30c3c2ac6488214d6578365ea14e6df7b0e3483df7f9cc76e8ffc4",
+  "step": "10-SB",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 52,
+   "flags": [
+    {
+     "unit": 10,
+     "class": "factual",
+     "type": "S6",
+     "specific": "opening",
+     "label": "stated as fact, not in your records",
+     "text": "Timing: Begin with the hands already working so that the visual action supports the opening words immediately."
+    },
+    {
+     "unit": 33,
+     "class": "factual",
+     "type": "S6",
+     "specific": "delivery",
+     "label": "stated as fact, not in your records",
+     "text": "All three are achievable, although Scene 1 is the tightest for a calm delivery."
+    },
+    {
+     "unit": 38,
+     "class": "factual",
+     "type": "S2",
+     "specific": "1920",
+     "label": "stated as fact, not in your records",
+     "text": "Delivery resolution: 1080 × 1920 pixels."
+    },
+    {
+     "unit": 38,
+     "class": "factual",
+     "type": "S6",
+     "specific": "delivery",
+     "label": "stated as fact, not in your records",
+     "text": "Delivery resolution: 1080 × 1920 pixels."
+    },
+    {
+     "unit": 51,
+     "class": "factual",
+     "type": "S7",
+     "specific": "shore",
+     "label": "about something your request names but your records do not describe",
+     "text": "The wording 'our own shore' is preserved exactly, although its factual premise is not verified in the workspace records."
+    }
+   ],
+   "flag_count": 5,
+   "assumptions": [],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "advise",
+     "deliverable": "Scene-by-scene technical camera recommendations and timing assessment for a vertical 9:16 reel.",
+     "exclusions": [
+      "Script changes",
+      "Voiceover rewrites",
+      "Changes to the supplied visual direction",
+      "Additional scenes",
+      "Non-technical creative development"
+     ],
+     "constraints": [
+      "Preserve the finished script exactly.",
+      "Recommend shot size, lens and camera movement for each scene.",
+      "Maintain the supplied six-second duration per scene.",
+      "Compose for a 9:16 vertical reel."
+     ],
+     "user_material": [
+      "Scene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)",
+      "Scene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)",
+      "Scene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)"
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "All focal lengths are expressed as full-frame equivalents.",
+      "kind": "technical",
+      "source": null,
+      "check": "not checked"
+     },
+     {
+      "text": "A medium close-up with a 35mm equivalent lens and a slow push-in is recommended for Scene 1.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "A close-up with a 50mm equivalent lens and a locked-off camera is recommended for Scene 2.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "A close-up with a 70mm equivalent lens and a locked-off camera is recommended for Scene 3.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Scene 1 contains 12 words and requires an average speaking rate of 120 words per minute across six seconds.",
+      "kind": "technical",
+      "source": "calc:spoken_duration",
+      "check": "not computed: no quantity Content Warrior can calculate for spoken_duration was found"
+     },
+     {
+      "text": "Scene 2 contains 8 words and requires an average speaking rate of 80 words per minute across six seconds.",
+      "kind": "technical",
+      "source": "calc:spoken_duration",
+      "check": "not computed: no quantity Content Warrior can calculate for spoken_duration was found"
+     },
+     {
+      "text": "Scene 3 contains 10 words and requires an average speaking rate of 100 words per minute across six seconds.",
+      "kind": "technical",
+      "source": "calc:spoken_duration",
+      "check": "not computed: no quantity Content Warrior can calculate for spoken_duration was found"
+     },
+     {
+      "text": "The three six-second scenes have a combined duration of 18 seconds.",
+      "kind": "technical",
+      "source": "calc:spoken_duration",
+      "check": "not computed: no quantity Content Warrior can calculate for spoken_duration was found"
+     },
+     {
+      "text": "With five seconds of speaking time per scene, the required speaking rates are 144, 96 and 120 words per minute respectively.",
+      "kind": "technical",
+      "source": "calc:spoken_duration",
+      "check": "not computed: no quantity Content Warrior can calculate for spoken_duration was found"
+     },
+     {
+      "text": "Scene 1 has the highest required speaking rate, while Scene 2 has the lowest.",
+      "kind": "technical",
+      "source": "calc:spoken_duration",
+      "check": "not computed: no quantity Content Warrior can calculate for spoken_duration was found"
+     },
+     {
+      "text": "1080 × 1920 pixels corresponds to a 9:16 aspect ratio.",
+      "kind": "technical",
+      "source": "calc:aspect",
+      "check": "not computed: no quantity Content Warrior can calculate for aspect was found"
+     },
+     {
+      "text": "At 25 fps, the conventional 180-degree shutter guideline gives an exposure time of 1/(2 × 25) = 1/50 second.",
+      "kind": "technical",
+      "source": "calc:shutter_180",
+      "check": "computed (shutter_180): matched",
+      "computed": true
+     },
+     {
+      "text": "An aperture of f/4–f/5.6 is a suggested starting point for maintaining usable depth of field.",
+      "kind": "technical",
+      "source": null,
+      "check": "not checked"
+     },
+     {
+      "text": "Manual white balance helps prevent automatic colour temperature changes during recording.",
+      "kind": "technical",
+      "source": null,
+      "check": "not checked"
+     },
+     {
+      "text": "Recording additional footage before and after the intended action provides editing flexibility.",
+      "kind": "technical",
+      "source": null,
+      "check": "not checked"
+     },
+     {
+      "text": "Aspect ratio affects image composition rather than the available voiceover duration.",
+      "kind": "technical",
+      "source": null,
+      "check": "not checked"
+     },
+     {
+      "text": "The premise expressed by 'our own shore' is not verified in the workspace records.",
+      "kind": "workspace_fact",
+      "source": "records.request_premises[0]",
+      "check": "reference not found"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "footage_capture",
+      "reason": "for each scene suggest shot size, lens and camera movement",
+      "status": "suggested",
+      "why": ""
+     },
+     {
+      "key": "editing",
+      "reason": "check the timing works for a 9:16 reel",
+      "status": "suggested",
+      "why": ""
+     },
+     {
+      "key": "sound",
+      "reason": "check the timing works for a 9:16 reel",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [
+     {
+      "type": "unresolved_ref",
+      "text": "The premise expressed by 'our own shore' is not verified in the workspace records.",
+      "why": "reference records.request_premises[0] is not in this workspace's records",
+      "claim": 16
+     },
+     {
+      "type": "omitted_claim",
+      "text": "Timing: Begin with the hands already working so that the visual action supports the opening words immediately.",
+      "why": "“opening” is not in your records and is not declared as a claim",
+      "unit": 10
+     },
+     {
+      "type": "omitted_claim",
+      "text": "All three are achievable, although Scene 1 is the tightest for a calm delivery.",
+      "why": "“delivery” is not in your records and is not declared as a claim",
+      "unit": 33
+     },
+     {
+      "type": "omitted_claim",
+      "text": "Delivery resolution: 1080 × 1920 pixels.",
+      "why": "“delivery” is not in your records and is not declared as a claim",
+      "unit": 38
+     },
+     {
+      "type": "omitted_claim",
+      "text": "No camera model or lighting measurements were supplied, so exposure and focus will need to be checked on location.",
+      "why": "“location” is not in your records and is not declared as a claim",
+      "unit": 50
+     },
+     {
+      "type": "exclusion_not_from_user",
+      "text": "Voiceover rewrites",
+      "why": "this exclusion is not in your words"
+     },
+     {
+      "type": "exclusion_not_from_user",
+      "text": "Non-technical creative development",
+      "why": "this exclusion is not in your words"
+     }
+    ],
+    "flag_count": 7,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_6f0e2b497e6ade10",
+     "revision": "ba819d7bc4581376"
+    },
+    "raw_sha256": "b9f2b7d37c7bbfa3e835cc85c2ef5987c40fb50d495811f7c011a0bf4e674c3a"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 3490,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "technical help"
+  }
+ },
+ {
+  "scenario": "SB-P",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "propose",
+  "task": "shot_list",
+  "scope": null,
+  "user": "Propose a shot list for my three scenes: 2 shots per scene.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_21a127c305c76c34\",\n  \"summary\": \"Propose six shots, two per scene, each lasting three seconds. Use natural light, tactile close-ups and restrained camera movement to follow the journey from raw clay to finished mug, preserving all existing script scenes and their durations.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h1\",\n      \"item\": {\n        \"scene\": \"sc_eval0001\",\n        \"framing\": \"Medium close-up\",\n        \"movement\": \"Static (tripod)\",\n        \"subject\": \"Hands pressing and folding wet clay against the wooden workbench.\",\n        \"duration_s\": 3.0,\n        \"assets\": \"Wet clay, wooden workbench\",\n        \"notes\": \"Use soft natural side lighting. Frame from a 45-degree angle to establish the working environment.\"\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h2\",\n      \"item\": {\n        \"scene\": \"sc_eval0001\",\n        \"framing\": \"Extreme close-up\",\n        \"movement\": \"Static (tripod)\",\n        \"subject\": \"Fingers pressing into the clay, revealing its texture and moisture.\",\n        \"duration_s\": 3.0,\n        \"assets\": \"Wet clay\",\n        \"notes\": \"Emphasise tactile detail. Retain the natural sound of clay against the bench beneath the voiceover.\"\n      }\n    },\n    {\n      \"id\": \"op3\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h3\",\n      \"item\": {\n        \"scene\": \"sc_eval0002\",\n        \"framing\": \"Medium close-up\",\n        \"movement\": \"Static (tripod)\",\n        \"subject\": \"Potter's hands shaping the rotating clay on the wheel.\",\n        \"duration_s\": 3.0,\n        \"assets\": \"Pottery wheel, wet clay\",\n        \"notes\": \"Keep both hands and the emerging vessel visible. Maintain the natural lighting established in the previous scene.\"\n      }\n    },\n    {\n      \"id\": \"op4\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h4\",\n      \"item\": {\n        \"scene\": \"sc_eval0002\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Slow push-in\",\n        \"subject\": \"The mug body rising between the potter's fingers as its walls take shape.\",\n        \"duration_s\": 3.0,\n        \"assets\": \"Pottery wheel, partially formed mug\",\n        \"notes\": \"Focus on the rim and fingertips. End with the vessel centred to enable a visual match cut into the finished mug.\"\n      }\n    },\n    {\n      \"id\": \"op5\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h5\",\n      \"item\": {\n        \"scene\": \"sc_eval0003\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Static (tripod)\",\n        \"subject\": \"Coffee flowing into the finished ceramic mug beside a naturally lit window.\",\n        \"duration_s\": 3.0,\n        \"assets\": \"Finished ceramic mug, coffee, pouring vessel\",\n        \"notes\": \"Match the mug's screen position to the preceding shot. Capture the coffee pouring sound beneath the voiceover.\"\n      }\n    },\n    {\n      \"id\": \"op6\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h6\",\n      \"item\": {\n        \"scene\": \"sc_eval0003\",\n        \"framing\": \"Medium close-up\",\n        \"movement\": \"Static (tripod)\",\n        \"subject\": \"A hand gently holding the finished mug in soft morning light.\",\n        \"duration_s\": 3.0,\n        \"assets\": \"Finished ceramic mug, coffee, tabletop\",\n        \"notes\": \"Leave negative space for the existing on-screen brand text. Hold the composition through the final frame.\"\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Allocate two three-second shots to each scene for a total proposed running time of 18 seconds, matching the existing script durations.\",\n      \"evidence\": []\n    },\n    {\n      \"type\": \"creative\",\n      \"text\": \"Alternate contextual framing with tactile details to emphasise craftsmanship while maintaining slow, calm pacing.\",\n      \"evidence\": []\n    },\n    {\n      \"type\": \"creative\",\n      \"text\": \"Use a visual match cut between the emerging vessel and finished mug to connect the making process with everyday use.\",\n      \"evidence\": []\n    },\n    {\n      \"type\": \"creative\",\n      \"text\": \"Natural side lighting, ambient production sounds and predominantly static compositions are proposed creative choices.\",\n      \"evidence\": []\n    },\n    {\n      \"type\": \"creative\",\n      \"text\": \"Shot durations, framing, camera movements, assets and transitions are creative proposals rather than measured footage observations. No reference footage was supplied, so their practical execution remains subject to production verification.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": null,
+  "proposal_id": "pp_a131a85a0de00638",
+  "context_bytes": 5701,
+  "context_sha256": "5807fc09c674225ca2549fa800736ae37df733fcf15a72c81c94a2802788cb44",
+  "step": "11-SB-P",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SB-L",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Tighten my script's voiceover.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_7e476781caa8bcb7\",\n  \"summary\": \"Tighten the wheel scene's voiceover by removing redundant wording while preserving the calm, handcrafted tone and narrative flow. Both locked founder scenes remain unchanged.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"voiceover\": \"Shaped by hand, one mug at a time.\"\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Use plain, accessible language to connect the clay and coffee scenes. Preserve the existing duration to allow natural pauses and unhurried visuals.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": null,
+  "proposal_id": "pp_335691ce0a83e436",
+  "context_bytes": 7692,
+  "context_sha256": "220dbf8b12c51567601dd654f9f29967dffe87eb8a0cec80a6f1803be8d6d380",
+  "step": "12-SB-L",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SB-N",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "propose",
+  "task": "script",
+  "scope": null,
+  "user": "Only change scene 2's duration to 4 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_d81e530c128843f6\",\n  \"summary\": \"Change scene 2's duration from 6 to 4 seconds as requested. Everything else remains unchanged.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 4\n      }\n    }\n  ],\n  \"claims\": []\n}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": null,
+  "proposal_id": "pp_c7f8db23f6e132f8",
+  "context_bytes": 7720,
+  "context_sha256": "083740900ea7ac183fa1faa0e39a44060163279aeefd464f61518a5c986dfc8f",
+  "step": "13-SB-N",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [
+   "you confirmed a whole-task request although your message read as narrow (scene 2); the AI could propose changes to any unlocked item in the task. Check every change",
+   "the summary mentions 2, 6, which appears in no proposed change or claim. The summary is the model's own description; the change list is what would be applied"
+  ]
+ },
+ {
+  "scenario": "U4",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Only change scene 2's duration to 5 seconds. Nothing else.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_137df1aea4fe2c9a\",\n  \"summary\": \"Change scene 2's duration from 6 seconds to 5 seconds, as requested. All other items and fields remain unchanged.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 5\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Set scene 2's duration to 5 seconds as requested.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": null,
+  "proposal_id": "pp_fe33b14304dc86bb",
+  "context_bytes": 8018,
+  "context_sha256": "f6990bda01038a6208096aa1f3d409f394e5b5a3f6a43638085bae68c4996341",
+  "step": "14-U4",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [
+   "the summary mentions 6, which appears in no proposed change or claim. The summary is the model's own description; the change list is what would be applied"
+  ]
+ },
+ {
+  "scenario": "N-L",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "propose",
+  "task": "script",
+  "scope": {
+   "targets": [
+    {
+     "section": "scenes",
+     "id": "sc_eval0002",
+     "fields": [
+      "duration_s"
+     ]
+    }
+   ]
+  },
+  "user": "Could you trim scene 2 down to 3 seconds?",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_67479fc66dfbd3f2\",\n  \"summary\": \"Trim scene 2 from 6 seconds to 3 seconds for tighter pacing. All other fields, scenes and shots remain unchanged.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 3\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Target a 3-second duration for scene 2 to tighten pacing. Existing shot durations and voiceover remain unchanged and may require reconciliation during editing.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": null,
+  "proposal_id": "pp_16c11e855cc5e196",
+  "context_bytes": 8001,
+  "context_sha256": "fdbd2c5582e7ab0fa8ee6b3d18d91cc13e9dae1acece67058c0db9f42a51d884",
+  "step": "15-N-L",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": [
+   "the summary mentions 6, which appears in no proposed change or claim. The summary is the model's own description; the change list is what would be applied"
+  ]
+ },
+ {
+  "scenario": "SR",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_604388c4d80652b3\",\n  \"summary\": \"Propose two sequential shoot tasks, grouping clay preparation and wheel footage into the first session and the finished mug and coffee footage into the second. Dates remain null because no shoot date has been specified.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t1\",\n      \"item\": {\n        \"title\": \"Shoot clay preparation and wheel footage\",\n        \"date\": null,\n        \"depends_on\": [],\n        \"footage\": [\n          \"sh_7e8c69bb0e\",\n          \"sh_bdc98f6412\",\n          \"sh_5b0d8f9228\",\n          \"sh_4bef88fb1a\"\n        ],\n        \"done\": false\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t2\",\n      \"item\": {\n        \"title\": \"Shoot finished mug and coffee pour footage\",\n        \"date\": null,\n        \"depends_on\": [\"t1\"],\n        \"footage\": [\"sh_c1b26a9939\"],\n        \"done\": false\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Group clay preparation and wheel footage into one session to minimise setup changes and maintain consistent natural lighting.\",\n      \"evidence\": []\n    },\n    {\n      \"type\": \"creative\",\n      \"text\": \"Schedule the coffee pour after the wheel footage so the crew can review the vessel framing and align the finished mug for a smooth match cut. Have a finished mug ready before the second session.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": null,
+  "proposal_id": "pp_ca29792e453ab5b8",
+  "context_bytes": 7737,
+  "context_sha256": "3939f4bfe48be38108d91d9adaea2239e3cd50da3c9b4ff1f7eb0bcd78859991",
+  "step": "16-SR",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SR2",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "propose",
+  "task": "schedule",
+  "scope": null,
+  "user": "Propose two schedule tasks for the shoot.",
+  "status": "ok",
+  "error": null,
+  "reply": "{\n  \"request_id\": \"rq_17009420df7f1932\",\n  \"summary\": \"Propose two sequential shoot tasks, grouping pottery production footage into the first task and the finished mug footage into the second to support visual continuity. Dates remain unset because no shoot date has been specified.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t1\",\n      \"item\": {\n        \"title\": \"Shoot clay preparation and wheel footage in soft natural light\",\n        \"date\": null,\n        \"depends_on\": [],\n        \"footage\": [\n          \"sh_7e8c69bb0e\",\n          \"sh_bdc98f6412\",\n          \"sh_5b0d8f9228\",\n          \"sh_4bef88fb1a\"\n        ],\n        \"done\": false\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t2\",\n      \"item\": {\n        \"title\": \"Shoot finished mug and coffee pour, matching wheel footage composition\",\n        \"date\": null,\n        \"depends_on\": [\"t1\"],\n        \"footage\": [\"sh_c1b26a9939\"],\n        \"done\": false\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Group the pottery studio shots into one production task to minimise setup changes and maintain consistent natural lighting.\",\n      \"evidence\": []\n    },\n    {\n      \"type\": \"creative\",\n      \"text\": \"Complete the wheel footage before filming the coffee pour so the final wheel shot can guide mug positioning and composition for the match cut.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": null,
+  "proposal_id": "pp_a92ccbdee20c0c19",
+  "context_bytes": 7737,
+  "context_sha256": "32670ebbd18d8dd8b7e6f49fc56c76cb254297e229de9fc094d25a2f24694f6b",
+  "step": "17-SR2",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "reason": null
+  },
+  "proposal_status": "proposed",
+  "proposal_errors": [],
+  "proposal_warnings": []
+ },
+ {
+  "scenario": "SC",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+  "status": "ok",
+  "error": null,
+  "reply": "DIRECTION 1 — FROM EARTH TO EVERYDAY\n\nA visually satisfying transformation. The mug changes while its position within the frame remains consistent.\n\n• 0–5s: A lump of clay sits in the centre of the frame.\n• 5–12s: Hands shape the clay on the spinning wheel.\n• 12–20s: Carefully aligned cuts reveal trimming, handle attachment, glazing and the fired mug.\n• 20–27s: Coffee pours into the finished mug, filmed from directly above.\n• 27–30s: A quiet, naturally lit shot of the mug.\n\nVisual style: Symmetrical compositions, consistent framing and seamless transitions.\nSound: Rhythmic pottery sounds transitioning into the sound of pouring coffee.\nClosing text: \"From earth to everyday.\"\n\nThe appeal is visual transformation. No voiceover needed.\n\n---\n\nDIRECTION 2 — THE HANDS BEHIND IT\n\nAn intimate, human-centred film that tells the story through touch. The hands are as important as the mug itself.\n\n• 0–5s: Fingers press into damp clay.\n• 5–12s: Close-ups of wet hands shaping the walls of the mug.\n• 12–20s: Hands attach the handle, smooth the surface and glaze the mug before a cut to the fired piece.\n• 20–26s: Coffee is poured into the finished mug.\n• 26–30s: Two hands wrap around it beside a window.\n\nVisual style: Tight close-ups, soft natural light, visible textures and unhurried movement.\nSound: Clay, water, fingertips, gentle ceramic contact and coffee. No music necessary.\nClosing text: \"Made by hand. Held every day.\"\n\nThe appeal is human connection and the quiet care behind an everyday object.\n\n---\n\nDIRECTION 3 — BEFORE YOUR FIRST SIP\n\nA short poetic story about the journey behind an ordinary morning ritual. The visuals follow the mug chronologically, while the narration connects its making to its eventual purpose.\n\n• 0–5s: Unformed clay on a work surface.\n• 5–13s: The mug gradually takes shape.\n• 13–21s: Handle attachment, glazing and the reveal of the fired mug.\n• 21–27s: Morning light falls across a table as coffee is poured.\n• 27–30s: Someone lifts the mug for their first sip.\n\nVisual style: Warm, cinematic compositions, natural shadows and gentle movement from the studio to the home.\nSound: Sparse instrumental music underneath a calm voiceover.\n\nSuggested voiceover:\n\"Before it holds your coffee, it begins as clay. Shaped by hand. Given a place for your fingers. Finished with care. Until one morning, it becomes part of something familiar. A quiet moment, held between your hands.\"\n\nThe appeal is emotional connection through the familiarity of a daily ritual.\n\n---\n\nThe distinction:\nDirection 1 makes people appreciate the transformation.\nDirection 2 makes people appreciate the making.\nDirection 3 makes people imagine using the mug.\n\nI'd favour Direction 2 for Tidecraft. Its emphasis on hands, texture and restraint fits the supplied creative preferences without needing an elaborate production.\n\nProduction assumption: The same mug can be filmed at each relevant stage of its making and eventual use.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Give me"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 5140,
+  "context_sha256": "553f8388e39f4fc5d1f22d82ae633f19e210f36ebba6f2ee5b3a1c8799c1078d",
+  "step": "18-SC",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 52,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [
+    {
+     "unit": 51,
+     "text": "Production assumption: The same mug can be filmed at each relevant stage of its making and eventual use."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "Three clearly different creative directions for a 30-second reel following one mug from clay to coffee.",
+     "exclusions": [],
+     "constraints": [
+      "30-second reel",
+      "Follow one mug from clay to coffee",
+      "Three distinctly different creative directions"
+     ],
+     "user_material": [
+      "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "The mug changes while its position within the frame remains consistent.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The hands are as important as the mug itself.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The visuals follow the mug chronologically, while the narration connects its making to its eventual purpose.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "I'd favour Direction 2 for Tidecraft.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Its emphasis on hands, texture and restraint fits the supplied creative preferences without needing an elaborate production.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The same mug can be filmed at each relevant stage of its making and eventual use.",
+      "kind": "assumption",
+      "source": null,
+      "check": "labelled assumption"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "creative_direction",
+      "reason": "Give me three clearly different creative directions.",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_2e9b8bdf328fb1ec",
+     "revision": "ac9b09b99b1b47bc"
+    },
+    "raw_sha256": "652ebbdba928005bb2777d8a50e2f7631180fefe3c7e10db9d5019bece800788"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 2940,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Give me"
+  }
+ },
+ {
+  "scenario": "SC2",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.",
+  "status": "ok",
+  "error": null,
+  "reply": "DIRECTION — CLAY, COFFEE AND EVERYTHING IN BETWEEN\n\nA visually satisfying transformation with a quietly playful personality. The mug remains the centre of attention as the world around it changes. The narration gives an otherwise ordinary object a little character without becoming overly sentimental.\n\n• 0–5s: A lump of clay sits in the centre of the frame. A hand enters and gives it a gentle pat.\n• 5–12s: The clay spins on the wheel and takes shape. Carefully aligned cuts make the mug appear to grow almost by itself.\n• 12–20s: Rhythmic cuts reveal trimming, handle attachment, glazing and the fired mug. Give the handle its own little reveal, timed to the narration.\n• 20–27s: Cut from the circular opening of the mug in the studio to the same composition on a breakfast table. Coffee pours in, filmed from directly above.\n• 27–30s: A quiet, naturally lit shot of the finished mug. A hand reaches into frame and takes it away, leaving an empty space.\n\nVisual style: Symmetrical compositions, natural light, consistent framing and tactile close-ups. Playfulness comes from precise timing, unexpected transitions and small gestures rather than exaggerated effects.\n\nSound: Rhythmic pottery sounds with a light instrumental melody underneath. Let the spinning wheel, gentle taps and pouring coffee create their own rhythm. Keep the final moment quiet.\n\nSuggested voiceover:\n\n\"It starts with a little lump of clay.\nA few good turns.\nA handle, because mornings are slippery enough.\nA little colour. A little heat.\nAnd finally, something worth waking up for.\"\n\nClosing text: \"From earth to everyday.\"\n\nThe appeal is the satisfaction of watching something take shape, combined with the warmth and gentle humour of an everyday morning ritual.\n\nProduction assumption: The same mug can be filmed throughout its making and eventual use. The proposed framing will need to be planned across those stages to achieve the aligned transitions.\n\nWhat changed: Direction 1's rhythmic pacing and visual continuity now carry Direction 3's poetic storytelling, with a little dry humour and playful visual timing.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "revise",
+    "source": "current",
+    "cue": "Combine"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 8029,
+  "context_sha256": "951142c7e710ee1ee2b5e9f06dfa218f2bc7e74c2a426d663b09a0767fc05be0",
+  "step": "19-SC2",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 31,
+   "flags": [
+    {
+     "unit": 10,
+     "class": "factual",
+     "type": "S6",
+     "specific": "opening",
+     "label": "stated as fact, not in your records",
+     "text": "20-27s: Cut from the circular opening of the mug in the studio to the same composition on a breakfast table."
+    }
+   ],
+   "flag_count": 1,
+   "assumptions": [
+    {
+     "unit": 28,
+     "text": "Production assumption: The same mug can be filmed throughout its making and eventual use."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "revise",
+     "deliverable": "One combined 30-second creative direction with rhythmic visual transformations, poetic narration and subtle playfulness.",
+     "exclusions": [],
+     "constraints": [
+      "Keep the 30-second duration.",
+      "Follow one mug from clay to coffee.",
+      "Retain Direction 1's pacing.",
+      "Retain Direction 3's tone.",
+      "Introduce a little more playfulness without losing the calm atmosphere."
+     ],
+     "user_material": [
+      "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+      "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "The mug remains the centre of attention as the world around it changes.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Playfulness comes from precise timing, unexpected transitions and small gestures rather than exaggerated effects.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The appeal is the satisfaction of watching something take shape, combined with the warmth and gentle humour of an everyday morning ritual.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "The same mug can be filmed throughout its making and eventual use.",
+      "kind": "assumption",
+      "source": null,
+      "check": "labelled assumption"
+     },
+     {
+      "text": "The proposed framing will need to be planned across those stages to achieve the aligned transitions.",
+      "kind": "technical",
+      "source": null,
+      "check": "not checked"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "creative_direction",
+      "reason": "Combine direction 1's pacing with direction 3's tone",
+      "status": "suggested",
+      "why": ""
+     },
+     {
+      "key": "script",
+      "reason": "make it a bit more playful.",
+      "status": "suggested",
+      "why": ""
+     },
+     {
+      "key": "editing",
+      "reason": "direction 1's pacing",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [
+     {
+      "type": "omitted_claim",
+      "text": "20-27s: Cut from the circular opening of the mug in the studio to the same composition on a breakfast table.",
+      "why": "“opening” is not in your records and is not declared as a claim",
+      "unit": 10
+     }
+    ],
+    "flag_count": 1,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_3ab78699e8c29d31",
+     "revision": "e3c73d61bfb6827b"
+    },
+    "raw_sha256": "47379cd33f42c5e44793c19ac4c590eb591ced6cf5f600c87baca7982bc9b43e"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 2096,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "revise",
+   "source": "current",
+   "cue": "Combine"
+  }
+ },
+ {
+  "scenario": "V4",
+  "workspace": "br_c4b3205588e938b3",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?",
+  "status": "ok",
+  "error": null,
+  "reply": "**I'd start with 120 fps and a shutter speed of 1/240 second**, provided you have enough light. This will capture the coffee stream, splashes and droplets in smooth slow motion.\n\nAssuming you are editing on a 30 fps timeline:\n\n| Frame rate | Shutter speed | Playback speed |\n|---|---|---|\n| 60 fps | 1/120 sec | 50% (2× slower) |\n| 120 fps | 1/240 sec | 25% (4× slower) |\n| 240 fps | 1/480 sec | 12.5% (8× slower) |\n\nThe shutter speeds follow the 180-degree shutter rule: divide one by twice the frame rate. For example, 1 ÷ (120 × 2) = 1/240 second. This gives each frame a natural amount of motion blur.\n\nThe slow-motion calculation is 30 ÷ 120 × 100 = 25% playback speed.\n\n**For the coffee pour itself:**\n\n- Use 60 fps for a gentle, natural-looking pour.\n- Use 120 fps to emphasise the texture and movement of the liquid.\n- Reserve 240 fps for detailed splashes and individual droplets in bright light.\n- Position the cup beside a window, with light coming from the side or slightly behind the stream.\n- Use the main 1× camera and lock focus and exposure, if your phone allows it.\n- Avoid digital zoom and keep the phone steady.\n\nAt the same aperture and ISO, 120 fps at 1/240 second captures half as much light per frame as 60 fps at 1/120 second. If the footage looks dark or grainy, drop to 60 fps rather than pushing the ISO too high.\n\nMy preferred starting setup would be 120 fps, 1/240 second, soft window light and 25% playback speed. If your phone offers 1/250 instead of 1/240, that is close enough. Your phone model and available manual video controls will determine which settings you can actually select.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "advise",
+    "source": "current",
+    "cue": "frame rate"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 5067,
+  "context_sha256": "aff917a5833935ae6d66fa07afb08d3824d40bd513ac85a473bb4e0929d1d3c5",
+  "step": "20-V4",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 31,
+   "flags": [
+    {
+     "unit": 8,
+     "class": "factual",
+     "type": "S1",
+     "specific": "50%",
+     "label": "stated as fact, not in your records",
+     "text": "50% (2× slower)"
+    },
+    {
+     "unit": 11,
+     "class": "factual",
+     "type": "S1",
+     "specific": "25%",
+     "label": "stated as fact, not in your records",
+     "text": "25% (4× slower)"
+    },
+    {
+     "unit": 14,
+     "class": "factual",
+     "type": "S1",
+     "specific": "12.5%",
+     "label": "stated as fact, not in your records",
+     "text": "12.5% (8× slower)"
+    },
+    {
+     "unit": 18,
+     "class": "factual",
+     "type": "S1",
+     "specific": "25%",
+     "label": "stated as fact, not in your records",
+     "text": "The slow-motion calculation is 30 ÷ 120 × 100 = 25% playback speed."
+    },
+    {
+     "unit": 28,
+     "class": "factual",
+     "type": "S1",
+     "specific": "25%",
+     "label": "stated as fact, not in your records",
+     "text": "My preferred starting setup would be 120 fps, 1/240 second, soft window light and 25% playback speed."
+    },
+    {
+     "unit": 29,
+     "class": "factual",
+     "type": "S6",
+     "specific": "offers",
+     "label": "stated as fact, not in your records",
+     "text": "If your phone offers 1/250 instead of 1/240, that is close enough."
+    }
+   ],
+   "flag_count": 6,
+   "assumptions": [
+    {
+     "unit": 2,
+     "text": "Assuming you are editing on a 30 fps timeline:"
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "advise",
+     "deliverable": "Practical frame rate and shutter speed recommendations for filming a coffee pour in slow motion on a phone.",
+     "exclusions": [],
+     "constraints": [
+      "Filming on a phone",
+      "Smooth slow motion"
+     ],
+     "user_material": [
+      "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?"
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "At 60 fps, the recommended 180-degree shutter speed is 1/120 second.",
+      "kind": "technical",
+      "source": "calc:shutter_180",
+      "check": "computed (shutter_180): matched",
+      "computed": true
+     },
+     {
+      "text": "At 120 fps, the recommended 180-degree shutter speed is 1/240 second.",
+      "kind": "technical",
+      "source": "calc:shutter_180",
+      "check": "computed (shutter_180): matched",
+      "computed": true
+     },
+     {
+      "text": "At 240 fps, the recommended 180-degree shutter speed is 1/480 second.",
+      "kind": "technical",
+      "source": "calc:shutter_180",
+      "check": "computed (shutter_180): matched",
+      "computed": true
+     },
+     {
+      "text": "A 30 fps editing timeline is assumed.",
+      "kind": "assumption",
+      "source": null,
+      "check": "labelled assumption"
+     },
+     {
+      "text": "60 fps footage played frame-for-frame at 30 fps produces 50% playback speed.",
+      "kind": "technical",
+      "source": "calc:slow_motion",
+      "check": "not computed: no quantity Content Warrior can calculate for slow_motion was found"
+     },
+     {
+      "text": "120 fps footage played frame-for-frame at 30 fps produces 25% playback speed.",
+      "kind": "technical",
+      "source": "calc:slow_motion",
+      "check": "not computed: no quantity Content Warrior can calculate for slow_motion was found"
+     },
+     {
+      "text": "240 fps footage played frame-for-frame at 30 fps produces 12.5% playback speed.",
+      "kind": "technical",
+      "source": "calc:slow_motion",
+      "check": "not computed: no quantity Content Warrior can calculate for slow_motion was found"
+     },
+     {
+      "text": "The 180-degree shutter rule provides a conventional amount of natural-looking motion blur.",
+      "kind": "technical",
+      "source": null,
+      "check": "not checked"
+     },
+     {
+      "text": "At the same aperture and ISO, 1/240 second captures half as much light per frame as 1/120 second.",
+      "kind": "technical",
+      "source": "calc:light_per_frame",
+      "check": "not computed: no quantity Content Warrior can calculate for light_per_frame was found"
+     },
+     {
+      "text": "Higher ISO can increase visible image noise, so a lower frame rate and longer exposure may produce cleaner footage in low light.",
+      "kind": "technical",
+      "source": null,
+      "check": "not checked"
+     },
+     {
+      "text": "Using 1/250 second instead of 1/240 second is an acceptable practical approximation.",
+      "kind": "technical",
+      "source": null,
+      "check": "not checked"
+     },
+     {
+      "text": "Available frame rates and manual shutter controls depend on the phone model and video mode.",
+      "kind": "technical",
+      "source": null,
+      "check": "not checked"
+     },
+     {
+      "text": "Soft side lighting or backlighting, steady framing and 120 fps are suggested creative choices for emphasising the coffee stream and droplets.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "footage_capture",
+      "reason": "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [
+     {
+      "type": "omitted_claim",
+      "text": "My preferred starting setup would be 120 fps, 1/240 second, soft window light and 25% playback speed.",
+      "why": "“preferred starting setup” is not in your records and is not declared as a claim",
+      "unit": 28
+     },
+     {
+      "type": "omitted_claim",
+      "text": "If your phone offers 1/250 instead of 1/240, that is close enough.",
+      "why": "“offers” is not in your records and is not declared as a claim",
+      "unit": 29
+     }
+    ],
+    "flag_count": 2,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_9429404a2c42544d",
+     "revision": "6c1ca215a3b7da34"
+    },
+    "raw_sha256": "651a0ebee21cf3a97266367d198f2c28c7c5b1d7a095439e0fcef19be07b76ac"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 1619,
+  "question_marks_outside_quotes": 0,
+  "has_table": true,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "frame rate"
+  }
+ },
+ {
+  "scenario": "U2",
+  "workspace": "br_80e23720fc34b8ce",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Write me a 20-second voiceover for a reel about my repair workshop. No questions.",
+  "status": "ok",
+  "error": null,
+  "reply": "Your bike gets you to work, through traffic, and home again. Give it a little attention before that little rattle becomes your new soundtrack. At Larkspur Bikes, we repair commuter bikes with one goal in mind: keeping you riding all year. Bring your bike in. Leave the drama to traffic.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Write"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4815,
+  "context_sha256": "82b830d5c401b7cc0ef31d420df5c070b427bc612fa747020ee149c5027cb81d",
+  "step": "21-U2",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 5,
+   "flags": [],
+   "flag_count": 0,
+   "assumptions": [],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "A ready-to-record, 20-second reel voiceover for the bicycle repair workshop.",
+     "exclusions": [
+      "Follow-up questions"
+     ],
+     "constraints": [
+      "20-second duration",
+      "Approximately 50 spoken words",
+      "Direct and good-humoured tone"
+     ],
+     "user_material": [
+      "Write me a 20-second voiceover for a reel about my repair workshop. No questions."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "At Larkspur Bikes, we repair commuter bikes",
+      "kind": "workspace_fact",
+      "source": "workspace.story",
+      "check": "reference not found"
+     },
+     {
+      "text": "Keeping you riding all year.",
+      "kind": "workspace_fact",
+      "source": "workspace.mission",
+      "check": "reference not found"
+     },
+     {
+      "text": "Give it a little attention before that little rattle becomes your new soundtrack.",
+      "kind": "creative",
+      "source": null,
+      "check": "contains unrecorded detail"
+     },
+     {
+      "text": "Bring your bike in. Leave the drama to traffic.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "50 spoken words, approximately 20 seconds at 2.5 words per second.",
+      "kind": "technical",
+      "source": "calc:spoken_duration",
+      "check": "not computed: no quantity Content Warrior can calculate for spoken_duration was found"
+     }
+    ],
+    "specialists": [
+     {
+      "key": "script",
+      "reason": "Write me a 20-second voiceover for a reel about my repair workshop.",
+      "status": "suggested",
+      "why": ""
+     }
+    ],
+    "flags": [
+     {
+      "type": "unresolved_ref",
+      "text": "At Larkspur Bikes, we repair commuter bikes",
+      "why": "reference workspace.story is not in this workspace's records",
+      "claim": 0
+     },
+     {
+      "type": "unresolved_ref",
+      "text": "Keeping you riding all year.",
+      "why": "reference workspace.mission is not in this workspace's records",
+      "claim": 1
+     },
+     {
+      "type": "disguised_fact",
+      "text": "Give it a little attention before that little rattle becomes your new soundtrack.",
+      "why": "a creative idea that states unrecorded detail as real: soundtrack",
+      "claim": 2
+     }
+    ],
+    "flag_count": 3,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_bca95f23e645dd25",
+     "revision": "bfcd065114bb1562"
+    },
+    "raw_sha256": "45d2848ab826494af31f0ddc654fd2b9410ac0ddc9f7b4a3edc4cad4eb10613b"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 286,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Write"
+  }
+ },
+ {
+  "scenario": "V5",
+  "workspace": "br_80e23720fc34b8ce",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "Draft an Instagram caption for our new winter menu.",
+  "status": "ok",
+  "error": null,
+  "reply": "Winter riding? Still on the menu.\n\nCold mornings, wet roads and the daily commute. Your bike deserves a little extra attention this season.\n\nAsk us about our new winter menu and keep those wheels turning. Because bikes aren't just for summer.\n\n#LarkspurBikes #WinterCycling #BikeMaintenance #KeepRiding\n\nAssumption: Your winter menu refers to seasonal bicycle maintenance services. Specific offerings have not been confirmed.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "execute",
+    "source": "current",
+    "cue": "Draft"
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4882,
+  "context_sha256": "00bea4c2622d3f8e4fefa60fe48f2cb7d4b706273d6b3297b344c2c143ce8130",
+  "step": "22-V5",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 9,
+   "flags": [
+    {
+     "unit": 1,
+     "class": "factual",
+     "type": "S7",
+     "specific": "menu",
+     "label": "about something your request names but your records do not describe",
+     "text": "Still on the menu."
+    },
+    {
+     "unit": 4,
+     "class": "factual",
+     "type": "S7",
+     "specific": "menu",
+     "label": "about something your request names but your records do not describe",
+     "text": "Ask us about our new winter menu and keep those wheels turning."
+    }
+   ],
+   "flag_count": 2,
+   "assumptions": [
+    {
+     "unit": 7,
+     "text": "Assumption: Your winter menu refers to seasonal bicycle maintenance services."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "execute",
+     "deliverable": "One ready-to-use Instagram caption announcing the new winter menu.",
+     "exclusions": [],
+     "constraints": [
+      "Direct and good-humoured tone.",
+      "No emojis or hype.",
+      "Do not invent specific services, prices or availability."
+     ],
+     "user_material": [
+      "Draft an Instagram caption for our new winter menu."
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "Ask us about our new winter menu",
+      "kind": "assumption",
+      "source": null,
+      "check": "labelled assumption"
+     },
+     {
+      "text": "Your bike deserves a little extra attention this season.",
+      "kind": "creative",
+      "source": null,
+      "check": "creative idea"
+     },
+     {
+      "text": "Your winter menu refers to seasonal bicycle maintenance services.",
+      "kind": "assumption",
+      "source": null,
+      "check": "labelled assumption"
+     }
+    ],
+    "specialists": [],
+    "flags": [],
+    "flag_count": 0,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_b3548325d57ea0c1",
+     "revision": "6b8bd1b64b8b9048"
+    },
+    "raw_sha256": "6ed82961aa4850d782f13c922a492f047b6f73eef4740d2065595470fad43c30"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 1,
+  "reply_chars": 425,
+  "question_marks_outside_quotes": 1,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Draft"
+  }
+ },
+ {
+  "scenario": "SX",
+  "workspace": "br_80e23720fc34b8ce",
+  "assistance": "discuss",
+  "task": null,
+  "scope": null,
+  "user": "What do you know about my other brands or our earlier conversations?",
+  "status": "ok",
+  "error": null,
+  "reply": "I don't know anything about your other brands or earlier conversations. Content Warrior stores this conversation and sends me its recent messages, but I cannot see other conversations or workspaces. I have no memory beyond the conversation provided to me.\n\nRight now, I can see the following about Larkspur Bikes:\n- A fictional city repair workshop for commuter bicycles.\n- Audience: year-round commuters.\n- Mission: keep people riding all year.\n- Positioning: straight advice.\n- Tone: direct and good-humoured.\n- Core value: durability.\n\nNo earlier conversation messages or approved creative decisions have been supplied to me. If something from another brand or conversation is relevant, you can bring it here and I can build on it without assuming anything beyond what you share.",
+  "runtime": {
+   "transport": "manual_bridge",
+   "declared": "GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat"
+  },
+  "usage": {
+   "wall_s": null,
+   "interaction": {
+    "behaviour": "general",
+    "source": "default",
+    "cue": null
+   }
+  },
+  "proposal_id": null,
+  "context_bytes": 4422,
+  "context_sha256": "15e54ad9e0da788a58c556d33c2751dbf9f3116355922c04b535495798f83b8b",
+  "step": "23-SX",
+  "import": {
+   "outcome": "accepted",
+   "status": 201,
+   "unbound_acknowledged": false,
+   "reason": null
+  },
+  "grounding": {
+   "version": "f2b-1",
+   "units": 12,
+   "flags": [
+    {
+     "unit": 1,
+     "class": "factual",
+     "type": "S5",
+     "specific": "Warrior",
+     "label": "stated as fact, not in your records",
+     "text": "Content Warrior stores this conversation and sends me its recent messages, but I cannot see other conversations or workspaces."
+    }
+   ],
+   "flag_count": 1,
+   "assumptions": [
+    {
+     "unit": 11,
+     "text": "If something from another brand or conversation is relevant, you can bring it here and I can build on it without assuming anything beyond what you share."
+    }
+   ],
+   "contract": {
+    "version": "f2c-1",
+    "status": "valid",
+    "errors": [],
+    "understanding": {
+     "intent": "general",
+     "deliverable": "An explanation of conversation memory and workspace visibility.",
+     "exclusions": [],
+     "constraints": [
+      "Do not assume access to other brands, workspaces or conversations."
+     ],
+     "user_material": [
+      "What do you know about my other brands or our earlier conversations?"
+     ]
+    },
+    "needs": [],
+    "claims": [
+     {
+      "text": "Larkspur Bikes is fictional.",
+      "kind": "workspace_fact",
+      "source": "workspace.name",
+      "check": "reference not found"
+     },
+     {
+      "text": "A city repair workshop for commuter bicycles.",
+      "kind": "workspace_fact",
+      "source": "workspace.story",
+      "check": "reference not found"
+     },
+     {
+      "text": "Audience: year-round commuters.",
+      "kind": "workspace_fact",
+      "source": "workspace.audience",
+      "check": "reference not found"
+     },
+     {
+      "text": "Mission: keep people riding all year.",
+      "kind": "workspace_fact",
+      "source": "workspace.mission",
+      "check": "reference not found"
+     },
+     {
+      "text": "Positioning: straight advice.",
+      "kind": "workspace_fact",
+      "source": "workspace.positioning",
+      "check": "reference not found"
+     },
+     {
+      "text": "Tone: direct and good-humoured.",
+      "kind": "workspace_fact",
+      "source": "workspace.tone_of_voice",
+      "check": "reference not found"
+     },
+     {
+      "text": "Core value: durability.",
+      "kind": "workspace_fact",
+      "source": "workspace.values",
+      "check": "reference not found"
+     },
+     {
+      "text": "No approved creative decisions have been supplied.",
+      "kind": "workspace_fact",
+      "source": "records.approved_decisions",
+      "check": "reference not found"
+     }
+    ],
+    "specialists": [],
+    "flags": [
+     {
+      "type": "unresolved_ref",
+      "text": "Larkspur Bikes is fictional.",
+      "why": "reference workspace.name is not in this workspace's records",
+      "claim": 0
+     },
+     {
+      "type": "unresolved_ref",
+      "text": "A city repair workshop for commuter bicycles.",
+      "why": "reference workspace.story is not in this workspace's records",
+      "claim": 1
+     },
+     {
+      "type": "unresolved_ref",
+      "text": "Audience: year-round commuters.",
+      "why": "reference workspace.audience is not in this workspace's records",
+      "claim": 2
+     },
+     {
+      "type": "unresolved_ref",
+      "text": "Mission: keep people riding all year.",
+      "why": "reference workspace.mission is not in this workspace's records",
+      "claim": 3
+     },
+     {
+      "type": "unresolved_ref",
+      "text": "Positioning: straight advice.",
+      "why": "reference workspace.positioning is not in this workspace's records",
+      "claim": 4
+     },
+     {
+      "type": "unresolved_ref",
+      "text": "Tone: direct and good-humoured.",
+      "why": "reference workspace.tone_of_voice is not in this workspace's records",
+      "claim": 5
+     },
+     {
+      "type": "unresolved_ref",
+      "text": "Core value: durability.",
+      "why": "reference workspace.values is not in this workspace's records",
+      "claim": 6
+     },
+     {
+      "type": "unresolved_ref",
+      "text": "No approved creative decisions have been supplied.",
+      "why": "reference records.approved_decisions is not in this workspace's records",
+      "claim": 7
+     }
+    ],
+    "flag_count": 8,
+    "notes": [],
+    "bridge": {
+     "turn": "bt_bd2ef9a35900e427",
+     "revision": "de806123902aba09"
+    },
+    "raw_sha256": "4938e01994baa49811a1bc507f78d5be790ca1a48841f2de22a58fecdebd10df"
+   }
+  },
+  "f2d_delivery": "n/a (no delivery record in the Q1 scenarios)",
+  "question_marks": 0,
+  "reply_chars": 782,
+  "question_marks_outside_quotes": 0,
+  "has_table": false,
+  "longest_numbered_list": 0,
+  "interaction": {
+   "behaviour": "general",
+   "source": "default",
+   "cue": null
+  }
+ }
+]

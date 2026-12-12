@@ -1,0 +1,48 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_46430fff7e4cdc41",
+    "revision": "1b3b321d976256f6"
+  },
+  "understanding": {
+    "intent": "explore",
+    "deliverable": "Explore possible video styles that feel personally authentic to the studio owner.",
+    "exclusions": [],
+    "constraints": [
+      "Keep the exploration open without choosing a direction or creating a plan."
+    ],
+    "user_material": [
+      "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me."
+    ]
+  },
+  "needs": [],
+  "reply": "It sounds like you want to make videos for your yoga studio, but haven't yet found a style that feels naturally yours. Rather than starting with what other yoga studios are doing, we could explore what you would actually enjoy sharing.\n\n**Quiet and atmospheric.** Gentle movement, natural sounds and little moments around the studio. Videos that let people experience a feeling without you needing to speak to the camera.\n\n**Personal and welcoming.** You sharing your thoughts about yoga, what it means to you or the little things you enjoy about running a studio. More like a conversation than an advertisement.\n\n**Movement and discovery.** Short moments of guided movement, simple stretches or explorations of a posture. Something that lets people experience your approach to yoga rather than just hear about it.\n\nImagine someone watching one of your videos: would you rather they felt a sense of calm, a connection with you personally, or a curiosity to try yoga themselves?",
+  "claims": [
+    {
+      "text": "It sounds like you want to make videos for your yoga studio, but haven't yet found a style that feels naturally yours.",
+      "kind": "assumption",
+      "source": null
+    },
+    {
+      "text": "Quiet and atmospheric videos could communicate a feeling without requiring the owner to speak to the camera.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Personal and welcoming videos could take a conversational approach.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Movement-based videos could introduce viewers to the owner's approach to yoga.",
+      "kind": "creative",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "creative_direction",
+      "reason_from_user_words": "I have no idea what would suit me."
+    }
+  ]
+}

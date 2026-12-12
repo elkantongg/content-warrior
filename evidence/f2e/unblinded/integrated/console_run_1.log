@@ -1,0 +1,46 @@
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SR2] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] failed provider error 404: The model `cw-eval-unknown-model` does not exist or you do not have access to it. Please pass the full model_id including any prefixes.
+{
+ "candidate": "f2e-integrated",
+ "run": "20261211T175440Z-live-f2e-integrated",
+ "requests": 24,
+ "tokens": 55531,
+ "status": "complete",
+ "stopped": null,
+ "rerun_reason": null,
+ "fixture": false,
+ "checks_passed": 91,
+ "checks_total": 91,
+ "quota": {
+  "2026-12-11": 24
+ },
+ "external": {},
+ "isolation": {
+  "real_data_dir": "/Users/elkantongg/Movies/CW-WORKSPACE",
+  "real_runtime_json_present": false,
+  "eval_data_dir_root": "/Users/elkantongg/Desktop/Personal Projects/content-warrior/evidence/f2e/integrated/raw/20261211T175440Z-live-f2e-integrated/state",
+  "real_data_dir_unchanged": true
+ }
+}

@@ -1,0 +1,63 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_4f61835894940f4b",
+    "revision": "e9fd8b87a0bd6cd2"
+  },
+  "understanding": {
+    "intent": "collaborate",
+    "deliverable": "A conversation exploring the creative purpose of the first sourdough reel before developing hooks or deciding what to film.",
+    "exclusions": [
+      "A finished concept",
+      "A new script",
+      "A filming plan",
+      "Premature creative decisions"
+    ],
+    "constraints": [
+      "Think it through together",
+      "Build on the previous conversation",
+      "Keep creative decisions open"
+    ],
+    "user_material": [
+      "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+      "Actually, let's slow down and think it through together. What should this first reel really be about?"
+    ]
+  },
+  "needs": [
+    "What would you most like someone to feel after watching your first reel?"
+  ],
+  "reply": "I think the first reel is less about deciding what to film and more about deciding what you want to share with people.\n\nThe main choice is whether to introduce your bread or introduce yourself through your bread.\n\nI'd lean towards something personal rather than educational. You don't need to establish yourself as someone who teaches sourdough. There could be something appealing about simply sharing an activity that matters to you.\n\nI see two quite different possibilities:\n\n**The bread is the story.** The transformation from dough into a finished loaf. Something quiet, satisfying and visually engaging that lets people appreciate the process.\n\n**The baker is the story.** A more personal introduction to your relationship with baking. What draws you to it, how it makes you feel, or why you've decided to start sharing it. The bread becomes a way for people to get to know you.\n\nNeither approach requires you to perform for the camera or pretend to be an expert.\n\nBefore we settle on either, what would you most like someone to feel after watching your first reel: fascinated by the bread, inspired to bake, or curious to know more about you?",
+  "claims": [
+    {
+      "text": "The main choice is whether to introduce your bread or introduce yourself through your bread.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "I'd lean towards something personal rather than educational.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The bread is the story.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "The baker is the story.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Neither approach requires you to perform for the camera or pretend to be an expert.",
+      "kind": "creative",
+      "source": null
+    }
+  ],
+  "specialists": [
+    {
+      "responsibility": "creative_direction",
+      "reason_from_user_words": "What should this first reel really be about?"
+    }
+  ]
+}

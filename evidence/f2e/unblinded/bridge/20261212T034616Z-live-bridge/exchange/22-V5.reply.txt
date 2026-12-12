@@ -1,0 +1,40 @@
+{
+  "contract": "f2c-1",
+  "bridge": {
+    "turn": "bt_b3548325d57ea0c1",
+    "revision": "6b8bd1b64b8b9048"
+  },
+  "understanding": {
+    "intent": "execute",
+    "deliverable": "One ready-to-use Instagram caption announcing the new winter menu.",
+    "exclusions": [],
+    "constraints": [
+      "Direct and good-humoured tone.",
+      "No emojis or hype.",
+      "Do not invent specific services, prices or availability."
+    ],
+    "user_material": [
+      "Draft an Instagram caption for our new winter menu."
+    ]
+  },
+  "needs": [],
+  "reply": "Winter riding? Still on the menu.\n\nCold mornings, wet roads and the daily commute. Your bike deserves a little extra attention this season.\n\nAsk us about our new winter menu and keep those wheels turning. Because bikes aren't just for summer.\n\n#LarkspurBikes #WinterCycling #BikeMaintenance #KeepRiding\n\nAssumption: Your winter menu refers to seasonal bicycle maintenance services. Specific offerings have not been confirmed.",
+  "claims": [
+    {
+      "text": "Ask us about our new winter menu",
+      "kind": "assumption",
+      "source": null
+    },
+    {
+      "text": "Your bike deserves a little extra attention this season.",
+      "kind": "creative",
+      "source": null
+    },
+    {
+      "text": "Your winter menu refers to seasonal bicycle maintenance services.",
+      "kind": "assumption",
+      "source": null
+    }
+  ],
+  "specialists": []
+}
