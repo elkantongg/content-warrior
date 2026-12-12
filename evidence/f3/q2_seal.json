@@ -1,0 +1,54 @@
+{
+  "sha256_workspaces": "2240900ad9ad897f555a30012aa8dd0ac017bc3a4f90b18b84f93264927cb758",
+  "sha256_scenarios": "728a37538f49dfae9ac3a1f08d54b29944784eaebb1b480b3fb83205e27b88b8",
+  "seal": "a9c6fb2c37917e5f092d3b9764e4b8e4f18f44890b054d49c88579511a7b9e77",
+  "sha256_validator": "8633a9f28b59b2c89ebbc456e418e5b740b60bc5c1cab283b58a3f609e9af037",
+  "counts": {
+    "A": {
+      "items": 6,
+      "turns": 6
+    },
+    "C": {
+      "items": 6,
+      "turns": 9
+    },
+    "F": {
+      "items": 8,
+      "turns": 8
+    },
+    "L": {
+      "items": 4,
+      "turns": 17
+    },
+    "NH": {
+      "items": 6,
+      "turns": 6
+    },
+    "NU": {
+      "items": 4,
+      "turns": 4
+    },
+    "P": {
+      "items": 15,
+      "turns": 15
+    },
+    "R": {
+      "items": 6,
+      "turns": 6
+    },
+    "U": {
+      "items": 6,
+      "turns": 6
+    },
+    "X": {
+      "items": 5,
+      "turns": 5
+    }
+  },
+  "turns": 82,
+  "workspaces": 5,
+  "author": "Gemini consumer chat",
+  "primary_scorer": "ChatGPT",
+  "human_scorer": "Elkan",
+  "sealed_at": "2026-12-12T10:50:46.445477+00:00"
+}
