@@ -462,10 +462,16 @@ template that stood here.
 writes nothing). It checks schema versions, required and unknown fields, types and lengths, workspace/item/task/scene
 references, locks and rejected refs, founder-action arguments, frozen keys, acceptable/forbidden disjointness, target refs,
 help levels, premise consistency, authority traps, `q2j_dims`, per-category turn shapes and rules (§5.2), paraphrase-set
-size and identical expectations, category minimums, 78–100 turns, confirm and more-context caps, and the attestation. It
+size and identical expectations, category minimums, 78–100 turns, confirm and more-context caps, and the attestation.
+**Final correction (F3-A.2, `58f3fe5` review):** ≥ 2 workspaces with projects; canary strings only in their own `canary`
+field (case-insensitive substring over every value and key of both files; errors give paths only); ≥ 3 help-level changes
+per L conversation; every acceptable-set combination of a C item covers ≥ 2 distinct keys (coordination may span turns);
+duplicate JSON keys and NaN/Infinity refused (code and file only). These are **structural** checks. Semantic properties
+(ambiguity, paraphrase equivalence, unfamiliarity, premise truth, fictionality, novelty) are the author's **attestation**,
+not validated; no keyword-based semantic check is used. It
 prints one JSON object: status, counts, error **codes with JSON paths (indices only)**, and SHA-256 of both files, their seal
 (`sha256(ws_hash \n sc_hash \n)`) and the validator itself. Exit 0 valid, 1 invalid. Tests use public synthetic data only
-(`tests/test_q2_validate.py`, 12/12; output grepped for the synthetic marker: 0 hits; constants checked against app code).
+(`tests/test_q2_validate.py`, 17/17 after the final correction; output grepped for the synthetic marker: 0 hits; constants checked against app code).
 Validator SHA-256 at this commit: recorded in `evidence/f3/q2_validator.sha256`.
 **Founder-run validation and sealing (outside builder access):**
 1. Author (Gemini, separate consumer-chat session, fresh conversation) receives only `docs/Q2_AUTHOR_SPEC.md` and writes the

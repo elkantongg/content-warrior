@@ -1,8 +1,21 @@
 # Progress — active record
 
-_Last updated 2026-12-12 (session 47: F3-A.2 evaluation integrity closeout; stopped for independent scenario sealing)._
+_Last updated 2026-12-12 (session 47: F3-A.2 final validator correction; stopped for independent scenario sealing)._
 
-## Current milestone: F3-A.2 Evaluation integrity closeout (session 47) — STOPPED for independent scenario authoring and sealing
+## Current milestone: F3-A.2 final validator correction (session 47) — STOPPED for independent scenario authoring and sealing
+Baseline `58f3fe5` (F3-A.2 conditionally accepted). Validator `q2_validate f3a2-2`, SHA-256 `8633a9f2…` (`evidence/f3/q2_validator.sha256`).
+- **Structural checks added:** ≥ 2 project workspaces; canaries only in their own field (paths only in errors); ≥ 3 help-level
+  changes per L conversation; ≥ 2 distinct keys on every acceptable path through a C item (may span turns); duplicate JSON
+  keys and NaN/Infinity refused (code and file only).
+- **Spec:** `docs/Q2_AUTHOR_SPEC.md` states these rules and separates validated structure from the author's semantic
+  attestation; no keyword semantic checks.
+- **Tests:** `test_q2_validate` 17/17 on public synthetic data (positive and negative per correction); marker and canary
+  leaks 0 (`evidence/f3/q2_validator_tests.txt`). No app code, inference, prompt, dependency or UI change; thresholds,
+  schemas, historical failures and founder decisions unchanged.
+- **Founder action:** author and seal per `docs/F3A_ARCHITECTURE.md` §5.7 with this validator hash; commit
+  `evidence/f3/q2_seal.json` (gate B0). F3-B not started.
+
+## Previous: F3-A.2 Evaluation integrity closeout (session 47) — conditionally accepted; final validator correction above
 Baseline `6a7197c`. Founder decisions D1–D6 recorded (`docs/F3A_ARCHITECTURE.md` §6): architecture and f3-1 approved; keyword
 blocks removed from the primary path in F3-D (fallback/diagnostics only); lenient extraction off; Gemini consumer chat authors
 the hidden set, ChatGPT reviews and scores, human scoring recommended; no live inference. No F3-B app code, inference, app

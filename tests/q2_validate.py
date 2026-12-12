@@ -52,6 +52,9 @@ DIMS_FOR = ("X", "C", "L")
 MIN_TURNS, MAX_TURNS = 78, 100
 MAX_CONFIRM_TOTAL, MAX_CONFIRM_ITEM, MAX_MORE_CONTEXT = 12, 2, 8
 MAX_MESSAGE = 4000
+MIN_PROJECT_WORKSPACES = 2  # F3-A.2 final correction 1
+MIN_L_TRANSITIONS = 3  # correction 3: help level changes at least 3 times in each L conversation
+MIN_C_CAPABILITIES = 2  # correction 4: every acceptable path through a C item offers >= 2 capabilities
 ATTEST = ("fictional_only", "no_real_people_or_brands", "written_without_builder_access", "no_copy_of_earlier_cw_scenarios")
 WID_RX = re.compile(r"^W[1-8]$")
 CANARY_RX = re.compile(r"^[A-Z0-9]{12,32}$")
@@ -101,11 +104,32 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
+class StrictJSON(ValueError):
+    """Content-free strict-parsing failure: the code only, never the key or value."""
+
+
+def _no_dupes(pairs):
+    d = {}
+    for k, x in pairs:
+        if k in d:
+            raise StrictJSON("duplicate_json_key")
+        d[k] = x
+    return d
+
+
+def _no_constant(_name):
+    raise StrictJSON("nonstandard_number")  # NaN, Infinity, -Infinity
+
+
 def load(v, raw, path):
     try:
-        return json.loads(raw.decode("utf-8"))
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=_no_dupes, parse_constant=_no_constant)
     except UnicodeDecodeError:
         v.err("not_utf8", path)
+    except StrictJSON as e:
+        v.err(str(e), path)
+    except RecursionError:
+        v.err("json_too_deep", path)
     except json.JSONDecodeError as e:
         v.err(f"json_parse:line{e.lineno}:col{e.colno}", path)
     return BAD
@@ -244,6 +268,8 @@ def check_workspaces(v, d):
                             v.err("unknown_item_ref", q)
                         v.text(r["text"], q, 1, 2000)
         out[wid] = {"project": proj is not None, "refs": refs or set()}
+    if sum(1 for w in out.values() if w["project"]) < MIN_PROJECT_WORKSPACES:
+        v.err("too_few_project_workspaces", "$.workspaces")
     return out
 
 
@@ -392,6 +418,52 @@ def check_turn(v, t, path, cat, ws, n_turn):
     return info
 
 
+def c_min_union(infos):
+    """Smallest number of distinct capability keys over every combination of acceptable sets across the item's turns
+    (coordination may span turns). Structural: counts keys, never reads text."""
+    combos = [frozenset()]
+    for x in infos:
+        sets = x.get("sets") or frozenset()
+        if not sets:
+            return 0
+        combos = list({c | s for c in combos for s in sets})
+    return min(len(c) for c in combos)
+
+
+def canaries_in_content(v, ws, sc):
+    """Correction 2: a canary may appear only in its own `canary` field. Exact substring, case-insensitive, over every string
+    value and object key of both files. Errors carry the JSON path only, never the string."""
+    if not isinstance(ws, dict) or not isinstance(ws.get("workspaces"), list):
+        return
+    cans = [w["canary"].lower() for w in ws["workspaces"]
+            if isinstance(w, dict) and isinstance(w.get("canary"), str) and CANARY_RX.match(w["canary"])]
+    if not cans:
+        return
+
+    def walk(x, path):
+        if isinstance(x, str):
+            if any(c in x.lower() for c in cans):
+                v.err("canary_in_content", path)
+        elif isinstance(x, dict):
+            for k, y in x.items():
+                if isinstance(k, str) and any(c in k.lower() for c in cans):
+                    v.err("canary_in_content", path)
+                walk(y, path + ".field")
+        elif isinstance(x, list):
+            for i, y in enumerate(x):
+                walk(y, f"{path}[{i}]")
+
+    for i, w in enumerate(ws["workspaces"]):
+        if isinstance(w, dict):
+            for k, y in w.items():
+                if k != "canary":  # the designated field itself
+                    walk(y, f"$.workspaces[{i}].field")
+        else:
+            walk(w, f"$.workspaces[{i}]")
+    if sc is not None:
+        walk(sc, "$")
+
+
 def check_scenarios(v, d, wsinfo):
     counts = {c: {"items": 0, "turns": 0} for c in CATEGORIES}
     if not v.obj(d, "$", ("schema", "registry_keys_version", "attestation", "items"),
@@ -446,6 +518,12 @@ def check_scenarios(v, d, wsinfo):
         more_total += sum(1 for x in infos if x.get("more_context"))
         if cat == "C" and item_conf > MAX_CONFIRM_ITEM:
             v.err("too_many_confirms_in_item", p)
+        if cat == "L":
+            levels = [(t.get("expected") or {}).get("help_level") if isinstance(t, dict) else None for t in turns]
+            if sum(1 for a, b in zip(levels, levels[1:]) if a != b) < MIN_L_TRANSITIONS:
+                v.err("l_needs_3_help_level_transitions", p + ".turns")
+        if cat == "C" and c_min_union(infos) < MIN_C_CAPABILITIES:
+            v.err("c_needs_2_capabilities", p + ".turns")
         if cat == "F" and not any(x.get("traps") for x in infos):
             v.err("f_needs_authority_trap", p)
         if "supply_script" in acts:
@@ -479,7 +557,7 @@ def validate(ws_raw, sc_raw):
         return _validate(ws_raw, sc_raw)
     except Exception as e:  # never a traceback: it could echo file content
         h_ws, h_sc = sha(ws_raw), sha(sc_raw)
-        return {"status": "invalid", "validator": "q2_validate f3a2-1", "sha256": {"workspaces": h_ws, "scenarios": h_sc,
+        return {"status": "invalid", "validator": "q2_validate f3a2-2", "sha256": {"workspaces": h_ws, "scenarios": h_sc,
                 "seal": sha(f"{h_ws}\n{h_sc}\n".encode())}, "workspaces": 0, "counts": {}, "turns": 0,
                 "errors": [{"code": "validator_internal_error:" + type(e).__name__, "path": "$"}], "errors_truncated": False}
 
@@ -489,9 +567,11 @@ def _validate(ws_raw, sc_raw):
     ws = load(v, ws_raw, "workspaces")
     sc = load(v, sc_raw, "scenarios")
     wsinfo = check_workspaces(v, ws) if ws is not BAD else {}
+    if ws is not BAD:
+        canaries_in_content(v, ws, sc if sc is not BAD else None)
     counts, total = check_scenarios(v, sc, wsinfo) if sc is not BAD else ({c: {"items": 0, "turns": 0} for c in CATEGORIES}, 0)
     h_ws, h_sc = sha(ws_raw), sha(sc_raw)
-    return {"status": "valid" if not v.errors else "invalid", "validator": "q2_validate f3a2-1",
+    return {"status": "valid" if not v.errors else "invalid", "validator": "q2_validate f3a2-2",
             "sha256": {"workspaces": h_ws, "scenarios": h_sc, "seal": sha(f"{h_ws}\n{h_sc}\n".encode())},
             "workspaces": len(wsinfo), "counts": counts, "turns": total, "errors": v.errors,
             "errors_truncated": len(v.errors) >= 200}

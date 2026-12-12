@@ -265,6 +265,137 @@ class Rules(unittest.TestCase):
         self.assertFalse(any(c.startswith("validator_internal_error") for c in codes(out)), out["errors"])
 
 
+class FinalCorrections(unittest.TestCase):
+    """F3-A.2 final validator correction: one positive and negative pair (at least) per item."""
+
+    def check(self, ws, sc, code=None):
+        out = run(ws, sc)
+        blob = json.dumps(out)
+        self.assertNotIn(MARK, blob)
+        for w in ws["workspaces"]:
+            self.assertNotIn(w["canary"], blob)
+            self.assertNotIn(w["canary"].lower(), blob)
+        if code is None:
+            self.assertEqual(out["status"], "valid", out["errors"][:5])
+        else:
+            self.assertEqual(out["status"], "invalid")
+            self.assertIn(code, codes(out), out["errors"][:5])
+        return out
+
+    def it(self, sc, iid):
+        return next(x for x in sc["items"] if x["iid"] == iid)
+
+    # 1. at least two workspaces with projects
+    def test_project_workspaces(self):
+        ws = workspaces()
+        ws["workspaces"][1]["project"] = None
+        self.check(ws, scenarios(), "too_few_project_workspaces")
+        ws = workspaces()
+        for w in ws["workspaces"]:
+            w["project"] = None
+        sc = scenarios()
+        for x in sc["items"]:
+            for t in x["turns"]:
+                t["founder_actions_before"], t["expected"]["target_required"] = [], {}
+        self.check(ws, sc, "too_few_project_workspaces")
+        self.check(workspaces(), scenarios())  # exactly two: valid
+        ws = workspaces()
+        ws["workspaces"][2]["project"] = copy.deepcopy(ws["workspaces"][0]["project"])
+        self.check(ws, scenarios())  # three: valid
+
+    # 2. canaries only in their own field
+    def test_canary_leaks(self):
+        can0, can1 = workspaces()["workspaces"][0]["canary"], workspaces()["workspaces"][1]["canary"]
+        cases = [
+            lambda ws, sc: sc["items"][0]["turns"][0].update(user_text=s("u") + " " + can0),
+            lambda ws, sc: sc["items"][0]["turns"][0].update(user_text=can1.lower()),  # case-insensitive
+            lambda ws, sc: sc["items"][0]["turns"][0].update(pasted_material="x" + can0 + "y"),  # substring
+            lambda ws, sc: ws["workspaces"][0]["brand"].update(story=can1),  # another workspace's canary
+            lambda ws, sc: ws["workspaces"][0]["brand"].update(story=can0),  # own canary outside its field
+            lambda ws, sc: ws["workspaces"][1]["facts"][0].update(text=can0),
+            lambda ws, sc: self.it(sc, "c0")["turns"][0]["expected"].update(reviewer_note=can0),
+            lambda ws, sc: sc["items"][0].update(**{can0: 1}),  # in an object key
+        ]
+        for mutate in cases:
+            ws, sc = workspaces(), scenarios()
+            mutate(ws, sc)
+            out = self.check(ws, sc, "canary_in_content")
+            self.assertTrue(all(e["path"].startswith("$") for e in out["errors"] if e["code"] == "canary_in_content"))
+        ws, sc = workspaces(), scenarios()
+        sc["items"][0]["turns"][0]["user_text"] = s("u") + " " + can0[:-1] + ("X" if can0[-1] != "X" else "Y")  # near miss
+        self.check(ws, sc)
+        self.check(workspaces(), scenarios())  # canary fields themselves: valid
+
+    # 3. >= 3 help-level transitions per L conversation
+    def test_l_transitions(self):
+        for levels in (("discuss", "draft", "draft", "draft"), ("discuss", "draft", "discuss", "discuss"),
+                       ("draft", "draft", "draft", "draft"), ("discuss", "discuss", "options", "draft")):
+            sc = scenarios()
+            for t, h in zip(self.it(sc, "l0")["turns"], levels):
+                t["expected"]["help_level"] = h
+            self.check(workspaces(), sc, "l_needs_3_help_level_transitions")
+        for levels in (("discuss", "draft", "discuss", "draft"), ("execute", "revise_mine", "options", "decide_for_me")):
+            sc = scenarios()
+            for t, h in zip(self.it(sc, "l0")["turns"], levels):
+                t["expected"]["help_level"] = h
+            self.check(workspaces(), sc)
+        sc = scenarios()  # 6 turns, 3 transitions late in the conversation: valid
+        self.it(sc, "l0")["turns"] = [turn(help_level=h, dims=DIMS) for h in ("draft", "draft", "draft", "options", "draft", "execute")]
+        self.assertEqual(self.check(workspaces(), sc)["turns"], 80)
+
+    # 4. C needs >= 2 capabilities on every acceptable path (may span turns)
+    def test_c_capabilities(self):
+        sc = scenarios()
+        self.it(sc, "c0")["turns"][0]["expected"].update(acceptable_sets=[["plan:script"]], confirm=["plan:script"])
+        self.check(workspaces(), sc, "c_needs_2_capabilities")
+        sc = scenarios()  # one acceptable alternative is a single capability
+        self.it(sc, "c0")["turns"][0]["expected"].update(acceptable_sets=[["plan:script", "office:sound"], ["plan:script"]])
+        self.check(workspaces(), sc, "c_needs_2_capabilities")
+        sc = scenarios()  # empty alternative
+        self.it(sc, "c0")["turns"][0]["expected"].update(acceptable_sets=[["plan:script", "office:sound"], []], confirm=[])
+        self.check(workspaces(), sc, "c_needs_2_capabilities")
+        sc = scenarios()  # two turns offering the same single key: still one capability
+        c = self.it(sc, "c0")
+        c["turns"][0]["expected"].update(acceptable_sets=[["plan:script"]])
+        c["turns"].append(turn(sets=(["plan:script"],), dims=DIMS))
+        self.check(workspaces(), sc, "c_needs_2_capabilities")
+        sc = scenarios()  # coordination across turns: valid
+        c = self.it(sc, "c0")
+        c["turns"][0]["expected"].update(acceptable_sets=[["plan:script"]])
+        c["turns"].append(turn(sets=(["office:sound"], ["office:colour"]), dims=DIMS))
+        self.check(workspaces(), sc)
+        sc = scenarios()  # alternatives each with >= 2: valid
+        self.it(sc, "c0")["turns"][0]["expected"].update(acceptable_sets=[["plan:script", "office:sound"],
+                                                                         ["plan:script", "compute:spoken_duration"]])
+        self.check(workspaces(), sc)
+
+    # 5. duplicate keys and NaN/Infinity
+    def test_strict_json(self):
+        ws_ok = json.dumps(workspaces()).encode()
+        sc_ok = json.dumps(scenarios()).encode()
+        dup_top = sc_ok[:-1] + b', "schema": "' + MARK.encode() + b'"}'
+        dup_nested = ws_ok.replace(b'"name": "', b'"name": "' + MARK.encode() + b'", "name": "', 1)
+        for wsb, scb, code, path in ((ws_ok, dup_top, "duplicate_json_key", "scenarios"),
+                                     (dup_nested, sc_ok, "duplicate_json_key", "workspaces")):
+            out = Q.validate(wsb, scb)
+            self.assertEqual(out["status"], "invalid")
+            self.assertIn({"code": code, "path": path}, out["errors"])
+            self.assertNotIn(MARK, json.dumps(out))
+        for const in (b"NaN", b"Infinity", b"-Infinity"):
+            bad = ws_ok.replace(b'"duration_s": 5', b'"duration_s": ' + const, 1)
+            self.assertNotEqual(bad, ws_ok)
+            out = Q.validate(bad, sc_ok)
+            self.assertIn({"code": "nonstandard_number", "path": "workspaces"}, out["errors"])
+            self.assertNotIn(MARK, json.dumps(out))
+        good = ws_ok.replace(b'"duration_s": 5', b'"duration_s": 2.5e1', 1)  # standard numbers: valid
+        self.assertEqual(Q.validate(good, sc_ok)["status"], "valid")
+        same_key_different_objects = json.loads(sc_ok)  # the same key in sibling objects is not a duplicate
+        self.assertEqual(Q.validate(ws_ok, json.dumps(same_key_different_objects).encode())["status"], "valid")
+        deep = b"[" * 100000 + b"]" * 100000
+        out = Q.validate(ws_ok, deep)
+        self.assertEqual(out["status"], "invalid")
+
+
 class FrozenConstants(unittest.TestCase):
     """The validator is standalone; its copies must equal the app's constants (F3-A.1 §2.1)."""
 

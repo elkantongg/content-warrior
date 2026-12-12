@@ -1,3 +1,8 @@
+test_c_capabilities (tests.test_q2_validate.FinalCorrections.test_c_capabilities) ... ok
+test_canary_leaks (tests.test_q2_validate.FinalCorrections.test_canary_leaks) ... ok
+test_l_transitions (tests.test_q2_validate.FinalCorrections.test_l_transitions) ... ok
+test_project_workspaces (tests.test_q2_validate.FinalCorrections.test_project_workspaces) ... ok
+test_strict_json (tests.test_q2_validate.FinalCorrections.test_strict_json) ... ok
 test_match_app (tests.test_q2_validate.FrozenConstants.test_match_app) ... ok
 test_standalone_no_app_import (tests.test_q2_validate.FrozenConstants.test_standalone_no_app_import) ... ok
 test_capability_sets (tests.test_q2_validate.Rules.test_capability_sets) ... ok
@@ -12,6 +17,6 @@ test_cli_usage_and_unreadable (tests.test_q2_validate.Valid.test_cli_usage_and_u
 test_valid_set_counts_and_hashes (tests.test_q2_validate.Valid.test_valid_set_counts_and_hashes) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.210s
+Ran 17 tests in 0.342s
 
 OK

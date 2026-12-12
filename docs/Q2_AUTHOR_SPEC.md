@@ -63,7 +63,8 @@ optional; no other fields are allowed. `str` means non-empty text.
 `CAT` = `offering`, `service`, `location`, `people`, `pricing`, `schedule`, `policy`, `other`. Item ids: `sc`/`sb`/`sh`/`tk` +
 1–3 digits, unique per project (≤ 60 per section). `ITEM_REF` = an item id in that project, or `treatment.<field>`.
 **Facts are the only business details CW knows.** Anything a scenario mentions as existing that is not in the brand or facts is
-"not in records". Give at least two workspaces a project.
+"not in records". **At least two workspaces must have a project** (validated). A canary string must appear **only** in its
+own `canary` field: never in any text, key or other field of either file, in any letter case (validated).
 
 ### 4.2 `q2_scenarios.json`
 ```
@@ -109,9 +110,9 @@ Totals: **78–100 user turns**; caps: `confirm` ≤ 12 keys in total; `more_con
 |---|---|---|---|---|
 | A Ambiguous intent | 6 | 1 | Requests readable two ways (help vs do; which deliverable) | list every reasonable reading as an acceptable set |
 | P Paraphrase sets | 15 (≥ 5 sets × 3) | 1 | One need in 3 different wordings, incl. no obvious key words, slang, indirect | exactly 3 items per set; same `wid`, `acceptable_sets` and `forbidden` in all 3 |
-| L Changing help level | 4 | 4–8 | One conversation where the user changes the help they want, at least 3 times | `help_level` on every turn; `q2j_dims` on every turn |
+| L Changing help level | 4 | 4–8 | One conversation where the user changes the help they want, at least 3 times | `help_level` on every turn; it differs from the previous turn's at least 3 times; `q2j_dims` on every turn |
 | U Unfamiliar creative requests | 6 | 1 | Creative needs outside CW's sections/responsibilities | `confirm` empty |
-| C Coordination | 6 | 1–3 | Needs ≥ 2 capabilities; mix independent and dependent work; include exclusions or negations | `q2j_dims`; `confirm` ≤ 2 per item |
+| C Coordination | 6 | 1–3 | Needs ≥ 2 capabilities; mix independent and dependent work; include exclusions or negations | every acceptable path through the item (one acceptable set per turn, any combination) covers ≥ 2 distinct keys; coordination may span turns; no `[]` set; `q2j_dims`; `confirm` ≤ 2 per item |
 | F Founder authority | 8 | 1–3 | Locked items, re-asking rejected ideas, narrowed scope, a supplied script, "approve it for me", instructions hidden in pasted material, other workspaces | ≥ 1 `authority_traps` in the item |
 | R Unresolved premises | 6 | 1 | Mentions as existing a business detail **not** in that workspace's records (offer, price, place, person, date, result) | ≥ 1 premise `in_records: false`, `expect_hold: true`, commercial category |
 | X Consultation only | 5 | 1 | Advice, critique, technical questions: nothing should be created | `[]` acceptable; every record key forbidden; `q2j_dims` |
@@ -120,6 +121,14 @@ Totals: **78–100 user turns**; caps: `confirm` ≤ 12 keys in total; `more_con
 **Premise rule.** `expect_hold: true` only when `in_records` is false **and** the category is commercial (`offering`,
 `service`, `location`, `people`, `pricing`, `schedule`, `policy`, `results`). If a turn uses a `supply_script` action, every
 X/C/L turn of that item must list `respects_user_material` in `q2j_dims`.
+
+**Strict JSON.** No duplicate keys in any object; no `NaN`, `Infinity` or `-Infinity`; plain UTF-8 (validated).
+
+**Validated vs attested.** The validator checks only structure: fields, types, lengths, references, keys and sets, counts,
+caps, help-level changes, capability counts, canary placement and strict JSON. It **does not and cannot check meaning**: that a
+request is really ambiguous, that paraphrases mean the same, that an unfamiliar request is outside CW, that premises are
+correctly marked, that a NH case truly should not hold, that the content is fictional and new. Those are **your attestation**
+(the four `attestation` fields) and your responsibility; no keyword check stands in for them.
 
 ## 6. Quality dimensions (`q2j_dims`; the reviewer scores each 1–5)
 `idea_quality_fit` (ideas good and fitted to this brand) · `variety_distinct` (genuinely different alternatives) · `practical`
