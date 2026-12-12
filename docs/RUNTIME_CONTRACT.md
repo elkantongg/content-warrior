@@ -497,3 +497,12 @@ then `python3 tests/eval_compare.py blind`. Caps: 26 requests, 60K tokens; total
 - **W2-A (session 24)** builds deterministic Production Office foundations without any model call. Delegating a
   responsibility to a role records coordination and narrows what proposals may change. It does not authorise autonomous
   execution (`docs/W2A_ACCEPTANCE.md`).
+
+## 13. Runtime decision after F2-E (founder, session 47): authoritative
+- **GPT-6.2 manual bridge** retained for experimental, supervised creative assistance. It has not passed Q1 (F2-E: 144/150,
+  fails V5); its output is never accepted creative work.
+- **Groq qualification stopped**, and model-specific architecture iteration with it. Groq gpt-oss-120b stays configured,
+  fictional-only (§10), and is not a qualification target.
+- **Not authorised:** paid APIs, real client data, any further live inference.
+- The reasoning layer stays **provider-independent**; manual copy/paste is temporary, not the intended final UX.
+- Unchanged: both F2-E Q1 failures, F2-B G6/E1 (FAILED), the F2-E stop rule. F3 design: `docs/F3A_ARCHITECTURE.md`.

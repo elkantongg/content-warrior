@@ -1,8 +1,24 @@
 # Progress — active record
 
-_Last updated 2026-12-12 (session 46: F2-E independent Q1 results and unblinding; stopped for runtime decision)._
+_Last updated 2026-12-12 (session 47: F3-A intelligent creative workforce architecture; design only, stopped for review)._
 
-## Current milestone: F2-E independent Q1 results and unblinding (session 46, continued) — STOPPED for founder runtime decision
+## Current milestone: F3-A Intelligent creative workforce architecture (session 47) — STOPPED for independent review
+Baseline `5457860`. Design only: no code, inference, prompt tuning, dependency, runtime or UI change. Details
+`docs/F3A_ARCHITECTURE.md`.
+- **Runtime decision recorded** (`RUNTIME_CONTRACT.md` §13): GPT-6.2 bridge retained for experimental, supervised assistance;
+  Groq qualification and model-specific iteration stopped; no paid APIs, real client data or live inference; reasoning layer
+  provider-independent, copy/paste temporary. Q1 failures, F2-B G6/E1 and the F2-E stop rule unchanged.
+- **Audit:** L1–L8 (regex help reading, discuss/propose toggle, cue-word routing, no specialist performs work, premise flagged
+  not held, raw JSON on malformed output, no single state ladder, per-turn copy/paste).
+- **Proposed:** one understood turn (contract f3-1), static capability registry from existing contracts, state ladder
+  (AI ≤ proposal), premise hold with founder resolution, unreadable-reply states, founder-triggered specialist runs (≤ 6 per
+  confirm, sequential, upstream-approved).
+- **Plan:** F3-B registry → F3-C premise/format → F3-D semantic orchestration → F3-E specialist execution → F3-F unseen-eval
+  harness (all $0, fixtures) → F3-G live (needs authorisation). Q2 unseen evaluation: 8 categories, sealed by an independent
+  author, thresholds fixed now.
+- **Founder action:** review; decisions D1–D6 (§6), incl. naming the scenario author before F3-B code.
+
+## Previous: F2-E independent Q1 results and unblinding (session 46, continued) — runtime decision received session 47
 Baseline `c2e3788`. Independent scores (ChatGPT, separate project) committed and pushed before the key was opened (`dd26916`);
 key SHA-256 verified; sealed export and criteria unchanged. Details: `docs/F2E_EVALUATION_PLAN.md` Results;
 `evidence/f2e/q1_independent_scores.md`; `evidence/f2e/unblinded/` (raw runs, key, README).

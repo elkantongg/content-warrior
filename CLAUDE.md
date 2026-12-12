@@ -138,6 +138,7 @@ verify it?
 | `docs/F2B_ACCEPTANCE.md` | F2-B grounding foundation: fixed rules R1–R8 and criteria G1–G11 (before code), results. Evaluation evidence `evidence/f2b/`. |
 | `docs/F2C_ACCEPTANCE.md` | F2-C structured reasoning contract (f2c-1) and conversational bridge: fixed rules K1–K11, criteria H1–H13 (before code), results. Evidence `evidence/f2c/`. |
 | `docs/F2D_ACCEPTANCE.md` | F2-D context-aware specialist packages and editing context: fixed rules Y1–Y11 (responsibility profiles, staleness, F2-C review corrections), criteria Z1–Z14 (before code), results. Evidence `evidence/f2d/`. |
+| `docs/F3A_ARCHITECTURE.md` | F3-A intelligent creative workforce architecture: audit L1–L8, capability registry, contract f3-1, premise hold, malformed-output states, state ladder, F3-B–G plan, Q2 unseen evaluation design, founder decisions. |
 | `docs/FUNCTIONAL_GAP_AUDIT.md` | Current capability status against the authoritative requirements: verified / partial / missing / blocked. |
 | `docs/RUNTIME_CONTRACT.md` | Minimum future AI runtime contract and the recommended runtime decision. |
 | `docs/SPECIFICATION.md` | Founding spec v10.0 + v10.1 + v10.2 product vision amendment, verbatim. Reference only. |

@@ -70,3 +70,5 @@ work and no reasoning passes Q1.
 **Session 45 (F2-D.1):** oversized projects keep relevant facts, rejected changes, decisions and plan items together down to
 floors; authority, locks, exclusions, founder instructions and in-scope material are never cut; essential overflow is refused
 with an explanation (fixtures). Ref bookkeeping is internal, not AI-facing. Status unchanged.
+**Session 47 (F3-A):** runtime decision recorded (`RUNTIME_CONTRACT.md` §13); F3 architecture proposed in
+`docs/F3A_ARCHITECTURE.md` (design only; statuses above unchanged).
