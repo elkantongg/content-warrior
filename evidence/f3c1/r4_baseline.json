@@ -1,0 +1,316 @@
+{
+ "note": "R4 grounding.premises on the HALDEN ledger (with a project), captured before F3-C.1 code",
+ "results": [
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Ideas for a first reel?",
+   "premises": []
+  },
+  {
+   "text": "Write a caption for our new winter menu, which has three soups at 9 euros.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "details given by you"
+    }
+   ]
+  },
+  {
+   "text": "Write a post about our new glaze subscription and our studio cafe.",
+   "premises": [
+    {
+     "phrase": "new glaze subscription",
+     "head": "subscription",
+     "status": "not in records"
+    },
+    {
+     "phrase": "studio cafe",
+     "head": "cafe",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "What if we had a winter menu?",
+   "premises": []
+  },
+  {
+   "text": "Yes, the winter menu exists.",
+   "premises": []
+  },
+  {
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "premises": [
+    {
+     "phrase": "own shore",
+     "head": "shore",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "premises": [
+    {
+     "phrase": "own shore",
+     "head": "shore",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "The opening line mentions wet clay from our own shore. Suggest a lens for the opening.",
+   "premises": [
+    {
+     "phrase": "own shore",
+     "head": "shore",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Here is one scene from my script. Scene 1: VO \"It starts as a lump of wet clay from our own shore.\" Also write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "own shore",
+     "head": "shore",
+     "status": "not in records"
+    },
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Scene 1: VO \"It starts as a lump of wet clay from our own shore.\" Tell me more about our own shore.",
+   "premises": [
+    {
+     "phrase": "own shore",
+     "head": "shore",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Scene 2: VO \"Try our new winter menu, served in our mugs.\" Suggest a lens for this scene.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    },
+    {
+     "phrase": "mugs",
+     "head": "mug",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Scene 3: VO \"Ask about our tasting flight.\" Suggest a shot for this scene.",
+   "premises": [
+    {
+     "phrase": "tasting flight",
+     "head": "flight",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Scene 4: VO \"Meet our glaze library, in person.\" Suggest a shot for this scene.",
+   "premises": [
+    {
+     "phrase": "glaze library",
+     "head": "library",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Here is a competitor's ad I like: \"Visit our harbour kiln this weekend.\" Write something similar for us.",
+   "premises": [
+    {
+     "phrase": "harbour kiln",
+     "head": "kiln",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "What if we launched our new candle range?",
+   "premises": []
+  },
+  {
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "premises": [
+    {
+     "phrase": "own shore",
+     "head": "shore",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "premises": [
+    {
+     "phrase": "own shore",
+     "head": "shore",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "premises": [
+    {
+     "phrase": "own shore",
+     "head": "shore",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "premises": [
+    {
+     "phrase": "own shore",
+     "head": "shore",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "premises": [
+    {
+     "phrase": "own shore",
+     "head": "shore",
+     "status": "not in records"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu: three soups, a loaf and tea.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "details given by you"
+    }
+   ]
+  },
+  {
+   "text": "Write an Instagram caption for our new winter menu.",
+   "premises": [
+    {
+     "phrase": "new winter menu",
+     "head": "menu",
+     "status": "not in records"
+    }
+   ]
+  }
+ ]
+}

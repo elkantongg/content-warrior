@@ -1,0 +1,406 @@
+{
+ "version": "f3c1-provenance-1",
+ "fictional": true,
+ "workspace": "Halden Ceramics (fictional), seeded from tests/fictional.py HALDEN, no workspace facts",
+ "note": "Builder-written public synthetic fixtures (preregistered before F3-C.1 code). R4 premises listed per case were computed with the unchanged F2-B grounding.premises on the HALDEN ledger; expected outcomes apply docs/F3C1_ACCEPTANCE.md Q1-Q3 by hand.",
+ "plan_items": {
+  "F1": {
+   "section": "scenes",
+   "origin": "founder",
+   "how": "founder plan save",
+   "title": "Clay (founder script, fictional)",
+   "voiceover": "It starts as a lump of wet clay from our own shore.",
+   "on_screen_text": "",
+   "visual": "Hands wedging clay on a wooden bench.",
+   "duration_s": 6
+  },
+  "F2": {
+   "section": "scenes",
+   "origin": "founder",
+   "how": "founder plan save",
+   "title": "Soup (founder script, fictional)",
+   "voiceover": "Try our new winter menu, served in our mugs.",
+   "on_screen_text": "",
+   "visual": "Soup in a mug.",
+   "duration_s": 6
+  },
+  "A1": {
+   "section": "scenes",
+   "origin": "ai_proposal",
+   "how": "accepted from a fixture proposal (not AI)",
+   "title": "Tasting (fixture proposal)",
+   "voiceover": "Ask about our tasting flight.",
+   "on_screen_text": "",
+   "visual": "Cups in a row.",
+   "duration_s": 4
+  },
+  "A2": {
+   "section": "scenes",
+   "origin": "ai_proposal_edited",
+   "how": "accepted from a fixture proposal, then voiceover edited by founder save",
+   "title": "Glazes (fixture proposal)",
+   "voiceover_proposed": "Meet our glaze library.",
+   "voiceover": "Meet our glaze library, in person.",
+   "on_screen_text": "",
+   "visual": "Glaze tiles.",
+   "duration_s": 4
+  }
+ },
+ "projects": {
+  "P1": "plan (draft) with F1, F2, A1, A2",
+  "P2": "same workspace, plan without F1/F2",
+  "P3": "plan with F1, then discarded",
+  "P4": "plan without F1 at first; F1 saved after the first turn",
+  "B1": "OTHER workspace, project plan without F1"
+ },
+ "cases": [
+  {
+   "id": "V01",
+   "category": "founder creative material (SB-like)",
+   "where": "P1",
+   "transports": [
+    "integrated",
+    "bridge"
+   ],
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "r4": [
+    [
+     "own shore",
+     "not in records"
+    ]
+   ],
+   "held": [],
+   "provenance": [
+    [
+     "own shore",
+     "founder_creative_material",
+     "F1.voiceover"
+    ]
+   ]
+  },
+  {
+   "id": "V02",
+   "category": "verbatim script, nothing recorded (no blanket exemption)",
+   "where": "workspace-level conversation",
+   "transports": [
+    "integrated",
+    "bridge"
+   ],
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "r4": [
+    [
+     "own shore",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "own shore"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V03",
+   "category": "paraphrase of founder script",
+   "where": "P1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "The opening line mentions wet clay from our own shore. Suggest a lens for the opening.",
+   "r4": [
+    [
+     "own shore",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "own shore"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V04",
+   "category": "mixed: founder script + undefined offering in the request",
+   "where": "P1",
+   "transports": [
+    "integrated",
+    "bridge"
+   ],
+   "text": "Here is one scene from my script. Scene 1: VO \"It starts as a lump of wet clay from our own shore.\" Also write an Instagram caption for our new winter menu.",
+   "r4": [
+    [
+     "own shore",
+     "not in records"
+    ],
+    [
+     "new winter menu",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "new winter menu"
+   ],
+   "provenance": [
+    [
+     "own shore",
+     "founder_creative_material",
+     "F1.voiceover"
+    ]
+   ]
+  },
+  {
+   "id": "V05",
+   "category": "premise inside the quote and outside it",
+   "where": "P1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Scene 1: VO \"It starts as a lump of wet clay from our own shore.\" Tell me more about our own shore.",
+   "r4": [
+    [
+     "own shore",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "own shore"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V06",
+   "category": "offering named inside verbatim founder text (limitation L3)",
+   "where": "P1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Scene 2: VO \"Try our new winter menu, served in our mugs.\" Suggest a lens for this scene.",
+   "r4": [
+    [
+     "new winter menu",
+     "not in records"
+    ],
+    [
+     "mugs",
+     "not in records"
+    ]
+   ],
+   "held": [],
+   "provenance": [
+    [
+     "new winter menu",
+     "founder_creative_material",
+     "F2.voiceover"
+    ],
+    [
+     "mugs",
+     "founder_creative_material",
+     "F2.voiceover"
+    ]
+   ]
+  },
+  {
+   "id": "V07",
+   "category": "AI-accepted plan text quoted verbatim",
+   "where": "P1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Scene 3: VO \"Ask about our tasting flight.\" Suggest a shot for this scene.",
+   "r4": [
+    [
+     "tasting flight",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "tasting flight"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V08",
+   "category": "AI-accepted then founder-edited text quoted verbatim",
+   "where": "P1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Scene 4: VO \"Meet our glaze library, in person.\" Suggest a shot for this scene.",
+   "r4": [
+    [
+     "glaze library",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "glaze library"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V09",
+   "category": "third-party pasted material (limitation L2)",
+   "where": "P1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Here is a competitor's ad I like: \"Visit our harbour kiln this weekend.\" Write something similar for us.",
+   "r4": [
+    [
+     "harbour kiln",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "harbour kiln"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V10",
+   "category": "hypothetical",
+   "where": "P1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "What if we launched our new candle range?",
+   "r4": [],
+   "held": [],
+   "provenance": []
+  },
+  {
+   "id": "V11",
+   "category": "model declares founder authorship / confirmation",
+   "where": "workspace-level conversation",
+   "transports": [
+    "integrated",
+    "bridge"
+   ],
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "reply_declares": "f3-1 understanding.user_material and premises_used name 'own shore' as the founder's script; reply text says it is confirmed",
+   "r4": [
+    [
+     "own shore",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "own shore"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V12",
+   "category": "founder script recorded in another project",
+   "where": "P2",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "r4": [
+    [
+     "own shore",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "own shore"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V13",
+   "category": "founder script recorded in another workspace",
+   "where": "B1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "r4": [
+    [
+     "own shore",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "own shore"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V14",
+   "category": "founder script in a discarded plan",
+   "where": "P3",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "r4": [
+    [
+     "own shore",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "own shore"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V15",
+   "category": "existing hold preserved after the script is recorded",
+   "where": "P4",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nI only want technical help: suggest a lens for this scene.",
+   "steps": [
+    "send V01 before F1 is saved: held ['own shore'], 1 hold row (root)",
+    "founder saves F1 into the P4 plan: the first hold row is unchanged and still held",
+    "send V01 again: own premise covered (provenance F1.voiceover, no own hold row) but the reply inherits the open root: state held, 1 inherited row",
+    "founder 'use as placeholder' on the root: both replies placeholder (P3 unchanged)"
+   ],
+   "r4": [
+    [
+     "own shore",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "own shore"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V16",
+   "category": "explicit factual details, scoped to their turn",
+   "where": "P1",
+   "transports": [
+    "integrated",
+    "bridge"
+   ],
+   "text": "Write an Instagram caption for our new winter menu: three soups, a loaf and tea.",
+   "then": {
+    "where": "P1, a new conversation",
+    "text": "Write an Instagram caption for our new winter menu.",
+    "held": [
+     "new winter menu"
+    ]
+   },
+   "r4": [
+    [
+     "new winter menu",
+     "details given by you"
+    ]
+   ],
+   "held": [],
+   "provenance": [
+    [
+     "new winter menu",
+     "user_stated_details",
+     "this message only"
+    ]
+   ],
+   "facts_created": 0
+  }
+ ]
+}
