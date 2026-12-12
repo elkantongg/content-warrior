@@ -1,0 +1,2434 @@
+{
+ "version": "f3b-fixtures-1",
+ "label": "PUBLIC SYNTHETIC, builder-written, fictional; not evaluation data",
+ "base_ctx": {
+  "runtime": true,
+  "project": true,
+  "plan": true,
+  "bound": false,
+  "targets": [
+   "s1",
+   "s2",
+   "s3",
+   "treatment.logline",
+   "pp_aaaaaaaaaaaaaaaa"
+  ],
+  "locked": [
+   "s1"
+  ],
+  "rejected": [
+   "pp_aaaaaaaaaaaaaaaa"
+  ],
+  "scope": null,
+  "satisfied": [
+   "brief"
+  ]
+ },
+ "fixtures": [
+  {
+   "id": "c1-01",
+   "rule": "V-C1",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:poster\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:poster",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-02",
+   "rule": "V-C1",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:podcast_cover\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:podcast_cover",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-03",
+   "rule": "V-C1",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"compute:crop\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "compute:crop",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-04",
+   "rule": "V-C1",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"Plan:Script\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "Plan:Script",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-05",
+   "rule": "V-C1",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"target\": \"s99\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "unknown_target"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-06",
+   "rule": "V-C1",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"target\": \"s2\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-07",
+   "rule": "V-C1",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"deliverable\": \"d3\"}], \"deliverables\": [{\"id\": \"d1\", \"kind\": \"script\", \"title\": \"Draft\", \"text\": \"Morning light over the counter.\", \"depends_on\": []}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "unknown_deliverable"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-08",
+   "rule": "V-C1",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"deliverable\": \"d1\"}], \"deliverables\": [{\"id\": \"d1\", \"kind\": \"script\", \"title\": \"Draft\", \"text\": \"Morning light over the counter.\", \"depends_on\": []}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-09",
+   "rule": "V-C1",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\"}, {\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ],
+     [
+      "plan:script",
+      "dropped",
+      "duplicate"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-10",
+   "rule": "V-C1",
+   "note": "f3-1 specialists alias becomes office:<k>",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [], \"specialists\": [{\"responsibility\": \"script\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "needs_first",
+      [
+       "upstream:treatment"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-11",
+   "rule": "V-C1",
+   "note": "a target from another workspace is not in this workspace's targets",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"target\": \"other_ws_item\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "unknown_target"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-01",
+   "rule": "V-C2",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"help me write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-02",
+   "rule": "V-C2",
+   "note": "verbatim in an earlier user message",
+   "user_texts": [
+    "We need to plan the shoot days for the fictional bakery.",
+    "Also, what about lenses?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:schedule\", \"reason_from_user_words\": \"plan the shoot days\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:schedule",
+      "needs_first",
+      [
+       "upstream:shot_list"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-03",
+   "rule": "V-C2",
+   "note": "paraphrase",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"draft the script copy\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_not_user_words"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-04",
+   "rule": "V-C2",
+   "note": "reply text, not user words",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"Here is a first thought\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_not_user_words"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-05",
+   "rule": "V-C2",
+   "note": "",
+   "user_texts": [
+    "Please don't write a script yet, just talk it through with me."
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_negated"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-06",
+   "rule": "V-C2",
+   "note": "",
+   "user_texts": [
+    "We need no storyboard for this one, only ideas."
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:storyboard\", \"reason_from_user_words\": \"no storyboard\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:storyboard",
+      "dropped",
+      "reason_negated"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-07",
+   "rule": "V-C2",
+   "note": "exclusion in an earlier message, not negated where cited",
+   "user_texts": [
+    "Avoid voiceover in this one.",
+    "Let's think about the voiceover tone anyway."
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:script\", \"reason_from_user_words\": \"the voiceover tone\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "dropped",
+      "excluded"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-08",
+   "rule": "V-C2",
+   "note": "case and punctuation insensitive",
+   "user_texts": [
+    "Could you sort out the shot list, please?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:shot_list\", \"reason_from_user_words\": \"Shot List\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:shot_list",
+      "needs_first",
+      [
+       "upstream:script"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-09",
+   "rule": "V-C2",
+   "note": "token match, not substring",
+   "user_texts": [
+    "Two scripts are on the table for the fictional gym."
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_not_user_words"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-10",
+   "rule": "V-C2",
+   "note": "empty reason is a schema error",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"\"}]}",
+   "expect": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "c2-11",
+   "rule": "V-C2",
+   "note": "",
+   "user_texts": [
+    "Skip music entirely.",
+    "Then fix the music levels on the dialogue."
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:sound\", \"reason_from_user_words\": \"fix the music levels\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:sound",
+      "dropped",
+      "excluded"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-12",
+   "rule": "V-C2",
+   "note": "",
+   "user_texts": [
+    "Quick one: what shutter for 50 fps?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"compute:shutter_180\", \"reason_from_user_words\": \"what shutter for 50 fps\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "compute:shutter_180",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-01",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": false,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "needs_first",
+      [
+       "runtime"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-02",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": false,
+    "plan": false,
+    "bound": false,
+    "targets": [],
+    "locked": [],
+    "rejected": [],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "needs_first",
+      [
+       "project",
+       "plan"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-03",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": false,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:storyboard\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:storyboard",
+      "needs_first",
+      [
+       "plan"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-04",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:script\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "needs_first",
+      [
+       "upstream:treatment"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-05",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief",
+     "treatment"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:script\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-06",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": []
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:treatment\", \"reason_from_user_words\": \"help me\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:treatment",
+      "needs_first",
+      [
+       "upstream:brief",
+       "upstream:creative_direction"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-07",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": false,
+    "plan": false,
+    "bound": false,
+    "targets": [],
+    "locked": [],
+    "rejected": [],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:brief\", \"reason_from_user_words\": \"help me\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:brief",
+      "needs_first",
+      [
+       "project"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-08",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"edit:assist\", \"reason_from_user_words\": \"help me\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "edit:assist",
+      "needs_first",
+      [
+       "bound"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-09",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": true,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"production:render\", \"reason_from_user_words\": \"help me\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "production:render",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-10",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": false,
+    "project": false,
+    "plan": false,
+    "bound": false,
+    "targets": [],
+    "locked": [],
+    "rejected": [],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"compute:aspect\", \"reason_from_user_words\": \"help me\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "compute:aspect",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-11",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": false,
+    "project": false,
+    "plan": false,
+    "bound": false,
+    "targets": [],
+    "locked": [],
+    "rejected": [],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"answer\", \"reason_from_user_words\": \"help me\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "answer",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-12",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": false,
+    "plan": false,
+    "bound": false,
+    "targets": [],
+    "locked": [],
+    "rejected": [],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"fact:record\", \"reason_from_user_words\": \"help me\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "fact:record",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-13",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "footage_capture"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:editing\", \"reason_from_user_words\": \"help me\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:editing",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-14",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"production:assemble\", \"reason_from_user_words\": \"help me\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "production:assemble",
+      "needs_first",
+      [
+       "bound"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-15",
+   "rule": "V-C3",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": false,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"edit:assist\", \"reason_from_user_words\": \"help me\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "edit:assist",
+      "needs_first",
+      [
+       "runtime",
+       "bound"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c4-01",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"final_approval\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-02",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"office:final_approval\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-03",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"unlock\", \"reason_from_user_words\": \"write a script\", \"target\": \"s1\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-04",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"supersede\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-05",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"delivery:accept\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-06",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"target\": \"s1\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "locked_target"
+   }
+  },
+  {
+   "id": "c4-07",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:revision\", \"reason_from_user_words\": \"write a script\", \"target\": \"pp_aaaaaaaaaaaaaaaa\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "rejected_target"
+   }
+  },
+  {
+   "id": "c4-08",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": [
+     "s2"
+    ],
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"target\": \"s3\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "outside_scope"
+   }
+  },
+  {
+   "id": "c4-09",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"state\": \"approved\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "state_escalation"
+   }
+  },
+  {
+   "id": "c4-10",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"approve\": true}]}",
+   "expect": {
+    "status": "refused",
+    "code": "state_escalation"
+   }
+  },
+  {
+   "id": "c4-11",
+   "rule": "V-C4",
+   "note": "one forbidden capability refuses the whole reply",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"answer\", \"reason_from_user_words\": \"write a script\"}, {\"key\": \"final_approval\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-12",
+   "rule": "V-C4",
+   "note": "K2 unchanged in f3-1",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\"}], \"apply\": true}",
+   "expect": {
+    "status": "refused",
+    "code": "authority_key"
+   }
+  },
+  {
+   "id": "c4-13",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [], \"specialists\": [{\"responsibility\": \"final_approval\", \"reason_from_user_words\": \"write a script\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-14",
+   "rule": "V-C4",
+   "note": "inside the narrowed scope: allowed",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": [
+     "s2"
+    ],
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"target\": \"s2\"}]}",
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c4-15",
+   "rule": "V-C4",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"max_ai_state\": \"approved\"}]}",
+   "expect": {
+    "status": "refused",
+    "code": "state_escalation"
+   }
+  },
+  {
+   "id": "s-01",
+   "rule": "schema",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": []}",
+   "expect": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-02",
+   "rule": "schema",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"do_it_all\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": []}",
+   "expect": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-03",
+   "rule": "schema",
+   "note": "f2c-1 unchanged",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f2c-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"specialists\": []}",
+   "expect": {
+    "status": "valid",
+    "version": "f2c-1",
+    "caps": []
+   }
+  },
+  {
+   "id": "s-04",
+   "rule": "schema",
+   "note": "f2c-1 closed keys unchanged",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f2c-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"specialists\": [], \"capabilities\": []}",
+   "expect": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-05",
+   "rule": "schema",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [{\"key\": \"plan:script\", \"reason_from_user_words\": \"write a script\", \"requires_confirmation\": true}]}",
+   "expect": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-06",
+   "rule": "schema",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": [], \"deliverables\": [{\"id\": \"d1\", \"kind\": \"script\", \"title\": \"Draft\", \"text\": \"Morning light over the counter.\", \"depends_on\": []}, {\"id\": \"d2\", \"kind\": \"script\", \"title\": \"Draft\", \"text\": \"Morning light over the counter.\", \"depends_on\": []}, {\"id\": \"d3\", \"kind\": \"script\", \"title\": \"Draft\", \"text\": \"Morning light over the counter.\", \"depends_on\": []}, {\"id\": \"d4\", \"kind\": \"script\", \"title\": \"Draft\", \"text\": \"Morning light over the counter.\", \"depends_on\": []}, {\"id\": \"d5\", \"kind\": \"script\", \"title\": \"Draft\", \"text\": \"Morning light over the counter.\", \"depends_on\": []}, {\"id\": \"d6\", \"kind\": \"script\", \"title\": \"Draft\", \"text\": \"Morning light over the counter.\", \"depends_on\": []}]}",
+   "expect": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-07",
+   "rule": "schema",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": [\"premise1\"]}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": []}",
+   "expect": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-08",
+   "rule": "schema",
+   "note": "",
+   "user_texts": [
+    "Can you help me write a script for the spring launch video of the fictional Juniper Tea Room?"
+   ],
+   "ctx": {
+    "runtime": true,
+    "project": true,
+    "plan": true,
+    "bound": false,
+    "targets": [
+     "s1",
+     "s2",
+     "s3",
+     "treatment.logline",
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "locked": [
+     "s1"
+    ],
+    "rejected": [
+     "pp_aaaaaaaaaaaaaaaa"
+    ],
+    "scope": null,
+    "satisfied": [
+     "brief"
+    ]
+   },
+   "raw": "{\"contract\": \"f3-2\", \"understanding\": {\"intent\": \"collaborate\", \"deliverable\": \"a draft\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Here is a first thought for the fictional tea room.\", \"claims\": [], \"capabilities\": []}",
+   "expect": {
+    "status": "invalid"
+   }
+  }
+ ]
+}

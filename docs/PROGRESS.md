@@ -1,8 +1,13 @@
 # Progress — active record
 
-_Last updated 2026-12-12 (session 47: F3-A.2 final validator correction; stopped for independent scenario sealing)._
+_Last updated 2026-12-12 (session 48: F3-B capability registry and state ladder)._
 
-## Current milestone: F3-A.2 final validator correction (session 47) — STOPPED for independent scenario authoring and sealing
+## Current milestone: F3-B Capability registry, contract f3-1 and state ladder (session 48) — IN PROGRESS
+Baseline `8bb9c15` (F3-A.2 accepted; Q2 seal verified, B0 metadata only). Criteria and 61 preregistered public synthetic
+fixtures committed before code: `docs/F3B_ACCEPTANCE.md`. Baseline full regression 455/455.
+
+
+## Previous: F3-A.2 final validator correction (session 47) — accepted; Q2 sealed (`8bb9c15`)
 Baseline `58f3fe5` (F3-A.2 conditionally accepted). Validator `q2_validate f3a2-2`, SHA-256 `8633a9f2…` (`evidence/f3/q2_validator.sha256`).
 - **Structural checks added:** ≥ 2 project workspaces; canaries only in their own field (paths only in errors); ≥ 3 help-level
   changes per L conversation; ≥ 2 distinct keys on every acceptable path through a C item (may span turns); duplicate JSON

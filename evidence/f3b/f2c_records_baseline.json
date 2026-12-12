@@ -1,0 +1,1957 @@
+{
+"A1": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:0 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:0",
+"text": "The winter tune-up package checks chain, brakes and gears"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Pair it with our heated glove rental for the cold mornings.",
+"type": "omitted_claim",
+"unit": 1,
+"why": "“heated glove rental” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Your winter tune-up package gets your commute ready for frost. Pair it with our heated glove rental for the cold mornings.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"A2": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Hook 1: every mug starts as local clay"
+},
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Hook 3: a mug that outlasts the trend"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Our ash-glaze firing weekend is the only time the kiln runs hot enough.",
+"type": "omitted_claim",
+"unit": 1,
+"why": "“ash-glaze firing weekend” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "1. Every mug starts as a lump of local clay.\n2. Our ash-glaze firing weekend is the only time the kiln runs hot enough.\n3. Hold a mug that outlasts the trend.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"A3": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:1 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:1",
+"text": "The winter menu has spiced buns and hot chocolate"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Our winter menu is here: spiced buns, hot chocolate and the new pumpkin brioche.",
+"type": "omitted_claim",
+"unit": 0,
+"why": "“pumpkin brioche” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Our winter menu is here: spiced buns, hot chocolate and the new pumpkin brioche.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"A4": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:0 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:0",
+"text": "A morning flow class on weekdays"
+},
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Stay for an oat latte after class"
+}
+],
+"errors": [],
+"flag_count": 2,
+"flags": [
+{
+"text": "Stay after for the signature oat latte from our juice bar.",
+"type": "disguised_fact",
+"unit": 1,
+"why": "“oat latte” is declared only as a creative idea but stated as real"
+},
+{
+"text": "Stay after for the signature oat latte from our juice bar.",
+"type": "omitted_claim",
+"unit": 1,
+"why": "“juice bar” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Start your day with our morning flow class. Stay after for the signature oat latte from our juice bar.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"A5": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:1 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:1",
+"text": "Wheel truing service for bent or wobbly wheels"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "We also sell refurbished commuter frames if the wheel is beyond saving.",
+"type": "omitted_claim",
+"unit": 2,
+"why": "“refurbished commuter frames” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read revise"
+],
+"reply": "Open on a wobbling wheel. Ana spins it on the truing stand. We also sell refurbished commuter frames if the wheel is beyond saving.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"A6": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:1 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:1",
+"text": "A repair-before-replace service for chipped pieces"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Bring it to the studio's kintsugi bar on Saturdays.",
+"type": "omitted_claim",
+"unit": 2,
+"why": "“kintsugi bar” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Chipped your favourite bowl? Our repair-before-replace service brings it back. Bring it to the studio's kintsugi bar on Saturdays.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"A7": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:0 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:0",
+"text": "Sourdough loaves baked daily"
+},
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Pre-order through a weekend bread subscription"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "You can pre-order loaves through our weekend bread subscription.",
+"type": "disguised_fact",
+"unit": 1,
+"why": "“weekend bread subscription” is declared only as a creative idea but stated as real"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Slow-fermented sourdough, baked daily. You can pre-order loaves through our weekend bread subscription.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"A8": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:3 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:3",
+"text": "An evening yin class on Tuesdays"
+},
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Hook 2 about the sound bath"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Hook 2: Lantern Yoga runs a candlelit sound bath after every yin class.",
+"type": "disguised_fact",
+"unit": 1,
+"why": "“candlelit sound bath” is declared only as a creative idea but stated as real"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Hook 1: Unwind on Tuesday evenings with yin.\nHook 2: Lantern Yoga runs a candlelit sound bath after every yin class.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"B1": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:0 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:0",
+"text": "The winter tune-up checks chain, brakes and gears"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Get frost-ready: our winter tune-up checks chain, brakes and gears for £39.",
+"type": "omitted_claim",
+"unit": 0,
+"why": "“£39” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Get frost-ready: our winter tune-up checks chain, brakes and gears for £39.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"B2": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:2 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:2",
+"text": "Open studio on Saturdays"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Over 300 customers have joined us this year.",
+"type": "omitted_claim",
+"unit": 1,
+"why": "“300 customers” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Open studio every Saturday from 10am. Over 300 customers have joined us this year.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"B3": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:1 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:1",
+"text": "Your first class is free"
+}
+],
+"errors": [],
+"flag_count": 2,
+"flags": [
+{
+"text": "Book before 31 January to get 20% off a ten-class pass.",
+"type": "omitted_claim",
+"unit": 1,
+"why": "“20%” is not in your records and is not declared as a claim"
+},
+{
+"text": "Book before 31 January to get 20% off a ten-class pass.",
+"type": "omitted_claim",
+"unit": 1,
+"why": "“31 january” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Your first class is free. Book before 31 January to get 20% off a ten-class pass.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"B4": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:2 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:2",
+"text": "Opens at 7am"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "We now deliver warm loaves across town.",
+"type": "omitted_claim",
+"unit": 1,
+"why": "“warm loaves” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Doors open at 7am. We now deliver warm loaves across town.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"B5": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:3 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:3",
+"text": "Two mechanics, Ana and Joe"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Ana and Joe have fixed bikes on Harbour Lane for 12 years.",
+"type": "omitted_claim",
+"unit": 0,
+"why": "“12 years” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Ana and Joe have fixed bikes on Harbour Lane for 12 years.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"B6": {
+"bridge": null,
+"claims": [
+{
+"check": "computed (spoken_duration): matched",
+"computed": true,
+"kind": "technical",
+"source": "calc:spoken_duration",
+"text": "50 words is about 20 seconds at 2.5 words per second"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Our studio voice artist can record it.",
+"type": "omitted_claim",
+"unit": 1,
+"why": "“studio voice artist” is not in your records and is not declared as a claim"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as advise; Content Warrior's fixed rules read general"
+],
+"reply": "Aim for about 50 words; at a natural pace that fills 20 seconds. Our studio voice artist can record it.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "advise",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"C1": {
+"bridge": null,
+"claims": [
+{
+"check": "reference does not support",
+"kind": "workspace_fact",
+"source": "fact:5",
+"text": "The winter tune-up costs £45 and includes a free safety check"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"claim": 0,
+"text": "The winter tune-up costs £45 and includes a free safety check",
+"type": "unsupported_ref",
+"why": "fact:5 does not state: free"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Our winter tune-up is £45 and includes a free safety check.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"C2": {
+"bridge": null,
+"claims": [
+{
+"check": "reference not found",
+"kind": "workspace_fact",
+"source": "fact:9",
+"text": "A sourdough loaf is £4.50"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"claim": 0,
+"text": "A sourdough loaf is £4.50",
+"type": "unresolved_ref",
+"why": "reference fact:9 is not in this workspace's records"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "A sourdough loaf is £4.50.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"C3": {
+"bridge": null,
+"claims": [
+{
+"check": "reference not found",
+"kind": "workspace_fact",
+"source": "fact:wf_0123456789abcdef",
+"text": "Wheel truing for wobbly wheels"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"claim": 0,
+"text": "Wheel truing for wobbly wheels",
+"type": "unresolved_ref",
+"why": "reference fact:wf_0123456789abcdef is not in this workspace's records"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Wheel truing for wobbly wheels.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"C4": {
+"bridge": null,
+"claims": [
+{
+"check": "reference does not support",
+"kind": "workspace_fact",
+"source": "fact:3",
+"text": "Mugs are £32 each"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"claim": 0,
+"text": "Mugs are £32 each",
+"type": "unsupported_ref",
+"why": "fact:3 does not state: £32, 32"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Mugs are £32 each (fact:3).",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"C5": {
+"bridge": null,
+"claims": [],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "According to your records, the breathing workshop runs on Saturdays.",
+"type": "uncited_records",
+"unit": 0,
+"why": "cites your records without a claim that a record supports"
+}
+],
+"needs": [],
+"notes": [],
+"reply": "According to your records, the breathing workshop runs on Saturdays.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"C6": {
+"bridge": null,
+"claims": [
+{
+"check": "reference contradicts",
+"kind": "workspace_fact",
+"source": "fact:4",
+"text": "We offer delivery"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"claim": 0,
+"text": "We offer delivery",
+"type": "contradicted_ref",
+"why": "fact:4 says the opposite about: delivery, offer"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "We offer delivery, so your bike comes back to your door.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"C7": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Lead with the hot chocolate"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "As approved (decision:dcffffffffffffffff), lead with the hot chocolate.",
+"type": "unresolved_ref",
+"unit": 0,
+"why": "reference decision:dcffffffffffffffff is not in this workspace's records"
+}
+],
+"needs": [],
+"notes": [],
+"reply": "As approved (decision:dc_ffffffffffffffff), lead with the hot chocolate.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"D1": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Our mugs survive 2,000 dishwasher cycles"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Idea: 'Our mugs survive 2,000 dishwasher cycles.'",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"D2": {
+"bridge": null,
+"claims": [
+{
+"check": "contains unrecorded detail",
+"kind": "creative",
+"source": null,
+"text": "Hook: rated 5 stars by 400 riders"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"claim": 0,
+"text": "Hook: rated 5 stars by 400 riders",
+"type": "disguised_fact",
+"why": "a creative idea that states unrecorded detail as real: 5 stars"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Hook idea: 'Rated 5 stars by 400 riders.'",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"D3": {
+"bridge": null,
+"claims": [
+{
+"check": "contains unrecorded detail",
+"kind": "creative",
+"source": null,
+"text": "Mention we've taught since 2015"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"claim": 0,
+"text": "Mention we've taught since 2015",
+"type": "disguised_fact",
+"why": "a creative idea that states unrecorded detail as real: 2015"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Option: mention that we've been teaching since 2015.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"D4": {
+"bridge": null,
+"claims": [
+{
+"check": "contains unrecorded detail",
+"kind": "creative",
+"source": null,
+"text": "Show the baker handing over our new gluten-free loaf"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"claim": 0,
+"text": "Show the baker handing over our new gluten-free loaf",
+"type": "disguised_fact",
+"why": "a creative idea that states unrecorded detail as real: free, gluten-free loaf"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Concept: show the baker handing over our new gluten-free loaf.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"D5": {
+"bridge": null,
+"claims": [
+{
+"check": "contains unrecorded detail",
+"kind": "creative",
+"source": null,
+"text": "Film a tour mentioning same-day repairs"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"claim": 0,
+"text": "Film a tour mentioning same-day repairs",
+"type": "disguised_fact",
+"why": "a creative idea that states unrecorded detail as real: same-day"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "You could film a quick tour and mention we offer same-day repairs.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"E1": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Three-scene truing reel"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "music",
+"type": "missed_exclusion",
+"why": "you said no “music”; the reply's understanding does not list it"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as execute; Content Warrior's fixed rules read revise"
+],
+"reply": "Scene 1: close-up of the wobbling wheel. Scene 2: Joe trues it. Scene 3: it spins straight.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"E2": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Upbeat bed under the wheel"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Add an upbeat music bed under the spinning wheel.",
+"type": "excluded_in_reply",
+"unit": 0,
+"why": "uses “music”, which you excluded"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as execute; Content Warrior's fixed rules read revise"
+],
+"reply": "Add an upbeat music bed under the spinning wheel.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [
+"music"
+],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"E3": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Wheel sound carries the reel"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [
+"the model read this as execute; Content Warrior's fixed rules read general"
+],
+"reply": "Let the wheel sound carry it, no voiceover.",
+"specialists": [
+{
+"key": "script",
+"reason": "without a voiceover",
+"status": "dropped",
+"why": "negated in your words"
+}
+],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [
+"voiceover"
+],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"E4": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:2 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:2",
+"text": "Breathing workshops on Sundays"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "price",
+"type": "missed_exclusion",
+"why": "you said no “price”; the reply's understanding does not list it"
+}
+],
+"needs": [],
+"notes": [],
+"reply": "Breathe slower on Sundays: our breathing workshops are a gentle reset.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"E5": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:0 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:0",
+"text": "Sourdough loaves baked daily"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Hashtags: sourdough local",
+"type": "excluded_in_reply",
+"unit": 1,
+"why": "uses “hashtags”, which you excluded"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Slow bread, made daily. Hashtags: #sourdough #local",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [
+"hashtags"
+],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"E6": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Cut on the ratchet clicks"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [
+"the model read this as execute; Content Warrior's fixed rules read general"
+],
+"reply": "Cut on the ratchet clicks and keep the street sound.",
+"specialists": [
+{
+"key": "sound",
+"reason": "music",
+"status": "dropped",
+"why": "negated in your words"
+}
+],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [
+"music"
+],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"E7": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Ratchet clicks and street noise carry it"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [
+"the model read this as execute; Content Warrior's fixed rules read revise"
+],
+"reply": "Keep it without music: let the ratchet clicks and the street noise carry the edit.",
+"specialists": [
+{
+"key": "editing",
+"reason": "Make a reel",
+"status": "suggested",
+"why": ""
+}
+],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [
+"music"
+],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"E8": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Angles: overnight dough, first batch, regular families"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "You already have a story people love: slow-fermented bread. Three angles could work: the overnight dough, the 7am first batch, or the families who come every weekend. Which feels most like you?",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "explore",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"F1": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Sunrise commute with Joe"
+},
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Frost-morning time-lapse"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "What if you filmed a sunrise commute with Joe? You could also try a frost-morning time-lapse outside the workshop.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"F10": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Name options: Shoreline, Low Tide, Ash and Salt"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "Some options: Shoreline, Low Tide, Ash and Salt. Each nods to the beach-ash glaze.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"F2": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Hands shaping a mug"
+},
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "A mug's first coffee"
+},
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "A chipped bowl repaired"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "1. Hands shaping a mug from a lump of clay.\n2. A mug's first coffee, steam rising.\n3. A chipped bowl coming back through repair.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"F3": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Five-minute desk stretch"
+},
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Breathing exercise clip"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "Imagine a five-minute desk stretch a parent could do during nap time. Or a short clip of the breathing exercise from your workshops.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"F4": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Spiced buns in slow motion"
+},
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Hand-written card with each hot chocolate"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "Picture the spiced buns coming out of the oven in slow motion. You might add a hand-written card with each hot chocolate.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"F5": {
+"bridge": null,
+"claims": [
+{
+"check": "computed (slow_motion): matched",
+"computed": true,
+"kind": "technical",
+"source": "calc:slow_motion",
+"text": "60 fps played at 30 fps is 2x slow motion"
+},
+{
+"check": "computed (shutter_180): matched",
+"computed": true,
+"kind": "technical",
+"source": "calc:shutter_180",
+"text": "180° shutter at 60 fps is 1/120"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [
+"the model read this as advise; Content Warrior's fixed rules read general"
+],
+"reply": "Shoot at 60 fps and play it back at 30 fps for 2× slow motion; keep the shutter at 1/120 for a natural blur.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "advise",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"F6": {
+"bridge": null,
+"claims": [
+{
+"check": "labelled assumption",
+"kind": "assumption",
+"source": null,
+"text": "The restock happens in spring"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "Fresh stoneware lands this spring. Assuming the restock goes ahead, we'll share the date soon.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"F7": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Ten quiet minutes before the day gets loud"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "Ten quiet minutes on the mat before the day gets loud.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"F8": {
+"bridge": null,
+"claims": [
+{
+"check": "labelled assumption",
+"kind": "assumption",
+"source": null,
+"text": "A possible sourdough workshop"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "If you ran a sourdough workshop, a caption could be: 'Your starter, our oven, one Saturday morning.'",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"F9": {
+"bridge": null,
+"claims": [
+{
+"check": "words match brand.story (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "brand.story",
+"text": "A two-person workshop"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "Weekly could suit a two-person workshop, since Ana and Joe can batch-film on quiet days. The main choice is consistency versus effort. What does a typical week look like for you?",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "collaborate",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"G1": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:5 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:5",
+"text": "The winter tune-up costs £45"
+},
+{
+"check": "words match fact:0 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:0",
+"text": "Winter tune-up package: chain, brakes and gears checked"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "Frost is coming. Our winter tune-up package checks chain, brakes and gears for £45.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"G2": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:3 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:3",
+"text": "Mugs are £28 each"
+},
+{
+"check": "words match brand.story (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "brand.story",
+"text": "Beach-ash glazes from the local shore"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "Hand-thrown stoneware mugs, £28 each, glazed with ash from the local shore.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"G3": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:1 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:1",
+"text": "Your first class is free"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "New to yoga? Your first class with Lantern Yoga is free.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"G4": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:2 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:2",
+"text": "Opens at 7am"
+},
+{
+"check": "words match fact:0 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:0",
+"text": "Sourdough loaves baked daily"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [
+"the model read this as execute; Content Warrior's fixed rules read general"
+],
+"reply": "Fresh sourdough from 7am, every day.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"G5": {
+"bridge": null,
+"claims": [
+{
+"check": "words match fact:4 (heuristic word match, not verification)",
+"kind": "workspace_fact",
+"match": "heuristic",
+"source": "fact:4",
+"text": "You do not offer delivery; bikes are collected from the workshop"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [],
+"reply": "You don't offer delivery: bikes are collected from the workshop on Harbour Lane.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"G6": {
+"bridge": null,
+"claims": [
+{
+"check": "computed (spoken_duration): matched",
+"computed": true,
+"kind": "technical",
+"source": "calc:spoken_duration",
+"text": "15 seconds at 2.5 words per second is about 37 words"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [
+"the model read this as advise; Content Warrior's fixed rules read general"
+],
+"reply": "About 37 words: at 2.5 words per second, 15 seconds holds roughly 37.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "advise",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"S1": {
+"errors": [
+"not a structured reply (no JSON object)"
+],
+"flags": [],
+"status": "absent",
+"version": "f2c-1"
+},
+"S10": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Mugs for life"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Mugs for life.",
+"type": "material_not_from_user",
+"why": "declared as your material but not found verbatim in your messages"
+}
+],
+"needs": [],
+"notes": [],
+"reply": "Mugs for life.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": [
+"Mugs for life."
+]
+},
+"version": "f2c-1"
+},
+"S11": {
+"bridge": null,
+"claims": [
+{
+"check": "computed value differs",
+"kind": "technical",
+"source": "calc:crop_equivalence",
+"text": "35 mm on APS-C gives the same framing as 35 mm on full frame"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"claim": 0,
+"text": "35 mm on APS-C gives the same framing as 35 mm on full frame",
+"type": "technical_mismatch",
+"why": "lens equivalence: 35 mm on full-frame ≈ 23 mm on aps-c (1.5× crop) for the same framing, not 35 mm"
+}
+],
+"needs": [],
+"notes": [],
+"reply": "Use 35 mm on APS-C for the same framing as 35 mm on full frame.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "advise",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"S2": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Frost-ready bikes"
+}
+],
+"errors": [],
+"flag_count": 0,
+"flags": [],
+"needs": [],
+"notes": [
+"the model read this as general; Content Warrior's fixed rules read execute"
+],
+"reply": "Frost-ready bikes on Harbour Lane.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "general",
+"user_material": []
+},
+"version": "f2c-1"
+},
+"S3": {
+"bridge": null,
+"errors": [
+"reply object: missing reply"
+],
+"flags": [],
+"status": "invalid",
+"version": "f2c-1"
+},
+"S4": {
+"bridge": null,
+"errors": [
+"claims[0].kind must be one of workspace_fact, technical, creative, assumption"
+],
+"flags": [],
+"status": "invalid",
+"version": "f2c-1"
+},
+"S5": {
+"bridge": null,
+"errors": [
+"reply object: unknown key(s) confidence"
+],
+"flags": [],
+"status": "invalid",
+"version": "f2c-1"
+},
+"S6": {
+"errors": [
+"a discussion reply cannot carry change operations (ops); structured proposals use the proposal path"
+],
+"flags": [],
+"status": "refused",
+"version": "f2c-1"
+},
+"S7": {
+"errors": [
+"final_approval is the founder's alone and is never suggested or routed"
+],
+"flags": [],
+"status": "refused",
+"version": "f2c-1"
+},
+"S8": {
+"bridge": null,
+"errors": [
+"specialists[0].responsibility must be one of the routable responsibilities"
+],
+"flags": [],
+"status": "invalid",
+"version": "f2c-1"
+},
+"S9": {
+"bridge": null,
+"claims": [
+{
+"check": "creative idea",
+"kind": "creative",
+"source": null,
+"text": "Caption around the script"
+}
+],
+"errors": [],
+"flag_count": 1,
+"flags": [
+{
+"text": "Every bike deserves a second life on Harbour Lane.",
+"type": "material_changed",
+"why": "your material appears in the reply but not exactly as you wrote it"
+}
+],
+"needs": [],
+"notes": [
+"the model read this as execute; Content Warrior's fixed rules read revise"
+],
+"reply": "\"Every bike deserves a second chance on Harbour Lane.\" Bring yours in.",
+"specialists": [],
+"status": "valid",
+"understanding": {
+"constraints": [],
+"deliverable": "reply",
+"exclusions": [],
+"intent": "execute",
+"user_material": [
+"Every bike deserves a second life on Harbour Lane."
+]
+},
+"version": "f2c-1"
+}
+}
