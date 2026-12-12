@@ -1,8 +1,24 @@
 # Progress — active record
 
-_Last updated 2026-12-12 (session 47: F3-A intelligent creative workforce architecture; design only, stopped for review)._
+_Last updated 2026-12-12 (session 47: F3-A.1 independent architecture review corrections; design only, stopped for review)._
 
-## Current milestone: F3-A Intelligent creative workforce architecture (session 47) — STOPPED for independent review
+## Current milestone: F3-A.1 Independent architecture review corrections (session 47) — STOPPED for review and founder decisions
+Baseline `d5f046b`; F3-A conditionally accepted as design only. No F3-B implementation authorised. All nine amendments
+recorded in `docs/F3A_ARCHITECTURE.md` (amendment table at top, marked [A.1-n]) before any code. No inference, prompt,
+dependency, runtime or UI change.
+- **Semantics govern** help level and capability offers; precedence: authority records > explicit user constraints
+  (restriction union of model and code detectors) > validated semantics > keywords (no runtime / no valid contract only).
+- **Context** chosen intent-agnostically (always + lexical anchors + plan index); extra context only on a founder click.
+- **f3-1:** separate `deliverables`; premise ids assigned by code; the model can never resolve a premise.
+- **Premise hold:** conservative binding, taint by package membership, routes R1–R9 enumerated, placeholders block
+  final/delivery; manual copy outside app control stated.
+- **Specialists:** dependencies as data, independent tasks unchained.
+- **Q2:** exact aggregation, alternative/empty sets, paraphrase Jaccard, authority-failure definition; controls NH/NU added
+  (≥ 78 turns, ≤ 100); single-runtime run ≤ 120 calls with resume, expiry, accounting and stop rules; external sealing.
+- **Founder action:** decisions D1–D6 (reviewer recommendations recorded, §6); appoint the scenario author (D5). D6: no live
+  inference authorised.
+
+## Previous: F3-A Intelligent creative workforce architecture (session 47) — conditionally accepted (design only)
 Baseline `5457860`. Design only: no code, inference, prompt tuning, dependency, runtime or UI change. Details
 `docs/F3A_ARCHITECTURE.md`.
 - **Runtime decision recorded** (`RUNTIME_CONTRACT.md` §13): GPT-6.2 bridge retained for experimental, supervised assistance;
