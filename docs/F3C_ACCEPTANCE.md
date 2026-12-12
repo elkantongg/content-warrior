@@ -128,4 +128,45 @@ Also checked: no automatic second call (payload count = 1 per send), isolation (
 resolvable from B), f3-1 transport coverage integrated and bridge with fixtures.
 
 ## Results
-Pending (filled after implementation; failed runs kept).
+**Status: PARTIAL — C0–C5 pass; C6 FAILS as preregistered.** Stopped for founder decision and independent review. All data
+fictional; fixture runtime and pasted fixture text only (not AI); no live inference, Resolve closed, Q2 hidden files not accessed.
+
+| # | Result | Evidence |
+|---|---|---|
+| C0 | pass — seal, validator, registry keys, F3-B fixtures 61/61, f2c-1 records 61/61, RESPONSE FORMAT hash unchanged | `tests/test_f3c.py` c0 |
+| C1 | pass 9/9 routes (R5 with Studio fake Resolve, refused before Resolve is read) | `c1_r8_r9_refusals.json`, `test_f3c_studio.py` |
+| C1b | pass — model/bridge "confirmed" declarations leave hold rows byte-identical | `test_f3c.py` |
+| C1c | pass — 15/15 hold fixtures, 0 mismatches | `c1c_hold_fixtures.json` |
+| C2 | pass — 44/44 reply states (40 malformed, both transports, SC2 by hash); 0 raw-JSON assistant messages; raw only on the raw route | `c2_reply_fixtures.json` |
+| C3 | pass — `founder_stated` fact, provenance, cross-workspace 404, head-word 422 | `test_f3c.py` |
+| C4 | pass — later message, model reply, retry, bridge import, 30-day ageing leave holds held; triggers refuse other transitions | `test_f3c.py` p8, c4 |
+| C5 | pass — real browser: hold box, confirm/placeholder/discard, unreadable notice, raw JSON absent from transcript DOM, View raw, Retry = 1 call | `screenshots/c5_*.png` |
+| C6 | **FAIL** — run 1: 470 tests, 7 failures + 2 errors; run 2 (after the isolation fix below): 461/470, the same 9 (454/463 baseline tests pass; 7/7 new F3-C tests pass) | `test_run_1.txt`, `test_run_2.txt` |
+
+**Failed and dev runs kept:** `dev_run_1–5.txt` (targeted; failures were test expectations — DB-trigger ageing, missing `ph`/`pm`
+id prefixes, an ungated route's 400, a linked-item fixture needing `include_linked`), `test_run_1.txt`, `test_run_2.txt`.
+
+**C6 failures, root causes (no test outside the preregistered list was edited):**
+1. *Behaviour change, not preregistered (founder decision needed):* `test_f2e` T6/T7/T10 and `test_w1f_e_resume` setUpClass.
+   In the scripted F2-E scenarios the SB discuss reply is held on the premise "own shore", which comes from the **user's own
+   supplied script** ("clay from our own shore") and is not in records; R2 then refuses the six following propose steps
+   (SB-P, SB-L, SB-N, U4, N-L, SR) before any model call, so 6 counted harness steps send nothing (17 vs 23; 16 vs 22).
+   This is P1/P5 working as preregistered, but it shows a weak assumption in P1: a detail the user states themself in the
+   same message is held like a model invention. Evidence `diag/f2e_dry_run_steps.json`.
+2. *Mechanical expectations missed in preregistration (same class as the listed P8 changes):* `test_w4c` C10 and
+   `test_w4c1` F7 assert `user_version` 18; `test_w1_5` W10 and `test_w2a` A9 list the table set without `premise_holds`,
+   `premise_marks`; `test_w1_5` W7 has no id kind for the new `messages`/`premise-holds`/`premise-marks` segments (KeyError,
+   so the isolation sweep did not run).
+
+**Defect found and fixed after run 1:** a diagnostic W7 sweep with the new segments mapped (`diag/diag_w7_sweep.py`, not a
+suite test) showed two isolation leaks in F3-C routes — retry of another workspace's message answered 409 (runtime check
+before scope) and resolve answered 422 (body validated before the scope lookup). Both now check scope first; the sweep then
+gave 189/189 requests 404 (`diag/w7_route_sweep_f3c_mapped.json`).
+
+**Proposed for founder ratification (not applied):** (a) approve updating the five mechanical expectations in item 2; (b) decide
+item 1 — either accept the behaviour and update the F2-E/resume expectations, or amend P1 in a newly preregistered F3-C.1 so a
+premise stated by the user in the same turn is recorded as user-supplied rather than held.
+
+**Limitations:** fixtures are builder-written; fact matching is lexical (head word + modifier); placeholder marks cover the
+listed routes only; no lenient extraction or repair by design. Carried forward from F3-B, not fixed: rejected proposal ids are
+not rejected-operation fingerprints; conversation scope is null; V-C2 is lexical.

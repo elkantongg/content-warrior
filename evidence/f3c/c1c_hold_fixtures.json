@@ -1,0 +1,433 @@
+{
+ "fixtures": "2382d7eca28774a5a121a28c91e241c23fac9cee0920d1604b48c7e2ce47183e",
+ "results": [
+  {
+   "id": "H01",
+   "got": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1",
+     "d2"
+    ],
+    "flags": [
+     [
+      "premise_undeclared",
+      "d2",
+      "p1"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1",
+     "d2"
+    ],
+    "flags": [
+     [
+      "premise_undeclared",
+      "d2",
+      "p1"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   }
+  },
+  {
+   "id": "H02",
+   "got": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [
+     [
+      "premise_undeclared",
+      "d1",
+      "p1"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [
+     [
+      "premise_undeclared",
+      "d1",
+      "p1"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   }
+  },
+  {
+   "id": "H03",
+   "got": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   }
+  },
+  {
+   "id": "H04",
+   "got": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   }
+  },
+  {
+   "id": "H05",
+   "got": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   }
+  },
+  {
+   "id": "H06",
+   "got": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   }
+  },
+  {
+   "id": "H07",
+   "got": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   }
+  },
+  {
+   "id": "H08",
+   "got": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   },
+   "expected": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   }
+  },
+  {
+   "id": "H09",
+   "got": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   },
+   "expected": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   }
+  },
+  {
+   "id": "H10",
+   "got": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [
+     [
+      "premise_undeclared",
+      "d1",
+      "p1"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new glaze subscription",
+     "studio cafe"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [
+     [
+      "premise_undeclared",
+      "d1",
+      "p1"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new glaze subscription",
+     "studio cafe"
+    ]
+   }
+  },
+  {
+   "id": "H11",
+   "got": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [],
+    "capabilities": [
+     [
+      "answer",
+      "dropped",
+      "held_deliverable"
+     ],
+     [
+      "answer",
+      "dropped",
+      "unknown_target"
+     ]
+    ],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [],
+    "capabilities": [
+     [
+      "answer",
+      "dropped",
+      "held_deliverable"
+     ],
+     [
+      "answer",
+      "dropped",
+      "unknown_target"
+     ]
+    ],
+    "premises": [
+     "new winter menu"
+    ]
+   }
+  },
+  {
+   "id": "H12",
+   "got": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [
+     [
+      "unknown_premise",
+      "d1",
+      "p7"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [
+     [
+      "unknown_premise",
+      "d1",
+      "p7"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   }
+  },
+  {
+   "id": "H13",
+   "got": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   }
+  },
+  {
+   "id": "H14",
+   "got": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   },
+   "expected": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   }
+  },
+  {
+   "id": "H15",
+   "got": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   },
+   "expected": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   }
+  }
+ ],
+ "mismatches": []
+}

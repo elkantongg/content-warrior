@@ -132,9 +132,13 @@ function messageItem(m, b, conv) {
     : `Creative partner · ${m.runtime ? `${m.runtime.provider} · ${m.runtime.model}` : ""}`);
   const li = h("li", { class: `msg msg-${m.role}`, "data-role": m.role, "data-status": m.status, "data-assistance": m.assistance, "data-message": m.id },
     h("p", { class: "small muted" }, h("strong", { text: who }), ` · ${fmtDate(m.created_at)} · ${m.assistance === "propose" ? `proposal request (${(m.task || "").replace("_", " ")})` : "discussion"}`),
-    !m.text ? null : m.role === "assistant" && m.assistance === "propose"
+    m.reply_state === "not_json" ? h("p", { class: "small notice warn", "data-testid": "msg-unchecked",
+      text: "Unchecked reply: the format was not followed; claims and capabilities were not checked." }) : null,
+    !m.text ? null : UNREADABLE.includes(m.reply_state) ? unreadableBox(b, conv, m)
+      : m.role === "assistant" && m.assistance === "propose"
       ? h("details", {}, h("summary", { class: "small", text: "Raw structured reply (validated below)" }), h("pre", { class: "small raw", text: m.text }))
       : m.role === "assistant" ? markdown(m.text) : h("div", { class: "prose", text: m.text }));
+  if (m.hold) li.append(holdBox(b, conv, m));  // F3-C: premise hold, founder resolution only
   if (m.status === "not_sent") li.append(h("p", { class: "small notice warn", "data-testid": "msg-not-sent", text: "Saved, not sent: no AI runtime is authorised." }));
   if (m.status === "failed") li.append(h("p", { class: "error small", role: "alert", text: `No reply: ${m.error}` }));
   if (m.role === "assistant" && m.assistance === "discuss" && m.status === "ok")
@@ -157,6 +161,75 @@ function messageItem(m, b, conv) {
   return li;
 }
 
+// ---------- F3-C: premise holds (founder resolution only) and unreadable replies (never shown as conversation) ----------
+const UNREADABLE = ["invalid_schema", "envelope_broken"];
+const HOLD_TEXT = { held: "Held", placeholder: "Placeholder", discarded: "Discarded", clear: "Confirmed" };
+function holdBox(b, conv, m) {
+  const hv = m.hold;
+  const box = h("div", { class: `notice${hv.state === "held" ? " warn" : ""}`, "data-testid": "msg-hold", "data-hold": hv.state });
+  const open = hv.premises.filter(p => p.state !== "clear");
+  box.append(h("p", { class: "small" }, h("strong", { text: `${HOLD_TEXT[hv.state]}: ` }),
+    hv.state === "held" ? `this reply depends on details your records do not describe (${open.map(p => `“${p.phrase}”`).join(", ")}). It is not approved and cannot be used for proposals, routing, editing requests or work packages until you act.`
+    : hv.state === "placeholder" ? `contains unconfirmed details kept as placeholders (${open.map(p => `“${p.phrase}”`).join(", ")}). Usable as a draft; final approval and delivery stay refused until they are confirmed.`
+    : hv.state === "discarded" ? "you discarded this reply; it is never used again." : "the details it depended on are confirmed."));
+  if (!hv.whole_reply && hv.deliverables.length) box.append(h("p", { class: "small muted", "data-testid": "hold-deliverables",
+    text: `Held deliverables: ${hv.deliverables.map(d => `${d.id} ${d.title}${d.depends_on.length ? ` (declares ${d.depends_on.join(", ")})` : ""}`).join("; ")}` }));
+  if ((hv.flags || []).length) box.append(h("p", { class: "small muted", text: "Flags: " + hv.flags.map(f => `${f.type.replace(/_/g, " ")} ${f.deliverable}/${f.premise}`).join("; ") }));
+  const res = h("div", {});
+  const act = async (method, url, body) => {
+    try { await api(method, url, body); route(); } catch (e) { if (!(e instanceof StaleNavigation)) res.replaceChildren(errorBox(e)); }
+  };
+  const ul = h("ul", { class: "small", "data-testid": "hold-premises" });
+  for (const p of hv.premises) {
+    const li = h("li", { "data-premise": p.hold_id, "data-state": p.state }, `“${p.phrase}” · ${p.state}${p.inherited ? " (from an earlier reply)" : ""}`,
+      p.resolution ? h("span", { class: "muted", text: ` · ${p.resolution.how}, ${fmtDate(p.resolution.at)}${p.resolution.fact_id ? ` (fact ${p.resolution.fact_id})` : ""}` }) : null);
+    if (hv.state !== "discarded" && p.state !== "clear") {
+      const form = h("form", { class: "ctx", hidden: true, "data-testid": "confirm-form" });
+      const cat = h("select", { name: "category" }, ["offering", "service", "location", "people", "pricing", "schedule", "policy", "other"].map(k => h("option", { value: k, text: k })));
+      const subj = h("input", { type: "text", name: "subject", maxlength: 120, value: p.phrase, "aria-label": "Subject" });
+      const stmt = h("input", { type: "text", name: "statement", maxlength: 1000, placeholder: `What is true about “${p.phrase}”?`, "aria-label": "Statement" });
+      form.append(cat, subj, stmt, h("button", { type: "submit", "data-testid": "confirm-save", text: "Record as a workspace fact" }));
+      form.addEventListener("submit", ev => { ev.preventDefault();
+        act("POST", `/api/brands/${b}/premise-holds/${p.hold_id}/resolve`, { action: "confirm", category: cat.value, subject: subj.value, statement: stmt.value }); });
+      li.append(" ", h("button", { type: "button", class: "link", "data-testid": "hold-confirm", text: "Confirm and record…", onclick: () => { form.hidden = false; stmt.focus(); } }));
+      if (p.state === "held") li.append(" ", h("button", { type: "button", class: "link", "data-testid": "hold-placeholder", text: "Use as placeholder",
+        onclick: () => act("POST", `/api/brands/${b}/premise-holds/${p.hold_id}/resolve`, { action: "placeholder" }) }));
+      li.append(form);
+    }
+    ul.append(li);
+  }
+  box.append(ul);
+  if (hv.state === "held" || hv.state === "placeholder") box.append(h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", "data-testid": "hold-discard",
+    text: "Discard this reply", onclick: () => act("POST", `/api/brands/${b}/conversations/${conv.id}/messages/${m.id}/discard`, {}) })));
+  box.append(h("p", { class: "small muted", text: hv.note }), res);
+  return box;
+}
+
+function unreadableBox(b, conv, m) {
+  const box = h("div", { class: "notice warn", "data-testid": "msg-unreadable", "data-state": m.reply_state }, h("p", { class: "small", text: m.text }));
+  const pre = h("pre", { class: "small raw", "data-testid": "raw-text" });
+  const det = h("details", { "data-testid": "raw-details" }, h("summary", { class: "small", text: "View raw (exactly as received; not conversation, nothing applied)" }), pre);
+  det.addEventListener("toggle", async () => {
+    if (!det.open || pre.dataset.loaded) return;
+    try { const r = await api("GET", `/api/brands/${b}/conversations/${conv.id}/messages/${m.id}/raw`); pre.textContent = r.raw; pre.dataset.loaded = "1"; }
+    catch (e) { if (!(e instanceof StaleNavigation)) det.append(errorBox(e)); }
+  });
+  box.append(det);
+  const res = h("div", {});
+  if (m.runtime && m.runtime.provider === "manual_bridge") box.append(h("p", { class: "small muted", text: "Bridge: this turn stays open. Paste the reply again in the bridge box." }));
+  else if (conv.messages[conv.messages.length - 1].id === m.id) {
+    const btn = h("button", { type: "button", class: "secondary", "data-testid": "msg-retry", text: "Retry (1 AI call, counted)" });
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try { await api("POST", `/api/brands/${b}/conversations/${conv.id}/messages/${m.id}/retry`, {}); route(); }
+      catch (e) { if (!(e instanceof StaleNavigation)) { res.replaceChildren(errorBox(e)); btn.disabled = false; } }
+    });
+    box.append(h("div", { class: "actions" }, btn));
+  }
+  box.append(res);
+  return box;
+}
+
 function groundingLine(m) {
   const g = m.grounding;
   if (m.role === "user") {
@@ -164,7 +237,7 @@ function groundingLine(m) {
     return un && un.length ? h("p", { class: "small muted", "data-testid": "msg-premises",
       text: `Grounding check (fixed rules, not AI): your records do not describe ${un.map(p => `“${p.phrase}”`).join(", ")}. Add it under Workspace facts, or give the details in your message.` }) : null;
   }
-  if (m.assistance !== "discuss" || m.status !== "ok") return null;
+  if (m.assistance !== "discuss" || m.status !== "ok" || UNREADABLE.includes(m.reply_state)) return null;
   if (!g) return h("p", { class: "small muted", "data-testid": "msg-grounding", "data-state": "not_checked", text: "Grounding check: not checked (reply stored before this check existed)." });
   const n = g.flag_count || 0;
   const shown = (g.flags || []).slice(0, 5).map(f => `“${f.specific}” — ${f.label}`);
@@ -176,7 +249,7 @@ function groundingLine(m) {
 const CLAIM_KIND = { workspace_fact: "recorded fact", technical: "technical", creative: "creative idea", assumption: "assumption" };
 function contractBlock(m) {
   const c = m.grounding && m.grounding.contract;
-  if (!c || m.role !== "assistant") return null;
+  if (!c || m.role !== "assistant" || UNREADABLE.includes(m.reply_state)) return null;
   const box = h("div", { class: "small", "data-testid": "msg-contract", "data-contract": c.status, "data-flags": String((c.flags || []).length) });
   if (c.status === "refused") return box.appendChild(h("p", { class: "error small", text: `Contract check (fixed rules, not AI): reply refused — ${c.errors.join("; ")}` })) && box;
   if (c.status !== "valid") {

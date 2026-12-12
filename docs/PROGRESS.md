@@ -1,8 +1,21 @@
 # Progress — active record
 
-_Last updated 2026-12-12 (session 48: F3-B capability registry and state ladder)._
+_Last updated 2026-12-12 (session 49: F3-C premise protection and reply integrity)._
 
-## Current milestone: F3-B Capability registry, contract f3-1 and state ladder (session 48) — COMPLETE, stopped for independent review
+## Current milestone: F3-C Premise protection and reply integrity (session 49) — PARTIAL, stopped for founder decision and review
+Baseline `a61fab5`. Criteria C0–C6, rules P1–P9 and 59 public synthetic fixtures committed before code (`1b3de6b`); results
+`docs/F3C_ACCEPTANCE.md`. Hidden Q2 files not accessed; no live inference; Resolve closed.
+- **Built:** `cw/holds.py` (premise holds, conservative binding, founder-only confirm/placeholder/discard, taint marks); migration
+  v19 with triggers; gates on R1–R9; reply states + raw route + one-call founder retry (`cw/reasoning.py`, `cw/conversations.py`,
+  `cw/server.py`); minimal hold/notice UI (`cw/web/partner.js`).
+- **Tests:** C0–C5 pass (C2 44/44, C1c 15/15, C1 9/9, browser C5). **C6 fails**: full regression run 1 7 failures + 2 errors;
+  run 2 461/470 (same 9 classified failures; all F3-C tests pass). Two isolation leaks found by a diagnostic sweep were fixed before run 2.
+- **Founder decision needed:** the SB scenario's own script phrase "own shore" is held, so R2 refuses six scripted F2-E proposal
+  steps (P1 holds user-stated details like model inventions). Accept and update F2-E/resume expectations, or amend P1 in a
+  preregistered F3-C.1. Also ratify five missed mechanical expectations (v19 user_version/tables, W7 id kinds).
+- **Next:** founder decision on the above; independent review of F3-C.
+
+## Previous: F3-B Capability registry, contract f3-1 and state ladder (session 48) — accepted within fixture-verified scope
 Baseline `8bb9c15`. Criteria B0–B5 and 61 public synthetic fixtures committed before code (`ead6057`); results
 `docs/F3B_ACCEPTANCE.md`. Hidden Q2 files not accessed; seal metadata only.
 - **Built:** `cw/capabilities.py` (31 frozen keys → existing callables, `max_ai_state` ≤ proposal, founder-only keys unreachable);

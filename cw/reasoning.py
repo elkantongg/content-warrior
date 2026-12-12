@@ -71,6 +71,31 @@ def parse(raw):
     return d if isinstance(d, dict) else None
 
 
+
+# ---------- F3-C P6 reply states (classification only; nothing is repaired or extracted)
+UNREADABLE = ("invalid_schema", "envelope_broken")
+
+
+def reply_state(raw, con):
+    """(state, reason) of a reply where a contract is expected: valid | refused | invalid_schema | envelope_broken | not_json.
+    Order fixed in docs/F3C_ACCEPTANCE.md P6. The f2c-1/f3-1 `status` is unchanged; this only names the display state."""
+    st = con.get("status")
+    if st in ("valid", "refused"):
+        return st, ""
+    if st == "invalid":
+        return "invalid_schema", "; ".join(con.get("errors") or [])[:300]
+    s = (raw or "").strip()
+    m = re.fullmatch(r"```(?:json)?\s*\n(.*)\n```", s, re.S)
+    body = m.group(1).strip() if m else s
+    try:
+        if isinstance(json.loads(body), list):
+            return "invalid_schema", "the reply is a JSON list, not one object"
+    except ValueError:
+        pass
+    if re.search(r'"contract"\s*:', s) or s.startswith("{") or s.startswith("```"):
+        return "envelope_broken", "a JSON object with other text, several objects, or broken JSON"
+    return "not_json", "not a structured reply"
+
 def _str(name, x, lo, hi):
     if not isinstance(x, str) or not lo <= len(x) <= hi:
         raise Invalid(f"{name} must be text of {lo}-{hi} characters")

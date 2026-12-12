@@ -653,6 +653,8 @@ class Planning:
                                + "); review the plan and re-pin its sources before approving")
             if not d["deliverables"]:
                 raise Conflict("select at least one deliverable before approving")
+            from . import holds
+            holds.check_final(c, b, p, "approving this plan")  # F3-C R9
             cur = c.execute("SELECT id, number FROM plans WHERE brand_id=? AND project_id=? AND status='approved'", (b, p)).fetchone()
             if cur and d["supersedes"] != cur["id"]:
                 raise Conflict("another plan is approved and this draft does not supersede it")
@@ -709,7 +711,10 @@ class Planning:
                     ev[f"{l['asset_id']}/{l['job_id']}/{l['ref']}"] = {"type": r["type"], "t_start": r["t_start"], "t_end": r["t_end"],
                                                                         "reference_file": r["original_filename"],
                                                                         "frame_image": json.loads(r["value"]).get("jpg") if r["type"] == "frame_image" else None}
+            from . import holds  # F3-C R7: placeholder details are named in every export
+            unconf = holds.unconfirmed_details(c, b, p, d["content"])
         return {"format": "content-warrior.production-plan", "format_version": 1, "exported_at": now(),
+                **({"unconfirmed_details": unconf} if unconf else {}),
                 "labels": {"origin": "Founder-entered or copied from founder records (labelled), unless an item is labelled as an "
                                      "accepted AI proposal (origin ai_proposal; ai_proposal_edited when the founder changed it since). "
                                      "AI proposals are suggestions the founder accepted, not verified facts.",

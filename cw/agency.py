@@ -241,6 +241,13 @@ class Agency:
         with self.store._conn() as c:
             text, cid, mid = self._source(c, b, p, body)
             ai = self._ai_suggested(c, b, cid, mid, body.get("reply_message_id"))
+            ai_held = None
+            if ai and cid:  # F3-C R4: suggestions from a held reply are not offered
+                from . import holds
+                hs, _ = holds.message_states(c, b, cid)
+                hv = hs.get(body.get("reply_message_id"))
+                if hv and hv["state"] in ("held", "discarded"):
+                    ai, ai_held = [], {"state": hv["state"], "note": holds.NOTE}
             sug = match(text)
             keys = [s["key"] for s in sug]
             upstream = self._upstream_status(c, b, p, keys, set(keys), self._items(c, b, p))
@@ -254,7 +261,8 @@ class Agency:
         return {"text": text, "conversation_id": cid, "message_id": mid, "suggested": sug, "upstream": upstream,
                 "existing_active_tasks": existing, "existing_active_more": more,
                 "choosable": [{"key": k, "label": RESP_LABEL[k]} for k in ROUTABLE],
-                "basis": BASIS, "ai_suggested": ai, "ai_basis": AI_BASIS if ai else None}
+                "basis": BASIS, "ai_suggested": ai, "ai_basis": AI_BASIS if ai else None,
+                **({"ai_held": ai_held} if ai_held else {})}
 
     @staticmethod
     def _ai_suggested(c, b, cid, mid, rid):
@@ -301,6 +309,17 @@ class Agency:
 
         def run(c):
             text, cid, mid = self._source(c, b, p, body)
+            roots = []
+            if mid:  # F3-C R4: refused while the AI reply to this message is held; placeholders travel as marks
+                from . import holds
+                hs, vw = holds.message_states(c, b, cid)
+                for r in c.execute("SELECT DISTINCT message_id FROM premise_holds WHERE brand_id=? AND user_message_id=?", (b, mid)):
+                    hv = hs.get(r["message_id"])
+                    if hv and hv["state"] == "held":
+                        raise Conflict("the AI reply to this message is held (it depends on details your records do not "
+                                       "describe); confirm and record them, keep them as placeholders, or discard the reply first")
+                    if hv and hv["state"] == "placeholder":
+                        roots += [x["hold_id"] for x in hv["premises"] if x["state"] == "placeholder"]
             dig = hashlib.sha256(_canon({"text": text, "conversation_id": cid, "message_id": mid, "chosen": chosen,
                                          "skipped": skipped}).encode()).hexdigest()
             if key:
@@ -358,6 +377,10 @@ class Agency:
             for k, tid in made.items():
                 c.execute("INSERT INTO work_request_tasks (request_id, task_id, brand_id, project_id, responsibility)"
                           " VALUES (?,?,?,?,?)", (rid, tid, b, p, k))
+            if roots:
+                holds.mark(c, b, p, "work_requests", rid, roots)
+                for tid in made.values():
+                    holds.mark(c, b, p, "office_tasks", tid, roots)
             return rid, False
         rid, replayed = self.office._tx(run)
         out = self.request(b, p, rid)

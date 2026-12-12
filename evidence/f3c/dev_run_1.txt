@@ -1,0 +1,60 @@
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 364, in test_c3_resolution_provenance_and_isolation
+    b, _ = self.ws()
+           ~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 176, in ws
+    b = self.call("POST", "/api/brands", dict(copy.deepcopy(HALDEN), name=f"Halden Ceramics {F3cServer.n} (fictional)"))[1]["id"]
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'id'
+
+======================================================================
+ERROR: test_p7_retry_founder_only_one_counted_call (tests.test_f3c.F3cServer.test_p7_retry_founder_only_one_counted_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 285, in test_p7_retry_founder_only_one_counted_call
+    b, _ = self.ws()
+           ~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 176, in ws
+    b = self.call("POST", "/api/brands", dict(copy.deepcopy(HALDEN), name=f"Halden Ceramics {F3cServer.n} (fictional)"))[1]["id"]
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'id'
+
+======================================================================
+ERROR: test_r1_history_label_and_taint (tests.test_f3c.F3cServer.test_r1_history_label_and_taint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 410, in test_r1_history_label_and_taint
+    b, _ = self.ws()
+           ~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 176, in ws
+    b = self.call("POST", "/api/brands", dict(copy.deepcopy(HALDEN), name=f"Halden Ceramics {F3cServer.n} (fictional)"))[1]["id"]
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'id'
+
+======================================================================
+ERROR: test_r2_r3_r7_r8_r9_routes (tests.test_f3c.F3cServer.test_r2_r3_r7_r8_r9_routes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 435, in test_r2_r3_r7_r8_r9_routes
+    b, p = self.ws(plan=True)
+           ~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 176, in ws
+    b = self.call("POST", "/api/brands", dict(copy.deepcopy(HALDEN), name=f"Halden Ceramics {F3cServer.n} (fictional)"))[1]["id"]
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'id'
+
+======================================================================
+ERROR: test_r4_r6_routing_and_work_package (tests.test_f3c.F3cServer.test_r4_r6_routing_and_work_package)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 511, in test_r4_r6_routing_and_work_package
+    b, p = self.ws(plan=True)
+           ~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 176, in ws
+    b = self.call("POST", "/api/brands", dict(copy.deepcopy(HALDEN), name=f"Halden Ceramics {F3cServer.n} (fictional)"))[1]["id"]
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'id'
+
+----------------------------------------------------------------------
+Ran 11 tests in 31.686s
+
+FAILED (errors=7)

@@ -658,6 +658,9 @@ class Production:
         conf = (body or {}).get("confirm_spec_mismatch", False)
         if not isinstance(conf, bool):
             raise Invalid("confirm_spec_mismatch must be true or false")
+        from . import holds
+        with self.store._conn() as c:  # F3-C R8: no final acceptance while unconfirmed details remain (checked first)
+            holds.check_final(c, b, p, "accepting this output")
         d, st = self._read(b, p, did)  # early refusals: no file work for a decision that cannot be made
         if st["intended"]:
             with self.store._conn() as c:
@@ -699,6 +702,9 @@ class Production:
         """An accepted output (current or superseded) is opened once and verified (size, then sha256) outside any write
         transaction; `download_started` is recorded only then, before any byte is sent. The caller streams the returned handle
         with `stream_delivery`, which records the outcome. Nothing leaves this machine except through the founder's own browser."""
+        from . import holds
+        with self.store._conn() as c:  # F3-C R8: no delivery while unconfirmed details remain (checked first)
+            holds.check_final(c, b, p, "delivering this output")
         d, st = self._read(b, p, did)
         if st["acceptance"] == "not accepted":
             raise Conflict("only an accepted output can be delivered")

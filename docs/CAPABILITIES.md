@@ -464,6 +464,18 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Not:** no language understanding (literal cue words; no synonyms or negation); nothing created without the founder's
   choice; no specialist runs; no model call; final approval never routed.
 
+## C-F3C — Premise holds and reply integrity (fixed rules, no AI)
+- **Maturity:** fixture-verified (`docs/F3C_ACCEPTANCE.md`; 44 reply + 15 hold public synthetic fixtures, routes R1–R9, browser C5).
+  Not live-evaluated.
+- **What:** a reply built on an R4 premise "not in records" is held (both transports), bound conservatively to deliverables or the
+  whole reply; only the founder confirms (records a `founder_stated` fact), keeps as placeholder, or discards. Holds/placeholders
+  propagate through history (labelled), proposals, routing, edit requests, work packages, exports (banner + field), and refuse
+  final approval, acceptance and delivery. Reply states valid / refused / invalid_schema / envelope_broken / not_json; malformed
+  contract JSON never shown as conversation; raw on a separate route; founder retry = one counted call. Migration v19 with
+  DB triggers.
+- **Not:** no lenient extraction or auto-repair; fact matching is lexical (head word); carried-forward F3-B limits (rejected
+  proposal ids are not operation fingerprints, conversation scope null, lexical V-C2).
+
 ## C-F3B — Capability registry, contract f3-1 and state ladder (fixed rules, no AI)
 - **Maturity:** fixture-verified (`docs/F3B_ACCEPTANCE.md`; 61/61 public synthetic fixtures, regression 463/463). Not live-evaluated.
 - **What:** a static 31-key registry (`cw/capabilities.py`) mapping each key to existing code, with `max_ai_state` ≤ proposal;

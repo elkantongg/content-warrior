@@ -192,6 +192,13 @@ ROUTES = [  # (method, pattern, handler name)
     ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/bridge", "conv_bridge_export"),
     ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/bridge/{SEG}", "conv_bridge_turn"),
     ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/bridge/{SEG}/reply", "conv_bridge_import"),
+    # F3-C: raw evidence, founder retry, premise holds (founder resolution only) and taint marks
+    ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/messages/{SEG}/raw", "conv_raw"),
+    ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/messages/{SEG}/retry", "conv_retry"),
+    ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/messages/{SEG}/discard", "conv_discard"),
+    ("POST", rf"/api/brands/{SEG}/premise-holds/{SEG}/resolve", "hold_resolve"),
+    ("POST", rf"/api/brands/{SEG}/premise-marks/{SEG}/clear", "mark_clear"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/premise-marks", "marks_list"),
     # W2-A: Production office (delegations are workspace-scoped, optionally per project; tasks are project-scoped)
     ("GET", r"/api/office/options", "office_options"),
     ("GET", rf"/api/brands/{SEG}/delegations", "delegations_list"),
@@ -783,6 +790,46 @@ class Handler(BaseHTTPRequestHandler):
                               **self.app.assist.overview(b, out["project_id"], conversation_id=out["id"])}
         return 200, out
 
+    # ----- F3-C (docs/F3C_ACCEPTANCE.md P3, P6, P7): server-side; nothing here calls a model except an explicit retry
+    def h_conv_raw(self, bid, cid, mid, body, sess):
+        b = self._ws(bid)
+        return 200, self._convs().raw(b, v.check_id(cid, "cv"), v.check_id(mid, "ms"))
+
+    def h_conv_retry(self, bid, cid, mid, body, sess):
+        b = self._ws(bid)
+        v._check_keys(body or {}, [])
+        try:
+            return 201, self._convs().retry(b, v.check_id(cid, "cv"), v.check_id(mid, "ms"))
+        except conv.CapReached as e:
+            raise HttpError(429, str(e))
+
+    def h_conv_discard(self, bid, cid, mid, body, sess):
+        from . import holds
+        b = self._ws(bid)
+        v._check_keys(body or {}, [])
+        c, m = v.check_id(cid, "cv"), v.check_id(mid, "ms")
+        holds.discard(self.app.store, b, c, m)
+        return 200, self._convs().get(b, c)
+
+    def h_hold_resolve(self, bid, hid, body, sess):
+        from . import holds
+        b = self._ws(bid)
+        try:
+            return 200, holds.resolve(self.app.store, b, hid, body)
+        except v.ValidationError as e:
+            raise HttpError(422, str(e))
+
+    def h_mark_clear(self, bid, mid, body, sess):
+        from . import holds
+        b = self._ws(bid)
+        v._check_keys(body or {}, [])
+        return 200, holds.clear_mark(self.app.store, b, mid)
+
+    def h_marks_list(self, bid, pid, body, sess):
+        from . import holds
+        b, p = self._scope(bid, pid)
+        return 200, holds.project_marks(self.app.store, b, p)
+
     def h_message_send(self, bid, cid, body, sess):
         b = self._ws(bid)
         c = v.check_id(cid, "cv")
@@ -1072,10 +1119,18 @@ class Handler(BaseHTTPRequestHandler):
             raise NotFound("conversation")
         if not r["project_id"]:
             raise Conflict("this conversation has no project; editing assistance works in a project conversation")
+        from . import holds
+        with self.app.store._conn() as db:  # F3-C R5: refused while this conversation has a held reply (checked first)
+            holds.refuse_if_held(db, b, cid, "an editing request from this conversation")
         x = self._xa()
         if not x.ed.binding(b, r["project_id"], must=False):
             raise Conflict("this project is not registered with a Resolve project; register it in the Editing studio first")
-        return 201, x.create_request(b, r["project_id"], body, conversation_id=cid)
+        out = x.create_request(b, r["project_id"], body, conversation_id=cid)
+        with self.app.store._conn() as db:  # placeholder roots of the conversation travel with the request
+            roots = [rid for rid, _ in holds.open_roots(db, b, cid)]
+            if roots:
+                holds.mark(db, b, r["project_id"], "edit_assist_requests", out["id"], roots)
+        return 201, out
 
     def h_ed_stop(self, body, sess):
         return 200, self._ed().stop_bridge()
@@ -1167,7 +1222,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def h_ed_deliverable_download(self, bid, pid, did, body, sess):
         e = self._ed()
-        d = e.deliverable(*self._scope(bid, pid), v.check_id(did, "ed"))
+        b, p = self._scope(bid, pid)
+        from . import holds
+        with self.app.store._conn() as db:  # F3-C R8: no delivery while unconfirmed details remain
+            holds.check_final(db, b, p, "downloading this deliverable")
+        d = e.deliverable(b, p, v.check_id(did, "ed"))
         return self._send_file(e.deliverable_path(d), d["file_name"])
 
     def _send_file(self, path, name, extra=None):

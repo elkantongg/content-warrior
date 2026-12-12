@@ -1,0 +1,23 @@
+......./Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:300: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105b7eb60>
+  return next((e for e in entries if e["ref"] == ref), None)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:300: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105b7e200>
+  return next((e for e in entries if e["ref"] == ref), None)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:300: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105b7e020>
+  return next((e for e in entries if e["ref"] == ref), None)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....F.
+======================================================================
+FAIL: test_r5_edit_request_from_a_held_conversation (tests.test_f3c_studio.F3cStudio.test_r5_edit_request_from_a_held_conversation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c_studio.py", line 54, in test_r5_edit_request_from_a_held_conversation
+    self.assertEqual(st, 201, req)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 409 != 201 : {'error': "the selection is linked to ['item-9']; confirm including the whole link group (include_linked)", 'linked': ['item-9']}
+
+----------------------------------------------------------------------
+Ran 13 tests in 5.415s
+
+FAILED (failures=1)

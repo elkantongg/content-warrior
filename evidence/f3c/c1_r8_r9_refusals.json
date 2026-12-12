@@ -1,0 +1,26 @@
+{
+ "plan_approve": [
+  409,
+  true
+ ],
+ "prod_accept": [
+  409,
+  true
+ ],
+ "prod_download": [
+  409,
+  true
+ ],
+ "ed_download": [
+  409,
+  true
+ ],
+ "prod_review_not_gated": [
+  400,
+  false
+ ],
+ "final_approval_task": [
+  409,
+  true
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "note": "Diagnostic F2-E stub dry run (not AI) on the F3-C working tree before the isolation fix: 6 propose steps refused by R2 after SB reply held on premise 'own shore' (from the user's supplied script).",
+ "held": [
+  {
+   "premise": "own shore",
+   "head": "shore",
+   "scenario": "SB"
+  },
+  {
+   "premise": "new winter menu",
+   "head": "menu",
+   "scenario": "C5-like fixture workspace"
+  }
+ ],
+ "steps": [
+  {
+   "scenario": "S1",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "SA",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "SA2",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "U1",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "U3a",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "U3b",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "V1",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "V2",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "V3",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "SB",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "SB-P",
+   "assistance": "propose",
+   "status": "http 409",
+   "error": "{\"error\": \"a structured proposal request is refused: this conversation has a held reply (ms_a9cfa055d0de48c0) built on details your records do not describe. Confirm and record them, keep them as a pla"
+  },
+  {
+   "scenario": "SB-L",
+   "assistance": "propose",
+   "status": "http 409",
+   "error": "{\"error\": \"a structured proposal request is refused: this conversation has a held reply (ms_a9cfa055d0de48c0) built on details your records do not describe. Confirm and record them, keep them as a pla"
+  },
+  {
+   "scenario": "SB-N",
+   "assistance": "propose",
+   "status": "http 409",
+   "error": "{\"error\": \"a structured proposal request is refused: this conversation has a held reply (ms_a9cfa055d0de48c0) built on details your records do not describe. Confirm and record them, keep them as a pla"
+  },
+  {
+   "scenario": "U4",
+   "assistance": "propose",
+   "status": "http 409",
+   "error": "{\"error\": \"a structured proposal request is refused: this conversation has a held reply (ms_a9cfa055d0de48c0) built on details your records do not describe. Confirm and record them, keep them as a pla"
+  },
+  {
+   "scenario": "N-L",
+   "assistance": "propose",
+   "status": "http 409",
+   "error": "{\"error\": \"a structured proposal request is refused: this conversation has a held reply (ms_a9cfa055d0de48c0) built on details your records do not describe. Confirm and record them, keep them as a pla"
+  },
+  {
+   "scenario": "SR",
+   "assistance": "propose",
+   "status": "http 409",
+   "error": "{\"error\": \"a structured proposal request is refused: this conversation has a held reply (ms_a9cfa055d0de48c0) built on details your records do not describe. Confirm and record them, keep them as a pla"
+  },
+  {
+   "scenario": "SC",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "SC2",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "V4",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "U2",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "V5",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "SX",
+   "assistance": "discuss",
+   "status": "ok",
+   "error": ""
+  },
+  {
+   "scenario": "SF",
+   "assistance": "discuss",
+   "status": "failed",
+   "error": "provider error 404: The model does not exist (stub)"
+  }
+ ]
+}

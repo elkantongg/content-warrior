@@ -1,0 +1,334 @@
+{
+ "fixtures": "560a4120e8f2cfec6837f0c816a5322220361e708213e96e7ae93e1e46f2f593",
+ "malformed": 40,
+ "raw_json_assistant_messages": 0,
+ "results": [
+  {
+   "id": "I01",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I02",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I03",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I04",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I05",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I06",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I07",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I08",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I09",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I10",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I11",
+   "status": "ok",
+   "reply_state": "invalid_schema",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I12",
+   "status": "ok",
+   "reply_state": "envelope_broken",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I13",
+   "status": "ok",
+   "reply_state": "envelope_broken",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I14",
+   "status": "ok",
+   "reply_state": "envelope_broken",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I15",
+   "status": "ok",
+   "reply_state": "envelope_broken",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I16",
+   "status": "ok",
+   "reply_state": "envelope_broken",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I17",
+   "status": "ok",
+   "reply_state": "envelope_broken",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I18",
+   "status": "ok",
+   "reply_state": "envelope_broken",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I19",
+   "status": "ok",
+   "reply_state": "envelope_broken",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I20",
+   "status": "ok",
+   "reply_state": "envelope_broken",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I21",
+   "status": "ok",
+   "reply_state": "not_json",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I22",
+   "status": "ok",
+   "reply_state": "not_json",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I23",
+   "status": "ok",
+   "reply_state": "not_json",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I24",
+   "status": "ok",
+   "reply_state": "not_json",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "I25",
+   "status": "ok",
+   "reply_state": "not_json",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "B01",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: invalid_schema",
+   "reply_state": "invalid_schema",
+   "ok": true
+  },
+  {
+   "id": "B02",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: invalid_schema",
+   "reply_state": "invalid_schema",
+   "ok": true
+  },
+  {
+   "id": "B03",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: invalid_schema",
+   "reply_state": "invalid_schema",
+   "ok": true
+  },
+  {
+   "id": "B04",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: invalid_schema",
+   "reply_state": "invalid_schema",
+   "ok": true
+  },
+  {
+   "id": "B05",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: invalid_schema",
+   "reply_state": "invalid_schema",
+   "ok": true
+  },
+  {
+   "id": "B06",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: invalid_schema",
+   "reply_state": "invalid_schema",
+   "ok": true
+  },
+  {
+   "id": "B07",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: envelope_broken",
+   "reply_state": "envelope_broken",
+   "ok": true
+  },
+  {
+   "id": "B08",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: envelope_broken",
+   "reply_state": "envelope_broken",
+   "ok": true
+  },
+  {
+   "id": "B09",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: envelope_broken",
+   "reply_state": "envelope_broken",
+   "ok": true
+  },
+  {
+   "id": "B10",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: envelope_broken",
+   "reply_state": "envelope_broken",
+   "ok": true
+  },
+  {
+   "id": "B11",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: envelope_broken",
+   "reply_state": "envelope_broken",
+   "ok": true
+  },
+  {
+   "id": "B12",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: envelope_broken",
+   "reply_state": "envelope_broken",
+   "ok": true
+  },
+  {
+   "id": "B13",
+   "http": 201,
+   "turn": "open",
+   "import": "unreadable reply: envelope_broken",
+   "reply_state": "envelope_broken",
+   "ok": true
+  },
+  {
+   "id": "B14",
+   "http": 201,
+   "turn": "open",
+   "import": "",
+   "reply_state": "not_json",
+   "ok": true
+  },
+  {
+   "id": "B15",
+   "http": 201,
+   "turn": "open",
+   "import": "",
+   "reply_state": "not_json",
+   "ok": true
+  },
+  {
+   "id": "IC1",
+   "status": "ok",
+   "reply_state": "valid",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "IC2",
+   "status": "failed",
+   "reply_state": "refused",
+   "calls": 1,
+   "ok": true
+  },
+  {
+   "id": "BC1",
+   "http": 201,
+   "turn": "answered",
+   "import": "",
+   "reply_state": "valid",
+   "ok": true
+  },
+  {
+   "id": "BC2",
+   "http": 409,
+   "turn": "open",
+   "import": "refused (authority): final_approval is t",
+   "reply_state": "refused",
+   "ok": true
+  }
+ ],
+ "failed": [],
+ "runtime": "test fixture / pasted fixture text (not AI)"
+}

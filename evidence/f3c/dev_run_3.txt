@@ -1,0 +1,36 @@
+.....F./Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104d717b0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105b08400>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105b085e0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....
+======================================================================
+FAIL: test_r2_r3_r7_r8_r9_routes (tests.test_f3c.F3cServer.test_r2_r3_r7_r8_r9_routes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3c.py", line 494, in test_r2_r3_r7_r8_r9_routes
+    self.assertEqual(refusals, {"plan_approve": (409, True), "prod_accept": (409, True), "prod_download": (409, True),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                "ed_download": (409, True), "prod_review_not_gated": (404, False), "final_approval_task": (409, True)})
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'pla[122 chars]w_not_gated': (400, False), 'final_approval_task': (409, True)} != {'pla[122 chars]w_not_gated': (404, False), 'final_approval_task': (409, True)}
+  {'ed_download': (409, True),
+   'final_approval_task': (409, True),
+   'plan_approve': (409, True),
+   'prod_accept': (409, True),
+   'prod_download': (409, True),
+-  'prod_review_not_gated': (400, False)}
+?                              ^
+
++  'prod_review_not_gated': (404, False)}
+?                              ^
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.717s
+
+FAILED (failures=1)

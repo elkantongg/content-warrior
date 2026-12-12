@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 18
+SCHEMA_VERSION = 19
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1261,6 +1261,68 @@ CREATE TRIGGER bridge_imports_no_delete BEFORE DELETE ON bridge_imports
   BEGIN SELECT RAISE(ABORT, 'bridge imports cannot be deleted'); END;
 """
 
+# v19 (F3-C P8): premise holds (one row per unresolved premise per stored assistant message, or inherited from a root; changed only
+# by founder resolution, never deleted) and taint marks on derived rows (only cleared once by the founder).
+MIGRATION_V19 = """
+CREATE TABLE premise_holds (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'ph_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  conversation_id TEXT NOT NULL,
+  message_id TEXT NOT NULL,
+  user_message_id TEXT,
+  premise_no INTEGER NOT NULL CHECK (premise_no >= 1),
+  phrase TEXT NOT NULL,
+  head TEXT NOT NULL,
+  mods TEXT NOT NULL DEFAULT '[]',
+  root_id TEXT,
+  resolution TEXT CHECK (resolution IN ('placeholder','confirmed')),
+  fact_id TEXT,
+  placeholder_at TEXT,
+  confirmed_at TEXT,
+  discarded_at TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (conversation_id, brand_id) REFERENCES conversations(id, brand_id)
+);
+CREATE INDEX premise_holds_conv ON premise_holds(brand_id, conversation_id, message_id);
+CREATE TRIGGER premise_holds_founder_only BEFORE UPDATE ON premise_holds
+  WHEN NEW.id IS NOT OLD.id OR NEW.brand_id IS NOT OLD.brand_id OR NEW.conversation_id IS NOT OLD.conversation_id
+    OR NEW.message_id IS NOT OLD.message_id OR NEW.user_message_id IS NOT OLD.user_message_id
+    OR NEW.premise_no IS NOT OLD.premise_no OR NEW.phrase IS NOT OLD.phrase OR NEW.head IS NOT OLD.head
+    OR NEW.mods IS NOT OLD.mods OR NEW.root_id IS NOT OLD.root_id OR NEW.created_at IS NOT OLD.created_at
+    OR (NEW.resolution IS NOT NULL AND NEW.root_id IS NOT NULL)
+    OR (OLD.resolution = 'confirmed' AND (NEW.resolution IS NOT OLD.resolution OR NEW.fact_id IS NOT OLD.fact_id
+        OR NEW.confirmed_at IS NOT OLD.confirmed_at))
+    OR (OLD.resolution = 'placeholder' AND NEW.resolution IS NULL)
+    OR (NEW.resolution = 'confirmed' AND (NEW.fact_id IS NULL OR NEW.confirmed_at IS NULL))
+    OR (NEW.resolution = 'placeholder' AND NEW.placeholder_at IS NULL)
+    OR (NEW.resolution IS NULL AND (NEW.fact_id IS NOT NULL OR NEW.confirmed_at IS NOT NULL OR NEW.placeholder_at IS NOT NULL))
+    OR (OLD.placeholder_at IS NOT NULL AND NEW.placeholder_at IS NOT OLD.placeholder_at)
+    OR (OLD.discarded_at IS NOT NULL AND NEW.discarded_at IS NOT OLD.discarded_at)
+  BEGIN SELECT RAISE(ABORT, 'premise holds change only by founder resolution'); END;
+CREATE TRIGGER premise_holds_no_delete BEFORE DELETE ON premise_holds
+  BEGIN SELECT RAISE(ABORT, 'premise holds cannot be deleted'); END;
+CREATE TABLE premise_marks (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'pm_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT,
+  hold_id TEXT NOT NULL REFERENCES premise_holds(id),
+  ref_table TEXT NOT NULL CHECK (ref_table IN ('proposals','plan_item','work_requests','office_tasks','edit_assist_requests')),
+  ref_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  cleared_at TEXT,
+  UNIQUE (hold_id, ref_table, ref_id, project_id)
+);
+CREATE INDEX premise_marks_ref ON premise_marks(brand_id, ref_table, ref_id);
+CREATE INDEX premise_marks_project ON premise_marks(brand_id, project_id);
+CREATE TRIGGER premise_marks_clear_once BEFORE UPDATE ON premise_marks
+  WHEN NEW.id IS NOT OLD.id OR NEW.brand_id IS NOT OLD.brand_id OR NEW.project_id IS NOT OLD.project_id
+    OR NEW.hold_id IS NOT OLD.hold_id OR NEW.ref_table IS NOT OLD.ref_table OR NEW.ref_id IS NOT OLD.ref_id
+    OR NEW.created_at IS NOT OLD.created_at OR OLD.cleared_at IS NOT NULL OR NEW.cleared_at IS NULL
+  BEGIN SELECT RAISE(ABORT, 'a premise mark is only cleared once, by the founder'); END;
+CREATE TRIGGER premise_marks_no_delete BEFORE DELETE ON premise_marks
+  BEGIN SELECT RAISE(ABORT, 'premise marks cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1288,16 +1350,16 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18
+            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19
             V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13,
-                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18,
-                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18,
-                     16: MIGRATION_V17 + MIGRATION_V18, 17: MIGRATION_V18}
+                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19,
+                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19,
+                     16: MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19, 17: MIGRATION_V18 + MIGRATION_V19, 18: MIGRATION_V19}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

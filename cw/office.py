@@ -499,6 +499,8 @@ def package_text(pkg):
     t = pkg["task"]
     return "\n".join([
         "CONTENT WARRIOR · SPECIALIST WORK PACKAGE",
+        *([f"CONTAINS UNCONFIRMED DETAILS (placeholders, not facts): {', '.join(m['detail'] for m in pkg['premise_marks'])}"]
+          if pkg.get("premise_marks") else []),
         f"Task: {t['title']} ({t['responsibility_label']})",
         f"Held by: {pkg['holder']['label']} · {pkg['holder']['mode']}",
         "",
@@ -1029,6 +1031,9 @@ class Office:
                 if st in ("approved", "cancelled"):
                     raise Conflict("this task is closed")
                 new, ev = "cancelled", "cancelled"
+            if new == "approved" and cur["responsibility"] == "final_approval":  # F3-C R9: approve or complete
+                from . import holds
+                holds.check_final(c, b, p, "final approval")
             sets = "".join(f", {k}=?" for k in fields)
             n = c.execute(f"UPDATE office_tasks SET status=?{sets}, version=version+1, updated_at=? WHERE id=? AND brand_id=?"
                           " AND project_id=? AND version=?", (new, *fields.values(), now(), tid, b, p, a["version"])).rowcount
@@ -1396,8 +1401,15 @@ class Office:
         outside the package's size measure and never in `package_text`)."""
         self.store.get_project(b, p)
         with self.store._conn() as c:
+            from . import holds  # F3-C R6: a held task never leaves in a work package; a placeholder travels labelled
+            st, marks = holds.ref_state(c, b, "office_tasks", tid, p)
+            if st == "held":
+                raise Conflict("this task was created from a held reply (unconfirmed details); confirm and record them, keep "
+                               "them as placeholders, or discard the reply before preparing its work package")
             rec = {}
             pkg = self._package(c, b, p, tid, record=rec)
+            if marks:
+                pkg["premise_marks"] = [{"detail": m["phrase"], "state": m["state"], "mark": m["id"]} for m in marks]
             return {**pkg, "delivery_record": rec}
 
     def coordination(self, b, p):

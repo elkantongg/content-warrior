@@ -73,6 +73,10 @@ def render_html(exp, frame_fn, image_fn, budget=EMBED_BUDGET):
            f'<p class="meta">{_e(exp["brand"]["name"])} · plan {d["number"]} · <strong data-status>{_e(d["status"])}</strong>'
            f' · revision {d["revision"]}{" · approved " + _e(d["approved_at"]) if d["approved_at"] else ""}</p>',
            f'<p class="small">{_e(exp["labels"]["origin"])} To save as PDF, use your browser\'s Print command.</p>']
+    if exp.get("unconfirmed_details"):  # F3-C R7: placeholders are named, never presented as confirmed facts
+        out.append('<div class="warn" data-unconfirmed><strong>Contains unconfirmed details:</strong> '
+                   + "; ".join(f'{_e(u["item"])}: “{_e(u["detail"])}” ({_e(u["state"])})' for u in exp["unconfirmed_details"])
+                   + ". They are placeholders, not facts; final approval and delivery stay refused until they are confirmed.</div>")
     s = d["sources"]
     out.append('<p class="small">Made from: brand version {} · brief {} · approved direction {}.</p>'.format(
         s["brand"]["version"], f'version {s["brief"]["version"]}' if s["brief"] else "none",

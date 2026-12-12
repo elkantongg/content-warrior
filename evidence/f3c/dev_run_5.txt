@@ -1,0 +1,14 @@
+......./Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:300: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103e82b60>
+  return next((e for e in entries if e["ref"] == ref), None)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:300: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103e82200>
+  return next((e for e in entries if e["ref"] == ref), None)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/reasoning.py:300: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103e82020>
+  return next((e for e in entries if e["ref"] == ref), None)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......
+----------------------------------------------------------------------
+Ran 13 tests in 5.273s
+
+OK

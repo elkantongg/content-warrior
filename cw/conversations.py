@@ -15,6 +15,7 @@ import hashlib
 import json
 
 from . import grounding as gr
+from . import holds
 from . import interaction as ix
 from . import proposals as props
 from . import reasoning as rs
@@ -131,11 +132,20 @@ class Conversations:
                 dr = c.execute("SELECT id, number, revision FROM plans WHERE brand_id=? AND project_id=? AND status='draft'",
                                (b, d["project_id"])).fetchone()
                 d["draft"] = dict(dr) if dr else None
+            hstates, _ = holds.message_states(c, b, cid)
         msgs = []
         for r in rows:
             m = dict(r)
             for k in ("runtime", "usage", "grounding"):
                 m[k] = json.loads(m[k]) if m[k] else None
+            con = (m["grounding"] or {}).get("contract") or {}
+            m["reply_state"] = con.get("reply_state")
+            if con.get("reply_state") in rs.UNREADABLE:  # F3-C P6: raw only through the raw route
+                con.pop("raw", None)
+            hv = hstates.get(m["id"])
+            if hv:
+                hv = {**hv, **hold_binding(con)}
+            m["hold"] = hv
             msgs.append(m)
         d["messages"] = msgs
         d["runtime"] = self.runtime.status()
@@ -164,14 +174,18 @@ class Conversations:
         prem = gr.premises(text, led, user_texts)
         return led, prem
 
-    def _history(self, c, b, cid):
+    def _history(self, c, b, cid, before_rowid=None):
         """Earlier messages of this conversation. W1f-C (C9): a structured-proposal reply goes back as a short
         deterministic summary (status and what it would change), not its raw JSON, so packages fit the budget and the
-        model does not copy old ops."""
-        rows = c.execute("SELECT m.role, m.text, m.status, m.assistance, m.task, m.proposal_id, p.status AS pstatus,"
+        model does not copy old ops. F3-C: an unreadable reply goes back as a one-line note (P6); a held or placeholder
+        reply only behind its label, a discarded one as a note (R1, P3d)."""
+        rows = c.execute("SELECT m.id, m.role, m.text, m.status, m.assistance, m.task, m.proposal_id, m.grounding, p.status AS pstatus,"
                          " p.parsed, p.errors FROM messages m LEFT JOIN proposals p ON p.id = m.proposal_id AND p.brand_id = m.brand_id"
                          " WHERE m.conversation_id=? AND m.brand_id=? AND (m.role='user' OR m.status='ok')"
-                         " ORDER BY m.created_at DESC, m.rowid DESC LIMIT ?", (cid, b, HISTORY_MESSAGES)).fetchall()
+                         " AND (? IS NULL OR m.rowid < ?)"
+                         " ORDER BY m.created_at DESC, m.rowid DESC LIMIT ?", (cid, b, before_rowid, before_rowid,
+                                                                               HISTORY_MESSAGES)).fetchall()
+        hstates, _ = holds.message_states(c, b, cid)
         out = []
         for r in reversed(rows):
             text = r["text"]
@@ -179,6 +193,15 @@ class Conversations:
                 text = f"[Structured proposal request · task {r['task']}] {text}"
             elif r["assistance"] == "propose":
                 text = proposal_note(r)
+            elif r["role"] == "assistant":
+                rst = ((json.loads(r["grounding"]) if r["grounding"] else {}).get("contract") or {}).get("reply_state")
+                if rst in rs.UNREADABLE:
+                    text = f"[Earlier reply unreadable ({rst}): not shown; its text is omitted here.]"
+            hv = hstates.get(r["id"]) if r["role"] == "assistant" else None
+            if hv and hv["state"] == "discarded":
+                text = DISCARDED_NOTE
+            elif hv and hv["state"] in ("held", "placeholder"):
+                text = hold_label(hv) + " " + text
             out.append({"role": r["role"], "content": text})
         return out
 
@@ -200,11 +223,15 @@ class Conversations:
         return kept
 
     # ----- sending
-    def send(self, b, cid, msg):
+    def send(self, b, cid, msg, retry_of=None):
+        """One integrated turn. `retry_of` (F3-C P7, founder click only): {message_id, user_id, user_rowid} of an unreadable
+        reply; the same user message is sent again (no new user row) and the call is counted like any other."""
         rt = self.runtime
+        cut = retry_of["user_rowid"] if retry_of else None
         with self.store._conn() as c:
             conv = self._conv(c, b, cid)
             if msg["assistance"] == "propose":
+                holds.refuse_if_held(c, b, cid, "a structured proposal request")  # F3-C R2: before anything is stored or sent
                 if not conv["project_id"]:
                     raise Conflict("a structured proposal changes a project's draft plan; this conversation has no project. "
                                    "Discuss here, or open a project conversation")
@@ -225,25 +252,32 @@ class Conversations:
                                  (today(),)).fetchone()[0]
                 if used >= DAILY_CAP:
                     raise CapReached(f"the daily limit of {DAILY_CAP} AI requests is reached; nothing was sent")
-            history = self._history(c, b, cid)
+            history = self._history(c, b, cid, cut)
+            inherit = holds.open_roots(c, b, cid, cut)  # F3-C R1: every non-clear root in history taints this reply
             earlier = [r[0] for r in c.execute("SELECT text FROM messages WHERE conversation_id=? AND brand_id=? AND role='user'"
-                                                 " ORDER BY created_at DESC, rowid DESC LIMIT ?", (cid, b, ix.HISTORY))][::-1]
+                                                 " AND (? IS NULL OR rowid < ?) ORDER BY created_at DESC, rowid DESC LIMIT ?",
+                                                 (cid, b, cut, cut, ix.HISTORY))][::-1]
             reading = ix.infer(msg["text"], earlier) if msg["assistance"] == "discuss" else None
             ctx = self.context(c, b, conv)
             user_texts = [r[0] for r in c.execute("SELECT text FROM messages WHERE conversation_id=? AND brand_id=? AND role='user'"
-                                                   " ORDER BY created_at DESC, rowid DESC LIMIT 200", (cid, b))][::-1]
+                                                   " AND (? IS NULL OR rowid < ?) ORDER BY created_at DESC, rowid DESC LIMIT 200",
+                                                   (cid, b, cut, cut))][::-1]
             led, prem = self.grounded_context(c, b, conv, msg["text"], user_texts)
             ugr = {"version": gr.VERSION, "premises": prem}
             status = "stored" if rt.config else "not_sent"
-            uid = new_id("ms")
-            c.execute("INSERT INTO messages (id, conversation_id, brand_id, role, assistance, task, text, status, error, created_at,"
-                      " grounding) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                      (uid, cid, b, "user", msg["assistance"], msg["task"], msg["text"], status,
-                       None if rt.config else "No AI runtime is authorised; not sent anywhere.", now(), json.dumps(ugr)))
-            title = conv["title"]
-            if title == "New conversation":
-                title = msg["text"].strip().splitlines()[0][:60] or title
-            c.execute("UPDATE conversations SET title=?, updated_at=? WHERE id=? AND brand_id=?", (title, now(), cid, b))
+            if retry_of:
+                uid = retry_of["user_id"]
+            else:
+                uid = new_id("ms")
+                c.execute("INSERT INTO messages (id, conversation_id, brand_id, role, assistance, task, text, status, error, created_at,"
+                          " grounding) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                          (uid, cid, b, "user", msg["assistance"], msg["task"], msg["text"], status,
+                           None if rt.config else "No AI runtime is authorised; not sent anywhere.", now(), json.dumps(ugr)))
+                title = conv["title"]
+                if title == "New conversation":
+                    title = msg["text"].strip().splitlines()[0][:60] or title
+                c.execute("UPDATE conversations SET title=?, updated_at=? WHERE id=? AND brand_id=?", (title, now(), cid, b))
+            hctx = {"user_mid": uid, "own": holds.unresolved(prem), "inherit": inherit, "retry_of": retry_of}
             if not rt.config:
                 return self.get(b, cid)
             req = None
@@ -286,7 +320,7 @@ class Conversations:
             err = (f"not sent: the required context is {mand} bytes ({'rules and proposal package' if req else 'rules, workspace context and your message'}), "
                    f"above this runtime's context budget of {cap} bytes. Nothing was sent or charged. Include fewer sections or "
                    "references, or raise max_context_kib in runtime.json")
-            return self._finish(b, cid, conv, msg, req, label, text, st, err, out, "", rt, sent=False, reading=reading)
+            return self._finish(b, cid, conv, msg, req, label, text, st, err, out, "", rt, sent=False, reading=reading, hctx=hctx)
         payload = [{"role": "system", "content": system}, *hist, {"role": "user", "content": last}]
         blob = json.dumps(payload, ensure_ascii=False)
         try:
@@ -306,9 +340,10 @@ class Conversations:
                                                  cap_ctx=cctx)
         elif gtext is not None and st == "ok":  # F2-B R5/R6: flags only; never blocks or changes the stored reply
             agr = gr.check_reply(text, gtext, prem)
-        return self._finish(b, cid, conv, msg, req, label, text, st, err, out, blob, rt, reading=reading, grounding=agr)
+        return self._finish(b, cid, conv, msg, req, label, text, st, err, out, blob, rt, reading=reading, grounding=agr, hctx=hctx)
 
-    def _finish(self, b, cid, conv, msg, req, label, text, st, err, out, blob, rt, sent=True, reading=None, grounding=None):
+    def _finish(self, b, cid, conv, msg, req, label, text, st, err, out, blob, rt, sent=True, reading=None, grounding=None,
+                hctx=None):
         with self.store._conn() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
@@ -316,14 +351,24 @@ class Conversations:
                 if req and st == "ok":
                     declared = f"{label['provider']} · {label['model']}" + (" (TEST FIXTURE, not AI)" if rt.fixture else "")
                     pid, _ = self.bridge._import(c, b, conv["project_id"], req["id"], text, declared)
+                held = st == "ok" and hctx and (hctx["own"] or hctx["inherit"])
+                if held:  # F3-C P2: binding decided by code before the record is stored
+                    holds.bind(hctx["own"], (grounding or {}).get("contract"), any(x == "held" for _, x in hctx["inherit"]))
+                mid = new_id("ms")
+                retry = (hctx or {}).get("retry_of")
                 c.execute("INSERT INTO messages (id, conversation_id, brand_id, role, assistance, task, text, status, error, runtime,"
                           " usage, context_sha256, context_bytes, request_id, proposal_id, created_at, grounding)"
                           " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                          (new_id("ms"), cid, b, "assistant", msg["assistance"], msg["task"], text, st, err, json.dumps(label),
+                          (mid, cid, b, "assistant", msg["assistance"], msg["task"], text, st, err, json.dumps(label),
                            json.dumps({**(out["usage"] if out else {}), "wall_s": out["wall_s"] if out else None,
-                                       **({"interaction": reading} if reading else {})}),
+                                       **({"interaction": reading} if reading else {}),
+                                       **({"retry_of": retry["message_id"]} if retry else {})}),
                            _sha(blob) if sent else None, len(blob.encode()) if sent else None, req["id"] if req else None, pid,
                            now(), json.dumps(grounding) if grounding else None))
+                if held:  # F3-C P1/R1/R2: hold rows, and the proposal carries every root it was built from
+                    roots = holds.record(c, b, cid, mid, hctx["user_mid"], hctx["own"], hctx["inherit"])
+                    if pid:
+                        holds.mark(c, b, conv["project_id"], "proposals", pid, roots)
                 c.execute("UPDATE conversations SET updated_at=? WHERE id=? AND brand_id=?", (now(), cid, b))
                 c.execute("COMMIT")
             except BaseException:
@@ -470,6 +515,7 @@ class Conversations:
                 turn = self._turn(c, b, cid, tid)
                 parsed = rs.parse(raw)
                 reason, basis = self.bridge_refusal(c, b, conv, turn, parsed)
+                note, hctx = "", None
                 if not reason:
                     rows = self._user_rows(c, b, cid)
                     utexts = [r["text"] for r in rows]
@@ -478,8 +524,12 @@ class Conversations:
                     gtext = gr.grounding_text(basis["led"], {**basis["ctx"], "records": extra}, utexts)
                     text, st, err, agr = contract_result(raw, basis["led"], utexts, cur, basis["reading"], gtext, basis["prem"],
                                                          bridge=True, cap_ctx=self.cap_context(c, b, conv) if _is_f31(raw) else None)
+                    rstate = agr["contract"].get("reply_state")
                     if st == "failed":
                         reason = "refused (authority): " + "; ".join(agr["contract"]["errors"])
+                    elif rstate in rs.UNREADABLE:  # F3-C P6: stored as a notice, never routable; the turn stays open
+                        agr["contract"]["actionable"] = False
+                        note = f"unreadable reply: {rstate}"
                     elif parsed is None:  # F2-D Y7: unbound plain text is a note unless the founder acknowledges it
                         con = agr["contract"]
                         con["binding"] = "founder_acknowledged" if ack else "none"
@@ -490,11 +540,15 @@ class Conversations:
                                               "import it again with your acknowledgement, or ask for a structured reply")
                 c.execute("INSERT INTO bridge_imports (id, turn_id, brand_id, outcome, reason, raw_sha256, raw_bytes, declared_runtime,"
                           " created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                          (new_id("bi"), tid, b, "refused" if reason else "accepted", reason or "", _sha(raw), len(raw.encode()),
+                          (new_id("bi"), tid, b, "refused" if reason else "accepted", reason or note, _sha(raw), len(raw.encode()),
                            declared, now()))
                 if reason:
                     refused = reason
                 else:
+                    urow = c.execute("SELECT rowid FROM messages WHERE id=? AND brand_id=?", (turn["user_message_id"], b)).fetchone()[0]
+                    hctx = {"own": holds.unresolved(basis["prem"]), "inherit": holds.open_roots(c, b, cid, urow)}
+                    if hctx["own"] or hctx["inherit"]:  # F3-C P1/P2 (bridge transport, same rules)
+                        holds.bind(hctx["own"], agr["contract"], any(x == "held" for _, x in hctx["inherit"]))
                     mid = new_id("ms")
                     label = {"mode": "manual_bridge", "provider": "manual_bridge", "model": declared, "declared": True, "turn": tid}
                     c.execute("INSERT INTO messages (id, conversation_id, brand_id, role, assistance, task, text, status, error, runtime,"
@@ -503,7 +557,9 @@ class Conversations:
                               (mid, cid, b, "assistant", "discuss", None, text, "ok", None, json.dumps(label),
                                json.dumps({"wall_s": None, "interaction": basis["reading"]}), turn["package_sha256"],
                                len(turn["package"].encode()), None, None, now(), json.dumps(agr)))
-                    if not (parsed is None and not ack):  # an unverified note leaves the turn open (Y7)
+                    if hctx["own"] or hctx["inherit"]:
+                        holds.record(c, b, cid, mid, turn["user_message_id"], hctx["own"], hctx["inherit"])
+                    if not note and not (parsed is None and not ack):  # an unverified note or unreadable reply leaves it open
                         c.execute("UPDATE bridge_turns SET status='answered', reply_message_id=?, answered_at=? WHERE id=? AND brand_id=?",
                                   (mid, now(), tid, b))
                     c.execute("UPDATE conversations SET updated_at=? WHERE id=? AND brand_id=?", (now(), cid, b))
@@ -515,6 +571,47 @@ class Conversations:
         if refused:
             raise Conflict(refused + ". The attempt was recorded; nothing was added to the conversation.")
         return self.get(b, cid)
+
+    # ----- F3-C P6/P7: raw evidence (separate from the conversation) and the founder's explicit retry
+    def raw(self, b, cid, mid):
+        with self.store._conn() as c:
+            self._conv(c, b, cid)
+            m = c.execute("SELECT role, grounding, runtime FROM messages WHERE id=? AND conversation_id=? AND brand_id=?",
+                          (mid, cid, b)).fetchone()
+        if not m:
+            raise NotFound("message")
+        con = ((json.loads(m["grounding"]) if m["grounding"] else {}).get("contract")) or {}
+        if "raw" not in con:
+            raise NotFound("raw reply (only unreadable or refused replies keep their raw text)")
+        prov = (json.loads(m["runtime"]) if m["runtime"] else {}).get("provider")
+        return {"message_id": mid, "reply_state": con.get("reply_state"), "reason": con.get("reply_reason") or "; ".join(con.get("errors") or []),
+                "raw": con["raw"], "raw_sha256": con.get("raw_sha256"), "stored_bytes": len(con["raw"].encode()),
+                "transport": "bridge" if prov == "manual_bridge" else "integrated",
+                "note": "The reply exactly as received (up to 64 KiB). Evidence only: not conversation, not checked, nothing applied."}
+
+    def retry(self, b, cid, mid):
+        with self.store._conn() as c:
+            self._conv(c, b, cid)  # scope first: another workspace's ids are 404 before any other answer
+            m = c.execute("SELECT rowid AS r, role, grounding, runtime FROM messages WHERE id=? AND conversation_id=? AND brand_id=?",
+                          (mid, cid, b)).fetchone()
+            if not m or m["role"] != "assistant":
+                raise NotFound("reply")
+            if not self.runtime.config:
+                raise Conflict("no AI runtime is authorised; nothing was sent")
+            if (json.loads(m["runtime"]) if m["runtime"] else {}).get("provider") == "manual_bridge":
+                raise Conflict("a bridge reply is not retried here; paste the reply again in the bridge box")
+            con = ((json.loads(m["grounding"]) if m["grounding"] else {}).get("contract")) or {}
+            if con.get("reply_state") not in rs.UNREADABLE:
+                raise Conflict("only a reply that did not match the agreed format can be retried")
+            last = c.execute("SELECT id FROM messages WHERE conversation_id=? AND brand_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                             (cid, b)).fetchone()
+            if last["id"] != mid:
+                raise Conflict("only the latest reply can be retried")
+            u = c.execute("SELECT rowid AS r, id, text FROM messages WHERE conversation_id=? AND brand_id=? AND role='user' AND rowid < ?"
+                          " ORDER BY rowid DESC LIMIT 1", (cid, b, m["r"])).fetchone()
+        msg = {"text": u["text"], "assistance": "discuss", "task": None, "include": None, "scope": None, "widen": None,
+               "delegation_id": None}
+        return self.send(b, cid, msg, retry_of={"message_id": mid, "user_id": u["id"], "user_rowid": u["r"]})
 
     # ----- F3-B R4: the capability context of this conversation, from records of this workspace only (deterministic)
     def cap_context(self, c, b, conv):
@@ -619,10 +716,14 @@ def contract_result(raw, led, user_texts, current, reading, gtext, prem, bridge=
     con = rs.validate(raw, led=led, user_texts=user_texts, current=current, routable=ROUTABLE, cues=CUE_RX, reading=reading,
                       bridge_required=bridge, cap_ctx=cap_ctx)
     con["raw_sha256"] = _sha(raw)
+    con["reply_state"], con["reply_reason"] = rs.reply_state(raw, con)
     if con["status"] == "refused":
         con["raw"] = raw[:gr.MAX_REPLY_CHECK]
         return "", "failed", "refused by the contract check (fixed rules): " + "; ".join(con["errors"]), \
             {"version": gr.VERSION, "contract": con}
+    if con["reply_state"] in rs.UNREADABLE:  # F3-C P6: never shown as conversation; raw kept for the raw route only
+        con["raw"] = raw[:gr.MAX_REPLY_CHECK]
+        return unreadable_notice(con), "ok", None, {"version": gr.VERSION, "contract": con}
     shown = con.pop("reply") if con["status"] == "valid" else raw
     agr = gr.check_reply(shown, gtext, prem)
     agr["contract"] = con
@@ -639,6 +740,29 @@ def proposal_note(r):
     else:
         what = "refused by validation: " + "; ".join(json.loads(r["errors"] or "[]"))[:300]
     return f"[Earlier structured proposal {r['proposal_id']}: {st}. {what}. Its JSON is omitted here.]"
+
+
+def unreadable_notice(con):
+    return f"The reply did not match the agreed format ({con['reply_reason'] or con['reply_state']}). Nothing was applied."
+
+
+DISCARDED_NOTE = "[Discarded draft: not used; its text is omitted here.]"
+
+
+def hold_label(hv):
+    """R1 label of a held or placeholder reply in history (deterministic)."""
+    open_ = [p for p in hv["premises"] if p["state"] != "clear"]
+    phr = ", ".join(f"“{p['phrase']}”" for p in open_)
+    if hv["state"] == "held":
+        return f"[held draft, not approved, depends on unconfirmed {phr}: {', '.join(p['id'] for p in open_)}]"
+    return f"[placeholder draft, contains unconfirmed {phr} kept as a placeholder]"
+
+
+def hold_binding(con):
+    """P2 view of a stored reply: whole reply or its declared deliverables, and the V-D flags (from the contract record)."""
+    dl = (con.get("deliverables") or []) if con.get("status") == "valid" and con.get("version") == rs.V31 else []
+    return {"whole_reply": not dl, "deliverables": [{"id": d["id"], "title": d["title"], "depends_on": d["depends_on"]} for d in dl],
+            "flags": [f for f in con.get("flags") or [] if f.get("type") in ("premise_undeclared", "unknown_premise")]}
 
 
 class CapReached(Exception):

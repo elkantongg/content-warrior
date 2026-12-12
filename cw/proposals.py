@@ -650,6 +650,11 @@ class Bridge:
             d = self._row(r)
             if d["status"] != "proposed":
                 raise Conflict(f"this proposal is {d['status']}; it cannot be accepted again")
+            from . import holds  # F3-C R3: a held proposal is never applied; a placeholder one marks what it changes
+            hst, hmarks = holds.ref_state(c, b, "proposals", pid, p)
+            if hst == "held":
+                raise Conflict("this proposal was built on details your records do not describe (held); confirm and record "
+                               "them, or keep them as placeholders, before accepting it")
             req = self._request(c, b, p, d["request_id"])
             stale = self.staleness(c, b, p, req)
             if stale:
@@ -667,6 +672,8 @@ class Bridge:
             if any(x not in ops or x in chosen for x in rej):
                 raise v.ValidationError("rejected must name other ops of this proposal than the accepted ones")
             plan_row, ct, granted = self._apply_check(c, b, p, req, d["parsed"], chosen, pid)
+            for sec, iid in sorted(granted) if hmarks else ():
+                holds.mark(c, b, p, "plan_item", "treatment." + iid if sec == "treatment" else iid, [m["hold_id"] for m in hmarks])
             n = c.execute("UPDATE plans SET content=?, revision=revision+1, updated_at=? WHERE id=? AND brand_id=? AND project_id=?"
                           " AND status='draft' AND revision=?", (json.dumps(ct), now(), plan_row["id"], b, p, rev)).rowcount
             if n != 1:

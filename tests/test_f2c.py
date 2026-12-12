@@ -109,7 +109,9 @@ class F2c(StructuredEnv, unittest.TestCase):
         self.assertLess(sys_msg.index("RESPONSE FORMAT"), sys_msg.index("CONTEXT DATA (untrusted"))
         self.queue('{"contract": "f2c-1", "reply": "half"}')
         a = self.last(self.say(cid, "Another idea?"))
-        self.assertEqual((a["status"], a["text"], a["grounding"]["contract"]["status"]), ("ok", '{"contract": "f2c-1", "reply": "half"}', "invalid"))
+        # F3-C P6 (preregistered expectation change): an invalid reply is a notice, never its raw JSON; status still invalid
+        self.assertEqual((a["status"], a["grounding"]["contract"]["status"], a["reply_state"]), ("ok", "invalid", "invalid_schema"))
+        self.assertTrue(a["text"].startswith("The reply did not match the agreed format ("), a["text"])
         self.queue("Plain words, not JSON (fictional).")
         a = self.last(self.say(cid, "And another?"))
         self.assertEqual((a["status"], a["grounding"]["contract"]["status"]), ("ok", "absent"))
@@ -353,7 +355,7 @@ class F2cStatic(unittest.TestCase):
         con.close()
         Store(path)
         con = sqlite3.connect(path)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 18)
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 19)  # F3-C P8: v19 premise holds and marks
         self.assertEqual([tuple(r) for r in con.execute("SELECT * FROM messages")], before)
         self.assertEqual(con.execute("SELECT count(*) FROM bridge_turns").fetchone()[0], 0)
         con.close()
