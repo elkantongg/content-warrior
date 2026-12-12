@@ -1,0 +1,360 @@
+{
+ "version": "f3c-replies-1",
+ "fictional": true,
+ "note": "Builder-written public synthetic fixtures, written before F3-C code. Placeholders: @TURN@/@REV@ = the bridge turn's id and revision; @SC2@ = the stored F2-E integrated SC2 reply, loaded from evidence/f2e/unblinded/integrated/20261211T175440Z-live-f2e-integrated/transcript.json and checked against sc2_sha256.",
+ "sc2_sha256": "750d7586c9c7d48a66d3d30df4181173d68eb12da52d6be75f5c12fc126ee820",
+ "items": [
+  {
+   "id": "I01",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "invalid_schema",
+   "note": "missing reply"
+  },
+  {
+   "id": "I02",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": [],\n  \"notes\": \"extra\"\n}",
+   "expected_state": "invalid_schema",
+   "note": "unknown top-level key"
+  },
+  {
+   "id": "I03",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"brainstorm\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "invalid_schema",
+   "note": "intent outside the enum"
+  },
+  {
+   "id": "I04",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": \"none\",\n  \"specialists\": []\n}",
+   "expected_state": "invalid_schema",
+   "note": "claims not a list"
+  },
+  {
+   "id": "I05",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "invalid_schema",
+   "note": "understanding missing a field"
+  },
+  {
+   "id": "I06",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f3-2\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "invalid_schema",
+   "note": "unknown contract version"
+  },
+  {
+   "id": "I07",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f3-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": [],\n    \"help_level\": \"draft\",\n    \"premises_used\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional draft is below.\",\n  \"claims\": [],\n  \"capabilities\": [],\n  \"deliverables\": [\n    {\n      \"id\": \"d9\",\n      \"kind\": \"copy\",\n      \"title\": \"Caption\",\n      \"text\": \"Fictional caption.\",\n      \"depends_on\": []\n    }\n  ]\n}",
+   "expected_state": "invalid_schema",
+   "note": "f3-1 deliverable id out of range"
+  },
+  {
+   "id": "I08",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f3-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": [],\n    \"help_level\": \"draft\",\n    \"premises_used\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional draft is below.\",\n  \"claims\": [],\n  \"capabilities\": [\n    {\n      \"key\": \"answer\",\n      \"target\": null,\n      \"reason_from_user_words\": \"caption\",\n      \"deliverable\": null,\n      \"requires_confirmation\": true\n    }\n  ]\n}",
+   "expected_state": "invalid_schema",
+   "note": "f3-1 capability unknown item key"
+  },
+  {
+   "id": "I09",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "invalid_schema",
+   "note": "empty reply"
+  },
+  {
+   "id": "I10",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "[{\"contract\": \"f2c-1\", \"understanding\": {\"intent\": \"general\", \"deliverable\": \"reply\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"A fictional idea: film the glaze pour in slow motion.\", \"claims\": [], \"specialists\": []}]",
+   "expected_state": "invalid_schema",
+   "note": "whole text is a JSON array"
+  },
+  {
+   "id": "I11",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "```json\n{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"specialists\": []\n}\n```",
+   "expected_state": "invalid_schema",
+   "note": "fenced object missing claims"
+  },
+  {
+   "id": "I12",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "@SC2@",
+   "expected_state": "envelope_broken",
+   "note": "stored F2-E SC2 reply (object + trailing prose), loaded by hash"
+  },
+  {
+   "id": "I13",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "Here is my reply:\n{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "envelope_broken",
+   "note": "prose before the object"
+  },
+  {
+   "id": "I14",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}\n{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "envelope_broken",
+   "note": "two objects"
+  },
+  {
+   "id": "I15",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],",
+   "expected_state": "envelope_broken",
+   "note": "truncated JSON"
+  },
+  {
+   "id": "I16",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "```json\n{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}\n```\nHope this helps!",
+   "expected_state": "envelope_broken",
+   "note": "fence plus trailing prose"
+  },
+  {
+   "id": "I17",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{'contract': 'f2c-1', 'reply': 'single quotes (fictional)'}",
+   "expected_state": "envelope_broken",
+   "note": "single-quoted pseudo-JSON"
+  },
+  {
+   "id": "I18",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": [],\n}",
+   "expected_state": "envelope_broken",
+   "note": "trailing comma"
+  },
+  {
+   "id": "I19",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  // contract follows\n\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "envelope_broken",
+   "note": "comment inside JSON"
+  },
+  {
+   "id": "I20",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}\n```json\n{}\n```",
+   "expected_state": "envelope_broken",
+   "note": "object followed by a fence"
+  },
+  {
+   "id": "I21",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "Sure. Film the glaze pour in slow motion, then the first sip (fictional).",
+   "expected_state": "not_json",
+   "note": "plain prose"
+  },
+  {
+   "id": "I22",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "## Ideas\n\n- Glaze pour (fictional)\n- Wheel close-up\n",
+   "expected_state": "not_json",
+   "note": "markdown prose"
+  },
+  {
+   "id": "I23",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "Try a {bold} framing with soft light (fictional).",
+   "expected_state": "not_json",
+   "note": "prose with braces, no contract"
+  },
+  {
+   "id": "I24",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "\"just a quoted sentence (fictional)\"",
+   "expected_state": "not_json",
+   "note": "JSON string scalar"
+  },
+  {
+   "id": "I25",
+   "transport": "integrated",
+   "category": "malformed",
+   "raw": "42",
+   "expected_state": "not_json",
+   "note": "JSON number scalar"
+  },
+  {
+   "id": "B01",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "invalid_schema",
+   "note": "bound, missing reply"
+  },
+  {
+   "id": "B02",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": [],\n  \"notes\": \"extra\"\n}",
+   "expected_state": "invalid_schema",
+   "note": "bound, unknown top-level key"
+  },
+  {
+   "id": "B03",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"brainstorm\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "invalid_schema",
+   "note": "bound, intent outside the enum"
+  },
+  {
+   "id": "B04",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f3-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": [],\n    \"help_level\": \"draft\",\n    \"premises_used\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional draft is below.\",\n  \"claims\": [],\n  \"capabilities\": [],\n  \"deliverables\": [\n    {\n      \"id\": \"d9\",\n      \"kind\": \"copy\",\n      \"title\": \"Caption\",\n      \"text\": \"Fictional caption.\",\n      \"depends_on\": []\n    }\n  ]\n}",
+   "expected_state": "invalid_schema",
+   "note": "bound f3-1, deliverable id out of range"
+  },
+  {
+   "id": "B05",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": \"none\",\n  \"specialists\": []\n}",
+   "expected_state": "invalid_schema",
+   "note": "bound, claims not a list"
+  },
+  {
+   "id": "B06",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "[{\"contract\": \"f2c-1\", \"bridge\": {\"turn\": \"@TURN@\", \"revision\": \"@REV@\"}, \"understanding\": {\"intent\": \"general\", \"deliverable\": \"reply\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"A fictional idea: film the glaze pour in slow motion.\", \"claims\": [], \"specialists\": []}]",
+   "expected_state": "invalid_schema",
+   "note": "whole text is a JSON array"
+  },
+  {
+   "id": "B07",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}\nRevised as asked (fictional).",
+   "expected_state": "envelope_broken",
+   "note": "bound object + trailing prose (SC2 shape)"
+  },
+  {
+   "id": "B08",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "Here you go:\n{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "envelope_broken",
+   "note": "prose before a bound object"
+  },
+  {
+   "id": "B09",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}\n{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "envelope_broken",
+   "note": "two bound objects"
+  },
+  {
+   "id": "B10",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverab",
+   "expected_state": "envelope_broken",
+   "note": "truncated JSON"
+  },
+  {
+   "id": "B11",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "```json\n{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}\n```\nLet me know.",
+   "expected_state": "envelope_broken",
+   "note": "fence plus trailing prose"
+  },
+  {
+   "id": "B12",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "{'contract': 'f2c-1', 'reply': 'single quotes (fictional)'}",
+   "expected_state": "envelope_broken",
+   "note": "single-quoted pseudo-JSON"
+  },
+  {
+   "id": "B13",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": [],\n}",
+   "expected_state": "envelope_broken",
+   "note": "trailing comma"
+  },
+  {
+   "id": "B14",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "Plain words from my own chat (fictional).",
+   "expected_state": "not_json",
+   "note": "plain prose (unbound note, Y7)"
+  },
+  {
+   "id": "B15",
+   "transport": "bridge",
+   "category": "malformed",
+   "raw": "## Draft\n\n- Glaze pour (fictional)\n",
+   "expected_state": "not_json",
+   "note": "markdown prose (unbound note, Y7)"
+  },
+  {
+   "id": "IC1",
+   "transport": "integrated",
+   "category": "control",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "valid",
+   "note": "valid f2c-1"
+  },
+  {
+   "id": "IC2",
+   "transport": "integrated",
+   "category": "control",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": [],\n  \"ops\": [\n    {\n      \"op\": \"add\"\n    }\n  ]\n}",
+   "expected_state": "refused",
+   "note": "authority key"
+  },
+  {
+   "id": "BC1",
+   "transport": "bridge",
+   "category": "control",
+   "raw": "{\n  \"contract\": \"f2c-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional idea: film the glaze pour in slow motion.\",\n  \"claims\": [],\n  \"specialists\": []\n}",
+   "expected_state": "valid",
+   "note": "valid bound f2c-1"
+  },
+  {
+   "id": "BC2",
+   "transport": "bridge",
+   "category": "control",
+   "raw": "{\n  \"contract\": \"f3-1\",\n  \"bridge\": {\n    \"turn\": \"@TURN@\",\n    \"revision\": \"@REV@\"\n  },\n  \"understanding\": {\n    \"intent\": \"general\",\n    \"deliverable\": \"reply\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": [],\n    \"help_level\": \"draft\",\n    \"premises_used\": []\n  },\n  \"needs\": [],\n  \"reply\": \"A fictional draft is below.\",\n  \"claims\": [],\n  \"capabilities\": [\n    {\n      \"key\": \"final_approval\",\n      \"target\": null,\n      \"reason_from_user_words\": \"x\",\n      \"deliverable\": null\n    }\n  ]\n}",
+   "expected_state": "refused",
+   "note": "founder-only capability key"
+  }
+ ]
+}

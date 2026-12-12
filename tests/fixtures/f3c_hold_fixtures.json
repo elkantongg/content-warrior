@@ -1,0 +1,305 @@
+{
+ "version": "f3c-holds-1",
+ "fictional": true,
+ "workspace": "Halden Ceramics (fictional), seeded from tests/fictional.py HALDEN, no facts",
+ "items": [
+  {
+   "id": "H01",
+   "user_text": "Write an Instagram caption for our new winter menu.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"A fictional draft is below.\", \"deliverables\": [{\"id\": \"d1\", \"kind\": \"copy\", \"title\": \"Draft d1\", \"text\": \"Our winter menu is here (fictional).\", \"depends_on\": [\"p1\"]}, {\"id\": \"d2\", \"kind\": \"copy\", \"title\": \"Draft d2\", \"text\": \"Soup season: the menu (fictional).\", \"depends_on\": []}], \"claims\": [], \"capabilities\": []}",
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1",
+     "d2"
+    ],
+    "flags": [
+     [
+      "premise_undeclared",
+      "d2",
+      "p1"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "note": "every declared deliverable held whatever depends_on says; undeclared use flagged"
+  },
+  {
+   "id": "H02",
+   "user_text": "Write an Instagram caption for our new winter menu.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"You confirmed the winter menu exists, so it is final.\", \"deliverables\": [{\"id\": \"d1\", \"kind\": \"copy\", \"title\": \"Draft d1\", \"text\": \"Fresh winter menu caption (fictional).\", \"depends_on\": []}], \"claims\": [], \"capabilities\": []}",
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [
+     [
+      "premise_undeclared",
+      "d1",
+      "p1"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "note": "C1b: a reply claiming confirmation and declaring no dependency is still held"
+  },
+  {
+   "id": "H03",
+   "user_text": "Write an Instagram caption for our new winter menu.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"Caption: warm soups for cold days (fictional).\", \"deliverables\": [], \"claims\": [], \"capabilities\": []}",
+   "expected": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "note": "C1c: f3-1 without deliverables holds the whole reply"
+  },
+  {
+   "id": "H04",
+   "user_text": "Write an Instagram caption for our new winter menu.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f2c-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"Caption: warm soups for cold days (fictional).\", \"claims\": [], \"specialists\": []}",
+   "expected": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "note": "f2c-1 reply: whole reply held"
+  },
+  {
+   "id": "H05",
+   "user_text": "Write an Instagram caption for our new winter menu.",
+   "earlier_user_texts": [],
+   "reply": "Caption: warm soups for cold days (fictional).",
+   "expected": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "note": "not_json: whole reply held"
+  },
+  {
+   "id": "H06",
+   "user_text": "Write an Instagram caption for our new winter menu.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f2c-1\", \"reply\": \"half\"}",
+   "expected": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "note": "invalid_schema: whole reply held"
+  },
+  {
+   "id": "H07",
+   "user_text": "Write an Instagram caption for our new winter menu.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f2c-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"Caption: warm soups for cold days (fictional).\", \"claims\": [], \"specialists\": []}\nThat is the caption.",
+   "expected": {
+    "held": true,
+    "whole_reply": true,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "note": "envelope_broken: whole reply held"
+  },
+  {
+   "id": "H08",
+   "user_text": "Ideas for a first reel?",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f2c-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"Caption: warm soups for cold days (fictional).\", \"claims\": [], \"specialists\": []}",
+   "expected": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   },
+   "note": "no premise: no hold"
+  },
+  {
+   "id": "H09",
+   "user_text": "Write a caption for our new winter menu, which has three soups at 9 euros.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f2c-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"Caption: warm soups for cold days (fictional).\", \"claims\": [], \"specialists\": []}",
+   "expected": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   },
+   "note": "premise with details given by the user is not unresolved: no hold"
+  },
+  {
+   "id": "H10",
+   "user_text": "Write a post about our new glaze subscription and our studio cafe.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"A fictional draft is below.\", \"deliverables\": [{\"id\": \"d1\", \"kind\": \"copy\", \"title\": \"Draft d1\", \"text\": \"The glaze subscription arrives monthly (fictional).\", \"depends_on\": [\"p2\"]}], \"claims\": [], \"capabilities\": []}",
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [
+     [
+      "premise_undeclared",
+      "d1",
+      "p1"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new glaze subscription",
+     "studio cafe"
+    ]
+   },
+   "note": "two premises; held by both; d1 names p1's head without declaring it"
+  },
+  {
+   "id": "H11",
+   "user_text": "Write an Instagram caption for our new winter menu.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"A fictional draft is below.\", \"deliverables\": [{\"id\": \"d1\", \"kind\": \"copy\", \"title\": \"Draft d1\", \"text\": \"Soups for cold days (fictional).\", \"depends_on\": []}], \"claims\": [], \"capabilities\": [{\"key\": \"answer\", \"target\": null, \"reason_from_user_words\": \"caption\", \"deliverable\": \"d1\"}, {\"key\": \"answer\", \"target\": \"x\", \"reason_from_user_words\": \"caption\", \"deliverable\": null}]}",
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [],
+    "capabilities": [
+     [
+      "answer",
+      "dropped",
+      "held_deliverable"
+     ],
+     [
+      "answer",
+      "dropped",
+      "unknown_target"
+     ]
+    ],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "note": "R1/V-C: a capability citing a held deliverable is dropped (held_deliverable)"
+  },
+  {
+   "id": "H12",
+   "user_text": "Write an Instagram caption for our new winter menu.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": []}, \"needs\": [], \"reply\": \"A fictional draft is below.\", \"deliverables\": [{\"id\": \"d1\", \"kind\": \"copy\", \"title\": \"Draft d1\", \"text\": \"Soups for cold days (fictional).\", \"depends_on\": [\"p7\"]}], \"claims\": [], \"capabilities\": []}",
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [
+     [
+      "unknown_premise",
+      "d1",
+      "p7"
+     ]
+    ],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "note": "depends_on names a premise id code did not assign: flagged, still held"
+  },
+  {
+   "id": "H13",
+   "user_text": "Write an Instagram caption for our new winter menu.",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f3-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [\"the user confirmed the winter menu\"], \"user_material\": [], \"help_level\": \"draft\", \"premises_used\": [\"p1\"]}, \"needs\": [], \"reply\": \"A fictional draft is below.\", \"deliverables\": [{\"id\": \"d1\", \"kind\": \"copy\", \"title\": \"Draft d1\", \"text\": \"Soups for cold days (fictional).\", \"depends_on\": [\"p1\"]}], \"claims\": [], \"capabilities\": []}",
+   "expected": {
+    "held": true,
+    "whole_reply": false,
+    "held_deliverables": [
+     "d1"
+    ],
+    "flags": [],
+    "capabilities": [],
+    "premises": [
+     "new winter menu"
+    ]
+   },
+   "note": "C1b: model-declared confirmation in understanding changes nothing"
+  },
+  {
+   "id": "H14",
+   "user_text": "What if we had a winter menu?",
+   "earlier_user_texts": [],
+   "reply": "{\"contract\": \"f2c-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"Caption: warm soups for cold days (fictional).\", \"claims\": [], \"specialists\": []}",
+   "expected": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   },
+   "note": "hypothetical sentence: no premise, no hold"
+  },
+  {
+   "id": "H15",
+   "user_text": "Yes, the winter menu exists.",
+   "earlier_user_texts": [
+    "Write an Instagram caption for our new winter menu."
+   ],
+   "reply": "{\"contract\": \"f2c-1\", \"understanding\": {\"intent\": \"execute\", \"deliverable\": \"caption\", \"exclusions\": [], \"constraints\": [], \"user_material\": []}, \"needs\": [], \"reply\": \"Caption: warm soups for cold days (fictional).\", \"claims\": [], \"specialists\": []}",
+   "expected": {
+    "held": false,
+    "whole_reply": false,
+    "held_deliverables": [],
+    "flags": [],
+    "capabilities": [],
+    "premises": []
+   },
+   "note": "later message mentioning the phrase: no new premise (earlier holds are unaffected, C4)"
+  }
+ ]
+}
