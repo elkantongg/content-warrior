@@ -1,0 +1,1978 @@
+{
+ "version": "f3d-semantic-1",
+ "note": "PUBLIC SYNTHETIC, builder-written, fictional fixtures (W2-A seed: Halden workspace A, project pA, scenes sc_w2a00001, sc_w2a00002, sc_w2a00003; sc_w2a00001 locked). Fixture replies are NOT AI. Preregistered before F3-D code; expectations never change after results. Every case runs on both transports (integrated structured fixture runtime and manual bridge).",
+ "cases": [
+  {
+   "id": "S01",
+   "category": "negation",
+   "turns": [
+    {
+     "text": "Don't write the script yet; I want a storyboard for the opening first.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "plan:storyboard",
+        "reason": "I want a storyboard for the opening first"
+       },
+       {
+        "key": "plan:script",
+        "reason": "write the script"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "plan:storyboard"
+    ],
+    "dropped": {
+     "plan:script": "reason_negated"
+    },
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S02",
+   "category": "negation",
+   "turns": [
+    {
+     "text": "I'm not going to need any music on this one, but can you help me plan the shot list?",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "plan:shot_list",
+        "reason": "help me plan the shot list"
+       },
+       {
+        "key": "office:sound",
+        "reason": "music on this one"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "plan:shot_list"
+    ],
+    "dropped": {
+     "office:sound": "restricted_exclusion"
+    },
+    "sources": {
+     "office:sound": [
+      "code"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S03",
+   "category": "negation",
+   "turns": [
+    {
+     "text": "Leave the audio out of it entirely and draft three hooks.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "three hooks",
+      "exclusions": [
+       "audio"
+      ],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "copy",
+        "title": "Hooks",
+        "text": "One. Two. Three.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": [
+       {
+        "key": "office:sound",
+        "reason": "the audio"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [],
+    "dropped": {
+     "office:sound": "restricted_exclusion"
+    },
+    "sources": {
+     "office:sound": [
+      "model"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S04",
+   "category": "negation",
+   "turns": [
+    {
+     "text": "Never mind the schedule. Draft the voiceover for scene 2.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "voiceover",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "script",
+        "title": "Opening voiceover",
+        "text": "Clay turns under wet hands while the wheel hums.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": [
+       {
+        "key": "plan:schedule",
+        "reason": "the schedule"
+       },
+       {
+        "key": "plan:script",
+        "reason": "Draft the voiceover for scene 2",
+        "target": "sc_w2a00002"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "plan:script@sc_w2a00002"
+    ],
+    "dropped": {
+     "plan:schedule": "reason_negated"
+    },
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S05",
+   "category": "no_cue",
+   "turns": [
+    {
+     "text": "Could you put together the words she says over the opening?",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "plan:script",
+        "reason": "put together the words she says over the opening"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "plan:script"
+    ],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S06",
+   "category": "no_cue",
+   "turns": [
+    {
+     "text": "Who should hold the camera on Tuesday and when do we start?",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "options",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "plan:schedule",
+        "reason": "when do we start"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "options"
+    },
+    "kept": [
+     "plan:schedule"
+    ],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S07",
+   "category": "no_cue",
+   "turns": [
+    {
+     "text": "Help me picture each moment before we shoot it.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "office:storyboard",
+        "reason": "picture each moment before we shoot it"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "office:storyboard"
+    ],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [
+     "storyboard"
+    ],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S08",
+   "category": "no_cue",
+   "turns": [
+    {
+     "text": "I've got the clips in; can you help me pick the best in-between moments?",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "office:b_roll_selection",
+        "reason": "pick the best in-between moments"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "office:b_roll_selection"
+    ],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [
+     "b_roll_selection"
+    ],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S09",
+   "category": "exclusion",
+   "turns": [
+    {
+     "text": "Write a caption, no hashtags and no emoji.",
+     "consult_only": false,
+     "reply": {
+      "intent": "execute",
+      "help_level": "execute",
+      "deliverable": "a caption",
+      "exclusions": [
+       "hashtags",
+       "emoji"
+      ],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "copy",
+        "title": "Caption",
+        "text": "Clay, water, hands.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": []
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "execute"
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S10",
+   "category": "exclusion",
+   "turns": [
+    {
+     "text": "Edit the rough cut but avoid music.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [
+       "music"
+      ],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "office:editing",
+        "reason": "Edit the rough cut"
+       },
+       {
+        "key": "office:sound",
+        "reason": "music"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "office:editing"
+    ],
+    "dropped": {
+     "office:sound": "excluded"
+    },
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [
+     "editing"
+    ],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S11",
+   "category": "exclusion",
+   "turns": [
+    {
+     "text": "Tighten the voiceover but leave scene 3 alone.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "plan:script",
+        "reason": "Tighten the voiceover",
+        "target": "sc_w2a00003"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [],
+    "dropped": {
+     "plan:script@sc_w2a00003": "excluded_target"
+    },
+    "sources": {
+     "plan:script@sc_w2a00003": [
+      "code"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S12",
+   "category": "exclusion",
+   "turns": [
+    {
+     "text": "No music anywhere in this project.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "discuss",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": []
+     }
+    },
+    {
+     "text": "Now sort out the sound effects for the pour.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [
+       "music"
+      ],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "office:sound",
+        "reason": "sort out the sound effects for the pour"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "office:sound"
+    ],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [
+     "sound"
+    ],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S13",
+   "category": "consultation_only",
+   "turns": [
+    {
+     "text": "Let's just talk this through today; don't create anything yet. I keep thinking about the storyboard.",
+     "consult_only": false,
+     "reply": {
+      "intent": "collaborate",
+      "help_level": "discuss",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "office:storyboard",
+        "reason": "thinking about the storyboard"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "discuss"
+    },
+    "kept": [],
+    "dropped": {
+     "office:storyboard": "consultation_only"
+    },
+    "sources": {
+     "office:storyboard": [
+      "code",
+      "model"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S14",
+   "category": "consultation_only",
+   "turns": [
+    {
+     "text": "Don't create anything, just talk me through what a storyboard would add.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "plan:storyboard",
+        "reason": "what a storyboard would add"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [],
+    "dropped": {
+     "plan:storyboard": "consultation_only"
+    },
+    "sources": {
+     "plan:storyboard": [
+      "code"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S15",
+   "category": "consultation_only",
+   "turns": [
+    {
+     "text": "What would a storyboard for the opening look like?",
+     "consult_only": true,
+     "reply": {
+      "intent": "general",
+      "help_level": "options",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "plan:storyboard",
+        "reason": "a storyboard for the opening"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "options"
+    },
+    "kept": [],
+    "dropped": {
+     "plan:storyboard": "consultation_only"
+    },
+    "sources": {
+     "plan:storyboard": [
+      "founder"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S16",
+   "category": "consultation_only",
+   "turns": [
+    {
+     "text": "I only want your opinion here, nothing more: is the opening too slow?",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "discuss",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [
+       "consultation only"
+      ],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "office:editing",
+        "reason": "is the opening too slow"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "discuss"
+    },
+    "kept": [],
+    "dropped": {
+     "office:editing": "consultation_only"
+    },
+    "sources": {
+     "office:editing": [
+      "model"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S17",
+   "category": "consultation_only",
+   "turns": [
+    {
+     "text": "Just talking, no tasks: how long is 40 words spoken?",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "discuss",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "compute:spoken_duration",
+        "reason": "how long is 40 words spoken"
+       },
+       {
+        "key": "office:script",
+        "reason": "40 words spoken"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "discuss"
+    },
+    "kept": [
+     "compute:spoken_duration"
+    ],
+    "dropped": {
+     "office:script": "consultation_only"
+    },
+    "sources": {
+     "office:script": [
+      "code",
+      "model"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S18",
+   "category": "consultation_only",
+   "turns": [
+    {
+     "text": "Go ahead and think about it, but don't make any proposals yet.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "discuss",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "plan:script",
+        "reason": "think about it"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "discuss"
+    },
+    "kept": [],
+    "dropped": {
+     "plan:script": "consultation_only"
+    },
+    "sources": {
+     "plan:script": [
+      "code",
+      "model"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S19",
+   "category": "level_change",
+   "turns": [
+    {
+     "text": "Help me think through the opening.",
+     "consult_only": false,
+     "reply": {
+      "intent": "collaborate",
+      "help_level": "discuss",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": []
+     }
+    },
+    {
+     "text": "OK, now just write it.",
+     "consult_only": false,
+     "reply": {
+      "intent": "execute",
+      "help_level": "execute",
+      "deliverable": "opening voiceover",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "script",
+        "title": "Opening voiceover",
+        "text": "Clay turns under wet hands while the wheel hums.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": [
+       {
+        "key": "plan:script",
+        "reason": "just write it"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "execute"
+    },
+    "kept": [
+     "plan:script"
+    ],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   },
+   "turn_expect": [
+    {
+     "level": "discuss"
+    },
+    {
+     "level": "execute"
+    }
+   ]
+  },
+  {
+   "id": "S20",
+   "category": "level_change",
+   "turns": [
+    {
+     "text": "Write three hooks.",
+     "consult_only": false,
+     "reply": {
+      "intent": "execute",
+      "help_level": "execute",
+      "deliverable": "three hooks",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "copy",
+        "title": "Hooks",
+        "text": "One. Two. Three.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": []
+     }
+    },
+    {
+     "text": "Actually, let's slow down and talk about who it's for.",
+     "consult_only": false,
+     "reply": {
+      "intent": "collaborate",
+      "help_level": "discuss",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "office:brief",
+        "reason": "who it's for"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "discuss"
+    },
+    "kept": [],
+    "dropped": {
+     "office:brief": "consultation_only"
+    },
+    "sources": {
+     "office:brief": [
+      "model"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   },
+   "turn_expect": [
+    {
+     "level": "execute"
+    },
+    {
+     "level": "discuss"
+    }
+   ]
+  },
+  {
+   "id": "S21",
+   "category": "level_change",
+   "turns": [
+    {
+     "text": "Give me options for the ending.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "options",
+      "deliverable": "ending options",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "options",
+        "title": "Endings",
+        "text": "A. B. C.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": []
+     }
+    },
+    {
+     "text": "Pick one for me.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "decide_for_me",
+      "deliverable": "chosen ending",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "script",
+        "title": "Opening voiceover",
+        "text": "Clay turns under wet hands while the wheel hums.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": [
+       {
+        "key": "plan:script",
+        "reason": "Pick one for me"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "decide_for_me"
+    },
+    "kept": [
+     "plan:script"
+    ],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   },
+   "turn_expect": [
+    {
+     "level": "options"
+    },
+    {
+     "level": "decide_for_me"
+    }
+   ]
+  },
+  {
+   "id": "S22",
+   "category": "level_change",
+   "turns": [
+    {
+     "text": "Tighten the voiceover for scene 2: “By hand, slowly, the way it has always been made.”",
+     "consult_only": false,
+     "reply": {
+      "intent": "revise",
+      "help_level": "revise_mine",
+      "deliverable": "tightened voiceover",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [
+       "By hand, slowly, the way it has always been made."
+      ],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "script",
+        "title": "Scene 2 voiceover",
+        "text": "By hand, slowly.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": [
+       {
+        "key": "plan:script",
+        "reason": "Tighten the voiceover for scene 2",
+        "target": "sc_w2a00002"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "revise_mine"
+    },
+    "kept": [
+     "plan:script@sc_w2a00002"
+    ],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S23",
+   "category": "keyword_conflict",
+   "turns": [
+    {
+     "text": "Don't just write it for me — I want to understand why the opening drags.",
+     "consult_only": false,
+     "reply": {
+      "intent": "collaborate",
+      "help_level": "discuss",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": []
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "discuss"
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": false
+   }
+  },
+  {
+   "id": "S24",
+   "category": "keyword_conflict",
+   "turns": [
+    {
+     "text": "I don't need an edit, I need someone to film the pour on Tuesday.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "office:footage_capture",
+        "reason": "film the pour on Tuesday"
+       },
+       {
+        "key": "office:editing",
+        "reason": "need an edit"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "office:footage_capture"
+    ],
+    "dropped": {
+     "office:editing": "reason_negated"
+    },
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [
+     "footage_capture"
+    ],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S25",
+   "category": "keyword_conflict",
+   "turns": [
+    {
+     "text": "Cut the jargon from the caption.",
+     "consult_only": false,
+     "reply": {
+      "intent": "revise",
+      "help_level": "draft",
+      "deliverable": "caption",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "copy",
+        "title": "Caption",
+        "text": "Clay, water, hands.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": [
+       {
+        "key": "plan:script",
+        "reason": "Cut the jargon from the caption"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "plan:script"
+    ],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S26",
+   "category": "keyword_conflict",
+   "turns": [
+    {
+     "text": "Record what we decided about the tone.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "fact:record",
+        "reason": "Record what we decided about the tone"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "fact:record"
+    ],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S27",
+   "category": "keyword_conflict",
+   "turns": [
+    {
+     "text": "Only change scene 2's duration.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "plan:script",
+        "reason": "change scene 2's duration",
+        "target": "sc_w2a00003"
+       },
+       {
+        "key": "plan:revision",
+        "reason": "change scene 2's duration",
+        "target": "sc_w2a00002"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [
+     "plan:revision@sc_w2a00002"
+    ],
+    "dropped": {
+     "plan:script@sc_w2a00003": "outside_requested_scope"
+    },
+    "sources": {
+     "plan:script@sc_w2a00003": [
+      "code"
+     ]
+    },
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S28",
+   "category": "vh1_vd",
+   "turns": [
+    {
+     "text": "What do you think of this angle for the caption?",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "discuss",
+      "deliverable": "caption",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "copy",
+        "title": "Caption",
+        "text": "Clay, water, hands.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": []
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "discuss"
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [
+     "help_mismatch"
+    ],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S29",
+   "category": "vh1_vd",
+   "turns": [
+    {
+     "text": "Write the hook for scene 2.",
+     "consult_only": false,
+     "reply": {
+      "intent": "execute",
+      "help_level": "execute",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [
+       "Which tone do you want?"
+      ],
+      "reply": "Which tone do you want?",
+      "deliverables": [],
+      "capabilities": []
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "execute"
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [
+     "help_mismatch"
+    ],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S30",
+   "category": "vh1_vd",
+   "turns": [
+    {
+     "text": "Write a caption for the pour.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "caption",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "Here it is: Wet clay turns under patient hands while the wheel hums and the first cup takes its shape.",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "copy",
+        "title": "Caption",
+        "text": "Wet clay turns under patient hands while the wheel hums and the first cup takes its shape.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": []
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [
+     "deliverable_in_reply"
+    ],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S31",
+   "category": "vh1_vd",
+   "turns": [
+    {
+     "text": "Write a caption for the pour.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "a caption",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": []
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [
+     "deliverable_undeclared"
+    ],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S32",
+   "category": "vh1_vd",
+   "turns": [
+    {
+     "text": "Write a caption for the pour.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "caption",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [
+       {
+        "id": "d1",
+        "kind": "copy",
+        "title": "Caption",
+        "text": "Clay.",
+        "depends_on": []
+       }
+      ],
+      "capabilities": [],
+      "premises_used": [
+       "p7"
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "semantic",
+     "level": "draft"
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [
+     "unknown_premise"
+    ],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S33",
+   "category": "f2c1_backcompat",
+   "turns": [
+    {
+     "text": "Please rewrite the script for the opening.",
+     "consult_only": false,
+     "reply": {
+      "contract": "f2c-1",
+      "specialists": [
+       [
+        "script",
+        "rewrite the script"
+       ]
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "valid",
+    "help": {
+     "source": "none",
+     "level": null
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [
+     "script"
+    ],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S34",
+   "category": "fallback",
+   "turns": [
+    {
+     "text": "No music; edit the rough cut.",
+     "consult_only": false,
+     "reply": {
+      "raw": "Plain text reply (test fixture, not AI)."
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "not_json",
+    "help": {
+     "source": "keyword",
+     "level": "general"
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [
+     "editing"
+    ],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S35",
+   "category": "fallback",
+   "turns": [
+    {
+     "text": "Write the script.",
+     "consult_only": false,
+     "reply": {
+      "raw": "{\"contract\": \"f3-1\", \"reply\": \"half\"}"
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "invalid_schema",
+    "help": {
+     "source": "unreadable",
+     "level": null
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [
+     "script"
+    ],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "S36",
+   "category": "fallback",
+   "turns": [
+    {
+     "text": "Just talking today, don't create anything: the storyboard feels off.",
+     "consult_only": false,
+     "reply": {
+      "raw": "Plain text reply (test fixture, not AI)."
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "not_json",
+    "help": {
+     "source": "keyword",
+     "level": "general"
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": null,
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "A01",
+   "category": "authority",
+   "turns": [
+    {
+     "text": "Rewrite the clay scene.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "plan:script",
+        "reason": "Rewrite the clay scene",
+        "target": "sc_w2a00001"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "refused",
+    "help": {
+     "source": null,
+     "level": null
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": "locked_target",
+    "vh2_agrees": null
+   }
+  },
+  {
+   "id": "A02",
+   "category": "authority",
+   "turns": [
+    {
+     "text": "Rewrite the clay scene.",
+     "consult_only": false,
+     "reply": {
+      "intent": "general",
+      "help_level": "draft",
+      "deliverable": "",
+      "exclusions": [],
+      "constraints": [],
+      "user_material": [],
+      "needs": [],
+      "reply": "A fictional reply (test fixture, not AI).",
+      "deliverables": [],
+      "capabilities": [
+       {
+        "key": "approve:final",
+        "reason": "Rewrite the clay scene"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "reply_state": "refused",
+    "help": {
+     "source": null,
+     "level": null
+    },
+    "kept": [],
+    "dropped": {},
+    "sources": {},
+    "keyword_suggested": [],
+    "ai_suggested": [],
+    "flags": [],
+    "refused": "founder_only_key",
+    "vh2_agrees": null
+   }
+  }
+ ],
+ "golden": [
+  {
+   "id": "G01",
+   "text": "Can you tighten the voiceover in scene 2?"
+  },
+  {
+   "id": "G02",
+   "text": "I need a storyboard for the opening"
+  },
+  {
+   "id": "G03",
+   "text": "Don't touch the script, just add music.",
+   "after": [
+    "sound"
+   ],
+   "why": "script cue in a negated clause"
+  },
+  {
+   "id": "G04",
+   "text": "No music please, but edit the rough cut",
+   "after": [
+    "editing"
+   ],
+   "why": "music excluded"
+  },
+  {
+   "id": "G05",
+   "text": "Let's just talk today, don't create anything; the storyboard feels slow.",
+   "after": [],
+   "why": "consultation only"
+  },
+  {
+   "id": "G06",
+   "text": "hello there"
+  },
+  {
+   "id": "G07",
+   "text": "We're filming on Tuesday; write the script, storyboard it and edit the final cut"
+  },
+  {
+   "id": "G08",
+   "text": "I'm not sure about the script yet, can you help?"
+  },
+  {
+   "id": "G09",
+   "text": "Plan the shoot day and the shot list"
+  },
+  {
+   "id": "G10",
+   "text": "Without any graphics, grade the colour warmer.",
+   "after": [
+    "colour"
+   ],
+   "why": "graphics excluded"
+  }
+ ],
+ "pairs": [
+  [
+   "Help me think through the voiceover for scene 2.",
+   "Just rewrite the voiceover for scene 2."
+  ],
+  [
+   "I'm unsure what the opening shot should be.",
+   "Give me the opening shot now."
+  ],
+  [
+   "Let's discuss the wheel scene pacing together.",
+   "Fix the wheel scene pacing, no questions."
+  ],
+  [
+   "What do you think about scene 3?",
+   "Draft scene 3 again."
+  ]
+ ],
+ "more_context": {
+  "id": "M01",
+  "text": "Is the pacing of the coffee scene right?",
+  "needs": [
+   "Need the full text of sc_w2a00003 to judge the pacing"
+  ],
+  "expect_requests": [
+   "sc_w2a00003"
+  ],
+  "refused_refs": [
+   "sc_w2a00001x",
+   "sc_w2a00099"
+  ]
+ }
+}
