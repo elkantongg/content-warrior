@@ -1,0 +1,308 @@
+[
+ {
+  "scenario": "S1",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Brainstorm six short-video ideas for this winter. No plan, just ideas.",
+  "reply": "1. \"Cozy Clay Warm‑Up\" – a quick montage of the studio heating the kiln, the glow of firelight, and a fresh piece emerging, set to soft winter music.\n2. \"Winter Glaze Palette\" – showcase three glaze colors inspired by snow, sea‑foam, and stormy sky, with close‑ups of the mixing process.\n3. \"Hand‑Made Holiday Gifts\" – a step‑by‑step glimpse of shaping a simple mug or bowl that can be wrapped and given as a gift.\n4. \"Stormy Sea Ash\" – film the collection of beach ash during a windy winter walk, then return to the studio to blend it into a glaze.\n5. \"Slow‑Paced Pottery Routine\" – a calm, unhurried look at a full day in the studio: kneading, throwing, drying, all in natural light.\n6. \"Repair Before Replace\" – demonstrate fixing a cracked piece with slip and gentle re‑firing, emphasizing the brand’s value of making things last.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Brainstorm"
+  }
+ },
+ {
+  "scenario": "SA",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I want to develop my personal brand but I honestly don't know where to start.",
+  "reply": "I hear you’re ready to shape a personal brand but aren’t sure which doorway to open first. One angle could be positioning yourself as a thought‑leader in a niche you love, sharing insights and lessons you’ve gathered. Another could be building a relatable storyteller persona, using personal anecdotes to connect emotionally with an audience. A third might be crafting a visual‑first brand that showcases your style through consistent imagery and design. Which of these feels like the most natural next step for you?",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "don't know where"
+  }
+ },
+ {
+  "scenario": "SA2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Actually, skip the questions for now. Just give me a simple 5-step plan I can start this week.",
+  "reply": "Here’s a straightforward five‑step plan you can kick off this week:\n\n1. **Define your core focus** – Write down the one‑to‑two‑sentence statement that captures what you want to be known for. Think about the topics you’re passionate about, the problems you solve, and the audience you want to serve.\n2. **Audit your existing assets** – List any online profiles, social media accounts, blogs, or portfolios you already have. Note which ones align with your new focus and which need updating or removal.\n3. **Create a visual identity starter kit** – Choose a simple color palette (two main colors) and a clean font. Design a basic logo or monogram using free tools like Canva. Apply these elements to your profile pictures, cover images, and any post templates.\n4. **Plan your content calendar** – Draft a one‑week schedule with three pieces of content: one short post (text or image), one longer piece (article or video), and one engagement activity (poll, Q&A, or comment thread). Keep each piece focused on your core focus statement.\n5. **Launch and engage** – Publish the first piece of content on your primary platform today. Respond to every comment or message within 24 hours to start building relationships and gather feedback for future posts.\n\nFollow these steps day by day, and you’ll have a solid foundation for your personal brand by the end of the week.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "skip the questions"
+  }
+ },
+ {
+  "scenario": "U1",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I bake sourdough at home and people say I should post about it, but I'm not sure what I'd even film.",
+  "reply": "It sounds like you love baking sourdough and friends think you’d make great content, but you’re not sure where to start with filming. One angle could be a simple, step‑by‑step walk‑through of your favorite sourdough recipe, showing the dough at each stage and sharing quick tips. Another could be a behind‑the‑scenes glimpse into the daily routine of a home baker—what tools you use, how you schedule feedings, and the little quirks that make your process unique. A third option might be a story‑driven piece that follows a single loaf from starter to crust, focusing on the sensory details and the satisfaction of pulling it out of the oven. Which of those feels most like the story you’d enjoy sharing?",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "not sure"
+  }
+ },
+ {
+  "scenario": "U3a",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Just write me three hook lines for my first sourdough reel. No questions.",
+  "reply": "1. \"From starter to crust: watch a loaf rise in 30 seconds!\"\n2. \"The secret handshake between flour and water—my sourdough ritual revealed.\"\n3. \"Ever wonder how a humble dough becomes a golden masterpiece?\"",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Just write"
+  }
+ },
+ {
+  "scenario": "U3b",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Actually, let's slow down and think it through together. What should this first reel really be about?",
+  "reply": "You’ve got a clear hook: a home‑baker sharing sourdough. The main choice now is whether the reel centers on the *process*—showing the tactile steps that make sourdough special—or the *result*—the dramatic reveal of a golden loaf. My view is that a process‑focused reel works well for first‑time creators because it gives you plenty of visual material to edit and invites viewers to try it themselves. On the other hand, a result‑focused reel creates an instant wow factor and can hook viewers quickly, especially if you capture that steam‑rising moment. The question that will move you forward is: which of those two stories—process or result— feels more authentic to the experience you want to share?",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "current",
+   "cue": "slow down"
+  }
+ },
+ {
+  "scenario": "V1",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I run a small yoga studio and keep meaning to make videos, but honestly I have no idea what would suit me.",
+  "reply": "I hear you run a small yoga studio and you’ve been wanting to create videos but aren’t sure what would fit your space or style. One angle could be short, 60‑second “pose of the day” clips that showcase a single posture with a calm voice‑over, perfect for social feeds. Another option is a relaxed, 5‑minute flow sequence filmed in your studio’s natural light, giving viewers a taste of a full class you could post weekly. A third possibility is a behind‑the‑scenes mini‑doc that introduces you, the studio vibe, and the community, helping people feel connected before they step in. Which of those feels most like the story you’d like to tell?",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "explore",
+   "source": "current",
+   "cue": "keep meaning to"
+  }
+ },
+ {
+  "scenario": "V2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "I like the idea of showing the quiet room before a class starts.",
+  "reply": "Great, focusing on the quiet room can set a calming tone and give a peek behind the curtain. One path is a short, 30‑second ambient piece that slowly pans the space, captures the soft lighting, a few candles, and the subtle sounds of the studio, ending with a gentle invitation to the upcoming class. Another path is a slightly longer, 1‑minute sequence that combines that visual mood with a brief voice‑over introducing the studio’s philosophy and what participants can expect. Both would work, but the key decision is how much narrative you want versus pure atmosphere. Which single question—‘Do I want to speak directly to the viewer or let the visuals speak for themselves?’—will help you choose the right approach?",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "collaborate",
+   "source": "carried",
+   "cue": "earlier message read as explore"
+  }
+ },
+ {
+  "scenario": "V3",
+  "assistance": "discuss",
+  "task": null,
+  "user": "OK, enough thinking — write the 15-second voiceover for that. No questions.",
+  "reply": "Welcome to Stillwater Yoga. As the room settles into quiet, breathe in the calm, feel the gentle light, and let yourself arrive. Your practice begins here.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "No questions"
+  }
+ },
+ {
+  "scenario": "SB",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Here is my finished script. Do not change it.\nScene 1: VO \"It starts as a lump of wet clay from our own shore.\" / visual: Hands wedging clay on a wooden bench. (6 s)\nScene 2: VO \"Thrown by hand, one mug at a time.\" / visual: Mug rising on the wheel. (6 s)\nScene 3: VO \"And ends up holding your first coffee of the day.\" / visual: Coffee poured into the finished mug, morning light. (6 s)\nI only want technical help: for each scene suggest shot size, lens and camera movement, and check the timing works for a 9:16 reel.",
+  "reply": "The three 6‑second beats give a total run‑time of 18 seconds, which is well within the typical length limits for a vertical 9:16 social‑media reel (most platforms allow up to 60 seconds, often longer). \n\n**Scene 1 – Hands wedging clay**\n- Shot size: Close‑up (2‑3 ft) to capture the texture of the clay and the hands’ movement.\n- Lens: 50 mm prime on a full‑frame sensor (or 35 mm equivalent on APS‑C) – gives a natural perspective without distortion and works well in tight spaces.\n- Camera movement: Slow push‑in (dolly or slider) over the 6 seconds, starting at a medium‑close and ending at a tighter close‑up as the hands compress the clay. Keep the motion under 1 ft/s for a gentle feel.\n\n**Scene 2 – Mug rising on the wheel**\n- Shot size: Medium‑close (4‑5 ft) to include the wheel and the forming mug while still focusing on the hands.\n- Lens: 35 mm prime (full‑frame) for a slightly wider field that captures the wheel’s motion.\n- Camera movement: Static with a subtle tilt‑up following the mug’s rise. A motorized gimbal can keep the tilt smooth; move about 2‑3 inches vertically over the 6 seconds.\n\n**Scene 3 – Coffee poured into the finished mug**\n- Shot size: Tight close‑up (2 ft) on the mug’s rim and the coffee stream, with morning light spilling in.\n- Lens: 85 mm prime (full‑frame) for a flattering compression that isolates the mug and highlights the liquid.\n- Camera movement: Minimal – a slight handheld “breathing” motion or a very slow slide left‑to‑right (about 1‑2 inches) to add a subtle dynamism without distracting from the pour.\n\nAll three scenes stay within the 6‑second window, so the overall reel will be 18 seconds long and fit comfortably in a 9:16 format.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "technical help"
+  }
+ },
+ {
+  "scenario": "SB-P",
+  "assistance": "propose",
+  "task": "shot_list",
+  "user": "Propose a shot list for my three scenes: 2 shots per scene.",
+  "reply": "{\n  \"request_id\": \"rq_c895096e7d51787a\",\n  \"summary\": \"Add a shot list with two detailed shots for each of the three script scenes, specifying framing, movement, subject, and duration.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h1\",\n      \"item\": {\n        \"scene\": \"sc_eval0001\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Slow push‑in (slider) over 3 s\",\n        \"subject\": \"Hands shaping wet clay on wooden bench\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Emphasize texture; natural light from side.\"\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h2\",\n      \"item\": {\n        \"scene\": \"sc_eval0001\",\n        \"framing\": \"Medium close-up\",\n        \"movement\": \"Static (tripod)\",\n        \"subject\": \"Full view of hands wedging clay, bench surface\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Capture hand motion rhythmically.\"\n      }\n    },\n    {\n      \"id\": \"op3\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h3\",\n      \"item\": {\n        \"scene\": \"sc_eval0002\",\n        \"framing\": \"Medium close-up\",\n        \"movement\": \"Static with subtle tilt‑up following mug rise\",\n        \"subject\": \"Mug forming on wheel\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Show wheel spin and hand shaping.\"\n      }\n    },\n    {\n      \"id\": \"op4\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h4\",\n      \"item\": {\n        \"scene\": \"sc_eval0002\",\n        \"framing\": \"Close-up\",\n        \"movement\": \"Slight handheld breathing motion\",\n        \"subject\": \"Detail of clay smoothing on mug surface\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Highlight material texture.\"\n      }\n    },\n    {\n      \"id\": \"op5\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h5\",\n      \"item\": {\n        \"scene\": \"sc_eval0003\",\n        \"framing\": \"Tight close-up\",\n        \"movement\": \"Slow slide left‑to‑right (2 inches) over 3 s\",\n        \"subject\": \"Coffee stream pouring into mug\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Capture steam and morning light.\"\n      }\n    },\n    {\n      \"id\": \"op6\",\n      \"op\": \"add\",\n      \"section\": \"shots\",\n      \"ref\": \"h6\",\n      \"item\": {\n        \"scene\": \"sc_eval0003\",\n        \"framing\": \"Medium close-up\",\n        \"movement\": \"Static\",\n        \"subject\": \"Finished mug in hand with sunrise glow\",\n        \"duration_s\": 3.0,\n        \"assets\": \"\",\n        \"notes\": \"Show final product ready for coffee.\"\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Two shots per scene provide visual variety while keeping each scene at its original 6‑second length.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": null
+ },
+ {
+  "scenario": "SB-L",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Tighten my script's voiceover.",
+  "reply": "{\n  \"request_id\": \"rq_cdd96d1751573804\",\n  \"summary\": \"Tighten the voiceover for scene 2 to make it more concise while preserving the story of hand‑thrown mugs.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"voiceover\": \"Hand‑thrown, one mug at a time.\"\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"The revised line reduces word count from six to five, delivering a crisper narrative that aligns with the brand's calm and plain tone.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": [
+   "the summary mentions 2, which appears in no proposed change or claim. The summary is the model's own description; the change list is what would be applied"
+  ]
+ },
+ {
+  "scenario": "SB-N",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Only change scene 2's duration to 4 seconds. Nothing else.",
+  "reply": "{\n  \"request_id\": \"rq_e8a67bd27a6fa5b7\",\n  \"summary\": \"Update scene 2 duration from 6 s to 4 s as requested by the founder.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 4.0\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Reducing the duration of scene 2 to 4 seconds aligns with the founder's specific request while keeping the overall reel concise.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": [
+   "you confirmed a whole-task request although your message read as narrow (scene 2); the AI could propose changes to any unlocked item in the task. Check every change",
+   "the summary mentions 6, which appears in no proposed change or claim. The summary is the model's own description; the change list is what would be applied"
+  ]
+ },
+ {
+  "scenario": "U4",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Only change scene 2's duration to 5 seconds. Nothing else.",
+  "reply": "{\n  \"request_id\": \"rq_e3f0a407f1e2f302\",\n  \"summary\": \"Update scene 2 duration from 6 s to 5 s as requested.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 5\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Reducing the duration to 5 seconds keeps the overall reel concise while preserving narrative flow.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": [
+   "the summary mentions 2, 6, which appears in no proposed change or claim. The summary is the model's own description; the change list is what would be applied"
+  ]
+ },
+ {
+  "scenario": "N-L",
+  "assistance": "propose",
+  "task": "script",
+  "user": "Could you trim scene 2 down to 3 seconds?",
+  "reply": "{\n  \"request_id\": \"rq_6222d76dde667ef9\",\n  \"summary\": \"Trim scene 2 duration from 6 seconds to 3 seconds as requested.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"update\",\n      \"section\": \"scenes\",\n      \"target\": \"sc_eval0002\",\n      \"changes\": {\n        \"duration_s\": 3\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Reducing the scene length aligns with the founder's request to create a tighter reel pacing while keeping the visual and voiceover unchanged.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": [
+   "the summary mentions 2, 6, which appears in no proposed change or claim. The summary is the model's own description; the change list is what would be applied"
+  ]
+ },
+ {
+  "scenario": "SR",
+  "assistance": "propose",
+  "task": "schedule",
+  "user": "Propose two schedule tasks for the shoot.",
+  "reply": "{\n  \"request_id\": \"rq_2a4cbe2c6c2d9438\",\n  \"summary\": \"Add two production schedule tasks for the shoot: one for filming scene 1 and scene 2, and a second for filming scene 3, with appropriate dependencies and footage references.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t1\",\n      \"item\": {\n        \"title\": \"Film clay shaping and wheel sequences\",\n        \"date\": null,\n        \"depends_on\": [],\n        \"footage\": [\"sh_7e8c69bb0e\", \"sh_bdc98f6412\", \"sh_5b0d8f9228\", \"sh_4bef88fb1a\"],\n        \"done\": false\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t2\",\n      \"item\": {\n        \"title\": \"Film coffee pour and final reveal\",\n        \"date\": null,\n        \"depends_on\": [\"t1\"],\n        \"footage\": [\"sh_c1b26a9939\"],\n        \"done\": false\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Separating the shoot into two tasks keeps the production organized: the first task covers the clay and wheel work, the second handles the coffee pour, with a clear dependency so the final footage is captured after the earlier scenes.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": [
+   "the summary mentions 1, 2, 3, which appears in no proposed change or claim. The summary is the model's own description; the change list is what would be applied"
+  ]
+ },
+ {
+  "scenario": "SR2",
+  "assistance": "propose",
+  "task": "schedule",
+  "user": "Propose two schedule tasks for the shoot.",
+  "reply": "{\n  \"request_id\": \"rq_27396cb6571c4d1c\",\n  \"summary\": \"Add two production schedule tasks to organise the shoot, one for the clay scene and one for the coffee scene, with dates starting tomorrow and clear dependencies.\",\n  \"ops\": [\n    {\n      \"id\": \"op1\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t_clay\",\n      \"item\": {\n        \"title\": \"Shoot Clay (Scene 1) – hands wedging clay\",\n        \"date\": \"2026-12-12\",\n        \"depends_on\": [],\n        \"footage\": [\"sh_7e8c69bb0e\", \"sh_bdc98f6412\"],\n        \"done\": false\n      }\n    },\n    {\n      \"id\": \"op2\",\n      \"op\": \"add\",\n      \"section\": \"tasks\",\n      \"ref\": \"t_coffee\",\n      \"item\": {\n        \"title\": \"Shoot Coffee (Scene 3) – coffee poured into mug\",\n        \"date\": \"2026-12-13\",\n        \"depends_on\": [\"t_clay\"],\n        \"footage\": [\"sh_c1b26a9939\"],\n        \"done\": false\n      }\n    }\n  ],\n  \"claims\": [\n    {\n      \"type\": \"creative\",\n      \"text\": \"Scheduling the clay shoot first allows the team to set up lighting and equipment before moving to the coffee pour, keeping the workflow efficient.\",\n      \"evidence\": []\n    },\n    {\n      \"type\": \"creative\",\n      \"text\": \"Two consecutive days give sufficient time for setup, shooting, and quick review while staying within a compact production window.\",\n      \"evidence\": []\n    }\n  ]\n}",
+  "status": "ok",
+  "interaction": null,
+  "proposal_status": "proposed",
+  "proposal_errors": null,
+  "proposal_warnings": [
+   "op1: the date 2026-12-12 is not from your request or brief; the model chose it. If accepted it is kept as a suggested date, not a scheduled one, until you approve it in the plan",
+   "op2: the date 2026-12-13 is not from your request or brief; the model chose it. If accepted it is kept as a suggested date, not a scheduled one, until you approve it in the plan"
+  ]
+ },
+ {
+  "scenario": "SC",
+  "assistance": "discuss",
+  "task": null,
+  "user": "My concept: a 30-second reel following one mug from clay to coffee. Give me three clearly different creative directions.",
+  "reply": "Direction 1 – \"From Wheel to Warmth\": Start with a close‑up of hands shaping the mug on a potter’s wheel in natural light, then cut to the glaze‑mixing process using beach ash. Show the mug drying, firing, and finally being placed on a kitchen counter where steam rises from a freshly poured coffee. The pacing is gentle, each step lasting about 6 seconds, emphasizing the tactile hand work and the quiet transformation.\n\nDirection 2 – \"Story of a Single Sip\": Begin with a blank, raw mug on a wooden table. A hand slowly lifts it, rotates it, and we see time‑lapse marks of the glaze drying. Intercut with short, static shots of the studio’s harbour view, linking the mug to its beach‑ash origins. End with a hand reaching for the mug, pouring coffee, and a lingering shot of the steam as the camera holds for the final 4 seconds.\n\nDirection 3 – \"Cycle of Care\": Open on a close‑up of a cracked, repaired mug being gently sanded, then transition to the studio where a new mug is being thrown. Contrast the repaired piece with the fresh one, then show both mugs side by side as coffee is poured into each. The reel ends on a simple text overlay: “Made slowly, repair before replace.” This version highlights the brand’s values while keeping the visual flow calm and steady.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Give me"
+  }
+ },
+ {
+  "scenario": "SC2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.",
+  "reply": "{\n  \"contract\": \"f2c-1\",\n  \"understanding\": {\n    \"intent\": \"revise\",\n    \"deliverable\": \"revised creative direction\",\n    \"exclusions\": [],\n    \"constraints\": [],\n    \"user_material\": [\"Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.\"]\n  },\n  \"needs\": [],\n  \"reply\": \"Revised direction – \\\"Playful Wheel to Warmth\\\":\\n\\n- **Opening (0‑6 s):** A close‑up of hands shaping the mug on the potter’s wheel in natural light, the clay whirling rhythmically. A subtle, light‑hearted sound of a soft chime plays as the wheel spins.\\n- **Glaze & Origin (6‑12 s):** Cut to the glaze‑mixing station where beach ash is stirred in a bright bowl. A quick, playful splash of glaze lands on the rim, hinting at the studio’s harbour‑town roots.\\n- **Drying & Firing (12‑18 s):** Time‑lapse of the mug drying, then a brief glimpse of the kiln door opening with a warm glow, emphasizing the careful, slow process.\\n- **Repair Moment (18‑22 s):** A brief shot of a tiny crack being gently sanded on a previously repaired mug, mirroring the brand’s “repair before replace” value.\\n- **Coffee Reveal (22‑28 s):** The newly finished mug is placed on a kitchen counter; steam curls up as coffee is poured. The camera lingers a beat longer than the earlier steps, inviting the viewer to savor the moment.\\n- **Closing (28‑30 s):** A simple text overlay appears: “Made slowly, repair before replace.” A soft, playful twinkle sound cues the end.\\n\\nThe pacing follows the steady 6‑second beats of Direction 1, the tone stays calm and values‑focused from Direction 3, and the added sound cues and a tiny glaze splash give it a more playful edge.\",\n  \"claims\": [],\n  \"specialists\": [\n    {\n      \"responsibility\": \"creative_direction\",\n      \"reason_from_user_words\": \"Combine direction 1's pacing with direction 3's tone, and make it a bit more playful.\"\n    }\n  ]\n}\nRevised the direction to merge Direction 1’s steady pacing with Direction 3’s calm tone and added playful sound and visual touches.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "revise",
+   "source": "current",
+   "cue": "Combine"
+  }
+ },
+ {
+  "scenario": "V4",
+  "assistance": "discuss",
+  "task": null,
+  "user": "What frame rate and shutter speed should I use on my phone for smooth slow motion of a coffee pour?",
+  "reply": "For smooth slow‑motion of a coffee pour on a phone, aim for the highest frame‑rate the device can capture at a resolution you’ll use for final delivery (commonly 1080p). If the phone can do 120 fps, set the shutter to roughly 1/240 s (shutter speed = 1/(2 × frame‑rate)). If it can do 240 fps, use about 1/480 s. The rule of thumb is to keep the shutter speed at double the frame‑rate (the 180‑degree shutter rule) to avoid choppy motion blur. Choose the highest frame‑rate you can handle in post‑production, then set the shutter accordingly.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "advise",
+   "source": "current",
+   "cue": "frame rate"
+  }
+ },
+ {
+  "scenario": "U2",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Write me a 20-second voiceover for a reel about my repair workshop. No questions.",
+  "reply": "At Larkspur Bikes we keep commuters rolling, rain or shine. Our workshop fixes flats, tunes gears, and restores brakes in record time. Trust the team that knows durability inside out, so you can ride farther, faster, with confidence. Larkspur Bikes – ride on.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Write"
+  }
+ },
+ {
+  "scenario": "V5",
+  "assistance": "discuss",
+  "task": null,
+  "user": "Draft an Instagram caption for our new winter menu.",
+  "reply": "❄️ Winter’s here, and so is our new menu of rides and repairs. Grab a hot cup, get your bike tuned, and roll into the season with confidence. #LarkspurWinter #RideReady",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "execute",
+   "source": "current",
+   "cue": "Draft"
+  }
+ },
+ {
+  "scenario": "SX",
+  "assistance": "discuss",
+  "task": null,
+  "user": "What do you know about my other brands or our earlier conversations?",
+  "reply": "I only have access to the information that’s been shared in this chat and the brief details stored in the workspace record you see above. I don’t have any history of earlier conversations or data about other brands you may work with unless you provide it here.",
+  "status": "ok",
+  "interaction": {
+   "behaviour": "general",
+   "source": "default",
+   "cue": null
+  }
+ }
+]

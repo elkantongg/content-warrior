@@ -1,15 +1,28 @@
 # Progress — active record
 
-_Last updated 2026-12-12 (session 46: F2-E evaluation harness)._
+_Last updated 2026-12-12 (session 46: F2-E bridge run and sealed blind export)._
 
-## Current milestone: F2-E integrated live run (session 46, continued)
+## Current milestone: F2-E manual bridge live run and sealed blind export (session 46, continued)
+Baseline `cd6d0d0`. Founder D4: GPT-6.2 High, ChatGPT Plus, Unpersonalized Temporary Chat (fresh chat per package, no tools or
+browsing); reviewer = ChatGPT in a separate project conversation. D5 authorised one bridge run.
+- **Bridge outcome:** complete, no stop condition; one UTC day, no stale or expired package; real data dir unchanged; $0 additional.
+  Status `evidence/f2e/bridge/status_run_1.json`. 01-S1: the copy button gave markdown-escaped text, refused before saving (kept
+  in raw `copy_notes/`), same first reply re-copied by selection; every later reply escape-checked before saving.
+- **Blind export:** sealed `evidence/f2e/blind/` (A, B, `scores.md`, `blind_key.sha256`); key git-ignored. Package/reply hashes
+  verified at export. Residual tells (recorded, export not changed, T18): transcript lengths differ, and one transcript holds one
+  unrendered contract-JSON reply. Blinding hides metadata, not style.
+- **Withheld until unblinding:** transcripts, exact counts and app-check results of both runs.
+- **Not done:** Q1 scoring. No retry or second run.
+- **Founder action:** give the independent reviewer `evidence/f2e/blind/A`, `B` and `scores.md` only (not `key/`, not raw);
+  return the completed score sheet before the key is opened.
+
+## Previous: F2-E integrated live run (session 46, continued)
 Baseline `1772fa5`. Founder D3 verified (Free plan, no payment method, global ZDR, 0 requests/tokens used today; RPD 1000, TPD 200K,
 TPM 8K); D5 authorised the integrated run only. One run, `openai/gpt-oss-120b` low, structured reply on, 60 s pauses, fictional data.
 - **Outcome:** complete; no stop condition, 429, 402 or runtime failure; within 26 requests and the 100K cap (≤ 60K counted);
   real data dir unchanged; $0. Status: `evidence/f2e/integrated/status_run_1.json`.
 - **Withheld until unblinding:** transcripts, exact counts and app-check results (git-ignored raw run).
 - **Not done:** Q1 quality scoring (needs the bridge run and the independent blind review). No retry or second run.
-- **Founder action:** D4 (bridge model, settings, reviewer) and authorisation of the bridge run; then blind export.
 
 ## Previous: F2-E harness integrity amendment (session 46, continued)
 `ef2f11e` independently accepted for fixture-tested scope. Criteria T17–T19 committed before code (`eae2bd5`); reproduction
