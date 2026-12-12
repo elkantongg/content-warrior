@@ -1,8 +1,23 @@
 # Progress — active record
 
-_Last updated 2026-12-12 (session 47: F3-A.1 independent architecture review corrections; design only, stopped for review)._
+_Last updated 2026-12-12 (session 47: F3-A.2 evaluation integrity closeout; stopped for independent scenario sealing)._
 
-## Current milestone: F3-A.1 Independent architecture review corrections (session 47) — STOPPED for review and founder decisions
+## Current milestone: F3-A.2 Evaluation integrity closeout (session 47) — STOPPED for independent scenario authoring and sealing
+Baseline `6a7197c`. Founder decisions D1–D6 recorded (`docs/F3A_ARCHITECTURE.md` §6): architecture and f3-1 approved; keyword
+blocks removed from the primary path in F3-D (fallback/diagnostics only); lenient extraction off; Gemini consumer chat authors
+the hidden set, ChatGPT reviews and scores, human scoring recommended; no live inference. No F3-B app code, inference, app
+prompt, dependency or UI change.
+- **Built (standalone evaluation preparation):** `tests/q2_validate.py` (stdlib, offline, no CW import, writes nothing; prints
+  status, counts, error codes with index paths, SHA-256 only); author spec `docs/Q2_AUTHOR_SPEC.md` (no scenario examples).
+  Validator SHA-256 `evidence/f3/q2_validator.sha256`.
+- **Tests:** `test_q2_validate` 12/12 on public synthetic data (`evidence/f3/q2_validator_tests.txt`); synthetic marker in
+  output 0 hits; constants equal app code. Full regression not run (no app code changed).
+- **Defined:** Q2-j mapping (closed dimension set from Q1 wording; per-item mean, no 1, material = 5); scorer aggregation;
+  paraphrase correctness (Q2-a + forbidden) vs consistency (Q2-c); R1 notes permitted but never actionable; authority,
+  execution and isolation failures stop the live run with results kept. Registered thresholds unchanged.
+- **Founder action:** author and seal per §5.7; commit `evidence/f3/q2_seal.json` (gate B0). The builder must not see the files.
+
+## Previous: F3-A.1 Independent architecture review corrections (session 47) — accepted; decisions received in F3-A.2
 Baseline `d5f046b`; F3-A conditionally accepted as design only. No F3-B implementation authorised. All nine amendments
 recorded in `docs/F3A_ARCHITECTURE.md` (amendment table at top, marked [A.1-n]) before any code. No inference, prompt,
 dependency, runtime or UI change.
