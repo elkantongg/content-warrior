@@ -1,0 +1,135 @@
+{
+ "version": "f3c1-amendment-a1",
+ "fictional": true,
+ "note": "Amendment A1 fixtures, written AFTER F3-C.1 dev run 1 (evidence/f3c1/dev_run_1.txt) showed the SB-L turn 'Tighten my script's voiceover.' held, and BEFORE the A1 code. The original f3c1-provenance-1 file and its expected outcomes are unchanged. R4 premises computed with the unchanged grounding.premises.",
+ "projects": {
+  "P1": "as f3c1-provenance-1 (founder scenes F1, F2 with voiceover and visual; AI scenes A1, A2)",
+  "P2": "plan holding only an AI-accepted scene (A1-like); no founder scene"
+ },
+ "cases": [
+  {
+   "id": "V17",
+   "category": "reference by name to a recorded founder field (SB-L-like)",
+   "where": "P1",
+   "transports": [
+    "integrated",
+    "bridge"
+   ],
+   "text": "Tighten my script's voiceover.",
+   "r4": [
+    [
+     "script's voiceover",
+     "not in records"
+    ]
+   ],
+   "held": [],
+   "provenance": [
+    [
+     "script's voiceover",
+     "founder_record_reference",
+     "script/voiceover"
+    ]
+   ]
+  },
+  {
+   "id": "V18",
+   "category": "same reference, no project",
+   "where": "workspace-level conversation",
+   "transports": [
+    "integrated",
+    "bridge"
+   ],
+   "text": "Tighten my script's voiceover.",
+   "r4": [
+    [
+     "script's voiceover",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "script's voiceover"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V19",
+   "category": "same reference, the field exists only on AI-origin items",
+   "where": "P2",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Tighten my script's voiceover.",
+   "r4": [
+    [
+     "script's voiceover",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "script's voiceover"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V20",
+   "category": "section word + a word that is not a field of that section",
+   "where": "P1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Shorten our script's soundtrack.",
+   "r4": [
+    [
+     "script's soundtrack",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "script's soundtrack"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V21",
+   "category": "field word after an undefined offering, not a section",
+   "where": "P1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Tighten our new winter menu's voiceover.",
+   "r4": [
+    [
+     "new winter menu's voiceover",
+     "not in records"
+    ]
+   ],
+   "held": [
+    "new winter menu's voiceover"
+   ],
+   "provenance": []
+  },
+  {
+   "id": "V22",
+   "category": "second field of the same section",
+   "where": "P1",
+   "transports": [
+    "integrated"
+   ],
+   "text": "Tighten our script's visual.",
+   "r4": [
+    [
+     "script's visual",
+     "not in records"
+    ]
+   ],
+   "held": [],
+   "provenance": [
+    [
+     "script's visual",
+     "founder_record_reference",
+     "script/visual"
+    ]
+   ]
+  }
+ ]
+}

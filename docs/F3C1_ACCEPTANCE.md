@@ -74,6 +74,24 @@ written public synthetic data; it proves CW logic, not detection quality (Q2 mea
 | **D8** | Isolation | the two new isolation regression tests pass; W7 sweep with real ms/ph/pm records: every request 404 |
 | **D9** | Full regression | `python3 -m unittest discover -s tests`: **every test passes** (baseline `dd3ffb6`: F3-C runs 1–2 were 461/470 with 9 failures; those runs and denominators stay in `evidence/f3c/` and are the F3-C.1 baseline); Resolve closed. Test edits limited to Q5 plus new F3-C.1 test files |
 
+## Amendment A1 (after dev run 1, before A1 code; disclosed)
+**Why:** dev run 1 (`evidence/f3c1/dev_run_1.txt`, kept) restored 2 of the 6 refused F2-E steps. The other 4 were refused
+because the SB-L turn "Tighten my script's voiceover." is an R4 premise ("script's voiceover", `not in records`) and was held.
+It names a field of the founder's recorded script, not quoted text, so Q2's verbatim rule does not cover it. D7 is unchanged:
+it was not relaxed, and Q1–Q5, D0–D9 and `f3c1-provenance-1` (V01–V16) are unchanged.
+
+**Q2a Reference to a recorded founder field (exact, schema-derived).** An unresolved premise whose cut phrase is exactly two
+words `<section> <field>` (after `grounding.fold`, so "script's" → "script") is **covered** iff `<section>` is a plan content
+section and `<field>` a single-word text field of that section, taken from the plan schema itself (script scenes: `title`,
+`voiceover`, `visual`; storyboard cards: `caption`; treatment fields: the single-word names in `planning.TREATMENT_FIELDS`), and
+a draft or approved plan of the conversation's project has ≥ 1 founder-origin item or field in that section with a non-empty
+value for that field. Provenance `founder_record_reference`, ref `plan:<id>@<rev>/<section>/<field>`. No other word is
+consulted; three-word or longer phrases, non-field words, AI-origin-only fields and conversations without a project are not
+covered. The record says the referenced material exists and is founder-entered; it does not confirm any claim in it.
+
+**Fixtures A1:** `tests/fixtures/f3c1_amendment_a1.json` (`f3c1-amendment-a1`, SHA-256 `d8d6f683f26cd56fabc41462dfefbc74293ea3cbb94ca8bb951d16b2e767f9c4`),
+cases V17–V22. D1 and D2 extend to them: D1 = all 22 cases match; D2 adds V18, V19, V20, V21 (held).
+
 ## Known limitations (stated before code)
 - **L1** Founder creative material is recognised only when a founder-origin field is quoted **verbatim and whole** in the turn.
   A paraphrase, partial quote, or a script pasted in chat but not saved in the project plan is held (no trustworthy signal);

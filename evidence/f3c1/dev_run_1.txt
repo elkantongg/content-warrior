@@ -1,0 +1,40 @@
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 18
+
+======================================================================
+FAIL: test_t6_429_paused_failed_step_not_resent (tests.test_f2e.IntegratedStops.test_t6_429_paused_failed_step_not_resent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 221, in test_t6_429_paused_failed_step_not_resent
+    self.assertEqual(stub.n, e2["requests"])  # nothing was sent twice
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 19 != 23
+
+======================================================================
+FAIL: test_t10_t13_t14_bridge (tests.test_f2e.Paths.test_t10_t13_t14_bridge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 107, in test_t10_t13_t14_bridge
+    self.assertEqual({x[0] for x in cb - ci}, {"C9", "info"})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'N6'
+'C6'
+'C3'
+'model'
+'A12'
+'G7'
+
+======================================================================
+FAIL: test_t1_t7_t8_t9_integrated (tests.test_f2e.Paths.test_t1_t7_t8_t9_integrated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 83, in test_t1_t7_t8_t9_integrated
+    self.assertTrue(t7 and t7[0]["pass"], t7)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : [{'id': 'T7', 'check': 'each counted request has exactly one logged outbound body and vice versa', 'pass': False, 'detail': [19, 23]}]
+
+----------------------------------------------------------------------
+Ran 27 tests in 15.948s
+
+FAILED (failures=3, errors=1)
