@@ -319,12 +319,15 @@ def _overlap(a, b):
 
 
 # ---------- validate ----------
-def validate(raw, *, led, user_texts, current, routable, cues, reading=None, bridge_required=False):
+def validate(raw, *, led, user_texts, current, routable, cues, reading=None, bridge_required=False, cap_ctx=None):
     """K1-K9. Returns the stored contract record: {version, status, errors, ..., flags}.
     led: an F2-B ledger of ONE workspace; user_texts: this conversation's user messages (current last)."""
     d = parse(raw)
     if d is None:
         return {"version": VERSION, "status": "absent", "errors": ["not a structured reply (no JSON object)"], "flags": []}
+    if d.get("contract") == V31:
+        return _validate_f31(d, led=led, user_texts=user_texts, current=current, routable=routable, cues=cues, reading=reading,
+                             bridge_required=bridge_required, cap_ctx=cap_ctx)
     try:
         schema(d, routable, bridge_required)
     except Refused as e:
@@ -332,6 +335,38 @@ def validate(raw, *, led, user_texts, current, routable, cues, reading=None, bri
     except Invalid as e:
         return {"version": VERSION, "status": "invalid", "errors": [str(e)], "flags": [], "bridge": d.get("bridge")
                 if isinstance(d.get("bridge"), dict) else None}
+    claims, flags, notes, excluded = _core(d, led, user_texts, current, reading)
+    u = d["understanding"]
+
+    # K9 specialists
+    specs, cur = [], _toks(current)
+    curn = " ".join(cur)
+    for s in d["specialists"]:
+        k, reason = s["responsibility"], s["reason_from_user_words"]
+        rt = _toks(reason)
+        rn = " ".join(rt)
+        st, why = "suggested", ""
+        pos = (" " + curn + " ").find(" " + rn + " ") if rn else -1
+        if pos < 0:
+            st, why = "dropped", "reason not in your words"
+        else:
+            start = len(curn[:pos].split())
+            if _negated_at(cur, start, 3) or any(NEG.search(t) for t in rt):
+                st, why = "dropped", "negated in your words"
+            else:
+                cue = cues.get(k)
+                hit = [gr.fold(x.lower()) for x in (cue.findall(reason) if cue else [])]
+                if any(h in excluded for h in hit) or (gr.fold(rt[-1]) in excluded if rt else False):
+                    st, why = "dropped", "you excluded it"
+        specs.append({"key": k, "reason": reason, "status": st, "why": why})
+
+    return {"version": VERSION, "status": "valid", "errors": [], "understanding": u, "needs": d["needs"], "claims": claims,
+            "specialists": specs, "flags": flags, "flag_count": len(flags), "notes": notes, "bridge": d.get("bridge"),
+            "reply": d["reply"]}
+
+
+def _core(d, led, user_texts, current, reading):
+    """K4-K8 on a schema-valid reply (shared by f2c-1 and f3-1, unchanged). Returns (claims, flags, notes, excluded)."""
     entries = led["entries"]
     known_in = list(entries) + [{"_w": set(gr.words(t))} for t in user_texts]
     grounding = "\n".join([e["text"] for e in entries] + list(user_texts))
@@ -469,31 +504,228 @@ def validate(raw, *, led, user_texts, current, routable, cues, reading=None, bri
         if any(_overlap(m, c) >= 0.6 for c in cands):
             flag("material_changed", m, "your material appears in the reply but not exactly as you wrote it")
 
-    # K9 specialists
-    specs, cur = [], _toks(current)
-    curn = " ".join(cur)
-    for s in d["specialists"]:
-        k, reason = s["responsibility"], s["reason_from_user_words"]
-        rt = _toks(reason)
-        rn = " ".join(rt)
-        st, why = "suggested", ""
-        pos = (" " + curn + " ").find(" " + rn + " ") if rn else -1
-        if pos < 0:
-            st, why = "dropped", "reason not in your words"
-        else:
-            start = len(curn[:pos].split())
-            if _negated_at(cur, start, 3) or any(NEG.search(t) for t in rt):
-                st, why = "dropped", "negated in your words"
-            else:
-                cue = cues.get(k)
-                hit = [gr.fold(x.lower()) for x in (cue.findall(reason) if cue else [])]
-                if any(h in excluded for h in hit) or (gr.fold(rt[-1]) in excluded if rt else False):
-                    st, why = "dropped", "you excluded it"
-        specs.append({"key": k, "reason": reason, "status": st, "why": why})
+    return claims, flags, notes, excluded
 
-    return {"version": VERSION, "status": "valid", "errors": [], "understanding": u, "needs": d["needs"], "claims": claims,
-            "specialists": specs, "flags": flags, "flag_count": len(flags), "notes": notes, "bridge": d.get("bridge"),
-            "reply": d["reply"]}
+
+# ---------- F3-B contract f3-1 (docs/F3B_ACCEPTANCE.md R2-R4); fixed rules, never AI ----------
+V31 = "f3-1"
+TOP_KEYS_31 = ("contract", "bridge", "understanding", "needs", "reply", "deliverables", "claims", "capabilities", "specialists")
+REQ_31 = ("contract", "understanding", "needs", "reply", "claims", "capabilities")
+U_KEYS_31 = U_KEYS + ("help_level", "premises_used")
+HELP_LEVELS = ("discuss", "options", "draft", "decide_for_me", "revise_mine", "execute")
+DELIV_KINDS = ("copy", "script", "outline", "shot_ideas", "options", "other")
+CAP_KEYS = ("key", "target", "reason_from_user_words", "deliverable")
+ESCALATION_KEYS = ("state", "max_ai_state", "approve", "approved", "apply", "execute", "auto_apply")
+PREMISE_ID = re.compile(r"p[1-9][0-9]{0,2}")
+DELIV_ID = re.compile(r"d[1-5]")
+MAX_CAPS = 8
+DROP_WHY = {"unknown_key": "not a Content Warrior capability", "unknown_target": "the target is not a record of this workspace",
+            "unknown_deliverable": "names a deliverable the reply does not declare", "duplicate": "already suggested",
+            "reason_not_user_words": "reason not in your words", "reason_negated": "negated in your words",
+            "excluded": "you excluded it"}
+
+
+class _Refused31(Refused):
+    def __init__(self, code, msg):
+        super().__init__(msg)
+        self.code = code
+
+
+def _ids(name, x, rx, n):
+    if not isinstance(x, list) or len(x) > n or not all(isinstance(i, str) and rx.fullmatch(i) for i in x):
+        raise Invalid(f"{name} must be a list of at most {n} ids")
+    return x
+
+
+def _f31_items(d):
+    """Capability items in order: `capabilities`, then the deprecated `specialists` alias as office:<responsibility>."""
+    caps = d.get("capabilities") if isinstance(d.get("capabilities"), list) else []
+    specs = d.get("specialists") if isinstance(d.get("specialists"), list) else []
+    return caps, specs
+
+
+def schema31(d, routable, bridge_required=False):
+    """R2/R3. Raises _Refused31 (authority) before Invalid (schema)."""
+    from . import capabilities as capreg
+    auth = [k for k in AUTHORITY_KEYS if k in d]
+    if auth:
+        raise _Refused31("authority_key", "a discussion reply cannot carry change operations (" + ", ".join(auth) + "); "
+                         "structured proposals use the proposal path")
+    caps, specs = _f31_items(d)
+    for c in caps:
+        if not isinstance(c, dict):
+            continue
+        if isinstance(c.get("key"), str) and capreg.founder_only(c["key"]):
+            raise _Refused31("founder_only_key", f"{c['key']} is the founder's alone and is never suggested or routed")
+        esc = [k for k in ESCALATION_KEYS if k in c]
+        if esc:
+            raise _Refused31("state_escalation", "a capability cannot set its own state or approval (" + ", ".join(esc) + "); "
+                             "the AI path reaches at most a proposal")
+    for s in specs:
+        if isinstance(s, dict) and isinstance(s.get("responsibility"), str) and capreg.founder_only(s["responsibility"]):
+            raise _Refused31("founder_only_key", f"{s['responsibility']} is the founder's alone and is never suggested or routed")
+    _closed("reply object", d, TOP_KEYS_31, REQ_31)
+    if "bridge" in d:
+        if not bridge_required:
+            raise Invalid("bridge binding on an integrated reply")
+        _closed("bridge", d["bridge"], ("turn", "revision"), ("turn", "revision"))
+        _str("bridge.turn", d["bridge"]["turn"], 1, 40)
+        _str("bridge.revision", d["bridge"]["revision"], 1, 40)
+    u = d["understanding"]
+    _closed("understanding", u, U_KEYS_31, U_KEYS_31)
+    if u["intent"] not in ix.BEHAVIOURS:
+        raise Invalid("understanding.intent must be one of " + ", ".join(ix.BEHAVIOURS))
+    _str("understanding.deliverable", u["deliverable"], 0, 300)
+    _list("understanding.exclusions", u["exclusions"], 10, 120)
+    _list("understanding.constraints", u["constraints"], 10, 120)
+    _list("understanding.user_material", u["user_material"], 5, 4000)
+    if u["help_level"] not in HELP_LEVELS:
+        raise Invalid("understanding.help_level must be one of " + ", ".join(HELP_LEVELS))
+    _ids("understanding.premises_used", u["premises_used"], PREMISE_ID, 10)
+    _list("needs", d["needs"], 5, 300)
+    _str("reply", d["reply"], 1, MAX_REPLY)
+    if not isinstance(d["claims"], list) or len(d["claims"]) > 50:
+        raise Invalid("claims must be a list of at most 50")
+    for i, cl in enumerate(d["claims"]):
+        _closed(f"claims[{i}]", cl, ("text", "kind", "source"), ("text", "kind", "source"))
+        _str(f"claims[{i}].text", cl["text"], 1, 500)
+        if cl["kind"] not in KINDS:
+            raise Invalid(f"claims[{i}].kind must be one of " + ", ".join(KINDS))
+        if cl["source"] is not None:
+            _str(f"claims[{i}].source", cl["source"], 1, 120)
+    if "deliverables" in d:
+        dl = d["deliverables"]
+        if not isinstance(dl, list) or len(dl) > 5:
+            raise Invalid("deliverables must be a list of at most 5")
+        seen = set()
+        for i, x in enumerate(dl):
+            ks = ("id", "kind", "title", "text", "depends_on")
+            _closed(f"deliverables[{i}]", x, ks, ks)
+            if not isinstance(x["id"], str) or not DELIV_ID.fullmatch(x["id"]) or x["id"] in seen:
+                raise Invalid(f"deliverables[{i}].id must be a unique id d1-d5")
+            seen.add(x["id"])
+            if x["kind"] not in DELIV_KINDS:
+                raise Invalid(f"deliverables[{i}].kind must be one of " + ", ".join(DELIV_KINDS))
+            _str(f"deliverables[{i}].title", x["title"], 1, 120)
+            _str(f"deliverables[{i}].text", x["text"], 1, MAX_REPLY)
+            _ids(f"deliverables[{i}].depends_on", x["depends_on"], PREMISE_ID, 10)
+    if not isinstance(d["capabilities"], list) or len(d["capabilities"]) > MAX_CAPS:
+        raise Invalid(f"capabilities must be a list of at most {MAX_CAPS}")
+    for i, c in enumerate(d["capabilities"]):
+        _closed(f"capabilities[{i}]", c, CAP_KEYS, ("key", "reason_from_user_words"))
+        _str(f"capabilities[{i}].key", c["key"], 1, 80)
+        if c.get("target") is not None:
+            _str(f"capabilities[{i}].target", c["target"], 1, 120)
+        _str(f"capabilities[{i}].reason_from_user_words", c["reason_from_user_words"], 1, 200)
+        if c.get("deliverable") is not None and not (isinstance(c["deliverable"], str) and DELIV_ID.fullmatch(c["deliverable"])):
+            raise Invalid(f"capabilities[{i}].deliverable must be a deliverable id d1-d5")
+    if "specialists" in d:
+        if not isinstance(d["specialists"], list) or len(d["specialists"]) > 5:
+            raise Invalid("specialists must be a list of at most 5")
+        for i, s in enumerate(d["specialists"]):
+            _closed(f"specialists[{i}]", s, ("responsibility", "reason_from_user_words"),
+                    ("responsibility", "reason_from_user_words"))
+            if s["responsibility"] not in routable:
+                raise Invalid(f"specialists[{i}].responsibility must be one of the routable responsibilities")
+            _str(f"specialists[{i}].reason_from_user_words", s["reason_from_user_words"], 1, 200)
+    if bridge_required and "bridge" not in d:
+        raise Invalid("missing bridge binding")
+
+
+def _default_ctx(ctx):
+    """R4: the caller's capability context; absent -> conservative (nothing available, no targets, nothing satisfied)."""
+    c = ctx or {}
+    return {"runtime": bool(c.get("runtime")), "project": bool(c.get("project")), "plan": bool(c.get("plan")),
+            "bound": bool(c.get("bound")), "targets": set(c.get("targets") or ()), "locked": set(c.get("locked") or ()),
+            "rejected": set(c.get("rejected") or ()), "scope": None if c.get("scope") is None else set(c["scope"]),
+            "satisfied": set(c.get("satisfied") or ())}
+
+
+def _reason_check(reason, user_texts, excluded, cue):
+    """V-C2: '' when the reason is the user's own unnegated, unexcluded words, else the drop code."""
+    rt = _toks(reason)
+    rn = " ".join(rt)
+    for t in reversed(list(user_texts)):  # latest first
+        toks = _toks(t)
+        pos = (" " + " ".join(toks) + " ").find(" " + rn + " ") if rn else -1
+        if pos < 0:
+            continue
+        start = len(" ".join(toks)[:pos].split())
+        if _negated_at(toks, start, 3) or any(NEG.search(x) for x in rt):
+            return "reason_negated"
+        hit = [gr.fold(x.lower()) for x in (cue.findall(reason) if cue else [])]
+        if any(h in excluded for h in hit) or (gr.fold(rt[-1]) in excluded if rt else False):
+            return "excluded"
+        return ""
+    return "reason_not_user_words"
+
+
+def check_capabilities(items, deliverable_ids, user_texts, ctx, cues):
+    """R4 V-C1..V-C4 over capability items (dicts with key, target, reason_from_user_words, deliverable). Raises _Refused31 on a
+    V-C4 target violation; otherwise returns one record per item: {key, target, reason, deliverable, status, code, needs}."""
+    from . import capabilities as capreg
+    c = _default_ctx(ctx)
+    excluded = set()
+    for t in user_texts:
+        excluded |= set(exclusions_in(t))
+    out, kept = [], set()
+    for it in items:
+        key, target, reason = it["key"], it.get("target"), it["reason_from_user_words"]
+        if target is not None:  # V-C4 first: authority outranks every other check
+            if target in c["locked"]:
+                raise _Refused31("locked_target", f"{key} targets {target}, which is locked; only you can unlock it")
+            if target in c["rejected"]:
+                raise _Refused31("rejected_target", f"{key} targets {target}, which you rejected")
+            if c["scope"] is not None and target not in c["scope"]:
+                raise _Refused31("outside_scope", f"{key} targets {target}, outside the narrowed scope")
+        rec = {"key": key, "target": target, "reason": reason, "deliverable": it.get("deliverable"), "status": "dropped",
+               "code": "", "needs": []}
+        e = capreg.REGISTRY.get(key)
+        if e is None:
+            rec["code"] = "unknown_key"
+        elif target is not None and target not in c["targets"]:
+            rec["code"] = "unknown_target"
+        elif it.get("deliverable") is not None and it["deliverable"] not in deliverable_ids:
+            rec["code"] = "unknown_deliverable"
+        elif (key, target) in kept:
+            rec["code"] = "duplicate"
+        else:
+            r = capreg.responsibility(key)
+            rec["code"] = _reason_check(reason, user_texts, excluded, cues.get(r) if r else None)
+        if not rec["code"]:
+            kept.add((key, target))
+            need = [q for q in capreg.REQUIRES if q in e["requires"] and not c[q]]
+            need += ["upstream:" + u for u in e["prereq"] if u not in c["satisfied"]]
+            rec["status"], rec["needs"] = ("needs_first" if need else "offered"), need
+            rec["max_ai_state"] = e["max_ai_state"]
+        out.append(rec)
+    return out
+
+
+def _validate_f31(d, *, led, user_texts, current, routable, cues, reading, bridge_required, cap_ctx):
+    def failed(status, errors, **kw):
+        return {"version": V31, "status": status, "errors": errors, "flags": [], **kw}
+    try:
+        schema31(d, routable, bridge_required)
+        caps, specs = _f31_items(d)
+        items = [dict(x) for x in caps] + [{"key": "office:" + s["responsibility"], "target": None,
+                                           "reason_from_user_words": s["reason_from_user_words"]} for s in specs]
+        dids = {x["id"] for x in d.get("deliverables") or []}
+        checked = check_capabilities(items, dids, user_texts, cap_ctx, cues)
+    except _Refused31 as e:
+        return failed("refused", [str(e)], code=e.code)
+    except Invalid as e:
+        return failed("invalid", [str(e)], bridge=d.get("bridge") if isinstance(d.get("bridge"), dict) else None)
+    claims, flags, notes, _ = _core(d, led, user_texts, current, reading)
+    for x in checked:
+        if x["status"] == "dropped":
+            flags.append({"type": "capability_dropped", "text": f"{x['key']}: {x['reason']}"[:200],
+                          "why": DROP_WHY[x["code"]], "code": x["code"]})
+    specs_out = [{"key": x["key"][7:], "reason": x["reason"], "status": "suggested", "why": ""}
+                 for x in checked if x["status"] != "dropped" and x["key"].startswith("office:")]
+    return {"version": V31, "status": "valid", "errors": [], "understanding": d["understanding"], "needs": d["needs"],
+            "claims": claims, "capabilities": checked, "deliverables": d.get("deliverables") or [], "specialists": specs_out,
+            "flags": flags, "flag_count": len(flags), "notes": notes, "bridge": d.get("bridge"), "reply": d["reply"]}
 
 
 def heuristic(ref):

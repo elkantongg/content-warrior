@@ -298,7 +298,12 @@ class Conversations:
             out, text, st, err = None, "", "failed", str(e)
         agr = None
         if structured and st == "ok":  # F2-C K1-K9: the declared contract checked; F2-B's free-text check still runs
-            text, st, err, agr = contract_result(text, led, user_texts + [msg["text"]], msg["text"], reading, gtext, prem)
+            cctx = None
+            if _is_f31(text):  # F3-B R4: capability context from this workspace's records (f3-1 replies only)
+                with self.store._conn() as c:
+                    cctx = self.cap_context(c, b, conv)
+            text, st, err, agr = contract_result(text, led, user_texts + [msg["text"]], msg["text"], reading, gtext, prem,
+                                                 cap_ctx=cctx)
         elif gtext is not None and st == "ok":  # F2-B R5/R6: flags only; never blocks or changes the stored reply
             agr = gr.check_reply(text, gtext, prem)
         return self._finish(b, cid, conv, msg, req, label, text, st, err, out, blob, rt, reading=reading, grounding=agr)
@@ -472,7 +477,7 @@ class Conversations:
                     extra = gr.select_context(basis["led"], cur, gr.CAP_FACTS)
                     gtext = gr.grounding_text(basis["led"], {**basis["ctx"], "records": extra}, utexts)
                     text, st, err, agr = contract_result(raw, basis["led"], utexts, cur, basis["reading"], gtext, basis["prem"],
-                                                         bridge=True)
+                                                         bridge=True, cap_ctx=self.cap_context(c, b, conv) if _is_f31(raw) else None)
                     if st == "failed":
                         reason = "refused (authority): " + "; ".join(agr["contract"]["errors"])
                     elif parsed is None:  # F2-D Y7: unbound plain text is a note unless the founder acknowledges it
@@ -511,6 +516,72 @@ class Conversations:
             raise Conflict(refused + ". The attempt was recorded; nothing was added to the conversation.")
         return self.get(b, cid)
 
+    # ----- F3-B R4: the capability context of this conversation, from records of this workspace only (deterministic)
+    def cap_context(self, c, b, conv):
+        p = conv["project_id"]
+        ctx = {"runtime": True, "project": bool(p), "plan": False, "bound": False, "targets": [], "locked": [], "rejected": [],
+               "scope": None, "satisfied": []}
+        if not p:
+            return ctx
+        dr = c.execute("SELECT id FROM plans WHERE brand_id=? AND project_id=? AND status='draft'", (b, p)).fetchone()
+        if dr:
+            ctx["plan"] = True
+            ct = self.bridge.planning._get(c, b, p, dr["id"])["content"]
+            for part, sec in (("script", "scenes"), ("storyboard", "cards"), ("shot_list", "shots"), ("schedule", "tasks")):
+                for it in (ct.get(part) or {}).get(sec) or []:
+                    ctx["targets"].append(it["id"])
+                    if it.get("locked"):
+                        ctx["locked"].append(it["id"])
+            for f, x in ((ct.get("treatment") or {}).get("fields") or {}).items():
+                ctx["targets"].append("treatment." + f)
+                if x.get("locked"):
+                    ctx["locked"].append("treatment." + f)
+        ctx["rejected"] = [r[0] for r in c.execute("SELECT id FROM proposals WHERE brand_id=? AND project_id=? AND status='rejected'",
+                                                   (b, p))]
+        ctx["rejected"] += [r[0] for r in c.execute(
+            "SELECT id FROM edit_proposals WHERE brand_id=? AND project_id=? AND status='rejected'", (b, p))]
+        ctx["bound"] = c.execute("SELECT 1 FROM edit_bindings WHERE brand_id=? AND project_id=?", (b, p)).fetchone() is not None
+        from .agency import SATISFIED_BY_AVAILABLE, Agency
+        items = Agency(self.store)._items(c, b, p)
+        ctx["satisfied"] = sorted(k for k, it in items.items() if set(it["states"]) & {"approved", "locked"}
+                                  or (k in SATISFIED_BY_AVAILABLE and "available" in it["states"]))
+        return ctx
+
+    # ----- F3-B R5: read-only state ladder summary of what this conversation led to (existing rows only)
+    def ladder(self, b, cid):
+        out = []
+        with self.store._conn() as c:
+            self._conv(c, b, cid)
+            for r in c.execute("SELECT id, grounding FROM messages WHERE conversation_id=? AND brand_id=? AND role='assistant'"
+                               " AND grounding IS NOT NULL ORDER BY created_at, rowid", (cid, b)):
+                con = json.loads(r["grounding"]).get("contract") or {}
+                if con.get("status") != "valid" or con.get("actionable") is False:
+                    continue
+                if con.get("version") == rs.V31:
+                    sug = [x["key"] for x in con.get("capabilities") or [] if x.get("status") in ("offered", "needs_first")]
+                else:
+                    sug = ["office:" + x["key"] for x in con.get("specialists") or [] if x.get("status") == "suggested"]
+                out += [{"source": "message", "id": r["id"], "what": k, "status": "suggested", "state": "suggestion"} for k in sug]
+            for r in c.execute("SELECT p.id, p.status, q.task FROM proposals p JOIN ai_requests q ON q.id=p.request_id AND"
+                               " q.brand_id=p.brand_id WHERE p.brand_id=? AND q.conversation_id=? ORDER BY p.created_at, p.id",
+                               (b, cid)):
+                out.append({"source": "proposals", "id": r["id"], "what": "plan:" + r["task"], "status": r["status"],
+                            "state": PLAN_LADDER[r["status"]]})
+            for r in c.execute("SELECT x.id, x.status FROM edit_proposals x JOIN edit_assist_requests q ON q.id=x.request_id"
+                               " AND q.brand_id=x.brand_id WHERE x.brand_id=? AND q.conversation_id=? ORDER BY x.created_at, x.id",
+                               (b, cid)):
+                out.append({"source": "edit_proposals", "id": r["id"], "what": "edit:assist", "status": r["status"],
+                            "state": EDIT_LADDER.get(r["status"], r["status"])})
+            for r in c.execute("SELECT DISTINCT t.id, t.responsibility, t.status FROM work_requests w JOIN work_request_tasks l"
+                               " ON l.request_id=w.id AND l.brand_id=w.brand_id JOIN office_tasks t ON t.id=l.task_id AND"
+                               " t.brand_id=l.brand_id WHERE w.brand_id=? AND w.conversation_id=? ORDER BY t.id", (b, cid)):
+                out.append({"source": "office_tasks", "id": r["id"], "what": "office:" + r["responsibility"], "status": r["status"],
+                            "state": TASK_LADDER[r["status"]]})
+        counts = {}
+        for x in out:
+            counts[x["state"]] = counts.get(x["state"], 0) + 1
+        return {"entries": out, "counts": counts, "note": LADDER_NOTE}
+
     # ----- W1f-C (C4): show the interpreted narrow scope; it is applied only if the client sends it back
     def preview_scope(self, b, cid, body):
         v._check_keys(body, ["text", "task"], required=("text", "task"))
@@ -529,12 +600,24 @@ class Conversations:
         return props.interpret_scope(text, ct, body["task"])
 
 
-def contract_result(raw, led, user_texts, current, reading, gtext, prem, bridge=False):
+def _is_f31(raw):
+    return (rs.parse(raw) or {}).get("contract") == rs.V31
+
+
+PLAN_LADDER = {"proposed": "proposal", "accepted": "executed", "rejected": "rejected", "invalid": "invalid"}
+EDIT_LADDER = {"proposed": "proposal", "approved": "approved", "executing": "approved", "executed": "verified"}
+TASK_LADDER = {"open": "proposal", "in_progress": "proposal", "handed_off": "proposal", "changes_requested": "proposal",
+               "approved": "approved", "cancelled": "cancelled"}
+LADDER_NOTE = ("Read from existing records (fixed rules, not AI). AI output reaches at most a proposal; approval is yours alone. "
+               "A plan proposal you accept is applied to the draft at once (executed).")
+
+
+def contract_result(raw, led, user_texts, current, reading, gtext, prem, bridge=False, cap_ctx=None):
     """F2-C: (stored text, status, error, grounding) for one reply. Refused (authority) -> nothing is shown as a message; the raw
     reply is kept in the grounding record (<= 64 KiB) so failures keep their denominators. Valid -> the `reply` field is the
     message; invalid/absent -> the raw text, labelled. The F2-B free-text check always runs on the shown text."""
     con = rs.validate(raw, led=led, user_texts=user_texts, current=current, routable=ROUTABLE, cues=CUE_RX, reading=reading,
-                      bridge_required=bridge)
+                      bridge_required=bridge, cap_ctx=cap_ctx)
     con["raw_sha256"] = _sha(raw)
     if con["status"] == "refused":
         con["raw"] = raw[:gr.MAX_REPLY_CHECK]

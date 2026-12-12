@@ -2,10 +2,17 @@
 
 _Last updated 2026-12-12 (session 48: F3-B capability registry and state ladder)._
 
-## Current milestone: F3-B Capability registry, contract f3-1 and state ladder (session 48) — IN PROGRESS
-Baseline `8bb9c15` (F3-A.2 accepted; Q2 seal verified, B0 metadata only). Criteria and 61 preregistered public synthetic
-fixtures committed before code: `docs/F3B_ACCEPTANCE.md`. Baseline full regression 455/455.
-
+## Current milestone: F3-B Capability registry, contract f3-1 and state ladder (session 48) — COMPLETE, stopped for independent review
+Baseline `8bb9c15`. Criteria B0–B5 and 61 public synthetic fixtures committed before code (`ead6057`); results
+`docs/F3B_ACCEPTANCE.md`. Hidden Q2 files not accessed; seal metadata only.
+- **Built:** `cw/capabilities.py` (31 frozen keys → existing callables, `max_ai_state` ≤ proposal, founder-only keys unreachable);
+  f3-1 schema + V-C1–V-C4 in `cw/reasoning.py` (f2c-1 path unchanged); conversation `cap_context` and read-only `ladder`
+  (`GET …/conversations/{c}`).
+- **Tests:** B0–B4 pass; B3 61/61; f2c-1 records 61/61 identical; full regression **463/463 run 1**, Resolve closed
+  (`evidence/f3b/`).
+- **Limitations:** prompts still request f2c-1 (switch is F3-D); V-C2 has K9's lexical limits; ladder API-only; builder-written
+  fixtures.
+- **Next:** independent review of F3-B; then F3-C (premise hold, unreadable replies) after acceptance.
 
 ## Previous: F3-A.2 final validator correction (session 47) — accepted; Q2 sealed (`8bb9c15`)
 Baseline `58f3fe5` (F3-A.2 conditionally accepted). Validator `q2_validate f3a2-2`, SHA-256 `8633a9f2…` (`evidence/f3/q2_validator.sha256`).

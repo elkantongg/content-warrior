@@ -776,6 +776,7 @@ class Handler(BaseHTTPRequestHandler):
         out = self._convs().get(b, v.check_id(cid, "cv"))
         from .agency import Agency  # W4-C C8: what each routed founder message became (read-only)
         out["work_requests"] = Agency(self.app.store).for_conversation(b, out["id"])
+        out["ladder"] = self._convs().ladder(b, out["id"])  # F3-B R5: read-only state ladder summary
         if out.get("project_id") and getattr(self.app, "assist", None):  # W3-C (C14): the same editing records, read-only here
             bind = self.app.editing.binding(b, out["project_id"], must=False)
             out["editing"] = {"bound": bool(bind), "timeline": bind["timeline"] if bind else None,

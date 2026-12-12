@@ -117,5 +117,27 @@ text, user messages, `ctx`, expected outcome (`valid` with each capability's (ke
 Also checked (part of B3/B5, not separate criteria): ladder mapping test over fixture rows of each source table; conversation
 `ctx` built in a workspace never contains another workspace's targets (isolation canary).
 
-## Results
-_(filled after implementation; failures and denominators kept)_
+## Results (session 48; criteria commit `ead6057`, unchanged)
+| # | Result | Evidence |
+|---|---|---|
+| B0 | **Pass.** Seal SHA-256 unchanged; validator hash equals the seal's; registry keys = `q2_validate.KEYS` (31, same order), version `f3a1-31` | `test_f3b.test_b0` |
+| B1 | **Pass.** 31/31 callables import and are callable; 31 distinct keys | `test_f3b.test_b1` |
+| B2 | **Pass.** 0/31 keys above `proposal`; 0 keys with a founder-only mark; 13 founder-only forms all refused (`founder_only_key`); 7 escalation fields × 31 keys = 217/217 refused (`state_escalation`) | `test_f3b.test_b2` |
+| B3 | **Pass, run 1.** 61/61 (V-C1 11/11, V-C2 12/12, V-C3 15/15, V-C4 15/15, schema 8/8); fixture hash unchanged | `evidence/f3b/b3_fixtures.json` |
+| B4 | **Pass.** 61/61 f2c-1 records identical to the pre-code baseline; `test_f2c`, `test_f2d`, `test_f2d1`, `test_f2e` unchanged and passing; RESPONSE FORMAT unchanged | `test_f3b.test_b4`; full run |
+| B5 | **Pass, run 1.** 463/463 (baseline 455/455 + 8 new), Resolve closed; 0 regressions | `evidence/f3b/test_run_1.txt` |
+Also: ladder mapping covers every status of `proposals` and `office_tasks` and maps `edit_proposals` as R5; end-to-end bridge
+test: f3-1 offers, the derived `specialists` feed the unchanged confirm flow, ladder counts `{suggestion: 2}`, workspace A's
+scene id dropped as `unknown_target` in workspace B (isolation canary), a locked target and `final_approval` refuse the import
+with nothing added. One test defect during development (my own status-regex in the ladder test), fixed before the recorded run.
+
+**Implementation.** `cw/capabilities.py` (static table, import-time checks); `cw/reasoning.py` f2c-1 body split into the shared
+`_core` (K4–K8, unchanged) plus `schema31`, `check_capabilities`, `_validate_f31`; `cw/conversations.py` `cap_context` (built
+only for f3-1 replies) and `ladder`; `GET …/conversations/{c}` returns `ladder`. No prompt, UI, dependency, table or migration
+change; no inference.
+
+**Limitations.** Prompts still request f2c-1, so f3-1 reaches the app only from a reply that declares it (F3-D switches the
+prompt). V-C2 inherits the K9 limits: token-exact spans, a 3-token negation window, `exclusions_in` patterns only (paraphrased
+exclusions are missed; pasted text counts as the user's words). Conversation scope is null (narrowed scope is still enforced
+per proposal request). Rejected targets cover rejected plan and edit proposal ids, not individual rejected ops (op fingerprints
+stay enforced at proposal import, unchanged). The ladder is API-only (no UI in F3-B). Fixtures are builder-written.

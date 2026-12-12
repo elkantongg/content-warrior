@@ -463,3 +463,12 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   pending decisions, derived request status driven only by Office actions).
 - **Not:** no language understanding (literal cue words; no synonyms or negation); nothing created without the founder's
   choice; no specialist runs; no model call; final approval never routed.
+
+## C-F3B — Capability registry, contract f3-1 and state ladder (fixed rules, no AI)
+- **Maturity:** fixture-verified (`docs/F3B_ACCEPTANCE.md`; 61/61 public synthetic fixtures, regression 463/463). Not live-evaluated.
+- **What:** a static 31-key registry (`cw/capabilities.py`) mapping each key to existing code, with `max_ai_state` ≤ proposal;
+  f3-1 replies validated by V-C1 (known key, target, deliverable), V-C2 (reason in the user's own unnegated, unexcluded words),
+  V-C3 (availability, upstream prerequisites → "needs first"), V-C4 (founder-only key, self-set state, locked/rejected/out-of-scope
+  target → whole reply refused); f2c-1 unchanged; read-only per-conversation ladder summary from existing rows.
+- **Not:** prompts still request f2c-1 (F3-D); no premise hold or unreadable-reply states (F3-C); offers are not shown in the UI
+  and create nothing; lexical V-C2 limits as K9.

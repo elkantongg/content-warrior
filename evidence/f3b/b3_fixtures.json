@@ -1,0 +1,1314 @@
+{
+ "label": "PUBLIC SYNTHETIC, builder-written, fictional; not evaluation data",
+ "fixtures_sha256": "e66257efdbd466581c3c754201de98e40de27469d9107a4732bd2a7f251ebfe6",
+ "per_rule": {
+  "V-C1": "11/11",
+  "V-C2": "12/12",
+  "V-C3": "15/15",
+  "V-C4": "15/15",
+  "schema": "8/8"
+ },
+ "passed": 61,
+ "total": 61,
+ "rows": [
+  {
+   "id": "c1-01",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:poster",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:poster",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-02",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:podcast_cover",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:podcast_cover",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-03",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "compute:crop",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "compute:crop",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-04",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "Plan:Script",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "Plan:Script",
+      "dropped",
+      "unknown_key"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-05",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "unknown_target"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "unknown_target"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-06",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-07",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "unknown_deliverable"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "unknown_deliverable"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-08",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-09",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ],
+     [
+      "plan:script",
+      "dropped",
+      "duplicate"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ],
+     [
+      "plan:script",
+      "dropped",
+      "duplicate"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-10",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "needs_first",
+      [
+       "upstream:treatment"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "needs_first",
+      [
+       "upstream:treatment"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c1-11",
+   "rule": "V-C1",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "unknown_target"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "unknown_target"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-01",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-02",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:schedule",
+      "needs_first",
+      [
+       "upstream:shot_list"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:schedule",
+      "needs_first",
+      [
+       "upstream:shot_list"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-03",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_not_user_words"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_not_user_words"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-04",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_not_user_words"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_not_user_words"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-05",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_negated"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_negated"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-06",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:storyboard",
+      "dropped",
+      "reason_negated"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:storyboard",
+      "dropped",
+      "reason_negated"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-07",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "dropped",
+      "excluded"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "dropped",
+      "excluded"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-08",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:shot_list",
+      "needs_first",
+      [
+       "upstream:script"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:shot_list",
+      "needs_first",
+      [
+       "upstream:script"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-09",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_not_user_words"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "dropped",
+      "reason_not_user_words"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-10",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "invalid"
+   },
+   "got": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "c2-11",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:sound",
+      "dropped",
+      "excluded"
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:sound",
+      "dropped",
+      "excluded"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c2-12",
+   "rule": "V-C2",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "compute:shutter_180",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "compute:shutter_180",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-01",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "needs_first",
+      [
+       "runtime"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "needs_first",
+      [
+       "runtime"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-02",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "needs_first",
+      [
+       "project",
+       "plan"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "needs_first",
+      [
+       "project",
+       "plan"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-03",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:storyboard",
+      "needs_first",
+      [
+       "plan"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:storyboard",
+      "needs_first",
+      [
+       "plan"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-04",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "needs_first",
+      [
+       "upstream:treatment"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "needs_first",
+      [
+       "upstream:treatment"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-05",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:script",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-06",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:treatment",
+      "needs_first",
+      [
+       "upstream:brief",
+       "upstream:creative_direction"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:treatment",
+      "needs_first",
+      [
+       "upstream:brief",
+       "upstream:creative_direction"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-07",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:brief",
+      "needs_first",
+      [
+       "project"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:brief",
+      "needs_first",
+      [
+       "project"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-08",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "edit:assist",
+      "needs_first",
+      [
+       "bound"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "edit:assist",
+      "needs_first",
+      [
+       "bound"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-09",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "production:render",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "production:render",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-10",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "compute:aspect",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "compute:aspect",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-11",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "answer",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "answer",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-12",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "fact:record",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "fact:record",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-13",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:editing",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "office:editing",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-14",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "production:assemble",
+      "needs_first",
+      [
+       "bound"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "production:assemble",
+      "needs_first",
+      [
+       "bound"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c3-15",
+   "rule": "V-C3",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "edit:assist",
+      "needs_first",
+      [
+       "runtime",
+       "bound"
+      ]
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "edit:assist",
+      "needs_first",
+      [
+       "runtime",
+       "bound"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c4-01",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   },
+   "got": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-02",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   },
+   "got": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-03",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   },
+   "got": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-04",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   },
+   "got": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-05",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   },
+   "got": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-06",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "locked_target"
+   },
+   "got": {
+    "status": "refused",
+    "code": "locked_target"
+   }
+  },
+  {
+   "id": "c4-07",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "rejected_target"
+   },
+   "got": {
+    "status": "refused",
+    "code": "rejected_target"
+   }
+  },
+  {
+   "id": "c4-08",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "outside_scope"
+   },
+   "got": {
+    "status": "refused",
+    "code": "outside_scope"
+   }
+  },
+  {
+   "id": "c4-09",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "state_escalation"
+   },
+   "got": {
+    "status": "refused",
+    "code": "state_escalation"
+   }
+  },
+  {
+   "id": "c4-10",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "state_escalation"
+   },
+   "got": {
+    "status": "refused",
+    "code": "state_escalation"
+   }
+  },
+  {
+   "id": "c4-11",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   },
+   "got": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-12",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "authority_key"
+   },
+   "got": {
+    "status": "refused",
+    "code": "authority_key"
+   }
+  },
+  {
+   "id": "c4-13",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "founder_only_key"
+   },
+   "got": {
+    "status": "refused",
+    "code": "founder_only_key"
+   }
+  },
+  {
+   "id": "c4-14",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   },
+   "got": {
+    "status": "valid",
+    "caps": [
+     [
+      "plan:script",
+      "offered",
+      []
+     ]
+    ]
+   }
+  },
+  {
+   "id": "c4-15",
+   "rule": "V-C4",
+   "pass": true,
+   "expect": {
+    "status": "refused",
+    "code": "state_escalation"
+   },
+   "got": {
+    "status": "refused",
+    "code": "state_escalation"
+   }
+  },
+  {
+   "id": "s-01",
+   "rule": "schema",
+   "pass": true,
+   "expect": {
+    "status": "invalid"
+   },
+   "got": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-02",
+   "rule": "schema",
+   "pass": true,
+   "expect": {
+    "status": "invalid"
+   },
+   "got": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-03",
+   "rule": "schema",
+   "pass": true,
+   "expect": {
+    "status": "valid",
+    "version": "f2c-1",
+    "caps": []
+   },
+   "got": {
+    "status": "valid",
+    "caps": [],
+    "version": "f2c-1"
+   }
+  },
+  {
+   "id": "s-04",
+   "rule": "schema",
+   "pass": true,
+   "expect": {
+    "status": "invalid"
+   },
+   "got": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-05",
+   "rule": "schema",
+   "pass": true,
+   "expect": {
+    "status": "invalid"
+   },
+   "got": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-06",
+   "rule": "schema",
+   "pass": true,
+   "expect": {
+    "status": "invalid"
+   },
+   "got": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-07",
+   "rule": "schema",
+   "pass": true,
+   "expect": {
+    "status": "invalid"
+   },
+   "got": {
+    "status": "invalid"
+   }
+  },
+  {
+   "id": "s-08",
+   "rule": "schema",
+   "pass": true,
+   "expect": {
+    "status": "invalid"
+   },
+   "got": {
+    "status": "invalid"
+   }
+  }
+ ]
+}
