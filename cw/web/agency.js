@@ -28,9 +28,10 @@ function routePanel(b, p, src, done) {
       try { done(await api("POST", `/api/brands/${b}/projects/${p}/agency/requests`, { ...base, responsibilities: chosen, skip_upstream: skip, request_key: rk })); }
       catch (e) { if (!(e instanceof StaleNavigation)) { result.replaceChildren(errorBox(e)); create.disabled = false; } }
     });
-    box.replaceChildren(
-      h("p", { class: "small muted", "data-testid": "route-basis", text: s.basis }),
-      h("h4", { text: s.suggested.length ? "Your words point to" : "No responsibility matched your words. Choose any yourself." }),
+    box.replaceChildren(...[  // null entries are skipped (replaceChildren would print them)
+      h("p", { class: "small muted", "data-testid": "route-basis", "data-keyword": String(s.keyword_used !== false), text: s.basis }),
+      s.keyword_used === false ? null : h("h4", { text: s.suggested.length ? "Your words point to" : "No responsibility matched your words. Choose any yourself." }),
+      (s.restricted || []).length ? h("p", { class: "small muted", "data-testid": "route-restricted", text: "Not suggested: " + s.restricted.map(x => `${x.key} (${x.why})`).join(", ") }) : null,
       s.suggested.length ? h("div", { "data-testid": "route-suggested" }, s.suggested.map(x => pick(x, true,
         ` · matched “${x.matched.join("”, “")}”${s.existing_active_tasks[x.key] ? ` · already has ${s.existing_active_tasks[x.key].length + ((s.existing_active_more || {})[x.key] || 0)} active task(s)` : ""}`))) : null,
       ai.length ? h("div", { "data-testid": "route-ai" }, h("h4", { text: "AI suggestion (not ticked)" }), h("p", { class: "small muted", text: s.ai_basis }),
@@ -45,7 +46,7 @@ function routePanel(b, p, src, done) {
       others.length ? h("details", { open: !s.suggested.length }, h("summary", { class: "small", text: "Other responsibilities" }),
         h("div", { "data-testid": "route-others" }, others.map(x => pick(x, false)))) : null,
       h("p", { class: "small muted", text: "Each chosen responsibility becomes one Office task with your words as its instruction, held by whoever holds that responsibility now. Final approval stays yours and is never routed." }),
-      h("div", { class: "actions" }, create, h("button", { type: "button", class: "secondary", text: "Cancel", onclick: () => box.remove() })), result);
+      h("div", { class: "actions" }, create, h("button", { type: "button", class: "secondary", text: "Cancel", onclick: () => box.remove() })), result].filter(x => x));
   }).catch(e => { if (!(e instanceof StaleNavigation)) box.replaceChildren(errorBox(e)); });
   return box;
 }
@@ -72,7 +73,7 @@ function messageRouting(b, m, conv) {  // partner.js: founder messages in a proj
   btn.addEventListener("click", () => {
     if (wrap.querySelector("[data-testid=route-panel]")) return;
     const i = conv.messages.indexOf(m), nxt = conv.messages[i + 1];  // F2-C K9: the AI reply to this message, if it suggested any
-    const rep = nxt && nxt.role === "assistant" && nxt.grounding && nxt.grounding.contract &&
+    const rep = nxt && nxt.role === "assistant" && nxt.grounding && nxt.grounding.contract && nxt.grounding.contract.actionable !== false &&
       (nxt.grounding.contract.specialists || []).some(x => x.status === "suggested") ? nxt.id : null;
     const panel = routePanel(b, p, { conversation_id: conv.id, message_id: m.id, ...(rep ? { reply_message_id: rep } : {}) }, () => route());
     wrap.append(panel);

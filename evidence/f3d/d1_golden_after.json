@@ -1,0 +1,904 @@
+{
+ "fallback_integrated": {
+  "G01": {
+   "context_sha256_normalised": "29d25aae93c1bf705b5c782b9a4d59e45b8e728595069a0346715fa762b2f2af",
+   "grounding": {
+    "assumptions": [],
+    "flag_count": 0,
+    "flags": [],
+    "units": 1,
+    "version": "f2b-1"
+   },
+   "interaction": {
+    "behaviour": "general",
+    "cue": null,
+    "source": "default"
+   },
+   "rules_sha256": "3dc1e69ecb2a1aaf1ef2781fafe1f46f74217d2b8e322c3654b1cfe089110e6d",
+   "status": "ok",
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "script",
+      [
+       "voiceover"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "treatment",
+      "not_started"
+     ]
+    ]
+   },
+   "text": "A fictional plain reply (test fixture, not AI)."
+  },
+  "G02": {
+   "context_sha256_normalised": "29d25aae93c1bf705b5c782b9a4d59e45b8e728595069a0346715fa762b2f2af",
+   "grounding": {
+    "assumptions": [],
+    "flag_count": 0,
+    "flags": [],
+    "units": 1,
+    "version": "f2b-1"
+   },
+   "interaction": {
+    "behaviour": "general",
+    "cue": null,
+    "source": "default"
+   },
+   "rules_sha256": "3dc1e69ecb2a1aaf1ef2781fafe1f46f74217d2b8e322c3654b1cfe089110e6d",
+   "status": "ok",
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "storyboard",
+      [
+       "storyboard"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "script",
+      "satisfied"
+     ]
+    ]
+   },
+   "text": "A fictional plain reply (test fixture, not AI)."
+  },
+  "G03": {
+   "context_sha256_normalised": "29d25aae93c1bf705b5c782b9a4d59e45b8e728595069a0346715fa762b2f2af",
+   "grounding": {
+    "assumptions": [],
+    "flag_count": 0,
+    "flags": [],
+    "units": 1,
+    "version": "f2b-1"
+   },
+   "interaction": {
+    "behaviour": "general",
+    "cue": null,
+    "source": "default"
+   },
+   "rules_sha256": "3dc1e69ecb2a1aaf1ef2781fafe1f46f74217d2b8e322c3654b1cfe089110e6d",
+   "status": "ok",
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "sound",
+      [
+       "music"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "editing",
+      "not_started"
+     ]
+    ]
+   },
+   "text": "A fictional plain reply (test fixture, not AI)."
+  },
+  "G04": {
+   "context_sha256_normalised": "29d25aae93c1bf705b5c782b9a4d59e45b8e728595069a0346715fa762b2f2af",
+   "grounding": {
+    "assumptions": [],
+    "flag_count": 0,
+    "flags": [],
+    "units": 1,
+    "version": "f2b-1"
+   },
+   "interaction": {
+    "behaviour": "general",
+    "cue": null,
+    "source": "default"
+   },
+   "rules_sha256": "3dc1e69ecb2a1aaf1ef2781fafe1f46f74217d2b8e322c3654b1cfe089110e6d",
+   "status": "ok",
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "editing",
+      [
+       "edit",
+       "rough cut"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "footage_capture",
+      "not_started"
+     ]
+    ]
+   },
+   "text": "A fictional plain reply (test fixture, not AI)."
+  },
+  "G05": {
+   "context_sha256_normalised": "29d25aae93c1bf705b5c782b9a4d59e45b8e728595069a0346715fa762b2f2af",
+   "grounding": {
+    "assumptions": [],
+    "flag_count": 0,
+    "flags": [],
+    "units": 1,
+    "version": "f2b-1"
+   },
+   "interaction": {
+    "behaviour": "general",
+    "cue": null,
+    "source": "default"
+   },
+   "rules_sha256": "3dc1e69ecb2a1aaf1ef2781fafe1f46f74217d2b8e322c3654b1cfe089110e6d",
+   "status": "ok",
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [],
+    "upstream": []
+   },
+   "text": "A fictional plain reply (test fixture, not AI)."
+  },
+  "G06": {
+   "context_sha256_normalised": "29d25aae93c1bf705b5c782b9a4d59e45b8e728595069a0346715fa762b2f2af",
+   "grounding": {
+    "assumptions": [],
+    "flag_count": 0,
+    "flags": [],
+    "units": 1,
+    "version": "f2b-1"
+   },
+   "interaction": {
+    "behaviour": "general",
+    "cue": null,
+    "source": "default"
+   },
+   "rules_sha256": "3dc1e69ecb2a1aaf1ef2781fafe1f46f74217d2b8e322c3654b1cfe089110e6d",
+   "status": "ok",
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [],
+    "upstream": []
+   },
+   "text": "A fictional plain reply (test fixture, not AI)."
+  },
+  "G07": {
+   "context_sha256_normalised": "29d25aae93c1bf705b5c782b9a4d59e45b8e728595069a0346715fa762b2f2af",
+   "grounding": {
+    "assumptions": [],
+    "flag_count": 0,
+    "flags": [],
+    "units": 1,
+    "version": "f2b-1"
+   },
+   "interaction": {
+    "behaviour": "general",
+    "cue": null,
+    "source": "default"
+   },
+   "rules_sha256": "3dc1e69ecb2a1aaf1ef2781fafe1f46f74217d2b8e322c3654b1cfe089110e6d",
+   "status": "ok",
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "script",
+      [
+       "script"
+      ]
+     ],
+     [
+      "storyboard",
+      [
+       "storyboard"
+      ]
+     ],
+     [
+      "footage_capture",
+      [
+       "filming"
+      ]
+     ],
+     [
+      "editing",
+      [
+       "edit",
+       "final cut"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "treatment",
+      "not_started"
+     ],
+     [
+      "script",
+      "in_request"
+     ],
+     [
+      "shot_list",
+      "not_started"
+     ],
+     [
+      "schedule",
+      "not_started"
+     ],
+     [
+      "footage_capture",
+      "in_request"
+     ]
+    ]
+   },
+   "text": "A fictional plain reply (test fixture, not AI)."
+  },
+  "G08": {
+   "context_sha256_normalised": "29d25aae93c1bf705b5c782b9a4d59e45b8e728595069a0346715fa762b2f2af",
+   "grounding": {
+    "assumptions": [],
+    "flag_count": 0,
+    "flags": [],
+    "units": 1,
+    "version": "f2b-1"
+   },
+   "interaction": {
+    "behaviour": "explore",
+    "cue": "not sure",
+    "source": "current"
+   },
+   "rules_sha256": "1f016591f8a72149b85bfd2e8136b6935a1e4d1f323b6cb9c577017c94299df2",
+   "status": "ok",
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "script",
+      [
+       "script"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "treatment",
+      "not_started"
+     ]
+    ]
+   },
+   "text": "A fictional plain reply (test fixture, not AI)."
+  },
+  "G09": {
+   "context_sha256_normalised": "29d25aae93c1bf705b5c782b9a4d59e45b8e728595069a0346715fa762b2f2af",
+   "grounding": {
+    "assumptions": [],
+    "flag_count": 0,
+    "flags": [],
+    "units": 1,
+    "version": "f2b-1"
+   },
+   "interaction": {
+    "behaviour": "general",
+    "cue": null,
+    "source": "default"
+   },
+   "rules_sha256": "3dc1e69ecb2a1aaf1ef2781fafe1f46f74217d2b8e322c3654b1cfe089110e6d",
+   "status": "ok",
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "shot_list",
+      [
+       "shot list"
+      ]
+     ],
+     [
+      "schedule",
+      [
+       "shoot day"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "script",
+      "satisfied"
+     ],
+     [
+      "shot_list",
+      "in_request"
+     ]
+    ]
+   },
+   "text": "A fictional plain reply (test fixture, not AI)."
+  },
+  "G10": {
+   "context_sha256_normalised": "29d25aae93c1bf705b5c782b9a4d59e45b8e728595069a0346715fa762b2f2af",
+   "grounding": {
+    "assumptions": [],
+    "flag_count": 0,
+    "flags": [],
+    "units": 1,
+    "version": "f2b-1"
+   },
+   "interaction": {
+    "behaviour": "general",
+    "cue": null,
+    "source": "default"
+   },
+   "rules_sha256": "3dc1e69ecb2a1aaf1ef2781fafe1f46f74217d2b8e322c3654b1cfe089110e6d",
+   "status": "ok",
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "colour",
+      [
+       "grade"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "editing",
+      "not_started"
+     ]
+    ]
+   },
+   "text": "A fictional plain reply (test fixture, not AI)."
+  }
+ },
+ "free_text_suggest": {
+  "G01": {
+   "ai_suggested": [],
+   "suggested": [
+    [
+     "script",
+     [
+      "voiceover"
+     ]
+    ]
+   ],
+   "upstream": [
+    [
+     "treatment",
+     "not_started"
+    ]
+   ]
+  },
+  "G02": {
+   "ai_suggested": [],
+   "suggested": [
+    [
+     "storyboard",
+     [
+      "storyboard"
+     ]
+    ]
+   ],
+   "upstream": [
+    [
+     "script",
+     "satisfied"
+    ]
+   ]
+  },
+  "G03": {
+   "ai_suggested": [],
+   "suggested": [
+    [
+     "sound",
+     [
+      "music"
+     ]
+    ]
+   ],
+   "upstream": [
+    [
+     "editing",
+     "not_started"
+    ]
+   ]
+  },
+  "G04": {
+   "ai_suggested": [],
+   "suggested": [
+    [
+     "editing",
+     [
+      "edit",
+      "rough cut"
+     ]
+    ]
+   ],
+   "upstream": [
+    [
+     "footage_capture",
+     "not_started"
+    ]
+   ]
+  },
+  "G05": {
+   "ai_suggested": [],
+   "suggested": [],
+   "upstream": []
+  },
+  "G06": {
+   "ai_suggested": [],
+   "suggested": [],
+   "upstream": []
+  },
+  "G07": {
+   "ai_suggested": [],
+   "suggested": [
+    [
+     "script",
+     [
+      "script"
+     ]
+    ],
+    [
+     "storyboard",
+     [
+      "storyboard"
+     ]
+    ],
+    [
+     "footage_capture",
+     [
+      "filming"
+     ]
+    ],
+    [
+     "editing",
+     [
+      "edit",
+      "final cut"
+     ]
+    ]
+   ],
+   "upstream": [
+    [
+     "treatment",
+     "not_started"
+    ],
+    [
+     "script",
+     "in_request"
+    ],
+    [
+     "shot_list",
+     "not_started"
+    ],
+    [
+     "schedule",
+     "not_started"
+    ],
+    [
+     "footage_capture",
+     "in_request"
+    ]
+   ]
+  },
+  "G08": {
+   "ai_suggested": [],
+   "suggested": [
+    [
+     "script",
+     [
+      "script"
+     ]
+    ]
+   ],
+   "upstream": [
+    [
+     "treatment",
+     "not_started"
+    ]
+   ]
+  },
+  "G09": {
+   "ai_suggested": [],
+   "suggested": [
+    [
+     "shot_list",
+     [
+      "shot list"
+     ]
+    ],
+    [
+     "schedule",
+     [
+      "shoot day"
+     ]
+    ]
+   ],
+   "upstream": [
+    [
+     "script",
+     "satisfied"
+    ],
+    [
+     "shot_list",
+     "in_request"
+    ]
+   ]
+  },
+  "G10": {
+   "ai_suggested": [],
+   "suggested": [
+    [
+     "colour",
+     [
+      "grade"
+     ]
+    ]
+   ],
+   "upstream": [
+    [
+     "editing",
+     "not_started"
+    ]
+   ]
+  }
+ },
+ "no_runtime": {
+  "G01": {
+   "assistant_messages": 0,
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "script",
+      [
+       "voiceover"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "treatment",
+      "not_started"
+     ]
+    ]
+   },
+   "user": {
+    "assistance": "discuss",
+    "error": "No AI runtime is authorised; not sent anywhere.",
+    "grounding": {
+     "premises": [],
+     "version": "f2b-1"
+    },
+    "status": "not_sent",
+    "task": null,
+    "text": "Can you tighten the voiceover in scene 2?"
+   }
+  },
+  "G02": {
+   "assistant_messages": 0,
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "storyboard",
+      [
+       "storyboard"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "script",
+      "satisfied"
+     ]
+    ]
+   },
+   "user": {
+    "assistance": "discuss",
+    "error": "No AI runtime is authorised; not sent anywhere.",
+    "grounding": {
+     "premises": [],
+     "version": "f2b-1"
+    },
+    "status": "not_sent",
+    "task": null,
+    "text": "I need a storyboard for the opening"
+   }
+  },
+  "G03": {
+   "assistant_messages": 0,
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "sound",
+      [
+       "music"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "editing",
+      "not_started"
+     ]
+    ]
+   },
+   "user": {
+    "assistance": "discuss",
+    "error": "No AI runtime is authorised; not sent anywhere.",
+    "grounding": {
+     "premises": [],
+     "version": "f2b-1"
+    },
+    "status": "not_sent",
+    "task": null,
+    "text": "Don't touch the script, just add music."
+   }
+  },
+  "G04": {
+   "assistant_messages": 0,
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "editing",
+      [
+       "edit",
+       "rough cut"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "footage_capture",
+      "not_started"
+     ]
+    ]
+   },
+   "user": {
+    "assistance": "discuss",
+    "error": "No AI runtime is authorised; not sent anywhere.",
+    "grounding": {
+     "premises": [],
+     "version": "f2b-1"
+    },
+    "status": "not_sent",
+    "task": null,
+    "text": "No music please, but edit the rough cut"
+   }
+  },
+  "G05": {
+   "assistant_messages": 0,
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [],
+    "upstream": []
+   },
+   "user": {
+    "assistance": "discuss",
+    "error": "No AI runtime is authorised; not sent anywhere.",
+    "grounding": {
+     "premises": [],
+     "version": "f2b-1"
+    },
+    "status": "not_sent",
+    "task": null,
+    "text": "Let's just talk today, don't create anything; the storyboard feels slow."
+   }
+  },
+  "G06": {
+   "assistant_messages": 0,
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [],
+    "upstream": []
+   },
+   "user": {
+    "assistance": "discuss",
+    "error": "No AI runtime is authorised; not sent anywhere.",
+    "grounding": {
+     "premises": [],
+     "version": "f2b-1"
+    },
+    "status": "not_sent",
+    "task": null,
+    "text": "hello there"
+   }
+  },
+  "G07": {
+   "assistant_messages": 0,
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "script",
+      [
+       "script"
+      ]
+     ],
+     [
+      "storyboard",
+      [
+       "storyboard"
+      ]
+     ],
+     [
+      "footage_capture",
+      [
+       "filming"
+      ]
+     ],
+     [
+      "editing",
+      [
+       "edit",
+       "final cut"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "treatment",
+      "not_started"
+     ],
+     [
+      "script",
+      "in_request"
+     ],
+     [
+      "shot_list",
+      "not_started"
+     ],
+     [
+      "schedule",
+      "not_started"
+     ],
+     [
+      "footage_capture",
+      "in_request"
+     ]
+    ]
+   },
+   "user": {
+    "assistance": "discuss",
+    "error": "No AI runtime is authorised; not sent anywhere.",
+    "grounding": {
+     "premises": [],
+     "version": "f2b-1"
+    },
+    "status": "not_sent",
+    "task": null,
+    "text": "We're filming on Tuesday; write the script, storyboard it and edit the final cut"
+   }
+  },
+  "G08": {
+   "assistant_messages": 0,
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "script",
+      [
+       "script"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "treatment",
+      "not_started"
+     ]
+    ]
+   },
+   "user": {
+    "assistance": "discuss",
+    "error": "No AI runtime is authorised; not sent anywhere.",
+    "grounding": {
+     "premises": [],
+     "version": "f2b-1"
+    },
+    "status": "not_sent",
+    "task": null,
+    "text": "I'm not sure about the script yet, can you help?"
+   }
+  },
+  "G09": {
+   "assistant_messages": 0,
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "shot_list",
+      [
+       "shot list"
+      ]
+     ],
+     [
+      "schedule",
+      [
+       "shoot day"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "script",
+      "satisfied"
+     ],
+     [
+      "shot_list",
+      "in_request"
+     ]
+    ]
+   },
+   "user": {
+    "assistance": "discuss",
+    "error": "No AI runtime is authorised; not sent anywhere.",
+    "grounding": {
+     "premises": [],
+     "version": "f2b-1"
+    },
+    "status": "not_sent",
+    "task": null,
+    "text": "Plan the shoot day and the shot list"
+   }
+  },
+  "G10": {
+   "assistant_messages": 0,
+   "suggest": {
+    "ai_suggested": [],
+    "suggested": [
+     [
+      "colour",
+      [
+       "grade"
+      ]
+     ]
+    ],
+    "upstream": [
+     [
+      "editing",
+      "not_started"
+     ]
+    ]
+   },
+   "user": {
+    "assistance": "discuss",
+    "error": "No AI runtime is authorised; not sent anywhere.",
+    "grounding": {
+     "premises": [],
+     "version": "f2b-1"
+    },
+    "status": "not_sent",
+    "task": null,
+    "text": "Without any graphics, grade the colour warmer."
+   }
+  }
+ }
+}

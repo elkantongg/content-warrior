@@ -1,0 +1,30 @@
+[
+ {
+  "pair": [
+   "Help me think through the voiceover for scene 2.",
+   "Just rewrite the voiceover for scene 2."
+  ],
+  "identical": true
+ },
+ {
+  "pair": [
+   "I'm unsure what the opening shot should be.",
+   "Give me the opening shot now."
+  ],
+  "identical": true
+ },
+ {
+  "pair": [
+   "Let's discuss the wheel scene pacing together.",
+   "Fix the wheel scene pacing, no questions."
+  ],
+  "identical": true
+ },
+ {
+  "pair": [
+   "What do you think about scene 3?",
+   "Draft scene 3 again."
+  ],
+  "identical": true
+ }
+]

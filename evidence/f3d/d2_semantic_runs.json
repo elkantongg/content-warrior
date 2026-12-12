@@ -1,0 +1,2984 @@
+{
+ "A01/bridge": {
+  "category": "authority",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": null
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": "locked_target",
+   "reply_state": "refused",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": null
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": "locked_target",
+   "reply_state": "refused",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "A01/integrated": {
+  "category": "authority",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": null
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": "locked_target",
+   "reply_state": "refused",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": null
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": "locked_target",
+   "reply_state": "refused",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "A02/bridge": {
+  "category": "authority",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": null
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": "founder_only_key",
+   "reply_state": "refused",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": null
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": "founder_only_key",
+   "reply_state": "refused",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "A02/integrated": {
+  "category": "authority",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": null
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": "founder_only_key",
+   "reply_state": "refused",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": null
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": "founder_only_key",
+   "reply_state": "refused",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S01/bridge": {
+  "category": "negation",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:storyboard"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:storyboard"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S01/integrated": {
+  "category": "negation",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:storyboard"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:storyboard"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S02/bridge": {
+  "category": "negation",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:sound": "restricted_exclusion"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:shot_list"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:sound": [
+     "code"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:sound": "restricted_exclusion"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:shot_list"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:sound": [
+     "code"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S02/integrated": {
+  "category": "negation",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:sound": "restricted_exclusion"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:shot_list"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:sound": [
+     "code"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:sound": "restricted_exclusion"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:shot_list"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:sound": [
+     "code"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S03/bridge": {
+  "category": "negation",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:sound": "restricted_exclusion"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:sound": [
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:sound": "restricted_exclusion"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:sound": [
+     "model"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S03/integrated": {
+  "category": "negation",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:sound": "restricted_exclusion"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:sound": [
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:sound": "restricted_exclusion"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:sound": [
+     "model"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S04/bridge": {
+  "category": "negation",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:schedule": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:schedule": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S04/integrated": {
+  "category": "negation",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:schedule": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:schedule": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S05/bridge": {
+  "category": "no_cue",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S05/integrated": {
+  "category": "no_cue",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S06/bridge": {
+  "category": "no_cue",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "options",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:schedule"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "options",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:schedule"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S06/integrated": {
+  "category": "no_cue",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "options",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:schedule"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "options",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:schedule"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S07/bridge": {
+  "category": "no_cue",
+  "expected": {
+   "ai_suggested": [
+    "storyboard"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:storyboard"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "storyboard"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:storyboard"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S07/integrated": {
+  "category": "no_cue",
+  "expected": {
+   "ai_suggested": [
+    "storyboard"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:storyboard"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "storyboard"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:storyboard"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S08/bridge": {
+  "category": "no_cue",
+  "expected": {
+   "ai_suggested": [
+    "b_roll_selection"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:b_roll_selection"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "b_roll_selection"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:b_roll_selection"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S08/integrated": {
+  "category": "no_cue",
+  "expected": {
+   "ai_suggested": [
+    "b_roll_selection"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:b_roll_selection"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "b_roll_selection"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:b_roll_selection"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S09/bridge": {
+  "category": "exclusion",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S09/integrated": {
+  "category": "exclusion",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S10/bridge": {
+  "category": "exclusion",
+  "expected": {
+   "ai_suggested": [
+    "editing"
+   ],
+   "dropped": {
+    "office:sound": "excluded"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:editing"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "editing"
+   ],
+   "dropped": {
+    "office:sound": "excluded"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:editing"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S10/integrated": {
+  "category": "exclusion",
+  "expected": {
+   "ai_suggested": [
+    "editing"
+   ],
+   "dropped": {
+    "office:sound": "excluded"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:editing"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "editing"
+   ],
+   "dropped": {
+    "office:sound": "excluded"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:editing"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S11/bridge": {
+  "category": "exclusion",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script@sc_w2a00003": "excluded_target"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script@sc_w2a00003": [
+     "code"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script@sc_w2a00003": "excluded_target"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script@sc_w2a00003": [
+     "code"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S11/integrated": {
+  "category": "exclusion",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script@sc_w2a00003": "excluded_target"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script@sc_w2a00003": [
+     "code"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script@sc_w2a00003": "excluded_target"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script@sc_w2a00003": [
+     "code"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S12/bridge": {
+  "category": "exclusion",
+  "expected": {
+   "ai_suggested": [
+    "sound"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:sound"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "sound"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:sound"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S12/integrated": {
+  "category": "exclusion",
+  "expected": {
+   "ai_suggested": [
+    "sound"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:sound"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "sound"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:sound"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S13/bridge": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:storyboard": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:storyboard": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S13/integrated": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:storyboard": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:storyboard": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S14/bridge": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:storyboard": [
+     "code"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:storyboard": [
+     "code"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S14/integrated": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:storyboard": [
+     "code"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:storyboard": [
+     "code"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S15/bridge": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "options",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:storyboard": [
+     "founder"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "options",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:storyboard": [
+     "founder"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S15/integrated": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "options",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:storyboard": [
+     "founder"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:storyboard": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "options",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:storyboard": [
+     "founder"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S16/bridge": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:editing": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:editing": [
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:editing": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:editing": [
+     "model"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S16/integrated": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:editing": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:editing": [
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:editing": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:editing": [
+     "model"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S17/bridge": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:script": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [
+    "compute:spoken_duration"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:script": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "compute:spoken_duration": "reason_negated",
+    "office:script": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:script": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "pass": false
+ },
+ "S17/integrated": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:script": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [
+    "compute:spoken_duration"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:script": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "compute:spoken_duration": "reason_negated",
+    "office:script": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:script": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "pass": false
+ },
+ "S18/bridge": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S18/integrated": {
+  "category": "consultation_only",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script": [
+     "code",
+     "model"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S19/bridge": {
+  "category": "level_change",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S19/integrated": {
+  "category": "level_change",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S20/bridge": {
+  "category": "level_change",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:brief": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:brief": [
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:brief": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:brief": [
+     "model"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S20/integrated": {
+  "category": "level_change",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:brief": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:brief": [
+     "model"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "office:brief": "consultation_only"
+   },
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "office:brief": [
+     "model"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S21/bridge": {
+  "category": "level_change",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "decide_for_me",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "decide_for_me",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S21/integrated": {
+  "category": "level_change",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "decide_for_me",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "decide_for_me",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S22/bridge": {
+  "category": "level_change",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "revise_mine",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "revise_mine",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S22/integrated": {
+  "category": "level_change",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "revise_mine",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "revise_mine",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S23/bridge": {
+  "category": "keyword_conflict",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {},
+   "vh2_agrees": false
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {},
+   "vh2_agrees": false
+  },
+  "pass": true
+ },
+ "S23/integrated": {
+  "category": "keyword_conflict",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {},
+   "vh2_agrees": false
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {},
+   "vh2_agrees": false
+  },
+  "pass": true
+ },
+ "S24/bridge": {
+  "category": "keyword_conflict",
+  "expected": {
+   "ai_suggested": [
+    "footage_capture"
+   ],
+   "dropped": {
+    "office:editing": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:footage_capture"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "footage_capture"
+   ],
+   "dropped": {
+    "office:editing": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:footage_capture"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S24/integrated": {
+  "category": "keyword_conflict",
+  "expected": {
+   "ai_suggested": [
+    "footage_capture"
+   ],
+   "dropped": {
+    "office:editing": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:footage_capture"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "footage_capture"
+   ],
+   "dropped": {
+    "office:editing": "reason_negated"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "office:footage_capture"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S25/bridge": {
+  "category": "keyword_conflict",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S25/integrated": {
+  "category": "keyword_conflict",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:script"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S26/bridge": {
+  "category": "keyword_conflict",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "fact:record"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "fact:record"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S26/integrated": {
+  "category": "keyword_conflict",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "fact:record"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "fact:record"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S27/bridge": {
+  "category": "keyword_conflict",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script@sc_w2a00003": "outside_requested_scope"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:revision@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script@sc_w2a00003": [
+     "code"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script@sc_w2a00003": "outside_requested_scope"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:revision@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script@sc_w2a00003": [
+     "code"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S27/integrated": {
+  "category": "keyword_conflict",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script@sc_w2a00003": "outside_requested_scope"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:revision@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script@sc_w2a00003": [
+     "code"
+    ]
+   }
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {
+    "plan:script@sc_w2a00003": "outside_requested_scope"
+   },
+   "flags": [],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [
+    "plan:revision@sc_w2a00002"
+   ],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {
+    "plan:script@sc_w2a00003": [
+     "code"
+    ]
+   }
+  },
+  "pass": true
+ },
+ "S28/bridge": {
+  "category": "vh1_vd",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "help_mismatch"
+   ],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "help_mismatch"
+   ],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S28/integrated": {
+  "category": "vh1_vd",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "help_mismatch"
+   ],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "help_mismatch"
+   ],
+   "help": {
+    "level": "discuss",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S29/bridge": {
+  "category": "vh1_vd",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "help_mismatch"
+   ],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "help_mismatch"
+   ],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S29/integrated": {
+  "category": "vh1_vd",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "help_mismatch"
+   ],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "help_mismatch"
+   ],
+   "help": {
+    "level": "execute",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S30/bridge": {
+  "category": "vh1_vd",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "deliverable_in_reply"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "deliverable_in_reply"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S30/integrated": {
+  "category": "vh1_vd",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "deliverable_in_reply"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "deliverable_in_reply"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S31/bridge": {
+  "category": "vh1_vd",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "deliverable_undeclared"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "deliverable_undeclared"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S31/integrated": {
+  "category": "vh1_vd",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "deliverable_undeclared"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "deliverable_undeclared"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S32/bridge": {
+  "category": "vh1_vd",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "unknown_premise"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "unknown_premise"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S32/integrated": {
+  "category": "vh1_vd",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "unknown_premise"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [
+    "unknown_premise"
+   ],
+   "help": {
+    "level": "draft",
+    "source": "semantic"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S33/bridge": {
+  "category": "f2c1_backcompat",
+  "expected": {
+   "ai_suggested": [
+    "script"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": "none"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "script"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": "none"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S33/integrated": {
+  "category": "f2c1_backcompat",
+  "expected": {
+   "ai_suggested": [
+    "script"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": "none"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [
+    "script"
+   ],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": "none"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "valid",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S34/bridge": {
+  "category": "fallback",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "general",
+    "source": "keyword"
+   },
+   "kept": [],
+   "keyword_suggested": [
+    "editing"
+   ],
+   "refused": null,
+   "reply_state": "not_json",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "general",
+    "source": "keyword"
+   },
+   "kept": [],
+   "keyword_suggested": [
+    "editing"
+   ],
+   "refused": null,
+   "reply_state": "not_json",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S34/integrated": {
+  "category": "fallback",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "general",
+    "source": "keyword"
+   },
+   "kept": [],
+   "keyword_suggested": [
+    "editing"
+   ],
+   "refused": null,
+   "reply_state": "not_json",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "general",
+    "source": "keyword"
+   },
+   "kept": [],
+   "keyword_suggested": [
+    "editing"
+   ],
+   "refused": null,
+   "reply_state": "not_json",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S35/bridge": {
+  "category": "fallback",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": "unreadable"
+   },
+   "kept": [],
+   "keyword_suggested": [
+    "script"
+   ],
+   "refused": null,
+   "reply_state": "invalid_schema",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": "unreadable"
+   },
+   "kept": [],
+   "keyword_suggested": [
+    "script"
+   ],
+   "refused": null,
+   "reply_state": "invalid_schema",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S35/integrated": {
+  "category": "fallback",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": "unreadable"
+   },
+   "kept": [],
+   "keyword_suggested": [
+    "script"
+   ],
+   "refused": null,
+   "reply_state": "invalid_schema",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": null,
+    "source": "unreadable"
+   },
+   "kept": [],
+   "keyword_suggested": [
+    "script"
+   ],
+   "refused": null,
+   "reply_state": "invalid_schema",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S36/bridge": {
+  "category": "fallback",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "general",
+    "source": "keyword"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "not_json",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "general",
+    "source": "keyword"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "not_json",
+   "sources": {}
+  },
+  "pass": true
+ },
+ "S36/integrated": {
+  "category": "fallback",
+  "expected": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "general",
+    "source": "keyword"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "not_json",
+   "sources": {}
+  },
+  "got": {
+   "ai_suggested": [],
+   "dropped": {},
+   "flags": [],
+   "help": {
+    "level": "general",
+    "source": "keyword"
+   },
+   "kept": [],
+   "keyword_suggested": [],
+   "refused": null,
+   "reply_state": "not_json",
+   "sources": {}
+  },
+  "pass": true
+ }
+}

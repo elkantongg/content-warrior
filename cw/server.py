@@ -195,6 +195,7 @@ ROUTES = [  # (method, pattern, handler name)
     # F3-C: raw evidence, founder retry, premise holds (founder resolution only) and taint marks
     ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/messages/{SEG}/raw", "conv_raw"),
     ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/messages/{SEG}/retry", "conv_retry"),
+    ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/messages/{SEG}/more-context", "conv_more_context"),
     ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/messages/{SEG}/discard", "conv_discard"),
     ("POST", rf"/api/brands/{SEG}/premise-holds/{SEG}/resolve", "hold_resolve"),
     ("POST", rf"/api/brands/{SEG}/premise-marks/{SEG}/clear", "mark_clear"),
@@ -800,6 +801,13 @@ class Handler(BaseHTTPRequestHandler):
         v._check_keys(body or {}, [])
         try:
             return 201, self._convs().retry(b, v.check_id(cid, "cv"), v.check_id(mid, "ms"))
+        except conv.CapReached as e:
+            raise HttpError(429, str(e))
+
+    def h_conv_more_context(self, bid, cid, mid, body, sess):  # F3-D S10: founder-triggered, one counted call
+        b = self._ws(bid)
+        try:
+            return 201, self._convs().more_context(b, v.check_id(cid, "cv"), v.check_id(mid, "ms"), body or {})
         except conv.CapReached as e:
             raise HttpError(429, str(e))
 

@@ -1,0 +1,46 @@
+F.FFFF
+======================================================================
+FAIL: test_d2_d2b_d3_d4_semantic_fixtures (tests.test_f3d.F3dServer.test_d2_d2b_d3_d4_semantic_fixtures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+AssertionError: Lists differ: [('S17', 'integrated', {'reply_state': 'va[1195 chars]ne})] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+('S17', 'integrated', {'reply_state': 'valid', 'help': {'source': 'semantic', 'level': 'discuss'}, 'kept': [], 'dropped': {'compute:spoken_duration': 'reason_negated', 'office:script': 'consultation_only'}, 'sources': {'office:script': ['code', 'model']}, 'keyword_suggested': [], 'ai_suggested': [], 'flags': [], 'refused': None}, {'reply_state': 'valid', 'help': {'source': 'semantic', 'level': 'discuss'}, 'kept': ['compute:spoken_duration'], 'dropped': {'office:script': 'consultation_only'}, 'sources': {'office:script': ['code', 'model']}, 'keyword_suggested': [], 'ai_suggested': [], 'flags': [], 'refused': None})
+
+Diff is 1471 characters long. Set self.maxDiff to None to see it. : [
+ [
+ ],
+ [
+ ]
+]
+
+======================================================================
+FAIL: test_d4_property_no_records_without_confirm (tests.test_f3d.F3dServer.test_d4_property_no_records_without_confirm)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+AssertionError: 429 not found in (200, 201) : {'error': 'the daily limit of 50 AI requests is reached; nothing was sent'}
+
+======================================================================
+FAIL: test_d5_authority_server (tests.test_f3d.F3dServer.test_d5_authority_server)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+AssertionError: 429 not found in (200, 201) : {'error': 'the daily limit of 50 AI requests is reached; nothing was sent'}
+
+======================================================================
+FAIL: test_d6_more_context (tests.test_f3d.F3dServer.test_d6_more_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+AssertionError: 429 not found in (200, 201) : {'error': 'the daily limit of 50 AI requests is reached; nothing was sent'}
+
+======================================================================
+FAIL: test_d7_isolation (tests.test_f3d.F3dServer.test_d7_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+AssertionError: 429 not found in (200, 201) : {'error': 'the daily limit of 50 AI requests is reached; nothing was sent'}
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.067s
+
+FAILED (failures=5)

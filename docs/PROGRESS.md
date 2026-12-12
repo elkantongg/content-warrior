@@ -1,8 +1,23 @@
 # Progress — active record
 
-_Last updated 2026-12-13 (session 50: F3-C.1 premise provenance and regression closeout)._
+_Last updated 2026-12-13 (session 51: F3-D semantic conversational orchestration)._
 
-## Current milestone: F3-C.1 Premise provenance and regression closeout (session 50) — COMPLETE, stopped for independent review
+## Current milestone: F3-D Semantic conversational orchestration (session 51) — PARTIAL, stopped for independent review
+Baseline `e709c2f`. Criteria D0–D8/D2b/D2c, rules S1–S12, exact prompt texts, 38 fixtures and golden baseline committed before
+code (`47de984`). Results `docs/F3D_ACCEPTANCE.md`; evidence `evidence/f3d/`. No hidden Q2 access, F3-E, live inference,
+Resolve, paid API, dependency or migration; Resolve closed.
+- **Built:** structured integrated path and bridge send `F3_RULES` + contract f3-1 (fallback unchanged byte-for-byte);
+  `rs.govern` after V-C1–V-C4: V-X restriction union (founder checkbox / code / model), V-H1, V-D, V-H2 diagnostic; keyword
+  suggestions suppressed under a valid contract, filtered and labelled otherwise; intent-agnostic context (plan index, anchors,
+  authority snapshot, premise ids); founder-triggered more-context route and bridge refs; one-turn offers → propose on click;
+  rejected op refs/fingerprints and conversation scope in cap_ctx. Minimal UI (help line, offers, consult checkbox).
+- **Tests:** D2 74/76 (S17 both transports: V-C2's frozen window crosses a colon — builder prediction error, kept); D0, D1,
+  D2b, D2c, D3–D7 pass; browser journey passes. Full regression 491/492 run 2 (sole failure D2/S17; run 1 490/492 kept). Edits: E1 test_f2c
+  H9, E4 eval_f2e live refusal.
+- **Limitations:** V-C2 lexical/punctuation-blind; F3-C.1 limitations carried; semantic quality unmeasured (Q2/F3-G).
+- **Next:** independent review of F3-D; then F3-E.
+
+## Previous: F3-C.1 Premise provenance and regression closeout (session 50) — COMPLETE, stopped for independent review
 Baseline `dd3ffb6`. Criteria D0–D9, rules Q1–Q5 and fixtures V01–V16 committed before code (`2df122b`); disclosed amendment A1
 (V17–V22) after dev run 1, before its code (`f56630a`). Results `docs/F3C1_ACCEPTANCE.md`. No hidden Q2 access, live inference,
 prompt, dependency or migration change; Resolve closed.

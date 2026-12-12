@@ -132,6 +132,8 @@ def bind(prem, con, inherited_held=False):
     out = {"premises": ps, "whole_reply": True, "deliverables": [], "flags": []}
     if not (con and con.get("status") == "valid" and con.get("version") == "f3-1" and con.get("deliverables")):
         return out
+    if any(f.get("type") == "deliverable_in_reply" for f in con.get("flags") or []):  # F3-D S6: undifferentiated reply
+        return out
     out["whole_reply"] = False
     ids = {p["id"] for p in ps}
     for d in con["deliverables"]:

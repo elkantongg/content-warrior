@@ -124,6 +124,8 @@ function runtimeBox(R) {
     R.problem ? h("p", { class: "error small", text: R.problem }) : null);
 }
 
+const HELP_LABELS = { discuss: "discuss it with you", options: "give you options", draft: "draft it", decide_for_me: "decide for you",
+  revise_mine: "revise your own material", execute: "do it now" };
 const IX_LABELS = { explore: "exploring a direction with you", collaborate: "thinking it through together", execute: "doing it directly",
   revise: "a targeted revision", advise: "specialist advice", general: "a direct answer" };
 function messageItem(m, b, conv) {
@@ -147,13 +149,18 @@ function messageItem(m, b, conv) {
   if (m.status === "failed") li.append(h("p", { class: "error small", role: "alert", text: `No reply: ${m.error}` }));
   if (m.role === "assistant" && m.assistance === "discuss" && m.status === "ok")
     li.append(h("p", { class: "small muted", text: "Discussion only: nothing in this reply changes any record." }));
-  const ix = m.role === "assistant" && m.usage && m.usage.interaction;  // W1f-D (D6): provenance of this reply's help style
-  if (ix) li.append(h("p", { class: "small muted", "data-testid": "msg-interaction", "data-behaviour": ix.behaviour,
-    text: `Help read as: ${IX_LABELS[ix.behaviour] || ix.behaviour}${ix.source === "carried" ? " (continuing from earlier)" : ""}. Say so in your own words if you want a different kind of help.` }));
+  const hv = m.help;  // F3-D S8: the checked semantic reading governs; fixed word rules only when no valid contract does
+  if (hv && hv.source === "semantic") li.append(h("p", { class: "small muted", "data-testid": "msg-interaction", "data-source": "semantic", "data-level": hv.level || "",
+    text: `Help level: ${HELP_LABELS[hv.level] || hv.level} (the AI's reading of your words, checked by fixed rules). Say so in your own words if you want a different kind of help.` }));
+  else if (hv && hv.source === "none") li.append(h("p", { class: "small muted", "data-testid": "msg-interaction", "data-source": "none", text: "Help level: not declared by this reply (older contract format)." }));
+  else if (hv && hv.source === "keyword") li.append(h("p", { class: "small muted", "data-testid": "msg-interaction", "data-source": "keyword", "data-behaviour": hv.level,
+    text: `Help read as: ${IX_LABELS[hv.level] || hv.level}${hv.carried ? " (continuing from earlier)" : ""}. Read by fixed word rules (no checked AI reading for this reply). Say so in your own words if you want a different kind of help.` }));
   const gline = groundingLine(m);  // F2-B R8: fixed-rule grounding check, shown, never blocking
   if (gline) li.append(gline);
   const cblock = contractBlock(m);  // F2-C K11: the declared contract and its fixed-rule check
   if (cblock) li.append(cblock);
+  const offers = offersBlock(b, conv, m);  // F3-D S11/S10: offers and founder-triggered context (nothing is created without a click)
+  if (offers) li.append(offers);
   const routing = messageRouting(b, m, conv);  // W4-C (agency.js): route a founder message to chosen responsibilities
   if (routing) li.append(routing);
   if (m.proposal_id && conv.project_id) {
@@ -277,13 +284,74 @@ function contractBlock(m) {
   return box;
 }
 
+// ---------- F3-D: offers from one turn (S11) and founder-triggered additional context (S10) ----------
+function offersBlock(b, conv, m) {
+  const c = m.grounding && m.grounding.contract;
+  if (!c || m.role !== "assistant" || c.status !== "valid" || c.version !== "f3-1" || c.actionable === false || UNREADABLE.includes(m.reply_state)) return null;
+  const held = m.hold && ["held", "discarded"].includes(m.hold.state);
+  const caps = c.capabilities || [];
+  const box = h("div", { class: "small", "data-testid": "msg-offers" });
+  const i = conv.messages.indexOf(m), user = conv.messages.slice(0, i).reverse().find(x => x.role === "user");
+  const kept = caps.filter(x => x.status === "offered" || x.status === "needs_first");
+  if (kept.length) box.append(h("p", { class: "small", text: held ? "Offers (not usable while this reply is held):" : "Offered (nothing is created unless you choose it):" }),
+    h("ul", {}, kept.map(x => {
+      const li = h("li", { "data-offer": x.key, "data-status": x.status }, `${x.key}${x.target ? ` · ${x.target}` : ""} · your words: “${x.reason}”`,
+        x.status === "needs_first" ? h("span", { class: "muted", text: ` · needs first: ${(x.needs || []).join(", ")}` }) : null);
+      if (!held && x.status === "offered" && x.key.startsWith("plan:") && conv.draft && user) {
+        const btn = h("button", { type: "button", class: "link small", "data-testid": "offer-propose", "data-offer": x.key, text: " Prepare this structured proposal (1 AI call)" });
+        const res = h("span", {});
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          const body = { text: user.text, assistance: "propose", task: x.key.slice(5), offer: { reply_message_id: m.id, key: x.key } };
+          try {
+            const pv = await api("POST", `/api/brands/${b}/conversations/${conv.id}/scope-preview`, { text: user.text, task: body.task });
+            const go = async extra => { await api("POST", `/api/brands/${b}/conversations/${conv.id}/messages`, { ...body, ...extra }); route(); };
+            if (!pv.narrowing) return await go({});
+            res.replaceChildren(scopeChoice(pv, { scope: () => go({ scope: pv.scope }), widen: () => go({ widen: { confirmed: true } }),
+              reword: () => res.replaceChildren(), cancel: () => { res.replaceChildren(); btn.disabled = false; } }));
+          } catch (e) { if (!(e instanceof StaleNavigation)) { res.replaceChildren(errorBox(e)); btn.disabled = false; } }
+        });
+        li.append(btn, res);
+      } else if (x.key.startsWith("office:")) li.append(h("span", { class: "muted", text: " · listed, not ticked, under “Route to specialists…” on your message" }));
+      return li;
+    })));
+  const drop = caps.filter(x => x.status === "dropped");
+  if (drop.length) box.append(h("p", { class: "small muted", "data-testid": "msg-not-offered",
+    text: "Not offered: " + drop.map(x => `${x.key} (${RESTRICT_TEXT[x.code] || x.code}${x.sources ? `; found by ${x.sources.join(" and ")}` : ""})`).join(", ") }));
+  const req = c.context_requests || [];
+  const latest = conv.messages[conv.messages.length - 1] === m;
+  if (req.length && latest && !held) {
+    const integrated = !(m.runtime && m.runtime.provider === "manual_bridge");
+    const picks = req.map(r => h("label", { class: "small" }, h("input", { type: "checkbox", value: r, checked: true, "data-ref": r }), ` ${r} `));
+    const res = h("div", {});
+    const btn = h("button", { type: "button", class: "secondary", "data-testid": "more-context", text: integrated ? "Send again with these records (1 AI call)" : "Prepare a bridge package with these records" });
+    btn.addEventListener("click", async () => {
+      const refs = picks.map(p => p.querySelector("input")).filter(x => x.checked).map(x => x.value);
+      if (!refs.length) return;
+      btn.disabled = true;
+      try {
+        if (integrated) { await api("POST", `/api/brands/${b}/conversations/${conv.id}/messages/${m.id}/more-context`, { refs }); route(); }
+        else { const t = await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge`, { text: user.text, refs });
+          res.replaceChildren(h("p", { class: "small muted", text: `Bridge package ${t.turn.id} prepared (${t.turn.package_bytes} bytes); reload to copy it from the bridge box.` })); }
+      } catch (e) { if (!(e instanceof StaleNavigation)) { res.replaceChildren(errorBox(e)); btn.disabled = false; } }
+    });
+    box.append(h("div", { "data-testid": "msg-more-context" }, h("p", { class: "small", text: "The reply asks for plan records it was only given as an index. Send them only if you want to:" }), ...picks, btn, res));
+  }
+  return box.childNodes.length ? box : null;
+}
+const RESTRICT_TEXT = { consultation_only: "consultation only", restricted_exclusion: "you excluded or declined it", excluded_target: "you asked to leave that item alone",
+  outside_requested_scope: "outside what you asked to change", reason_negated: "negated in your words", excluded: "you excluded it",
+  reason_not_user_words: "not in your words", unknown_key: "not a Content Warrior capability", unknown_target: "unknown record",
+  duplicate: "already offered", unknown_deliverable: "unknown deliverable", held_deliverable: "it cites a held deliverable" };
+
 function bridgeBox(b, conv, text, done) {  // F2-C K10: package out to your own AI chat, JSON reply back in (no model is called here)
   const out = h("div", { class: "notice", "data-testid": "bridge-box" });
   const start = h("button", { type: "button", class: "secondary", "data-testid": "bridge-export", text: "Use my own AI chat (bridge)…" });
   start.addEventListener("click", async () => {
     if (!text.value.trim()) return out.replaceChildren(h("p", { class: "small error", text: "Write your message first." }));
     let t;
-    try { t = await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge`, { text: text.value }); }
+    const co = document.getElementById("conv-consult");
+    try { t = await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge`, { text: text.value, ...(co && co.checked ? { consult_only: true } : {}) }); }
     catch (e) { if (!(e instanceof StaleNavigation)) out.replaceChildren(errorBox(e)); return; }
     text.value = "";
     const pkg = h("textarea", { rows: 8, readonly: true, "data-testid": "bridge-package" }); pkg.value = t.package;
@@ -331,6 +399,7 @@ async function conversationPanel(b, project, convId) {
   const task = h("select", { id: "conv-task", disabled: !conv.draft },
     ["revision", "treatment", "script", "storyboard", "shot_list", "schedule"].map(k => h("option", { value: k, text: k.replace("_", " ") })));
   const result = h("div", {});
+  const consult = h("input", { type: "checkbox", id: "conv-consult", "data-testid": "conv-consult" });  // F3-D S4.1: explicit founder control
   const send = h("button", { type: "button", id: "conv-send", text: "Send" });
   state.guards.push(() => text.value.trim() !== "");  // an unsent message counts as unsaved work
   const post = async body => {
@@ -343,7 +412,7 @@ async function conversationPanel(b, project, convId) {
   send.addEventListener("click", async () => {
     const propose = modePropose.checked;
     const body = { text: text.value, assistance: propose ? "propose" : "discuss" };
-    if (!propose) return post(body);
+    if (!propose) return post(consult.checked ? { ...body, consult_only: true } : body);
     body.task = task.value;
     let pv;
     try { pv = await api("POST", `${base}/${conv.id}/scope-preview`, { text: text.value, task: task.value }); }
@@ -362,6 +431,7 @@ async function conversationPanel(b, project, convId) {
     h("div", { class: "ctx" },
       h("label", {}, modeDiscuss, " Discuss / brainstorm (no changes)"),
       h("label", {}, modePropose, " Structured proposal for the draft plan: "), task),
+    h("label", { class: "small" }, consult, " Consultation only: talk it through; offer nothing to create (applies to this message, with either transport)"),
     conv.project_id ? (conv.draft ? h("p", { class: "small muted", text: `Proposals change draft plan ${conv.draft.number} only, within the chosen task. Locked items and changes you rejected are refused. You review and accept each change.` })
       : h("p", { class: "small muted", "data-testid": "conv-no-draft", text: "This project has no draft plan, so proposals are off. Discussion works without one." }))
       : h("p", { class: "small muted", text: "Workspace conversation: discussion only. Open a project conversation for structured proposals." }),

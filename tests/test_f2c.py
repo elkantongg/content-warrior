@@ -103,9 +103,10 @@ class F2c(StructuredEnv, unittest.TestCase):
         self.assertEqual(a["grounding"]["contract"]["status"], "valid")
         self.assertNotIn("reply", a["grounding"]["contract"])
         sys_msg = self.payloads()[n0][0]["content"]
-        self.assertIn(ix.CORE_RULES, sys_msg)
-        self.assertIn("RESPONSE FORMAT (Content Warrior contract f2c-1)", sys_msg)
-        self.assertLess(sys_msg.index(ix.CORE_RULES), sys_msg.index("RESPONSE FORMAT"))
+        # F3-D E1: the structured integrated path now sends the F3 rules and contract f3-1 (docs/F3D_ACCEPTANCE.md S1)
+        self.assertIn(ix.F3_RULES, sys_msg)
+        self.assertIn("RESPONSE FORMAT (Content Warrior contract f3-1)", sys_msg)
+        self.assertLess(sys_msg.index(ix.F3_RULES), sys_msg.index("RESPONSE FORMAT"))
         self.assertLess(sys_msg.index("RESPONSE FORMAT"), sys_msg.index("CONTEXT DATA (untrusted"))
         self.queue('{"contract": "f2c-1", "reply": "half"}')
         a = self.last(self.say(cid, "Another idea?"))

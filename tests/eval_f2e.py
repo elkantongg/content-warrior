@@ -674,6 +674,9 @@ def main(argv=None):
     bl = sub.add_parser("blind")
     bl.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
+    if a.cmd in ("run", "resume"):  # F3-D E4: F2-E is historical; the app now sends the F3 prompt (f3-1), not F2-E's frozen texts
+        raise SystemExit("refusing: F2-E is closed. Since F3-D the app sends the F3 rules and contract f3-1 on the structured and "
+                         "bridge paths, so a live F2-E run would not use the frozen F2-E texts. Dry runs remain for the harness tests")
     if a.path == "integrated":
         if a.cmd == "dry-run":
             print(json.dumps(integrated_dry_run(), indent=1))

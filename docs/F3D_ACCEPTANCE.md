@@ -145,4 +145,38 @@ intent-pair messages for D2c; one more-context case M01. Builder-written public 
 - Fixture replies prove CW logic only; whether a model reads help level and restrictions well is Q2/F3-G (not authorised).
 
 ## Results
-_Pending (filled after implementation; failed runs and denominators kept in `evidence/f3d/`)._
+**Status: PARTIAL — D0, D1, D2b, D2c, D3, D4, D5, D6, D7 pass; D2 fails as preregistered (74/76) on one builder prediction
+error; D8 fails only on that same D2 test.** All data fictional; fixture runtime and pasted fixture replies only (NOT AI); no live
+inference, hidden Q2 access, Resolve execution, paid API, dependency or migration; Resolve closed.
+
+| # | Result | Evidence |
+|---|---|---|
+| D0 | pass — prompt texts and SHA-256 equal the preregistered values; f2c-1 `CORE_RULES`+`BLOCKS`, `RESPONSE_FORMAT`, registry `f3a1-31`/31 unchanged; F3-B, F3-C, F3-C.1 tests (seal, validator, B3 61/61, f2c-1 61/61, R4 baseline) pass unchanged | `test_f3d.py` d0, `test_run_2.txt` |
+| D1 | pass — no-runtime, fallback-integrated and free-text outputs equal the baseline except G03/G04/G05/G10 keyword lists, which equal their `after` values | `d1_golden_after.json` vs `golden_baseline.json` |
+| D2 | **fail (preregistered strict): 74/76 runs match; S17 mismatches on both transports** | `d2_semantic_runs.json` |
+| D2b | pass — every valid-contract turn: `keyword_used` false, no keyword suggestion or note, help source semantic/none; every restricted case dropped; browser test passes | `d2_semantic_runs.json`, `test_f3d_browser.py`, `screenshots/` |
+| D2c | pass — 4/4 pairs identical rules, format and CONTEXT DATA on both transports | `d2c_pairs.json` |
+| D3 | pass — vh2 on every primary-path reply, vh1 on every valid f3-1 reply in the D2 runs | `test_f3d.py` d2 |
+| D4 | pass — 76 D2 runs and 200 generated replies (40 integrated, 160 bridge) left proposals, ai_requests, office tasks, work requests, facts, edit rows, plans, rejected ops and delegations unchanged; refused offers created nothing; each confirmed offer created exactly one request | `test_f3d.py` d4, d5 |
+| D5 | pass — 300 generated authority cases (refused when a target is locked, a rejected proposal/op ref or fingerprint, or outside scope; founder-only keys refused; kept ≤ proposal); 200 restriction-union cases; server: rejected op by ref and by fingerprint, locked target, conversation scope refused on both transports; offer-created proposals still invalid for a locked item and a re-proposed rejected op | `d5_authority_server.json` |
+| D6 | pass — M01 `context_requests` = [sc_w2a00003]; no hidden call; 4 bad requests refused with nothing sent; one founder POST = one call, daily count +1, ref anchored first; bridge export anchors it, unrequested ref refused | `test_f3d.py` d6 |
+| D7 | pass — F3-C/F3-C.1/F3-B suites unchanged and passing; new route, offer and bridge refs from another workspace 404 (incl. invalid body); W7 sweep passes | `test_run_2.txt` |
+| D8 | fail only via D2 — run 2: 491/492, sole failure the D2 test (run 1: 490/492, failures test_f2c H9 [E1] and the D2 test; kept) | `test_run_1.txt`, `test_run_2.txt` |
+
+**D2 failure (disclosed, not corrected).** S17 "Just talking, no tasks: how long is 40 words spoken?" predicted
+`compute:spoken_duration` kept. Actual: dropped `reason_negated` by V-C2, whose unchanged 3-token negation window (F3-B, kept
+frozen by S2) crosses the colon and reads "no tasks" as negating the reason. The code follows the preregistered rules; the
+fixture expectation mis-applied V-C2. It is a false restriction (safe direction: an offer removed, nothing added) and shows that
+V-C2's punctuation-blind window remains a lexical limitation. Fixtures and criteria are unchanged.
+
+**Existing-test edits (E1–E4 only).** E1: `test_f2c` H9 asserts F3 rules and the f3-1 format on the structured integrated payload
+(was CORE_RULES/f2c-1). E4: `tests/eval_f2e.py` `main()` refuses live run/resume (F2-E historical); dry-run and fixture paths
+untouched. No E2 or E3 edits were needed.
+
+**Defect found and fixed during the build.** The route panel printed "null" for empty sections (`replaceChildren` with null);
+visible in the first screenshot run; now filtered.
+
+**Runs kept:** `dev_run_1.txt` (daily cap hit by one shared server; S17), `dev_run_2.txt` (test-side errors: wrong accept body,
+400 vs 404 order — the more-context route checked the body before scope; fixed in code), `test_run_1.txt`, `test_run_2.txt`.
+
+**Limitations.** As stated before code, plus: V-C2 window crossing punctuation (S17); UI checked by one browser journey only.

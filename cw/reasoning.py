@@ -773,3 +773,166 @@ def _spoken_checks(t):
 
 def _spoken(t):
     return [x["message"] for x in _spoken_checks(t) if not x["ok"]]
+
+
+
+# ---------- F3-D (docs/F3D_ACCEPTANCE.md S1, S4, S6, S7, S10); fixed rules, never AI ----------
+RESPONSE_FORMAT_31 = 'RESPONSE FORMAT (Content Warrior contract f3-1). Return ONE JSON object and nothing else:\n{"contract": "f3-1",%(bridge)s\n "understanding": {"intent": "explore|collaborate|execute|revise|advise|general", "help_level": "discuss|options|draft|decide_for_me|revise_mine|execute",\n   "deliverable": "what you are producing, or empty", "exclusions": ["what the user said not to use, include or do"],\n   "constraints": ["limits the user set, e.g. consultation only"], "user_material": ["the user\'s own script or wording, copied exactly"],\n   "premises_used": ["ids from unresolved_premises that your reply relies on"]},\n "needs": ["at most 5 open questions or plan refs you need, only if the answer truly depends on them"],\n "reply": "your conversational reply in natural language, without the deliverable text",\n "deliverables": [{"id": "d1", "kind": "copy|script|outline|shot_ideas|options|other", "title": "short title",\n   "text": "text meant to be used outside the conversation", "depends_on": ["premise ids"]}],\n "claims": [{"text": "one statement in your reply", "kind": "workspace_fact|technical|creative|assumption",\n             "source": "a ref from CONTEXT DATA for workspace_fact, calc:<name> for a computed technical value, else null"}],\n "capabilities": [{"key": "one key from the list below", "target": "a ref from plan_index (optional)",\n   "reason_from_user_words": "the user\'s exact words asking for this work", "deliverable": "a deliverable id (optional)"}]}\n- "reply" follows every rule above; the JSON is only its wrapper. At most 5 deliverables; [] when you produce none.\n- List every statement about this workspace, its offerings, prices, places, people, dates or results as a claim. Use\n  workspace_fact only with a ref that states it; anything not in CONTEXT DATA is an assumption or a creative idea, said so.\n- calc names: crop_equivalence, shutter_180, light_per_frame, slow_motion, spoken_duration, aspect.\n- capabilities (at most 8) are offers the founder may confirm; [] when none. Never approval, locking, delivery or publication. Nothing you return is applied.\n- capability keys: %(keys)s'
+CONSULT_KINDS = ("answer", "compute")
+DELIV_PUBLISHABLE = ("copy", "script")
+
+
+def response_format_31(turn=None, revision=None):
+    from . import capabilities as capreg
+    b = (f'\n "bridge": {{"turn": "{turn}", "revision": "{revision}"}},' if turn else "")
+    return RESPONSE_FORMAT_31 % {"bridge": b, "keys": ", ".join(capreg.KEYS)}
+
+
+def _ref_set(scope):
+    out = set()
+    for t in (scope or {}).get("targets") or []:
+        out.add("treatment." + t["field"] if t.get("section") == "treatment" else t["id"])
+    return out
+
+
+def _item_refs(mentions, ct):
+    from . import planning as plan
+    out = set()
+    for sec, n in mentions:
+        top, key = plan.SECTIONS[sec]
+        items = ((ct or {}).get(top) or {}).get(key) or []
+        if 1 <= n <= len(items):
+            out.add(items[n - 1]["id"])
+    return out
+
+
+def excluded_targets(current, ct):
+    """S4.3: items the current message mentions inside an exclusion clause or a negated clause."""
+    from . import proposals as props
+    low = (current or "").lower()
+    ms = [m for c in props.CLAUSE_SPLIT.split(low) if c and c.strip() and props.EXCLUDE_CUE.search(c) for m in props._mentions(c)]
+    t, spans = ix.negated_spans(current)
+    ms += [m for a, b in spans for m in props._mentions(t[a:b])]
+    return _item_refs(ms, ct)
+
+
+def requested_scope(current, ct):
+    """S4.4: the refs of a definite narrow scope read from the current message, or None."""
+    from . import proposals as props
+    if not ct:
+        return None
+    try:
+        sc = props.interpret_scope(current, ct, "revision")["scope"]
+    except (KeyError, IndexError, TypeError):
+        return None
+    return _ref_set(sc) if sc else None
+
+
+def restriction(item, *, kind, user_texts, current, consult, model_ex, code_ex, ex_targets, req_scope):
+    """S4: (code, sources) of the first restriction a kept capability meets, or None."""
+    if consult and kind not in CONSULT_KINDS:
+        return "consultation_only", sorted(consult)
+    rw = gr.content_words(item["reason"])
+    src = set()
+    if any(rw & gr.content_words(x) for x in model_ex):
+        src.add("model")
+    if rw & code_ex:
+        src.add("code")
+    for t in reversed(list(user_texts)):
+        neg = ix.in_negated_clause(t, item["reason"])
+        if neg is not None:
+            if neg:
+                src.add("code")
+            break
+    if src:
+        return "restricted_exclusion", sorted(src)
+    tg = item.get("target")
+    if tg and tg in ex_targets:
+        return "excluded_target", ["code"]
+    if tg and req_scope is not None and tg not in req_scope:
+        return "outside_requested_scope", ["code"]
+    return None
+
+
+def govern(con, *, user_texts, current, consult_founder=False, own_ids=(), plan_ct=None, index_refs=()):
+    """S4 V-X, S6 V-H1/V-D, S7 vh1, S10 context requests, on a VALID contract record (mutated and returned). Restrictions only
+    drop; nothing here adds an offer or reads a keyword reading."""
+    from . import capabilities as capreg
+    if con.get("status") != "valid":
+        return con
+    u = con.get("understanding") or {}
+    f31 = con.get("version") == V31
+    consult = set()
+    if consult_founder:
+        consult.add("founder")
+    if ix.consultation_only(current):
+        consult.add("code")
+    if u.get("help_level") == "discuss" or any(ix.consultation_only(x) for x in u.get("constraints") or []):
+        consult.add("model")
+    code_ex = set()
+    for t in user_texts:
+        code_ex |= set(exclusions_in(t))
+    ctx = dict(user_texts=user_texts, current=current, consult=consult, model_ex=list(u.get("exclusions") or []), code_ex=code_ex,
+               ex_targets=excluded_targets(current, plan_ct), req_scope=requested_scope(current, plan_ct))
+    flags = con.setdefault("flags", [])
+    con["restrictions"] = {"consultation_only": sorted(consult), "code_exclusions": sorted(code_ex),
+                           "model_exclusions": ctx["model_ex"], "excluded_targets": sorted(ctx["ex_targets"]),
+                           "requested_scope": None if ctx["req_scope"] is None else sorted(ctx["req_scope"])}
+    if f31:
+        for c in con.get("capabilities") or []:
+            if c.get("status") not in ("offered", "needs_first"):
+                continue
+            r = restriction(c, kind=capreg.REGISTRY[c["key"]]["kind"], **ctx)
+            if r:
+                c.update(status="dropped", code=r[0], sources=r[1])
+                c.pop("needs", None)
+                flags.append({"type": "capability_dropped", "text": f"{c['key']}: {c['reason']}"[:200], "why": RESTRICT_WHY[r[0]],
+                              "code": r[0], "sources": r[1]})
+        con["specialists"] = [s_ for s_ in con.get("specialists") or [] if any(
+            c["key"] == "office:" + s_["key"] and c.get("status") != "dropped" for c in con.get("capabilities") or [])]
+    else:  # f2c-1 back-compatibility: the same union applies to its specialist offers
+        for s_ in con.get("specialists") or []:
+            if s_.get("status") != "suggested":
+                continue
+            r = restriction({"reason": s_["reason"], "target": None}, kind="office_task", **ctx)
+            if r:
+                s_.update(status="dropped", why=RESTRICT_WHY[r[0]], code=r[0], sources=r[1])
+                flags.append({"type": "capability_dropped", "text": f"office:{s_['key']}: {s_['reason']}"[:200],
+                              "why": RESTRICT_WHY[r[0]], "code": r[0], "sources": r[1]})
+    if f31:
+        hl, dl, needs = u.get("help_level"), con.get("deliverables") or [], con.get("needs") or []
+        kinds = [d["kind"] for d in dl]
+        mism = ""
+        if hl == "discuss" and any(k in DELIV_PUBLISHABLE for k in kinds):
+            mism = "a finished deliverable for a request read as discussion"
+        elif hl == "options" and len(dl) == 1 and kinds[0] in DELIV_PUBLISHABLE and "options" not in kinds:
+            mism = "a single finished deliverable for a request read as options"
+        elif hl == "execute" and not dl and needs:
+            mism = "only questions for a request read as do it now"
+        if mism:
+            flags.append({"type": "help_mismatch", "text": hl, "why": mism})
+        rn = _wnorm(con.get("reply") or "")
+        for d in dl:
+            if len(d["text"].split()) >= 12 and _wnorm(d["text"]) in rn:
+                flags.append({"type": "deliverable_in_reply", "text": d["id"], "why": "the deliverable text is repeated in the reply"})
+                break
+        if not dl and (u.get("deliverable") or "").strip() and hl in ("draft", "decide_for_me", "execute"):
+            flags.append({"type": "deliverable_undeclared", "text": u["deliverable"][:200],
+                          "why": "a deliverable is named but not declared in deliverables"})
+        for x in u.get("premises_used") or []:
+            if x not in set(own_ids):
+                flags.append({"type": "unknown_premise", "text": x, "why": "premises_used names a premise code did not assign"})
+        con["vh1"] = {"help_level": hl, "deliverables": len(dl), "kinds": kinds, "needs": len(needs), "mismatch": bool(mism)}
+        req = []
+        for n in needs:
+            for r in index_refs:
+                if r not in req and re.search(r"(?<![A-Za-z0-9_.])" + re.escape(r) + r"(?![A-Za-z0-9_])", n):
+                    req.append(r)
+        con["context_requests"] = req[:10]
+    con["flag_count"] = len(flags)
+    return con
+
+
+RESTRICT_WHY = {"consultation_only": "consultation only: nothing is offered for creation",
+                "restricted_exclusion": "you excluded or declined it", "excluded_target": "you asked to leave that item alone",
+                "outside_requested_scope": "outside what your message asked to change"}

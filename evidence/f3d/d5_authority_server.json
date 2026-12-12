@@ -1,0 +1,10 @@
+{
+ "pp_ee3c1a13e2974283/op2/integrated": "rejected_target",
+ "pp_ee3c1a13e2974283/op2/bridge": "rejected_target",
+ "b5777973f57d645f6638f816517270/integrated": "rejected_target",
+ "b5777973f57d645f6638f816517270/bridge": "rejected_target",
+ "sc_f3d00001/integrated": "locked_target",
+ "sc_f3d00001/bridge": "locked_target",
+ "offer\u2192locked": "invalid",
+ "offer\u2192rejected earlier": "invalid"
+}

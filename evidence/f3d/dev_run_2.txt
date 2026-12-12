@@ -1,0 +1,40 @@
+..F...
+======================================================================
+ERROR: test_d5_authority_server (tests.test_f3d.F3dAuthority.test_d5_authority_server)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+FAIL: test_d7_isolation (tests.test_f3d.F3dAuthority.test_d7_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+AssertionError: 400 != 404 : ('/api/brands/br_18c44d077651aa7b/conversations/cv_bb6a31fab88ceefa/messages/ms_f7a0cec1c4a460c8/more-context', 400, {'error': "unknown field(s) ['x']"})
+
+======================================================================
+FAIL: test_d2_d2b_d3_d4_semantic_fixtures (tests.test_f3d.F3dD2.test_d2_d2b_d3_d4_semantic_fixtures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+AssertionError: Lists differ: [('S17', 'integrated', {'reply_state': 'va[1195 chars]ne})] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+('S17', 'integrated', {'reply_state': 'valid', 'help': {'source': 'semantic', 'level': 'discuss'}, 'kept': [], 'dropped': {'compute:spoken_duration': 'reason_negated', 'office:script': 'consultation_only'}, 'sources': {'office:script': ['code', 'model']}, 'keyword_suggested': [], 'ai_suggested': [], 'flags': [], 'refused': None}, {'reply_state': 'valid', 'help': {'source': 'semantic', 'level': 'discuss'}, 'kept': ['compute:spoken_duration'], 'dropped': {'office:script': 'consultation_only'}, 'sources': {'office:script': ['code', 'model']}, 'keyword_suggested': [], 'ai_suggested': [], 'flags': [], 'refused': None})
+
+Diff is 1471 characters long. Set self.maxDiff to None to see it. : [
+ [
+ ],
+ [
+ ]
+]
+
+======================================================================
+FAIL: test_d6_more_context (tests.test_f3d.F3dMoreContext.test_d6_more_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+AssertionError: 400 not found in (409, 422) : ([], {'error': 'refs must list 1-10 different plan refs'})
+
+----------------------------------------------------------------------
+Ran 10 tests in 16.329s
+
+FAILED (failures=3, errors=1)

@@ -18,6 +18,8 @@ BASIS = ("Suggested by fixed word rules applied to your own words. No AI is invo
 MAX_TEXT = 2000
 LIMIT = 50
 ACTIVE = ("open", "in_progress", "handed_off", "changes_requested")
+KEYWORD_OFF = ("Not suggested by word rules: the reply to this message carries a checked reading, which governs (F3-D). Its offers "
+               "are listed below, not ticked; choose any responsibility yourself.")
 AI_BASIS = ("AI suggestion from the reply's structured contract, checked by fixed rules (enum, your exact words, not negated, not "
             "excluded). Not ticked: nothing is created unless you choose it.")
 ROUTABLE = [k for k in RESP_KEYS if k != "final_approval"]  # final approval is the founder's alone: never routed
@@ -240,16 +242,22 @@ class Agency:
         v._check_keys(body, ["text", "conversation_id", "message_id", "reply_message_id"])
         with self.store._conn() as c:
             text, cid, mid = self._source(c, b, p, body)
-            ai = self._ai_suggested(c, b, cid, mid, body.get("reply_message_id"))
+            governed, rid = self._governing_reply(c, b, cid, mid)  # F3-D S8: a valid contract governs; keywords are not used
+            rid_eff = body.get("reply_message_id") or (rid if governed else None)
+            ai = self._ai_suggested(c, b, cid, mid, rid_eff)
             ai_held = None
             if ai and cid:  # F3-C R4: suggestions from a held reply are not offered
                 from . import holds
                 hs, _ = holds.message_states(c, b, cid)
-                hv = hs.get(body.get("reply_message_id"))
+                hv = hs.get(rid_eff)
                 if hv and hv["state"] in ("held", "discarded"):
                     ai, ai_held = [], {"state": hv["state"], "note": holds.NOTE}
-            sug = match(text)
-            keys = [s["key"] for s in sug]
+            restricted = []
+            if governed:
+                sug, keys = [], [x["key"] for x in ai]
+            else:  # fallback: fixed word rules, filtered by the founder's explicit restrictions (F3-D S8)
+                sug, restricted = self._filtered(c, b, cid, mid, text)
+                keys = [s["key"] for s in sug]
             upstream = self._upstream_status(c, b, p, keys, set(keys), self._items(c, b, p))
             existing, more = {}, {}
             for k in keys:
@@ -261,8 +269,55 @@ class Agency:
         return {"text": text, "conversation_id": cid, "message_id": mid, "suggested": sug, "upstream": upstream,
                 "existing_active_tasks": existing, "existing_active_more": more,
                 "choosable": [{"key": k, "label": RESP_LABEL[k]} for k in ROUTABLE],
-                "basis": BASIS, "ai_suggested": ai, "ai_basis": AI_BASIS if ai else None,
+                "basis": KEYWORD_OFF if governed else BASIS, "keyword_used": not governed, "restricted": restricted,
+                "ai_suggested": ai, "ai_basis": AI_BASIS if ai else None,
                 **({"ai_held": ai_held} if ai_held else {})}
+
+    @staticmethod
+    def _governing_reply(c, b, cid, mid):
+        """(True, reply id) when the assistant reply that answers this founder message carries a valid contract."""
+        if not mid:
+            return False, None
+        u = c.execute("SELECT rowid AS r FROM messages WHERE id=? AND brand_id=?", (mid, b)).fetchone()
+        r = c.execute("SELECT id, role, grounding FROM messages WHERE conversation_id=? AND brand_id=? AND rowid > ? ORDER BY rowid LIMIT 1",
+                      (cid, b, u["r"])).fetchone()
+        if not r or r["role"] != "assistant":
+            return False, None
+        con = (json.loads(r["grounding"]) if r["grounding"] else {}).get("contract") or {}
+        return con.get("status") == "valid" and con.get("actionable") is not False, r["id"]
+
+    @staticmethod
+    def _filtered(c, b, cid, mid, text):
+        """S8 fallback filter: consultation only -> none; a responsibility whose every matched cue is in a negated clause or
+        folds into this conversation's exclusions is removed and listed."""
+        from . import grounding as gr
+        from . import interaction as ix
+        from . import reasoning as rs
+        sug = match(text)
+        founder = False
+        texts = [text]
+        if mid:
+            g = c.execute("SELECT grounding FROM messages WHERE id=? AND brand_id=?", (mid, b)).fetchone()[0]
+            founder = bool((json.loads(g) if g else {}).get("consult_only"))
+            u = c.execute("SELECT rowid AS r FROM messages WHERE id=? AND brand_id=?", (mid, b)).fetchone()["r"]
+            texts = [r[0] for r in c.execute("SELECT text FROM messages WHERE conversation_id=? AND brand_id=? AND role='user'"
+                                             " AND rowid <= ? ORDER BY rowid", (cid, b, u))]
+        if founder or ix.consultation_only(text):
+            return [], [{"key": s_["key"], "why": "consultation only"} for s_ in sug]
+        excl = set()
+        for t in texts:
+            excl |= set(rs.exclusions_in(t))
+        t, spans = ix.negated_spans(text)
+        keep, out = [], []
+        for s_ in sug:
+            occ = [m for m in CUE_RX[s_["key"]].finditer(t)]
+            neg = all(any(a <= m.start() < e for a, e in spans) for m in occ)
+            ex = any(gr.fold(w) in excl for w in s_["matched"])
+            if occ and (neg or ex):
+                out.append({"key": s_["key"], "why": "you excluded it" if ex else "negated in your words"})
+            else:
+                keep.append(s_)
+        return keep, out
 
     @staticmethod
     def _ai_suggested(c, b, cid, mid, rid):
