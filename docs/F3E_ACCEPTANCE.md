@@ -74,6 +74,16 @@ Module placement (disclosed): the run logic is a new module `cw/runs.py` (§2.8 
 proposal replies were shape-checked against the unchanged W1 validator before commit (two fixture shape errors fixed then; no F3-E
 code existed).
 
+## Amendment A1 (disclosed after regression run 1, before any further test change; founder ratification requested)
+Regression run 1 (`evidence/f3e/regression_run_1.txt`, kept): 505/508. All three failures are migration tests that list the
+exact set of tables a migration adds. The preregistered list above covered the `user_version` lines and missed them. The same
+class of miss happened in F3-C (five mechanical expectations, founder ratification). The proposed edits are mechanical. Each
+one adds the three v20 tables, which must be empty after migration:
+- `test_w1_5.py:432` and `test_w2a.py:772`: add `specialist_batches`, `specialist_runs`, `specialist_run_without` to the expected
+  new-table set (the existing assertion that every new table is empty is unchanged).
+- `test_w4c.py:409`: exclude the three tables from the before/after equality and assert each is empty.
+No F3-E criterion, fixture, rule or threshold changes. E8 is reported for run 1 (failed: 3) and run 2 (under A1) separately.
+
 ## Acceptance criteria (fixed before code)
 | # | Criterion |
 |---|---|
