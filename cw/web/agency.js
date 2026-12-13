@@ -145,12 +145,14 @@ function runsBlock(b, p, A) {
             catch (e) { if (!(e instanceof StaleNavigation)) out.append(errorBox(e)); } } })))) : null,
       r.missing_info.length ? h("p", { class: "small muted", text: "Missing information (not a dependency): " + r.missing_info.join(", ") }) : null,
       r.premise_marks.length ? h("p", { class: "small muted", text: "Contains unconfirmed details (placeholders): " + r.premise_marks.map(m => m.detail).join(", ") }) : null));
+    // F3-E.1 R6: one key per preview, so a repeated click or a retried request returns the same batch
+    const rk = "rk-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join("");
     const go = h("button", { type: "button", "data-testid": "runs-confirm", disabled: !pv.eligible,
       text: `Confirm ${pv.runs.length} run${pv.runs.length === 1 ? "" : "s"} (${pv.calls} AI call${pv.calls === 1 ? "" : "s"})` });
     go.addEventListener("click", async () => {
       if (go.disabled) return;
       go.disabled = true;
-      try { await api("POST", base, { transport: pv.transport, task_ids: order, preview_digest: pv.digest, expected_calls: pv.calls }); out.replaceChildren(); load(); }
+      try { await api("POST", base, { transport: pv.transport, task_ids: order, preview_digest: pv.digest, expected_calls: pv.calls, request_key: rk }); out.replaceChildren(); load(); }
       catch (e) { if (!(e instanceof StaleNavigation)) { out.append(errorBox(e)); } }
     });
     out.replaceChildren(h("ol", { class: "list small" }, rows), pv.refused ? h("p", { class: "notice small", text: pv.refused.reason }) : null,

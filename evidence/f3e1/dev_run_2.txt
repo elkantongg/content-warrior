@@ -1,0 +1,74 @@
+...../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102795d50>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102795e40>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103119120>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311a020>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311a110>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103119e40>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311a200>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311a2f0>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311ac50>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311ad40>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311ae30>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311a5c0>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311a6b0>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311a7a0>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311a890>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311a980>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311aa70>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311b010>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311b100>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311b1f0>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311b2e0>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311b3d0>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:57: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10311b4c0>
+  self._partial = StringIO(newline='')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....
+----------------------------------------------------------------------
+Ran 10 tests in 5.113s
+
+OK

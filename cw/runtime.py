@@ -35,6 +35,7 @@ MAX_OUTPUT_CAP = 4096
 USER_AGENT = "content-warrior/w1f-b"
 REASONING = ("low", "medium", "high")
 KEYCHAIN_TOOL = "/usr/bin/security"  # macOS built-in; no install
+FIXTURE_FAIL, FIXTURE_UNAVAILABLE = "__CW_FIXTURE_FAIL__", "__CW_FIXTURE_UNAVAILABLE__"  # F3-E.1 R8 (tests only)
 FIXTURE_LABEL = "TEST FIXTURE — not AI. Canned text used only by automated tests."
 
 
@@ -222,9 +223,6 @@ class Runtime:
 
     def _fixture(self, messages):
         with self.lock:
-            if self.log_path:
-                with open(self.log_path, "a") as f:
-                    f.write(json.dumps(messages) + "\n")
             reply = None
             if self.replies_path and os.path.exists(self.replies_path):
                 with open(self.replies_path) as f:
@@ -233,7 +231,14 @@ class Runtime:
                     reply = queue.pop(0)
                     with open(self.replies_path, "w") as f:
                         json.dump(queue, f)
+            if self.log_path and reply != FIXTURE_UNAVAILABLE:  # an unavailable runtime receives nothing
+                with open(self.log_path, "a") as f:
+                    f.write(json.dumps(messages) + "\n")
         last = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
+        if reply == FIXTURE_UNAVAILABLE:  # F3-E.1 R8 (fixture mode only): nothing was sent
+            raise RuntimeUnavailable("test fixture: runtime unavailable (not AI); nothing was sent")
+        if reply == FIXTURE_FAIL:  # F3-E.1 R8: an attempted call that failed in transport
+            raise RuntimeFailed("test fixture: transport failure (not AI); nothing was retried")
         if reply is None:
             reply = (f"[{FIXTURE_LABEL}] Received your message ({len(last)} characters). "
                      'This text contains JSON on purpose: {"ops": [{"op": "remove"}]}')

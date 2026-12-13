@@ -1,8 +1,24 @@
 # Progress — active record
 
-_Last updated 2026-12-13 (session 53: F3-E intelligent specialist execution)._
+_Last updated 2026-12-14 (session 54: F3-E.1 execution integrity closeout)._
 
-## Current milestone: F3-E Intelligent specialist execution (session 53): complete under amendment A1, stopped for review
+## Current milestone: F3-E.1 Execution integrity closeout (session 54): complete under amendment B1, stopped for review
+Baseline `f1897a1`; A1 ratified. Criteria G0–G6, rules R1–R8 and 27 controls were committed before code (`f8d1651`). Amendment B1
+(`1eb12a4`) followed regression run 1. Results are in `docs/F3E1_ACCEPTANCE.md`; evidence in `evidence/f3e1/`.
+- **Built:**
+  - One call ledger (`cw/calls.py`, v21 `ai_calls`) for conversation, proposal, retry, more-context and specialist runs.
+  - An atomic reservation is made before each call; a batch reserves all its calls with the batch.
+  - Settlement: `sent` and `failed` are counted; `released` (nothing sent) is not.
+  - The cap holds across routes and under concurrency.
+  - Held and placeholder marks are enforced in the shared import, so ordinary and run routes behave alike. W2-B requests for
+    a held task are refused.
+  - Batch replay key.
+- **Tests:** `test_f3e1` 10/10. Regression **run 1 517/518** (H12 source-text check, kept); **run 2 518/518** under B1.
+- **Founder action:** ratify amendment B1 (H12 now checks the ledger instead of the old message-count clause).
+- **Limitations:** semantic repeats are undetected; the cap counts UTC days; there is no backfill before v21.
+- **Next:** independent review of F3-E/F3-E.1; then F3-F (unseen evaluation harness), after acceptance.
+
+## Previous: F3-E Intelligent specialist execution (session 53): conditionally accepted, A1 ratified
 Baseline `64d09ff`. Criteria E0–E8/E2b, rules X1–X14 and 28 fixtures were committed before code (`a91ed78`). Amendment A1
 (`fa9eea3`) followed regression run 1. Results are in `docs/F3E_ACCEPTANCE.md`; evidence in `evidence/f3e/`. No hidden Q2 access,
 F3-F/G, live inference, Resolve, spend or dependency.

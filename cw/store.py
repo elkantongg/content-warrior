@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 20
+SCHEMA_VERSION = 21
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1387,6 +1387,31 @@ CREATE TRIGGER specialist_run_without_no_delete BEFORE DELETE ON specialist_run_
   BEGIN SELECT RAISE(ABORT, 'run-without records cannot be deleted'); END;
 """
 
+# v21 (F3-E.1 R1/R2/R6): one ledger of integrated model calls (reserved before the call, settled after) and batch replay keys.
+MIGRATION_V21 = """
+CREATE TABLE ai_calls (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'ac_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  route TEXT NOT NULL CHECK (route IN ('conversation','proposal','retry','more_context','specialist_run')),
+  ref_id TEXT,
+  day TEXT NOT NULL,
+  state TEXT NOT NULL CHECK (state IN ('reserved','sent','failed','released')),
+  created_at TEXT NOT NULL,
+  settled_at TEXT
+);
+CREATE INDEX ai_calls_day ON ai_calls(day, state);
+CREATE TRIGGER ai_calls_settle_once BEFORE UPDATE ON ai_calls
+  WHEN NEW.id IS NOT OLD.id OR NEW.brand_id IS NOT OLD.brand_id OR NEW.route IS NOT OLD.route OR NEW.day IS NOT OLD.day
+    OR NEW.created_at IS NOT OLD.created_at OR OLD.state != 'reserved' OR NEW.state = 'reserved'
+    OR (OLD.ref_id IS NOT NULL AND NEW.ref_id IS NOT OLD.ref_id)
+  BEGIN SELECT RAISE(ABORT, 'a call is reserved once and settled once'); END;
+CREATE TRIGGER ai_calls_no_delete BEFORE DELETE ON ai_calls
+  BEGIN SELECT RAISE(ABORT, 'call records cannot be deleted'); END;
+ALTER TABLE specialist_batches ADD COLUMN request_key TEXT;
+ALTER TABLE specialist_batches ADD COLUMN request_digest TEXT;
+CREATE UNIQUE INDEX specialist_batches_key ON specialist_batches(brand_id, project_id, request_key) WHERE request_key IS NOT NULL;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1414,16 +1439,16 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20
+            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21
             V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13,
-                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20,
-                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20,
-                     16: MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20, 17: MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20, 18: MIGRATION_V19 + MIGRATION_V20, 19: MIGRATION_V20}
+                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21,
+                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21,
+                     16: MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21, 17: MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21, 18: MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21, 19: MIGRATION_V20 + MIGRATION_V21, 20: MIGRATION_V21}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

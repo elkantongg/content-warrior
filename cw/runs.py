@@ -11,11 +11,12 @@ import hashlib
 import json
 import re
 
+from . import calls as ledger
 from . import holds
 from . import proposals as props
 from . import validation as v
 from .agency import ROUTABLE, SATISFIED_BY_AVAILABLE
-from .office import RESP_LABEL, RESP_SECTION, RESP_TASK, Office, effective_record, package_text, request_delegation
+from .office import RESP_LABEL, RESP_SECTION, RESP_TASK, Office, effective_record, package_text, request_delegation, request_key
 from .planning import SECTIONS
 from .runtime import DAILY_CAP, RuntimeFailed, RuntimeUnavailable, today
 from .store import Conflict, NotFound, new_id, now
@@ -59,7 +60,7 @@ def batch_body(body, confirm=False):
     if not isinstance(body, dict):
         raise v.ValidationError("expected an object")
     keys = ["transport", "task_ids"] + (["preview_digest", "expected_calls"] if confirm else [])
-    v._check_keys(body, keys, required=tuple(keys))
+    v._check_keys(body, keys + (["request_key"] if confirm else []), required=tuple(keys))
     if body["transport"] not in TRANSPORTS:
         raise v.ValidationError("transport must be integrated or bridge")
     ids = body["task_ids"]
@@ -74,6 +75,8 @@ def batch_body(body, confirm=False):
     if confirm:
         out["preview_digest"] = v._str("preview_digest", body["preview_digest"], 64)
         out["expected_calls"] = v._int("expected_calls", body["expected_calls"], 0)
+        if body.get("request_key") is not None:  # F3-E.1 R6: one key per preview; a repeat returns the same batch
+            out["request_key"] = request_key(body["request_key"])
     return out
 
 
@@ -200,19 +203,13 @@ class Runs:
         out["calls"] = 1 if transport == "integrated" else 0
         return out
 
-    def _used_today(self, c):
-        used = c.execute("SELECT count(*) FROM messages WHERE role='assistant' AND status IN ('ok','failed') AND substr(created_at, 1, 10)=?"
-                         " AND coalesce(json_extract(runtime, '$.provider'), '') != 'manual_bridge'", (today(),)).fetchone()[0]
-        return used + c.execute("SELECT coalesce(sum(calls), 0) FROM specialist_runs WHERE substr(created_at, 1, 10)=?",
-                                (today(),)).fetchone()[0]
-
     def _preview(self, c, b, p, sel):
         runs = [self.assess(c, b, p, tid, sel["transport"]) for tid in sel["task_ids"]]
         calls = sum(r["calls"] for r in runs)
         out = {"transport": sel["transport"], "runs": runs, "calls": calls,
                "packages": len(runs) if sel["transport"] == "bridge" else 0, "eligible": all(not r["refused"] for r in runs),
                "max_batch": MAX_BATCH, "sequential": True}
-        if sel["transport"] == "integrated" and out["eligible"] and self._used_today(c) + calls > DAILY_CAP:
+        if sel["transport"] == "integrated" and out["eligible"] and ledger.counted(c) + calls > DAILY_CAP:
             out["eligible"] = False
             out["refused"] = {"code": "daily_cap", "reason": REASONS["daily_cap"]}
         out["digest"] = _sha({"transport": sel["transport"], "order": sel["task_ids"], "calls": calls,
@@ -246,7 +243,17 @@ class Runs:
         sel = batch_body(body, confirm=True)
         self.store.get_project(b, p)
 
+        key = sel.get("request_key")
+        dig = _sha({k: sel[k] for k in ("transport", "task_ids", "preview_digest", "expected_calls")})
+
         def create(c):
+            if key:  # R6: serialised by this transaction, so concurrent repeats see the first batch
+                prev = c.execute("SELECT id, request_digest FROM specialist_batches WHERE brand_id=? AND project_id=? AND request_key=?",
+                                 (b, p, key)).fetchone()
+                if prev:
+                    if prev["request_digest"] != dig:
+                        raise Conflict("this request key was already used for a different batch; nothing was created or sent")
+                    return prev["id"], True
             pv = self._preview(c, b, p, sel)
             if pv["digest"] != sel["preview_digest"]:
                 raise Conflict("stale: the tasks or their inputs changed since the preview; nothing was created or sent. Preview again")
@@ -257,17 +264,26 @@ class Runs:
                 raise Conflict(f"the batch uses {pv['calls']} AI calls, not {sel['expected_calls']}; nothing was created or sent")
             bid = new_id("sb")
             c.execute("INSERT INTO specialist_batches (id, brand_id, project_id, transport, task_ids, preview_digest, calls_previewed,"
-                      " status, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                      " status, created_at, request_key, request_digest) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                       (bid, b, p, sel["transport"], json.dumps(sel["task_ids"]), pv["digest"], pv["calls"],
-                       "running" if sel["transport"] == "integrated" else "awaiting_reply", now()))
+                       "running" if sel["transport"] == "integrated" else "awaiting_reply", now(), key, dig if key else None))
+            rids = []
             for k, r in enumerate(pv["runs"], 1):
+                rids.append(new_id("sr"))
                 c.execute("INSERT INTO specialist_runs (id, brand_id, project_id, batch_id, position, task_id, responsibility, kind,"
                           " identity, satisfied, state, premise_marks, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                          (new_id("sr"), b, p, bid, k, r["task_id"], r["responsibility"], r["kind"], r["identity"],
+                          (rids[-1], b, p, bid, k, r["task_id"], r["responsibility"], r["kind"], r["identity"],
                            json.dumps([{"task_id": d["task_id"], "satisfied_by": d["satisfied_by"]} for d in r["dependencies"]]),
                            "queued", json.dumps(r["premise_marks"]), now()))
-            return bid
-        bid = self._tx(create)
+            if sel["transport"] == "integrated":  # R2: every call of the batch reserved with it, all or none
+                try:
+                    ledger.reserve(c, b, "specialist_run", rids)
+                except ledger.CapExceeded:
+                    raise Conflict(f"daily_cap: {REASONS['daily_cap']}; nothing was created or sent")
+            return bid, False
+        bid, replayed = self._tx(create)
+        if replayed:
+            return {**self.batch(b, p, bid), "replayed": True}
         if sel["transport"] == "integrated":
             self._run_integrated(b, p, bid)
         else:
@@ -282,6 +298,8 @@ class Runs:
         c.execute("UPDATE specialist_runs SET state=?, reason=?, calls=?, finished_at=? WHERE id=?", (state, reason, calls, now(), run["id"]))
         c.execute("UPDATE specialist_runs SET state='not_run', reason='the batch stopped before this run', finished_at=?"
                   " WHERE batch_id=? AND brand_id=? AND state='queued'", (now(), bid, b))
+        for (rid,) in c.execute("SELECT id FROM specialist_runs WHERE batch_id=? AND brand_id=?", (bid, b)).fetchall():
+            ledger.settle_ref(c, "specialist_run", rid, "released")  # R3: nothing was sent for these
         c.execute("UPDATE specialist_batches SET status='stopped', calls_made=calls_made+?, finished_at=? WHERE id=? AND brand_id=?",
                   (calls, now(), bid, b))
 
@@ -323,9 +341,7 @@ class Runs:
     def _finish(self, c, b, p, run, text, declared, prepared, calls):
         """Store one reply: an existing proposal (validated by the existing checks) or labelled advice (X2, X9)."""
         if run["kind"] == "proposal":
-            pid, stale = self.bridge._import(c, b, p, prepared["request_id"], text, declared)
-            if prepared["roots"]:
-                holds.mark(c, b, p, "proposals", pid, prepared["roots"])
+            pid, stale = self.bridge._import(c, b, p, prepared["request_id"], text, declared)  # R4: marks and held checks live there
             c.execute("UPDATE specialist_runs SET state='done', calls=?, declared_runtime=?, finished_at=? WHERE id=?",
                       (calls, declared, now(), run["id"]))
             return pid, stale
@@ -351,13 +367,16 @@ class Runs:
             try:  # the call happens outside any database transaction, bounded by the runtime's timeout
                 out = rt.complete(prepared["messages"])
             except RuntimeUnavailable as e:
-                self._tx(lambda c: self._stop(c, b, p, bid, run, "failed", str(e), 0))
+                self._tx(lambda c: (ledger.settle_ref(c, "specialist_run", run["id"], "released"),
+                                    self._stop(c, b, p, bid, run, "failed", str(e), 0)))
                 return
             except RuntimeFailed as e:
-                self._tx(lambda c: self._stop(c, b, p, bid, run, "failed", str(e), 1))
+                self._tx(lambda c: (ledger.settle_ref(c, "specialist_run", run["id"], "failed"),
+                                    self._stop(c, b, p, bid, run, "failed", str(e), 1)))
                 return
 
             def store(c):
+                ledger.settle_ref(c, "specialist_run", run["id"], "sent")
                 c.execute("UPDATE specialist_runs SET runtime=? WHERE id=?", (json.dumps({**label, "usage": out.get("usage")}), run["id"]))
                 self._finish(c, b, p, run, out["text"], declared, prepared, 1)
                 c.execute("UPDATE specialist_batches SET calls_made=calls_made+1 WHERE id=? AND brand_id=?", (bid, b))

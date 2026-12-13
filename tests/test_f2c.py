@@ -301,7 +301,8 @@ class F2c(StructuredEnv, unittest.TestCase):
                    " AND coalesce(json_extract(runtime, '$.provider'), '') != 'manual_bridge' AND id=?")
         self.assertEqual(con.execute(cap_sql, (self.last(d)["created_at"][:10], self.last(d)["id"])).fetchone()[0], 0)
         src = (Path(__file__).resolve().parent.parent / "cw" / "conversations.py").read_text()
-        self.assertIn("coalesce(json_extract(runtime, '$.provider'), '') != 'manual_bridge'", src)  # the same clause gates the cap
+        self.assertIn("used = calls.counted(c)", src)  # F3-E.1 B1: the ledger gates the cap; the bridge never reserves
+        self.assertEqual(con.execute("SELECT count(*) FROM ai_calls WHERE ref_id=?", (cid,)).fetchone()[0], 0)  # F3-E.1 B1
 
 
 class F2cOff(Env, unittest.TestCase):
@@ -356,7 +357,7 @@ class F2cStatic(unittest.TestCase):
         con.close()
         Store(path)
         con = sqlite3.connect(path)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 20)  # F3-E: v20 specialist runs; F3-C P8: v19 premise holds and marks
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 21)  # F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C P8: v19 premise holds and marks
         self.assertEqual([tuple(r) for r in con.execute("SELECT * FROM messages")], before)
         self.assertEqual(con.execute("SELECT count(*) FROM bridge_turns").fetchone()[0], 0)
         con.close()

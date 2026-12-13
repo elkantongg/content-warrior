@@ -111,5 +111,39 @@ reported for run 1 (failed: 1) and run 2 (under B1) separately.
 | G5 | Replays and failures: D1–D5 exact; `calls_made` = ledger counted rows for every batch in the suite |
 | G6 | Full regression 0 failures; Resolve closed |
 
-## Results
-_Pending._
+## Results (session 54)
+**Code:**
+- `cw/calls.py` (new ledger) and `cw/store.py` v21 (`ai_calls`, which can be settled only once and never deleted; batch
+  `request_key`).
+- `cw/conversations.py`: every integrated send reserves just before the call and settles after.
+- `cw/runs.py`: the whole batch is reserved with the batch; the replay key; the run route adds no marks of its own.
+- `cw/proposals.py`: R4 held/placeholder handling in `_import`, plus the held refusal at request creation.
+- `cw/runtime.py`: R8 fixture sentinels. `cw/server.py`: a replay returns 200. `cw/web/agency.js`: one key per preview.
+
+**Evidence** (`evidence/f3e1/`):
+- `baseline_probe.json`: recorded before code, from `tests/f3e1_baseline_probe.py`.
+- `controls_results.json`, dev runs 1–2, regression runs 1–2. All are kept.
+
+**Baseline (before code):**
+- B1 confirmed: an ordinary-route import of a run-linked placeholder request had 0 marks.
+- B2 confirmed: a held task imported as `proposed`.
+- B5a returned 409 for a different reason, missing role delegation, not "held".
+
+| # | Result |
+|---|---|
+| G0 | **Pass**: controls SHA, F3-E fixtures SHA, registry, Q2 validator SHA, ADVICE rules/label. `test_f3e` 9/9 and the browser test 1/1 pass without being edited. |
+| G1 | **Pass**: A1–A5 each wrote exactly one ledger row per call, on the right route. The bridge wrote 0 rows. A6a: conversation `failed`, 1 attempted call. A6b: `failed` + `released`, `calls_made` 1, runs [failed, not_run], batch stopped. A7a/A7b: `released`, 0 calls sent. |
+| G2 | **Pass**: A9a: 48 + 3 refused, 409, 0 batches, 0 calls. A9b: the batch of 2 reaches 50; then message, retry and more-context each got 429, and a batch of 1 got 409. Two fixture calls in total. A10a: 6 concurrent messages at 49 → 1 call, counted 50. A10b: a batch and 4 messages concurrently → 1 call, counted 50. Requests that lost the race were stored as `failed` "nothing was sent". |
+| G3 | **Pass** on both routes: B1 placeholder marks on the proposal. B2 held → `invalid` "held: …", plan unchanged. B3 stale → 409 and `invalid`. B4 locked → `invalid`. B5a: a W2-B request for a held task → 409 "held", nothing created. B5b: a W2-B placeholder import is marked. |
+| G4 | **Pass**: C1 exact repeat → `invalid` "repeats a change you rejected", on both transports. C2: 0 rejected and 0 unapproved canary hits in payloads and packages. C3: a reworded repeat is `proposed`; the limitation is confirmed and documented. |
+| G5 | **Pass**: D1 replay → 200, same batch, 0 new calls or rows. D2 → 409. D3: 4 concurrent confirms → 1 batch, 2 calls. D4: identities unchanged; `next` → 409; a fresh preview has the same identity and finishes. D5: a second import → 409, 1 proposal. `calls_made` equals the ledger's counted rows for every batch. |
+| G6 | **Run 1: failed** 517/518: H12's source-text cap clause (amendment B1, committed `1eb12a4` before the edit). **Run 2: 518/518** under B1, which awaits founder ratification. Resolve was closed. |
+
+**Limitations:**
+- Semantic repeats of a rejected change are not detected (R5): matching is exact by fingerprint, and run packages withhold
+  rejected text.
+- The cap counts whole days in UTC.
+- Rows `reserved` by a crash stay counted for that day.
+- The cap is per runtime across workspaces, as before; it is not per workspace.
+- Ledger rows start at v21; earlier calls are not backfilled, so the first day after migration can exceed the old count.
+- Held marks on an existing task are placed directly in the B2/B5a tests: no route creates one.

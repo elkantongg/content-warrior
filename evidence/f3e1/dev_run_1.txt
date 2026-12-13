@@ -1,0 +1,97 @@
+..F/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102f99990>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102f99a80>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104699030>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104699f30>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469a020>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104699c60>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104699d50>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469a110>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469aa70>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469ab60>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469ac50>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469a3e0>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469a4d0>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469a5c0>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469ad40>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469ae30>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469af20>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:883: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10469b010>
+  def setup_positions(expr, force_valid=True):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+F.....F
+======================================================================
+FAIL: test_a9a_batch_over_cap (tests.test_f3e1.CapA9a.test_a9a_batch_over_cap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e1.py", line 457, in test_a9a_batch_over_cap
+    self.assertEqual(self.code(pv), "daily_cap", pv)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'daily_cap' : {'transport': 'integrated', 'runs': [{'task_id': 'ot_4d3f68167e1866e1', 'title': 'Storyboard: Three jobs (fictional).', 'responsibility': 'storyboard', 'label': 'Storyboard', 'kind': 'proposal', 'status': 'open', 'dependencies': [], 'missing_info': [], 'premise_marks': [], 'refused': None, 'calls': 1, 'identity': '2e705f120af8bad513e3494a4c5283938f1566d643e532f5387c700203b13107'}, {'task_id': 'ot_cbce4f4fdc2822b3', 'title': 'Shot list: Three jobs (fictional).', 'responsibility': 'shot_list', 'label': 'Shot list', 'kind': 'proposal', 'status': 'open', 'dependencies': [], 'missing_info': [], 'premise_marks': [], 'refused': None, 'calls': 1, 'identity': '5879b02dbbc2388d5cda279683bd7191a5066a5bea5f151a190a746a4b793cdc'}, {'task_id': 'ot_91e6831c46b0519f', 'title': 'Sound design: Three jobs (fictional).', 'responsibility': 'sound', 'label': 'Sound design', 'kind': 'advice', 'status': 'open', 'dependencies': [], 'missing_info': ['Video editing: none recorded yet (needed for Sound design)'], 'premise_marks': [], 'refused': None, 'calls': 1, 'identity': '117a1e7bdf9f740780bd49f40b251a0f5c3076a1eeb5a89d2e5766580f37ab76'}], 'calls': 3, 'packages': 0, 'eligible': False, 'max_batch': 6, 'sequential': True, 'refused': {'code': 'daily_cap', 'reason': 'the daily limit of 50 AI requests would be exceeded'}, 'digest': '4a0b82833515181cd7b9347945d1405c00fb6c32140af1ee3e76a6f39b8509b0', 'note': '3 AI calls will be made, one at a time, in this order.'}
+
+======================================================================
+FAIL: test_a9b_mixed_routes_stop_at_cap (tests.test_f3e1.CapA9b.test_a9b_mixed_routes_stop_at_cap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e1.py", line 486, in test_a9b_mixed_routes_stop_at_cap
+    self.assertEqual(self.code(pv), "daily_cap")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'daily_cap'
+
+======================================================================
+FAIL: test_g5_replays (tests.test_f3e1.F3e1.test_g5_replays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e1.py", line 408, in test_g5_replays
+    self.assertEqual((st, bt2["id"], bt2.get("replayed"), len(self.payloads()) - n0, self.delta(l0)), (200, bt["id"], True, 0, {}))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (201, 'sb_e881fc699f0be21c', True, 0, {}) != (200, 'sb_e881fc699f0be21c', True, 0, {})
+
+First differing element 0:
+201
+200
+
+- (201, 'sb_e881fc699f0be21c', True, 0, {})
+?    ^
+
++ (200, 'sb_e881fc699f0be21c', True, 0, {})
+?    ^
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.734s
+
+FAILED (failures=3)

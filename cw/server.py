@@ -1003,7 +1003,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def h_runs_confirm(self, bid, pid, body, sess):  # F3-E X1/X11/X12: the founder's explicit confirmation
         b, p = self._scope(bid, pid)
-        return 201, self._runs_call(lambda: self._runs().confirm(b, p, body))
+        out = self._runs_call(lambda: self._runs().confirm(b, p, body))
+        return (200 if out.get("replayed") else 201), out  # F3-E.1 R6: a replay creates nothing
 
     def h_runs_next(self, bid, pid, body, sess):
         b, p = self._scope(bid, pid)

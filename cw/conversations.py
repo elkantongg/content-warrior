@@ -15,6 +15,7 @@ import hashlib
 import json
 import re
 
+from . import calls
 from . import grounding as gr
 from . import holds
 from . import interaction as ix
@@ -268,9 +269,7 @@ class Conversations:
                     from .office import request_delegation
                     request_delegation(c, b, conv["project_id"], msg["delegation_id"], msg["task"], msg["scope"])
             if rt.config:
-                used = c.execute("SELECT count(*) FROM messages WHERE role='assistant' AND status IN ('ok','failed')"
-                                 " AND substr(created_at, 1, 10)=? AND coalesce(json_extract(runtime, '$.provider'), '') != 'manual_bridge'",
-                                 (today(),)).fetchone()[0]
+                used = calls.counted(c)  # F3-E.1 R1: one ledger across conversation, proposal, retry, more-context and runs
                 if used >= DAILY_CAP:
                     raise CapReached(f"the daily limit of {DAILY_CAP} AI requests is reached; nothing was sent")
             history = self._history(c, b, cid, cut)
@@ -357,13 +356,21 @@ class Conversations:
             return self._finish(b, cid, conv, msg, req, label, text, st, err, out, "", rt, sent=False, reading=reading, hctx=hctx)
         payload = [{"role": "system", "content": system}, *hist, {"role": "user", "content": last}]
         blob = json.dumps(payload, ensure_ascii=False)
+        route = ("more_context" if retry_of.get("refs") else "retry") if retry_of else ("proposal" if req else "conversation")
+        try:  # F3-E.1 R2: an atomic reservation immediately before the call; a cap lost to a race sends nothing
+            call = calls.reserve_one(self.store, b, route, cid)
+        except calls.CapExceeded as e:
+            return self._finish(b, cid, conv, msg, req, label, "", "failed", str(e), None, "", rt, sent=False, reading=reading, hctx=hctx)
         try:
             out = rt.complete(payload)
             text, st, err = out["text"], "ok", None
+            calls.settle_now(self.store, call, "sent")
         except RuntimeUnavailable as e:
             out, text, st, err = None, "", "failed", str(e)
+            calls.settle_now(self.store, call, "released")  # R3: nothing left Content Warrior
         except RuntimeFailed as e:
             out, text, st, err = None, "", "failed", str(e)
+            calls.settle_now(self.store, call, "failed")  # R3: the request may have left; counted
         agr = None
         if structured and st == "ok":  # F2-C K1-K9: the declared contract checked; F2-B's free-text check still runs
             cctx = None

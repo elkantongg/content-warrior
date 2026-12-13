@@ -1,0 +1,150 @@
+{
+ "A1": {
+  "conversation": {
+   "sent": 1
+  }
+ },
+ "A10a": {
+  "counted": 50,
+  "fixture_calls": 1,
+  "statuses": [
+   201,
+   201,
+   201,
+   201,
+   201,
+   201
+  ]
+ },
+ "A10b": {
+  "counted": 50,
+  "fixture_calls": 1,
+  "statuses": [
+   [
+    "batch",
+    201
+   ],
+   [
+    "msg",
+    201
+   ],
+   [
+    "msg",
+    201
+   ],
+   [
+    "msg",
+    201
+   ],
+   [
+    "msg",
+    201
+   ]
+  ]
+ },
+ "A2": {
+  "proposal": {
+   "sent": 1
+  }
+ },
+ "A3": {
+  "retry": {
+   "sent": 1
+  }
+ },
+ "A4": {
+  "more_context": {
+   "sent": 1
+  }
+ },
+ "A5": {
+  "specialist_run": {
+   "sent": 2
+  }
+ },
+ "A6a": {
+  "conversation": {
+   "failed": 1
+  }
+ },
+ "A6b": {
+  "specialist_run": {
+   "failed": 1,
+   "released": 1
+  }
+ },
+ "A7a": {
+  "conversation": {
+   "released": 1
+  }
+ },
+ "A7b": {
+  "specialist_run": {
+   "released": 1
+  }
+ },
+ "A9a": {
+  "created": 0,
+  "fixture_calls": 0,
+  "http": 409
+ },
+ "A9b": {
+  "counted": 50,
+  "fixture_calls": 2,
+  "then_http": [
+   429,
+   429,
+   429,
+   409
+  ]
+ },
+ "B1": {
+  "ordinary": "placeholder",
+  "run": "placeholder"
+ },
+ "B2": {
+  "ordinary": "invalid",
+  "run": "invalid"
+ },
+ "B3": {
+  "ordinary": [
+   409,
+   "invalid"
+  ],
+  "run": [
+   409,
+   "invalid"
+  ]
+ },
+ "B4": {
+  "ordinary": "invalid",
+  "run": "invalid"
+ },
+ "B5a": 409,
+ "B5b": "placeholder",
+ "C1/bridge": "invalid",
+ "C1/integrated": "invalid",
+ "C2/bridge": 0,
+ "C2/integrated": 0,
+ "C3/bridge": "proposed (limitation: semantic repeats are not detected)",
+ "C3/integrated": "proposed (limitation: semantic repeats are not detected)",
+ "D1": {
+  "new_calls": 0,
+  "replayed": true,
+  "second_http": 200
+ },
+ "D2": 409,
+ "D3": {
+  "batches": 1,
+  "fixture_calls": 2
+ },
+ "D4": {
+  "fresh_batch": "finished",
+  "identities_unchanged": true,
+  "next_http": 409
+ },
+ "D5": {
+  "proposals_for_request": 1,
+  "second_http": 409
+ }
+}

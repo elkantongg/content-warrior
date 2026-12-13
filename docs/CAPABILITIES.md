@@ -480,6 +480,12 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   fingerprint, paraphrased repeats not); integrated run calls count toward the daily cap but conversation sends do not count
   run calls.
 
+- **F3-E.1 (session 54):**
+  - One integrated call ledger across all routes, with an atomic cap and failure accounting (R1–R3).
+  - Import parity for held and placeholder marks on the ordinary and run routes.
+  - Batch replay keys.
+  - Verified with fixtures only (`docs/F3E1_ACCEPTANCE.md`).
+
 ## C-F3C — Premise holds and reply integrity (fixed rules, no AI)
 - **Maturity:** fixture-verified (`docs/F3C_ACCEPTANCE.md`; 44 reply + 15 hold public synthetic fixtures, routes R1–R9, browser C5).
   Not live-evaluated.

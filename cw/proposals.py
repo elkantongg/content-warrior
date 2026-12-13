@@ -441,7 +441,11 @@ class Bridge:
             return self._create_request(c, b, p, sel, mode, conversation_id)
 
     def _create_request(self, c, b, p, sel, mode="manual_bridge", conversation_id=None):
-        from . import office
+        from . import holds, office
+        tid = sel.get("office_task_id") or (sel.get("office_task") or {}).get("id")
+        if tid and holds.ref_state(c, b, "office_tasks", tid, p)[0] == "held":  # F3-E.1 R4 (R6): never for a held task
+            raise Conflict("this task was created from a held reply (unconfirmed details); confirm and record them, keep them as "
+                           "placeholders, or discard the reply before requesting work on it")
         tid = sel.get("office_task_id")
         if tid:  # W2-B: a request for one production task works under that task's EFFECTIVE delegation
             sel = {**sel, "delegation_id": office.task_request_delegation(c, b, p, tid, sel.get("delegation_id")),
@@ -538,13 +542,20 @@ class Bridge:
         return out
 
     def _import(self, c, b, p, rid, raw, declared):
-        """Validate and store one reply inside the caller's transaction. Returns (proposal id, stale list)."""
+        """Validate and store one reply inside the caller's transaction. Returns (proposal id, stale list). F3-E.1 R4: every
+        import route (ordinary and specialist run) goes through here, so the task's held and placeholder marks apply alike."""
+        from . import holds
         from .office import DelegationChanged
         req = self._request(c, b, p, rid)
         stale = self.staleness(c, b, p, req)
         errors, warnings, parsed, pid = [], [], None, new_id("pp")
+        tid = (req["selection"].get("office_task") or {}).get("id")
+        tstate, tmarks = holds.ref_state(c, b, "office_tasks", tid, p) if tid else (None, [])
         if stale:
             errors = [f"stale: {s['reason']}" for s in stale]
+        elif tstate == "held":
+            errors = ["held: the task this request works on carries unconfirmed details (held); confirm and record them, keep them "
+                      "as placeholders, or discard the reply, then prepare a new request"]
         else:
             try:
                 rejected = {r[0] for r in c.execute("SELECT fingerprint FROM rejected_ops WHERE brand_id=? AND project_id=?",
@@ -561,6 +572,8 @@ class Bridge:
                   " parsed, errors, warnings, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                   (pid, rid, b, p, "invalid" if errors else "proposed", raw, _sha(raw), declared,
                    _canon(parsed) if parsed else None, _canon(errors), _canon(warnings), now()))
+        if tstate == "placeholder":  # R4: the task's placeholder marks travel to the proposal on every route
+            holds.mark(c, b, p, "proposals", pid, [m["hold_id"] for m in tmarks])
         return pid, stale
 
     def _apply_check(self, c, b, p, req, parsed, selected, pid):

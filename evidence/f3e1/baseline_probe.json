@@ -1,0 +1,6 @@
+{
+ "B1_ordinary_marks": 0,
+ "B2_ordinary_status": "proposed",
+ "B5a_http": 409,
+ "B5a_error": "Script is held by you, not delegated or shared with a role; a bridge request for this task needs a role delegation (or prepare an ordinary request yourself)"
+}
