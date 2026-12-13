@@ -1,0 +1,191 @@
+{
+ "version": "f3d1-controls-1",
+ "synthetic": "public synthetic controls, fictional, written before F3-D.1 code",
+ "vc2": [
+  {
+   "id": "P1",
+   "text": "No rush. Write a caption for the mug launch.",
+   "key": "plan:script",
+   "reason": "Write a caption for the mug launch",
+   "expect_code": "",
+   "note": "positive: a strong clause boundary separates the negation from the reason"
+  },
+  {
+   "id": "P2",
+   "text": "Not today; plan the shot list for Friday.",
+   "key": "plan:shot_list",
+   "reason": "plan the shot list",
+   "expect_code": "",
+   "note": "positive: a strong clause boundary separates the negation from the reason"
+  },
+  {
+   "id": "P3",
+   "text": "Never mind — draft the storyboard.",
+   "key": "plan:storyboard",
+   "reason": "draft the storyboard",
+   "expect_code": "",
+   "note": "positive: a strong clause boundary separates the negation from the reason"
+  },
+  {
+   "id": "P4",
+   "text": "No music - edit the rough cut.",
+   "key": "office:editing",
+   "reason": "edit the rough cut",
+   "expect_code": "",
+   "note": "positive: a strong clause boundary separates the negation from the reason"
+  },
+  {
+   "id": "P5",
+   "text": "No voiceover\nWrite the caption for the reel.",
+   "key": "plan:script",
+   "reason": "Write the caption",
+   "expect_code": "",
+   "note": "positive: a strong clause boundary separates the negation from the reason"
+  },
+  {
+   "id": "P6",
+   "text": "Not sure? Schedule the shoot for Friday.",
+   "key": "plan:schedule",
+   "reason": "Schedule the shoot",
+   "expect_code": "",
+   "note": "positive: a strong clause boundary separates the negation from the reason"
+  },
+  {
+   "id": "P7",
+   "text": "We can't use the studio! Plan the shot list outdoors.",
+   "key": "plan:shot_list",
+   "reason": "Plan the shot list",
+   "expect_code": "",
+   "note": "positive: a strong clause boundary separates the negation from the reason"
+  },
+  {
+   "id": "P8",
+   "text": "No tasks yet: how long is 60 words spoken?",
+   "key": "compute:spoken_duration",
+   "reason": "how long is 60 words spoken",
+   "expect_code": "",
+   "note": "positive: a strong clause boundary separates the negation from the reason"
+  },
+  {
+   "id": "N1",
+   "text": "Don't write the caption.",
+   "key": "plan:script",
+   "reason": "write the caption",
+   "expect_code": "reason_negated",
+   "note": "genuine negation preserved"
+  },
+  {
+   "id": "N2",
+   "text": "No script, storyboard or shot list yet.",
+   "key": "plan:storyboard",
+   "reason": "storyboard",
+   "expect_code": "reason_negated",
+   "note": "genuine negation preserved"
+  },
+  {
+   "id": "N3",
+   "text": "Please don't write and edit the script.",
+   "key": "plan:script",
+   "reason": "edit the script",
+   "expect_code": "reason_negated",
+   "note": "genuine negation preserved"
+  },
+  {
+   "id": "N4",
+   "text": "Not now: never draft the storyboard.",
+   "key": "plan:storyboard",
+   "reason": "draft the storyboard",
+   "expect_code": "reason_negated",
+   "note": "genuine negation preserved"
+  },
+  {
+   "id": "N5",
+   "text": "Write the reel, not the caption.",
+   "key": "plan:script",
+   "reason": "not the caption",
+   "expect_code": "reason_negated",
+   "note": "genuine negation preserved"
+  },
+  {
+   "id": "N6",
+   "text": "I do not, at this stage, want a shot list.",
+   "key": "plan:shot_list",
+   "reason": "want a shot list",
+   "expect_code": "",
+   "note": "limitation L1: a negation more than 3 tokens before the reason is not read (unchanged F3-B window)"
+  },
+  {
+   "id": "N7",
+   "text": "Without a script, plan the storyboard.",
+   "key": "plan:storyboard",
+   "reason": "plan the storyboard",
+   "expect_code": "reason_negated",
+   "note": "limitation L2: a comma does not end the window (lists such as N2 stay negated), so this legitimate request stays dropped (false restriction, safe direction)"
+  },
+  {
+   "id": "N8",
+   "text": "Never write captions for us.",
+   "key": "plan:script",
+   "reason": "write captions for us",
+   "expect_code": "reason_negated",
+   "note": "genuine negation preserved"
+  }
+ ],
+ "transport": [
+  {
+   "id": "T1",
+   "path": "integrated more-context",
+   "founder_consult": true,
+   "expect": "plan:script dropped consultation_only, sources include founder"
+  },
+  {
+   "id": "T1n",
+   "path": "integrated more-context",
+   "founder_consult": false,
+   "expect": "plan:script offered"
+  },
+  {
+   "id": "T2",
+   "path": "integrated retry after an unreadable reply",
+   "founder_consult": true,
+   "expect": "plan:script dropped consultation_only, sources include founder"
+  },
+  {
+   "id": "T2n",
+   "path": "integrated retry after an unreadable reply",
+   "founder_consult": false,
+   "expect": "plan:script offered"
+  },
+  {
+   "id": "T3",
+   "path": "bridge export with refs (body without consult_only) after a consult-only bridge turn",
+   "founder_consult": true,
+   "expect": "new user message grounding consult_only true; package revision differs from the non-consult package; imported plan:script dropped consultation_only, sources include founder"
+  },
+  {
+   "id": "T3n",
+   "path": "bridge export with refs after a non-consult bridge turn",
+   "founder_consult": false,
+   "expect": "plan:script offered"
+  },
+  {
+   "id": "T3b",
+   "path": "bridge export with refs and consult_only false explicitly, after a consult-only turn",
+   "founder_consult": true,
+   "expect": "consult_only stays true (a later body cannot lift the restriction of the turn being answered)"
+  },
+  {
+   "id": "T4",
+   "path": "more-context and bridge refs naming the locked scene sc_w2a00001 when the reply asked for it",
+   "founder_consult": false,
+   "expect": "a reply targeting sc_w2a00001 is refused locked_target on both transports; no proposal, ai_request or other protected record is created"
+  }
+ ],
+ "text": {
+  "turn": "Is the pacing of the coffee scene right? Write the voiceover for it.",
+  "capability": {
+   "key": "plan:script",
+   "reason": "Write the voiceover for it"
+  }
+ }
+}
