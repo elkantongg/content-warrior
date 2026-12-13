@@ -87,6 +87,19 @@ No other existing expectation, F3-E fixture or criterion changes.
 27 controls: A1–A10b (accounting and cap), B1–B5b (import parity), C1–C3 (drafts), D1–D5 (repeats and failures).
 B1, B2 and B5 are expected to **fail at baseline** (the bypasses above). The baseline outcome is recorded before code.
 
+## Amendment B1 (disclosed after regression run 1, before any further test change; founder ratification requested)
+Regression run 1 (`evidence/f3e1/regression_run_1.txt`, kept) gave 517/518. The one failure is
+`test_f2c.F2c.test_h12_tables_immutable_and_cap`, line 304. It is a source-text check that `conversations.py` still contains
+the message-count clause excluding `manual_bridge` "that gates the cap". R1 replaces that count with the ledger, so the clause
+is gone by design. The preregistered list missed this expectation.
+
+Proposed edit, which keeps H12's intent (a bridge reply is never counted toward the cap):
+- the source check becomes `calls.counted(c)` in `conversations.py`;
+- add a behavioural check that the bridge reply added no `ai_calls` row.
+
+The H12 SQL assertion on the stored message is unchanged. No F3-E.1 criterion, control, rule or threshold changes. G6 is
+reported for run 1 (failed: 1) and run 2 (under B1) separately.
+
 ## Acceptance criteria (fixed before code)
 | # | Criterion |
 |---|---|
