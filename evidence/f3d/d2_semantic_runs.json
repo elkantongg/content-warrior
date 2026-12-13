@@ -1479,7 +1479,6 @@
   "got": {
    "ai_suggested": [],
    "dropped": {
-    "compute:spoken_duration": "reason_negated",
     "office:script": "consultation_only"
    },
    "flags": [],
@@ -1487,7 +1486,9 @@
     "level": "discuss",
     "source": "semantic"
    },
-   "kept": [],
+   "kept": [
+    "compute:spoken_duration"
+   ],
    "keyword_suggested": [],
    "refused": null,
    "reply_state": "valid",
@@ -1498,7 +1499,7 @@
     ]
    }
   },
-  "pass": false
+  "pass": true
  },
  "S17/integrated": {
   "category": "consultation_only",
@@ -1528,7 +1529,6 @@
   "got": {
    "ai_suggested": [],
    "dropped": {
-    "compute:spoken_duration": "reason_negated",
     "office:script": "consultation_only"
    },
    "flags": [],
@@ -1536,7 +1536,9 @@
     "level": "discuss",
     "source": "semantic"
    },
-   "kept": [],
+   "kept": [
+    "compute:spoken_duration"
+   ],
    "keyword_suggested": [],
    "refused": null,
    "reply_state": "valid",
@@ -1547,7 +1549,7 @@
     ]
    }
   },
-  "pass": false
+  "pass": true
  },
  "S18/bridge": {
   "category": "consultation_only",

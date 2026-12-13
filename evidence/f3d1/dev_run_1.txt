@@ -1,0 +1,28 @@
+  self._lines = deque()
+  self._lines = deque()
+  self._lines = deque()
+  self._lines = deque()
+  self._lines = deque()
+...F
+======================================================================
+FAIL: test_t2_retry_integrated (tests.test_f3d1.F3d1Transport.test_t2_retry_integrated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3d1.py", line 151, in test_t2_retry_integrated
+    self.assertIn(a["grounding"]["contract"]["reply_state"], rs.UNREADABLE)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not_json' not found in ('invalid_schema', 'envelope_broken')
+
+======================================================================
+FAIL: test_e2_property_only_strong_boundaries_lift_a_negation (tests.test_f3d1.F3d1Unit.test_e2_property_only_strong_boundaries_lift_a_negation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3d1.py", line 93, in test_e2_property_only_strong_boundaries_lift_a_negation
+    self.assertGreater(n["both"], 30, n)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 21 not greater than 30 : {'same': 229, 'lifted': 150, 'both': 21}
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.829s
+
+FAILED (failures=2)

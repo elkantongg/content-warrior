@@ -1,0 +1,20 @@
+  for i, one_value in enumerate(values):
+  for i, one_value in enumerate(values):
+  for i, one_value in enumerate(values):
+  for i, one_value in enumerate(values):
+  for i, one_value in enumerate(values):
+  for i, one_value in enumerate(values):
+.
+======================================================================
+FAIL: test_t3_bridge_refs (tests.test_f3d1.F3d1Transport.test_t3_bridge_refs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3d1.py", line 174, in test_t3_bridge_refs
+    self.assertEqual(bool(g.get("consult_only")), consult, name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True : T3
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.736s
+
+FAILED (failures=1)

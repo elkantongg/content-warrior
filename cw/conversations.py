@@ -306,9 +306,8 @@ class Conversations:
             f3 = None
             if bool(rt.config.get("structured_reply")) and msg["assistance"] == "discuss":  # F3-D: the primary path
                 consult = bool(msg.get("consult_only"))
-                if retry_of:  # a retry or more-context call repeats the founder's own control of that message
-                    g0 = c.execute("SELECT grounding FROM messages WHERE id=? AND brand_id=?", (uid, b)).fetchone()[0]
-                    consult = bool((json.loads(g0) if g0 else {}).get("consult_only"))
+                if retry_of:  # F3-D.1 R2.1: a retry or more-context call keeps the founder's control of that message (OR)
+                    consult = consult or self._stored_consult(c, b, uid)
                 f3 = self._f3_basis(c, b, conv, msg["text"], earlier, own, consult, (retry_of or {}).get("refs") or ())
             req = None
             if msg["assistance"] == "propose":
@@ -489,8 +488,9 @@ class Conversations:
                 earlier = [r["text"] for r in self._user_rows(c, b, cid)]
                 refs = []
                 if body.get("refs") is not None:  # F3-D S10: only what the latest reply asked for, still in the draft plan
-                    self._requested_refs(c, b, cid, body["refs"])
+                    rid = self._requested_refs(c, b, cid, body["refs"])
                     refs = list(body["refs"])
+                    consult = consult or self._answered_consult(c, b, cid, rid)  # F3-D.1 R2.1: a body cannot lift it
                 basis = self._bridge_basis(c, b, conv, text, earlier, consult, refs)
                 gone = [x for x in refs if x not in basis["f3"]["items"]]
                 if gone:
@@ -675,8 +675,9 @@ class Conversations:
                 raise Conflict("only the latest reply can be retried")
             u = c.execute("SELECT rowid AS r, id, text FROM messages WHERE conversation_id=? AND brand_id=? AND role='user' AND rowid < ?"
                           " ORDER BY rowid DESC LIMIT 1", (cid, b, m["r"])).fetchone()
+            consult = self._stored_consult(c, b, u["id"])  # F3-D.1 R2.1
         msg = {"text": u["text"], "assistance": "discuss", "task": None, "include": None, "scope": None, "widen": None,
-               "delegation_id": None}
+               "delegation_id": None, "consult_only": consult, "offer": None}
         return self.send(b, cid, msg, retry_of={"message_id": mid, "user_id": u["id"], "user_rowid": u["r"]})
 
     # ----- F3-D S9: the primary-path basis of one founder message (records of this workspace only; no intent reading)
@@ -727,6 +728,18 @@ class Conversations:
         if hv and hv["state"] in ("held", "discarded"):
             raise Conflict("that reply is " + hv["state"] + "; its offers cannot be used")
 
+    @staticmethod
+    def _stored_consult(c, b, uid):
+        g = c.execute("SELECT grounding FROM messages WHERE id=? AND brand_id=?", (uid, b)).fetchone()
+        return bool((json.loads(g[0]) if g and g[0] else {}).get("consult_only"))
+
+    def _answered_consult(self, c, b, cid, reply_id):
+        """F3-D.1 R2.1: the founder's control on the user message that the given assistant reply answered."""
+        r = c.execute("SELECT rowid AS r FROM messages WHERE id=? AND conversation_id=? AND brand_id=?", (reply_id, cid, b)).fetchone()
+        u = c.execute("SELECT id FROM messages WHERE conversation_id=? AND brand_id=? AND role='user' AND rowid < ? ORDER BY rowid DESC"
+                      " LIMIT 1", (cid, b, r["r"])).fetchone() if r else None
+        return bool(u) and self._stored_consult(c, b, u["id"])
+
     def _requested_refs(self, c, b, cid, refs):
         """F3-D S10: refs must be among the context requests of the latest assistant reply of this conversation."""
         if not isinstance(refs, list) or not refs or len(refs) > 10 or not all(isinstance(x, str) for x in refs) \
@@ -765,8 +778,9 @@ class Conversations:
                 raise Conflict("no longer in the draft plan: " + ", ".join(gone) + "; nothing was sent")
             u = c.execute("SELECT rowid AS r, id, text FROM messages WHERE conversation_id=? AND brand_id=? AND role='user' AND rowid < ?"
                           " ORDER BY rowid DESC LIMIT 1", (cid, b, m["r"])).fetchone()
+            consult = self._stored_consult(c, b, u["id"])  # F3-D.1 R2.1: context authorises records only, never wider work
         msg = {"text": u["text"], "assistance": "discuss", "task": None, "include": None, "scope": None, "widen": None,
-               "delegation_id": None, "consult_only": False, "offer": None}
+               "delegation_id": None, "consult_only": consult, "offer": None}
         return self.send(b, cid, msg, retry_of={"message_id": mid, "user_id": u["id"], "user_rowid": u["r"], "refs": list(body["refs"])})
 
     # ----- F3-B R4: the capability context of this conversation, from records of this workspace only (deterministic)

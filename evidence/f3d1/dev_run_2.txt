@@ -1,0 +1,11 @@
+  def header_source_parse(self, sourcelines):
+  def header_source_parse(self, sourcelines):
+  def header_source_parse(self, sourcelines):
+  def header_source_parse(self, sourcelines):
+  def header_source_parse(self, sourcelines):
+  def header_source_parse(self, sourcelines):
+....
+----------------------------------------------------------------------
+Ran 6 tests in 0.914s
+
+OK

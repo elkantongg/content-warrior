@@ -1,0 +1,66 @@
+{
+ "P1": {
+  "expected": "",
+  "got": ""
+ },
+ "P2": {
+  "expected": "",
+  "got": ""
+ },
+ "P3": {
+  "expected": "",
+  "got": ""
+ },
+ "P4": {
+  "expected": "",
+  "got": ""
+ },
+ "P5": {
+  "expected": "",
+  "got": ""
+ },
+ "P6": {
+  "expected": "",
+  "got": ""
+ },
+ "P7": {
+  "expected": "",
+  "got": ""
+ },
+ "P8": {
+  "expected": "",
+  "got": ""
+ },
+ "N1": {
+  "expected": "reason_negated",
+  "got": "reason_negated"
+ },
+ "N2": {
+  "expected": "reason_negated",
+  "got": "reason_negated"
+ },
+ "N3": {
+  "expected": "reason_negated",
+  "got": "reason_negated"
+ },
+ "N4": {
+  "expected": "reason_negated",
+  "got": "reason_negated"
+ },
+ "N5": {
+  "expected": "reason_negated",
+  "got": "reason_negated"
+ },
+ "N6": {
+  "expected": "",
+  "got": ""
+ },
+ "N7": {
+  "expected": "reason_negated",
+  "got": "reason_negated"
+ },
+ "N8": {
+  "expected": "reason_negated",
+  "got": "reason_negated"
+ }
+}

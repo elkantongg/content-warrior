@@ -666,17 +666,39 @@ def _default_ctx(ctx):
             "satisfied": set(c.get("satisfied") or ())}
 
 
+VC2 = "f3d1-vc2.1"  # F3-D.1 V-C2.1: the negation window ends at a strong clause boundary
+STRONG_BOUNDARY = re.compile(r"[.;:!?]|\s-\s")  # a subset of interaction.CLAUSE_RX; spaced em/en dashes normalise to " - "
+
+
+def _segmented(text):
+    """(tokens, segment index per token). Tokens equal _toks(text); a line break counts as a strong boundary."""
+    n = gr.norm((text or "").replace("\r", "").replace("\n", " ; "))
+    cuts = [m.start() for m in STRONG_BOUNDARY.finditer(n)]
+    toks, segs, k = [], [], 0
+    for m in re.finditer(r"[a-z0-9][a-z0-9'\-]*", n):
+        while k < len(cuts) and cuts[k] < m.start():
+            k += 1
+        toks.append(m.group(0))
+        segs.append(k)
+    return toks, segs
+
+
+def _negated_in_clause(toks, segs, i, window=3):
+    """V-C2.1: a negation within `window` tokens before i and in i's segment (commas and conjunctions do not end it)."""
+    return any(NEG.search(toks[j]) and segs[j] == segs[i] for j in range(max(0, i - window), i))
+
+
 def _reason_check(reason, user_texts, excluded, cue):
-    """V-C2: '' when the reason is the user's own unnegated, unexcluded words, else the drop code."""
+    """V-C2 (f3-1, V-C2.1): '' when the reason is the user's own unnegated, unexcluded words, else the drop code."""
     rt = _toks(reason)
     rn = " ".join(rt)
     for t in reversed(list(user_texts)):  # latest first
-        toks = _toks(t)
+        toks, segs = _segmented(t)
         pos = (" " + " ".join(toks) + " ").find(" " + rn + " ") if rn else -1
         if pos < 0:
             continue
         start = len(" ".join(toks)[:pos].split())
-        if _negated_at(toks, start, 3) or any(NEG.search(x) for x in rt):
+        if _negated_in_clause(toks, segs, start) or any(NEG.search(x) for x in rt):
             return "reason_negated"
         hit = [gr.fold(x.lower()) for x in (cue.findall(reason) if cue else [])]
         if any(h in excluded for h in hit) or (gr.fold(rt[-1]) in excluded if rt else False):
@@ -748,7 +770,7 @@ def _validate_f31(d, *, led, user_texts, current, routable, cues, reading, bridg
                           "why": DROP_WHY[x["code"]], "code": x["code"]})
     specs_out = [{"key": x["key"][7:], "reason": x["reason"], "status": "suggested", "why": ""}
                  for x in checked if x["status"] != "dropped" and x["key"].startswith("office:")]
-    return {"version": V31, "status": "valid", "errors": [], "understanding": d["understanding"], "needs": d["needs"],
+    return {"version": V31, "vc2": VC2, "status": "valid", "errors": [], "understanding": d["understanding"], "needs": d["needs"],
             "claims": claims, "capabilities": checked, "deliverables": d.get("deliverables") or [], "specialists": specs_out,
             "flags": flags, "flag_count": len(flags), "notes": notes, "bridge": d.get("bridge"), "reply": d["reply"]}
 

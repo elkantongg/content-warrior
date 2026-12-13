@@ -1,8 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-13 (session 51: F3-D semantic conversational orchestration)._
+_Last updated 2026-12-13 (session 52: F3-D.1 restriction integrity closeout)._
 
-## Current milestone: F3-D Semantic conversational orchestration (session 51) — PARTIAL, stopped for independent review
+## Current milestone: F3-D.1 Restriction integrity closeout (session 52) — COMPLETE, stopped for independent review
+Baseline `2b2190b`. Criteria E0–E6, rules V-C2.1/R2.1 and 24 controls committed before code (`2c7bd84`). Results
+`docs/F3D1_ACCEPTANCE.md`; evidence `evidence/f3d1/`. No prompt, F3-E, Q2, live inference, Resolve, spend or dependency.
+- **Built:** f3-1 V-C2 negation window ends at strong clause boundaries (`. ; : ! ?`, spaced dash, line break; not commas or
+  conjunctions); founder consult-only control carried through retry, more-context and bridge refs (bridge previously lost it).
+- **Tests:** controls 16/16, property 400 cases, transports T1–T4 pass; **original F3-D fixtures 76/76**; full regression
+  **498/498** (run 1).
+- **Limitations:** comma/conjunction and >3-token negations (L1/L2, safe direction); V-C2 lexical.
+- **Next:** independent review of F3-D/F3-D.1; then F3-E.
+
+## Previous: F3-D Semantic conversational orchestration (session 51) — PARTIAL (D2/D8 closed by F3-D.1)
 Baseline `e709c2f`. Criteria D0–D8/D2b/D2c, rules S1–S12, exact prompt texts, 38 fixtures and golden baseline committed before
 code (`47de984`). Results `docs/F3D_ACCEPTANCE.md`; evidence `evidence/f3d/`. No hidden Q2 access, F3-E, live inference,
 Resolve, paid API, dependency or migration; Resolve closed.

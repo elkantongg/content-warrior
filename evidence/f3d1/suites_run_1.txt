@@ -1,0 +1,63 @@
+  obj, end = self.scan_once(s, idx)
+  obj, end = self.scan_once(s, idx)
+  obj, end = self.scan_once(s, idx)
+  obj, end = self.scan_once(s, idx)
+  obj, end = self.scan_once(s, idx)
+  obj, end = self.scan_once(s, idx)
+  obj, end = self.scan_once(s, idx)
+  for i, cl in enumerate(d["claims"]):
+  for i, cl in enumerate(d["claims"]):
+  for i, cl in enumerate(d["claims"]):
+  for i, cl in enumerate(d["claims"]):
+  for i, cl in enumerate(d["claims"]):
+  for i, cl in enumerate(d["claims"]):
+  return any(NEG.search(t) for t in toks[max(0, i - window):i])
+  return any(NEG.search(t) for t in toks[max(0, i - window):i])
+  return any(NEG.search(t) for t in toks[max(0, i - window):i])
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+  _iterencode = c_make_encoder(
+.
+----------------------------------------------------------------------
+Ran 34 tests in 22.378s
+
+OK
