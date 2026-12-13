@@ -1185,7 +1185,7 @@ class Office:
             out.append(row)
         return out
 
-    def _package(self, c, b, p, tid, for_bridge=False, record=None):
+    def _package(self, c, b, p, tid, for_bridge=False, record=None, run=False):
         """W2-B: a specialist work package for one task, from stored records only (no model, no guess). Only what this
         responsibility relies on; ≤ PACKAGE_LIMIT bytes, every cut named. `for_bridge`: the variant a bridge request
         carries (no plan copy, since the package already has the plan; no status or version, so starting the task does
@@ -1253,6 +1253,11 @@ class Office:
                                             task_words=" ".join(w for _, w in words if w), scope=scope)
         if scope:
             pkg["authority"]["scope_items"] = sel.pop("scope_items")
+        if run:  # F3-E X7: a specialist run never receives AI draft text that the founder did not approve (rejected ops keep
+            # their refs; the import check still refuses an exact repeat by fingerprint)
+            for x in sel["rejected"]:
+                x.pop("text", None)
+                x["text_withheld"] = "rejected AI text is not sent to specialist runs"
         pkg["selected"] = sel
         pkg["omitted"] += cuts
         if not for_bridge:

@@ -217,6 +217,13 @@ ROUTES = [  # (method, pattern, handler name)
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/agency/requests", "agency_confirm"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/agency/requests/{SEG}", "agency_request"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/agency", "agency_view"),
+    # F3-E: founder-triggered specialist runs (cw/runs.py): read-only preview, explicit confirm, sequential runs
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/specialist-runs/preview", "runs_preview"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/specialist-runs/next", "runs_next"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/specialist-runs/import", "runs_import"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/specialist-runs", "runs_confirm"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/specialist-runs", "runs_view"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/run-without", "otask_run_without"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks", "otask_create"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}", "otask_get"),
     ("PUT", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}", "otask_edit"),
@@ -979,6 +986,40 @@ class Handler(BaseHTTPRequestHandler):
         from .agency import Agency
         b, p = self._scope(bid, pid)
         return 200, Agency(self.app.store).view(b, p)
+
+    def _runs(self):
+        from .runs import Runs
+        return Runs(self.app.store, self.app.runtime)
+
+    def _runs_call(self, fn):
+        try:
+            return fn()
+        except v.ValidationError as e:  # F3-E X12: an invalid batch (e.g. more than six runs) is 422, nothing created
+            raise HttpError(422, str(e))
+
+    def h_runs_preview(self, bid, pid, body, sess):  # F3-E X10: stores nothing
+        b, p = self._scope(bid, pid)
+        return 200, self._runs_call(lambda: self._runs().preview(b, p, body))
+
+    def h_runs_confirm(self, bid, pid, body, sess):  # F3-E X1/X11/X12: the founder's explicit confirmation
+        b, p = self._scope(bid, pid)
+        return 201, self._runs_call(lambda: self._runs().confirm(b, p, body))
+
+    def h_runs_next(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._runs_call(lambda: self._runs().next(b, p, body))
+
+    def h_runs_import(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 201, self._runs_call(lambda: self._runs().import_reply(b, p, body))
+
+    def h_runs_view(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._runs().view(b, p)
+
+    def h_otask_run_without(self, bid, pid, tid, body, sess):  # F3-E X6(c): an explicit, recorded founder choice
+        b, p, t = self._otask(bid, pid, tid)
+        return 201, self._runs_call(lambda: self._runs().run_without(b, p, t, body))
 
     def _otask(self, bid, pid, tid):
         b, p = self._scope(bid, pid)

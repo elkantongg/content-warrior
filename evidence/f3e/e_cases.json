@@ -1,0 +1,119 @@
+{
+ "E1": {
+  "E1a/bridge": {
+   "calls": 0,
+   "proposal": "proposed",
+   "state": "done"
+  },
+  "E1a/integrated": {
+   "calls": 1,
+   "proposal": "proposed",
+   "state": "done"
+  },
+  "E1b/bridge": {
+   "proposals_delta": 0,
+   "state": "done"
+  },
+  "E1b/integrated": {
+   "proposals_delta": 0,
+   "state": "done"
+  },
+  "E1c/bridge": {
+   "state": "output_refused"
+  },
+  "E1c/integrated": {
+   "state": "output_refused"
+  },
+  "E1d/bridge": {
+   "proposal": "invalid"
+  },
+  "E1d/integrated": {
+   "proposal": "invalid"
+  }
+ },
+ "E2": {
+  "E2a/bridge": "dependency_unsatisfied",
+  "E2a/integrated": "dependency_unsatisfied",
+  "E2b1/bridge": "upstream_unapproved",
+  "E2b1/integrated": "upstream_unapproved",
+  "E2c/bridge": "upstream_rejected",
+  "E2c/integrated": "upstream_rejected",
+  "E2d/bridge": {
+   "satisfied_by": "approved_upstream",
+   "unapproved_hits": 0
+  },
+  "E2d/integrated": {
+   "satisfied_by": "approved_upstream",
+   "unapproved_hits": 0
+  },
+  "E2e/bridge": {
+   "satisfied_by": "run_without",
+   "unapproved_hits": 0
+  },
+  "E2e/integrated": {
+   "satisfied_by": "run_without",
+   "unapproved_hits": 0
+  },
+  "E2f": "founder_records"
+ },
+ "E2b": {
+  "E2b-3": {
+   "depends_on": [],
+   "missing_info": [
+    "Script: none recorded yet (needed for Storyboard)"
+   ]
+  },
+  "shot_list-storyboard/bridge": [
+   "done",
+   "done"
+  ],
+  "shot_list-storyboard/integrated": [
+   "done",
+   "done"
+  ],
+  "storyboard-shot_list/bridge": [
+   "done",
+   "done"
+  ],
+  "storyboard-shot_list/integrated": [
+   "done",
+   "done"
+  ]
+ },
+ "E3": {
+  "E3a/bridge": "stale",
+  "E3a/integrated": "stale",
+  "E3b": "stale: the inputs changed after you confirmed",
+  "E3c": "held",
+  "E3d": "placeholder mark on the proposal",
+  "E3e": "locked",
+  "E3f": "out_of_scope",
+  "E3g": "no_draft_plan"
+ },
+ "E4": {
+  "bridge": {
+   "fixture_calls": 0,
+   "packages": 2,
+   "previewed": 0
+  },
+  "ineligible_member": 409,
+  "integrated": {
+   "fixture_calls": 3,
+   "made": 3,
+   "previewed": 3
+  },
+  "mismatch": 409,
+  "seven": 422
+ },
+ "E4f": "no_runtime",
+ "E5": {
+  "bridge_packages": 2,
+  "canary_hits": 0,
+  "cross_ids": 404,
+  "payloads": 2
+ },
+ "E6": {
+  "runs_after_accept_delta": 0,
+  "static": "pass"
+ }
+}

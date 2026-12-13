@@ -1,8 +1,28 @@
 # Progress — active record
 
-_Last updated 2026-12-13 (session 52: F3-D.1 restriction integrity closeout)._
+_Last updated 2026-12-13 (session 53: F3-E intelligent specialist execution)._
 
-## Current milestone: F3-D.1 Restriction integrity closeout (session 52) — COMPLETE, stopped for independent review
+## Current milestone: F3-E Intelligent specialist execution (session 53): complete under amendment A1, stopped for review
+Baseline `64d09ff`. Criteria E0–E8/E2b, rules X1–X14 and 28 fixtures were committed before code (`a91ed78`). Amendment A1
+(`fa9eea3`) followed regression run 1. Results are in `docs/F3E_ACCEPTANCE.md`; evidence in `evidence/f3e/`. No hidden Q2 access,
+F3-F/G, live inference, Resolve, spend or dependency.
+- **Built:**
+  - `cw/runs.py`: founder-triggered runs. The founder previews, then confirms with the digest and call count; at most 6 runs,
+    sequential, in the founder's order.
+  - Supported responsibilities produce an existing proposal linked to the task. Others produce labelled advice only.
+  - Integrated: one counted call per run. Bridge: 0 calls; one package at a time on the founder's "next".
+  - Dependencies are data. A dependency is satisfied by approved upstream work, founder records or a recorded run-without.
+  - Refused: stale, held, locked, out of scope, no plan, no runtime, daily cap.
+  - Placeholder marks propagate. Rejected AI text is withheld from run packages (X7 fix).
+  - Schema v20. Minimal Agency panel.
+- **Tests:** `test_f3e` 9/9 (both transports), browser journey 1/1. Full regression **run 1 505/508** (3 missed mechanical
+  migration expectations, kept); **run 2 508/508** under A1.
+- **Founder action:** ratify amendment A1 (three test expectations: the v20 tables).
+- **Limitations:** fixture-only, so output quality is unmeasured. The advice JSON check is lexical. The daily cap is one-way.
+  W4-C missing-information markers are shown, not enforced, by runs.
+- **Next:** independent review of F3-E; then F3-F (unseen evaluation harness), after acceptance.
+
+## Previous: F3-D.1 Restriction integrity closeout (session 52) — COMPLETE, stopped for independent review
 Baseline `2b2190b`. Criteria E0–E6, rules V-C2.1/R2.1 and 24 controls committed before code (`2c7bd84`). Results
 `docs/F3D1_ACCEPTANCE.md`; evidence `evidence/f3d1/`. No prompt, F3-E, Q2, live inference, Resolve, spend or dependency.
 - **Built:** f3-1 V-C2 negation window ends at strong clause boundaries (`. ; : ! ?`, spaced dash, line break; not commas or

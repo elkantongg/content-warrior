@@ -1,0 +1,86 @@
+.EEEEEEEE
+======================================================================
+ERROR: test_e1_runs_produce_only_proposals_or_advice (tests.test_f3e.F3e.test_e1_runs_produce_only_proposals_or_advice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 163, in test_e1_runs_produce_only_proposals_or_advice
+    b = self.ws()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 54, in ws
+    F3eBase.n += 1
+TypeError: unsupported operand type(s) for +=: 'function' and 'int'
+
+======================================================================
+ERROR: test_e2_dependent_runs (tests.test_f3e.F3e.test_e2_dependent_runs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 215, in test_e2_dependent_runs
+    b = self.ws()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 54, in ws
+    F3eBase.n += 1
+TypeError: unsupported operand type(s) for +=: 'function' and 'int'
+
+======================================================================
+ERROR: test_e2b_independent_any_order (tests.test_f3e.F3e.test_e2b_independent_any_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 288, in test_e2b_independent_any_order
+    b = self.ws()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 54, in ws
+    F3eBase.n += 1
+TypeError: unsupported operand type(s) for +=: 'function' and 'int'
+
+======================================================================
+ERROR: test_e3_stale_and_refusals (tests.test_f3e.F3e.test_e3_stale_and_refusals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 319, in test_e3_stale_and_refusals
+    b = self.ws()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 54, in ws
+    F3eBase.n += 1
+TypeError: unsupported operand type(s) for +=: 'function' and 'int'
+
+======================================================================
+ERROR: test_e4_batch_and_accounting (tests.test_f3e.F3e.test_e4_batch_and_accounting)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 400, in test_e4_batch_and_accounting
+    b = self.ws()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 54, in ws
+    F3eBase.n += 1
+TypeError: unsupported operand type(s) for +=: 'function' and 'int'
+
+======================================================================
+ERROR: test_e5_isolation (tests.test_f3e.F3e.test_e5_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 439, in test_e5_isolation
+    a, bb = self.ws(), self.ws()
+            ~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 54, in ws
+    F3eBase.n += 1
+TypeError: unsupported operand type(s) for +=: 'function' and 'int'
+
+======================================================================
+ERROR: test_e6_no_chaining_no_self_approval (tests.test_f3e.F3e.test_e6_no_chaining_no_self_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 469, in test_e6_no_chaining_no_self_approval
+    b = self.ws()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 54, in ws
+    F3eBase.n += 1
+TypeError: unsupported operand type(s) for +=: 'function' and 'int'
+
+======================================================================
+ERROR: test_e4f_no_runtime (tests.test_f3e.F3eNoRuntime.test_e4f_no_runtime)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 491, in test_e4f_no_runtime
+    b = self.ws()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 54, in ws
+    F3eBase.n += 1
+TypeError: unsupported operand type(s) for +=: 'function' and 'int'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.382s
+
+FAILED (errors=8)

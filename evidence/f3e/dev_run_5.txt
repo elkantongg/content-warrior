@@ -1,0 +1,14 @@
+...F.....
+======================================================================
+FAIL: test_e2b_independent_any_order (tests.test_f3e.F3e.test_e2b_independent_any_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 309, in test_e2b_independent_any_order
+    self.assertTrue(pv["runs"][0]["missing_info"], pv)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true : {'transport': 'integrated', 'runs': [{'task_id': 'ot_efd5b1cf35102950', 'title': 'Script: Prepare the winter reel work (fictional).', 'responsibility': 'script', 'label': 'Script', 'kind': 'proposal', 'status': 'open', 'dependencies': [], 'missing_info': [], 'premise_marks': [], 'refused': None, 'calls': 1, 'identity': '184894fb70a7131d04464dfb95e530344ca74c4097152f26c70e6599a636579b'}], 'calls': 1, 'packages': 0, 'eligible': True, 'max_batch': 6, 'sequential': True, 'digest': 'a426f5cd386317cae6333eab0e4b7867af621e6145083f3ebaeedbbd7d7ca5c5', 'note': '1 AI call will be made, one at a time, in this order.'}
+
+----------------------------------------------------------------------
+Ran 9 tests in 4.047s
+
+FAILED (failures=1)

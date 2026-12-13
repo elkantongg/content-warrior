@@ -356,7 +356,7 @@ class F2cStatic(unittest.TestCase):
         con.close()
         Store(path)
         con = sqlite3.connect(path)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 19)  # F3-C P8: v19 premise holds and marks
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 20)  # F3-E: v20 specialist runs; F3-C P8: v19 premise holds and marks
         self.assertEqual([tuple(r) for r in con.execute("SELECT * FROM messages")], before)
         self.assertEqual(con.execute("SELECT count(*) FROM bridge_turns").fetchone()[0], 0)
         con.close()

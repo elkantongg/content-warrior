@@ -464,6 +464,22 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Not:** no language understanding (literal cue words; no synonyms or negation); nothing created without the founder's
   choice; no specialist runs; no model call; final approval never routed.
 
+## C-F3E — Founder-triggered specialist runs (fixed rules; TEST FIXTURE runtime and pasted text, no AI)
+- **Maturity:** fixture-verified (session 53, `docs/F3E_ACCEPTANCE.md` E0–E8/E2b, rules X1–X14, 28 public synthetic cases). Not
+  live-evaluated; creative quality of run output unmeasured.
+- **Operations verified:** on the overview's Agency section the founder ticks Office tasks in an order (≤ 6), previews (kind,
+  dependencies with how each is satisfied, refusal reasons, missing information, AI call count), optionally records
+  run-without, and confirms. Supported responsibilities (treatment, script, storyboard, shot list, schedule) produce an ordinary
+  proposal linked to the task through the existing request, validator and authority checks; others produce labelled advice only
+  (JSON/ops replies refused). Both transports: integrated (one counted call per run, sequential) and bridge (0 calls; one package
+  at a time on the founder's "next"). Dependent runs need approved upstream work, founder records or recorded run-without;
+  unapproved, rejected and invalid AI text never enters a run package. Stale, held, closed, out-of-scope and no-plan runs
+  refused; placeholder marks carried to the proposal. Schema v20.
+- **Not:** no chaining, background queue or parallel calls; nothing accepted by a run; W4-C missing-information markers are
+  shown, not enforced, by runs; rejected-op text is withheld from run packages (refs kept; exact repeats still refused by
+  fingerprint, paraphrased repeats not); integrated run calls count toward the daily cap but conversation sends do not count
+  run calls.
+
 ## C-F3C — Premise holds and reply integrity (fixed rules, no AI)
 - **Maturity:** fixture-verified (`docs/F3C_ACCEPTANCE.md`; 44 reply + 15 hold public synthetic fixtures, routes R1–R9, browser C5).
   Not live-evaluated.

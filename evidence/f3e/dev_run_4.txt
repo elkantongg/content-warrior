@@ -1,0 +1,37 @@
+.E.FE....
+======================================================================
+ERROR: test_e1_runs_produce_only_proposals_or_advice (tests.test_f3e.F3e.test_e1_runs_produce_only_proposals_or_advice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 167, in test_e1_runs_produce_only_proposals_or_advice
+    rev0, st0, acc0, n0 = self.draft(b, p)["revision"], self.otask(b, p, t)["status"], self.n("proposals WHERE status='accepted'"), len(self.payloads())
+                          ~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 74, in draft
+    pl = next(x for x in (pls.get("plans") if isinstance(pls, dict) else pls) if x["status"] == "draft")
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not iterable
+
+======================================================================
+ERROR: test_e3_stale_and_refusals (tests.test_f3e.F3e.test_e3_stale_and_refusals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 323, in test_e3_stale_and_refusals
+    pl = self.draft(b, p)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 74, in draft
+    pl = next(x for x in (pls.get("plans") if isinstance(pls, dict) else pls) if x["status"] == "draft")
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not iterable
+
+======================================================================
+FAIL: test_e2b_independent_any_order (tests.test_f3e.F3e.test_e2b_independent_any_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3e.py", line 310, in test_e2b_independent_any_order
+    self.assertTrue(pv["runs"][0]["missing_info"], pv)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true : {'transport': 'integrated', 'runs': [{'task_id': 'ot_a6d5f600ed37045d', 'title': 'Script: Prepare the winter reel work (fictional).', 'responsibility': 'script', 'label': 'Script', 'kind': 'proposal', 'status': 'open', 'dependencies': [], 'missing_info': [], 'premise_marks': [], 'refused': None, 'calls': 1, 'identity': '43b21275929350c5ca1b2883b8e4f130da9ec6ee3ebd8b5837b54e3429f77e7c'}], 'calls': 1, 'packages': 0, 'eligible': True, 'max_batch': 6, 'sequential': True, 'digest': '6c44a654c029a8dc5c0c9a52f2014af4206e4c74189dff598c819268a351b869', 'note': '1 AI call will be made, one at a time, in this order.'}
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.246s
+
+FAILED (failures=1, errors=2)

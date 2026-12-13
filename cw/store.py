@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 19
+SCHEMA_VERSION = 20
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1323,6 +1323,70 @@ CREATE TRIGGER premise_marks_no_delete BEFORE DELETE ON premise_marks
   BEGIN SELECT RAISE(ABORT, 'premise marks cannot be deleted'); END;
 """
 
+# v20 (F3-E X12/X6): founder-confirmed specialist run batches, their sequential runs, and immutable run-without records.
+MIGRATION_V20 = """
+CREATE TABLE specialist_batches (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'sb_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  transport TEXT NOT NULL CHECK (transport IN ('integrated','bridge')),
+  task_ids TEXT NOT NULL,
+  preview_digest TEXT NOT NULL,
+  calls_previewed INTEGER NOT NULL CHECK (calls_previewed BETWEEN 0 AND 6),
+  calls_made INTEGER NOT NULL DEFAULT 0 CHECK (calls_made BETWEEN 0 AND 6),
+  status TEXT NOT NULL CHECK (status IN ('running','awaiting_reply','finished','stopped')),
+  created_at TEXT NOT NULL,
+  finished_at TEXT
+);
+CREATE INDEX specialist_batches_project ON specialist_batches(brand_id, project_id, created_at);
+CREATE TRIGGER specialist_batches_fixed BEFORE UPDATE ON specialist_batches
+  WHEN NEW.id IS NOT OLD.id OR NEW.brand_id IS NOT OLD.brand_id OR NEW.project_id IS NOT OLD.project_id
+    OR NEW.transport IS NOT OLD.transport OR NEW.task_ids IS NOT OLD.task_ids OR NEW.preview_digest IS NOT OLD.preview_digest
+    OR NEW.calls_previewed IS NOT OLD.calls_previewed OR NEW.created_at IS NOT OLD.created_at OR NEW.calls_made < OLD.calls_made
+  BEGIN SELECT RAISE(ABORT, 'a batch keeps what the founder confirmed'); END;
+CREATE TABLE specialist_runs (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'sr_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  batch_id TEXT NOT NULL REFERENCES specialist_batches(id),
+  position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 6),
+  task_id TEXT NOT NULL,
+  responsibility TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('proposal','advice')),
+  identity TEXT NOT NULL,
+  satisfied TEXT NOT NULL DEFAULT '[]',
+  state TEXT NOT NULL CHECK (state IN ('queued','awaiting_reply','done','output_refused','failed','refused','not_run')),
+  request_id TEXT,
+  package_sha256 TEXT,
+  package TEXT,
+  advice TEXT,
+  raw_text TEXT,
+  premise_marks TEXT NOT NULL DEFAULT '[]',
+  calls INTEGER NOT NULL DEFAULT 0 CHECK (calls IN (0, 1)),
+  runtime TEXT,
+  declared_runtime TEXT,
+  reason TEXT,
+  created_at TEXT NOT NULL,
+  finished_at TEXT,
+  UNIQUE (batch_id, position)
+);
+CREATE INDEX specialist_runs_task ON specialist_runs(brand_id, project_id, task_id);
+CREATE TABLE specialist_run_without (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'rw_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  task_id TEXT NOT NULL,
+  upstream_task_id TEXT NOT NULL,
+  actor TEXT NOT NULL DEFAULT 'founder',
+  created_at TEXT NOT NULL,
+  UNIQUE (brand_id, project_id, task_id, upstream_task_id)
+);
+CREATE TRIGGER specialist_run_without_immutable BEFORE UPDATE ON specialist_run_without
+  BEGIN SELECT RAISE(ABORT, 'run-without records are immutable'); END;
+CREATE TRIGGER specialist_run_without_no_delete BEFORE DELETE ON specialist_run_without
+  BEGIN SELECT RAISE(ABORT, 'run-without records cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1350,16 +1414,16 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19
+            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20
             V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13,
-                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19,
-                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19,
-                     16: MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19, 17: MIGRATION_V18 + MIGRATION_V19, 18: MIGRATION_V19}
+                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20,
+                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20,
+                     16: MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20, 17: MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20, 18: MIGRATION_V19 + MIGRATION_V20, 19: MIGRATION_V20}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

@@ -430,7 +430,8 @@ class Bridge:
                        "content": _plan_view(d["content"], refmap)}
         if sel.get("office_task"):  # W2-B: the task's work package (absent otherwise, so other packages are unchanged)
             from .office import Office
-            sec["assignment"] = Office(self.store)._package(c, b, p, sel["office_task"]["id"], for_bridge=True)
+            sec["assignment"] = Office(self.store)._package(c, b, p, sel["office_task"]["id"], for_bridge=True,
+                                                             run=bool(sel.get("specialist_run")))
         return sec, refmap, d
 
     # ----- requests
@@ -464,7 +465,7 @@ class Bridge:
         if sel.get("office_task"):  # F2-D.1 A1: the assignment's ref bookkeeping, stored with the request (not rendered, not hashed)
             from .office import Office
             rec = {}
-            Office(self.store)._package(c, b, p, sel["office_task"]["id"], for_bridge=True, record=rec)
+            Office(self.store)._package(c, b, p, sel["office_task"]["id"], for_bridge=True, record=rec, run=bool(sel.get("specialist_run")))
             stored_sel["assignment_record"] = rec
         c.execute("INSERT INTO ai_requests (id, brand_id, project_id, plan_id, plan_revision, task, request_text, selection,"
                   " context, section_hashes, package_sha256, package_bytes, mode, conversation_id, created_at)"

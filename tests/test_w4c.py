@@ -404,10 +404,11 @@ class W4cMigration(unittest.TestCase):
         con.close()
         Store(path)
         con = sqlite3.connect(path)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 19)  # F3-C.1 Q5: v19 premise holds/marks; F2-C: v18 bridge turns/imports; F2-B: migrates on through v17; W4-C.1: through v16
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 20)  # F3-E: v20 specialist runs; F3-C.1 Q5: v19 premise holds/marks; F2-C: v18 bridge turns/imports; F2-B: migrates on through v17; W4-C.1: through v16
         after = dump(con)
-        self.assertEqual({k: v for k, v in after.items() if k not in ("work_requests", "work_request_tasks", "office_task_keys", "workspace_facts", "bridge_turns", "bridge_imports", "premise_holds", "premise_marks")}, before)  # F3-C.1 Q5: v19 tables; F2-B: v17 table; F2-C: v18 tables
+        self.assertEqual({k: v for k, v in after.items() if k not in ("work_requests", "work_request_tasks", "office_task_keys", "workspace_facts", "bridge_turns", "bridge_imports", "premise_holds", "premise_marks", "specialist_batches", "specialist_runs", "specialist_run_without")}, before)  # F3-E A1: v20 tables; F3-C.1 Q5: v19 tables; F2-B: v17 table; F2-C: v18 tables
         self.assertEqual((after["work_requests"], after["work_request_tasks"]), ([], []))
+        self.assertEqual([after[t] for t in ("specialist_batches", "specialist_runs", "specialist_run_without")], [[], [], []])  # F3-E A1
         con.close()
 
 

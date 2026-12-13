@@ -98,5 +98,39 @@ No F3-E criterion, fixture, rule or threshold changes. E8 is reported for run 1 
 | E7 | Minimal UI: a browser journey on the Agency page selects tasks, sees dependencies and the call preview, confirms, and sees results; no redesign |
 | E8 | Full regression 0 failures (failed runs kept with denominators); Resolve closed |
 
-## Results
-_Pending (filled after implementation)._
+## Results (session 53)
+Code: `cw/runs.py` (new), `cw/store.py` (v20), `cw/server.py` (6 routes), `cw/office.py` / `cw/proposals.py` (X7 `run` flag),
+`cw/validation.py` (id prefixes `sb`, `sr`, `rw`), `cw/web/agency.js` (Specialist runs panel). Evidence `evidence/f3e/`:
+`e_cases.json` (per case), dev runs 1–6, browser runs 1–2, regression runs 1–2 and screenshots. All are kept.
+
+| # | Result |
+|---|---|
+| E0 | **Pass.** Fixture SHA, registry `f3a1-31`/31 keys, Q2 validator SHA, ADVICE_RULES/label checked by test. `PROPOSE_RULES` and f2c-1/f3-1 untouched. F3-B…D.1 suites pass in both regression runs. |
+| E1 | **Pass**, both transports: E1a proposal `proposed` and linked to the task. Integrated: exactly `[PROPOSE_RULES, package]`, 1 call. Bridge: 0 calls. Plan revision, task status and accepted count unchanged. E1b labelled advice, no proposal or request. E1c `output_refused`, not shown. E1d `invalid` (locked scene). |
+| E2 | **Pass**: E2a `dependency_unsatisfied`, E2b1 `upstream_unapproved`, E2c `upstream_rejected` (both transports). E2d `approved_upstream`, E2e `run_without` (recorded, immutable; the draft stays `proposed`), E2f `founder_records`. Unapproved and rejected canaries: 0 hits in every run payload and package. |
+| E2b | **Pass**: {storyboard, shot list} with script not chosen: `depends_on` empty for both. Both orders run on both transports in the founder's order. E2b-3: a missing-information marker is listed, no dependency, and the run is done. |
+| E3 | **Pass**: E3a stale at confirm on both transports (409, 0 calls, 0 requests, 0 batches). E3b mid-batch stale on the bridge: run 2 `refused` and the batch `stopped`, with no package. E3c `held`, E3d placeholder mark on the proposal, E3e `locked` (completed task), E3f `out_of_scope` (narrow words), E3g `no_draft_plan`. |
+| E4 | **Pass**: 7 tasks → 422 on preview and confirm, nothing created. Integrated preview 3 = fixture calls 3 = `calls_made` 3, in the founder's order. Bridge: preview 0 calls, 2 packages, 0 fixture calls. A mismatched count is refused 409 with 0 calls. One ineligible member refuses the whole batch. With no runtime the integrated run is refused `no_runtime` and the bridge stays eligible. |
+| E5 | **Pass**: the other-workspace canary (facts, brief, task words) has 0 hits in all integrated payloads and bridge packages of both kinds. Cross-workspace task, project and batch ids return 404. The W7 route sweep covers the new routes and passes. |
+| E6 | **Pass**: accepting an upstream proposal created no run and no call; the downstream became eligible but did not start. The static check finds no accept, plan/task/fact/delegation update, thread or asyncio in `cw/runs.py`. |
+| E7 | **Pass** (`test_f3e_browser`, headless Chrome): preview shows `dependency_unsatisfied` with confirm disabled. "Run without it" makes it ready, with "Confirm 2 runs (2 AI calls)". Nothing is sent before the click. After confirm: 2 calls, a proposal link and labelled advice. Styling is reused; no redesign. |
+| E8 | **Run 1: failed** 505/508. Three missed mechanical migration expectations (amendment A1, committed `fa9eea3` before the edits). **Run 2: 508/508** under A1, which awaits founder ratification. Resolve was closed. |
+
+**Findings and deviations (disclosed):**
+- **Dev run 3: X7 violation found.** F2-D's `selected.rejected` list sent the text of rejected AI ops into downstream packages, as a
+  "do not repeat" note. The fix applies to runs only: `Office._package(run=True)` withholds that text and keeps the refs. Exact
+  repeats are still refused by fingerprint at import, but paraphrased repeats of a rejected op are no longer signalled to the
+  model in runs. Non-run W2-B packages are unchanged.
+- **E2b-3 setup correction.** The fixture premise was wrong: a new plan pre-fills the treatment from brand and brief, so
+  {script} found an existing treatment. The case runs {storyboard} with no script instead. This is the same condition the case
+  intends: an unchosen, non-existent upstream with a W4-C missing-information marker.
+- **Founder-held tasks.** A proposal run for a founder-held task is the founder's own request; it needs no role delegation. A
+  role delegation still narrows it (W2-A). A collaborator-held responsibility is refused as `out_of_scope`.
+- Dev runs 1–2 and 4–5 failed on test-harness errors (name clashes, missing id prefixes, a helper route), not on rules.
+
+**Limitations:**
+- Fixture replies prove CW logic only; run output quality is unmeasured (Q1/Q2).
+- The advice JSON check is lexical: a leading `{`/`[` or an `"ops":` key.
+- Conversation sends do not count run calls toward the daily cap, but runs count conversation calls.
+- W4-C missing-information markers stay shown as "blocked" on the task, while runs treat them as information (X5).
+- The founder's request words are the task title and description. Narrow wording is refused rather than scoped.

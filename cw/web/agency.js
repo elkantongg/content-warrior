@@ -109,5 +109,91 @@ function agencySection(b, p, A) {  // overview.js: read-only agency state plus t
     h("h3", { text: "Work requests" }), A.truncated ? h("p", { class: "notice small", text: `Showing ${A.requests.length} of ${A.requests_total} work requests.` }) : null, reqs,
     h("h3", { text: "Responsibilities involved" }), inv,
     h("p", { class: "small muted", "data-testid": "ag-not-involved", text: `${A.not_involved} other responsibilities are not involved in this project. ${A.notice}` }),
-    h("h3", { text: "New work request" }), h("label", { class: "label", for: "wr-text", text: "Request" }), text, h("div", { class: "actions" }, ask), slot);
+    h("h3", { text: "New work request" }), h("label", { class: "label", for: "wr-text", text: "Request" }), text, h("div", { class: "actions" }, ask), slot,
+    runsBlock(b, p, A));
+}
+
+// F3-E specialist runs (docs/F3E_ACCEPTANCE.md X1-X14): nothing runs until you preview and confirm; one call per run, in your order.
+const RUN_CODE_TEXT = { approved_upstream: "approved upstream work", founder_records: "your existing records", run_without: "you chose to run without it" };
+function runsBlock(b, p, A) {
+  const base = `/api/brands/${b}/projects/${p}/specialist-runs`;
+  const tasks = [], seen = new Set();
+  A.requests.forEach(r => r.tasks.forEach(t => { if (!seen.has(t.id)) { seen.add(t.id); tasks.push(t); } }));
+  const order = [];  // the founder's click order is the run order
+  const box = h("div", { "data-testid": "runs" });
+  const out = h("div", { "data-testid": "runs-preview" });
+  const results = h("div", { "data-testid": "runs-results" });
+  const transport = h("select", { "data-testid": "runs-transport" }, h("option", { value: "integrated", text: "Integrated runtime" }),
+    h("option", { value: "bridge", text: "Manual bridge (you paste)" }));
+  const picks = tasks.length ? h("div", {}, tasks.map(t => {
+    const cb = h("input", { type: "checkbox", value: t.id, "data-run-task": t.id });
+    cb.addEventListener("change", () => { const i = order.indexOf(t.id); if (cb.checked && i < 0) order.push(t.id); if (!cb.checked && i >= 0) order.splice(i, 1); out.replaceChildren(); });
+    return h("label", { class: "route-pick" }, cb, ` ${t.label} · ${t.status.replace("_", " ")}`);
+  })) : h("p", { class: "empty", text: "No tasks to run yet." });
+  const preview = h("button", { type: "button", class: "secondary", "data-testid": "runs-preview-btn", text: "Preview runs" });
+  async function show() {
+    let pv;
+    try { pv = await api("POST", `${base}/preview`, { transport: transport.value, task_ids: order }); }
+    catch (e) { if (!(e instanceof StaleNavigation)) out.replaceChildren(errorBox(e)); return; }
+    const rows = pv.runs.map((r, i) => h("li", { "data-run-row": r.task_id, "data-refused": r.refused ? r.refused.code : "" },
+      `${i + 1}. ${r.label} · ${r.kind === "proposal" ? "proposal" : "advice only"} · `,
+      h("strong", { text: r.refused ? `refused: ${r.refused.reason}` : "ready" }),
+      r.dependencies.length ? h("ul", {}, r.dependencies.map(d => h("li", { "data-dep": d.task_id },
+        `depends on ${d.label} (${d.status.replace("_", " ")}): ${d.satisfied_by ? "satisfied by " + RUN_CODE_TEXT[d.satisfied_by] : d.code.replace(/_/g, " ")}`,
+        d.satisfied_by ? null : h("button", { type: "button", class: "link small", "data-run-without": d.task_id, text: " Run without it",
+          onclick: async () => { try { await api("POST", `/api/brands/${b}/projects/${p}/office/tasks/${r.task_id}/run-without`, { upstream_task_id: d.task_id }); show(); }
+            catch (e) { if (!(e instanceof StaleNavigation)) out.append(errorBox(e)); } } })))) : null,
+      r.missing_info.length ? h("p", { class: "small muted", text: "Missing information (not a dependency): " + r.missing_info.join(", ") }) : null,
+      r.premise_marks.length ? h("p", { class: "small muted", text: "Contains unconfirmed details (placeholders): " + r.premise_marks.map(m => m.detail).join(", ") }) : null));
+    const go = h("button", { type: "button", "data-testid": "runs-confirm", disabled: !pv.eligible,
+      text: `Confirm ${pv.runs.length} run${pv.runs.length === 1 ? "" : "s"} (${pv.calls} AI call${pv.calls === 1 ? "" : "s"})` });
+    go.addEventListener("click", async () => {
+      if (go.disabled) return;
+      go.disabled = true;
+      try { await api("POST", base, { transport: pv.transport, task_ids: order, preview_digest: pv.digest, expected_calls: pv.calls }); out.replaceChildren(); load(); }
+      catch (e) { if (!(e instanceof StaleNavigation)) { out.append(errorBox(e)); } }
+    });
+    out.replaceChildren(h("ol", { class: "list small" }, rows), pv.refused ? h("p", { class: "notice small", text: pv.refused.reason }) : null,
+      h("p", { class: "small", "data-testid": "runs-calls", "data-calls": String(pv.calls), "data-packages": String(pv.packages), text: pv.note }),
+      h("div", { class: "actions" }, go));
+  }
+  preview.addEventListener("click", () => { if (order.length) show(); else out.replaceChildren(h("p", { class: "small muted", text: "Tick at least one task." })); });
+  function runView(bt, r) {
+    const parts = [h("strong", { text: `${r.position}. ${r.label}` }), ` · ${r.kind === "proposal" ? "proposal" : "advice"} · `,
+      h("span", { "data-run-state": r.state, text: r.state.replace("_", " ") }), r.reason ? ` · ${r.reason}` : ""];
+    if (r.proposal) parts.push(" · ", h("a", { href: refHref(b, p, { kind: "proposal", id: r.proposal.id }), "data-run-proposal": r.proposal.id,
+      text: `proposal ${r.proposal.status} (review and accept it yourself)` }));
+    if (r.advice) parts.push(h("p", { class: "small muted", text: r.advice_label }), h("blockquote", { "data-run-advice": r.id, text: r.advice }));
+    if (r.premise_marks.length) parts.push(h("p", { class: "small muted", text: "Placeholders carried: " + r.premise_marks.map(m => m.detail).join(", ") }));
+    if (r.package) {
+      const paste = h("textarea", { rows: 3, "data-run-paste": r.id, placeholder: "Paste the reply here" });
+      const tool = h("input", { type: "text", "data-run-tool": r.id, placeholder: "AI tool or model you used" });
+      const imp = h("button", { type: "button", "data-run-import": r.id, text: "Import reply" });
+      imp.addEventListener("click", async () => { try { await api("POST", `${base}/import`, { run_id: r.id, text: paste.value, declared_runtime: tool.value }); load(); }
+        catch (e) { if (!(e instanceof StaleNavigation)) imp.after(errorBox(e)); } });
+      parts.push(h("details", {}, h("summary", { class: "small", text: "Package to copy" }), h("textarea", { rows: 6, readonly: true, "data-run-package": r.id, value: r.package })),
+        paste, tool, imp);
+    }
+    return h("li", { "data-run": r.id }, ...parts);
+  }
+  async function load() {
+    let d;
+    try { d = await api("GET", base); } catch (e) { if (!(e instanceof StaleNavigation)) results.replaceChildren(errorBox(e)); return; }
+    if (d.runtime !== "not_configured" && !transport.dataset.set) { transport.value = "integrated"; } else if (!transport.dataset.set) transport.value = "bridge";
+    results.replaceChildren(...(d.batches.length ? d.batches.map(bt => {
+      const next = bt.transport === "bridge" && bt.status === "awaiting_reply" && !bt.runs.some(r => r.state === "awaiting_reply") && bt.runs.some(r => r.state === "queued")
+        ? h("button", { type: "button", class: "secondary", "data-run-next": bt.id, text: "Prepare the next package",
+            onclick: async () => { try { await api("POST", `${base}/next`, { batch_id: bt.id }); load(); } catch (e) { if (!(e instanceof StaleNavigation)) results.prepend(errorBox(e)); } } })
+        : null;
+      return h("div", { "data-batch": bt.id, "data-batch-status": bt.status },
+        h("p", { class: "small", text: `${bt.transport} batch · ${bt.status.replace("_", " ")} · ${bt.calls_made} of ${bt.calls_previewed} AI calls made` }),
+        h("ol", { class: "list small" }, bt.runs.map(r => runView(bt, r))), next);
+    }) : [h("p", { class: "empty", text: "No runs yet." })]));
+  }
+  transport.addEventListener("change", () => { transport.dataset.set = "1"; out.replaceChildren(); });
+  load();
+  box.append(h("h3", { text: "Specialist runs" }),
+    h("p", { class: "small muted", text: "Tick tasks in the order to run them (at most 6). Preview shows dependencies and how many AI calls will be made; nothing runs until you confirm. Results are proposals or labelled advice; you accept them yourself." }),
+    picks, h("label", { class: "label", text: "Transport" }), transport, h("div", { class: "actions" }, preview), out, results);
+  return box;
 }
