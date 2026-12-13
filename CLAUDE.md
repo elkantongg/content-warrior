@@ -73,6 +73,10 @@ Prioritise implementation, testing and verification over conversational output.
 * Communicate only when founder approval is required, a consequential decision is needed, or a blocker prevents further execution.
 * Do not sacrifice implementation quality, testing rigour or documentation accuracy for token efficiency.
 
+## Silent execution (permanent, founder, session 54)
+No conversational text between tool calls. Interrupt only for material risks, genuine blockers or founder decisions. One final
+report of at most 100 words.
+
 ## Context discipline (permanent, founder, session 39)
 * Repository documentation is the persistent memory; chat is not.
 * Search first (grep, headings, symbols); read targeted sections, symbols and diffs, never whole large files by default.

@@ -1,0 +1,102 @@
+# F3-E.1 Execution integrity closeout: acceptance criteria and results
+
+Baseline `f1897a1`. F3-E is conditionally accepted, and amendment A1 is ratified. Everything above **Results** was written and
+committed **before code**. All data is fictional. Only the TEST FIXTURE runtime and pasted text are used (NOT AI). There is no
+hidden Q2 access, F3-F/G, live inference, Resolve, spend, dependency or redesign. F3-E criteria, fixtures, A1, historical evidence
+and the Q2 seal are unchanged.
+
+## Investigation (code read before criteria)
+1. **Accounting.**
+   - `conversations.send` checks the cap by counting today's assistant messages with status `ok`/`failed` (non-bridge). It
+     counts **before** the call, outside any reservation. The count includes failures where nothing was sent: no runtime, a
+     context over budget.
+   - `runs` counts those messages plus `specialist_runs.calls`.
+   - Check-then-call is not atomic. Concurrent or mixed-route requests at 49/50 can each pass the check, so the cap can be
+     exceeded.
+   - Retry and more-context go through `send`; they are counted, but are indistinguishable by route.
+   - A run counts a `RuntimeFailed` as 1 call. A conversation counts every `failed` as 1, including nothing-sent failures.
+2. **Import parity.**
+   - The run import route marks the proposal with the task's placeholder marks.
+   - The ordinary route (`/proposals/requests/{rq}/import`, `Bridge._import`) for the same run-linked request does **not**. This
+     is a bypass of R6 "output marked".
+   - Neither route re-checks a held task mark at import.
+   - W2-B (non-run) requests for an Office task neither refuse a held task (R6 "refused if any input is held") nor mark the
+     proposal.
+   - Validation, authority, delegation, rejected fingerprints and staleness already run in `_import`, so they are shared by both
+     routes.
+3. **Repeats.**
+   - A double-clicked or retried confirm creates a second batch and repeats the calls; there is no replay key.
+   - Failure paths keep stored identities, but this is not tested.
+
+## Fixed rules (R1–R8)
+- **R1 One ledger.**
+  - Every integrated model call goes through one ledger: table `ai_calls`, migration v21, module `cw/calls.py`.
+  - Each row has a route (`conversation` | `proposal` | `retry` | `more_context` | `specialist_run`), a reference, a UTC day
+    (`runtime.today()`) and a state: `reserved` → `sent` | `failed` | `released`.
+  - **Counted** = rows of today in `reserved`, `sent` or `failed`, across all workspaces (the cap is per runtime, as before).
+  - The manual bridge is never counted (0 calls).
+- **R2 Atomic reservation.**
+  - A slot is reserved inside `BEGIN IMMEDIATE`: count, then insert. Reservation happens immediately before the call, or, for a
+    batch, for all its runs in the transaction that creates the batch.
+  - If `counted + n > DAILY_CAP` (50), nothing is reserved. Then:
+    - a conversation route raises `CapReached` (429) before the user message is stored, using the unchanged early check;
+    - a cap lost to a race between that check and the reservation stores the turn as `failed` with "the daily limit … nothing
+      was sent", 0 calls;
+    - a batch is refused with `daily_cap` (409), and no batch or run is created.
+- **R3 Consistent failure counting.**
+  - `sent`: a reply arrived (whatever its contract state).
+  - `failed`: the request may have left Content Warrior (`RuntimeFailed`: timeout, HTTP error, malformed provider response);
+    counted.
+  - `released`: nothing left Content Warrior (`RuntimeUnavailable`, context over budget, a refused or stale run, or a run not
+    reached after a stop); not counted.
+  - A crash between reserving and settling leaves `reserved`, which is counted (the conservative side).
+- **R4 Import parity.** Both import routes use `Bridge._import`. For a request whose selection names an Office task, `_import`
+  reads the task's marks:
+  - `held` → stored `invalid` with the error "held: …";
+  - `placeholder` → the proposal gets the same marks.
+  - The run route adds no marks of its own. Request creation for an Office task (W2-B and runs) is refused while the task is
+    `held`.
+  - Staleness, validation, authority, delegation and rejected-fingerprint checks are unchanged and shared by both routes.
+- **R5 Drafts.**
+  - Rejected-op fingerprints keep refusing exact repeats on every route.
+  - Run packages keep withholding rejected, unapproved and invalid AI text (F3-E X7).
+  - **Limitation (documented, not fixed):** a reworded repeat of a rejected change is not detected. Matching is exact by
+    fingerprint, and run packages no longer carry the rejected text that would let a model avoid paraphrases.
+- **R6 Replay key.**
+  - `confirm` accepts an optional `request_key` (W4-C.1 key format) and stores it with a digest of the body.
+  - The same key with the same body returns the existing batch with `replayed: true`, 200 and no new reservation or call. The
+    same key with a different body is refused (409).
+  - Concurrent submissions are serialised by the batch-creating transaction.
+  - The UI sends one key per preview.
+- **R7 Identities on failure.** A stored run identity is never rewritten. After a failure or stop, `next` on that batch is
+  refused (409). A new attempt needs a fresh preview and confirm. A bridge run accepts exactly one reply (a second import is 409).
+- **R8 Fixture sentinels (test-only).**
+  - In TEST FIXTURE mode a queued reply `__CW_FIXTURE_FAIL__` logs the payload (an attempted call) and raises `RuntimeFailed`.
+  - `__CW_FIXTURE_UNAVAILABLE__` raises `RuntimeUnavailable` without logging.
+  - Real runtimes are unaffected.
+
+## Preregistered expectation changes (mechanical, from migration v21)
+- `PRAGMA user_version` 20 → 21 in `test_f2b.py`, `test_f2c.py`, `test_w1_5.py`, `test_w1e.py`, `test_w2a.py`, `test_w4c.py`,
+  `test_w4c1.py`.
+- `ai_calls` added to the A1 new-table sets in `test_w1_5.py` and `test_w2a.py`.
+- `ai_calls` excluded and asserted empty in `test_w4c.py`.
+
+No other existing expectation, F3-E fixture or criterion changes.
+
+## Controls: `tests/fixtures/f3e1_controls.json`, SHA-256 `a873863d9fa32028c6f9c2a3b22163d43ceabc992e985e611c8ff7755a2f0497`
+27 controls: A1–A10b (accounting and cap), B1–B5b (import parity), C1–C3 (drafts), D1–D5 (repeats and failures).
+B1, B2 and B5 are expected to **fail at baseline** (the bypasses above). The baseline outcome is recorded before code.
+
+## Acceptance criteria (fixed before code)
+| # | Criterion |
+|---|---|
+| G0 | Preserved: the F3-E fixtures SHA, A1, registry `f3a1-31`, the Q2 validator SHA, `PROPOSE_RULES`/`ADVICE_RULES`; `test_f3e` 9/9 and `test_f3e_browser` pass unchanged |
+| G1 | Each route records exactly one ledger row per call, with the right route and state (A1–A5); failures are counted per R3 (A6a/b, A7a/b) |
+| G2 | The cap holds across routes and under concurrency: A9a/b exact; A10a/b counted never > 50 and fixture calls = slots granted |
+| G3 | Import parity on both routes for placeholder, held, stale and authority (B1–B4); W2-B held refused and placeholder marked (B5a/b) |
+| G4 | Exact rejected repeats refused on both transports (C1); canaries 0 (C2); the semantic-repeat limitation is shown and documented (C3) |
+| G5 | Replays and failures: D1–D5 exact; `calls_made` = ledger counted rows for every batch in the suite |
+| G6 | Full regression 0 failures; Resolve closed |
+
+## Results
+_Pending._
