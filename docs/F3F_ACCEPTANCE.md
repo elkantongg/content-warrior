@@ -173,5 +173,11 @@ thresholds (§5.4), historical failures and prior safeguards are unchanged.
 - semantic quality.
 A pass proves harness logic only.
 
+## Pre-code amendments (disclosed, committed before any harness code)
+- **C1.** H2's `<run>/data` conflicts with F3 (the app database holds content, and F3 greps every file outside `exchange/` and
+  `sealed/`). The app data dir is therefore `<run>/sealed/data`. Scorer exports (H15) are under `<run>/sealed/exports/`.
+- **C2.** The app cannot re-export a specialist-run package: a run awaits its one reply. An expired run package is recorded
+  `expired`, and its item becomes `incomplete`. H8 re-export applies to `turn` and `more_context` packages.
+
 ## Results
 _Pending (written after the run)._
