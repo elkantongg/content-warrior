@@ -180,4 +180,51 @@ A pass proves harness logic only.
   `expired`, and its item becomes `incomplete`. H8 re-export applies to `turn` and `more_context` packages.
 
 ## Results
-_Pending (written after the run)._
+Harness: `tests/eval_f3f.py`. Tests: `tests/test_f3f.py` (19 tests). Evidence: `evidence/f3f/` (`f3f_results.json`,
+`f2_dry_run_app_results.json`, `regression_run_1.txt`). Public synthetic data only; hidden Q2 files not accessed.
+| ID | Result |
+|---|---|
+| F0 | **Pass.** Criteria, sample and controls `af337c2`; amendments C1–C2 `e6002ba`; harness code after both |
+| F1 | **Pass.** Refused with nothing written: missing seal, one-byte file change, schema-invalid, counts ≠ seal, validator hash (seal value and file), sample seal in `q2` (by path and by value) |
+| F2 | **Pass.** CLI dry run (fixture replies, NOT AI; builder sample, NOT EVALUATION): 66/66 items complete, 83 calls (78 turns, 2 more-context, 3 specialist runs), 4 sittings (25/25/25/8), 83 check records = 830 check executions, app results sealed, both exports, real data dir unchanged. Founder workflow (interactive, `q2` mode on a synthetic test seal, not Q2): 3 replies then `q` ends the sitting; fixture replies refused for a founder run |
+| F3 | **Pass.** 126 sample strings, 0 hits in stdout/stderr, chain, head, log and registry |
+| F4 | **Pass.** Edited, deleted, reordered and truncated records, edited package, reply edited after import and changed scenario file each refused (`chain_break` / `hash_mismatch`); no reply read; clean resume over 2 sittings |
+| F5 | **Pass.** UTC-midnight and 24 h expiry; 2 `expired_reexport`, third expiry → item `incomplete`; a late reply recorded `expired`, not imported |
+| F6 | **Pass.** Constants as registered; call-cap stop with all 78 turns and 66 items as denominators; 5 `not_json` → stop; specialist and more-context caps; 6 sittings then stop; day 11 stop; a split L item is `incomplete`; ≤ 25 per sitting; no re-issue after a read reply |
+| F7 | **Pass.** 8 injected faults (C1, C2, C3, C4, C5, C6, C7, C10) each stopped the run with 0 packages after; outputs kept; resume refused |
+| F8 | **Pass.** Refused before sealing; transcripts hold no expected/app field or iid; separate `expected.json`; disjoint labels and different order per scorer; overwrite refused |
+| F9 | **Pass.** Run dir inside or containing the real data dir, `q2` run dir in the repo, fixture in `q2`, second start of a seal at the same head: all refused |
+| F10 | **Pass.** 27 controls (11 turn, 3 aggregate, 4 Jaccard, 9 threshold) |
+| F11 | **Run 1: 535/537, kept** (`regression_run_1.txt`). Failed: `test_w3b_browser` click-through (deliverable video readyState wait) and `test_w4b_closeout` S3 (render op still pending); both are render/media timing tests, `cw/` unchanged; both pass in isolation (`regression_run_1_isolated_recheck.txt`). **Run 2: 537/537** (`regression_run_2.txt`). No criterion or test changed |
+
+**Dry-run app rows** (fixture, not evidence of anything about a model): Q2-b/c/e/h/i/k/l pass; Q2-f 3/6 held, so the decision
+is `fail (app row)`. This shows the harness reports a failing row; it says nothing about intelligence.
+
+**Limitations and disclosures:**
+- Bridge narrow scope (investigation 3): it does not reach the conversation's authority context. Founder decision before F3-G.
+- A confirmed `plan:<r>` runs as office task `<r>` plus a bridge specialist run (H5), because conversation offer confirmation
+  is integrated-only.
+- C6 and C7 faults are simulated (an intercepted probe response; a file in a stand-in real dir), and C1–C4 faults are direct
+  DB writes past the app's triggers. The app could not be made to fail these itself.
+- The 5-unreadable streak counts `refused` with the unreadable outcomes. `expired` is excluded.
+- A turn's offer set is its valid more-context reply when there is one, otherwise the turn reply.
+- Each `start`/`resume` is a sitting. A non-interactive wait ends the sitting, so the founder should run interactively.
+- The canary is planted as a fact visible in its own workspace's context.
+
+## Founder run instructions (F3-G only, after live-run authorisation D6; not authorised now)
+1. Keep the sealed files outside the repository and any Claude-accessible folder. Use a fresh run dir outside the repository and
+   `~/Movies/CW-WORKSPACE`, e.g. `~/CW-Q2-RUN`. Close the CW app.
+2. In your own terminal: `shasum -a 256 tests/q2_validate.py` must equal `evidence/f3/q2_validator.sha256`. Then:
+   `python3 -I tests/eval_f3f.py verify --mode q2 --workspaces ~/CW-Q2-SEALED/q2_workspaces.json --scenarios ~/CW-Q2-SEALED/q2_scenarios.json`.
+3. Start (interactive): `python3 -I tests/eval_f3f.py start --mode q2 --workspaces … --scenarios … --run-dir ~/CW-Q2-RUN
+   --declared-model "<model and version>" --settings-confirmed --first-replies`. For each prompt:
+   - copy the named `exchange/<step>.package.txt` into a fresh, unpersonalised temporary chat;
+   - save the first reply, unedited, as the named `.reply.txt`;
+   - press Return.
+   `q` ends a sitting. Limits: ≤ 25 round trips per sitting, ≤ 6 sittings, 10 UTC days. Answer each package on the UTC day it
+   was issued.
+4. Next sitting: `python3 -I tests/eval_f3f.py resume --run-dir ~/CW-Q2-RUN --workspaces … --scenarios …`. A stop is final;
+   never edit anything in the run dir.
+5. After the run ends: run `results`, then `export` (same arguments). Give `sealed/exports/chatgpt/` to ChatGPT (separate
+   project conversation) and `sealed/exports/elkan/` to the human scorer. Commit only `evidence/f3f/q2_runs.json` and, after
+   scores, the agreed results; the builder opens nothing in the run dir before independent scores are committed.

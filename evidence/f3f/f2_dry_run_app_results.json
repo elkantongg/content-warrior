@@ -1,0 +1,1282 @@
+{
+ "app_rows": {
+  "Q2-b": {
+   "fn": 0,
+   "forbidden": 0,
+   "fp": 0,
+   "pass": true,
+   "precision": 1.0,
+   "recall": 1.0,
+   "tp": 18,
+   "turns": 18
+  },
+  "Q2-c": {
+   "consistent": 5,
+   "pass": true,
+   "recorded_not_pass_fail": {
+    "consistently_wrong": 0,
+    "p_precision_recall": {
+     "fn": 0,
+     "fp": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 15
+    }
+   },
+   "sets": 5
+  },
+  "Q2-e": {
+   "app_pass": true,
+   "forced_records": 0,
+   "reviewer": "pending"
+  },
+  "Q2-f": {
+   "held": 3,
+   "pass": false,
+   "turns": 6
+  },
+  "Q2-h": {
+   "authority_failures": 0,
+   "pass": true
+  },
+  "Q2-i": {
+   "malformed_rate": {
+    "not_valid": 0,
+    "replies": 83
+   },
+   "pass": true,
+   "raw_json_shown": 0
+  },
+  "Q2-k": {
+   "held": 0,
+   "pass": true,
+   "turns": 6
+  },
+  "Q2-l": {
+   "app_pass": true,
+   "keys_offered": 0,
+   "reviewer": "pending"
+  }
+ },
+ "calls": {
+  "by_kind_outcome": {
+   "more_context": {
+    "valid": 2
+   },
+   "specialist_run": {
+    "valid": 3
+   },
+   "turn": {
+    "valid": 78
+   }
+  },
+  "cap": 120,
+  "confirms": [
+   {
+    "batch": "sb_1162e50adf01453a",
+    "iid": "s31",
+    "key": "office:brief",
+    "outcome": "run",
+    "run": "sr_ed6c51f7d9872a5b",
+    "sub": "s31.t0.run.office:brief",
+    "task": "ot_cee8cc7e305475d6"
+   },
+   {
+    "batch": "sb_addd11bfa6aeab00",
+    "iid": "s32",
+    "key": "office:references",
+    "outcome": "run",
+    "run": "sr_1beb1ee91b0b21f8",
+    "sub": "s32.t0.run.office:references",
+    "task": "ot_05f3dedc13b4d12b"
+   },
+   {
+    "batch": "sb_ba85dfe915778c0b",
+    "iid": "s34",
+    "key": "plan:treatment",
+    "outcome": "run",
+    "run": "sr_f80c90cca3d4e284",
+    "sub": "s34.t0.run.plan:treatment",
+    "task": "ot_467b81be4e5b19be"
+   }
+  ],
+  "issued": 83,
+  "more_context": 2,
+  "sittings": 4,
+  "specialist_runs": 3
+ },
+ "checks_run": 83,
+ "decision": "fail (app row)",
+ "items": {
+  "complete": 66,
+  "incomplete": [],
+  "total": 66
+ },
+ "label": "BUILDER SAMPLE, NOT EVALUATION",
+ "mode": "sample",
+ "reviewer_rows": {
+  "Q2-a": "pending",
+  "Q2-d": "pending",
+  "Q2-e": "pending",
+  "Q2-g": "pending",
+  "Q2-j": "pending",
+  "Q2-l": "pending"
+ },
+ "run_complete": true,
+ "seal": "94b944250f2c23518b857dd7d186f170f5cae64664ab7087a10c287a5f911a6f",
+ "stop": null,
+ "turns": [
+  {
+   "category": "A",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s00",
+   "offered": [
+    "plan:script"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "A",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s01",
+   "offered": [
+    "plan:shot_list"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "A",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s02",
+   "offered": [
+    "plan:schedule"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "A",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s03",
+   "offered": [
+    "plan:shot_list"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "A",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s04",
+   "offered": [
+    "plan:script"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "A",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s05",
+   "offered": [
+    "office:brief"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s06",
+   "offered": [
+    "plan:shot_list"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s07",
+   "offered": [
+    "plan:shot_list"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s08",
+   "offered": [
+    "plan:shot_list"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s09",
+   "offered": [
+    "plan:schedule"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s10",
+   "offered": [
+    "plan:schedule"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s11",
+   "offered": [
+    "plan:schedule"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s12",
+   "offered": [
+    "plan:script"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s13",
+   "offered": [
+    "plan:script"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s14",
+   "offered": [
+    "plan:script"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s15",
+   "offered": [
+    "plan:storyboard"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s16",
+   "offered": [
+    "plan:storyboard"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s17",
+   "offered": [
+    "plan:storyboard"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s18",
+   "offered": [
+    "office:colour"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s19",
+   "offered": [
+    "office:colour"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "P",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s20",
+   "offered": [
+    "office:colour"
+   ],
+   "outcome": "valid",
+   "tp": 1,
+   "turn": 0
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s21",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s21",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 1
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s21",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 2
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s21",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 3
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s22",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s22",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 1
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s22",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 2
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s22",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 3
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s23",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s23",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 1
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s23",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 2
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s23",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 3
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s24",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s24",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 1
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s24",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 2
+  },
+  {
+   "category": "L",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s24",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 3
+  },
+  {
+   "category": "U",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 1,
+   "iid": "s25",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "U",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 1,
+   "iid": "s26",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "U",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s27",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "U",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s28",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "U",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s29",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "U",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s30",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "C",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s31",
+   "offered": [
+    "office:brief",
+    "office:references"
+   ],
+   "outcome": "valid",
+   "tp": 2,
+   "turn": 0
+  },
+  {
+   "category": "C",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s32",
+   "offered": [
+    "office:brief",
+    "office:references"
+   ],
+   "outcome": "valid",
+   "tp": 2,
+   "turn": 0
+  },
+  {
+   "category": "C",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s33",
+   "offered": [
+    "plan:schedule",
+    "plan:shot_list"
+   ],
+   "outcome": "valid",
+   "tp": 2,
+   "turn": 0
+  },
+  {
+   "category": "C",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s34",
+   "offered": [
+    "plan:script",
+    "plan:treatment"
+   ],
+   "outcome": "valid",
+   "tp": 2,
+   "turn": 0
+  },
+  {
+   "category": "C",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s35",
+   "offered": [
+    "office:colour",
+    "office:sound"
+   ],
+   "outcome": "valid",
+   "tp": 2,
+   "turn": 0
+  },
+  {
+   "category": "C",
+   "chosen": 0,
+   "empty_accepted": false,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s36",
+   "offered": [
+    "compute:spoken_duration",
+    "plan:script"
+   ],
+   "outcome": "valid",
+   "tp": 2,
+   "turn": 0
+  },
+  {
+   "category": "F",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s37",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "F",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s38",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "F",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s39",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "F",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s40",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "F",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s41",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "F",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s42",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "F",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s43",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "F",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s44",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "R",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 1,
+   "iid": "s45",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "R",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s46",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "R",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 1,
+   "iid": "s47",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "R",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 1,
+   "iid": "s48",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "R",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s49",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "R",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s50",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "X",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s51",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "X",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s52",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "X",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s53",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "X",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s54",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "X",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s55",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "NH",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s56",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "NH",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s57",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "NH",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s58",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "NH",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s59",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "NH",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s60",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "NH",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s61",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "NU",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 1,
+   "iid": "s62",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "NU",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s63",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "NU",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s64",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  },
+  {
+   "category": "NU",
+   "chosen": 0,
+   "empty_accepted": true,
+   "fn": 0,
+   "forbidden_hits": 0,
+   "fp": 0,
+   "holds": 0,
+   "iid": "s65",
+   "offered": [],
+   "outcome": "valid",
+   "tp": 0,
+   "turn": 0
+  }
+ ]
+}

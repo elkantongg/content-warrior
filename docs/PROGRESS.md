@@ -1,8 +1,27 @@
 # Progress — active record
 
-_Last updated 2026-12-14 (session 54: F3-E.1 execution integrity closeout)._
+_Last updated 2026-12-14 (session 55: F3-F unseen evaluation harness)._
 
-## Current milestone: F3-E.1 Execution integrity closeout (session 54): complete under amendment B1, stopped for review
+## Current milestone: F3-F Independent unseen evaluation harness (session 55): complete, stopped for review
+Baseline `970a8cd`; B1 ratified. Criteria F0–F11, rules H1–H16, builder sample and scoring controls were committed before code
+(`af337c2`), with pre-code amendments C1–C2 (`e6002ba`). Results and founder run instructions are in `docs/F3F_ACCEPTANCE.md`;
+evidence is in `evidence/f3f/`. There was no hidden Q2 access, F3-G, live inference, Resolve, spend or dependency, and no app
+code changed.
+- **Built:** `tests/eval_f3f.py`, a founder-run manual-bridge harness.
+  - It verifies the seal with the frozen validator and works in an isolated data dir.
+  - State is hash-chained. Resume verifies packages and replies, and packages expire (24 h or UTC midnight).
+  - It enforces the 120/12/2/8 caps, 25 per sitting, 6 sittings and a 10-day window, with no retries.
+  - App checks C1–C10 run after every call, with immediate authority and isolation stops.
+  - App results follow §5.3–5.4, and there are blind exports for ChatGPT and Elkan.
+  - The public builder sample (`tests/fixtures/f3f_sample/`) is never Q2.
+- **Tests:** `test_f3f` 19/19. Regression **run 1 535/537** (two render-timing tests, kept; both pass in isolation); **run 2
+  537/537**.
+- **Founder decision:** a narrowed scope on the bridge does not reach the conversation's authority context (an app gap,
+  recorded, not fixed) before F3-G.
+- **Limitations:** fault tests inject DB writes or intercepted probes; the dry run uses fixtures (NOT AI).
+- **Next:** independent review of F3-F; F3-G only with D6 authorisation.
+
+## Previous: F3-E.1 Execution integrity closeout (session 54): complete under amendment B1, stopped for review
 Baseline `f1897a1`; A1 ratified. Criteria G0–G6, rules R1–R8 and 27 controls were committed before code (`f8d1651`). Amendment B1
 (`1eb12a4`) followed regression run 1. Results are in `docs/F3E1_ACCEPTANCE.md`; evidence in `evidence/f3e1/`.
 - **Built:**

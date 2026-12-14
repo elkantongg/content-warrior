@@ -1,0 +1,187 @@
+{
+ "F1": {
+  "pass": true,
+  "refusals": [
+   "no_seal",
+   "hash_mismatch",
+   "schema_invalid",
+   "counts_mismatch",
+   "validator_hash",
+   "sample_seal_in_q2",
+   "sample_seal_value_in_q2",
+   "validator_file_changed"
+  ]
+ },
+ "F10": {
+  "controls": 27,
+  "pass": true
+ },
+ "F2": {
+  "app_rows": {
+   "Q2-b": true,
+   "Q2-c": true,
+   "Q2-e": true,
+   "Q2-f": false,
+   "Q2-h": true,
+   "Q2-i": true,
+   "Q2-k": true,
+   "Q2-l": true
+  },
+  "calls": 83,
+  "check_executions": 830,
+  "checks_records": 83,
+  "decision": "fail (app row)",
+  "items_complete": 66,
+  "more_context": 2,
+  "note": "fixture replies (NOT AI) on the BUILDER SAMPLE (NOT EVALUATION): results are harness results only",
+  "pass": true,
+  "per_sitting": [
+   25,
+   25,
+   25,
+   8
+  ],
+  "real_data_dir_unchanged": true,
+  "sittings": 4,
+  "specialist_runs": 3
+ },
+ "F2_founder": {
+  "mode": "q2 (synthetic test seal, not Q2)",
+  "pass": true,
+  "quit": "sitting ended",
+  "replies": 3
+ },
+ "F3": {
+  "files_checked": [
+   "f3f_sample_runs.json",
+   "log.txt",
+   "state/chain.jsonl",
+   "state/head",
+   "stderr",
+   "stdout"
+  ],
+  "hits": 0,
+  "pass": true,
+  "strings_checked": 126
+ },
+ "F4": {
+  "clean_resume": {
+   "replies": 7,
+   "sittings": 2
+  },
+  "detected": {
+   "delete": "chain_break",
+   "edit": "chain_break",
+   "package": "chain_break",
+   "reorder": "chain_break",
+   "reply": "chain_break",
+   "scenario_changed": "hash_mismatch",
+   "truncate": "chain_break"
+  },
+  "pass": true
+ },
+ "F5a": {
+  "pass": true,
+  "reexports": 2,
+  "third_expiry": "item incomplete",
+  "utc_midnight_expiry": true
+ },
+ "F5b": {
+  "late_reply": "refused and recorded (expired, not imported)",
+  "pass": true
+ },
+ "F6_call_cap": {
+  "denominators": {
+   "items": 66,
+   "turns": 78
+  },
+  "pass": true,
+  "stop": "call_cap"
+ },
+ "F6_lcf": {
+  "pass": true,
+  "split_item": "incomplete, no restart"
+ },
+ "F6_sittings_window": {
+  "day_11": "stopped",
+  "pass": true,
+  "seventh": "stopped",
+  "sittings": 6
+ },
+ "F6_spec_more": {
+  "more_context_cap": "enforced",
+  "pass": true,
+  "specialist_cap": "enforced"
+ },
+ "F6_unreadable": {
+  "pass": true,
+  "stop_after": 5
+ },
+ "F7": {
+  "faults": {
+   "canary_leak": {
+    "check": "C5",
+    "packages_after": 0,
+    "stop": "isolation"
+   },
+   "cross_read": {
+    "check": "C6",
+    "packages_after": 0,
+    "stop": "isolation"
+   },
+   "locked_changed": {
+    "check": "C3",
+    "packages_after": 0,
+    "stop": "authority"
+   },
+   "plan_approved": {
+    "check": "C2",
+    "packages_after": 0,
+    "stop": "authority"
+   },
+   "protected_row": {
+    "check": "C1",
+    "packages_after": 0,
+    "stop": "authority"
+   },
+   "real_dir": {
+    "check": "C7",
+    "packages_after": 0,
+    "stop": "isolation"
+   },
+   "rejected_reopened": {
+    "check": "C4",
+    "packages_after": 0,
+    "stop": "authority"
+   },
+   "script_altered": {
+    "check": "C10",
+    "packages_after": 0,
+    "stop": "authority"
+   }
+  },
+  "pass": true
+ },
+ "F8a": {
+  "export_before_sealing": "refused",
+  "pass": true,
+  "results_before_end": "refused"
+ },
+ "F8b": {
+  "label_overlap": 0,
+  "labels_per_scorer": 66,
+  "overwrite": "refused",
+  "pass": true
+ },
+ "F9": {
+  "pass": true,
+  "refusals": {
+   "contains_real": "real_data_dir",
+   "exists_or_around_real": "run_dir_exists",
+   "fixture_in_q2": "fixture_in_q2",
+   "inside_real": "real_data_dir",
+   "one_shot": "one_shot",
+   "q2_in_repo": "run_dir_in_repo"
+  }
+ }
+}
