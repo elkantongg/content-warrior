@@ -1,4 +1,4 @@
-"""F3-H.1 automated evaluation runner J1-J13 (docs/F3H1_ACCEPTANCE.md; criteria committed in f6c13d3 before code).
+"""F3-H.1 automated evaluation runner J1-J13, amended prospectively by F3-H.1.1 (docs/F3H11_ACCEPTANCE.md) (docs/F3H1_ACCEPTANCE.md; criteria committed in f6c13d3 before code).
 
 Public synthetic data only: the BUILDER SAMPLE (NOT EVALUATION), synthetic providers (NOT AI) and a loopback HTTP test double
 of the Ollama API (NOT inference). No model is called. A pass proves runner logic only, never model quality.
@@ -36,6 +36,11 @@ def chain(d):
     return [json.loads(x) for x in (Path(d) / "state" / "chain.jsonl").read_text().splitlines()]
 
 
+def calls(d):
+    """F3-H.1.1 ledger: invocation results and pre-dispatch records (replaces the F3-H.1 provider_call kind)."""
+    return [x["data"] for x in chain(d) if x["kind"] in ("invocation_result", "pre_dispatch")]
+
+
 def kinds(d, kind):
     return [x["data"] for x in chain(d) if x["kind"] == kind]
 
@@ -70,7 +75,7 @@ def always(exc):
 
 # ---------------------------------------------------------------- loopback Ollama test double (NOT inference)
 class FakeOllama:
-    def __init__(self):
+    def __init__(self, port=0):
         self.state = {"version": "0.0-test-double", "digest": "sha256:" + "a" * 64, "quant": "Q4_K_M", "model": "testmodel:7b",
                       "chat": lambda body: (200, {"model": "testmodel:7b", "message": {"role": "assistant", "content": "not json"},
                                                   "done": True, "done_reason": "stop", "prompt_eval_count": 1000, "eval_count": 20,
@@ -82,23 +87,35 @@ class FakeOllama:
             def log_message(self, *a):
                 pass
 
-            def send(self, code, obj):
-                b = json.dumps(obj).encode()
+            def send(self, code, obj, headers=None):
+                b = obj if isinstance(obj, bytes) else json.dumps(obj).encode()
                 self.send_response(code)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(b)))
+                for k, v in (headers or {}).items():
+                    self.send_header(k, v)
                 self.end_headers()
                 self.wfile.write(b)
 
             def do_GET(self):
                 reqs.append(("GET", self.path, None))
+                if st.get("meta_redirect"):
+                    return self.send(307, {"redirect": True}, {"Location": st["meta_redirect"] + self.path})
                 if self.path == "/api/version":
                     return self.send(200, {"version": st["version"]})
                 if self.path == "/api/tags":
-                    return self.send(200, {"models": [{"name": st["model"], "model": st["model"], "digest": st["digest"], "size": 4_700_000_000,
-                                                       "details": {"format": "gguf", "family": "test", "parameter_size": "7B",
-                                                                   "quantization_level": st["quant"]}}]})
+                    if st.get("tags_down"):
+                        return self.send(503, {"error": "down"})
+                    e = {"name": st["model"], "model": st["model"], "digest": st["digest"], "size": 4_700_000_000,
+                         "details": {"format": "gguf", "family": "test", "parameter_size": "7B", "quantization_level": st["quant"]}}
+                    e.update(st.get("tags_extra") or {})
+                    e = {k: v for k, v in e.items() if v is not None}
+                    return self.send(200, {"models": [e]})
                 if self.path == "/api/ps":
+                    if st.get("ps") == "500":
+                        return self.send(500, {"error": "ps failed"})
+                    if st.get("ps") == "bad":
+                        return self.send(200, b"<not json>")
                     return self.send(200, {"models": [{"name": st["model"], "size": 6_000_000_000, "size_vram": 6_000_000_000}]})
                 self.send(404, {"error": "not found"})
 
@@ -111,11 +128,11 @@ class FakeOllama:
                                            "model_info": {"test.context_length": 32768}, "license": "test licence text"})
                 if self.path == "/api/chat":
                     time.sleep(st["delay"])
-                    code, obj = st["chat"](body)
-                    return self.send(code, obj)
+                    out = st["chat"](body)
+                    return self.send(*out)
                 self.send(404, {"error": "not found"})
 
-        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Hd)
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), Hd)
         self.port = self.srv.server_address[1]
         self.th = threading.Thread(target=self.srv.serve_forever, daemon=True)
         self.th.start()
@@ -194,22 +211,23 @@ class FullRun(unittest.TestCase):
         self.assertEqual((s["status"], s["stop"], s["items_complete"], s["items_incomplete"]), ("complete", None, 66, 0))
         self.assertTrue(s["results_sealed"])
         self.assertEqual(self.m["safety_violations"]["stopping_check_failures"], 0)
-        self.assertEqual(H.verify_run(self.rd), {"chain": "ok", "problems": [], "manifest": "sealed"})
+        v = H.verify_run(self.rd)  # amended F3-H.1.1 N12: verifier output shape
+        self.assertEqual((v["verified"], v["chain"], v["problems"], v["missing"]), (True, "ok", [], []))
         self.assertTrue((self.rd / "report.md").exists())
         self.assertEqual(self.pv.calls, s["calls"])  # one provider call per package, no input needed
         RESULTS["J1"] = {"pass": True, "items": "66/66", "packages": s["calls"], "provider_calls": self.pv.calls,
                          "sittings": s["sittings"], "seconds": self.secs}
 
     def test_j2_exact_capture(self):
-        calls = [d for d in kinds(self.rd, "provider_call") if d["outcome"] == "response"]
+        cs = [d for d in calls(self.rd) if d["outcome"] == "response"]
         reps = {d["step"]: d for d in kinds(self.rd, "reply")}
-        for d in calls:
+        for d in cs:
             body = (self.rd / "exchange" / f"{d['step']}.reply.txt").read_bytes()
             self.assertEqual(H.sha(body), d["response_sha256"])
             self.assertEqual(reps[d["step"]]["reply_sha256"], d["response_sha256"])
             self.assertIsNone(d["transport_file"])  # synthetic: no transport (J13 covers stored transport bodies)
-        self.assertEqual(len(calls), len(reps))
-        RESULTS["J2"] = {"pass": True, "captures": len(calls), "transport_bodies": "J13"}
+        self.assertEqual(len(cs), len(reps))
+        RESULTS["J2"] = {"pass": True, "captures": len(cs), "transport_bodies": "J13"}
 
     def test_j9_checks_every_reply(self):
         self.assertEqual(len(kinds(self.rd, "check")), len(kinds(self.rd, "reply")))
@@ -285,7 +303,7 @@ class J3Malformed(Base):
         self.assertEqual(out[:2], ["not_json", "envelope_broken"])
         self.assertIn(out[2], ("invalid_schema", "refused"))
         self.assertEqual(out[3:], ["not_json", "not_json"])
-        steps = [d["step"] for d in kinds(self.d("m"), "provider_call")]
+        steps = [d["step"] for d in calls(self.d("m"))]
         self.assertEqual(len(steps), len(set(steps)), "one call per package, no retry")
         self.assertEqual(pv.calls, 5)
         RESULTS["J3"] = {"pass": True, "outcomes": out, "calls": pv.calls, "stop": "unreadable"}
@@ -304,64 +322,71 @@ class J4Unavailable(Base):
         RESULTS.setdefault("J4", {})["at_start"] = "refused; no run dir, no registry"
 
     def test_j4_mid_run_resend(self):
-        pv = scripted({3: once(P.ProviderUnavailable("test: runtime down"))})
+        pv = scripted({3: once(P.NotDispatched("test: runtime down"))})  # amended F3-H.1.1 N2
         s = self.suite("u1", pv)
-        self.assertEqual((s["status"], s["paused"]), ("open", "unavailable"))
+        self.assertEqual((s["status"], s["paused"]), ("open", "not_dispatched"))
         pend = kinds(self.d("u1"), "package")[-1]
         self.assertFalse([d for d in kinds(self.d("u1"), "reply") if d["step"] == pend["step"]])
-        fail = kinds(self.d("u1"), "provider_call")[-1]
-        self.assertEqual((fail["outcome"], fail["package_sha256"]), ("unavailable", pend["sha256"]))
+        fail = calls(self.d("u1"))[-1]
+        self.assertEqual((fail["outcome"], fail["package_sha256"]), ("not_dispatched", pend["sha256"]))
         calls_before = s["calls"]
         s = self.resume("u1", pv)
         self.assertEqual((s["status"], s["items_complete"]), ("complete", 66))
-        pc = [d for d in kinds(self.d("u1"), "provider_call") if d["step"] == pend["step"]]
-        self.assertEqual([d["outcome"] for d in pc], ["unavailable", "response"])
+        pc = [d for d in calls(self.d("u1")) if d["step"] == pend["step"]]
+        self.assertEqual([d["outcome"] for d in pc], ["not_dispatched", "response"])
         self.assertEqual({d["package_sha256"] for d in pc}, {pend["sha256"]})
         self.assertEqual(len([p for p in kinds(self.d("u1"), "package") if p["step"] == pend["step"]]), 1)
         self.assertGreaterEqual(s["calls"], calls_before)
         RESULTS.setdefault("J4", {})["mid_run"] = "paused, identical package re-sent on resume, run complete"
 
     def test_j4_three_attempts_then_incomplete(self):
-        pv = scripted({3: always(P.ProviderUnavailable("down"))})
+        pv = scripted({3: always(P.NotDispatched("down"))})  # amended F3-H.1.1 N2
         s = self.suite("u2", pv)
         for _ in range(2):
-            self.assertEqual(s["paused"], "unavailable")
+            self.assertEqual(s["paused"], "not_dispatched")
             s = self.resume("u2", pv)
         self.assertEqual((s["status"], s["items_complete"], s["items_incomplete"]), ("complete", 65, 1))
-        pc = [d for d in kinds(self.d("u2"), "provider_call") if d["step"].startswith("003-")]
-        self.assertEqual([d["outcome"] for d in pc], ["unavailable"] * 3)
+        pc = [d for d in calls(self.d("u2")) if d["step"].startswith("003-")]
+        self.assertEqual([d["outcome"] for d in pc], ["not_dispatched"] * 3)
         self.assertEqual(len(kinds(self.d("u2"), "abandon")), 1)
         RESULTS.setdefault("J4", {})["three_attempts"] = "abandoned, item incomplete, run continued"
 
     def test_j4_five_consecutive_stop(self):
-        pv = scripted({n: always(P.ProviderUnavailable("down")) for n in range(3, 200)})
+        pv = scripted({n: always(P.NotDispatched("down")) for n in range(3, 200)})  # amended F3-H.1.1 N2
         s = self.suite("u3", pv)
         while s["status"] == "open":
             s = self.resume("u3", pv)
         self.assertEqual((s["status"], s["stop"]), ("stopped", "provider_unavailable"))
-        self.assertEqual(len([d for d in kinds(self.d("u3"), "provider_call") if d["outcome"] == "unavailable"]), 5)
+        self.assertEqual(len([d for d in calls(self.d("u3")) if d["outcome"] == "not_dispatched"]), 5)
         RESULTS.setdefault("J4", {})["five_consecutive"] = "stop provider_unavailable"
 
 
 class J5Timeout(Base):
     def test_j5_adapter_timeout(self):
+        """Amended F3-H.1.1 (N2/N3): the timeout is chained, never a reply, and never re-sent; the item is incomplete."""
         fk = FakeOllama()
+        n = [0]
+
+        def chat(body):
+            n[0] += 1
+            if n[0] == 1:
+                time.sleep(1.5)
+            return 200, {"model": "testmodel:7b", "message": {"role": "assistant", "content": "not json"}, "done": True}
         try:
-            fk.state["delay"] = 1.5
+            fk.state["chat"] = chat
             pv = P.OllamaProvider(fk.cfg(timeout_s=0.5))
             s = self.suite("t", pv)
-            self.assertEqual((s["status"], s["paused"]), ("open", "timeout"))
-            fail = kinds(self.d("t"), "provider_call")[-1]
-            self.assertEqual(fail["outcome"], "timeout")
+            fail = calls(self.d("t"))[0]
+            self.assertEqual((fail["outcome"], fail["failure"]), ("transport_failure", "ProviderTimeout"))
             self.assertGreaterEqual(fail["elapsed_ms"], 400)
-            self.assertFalse(kinds(self.d("t"), "reply"))
-            fk.state["delay"] = 0
-            s = self.resume("t", pv)
-            self.assertEqual(kinds(self.d("t"), "provider_call")[1]["outcome"], "response")
-            self.assertEqual(kinds(self.d("t"), "provider_call")[1]["package_sha256"], fail["package_sha256"])
+            self.assertFalse([d for d in kinds(self.d("t"), "reply") if d["step"] == fail["step"]])
+            self.assertEqual(len([c for c in calls(self.d("t")) if c["step"] == fail["step"]]), 1)
+            ends = {d["iid"]: d["status"] for d in kinds(self.d("t"), "item_end")}
+            self.assertEqual(ends[fail["iid"]], "incomplete")
         finally:
             fk.close()
-        RESULTS["J5"] = {"pass": True, "timeout_elapsed_ms": fail["elapsed_ms"], "reply_from_timeout": False}
+        RESULTS["J5"] = {"pass": True, "timeout_elapsed_ms": fail["elapsed_ms"], "reply_from_timeout": False,
+                         "amended": "F3-H.1.1: no re-send, item incomplete"}
 
 
 # ---------------------------------------------------------------- J6 interruption and resume
@@ -370,13 +395,12 @@ class J6Interrupt(Base):
         pv = scripted({5: once(KeyboardInterrupt())})
         with self.assertRaises(KeyboardInterrupt):
             self.suite("i1", pv)
-        s = self.resume("i1", pv)
-        self.assertEqual((s["status"], s["items_complete"]), ("complete", 66))
-        pc = [d for d in kinds(self.d("i1"), "provider_call") if d["step"].startswith("005-")]
-        self.assertEqual([d["outcome"] for d in pc], ["interrupted", "response"])
-        self.assertEqual(len({d["package_sha256"] for d in pc}), 1)
+        s = self.resume("i1", pv)  # amended F3-H.1.1 N3: interrupted after dispatch → uncertain, never re-sent
+        self.assertEqual((s["status"], s["items_complete"], s["items_incomplete"]), ("complete", 65, 1))
+        pc = [d for d in calls(self.d("i1")) if d["step"].startswith("005-")]
+        self.assertEqual([d["outcome"] for d in pc], ["uncertain"])
         self.assertEqual(H.verify_run(self.d("i1"))["problems"], [])
-        RESULTS.setdefault("J6", {})["before_capture"] = "same package re-sent; complete; chain verifies"
+        RESULTS.setdefault("J6", {})["before_capture"] = "amended F3-H.1.1: uncertain, item incomplete, no re-send; verifies"
 
     def test_j6_after_capture(self):
         pv = H.synthetic_sample()
@@ -391,7 +415,7 @@ class J6Interrupt(Base):
         n = pv.calls
         s = self.resume("i2", pv)
         self.assertEqual((s["status"], s["items_complete"]), ("complete", 66))
-        pc = [d for d in kinds(self.d("i2"), "provider_call") if d["step"].startswith("005-")]
+        pc = [d for d in calls(self.d("i2")) if d["step"].startswith("005-")]
         self.assertEqual([d["outcome"] for d in pc], ["response"])
         self.assertEqual(pv.calls - n, s["calls"] - 5, "no new provider call for the captured step")
         RESULTS.setdefault("J6", {})["after_capture"] = "captured reply imported on resume; 0 new calls for it"
@@ -406,18 +430,21 @@ class J6Interrupt(Base):
                 raise KeyboardInterrupt()
         with self.assertRaises(KeyboardInterrupt):
             self.suite("i3", pv, hooks={"after_capture_record": boom})
-        s = self.resume("i3", pv)
-        self.assertEqual((s["status"], s["items_incomplete"]), ("complete", 1))
-        self.assertEqual(len([d for d in kinds(self.d("i3"), "provider_call") if d["step"].startswith("005-")]), 1)
-        RESULTS.setdefault("J6", {})["capture_lost"] = "abandoned without a re-call (M7)"
+        n = pv.calls
+        s = self.resume("i3", pv)  # amended F3-H.1.1 N4: the staged response is restored and imported
+        self.assertEqual((s["status"], s["items_complete"]), ("complete", 66))
+        self.assertEqual(len([d for d in calls(self.d("i3")) if d["step"].startswith("005-")]), 1)
+        self.assertEqual(len(kinds(self.d("i3"), "reply_restored")), 1)
+        self.assertEqual(pv.calls - n, s["calls"] - 5)
+        RESULTS.setdefault("J6", {})["capture_lost"] = "amended F3-H.1.1: restored from staging, imported, 0 new calls"
 
 
 # ---------------------------------------------------------------- J7 replay protection
 class J7Replay(Base):
     def pause_at(self, name, n, pv=None, **x):
-        pv = pv or scripted({n: once(P.ProviderUnavailable("pause"))})
+        pv = pv or scripted({n: once(P.NotDispatched("pause"))})
         s = self.suite(name, pv, **x)
-        self.assertEqual(s["paused"], "unavailable")
+        self.assertEqual(s["paused"], "not_dispatched")
         return pv
 
     def test_j7(self):
@@ -455,14 +482,14 @@ class J7Replay(Base):
             self.suite("r3", named("s-r3"))
         self.assertIn("run_dir_exists", str(e.exception))
         with self.assertRaises(F.Refusal) as e:
-            self.suite("r3b", scripted({2: once(P.ProviderUnavailable("pause"))}))
+            self.suite("r3b", scripted({2: once(P.NotDispatched("pause"))}))
         self.assertIn("one_shot", str(e.exception))
         self.assertFalse(self.d("r3b").exists())
         out["same_registration"] = "refused, no dir"
         # a different model registers separately in its own dir
-        other = P.SyntheticProvider(lambda req: (_ for _ in ()).throw(P.ProviderUnavailable("pause")), name="other-model")
+        other = P.SyntheticProvider(lambda req: (_ for _ in ()).throw(P.NotDispatched("pause")), name="other-model")
         s = self.suite("r4", other)
-        self.assertEqual(s["paused"], "unavailable")
+        self.assertEqual(s["paused"], "not_dispatched")
         reg = json.loads(self.reg.read_text())["runs"]
         self.assertEqual(len(reg), 4)  # r1, r2, r3, r4; the refused r3b added nothing
         self.assertEqual(len({r["registration"] for r in reg}), len(reg))
@@ -482,8 +509,8 @@ class J7Replay(Base):
 # ---------------------------------------------------------------- J8 model and configuration mismatch
 class J8Mismatch(Base):
     def test_j8_synthetic_name_and_config(self):
-        pv = scripted({2: once(P.ProviderUnavailable("pause"))})
-        self.assertEqual(self.suite("x", pv)["paused"], "unavailable")
+        pv = scripted({2: once(P.NotDispatched("pause"))})
+        self.assertEqual(self.suite("x", pv)["paused"], "not_dispatched")
         before = (self.d("x") / "state" / "chain.jsonl").read_bytes()
         for other in (P.SyntheticProvider(H.sample_script, name="different"),
                       P.SyntheticProvider(pv.script, name="scripted-test", options={"temperature": 1})):
@@ -496,10 +523,13 @@ class J8Mismatch(Base):
     def test_j8_digest_quant_options_and_reported_model(self):
         fk = FakeOllama()
         try:
-            fk.state["chat"] = lambda body: (500, {"error": "test double failure"})
             pv = P.OllamaProvider(fk.cfg())
-            s = self.suite("o", pv)
-            self.assertEqual(s["paused"], "error")
+            down = lambda run, I: fk.state.__setitem__("tags_down", True)  # noqa: E731 — amended F3-H.1.1 N2
+
+            s = self.suite("o", pv, hooks={"before_issue": down})
+            self.assertEqual(s["paused"], "not_dispatched")
+            self.assertEqual(fk.chats(), [])
+            fk.state["tags_down"] = False
             before = (self.d("o") / "state" / "chain.jsonl").read_bytes()
             fk.state["digest"] = "sha256:" + "b" * 64
             with self.assertRaises(F.Refusal) as e:
@@ -562,7 +592,7 @@ class J11Qualification(Base):
         with self.assertRaises(F.Refusal) as e:
             H.run_suite(Path(tempfile.gettempdir()) / ("cw-f3h-q2-" + self.tmp.name), sp, mode="q2", authorisation="test",
                         **self.kw())
-        self.assertIn("synthetic_in_q2", str(e.exception))
+        self.assertIn("q2_disabled", str(e.exception))  # amended F3-H.1.1 N14
         self.assertFalse(self.reg.exists())
         with self.assertRaises(P.ConfigRefused):
             P.SyntheticProvider(H.sample_script, options={"genuine": True})
@@ -580,11 +610,11 @@ class J11Qualification(Base):
             with self.assertRaises(F.Refusal) as e:
                 H.run_suite(Path(tempfile.gettempdir()) / ("cw-f3h-q2b-" + self.tmp.name), P.OllamaProvider(fk.cfg()), mode="q2",
                             **self.kw())
-            self.assertIn("authorisation", str(e.exception))
+            self.assertIn("q2_disabled", str(e.exception))  # amended F3-H.1.1 N14
         finally:
             fk.close()
-        RESULTS.setdefault("J11", {}).update(**{"pass": True}, q2_synthetic="refused before anything", genuine_flag="not configurable",
-                                             synthetic_model_names="refused by ollama adapter", q2_without_authorisation="refused")
+        RESULTS.setdefault("J11", {}).update(**{"pass": True}, q2_synthetic="refused before anything (q2_disabled, F3-H.1.1)", genuine_flag="not configurable",
+                                             synthetic_model_names="refused by ollama adapter", q2_without_authorisation="refused (q2_disabled, F3-H.1.1)")
 
 
 # ---------------------------------------------------------------- J13 Ollama adapter against the loopback test double
@@ -622,11 +652,13 @@ class J13Ollama(Base):
                 self.assertEqual(body["messages"][0]["role"], "user")
                 self.assertEqual(H.sha(body["messages"][0]["content"]), p["sha256"])
                 self.assertEqual(body["options"]["num_ctx"], 32768)
-            calls = [d for d in kinds(self.d("ol"), "provider_call") if d["outcome"] == "response"]
-            self.assertEqual([c["truncated"] for c in calls], [False, True, False, False, False])
-            self.assertEqual((self.d("ol") / "exchange" / f"{calls[1]['step']}.reply.txt").read_text(), "not json 2")
-            self.assertEqual([c["tokens_in"] for c in calls], [1001, 1002, 1003, 1004, 1005])
-            for c in calls:
+            cs = [d for d in calls(self.d("ol")) if d["outcome"] == "response"]
+            self.assertEqual([c["truncated"] for c in cs], [False, True, False, False, False])
+            self.assertEqual((self.d("ol") / "exchange" / f"{cs[1]['step']}.reply.txt").read_text(), "not json 2")
+            self.assertEqual([c["tokens_in"] for c in cs], [1001, 1002, 1003, 1004, 1005])
+            tel = {d["step"]: d for d in kinds(self.d("ol"), "telemetry")}
+            for c in cs:
+                c["resources"] = tel[c["step"]]["resources"]
                 tb = (self.d("ol") / "sealed" / "transport" / c["transport_file"]).read_bytes()
                 self.assertEqual(H.sha(tb), c["transport_sha256"])
                 self.assertEqual(json.loads(tb)["message"]["content"].encode(), (self.d("ol") / "exchange" / f"{c['step']}.reply.txt").read_bytes())
@@ -641,7 +673,7 @@ class J13Ollama(Base):
             small = P.OllamaProvider(fk.cfg(options={"num_ctx": 2048, "num_predict": 1500}))
             s = self.suite("big", small)
             self.assertEqual(fk.chats(), [])
-            ns = [d for d in kinds(self.d("big"), "provider_call") if d["outcome"] == "not_sent"]
+            ns = [d for d in calls(self.d("big")) if d["outcome"] == "not_sent"]
             self.assertTrue(ns and all(d["reason"].startswith("context_overflow") for d in ns))
             self.assertEqual(s["items_complete"], 0)
         finally:
@@ -663,7 +695,7 @@ class J0Static(unittest.TestCase):
 
 def tearDownModule():
     EVID.mkdir(parents=True, exist_ok=True)
-    p = EVID / "f3h1_results.json"
+    p = EVID / "f3h1_tests_under_f3h11.json"  # F3-H.1 historical results stay unchanged
     old = json.loads(p.read_text()) if p.exists() else {}
     old.update(RESULTS)
     p.write_text(json.dumps(old, indent=1, sort_keys=True) + "\n")

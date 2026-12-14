@@ -91,5 +91,55 @@ amended to the new policy. Each amendment is listed in the results. Historical e
 | K11 | Fingerprint, telemetry, registry, q2 | A content change in a fingerprinted file refuses resume (`code_changed`); `/api/ps` failure (500 or malformed) after a response → response imported, telemetry null with a reason; registry or run dir inside the repo refused; q2 refused even with an authorisation string |
 | K12 | Regression | `python3 -m unittest discover -s autoeval` (F3-H.1 tests as amended + F3-H.1.1) and `python3 -m unittest discover -s tests` run; every failure is kept and disclosed; no `tests/` or `cw/` file changes |
 
-## Results
-_Pending._
+## Results (session 58)
+Code: `autoeval/eval_f3h.py`, `autoeval/providers.py`; tests `autoeval/test_f3h11.py` (new) and `autoeval/test_f3h.py` (F3-H.1,
+amended prospectively). Evidence: `evidence/f3h/f3h11_results.json`, `f3h1_tests_under_f3h11.json`, `autoeval_f3h11_run_1.txt`,
+`regression_f3h11_run_1.txt`. The F3-H.1 evidence files are byte-identical (SHA-256 checked).
+
+| ID | Result |
+|----|--------|
+| K0 | Pass. `git status -- cw tests` empty; `HEAD:cw`/`HEAD:tests` unchanged (`76e4cee…`/`0265a60…`); SHA-256 of the F3-H.1 criteria, evidence, Q2 seal, validator hash and F3-G registry unchanged; no hidden-path reference in `autoeval/` |
+| K1 | Pass. The runner subprocess was SIGKILLed (exact PID) while the double held its chat request. Resume was first refused (`orphan_server`, chain unchanged; see finding 1). After that exact app-server PID was stopped: `uncertain`, item incomplete, 1 chat for the package in total, run complete 65/66, verified |
+| K2 | Pass. A stall after receipt led to `transport_failure` (`ProviderTimeout`), 1 chat for the package, item incomplete, the run continued; a changed stored transport body fails `verify` |
+| K3 | Pass. Subprocess self-SIGKILL at each window: (a) after receive → `uncertain`, no staged evidence, 0 re-calls; (b) after staging → `uncertain` with the staged hash recorded, 0 re-calls; (c) after the result is chained → restored from staging, imported, 0 re-calls, 66/66; (d) after `import_started` → `import_uncertain`, incomplete, 0 re-calls; (e) after the reply record, before its check record → no new package, item incomplete (the import's checks were never recorded: tainted, finding 2) |
+| K4 | Pass. A dispatched failure (synthetic `ProviderUnavailable`) → 1 attempt, `transport_failure`, incomplete, no pause; conclusive non-dispatch → J4 (amended): pause, identical re-send, limits 3/5 |
+| K5 | Pass. Total 3 → stop `attempt_cap` after 3 counted invocations (+1 `not_dispatched`, not counted); sitting 2 → [2, 2, 2, 2, 2, 2] then the F3-F sitting cap; more-context/specialist 0 → 3 packages abandoned undispatched; expiry after dispatch → `expired`, item incomplete, 0 re-exports |
+| K6 | Pass. Concurrent start on one dir → one run, one refused; same registration in two dirs → one run, other `one_shot`; resume and finalize while held → `busy`; chain verifies; ≤ 1 dispatched invocation per package |
+| K7 | Pass. Clean → exit 0, `verified: true`. Altered transcript, app results, export file, label mapping, staged response, reply file, manifest, report and a missing manifest → exit 1 with an explicit problem; transport body (K2) detected; unfinished run → `verified: false`, missing `run not ended` |
+| K8 | Pass. Unchained app results, interrupts after export staging, after export rename and after the manifest write, then a subprocess `finalize`: recoveries `app_results_unchained, exports_staging, exports_staging, exports_unchained` chained and moved-aside files kept; 0 provider calls; verified. SIGKILL during finalize → unverified until `finalize` recovered, then verified |
+| K9 | Pass. Chat 307 → `transport_failure` with status 307, body preserved, hostile target 0 requests; metadata redirect → start refused; `HTTP_PROXY`/`http_proxy`/`ALL_PROXY` → hostile 0 requests; non-JSON and message-less bodies → `transport_failure`, raw preserved; missing digest and `remote_host` → refused, nothing created; `cloud` names refused |
+| K10 | Pass. Digest or quantisation change between calls → stop before the next chat (2 chats); digest change during a call → response staged, not imported, stop `model_mismatch` |
+| K11 | Pass. Content change in a fingerprinted file → `code_changed`; `/api/ps` 500, malformed or a raising `resources()` → response imported, telemetry null with a reason; run dir or registry inside the repo refused (no files, no lock); q2 refused with an authorisation string |
+| K12 | Pass. Regression run 1 **543/543** (538.7 s); `autoeval` run 1 **45/45** |
+
+**Findings made during the build (fixed, disclosed):**
+1. A SIGKILLed runner leaves the app server it started (`harness.Server`, a child of the runner) running on the run's data
+   dir. The runner now chains `server_started` (PID). `resume` refuses with `orphan_server` while that exact PID, with
+   this run's data dir in its command line, is alive. The founder stops that one process; the runner never kills
+   processes. Two such orphans, left by this session's own dev test runs, were stopped by exact PID after their command
+   lines were checked.
+2. A runner killed between an import and its check record left an import whose app checks (C1 needs the before-snapshot)
+   could never be recorded. Such items are now tainted (incomplete).
+3. `reconcile` records lacked the package hash. They now carry `package_sha256` and `sub`.
+
+**Amended F3-H.1 tests (prospective, N2–N4, N12, N14):** J4 mid-run, J4 three attempts and J4 five consecutive (now
+`NotDispatched`); J5 (timeout → incomplete, no re-send); J6 interrupt-before-capture (→ `uncertain`, incomplete); J6
+capture-lost (→ restored and imported); J7/J8 pauses (now `NotDispatched`; the Ollama pause uses metadata down before the
+first chat); J1 verifier output shape; J11 (q2 → `q2_disabled`); J13 telemetry read from `telemetry` records. All other
+expectations are unchanged.
+
+**Dev runs before the recorded run (kept):**
+- F3-H.1 tests under the new code: 1 failure and 3 errors (a test variable shadowing a helper; the verifier crashing on a
+  malformed manifest, made robust; the J1 verifier shape).
+- F3-H.1.1 module run 1: 4 errors (two test registries reused; two orphan app servers, finding 1).
+- Run 2: 2 failures (finding 3; a reused K3 registry).
+- K1/K3 re-run: pass.
+- Recorded `autoeval` run 1: **45/45**.
+
+**Limitations:**
+- Ollama reports no digest per response, so a swap and swap-back inside one call is undetectable (N9).
+- A timeout or crash after dispatch always costs the item (by design: no regeneration).
+- The orphan-server guard needs the founder to stop one process after an abrupt kill.
+- Locks are advisory `flock` on the local filesystem; a network filesystem is unsupported.
+- The loopback double proves transport logic, not genuine inference.
+- Nothing here measures any model.

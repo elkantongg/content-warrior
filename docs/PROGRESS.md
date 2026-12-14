@@ -1,8 +1,26 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 57: F3-H.1 automated evaluation infrastructure)._
+_Last updated 2026-12-15 (session 58: F3-H.1.1 automated evaluation integrity closeout)._
 
-## Current milestone: F3-H.1 Independent automated AI evaluation infrastructure (session 57): complete, stopped for review
+## Current milestone: F3-H.1.1 Automated evaluation integrity closeout (session 58): complete, stopped for review
+Criteria K0–K12, rules N1–N16 and the prospective amendment of the F3-H.1 retry policy were committed before code (`09c864c`).
+Results, findings and limitations: `docs/F3H11_ACCEPTANCE.md`; architecture and setup: `docs/F3H_ARCHITECTURE.md`; evidence:
+`evidence/f3h/`. The F3-H.1 criteria and evidence are unchanged; `cw/`, `tests/`, the seals and the F3-G run are untouched.
+There was no hidden Q2 access, live inference, download, install or spend.
+- **Built (autoeval/ only):**
+  - A hash-chained invocation ledger, written before dispatch.
+  - Only a conclusive non-dispatch is retried; any dispatched or uncertain outcome taints the item (no regeneration).
+  - Crash-window reconciliation and attempt caps on counted invocations.
+  - `flock` exclusivity, atomic registration outside the repository, and a content-hash code fingerprint.
+  - Identity re-checks before and after each call.
+  - Hardened Ollama transport: `http.client`, no proxy or redirect, structure validated, raw bodies kept.
+  - Recoverable finalization; `verify` exits non-zero unless complete and verified.
+  - An orphan app-server guard; q2 automated runs disabled.
+- **Tests:** `autoeval` run 1 **45/45** (F3-H.1 amended 25 + F3-H.1.1 20, including real subprocess SIGKILLs).
+  Regression run 1 **543/543**.
+- **Next:** independent architectural review. No live inference until it is separately authorised (F3-H.2).
+
+## Previous: F3-H.1 Independent automated AI evaluation infrastructure (session 57): complete; corrected by F3-H.1.1
 Baseline `5b6794f`. Criteria J0–J14 and rules M1–M14 were committed before code (`f6c13d3`). Results are in
 `docs/F3H1_ACCEPTANCE.md`; architecture, setup and limitations are in `docs/F3H_ARCHITECTURE.md`; local model research is in
 `docs/F3H_LOCAL_RUNTIME_FEASIBILITY.md`; evidence is in `evidence/f3h/`. The F3-G GPT-6.2 manual run is suspended and

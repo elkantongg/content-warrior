@@ -1,86 +1,101 @@
-# F3-H.1 Automated evaluation infrastructure: architecture, setup, limitations
+# F3-H automated evaluation infrastructure: architecture, setup, limitations
 
-Criteria and rules: `docs/F3H1_ACCEPTANCE.md` (J0–J14, M1–M14). Local model research: `docs/F3H_LOCAL_RUNTIME_FEASIBILITY.md`.
+Criteria and rules: `docs/F3H1_ACCEPTANCE.md` (J0–J14, M1–M14) and the integrity closeout `docs/F3H11_ACCEPTANCE.md`
+(K0–K12, N1–N16, which supersede M6/M7 prospectively). Local model research: `docs/F3H_LOCAL_RUNTIME_FEASIBILITY.md`.
 This is infrastructure. It qualifies no model and completes no Q2. The F3-G GPT-6.2 manual run is suspended and untouched.
 
 ## 1. Shape
 ```
-autoeval/eval_f3h.py   AutoRun(eval_f3f.Run) + run_suite driver + manifest/report + verify + CLI
-autoeval/providers.py  Provider interface; SyntheticProvider (NOT AI); OllamaProvider (loopback); planned API adapters refused
-autoeval/test_f3h.py   J0–J13 on the public builder sample, synthetic providers and a loopback Ollama test double
+autoeval/eval_f3h.py    AutoRun(eval_f3f.Run): invocation ledger, taint, caps, locks, registration, identity lock,
+                        recoverable finalize, verifier, run_suite driver, CLI
+autoeval/providers.py   Provider interface; SyntheticProvider (NOT AI); OllamaProvider (http.client, loopback only);
+                        planned API adapters refused
+autoeval/test_f3h.py    F3-H.1 J0–J13 (amended prospectively by F3-H.1.1); shared loopback Ollama test double
+autoeval/test_f3h11.py  F3-H.1.1 K0–K11: subprocess SIGKILL windows, caps, concurrency, tampering, finalize recovery,
+                        transport hostility, identity boundaries
 ```
-- **Why `autoeval/` and not `tests/`.** `eval_compare.git_head()` fingerprints `cw/` and `tests/`. Both still equal the head
-  of the suspended F3-G run. Any change there would make that run refuse to resume (`code_changed`). The runner adds its own
-  tree to its own fingerprint (`auto_head`).
-- **Reused unchanged from F3-F.** Chain and resume, isolated data dir, setup, founder actions, bridge packages (frozen rules,
-  CONTEXT DATA, conversation so far), import and classification, caps (120 calls / 12 specialist / 2 per item / 8
-  more-context, 25 per sitting, 6 sittings, 10 days), 24 h expiry, unreadable streak stop, checks C1–C12 with immediate
-  authority and isolation stops, app results and blind exports.
-- **New.** `obtain()` is replaced: one provider call per package attempt, a chained `provider_call` record before the reply
-  file (written atomically), and capture verification on every read and resume. The runner also adds registration,
-  identity lock, transport-failure pauses, the manifest and the report.
+- **Why `autoeval/`.** `eval_compare.git_head()` fingerprints the committed `cw/` and `tests/` trees, which still equal the
+  suspended F3-G run's head. The runner's own fingerprint (N8) hashes the actual contents of `cw/`, `tests/*.py`, the
+  public sample and `autoeval/*.py`, so uncommitted edits are caught too.
+- **Reused unchanged from F3-F.** Setup, founder actions, bridge packages (frozen rules, CONTEXT DATA, conversation so
+  far), import and classification, package caps, expiry, the unreadable stop, checks C1–C12 with immediate authority and
+  isolation stops, app results, blind exports (in a staging directory) and `verify_sealed()`.
 
-## 2. One package, one call
-1. The harness issues the bridge package (unchanged F3-F path). Multi-turn continuity comes only from the app's own
-   "conversation so far" and CONTEXT DATA inside the package. The model keeps no memory between calls.
-2. `preflight`: if the conservative token estimate plus the output budget exceeds `num_ctx`, nothing is sent (no silent truncation).
-3. `generate`: a genuine adapter sends the package as one user message, with no system prompt.
-4. A response is always the reply: it is never repaired or retried. Truncation (`done_reason: length`) is recorded.
-5. Transport failure (unavailable, timeout, HTTP error, interrupt): chained, no reply, run paused. Only `resume` re-sends
-   the same hash-verified package. Limits: 3 attempts per package (then incomplete), 5 consecutive failures (then stop).
+## 2. One package, at most one evaluated response
+1. **Caps (N6).** Inherited package caps, plus the same ceilings on counted invocations (not-dispatched ones excluded).
+2. **Identity (N9).** A genuine adapter re-reads model, digest, quantisation, format, parameters, context and Ollama
+   version before every invocation and again after every response.
+3. **Preflight.** An oversize package is never sent.
+4. **`invocation` is chained before dispatch (N1).** Then `generate`. The package text is the only user message; there is
+   no system prompt.
+5. **Outcomes.**
+   - `not_dispatched`: only when the TCP connection itself failed. Pause; `resume` re-sends the byte-identical package
+     (3 per package, 5 in a row → stop).
+   - `transport_failure` (timeout, HTTP error or redirect, malformed body) or `uncertain` (interrupt, lost process): the
+     item is tainted and ends incomplete. It is never re-sent or regenerated (N2, N3).
+6. **Capture order (N5).** Raw transport body and response body are fsynced in `sealed/transport/`, the `response`
+   result is chained with their hashes, the reply file is written atomically, then optional telemetry runs.
+7. **Import.** `import_started` → F3-F import → `reply` → check record. A crash at any point is reconciled on resume
+   (N4): open invocations are closed `uncertain`; a chained capture is restored from staging; an uncertain import or an
+   import without its check record taints the item.
+8. **Expiry after dispatch** → `expired`, item incomplete, no re-export.
 
-## 3. Evidence per run (`<run-dir>`)
-`state/chain.jsonl` (hash chain: run_start with identity/config/registration, packages, provider_call, reply, check, stop,
-run_end, app_results_sealed, manifest) · `exchange/` (packages, replies) · `sealed/transport/` (exact HTTP bodies) ·
-`sealed/manifest.json` (identity, config, per-call hashes/latency/tokens/stop reasons, counts, contract outcomes, check
-failures, safety violations, items, cost; unknown = null) · `sealed/app_results.json`, blind exports · `report.md` (counts
-only) · `log.txt` (ids, counts, statuses).
+## 3. Evidence per run (`<run-dir>`, outside the repository)
+- `state/chain.jsonl`: the hash chain. It holds run_start (identity, config, registration, content fingerprint),
+  server_started, packages, invocation / invocation_result / pre_dispatch, telemetry, import_started, reply, check,
+  abandon (tainted flag), stop, run_end, app_results_sealed, exports_sealed (every export file hashed), finalize_recovery
+  and manifest.
+- `exchange/`: packages and replies.
+- `sealed/transport/`: staged response bodies, raw HTTP bodies and error bodies.
+- `sealed/app_results.json`, `sealed/exports/`, `sealed/manifest.json` (unknown = null).
+- `report.md` (derived from the manifest) and `log.txt` (ids, counts, statuses).
+- `<run-dir>.lock`: the exclusive lock file.
 
 ## 4. Founder setup and use
-Nothing new to install: Python 3 standard library only. Ollama (0.40.21) is already installed and running on this Mac.
-1. **No-AI check of the infrastructure (synthetic provider, NOT AI, $0):**
+Nothing to install: Python 3 standard library only. Keep every run directory and registry outside the repository
+(enforced), e.g. under `~/CW-AUTO/`.
+1. **Infrastructure check (synthetic provider, NOT AI, $0):**
    ```bash
    python3 -I autoeval/eval_f3h.py sample --run-dir ~/CW-AUTO/sample-synthetic --synthetic
    ```
-2. **Model identity only (no inference):** copy `autoeval/ollama.example.json` outside the repo, set `model`, then:
+2. **Model identity only (no inference):** copy `autoeval/ollama.example.json` to `~/CW-AUTO/ollama.json`, set `model`, then:
    ```bash
    python3 -I autoeval/eval_f3h.py probe --config ~/CW-AUTO/ollama.json
    ```
-3. **Local model on the public builder sample.** This is live local inference, so it needs a separately authorised
-   benchmarking phase. It is not done in F3-H.1.
+3. **Local model on the public sample.** This is live inference and needs separate authorisation (F3-H.2); it is not done
+   here.
    ```bash
    python3 -I autoeval/eval_f3h.py sample --run-dir ~/CW-AUTO/sample-<model> --config ~/CW-AUTO/ollama.json
    ```
-   If it pauses on a provider failure, fix Ollama and resume with the same config (a different model or config is refused):
+4. **After a pause** (conclusive non-dispatch, e.g. Ollama not running), resume with the same config:
    ```bash
    python3 -I autoeval/eval_f3h.py resume --run-dir ~/CW-AUTO/sample-<model> --config ~/CW-AUTO/ollama.json
    ```
-4. **Integrity check at any time:**
+5. **After an abrupt kill**, resume may refuse with `orphan_server: app server pid N`. Stop exactly that one process
+   (`kill N`), then resume. The runner never kills processes itself.
+6. **Interrupted finalization** (no inference):
    ```bash
-   python3 -I autoeval/eval_f3h.py verify --run-dir ~/CW-AUTO/sample-<model>
+   python3 -I autoeval/eval_f3h.py finalize --run-dir DIR
    ```
-5. **q2 (only after a separate founder authorisation; never run in F3-H.1).** `start --mode q2 --workspaces WS --scenarios
-   SC --run-dir DIR --config CFG --authorisation "<reference>"`. It needs a genuine adapter and a run dir outside the repo.
-   It registers in `evidence/f3h/q2_auto_runs.json`, never in the F3-G registry. A new model or config means a new run dir.
+7. **Integrity** (exit 0 only when complete and verified):
+   ```bash
+   python3 -I autoeval/eval_f3h.py verify --run-dir DIR
+   ```
 
-The founder intervenes only for configuration, material failures (pause, stop) and the independent qualitative scoring of
-the blind exports.
+Automated q2 runs are disabled. A free-text authorisation is not approval; enabling q2 needs a separately preregistered
+phase. The founder intervenes only for configuration, material failures (pause, stop, orphan server) and independent
+qualitative scoring.
 
 ## 5. Known limitations and unresolved risks
-- No live inference ran. Adapter behaviour against a real model (latency, JSON reliability, memory, thermal) is unmeasured.
-  The Ollama adapter was tested against a loopback test double plus a metadata-only probe of the real server.
-- The token estimate (bytes ÷ 3) is a guard, not a tokenizer. Real usage is recorded from `prompt_eval_count`.
-- Transport timeouts discard any partial generation (non-streaming). A model slower than `timeout_s` can never answer.
-- A local model's sampling is not bit-reproducible across Ollama versions or hardware. Identity locks the Ollama version,
-  digest and options, but the same configuration can still yield different text.
-- Memory is what Ollama reports (`/api/ps`). Peak unified-memory pressure, swap and thermals are not measured.
-- Packages may be up to 96 KiB (~33k tokens by the guard). Small context windows will abandon large packages rather than
-  truncate them, which counts against completion.
-- Pre-existing F3-F edge: `export()` fails when no reply was ever imported. The runner skips exports in that case instead of
-  changing `tests/eval_f3f.py` (M1).
-- The interrupt and capture-loss paths are tested with in-process `KeyboardInterrupt`, not `kill -9`. A partial reply file
-  would be caught as a capture mismatch (`chain_break`).
-- Synthetic replies reuse the F3-F fixture replies, which know the sample's expected answers. They prove plumbing, never
-  model behaviour.
-- Official API adapters are interface-ready but deliberately refused (zero spend). Adding one needs authorisation, a keychain
-  key and its own registration.
+- No live inference has run. Real-model latency, JSON reliability, memory and thermals are unmeasured. The loopback double
+  proves transport logic only.
+- Ollama does not report a digest per response, so a swap and swap-back of the model during one call is undetectable.
+- Any timeout or crash after dispatch costs the item by design. A slow model with a short `timeout_s` produces incomplete items.
+- The token guard (bytes ÷ 3) is not a tokenizer. Memory is what `/api/ps` reports; peak pressure, swap and thermals are
+  not measured.
+- Locks are advisory `flock` on a local filesystem; a network filesystem is unsupported. Lock files remain next to run dirs.
+- A crash after the registry write but before the chain exists leaves a consumed registration and an empty run directory.
+  This fails closed: resume is refused.
+- The pre-existing F3-F `export()` needs at least one imported reply; with none, exports are chained as skipped.
+- Synthetic replies reuse the F3-F fixture replies, which know the sample's expected answers. They prove plumbing only.
+- Official API adapters are interface-ready but refused (zero spend).

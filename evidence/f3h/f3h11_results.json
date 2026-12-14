@@ -1,0 +1,94 @@
+{
+ "K0_static": {
+  "hidden_path_references": 0,
+  "pass": true
+ },
+ "K1": {
+  "killed_after_receipt": "uncertain",
+  "orphan_app_server": "resume refused until stopped by exact PID",
+  "pass": true,
+  "re_sends": 0,
+  "run": "complete 65/66, verified"
+ },
+ "K10": {
+  "digest_between_calls": "stop before the next chat",
+  "digest_during_call": "response preserved, not imported, stop",
+  "limitation": "a swap and swap-back inside one call is undetectable",
+  "pass": true,
+  "quant_between_calls": "stop before the next chat"
+ },
+ "K11": {
+  "fingerprint": "uncommitted content change refused (code_changed)",
+  "pass": true,
+  "q2": "refused even with an authorisation string",
+  "repo": "run dir and registry inside the repo refused",
+  "telemetry": "ps 500 / malformed / raising: responses imported, telemetry null with reason"
+ },
+ "K2": {
+  "item": "incomplete",
+  "pass": true,
+  "re_sends": 0,
+  "timeout": "transport_failure ProviderTimeout"
+ },
+ "K3": {
+  "a_after_receive": "uncertain, no staged evidence, incomplete, 0 re-calls",
+  "b_after_stage": "uncertain with staged hash recorded, incomplete, 0 re-calls",
+  "c_after_capture_record": "restored from staging, imported, 0 re-calls",
+  "d_after_import_started": "import_uncertain, incomplete, 0 re-calls",
+  "e_after_reply_before_checks": "no new package; item incomplete (import without a check record)",
+  "pass": true
+ },
+ "K4": {
+  "dispatched_failure": "transport_failure, 1 attempt, incomplete",
+  "not_dispatched_retry": "J4 (amended): paused, identical re-send, limits 3/5",
+  "pass": true
+ },
+ "K5": {
+  "expiry_after_dispatch": "expired, item incomplete, no re-export",
+  "more_specialist": "3 packages abandoned undispatched at the cap",
+  "pass": true,
+  "sitting": "\u22642 invocations per sitting [2, 2, 2, 2, 2, 2]; F3-F sitting cap then stops",
+  "total": "stop attempt_cap at 3 counted; the not-dispatched attempt not counted"
+ },
+ "K6": {
+  "pass": true,
+  "resume_while_held": "refused busy (resume and finalize)",
+  "same_dir": "one run, one refused",
+  "same_registration": "one run, other refused one_shot"
+ },
+ "K7": {
+  "app_results": "verify_sealed: app_results_changed: app_results.json does no",
+  "clean": "exit 0 verified",
+  "export_file": "export files differ: chatgpt/score_sheet.md",
+  "label_mapping": "export files differ: key_chatgpt.json",
+  "manifest": "manifest file differs from the chained hash",
+  "manifest_missing": "manifest file differs from the chained hash",
+  "pass": true,
+  "reply_file": "reply 001-s00-t0-turn",
+  "report": "report does not re-derive from the manifest",
+  "staged_response": "response_file 001-s00-t0-turn.a1.response changed or missing",
+  "transcript": "transcripts (83 lines, 83 chained)",
+  "unfinished": "verified false, missing: run not ended"
+ },
+ "K8": {
+  "pass": true,
+  "provider_calls_during_finalize": 0,
+  "recoveries": [
+   "app_results_unchained",
+   "exports_staging",
+   "exports_staging",
+   "exports_unchained"
+  ],
+  "sigkill_during_finalize": "unverified until finalize recovered, then verified"
+ },
+ "K9": {
+  "chat_redirect": "transport_failure 307, body preserved, hostile 0 requests",
+  "cloud_names": "refused",
+  "malformed_bodies": "transport_failure, raw preserved",
+  "metadata_redirect": "start refused",
+  "missing_digest": "refused",
+  "pass": true,
+  "proxy_env": "ignored, hostile 0 requests",
+  "remote_host": "refused"
+ }
+}
