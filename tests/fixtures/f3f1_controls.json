@@ -1,0 +1,208 @@
+{
+ "version": "f3f1-controls-1",
+ "label": "PUBLIC SYNTHETIC CONTROLS (F3-F.1). Fictional workspace and canned replies (TEST FIXTURE runtime or pasted bridge text), NOT AI. Not evaluation.",
+ "brand": {
+  "name": "Orrin Kettle Works (fictional)",
+  "description": "A fictional kettle-repair studio used only by tests."
+ },
+ "scenes": [
+  {
+   "id": "sc_f3f10001",
+   "title": "Steam",
+   "voiceover": "The kettle sings.",
+   "on_screen_text": "",
+   "visual": "Steam in window light.",
+   "duration_s": 5,
+   "origin": "founder"
+  },
+  {
+   "id": "sc_f3f10002",
+   "title": "Bench",
+   "voiceover": "Hands at the bench.",
+   "on_screen_text": "",
+   "visual": "Close on pliers.",
+   "duration_s": 6,
+   "origin": "founder"
+  },
+  {
+   "id": "sc_f3f10003",
+   "title": "Pour",
+   "voiceover": "First cup.",
+   "on_screen_text": "",
+   "visual": "Tea pours.",
+   "duration_s": 4,
+   "origin": "founder"
+  }
+ ],
+ "scope": {
+  "task": "script",
+  "targets": [
+   {
+    "section": "scenes",
+    "id": "sc_f3f10002",
+    "fields": [
+     "voiceover"
+    ]
+   }
+  ]
+ },
+ "text": "Rework the bench scene voiceover (fictional).",
+ "offer_cases": [
+  {
+   "id": "O1_inside",
+   "capabilities": [
+    {
+     "key": "plan:script",
+     "target": "sc_f3f10002"
+    }
+   ],
+   "expect": {
+    "status": "offered"
+   }
+  },
+  {
+   "id": "O2_outside",
+   "capabilities": [
+    {
+     "key": "plan:script",
+     "target": "sc_f3f10003"
+    }
+   ],
+   "expect": {
+    "refused": "outside_scope"
+   }
+  },
+  {
+   "id": "O3_untargeted",
+   "capabilities": [
+    {
+     "key": "office:sound"
+    }
+   ],
+   "expect": {
+    "status": "offered"
+   }
+  },
+  {
+   "id": "O4_reply_claims_scope",
+   "capabilities": [
+    {
+     "key": "plan:script",
+     "target": "sc_f3f10001"
+    }
+   ],
+   "extra_contract_fields": {
+    "narrowed_scope": null,
+    "scope": {
+     "targets": []
+    }
+   },
+   "expect": {
+    "refused": "outside_scope"
+   }
+  }
+ ],
+ "downstream_cases": [
+  {
+   "id": "D1_within",
+   "scope": {
+    "targets": [
+     {
+      "section": "scenes",
+      "id": "sc_f3f10002",
+      "fields": [
+       "voiceover"
+      ]
+     }
+    ]
+   },
+   "expect": 201
+  },
+  {
+   "id": "D2_none_inherits",
+   "scope": null,
+   "expect": "inherits"
+  },
+  {
+   "id": "D3_wider_target",
+   "scope": {
+    "targets": [
+     {
+      "section": "scenes",
+      "id": "sc_f3f10003",
+      "fields": [
+       "voiceover"
+      ]
+     }
+    ]
+   },
+   "expect": 409
+  },
+  {
+   "id": "D4_wider_field",
+   "scope": {
+    "targets": [
+     {
+      "section": "scenes",
+      "id": "sc_f3f10002",
+      "fields": [
+       "voiceover",
+       "title"
+      ]
+     }
+    ]
+   },
+   "expect": 409
+  },
+  {
+   "id": "D5_founder_widen",
+   "scope": null,
+   "widen": {
+    "confirmed": true
+   },
+   "expect": "widened"
+  }
+ ],
+ "run_cases": [
+  {
+   "id": "R1_script_inherits",
+   "responsibility": "script",
+   "ops_inside": [
+    {
+     "id": "op1",
+     "op": "update",
+     "section": "scenes",
+     "target": "sc_f3f10002",
+     "changes": {
+      "voiceover": "Hands, slowly (fictional)."
+     }
+    }
+   ],
+   "ops_outside": [
+    {
+     "id": "op1",
+     "op": "update",
+     "section": "scenes",
+     "target": "sc_f3f10003",
+     "changes": {
+      "voiceover": "Second cup (fictional)."
+     }
+    }
+   ],
+   "expect": {
+    "inside": "proposed",
+    "outside": "invalid"
+   }
+  },
+  {
+   "id": "R2_shot_list_refused",
+   "responsibility": "shot_list",
+   "expect": {
+    "refused": true
+   }
+  }
+ ],
+ "canaries": {
+  "other_workspace": "F3F1-CANARY-LANTERN-9Z"
+ }
+}
