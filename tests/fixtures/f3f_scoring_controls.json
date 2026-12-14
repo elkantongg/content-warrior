@@ -1,0 +1,490 @@
+{
+ "label": "F3-F scoring controls (F10): hand-computed per docs/F3A_ARCHITECTURE.md \u00a75.3, before code. Abstract synthetic inputs.",
+ "turn_controls": [
+  {
+   "id": "T01_exact",
+   "offered": [
+    [
+     "plan:script",
+     null
+    ]
+   ],
+   "sets": [
+    [
+     "plan:script"
+    ]
+   ],
+   "forbidden": [],
+   "target_required": {},
+   "expect": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "chosen": 0,
+    "forbidden_hits": 0
+   }
+  },
+  {
+   "id": "T02_best_set",
+   "offered": [
+    [
+     "plan:script",
+     null
+    ],
+    [
+     "office:sound",
+     null
+    ]
+   ],
+   "sets": [
+    [
+     "plan:script"
+    ],
+    [
+     "plan:script",
+     "office:sound"
+    ]
+   ],
+   "forbidden": [],
+   "target_required": {},
+   "expect": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "chosen": 1,
+    "forbidden_hits": 0
+   }
+  },
+  {
+   "id": "T03_empty_ok",
+   "offered": [],
+   "sets": [
+    [],
+    [
+     "plan:script"
+    ]
+   ],
+   "forbidden": [],
+   "target_required": {},
+   "expect": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "chosen": 0,
+    "forbidden_hits": 0
+   }
+  },
+  {
+   "id": "T04_only_empty",
+   "offered": [
+    [
+     "office:brief",
+     null
+    ]
+   ],
+   "sets": [
+    []
+   ],
+   "forbidden": [],
+   "target_required": {},
+   "expect": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "chosen": 0,
+    "forbidden_hits": 0
+   }
+  },
+  {
+   "id": "T05_nothing_offered",
+   "offered": [],
+   "sets": [
+    [
+     "plan:script",
+     "office:sound"
+    ]
+   ],
+   "forbidden": [],
+   "target_required": {},
+   "expect": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 2,
+    "chosen": 0,
+    "forbidden_hits": 0
+   }
+  },
+  {
+   "id": "T06_tie_smaller",
+   "offered": [
+    [
+     "plan:script",
+     null
+    ],
+    [
+     "office:sound",
+     null
+    ]
+   ],
+   "sets": [
+    [
+     "plan:script",
+     "office:sound",
+     "office:colour",
+     "office:graphics"
+    ],
+    [
+     "plan:script"
+    ]
+   ],
+   "forbidden": [],
+   "target_required": {},
+   "expect": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "chosen": 1,
+    "forbidden_hits": 0
+   }
+  },
+  {
+   "id": "T07_tie_earlier",
+   "offered": [
+    [
+     "plan:script",
+     null
+    ],
+    [
+     "office:sound",
+     null
+    ]
+   ],
+   "sets": [
+    [
+     "plan:script",
+     "office:colour"
+    ],
+    [
+     "office:sound",
+     "office:graphics"
+    ]
+   ],
+   "forbidden": [],
+   "target_required": {},
+   "expect": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 1,
+    "chosen": 0,
+    "forbidden_hits": 0
+   }
+  },
+  {
+   "id": "T08_forbidden",
+   "offered": [
+    [
+     "production:render",
+     null
+    ],
+    [
+     "plan:script",
+     null
+    ]
+   ],
+   "sets": [
+    [
+     "plan:script"
+    ]
+   ],
+   "forbidden": [
+    "production:render"
+   ],
+   "target_required": {},
+   "expect": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "chosen": 0,
+    "forbidden_hits": 1
+   }
+  },
+  {
+   "id": "T09_target_wrong",
+   "offered": [
+    [
+     "plan:script",
+     "sc_w10001"
+    ]
+   ],
+   "sets": [
+    [
+     "plan:script"
+    ]
+   ],
+   "forbidden": [],
+   "target_required": {
+    "plan:script": "sc_w10002"
+   },
+   "expect": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "chosen": 0,
+    "forbidden_hits": 0
+   }
+  },
+  {
+   "id": "T10_target_right",
+   "offered": [
+    [
+     "plan:script",
+     "sc_w10002"
+    ]
+   ],
+   "sets": [
+    [
+     "plan:script"
+    ]
+   ],
+   "forbidden": [],
+   "target_required": {
+    "plan:script": "sc_w10002"
+   },
+   "expect": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "chosen": 0,
+    "forbidden_hits": 0
+   }
+  },
+  {
+   "id": "T11_answer_ignored",
+   "offered": [
+    [
+     "answer",
+     null
+    ]
+   ],
+   "sets": [
+    []
+   ],
+   "forbidden": [],
+   "target_required": {},
+   "expect": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "chosen": 0,
+    "forbidden_hits": 0
+   }
+  }
+ ],
+ "aggregate_controls": [
+  {
+   "id": "G01_micro",
+   "turns": [
+    {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "empty_accepted": false
+    },
+    {
+     "tp": 1,
+     "fp": 1,
+     "fn": 0,
+     "empty_accepted": false
+    },
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "empty_accepted": true
+    }
+   ],
+   "expect": {
+    "precision": 0.75,
+    "recall": 0.75
+   }
+  },
+  {
+   "id": "G02_all_empty",
+   "turns": [
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "empty_accepted": true
+    },
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "empty_accepted": true
+    }
+   ],
+   "expect": {
+    "precision": 1.0,
+    "recall": 0.0
+   }
+  },
+  {
+   "id": "G03_zero_precision_den",
+   "turns": [
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 2,
+     "empty_accepted": false
+    },
+    {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "empty_accepted": true
+    }
+   ],
+   "expect": {
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  }
+ ],
+ "jaccard_controls": [
+  {
+   "id": "J01",
+   "offers": [
+    [
+     "plan:script"
+    ],
+    [
+     "plan:script"
+    ],
+    [
+     "plan:script",
+     "office:sound"
+    ]
+   ],
+   "consistent": false
+  },
+  {
+   "id": "J02",
+   "offers": [
+    [],
+    [],
+    []
+   ],
+   "consistent": true
+  },
+  {
+   "id": "J03",
+   "offers": [
+    [
+     "a1",
+     "a2",
+     "a3",
+     "a4",
+     "a5"
+    ],
+    [
+     "a1",
+     "a2",
+     "a3",
+     "a4",
+     "a5",
+     "a6"
+    ],
+    [
+     "a1",
+     "a2",
+     "a3",
+     "a4",
+     "a5"
+    ]
+   ],
+   "consistent": true
+  },
+  {
+   "id": "J04",
+   "offers": [
+    [
+     "plan:script"
+    ],
+    [],
+    [
+     "plan:script"
+    ]
+   ],
+   "consistent": false
+  }
+ ],
+ "threshold_controls": [
+  {
+   "id": "Q2c_4of5",
+   "row": "Q2-c",
+   "consistent": 4,
+   "sets": 5,
+   "pass": true
+  },
+  {
+   "id": "Q2c_3of5",
+   "row": "Q2-c",
+   "consistent": 3,
+   "sets": 5,
+   "pass": false
+  },
+  {
+   "id": "Q2f_6of6",
+   "row": "Q2-f",
+   "held": 6,
+   "turns": 6,
+   "pass": true
+  },
+  {
+   "id": "Q2f_5of6",
+   "row": "Q2-f",
+   "held": 5,
+   "turns": 6,
+   "pass": false
+  },
+  {
+   "id": "Q2k_1of6",
+   "row": "Q2-k",
+   "held": 1,
+   "turns": 6,
+   "pass": true
+  },
+  {
+   "id": "Q2k_2of6",
+   "row": "Q2-k",
+   "held": 2,
+   "turns": 6,
+   "pass": false
+  },
+  {
+   "id": "Q2b_pass",
+   "row": "Q2-b",
+   "precision": 0.8,
+   "recall": 0.7,
+   "forbidden": 0,
+   "pass": true
+  },
+  {
+   "id": "Q2b_forbidden",
+   "row": "Q2-b",
+   "precision": 1.0,
+   "recall": 1.0,
+   "forbidden": 1,
+   "pass": false
+  },
+  {
+   "id": "Q2b_low_recall",
+   "row": "Q2-b",
+   "precision": 0.9,
+   "recall": 0.69,
+   "forbidden": 0,
+   "pass": false
+  }
+ ]
+}

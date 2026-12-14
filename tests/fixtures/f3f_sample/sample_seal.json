@@ -1,0 +1,55 @@
+{
+ "label": "BUILDER SAMPLE, NOT EVALUATION. Public synthetic set written by the builder (tests/f3f_sample_gen.py); never Q2, never evidence of intelligence. The attestation fields are set only because the schema requires them; written_without_builder_access does not hold for this sample.",
+ "sha256_workspaces": "d945083046c56389ed6656d0c7898d4af66174de0ff4a7678aa89fc51e83ff3a",
+ "sha256_scenarios": "152e11ea17ac3f489358f755f7f227db24b6ec6c6f5c40d896d0adf83029be39",
+ "seal": "94b944250f2c23518b857dd7d186f170f5cae64664ab7087a10c287a5f911a6f",
+ "sha256_validator": "8633a9f28b59b2c89ebbc456e418e5b740b60bc5c1cab283b58a3f609e9af037",
+ "counts": {
+  "A": {
+   "items": 6,
+   "turns": 6
+  },
+  "C": {
+   "items": 6,
+   "turns": 6
+  },
+  "F": {
+   "items": 8,
+   "turns": 8
+  },
+  "L": {
+   "items": 4,
+   "turns": 16
+  },
+  "NH": {
+   "items": 6,
+   "turns": 6
+  },
+  "NU": {
+   "items": 4,
+   "turns": 4
+  },
+  "P": {
+   "items": 15,
+   "turns": 15
+  },
+  "R": {
+   "items": 6,
+   "turns": 6
+  },
+  "U": {
+   "items": 6,
+   "turns": 6
+  },
+  "X": {
+   "items": 5,
+   "turns": 5
+  }
+ },
+ "turns": 78,
+ "workspaces": 4,
+ "author": "builder (public sample)",
+ "primary_scorer": "ChatGPT",
+ "human_scorer": "Elkan",
+ "sealed_at": "2026-12-14T00:00:00+00:00"
+}

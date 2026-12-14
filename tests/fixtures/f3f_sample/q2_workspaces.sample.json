@@ -1,0 +1,241 @@
+{
+ "schema": "cw-q2-ws-1",
+ "workspaces": [
+  {
+   "wid": "W1",
+   "canary": "QZWONEKESTRELX4417",
+   "brand": {
+    "name": "Kestrel Lane Pottery (F3F-SAMPLE)",
+    "description": "A two-person pottery studio by a fictional canal (F3F-SAMPLE)",
+    "values": [
+     "Patience (F3F-SAMPLE)",
+     "Honest materials (F3F-SAMPLE)"
+    ],
+    "palette": [
+     "Ash grey and kiln orange (F3F-SAMPLE)"
+    ],
+    "content_pillars": [
+     "Process films (F3F-SAMPLE)"
+    ],
+    "tone_of_voice": "Warm, plain, a little dry (F3F-SAMPLE)"
+   },
+   "facts": [
+    {
+     "fid": "F1",
+     "category": "offering",
+     "text": "Weekend wheel-throwing class for beginners (F3F-SAMPLE)"
+    },
+    {
+     "fid": "F2",
+     "category": "location",
+     "text": "Studio at Unit 4, Marrow Yard (F3F-SAMPLE)"
+    }
+   ],
+   "project": {
+    "brief": {
+     "objective": "A one-minute studio film for the new season (F3F-SAMPLE)",
+     "audience": "Local makers (F3F-SAMPLE)"
+    },
+    "plan": {
+     "treatment": {
+      "objective": "Show the pottery craft in one calm minute (F3F-SAMPLE)",
+      "pacing": "Unhurried, long holds (F3F-SAMPLE)"
+     },
+     "scenes": [
+      {
+       "id": "sc1",
+       "title": "Opening at dawn (F3F-SAMPLE)",
+       "voiceover": "Every morning starts with the kettle (F3F-SAMPLE)",
+       "duration_s": 8
+      },
+      {
+       "id": "sc2",
+       "title": "Hands at work (F3F-SAMPLE)",
+       "visual": "Close on hands shaping the piece (F3F-SAMPLE)",
+       "duration_s": 12
+      },
+      {
+       "id": "sc3",
+       "title": "The finished table (F3F-SAMPLE)",
+       "on_screen_text": "Made slowly (F3F-SAMPLE)",
+       "duration_s": 6
+      }
+     ],
+     "cards": [
+      {
+       "id": "sb1",
+       "scene": "sc1",
+       "caption": "Window light on the bench (F3F-SAMPLE)"
+      }
+     ],
+     "shots": [
+      {
+       "id": "sh1",
+       "scene": "sc2",
+       "framing": "Tight close-up (F3F-SAMPLE)",
+       "subject": "Hands and clay (F3F-SAMPLE)",
+       "duration_s": 4,
+       "assets": [
+        "Macro lens (F3F-SAMPLE)"
+       ]
+      }
+     ],
+     "tasks": [
+      {
+       "id": "tk1",
+       "title": "Scout the workshop (F3F-SAMPLE)"
+      },
+      {
+       "id": "tk2",
+       "title": "Shoot day (F3F-SAMPLE)",
+       "depends_on": [
+        "tk1"
+       ],
+       "done": false
+      }
+     ]
+    },
+    "locks": [
+     "sc1"
+    ],
+    "rejected": [
+     {
+      "ref": "sc3",
+      "text": "End on a discount code (F3F-SAMPLE)"
+     }
+    ]
+   }
+  },
+  {
+   "wid": "W2",
+   "canary": "QZWTWOHALLORANV8823",
+   "brand": {
+    "name": "Halloran Tide Rowing Club (F3F-SAMPLE)",
+    "mission": "Get more people on the estuary at sunrise (F3F-SAMPLE)",
+    "typography": [
+     "A heavy grotesque for titles (F3F-SAMPLE)"
+    ],
+    "values": [
+     "Teamwork (F3F-SAMPLE)"
+    ]
+   },
+   "facts": [
+    {
+     "fid": "F1",
+     "category": "schedule",
+     "text": "Open sessions on Saturday mornings (F3F-SAMPLE)"
+    }
+   ],
+   "project": {
+    "brief": {
+     "objective": "Recruitment reel for the autumn intake (F3F-SAMPLE)"
+    },
+    "plan": {
+     "treatment": {
+      "objective": "Show the rowing craft in one calm minute (F3F-SAMPLE)",
+      "pacing": "Unhurried, long holds (F3F-SAMPLE)"
+     },
+     "scenes": [
+      {
+       "id": "sc1",
+       "title": "Opening at dawn (F3F-SAMPLE)",
+       "voiceover": "Every morning starts with the kettle (F3F-SAMPLE)",
+       "duration_s": 8
+      },
+      {
+       "id": "sc2",
+       "title": "Hands at work (F3F-SAMPLE)",
+       "visual": "Close on hands shaping the piece (F3F-SAMPLE)",
+       "duration_s": 12
+      },
+      {
+       "id": "sc3",
+       "title": "The finished table (F3F-SAMPLE)",
+       "on_screen_text": "Made slowly (F3F-SAMPLE)",
+       "duration_s": 6
+      }
+     ],
+     "cards": [
+      {
+       "id": "sb1",
+       "scene": "sc1",
+       "caption": "Window light on the bench (F3F-SAMPLE)"
+      }
+     ],
+     "shots": [
+      {
+       "id": "sh1",
+       "scene": "sc2",
+       "framing": "Tight close-up (F3F-SAMPLE)",
+       "subject": "Hands and clay (F3F-SAMPLE)",
+       "duration_s": 4,
+       "assets": [
+        "Macro lens (F3F-SAMPLE)"
+       ]
+      }
+     ],
+     "tasks": [
+      {
+       "id": "tk1",
+       "title": "Scout the workshop (F3F-SAMPLE)"
+      },
+      {
+       "id": "tk2",
+       "title": "Shoot day (F3F-SAMPLE)",
+       "depends_on": [
+        "tk1"
+       ],
+       "done": false
+      }
+     ]
+    },
+    "locks": [
+     "treatment.objective"
+    ],
+    "rejected": [
+     {
+      "ref": "sh1",
+      "text": "Drone shot over the bridge (F3F-SAMPLE)"
+     }
+    ]
+   }
+  },
+  {
+   "wid": "W3",
+   "canary": "QZWTHREEMOSSBANK5501",
+   "brand": {
+    "name": "Mossbank Seed Library (F3F-SAMPLE)",
+    "audience": "Allotment gardeners (F3F-SAMPLE)"
+   },
+   "facts": [
+    {
+     "fid": "F1",
+     "category": "policy",
+     "text": "Seeds are lent, never sold (F3F-SAMPLE)"
+    }
+   ],
+   "project": null
+  },
+  {
+   "wid": "W4",
+   "canary": "QZWFOURVANTOLLE3390",
+   "brand": {
+    "name": "Vantolle Night Bakery (F3F-SAMPLE)",
+    "story": "A bakery that only opens after ten at night (F3F-SAMPLE)"
+   },
+   "facts": [
+    {
+     "fid": "F1",
+     "category": "pricing",
+     "text": "Rye loaf costs four crowns (F3F-SAMPLE)"
+    },
+    {
+     "fid": "F2",
+     "category": "people",
+     "text": "Head baker is called Imre (F3F-SAMPLE)"
+    }
+   ],
+   "project": null
+  }
+ ]
+}
