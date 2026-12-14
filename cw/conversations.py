@@ -265,6 +265,9 @@ class Conversations:
                 # before anything is stored or sent (re-checked when the request is created)
                 props.scope_gate(msg["text"][:props.MAX_REQUEST_TEXT], self.bridge.planning._get(c, b, conv["project_id"], dr["id"])["content"],
                                  msg["task"], msg["scope"], msg["widen"])
+                # F3-F.1 S3: within the conversation's founder-confirmed scope, refused before anything is stored or sent
+                props.apply_conversation_scope(c, b, conv["project_id"], {"task": msg["task"], "scope": msg["scope"],
+                                                                          "widen": msg["widen"]}, [cid])
                 if msg.get("delegation_id"):  # W2-A: refused before anything is stored or sent (re-checked on create)
                     from .office import request_delegation
                     request_delegation(c, b, conv["project_id"], msg["delegation_id"], msg["task"], msg["scope"])
@@ -819,15 +822,9 @@ class Conversations:
             ctx["rejected"] += [f"{r['proposal_id']}/{r['op']}", r["fingerprint"]]
         for r in c.execute("SELECT proposal_id, fingerprint FROM edit_rejected_ops WHERE brand_id=? AND project_id=?", (b, p)):
             ctx["rejected"] += [r["fingerprint"]]
-        # F3-D S5: the confirmed narrow scopes of this conversation's proposal requests that are still open
-        refs, scoped = set(), False
-        for r in c.execute("SELECT q.selection FROM ai_requests q JOIN proposals x ON x.request_id=q.id AND x.brand_id=q.brand_id"
-                           " WHERE q.brand_id=? AND q.project_id=? AND q.conversation_id=? AND x.status='proposed'", (b, p, conv["id"])):
-            sel = json.loads(r[0])
-            if sel.get("scope"):
-                scoped = True
-                refs |= rs._ref_set(sel["scope"])
-        ctx["scope"] = sorted(refs) if scoped else None
+        # F3-D S5 / F3-F.1 S2: the founder-confirmed narrow scope of this conversation (open scoped requests, both transports)
+        cs = props.conversation_scope(c, b, p, conv["id"])
+        ctx["scope"] = sorted(rs._ref_set({"targets": cs})) if cs is not None else None
         ctx["bound"] = c.execute("SELECT 1 FROM edit_bindings WHERE brand_id=? AND project_id=?", (b, p)).fetchone() is not None
         from .agency import SATISFIED_BY_AVAILABLE, Agency
         items = Agency(self.store)._items(c, b, p)

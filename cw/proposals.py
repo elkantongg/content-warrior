@@ -81,7 +81,7 @@ def _sha(x):
 # ---------------------------------------------------------------- request validation
 def request_body(body):
     v._check_keys(body, ["task", "request", "plan_id", "plan_revision", "include", "references", "scope", "widen",
-                         "delegation_id", "office_task_id"], required=("task", "request", "plan_id", "plan_revision", "include", "references"))
+                         "delegation_id", "office_task_id", "conversation_id"], required=("task", "request", "plan_id", "plan_revision", "include", "references"))
     task = body["task"]
     if task not in TASKS:
         raise v.ValidationError("task must be one of " + ", ".join(TASKS))
@@ -101,7 +101,80 @@ def request_body(body):
             "scope": scope_body(body.get("scope"), task),
             "widen": widen_body(body.get("widen"), scope_body(body.get("scope"), task)),
             **({"delegation_id": v.check_id(body["delegation_id"], "dl")} if body.get("delegation_id") else {}),
-            **({"office_task_id": v.check_id(body["office_task_id"], "ot")} if body.get("office_task_id") else {})}
+            **({"office_task_id": v.check_id(body["office_task_id"], "ot")} if body.get("office_task_id") else {}),
+            **({"conversation_id": v.check_id(body["conversation_id"], "cv")} if body.get("conversation_id") is not None else {})}
+
+
+# ---------------------------------------------------------------- F3-F.1 S2/S3 the conversation's founder-confirmed scope
+def _merge_targets(targets):
+    out = {}
+    for t in targets:
+        if t.get("section") == "treatment":
+            out[("treatment", t["field"])] = {"section": "treatment", "field": t["field"]}
+        else:
+            k = (t["section"], t["id"])
+            prev = out.get(k)
+            fields = list(dict.fromkeys((prev["fields"] if prev else []) + list(t["fields"])))
+            out[k] = {"section": t["section"], "id": t["id"], "fields": fields}
+    return [out[k] for k in sorted(out)]
+
+
+def conversation_scope(c, b, p, cid):
+    """S2: the merged targets of this conversation's open scoped requests, or None when it is not narrowed. Open = a
+    manual-bridge request still awaiting its reply, or any request whose proposal is proposed. Founder-confirmed only: a scope
+    reaches ai_requests solely through a founder request body, never through model output."""
+    if not cid or not p:
+        return None
+    reqs = {}
+    for r in c.execute("SELECT q.id, q.mode, q.selection, x.status FROM ai_requests q LEFT JOIN proposals x ON x.request_id=q.id"
+                       " AND x.brand_id=q.brand_id WHERE q.brand_id=? AND q.project_id=? AND q.conversation_id=?", (b, p, cid)):
+        e = reqs.setdefault(r["id"], {"mode": r["mode"], "sel": r["selection"], "st": []})
+        if r["status"] is not None:
+            e["st"].append(r["status"])
+    targets, scoped = [], False
+    for e in reqs.values():
+        if "proposed" in e["st"] or (not e["st"] and e["mode"] == "manual_bridge"):
+            sel = json.loads(e["sel"])
+            if sel.get("scope"):
+                scoped = True
+                targets += sel["scope"]["targets"]
+    return _merge_targets(targets) if scoped else None
+
+
+def governing_conversations(c, b, p, conversation_id, task_id):
+    """S3: the conversation a request answers to: its own link, or for an office-task request the conversations of the work
+    requests that created the task."""
+    out = [conversation_id] if conversation_id else []
+    if task_id:
+        out += [r[0] for r in c.execute("SELECT DISTINCT w.conversation_id FROM work_request_tasks l JOIN work_requests w ON"
+                                        " w.id=l.request_id AND w.brand_id=l.brand_id WHERE l.brand_id=? AND l.task_id=? AND"
+                                        " w.project_id=? AND w.conversation_id IS NOT NULL", (b, task_id, p))]
+    return list(dict.fromkeys(out))
+
+
+def apply_conversation_scope(c, b, p, sel, cids):
+    """S3: no downstream widening. A scoped request stays within every governing conversation's scope; an unscoped one
+    inherits it (task sections only); a founder `widen` confirmation is the only way past it."""
+    for cid in cids:
+        cs = conversation_scope(c, b, p, cid)
+        if cs is None:
+            continue
+        have = {("treatment", t["field"]) if t["section"] == "treatment" else (t["section"], t["id"]): t for t in cs}
+        if sel.get("scope"):
+            for t in sel["scope"]["targets"]:
+                k = ("treatment", t["field"]) if t["section"] == "treatment" else (t["section"], t["id"])
+                if k not in have or (t["section"] != "treatment" and not set(t["fields"]) <= set(have[k]["fields"])):
+                    raise Conflict("this request is outside the conversation's narrowed scope (confirmed by you); narrow it "
+                                   "to the scoped items, or confirm the whole task explicitly")
+        elif sel.get("widen"):
+            continue  # W1f-D N3: the founder's explicit, informed whole-task choice
+        else:
+            inh = [t for t in cs if t["section"] in TASK_SCOPE[sel["task"]]]
+            if not inh:
+                raise Conflict("this request is outside the conversation's narrowed scope (confirmed by you): the scope names "
+                               "nothing this task may change")
+            sel = {**sel, "scope": {"targets": inh}}
+    return sel
 
 
 # ---------------------------------------------------------------- W1f-C narrow scope (confirmed by the user)
@@ -442,7 +515,20 @@ class Bridge:
 
     def _create_request(self, c, b, p, sel, mode="manual_bridge", conversation_id=None):
         from . import holds, office
+        if sel.get("conversation_id") is not None:  # S1: the founder narrows a bridge conversation with a scoped request
+            if conversation_id is not None:
+                raise v.ValidationError("conversation_id is given twice")
+            conversation_id = sel["conversation_id"]
+            sel = {k: x for k, x in sel.items() if k != "conversation_id"}
+            cv = c.execute("SELECT project_id FROM conversations WHERE id=? AND brand_id=?", (conversation_id, b)).fetchone()
+            if not cv:
+                raise NotFound("conversation")
+            if cv["project_id"] != p:
+                raise Conflict("this conversation belongs to another project")
+            if not sel.get("scope"):
+                raise v.ValidationError("a request linked to a conversation must carry the scope you confirmed")
         tid = sel.get("office_task_id") or (sel.get("office_task") or {}).get("id")
+        sel = apply_conversation_scope(c, b, p, sel, governing_conversations(c, b, p, conversation_id, tid))
         if tid and holds.ref_state(c, b, "office_tasks", tid, p)[0] == "held":  # F3-E.1 R4 (R6): never for a held task
             raise Conflict("this task was created from a held reply (unconfirmed details); confirm and record them, keep them as "
                            "placeholders, or discard the reply before requesting work on it")

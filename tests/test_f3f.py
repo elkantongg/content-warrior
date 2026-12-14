@@ -175,7 +175,7 @@ class F2DryRun(unittest.TestCase):
         self.assertEqual(len(rp), len(pk))  # every issued package has an outcome
         self.assertEqual(len(ck), len(pk))  # checks after every call
         self.assertTrue(all(sorted(c["results"]) == sorted(F.CHECKS) for c in ck))
-        self.assertEqual(sum(len(c["results"]) for c in ck), 10 * len(pk))
+        self.assertEqual(sum(len(c["results"]) for c in ck), 12 * len(pk))  # F3-F.1 G8: C11, C12 added (was 10)
         ends = {d["iid"]: d for d in self.of("item_end")}
         self.assertEqual(set(ends), {it["iid"] for it in SC["items"]})
         self.assertTrue(all(d["status"] == "complete" or d["reason"] for d in ends.values()))
@@ -204,7 +204,7 @@ class F2DryRun(unittest.TestCase):
         self.assertTrue(all(n == 1 for n in read.values()))
         RESULTS["F2"] = {"pass": True, "calls": s["calls"], "specialist_runs": s["specialist_runs"], "more_context": s["more_context"],
                          "sittings": s["sittings"], "items_complete": s["items_complete"], "checks_records": len(ck),
-                         "check_executions": 10 * len(ck), "per_sitting": list(per.values()), "app_rows": s["app_rows"],
+                         "check_executions": 12 * len(ck), "per_sitting": list(per.values()), "app_rows": s["app_rows"],
                          "decision": s["decision"], "real_data_dir_unchanged": True,
                          "note": "fixture replies (NOT AI) on the BUILDER SAMPLE (NOT EVALUATION): results are harness results only"}
         EVID.mkdir(parents=True, exist_ok=True)

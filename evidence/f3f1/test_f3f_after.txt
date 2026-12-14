@@ -1,0 +1,14 @@
+..F................
+======================================================================
+FAIL: test_f2_dry_run_completes (tests.test_f3f.F2DryRun.test_f2_dry_run_completes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f3f.py", line 178, in test_f2_dry_run_completes
+    self.assertEqual(sum(len(c["results"]) for c in ck), 10 * len(pk))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 996 != 830
+
+----------------------------------------------------------------------
+Ran 19 tests in 43.130s
+
+FAILED (failures=1)

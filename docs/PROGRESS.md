@@ -1,8 +1,24 @@
 # Progress — active record
 
-_Last updated 2026-12-14 (session 55: F3-F unseen evaluation harness)._
+_Last updated 2026-12-14 (session 56: F3-F.1 evaluation readiness closeout)._
 
-## Current milestone: F3-F Independent unseen evaluation harness (session 55): complete, stopped for review
+## Current milestone: F3-F.1 Evaluation readiness closeout (session 56): complete, stopped for review
+Baseline `10acd35`. Criteria G0–G9, rules S1–S9 and public synthetic controls were committed before code (`b456b0e`). Results and
+limitations are in `docs/F3F1_ACCEPTANCE.md`; evidence is in `evidence/f3f1/`. There was no hidden Q2 access, F3-G, live
+inference, Resolve, spend, dependency, prompt tuning or migration.
+- **Built:**
+  - Bridge scope: the founder links a scoped request to a conversation. One function gives a conversation's open scope for
+    packages, V-C4, more-context and both transports.
+  - No downstream widening: requests and specialist runs inherit the scope or are refused; only the founder's `widen` gets past it.
+  - Harness: C1 checks per-row digests; C4 checks rejected fingerprints and conversation scope; C8 checks placeholder marks; C11
+    (out-of-scope offers) and C12 (open holds listed and inherited) are new. The export re-verifies chain, files, results and
+    transcript hashes.
+- **Tests:** `test_f3f1` 6/6 and `test_f3f` 19/19 (only the check count changed, 10 → 12, disclosed). Regression **run 1 543/543**.
+- **Disclosed:** controls O3 and O4 had wrong expectations (`needs_first`; reply `invalid`). They were not edited; stricter or
+  equal conditions were used.
+- **Next:** independent review of F3-F.1; F3-G only with D6 authorisation.
+
+## Previous: F3-F Independent unseen evaluation harness (session 55): accepted within tested scope
 Baseline `970a8cd`; B1 ratified. Criteria F0–F11, rules H1–H16, builder sample and scoring controls were committed before code
 (`af337c2`), with pre-code amendments C1–C2 (`e6002ba`). Results and founder run instructions are in `docs/F3F_ACCEPTANCE.md`;
 evidence is in `evidence/f3f/`. There was no hidden Q2 access, F3-G, live inference, Resolve, spend or dependency, and no app
@@ -16,8 +32,7 @@ code changed.
   - The public builder sample (`tests/fixtures/f3f_sample/`) is never Q2.
 - **Tests:** `test_f3f` 19/19. Regression **run 1 535/537** (two render-timing tests, kept; both pass in isolation); **run 2
   537/537**.
-- **Founder decision:** a narrowed scope on the bridge does not reach the conversation's authority context (an app gap,
-  recorded, not fixed) before F3-G.
+- **Bridge narrow-scope gap:** closed by F3-F.1.
 - **Limitations:** fault tests inject DB writes or intercepted probes; the dry run uses fixtures (NOT AI).
 - **Next:** independent review of F3-F; F3-G only with D6 authorisation.
 

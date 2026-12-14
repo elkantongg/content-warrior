@@ -321,7 +321,13 @@ class Runs:
             did = self._delegation(c, b, p, run["responsibility"], sel["task"])
             if did:
                 sel["delegation_id"] = did
-            req = self.bridge._create_request(c, b, p, sel, mode="integrated" if transport == "integrated" else "manual_bridge")
+            try:
+                req = self.bridge._create_request(c, b, p, sel, mode="integrated" if transport == "integrated" else "manual_bridge")
+            except Conflict as e:  # F3-F.1 S3: the governing conversation's founder-confirmed scope; nothing created or sent
+                if "narrowed scope" not in str(e):
+                    raise
+                self._stop(c, b, p, bid, run, "refused", f"outside_scope: {e}")
+                return None
             text = req["package"]
             c.execute("UPDATE specialist_runs SET request_id=?, package_sha256=?, state=? WHERE id=?",
                       (req["id"], _sha(text), "queued" if transport == "integrated" else "awaiting_reply", run["id"]))

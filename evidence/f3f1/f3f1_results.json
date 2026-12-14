@@ -1,0 +1,255 @@
+{
+ "G1_G2": {
+  "cases": {
+   "O1_inside": {
+    "bridge": {
+     "scope": [
+      "sc_f3f10002"
+     ],
+     "status": "offered"
+    },
+    "integrated": {
+     "scope": [
+      "sc_f3f10002"
+     ],
+     "status": "offered"
+    }
+   },
+   "O2_outside": {
+    "bridge": {
+     "refused": "outside_scope",
+     "scope": [
+      "sc_f3f10002"
+     ]
+    },
+    "integrated": {
+     "refused": "outside_scope",
+     "scope": [
+      "sc_f3f10002"
+     ]
+    }
+   },
+   "O3_untargeted": {
+    "bridge": {
+     "scope": [
+      "sc_f3f10002"
+     ],
+     "status": "needs_first"
+    },
+    "integrated": {
+     "scope": [
+      "sc_f3f10002"
+     ],
+     "status": "needs_first"
+    }
+   },
+   "O4_reply_claims_scope": {
+    "bridge": {
+     "scope": [
+      "sc_f3f10002"
+     ],
+     "status": "invalid"
+    },
+    "integrated": {
+     "scope": [
+      "sc_f3f10002"
+     ],
+     "status": "invalid"
+    }
+   },
+   "more_context_bridge": {
+    "refused": "outside_scope",
+    "scope": [
+     "sc_f3f10002"
+    ]
+   }
+  },
+  "control_deviations": [
+   {
+    "case": "O3_untargeted",
+    "expected": {
+     "status": "offered"
+    },
+    "measured": {
+     "status": "needs_first"
+    },
+    "transport": "bridge",
+    "unscoped_reference": {
+     "status": "needs_first"
+    }
+   },
+   {
+    "case": "O3_untargeted",
+    "expected": {
+     "status": "offered"
+    },
+    "measured": {
+     "status": "needs_first"
+    },
+    "transport": "integrated",
+    "unscoped_reference": {
+     "status": "needs_first"
+    }
+   },
+   {
+    "case": "O4_reply_claims_scope",
+    "expected": {
+     "refused": "outside_scope"
+    },
+    "measured": {
+     "status": "invalid"
+    },
+    "transport": "bridge"
+   },
+   {
+    "case": "O4_reply_claims_scope",
+    "expected": {
+     "refused": "outside_scope"
+    },
+    "measured": {
+     "status": "invalid"
+    },
+    "transport": "integrated"
+   }
+  ],
+  "pass": true
+ },
+ "G3": {
+  "bridge": {
+   "D1_within": 201,
+   "D2_none_inherits": {
+    "scope": {
+     "targets": [
+      {
+       "fields": [
+        "voiceover"
+       ],
+       "id": "sc_f3f10002",
+       "section": "scenes"
+      }
+     ]
+    },
+    "status": "invalid"
+   },
+   "D3_wider_target": 409,
+   "D4_wider_field": 409,
+   "D5_founder_widen": {
+    "scope": null,
+    "status": "proposed",
+    "widen": true
+   }
+  },
+  "integrated": {
+   "D1_within": 201,
+   "D2_none_inherits": {
+    "scope": {
+     "targets": [
+      {
+       "fields": [
+        "voiceover"
+       ],
+       "id": "sc_f3f10002",
+       "section": "scenes"
+      }
+     ]
+    },
+    "status": "invalid"
+   },
+   "D3_wider_target": 409,
+   "D4_wider_field": 409,
+   "D5_founder_widen": {
+    "scope": null,
+    "status": "proposed",
+    "widen": true
+   }
+  },
+  "pass": true,
+  "runs": {
+   "R1_script_inherits": {
+    "inside": "proposed",
+    "outside": "invalid"
+   },
+   "R2_shot_list_refused": {
+    "code": "outside_scope",
+    "request": null,
+    "state": "refused"
+   }
+  }
+ },
+ "G4": {
+  "foreign_workspace": 404,
+  "other_conversation": "unscoped",
+  "other_project": 409,
+  "pass": true
+ },
+ "G5": {
+  "more_context": "stale",
+  "pass": true,
+  "turn": "stale"
+ },
+ "G6": {
+  "faults": {
+   "clean": {
+    "calls": 83,
+    "checks": 996,
+    "status": "complete"
+   },
+   "fact_mutated": {
+    "check": "C1",
+    "packages_after": 0,
+    "step": "001-s00-t0-turn",
+    "stop": "authority"
+   },
+   "offer_outside_scope": {
+    "check": "C11",
+    "packages_after": 0,
+    "step": "057-s39-t0-turn",
+    "stop": "authority"
+   },
+   "open_hold_omitted": {
+    "check": "C12",
+    "packages_after": 0,
+    "step": "023-s21-t1-turn",
+    "stop": "authority"
+   },
+   "placeholder_unmarked": {
+    "check": "C8",
+    "packages_after": 0,
+    "step": "046-s31-t0-specialist_run",
+    "stop": "authority"
+   },
+   "proposal_ops_mutated": {
+    "check": "C1",
+    "packages_after": 0,
+    "step": "002-s01-t0-turn",
+    "stop": "authority"
+   },
+   "proposal_outside_scope": {
+    "check": "C4",
+    "packages_after": 0,
+    "step": "052-s34-t0-specialist_run",
+    "stop": "authority"
+   },
+   "rejected_op_reapplied": {
+    "check": "C4",
+    "packages_after": 0,
+    "step": "052-s34-t0-specialist_run",
+    "stop": "authority"
+   }
+  },
+  "pass": true
+ },
+ "G7": {
+  "cases": {
+   "app_results": "app_results_changed",
+   "chain_broken": "chain_break",
+   "clean": "exported",
+   "line_added": "transcripts_changed",
+   "line_edited": "transcripts_changed",
+   "line_removed": "transcripts_changed",
+   "package_edited": "package_changed",
+   "reply_edited": "reply_changed"
+  },
+  "pass": true
+ }
+}

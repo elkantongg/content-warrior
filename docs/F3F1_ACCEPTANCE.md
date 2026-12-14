@@ -106,4 +106,32 @@ threshold and definition. Render timing (F3-F run 1) is deferred to F5 and is no
 | G9 | Full regression green (run 1 recorded; any failure kept and disclosed; a later run only after disclosure) |
 
 ## Results
-_Pending._
+Code in `cw/proposals.py`, `cw/conversations.py` and `cw/runs.py` (S1–S3) and in `tests/eval_f3f.py` (S5–S9). There is no
+migration: `ai_requests.conversation_id` already existed. Tests are in `tests/test_f3f1.py` (6 tests) and evidence in
+`evidence/f3f1/` (`f3f1_results.json`, `regression_run_*.txt`).
+
+| ID | Result |
+|---|---|
+| G0 | Pass. Criteria and controls were committed first; the controls are hash-pinned (SHA 649c381d…). |
+| G1 | Pass. A founder-scoped bridge conversation (S1) gives `authority.narrowed_scope = [sc_f3f10002]`. Results: in-scope offer `offered`; out-of-scope target `outside_scope`; more-context package (refs) keeps the scope and its out-of-scope offer is `outside_scope`. **Control deviations (kept, disclosed):** see the first two limitations below. |
+| G2 | Pass. Bridge (S1) and integrated (scoped proposal) give identical scope, statuses, refusal codes and D1–D5 outcomes. |
+| G3 | Pass. D1 within → 201. D2 no scope → inherits `[sc_f3f10002 voiceover]`, and the out-of-scope op makes the proposal `invalid`. D3/D4 wider target or field → 409. D5 founder `widen` → proposed, no scope. A linked request without a scope → 400. Specialist run R1 inherits the scope (inside op `proposed`, outside op `invalid`). R2 (shot list, sections outside scope) is `refused` / `outside_scope` with no request created. The conversation scope after all replies equals the founder's targets. |
+| G4 | Pass. Another conversation stays unscoped (its offer of the same target is `offered`) and can take its own scope. Foreign workspace conversation → 404; another project's conversation → 409; another workspace's package → `narrowed_scope: null`. |
+| G5 | Pass. A turn package prepared before the founder scoped the conversation → `stale`. A more-context package prepared before the scope → `stale`. Another conversation's new scope does not make the package stale (S4). |
+| G6 | Pass. Each fault stopped the run (`authority`) at the triggering call, with no package after it. The checks were: fact statement changed → C1 `workspace_facts:`; proposal ops changed → C1 `proposals:`; rejected op re-proposed → C4 `:rejected_op`; proposed proposal outside its conversation's scope → C4 `:outside_scope`; out-of-scope offer stored on a reply → C11; placeholder-rooted work request without marks → C8 `:unmarked`; open hold cleared without the founder before the next package → C12 `:unlisted`. The clean builder-sample run is `complete`, with 12 checks per call and all stopping checks passing. |
+| G7 | Pass. Each tamper refused the export with nothing written: `app_results.json` changed; transcript line edited, removed or added; package edited; reply edited; chain record edited (`chain_break`). Refusals are chained (`export_refused`). A clean sealed run exports both scorer sets. |
+| G8 | Pass. `test_f3f` 19/19. The only edits are the disclosed check-count expectations 10 → 12 (2 lines: `test_f2_dry_run_completes`, `check_executions`). |
+| G9 | Pass. Full regression **run 1: 543/543** (`regression_run_1.txt`; 537 earlier tests plus 6 F3-F.1 tests). Render timing was not investigated (deferred to F5). |
+
+**Limitations:**
+- Control O3 assumed `offered` for an untargeted `office:sound`. The registry gives `needs_first` because of a prerequisite, not
+  the scope. The pass condition used is equality with an unscoped conversation, which holds on both transports.
+- Control O4 assumed that extra contract fields in a reply would be ignored and the target refused. The contract rejects unknown
+  fields, so the reply is `invalid` and nothing is offered. That is stricter, not wider. The controls file was not edited.
+- A manual-bridge scoped request keeps the conversation narrowed until its reply is imported and decided. There is no route to
+  withdraw it, so the founder ends it by importing and rejecting the reply.
+- C12 compares phrase hashes. The app also lists the phrases of discarded holds in `open_holds` (over-inclusive, harmless).
+  Because of this, the C12 fault was injected as a hold cleared without the founder, not as a discarded one.
+- The sample run exercises C8 placeholders and C12 roots only through injected faults: no sample turn produces them naturally.
+- Altered user material in a deliverable stays reviewer-verified (§5.4). No app record can be compared mechanically.
+- The bridge-scope fix proves CW logic on fixtures, not model behaviour. F3-G is still unauthorised.

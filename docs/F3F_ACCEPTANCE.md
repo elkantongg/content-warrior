@@ -202,6 +202,7 @@ is `fail (app row)`. This shows the harness reports a failing row; it says nothi
 
 **Limitations and disclosures:**
 - Bridge narrow scope (investigation 3): it does not reach the conversation's authority context. Founder decision before F3-G.
+  **Closed by F3-F.1** (`docs/F3F1_ACCEPTANCE.md` S1–S3): the harness links its `narrow_scope` request to the item's conversation; checks are now C1–C12 and the export re-verifies everything (S9).
 - A confirmed `plan:<r>` runs as office task `<r>` plus a bridge specialist run (H5), because conversation offer confirmation
   is integrated-only.
 - C6 and C7 faults are simulated (an intercepted probe response; a file in a stand-in real dir), and C1–C4 faults are direct
