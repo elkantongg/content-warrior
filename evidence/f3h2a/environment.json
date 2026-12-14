@@ -1,0 +1,76 @@
+{
+ "config": {
+  "adapter": "ollama",
+  "base_url": "http://127.0.0.1:11434",
+  "keep_alive": "5m",
+  "model": "qwen2.5-coder:7b",
+  "options": {
+   "num_ctx": 16384,
+   "num_predict": 2048,
+   "seed": 7,
+   "temperature": 0
+  },
+  "timeout_s": 600
+ },
+ "differences_from_preregistration_section_1": [],
+ "disk_home": {
+  "free_bytes": 209627963392,
+  "total_bytes": 494384795648
+ },
+ "frozen_identity_matches": true,
+ "intensive_processes_running": [],
+ "machine": {
+  "arch": "arm64",
+  "cores": 10,
+  "cpu": "Apple M4",
+  "efficiency_cores": 6,
+  "hw_model": "Mac16,1",
+  "memory_bytes": 17179869184,
+  "os": "Darwin",
+  "os_build": "24G419",
+  "os_release": "15.7.3",
+  "performance_cores": 4
+ },
+ "memory_now": {
+  "basis": "sysctl",
+  "free_pct": 40,
+  "pressure_level": 2,
+  "swap_total_bytes": 7516192768,
+  "swap_used_bytes": 6084823613
+ },
+ "model": {
+  "adapter": "ollama",
+  "base_url": "http://127.0.0.1:11434",
+  "context_length": 32768,
+  "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+  "family": "qwen2",
+  "format": "gguf",
+  "genuine": true,
+  "license_sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+  "model": "qwen2.5-coder:7b",
+  "parameters": "7.6B",
+  "quantisation": "Q4_K_M",
+  "size_bytes": 4683087561,
+  "transport": "HTTP /api/chat on a loopback Ollama server (http.client, no proxy, no redirects)",
+  "version": "ollama 0.40.21"
+ },
+ "model_loaded_now": {
+  "basis": "model not listed by /api/ps",
+  "model_memory_bytes": null,
+  "model_vram_bytes": null
+ },
+ "note": "F3-H.2A environment, measured live (no inference). Values are this machine at this time.",
+ "ollama_server_config": {
+  "OLLAMA_CONTEXT_LENGTH": "0",
+  "OLLAMA_FLASH_ATTENTION": "false",
+  "OLLAMA_HOST": "http://127.0.0.1:11434",
+  "OLLAMA_KEEP_ALIVE": "5m0s",
+  "OLLAMA_KV_CACHE_TYPE": "",
+  "OLLAMA_LOAD_TIMEOUT": "5m0s",
+  "OLLAMA_MAX_LOADED_MODELS": "0",
+  "OLLAMA_NO_CLOUD": "false",
+  "OLLAMA_NUM_PARALLEL": "0",
+  "OLLAMA_REMOTES": "[ollama.com]",
+  "source": "Ollama server log, last 'server config' line"
+ }
+}

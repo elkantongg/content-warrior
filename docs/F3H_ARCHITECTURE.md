@@ -1,7 +1,9 @@
 # F3-H automated evaluation infrastructure: architecture, setup, limitations
 
-Criteria and rules: `docs/F3H1_ACCEPTANCE.md` (J0–J14, M1–M14) and the integrity closeout `docs/F3H11_ACCEPTANCE.md`
-(K0–K12, N1–N16, which supersede M6/M7 prospectively). Local model research: `docs/F3H_LOCAL_RUNTIME_FEASIBILITY.md`.
+Criteria and rules:
+- `docs/F3H1_ACCEPTANCE.md` (J0–J14, M1–M14).
+- The integrity closeout `docs/F3H11_ACCEPTANCE.md` (K0–K12, N1–N16, which supersede M6/M7 prospectively).
+- The first local benchmark `docs/F3H2A_ACCEPTANCE.md` (B0–B12, PF1–PF4, frozen protocol BP1–BP13, results). Local model research: `docs/F3H_LOCAL_RUNTIME_FEASIBILITY.md`.
 This is infrastructure. It qualifies no model and completes no Q2. The F3-G GPT-6.2 manual run is suspended and untouched.
 
 ## 1. Shape
@@ -13,7 +15,20 @@ autoeval/providers.py   Provider interface; SyntheticProvider (NOT AI); OllamaPr
 autoeval/test_f3h.py    F3-H.1 J0–J13 (amended prospectively by F3-H.1.1); shared loopback Ollama test double
 autoeval/test_f3h11.py  F3-H.1.1 K0–K11: subprocess SIGKILL windows, caps, concurrency, tampering, finalize recovery,
                         transport hostility, identity boundaries
+autoeval/host.py        macOS host samples (sysctl: free %, pressure level, swap), machine facts; read-only
+autoeval/bench_f3h2a.py F3-H.2A driver: frozen config, identity and stage protocols; env, run, decide (BP13), summary
+autoeval/test_f3h2a.py  F3-H.2A PF1–PF4 and the offline driver test
 ```
+- **Registered protocol (PF4).** An optional protocol is part of the registration and `run_start`. It may:
+  - select items (others end `not_selected`, with no package);
+  - lower attempt caps;
+  - set resource limits and a wall-clock limit, checked before each dispatch; a failed check is `pre_dispatch` and a stop.
+
+  Host samples are chained before each dispatch and after each response.
+- **Durability (PF2).** After every `invocation` record, the chain file, head and state directory are synced with
+  `F_FULLFSYNC` before `generate()`. Ledger records (results, pre-dispatch, imports, abandons) are fsynced.
+- **Capture verification (PF1).** Every staged file whose hash is recorded is checked, for every outcome. In a finished
+  run, an unreferenced transport file fails `verify`.
 - **Why `autoeval/`.** `eval_compare.git_head()` fingerprints the committed `cw/` and `tests/` trees, which still equal the
   suspended F3-G run's head. The runner's own fingerprint (N8) hashes the actual contents of `cw/`, `tests/*.py`, the
   public sample and `autoeval/*.py`, so uncommitted edits are caught too.
@@ -87,8 +102,11 @@ phase. The founder intervenes only for configuration, material failures (pause, 
 qualitative scoring.
 
 ## 5. Known limitations and unresolved risks
-- No live inference has run. Real-model latency, JSON reliability, memory and thermals are unmeasured. The loopback double
-  proves transport logic only.
+- Live inference so far: 2 calls of `qwen2.5-coder:7b` in F3-H.2A Stage A, stopped by its swap limit (results in
+  `docs/F3H2A_ACCEPTANCE.md`). Reliability at scale, JSON validity rates and thermals are unmeasured. The loopback
+  double proves transport logic only.
+- Staged files written just before an abrupt kill get their hashes recorded at reconcile time. A change made between the
+  kill and the resume cannot be detected.
 - Ollama does not report a digest per response, so a swap and swap-back of the model during one call is undetectable.
 - Any timeout or crash after dispatch costs the item by design. A slow model with a short `timeout_s` produces incomplete items.
 - The token guard (bytes ÷ 3) is not a tokenizer. Memory is what `/api/ps` reports; peak pressure, swap and thermals are

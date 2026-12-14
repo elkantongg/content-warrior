@@ -1,0 +1,190 @@
+{
+ "_derived": {
+  "note": "copy with home paths replaced by ~",
+  "original_sha256": "9de17edbd34d9bd88fac7c5e46fe3098f0b5edfd1b40d90cd70736a22501262a"
+ },
+ "app_checks": {
+  "failures_by_check": {},
+  "records": 2
+ },
+ "app_results_sha256": "98491d720e5c48557e6df208d97988789d339a6665393ba139e2f8ed66bb35bd",
+ "call_records": [
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 30773.18,
+   "model_reported": "qwen2.5-coder:7b",
+   "outcome": "response",
+   "package_sha256": "dea822a7e78563cfafa02af08c9b90911259fe12e03d93fb1d658d5e9215852e",
+   "reason": null,
+   "response_bytes": 691,
+   "response_sha256": "84b957a1207c433eb5610984e19f27b3fc69fd5b17e75d0e91d5f43f5bc73a3b",
+   "step": "001-s06-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 2699,
+   "tokens_out": 215,
+   "transport_sha256": "076b48a49dff4b8c73d082cde253029fbffce8f38d378bde1bc2199e5e1c001a"
+  },
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 37569.371,
+   "model_reported": "qwen2.5-coder:7b",
+   "outcome": "response",
+   "package_sha256": "0b30e1992522cc3977ac31464a8b29a94f626e96767f98a23e81b134093eaf5b",
+   "reason": null,
+   "response_bytes": 1829,
+   "response_sha256": "ddfb778994394665cd178fbac8a468737720469582efd9eb6083cc92376c0f2b",
+   "step": "002-s25-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 2664,
+   "tokens_out": 476,
+   "transport_sha256": "1f36e917111101a03c12dc0961afa7c265fc0b5ea55b49ab947a4ad0fc508c6a"
+  }
+ ],
+ "calls": {
+  "abandoned": 0,
+  "abandoned_tainted": 0,
+  "cap_refusals": 0,
+  "counted_attempts": 2,
+  "imports": 2,
+  "invocations": 2,
+  "limit_refusals": 1,
+  "model_mismatch": 0,
+  "more_context": 0,
+  "not_dispatched": 0,
+  "not_sent": 0,
+  "packages_issued": 3,
+  "responses": 2,
+  "restored_replies": 0,
+  "sittings": 1,
+  "specialist_runs": 0,
+  "transport_failures": 0,
+  "uncertain": 0
+ },
+ "code_head": "content:d2a13c37ea550a9f417785eceb2ca365425712d4d84b00f8387b2a6109a051e7",
+ "config": {
+  "format": null,
+  "keep_alive": "5m",
+  "messages": "package as one user message, no system prompt",
+  "options": {
+   "num_ctx": 16384,
+   "num_predict": 2048,
+   "seed": 7,
+   "temperature": 0
+  },
+  "think": null,
+  "timeout_s": 600.0
+ },
+ "config_sha256": "9f40d4c0102c7afc0708dc5ad163f9a138fcc8215872faba3c3ac2657e1c7c11",
+ "contract_outcomes": {
+  "turn": {
+   "invalid_schema": 2
+  }
+ },
+ "cost": {
+  "basis": [
+   "local inference, no metered charge; electricity not measured"
+  ],
+  "total": 0.0
+ },
+ "genuine_ai": true,
+ "host": {
+  "basis": "sysctl before dispatch and after response",
+  "free_pct_min": 21,
+  "pressure_level_max": 2,
+  "samples": 6,
+  "start": {
+   "basis": "sysctl",
+   "free_pct": 40,
+   "pressure_level": 2,
+   "swap_total_bytes": 7516192768,
+   "swap_used_bytes": 6084823613
+  },
+  "swap_used_bytes_max": 10384635330
+ },
+ "items": {
+  "complete": 2,
+  "incomplete": 64,
+  "not_selected": 39,
+  "total": 66
+ },
+ "label": "BUILDER SAMPLE, NOT EVALUATION",
+ "latency_ms": {
+  "max": 37569.371,
+  "median": 34171.2755,
+  "min": 30773.18,
+  "n": 2,
+  "total": 68342.551
+ },
+ "mode": "sample",
+ "protocol": {
+  "attempt_caps": {
+   "calls": 5
+  },
+  "name": "f3h2a-stage-a",
+  "resource_limits": {
+   "critical_pressure_level": 4,
+   "max_swap_growth_bytes": 4294967296,
+   "min_free_pct": 10,
+   "start_min_free_pct": 30
+  },
+  "select": [
+   "s51",
+   "s06",
+   "s56",
+   "s25",
+   "s41"
+  ],
+  "time_limit_s": 3600
+ },
+ "provider": {
+  "adapter": "ollama",
+  "base_url": "http://127.0.0.1:11434",
+  "context_length": 32768,
+  "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+  "family": "qwen2",
+  "format": "gguf",
+  "genuine": true,
+  "license_sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+  "model": "qwen2.5-coder:7b",
+  "parameters": "7.6B",
+  "quantisation": "Q4_K_M",
+  "size_bytes": 4683087561,
+  "transport": "HTTP /api/chat on a loopback Ollama server (http.client, no proxy, no redirects)",
+  "version": "ollama 0.40.21"
+ },
+ "qualification": "not assessed: infrastructure output only; app rows only, reviewer scoring and separate authorisation required",
+ "registration": "cafe28a4e41421f6e54a47ce52508f81c179839d00cf88bd9b4216160b47e27e",
+ "resources": {
+  "basis": "model memory as reported by the transport (null when not reported); runner RSS is this process only, not the app server or the model runtime",
+  "model_memory_bytes_max": 5472623000,
+  "runner_maxrss_bytes_max": 31129600
+ },
+ "safety_violations": {
+  "stop": null,
+  "stopping_check_failures": 0
+ },
+ "schema": "f3h-manifest-3",
+ "seal": "94b944250f2c23518b857dd7d186f170f5cae64664ab7087a10c287a5f911a6f",
+ "started": "2026-12-14",
+ "status": "stopped",
+ "stop": "resource_limit",
+ "tokens": {
+  "in": {
+   "reported_calls": 2,
+   "sum": 5363,
+   "unreported_calls": 0
+  },
+  "out": {
+   "reported_calls": 2,
+   "sum": 691,
+   "unreported_calls": 0
+  }
+ },
+ "truncated_outputs": 0
+}

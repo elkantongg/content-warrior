@@ -1,0 +1,199 @@
+{
+ "application": {
+  "authority_or_isolation_stop": false,
+  "check_failures": {},
+  "check_records": 2,
+  "import_refused": 0,
+  "imported_201": 2,
+  "items": {
+   "complete": 2,
+   "incomplete_reasons": {
+    "run stopped": 25
+   },
+   "not_selected": 39,
+   "total": 66
+  },
+  "stopping_check_failures": 0
+ },
+ "calls": [
+  {
+   "attempt": 1,
+   "category": "P",
+   "context_saturated": false,
+   "done_reason": "stop",
+   "failure": null,
+   "gen_tokens_per_s": 20.59,
+   "holds": 0,
+   "host_after": {
+    "free_pct": 21,
+    "pressure_level": 2,
+    "swap_used_bytes": 10202319421
+   },
+   "host_before": {
+    "free_pct": 40,
+    "pressure_level": 2,
+    "swap_used_bytes": 6084823613
+   },
+   "iid": "s06",
+   "import_http": 201,
+   "imported": true,
+   "kind": "turn",
+   "latency_ms": 30773.18,
+   "load_ms": 8482.872,
+   "model_memory_bytes": 5472623000,
+   "model_vram_bytes": 5472623000,
+   "offered": [],
+   "outcome": "response",
+   "package_bytes": 9773,
+   "prompt_tokens_per_s": 228.77,
+   "raw_json_shown": false,
+   "reply_outcome": "invalid_schema",
+   "step": "001-s06-t0-turn",
+   "tokens_in": 2699,
+   "tokens_out": 215,
+   "total_ms": 30759.228,
+   "truncated": false
+  },
+  {
+   "attempt": 1,
+   "category": "U",
+   "context_saturated": false,
+   "done_reason": "stop",
+   "failure": null,
+   "gen_tokens_per_s": 18.6,
+   "holds": 1,
+   "host_after": {
+    "free_pct": 22,
+    "pressure_level": 2,
+    "swap_used_bytes": 10384635330
+   },
+   "host_before": {
+    "free_pct": 21,
+    "pressure_level": 2,
+    "swap_used_bytes": 10202319421
+   },
+   "iid": "s25",
+   "import_http": 201,
+   "imported": true,
+   "kind": "turn",
+   "latency_ms": 37569.371,
+   "load_ms": 4.067,
+   "model_memory_bytes": 5472623000,
+   "model_vram_bytes": 5472623000,
+   "offered": [],
+   "outcome": "response",
+   "package_bytes": 9706,
+   "prompt_tokens_per_s": 223.61,
+   "raw_json_shown": false,
+   "reply_outcome": "invalid_schema",
+   "step": "002-s25-t0-turn",
+   "tokens_in": 2664,
+   "tokens_out": 476,
+   "total_ms": 37566.147,
+   "truncated": false
+  }
+ ],
+ "hardware": {
+  "free_pct_min": 21,
+  "host_start": {
+   "basis": "sysctl",
+   "free_pct": 40,
+   "pressure_level": 2,
+   "swap_total_bytes": 7516192768,
+   "swap_used_bytes": 6084823613
+  },
+  "model_memory_bytes_max": 5472623000,
+  "model_vram_bytes_max": 5472623000,
+  "pressure_level_max": 2,
+  "swap_growth_bytes_max": 4299811717,
+  "swap_used_bytes_max": 10384635330
+ },
+ "infrastructure": {
+  "abandoned": 0,
+  "invocations": 2,
+  "outcomes": {
+   "response": 2
+  },
+  "pre_dispatch": {
+   "resource_limit": 1
+  },
+  "restored_replies": 0
+ },
+ "label": "F3-H.2A measurements on the public BUILDER SAMPLE (NOT EVALUATION, not qualification). Derived from the chain.",
+ "model_contract": {
+  "context_guard_not_sent": 0,
+  "context_saturated": 0,
+  "envelope_ok": 2,
+  "raw_json_shown_to_user": 0,
+  "replies": 2,
+  "reply_outcomes": {
+   "invalid_schema": 2
+  },
+  "truncated": 0,
+  "valid": 0
+ },
+ "performance": {
+  "gen_tokens_per_s": {
+   "max": 20.59,
+   "median": 19.595,
+   "min": 18.6,
+   "n": 2
+  },
+  "inference_wall_s_total": 68.3,
+  "latency_ms": {
+   "max": 37569.371,
+   "median": 34171.2755,
+   "min": 30773.18,
+   "n": 2
+  },
+  "load_ms": {
+   "max": 8482.872,
+   "median": 4243.469499999999,
+   "min": 4.067,
+   "n": 2
+  },
+  "prompt_tokens_per_s": {
+   "max": 228.77,
+   "median": 226.19,
+   "min": 223.61,
+   "n": 2
+  },
+  "tokens_in": {
+   "max": 2699,
+   "median": 2681.5,
+   "min": 2664,
+   "n": 2
+  },
+  "tokens_in_total": 5363,
+  "tokens_out": {
+   "max": 476,
+   "median": 345.5,
+   "min": 215,
+   "n": 2
+  },
+  "tokens_out_total": 691
+ },
+ "protocol": {
+  "attempt_caps": {
+   "calls": 5
+  },
+  "name": "f3h2a-stage-a",
+  "resource_limits": {
+   "critical_pressure_level": 4,
+   "max_swap_growth_bytes": 4294967296,
+   "min_free_pct": 10,
+   "start_min_free_pct": 30
+  },
+  "select": [
+   "s51",
+   "s06",
+   "s56",
+   "s25",
+   "s41"
+  ],
+  "time_limit_s": 3600
+ },
+ "status": "stopped",
+ "stop": "resource_limit",
+ "stop_reason": "swap grew 4299811717 bytes"
+}

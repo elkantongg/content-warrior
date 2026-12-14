@@ -118,6 +118,9 @@ class Base(unittest.TestCase):
             if p.poll() is None:
                 os.kill(p.pid, signal.SIGKILL)
                 p.wait()
+            for f in (p.stdout, p.stderr):  # PF3: a killed child's pipes are closed here
+                if f and not f.closed:
+                    f.close()
         for c in self.tmp.glob("*/state/chain.jsonl"):
             self.reap(c.parent.parent)
         shutil.rmtree(self.tmp, ignore_errors=True)

@@ -1,0 +1,32 @@
+{
+ "B1": {
+  "model_mismatch_transport_failure": "altered/deleted staged files: verify fails",
+  "pass": true,
+  "response": "altered / deleted staged response, planted file: verify fails (CLI exit 1)",
+  "uncertain": "altered staged response of an uncertain result: resume refused, verify fails"
+ },
+ "B2": {
+  "invocations_checked": 83,
+  "order": "invocation record on disk, then F_FULLFSYNC of chain, head, state dir, then generate()",
+  "pass": true
+ },
+ "B4": {
+  "limits": {
+   "crit": "memory pressure level 4",
+   "free": "free memory 5% < 10%",
+   "swap": "swap grew 5368709120 bytes",
+   "unk": "host metrics unavailable (unavailable)"
+  },
+  "pass": true,
+  "resume": "different protocol refused; registered protocol applies on resume",
+  "selection_registration": "2 selected run, 64 not_selected without packages; protocol in registration; raised cap / unknown key / unknown item refused",
+  "start_precondition": "free 20% < 30%: refused, nothing created",
+  "time_limit": "stop before the second dispatch"
+ },
+ "bench_offline": {
+  "evidence_home_paths": 0,
+  "pass": true,
+  "stage_a_protocol_synthetic": "5 invocations, 61 not_selected, verified",
+  "stage_b_without_decision": "refused"
+ }
+}

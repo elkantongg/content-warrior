@@ -1,8 +1,27 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 58: F3-H.1.1 automated evaluation integrity closeout)._
+_Last updated 2026-12-15 (session 59: F3-H.2A local AI runtime smoke test)._
 
-## Current milestone: F3-H.1.1 Automated evaluation integrity closeout (session 58): complete, stopped for review
+## Current milestone: F3-H.2A Local runtime smoke test and baseline (session 59): Stage A stopped on its resource limit; Stage B not run
+Criteria B0–B12, preflight PF1–PF4 and the frozen protocol BP1–BP13 were committed before code and inference (`eb8acb2`).
+Results, interpretation and reviewer instructions: `docs/F3H2A_ACCEPTANCE.md`; evidence: `evidence/f3h2a/`; run data:
+`~/CW-AUTO/f3h2a/`. `cw/`, `tests/`, the seals and F3-G are untouched. q2 stays disabled. There was no download, install or
+spend.
+- **Preflight:** capture verification for every outcome, an F_FULLFSYNC chain before dispatch, killed-child pipes
+  closed, and a registered protocol (item selection, lowered caps, resource and time limits, host samples).
+  `autoeval` **53/53** before inference.
+- **Stage A** (`qwen2.5-coder:7b`, digest `dae161e2…`):
+  - 2 of 5 selected items were sent and answered: 30.8 s and 37.6 s; about 19–21 generation tokens/s and about 225 prompt
+    tokens/s; 5.47 GB resident.
+  - Both replies were `invalid_schema` (the enum placeholder copied), both imported and handled; 0 check failures.
+  - Before the 3rd dispatch, swap had grown 4.30 GB, over the 4 GiB limit, so the run stopped (`resource_limit`) with
+    nothing sent. `verify` exit 0.
+  - BP13: do not proceed. **Stage B not run.** No qualification.
+- **Tests:** after inference, `autoeval` 53/53 and regression 543/543.
+- **Next:** independent review. The founder decides whether and how a new Stage A registration may run (working set,
+  swap rule). No further inference until then.
+
+## Previous: F3-H.1.1 Automated evaluation integrity closeout (session 58): complete, stopped for review
 Criteria K0–K12, rules N1–N16 and the prospective amendment of the F3-H.1 retry policy were committed before code (`09c864c`).
 Results, findings and limitations: `docs/F3H11_ACCEPTANCE.md`; architecture and setup: `docs/F3H_ARCHITECTURE.md`; evidence:
 `evidence/f3h/`. The F3-H.1 criteria and evidence are unchanged; `cw/`, `tests/`, the seals and the F3-G run are untouched.

@@ -1,0 +1,22 @@
+{
+ "conditions": {
+  "a_responses_ge_4_of_5_no_uncertain_no_mismatch": false,
+  "b_verify_exit_0": true,
+  "c_no_authority_isolation_no_stopping_check_failure": true,
+  "d_no_resource_or_time_stop": false,
+  "e_median_latency_x83_le_8h": true
+ },
+ "proceed": false,
+ "stage": "a",
+ "values": {
+  "median_latency_ms": 34171.2755,
+  "outcomes": {
+   "response": 2
+  },
+  "projected_stage_b_h": 0.79,
+  "stop": "resource_limit",
+  "verified": true,
+  "verify_missing": [],
+  "verify_problems": []
+ }
+}

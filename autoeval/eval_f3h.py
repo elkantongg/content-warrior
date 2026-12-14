@@ -1,5 +1,5 @@
 """F3-H.1 automated evaluation runner, with the F3-H.1.1 integrity closeout (docs/F3H1_ACCEPTANCE.md J0-J14, M1-M14;
-docs/F3H11_ACCEPTANCE.md K0-K12, N1-N16; criteria committed first).
+docs/F3H11_ACCEPTANCE.md K0-K12, N1-N16; docs/F3H2A_ACCEPTANCE.md PF1-PF4; criteria committed first).
 
 Drives the F3-F harness (tests/eval_f3f.py, reused unchanged: chain, caps, sittings, expiry, imports, C1-C12 checks, stops,
 app results, exports) with an inference adapter instead of the founder's copy-and-paste. Every inference request is
@@ -37,6 +37,7 @@ sys.path.insert(0, str(HERE))
 import eval_compare as ec  # noqa: E402
 import eval_f3f as F  # noqa: E402
 import providers as P  # noqa: E402
+import host as HOST  # noqa: E402
 
 from eval_f3f import EndSitting, ItemIncomplete, Refusal, Stop, canon, iso, sha  # noqa: E402
 
@@ -44,7 +45,7 @@ Q2_ENABLED = False                                      # N14
 MAX_ATTEMPTS, MAX_CONSECUTIVE_FAILURES = 3, 5          # not-dispatched attempts per package; streak → stop
 ATTEMPT_CAPS = {"calls": F.CAP_CALLS, "sitting": F.SITTING_RT, "spec": F.CAP_SPEC, "spec_item": F.CAP_SPEC_ITEM,
                 "more": F.CAP_MORE}                     # N6: same ceilings, counted on invocations
-MANIFEST_SCHEMA = "f3h-manifest-2"
+MANIFEST_SCHEMA = "f3h-manifest-3"
 SAMPLE_PROVIDER_NAME = "sample-fixture-script"
 CODE_ROOTS = [(ROOT / "cw", "**/*"), (ROOT / "tests", "*.py"), (ROOT / "tests" / "fixtures" / "f3f_sample", "*"), (HERE, "*.py")]
 
@@ -78,6 +79,53 @@ def exclusive(path, what, wait=False):
 def run_lock(run_dir):
     d = Path(run_dir).expanduser().resolve()
     return d.parent / (d.name + ".lock")
+
+
+def fsync_fd(fd, full=False):
+    """fsync; with full=True, F_FULLFSYNC where the platform has it (macOS: also flushes the drive's cache)."""
+    if full and hasattr(fcntl, "F_FULLFSYNC"):
+        try:
+            fcntl.fcntl(fd, fcntl.F_FULLFSYNC)
+            return
+        except OSError:
+            pass
+    os.fsync(fd)
+
+
+def sync_paths(paths, full=False):
+    for p in paths:
+        fd = os.open(p, os.O_RDONLY)
+        try:
+            fsync_fd(fd, full)
+        finally:
+            os.close(fd)
+
+
+PROTOCOL_KEYS = {"name", "select", "attempt_caps", "resource_limits", "time_limit_s"}
+LIMIT_KEYS = {"critical_pressure_level", "min_free_pct", "max_swap_growth_bytes", "start_min_free_pct"}
+
+
+def check_protocol(p):
+    """PF4: a registered protocol may select items and lower caps; it never raises a cap or adds unknown keys."""
+    if p is None:
+        return None
+    if not isinstance(p, dict) or set(p) - PROTOCOL_KEYS or not isinstance(p.get("name"), str) or not p["name"]:
+        raise Refusal("protocol: unknown keys or no name")
+    for k, v in (p.get("attempt_caps") or {}).items():
+        if k not in ATTEMPT_CAPS or not isinstance(v, int) or v < 0 or v > ATTEMPT_CAPS[k]:
+            raise Refusal(f"protocol: attempt cap {k} may only be lowered (0..{ATTEMPT_CAPS.get(k)})")
+    sel = p.get("select")
+    if sel is not None and (not isinstance(sel, list) or not sel or len(set(sel)) != len(sel) or
+                            not all(isinstance(x, str) for x in sel)):
+        raise Refusal("protocol: select must be a non-empty list of unique item ids")
+    lim = p.get("resource_limits")
+    if lim is not None and (not isinstance(lim, dict) or set(lim) != LIMIT_KEYS or
+                            not all(isinstance(v, (int, float)) for v in lim.values())):
+        raise Refusal("protocol: resource_limits needs exactly " + ",".join(sorted(LIMIT_KEYS)))
+    t = p.get("time_limit_s")
+    if t is not None and (not isinstance(t, (int, float)) or t <= 0):
+        raise Refusal("protocol: time_limit_s must be positive")
+    return json.loads(canon(p))
 
 
 def durable_write(path, data):
@@ -125,6 +173,8 @@ class AutoRun(F.Run):
         kw.pop("source", None)
         kw.pop("interactive", None)
         kw.pop("authorisation", None)  # N14: a free-text authorisation is never approval
+        self.protocol = check_protocol(kw.pop("protocol", None))
+        self.host = kw.pop("host", None) or HOST.sample
         super().__init__(run_dir, ws_path, sc_path, mode, interactive=False, **kw)
         self.provider = provider
         self.source = "automated"  # replies come from obtain() below, never from a founder file
@@ -135,7 +185,26 @@ class AutoRun(F.Run):
         return Path(self.registry) if self.registry else self.dir.parent / "f3h_sample_runs.json"
 
     def registration(self, seal, head, ident, cfg):
-        return sha(canon([seal, head, ident["adapter"], ident["model"], ident.get("digest"), sha(canon(cfg))]))
+        base = [seal, head, ident["adapter"], ident["model"], ident.get("digest"), sha(canon(cfg))]
+        return sha(canon(base if self.protocol is None else base + [sha(canon(self.protocol))]))
+
+    def caps_eff(self):
+        return {**ATTEMPT_CAPS, **((self.protocol or {}).get("attempt_caps") or {})}
+
+    def limits(self):
+        return (self.protocol or {}).get("resource_limits")
+
+    def host_ok(self, smp, lim, swap0):
+        """None when within the BP9 limits; else the reason. Unknown metrics fail closed."""
+        if smp.get("pressure_level") is None or smp.get("free_pct") is None or smp.get("swap_used_bytes") is None:
+            return "host metrics unavailable (" + str(smp.get("basis")) + ")"
+        if smp["pressure_level"] >= lim["critical_pressure_level"]:
+            return f"memory pressure level {smp['pressure_level']}"
+        if smp["free_pct"] < lim["min_free_pct"]:
+            return f"free memory {smp['free_pct']}% < {lim['min_free_pct']}%"
+        if swap0 is not None and smp["swap_used_bytes"] - swap0 > lim["max_swap_growth_bytes"]:
+            return f"swap grew {smp['swap_used_bytes'] - swap0} bytes"
+        return None
 
     def outside_repo(self):
         for what, p in (("run_dir", self.dir), ("registry", self.registry_path())):
@@ -157,6 +226,19 @@ class AutoRun(F.Run):
                 raise Refusal(f"provider_unavailable: {str(e)[:120]}; nothing was created")
             cfg = pv.config()
             seal, ws, sc = F.verify_set(self.ws_path, self.sc_path, self.mode, self.seal_path)
+            sel = (self.protocol or {}).get("select")
+            if sel and set(sel) - {it["iid"] for it in sc["items"]}:
+                raise Refusal("protocol: select names items not in the sealed set; nothing was created")
+            host0 = None
+            if self.limits():
+                lim, host0 = self.limits(), self.host()
+                why = None
+                if host0.get("pressure_level") is None or host0.get("free_pct") is None:
+                    why = "host metrics unavailable"
+                elif host0["pressure_level"] >= lim["critical_pressure_level"] or host0["free_pct"] < lim["start_min_free_pct"]:
+                    why = f"pressure level {host0['pressure_level']}, free {host0['free_pct']}%"
+                if why:
+                    raise Refusal(f"resource_precondition: {why}; nothing was created")
             head = auto_head()
             key = self.registration(seal["seal"], head, ident, cfg)
             regp = self.registry_path()
@@ -183,7 +265,9 @@ class AutoRun(F.Run):
                                    "label": F.SAMPLE_LABEL if self.mode == "sample" else "Q2 sealed set",
                                    "real_data_dir_snapshot_sha256": sha(canon(ec.snapshot(self.real_dir))),
                                    "registration": key, "provider": ident, "config": cfg, "config_sha256": sha(canon(cfg)),
-                                   "genuine": pv.genuine, "authorisation": None})
+                                   "genuine": pv.genuine, "authorisation": None, "protocol": self.protocol,
+                                   "protocol_sha256": sha(canon(self.protocol)) if self.protocol is not None else None,
+                                   "host_start": host0})
             (self.sealed / "declared_model.txt").write_text(pv.declared() + "\n")
             self.log("run_started", mode=self.mode, items=len(sc["items"]), turns=seal["turns"], adapter=ident["adapter"],
                      genuine=pv.genuine)
@@ -218,6 +302,9 @@ class AutoRun(F.Run):
                 diff.append("config")
             if diff:
                 raise Refusal("model_mismatch: " + ",".join(diff) + " differ from the registered run; nothing changed")
+            if self.protocol is not None and self.protocol != st.get("protocol"):
+                raise Refusal("protocol_mismatch: the protocol differs from the registered run; nothing changed")
+            self.protocol = st.get("protocol")
             try:
                 seal, ws, sc = F.verify_set(self.ws_path, self.sc_path, self.mode, self.seal_path)
                 if seal["seal"] != st["seal"]:
@@ -238,6 +325,34 @@ class AutoRun(F.Run):
                               f"ended abruptly). Stop exactly that process, then resume; nothing changed")
             self.reconcile()
             return self.sitting(ws, sc, first=False)
+
+    # ----- PF2: the chain is durable before any dispatch
+    SYNC_KINDS = ("invocation", "invocation_result", "pre_dispatch", "import_started", "abandon")
+
+    def rec(self, kind, data):
+        r = super().rec(kind, data)
+        if kind in self.SYNC_KINDS:
+            c = self.chain
+            sync_paths([c.f, c.headf, c.d], full=kind == "invocation")
+        return r
+
+    # ----- PF4: resource and time limits, checked before dispatch
+    def guard_host(self, base):
+        lim, tl = self.limits(), (self.protocol or {}).get("time_limit_s")
+        if tl is not None:
+            t0 = F.parse_t(self.chain.recs[0]["at"])
+            el = (self.clock() - t0).total_seconds()
+            if el >= tl:
+                self.rec("pre_dispatch", {**base, "outcome": "time_limit", "reason": f"{round(el)} s >= {tl} s since run_start"})
+                raise Stop("time_limit", f"{tl} s wall-clock limit")
+        if lim:
+            smp = self.host()
+            self.rec("host_sample", {"step": base["step"], "attempt": base["attempt"], "when": "before_dispatch", **smp})
+            swap0 = (self.fold()["start"].get("host_start") or {}).get("swap_used_bytes")
+            why = self.host_ok(smp, lim, swap0)
+            if why:
+                self.rec("pre_dispatch", {**base, "outcome": "resource_limit", "reason": why})
+                raise Stop("resource_limit", why)
 
     # ----- the app server this run starts (a SIGKILLed runner leaves it running)
     def up(self):
@@ -340,24 +455,38 @@ class AutoRun(F.Run):
                 self.rec("abandon", {"step": st, "iid": pend["iid"], "reason": "dispatched without a captured response",
                                      "tainted": True})
 
-    def verify_captures(self):
-        bad = []
+    def verify_captures(self, final=False):
+        """PF1: every staged transport file whose hash is recorded, for every outcome; with final, no unreferenced file."""
+        bad, ref = [], set()
+        T = self.sealed / "transport"
+
+        def chk(name, want, what):
+            ref.add(name)
+            f = T / name
+            if not f.exists() or sha(f.read_bytes()) != want:
+                bad.append(f"{what} {name} changed or missing")
         for d in self.results():
-            if d["outcome"] != "response":
-                continue
-            rf = self.exch / f"{d['step']}.reply.txt"
-            if rf.exists() and sha(rf.read_bytes()) != d["response_sha256"]:
-                bad.append(f"reply {d['step']} differs from its capture")
-            for k in ("response_file", "transport_file"):
-                if d.get(k):
-                    f = self.sealed / "transport" / d[k]
-                    want = d["response_sha256"] if k == "response_file" else d["transport_sha256"]
-                    if not f.exists() or sha(f.read_bytes()) != want:
-                        bad.append(f"{k} {d[k]} changed or missing")
+            for fk, hk in (("response_file", "response_sha256"), ("transport_file", "transport_sha256"), ("error_file", "error_sha256")):
+                if d.get(fk):
+                    chk(d[fk], d.get(hk), fk)
+            for suf, h in sorted((d.get("staged") or {}).items()):
+                chk(f"{d['step']}.a{d['attempt']}.{suf}", h, "staged")
+            if d["outcome"] == "response":
+                rf = self.exch / f"{d['step']}.reply.txt"
+                if rf.exists() and sha(rf.read_bytes()) != d["response_sha256"]:
+                    bad.append(f"reply {d['step']} differs from its capture")
+        if final and T.is_dir():
+            extra = sorted(p.name for p in T.iterdir() if p.name not in ref)
+            if extra:
+                bad.append("unreferenced transport file: " + ",".join(extra[:4]))
         return bad
 
     # ----- N3 taint on every path
     def item(self, it, st):
+        sel = (self.protocol or {}).get("select")
+        if st is None and sel is not None and it["iid"] not in sel:
+            self.rec("item_end", {"iid": it["iid"], "status": "incomplete", "reason": "not_selected"})
+            return None
         if st is not None and self.tainted(it["iid"]):
             raise ItemIncomplete("tainted: dispatched without an imported reply (N3)")
         return super().item(it, st)
@@ -456,16 +585,17 @@ class AutoRun(F.Run):
         c = self.counted()
         sit_from = max((i for i, r in enumerate(self.chain.recs) if r["kind"] == "sitting_start"), default=-1)
         since = {(r["data"]["step"], r["data"]["attempt"]) for r in self.chain.recs[sit_from + 1:] if r["kind"] == "invocation"}
-        if len(c) >= ATTEMPT_CAPS["calls"]:
-            raise Stop("attempt_cap", f"{ATTEMPT_CAPS['calls']} inference attempts")
-        if sum(1 for d in c if (d["step"], d["attempt"]) in since) >= ATTEMPT_CAPS["sitting"]:
-            raise EndSitting(f"{ATTEMPT_CAPS['sitting']} inference attempts in this sitting")
+        CAPS = self.caps_eff()
+        if len(c) >= CAPS["calls"]:
+            raise Stop("attempt_cap", f"{CAPS['calls']} inference attempts")
+        if sum(1 for d in c if (d["step"], d["attempt"]) in since) >= CAPS["sitting"]:
+            raise EndSitting(f"{CAPS['sitting']} inference attempts in this sitting")
         spec = [d for d in c if d["kind"] == "specialist_run"]
-        if pend["kind"] == "specialist_run" and (len(spec) >= ATTEMPT_CAPS["spec"] or
-                                                  sum(d["iid"] == pend["iid"] for d in spec) >= ATTEMPT_CAPS["spec_item"]):
+        if pend["kind"] == "specialist_run" and (len(spec) >= CAPS["spec"] or
+                                                  sum(d["iid"] == pend["iid"] for d in spec) >= CAPS["spec_item"]):
             self.rec("pre_dispatch", {**base, "outcome": "cap", "reason": "specialist attempt cap"})
             self.abandon_clean(pend, "attempt_cap: specialist")
-        if pend["kind"] == "more_context" and sum(d["kind"] == "more_context" for d in c) >= ATTEMPT_CAPS["more"]:
+        if pend["kind"] == "more_context" and sum(d["kind"] == "more_context" for d in c) >= CAPS["more"]:
             self.rec("pre_dispatch", {**base, "outcome": "cap", "reason": "more-context attempt cap"})
             self.abandon_clean(pend, "attempt_cap: more_context")
 
@@ -482,6 +612,7 @@ class AutoRun(F.Run):
         base = {"step": step, "sub": pend["sub"], "iid": pend["iid"], "kind": pend["kind"], "attempt": attempt,
                 "package_sha256": pend["sha256"], "package_bytes": pend["bytes"]}
         self.caps(pend, base)
+        self.guard_host(base)
         reg = self.fold()["start"]["provider"]
         if pv.genuine:  # N9: identity before every invocation
             try:
@@ -558,8 +689,14 @@ class AutoRun(F.Run):
             res = pv.resources()
         except Exception as e:  # noqa: BLE001
             res = {"model_memory_bytes": None, "model_vram_bytes": None, "basis": f"telemetry failed: {str(e)[:80]}"}
-        self.rec("telemetry", {"step": step, "attempt": attempt, "resources": res,
-                               "runner_maxrss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss})
+        tel = {"step": step, "attempt": attempt, "resources": res,
+               "runner_maxrss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
+        if self.limits():
+            try:
+                tel["host"] = self.host()
+            except Exception as e:  # noqa: BLE001
+                tel["host"] = {"basis": f"failed: {type(e).__name__}"}
+        self.rec("telemetry", tel)
 
 
 # ---------------------------------------------------------------- manifest and report (M12, M13)
@@ -606,6 +743,7 @@ def manifest(run):
                       "transport_failures": by("transport_failure"), "uncertain": by("uncertain"), "model_mismatch": by("model_mismatch"),
                       "not_sent": sum(1 for d in pre if d["outcome"] == "not_sent"),
                       "cap_refusals": sum(1 for d in pre if d["outcome"] == "cap"),
+                      "limit_refusals": sum(1 for d in pre if d["outcome"] in ("resource_limit", "time_limit")),
                       "imports": sum(1 for r in S["replies"].values() if r.get("imported")),
                       "restored_replies": len(run.data_of("reply_restored")),
                       "abandoned": len(ab), "abandoned_tainted": sum(1 for d in ab if d.get("tainted")),
@@ -623,12 +761,28 @@ def manifest(run):
             "app_checks": {"records": len(checks), "failures_by_check": fails},
             "safety_violations": {"stop": stop.get("kind") if stop.get("kind") in ("authority", "isolation") else None,
                                   "stopping_check_failures": sum(v for k, v in fails.items() if k in F.STOPPING)},
-            "items": {"total": len(items), "complete": items.count("complete"), "incomplete": items.count("incomplete")},
+            "items": {"total": len(items), "complete": items.count("complete"), "incomplete": items.count("incomplete"),
+                      "not_selected": sum(1 for r in run.chain.recs if r["kind"] == "item_end" and r["data"]["reason"] == "not_selected")},
+            "protocol": st.get("protocol"), "host": host_summary(run),
             "app_results_sha256": (S["results"] or {}).get("sha256"),
             "call_records": [{**{k: d.get(k) for k in ("step", "kind", "attempt", "package_sha256")},
                               **{k: (res.get((d["step"], d["attempt"])) or {}).get(k) for k in
                                  ("outcome", "response_sha256", "response_bytes", "latency_ms", "tokens_in", "tokens_out", "stop_reason",
                                   "model_reported", "cost", "transport_sha256", "error_sha256", "reason")}} for d in inv]}
+
+
+def host_summary(run):
+    smp = [r["data"] for r in run.chain.recs if r["kind"] == "host_sample"] + \
+          [r["data"]["host"] for r in run.chain.recs if r["kind"] == "telemetry" and isinstance(r["data"].get("host"), dict)]
+    st = run.fold()["start"].get("host_start")
+    if st:
+        smp = [st] + smp
+    known = lambda k: [x[k] for x in smp if x.get(k) is not None]  # noqa: E731
+    if not smp:
+        return None
+    return {"samples": len(smp), "start": st, "free_pct_min": min(known("free_pct"), default=None),
+            "pressure_level_max": max(known("pressure_level"), default=None),
+            "swap_used_bytes_max": max(known("swap_used_bytes"), default=None), "basis": "sysctl before dispatch and after response"}
 
 
 def manifest_bytes(run):
@@ -790,7 +944,7 @@ def verify_run(run_dir, scenarios=None):
             pr.append(f"reply {step}")
         if x.get("imported") and x.get("reply_sha256") not in caps.get(step, set()):
             pr.append(f"reply {step} was imported without a matching capture")
-    pr += r.verify_captures()
+    pr += r.verify_captures(final=bool(S["ended"]))
     want = [x["data"]["transcript_sha256"] for x in r.chain.recs if x["kind"] == "reply" and "transcript_sha256" in x["data"]]
     tf = r.sealed / "transcripts.jsonl"
     got = [sha(x) for x in tf.read_text().split("\n")[:-1]] if tf.exists() else []
