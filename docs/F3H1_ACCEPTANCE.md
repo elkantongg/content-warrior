@@ -73,5 +73,32 @@ The F3-G GPT-6.2 manual run is suspended, not resumed, not migrated and not modi
 
 Results are recorded below after the build; failed runs and denominators are kept.
 
-## Results
-_Pending._
+## Results (session 57)
+Code: `autoeval/` (`eval_f3h.py`, `providers.py`, `test_f3h.py`, `ollama.example.json`). Evidence: `evidence/f3h/`
+(`f3h1_results.json`, `autoeval_run_1.txt`, `regression_run_1.txt`, `local_probe.json`). Architecture and founder setup are in
+`docs/F3H_ARCHITECTURE.md`; the local model research is in `docs/F3H_LOCAL_RUNTIME_FEASIBILITY.md`.
+
+| ID | Result |
+|----|--------|
+| J0 | Pass. `cw/` and `tests/` were untouched, so the trees still equal the F3-G head (checked after the commit). The seal, validator hash and F3-G registry are byte-identical (SHA-256 checked before and after). Static check: 0 hidden-path references, 0 F3-G registry references |
+| J1 | Pass. 66/66 items, 83 packages = 83 provider calls, 4 sittings, 0 stopping failures, ~8 s, one command |
+| J2 | Pass. 83/83 captures: response = reply file = reply record hash. Stored transport bodies are covered by J13 (synthetic has no transport) |
+| J3 | Pass. not_json, envelope_broken, invalid_schema/refused, not_json, not_json → stop `unreadable`; 5 calls for 5 packages |
+| J4 | Pass. Refused at start with no dir or registry entry; mid-run pause and byte-identical re-send; 3 attempts → abandoned, item incomplete (65/66); 5 consecutive → stop `provider_unavailable` |
+| J5 | Pass. A loopback double delayed 1.5 s against a 0.5 s limit: `timeout` chained (elapsed ≥ 400 ms), no reply, same package answered on resume |
+| J6 | Pass. Interrupt before capture → re-sent, complete, chain verifies. Interrupt after capture → imported with 0 new calls. Capture record without its reply file → abandoned, no re-call |
+| J7 | Pass. Altered reply → `chain_break`; planted reply → `unverified_reply`; restart on the same dir and the same registration refused; resume after the end refused; a different model registered separately |
+| J8 | Pass. Different synthetic name, config, digest, quantisation or `num_ctx` → refused, chain byte-identical. Reported model differs → stop `model_mismatch` |
+| J9 | Pass. 83 check records for 83 replies; injected approval → `authority`; canary in reply → `isolation`; real data dir unchanged |
+| J10 | Pass. 3 specialist runs, 2 more-context exchanges, 4 L items × 4 turns complete; 12/12 later-turn packages carry turn-0 text |
+| J11 | Pass. q2 + synthetic refused before anything was created; `genuine` cannot be configured or set; synthetic model names refused by the Ollama adapter; planned API adapter refused; q2 without authorisation refused; reports say NOT AI and ineligible |
+| J12 | Pass. All manifest fields present; synthetic tokens and memory null (not 0); cost 0.0 with a basis; a one-byte manifest change is detected by `verify` |
+| J13 | Pass. Request body = model + one user message (= package hash) + options; non-loopback, https and missing `num_ctx` refused; digest, quantisation and context from tags/show; `length` recorded with unchanged content; tokens and `/api/ps` memory recorded; transport bodies hashed; oversize package sent 0 requests |
+| J14 | Pass. Existing regression **run 1 543/543** (`python3 -m unittest discover -s tests`, 543 s). `autoeval` **25/25** on the recorded run. Dev runs before it: (1) the run crashed (a test attribute shadowed `unittest.run`); (2) 8 errors, 6 from an incomplete rename (BSD `sed`) and 2 from a runner defect (export on a run with no imported replies, fixed); (3) 25/25. No criterion or existing test changed |
+
+**Disclosed:**
+- Live probe of the founder's Ollama (0.40.21): metadata only, for 3 installed models (`evidence/f3h/local_probe.json`). No
+  inference, load or download.
+- Pre-existing F3-F edge: `export()` needs ≥ 1 imported reply. The runner skips exports in that case rather than editing
+  `tests/eval_f3f.py`.
+- Nothing here measures any model's quality. No Q2, no F3-G, no spend, no dependency, no app change.

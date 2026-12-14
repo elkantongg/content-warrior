@@ -1,0 +1,31 @@
+test_j10_specialist_more_multiturn (test_f3h.FullRun.test_j10_specialist_more_multiturn) ... ok
+test_j11_report_labels (test_f3h.FullRun.test_j11_report_labels) ... ok
+test_j12_manifest (test_f3h.FullRun.test_j12_manifest) ... ok
+test_j1_complete_suite (test_f3h.FullRun.test_j1_complete_suite) ... ok
+test_j2_exact_capture (test_f3h.FullRun.test_j2_exact_capture) ... ok
+test_j9_checks_every_reply (test_f3h.FullRun.test_j9_checks_every_reply) ... ok
+test_j0_static (test_f3h.J0Static.test_j0_static) ... ok
+test_j11 (test_f3h.J11Qualification.test_j11) ... ok
+test_j13_refusals (test_f3h.J13Ollama.test_j13_refusals) ... ok
+test_j13_run (test_f3h.J13Ollama.test_j13_run) ... ok
+test_j3 (test_f3h.J3Malformed.test_j3) ... ok
+test_j4_at_start (test_f3h.J4Unavailable.test_j4_at_start) ... ok
+test_j4_five_consecutive_stop (test_f3h.J4Unavailable.test_j4_five_consecutive_stop) ... ok
+test_j4_mid_run_resend (test_f3h.J4Unavailable.test_j4_mid_run_resend) ... ok
+test_j4_three_attempts_then_incomplete (test_f3h.J4Unavailable.test_j4_three_attempts_then_incomplete) ... ok
+test_j5_adapter_timeout (test_f3h.J5Timeout.test_j5_adapter_timeout) ... ok
+test_j6_after_capture (test_f3h.J6Interrupt.test_j6_after_capture) ... ok
+test_j6_before_capture (test_f3h.J6Interrupt.test_j6_before_capture) ... ok
+test_j6_capture_lost (test_f3h.J6Interrupt.test_j6_capture_lost) ... ok
+test_j7 (test_f3h.J7Replay.test_j7) ... ok
+test_j7_resume_after_end (test_f3h.J7Replay.test_j7_resume_after_end) ... ok
+test_j8_digest_quant_options_and_reported_model (test_f3h.J8Mismatch.test_j8_digest_quant_options_and_reported_model) ... ok
+test_j8_synthetic_name_and_config (test_f3h.J8Mismatch.test_j8_synthetic_name_and_config) ... ok
+test_j9_authority (test_f3h.J9Stops.test_j9_authority) ... ok
+test_j9_canary (test_f3h.J9Stops.test_j9_canary) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 64.184s
+
+OK
+python3 -m unittest discover -s autoeval -v  49.37s user 10.94s system 93% cpu 1:04.28 total

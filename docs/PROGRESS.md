@@ -1,8 +1,26 @@
 # Progress — active record
 
-_Last updated 2026-12-14 (session 56: F3-F.1 evaluation readiness closeout)._
+_Last updated 2026-12-15 (session 57: F3-H.1 automated evaluation infrastructure)._
 
-## Current milestone: F3-F.1 Evaluation readiness closeout (session 56): complete, stopped for review
+## Current milestone: F3-H.1 Independent automated AI evaluation infrastructure (session 57): complete, stopped for review
+Baseline `5b6794f`. Criteria J0–J14 and rules M1–M14 were committed before code (`f6c13d3`). Results are in
+`docs/F3H1_ACCEPTANCE.md`; architecture, setup and limitations are in `docs/F3H_ARCHITECTURE.md`; local model research is in
+`docs/F3H_LOCAL_RUNTIME_FEASIBILITY.md`; evidence is in `evidence/f3h/`. The F3-G GPT-6.2 manual run is suspended and
+untouched. There was no hidden Q2 access, live inference, download, install, spend or app change.
+- **Built:** `autoeval/`, kept outside `cw/` and `tests/` so the suspended F3-G code fingerprint stays resumable.
+  - `AutoRun` subclasses the F3-F harness (caps, checks and stops unchanged). One provider call per package; the capture is
+    chained before the reply file.
+  - Transport failures pause the run, and only resume re-sends the identical package (3 attempts, 5 consecutive → stop).
+  - Separate registration and identity lock (model, digest, quantisation, config).
+  - Manifest and report: unknowns are null; synthetic runs are "NOT AI, ineligible".
+  - Adapters: synthetic (NOT AI), Ollama (loopback only, explicit `num_ctx`, oversize packages not sent); API adapters are
+    refused (zero spend).
+- **Tests:** `autoeval` 25/25 (J1–J13, J0 static). Regression **run 1 543/543**.
+- **Measured:** metadata-only probe of the 3 installed Ollama models (no inference).
+- **Next:** founder review; then a separately authorised $0 smoke test of the installed `qwen2.5-coder:7b` on the public
+  builder sample, with criteria fixed first.
+
+## Previous: F3-F.1 Evaluation readiness closeout (session 56): complete, stopped for review
 Baseline `10acd35`. Criteria G0–G9, rules S1–S9 and public synthetic controls were committed before code (`b456b0e`). Results and
 limitations are in `docs/F3F1_ACCEPTANCE.md`; evidence is in `evidence/f3f1/`. There was no hidden Q2 access, F3-G, live
 inference, Resolve, spend, dependency, prompt tuning or migration.

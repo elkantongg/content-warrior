@@ -1,0 +1,50 @@
+{
+ "note": "F3-H.1 identity probe of models already present in the founder's local Ollama. Metadata only (/api/version, /api/tags, /api/show): no inference, no model load, no download. Measured 2026-12-15.",
+ "models": [
+  {
+   "adapter": "ollama",
+   "genuine": true,
+   "model": "qwen2.5-coder:7b",
+   "version": "ollama 0.40.21",
+   "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+   "quantisation": "Q4_K_M",
+   "format": "gguf",
+   "family": "qwen2",
+   "parameters": "7.6B",
+   "context_length": 32768,
+   "size_bytes": 4683087561,
+   "license_sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+   "transport": "HTTP /api/chat on a loopback Ollama server"
+  },
+  {
+   "adapter": "ollama",
+   "genuine": true,
+   "model": "qwen3-vl:4b",
+   "version": "ollama 0.40.21",
+   "digest": "a1b29c246319cdcb1f3842f36d29f198f737c0cf516ba1bcba34b1b974e87980",
+   "quantisation": "Q4_K_M",
+   "format": "gguf",
+   "family": "qwen3vl",
+   "parameters": "4.0B",
+   "context_length": 262144,
+   "size_bytes": 3336619180,
+   "license_sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+   "transport": "HTTP /api/chat on a loopback Ollama server"
+  },
+  {
+   "adapter": "ollama",
+   "genuine": true,
+   "model": "qwen3-vl:4b-instruct",
+   "version": "ollama 0.40.21",
+   "digest": "84f7ed8042fa7cdbd902f7dcb7d0370e032095047cc3244179f263b77b5bc318",
+   "quantisation": "Q4_K_M",
+   "format": "gguf",
+   "family": "qwen3vl",
+   "parameters": "4.0B",
+   "context_length": 262144,
+   "size_bytes": 3337225651,
+   "license_sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+   "transport": "HTTP /api/chat on a loopback Ollama server"
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "J0_static": {
+  "f3g_registry_references": 0,
+  "hidden_path_references": 0,
+  "pass": true
+ },
+ "J1": {
+  "items": "66/66",
+  "packages": 83,
+  "pass": true,
+  "provider_calls": 83,
+  "seconds": 8.0,
+  "sittings": 4
+ },
+ "J10": {
+  "l_items": "4 x 4 turns complete",
+  "later_turn_packages_with_turn0_text": 12,
+  "more_context": 2,
+  "pass": true,
+  "specialist_runs": 3
+ },
+ "J11": {
+  "genuine_flag": "not configurable",
+  "pass": true,
+  "q2_synthetic": "refused before anything",
+  "q2_without_authorisation": "refused",
+  "report": "genuine_ai false; ineligible; NOT AI declared",
+  "synthetic_model_names": "refused by ollama adapter"
+ },
+ "J12": {
+  "cost": 0.0,
+  "memory": "null",
+  "one_byte_manifest_change": "detected",
+  "pass": true,
+  "tokens": "null (not reported)"
+ },
+ "J13": {
+  "body": "model + one user message = package + options",
+  "oversize": "not sent (0 chat requests)",
+  "pass": true,
+  "refusals": "non-loopback, https, missing num_ctx",
+  "tokens": "from prompt_eval_count/eval_count",
+  "transport": "stored and hashed",
+  "truncated": "recorded, unchanged"
+ },
+ "J2": {
+  "captures": 83,
+  "pass": true,
+  "transport_bodies": "J13"
+ },
+ "J3": {
+  "calls": 5,
+  "outcomes": [
+   "not_json",
+   "envelope_broken",
+   "invalid_schema",
+   "not_json",
+   "not_json"
+  ],
+  "pass": true,
+  "stop": "unreadable"
+ },
+ "J4": {
+  "at_start": "refused; no run dir, no registry",
+  "five_consecutive": "stop provider_unavailable",
+  "mid_run": "paused, identical package re-sent on resume, run complete",
+  "three_attempts": "abandoned, item incomplete, run continued"
+ },
+ "J5": {
+  "pass": true,
+  "reply_from_timeout": false,
+  "timeout_elapsed_ms": 501.467
+ },
+ "J6": {
+  "after_capture": "captured reply imported on resume; 0 new calls for it",
+  "before_capture": "same package re-sent; complete; chain verifies",
+  "capture_lost": "abandoned without a re-call (M7)"
+ },
+ "J7": {
+  "altered": "stop chain_break",
+  "different_model": "separate registration and dir",
+  "pass": true,
+  "planted": "stop unverified_reply",
+  "same_registration": "refused, no dir"
+ },
+ "J7b": {
+  "resume_after_end": "refused"
+ },
+ "J8": {
+  "digest_quant_options": "refused, chain unchanged; reported model mismatch stops",
+  "name_config": "refused, chain unchanged"
+ },
+ "J9": {
+  "canary": "stop isolation",
+  "checks_per_reply": 83,
+  "injected_approval": "stop authority",
+  "pass": true
+ }
+}

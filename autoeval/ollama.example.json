@@ -1,0 +1,8 @@
+{
+ "adapter": "ollama",
+ "base_url": "http://127.0.0.1:11434",
+ "model": "qwen2.5-coder:7b",
+ "timeout_s": 600,
+ "keep_alive": "5m",
+ "options": {"num_ctx": 16384, "num_predict": 2048, "temperature": 0, "seed": 7}
+}
