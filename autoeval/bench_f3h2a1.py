@@ -36,6 +36,9 @@ ROOT_DEFAULT = Path.home() / "CW-AUTO" / "f3h2a1"
 LOG_ORIGINALS = ROOT_DEFAULT / "logs"
 BASE_CONFIG = {"base_url": "http://127.0.0.1:11434", "model": "qwen2.5-coder:7b", "timeout_s": 600, "keep_alive": "5m",
                "options": {"num_ctx": 8192, "num_predict": 2048, "temperature": 0, "seed": 7}}
+# Founder amendment (session 61, before any pilot inference): Ollama 0.40.22 accepted for pilots U and S only. Every other field
+# is the frozen F3-H.2A BP1 identity, which itself is unchanged.
+PILOT_IDENTITY = {**A.FROZEN_IDENTITY, "version": "ollama 0.40.22"}
 CTX_OVERHEAD_TOKENS = 256
 READINESS = {"pressure_level_required": 1, "max_start_swap_bytes": 2 * GIB, "start_min_free_pct": A.LIMITS["start_min_free_pct"]}
 SELECT = ["s51", "s06", "s56", "s25", "s41"]  # the F3-H.2A Stage A five, for comparability
@@ -112,9 +115,9 @@ class PilotOllama(P.OllamaProvider):
 def provider(pilot, cfg=None):
     pv = PilotOllama(cfg or config(pilot))
     ident = pv.identity(refresh=True)
-    diff = [k for k, v in A.FROZEN_IDENTITY.items() if ident.get(k) != v]
+    diff = [k for k, v in PILOT_IDENTITY.items() if ident.get(k) != v]
     if diff and cfg is None:
-        raise H.Refusal("identity: " + ",".join(diff) + " differ from the frozen F3-H.2A BP1 identity; nothing run")
+        raise H.Refusal("identity: " + ",".join(diff) + " differ from the registered pilot identity; nothing run")
     return pv
 
 

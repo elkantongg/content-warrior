@@ -251,6 +251,26 @@ class C10Schema(Base):
             "pilot_s_without_u": "refused", "run_without_readiness": "refused, nothing created"}
 
 
+class PilotIdentity(unittest.TestCase):
+    """Session 61 amendment: only the Ollama version differs from the frozen identity, and any other drift still refuses."""
+
+    def test_identity_amendment(self):
+        diff = {k for k in B.PILOT_IDENTITY if B.PILOT_IDENTITY[k] != A.FROZEN_IDENTITY.get(k)}
+        self.assertEqual(diff, {"version"})
+        self.assertEqual(set(B.PILOT_IDENTITY), set(A.FROZEN_IDENTITY))
+        self.assertEqual((A.FROZEN_IDENTITY["version"], B.PILOT_IDENTITY["version"]), ("ollama 0.40.21", "ollama 0.40.22"))
+        real = B.PilotOllama.identity
+        try:
+            B.PilotOllama.identity = lambda self, refresh=False: dict(B.PILOT_IDENTITY)
+            self.assertEqual(B.provider("u").opts["num_ctx"], 8192)
+            for k, v in (("version", "ollama 0.40.21"), ("version", "ollama 0.40.23"), ("digest", "0" * 64)):
+                B.PilotOllama.identity = lambda self, refresh=False, k=k, v=v: {**B.PILOT_IDENTITY, k: v}
+                with self.assertRaisesRegex(H.Refusal, "identity: " + k):
+                    B.provider("u")
+        finally:
+            B.PilotOllama.identity = real
+
+
 def tearDownModule():
     EVID.mkdir(parents=True, exist_ok=True)
     p = EVID / "c_test_results.json"

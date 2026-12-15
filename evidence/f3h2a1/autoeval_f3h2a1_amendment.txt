@@ -1,0 +1,16 @@
+# sanitised copy (F3-H.2A.1 A4); original outside the repository, sha256 cbc62de609ad72be8ebae16a22ccc31b908c9a3d93d5131362a55a536577d653
+test_c10_driver_offline (__main__.C10Schema.test_c10_driver_offline) ... ok
+test_c10_schema_vs_contract (__main__.C10Schema.test_c10_schema_vs_contract) ... ok
+test_c1 (__main__.C1Decision.test_c1) ... ok
+test_c2 (__main__.C2Gate.test_c2) ... ok
+test_c3 (__main__.C3Items.test_c3) ... ok
+test_c4 (__main__.C4Sanitise.test_c4) ... ok
+test_c6_last_response (__main__.C6After.test_c6_last_response) ... ok
+test_c6_mid_run (__main__.C6After.test_c6_mid_run) ... ok
+test_c7 (__main__.C7Baseline.test_c7) ... ok
+test_identity_amendment (__main__.PilotIdentity.test_identity_amendment) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 12.537s
+
+OK

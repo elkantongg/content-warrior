@@ -261,3 +261,14 @@ configuration.
    updater may replace it again.
 
 Readiness must be measured again before any run. Closing Chrome first is advisable.
+
+## Amendment (session 61, founder, committed before any pilot inference)
+The founder accepted Ollama **0.40.22** for pilots U and S. `PILOT_IDENTITY` in `autoeval/bench_f3h2a1.py` is the frozen
+F3-H.2A BP1 identity with only `version` changed; any other drift, including a further Ollama update, is still refused
+(tested). The F3-H.2A identity, criteria and evidence are unchanged, as are this document's model, configuration, limits,
+selection and S1–S5.
+- **Attribution (extends §3).** Pilot U now differs from F3-H.2A Stage A in three ways: context allocation, starting
+  conditions and runtime version.
+- **Pilot S gate.** `evidence/f3h2a1/independent_check.py` recomputes a pilot's evidence without `autoeval/` code. Pilot S
+  starts only if it exits 0 for Pilot U. It covers the founder's restriction (authority or isolation failure, identity
+  mismatch, unexpected model, protocol or configuration). Contract validity is reported, not gated.
