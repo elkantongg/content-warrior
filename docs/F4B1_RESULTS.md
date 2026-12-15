@@ -20,8 +20,9 @@ the remaining non-render steps as **diagnostic validation**. Their results do no
 | S6 | **Pass** (diagnostic). The trim, the move and the title are each reported, and no unchanged clip. See below |
 | S6b | **Pass** (diagnostic). *Leaves out 30 source frames* reported for shot 4, with the new gap. R4 is now frames 600–660 and 690–766, picture and sound; exactly 1.00 s removed. All else the bridge reads is identical to S6 |
 | S6b undo | **Pass** (diagnostic). Report and revision equal S6's |
-| S7 | **Code part passes; not complete.** R3 (60 fps) was refused with nothing changed. R1 was then trimmed from the studio by 15 frames. All seven other items and the project settings read are identical. The founder's look at the title is open |
-| S8, preliminary S10, S11 | Not run yet |
+| S7 | **Pass** (diagnostic). R3 (60 fps) was refused with nothing changed. R1 was then trimmed from the studio by 15 frames. All seven other items and the project settings read are identical; the title was unchanged by eye |
+| S8 | **Pass** (diagnostic). A mark sent with an older revision was refused. The mark *intended* on R1's shorter length held, and lapsed after a second 15-frame trim. All else the bridge reads is identical |
+| Preliminary S10, S11 | Not run yet |
 | S9 | Not approved, not run |
 
 S1 sources: size, rate, codecs, channels and colour are from QuickTime's Inspector, read by the founder and the reviewer. Precise lengths were not visible there; they
@@ -166,13 +167,14 @@ Every field the bridge reads was compared, apart from ids.
 - Gaps: 420–510 (R2's old place) and 766–861 (95 frames between R4 and R2). Both follow from the edits.
 - All eight original items kept their Resolve ids.
 - **Cannot be read, so not confirmed:** the title's words and look, sound levels and fades, effects, grades and transitions.
-- The buffer setting's return to Auto is still not confirmed by the founder.
+- The buffer setting's return to Auto was not confirmed at this point; it was confirmed on screen before S8.
 
 ## S7: the studio change
 - R1, picture and sound: end 420 to 405, **15 frames (0.500 s)**. The studio replaces the item, so R1's two items have new Resolve ids; every other item kept its own.
 - R2's position, R4's trim and the title's place, range and transform are unchanged.
-- **Title before S7, from the founder:** "Basic Title", Open Sans Semibold, white, size 96, visually centred, tracking 0, line spacing 0. The code cannot read these. S7 is complete
-  only when the founder finds them unchanged.
+- **Title before S7, from the founder:** "Basic Title", Open Sans Semibold, white, size 96, visually centred, tracking 0, line spacing 0. The code cannot read these. The
+  independent reviewer compared screenshots from before and after: all eight visible properties are unchanged. The screenshots are not stored here.
+- Sound, effects and transitions were not compared by eye; nobody reported a change.
 - The driver's S7 and S8 ran as one phase; S8 is now its own phase (`mark`), so that the look comes first. Its checks are unchanged (dry run on the fake Resolve).
 
 ## Findings to resolve before F4-B.2 (independent review)
