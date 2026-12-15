@@ -596,3 +596,7 @@ article.card .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: c
 .msg-route { margin-top: .35rem; }
 .tag.wr-waiting_for_you, .tag.wr-changes_requested, .tag.wr-blocked { background: var(--warn-bg); }
 .tag.wr-done { border-color: var(--ink); color: var(--ink); }
+/* F4-A footage check, gap report, timeline check */
+.tag.foot-inspected, .tag.gap-compatible { background: #E2E8DA; }
+.tag.foot-missing, .tag.foot-changed, .tag.foot-unreadable, .tag.foot-too_large, .tag.gap-source_missing, .tag.gap-source_changed, .tag.gap-unreadable, .tag.gap-range_outside_source { background: #F2D9D3; }
+.tag.foot-not_inspected, .tag.foot-stale, .tag.gap-no_footage, .tag.gap-link_conflict, .tag.gap-not_inspected, .tag.gap-range_too_short, .tag.gap-format_review { background: var(--warn-bg); }

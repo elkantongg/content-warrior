@@ -68,6 +68,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/overview.js": ("overview.js", "text/javascript; charset=utf-8"),  # W4-A
     "/static/agency.js": ("agency.js", "text/javascript; charset=utf-8"),  # W4-C
     "/static/production.js": ("production.js", "text/javascript; charset=utf-8"),  # W4-B
+    "/static/footage.js": ("footage.js", "text/javascript; charset=utf-8"),  # F4-A
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -275,6 +276,12 @@ ROUTES = [  # (method, pattern, handler name)
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/assembly", "prod_assemble"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/links", "prod_link"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/links/{SEG}/withdraw", "prod_withdraw"),
+    # F4-A footage inspection, gap report and plan-to-timeline check (cw/footage.py, cw/timeline_check.py)
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/production/footage", "foot_state"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/footage/inspect", "foot_inspect"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/production/timeline-check", "tlc_stored"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/timeline-check", "tlc_read"),
+    ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/timeline-check/marks", "tlc_mark"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/production/outputs/{SEG}", "prod_output"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/production/outputs/{SEG}/(assign|review|accept)", "prod_decide"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/production/outputs/{SEG}/download", "prod_download"),
@@ -1309,6 +1316,35 @@ class Handler(BaseHTTPRequestHandler):
 
     def h_prod_state(self, bid, pid, body, sess):
         return 200, self._prod().state(*self._scope(bid, pid))
+
+    # ---------- F4-A footage inspection, gap report, timeline check ----------
+    def _foot(self):
+        from .footage import Footage
+        if getattr(self.app, "footage", None) is None:
+            self.app.footage = Footage(self.app.store, self.app.media["paths"], self.app.editing)
+        return self.app.footage
+
+    def h_foot_state(self, bid, pid, body, sess):
+        return 200, self._foot().state(*self._scope(bid, pid))
+
+    def h_foot_inspect(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._foot().inspect(b, p, body)
+
+    def _tlc(self):
+        from .timeline_check import TimelineCheck
+        return TimelineCheck(self.app.store, self.app.editing)
+
+    def h_tlc_stored(self, bid, pid, body, sess):
+        return 200, self._tlc().stored(*self._scope(bid, pid))
+
+    def h_tlc_read(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._tlc().read(b, p, body)
+
+    def h_tlc_mark(self, bid, pid, body, sess):
+        b, p = self._scope(bid, pid)
+        return 200, self._tlc().mark(b, p, body)
 
     def h_prod_preview(self, bid, pid, body, sess):
         return 200, self._prod().assembly_preview(*self._scope(bid, pid))

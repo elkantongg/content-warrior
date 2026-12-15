@@ -1,8 +1,11 @@
 # F4 functional readiness (F3-I, session 63)
 
-For the architectural review. Nothing here is built or approved. Purpose: show what can progress while no AI runtime is qualified.
+For the architectural review. Written before F4 started. Purpose: show what can progress while no AI runtime is qualified.
 Sources: `docs/VIDEO_REQUIREMENTS.md` (P1–P14, D1–D8, CP1–CP10), `docs/FUNCTIONAL_GAP_AUDIT.md` and the acceptance documents.
 "Works" means verified on fictional or synthetic data unless marked live.
+
+**Session 64:** F4-A is approved and built (`docs/F4A_ACCEPTANCE.md`). The F4-B protocol is written, not approved (`docs/F4B_PROTOCOL.md`).
+The other steps are still proposals. The tables below describe the state before F4-A.
 
 ## Summary
 - About half of the remaining product work does **not** depend on a model. It depends on building it, or on real material.

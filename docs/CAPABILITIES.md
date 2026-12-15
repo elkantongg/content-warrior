@@ -441,6 +441,17 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   delivery, no real-footage evidence. In-transfer change
   detection compares size and mtime (a writer that restores mtime is not detected during that transfer).
 
+## C-F4A — Footage inspection, gap report and plan-to-timeline check (deterministic, no AI)
+- **Maturity:** fixture-tested only: synthetic clips, FAKE Resolve. **Never run on real footage or live Resolve.**
+- **Does:** one explicit, bounded, read-only inspection per file (container, codec, size, rotation, shape, rates, timestamps, audio,
+  colour tags, sha256), each value with its basis; reuse only while the file identity holds. A gap report with one of 11 statuses per
+  planned shot. A comparison of the plan with the timeline the bridge read: missing, extra, reordered, longer, shorter, changed range,
+  disabled, gaps, layers, shape, length. The founder can mark a difference as intended.
+- **Does not:** decode the picture; judge content, focus, quality or sync; correct, relink, reassemble or render anything.
+- **Limits:** MP4/MOV, 8 GiB; timestamps of the first 20 000 packets; damage inside the picture data is not found, because nothing is
+  decoded; shots are matched to clips by inference; speed changes, transitions, effects and audio edits are invisible to the readback.
+- **Evidence:** `docs/F4A_ACCEPTANCE.md`, `evidence/f4a/`. Real-footage protocol: `docs/F4B_PROTOCOL.md`.
+
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's
   Scripts folder already holds third-party "resolve_bridge" scripts from an earlier project

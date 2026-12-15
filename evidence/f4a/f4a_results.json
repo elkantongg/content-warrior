@@ -1,0 +1,585 @@
+{
+ "after_manual_trim": [
+  "Subject aaaa1 (fictional) is 1.60 s on the timeline; the plan says 2.00 s.",
+  "Subject aaaa1 (fictional) uses source frames 0\u201340; it was assembled from frames 0\u201350.",
+  "No picture from frame 40 to 50 (0.40 s)."
+ ],
+ "fixtures": {
+  "a.mp4": {
+   "audio_streams": [
+    1,
+    "measured"
+   ],
+   "average_frame_rate": [
+    25.0,
+    "calculated"
+   ],
+   "color_transfer": [
+    null,
+    "unavailable"
+   ],
+   "display_height": [
+    1080,
+    "calculated"
+   ],
+   "display_width": [
+    1920,
+    "calculated"
+   ],
+   "frame_count": [
+    200,
+    "measured"
+   ],
+   "orientation": [
+    "landscape",
+    "calculated"
+   ],
+   "rotation": [
+    0,
+    "inferred"
+   ],
+   "timing": "constant_measured"
+  },
+  "b.mp4": {
+   "audio_streams": [
+    0,
+    "measured"
+   ],
+   "average_frame_rate": [
+    25.0,
+    "calculated"
+   ],
+   "color_transfer": [
+    null,
+    "unavailable"
+   ],
+   "display_height": [
+    1080,
+    "calculated"
+   ],
+   "display_width": [
+    1920,
+    "calculated"
+   ],
+   "frame_count": [
+    200,
+    "measured"
+   ],
+   "orientation": [
+    "landscape",
+    "calculated"
+   ],
+   "rotation": [
+    0,
+    "inferred"
+   ],
+   "timing": "constant_measured"
+  },
+  "cut.mp4": {
+   "unreadable": "box 'mdat' extends beyond the end of the file (truncated)"
+  },
+  "empty.mov": {
+   "unreadable": "the file is not a readable MP4 or MOV video (corrupt or unsupported)"
+  },
+  "hdr.mp4": {
+   "audio_streams": [
+    1,
+    "measured"
+   ],
+   "average_frame_rate": [
+    25.0,
+    "calculated"
+   ],
+   "color_transfer": [
+    "smpte2084",
+    "measured"
+   ],
+   "display_height": [
+    1080,
+    "calculated"
+   ],
+   "display_width": [
+    1920,
+    "calculated"
+   ],
+   "frame_count": [
+    200,
+    "measured"
+   ],
+   "orientation": [
+    "landscape",
+    "calculated"
+   ],
+   "rotation": [
+    0,
+    "inferred"
+   ],
+   "timing": "constant_measured"
+  },
+  "mkv.mp4": {
+   "unreadable": "box '\u00a3B\u0086\u0081' extends beyond the end of the file (truncated)"
+  },
+  "moov.mp4": {
+   "unreadable": "no video stream"
+  },
+  "noise.mp4": {
+   "unreadable": "box '\u00e3\u0015\u0095S' extends beyond the end of the file (truncated)"
+  },
+  "port.mp4": {
+   "audio_streams": [
+    1,
+    "measured"
+   ],
+   "average_frame_rate": [
+    25.0,
+    "calculated"
+   ],
+   "color_transfer": [
+    null,
+    "unavailable"
+   ],
+   "display_height": [
+    1920,
+    "calculated"
+   ],
+   "display_width": [
+    1080,
+    "calculated"
+   ],
+   "frame_count": [
+    200,
+    "measured"
+   ],
+   "orientation": [
+    "portrait",
+    "calculated"
+   ],
+   "rotation": [
+    0,
+    "inferred"
+   ],
+   "timing": "constant_measured"
+  },
+  "rot180.mp4": {
+   "audio_streams": [
+    1,
+    "measured"
+   ],
+   "average_frame_rate": [
+    25.0,
+    "calculated"
+   ],
+   "color_transfer": [
+    null,
+    "unavailable"
+   ],
+   "display_height": [
+    180,
+    "calculated"
+   ],
+   "display_width": [
+    320,
+    "calculated"
+   ],
+   "frame_count": [
+    200,
+    "measured"
+   ],
+   "orientation": [
+    "landscape",
+    "calculated"
+   ],
+   "rotation": [
+    180,
+    "measured"
+   ],
+   "timing": "constant_measured"
+  },
+  "rot270.mp4": {
+   "audio_streams": [
+    1,
+    "measured"
+   ],
+   "average_frame_rate": [
+    25.0,
+    "calculated"
+   ],
+   "color_transfer": [
+    null,
+    "unavailable"
+   ],
+   "display_height": [
+    320,
+    "calculated"
+   ],
+   "display_width": [
+    180,
+    "calculated"
+   ],
+   "frame_count": [
+    200,
+    "measured"
+   ],
+   "orientation": [
+    "portrait",
+    "calculated"
+   ],
+   "rotation": [
+    270,
+    "measured"
+   ],
+   "timing": "constant_measured"
+  },
+  "rot90.mp4": {
+   "audio_streams": [
+    1,
+    "measured"
+   ],
+   "average_frame_rate": [
+    25.0,
+    "calculated"
+   ],
+   "color_transfer": [
+    null,
+    "unavailable"
+   ],
+   "display_height": [
+    320,
+    "calculated"
+   ],
+   "display_width": [
+    180,
+    "calculated"
+   ],
+   "frame_count": [
+    200,
+    "measured"
+   ],
+   "orientation": [
+    "portrait",
+    "calculated"
+   ],
+   "rotation": [
+    90,
+    "measured"
+   ],
+   "timing": "constant_measured"
+  },
+  "sar.mp4": {
+   "audio_streams": [
+    1,
+    "measured"
+   ],
+   "average_frame_rate": [
+    25.0,
+    "calculated"
+   ],
+   "color_transfer": [
+    null,
+    "unavailable"
+   ],
+   "display_height": [
+    180,
+    "calculated"
+   ],
+   "display_width": [
+    640,
+    "calculated"
+   ],
+   "frame_count": [
+    200,
+    "measured"
+   ],
+   "orientation": [
+    "landscape",
+    "calculated"
+   ],
+   "rotation": [
+    0,
+    "inferred"
+   ],
+   "timing": "constant_measured"
+  },
+  "sound.mp4": {
+   "unreadable": "no video stream (audio only)"
+  },
+  "square.mp4": {
+   "audio_streams": [
+    1,
+    "measured"
+   ],
+   "average_frame_rate": [
+    25.0,
+    "calculated"
+   ],
+   "color_transfer": [
+    null,
+    "unavailable"
+   ],
+   "display_height": [
+    240,
+    "calculated"
+   ],
+   "display_width": [
+    240,
+    "calculated"
+   ],
+   "frame_count": [
+    200,
+    "measured"
+   ],
+   "orientation": [
+    "square",
+    "calculated"
+   ],
+   "rotation": [
+    0,
+    "inferred"
+   ],
+   "timing": "constant_measured"
+  },
+  "vfr.mp4": {
+   "audio_streams": [
+    0,
+    "measured"
+   ],
+   "average_frame_rate": [
+    21.4592,
+    "calculated"
+   ],
+   "color_transfer": [
+    null,
+    "unavailable"
+   ],
+   "display_height": [
+    1080,
+    "calculated"
+   ],
+   "display_width": [
+    1920,
+    "calculated"
+   ],
+   "frame_count": [
+    200,
+    "measured"
+   ],
+   "orientation": [
+    "landscape",
+    "calculated"
+   ],
+   "rotation": [
+    0,
+    "inferred"
+   ],
+   "timing": "variable_measured"
+  },
+  "x2997.mp4": {
+   "audio_streams": [
+    1,
+    "measured"
+   ],
+   "average_frame_rate": [
+    29.97,
+    "calculated"
+   ],
+   "color_transfer": [
+    null,
+    "unavailable"
+   ],
+   "display_height": [
+    180,
+    "calculated"
+   ],
+   "display_width": [
+    320,
+    "calculated"
+   ],
+   "frame_count": [
+    100,
+    "measured"
+   ],
+   "orientation": [
+    "landscape",
+    "calculated"
+   ],
+   "rotation": [
+    0,
+    "inferred"
+   ],
+   "timing": "constant_measured"
+  }
+ },
+ "gap_report": {
+  "sh_bad01": {
+   "findings": [
+    "bad1.mp4: box 'mdat' extends beyond the end of the file (truncated)."
+   ],
+   "status": "unreadable"
+  },
+  "sh_chg01": {
+   "findings": [
+    "chg1.mp4: the file on disk is not the one that was inspected (its size, date or file number changed). Inspect it again and check the link."
+   ],
+   "status": "source_changed"
+  },
+  "sh_coun1": {
+   "findings": [
+    "Resolve counts 200 frames in count1.mp4; the file says 100. The linked frame numbers may not mean the same frames.",
+    "The clip is 320\u00d7180, smaller than Landscape export (1920\u00d71080, 16:9).",
+    "Resolve reads this clip at 25 fps; the file averages 29.97 fps."
+   ],
+   "status": "link_conflict"
+  },
+  "sh_edge1": {
+   "findings": [
+    "The same frames are also linked to sh_okay1, sh_shor1."
+   ],
+   "status": "compatible"
+  },
+  "sh_gone1": {
+   "findings": [
+    "gone1.mp4: the file is missing."
+   ],
+   "status": "source_missing"
+  },
+  "sh_hdr01": {
+   "findings": [
+    "The clip is tagged HDR (smpte2084). Colour needs checking in Resolve."
+   ],
+   "status": "format_review"
+  },
+  "sh_late1": {
+   "findings": [
+    "late1.mp4: not inspected yet."
+   ],
+   "status": "not_inspected"
+  },
+  "sh_long1": {
+   "findings": [
+    "The linked range is 2.00 s longer than planned.",
+    "The clip has no sound."
+   ],
+   "status": "compatible"
+  },
+  "sh_nodur": {
+   "findings": [
+    "The shot has no planned duration, so the length of the range cannot be judged."
+   ],
+   "status": "unknown"
+  },
+  "sh_none1": {
+   "findings": [
+    "No footage is linked to this shot."
+   ],
+   "status": "no_footage"
+  },
+  "sh_okay1": {
+   "findings": [
+    "The same frames are also linked to sh_shor1, sh_edge1."
+   ],
+   "status": "compatible"
+  },
+  "sh_out01": {
+   "findings": [
+    "The linked range ends at frame 240, after the end of the clip (200 frames)."
+   ],
+   "status": "range_outside_source"
+  },
+  "sh_port1": {
+   "findings": [
+    "The clip is portrait (1080\u00d71920); Landscape export (1920\u00d71080, 16:9) is landscape."
+   ],
+   "status": "format_review"
+  },
+  "sh_r3001": {
+   "findings": [],
+   "status": "compatible"
+  },
+  "sh_shor1": {
+   "findings": [
+    "The linked range is 1.92 s; the shot is planned at 2.00 s (0.08 s short).",
+    "The same frames are also linked to sh_okay1, sh_edge1."
+   ],
+   "status": "range_too_short"
+  },
+  "sh_smal1": {
+   "findings": [
+    "The clip is 320\u00d7180, smaller than Landscape export (1920\u00d71080, 16:9)."
+   ],
+   "status": "format_review"
+  },
+  "sh_stal1": {
+   "findings": [
+    "The shot changed after its footage was linked. Confirm the link again."
+   ],
+   "status": "link_conflict"
+  },
+  "sh_swap1": {
+   "findings": [
+    "swap1.mp4 has different content from when it was linked. Check the frames and link it again.",
+    "The clip has no sound."
+   ],
+   "status": "source_changed"
+  },
+  "sh_vfr01": {
+   "findings": [
+    "The frame rate is variable. Check movement and sound sync in Resolve: metadata cannot show sync.",
+    "Resolve reads this clip at 24 fps; the file averages 21.4592 fps.",
+    "The linked range is 0.08 s longer than planned.",
+    "The clip has no sound."
+   ],
+   "status": "format_review"
+  }
+ },
+ "originals_checked": 19,
+ "originals_unchanged": true,
+ "resolve": "FAKE (not Resolve)",
+ "synthetic": true,
+ "timeline_cases": {
+  "canvas": [
+   "The timeline is 1080\u00d71920 (9:16); the plan asks for Landscape export (1920\u00d71080, 16:9)."
+  ],
+  "canvas_size": [
+   "The timeline is 1280\u00d7720 (16:9); the plan asks for Landscape export (1920\u00d71080, 16:9)."
+  ],
+  "disabled_item": [
+   "s1: 1 of 1 clips disabled (clip or track), so not shown.",
+   "No picture from frame 0 to 50 (2.00 s)."
+  ],
+  "extra_item": [
+   "\u201cc.mp4\u201d (V1 at frames 100\u2013105) matches no planned shot."
+  ],
+  "gap": [
+   "No picture from frame 50 to 60 (0.40 s)."
+  ],
+  "layered": [
+   "\u201cc.mp4\u201d (V2 at frames 10\u201315) matches no planned shot.",
+   "\u201ca.mp4\u201d (V1) and \u201cc.mp4\u201d (V2) overlap at frames 10\u201315."
+  ],
+  "longer": [
+   "s1 is 2.20 s on the timeline; the plan says 2.00 s.",
+   "s1 uses source frames 0\u201355; its link says frames 0\u201350."
+  ],
+  "missing_shot": [
+   "s2 is planned but none of its linked frames are on the timeline.",
+   "No picture from frame 50 to 100 (2.00 s)."
+  ],
+  "order": [
+   "The shots are in a different order from the plan. Moved: s1."
+  ],
+  "shorter": [
+   "s1 is 1.80 s on the timeline; the plan says 2.00 s.",
+   "s1 uses source frames 0\u201345; its link says frames 0\u201350."
+  ],
+  "source_range": [
+   "s1 uses source frames 10\u201360; its link says frames 0\u201350."
+  ],
+  "total_length": [
+   "No picture from frame 100 to 113 (0.52 s).",
+   "The timeline is 4.52 s; Landscape export (1920\u00d71080, 16:9) is planned at 4.00 s."
+  ],
+  "unassigned_item": [
+   "\u201cTitle\u201d (V1 at frames 100\u2013105) is not footage Content Warrior imported: a title, a generator or a clip added in Resolve."
+  ]
+ }
+}

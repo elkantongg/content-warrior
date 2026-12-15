@@ -7,6 +7,7 @@ Storage (under the data directory, all folders mode 700, never served directly):
   partial/jobs/<job_id>/                 a job in progress (deleted on failure, cancel or restart)
 Every path is built from server-generated ids; no request text ever becomes a path.
 """
+import contextlib
 import hashlib
 import json
 import os
@@ -53,6 +54,40 @@ class Limits:
                 "containers": ["mp4", "mov"], "video_codecs": sorted(VIDEO_CODECS),
                 "max_workspace_bytes": self.max_workspace_bytes, "min_free_after_bytes": self.min_free_after_bytes,
                 "max_job_output_bytes": self.max_job_output_bytes}
+
+
+class MediaGate:
+    """F4-A N4: a footage inspection never overlaps another media operation of this app. Existing operations keep their own
+    rules between each other; they only wait for a running inspection, which is bounded."""
+
+    def __init__(self):
+        self.cv, self.active, self.inspecting = threading.Condition(), 0, False
+
+    @contextlib.contextmanager
+    def other(self):
+        with self.cv:
+            self.cv.wait_for(lambda: not self.inspecting)
+            self.active += 1
+        try:
+            yield
+        finally:
+            with self.cv:
+                self.active -= 1
+
+    def try_inspect(self):
+        with self.cv:
+            if self.active or self.inspecting:
+                return False
+            self.inspecting = True
+            return True
+
+    def done_inspecting(self):
+        with self.cv:
+            self.inspecting = False
+            self.cv.notify_all()
+
+
+GATE = MediaGate()
 
 
 class UploadRejected(Exception):
@@ -274,7 +309,8 @@ class Uploader:
                         out.write(chunk)
                         h.update(chunk)
                         received += len(chunk)
-                container, media = inspect_upload(part, self.limits)
+                with GATE.other():
+                    container, media = inspect_upload(part, self.limits)
                 asset_id = new_id("as")
                 final_dir = self.paths.media / asset_id
                 final_dir.mkdir(mode=0o700)
@@ -389,6 +425,10 @@ class JobRunner(threading.Thread):
                 time.sleep(0.05)
 
     def process(self, job):
+        with GATE.other():  # F4-A N4
+            self._process(job)
+
+    def _process(self, job):
         if not self.store.start_job(job["id"]):
             return
         # W1c R5: a job may write up to max_job_output_bytes; refuse to start if that could break

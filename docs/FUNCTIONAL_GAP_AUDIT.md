@@ -70,5 +70,8 @@ work and no reasoning passes Q1.
 **Session 45 (F2-D.1):** oversized projects keep relevant facts, rejected changes, decisions and plan items together down to
 floors; authority, locks, exclusions, founder instructions and in-scope material are never cut; essential overflow is refused
 with an explanation (fixtures). Ref bookkeeping is internal, not AI-facing. Status unchanged.
+**Session 64 (F4-A):** P8 and video requirements 1–2: linked footage can now be inspected technically, a gap report joins it with the
+plan, and D6 gains plan-to-timeline checks (synthetic media, FAKE Resolve). P8, D6 and video 1 stay Partial and video 2 stays
+Blocked until the real-footage run (`docs/F4B_PROTOCOL.md`).
 **Session 47 (F3-A):** runtime decision recorded (`RUNTIME_CONTRACT.md` §13); F3 architecture proposed in
 `docs/F3A_ARCHITECTURE.md` (design only; statuses above unchanged).

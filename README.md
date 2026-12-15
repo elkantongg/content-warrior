@@ -122,6 +122,11 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
 - **Suggested dates (W2-A):** an AI schedule date that is not in your request or brief is kept as a *suggested date*,
   not scheduled. In the plan's schedule tab choose *Use this date* or *Dismiss*, then *Save draft*.
 
+- **Footage check, gap report, timeline check (F4-A):** on *Production*, *Inspect file* reads one clip's technical facts (no plan or
+  Resolve project needed; the file is only read). The gap report compares linked footage with the plan's shots. *Read Resolve and compare*
+  (also in the Editing studio) lists differences between the plan and the chosen timeline; *This is intended* marks one. Nothing is
+  corrected automatically. The first F4-A start migrates schema v21 to v22 (adds inspections and marks; nothing existing changes).
+
 ## Test
 ```bash
 python3 -m unittest discover -s tests -v

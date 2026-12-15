@@ -110,3 +110,19 @@ a conversation is read, so it also covers old replies, and nothing is stored or 
    so that state claims can be compared with records by code.
 2. A qualified model to fill it in, or a qualified checker with its own measured error rate. Neither exists.
 3. New evaluation data for both. The frozen Q2 set measures f3-1.
+
+## 4. Mandatory closeout before relevant production use (architectural review, session 64)
+F3-I's core implementation is accepted. These risks remain open. F4-A does not work on them. Each must be closed, or accepted in
+writing by the founder, before the use named in the last column.
+
+| # | Open risk | Today | Must be closed before |
+|---|---|---|---|
+| RC1 | A cost declaration does not guarantee zero billing | Founder's word; `metered` is refused | Any hosted runtime is enabled again |
+| RC2 | Historical fictional-only provider restrictions need stronger enforcement | `workspaces` is declared; nothing ties a provider to fictional data | Any hosted runtime is enabled again |
+| RC3 | Permission to transfer a workspace is a declaration | List in `runtime.json` | Real workspace data leaves this computer |
+| RC4 | The app does not authenticate the model's identity | Compares the returned name only | A qualified record is relied on |
+| RC5 | Whether arbitrary prose is true is unresolved | Origins and records are shown; the reader decides | AI text is used without founder reading |
+| RC6 | Earlier unverified AI text can re-enter the context | Sent back as history without a mark; needs f3-2 | Quality-critical integrated work |
+| RC7 | The numeric grounding check has known false negatives | "£30" passes when a bare 30 is in the records | The check is relied on for prices or figures |
+
+Integrated hosted inference stays disabled until then. `runtime.json` is the founder's file and was not changed.

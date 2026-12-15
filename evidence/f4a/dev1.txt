@@ -1,0 +1,34 @@
+.....F...............
+======================================================================
+FAIL: test_a10_a11_every_gap_status (tests.test_f4a.F4aApp.test_a10_a11_every_gap_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<home>/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 594, in test_a10_a11_every_gap_status
+    self.assertEqual({k: s["status"] for k, s in g.items()}, want, {k: s["findings"] for k, s in g.items()})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'sh_[410 chars]1': 'format_review', 'sh_nodur': 'unknown', 's[73 chars]ict'} != {'sh_[410 chars]1': 'link_conflict', 'sh_nodur': 'unknown', 's[73 chars]ict'}
+  {'sh_bad01': 'unreadable',
+   'sh_chg01': 'source_changed',
+   'sh_coun1': 'link_conflict',
+   'sh_edge1': 'compatible',
+   'sh_gone1': 'source_missing',
+   'sh_hdr01': 'format_review',
+   'sh_late1': 'not_inspected',
+   'sh_long1': 'compatible',
+   'sh_nodur': 'unknown',
+   'sh_none1': 'no_footage',
+   'sh_okay1': 'compatible',
+   'sh_out01': 'range_outside_source',
+   'sh_port1': 'format_review',
+   'sh_r3001': 'compatible',
+   'sh_shor1': 'range_too_short',
+   'sh_smal1': 'format_review',
+   'sh_stal1': 'link_conflict',
+   'sh_swap1': 'source_changed',
+-  'sh_vfr01': 'format_review'}
++  'sh_vfr01': 'link_conflict'} : {'sh_okay1': [{'status': 'note', 'text': 'The same frames are also linked to sh_shor1, sh_edge1.'}], 'sh_none1': [{'status': 'no_footage', 'text': 'No footage is linked to this shot.'}], 'sh_gone1': [{'status': 'source_missing', 'text': 'gone1.mp4: the file is missing.'}], 'sh_chg01': [{'status': 'source_changed', 'text': 'chg1.mp4: the file on disk is not the one that was inspected (its size, date or file number changed). Inspect it again and check the link.'}], 'sh_swap1': [{'status': 'source_changed', 'text': 'swap1.mp4 has different content from when it was linked. Check the frames and link it again.'}, {'status': 'note', 'text': 'The clip has no sound.'}], 'sh_late1': [{'status': 'not_inspected', 'text': 'late1.mp4: not inspected yet.'}], 'sh_coun1': [{'planned': 200, 'found': 100, 'status': 'link_conflict', 'text': 'Resolve counts 200 frames in count1.mp4; the file says 100. The linked frame numbers may not mean the same frames.'}, {'planned': [1920, 1080], 'found': [320, 180], 'status': 'format_review', 'text': 'The clip is 320×180, smaller than Landscape export (1920×1080, 16:9).'}, {'planned': 25.0, 'found': 29.97, 'status': 'format_review', 'text': 'Resolve reads this clip at 25 fps; the file averages 29.97 fps.'}], 'sh_bad01': [{'status': 'unreadable', 'text': "bad1.mp4: box 'mdat' extends beyond the end of the file (truncated)."}], 'sh_out01': [{'planned': 240, 'found': 200, 'status': 'range_outside_source', 'text': 'The linked range ends at frame 240, after the end of the clip (200 frames).'}], 'sh_shor1': [{'planned': 2, 'found': 1.92, 'status': 'range_too_short', 'text': 'The linked range is 1.92 s; the shot is planned at 2.00 s (0.08 s short).'}, {'status': 'note', 'text': 'The same frames are also linked to sh_okay1, sh_edge1.'}], 'sh_edge1': [{'status': 'note', 'text': 'The same frames are also linked to sh_okay1, sh_shor1.'}], 'sh_port1': [{'planned': 'landscape', 'found': 'portrait', 'status': 'format_review', 'text': 'The clip is portrait (1080×1920); Landscape export (1920×1080, 16:9) is landscape.'}], 'sh_smal1': [{'planned': [1920, 1080], 'found': [320, 180], 'status': 'format_review', 'text': 'The clip is 320×180, smaller than Landscape export (1920×1080, 16:9).'}], 'sh_hdr01': [{'status': 'format_review', 'text': 'The clip is tagged HDR (smpte2084). Colour needs checking in Resolve.'}], 'sh_vfr01': [{'found': 'variable_measured', 'status': 'format_review', 'text': 'The frame rate is variable. Check movement and sound sync in Resolve: metadata cannot show sync.'}, {'planned': 24.0, 'found': 21.4592, 'status': 'format_review', 'text': 'Resolve reads this clip at 24 fps; the file averages 21.4592 fps.'}, {'status': 'note', 'text': 'The linked range is 0.08 s longer than planned.'}, {'status': 'note', 'text': 'The clip has no sound.'}], 'sh_nodur': [{'status': 'unknown', 'text': 'The shot has no planned duration, so the length of the range cannot be judged.'}], 'sh_r3001': [], 'sh_long1': [{'status': 'note', 'text': 'The linked range is 2.00 s longer than planned.'}, {'status': 'note', 'text': 'The clip has no sound.'}], 'sh_stal1': [{'status': 'link_conflict', 'text': 'The shot changed after its footage was linked. Confirm the link again.'}]}
+
+----------------------------------------------------------------------
+Ran 21 tests in 9.686s
+
+FAILED (failures=1)

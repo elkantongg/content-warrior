@@ -1,8 +1,20 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 63: F3-I runtime independence and grounding integrity)._
+_Last updated 2026-12-15 (session 64: F4-A footage inspection, gap report, plan-to-timeline check)._
 
-## Current milestone: F3-I (session 63): built and verified offline; stopped for independent review
+## Current milestone: F4-A (session 64): built and verified offline; stopped for independent review
+Criteria `569cf7d` before code. Audit, rules and results: `docs/F4A_ACCEPTANCE.md`; evidence: `evidence/f4a/`. Synthetic clips and the
+FAKE Resolve only. No inference, download, install, spend, real footage or live Resolve.
+- **Decisions recorded:** F3-I accepted. No qualified runtime; hosted inference stays disabled; `runtime.json` untouched. Seven remaining
+  risks are closeout items before production use (`docs/F3I_ARCHITECTURE.md` §4). F3-G resumes only from its checkout of `302d119`.
+- **Built:** explicit, bounded, read-only file inspection; gap report beside W4-B coverage; read-only comparison of the plan with the
+  timeline Resolve returned; differences can be marked as intended. Schema v22. Shown on Production; timeline check also in Editing.
+- **Tests:** regression **591/591**; `autoeval` **66/66**.
+- **Not known:** how any of this behaves on real phone or camera files.
+- **Next:** independent review of F4-A. Then the founder decides on F4-B (`docs/F4B_PROTOCOL.md`: 4 real clips, one Resolve session,
+  three separate approvals). F4-C (moodboards) can go first if there is no footage. W4-D stays deferred.
+
+## Previous: F3-I (session 63): built and verified offline; accepted (session 64)
 Criteria `cfc1702` before code. Results: `docs/F3I_ACCEPTANCE.md`; design and limits: `docs/F3I_ARCHITECTURE.md`; evidence:
 `evidence/f3i/`. No live inference, download, install or spend.
 - **Decisions recorded:** F3-H.2B accepted; S5 FAIL for `qwen3-vl:4b-instruct`; local screening closed; F3-H.3 deferred.

@@ -157,6 +157,7 @@ async function studioPage(m) {
   render(head, notice, selectors, bar, identity, banners, toolbar,
     h("div", { class: "studio-grid" }, lib, h("div", { class: "studio-center" }, viewer, tl), insp),
     await assistPanel(d, base, connected),  // W3-C (assist.js)
+    await timelineCheckSection(brandId, projectId),  // F4-A (footage.js)
     historyPanels(d, base, connected, handle, after));
 
 }

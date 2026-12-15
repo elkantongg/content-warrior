@@ -1,0 +1,344 @@
+"""F4-A plan-to-timeline check (docs/F4A_ACCEPTANCE.md N15-N20): compares the plan with what Resolve's timeline actually holds.
+
+The actual side is the snapshot the existing bridge returned (edit_snapshots, the studio's evidence). The expected side is the
+plan's shots with the range each one was assembled from, or is linked to now. `compare` is pure. Nothing here changes a timeline,
+a plan, a link or a lock, and no timeline is stored: a report is recomputed from the records every time it is asked for.
+
+A discrepancy is a difference between two records. It is not a verdict about the edit: most manual changes are intended, and the
+founder can mark one as such. The only bridge operation used is the studio's own `snapshot` read (`Editing.refresh`), on request.
+"""
+import json
+from fractions import Fraction
+
+from .editing import Invalid, digest
+from .production import DELIVERABLES, DURATION_TOLERANCE_S, FORMATS, Production, _aspect, _note
+from .store import Conflict, now
+
+LIMIT = 200  # discrepancies, unknowns and notes listed per report; a cut is disclosed
+NOTE = ("A difference is not an error: it shows where the timeline and the plan no longer say the same. Clips are matched to shots by "
+        "source file and overlapping frames, so a match is inferred. Nothing was changed in Resolve or in the plan.")
+
+
+def whole(v):
+    """A whole number Resolve reported, or None. Text (including bridge '<error ...>' markers) is never interpreted."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != int(v):
+        return None
+    return int(v)
+
+
+def number(v):
+    try:
+        f = Fraction(str(v).strip())
+        return f if f > 0 else None
+    except (ValueError, ZeroDivisionError):
+        return None
+
+
+def union(ranges):
+    out = []
+    for a, b in sorted(ranges):
+        if out and a <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return out
+
+
+def in_order(seq):
+    """Positions of one longest increasing run of `seq`: everything else has moved."""
+    best = []
+    for i, x in enumerate(seq):
+        prev = max((b for b in best if seq[b[-1]] < x), key=len, default=[])
+        best.append(prev + [i])
+    return set(max(best, key=len, default=[]))
+
+
+def picture_items(snap):
+    out = []
+    for key, tr in (snap.get("tracks") or {}).items():
+        if not key.startswith("V"):
+            continue
+        ids = (snap.get("item_unique_ids") or {}).get(key, [])
+        for n, d in enumerate(tr.get("items") or []):
+            on = False if d.get("enabled") is False or tr.get("enabled") is False else True if d.get("enabled") is True and tr.get("enabled") is True else None
+            out.append({"uid": ids[n] if n < len(ids) else None, "name": str(d.get("name")), "track": key, "start": whole(d.get("start")),
+                        "end": whole(d.get("end")), "src_in": whole(d.get("source_start")), "src_out": whole(d.get("source_end")),
+                        "asset_id": d.get("asset_id") if isinstance(d.get("asset_id"), str) else None, "enabled": on,
+                        "shot_id": None, "ambiguous": False, "range_known": True})
+    return sorted(out, key=lambda i: (i["start"] is None, i["start"] or 0, i["track"]))
+
+
+def assign(items, expected):
+    """N16: each item goes to the shot whose expected range it overlaps most; equal candidates are shared out in order."""
+    ties = {}
+    for it in items:
+        cand = [e for e in expected if e["segment"] and it["asset_id"] and e["segment"]["asset_id"] == it["asset_id"]]
+        if not cand:
+            continue
+        if it["src_in"] is None or it["src_out"] is None:
+            it["range_known"] = False
+            if len(cand) == 1:
+                it["shot_id"] = cand[0]["shot_id"]
+            continue
+        score = [(min(it["src_out"], e["segment"]["src_out"]) - max(it["src_in"], e["segment"]["src_in"]), e["shot_id"]) for e in cand]
+        top = max(x for x, _ in score)
+        if top <= 0:
+            continue
+        best = tuple(s for x, s in score if x == top)
+        if len(best) == 1:
+            it["shot_id"] = best[0]
+        else:
+            ties.setdefault(best, []).append(it)
+    for shots, its in ties.items():
+        for n, it in enumerate(its):
+            it["shot_id"], it["ambiguous"] = shots[min(n, len(shots) - 1)], True
+
+
+def compare(expected, outputs, snap):
+    """expected: plan shots in plan order ({shot_id, subject, duration_s, in_plan, segment|None, basis}); outputs: the plan's video
+    outputs. Returns facts only."""
+    fps, length = number((snap.get("settings") or {}).get("timelineFrameRate")), whole(snap.get("length"))
+    items = picture_items(snap)
+    assign(items, expected)
+    diffs, unknown, notes, shots = [], [], [], []
+
+    def diff(kind, text, shot=None, planned=None, found=None):
+        facts = {"kind": kind, "shot_id": shot, "planned": planned, "found": found}
+        diffs.append(dict(facts, text=text, digest=digest(facts)))
+
+    def unk(what, text, shot=None):
+        unknown.append({"what": what, "shot_id": shot, "text": text})
+
+    if fps is None:
+        unk("timeline_rate", "Resolve did not return the timeline's frame rate, so no duration can be compared.")
+    present = []
+    for e in expected:
+        sid, seg, name = e["shot_id"], e["segment"], e["subject"] or e["shot_id"]
+        mine = [i for i in items if i["shot_id"] == sid]
+        row = {"shot_id": sid, "subject": e["subject"], "planned_s": e["duration_s"], "actual_s": None, "on_timeline": len(mine),
+               "expected_from": e["basis"], "ambiguous": any(i["ambiguous"] for i in mine), "in_plan": e["in_plan"], "result": "matches"}
+        if not e["in_plan"]:
+            if mine:
+                diff("shot_not_in_plan", "%s is on the timeline but is no longer in the plan." % name, sid, None, len(mine))
+            continue
+        shots.append(row)
+        d0, u0 = len(diffs), len(unknown)
+        if not seg:
+            unk("not_traceable", "%s has no footage linked, so it cannot be looked for on the timeline." % name, sid)
+        elif not mine:
+            same = [i for i in items if i["asset_id"] == seg["asset_id"] and (i["shot_id"] is None)]
+            if any(not i["range_known"] for i in same):
+                unk("missing_shot", "%s may be on the timeline: a clip of its file is there, but Resolve did not return its frames." % name, sid)
+            else:
+                diff("missing_shot", "%s is planned but none of its linked frames are on the timeline%s." %
+                     (name, " (other frames of the same file are)" if same else ""), sid, seg, None)
+        else:
+            if row["ambiguous"]:
+                notes.append({"shot_id": sid, "text": "%s uses the same frames as another shot. Clips were shared out in order." % name})
+            live = [i for i in mine if i["enabled"] is not False]
+            off = len(mine) - len(live)
+            if off:
+                diff("disabled_item", "%s: %d of %d clips disabled (clip or track), so not shown." % (name, off, len(mine)), sid, 0, off)
+            if any(i["enabled"] is None for i in mine):
+                unk("enabled", "Resolve did not say whether a clip of %s is enabled." % name, sid)
+            if any(i["start"] is None or i["end"] is None for i in live):
+                unk("position", "Resolve did not return where a clip of %s starts or ends." % name, sid)
+            else:
+                if live:
+                    present.append((min(i["start"] for i in live), sid, name))
+                frames = sum(b - a for a, b in union([i["start"], i["end"]] for i in live))
+                if fps:
+                    row["actual_s"] = round(float(frames / fps), 4)
+                    if e["duration_s"] is None:
+                        unk("planned_duration", "%s has no planned duration to compare." % name, sid)
+                    elif live and abs(Fraction(str(e["duration_s"])) - frames / fps) > 1 / fps:
+                        diff("shorter" if frames / fps < Fraction(str(e["duration_s"])) else "longer", "%s is %.2f s on the timeline; the plan says %.2f s."
+                             % (name, row["actual_s"], e["duration_s"]), sid, e["duration_s"], row["actual_s"])
+            if any(not i["range_known"] for i in mine):
+                unk("source_range", "Resolve did not return the source frames of a clip of %s." % name, sid)
+            else:
+                got = [min(i["src_in"] for i in mine), max(i["src_out"] for i in mine)]
+                want = [seg["src_in"], seg["src_out"]]
+                if max(abs(got[0] - want[0]), abs(got[1] - want[1])) > 1:
+                    diff("source_range", "%s uses source frames %d–%d; %s frames %d–%d." % (name, *got, {"assembly": "it was assembled from",
+                         "link": "its link says"}[e["basis"]], *want), sid, want, got)
+        row["result"] = "differs" if len(diffs) > d0 else "unknown" if len(unknown) > u0 else "matches"
+    # order
+    plan_pos = {e["shot_id"]: n for n, e in enumerate(expected)}
+    present.sort(key=lambda x: (x[0], plan_pos[x[1]]))
+    seq = [plan_pos[s] for _, s, _ in present]
+    keep = in_order(seq)
+    if len(keep) < len(seq):
+        planned = [s for _, s, _ in sorted(present, key=lambda x: plan_pos[x[1]])]
+        diff("order", "The shots are in a different order from the plan. Moved: %s." % ", ".join(present[n][2] for n in range(len(seq)) if n not in keep),
+             None, planned, [s for _, s, _ in present])
+    # items no shot accounts for
+    for i in items:
+        if i["shot_id"]:
+            continue
+        where = {"name": i["name"], "track": i["track"], "start": i["start"], "end": i["end"]}
+        at = "%s at %s" % (i["track"], "frames %d–%d" % (i["start"], i["end"]) if None not in (i["start"], i["end"]) else "an unreported position")
+        if i["asset_id"] is None:
+            diff("unassigned_item", "“%s” (%s) is not footage Content Warrior imported: a title, a generator or a clip added in Resolve." % (i["name"], at),
+                 None, None, where)
+        elif not i["range_known"] and any(e["segment"] and e["segment"]["asset_id"] == i["asset_id"] for e in expected):
+            unk("item", "“%s” (%s) could belong to more than one shot: Resolve did not return its source frames." % (i["name"], at))
+        else:
+            diff("extra_item", "“%s” (%s) matches no planned shot." % (i["name"], at), None, None,
+                 dict(where, asset_id=i["asset_id"], src_in=i["src_in"], src_out=i["src_out"]))
+    # empty picture and layers
+    shown = [i for i in items if i["enabled"] is not False]
+    if length is None or any(i["start"] is None or i["end"] is None or i["enabled"] is None for i in items):
+        unk("gaps", "Gaps and layers were not checked: Resolve did not return every position or enabled state.")
+    else:
+        cur, ends = 0, union([i["start"], i["end"]] for i in shown) + [[length, length]]
+        for a, b in ends:
+            if a > cur:
+                diff("gap", "No picture from frame %d to %d%s." % (cur, a, " (%.2f s)" % ((a - cur) / fps) if fps else ""), None, None, [cur, a])
+            cur = max(cur, b)
+        pairs = [(x, y) for n, x in enumerate(shown[:500]) for y in shown[n + 1:500] if x["track"] != y["track"] and x["start"] < y["end"] and y["start"] < x["end"]]
+        for x, y in pairs[:LIMIT]:
+            r = [max(x["start"], y["start"]), min(x["end"], y["end"])]
+            diff("layered", "“%s” (%s) and “%s” (%s) overlap at frames %d–%d." % (x["name"], x["track"], y["name"], y["track"], *r), None, None,
+                 {"tracks": [x["track"], y["track"]], "names": [x["name"], y["name"]], "frames": r})
+    # output shape and total length
+    st = snap.get("settings") or {}
+    w, hh = number(st.get("timelineResolutionWidth")), number(st.get("timelineResolutionHeight"))
+    size = [int(w), int(hh)] if w and hh and w.denominator == hh.denominator == 1 else None
+    canvas = {"found": size, "aspect": _aspect(*size) if size else None, "outputs": []}
+    declared = [d for d in outputs if d.get("aspect")]
+    if not size:
+        unk("resolution", "Resolve did not return the timeline's resolution.")
+    elif not declared:
+        unk("planned_output", "The plan declares no video output shape to compare with.")
+    else:
+        for d in declared:
+            f = FORMATS.get(d["key"])
+            ok = size == [f["width"], f["height"]] if f else canvas["aspect"] == d["aspect"]
+            canvas["outputs"].append({"key": d["key"], "label": DELIVERABLES[d["key"]], "aspect": d["aspect"], "size": [f["width"], f["height"]] if f else None, "matches": ok})
+        hit = [o for o in canvas["outputs"] if o["matches"]]
+        if not hit:
+            diff("canvas", "The timeline is %d×%d (%s); the plan asks for %s." % (*size, canvas["aspect"], " or ".join(o["label"] for o in canvas["outputs"])), None,
+                 [[o["key"], o["size"] or o["aspect"]] for o in canvas["outputs"]], size)
+        elif len(hit) < len(canvas["outputs"]):
+            notes.append({"shot_id": None, "text": "This timeline has the shape of %s. %s needs its own timeline or framing." % (
+                " and ".join(o["label"] for o in hit), " and ".join(o["label"] for o in canvas["outputs"] if not o["matches"]))})
+    total = {"actual_s": round(float(length / fps), 4) if fps and length is not None else None, "tolerance_s": DURATION_TOLERANCE_S,
+             "targets": [{"key": d["key"], "target_s": d["target_length_s"]} for d in outputs if d.get("target_length_s") is not None]}
+    if total["actual_s"] is None and fps:
+        unk("length", "Resolve did not return the timeline's length.")
+    for x in total["targets"]:
+        if total["actual_s"] is not None and abs(Fraction(str(x["target_s"])) - length / fps) > Fraction(str(DURATION_TOLERANCE_S)):
+            diff("total_length", "The timeline is %.2f s; %s is planned at %.2f s." % (total["actual_s"], DELIVERABLES[x["key"]], x["target_s"]),
+                 None, x["target_s"], total["actual_s"])
+    return {"shots": shots, "discrepancies": diffs, "unknown": unknown, "notes": notes, "canvas": canvas, "length": total,
+            "items": len(items), "rate": float(fps) if fps else None}
+
+
+class TimelineCheck:
+    def __init__(self, store, editing):
+        self.store, self.editing = store, editing
+
+    def read(self, b, p, body):
+        """Read Resolve now through the studio's own refresh (a `snapshot` read), then compare."""
+        if body not in ({}, None):
+            raise Invalid("body: {}")
+        self.store.get_project(b, p)
+        if not self.editing:
+            raise Conflict("the Editing studio is not available")
+        self.editing.refresh(b, p)
+        return dict(self._report(b, p), read={"live": True, "at": now(), "text": "Read from Resolve just now."})
+
+    def stored(self, b, p):
+        self.store.get_project(b, p)
+        return self._report(b, p)
+
+    def _expected(self, c, pr, b, p, plan, bind, timeline):
+        shots, _ = pr._coverage(c, b, p, plan, bind, pr._imported(c, bind))
+        a = c.execute("SELECT a.*, o.result_revision FROM production_assemblies a JOIN edit_ops o ON o.id=a.op_id WHERE a.brand_id=? AND a.project_id=?"
+                      " AND a.binding_id=? AND a.timeline=? ORDER BY a.created_at DESC LIMIT 1", (b, p, bind["id"], timeline)).fetchone()
+        segs = {s["shot_id"]: {k: s[k] for k in ("asset_id", "src_in", "src_out")} for s in json.loads(a["segments"])} if a else {}
+        out, notes = [], []
+        for s in shots:
+            ln = s["link"]
+            link = {k: ln[k] for k in ("asset_id", "src_in", "src_out")} if ln else None
+            seg = segs.pop(s["shot_id"], None)
+            if seg and link != seg:
+                notes.append({"shot_id": s["shot_id"], "text": "%s: the footage link changed or was withdrawn after this timeline was assembled." % (s["subject"] or s["shot_id"])})
+            if s["coverage"] == "stale":
+                notes.append({"shot_id": s["shot_id"], "text": "%s: the shot changed after its footage was linked." % (s["subject"] or s["shot_id"])})
+            out.append({"shot_id": s["shot_id"], "subject": s["subject"], "duration_s": s["duration_s"], "in_plan": True,
+                        "segment": seg or link, "basis": "assembly" if seg else "link" if link else None})
+        out += [{"shot_id": k, "subject": k, "duration_s": None, "in_plan": False, "segment": v, "basis": "assembly"} for k, v in segs.items()]
+        return out, notes, a
+
+    def _report(self, b, p):
+        pr = Production(self.store, self.editing)
+        with self.store._conn() as c:
+            plan, bind = pr._ref_plan(c, b, p), pr._binding(c, b, p)
+            no = None
+            if not plan:
+                no = "No plan in this project. A plan is optional; there is nothing to compare the timeline with."
+            elif not bind:
+                no = "No Resolve project is registered for this project yet."
+            elif not bind["timeline"]:
+                no = "No timeline is chosen in the Editing studio yet."
+            tl = bind["timeline"] if bind else None
+            rev = self.editing.latest(c, bind["id"], tl) if not no and self.editing else None
+            snap = self.editing.snap_of(c, bind["id"], tl, rev) if rev else None
+            if not no and not snap:
+                no = "Resolve's timeline has not been read yet."
+            if no:
+                return {"available": False, "reason": no, "timeline": tl, "discrepancies": [], "unknown": [], "notes": []}
+            d = c.execute("SELECT deliverables FROM plans WHERE id=? AND brand_id=?", (plan["id"], b)).fetchone()
+            outputs = [x for x in json.loads(d["deliverables"]) if x["key"] in DELIVERABLES]
+            exp, notes, asm = self._expected(c, pr, b, p, plan, bind, tl)
+            res = compare(exp, outputs, snap)
+            res["notes"] = notes + res["notes"]
+            first = None
+            if asm:
+                first = self.editing.snap_of(c, bind["id"], tl, asm["result_revision"]) if asm["result_revision"] else None
+                then = {(x["kind"], x["shot_id"]) for x in compare(exp, outputs, first)["discrepancies"]} if first else None
+            for x in res["discrepancies"]:
+                x["since"] = ("unknown" if not asm or then is None else "assembly" if (x["kind"], x["shot_id"]) in then else "later")
+            marks = {}
+            for r in c.execute("SELECT fact_digest, kind, note, created_at FROM timeline_marks WHERE binding_id=? AND brand_id=? AND project_id=?"
+                               " AND timeline=? ORDER BY id DESC LIMIT 2000", (bind["id"], b, p, tl)):
+                marks.setdefault(r["fact_digest"], dict(r))
+            for x in res["discrepancies"]:
+                m = marks.get(x["digest"])
+                x["intended"] = {"note": m["note"], "at": m["created_at"]} if m and m["kind"] == "intended" else None
+            log = {r["source"]: r["n"] for r in c.execute("SELECT source, count(*) AS n FROM edit_revision_log WHERE binding_id=? AND timeline=?"
+                                                          " GROUP BY source LIMIT 10", (bind["id"], tl))}
+            seen = c.execute("SELECT created_at FROM edit_revision_log WHERE binding_id=? AND timeline=? ORDER BY id DESC LIMIT 1", (bind["id"], tl)).fetchone()
+        open_ = [x for x in res["discrepancies"] if not x["intended"]]
+        counts = {"open": len(open_), "intended": len(res["discrepancies"]) - len(open_), "unknown": len(res["unknown"])}
+        cut = {k: len(res[k]) for k in ("discrepancies", "unknown", "notes") if len(res[k]) > LIMIT}
+        for k in cut:
+            res[k] = res[k][:LIMIT]
+        return dict(res, available=True, reason=None, timeline=tl, revision=rev, truncated=cut, counts=counts,
+                    result="differences" if open_ else "incomplete" if res["unknown"] else "matches",
+                    plan={k: plan[k] for k in ("id", "number", "status", "revision")},
+                    assembly={"id": asm["id"], "plan_number": asm["plan_number"], "plan_revision": asm["plan_revision"],
+                              "unchanged_since": asm["result_revision"] == rev} if asm else None,
+                    history={"changed_in_resolve": log.get("external", 0), "studio_operations": log.get("cw_op", 0)}, note=NOTE,
+                    read={"live": False, "at": seen["created_at"], "text": "From the last time the studio read this timeline. Resolve may have changed since."})
+
+    def mark(self, b, p, body):
+        """The founder says one difference is intended, or takes that back. Bound to the exact facts; changes nothing else."""
+        if not isinstance(body, dict) or set(body) - {"digest", "intended", "note"} or not {"digest", "intended"} <= set(body) \
+                or not isinstance(body["intended"], bool):
+            raise Invalid("body: {digest, intended, note}")
+        note = _note(body.get("note"))
+        r = self._report(b, p)
+        x = next((x for x in r["discrepancies"] if x["digest"] == body["digest"]), None)
+        if not x:
+            raise Conflict("that difference is no longer in the report: read it again")
+        if bool(x["intended"]) == body["intended"]:
+            return r
+        with self.store._conn() as c:
+            bind = Production._binding(c, b, p)
+            c.execute("INSERT INTO timeline_marks (binding_id, brand_id, project_id, timeline, fact_digest, kind, facts, note, revision, created_at)"
+                      " VALUES (?,?,?,?,?,?,?,?,?,?)", (bind["id"], b, p, r["timeline"], x["digest"], "intended" if body["intended"] else "withdrawn",
+                                                        json.dumps({k: x[k] for k in ("kind", "shot_id", "planned", "found", "text")}), note, r["revision"], now()))
+        return self._report(b, p)

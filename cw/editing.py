@@ -23,6 +23,7 @@ import time
 from fractions import Fraction
 from pathlib import Path
 
+from .media import GATE
 from .store import Conflict, NotFound, new_id, now
 
 BRIDGE_VERSION = "2.3."  # compatible bridge versions (prefix)
@@ -1057,6 +1058,10 @@ class Editing:
         return self.get_op(bind["brand_id"], bind["project_id"], oid)
 
     def _render_thread(self, bind, oid, bargs):
+        with GATE.other():  # F4-A N4: no footage inspection while rendering or verifying
+            self._render_job(bind, oid, bargs)
+
+    def _render_job(self, bind, oid, bargs):
         try:
             try:
                 st, res = self.client.call("render", bargs, timeout=bargs["max_seconds"] + 120)
@@ -1287,8 +1292,9 @@ class Editing:
         src = self.media_dir(b) / name
         if not src.is_file() or src.is_symlink():
             raise NotFound("source file")
-        r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-vf", "select=eq(n\\,%d)" % frame, "-frames:v", "1",
-                            "-f", "image2", "-c:v", "png", "pipe:1"], capture_output=True, timeout=60)
+        with GATE.other():  # F4-A N4
+            r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-vf", "select=eq(n\\,%d)" % frame, "-frames:v", "1",
+                                "-f", "image2", "-c:v", "png", "pipe:1"], capture_output=True, timeout=60)
         if r.returncode != 0 or not r.stdout.startswith(b"\x89PNG"):
             raise Conflict("ffmpeg could not decode frame %d of %s" % (frame, name))
         return r.stdout

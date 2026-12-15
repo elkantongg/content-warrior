@@ -77,6 +77,8 @@ def main(argv=None):
     app.runtime = Runtime(data_dir)  # W1f: disabled unless the founder authorised a runtime in runtime.json
     from .editing import DEFAULT_ROOT, BridgeClient, Editing  # W3-B
     app.editing = Editing(store, data_dir, BridgeClient((a.bridge_root or DEFAULT_ROOT).expanduser()))
+    from .footage import Footage  # F4-A
+    app.footage = Footage(store, paths, app.editing)
     from .edit_assist import EditAssist  # W3-C
     app.assist = EditAssist(store, app.editing)
     n_edit = app.editing.recover_interrupted()
@@ -117,6 +119,7 @@ def main(argv=None):
         pass
     finally:
         runner.shutdown()
+        app.footage.shutdown()  # F4-A: ends only this app's own running inspection child, if any
         httpd.server_close()
         try:
             if json.loads((data_dir / "server.json").read_text()).get("pid") == os.getpid():

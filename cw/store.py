@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 21
+SCHEMA_VERSION = 22
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1412,6 +1412,56 @@ ALTER TABLE specialist_batches ADD COLUMN request_digest TEXT;
 CREATE UNIQUE INDEX specialist_batches_key ON specialist_batches(brand_id, project_id, request_key) WHERE request_key IS NOT NULL;
 """
 
+# v22 (F4-A): technical footage inspections (measurements of one file identity; append-only, superseded by a newer row) and the
+# founder's marks on timeline discrepancies (intended / withdrawn, each bound to the exact facts). Neither holds a timeline.
+MIGRATION_V22 = """
+CREATE TABLE footage_inspections (
+  seq INTEGER PRIMARY KEY,
+  id TEXT NOT NULL UNIQUE CHECK (id GLOB 'fi_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  source TEXT NOT NULL CHECK (source IN ('upload', 'studio')),
+  ref TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('inspected', 'unreadable')),
+  reason TEXT,
+  identity TEXT NOT NULL,
+  properties TEXT,
+  timing TEXT,
+  inspector TEXT NOT NULL,
+  resources TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  CHECK ((status = 'inspected') = (properties IS NOT NULL)),
+  CHECK ((status = 'unreadable') = (reason IS NOT NULL)),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE INDEX footage_inspections_file ON footage_inspections(brand_id, source, ref, seq);
+CREATE TRIGGER footage_inspections_immutable BEFORE UPDATE ON footage_inspections
+  BEGIN SELECT RAISE(ABORT, 'footage inspections are immutable'); END;
+CREATE TRIGGER footage_inspections_no_delete BEFORE DELETE ON footage_inspections
+  BEGIN SELECT RAISE(ABORT, 'footage inspections cannot be deleted'); END;
+
+CREATE TABLE timeline_marks (
+  id INTEGER PRIMARY KEY,
+  binding_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  timeline TEXT NOT NULL,
+  fact_digest TEXT NOT NULL CHECK (length(fact_digest) = 64),
+  kind TEXT NOT NULL CHECK (kind IN ('intended', 'withdrawn')),
+  facts TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  revision TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (binding_id, brand_id, project_id) REFERENCES edit_bindings(id, brand_id, project_id)
+);
+CREATE INDEX timeline_marks_timeline ON timeline_marks(binding_id, timeline, id);
+CREATE TRIGGER timeline_marks_immutable BEFORE UPDATE ON timeline_marks
+  BEGIN SELECT RAISE(ABORT, 'timeline marks are immutable'); END;
+CREATE TRIGGER timeline_marks_no_delete BEFORE DELETE ON timeline_marks
+  BEGIN SELECT RAISE(ABORT, 'timeline marks cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1439,16 +1489,16 @@ class Store:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             ver = c.execute("PRAGMA user_version").fetchone()[0]
-            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21
+            V13 = MIGRATION_V13 + MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22
             V9 = MIGRATION_V9 + MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13
             V = MIGRATION_V4 + MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9
             steps = {0: SCHEMA + MIGRATION_V2 + MIGRATION_V3 + V, 1: MIGRATION_V2 + MIGRATION_V3 + V,
                      2: MIGRATION_V3 + V, 3: V, 4: MIGRATION_V5 + MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      5: MIGRATION_V6 + MIGRATION_V7 + MIGRATION_V8 + V9,
                      6: MIGRATION_V7 + MIGRATION_V8 + V9, 7: MIGRATION_V8 + V9, 8: V9, 9: MIGRATION_V10 + MIGRATION_V11 + MIGRATION_V12 + V13,
-                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21,
-                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21,
-                     16: MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21, 17: MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21, 18: MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21, 19: MIGRATION_V20 + MIGRATION_V21, 20: MIGRATION_V21}
+                     10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22,
+                     14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22,
+                     16: MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 17: MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 18: MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 19: MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 20: MIGRATION_V21 + MIGRATION_V22, 21: MIGRATION_V22}
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

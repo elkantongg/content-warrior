@@ -107,3 +107,54 @@ append-only tables, four routes, one web file. **Not new:** ingestion, storage, 
 | A18 | Adaptive entry: inspection works with no plan and no Resolve project; no page or action requires a report. |
 | A19 | `docs/F4B_PROTOCOL.md` fixes the real-footage protocol with pass, fail and stop criteria. It contains no real-footage result. |
 | A20 | Full regression and `autoeval` suites run one after the other; every failure and every change to an existing test is listed. |
+
+## Results (session 64, 2026-12-15)
+Built after the criteria commit `569cf7d`. Synthetic clips and the FAKE Resolve only: **nothing here was shown on real footage or live
+Resolve**. No inference, download, install, spend or render of footage. Builder's results, waiting for independent review.
+Evidence: `evidence/f4a/` (home paths replaced).
+
+| ID | Result |
+|----|--------|
+| A0 | Pass. Older evidence files that test runs rewrite on disk were not staged |
+| A1 | Pass. New: `cw/footage.py`, `cw/timeline_check.py`, `cw/web/footage.js`, schema v22 (two append-only tables), five endpoints on four paths |
+| A2, A3 | Pass. 11 readable fixtures; every property has a basis and a source |
+| A4 | Pass. `constant_measured`, `variable_measured` and `constant_in_sample` from files; the other states from direct inputs |
+| A5 | Pass. Six unusable files give a stored reason and no property. Symlink, missing, oversized and path-like references are refused |
+| A6 | Pass |
+| A7 | Pass. Time, memory, output, hash time, missing ffprobe, critical or unreadable pressure, unreadable memory use. Children are reaped. Bounds were reached with stand-in probe programs, not with real media |
+| A8 | Pass. Shown at the shared gate: an inspection held open, and the upload, analysis and render entry points held while an inspection is tried. Not shown with a long real analysis or render |
+| A9 | Pass. Hash, size, mode and modification time of all original fixtures are the same after the suite (`originals_unchanged`) |
+| A10, A11 | Pass. All 11 statuses produced in one 19-shot plan; the plan row is identical; W4-B tests unmodified and passing |
+| A12, A13 | Pass. 13 simulated snapshots plus the fake bridge path |
+| A14, A15 | Pass. Only `snapshot` reached the bridge from reports and checks |
+| A16 | Pass, including a workspace folder replaced by a link to another workspace's folder |
+| A17, A18 | Pass. Headless Chrome with real clicks; three screenshots |
+| A19 | Pass. `docs/F4B_PROTOCOL.md`: not approved, not run |
+| A20 | Pass. Regression **591/591** in one run (576 s; 569 earlier tests + 22 new). `autoeval` **66/66** (319 s), run afterwards |
+
+**Failed development run kept** (`dev1.txt`, 20/21): the test expected the wrong status for the variable-rate clip. The fixture has 200
+frames, not 171, so there was no frame-count conflict. The expectation was corrected; no rule or code changed.
+
+**Changed existing tests (7 files, no threshold or behaviour assertion changed):** the schema version 21 → 22 in `test_f2b`, `test_f2c`,
+`test_w1_5`, `test_w1e`, `test_w2a`, `test_w4c`, `test_w4c1`; the two new empty tables in the migration lists of `test_w1_5`, `test_w2a`
+and `test_w4c`.
+
+**Changed existing code:** `media.py` and `editing.py` gained the one-at-a-time gate. An upload check, an analysis, a source frame or a
+render now waits for a running inspection. Between themselves they behave as before.
+
+**How three rules were read in code**
+- N8/N12: a different size, date or file number is `source_changed`. A different change time or device only (permissions, a restart) is
+  `not_inspected`, because the content may be the same.
+- `source_changed` also covers a file inspected again with other content than it had when it was linked. Linking again confirms it.
+- A file over the size limit is reported as `unreadable`, with that reason.
+
+**Limits**
+- Nothing is decoded, so damage inside the picture data is not found.
+- Matching clips to shots is inferred. A clip slipped to entirely different frames reads as a missing shot plus an extra clip.
+- Speed changes, transitions, effects, grades and audio-only edits are not in the bridge's readback, so they are not reported.
+- Reading the timeline briefly makes it current in Resolve and then restores the previous one (existing bridge behaviour).
+- Variable-rate clips: Resolve's frame numbers may not mean the file's frames. The report asks for a check; it cannot settle it.
+- The thresholds (2 % interval spread, one frame, 0.5 s) were chosen without real clips. F4-B may show that they are wrong.
+- `cw/` and `tests/` changed, so F3-G resumes only from its checkout of `302d119` (unchanged consequence from F3-I).
+
+**Stopped here.** F4-B, F4-C, AI first cuts, runtime qualification and the visual redesign wait for independent architectural review.

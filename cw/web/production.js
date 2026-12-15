@@ -125,5 +125,5 @@ async function productionPage(m) {
   const cut = Object.entries(d.truncated || {});
   const trunc = cut.length ? h("p", { class: "notice small", "data-testid": "prod-truncated", text: `Not everything is shown: ${cut.map(([k, n]) => `${k} (${n} in total)`).join(", ")}.` }) : null;
 
-  render(head, selectors, h("p", { class: "small muted", "data-testid": "prod-basis", text: d.basis }), trunc, msg, shots, assembly, outputs);
+  render(head, selectors, h("p", { class: "small muted", "data-testid": "prod-basis", text: d.basis }), trunc, msg, shots, ...await footageSection(b, p), assembly, await timelineCheckSection(b, p), outputs);  // F4-A (footage.js)
 }
