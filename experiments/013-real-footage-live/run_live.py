@@ -401,7 +401,16 @@ def studio():
         save(identities=ids)
         if not record("S7", why, report=brief(r), checked_by_eye="title words and look, sound, effects, transitions: founder", **ev):
             raise Stop("S7")
-        ready("S8")
+        save(s7=r)
+
+
+def mark():
+    """S8, split from S7 so that the founder's look at the title comes between them. The checks are unchanged."""
+    ready("S8")
+    with CW() as cw:
+        r = cw.check()
+        if r["revision"] != state()["s7"]["revision"]:
+            raise Stop("the timeline changed since S7")
         why, u = [], cw.pb + "/production/timeline-check"
         d = next(x for x in r["discrepancies"] if x["kind"] == "shorter" and x["shot_id"] == SID["R1"])
         body = {"digest": d["digest"], "intended": True, "revision": r["revision"]}
@@ -470,7 +479,7 @@ def publish():
 if __name__ == "__main__":
     cmd, rest = sys.argv[1], sys.argv[2:]
     try:
-        {"prep": prep, "ready": lambda: ready(rest[0] if rest else "check"), "build": build, "reinspect": reinspect, "compare": compare, "read": lambda: read(rest[0]), "studio": studio, "reopen": reopen,
+        {"prep": prep, "ready": lambda: ready(rest[0] if rest else "check"), "build": build, "reinspect": reinspect, "compare": compare, "read": lambda: read(rest[0]), "studio": studio, "mark": mark, "reopen": reopen,
          "verify": verify, "publish": publish}[cmd]()
     except Stop as e:
         save(stops=state().get("stops", []) + [{"phase": " ".join(sys.argv[1:]), "why": str(e)[:600], "t": time.strftime("%H:%M:%S")}])

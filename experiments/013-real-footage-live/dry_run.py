@@ -105,6 +105,7 @@ try:
     r4.src_out, tl().tracks = full, a
     R.read("S6b-undo")
     R.studio()
+    R.mark()
     R.reopen()
     R.verify()
     R.publish()
