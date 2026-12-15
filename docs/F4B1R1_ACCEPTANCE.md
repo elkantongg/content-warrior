@@ -57,3 +57,48 @@ The rules and criteria of `docs/F4B1R_ACCEPTANCE.md` stay; this file adds to the
 | V12 | Targeted tests only, one file at a time, a reading before each. No Resolve contact, live bridge, render, footage, inference, download, install or Q2 material. Earlier evidence unchanged |
 
 **Decision recorded:** the independent reviewer agrees with the technical S3 classifications after reinspection. The first finding, *not inspected*, stays. The founder's agreement is separate and still open.
+
+## Results (2026-12-16)
+Everything is verified on the FAKE Resolve, synthetic clips, simulated readings and clocks, and real parallel processes for the ledger. **Nothing is verified in live Resolve.**
+
+| ID | Result |
+|----|--------|
+| V0 | Met: `cedb755` precedes the code |
+| V1, V2 | Met, with a shortened limit. App end before and after the commit is tested with a process that really ends |
+| V3, V4 | Met, also by clicks in the browser |
+| V5, V6 | Met |
+| V7 | Met: `experiments/015-live-validation/`, six steps on the FAKE. **Not run live, not approved** |
+| V8 | Met |
+| V9 | Met: the old test fails with a program that starts 1.3 s late; the changed one passes at 3 s late, with the same 1 s and 6 s limits |
+| V10 | Met: `docs/F4B_AUDIO_PROTOCOL.md`, Stage A (20 minutes, 3 or 4 playbacks) and conditional Stage B. Not run |
+| V11, V12 | Met. **Full regression not run** |
+
+Before and after: `evidence/f4b1r1/reproduction_before.txt`, `reproduction_after.txt`.
+
+**Tests:** last run of each of 25 files, 309/309. 47 are new to the count; some of them repeat the earlier publication tests on the new code. Eight of 45 runs failed on the way (`evidence/f4b1r1/test_runs.txt`):
+- Two by an incomplete record read in the new report check; fixed in code.
+- Two by a mistake in the new code that a new test found: the check of the chosen timeline could never run. Fixed in code. The first of them also showed that the driver's refusal without a ledger was untidy.
+- One by the same fact listed twice in a report; fixed in code, the existing test is unchanged.
+- Three by mistakes in the new or changed tests themselves.
+
+**Changed existing test:** `test_f4a`, `test_a7_bounds_fail_closed` only. The process id is taken when the program is started, not from a file the program writes; a second, slow program is added. Limits and product assertions are the
+same. The earlier failures stay recorded (F4-B.0, F4-B.1R, here).
+
+**Refinement of BD1 while building:** for choices recorded before this rule, the id comes from the *first* reading after the choice, not the latest. With the latest, an exchange would have been accepted as soon as it was read. This is stricter.
+
+### What is fixed, what is simulated, what only a live run can show
+| | Fixed in code | Shown only in simulation | Live only, unverified |
+|---|---|---|---|
+| Stop, cancel | Order against publication; late cancel refused | Stop on slow, failed, stalled readings | That Resolve ends a render when asked, and how fast |
+| Publication | Old reading, busy database, unclear commit, app end | Disk error reported by the commit | - |
+| Replay, readings | Replayed answers never count as now | Lost answers | Behaviour of the installed bridge |
+| Timeline target | Replaced timeline, changed choice | Exchange of a timeline | That Resolve keeps a timeline's id over time; seen once, in preliminary S10 |
+| Session | Admission, inheritance, deadline, watch | Clock changes, gaps | A real session with the founder |
+
+### Unresolved
+- A blocked system reading is left behind, not interrupted. The work is asked to stop after at most 10 s; a commit in progress is not interrupted either.
+- If Content Warrior ends during a render, nothing watches it until the next start; only the bridge's time limit holds. Power loss is not tested.
+- When a manual change was made after a lost answer and nobody read the timeline in between, the difference shown as *made in Resolve* also holds Content Warrior's own change. The outcome check says that both happened.
+- A timeline replaced while Content Warrior never reads it is noticed at the next reading, not before.
+- The watch reads the computer, not Resolve. The ledger binds only programs that use it.
+- S5 has no cause. F4-B.1 stays failed. The founder's agreement on S3 is open.

@@ -203,3 +203,5 @@ Found in this run, for the same list:
   finding, *not inspected*, stays as recorded.
 - **Classification unchanged: FAILED.** S1 failed, S5 is not passed. Later diagnostic passes do not qualify F4-B.1.
 - The eight findings and the session limit were worked on offline: `docs/F4B1R_ACCEPTANCE.md`. None is verified live. The next S5 test is designed, not run: `docs/F4B_AUDIO_PROTOCOL.md`.
+- **Wording of the rate table (later the same day):** *Frames ÷ sum of frame lengths* gives 59.936 for R3 by our own calculation, and ffprobe reports the same number. That ffprobe calculates it this way was not checked. *Most common, or
+  shortest* is correct for R3, where 435 of 440 lengths are equal; Content Warrior measured the median, which is now labelled so.

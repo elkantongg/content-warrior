@@ -455,6 +455,8 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **F4-B.1R (session 66, synthetic and FAKE Resolve only):** container and stream sizes kept apart, contradictions reported, each rate names its method; a touched file is confirmed by its
   content; marks bound to one Resolve timeline and revision; render stop, cancel and publication cannot overlap; any thermal pressure stops. Needs bridge 2.4.0, which is **not installed
   and never run live**; until then the Editing Studio refuses operations with 2.3.1. Live render cancellation is **unverified**. `docs/F4B1R_ACCEPTANCE.md`.
+- **F4-B.1R.1 (same limits):** slow or stalled readings stop the work and prevent publication; replayed answers never become the current state; edits are tied to the chosen timeline's id and refused on a replaced one; the session
+  ledger admits one process at a time. Next live driver: `experiments/015-live-validation/` (FAKE only so far). `docs/F4B1R1_ACCEPTANCE.md`.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

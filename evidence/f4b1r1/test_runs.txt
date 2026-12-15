@@ -1,0 +1,51 @@
+F4-B.1R.1 targeted test runs, 2026-12-16, in order, failures included. One file at a time; a resource reading passed before each.
+FAKE Resolve, synthetic clips, simulated readings and clocks. Local start time, file, result.
+00:41:26 test_f4b1r: 42 tests, OK
+00:41:31 test_f4b0: 20 tests, OK
+00:43:16 test_f4b1r: 42 tests, FAILED (errors=1) test_ti5_marks
+00:43:21 test_w3b: 25 tests, OK
+00:43:38 test_f4a: 21 tests, FAILED (failures=2) test_a12_a14_a15_live_path, test_a16_isolation
+00:44:00 test_f4b1r: 42 tests, OK
+00:44:04 test_f4a: 21 tests, OK
+00:44:14 test_w3c: 15 tests, OK
+00:44:18 test_w3c_closeout: 19 tests, OK
+00:44:29 test_w4b: 10 tests, OK
+00:45:19 test_f4b1r: 42 tests, OK
+00:48:31 test_f4b1r1: 45 tests, FAILED (failures=1, errors=1) test_all_steps, test_bd3_another_timeline_is_chosen_while_an_edit_waits
+00:48:51 test_f4b1r1: 45 tests, FAILED (failures=1) test_bd3_another_timeline_is_chosen_while_an_edit_waits
+00:49:09 test_f4b1r1: 45 tests, FAILED (errors=1) test_bd3_another_timeline_is_chosen_while_an_edit_waits
+00:49:21 test_f4b1r: 42 tests, OK
+00:49:26 test_f4a: 21 tests, FAILED (failures=1) test_a7_bounds_fail_closed
+00:49:35 test_f4b0: 20 tests, FAILED (failures=1) test_k8_replaced_timeline
+00:49:45 test_w3b: 25 tests, OK
+00:50:04 test_w3b_browser: 1 tests, OK
+00:50:14 test_f4a_browser: 1 tests, OK
+00:50:17 test_w3c: 15 tests, OK
+00:50:22 test_w3c_closeout: 19 tests, OK
+00:50:34 test_w3c_browser: 1 tests, OK
+00:50:41 test_w4a: 6 tests, OK
+00:50:43 test_w4b: 10 tests, OK
+00:50:52 test_w4b_closeout: 13 tests, OK
+00:51:05 test_w4b_browser: 1 tests, OK
+00:51:09 test_w4c: 12 tests, OK
+00:51:12 test_w4c1: 11 tests, OK
+00:51:14 test_w3a_bridge: 2 tests, OK
+00:51:22 test_w3b_live_checks: 24 tests, OK
+00:51:22 test_w3c_live_checks: 5 tests, OK
+00:51:23 test_f3c_studio: 1 tests, OK
+00:51:25 test_f2d: 16 tests, OK
+00:51:37 test_f2d1: 14 tests, OK
+00:51:42 test_w4a_browser: 1 tests, OK
+00:51:45 test_w4c_browser: 1 tests, OK
+00:52:02 test_f4b1r1: 46 tests, OK
+00:52:15 test_f4a: 21 tests, FAILED (errors=1) test_a7_bounds_fail_closed
+00:52:21 test_f4b0: 20 tests, OK
+00:53:01 test_f4a: 21 tests, OK
+00:53:29 test_f4b1r1_browser: 1 tests, OK
+00:53:32 test_f4b1r: 42 tests, OK
+00:53:37 test_f4b1r1: 46 tests, OK
+00:53:50 test_f4a_browser: 1 tests, OK
+Last run of each file: 25 files, 309 tests, all pass.
+
+The old test_a7_bounds_fail_closed (from 473eb39) with a stand-in program that starts 1.3 s late: FAILED, FileNotFoundError on its pid file, as in the recorded failures.
+The changed test uses a program that starts 3 s late on purpose, with the same 1 s limit: passes.

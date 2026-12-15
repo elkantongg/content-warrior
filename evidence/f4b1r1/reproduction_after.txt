@@ -1,0 +1,22 @@
+F4-B.1R.1: the same cases on the changed code. A refused request is shown as 'refused'. FAKE Resolve, simulated readings and clocks.
+1a one reading that takes 0.5 s with a 0.2 s limit, stop reason -> no resource reading for 0 s
+1b -> refused
+1c reading never returns: was the render asked to stop after 1.5 s; is a founder cancel still waiting -> (True, False)
+2a lost answer, then a manual edit that was read, then resend: replayed, latest is still the current state -> (True, True)
+2b that old state logged as -> external
+3a timeline exchanged for another with the same name: reading says so; an edit on it is -> (True, "refused: not sent: the timeline 'main' in Resolve is not the one that was chose")
+3b founder chooses timeline 'other' while an edit of 'main' waits: the edit is -> ('done', "refused: not sent: the chosen timeline is now 'other', this was asked for 'main", None)
+4a two processes open the same folder -> ['refused', 'admitted']
+4b two processes start the same step -> ['admitted', 'refused']
+4c two processes start different steps at once -> ['admitted', 'refused']
+4d two processes resume the same session -> ['admitted', 'refused']
+4e -> refused
+5a exception in a reading -> ('resource readings failed (OSError)', 'session closed: resource readings failed (OSError)', "end recorded: ['resource readings failed (OSError)']")
+5a pressure value 3, unknown -> ('resource readings failed (KeyError)', 'session closed: resource readings failed (KeyError)', "end recorded: ['resource readings failed (KeyError)']")
+5b 600 s without a reading: watch stops -> nothing was read for 600 s
+5c -> refused
+9a -> refused: too late to cancel: the render had already ended (done)
+9b publication step itself takes longer than the reading limit -> failed
+7 distances 10,10,11,12,13: most common 10, median 11; the label -> ('median distance between display times', 90.9091)
+8a start-up of the stand-in program, 40 runs: first, median, max (s) -> (0.639, 0.014, 0.639)
+8b start-up delayed past the 1 s limit: the pid file the test reads exists -> False

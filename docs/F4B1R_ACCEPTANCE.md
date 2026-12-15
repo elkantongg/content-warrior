@@ -145,3 +145,7 @@ Test runs overwrite old evidence images and figures. These were put back to thei
 2. Approve one full offline regression run (resources are normal; not started without approval).
 3. Say whether each S3 status is technically right (still open).
 4. Then decide on two separate live approvals: the sound protocol (45 minutes, no bridge) and, later, installing bridge 2.4.0 with its live checks, including a cancelled render.
+
+## Addendum, 2026-12-16: independent review
+Accepted provisionally, final acceptance withheld. The review found gaps in C1, C2, C4, C5, C7 and C9 that these tests had not covered; they were reproduced and corrected in F4-B.1R.1 (`docs/F4B1R1_ACCEPTANCE.md`). The results above stay as written.
+The cause of the `test_a7` failure is now known. The sound protocol is replaced by a staged one; the first version is in `473eb39`.

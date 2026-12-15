@@ -1,66 +1,67 @@
-# S5 timeline sound: diagnostic protocol
+# S5 timeline sound: staged diagnostic protocol
 
-**Status: written, not approved, not run** (F4-B.1R, 2026-12-16). Background and earlier tests: `docs/F4B1_RESULTS.md`, S5. A result here finds a cause; it does not turn S5
-or F4-B.1 into a pass.
+**Status: written, not approved, not run** (2026-12-16; staged after the independent review, F4-B.1R.1; the first version is in `473eb39`). Background: `docs/F4B1_RESULTS.md`, S5.
+**S5 stays not passed and F4-B.1 stays failed, whatever is found here.** A result finds a cause; it requalifies nothing. No cause is assumed, sample rate conversion included.
 
-## Question
-Timeline sound is distorted; the same clips are clean in QuickTime and in Resolve's source viewer. A hand-made timeline was distorted too, but inside a project that the bridge had
-made. **Is anything made by Content Warrior needed for the fault?** Only if not: is our footage needed, and does the sound format matter?
+# Stage A: is anything made by Content Warrior needed for the fault?
+One founder sitting, **at most 20 minutes**, three or four short playbacks. Its own approval.
 
-No cause is assumed. Sample rate conversion is one candidate among several and is tested like the others.
-
-## Conditions
-- A new session with its own approval: at most **45 minutes**, founder time included, run with `experiments/014-live-session-control/session.py`. No time is added.
-- **The bridge is not started at any point.** No Content Warrior request to Resolve, no render, no export, no AI, no install.
-- The existing copies of R1 and R3 are used; their hashes are checked before and after. No footage is converted, enhanced or repaired.
-- Pressure normal and thermal 0 before each step. `session.py watch` runs during all playback. It reads the whole computer every 5 s, not Resolve. Stop on any elevated value.
-- Same Mac, output device, volume and power source throughout. iPhone away from the Mac or its Continuity features off, because its microphone disturbed the sound devices last time.
-- No setting is changed except those this protocol names. Each is written down first and put back at the end, confirmed on screen.
-
-## How sound is judged
-Passages: R1 from 0 to 10 s, R3 from 0 to 7 s. Each is played **three times** from its start. The founder says *clean*, *distorted* or *unsure* after each, before any discussion.
-- Three equal answers are a result. Anything else is **no result** for that passage and is reported so.
-- Also noted: whether the distortion comes at the same places, and the playback rate Resolve shows.
-- **A step counts as clean only if R1 and R3 are both clean, and as distorted only if both are.** If they differ, the step is mixed: report it and stop.
-
-## Steps
-| Step | Action | Purpose |
+**What is compared**
+| | Old: `manual-compare` | New: made wholly by hand |
 |---|---|---|
-| A0 | Open the ledger, check hashes, take readings. Founder reads out: output device and its rate (Audio MIDI Setup), power source, playback buffer setting | Fixed conditions |
-| A1 | Open the F4-B.1 project, play `manual-compare` | **Positive control.** The fault must still be there |
-| A2 | Founder writes down that project's settings: timeline size and rate, playback rate, timeline sample rate if shown, all Fairlight settings, track type of A1 | The list to match |
-| A3 | Founder makes project `cw-audio-control` **wholly by hand** in Resolve's Project Manager. Before any import, set every value from A2. Write down any default that differed | No object from Content Warrior |
-| A4 | Import R1 and R3 by hand and play each in the source viewer | **Negative control.** Must be clean |
-| A5 | Put R1 and then R3 whole on V1/A1 of a new timeline, as in `manual-compare`. Play | **The main test** |
-| A6 | Open the F4-B.1 project again and play `manual-compare` | The fault must still be there, so that A5 is not a lucky moment |
-| A7 | Only if A5 is distorted: in the control project switch off V1, play, switch it on again | Is picture decoding needed? |
-| A8 | Only if A5 is distorted: four short test tones, below | Is our footage needed, and does rate or codec matter? |
-| A9 | Put settings back, check hashes, close the ledger | |
+| Project | Made by the bridge, 2026-12-15 | Made by the founder in Resolve's Project Manager |
+| Footage | The copy of R1 | The same file |
+| Settings | Read off the screen | Set to the same values **before** the import |
 
-**A8 tones.** Made beforehand by a script, not from footage: the same 10 s, 440 Hz tone at −12 dBFS, stereo, as 44.1 kHz PCM, 48 kHz PCM, 44.1 kHz AAC and 48 kHz AAC, sound only. Names are
-shuffled and the key is opened only after the answers. Each is checked in QuickTime first; one that is not clean there is left out. Each gets its own timeline in the control project.
+**Conditions**
+- **The bridge is not started.** Content Warrior sends Resolve nothing. No render, export, conversion or install.
+- Same output device, volume and power source for all playbacks. iPhone Continuity off or the phone away: its microphone disturbed the sound devices last time.
+- `session.py` holds the 20 minutes; `session.py watch` runs during playback. It reads the computer, not Resolve. Pressure normal and thermal 0, or it stops.
+- One passage: **R1, 0 to 10 s.** It is one of the two worst clips and has the timeline's frame rate, so a rate difference in the picture cannot be the reason. R3 is left for Stage B.
 
-## Readings, fixed before the test
-| Result | Reading | Next |
+**Steps**
+| Step | Founder | Builder |
 |---|---|---|
-| A1 or A6 clean | The fault comes and goes or has gone. **Nothing can be concluded from A5** | Stop. S5 stays not passed |
-| A4 distorted | Not only a timeline fault; the earlier observation does not hold today | Stop |
-| A5 clean, A1 and A6 distorted | Something in the bridge-made project is needed. **Content Warrior is the main suspect** | Compare the two lists of settings and correct how the bridge makes projects |
-| A5 distorted | Nothing made by Content Warrior is needed to cause the fault | A7, A8 |
-| A7 clean | Playing the picture at the same time is needed: look at load and playback rate | Report |
-| A7 distorted | Picture from V1 is not needed | Continue |
-| A8, all four distorted | Neither our footage, nor AAC, nor 44.1 kHz is needed: Resolve's timeline sound on this Mac | Founder may report it to Blackmagic |
-| A8, only both 44.1 kHz distorted | Sample rate matters | Then, and only then, a rate test is designed |
-| A8, only both AAC distorted | The codec matters | As above, for the codec |
-| A8, only 44.1 kHz AAC distorted | The combination matters | Report |
-| A8, all four clean | A plain tone does not show it: the footage's sound content or file structure matters, or the tone is too simple | Report; no cause named |
-| Any other pattern | No conclusion | Report as found |
+| A1 | - | Opens the ledger, checks the hash of the copy of R1, takes readings |
+| A2 | Opens the old project. Sends one screenshot each of *Project Settings: Master Settings* and *Fairlight*, and says which output device is used | Lists the values to match |
+| A3 | Plays the passage once in `manual-compare`: **clean, distorted or unsure** | Notes the answer before anything is discussed |
+| A4 | Makes the new project by hand, sets the listed values, imports the copy of R1, puts it on a new timeline | Compares a screenshot of the same two pages with the list |
+| A5 | Plays the passage once in the new timeline: clean, distorted or unsure | As A3 |
+| A6 | **Only if A5 is not distorted:** plays A3's passage once more | As A3 |
+| A7 | Closes the project | Checks the hash, closes the ledger |
 
-## Limits
-- One listener who knows which project is open in A1–A7; only A8 is blind. One Mac, one Resolve version, one output device.
-- Fairlight's bus format cannot be read by Content Warrior and may not be fully visible to the founder, so *matching* means every setting seen on screen.
-- Opening and playing the F4-B.1 project can make Resolve save it. Its last recorded state is in `evidence/f4b1/`; it is not compared here.
-- A workaround, such as converting sound, is not part of this test and needs its own decision.
+A passage is played a second time only when the answer is *unsure*. Still unsure: no result.
 
-## Needed from the founder
-Approval of this protocol, 45 minutes at the Mac, and the choice of output (the speakers used last time, unless stated otherwise).
+**Readings, fixed before the test**
+| A3 | A5 | A6 | Reading | Next |
+|---|---|---|---|---|
+| Distorted | **Distorted** | - | Nothing made by Content Warrior is needed to cause the fault | **Stage B is justified.** Ask for its approval |
+| Distorted | **Clean** | Distorted | Something in the bridge-made project is needed. Content Warrior is the main suspect | No Stage B. Compare the two settings lists and how the bridge makes a project, offline |
+| Distorted | Clean | Clean | The fault comes and goes | No conclusion. Stop |
+| Clean | any | any | The fault is not there today | Stop after A3; A4 and A5 are not done |
+| Unsure or any other | | | No result | Stop |
+
+*Comparable* means every value visible on the two settings pages. The bus format may not be fully visible; a difference that was not seen is not excluded.
+
+# Stage B: what does the fault need?
+**Only after Stage A read *distorted* in both projects, and only with a new approval.** At most 30 minutes, a new ledger, same conditions, in the hand-made project of Stage A. The steps are in order; **the first
+one that answers ends the stage.** One playback each.
+
+| Step | Change | Distorted | Clean |
+|---|---|---|---|
+| B1 | The passage again, picture track off | The picture is not needed. Go on | Playing the picture at the same time is needed: load, playback rate. **Stop** |
+| B2 | A made-up test tone, 48 kHz PCM, alone on a new timeline | Neither the footage, nor AAC, nor 44.1 kHz is needed: Resolve's timeline sound on this Mac. **Stop**; the founder may report it to Blackmagic | Go on |
+| B3 | The same tone, 44.1 kHz PCM | The sample rate is enough. **Stop** | Go on |
+| B4 | The same tone, 48 kHz AAC | The codec is enough. **Stop** | Go on |
+| B5 | The same tone, 44.1 kHz AAC, like the footage | The combination is needed. **Stop** | A tone does not show the fault: something in the footage matters, or the tone is too simple. No cause named |
+
+- Tone: 440 Hz, 10 s, −12 dBFS, stereo, sound only, made by a script beforehand, not from footage. Each file is first heard once in QuickTime; one that is not clean there is not used.
+- B2 to B5 are judged blind: the files carry neutral names and the founder is not told which is which.
+- R3 is heard only if B1 to B5 leave a question that needs it, as a step with its own reading fixed first.
+
+# For both stages
+- One listener, one Mac, one Resolve version, one output device. In Stage A the listener knows which project is open.
+- Opening the old project may make Resolve save it. Its recorded state stays in `evidence/f4b1/`.
+- Any setting changed is written down first and put back, confirmed on screen.
+- A workaround, such as converting sound, is not part of this and needs its own decision. A failed or unclear step is not repeated.
+- **Founder, at most:** Stage A two screenshots before, two after, three or four playbacks. Stage B up to five playbacks.

@@ -1,8 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-16 (session 66: F4-B.1R offline remediation complete; nothing verified live)._
+_Last updated 2026-12-16 (session 66: F4-B.1R.1 review closeout complete offline; nothing verified live)._
 
-## Current milestone: F4-B.1R (session 66): engineering remediation, offline; awaiting independent review
+## Current milestone: F4-B.1R.1 (session 66): independent review closeout, offline; awaiting one regression approval
+Review of `473eb39`: accepted provisionally, final acceptance withheld. Criteria `cedb755` before code. Results and limits: `docs/F4B1R1_ACCEPTANCE.md`; evidence: `evidence/f4b1r1/`.
+- **F4-B.1 stays FAILED**, S5 not passed. S3: reviewer agrees; founder's agreement open.
+- **All findings reproduced first, then corrected:** slow and stalled readings, publication and late cancel, replayed answers, replaced timelines, changed choice, ledger admission and history, watch endings, rate labels.
+- **`test_a7`:** cause found (macOS needs about 0.4–0.7 s to start a new program file; the test allowed 1 s). Test corrected, no limit changed.
+- **Next live driver:** `experiments/015-live-validation/`, bridge 2.4 and ledger required, synthetic clips. FAKE only; not approved.
+- **Sound protocol** is staged: A 20 minutes, B only if A justifies it. Not run.
+- **Tests:** 25 targeted files, **309/309**. **Full regression not run.**
+- **Next:** founder approves **one full offline regression**; then final review. Later, each with its own approval: sound Stage A; bridge 2.4.0 install with experiment 015.
+
+## Previous: F4-B.1R (session 66): engineering remediation, offline; accepted provisionally
 Rules and criteria `1f730eb` before code. Results, limits, founder actions: `docs/F4B1R_ACCEPTANCE.md`; evidence: `evidence/f4b1r/`.
 FAKE Resolve and synthetic clips only. No live bridge, render, inference, download, install or spend.
 - **F4-B.1 stays FAILED** (S1; S5 not passed). Session-limit deviation recorded (122 min 5 s against 90). Reviewer agrees with S3; founder's agreement open.
