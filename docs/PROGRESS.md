@@ -9,7 +9,8 @@ Protocol: `docs/F4B_PROTOCOL.md`, Amendments 1 and 2. Copy of R1–R4 and Approv
 - **Live so far:** S2, S4, S4b and its undo pass; S3 has a finding (inspections went stale after the clips were opened elsewhere). Project made by the bridge; no render.
 - **S5 not passed, cause unresolved:** timeline sound is distorted in the bridge's and the hand-made timeline; a restart without the bridge and a larger buffer did not help.
   Audio troubleshooting suspended for this session. Neither Resolve nor CW is named as the cause.
-- **Waiting for the founder:** buffer setting confirmed as Auto, bridge restarted, then the S6 edits in `f4b-assembly`. Next: `run_live.py read S6`.
+- **S6 pass:** R4's 14-frame trim, R2's move and the title found; nothing else the bridge can read changed.
+- **Waiting for the founder:** S6b (split R4, remove a middle piece), then undo; buffer setting confirmed as Auto. Next: `run_live.py read S6b`.
 - **Before F4-B.2:** the six findings of the independent review, listed in `docs/F4B1_RESULTS.md`.
 
 ## Previous: F4-B.0 (session 65): real-footage preflight done; accepted

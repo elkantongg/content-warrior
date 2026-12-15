@@ -843,6 +843,109 @@
     "Playback processing buffer size Auto to 1024: static-like distortion remains"
    ],
    "t": "23:15:37"
+  },
+  "S6": {
+   "report": {
+    "result": "differences",
+    "differences": [
+     [
+      "gap",
+      null
+     ],
+     [
+      "gap",
+      null
+     ],
+     [
+      "layered",
+      null
+     ],
+     [
+      "order",
+      null
+     ],
+     [
+      "shorter",
+      "sh_shot04"
+     ],
+     [
+      "source_range",
+      "sh_shot04"
+     ],
+     [
+      "unassigned_item",
+      null
+     ]
+    ],
+    "intended": [],
+    "could_not_check": [
+     [
+      "not_traceable",
+      "sh_shot05"
+     ]
+    ],
+    "ambiguous": 0,
+    "shots": {
+     "sh_shot01": [
+      "found",
+      14,
+      14.0
+     ],
+     "sh_shot02": [
+      "found",
+      3,
+      3.0
+     ],
+     "sh_shot03": [
+      "found",
+      3,
+      3.0
+     ],
+     "sh_shot04": [
+      "found",
+      6,
+      5.5333
+     ],
+     "sh_shot05": [
+      "untraceable",
+      2,
+      null
+     ]
+    },
+    "reading_verified": true,
+    "same_timeline": true,
+    "canvas": [
+     1920,
+     1080
+    ],
+    "rate": 30.0
+   },
+   "passed": true,
+   "reasons": [],
+   "t": "23:23:28"
+  },
+  "S6-exact-comparison": {
+   "compared": "every field the bridge reads, S4 reading against S6 reading, ids left out",
+   "changed": {
+    "R4 picture and sound": "end 780 to 766, source end 240 to 226: 14 frames, 0.467 s",
+    "R2 picture and sound": "start 420 to 861, same length and source frames",
+    "Text": "added on V2, frames 122-272"
+   },
+   "identical": [
+    "R1 picture and sound",
+    "R3 picture and sound",
+    "size, rate and project settings read",
+    "V1 and A1 track state"
+   ],
+   "resolve_item_ids": "all eight original ids kept",
+   "not_readable": [
+    "the title's words and look",
+    "sound levels, fades",
+    "effects, grades, transitions"
+   ],
+   "passed": true,
+   "reasons": [],
+   "t": "23:23:54"
   }
  },
  "stops": [],
@@ -982,6 +1085,14 @@
    "swap_gib": 1.36,
    "free_gib": 206.88,
    "problem": null
+  },
+  {
+   "step": "S6",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.36,
+   "free_gib": 206.87,
+   "problem": null
   }
  ],
  "identity": {
@@ -999,10 +1110,15 @@
    "same_binding_as_S4": true,
    "same_timeline_as_S4": true,
    "revision": "c06e7cc5ccb7"
+  },
+  "S6": {
+   "same_binding_as_S4": true,
+   "same_timeline_as_S4": true,
+   "revision": "4b54b3dd1155"
   }
  },
  "founder": {
   "s1_failed_diagnostic_continuation": "authorised by the independent reviewer, session 65"
  },
- "local_record_sha256": "43d3bc820d510dc16eac104ddaf728f00f1c94da67bdb3fc0e44655f60848421"
+ "local_record_sha256": "da15dd76a28096ea3168d6ce0c9e03c0db4febb388df9869592fd23298521e3a"
 }

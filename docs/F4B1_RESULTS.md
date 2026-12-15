@@ -17,7 +17,8 @@ the remaining non-render steps as **diagnostic validation**. Their results do no
 | S4b | **Pass** (diagnostic). The founder deleted R2: shot 2 reported as missing, the 3 s gap reported, nothing else; shot 5 stays *could not be checked* |
 | S4b undo | **Pass** (diagnostic). Report and revision equal S4's |
 | S5 | **Not passed.** In the assembled timeline all four clips sound choppy, R1 and R3 worst. All four are upright and correctly shaped; R1's claps appear in sync. See below |
-| S6–S8, preliminary S10, S11 | Not run yet |
+| S6 | **Pass** (diagnostic). The trim, the move and the title are each reported, and no unchanged clip. See below |
+| S6b, S7, S8, preliminary S10, S11 | Not run yet |
 | S9 | Not approved, not run |
 
 S1 sources: size, rate, codecs, channels and colour are from QuickTime's Inspector, read by the founder and the reviewer. Precise lengths were not visible there; they
@@ -147,6 +148,22 @@ Side effect noted: the bridge's *read* of a timeline makes it current for a mome
   the change: the stored `AUDIO_BLOCK_SIZE` is 0, but its file dates from 23:06:56, before it. The founder must confirm it on screen.
 - **Root cause: unresolved.** Not attributed to Resolve. Audio troubleshooting is suspended for this session; S5 stays not passed.
 - S6–S8, preliminary S10 and S11 continue as diagnostic validation. They read positions, ranges and names, not sound.
+
+## S6: exact comparison with the S4 reading
+Every field the bridge reads was compared, apart from ids.
+
+| Item | Change |
+|---|---|
+| R4, picture and sound | End moved from frame 780 to 766: **14 frames (0.467 s)** shorter, from 6.00 to 5.53 s. Start unchanged |
+| R2, picture and sound | Moved from 420–510 to 861–951. Length and source frames unchanged |
+| Text title | Added on V2, frames 122–272 (5 s), over R1 |
+| R1, R3, picture and sound | Identical |
+| Size, rate, project settings read, V1 and A1 state | Identical |
+
+- Gaps: 420–510 (R2's old place) and 766–861 (95 frames between R4 and R2). Both follow from the edits.
+- All eight original items kept their Resolve ids.
+- **Cannot be read, so not confirmed:** the title's words and look, sound levels and fades, effects, grades and transitions.
+- The buffer setting's return to Auto is still not confirmed by the founder.
 
 ## Findings to resolve before F4-B.2 (independent review)
 1. A resource stop can race with output hashing and publication at the end of a render.
