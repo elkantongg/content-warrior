@@ -1,0 +1,362 @@
+{
+ "R1": {
+  "tracks": [
+   {
+    "tkhd_size": [
+     640.0,
+     352.0
+    ],
+    "matrix_identity": true,
+    "edits": [
+     [
+      632100,
+      40
+     ]
+    ],
+    "scale": 600,
+    "media_s": 14.33333,
+    "kind": "vide",
+    "sample_entry_size": [
+     640,
+     352
+    ],
+    "sample_entry_boxes": [
+     "avcC",
+     "colr",
+     "pasp"
+    ],
+    "pasp": [
+     3,
+     3
+    ],
+    "h264_sps": {
+     "macroblock_size": [
+      640,
+      352
+     ],
+     "crop_units": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "cropped_size": [
+      640,
+      352
+     ],
+     "vertical_crop_step": 2,
+     "aspect_in_vui": null,
+     "vui_timing": null
+    },
+    "samples": 430,
+    "sum_of_durations": 8600,
+    "sample_durations": {
+     "20": 430
+    },
+    "display_intervals": {
+     "20": 429
+    },
+    "irregular_decode_positions": [],
+    "rates": {
+     "frames / sum of durations": 30.0,
+     "scale / shortest duration": 30.0,
+     "scale / most common duration": 30.0,
+     "(frames - 1) / first-to-last display time": 30.0,
+     "frames / movie length": 30.0,
+     "mean of per-sample rates": 30.0
+    }
+   },
+   {
+    "tkhd_size": [
+     0.0,
+     0.0
+    ],
+    "matrix_identity": true,
+    "edits": [
+     [
+      631586,
+      2112
+     ]
+    ],
+    "scale": 44100,
+    "media_s": 14.37315,
+    "kind": "soun",
+    "samples": 619,
+    "sum_of_durations": 633856
+   }
+  ],
+  "movie_s": 14.33333,
+  "movie_scale": 44100
+ },
+ "R2": {
+  "tracks": [
+   {
+    "tkhd_size": [
+     1072.0,
+     1920.0
+    ],
+    "matrix_identity": true,
+    "edits": [
+     [
+      577710,
+      40
+     ]
+    ],
+    "scale": 600,
+    "media_s": 13.1,
+    "kind": "vide",
+    "sample_entry_size": [
+     1072,
+     1920
+    ],
+    "sample_entry_boxes": [
+     "avcC",
+     "colr",
+     "pasp"
+    ],
+    "pasp": [
+     3,
+     3
+    ],
+    "h264_sps": {
+     "macroblock_size": [
+      1072,
+      1920
+     ],
+     "crop_units": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "cropped_size": [
+      1072,
+      1920
+     ],
+     "vertical_crop_step": 2,
+     "aspect_in_vui": null,
+     "vui_timing": null
+    },
+    "samples": 393,
+    "sum_of_durations": 7860,
+    "sample_durations": {
+     "20": 393
+    },
+    "display_intervals": {
+     "20": 392
+    },
+    "irregular_decode_positions": [],
+    "rates": {
+     "frames / sum of durations": 30.0,
+     "scale / shortest duration": 30.0,
+     "scale / most common duration": 30.0,
+     "(frames - 1) / first-to-last display time": 30.0,
+     "frames / movie length": 30.0,
+     "mean of per-sample rates": 30.0
+    }
+   },
+   {
+    "tkhd_size": [
+     0.0,
+     0.0
+    ],
+    "matrix_identity": true,
+    "edits": [
+     [
+      577637,
+      2112
+     ]
+    ],
+    "scale": 44100,
+    "media_s": 13.16571,
+    "kind": "soun",
+    "samples": 567,
+    "sum_of_durations": 580608
+   }
+  ],
+  "movie_s": 13.1,
+  "movie_scale": 44100
+ },
+ "R3": {
+  "tracks": [
+   {
+    "tkhd_size": [
+     1072.0,
+     1905.0
+    ],
+    "matrix_identity": true,
+    "edits": [
+     [
+      7339,
+      3270
+     ]
+    ],
+    "scale": 90000,
+    "media_s": 7.34117,
+    "kind": "vide",
+    "sample_entry_size": [
+     1072,
+     1905
+    ],
+    "sample_entry_boxes": [
+     "avcC",
+     "btrt"
+    ],
+    "h264_sps": {
+     "macroblock_size": [
+      1072,
+      1920
+     ],
+     "crop_units": [
+      0,
+      0,
+      0,
+      8
+     ],
+     "cropped_size": [
+      1072,
+      1904
+     ],
+     "vertical_crop_step": 2,
+     "aspect_in_vui": null,
+     "vui_timing": null
+    },
+    "samples": 440,
+    "sum_of_durations": 660705,
+    "sample_durations": {
+     "1635": 3,
+     "1500": 435,
+     "1650": 2
+    },
+    "display_intervals": {
+     "1500": 437,
+     "1650": 2
+    },
+    "irregular_decode_positions": [
+     0,
+     1,
+     111,
+     326,
+     439
+    ],
+    "rates": {
+     "frames / sum of durations": 59.936,
+     "scale / shortest duration": 60.0,
+     "scale / most common duration": 60.0,
+     "(frames - 1) / first-to-last display time": 59.9727,
+     "frames / movie length": 59.9537,
+     "mean of per-sample rates": 59.9414
+    }
+   },
+   {
+    "tkhd_size": [
+     0.0,
+     0.0
+    ],
+    "matrix_identity": true,
+    "edits": [
+     [
+      7324,
+      2112
+     ]
+    ],
+    "scale": 44100,
+    "media_s": 7.37141,
+    "kind": "soun",
+    "samples": 318,
+    "sum_of_durations": 325079
+   }
+  ],
+  "movie_s": 7.339,
+  "movie_scale": 1000
+ },
+ "R4": {
+  "tracks": [
+   {
+    "tkhd_size": [
+     1280.0,
+     720.0
+    ],
+    "matrix_identity": true,
+    "edits": [
+     [
+      837900,
+      40
+     ]
+    ],
+    "scale": 600,
+    "media_s": 19.0,
+    "kind": "vide",
+    "sample_entry_size": [
+     1280,
+     720
+    ],
+    "sample_entry_boxes": [
+     "avcC",
+     "colr",
+     "pasp"
+    ],
+    "pasp": [
+     3,
+     3
+    ],
+    "h264_sps": {
+     "macroblock_size": [
+      1280,
+      720
+     ],
+     "crop_units": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "cropped_size": [
+      1280,
+      720
+     ],
+     "vertical_crop_step": 2,
+     "aspect_in_vui": null,
+     "vui_timing": null
+    },
+    "samples": 570,
+    "sum_of_durations": 11400,
+    "sample_durations": {
+     "20": 570
+    },
+    "display_intervals": {
+     "20": 569
+    },
+    "irregular_decode_positions": [],
+    "rates": {
+     "frames / sum of durations": 30.0,
+     "scale / shortest duration": 30.0,
+     "scale / most common duration": 30.0,
+     "(frames - 1) / first-to-last display time": 30.0,
+     "frames / movie length": 30.0,
+     "mean of per-sample rates": 30.0
+    }
+   },
+   {
+    "tkhd_size": [
+     0.0,
+     0.0
+    ],
+    "matrix_identity": true,
+    "edits": [
+     [
+      835108,
+      2112
+     ]
+    ],
+    "scale": 44100,
+    "media_s": 18.99392,
+    "kind": "soun",
+    "samples": 818,
+    "sum_of_durations": 837632
+   }
+  ],
+  "movie_s": 19.0,
+  "movie_scale": 44100
+ }
+}

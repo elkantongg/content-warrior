@@ -58,6 +58,53 @@
     "R3: differs from avmediainfo"
    ],
    "t": "21:55:27"
+  },
+  "S1": {
+   "source": "QuickTime Inspector values read by the founder and the independent reviewer; screenshots not stored here",
+   "quicktime": {
+    "R1": [
+     "640x352",
+     30,
+     "H.264",
+     "AAC 44100 mono",
+     "BT.709"
+    ],
+    "R2": [
+     "1072x1920",
+     30,
+     "H.264",
+     "AAC 44100 stereo",
+     "BT.709"
+    ],
+    "R3": [
+     "1072x1905",
+     59.56,
+     "H.264",
+     "AAC 44100 stereo",
+     "untagged"
+    ],
+    "R4": [
+     "1280x720",
+     30,
+     "H.264",
+     "AAC 44100 stereo",
+     "BT.709"
+    ]
+   },
+   "agree": [
+    "R1",
+    "R2",
+    "R4"
+   ],
+   "rotation": "none stated by either; not a separate value in the supplied list",
+   "durations": "not shown precisely by QuickTime; avmediainfo: R1 14.333, R2 13.1, R3 7.339, R4 19.0 s, all within 0.1 s",
+   "sound": "stream present; audible sound and sync pending (S5)",
+   "passed": false,
+   "reasons": [
+    "R3: height 1905 in QuickTime, 1904 in Content Warrior",
+    "R3: 59.56 fps in QuickTime, 59.936 in Content Warrior"
+   ],
+   "t": "22:03:39"
   }
  },
  "stops": [],
@@ -80,6 +127,8 @@
   }
  ],
  "identity": {},
- "founder": {},
- "local_record_sha256": "17941668b812124e1bddd5af6abfad62358128c44df0d4e5f3984c27877e1979"
+ "founder": {
+  "s1_failed_diagnostic_continuation": "authorised by the independent reviewer, session 65"
+ },
+ "local_record_sha256": "3247b6ad17c52132cb9665eac9739f2899b0826df386e221f252e3a41448645f"
 }

@@ -4,11 +4,10 @@ _Last updated 2026-12-15 (session 65: F4-B.0 real-footage preflight)._
 
 ## Current milestone: F4-B.1 (session 65): real footage in live Resolve, up to the render boundary
 Protocol: `docs/F4B_PROTOCOL.md`, Amendments 1 and 2. Copy of R1–R4 and Approval B granted; **no render** (Approval C not granted).
-- **Done:** S0 pass (four copies equal the originals). Driver: `experiments/013-real-footage-live/`; evidence: `evidence/f4b1/`.
-- **S1 finding (R3):** the extra `avmediainfo` check disagrees with the inspector. Height 1905 in the container header, 1904 in the video stream; rate 59.563
-  against 59.936 fps. R1, R2 and R4 agree. The QuickTime comparison decides S1; if it shows the same, S1 **fails** for R3.
-- **Waiting for the founder:** QuickTime values for R1–R4, then Resolve opened with `CW-W3B-Scratch` and one click on `cw_bridge_w3b`. Next: `run_live.py build`.
-- **Before F4-B.2:** resolve every outstanding finding of the independent review of F4-B.0 (the founder supplies the text).
+- **Overall: FAILED** under the original criteria (S1, R3 metadata). S0 accepted. The remaining non-render steps run as diagnostic validation, authorised
+  by the independent reviewer. Results and the R3 investigation: `docs/F4B1_RESULTS.md`; evidence: `evidence/f4b1/`.
+- **Waiting for the founder:** Resolve opened with `CW-W3B-Scratch` and one click on `cw_bridge_w3b`. Next: `run_live.py build`.
+- **Before F4-B.2:** the six findings of the independent review, listed in `docs/F4B1_RESULTS.md`.
 
 ## Previous: F4-B.0 (session 65): real-footage preflight done; accepted
 Rules and criteria `120eced` (before code and before any clip was opened). Results: `docs/F4B0_ACCEPTANCE.md`; evidence: `evidence/f4b0/`.

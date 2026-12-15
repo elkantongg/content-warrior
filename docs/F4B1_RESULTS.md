@@ -1,0 +1,54 @@
+# F4-B.1 Real footage in live Resolve, up to the render boundary: results
+
+Protocol and criteria: `docs/F4B_PROTOCOL.md` with Amendments 1–3. Driver: `experiments/013-real-footage-live/`. Evidence: `evidence/f4b1/`.
+Names, paths, hashes, the test database and bridge answers stay in `~/CW-F4B/live/`.
+
+**Overall: FAILED under the original criteria, because S1 failed (§6: "Fail: any of S0, S1, S7, S10 or S11 fails").** The independent reviewer authorised
+the remaining non-render steps as **diagnostic validation**. Their results do not change this classification.
+
+| Step | Result |
+|---|---|
+| S0 | **Pass**, accepted by the independent review |
+| S1 | **Fail.** R1, R2, R4 agree with QuickTime. R3: height 1905 against 1904, rate 59.56 against 59.936 fps |
+| S2–S8, preliminary S10, S11 | Not run yet |
+| S9 | Not approved, not run |
+
+S1 sources: size, rate, codecs, channels and colour are from QuickTime's Inspector, read by the founder and the reviewer. Precise lengths were not visible there; they
+come from `avmediainfo` only (all within 0.1 s). Whether sound is audible and in sync is open until S5.
+
+## R3: why the tools disagree (header reading only, nothing decoded; `r_headers.json`)
+**Height: established.** The file contradicts itself.
+- The container says 1072×1905 in two places: track header and video sample description.
+- The H.264 stream says 1072×1904: 1920 coded rows with 16 cropped. With this picture format rows can only be cropped in pairs, so the stream cannot express
+  1905 at all.
+- There is no pixel-shape, clean-aperture or rotation entry that would explain a difference between coded and shown size.
+- QuickTime and `avmediainfo` show the container's value. ffprobe, and so Content Warrior, shows the stream's value.
+- Content Warrior labels its value *container header*. **That label is wrong here**: it is the stream's value, and the contradiction is not reported.
+- In R1, R2 and R4 both values are equal.
+
+**Length: established.** Movie 7.339 s; video media 7.34117 s. An edit list starts the picture 0.036 s into the media, which is the reordering delay. This is 2 ms and
+within tolerance.
+
+**Rate: partly established.** 440 frames; 435 last 1500 ticks of 1/90000 s (60 fps) and 5 last 1635 or 1650.
+
+| Method | fps |
+|---|---|
+| Most common, or shortest, frame length | 60.000 |
+| First to last display time | 59.973 |
+| Frames ÷ movie length | 59.954 |
+| Frames ÷ sum of frame lengths (ffprobe, Content Warrior) | 59.936 |
+| QuickTime, `avmediainfo` | 59.56 / 59.563 |
+
+The irregular frame lengths are why the methods differ at all: the three constant-rate clips give 30 by every method. **How Apple gets 59.563 is not established**; none of the
+methods above gives it. R3's rate is therefore not one number, and no tool is shown to be wrong.
+
+**Who wrote the contradiction is not established.** The file carries a re-encoder's tag, which is an indication only. Nothing was re-encoded, replaced or corrected.
+
+## Findings to resolve before F4-B.2 (independent review)
+1. A resource stop can race with output hashing and publication at the end of a render.
+2. The render guard allows thermal level 1 while rendering. The founder's rule is to stop on **any** elevated thermal pressure. (The F4-B.1 driver already
+   refuses each step above level 0.)
+3. Importing, playing and scrubbing in Resolve are not continuously monitored.
+4. Limits in concurrent snapshot selection and in the identity of marks remain.
+5. Cancelling a live render is unverified.
+6. R3's metadata: report a container/stream contradiction, correct the source label, and name the method of each rate. No tolerance is widened to make S1 pass.
