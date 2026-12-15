@@ -1,0 +1,42 @@
+{
+ "jpeg, 5000 x FF then 00": [
+  0.0537,
+  "accepted"
+ ],
+ "jpeg, 10000 x FF then 00": [
+  0.2089,
+  "accepted"
+ ],
+ "jpeg, 20000 x FF then 00": [
+  1.0089,
+  "accepted"
+ ],
+ "png, 20000 one-byte parts after the end of the stream": [
+  0.013,
+  "accepted"
+ ],
+ "png, 40000 one-byte parts after the end of the stream": [
+  0.0288,
+  "accepted"
+ ],
+ "png, 80000 one-byte parts after the end of the stream": [
+  0.0979,
+  "accepted"
+ ],
+ "png, 50 iCCP parts of 4101 bytes": [
+  0.0117,
+  "accepted"
+ ],
+ "png, 100 iCCP parts of 4101 bytes": [
+  0.023,
+  "accepted"
+ ],
+ "png, 200 iCCP parts of 4101 bytes": [
+  0.0454,
+  "accepted"
+ ],
+ "png, 49 million pixels, 16 bit with transparency": [
+  0.1068,
+  "accepted"
+ ]
+}

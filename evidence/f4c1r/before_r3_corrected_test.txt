@@ -1,0 +1,58 @@
+test_no_parsing_under_pressure (tests.test_f4c1r.R3Admission.test_no_parsing_under_pressure) ... FAIL
+test_order (tests.test_f4c1r.R3Admission.test_order) ... FAIL
+test_readings_and_time_during_preprocessing (tests.test_f4c1r.R3Admission.test_readings_and_time_during_preprocessing) ... FAIL
+
+======================================================================
+FAIL: test_no_parsing_under_pressure (tests.test_f4c1r.R3Admission.test_no_parsing_under_pressure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 218, in test_no_parsing_under_pressure
+    self.assertEqual(called, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: Lists differ: [1] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+1
+
+- [1]
+?  -
+
++ []
+
+======================================================================
+FAIL: test_order (tests.test_f4c1r.R3Admission.test_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 211, in test_order
+    self.assertEqual(seen[:3], [("reading", True, True), ("read_picture", True, True), ("_png_complete", True, True)])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('read_picture', False, False), ('reading', Tru[35 chars]rue)] != [('reading', True, True), ('read_picture', True,[33 chars]rue)]
+
+First differing element 0:
+('read_picture', False, False)
+('reading', True, True)
+
+- [('read_picture', False, False),
+-  ('reading', True, True),
+? ^
+
++ [('reading', True, True),
+? ^
+
++  ('read_picture', True, True),
+   ('_png_complete', True, True)]
+
+======================================================================
+FAIL: test_readings_and_time_during_preprocessing (tests.test_f4c1r.R3Admission.test_readings_and_time_during_preprocessing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 227, in test_readings_and_time_during_preprocessing
+    self.assertEqual(len(T.STARTED), n, "the decoder must not have been started")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : the decoder must not have been started
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.511s
+
+FAILED (failures=3)

@@ -1159,7 +1159,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _not_withdrawn(self, b, sha):
         with self.app.store._conn() as db:
-            why = pics.blocked(db, b, sha)
+            why = pics.decide(db, b, sha)
         if why:
             raise Gone(why)
 

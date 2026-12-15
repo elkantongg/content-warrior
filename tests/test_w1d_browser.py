@@ -340,8 +340,12 @@ class PlanningClickThrough(unittest.TestCase, PlanSeed):
             self.br.click("#dialog-confirm")
             self.br.wait("!document.querySelector('[data-testid=source-dialog]')")
         export = f"fetch({json.dumps(href)}, {{credentials: 'same-origin'}}).then(r => r.text())"
+        credit = "document.querySelector('[data-credit]').textContent"
+        self.assertEqual(self.js(credit), " · creator: not stated · origin: not stated")  # F4-C.1R R6
         entry(share="yes", origin="own_work")
         self.br.wait("document.querySelector('[data-export=yes]')")
+        self.assertEqual(self.js(credit), " · creator: not stated · origin: own work (certainty not stated)")
+        self.assertIn("Uploaded by the founder · creator: not stated · origin: own work (certainty not stated)", self.js(export))
         self.assertEqual(self.js(export).count("data:image/"), 1)
         entry(state="withdrawn")
         self.br.wait("document.querySelector('[data-unavailable=withdrawn]')")

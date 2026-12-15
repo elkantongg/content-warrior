@@ -293,13 +293,14 @@ def inspect_upload(path, limits):
 
 # ---------------------------------------------------------------- streaming upload
 class Space:
-    """F4-C.1 S9: one book of the space promised to uploads that are still running, so that simultaneous ones cannot pass the same check."""
+    """F4-C.1 S9: one book of the space promised to uploads that are still running, so that simultaneous ones cannot pass the same check.
+    F4-C.1R R4: what stays (quota and disk) apart from working files that go away again (disk only)."""
 
     def __init__(self, store, root, limits):
-        self.store, self.root, self.limits, self.lock, self.held = store, root, limits, threading.Lock(), 0
+        self.store, self.root, self.limits, self.lock, self.held, self.temp = store, root, limits, threading.Lock(), 0, 0
 
-    def _check(self, n):
-        if shutil.disk_usage(self.root).free - self.held - n < self.limits.min_free_after_bytes:
+    def _check(self, n, temp=0):
+        if shutil.disk_usage(self.root).free - self.held - self.temp - n - temp < self.limits.min_free_after_bytes:
             raise UploadRejected(507, "not enough free disk space for this upload (5 GiB must remain free)")
         if self.store.workspace_bytes()["total"] + self.held + n > self.limits.max_workspace_bytes:
             raise UploadRejected(507, "the workspace storage quota (originals + analysis outputs) would be exceeded")
@@ -309,15 +310,23 @@ class Space:
             self._check(n)
 
     @contextlib.contextmanager
-    def reserve(self, n):
+    def reserve(self, n, temp=0):
         with self.lock:
-            self._check(n)
+            self._check(n, temp)
             self.held += n
+            self.temp += temp
         try:
             yield
         finally:
             with self.lock:
                 self.held -= n
+                self.temp -= temp
+
+    def recheck(self, n, temp=0):
+        """Just before publication: this work's own files are already on the disk, the promises to others still count."""
+        with self.lock:
+            if shutil.disk_usage(self.root).free - (self.held + self.temp - n - temp) < self.limits.min_free_after_bytes:
+                raise UploadRejected(507, "free disk space fell while the file was being processed (5 GiB must remain free); nothing was stored")
 
 
 class Uploader:

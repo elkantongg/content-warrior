@@ -418,6 +418,7 @@ picture (workspace, hash) ── files: original · preview · export copy
 - Bounds: 5 MiB file, 8000 px a side, 50 million pixels, 20 s, 1 GiB memory (sampled), output sizes. Anything that does not decode completely is refused.
 - The decoder receives a rebuilt file without metadata. Rotation is read by our own code and applied explicitly.
 - Colour: the numeric part of an RGB profile is carried over in a new profile without text. Other profiles are dropped, and the record says so.
+- F4-C.1R: parsing counts as work too. It starts after admission, under the same time limit. Readings and free space are checked again before storing.
 - Space is reserved before work starts, for the file and its copies together, against the quota and the free-space reserve. Video uploads use the same book.
 - A picture that decodes but shows damage cannot be detected by software.
 

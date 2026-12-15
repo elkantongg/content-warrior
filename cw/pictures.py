@@ -31,6 +31,7 @@ MAX_BYTES, MAX_SIDE, MAX_PIXELS = 5 << 20, 8000, 50_000_000
 PREVIEW_SIDE, EXPORT_SIDE, EXPORT_SIDE_ALPHA = 640, 2560, 1600
 FILE_RX = re.compile(r"\A(?:pc_[0-9a-f]{16}\.(?:original|preview|export)\.(?:jpg|png)|im_[0-9a-f]{16}\.(?:png|jpg))\Z")
 MANAGED_RX = re.compile(r"\A(?:pc_[0-9a-f]{16}\.(?:original|preview|export)\.(?:jpg|png)|im_[0-9a-f]{16}\.part)\Z")
+SLACK = 1 << 18  # working files besides the decoder input: its log, container overhead
 CONFIRM = "delete-permanently"
 USES = ("share", "output", "ai_transfer")  # shown outside · appears in finished work · sent to an AI service
 TRI = ("yes", "no", "not_known")
@@ -113,20 +114,24 @@ def rebuild_icc(p):
     return head + struct.pack(">I", len(out)) + table + body
 
 
-_MARK = re.compile(rb"\xff+([\x01-\xcf\xd8-\xfe])")
+_MARK, _FILL = re.compile(rb"\xff[\x01-\xcf\xd8-\xfe]"), re.compile(rb"\xff+")  # F4-C.1R R3: no repetition before a required byte (it took quadratic time)
 JFIF = b"\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
 
 
-def read_jpeg(d):
+def _free():
+    """No limit: for files this app made itself."""
+
+
+def read_jpeg(d, tick=_free):
     """Parts of the FIRST picture in a JPEG: {"w","h","orientation","icc","adobe","core"}; core = only what decoding needs. Raises ValidationError."""
     if d[:2] != b"\xff\xd8":
         raise bad("not a JPEG file")
     pos, core, size, orient, icc, adobe, scans = 2, [], None, 1, {}, None, 0
     while True:
+        tick()
         if pos + 2 > len(d) or d[pos] != 0xFF:
             raise bad("not a complete JPEG file (malformed or truncated)")
-        while pos + 1 < len(d) and d[pos + 1] == 0xFF:
-            pos += 1
+        pos = _FILL.match(d, pos).end() - 1
         m = d[pos + 1] if pos + 1 < len(d) else None
         if m == 0xD9:
             break
@@ -153,7 +158,7 @@ def read_jpeg(d):
             e = _MARK.search(d, pos)
             if not e:
                 raise bad("not a complete JPEG file (truncated)")
-            core.append(raw + d[pos:e.start()])
+            core.append(raw + d[pos:e.start()].rstrip(b"\xff"))  # a data byte FF is always followed by 00
             pos, scans = e.start(), scans + 1
         elif 0xE0 <= m <= 0xEF or m == 0xFE:
             if m == 0xE1 and seg[:6] == b"Exif\0\0":
@@ -184,11 +189,12 @@ def _chunk(kind, data):
     return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
 
-def read_png(d):
+def read_png(d, tick=_free):
     if d[:8] != PNG_SIG:
         raise bad("not a PNG file")
     pos, core, head, orient, icc, alpha = 8, [], None, 1, None, False
     while True:
+        tick()
         if pos + 12 > len(d):
             raise bad("not a complete PNG file (truncated)")
         n, kind = struct.unpack(">I4s", d[pos:pos + 8])
@@ -240,16 +246,16 @@ def write_png(core, icc=None):
     return PNG_SIG + b"".join(out + [_chunk(*x) for x in rest]) + _chunk(b"IEND", b"")
 
 
-def read_picture(d):
+def check_signature(d):
+    """The first bytes only; costs nothing and needs no admission."""
+    if d[:3] != b"\xff\xd8\xff" and d[:8] != PNG_SIG:
+        raise bad("only PNG and JPEG images are accepted" + (". This looks like HEIC or AVIF: export it as JPEG first" if d[4:8] == b"ftyp" else ""))
+
+
+def read_picture(d, tick=_free):
     """Structure, size limits and the parts needed for decoding. No pixel is decoded here."""
-    if d[:3] == b"\xff\xd8\xff":
-        p = read_jpeg(d)
-    elif d[:8] == PNG_SIG:
-        p = read_png(d)
-    elif d[4:8] == b"ftyp":
-        raise bad("only PNG and JPEG images are accepted. This looks like HEIC or AVIF: export it as JPEG first")
-    else:
-        raise bad("only PNG and JPEG images are accepted")
+    check_signature(d)
+    p = (read_png if d[:8] == PNG_SIG else read_jpeg)(d, tick)
     if not (1 <= p["w"] <= MAX_SIDE and 1 <= p["h"] <= MAX_SIDE):
         raise bad(f"image dimensions must be 1 to {MAX_SIDE} pixels")
     if p["w"] * p["h"] > MAX_PIXELS:
@@ -257,18 +263,22 @@ def read_picture(d):
     return p
 
 
-def _png_complete(p):
+def _png_complete(p, tick=_free):
     """The compressed picture data holds exactly the expected number of bytes. Counted in small steps, never kept."""
     z, left = zlib.decompressobj(), p["raw_size"]
     try:
         for kind, body in p["core"]:
             if kind != b"IDAT":
                 continue
-            while body:
-                left -= len(z.decompress(body, 1 << 20))
-                body = z.unconsumed_tail
-                if left < 0:
-                    raise bad("the PNG file holds more data than its size allows")
+            for i in range(0, len(body), 65536):
+                part = body[i:i + 65536]
+                while part and not z.eof:  # what follows the end of the stream is never read, as decoders do
+                    tick()
+                    left -= len(z.decompress(part, 1 << 20))
+                    part = z.unconsumed_tail
+                    if left < 0:
+                        raise bad("the PNG file holds more data than its size allows")
+            tick()
     except zlib.error:
         raise bad("the PNG file is damaged and cannot be decoded")
     if left or not z.eof:
@@ -333,6 +343,25 @@ def blocked(c, b, sha):
     if deleted(c, b, sha):
         return "deleted"
     return "withdrawn" if permission(c, b, sha)["state"] == "withdrawn" else None
+
+
+def decide(c, b, sha):
+    """F4-C.1R R7: blocked() as ONE database snapshot. This is the deciding moment before bytes leave: a withdrawal or deletion stored before it
+    prevents them; one stored after it no longer stops the answer that is already on its way."""
+    c.execute("BEGIN")
+    try:
+        return blocked(c, b, sha)
+    finally:
+        c.execute("COMMIT")
+
+
+ORIGIN_TEXT = {"own_work": "own work", "client_supplied": "supplied by the client", "third_party": "third-party reference", "stock": "stock", "ai_generated": "AI-generated elsewhere"}
+
+
+def credit(perm):
+    """What is stated about a picture. The uploader is never taken for the creator; what is not known stays so."""
+    sure = {"not_certain": " (not certain)", "not_known": " (certainty not stated)", "stated": ""}[perm["certainty"]] if perm["creator"] or perm["origin"] != "not_known" else ""
+    return f"creator: {perm['creator'] or 'not stated'} · origin: {ORIGIN_TEXT.get(perm['origin'], 'not stated')}{sure}"
 
 
 def source_body(body, prev):
@@ -466,7 +495,7 @@ class Pictures:
             if limit is not None and r["bytes"] > limit:
                 return "over"
             d = f.read_bytes()
-            why = blocked(c, b, u["sha256"])
+            why = decide(c, b, u["sha256"])
             if why:
                 raise Gone(why)
         if kind != "original" and hashlib.sha256(d).hexdigest() != r["sha256"]:
@@ -501,20 +530,24 @@ class Pictures:
         self._scope(b, p)
         if not 0 < len(data) <= MAX_BYTES:
             raise UploadRejected(413, f"images must be 1 byte to {MAX_BYTES} bytes")
-        pic, sha = read_picture(data), hashlib.sha256(data).hexdigest()
+        check_signature(data)
         with self._one_at_a_time():
+            sha = hashlib.sha256(data).hexdigest()
             known = self._known(b, p, sha, filename)
             if known:
                 return known
+            tick = self._admit()
+            pic = read_picture(data, tick)
             pid = new_id("pc")
             ext = "png" if pic["mime"] == "image/png" else "jpg"
-            with self.space.reserve(len(data) + self._most(pic)):
+            space = (len(data) + self._most(pic), len(data) + SLACK)  # stays · decoder input and log
+            with self.space.reserve(*space):
                 work = self.paths.part_up / pid
                 work.mkdir(mode=0o700)
                 try:
                     self._put(work / f"{pid}.original.{ext}", data)
                     self.step("original written")
-                    copies, show = self._copies(pic, work, pid)
+                    copies, show = self._copies(pic, work, pid, tick)
                     self.step("copies made")
                     files = [{"kind": "original", "name": f"{pid}.original.{ext}", "bytes": len(data), "sha256": sha, "mime": pic["mime"], "width": show[0], "height": show[1], "colour": None}] + copies
                     iid = new_id("im")
@@ -526,7 +559,7 @@ class Pictures:
                         self._use_row(c, iid, b, p, pid, sha, len(data), *show, pic["mime"], filename, None, ts)
                         c.execute("INSERT INTO media_sources (brand_id, sha256, seq, state, origin, creator, found_at, licence_note, certainty, share, output, ai_transfer, note, created_at)"
                                   " VALUES (?,?,1,'active','not_known','','','','not_known','not_known','not_known','no',?,?)", (b, sha, UPLOAD_NOTE, ts))
-                    self._publish(work, files, rows)
+                    self._publish(work, files, rows, space)
                 finally:
                     _rmtree(work)
             return self.get(b, p, iid), True
@@ -594,14 +627,16 @@ class Pictures:
             if hashlib.sha256(data).hexdigest() != u["sha256"]:
                 raise Conflict("the stored original has changed on disk; no copy was made")
             try:
-                pic = read_picture(data)
-                with self.space.reserve(self._most(pic)):
+                tick = self._admit()
+                pic = read_picture(data, tick)
+                space = (self._most(pic), len(data) + SLACK)
+                with self.space.reserve(*space):
                     work = self.paths.part_up / u["picture_id"]
                     _rmtree(work)
                     work.mkdir(mode=0o700)
                     try:
-                        copies, _ = self._copies(pic, work, u["picture_id"])
-                        self._publish(work, copies, lambda c: self._file_rows(c, u["picture_id"], copies, now()), u["picture_id"])
+                        copies, _ = self._copies(pic, work, u["picture_id"], tick)
+                        self._publish(work, copies, lambda c: self._file_rows(c, u["picture_id"], copies, now()), space, u["picture_id"])
                     finally:
                         _rmtree(work)
             except v.ValidationError as e:
@@ -627,6 +662,24 @@ class Pictures:
         finally:
             self.turn.release()
 
+    def _admit(self):
+        """F4-C.1R R3: a good reading before anything is parsed, then one time limit and repeated readings for the whole of the work."""
+        why = self._problem()
+        if why:
+            raise HeavyWork(f"not started: {why}. Try again later")
+        t0 = checked = time.monotonic()
+
+        def tick():
+            nonlocal checked
+            t = time.monotonic()
+            if t - t0 > self.bounds.wall_s:
+                raise bad("the image was refused: processing took longer than %g s" % self.bounds.wall_s)
+            if t - checked >= self.bounds.check_s:
+                why, checked = self._problem(), time.monotonic()
+                if why:
+                    raise HeavyWork(f"stopped: {why}. Nothing was stored; try again later")
+        return tick
+
     def _problem(self):
         try:
             r = timed(self.read)
@@ -643,17 +696,14 @@ class Pictures:
         (a, b), (x, y) = self._sides(pic)
         return min(self.bounds.preview_bytes, a * b * 4 + 65536) + min(self.bounds.export_bytes, x * y * 4 + 65536)
 
-    def _copies(self, pic, work, pid):
+    def _copies(self, pic, work, pid, tick):
         """Preview and export copy from ONE decode. Returns (file records, (visible width, height))."""
         exe = self.ffmpeg or shutil.which("ffmpeg")
         if not exe:
             raise UploadRejected(503, "ffmpeg is not installed: pictures cannot be checked")
-        why = self._problem()
-        if why:
-            raise HeavyWork(f"not started: {why}. Try again later")
         png = pic["mime"] == "image/png"
         if png:
-            _png_complete(pic)
+            _png_complete(pic, tick)
         src, log = work / "in.bin", work / "log.txt"
         self._put(src, (write_png if png else write_jpeg)(pic["core"]))
         fmt, codec, ext = ("rgba", "png", "png") if pic["alpha"] else ("gray" if pic["grey"] else "yuvj444p", "mjpeg", "jpg")
@@ -667,7 +717,10 @@ class Pictures:
             outs.append((kind, f, (h, w) if pic["orientation"] >= 5 else (w, h), cap))
         cmd = [exe, "-hide_banner", "-nostdin", "-v", "error", "-xerror", "-y", "-filter_complex_threads", "1", "-threads", "1", "-err_detect", "explode", "-protocol_whitelist", "file",
                "-f", "png_pipe" if png else "jpeg_pipe", "-c:v", "png" if png else "mjpeg", "-i", "file:" + str(src), "-filter_complex", ";".join(graph), *maps]
-        self._run(cmd, log, [(f, cap) for _, f, _, cap in outs])
+        why = self._problem()  # fresh, immediately before the decoder
+        if why:
+            raise HeavyWork(f"not started: {why}. Try again later")
+        self._run(cmd, log, [(f, cap) for _, f, _, cap in outs], tick)
         icc, recs = rebuild_icc(pic["icc"]) if pic["icc"] and not pic["grey"] else None, []
         colour = "profile_kept_as_numbers" if icc else "profile_dropped" if pic["icc"] else "no_profile"
         for kind, f, size, cap in outs:
@@ -688,11 +741,10 @@ class Pictures:
                          "width": size[0], "height": size[1], "colour": colour})
         return recs, (pic["h"], pic["w"]) if pic["orientation"] >= 5 else (pic["w"], pic["h"])
 
-    def _run(self, cmd, log, outs):
+    def _run(self, cmd, log, outs, tick):
         from .footage import resident_bytes
         with open(log, "wb") as err:
             proc = self.child = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err)
-        t0 = checked = time.monotonic()
         stop = None
         try:
             while True:
@@ -701,18 +753,20 @@ class Pictures:
                     break
                 except subprocess.TimeoutExpired:
                     pass
-                t = time.monotonic()
+                tick()
                 rss = resident_bytes(proc.pid)
-                if t - t0 > self.bounds.wall_s:
-                    stop = "processing took longer than %g s" % self.bounds.wall_s
-                elif rss is not None and rss > self.bounds.max_rss:
+                if rss is None:  # R2: either it has just ended, or it runs without being measured
+                    try:
+                        proc.wait(0.05)
+                        break
+                    except subprocess.TimeoutExpired:
+                        raise HeavyWork("stopped: the memory use of the image decoder cannot be read. Nothing was stored; try again later")
+                if rss > self.bounds.max_rss:
                     stop = "processing needed more than %d MiB of memory" % (self.bounds.max_rss >> 20)
                 elif any(f.exists() and f.stat().st_size > cap + 65536 for f, cap in outs):
                     stop = "the safe copy would be too large"
-                elif t - checked >= self.bounds.check_s:
-                    why, checked = self._problem(), time.monotonic()
-                    if why:
-                        raise HeavyWork(f"stopped: {why}. Nothing was stored; try again later")
+                elif log.stat().st_size > SLACK // 4:
+                    stop = "it is damaged and cannot be decoded"
                 if stop:
                     raise bad(f"the image was refused: {stop}")
         finally:
@@ -744,8 +798,13 @@ class Pictures:
         finally:
             os.close(fd)
 
-    def _publish(self, work, files, rows, pid=None):
-        """Files first, then the records in one transaction with a last quota check. Without the records, the next start removes the files."""
+    def _publish(self, work, files, rows, space, pid=None):
+        """Files first, then the records in one transaction with a last quota check. Without the records, the next start removes the files.
+        F4-C.1R R2, R4: the readings and the free space must still be good now, not only when the work began."""
+        why = self._problem()
+        if why:
+            raise HeavyWork(f"stopped before storing: {why}. Nothing was stored; try again later")
+        self.space.recheck(*space)
         self.dir.mkdir(exist_ok=True, mode=0o700)
         moved = []
         try:
@@ -758,8 +817,9 @@ class Pictures:
             with self.store._conn() as c:
                 c.execute("BEGIN IMMEDIATE")
                 try:
-                    if pid and c.execute("SELECT 1 FROM picture_deletions WHERE picture_id=?", (pid,)).fetchone():
-                        raise Conflict("this picture was deleted meanwhile")
+                    why = pid and blocked(c, *c.execute("SELECT brand_id, sha256 FROM pictures WHERE id=?", (pid,)).fetchone())
+                    if why:
+                        raise Conflict(f"this picture was {why} meanwhile; no copy was made")
                     rows(c)
                     if self.store.bytes_in(c)["total"] > self.limits.max_workspace_bytes:
                         raise UploadRejected(507, "the workspace quota would be exceeded")
@@ -790,17 +850,23 @@ class Pictures:
                     if i in (images_of(ct) if table == "moodboard_revisions" else {cd["image"].get("image_id") for cd in ct["storyboard"]["cards"]}):
                         out.setdefault(r["k"], set()).add(r["n"])
             return out
-        boards, plans = [], []
+        boards, plans, cards = [], [], []
         for k, revs in sorted(holding("moodboard_revisions", "board_id", "revision").items()):
             m = c.execute("SELECT project_id, current_revision FROM moodboards WHERE id=?", (k,)).fetchone()
             t = json.loads(c.execute("SELECT content FROM moodboard_revisions WHERE board_id=? AND revision=?", (k, m["current_revision"])).fetchone()[0])["title"]
             boards.append({"id": k, "title": t, "project_id": m["project_id"], "revisions": sorted(revs), "in_current": m["current_revision"] in revs})
         for k, revs in sorted(holding("plan_revisions", "plan_id", "revision").items()):
             r = c.execute("SELECT number, status, project_id, content FROM plans WHERE id=?", (k,)).fetchone()
-            cards = [cd["id"] for cd in json.loads(r["content"])["storyboard"]["cards"] if cd["image"].get("image_id") in ids]
-            plans.append({"id": k, "number": r["number"], "status": r["status"], "project_id": r["project_id"], "revisions": sorted(revs), "cards_now": cards})
+            names = lambda ct: [cd["id"] for cd in json.loads(ct)["storyboard"]["cards"] if cd["image"].get("image_id") in ids]  # noqa: E731
+            plans.append({"id": k, "number": r["number"], "status": r["status"], "project_id": r["project_id"], "revisions": sorted(revs), "cards_now": names(r["content"])})
+            ever = {}  # F4-C.1R R5: every card that held it in any revision, also when the card is gone or shows something else now
+            for x in c.execute("SELECT revision, content FROM plan_revisions WHERE plan_id=? AND brand_id=?", (k, b)):
+                if x["revision"] in revs:
+                    for cid in names(x["content"]):
+                        ever.setdefault(cid, set()).add(x["revision"])
+            cards += [{"plan": k, "id": cid, "revisions": sorted(n)} for cid, n in sorted(ever.items())]
         files = [dict(r) for r in c.execute("SELECT kind, name, bytes FROM picture_files WHERE picture_id=? AND state='present' ORDER BY id", (pic["id"],))]
-        return {"picture": pic["id"], "sha256": pic["sha256"], "uses": uses, "boards": boards, "plans": plans, "files": files, "bytes": sum(f["bytes"] for f in files)}
+        return {"picture": pic["id"], "sha256": pic["sha256"], "uses": uses, "boards": boards, "plans": plans, "cards": cards, "files": files, "bytes": sum(f["bytes"] for f in files)}
 
     @staticmethod
     def _code(impact):
@@ -889,7 +955,11 @@ class Gone(Conflict):
 
 
 def place(c, b, p, pid, filename, origin):
-    """(use id, created) of a picture in a scope, inside the caller's transaction."""
+    """(use id, created) of a picture in a scope, inside the caller's WRITE transaction. F4-C.1R R1: the permission is judged here, in the same
+    transaction as the new use, so no withdrawal or deletion fits in between."""
+    why = blocked(c, b, c.execute("SELECT sha256 FROM pictures WHERE id=? AND brand_id=?", (pid, b)).fetchone()[0])
+    if why:
+        raise Conflict(f"this picture is {why}; it cannot be placed")
     r = c.execute("SELECT id FROM board_images WHERE picture_id=? AND project_id IS ? ORDER BY rowid LIMIT 1", (pid, p)).fetchone()
     if r:
         return r["id"], False

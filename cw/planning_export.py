@@ -88,7 +88,8 @@ def export_file(planning, pictures, paths, b, p, pid, kind):
         data = render_html(exp, frame, lambda i, limit: pictures.export_bytes(b, p, i, limit)).encode()
     else:
         data = json.dumps(exp, ensure_ascii=False, indent=2).encode()
-    with planning.store._conn() as c:
+    with planning.store._conn() as c:  # F4-C.1R R7: the deciding moment for the whole file, one snapshot for all its pictures
+        c.execute("BEGIN")
         if stamp(c, b, [x[0] for x in judged]) != judged:
             raise Conflict("a picture permission changed while this export was being made; nothing was exported. Try again")
     return exp["plan"]["number"], data
@@ -178,7 +179,8 @@ def render_html(exp, frame_fn, image_fn, budget=EMBED_BUDGET):
                 cap = f'Reference frame {_e(im["link"]["ref"])} (measurement)'
             elif im["kind"] == "upload":
                 pic = image_fn(im["image_id"], left)
-                cap = "Founder-uploaded image"
+                cr = exp["uploads"].get(im["image_id"])
+                cap = f'Uploaded by the founder · {_e(cr["credit"])}' if cr else "Uploaded picture"
             else:
                 cap = "Empty placeholder (no image)"
             if pic == "over":

@@ -1,0 +1,417 @@
+test_copies_after_withdrawal (tests.test_f4c1r.R1Atomic.test_copies_after_withdrawal) ... FAIL
+test_duplicate_into_project (tests.test_f4c1r.R1Atomic.test_duplicate_into_project)
+The check and the new use share one write transaction: a withdrawal waits for it. ... ok
+test_repeated_upload (tests.test_f4c1r.R1Atomic.test_repeated_upload) ... 
+  test_repeated_upload (tests.test_f4c1r.R1Atomic.test_repeated_upload) [withdraw] ... FAIL
+  test_repeated_upload (tests.test_f4c1r.R1Atomic.test_repeated_upload) [delete] ... FAIL
+test_reuse (tests.test_f4c1r.R1Atomic.test_reuse) ... 
+  test_reuse (tests.test_f4c1r.R1Atomic.test_reuse) [withdraw] ... FAIL
+  test_reuse (tests.test_f4c1r.R1Atomic.test_reuse) [delete] ... FAIL
+test_truly_simultaneous (tests.test_f4c1r.R1Atomic.test_truly_simultaneous) ... ok
+test_decoder_that_just_ended_is_fine (tests.test_f4c1r.R2Readings.test_decoder_that_just_ended_is_fine) ... ok
+test_memory_unreadable_while_running (tests.test_f4c1r.R2Readings.test_memory_unreadable_while_running) ... FAIL
+test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) ... 
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [0] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [0] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [0] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [0] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [1] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [1] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [1] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [1] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [2] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [2] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [2] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [2] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [3] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [3] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [3] ... FAIL
+  test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [3] ... FAIL
+test_no_parsing_under_pressure (tests.test_f4c1r.R3Admission.test_no_parsing_under_pressure) ... FAIL
+test_order (tests.test_f4c1r.R3Admission.test_order) ... FAIL
+test_readings_and_time_during_preprocessing (tests.test_f4c1r.R3Admission.test_readings_and_time_during_preprocessing) ... ok
+test_full_size_files (tests.test_f4c1r.R3Hostile.test_full_size_files) ... skipped 'full-size hostile files would block the unchanged code for hours'
+test_reservation_covers_the_peak (tests.test_f4c1r.R4Space.test_reservation_covers_the_peak) ... FAIL
+test_space_lost_during_processing (tests.test_f4c1r.R4Space.test_space_lost_during_processing) ... FAIL
+test_every_card_that_ever_held_it (tests.test_f4c1r.R5Impact.test_every_card_that_ever_held_it) ... ERROR
+test_export_names_uploader_creator_and_origin_apart (tests.test_f4c1r.R6Labels.test_export_names_uploader_creator_and_origin_apart) ... FAIL
+test_export_is_one_decision (tests.test_f4c1r.R7Decision.test_export_is_one_decision)
+Two pictures. Whatever is stored before the final comparison starts is refused; during it, the comparison sees one moment. ... FAIL
+test_picture_bytes (tests.test_f4c1r.R7Decision.test_picture_bytes) ... ok
+test_frames_and_video (tests.test_f4c1r.R7Routes.test_frames_and_video) ... ok
+
+======================================================================
+ERROR: test_every_card_that_ever_held_it (tests.test_f4c1r.R5Impact.test_every_card_that_ever_held_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 321, in test_every_card_that_ever_held_it
+    self.assertEqual(cards(), {(pl["id"], "sb_card000", (2,)), (pl["id"], "sb_card001", (2, 3)), (pl["id"], "sb_card002", (5, 6))})
+                     ~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 315, in <lambda>
+    cards = lambda: {(x["plan"], x["id"], tuple(x["revisions"])) for x in a.pics.deletion(a.A, a.pA, im["id"])["impact"]["cards"]}  # noqa: E731
+                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+KeyError: 'cards'
+
+======================================================================
+FAIL: test_copies_after_withdrawal (tests.test_f4c1r.R1Atomic.test_copies_after_withdrawal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 109, in test_copies_after_withdrawal
+    with self.assertRaises(Conflict):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: Conflict not raised
+
+======================================================================
+FAIL: test_repeated_upload (tests.test_f4c1r.R1Atomic.test_repeated_upload) [withdraw]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 74, in between
+    with self.assertRaises(Conflict):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: Conflict not raised
+
+======================================================================
+FAIL: test_repeated_upload (tests.test_f4c1r.R1Atomic.test_repeated_upload) [delete]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 74, in between
+    with self.assertRaises(Conflict):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: Conflict not raised
+
+======================================================================
+FAIL: test_reuse (tests.test_f4c1r.R1Atomic.test_reuse) [withdraw]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 74, in between
+    with self.assertRaises(Conflict):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: Conflict not raised
+
+======================================================================
+FAIL: test_reuse (tests.test_f4c1r.R1Atomic.test_reuse) [delete]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 74, in between
+    with self.assertRaises(Conflict):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: Conflict not raised
+
+======================================================================
+FAIL: test_memory_unreadable_while_running (tests.test_f4c1r.R2Readings.test_memory_unreadable_while_running)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 159, in test_memory_unreadable_while_running
+    with self.assertRaises(media.HeavyWork):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: HeavyWork not raised
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [0]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 186, in test_readings_before_publication
+    with self.subTest(n), self.assertRaises(media.HeavyWork):
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: HeavyWork not raised
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [0]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 189, in test_readings_before_publication
+    self.nothing_left(files)
+    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 63, in nothing_left
+    self.assertEqual((a.files(), list(a.paths.part_up.iterdir()), a.space.held, a.pics.child), (files, [], 0, None))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ({'pc_194785b5e94e2399.export.jpg': '4d377833d5[376 chars]None) != ({'pc_fcf54dd7295593a0.original.png': '68b06089[67 chars]None)
+
+First differing element 0:
+{'pc_194785b5e94e2399.export.jpg': '4d377833d5[362 chars]d5a'}
+{'pc_fcf54dd7295593a0.original.png': '68b06089[53 chars]d5a'}
+
+- ({'pc_194785b5e94e2399.export.jpg': '4d377833d53253747b8eb143824815d8ed69214a8398eb21f6a804a3d600b3d3',
+-   'pc_194785b5e94e2399.original.png': '22f570d7377a70552e62048aff2a037fad399bf019ef8c38586082dbce43d4d7',
+-   'pc_194785b5e94e2399.preview.jpg': '567915e3e678aa85ff40b7ae74d273203259c6c796792d90459362aa45429341',
+-   'pc_fcf54dd7295593a0.original.png': '68b060891f6b6b15eee83ea132b6714acbc59c32aba461864910d15a7ffb9d5a'},
+? ^^
+
++ ({'pc_fcf54dd7295593a0.original.png': '68b060891f6b6b15eee83ea132b6714acbc59c32aba461864910d15a7ffb9d5a'},
+? ^^
+
+   [],
+   0,
+   None)
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [0]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 186, in test_readings_before_publication
+    with self.subTest(n), self.assertRaises(media.HeavyWork):
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: HeavyWork not raised
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [0]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 189, in test_readings_before_publication
+    self.nothing_left(files)
+    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 63, in nothing_left
+    self.assertEqual((a.files(), list(a.paths.part_up.iterdir()), a.space.held, a.pics.child), (files, [], 0, None))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ({'pc_194785b5e94e2399.export.jpg': '4d377833d5[581 chars]None) != ({'pc_fcf54dd7295593a0.original.png': '68b06089[67 chars]None)
+
+First differing element 0:
+{'pc_194785b5e94e2399.export.jpg': '4d377833d5[567 chars]904'}
+{'pc_fcf54dd7295593a0.original.png': '68b06089[53 chars]d5a'}
+
+Diff is 889 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [1]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 186, in test_readings_before_publication
+    with self.subTest(n), self.assertRaises(media.HeavyWork):
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: HeavyWork not raised
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [1]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 189, in test_readings_before_publication
+    self.nothing_left(files)
+    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 63, in nothing_left
+    self.assertEqual((a.files(), list(a.paths.part_up.iterdir()), a.space.held, a.pics.child), (files, [], 0, None))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ({'pc_194785b5e94e2399.export.jpg': '4d377833d5[890 chars]None) != ({'pc_fcf54dd7295593a0.original.png': '68b06089[67 chars]None)
+
+First differing element 0:
+{'pc_194785b5e94e2399.export.jpg': '4d377833d5[876 chars]904'}
+{'pc_fcf54dd7295593a0.original.png': '68b06089[53 chars]d5a'}
+
+Diff is 1210 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [1]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 186, in test_readings_before_publication
+    with self.subTest(n), self.assertRaises(media.HeavyWork):
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: HeavyWork not raised
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [1]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 189, in test_readings_before_publication
+    self.nothing_left(files)
+    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 63, in nothing_left
+    self.assertEqual((a.files(), list(a.paths.part_up.iterdir()), a.space.held, a.pics.child), (files, [], 0, None))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ({'pc_194785b5e94e2399.export.jpg': '4d377833d5[890 chars]None) != ({'pc_fcf54dd7295593a0.original.png': '68b06089[67 chars]None)
+
+First differing element 0:
+{'pc_194785b5e94e2399.export.jpg': '4d377833d5[876 chars]904'}
+{'pc_fcf54dd7295593a0.original.png': '68b06089[53 chars]d5a'}
+
+Diff is 1210 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 186, in test_readings_before_publication
+    with self.subTest(n), self.assertRaises(media.HeavyWork):
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: HeavyWork not raised
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 189, in test_readings_before_publication
+    self.nothing_left(files)
+    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 63, in nothing_left
+    self.assertEqual((a.files(), list(a.paths.part_up.iterdir()), a.space.held, a.pics.child), (files, [], 0, None))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ({'pc_194785b5e94e2399.export.jpg': '4d377833d5[1199 chars]None) != ({'pc_fcf54dd7295593a0.original.png': '68b06089[67 chars]None)
+
+First differing element 0:
+{'pc_194785b5e94e2399.export.jpg': '4d377833d5[1185 chars]904'}
+{'pc_fcf54dd7295593a0.original.png': '68b06089[53 chars]d5a'}
+
+Diff is 1531 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 186, in test_readings_before_publication
+    with self.subTest(n), self.assertRaises(media.HeavyWork):
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: HeavyWork not raised
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 189, in test_readings_before_publication
+    self.nothing_left(files)
+    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 63, in nothing_left
+    self.assertEqual((a.files(), list(a.paths.part_up.iterdir()), a.space.held, a.pics.child), (files, [], 0, None))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ({'pc_194785b5e94e2399.export.jpg': '4d377833d5[1199 chars]None) != ({'pc_fcf54dd7295593a0.original.png': '68b06089[67 chars]None)
+
+First differing element 0:
+{'pc_194785b5e94e2399.export.jpg': '4d377833d5[1185 chars]904'}
+{'pc_fcf54dd7295593a0.original.png': '68b06089[53 chars]d5a'}
+
+Diff is 1531 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 186, in test_readings_before_publication
+    with self.subTest(n), self.assertRaises(media.HeavyWork):
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: HeavyWork not raised
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 189, in test_readings_before_publication
+    self.nothing_left(files)
+    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 63, in nothing_left
+    self.assertEqual((a.files(), list(a.paths.part_up.iterdir()), a.space.held, a.pics.child), (files, [], 0, None))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ({'pc_194785b5e94e2399.export.jpg': '4d377833d5[1508 chars]None) != ({'pc_fcf54dd7295593a0.original.png': '68b06089[67 chars]None)
+
+First differing element 0:
+{'pc_194785b5e94e2399.export.jpg': '4d377833d5[1494 chars]904'}
+{'pc_fcf54dd7295593a0.original.png': '68b06089[53 chars]d5a'}
+
+Diff is 1852 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 186, in test_readings_before_publication
+    with self.subTest(n), self.assertRaises(media.HeavyWork):
+                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: HeavyWork not raised
+
+======================================================================
+FAIL: test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) [3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 189, in test_readings_before_publication
+    self.nothing_left(files)
+    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 63, in nothing_left
+    self.assertEqual((a.files(), list(a.paths.part_up.iterdir()), a.space.held, a.pics.child), (files, [], 0, None))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ({'pc_194785b5e94e2399.export.jpg': '4d377833d5[1508 chars]None) != ({'pc_fcf54dd7295593a0.original.png': '68b06089[67 chars]None)
+
+First differing element 0:
+{'pc_194785b5e94e2399.export.jpg': '4d377833d5[1494 chars]904'}
+{'pc_fcf54dd7295593a0.original.png': '68b06089[53 chars]d5a'}
+
+Diff is 1852 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_no_parsing_under_pressure (tests.test_f4c1r.R3Admission.test_no_parsing_under_pressure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 207, in test_no_parsing_under_pressure
+    self.assertEqual(called, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: Lists differ: [1] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+1
+
+- [1]
+?  -
+
++ []
+
+======================================================================
+FAIL: test_order (tests.test_f4c1r.R3Admission.test_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 200, in test_order
+    self.assertEqual(seen[:3], [("reading", True, True), ("read_picture", True, True), ("_png_complete", True, True)])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('read_picture', False, False), ('reading', Tru[35 chars]rue)] != [('reading', True, True), ('read_picture', True,[33 chars]rue)]
+
+First differing element 0:
+('read_picture', False, False)
+('reading', True, True)
+
+- [('read_picture', False, False),
+-  ('reading', True, True),
+? ^
+
++ [('reading', True, True),
+? ^
+
++  ('read_picture', True, True),
+   ('_png_complete', True, True)]
+
+======================================================================
+FAIL: test_reservation_covers_the_peak (tests.test_f4c1r.R4Space.test_reservation_covers_the_peak)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 281, in test_reservation_covers_the_peak
+    self.assertGreaterEqual(held[0], max(peak))
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 5047478 not greater than or equal to 6568060
+
+======================================================================
+FAIL: test_space_lost_during_processing (tests.test_f4c1r.R4Space.test_space_lost_during_processing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 300, in test_space_lost_during_processing
+    with self.assertRaises(media.UploadRejected):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: UploadRejected not raised
+
+======================================================================
+FAIL: test_export_names_uploader_creator_and_origin_apart (tests.test_f4c1r.R6Labels.test_export_names_uploader_creator_and_origin_apart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 335, in test_export_names_uploader_creator_and_origin_apart
+    self.assertNotIn("Founder-uploaded", html())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Founder-uploaded' unexpectedly found in '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Spring · plan 1</title><style>\nbody{font:14px/1.5 -apple-system,Helvetica,Arial,sans-serif;color:#1c1b18;margin:32px auto;max-width:960px;padding:0 24px}\nh1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px}\n.meta,.small{color:#555;font-size:12px}.warn{border:1px solid #b45309;background:#fff7ed;padding:8px 12px;margin:12px 0}\ntable{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px solid #ccc;padding:5px 7px;vertical-align:top;text-align:left}\nth{background:#f3f1ec}.empty{color:#8a8a8a;font-style:italic}.src{display:inline-block;font-size:11px;color:#4f6b6a;border:1px solid #9fb4b3;padding:0 5px;border-radius:3px}\n.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{border:1px solid #ccc;padding:8px;break-inside:avoid}\n.card img{width:100%;display:block}.ph{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:#f3f1ec;color:#777;font-size:12px;text-align:center}\n.ai{display:inline-block;font-size:11px;color:#6b3fa0;border:1px solid #b9a1d6;padding:0 5px;border-radius:3px}\n.pre{white-space:pre-wrap}@media print{body{margin:0}a{color:inherit}h2{break-after:avoid}}\n</style></head><body><p class="meta">Content Warrior production plan · exported 2026-12-15T23:37:32.987+00:00 · format v1</p><h1>Spring</h1><p class="meta">Halden Clay (fictional) · plan 1 · <strong data-status>draft</strong> · revision 2</p><p class="small">Founder-entered or copied from founder records (labelled), unless an item is labelled as an accepted AI proposal (origin ai_proposal; ai_proposal_edited when the founder changed it since). AI proposals are suggestions the founder accepted, not verified facts. To save as PDF, use your browser\'s Print command.</p><p class="small">Made from: brand version 1 · brief none · approved direction none.</p><h2>Deliverables</h2><table><tr><th>Deliverable</th><th>Selected</th><th>Status</th><th>Notes</th></tr><tr data-deliverable="treatment"><td>Creative treatment</td><td>No</td><td>—</td><td></td></tr><tr data-deliverable="script"><td>Video script</td><td>No</td><td>—</td><td></td></tr><tr data-deliverable="storyboard"><td>Storyboard</td><td>Yes</td><td>Planning document in this plan</td><td></td></tr><tr data-deliverable="shot_list"><td>Shot list</td><td>No</td><td>—</td><td></td></tr><tr data-deliverable="schedule"><td>Production schedule</td><td>No</td><td>—</td><td></td></tr><tr data-deliverable="video_project"><td>Editable video project</td><td>No</td><td>—</td><td></td></tr><tr data-deliverable="final_export"><td>Final video export</td><td>No</td><td>—</td><td></td></tr><tr data-deliverable="final_landscape"><td>Landscape export (1920×1080, 16:9)</td><td>No</td><td>—</td><td></td></tr><tr data-deliverable="final_vertical"><td>Vertical export (1080×1920, 9:16)</td><td>No</td><td>—</td><td></td></tr></table><h2>Creative treatment</h2><table><tr data-field="objective"><th style="width:22%">Objective</th><td><span class="empty">Not filled in</span></td></tr><tr data-field="key_message"><th style="width:22%">Key message</th><td><span class="empty">Not filled in</span></td></tr><tr data-field="audience"><th style="width:22%">Audience</th><td><span class="empty">Not filled in</span></td></tr><tr data-field="visual_direction"><th style="width:22%">Visual direction</th><td><span class="empty">Not filled in</span></td></tr><tr data-field="pacing"><th style="width:22%">Pacing</th><td><span class="empty">Not filled in</span></td></tr><tr data-field="typography"><th style="width:22%">Typography</th><td><span class="empty">Not filled in</span></td></tr><tr data-field="colour"><th style="width:22%">Colour</th><td><span class="empty">Not filled in</span></td></tr><tr data-field="constraints"><th style="width:22%">Creative constraints</th><td><span class="empty">Not filled in</span></td></tr></table><p><strong>Reference evidence</strong></p><p class="empty">No reference evidence linked.</p><h2>Video script</h2><p class="small" data-script-total>Estimated total 0.00 s (0 scenes estimated, 0 not estimated).</p><p class="empty">No scenes.</p><h2>Storyboard</h2><div class="cards"><div class="card" data-card="sb_card000"><img alt="" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcICAgHBwcGBgcHCAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xABMAAEBAAAAAAAAAAAAAAAAAAAABAEBAQAAAAAAAAAAAAAAAAAAAAYQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAkAEADARIAAhIAAxIA/9oADAMBAAIRAxEAPwCkSYrAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//2Q=="><p class="small">1. No scene · Founder-uploaded image</p><span class="pre">Card 0</span></div></div><h2>Shot list</h2><p class="small" data-shot-total>Total 0.00 s (0 shots estimated, 0 not estimated).</p><p class="empty">No shots.</p><h2>Production schedule</h2><p class="small">0 of 0 tasks done. Dates are founder-defined.</p><p class="empty">No tasks.</p></body></html>'
+
+======================================================================
+FAIL: test_export_is_one_decision (tests.test_f4c1r.R7Decision.test_export_is_one_decision)
+Two pictures. Whatever is stored before the final comparison starts is refused; during it, the comparison sees one moment.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 388, in test_export_is_one_decision
+    self.assertTrue(all(x[2] for x in calls), "the pictures were not judged in one snapshot")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : the pictures were not judged in one snapshot
+
+----------------------------------------------------------------------
+Ran 19 tests in 5.734s
+
+FAILED (failures=28, errors=1, skipped=1)

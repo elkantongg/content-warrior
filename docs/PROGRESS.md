@@ -1,8 +1,16 @@
 # Progress — active record
 
-_Last updated 2026-12-16 (session 68: F4-C.1 image foundation and moodboard records built offline; awaiting review)._
+_Last updated 2026-12-16 (session 69: F4-C.1R review findings closed offline; awaiting review)._
 
-## Current milestone: F4-C.1 (session 68): image foundation and moodboard records; awaiting independent review
+## Current milestone: F4-C.1R (session 69): review closeout of F4-C.1; awaiting independent review
+Criteria and results: `docs/F4C1R_ACCEPTANCE.md`. C.1 is provisionally accepted at `c026e53`. Offline, synthetic pictures only.
+- **Findings 1–6 reproduced and corrected**; 7 (release races) not reproduced, deciding moments defined. Most serious: a crafted JPEG could have blocked the app for hours.
+- **Migration procedure:** `docs/V23_MIGRATION.md`, rehearsed on synthetic data. **Not approved for founder data; do not start this version on `~/Movies/CW-WORKSPACE` without that approval.**
+- **Tests:** 19/19 new, 23 targeted files **327/327**. Full regression not run.
+- **Open:** F4-B.1 **stays FAILED**; S1, S5 and the resource reading after the bridge lock.
+- **Next:** independent review; founder's decision on backup and migration; then C.2 with criteria committed before code.
+
+## Previous: F4-C.1 (session 68): image foundation and moodboard records; provisionally accepted (session 69)
 Criteria and results: `docs/F4C1_ACCEPTANCE.md`. Design: `docs/F4C_ARCHITECTURE.md` (§12 amendments). Synthetic pictures only; no Resolve, render, inference, download or spend.
 - **Built:** safe image handling, exports without private metadata, one permission history per picture and workspace, reuse, withdrawal, permanent deletion with impact list and recovery,
   schema v23, moodboard records with fixed revisions and decisions, routes. Permission control on storyboard cards.

@@ -35,6 +35,7 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
   for the storage quota.
 - **Upgrading to W1d:** the first W1d start migrates schema v3 to v4 (adds production plans, their
   history and storyboard images). Nothing existing is changed.
+- **Upgrading to F4-C.1 (schema v23):** there is no way back without a backup. Follow `docs/V23_MIGRATION.md` first.
 - **Data:** `~/Movies/CW-WORKSPACE/` holds `cw.sqlite3` (mode 600), `media/` (uploaded originals,
   read-only), `analysis/` (frames and analysis JSON) and `partial/` (in-progress work, cleared at
   start). Folders are mode 700. Back it up by copying the folder while the app is stopped.

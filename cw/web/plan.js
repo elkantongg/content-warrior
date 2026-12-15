@@ -15,6 +15,12 @@ function newItemId(prefix) {
   const a = new Uint8Array(5); crypto.getRandomValues(a);
   return prefix + "_" + Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
 }
+// F4-C.1R R6: the uploader is not the creator; what is not stated stays so. Same words as cw/pictures.py credit().
+const ORIGIN_TEXT = { own_work: "own work", client_supplied: "supplied by the client", third_party: "third-party reference", stock: "stock", ai_generated: "AI-generated elsewhere" };
+function creditText(p) {
+  const sure = p.creator || p.origin !== "not_known" ? { not_certain: " (not certain)", not_known: " (certainty not stated)", stated: "" }[p.certainty] : "";
+  return `creator: ${p.creator || "not stated"} · origin: ${ORIGIN_TEXT[p.origin] || "not stated"}${sure}`;
+}
 function csOf(x) { return x === null || x === undefined ? null : Math.round(x * 100); }
 function secs(cs) { return (cs / 100).toFixed(2) + " s"; }
 function durTotal(items) {
@@ -392,8 +398,9 @@ class PlanEditor {
       } else if (im.kind === "upload") {
         const meta = this.data.images.find(x => x.id === im.image_id);
         pic = meta && !meta.available ? h("div", { class: "ph", "data-unavailable": meta.unavailable_reason, text: meta.unavailable_reason === "deleted" ? "Picture permanently deleted" : "Permission withdrawn: picture hidden" })
-          : h("img", { src: this.imageUrl(im.image_id), alt: "Founder-uploaded image", "data-img": "upload" });
-        cap = h("span", {}, prov("founder"), ` Uploaded image${meta ? " · " + meta.original_filename : ""}`,
+          : h("img", { src: this.imageUrl(im.image_id), alt: "Image uploaded by the founder", "data-img": "upload" });
+        cap = h("span", {}, `Uploaded by you${meta ? " · " + meta.original_filename : ""}`,
+          meta ? h("span", { class: "small muted", "data-credit": im.image_id, text: " · " + creditText(meta.permission) }) : "",
           meta ? h("span", { class: "small muted", "data-export": meta.may_be_exported ? "yes" : "no", text: meta.may_be_exported ? " · shown in exports" : " · left out of exports" }) : "");
       } else {
         pic = h("div", { class: "ph", "data-placeholder": cd.id, text: "Empty placeholder · no image" });

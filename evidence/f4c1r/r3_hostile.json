@@ -1,0 +1,50 @@
+{
+ "jpeg: FF run then 00": {
+  "bytes": 5242880,
+  "longest_pause_of_another_thread": 0.035,
+  "result": "accepted",
+  "seconds": 0.09
+ },
+ "jpeg: FF run then end": {
+  "bytes": 5242880,
+  "longest_pause_of_another_thread": 0.034,
+  "result": "accepted",
+  "seconds": 0.07
+ },
+ "jpeg: empty comments": {
+  "bytes": 5242877,
+  "longest_pause_of_another_thread": 0.015,
+  "result": "accepted",
+  "seconds": 0.84
+ },
+ "jpeg: many scans": {
+  "bytes": 5242842,
+  "longest_pause_of_another_thread": 0.015,
+  "result": "accepted",
+  "seconds": 0.27
+ },
+ "png: empty parts": {
+  "bytes": 5240966,
+  "longest_pause_of_another_thread": 0.015,
+  "result": "accepted",
+  "seconds": 0.42
+ },
+ "png: parts after the end": {
+  "bytes": 5240945,
+  "longest_pause_of_another_thread": 0.015,
+  "result": "accepted",
+  "seconds": 0.43
+ },
+ "png: profile parts": {
+  "bytes": 5237063,
+  "longest_pause_of_another_thread": 0.009,
+  "result": "accepted",
+  "seconds": 0.35
+ },
+ "png: text parts": {
+  "bytes": 5240966,
+  "longest_pause_of_another_thread": 0.015,
+  "result": "accepted",
+  "seconds": 0.24
+ }
+}

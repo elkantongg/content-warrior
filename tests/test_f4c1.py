@@ -400,6 +400,15 @@ class Images(Base):
             self.assertIsNone(a.pics.child, (name, e))
         a.pics.bounds = P.Bounds()
         self.same(lambda: self.add(P.PNG_SIG + P._chunk(b"IHDR", struct.pack(">IIBBBBB", 7100, 7100, 8, 2, 0, 0, 0)) + flat()[33:]), v.ValidationError, "million")
+        real = a.pics._run  # F4-C.1R: the limit now also covers preprocessing; here it ends inside the decoder
+
+        def slow(cmd, log, outs, tick):
+            a.pics.bounds.wall_s = 0.0
+            return real(cmd, log, outs, tick)
+        a.pics.bounds, a.pics._run, n = P.Bounds(poll_s=0.001), slow, len(STARTED)
+        self.same(lambda: self.add(flat(6000, 5000)), v.ValidationError, "longer")
+        self.assertEqual((len(STARTED), a.pics.child), (n + 1, None))
+        a.pics._run = real
         # concurrent work: another media operation, then another picture
         a.pics.bounds = P.Bounds(wait_s=0.2)
         with media.GATE.other():
@@ -425,8 +434,7 @@ class Images(Base):
         # while running: good at the start, then not
         big = flat(7000, 7000)
         for bad in (dict(GOOD, thermal=1), dict(GOOD, pressure=2), dict(GOOD, thermal=None)):
-            k = iter([dict(GOOD)])
-            a.pics.read = lambda k=k, bad=bad: next(k, dict(bad))
+            a.pics.read = lambda bad=bad: dict(bad if a.pics.child else GOOD)  # F4-C.1R: good until the decoder runs
             a.pics.bounds = P.Bounds(check_s=0.0, poll_s=0.005)
             self.same(lambda: self.add(big), media.HeavyWork, "stopped")
             self.assertIsNone(a.pics.child)

@@ -1,0 +1,38 @@
+test_copies_after_withdrawal (tests.test_f4c1r.R1Atomic.test_copies_after_withdrawal) ... ok
+test_duplicate_into_project (tests.test_f4c1r.R1Atomic.test_duplicate_into_project)
+The check and the new use share one write transaction: a withdrawal waits for it. ... ok
+test_repeated_upload (tests.test_f4c1r.R1Atomic.test_repeated_upload) ... ok
+test_reuse (tests.test_f4c1r.R1Atomic.test_reuse) ... ok
+test_truly_simultaneous (tests.test_f4c1r.R1Atomic.test_truly_simultaneous) ... ok
+test_decoder_that_just_ended_is_fine (tests.test_f4c1r.R2Readings.test_decoder_that_just_ended_is_fine) ... ok
+test_memory_unreadable_while_running (tests.test_f4c1r.R2Readings.test_memory_unreadable_while_running) ... ok
+test_readings_before_publication (tests.test_f4c1r.R2Readings.test_readings_before_publication) ... ok
+test_no_parsing_under_pressure (tests.test_f4c1r.R3Admission.test_no_parsing_under_pressure) ... ok
+test_order (tests.test_f4c1r.R3Admission.test_order) ... ok
+test_readings_and_time_during_preprocessing (tests.test_f4c1r.R3Admission.test_readings_and_time_during_preprocessing) ... ok
+test_full_size_files (tests.test_f4c1r.R3Hostile.test_full_size_files) ... /Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:200: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1025f0a90>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:200: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1025f0c70>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:200: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1025f1210>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:200: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1025f1030>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_reservation_covers_the_peak (tests.test_f4c1r.R4Space.test_reservation_covers_the_peak) ... ok
+test_space_lost_during_processing (tests.test_f4c1r.R4Space.test_space_lost_during_processing) ... ok
+test_every_card_that_ever_held_it (tests.test_f4c1r.R5Impact.test_every_card_that_ever_held_it) ... ok
+test_export_names_uploader_creator_and_origin_apart (tests.test_f4c1r.R6Labels.test_export_names_uploader_creator_and_origin_apart) ... ok
+test_export_is_one_decision (tests.test_f4c1r.R7Decision.test_export_is_one_decision)
+Two pictures. Whatever is stored before the final comparison starts is refused; during it, the comparison sees one moment. ... ok
+test_picture_bytes (tests.test_f4c1r.R7Decision.test_picture_bytes) ... ok
+test_frames_and_video (tests.test_f4c1r.R7Routes.test_frames_and_video) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 8.799s
+
+OK

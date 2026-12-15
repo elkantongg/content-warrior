@@ -24,7 +24,7 @@ from datetime import date
 
 from . import validation as v
 from .consultation import FRAME_TYPES, _enum, _keys, _link, _num, check_evidence_use
-from .pictures import Pictures, allows, blocked, permission, stamp
+from .pictures import Pictures, allows, blocked, credit, permission, stamp
 from .store import Conflict, NotFound, new_id, now
 
 LEFT_OUT = "(name left out: not marked as allowed outside Content Warrior)"
@@ -712,6 +712,12 @@ class Planning:
                                                                         "may_be_exported": ok,
                                                                         "reference_file": r["original_filename"] if ok else LEFT_OUT,
                                                                         "frame_image": json.loads(r["value"]).get("jpg") if r["type"] == "frame_image" else None}
+            credits = {}  # F4-C.1R R6: what is stated about each picture that may leave; the uploader is not the creator
+            for i in ups:
+                r = c.execute("SELECT sha256 FROM board_images WHERE id=? AND brand_id=? AND project_id=?", (i, b, p)).fetchone()
+                perm = permission(c, b, r["sha256"])
+                if blocked(c, b, r["sha256"]) is None and allows(perm, "share"):
+                    credits[i] = {"uploaded_by": "founder", "credit": credit(perm)}
             from . import holds  # F3-C R7: placeholder details are named in every export
             unconf = holds.unconfirmed_details(c, b, p, d["content"])
         return {"format": "content-warrior.production-plan", "format_version": 1, "exported_at": now(),
@@ -722,4 +728,4 @@ class Planning:
                            "planned_outputs": PLANNED_TEXT},
                 "brand": {"id": brand["id"], "name": brand["name"]}, "project": {"id": project["id"], "name": project["name"]},
                 "catalogue": [{"key": k, "label": lbl, "kind": kind} for k, lbl, kind in DELIVERABLES],
-                "plan": d, "evidence": ev, "_judged": judged}
+                "plan": d, "evidence": ev, "uploads": credits, "_judged": judged}
