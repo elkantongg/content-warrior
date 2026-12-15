@@ -1,8 +1,11 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 64: F4-A footage inspection, gap report, plan-to-timeline check)._
+_Last updated 2026-12-15 (session 65: F4-B.0 real-footage preflight)._
 
-## Current milestone: F4-A (session 64): built and verified offline; stopped for independent review
+## Current milestone: F4-B.0 (session 65): real-footage preflight
+Rules and criteria: `docs/F4B0_ACCEPTANCE.md` (before code and before any clip was opened). Approval A only.
+
+## Previous: F4-A (session 64): built and verified offline; accepted for synthetic functionality (session 65)
 Criteria `569cf7d` before code. Audit, rules and results: `docs/F4A_ACCEPTANCE.md`; evidence: `evidence/f4a/`. Synthetic clips and the
 FAKE Resolve only. No inference, download, install, spend, real footage or live Resolve.
 - **Decisions recorded:** F3-I accepted. No qualified runtime; hosted inference stays disabled; `runtime.json` untouched. Seven remaining
