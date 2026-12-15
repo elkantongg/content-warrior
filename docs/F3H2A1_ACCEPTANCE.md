@@ -227,3 +227,37 @@ enum placeholder.
     authorised here);
   - running with Resolve and browsers closed as a fixed operating condition;
   - or not pursuing local inference on this 16 GB machine.
+
+## Results (session 61): authorised pilot execution, refused on runtime identity
+The founder authorised both pilots, subject to readiness. They also added a prospective safety restriction: no Pilot S if
+Pilot U has an authority or isolation failure, a model identity mismatch, or an unexpected registered model, protocol or
+configuration.
+
+**Inference: none. Neither pilot ran.** No code, criteria, limits, thresholds or frozen identity were changed.
+
+- **Readiness (C8): met.** `readiness_3.json`, after the restart: pressure 1, swap 0, free 57%, no intensive app, no model
+  loaded. RG1–RG5 all pass. Google Chrome was open (5.7 GB resident). It is not on the RG4 list, so it does not fail
+  readiness, but it would be a memory confound.
+- **Pilot U (C9): not run.** The driver refused before registration: `identity: version differ from the frozen F3-H.2A BP1
+  identity; nothing run` (exit 2, `pilot_u_refusal_1.txt`). No run directory, registry or chain was created, and no chat
+  request reached the server.
+- **Cause (`identity_check_1.json`):** Ollama is now 0.40.22; the frozen identity is 0.40.21. Ollama had already downloaded
+  the update, and the app bundle was replaced about 100 s after boot. Digest, quantisation, format, parameters, context
+  length and size are all unchanged, so the model is the same and the runtime is not.
+- **Pilot S (C10): not run** (it requires Pilot U). **C11:** no data, so no comparison. S1–S5 cannot be assessed.
+- **Readiness gap:** RG1–RG5 do not include the identity check, so `readiness` can report ready when `run` will refuse.
+- **Pilot S restriction gap:** the driver refuses Pilot S on an incomplete or unverified Pilot U and on resource or time
+  limits. It does not itself check the new founder restriction, so that must be applied from the recomputed chain before
+  Pilot S starts.
+- **Tests run this session:** `test_f3h2a1.py` 9/9 and `test_f3h2a.py` 8/8 (offline, sanitised logs). The full `autoeval`
+  suite (62/62) and the regression (543/543) are session 60 results. They were not rerun, as no code changed.
+
+**Founder decision: which Ollama runtime the pilots use.**
+1. **Recommended: accept 0.40.22** for these two pilots. This is a prospective amendment, committed before inference. It
+   changes only the expected version, and only in `bench_f3h2a1.py`; the F3-H.2A identity stays as it was. Cost: the runtime
+   version becomes a third difference from F3-H.2A Stage A, next to context size and starting conditions (§3). U and S stay
+   comparable with each other.
+2. **Restore 0.40.21.** This needs a download and an install, which are outside the current authorisation, and Ollama's
+   updater may replace it again.
+
+Readiness must be measured again before any run. Closing Chrome first is advisable.

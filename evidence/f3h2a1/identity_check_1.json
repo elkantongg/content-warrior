@@ -1,0 +1,61 @@
+{
+ "at": "2026-12-15T04:42:13+00:00",
+ "cause": {
+  "basis": [
+   "Ollama app log before the restart: 0.40.22 'New update available' and 'update already downloaded'",
+   "/Applications/Ollama.app and its Info.plist dated 2026-12-15 01:01:19 local, about 100 s after boot (00:59:40)",
+   "/api/version 0.40.22"
+  ],
+  "finding": "Ollama.app was replaced by 0.40.22 at the restart"
+ },
+ "chat_or_generate_requests_in_current_server_log": 0,
+ "differs": [
+  "version"
+ ],
+ "fields": {
+  "context_length": {
+   "equal": true,
+   "frozen": 32768,
+   "live": 32768
+  },
+  "digest": {
+   "equal": true,
+   "frozen": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+   "live": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"
+  },
+  "format": {
+   "equal": true,
+   "frozen": "gguf",
+   "live": "gguf"
+  },
+  "model": {
+   "equal": true,
+   "frozen": "qwen2.5-coder:7b",
+   "live": "qwen2.5-coder:7b"
+  },
+  "parameters": {
+   "equal": true,
+   "frozen": "7.6B",
+   "live": "7.6B"
+  },
+  "quantisation": {
+   "equal": true,
+   "frozen": "Q4_K_M",
+   "live": "Q4_K_M"
+  },
+  "size_bytes": {
+   "equal": true,
+   "frozen": 4683087561,
+   "live": 4683087561
+  },
+  "version": {
+   "equal": false,
+   "frozen": "ollama 0.40.21",
+   "live": "ollama 0.40.22"
+  }
+ },
+ "models_loaded_after_refusal": [],
+ "note": "Metadata only, no inference. Why pilot U was refused: live identity against the frozen F3-H.2A BP1 identity.",
+ "registry_created": false,
+ "stage_u_created": false
+}

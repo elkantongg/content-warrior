@@ -1,0 +1,3 @@
+# sanitised copy (F3-H.2A.1 A4); original outside the repository, sha256 80bddce3f4e5d528f737dd8045274faf24b7e7b7612ba57118493a5d6249baf5
+{"status": "refused", "reason": "identity: version differ from the frozen F3-H.2A BP1 identity; nothing run"}
+exit 2

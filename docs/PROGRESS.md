@@ -1,8 +1,19 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 60: F3-H.2A.1 resource-efficient runtime feasibility)._
+_Last updated 2026-12-15 (session 61: F3-H.2A.1 pilots authorised, refused on an Ollama version change)._
 
-## Current milestone: F3-H.2A.1 Resource-efficient runtime feasibility (session 60): corrections done; pilots blocked on readiness
+## Current milestone: F3-H.2A.1 pilots (session 61): blocked on a founder decision; no inference run
+Results: `docs/F3H2A1_ACCEPTANCE.md` (session 61); evidence: `evidence/f3h2a1/`.
+- **Readiness:** RG1–RG5 all pass after the restart (swap 0, pressure normal, free 57%).
+- **Pilot U refused before registration:** the restart applied an Ollama update, 0.40.21 → 0.40.22, and the frozen identity
+  includes the version. The model digest is unchanged. Nothing was dispatched. Pilot S needs Pilot U, so it did not run.
+- **Tests this session:** targeted 17/17 (offline). Full `autoeval` 62/62 and regression 543/543 are from session 60; no code
+  changed since.
+- **Next (founder):** accept Ollama 0.40.22 for the two pilots (recommended; a prospective amendment committed before
+  inference) or restore 0.40.21 (download and install). Then re-run readiness, Pilot U, and Pilot S under the added safety
+  restriction.
+
+## Previous: F3-H.2A.1 Resource-efficient runtime feasibility (session 60): corrections done; pilots blocked on readiness
 Criteria C0–C12, corrections A1–A7, readiness RG1–RG5, pilots U/S and screen S1–S5 were committed before code (`c4a5818`).
 Results: `docs/F3H2A1_ACCEPTANCE.md`; evidence: `evidence/f3h2a1/`; unsanitised logs: `~/CW-AUTO/f3h2a1/logs/`. F3-H.2A
 is preserved byte for byte. `cw/` and `tests/` are untouched, q2 stays disabled, and there was no inference, download,

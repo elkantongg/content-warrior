@@ -1,0 +1,14 @@
+# sanitised copy (F3-H.2A.1 A4); original outside the repository, sha256 295fc9f83bc96fa0b96c7e006f72dc6c58266812a53da4b3391cf97045c384bd
+test_b1_mismatch_and_transport_failure (__main__.B1Captures.test_b1_mismatch_and_transport_failure) ... ok
+test_b1_response_and_unreferenced (__main__.B1Captures.test_b1_response_and_unreferenced) ... ok
+test_b1_uncertain_staged (__main__.B1Captures.test_b1_uncertain_staged) ... ok
+test_b2 (__main__.B2Durable.test_b2) ... ok
+test_b4_limits (__main__.B4Protocol.test_b4_limits) ... ok
+test_b4_resume_mismatch (__main__.B4Protocol.test_b4_resume_mismatch) ... ok
+test_b4_selection_and_registration (__main__.B4Protocol.test_b4_selection_and_registration) ... ok
+test_bench_offline (__main__.BenchOffline.test_bench_offline) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 36.695s
+
+OK
