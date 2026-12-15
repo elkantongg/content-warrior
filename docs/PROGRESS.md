@@ -1,6 +1,6 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 65: F4-B.0 real-footage preflight)._
+_Last updated 2026-12-15 (session 65: F4-B.1 live run complete up to the render boundary; failed at S1)._
 
 ## Current milestone: F4-B.1 (session 65): real footage in live Resolve, up to the render boundary
 Protocol: `docs/F4B_PROTOCOL.md`, Amendments 1 and 2. Copy of R1–R4 and Approval B granted; **no render** (Approval C not granted).
@@ -12,8 +12,10 @@ Protocol: `docs/F4B_PROTOCOL.md`, Amendments 1 and 2. Copy of R1–R4 and Approv
 - **S6 pass:** R4's 14-frame trim, R2's move and the title found; nothing else the bridge can read changed.
 - **S6b pass:** the 30 removed source frames and the new gap are reported; nothing else changed.
 - **S6b undo, S7 and S8 pass** (diagnostic). Title unchanged by eye (independent reviewer). Buffer setting confirmed as Auto.
-- **Waiting for the founder:** project closed and reopened in Resolve. Next: `run_live.py reopen` (preliminary S10), `verify` (S11), `publish`. No render.
-- **Before F4-B.2:** the six findings of the independent review, listed in `docs/F4B1_RESULTS.md`.
+- **Preliminary S10 and S11 pass** (diagnostic): the timeline survived closing and reopening; all 8 footage files are unchanged. No render.
+- **Run complete up to the render boundary; milestone failed (S1), S5 unresolved.** Open: the founder's agreement with the S3 statuses.
+- **Next (needs approval):** F4-B.2 scope. First the eight findings in `docs/F4B1_RESULTS.md` (six from the independent review, two from the run) and the S5 sound problem.
+  S9 (render) stays unapproved.
 
 ## Previous: F4-B.0 (session 65): real-footage preflight done; accepted
 Rules and criteria `120eced` (before code and before any clip was opened). Results: `docs/F4B0_ACCEPTANCE.md`; evidence: `evidence/f4b0/`.

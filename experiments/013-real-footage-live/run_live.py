@@ -470,7 +470,7 @@ def publish():
            "resolve_version": s.get("resolve_version"), "clips": CLIPS, "steps": s.get("results", {}), "stops": s.get("stops", []),
            "readings": [{"step": r["step"], "pressure": r["pressure"], "thermal": r["thermal"], "swap_gib": G(r["swap"]), "free_gib": G(r["free"]), "problem": r["problem"]} for r in s.get("readings", [])],
            "identity": {k: {"same_binding_as_S4": v.get("binding") == ids["S4"]["binding"], "same_timeline_as_S4": v.get("timeline_id") == ids["S4"]["timeline_id"], "revision": v["revision"][:12]} for k, v in ids.items() if "binding" in v},
-           "founder": s.get("founder", {}), "local_record_sha256": sha(LIVE / "state.json")}
+           "overall": s.get("overall"), "founder": s.get("founder", {}), "local_record_sha256": sha(LIVE / "state.json")}
     out = Path(os.environ.get("CW_OUT") or REPO / "evidence/f4b1")
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False).replace(".mp4", "") + "\n")

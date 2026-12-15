@@ -22,11 +22,17 @@ the remaining non-render steps as **diagnostic validation**. Their results do no
 | S6b undo | **Pass** (diagnostic). Report and revision equal S6's |
 | S7 | **Pass** (diagnostic). R3 (60 fps) was refused with nothing changed. R1 was then trimmed from the studio by 15 frames. All seven other items and the project settings read are identical; the title was unchanged by eye |
 | S8 | **Pass** (diagnostic). A mark sent with an older revision was refused. The mark *intended* on R1's shorter length held, and lapsed after a second 15-frame trim. All else the bridge reads is identical |
-| Preliminary S10, S11 | Not run yet |
+| Preliminary S10 | **Pass** (diagnostic). Resolve's log shows the project left and loaded again. Timeline id and revision equal S8's; the four videos' items and the title keep their places and ids. The studio then added one empty video track (V3), so the timeline is still editable |
+| S11 | **Pass** (diagnostic). All 8 files (four originals, four copies) have the hashes recorded at S0 |
 | S9 | Not approved, not run |
 
 S1 sources: size, rate, codecs, channels and colour are from QuickTime's Inspector, read by the founder and the reviewer. Precise lengths were not visible there; they
 come from `avmediainfo` only (all within 0.1 s). Sound: see S5.
+
+**End of the run.** Every step up to the render boundary has been run. No render request was sent to the bridge in this run. The result stays **failed** (S1), with S5 not
+passed and its cause unresolved. Preliminary S10 covers closing and reopening the project only: no restart of Resolve before the comparison, and no exported file. The full S10 belongs with S9.
+Regression was not rerun: no file in `cw/` or `tests/` changed in this run.
+**Open:** whether the founder agrees that each S3 status is technically right.
 
 ## R3: why the tools disagree (header reading only, nothing decoded; `r_headers.json`)
 **Height: established.** The file contradicts itself.
