@@ -1,0 +1,69 @@
+{
+ "apps_resident_over_500MB": [
+  {
+   "app": "Google Chrome",
+   "resident_bytes": 3971137536
+  },
+  {
+   "app": "Claude",
+   "resident_bytes": 923172864
+  },
+  {
+   "app": "Visual Studio Code",
+   "resident_bytes": 876773376
+  }
+ ],
+ "at": "2026-12-15T02:33:50+00:00",
+ "available_estimate": {
+  "basis": "vm_stat free + inactive + speculative (estimate)",
+  "bytes": 4316184576,
+  "page_size": 16384,
+  "pages": {
+   "free": 3817,
+   "inactive": 257479,
+   "speculative": 2143
+  }
+ },
+ "conditions": {
+  "RG1_pressure_normal": true,
+  "RG2_swap_le_2GiB": false,
+  "RG3_free_pct_ge_30": true,
+  "RG4_no_intensive_app": true,
+  "RG5_no_model_loaded": true
+ },
+ "founder_action": [
+  "swap in use is 7109471109 bytes (> 2 GiB). macOS releases swap mainly on restart: restart the Mac, then open only what the pilot needs (not the browser, editor or other large apps)"
+ ],
+ "intensive_apps": [],
+ "memory": {
+  "basis": "sysctl",
+  "free_pct": 51,
+  "pressure_level": 1,
+  "swap_total_bytes": 8589934592,
+  "swap_used_bytes": 7109471109
+ },
+ "models_loaded": [],
+ "note": "F3-H.2A.1 readiness, metadata only (no inference). Conservative starting conditions, not hardware requirements.",
+ "ollama_server_config": {
+  "OLLAMA_CONTEXT_LENGTH": "0",
+  "OLLAMA_FLASH_ATTENTION": "false",
+  "OLLAMA_HOST": "http://127.0.0.1:11434",
+  "OLLAMA_KEEP_ALIVE": "5m0s",
+  "OLLAMA_KV_CACHE_TYPE": "",
+  "OLLAMA_LOAD_TIMEOUT": "5m0s",
+  "OLLAMA_MAX_LOADED_MODELS": "0",
+  "OLLAMA_NO_CLOUD": "false",
+  "OLLAMA_NUM_PARALLEL": "0",
+  "OLLAMA_REMOTES": "[ollama.com]",
+  "source": "Ollama server log, last 'server config' line"
+ },
+ "ready": false,
+ "thresholds": {
+  "max_start_swap_bytes": 2147483648,
+  "pressure_level_required": 1,
+  "start_min_free_pct": 30
+ },
+ "unmet": [
+  "RG2_swap_le_2GiB"
+ ]
+}

@@ -1,8 +1,28 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 59: F3-H.2A local AI runtime smoke test)._
+_Last updated 2026-12-15 (session 60: F3-H.2A.1 resource-efficient runtime feasibility)._
 
-## Current milestone: F3-H.2A Local runtime smoke test and baseline (session 59): Stage A stopped on its resource limit; Stage B not run
+## Current milestone: F3-H.2A.1 Resource-efficient runtime feasibility (session 60): corrections done; pilots blocked on readiness
+Criteria C0–C12, corrections A1–A7, readiness RG1–RG5, pilots U/S and screen S1–S5 were committed before code (`c4a5818`).
+Results: `docs/F3H2A1_ACCEPTANCE.md`; evidence: `evidence/f3h2a1/`; unsanitised logs: `~/CW-AUTO/f3h2a1/logs/`. F3-H.2A
+is preserved byte for byte. `cw/` and `tests/` are untouched, q2 stays disabled, and there was no inference, download,
+install or spend.
+- **Corrections (`autoeval/` only):**
+  - A1: decisions are recomputed from the chain.
+  - A2: 0.80 contract floor for future full benchmarks.
+  - A3: selected/unselected/completed/invalid/unattempted counts (Stage A: 5/61/2/2/3).
+  - A4: sanitised logs.
+  - A5: historical home-path disclosure documented, not rewritten.
+  - A6: limits are also checked after each response.
+  - A7: a missing swap baseline fails closed.
+- **Pilot driver** `autoeval/bench_f3h2a1.py`: U (`num_ctx` 8192) and S (the f3-1 JSON schema via Ollama `format`).
+- **Readiness:** not met. Swap was 7.1 GB against the 2 GiB start limit (RG2), and pressure was "warn" on the first reading.
+  **Neither pilot ran.**
+- **Tests:** `autoeval` **62/62**; regression **543/543**.
+- **Next (founder):** restart the Mac, open only Ollama and the Claude app, run the readiness command (see results), then
+  authorise the pilots in a new session. Independent review.
+
+## Previous: F3-H.2A Local runtime smoke test and baseline (session 59): Stage A stopped on its resource limit; Stage B not run
 Criteria B0–B12, preflight PF1–PF4 and the frozen protocol BP1–BP13 were committed before code and inference (`eb8acb2`).
 Results, interpretation and reviewer instructions: `docs/F3H2A_ACCEPTANCE.md`; evidence: `evidence/f3h2a/`; run data:
 `~/CW-AUTO/f3h2a/`. `cw/`, `tests/`, the seals and F3-G are untouched. q2 stays disabled. There was no download, install or

@@ -1,9 +1,13 @@
 """Host measurements for F3-H.2A (docs/F3H2A_ACCEPTANCE.md PF4, BP9, BP10). macOS sysctl reads only: no installs, no
 privileges, nothing changed. Any value that cannot be read is null with a reason (the runner fails closed on null)."""
+import functools
+import getpass
 import platform
 import re
 import shutil
+import socket
 import subprocess
+from pathlib import Path
 
 GIB = 1024 ** 3
 _SWAP = re.compile(r"total = ([\d.]+)M\s+used = ([\d.]+)M")
@@ -60,3 +64,61 @@ def intensive_processes(names=("DaVinci Resolve", "Resolve", "LM Studio", "llama
         return None
     comms = [c.rsplit("/", 1)[-1] for c in p.stdout.splitlines()]
     return sorted({n for n in names for c in comms if n.lower() in c.lower()})
+
+
+# ---------------------------------------------------------------- F3-H.2A.1 (docs/F3H2A1_ACCEPTANCE.md A4, §2)
+@functools.lru_cache(maxsize=1)
+def private_terms():
+    """(text, replacement) pairs for committed evidence: home, git e-mail, host names, account name (A4). Read locally only."""
+    out = [(str(Path.home()), "~")]
+    try:
+        p = subprocess.run(["/usr/bin/git", "config", "user.email"], capture_output=True, text=True, timeout=10)
+        if p.stdout.strip():
+            out.append((p.stdout.strip(), "<email>"))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    host = socket.gethostname()
+    for h in sorted({host, host.split(".")[0]}, key=len, reverse=True):
+        if len(h) >= 4:
+            out.append((h, "<host>"))
+    user = getpass.getuser()
+    if len(user) >= 4:
+        out.append((user, "<user>"))
+    return tuple(out)
+
+
+def sanitize(text, terms=None):
+    for a, b in terms or private_terms():
+        text = text.replace(a, b)
+    return text
+
+
+def available_estimate():
+    """vm_stat free + inactive + speculative pages (an estimate of memory obtainable without swapping; labelled as such)."""
+    try:
+        p = subprocess.run(["/usr/bin/vm_stat"], capture_output=True, text=True, timeout=10)
+        page = int(re.search(r"page size of (\d+) bytes", p.stdout).group(1))
+        n = {k: int(re.search(rf"Pages {k}:\s+(\d+)", p.stdout).group(1)) for k in ("free", "inactive", "speculative")}
+        return {"bytes": page * sum(n.values()), "pages": n, "page_size": page,
+                "basis": "vm_stat free + inactive + speculative (estimate)"}
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError) as e:
+        return {"bytes": None, "basis": f"unavailable: {type(e).__name__}"}
+
+
+def resident_apps(min_bytes=500 * 1024 ** 2):
+    """Resident memory summed by application name (no arguments, no paths), those above min_bytes only."""
+    try:
+        p = subprocess.run(["/bin/ps", "-axo", "rss=,comm="], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    tot = {}
+    for line in p.stdout.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) != 2 or not parts[0].isdigit():
+            continue
+        comm = parts[1]
+        m = re.search(r"/([^/]+)\.app/", comm)
+        name = m.group(1) if m else comm.rsplit("/", 1)[-1]
+        tot[name] = tot.get(name, 0) + int(parts[0]) * 1024
+    return sorted(({"app": k, "resident_bytes": v} for k, v in tot.items() if v >= min_bytes),
+                  key=lambda x: -x["resident_bytes"])

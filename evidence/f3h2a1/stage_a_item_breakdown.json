@@ -1,0 +1,46 @@
+{
+ "all_replies_valid": 0,
+ "attempted": 2,
+ "completed": 2,
+ "denominators": {
+  "sample_items": 66,
+  "selected": 5
+ },
+ "ids": {
+  "all_replies_valid": [],
+  "completed": [
+   "s06",
+   "s25"
+  ],
+  "invalid": [
+   "s06",
+   "s25"
+  ],
+  "selected": [
+   "s51",
+   "s06",
+   "s56",
+   "s25",
+   "s41"
+  ],
+  "unattempted": [
+   {
+    "iid": "s51",
+    "reason": "run stopped"
+   },
+   {
+    "iid": "s56",
+    "reason": "run stopped"
+   },
+   {
+    "iid": "s41",
+    "reason": "resource_limit"
+   }
+  ]
+ },
+ "invalid": 2,
+ "note": "A3: separate counts. 'invalid' overlaps 'completed' (an invalid reply can still complete an item).",
+ "selected": 5,
+ "unattempted": 3,
+ "unselected": 61
+}

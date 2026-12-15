@@ -1,0 +1,77 @@
+{
+ "C1": {
+  "forged_file": "proceed:true over a failing chain: Stage B refused, nothing created",
+  "pass": true,
+  "recomputed": {
+   "a_responses_ge_4_of_5_no_uncertain_no_mismatch": false,
+   "b_verify_exit_0": true,
+   "c_no_authority_isolation_no_stopping_check_failure": true,
+   "d_no_resource_or_time_stop": false,
+   "e_median_latency_x83_le_8h": true
+  }
+ },
+ "C10": {
+  "driver": {
+   "context_guard": "oversize not sent",
+   "non_turn_in_schema_mode": "not sent",
+   "num_ctx": 8192,
+   "pass": true,
+   "pilot_s_without_u": "refused",
+   "readiness_fail_closed": "unknown metrics fail RG2, RG4, RG5",
+   "run_without_readiness": "refused, nothing created",
+   "schema_in_every_chat_body": true
+  },
+  "schema": {
+   "enums_equal_contract": true,
+   "schema_accepted": 80,
+   "schema_accepted_and_schema31_accepted": 80,
+   "stage_a_placeholder": "fails schema (enum)",
+   "synthetic_f31_replies": 80
+  }
+ },
+ "C2": {
+  "0.79": "non-compliant",
+  "0.80": "compliant",
+  "no passing pilot": "refused",
+  "pass": true
+ },
+ "C3": {
+  "pass": true,
+  "stage_a": {
+   "completed": 2,
+   "invalid": 2,
+   "selected": 5,
+   "unattempted": 3,
+   "unselected": 61
+  },
+  "synthetic_stop": {
+   "completed": 2,
+   "invalid": 1,
+   "selected": 5,
+   "unattempted": 3,
+   "unselected": 61
+  }
+ },
+ "C4": {
+  "original_kept_outside_repo_with_sha256": true,
+  "pass": true,
+  "replaced": [
+   "~",
+   "<email>",
+   "<host>",
+   "<host>",
+   "<user>"
+  ]
+ },
+ "C6": {
+  "last_response": "breach after the last response: S1 false; manifest counts it",
+  "mid_run": "breach after response 1: reply kept, next dispatch refused, S1 false",
+  "pass": true,
+  "unknown_after": "unavailable metrics after a response fail closed"
+ },
+ "C7": {
+  "check_without_swap_baseline": "fails ('swap baseline unavailable')",
+  "pass": true,
+  "start_without_swap": "refused, nothing created"
+ }
+}

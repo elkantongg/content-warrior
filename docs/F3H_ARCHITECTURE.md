@@ -3,7 +3,8 @@
 Criteria and rules:
 - `docs/F3H1_ACCEPTANCE.md` (J0–J14, M1–M14).
 - The integrity closeout `docs/F3H11_ACCEPTANCE.md` (K0–K12, N1–N16, which supersede M6/M7 prospectively).
-- The first local benchmark `docs/F3H2A_ACCEPTANCE.md` (B0–B12, PF1–PF4, frozen protocol BP1–BP13, results). Local model research: `docs/F3H_LOCAL_RUNTIME_FEASIBILITY.md`.
+- The first local benchmark `docs/F3H2A_ACCEPTANCE.md` (B0–B12, PF1–PF4, frozen protocol BP1–BP13, results).
+- Resource-efficient feasibility `docs/F3H2A1_ACCEPTANCE.md` (C0–C12, A1–A7, RG1–RG5, pilots U/S, S1–S5). Local model research: `docs/F3H_LOCAL_RUNTIME_FEASIBILITY.md`.
 This is infrastructure. It qualifies no model and completes no Q2. The F3-G GPT-6.2 manual run is suspended and untouched.
 
 ## 1. Shape
@@ -18,6 +19,10 @@ autoeval/test_f3h11.py  F3-H.1.1 K0–K11: subprocess SIGKILL windows, caps, con
 autoeval/host.py        macOS host samples (sysctl: free %, pressure level, swap), machine facts; read-only
 autoeval/bench_f3h2a.py F3-H.2A driver: frozen config, identity and stage protocols; env, run, decide (BP13), summary
 autoeval/test_f3h2a.py  F3-H.2A PF1–PF4 and the offline driver test
+autoeval/bench_f3h2a1.py F3-H.2A.1 driver: readiness RG1–RG5 (metadata only), pilots U (num_ctx 8192) and S (f3-1 JSON
+                        schema via Ollama `format`), A3 item accounting, S1–S5 screen and A2 contract floor recomputed
+                        from the chain, sanitised logs
+autoeval/test_f3h2a1.py F3-H.2A.1 corrections A1–A7 and the pilot driver, offline
 ```
 - **Registered protocol (PF4).** An optional protocol is part of the registration and `run_start`. It may:
   - select items (others end `not_selected`, with no package);
@@ -25,6 +30,8 @@ autoeval/test_f3h2a.py  F3-H.2A PF1–PF4 and the offline driver test
   - set resource limits and a wall-clock limit, checked before each dispatch; a failed check is `pre_dispatch` and a stop.
 
   Host samples are chained before each dispatch and after each response.
+  F3-H.2A.1: the limits are also checked on the after-response sample (A6: `limit_exceeded`, the reply is kept, the
+  next dispatch is refused), and a missing swap baseline fails closed (A7). Decisions are recomputed from the chain (A1).
 - **Durability (PF2).** After every `invocation` record, the chain file, head and state directory are synced with
   `F_FULLFSYNC` before `generate()`. Ledger records (results, pre-dispatch, imports, abandons) are fsynced.
 - **Capture verification (PF1).** Every staged file whose hash is recorded is checked, for every outcome. In a finished

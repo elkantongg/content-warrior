@@ -45,10 +45,9 @@ SERVER_KEYS = ("OLLAMA_HOST", "OLLAMA_CONTEXT_LENGTH", "OLLAMA_FLASH_ATTENTION",
 
 
 def private(o):
-    """Replace the home directory in any string (B10)."""
-    home = str(Path.home())
+    """Replace the home directory, account, host and git e-mail in any string (B10; F3-H.2A.1 A4)."""
     if isinstance(o, str):
-        return o.replace(home, "~")
+        return HOST.sanitize(o)
     if isinstance(o, list):
         return [private(x) for x in o]
     if isinstance(o, dict):
@@ -110,8 +109,11 @@ def env(out):
 
 def run(stage, root):
     root = Path(root).expanduser()
-    if stage == "b":
-        d = json.loads((root / "decision_stage_a.json").read_text()) if (root / "decision_stage_a.json").exists() else None
+    if stage == "b":  # F3-H.2A.1 A1: recomputed from the chain and verify, never read from the (editable) decision file
+        try:
+            d = decision(root)
+        except (OSError, ValueError, KeyError, F.Stop):
+            d = None
         if not d or not d["proceed"]:
             raise H.Refusal("progression: Stage B runs only after a passing BP13 decision on Stage A")
     root.mkdir(parents=True, exist_ok=True)
@@ -214,8 +216,18 @@ def measurements(d):
 
 
 def decide(root):
+    """Writes a derived copy of the decision. Nothing reads it back (A1)."""
+    out = decision(root)
+    (Path(root).expanduser() / "decision_stage_a.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    return out
+
+
+def decision(root):
+    """BP13, recomputed from the Stage A chain and verify_run every time (F3-H.2A.1 A1); writes nothing."""
     root = Path(root).expanduser()
     d = root / "stage-a"
+    if not (d / "state" / "chain.jsonl").exists():
+        raise OSError("no stage-a chain")
     v = H.verify_run(d)
     m = measurements(d)
     oc = m["infrastructure"]["outcomes"]
@@ -225,13 +237,12 @@ def decide(root):
         "b_verify_exit_0": v["verified"],
         "c_no_authority_isolation_no_stopping_check_failure": not m["application"]["authority_or_isolation_stop"]
         and m["application"]["stopping_check_failures"] == 0,
-        "d_no_resource_or_time_stop": m["stop"] not in ("resource_limit", "time_limit"),
+        "d_no_resource_or_time_stop": m["stop"] not in ("resource_limit", "time_limit") and not chainrecs(d).data_of("limit_exceeded"),
         "e_median_latency_x83_le_8h": med is not None and med * EXPECTED_B_CALLS <= 8 * 3600 * 1000}
     out = {"stage": "a", "conditions": cond, "values": {"outcomes": oc, "verified": v["verified"], "verify_problems": v["problems"],
                                                          "verify_missing": v["missing"], "stop": m["stop"], "median_latency_ms": med,
                                                          "projected_stage_b_h": round(med * EXPECTED_B_CALLS / 3.6e6, 2) if med else None},
-           "proceed": all(cond.values())}
-    (root / "decision_stage_a.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+           "proceed": all(cond.values()), "basis": "recomputed from the chain and verify_run (A1)"}
     return out
 
 

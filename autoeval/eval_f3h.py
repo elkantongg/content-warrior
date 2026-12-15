@@ -198,11 +198,13 @@ class AutoRun(F.Run):
         """None when within the BP9 limits; else the reason. Unknown metrics fail closed."""
         if smp.get("pressure_level") is None or smp.get("free_pct") is None or smp.get("swap_used_bytes") is None:
             return "host metrics unavailable (" + str(smp.get("basis")) + ")"
+        if swap0 is None:  # A7 (F3-H.2A.1): a missing swap baseline never passes silently
+            return "swap baseline unavailable"
         if smp["pressure_level"] >= lim["critical_pressure_level"]:
             return f"memory pressure level {smp['pressure_level']}"
         if smp["free_pct"] < lim["min_free_pct"]:
             return f"free memory {smp['free_pct']}% < {lim['min_free_pct']}%"
-        if swap0 is not None and smp["swap_used_bytes"] - swap0 > lim["max_swap_growth_bytes"]:
+        if smp["swap_used_bytes"] - swap0 > lim["max_swap_growth_bytes"]:
             return f"swap grew {smp['swap_used_bytes'] - swap0} bytes"
         return None
 
@@ -233,7 +235,7 @@ class AutoRun(F.Run):
             if self.limits():
                 lim, host0 = self.limits(), self.host()
                 why = None
-                if host0.get("pressure_level") is None or host0.get("free_pct") is None:
+                if host0.get("pressure_level") is None or host0.get("free_pct") is None or host0.get("swap_used_bytes") is None:
                     why = "host metrics unavailable"
                 elif host0["pressure_level"] >= lim["critical_pressure_level"] or host0["free_pct"] < lim["start_min_free_pct"]:
                     why = f"pressure level {host0['pressure_level']}, free {host0['free_pct']}%"
@@ -346,6 +348,11 @@ class AutoRun(F.Run):
                 self.rec("pre_dispatch", {**base, "outcome": "time_limit", "reason": f"{round(el)} s >= {tl} s since run_start"})
                 raise Stop("time_limit", f"{tl} s wall-clock limit")
         if lim:
+            past = self.data_of("limit_exceeded")  # A6: a breach seen after a response stops the next dispatch
+            if past:
+                why = "after_response: " + str(past[-1]["reason"])
+                self.rec("pre_dispatch", {**base, "outcome": "resource_limit", "reason": why[:200]})
+                raise Stop("resource_limit", why)
             smp = self.host()
             self.rec("host_sample", {"step": base["step"], "attempt": base["attempt"], "when": "before_dispatch", **smp})
             swap0 = (self.fold()["start"].get("host_start") or {}).get("swap_used_bytes")
@@ -697,6 +704,11 @@ class AutoRun(F.Run):
             except Exception as e:  # noqa: BLE001
                 tel["host"] = {"basis": f"failed: {type(e).__name__}"}
         self.rec("telemetry", tel)
+        if self.limits():  # A6 (F3-H.2A.1): the BP9 limits are also checked after each response; the response is kept
+            swap0 = (self.fold()["start"].get("host_start") or {}).get("swap_used_bytes")
+            why = self.host_ok(tel["host"], self.limits(), swap0)
+            if why:
+                self.rec("limit_exceeded", {"step": step, "attempt": attempt, "when": "after_response", "reason": why[:200]})
 
 
 # ---------------------------------------------------------------- manifest and report (M12, M13)
@@ -780,9 +792,13 @@ def host_summary(run):
     known = lambda k: [x[k] for x in smp if x.get(k) is not None]  # noqa: E731
     if not smp:
         return None
-    return {"samples": len(smp), "start": st, "free_pct_min": min(known("free_pct"), default=None),
-            "pressure_level_max": max(known("pressure_level"), default=None),
-            "swap_used_bytes_max": max(known("swap_used_bytes"), default=None), "basis": "sysctl before dispatch and after response"}
+    out = {"samples": len(smp), "start": st, "free_pct_min": min(known("free_pct"), default=None),
+           "pressure_level_max": max(known("pressure_level"), default=None),
+           "swap_used_bytes_max": max(known("swap_used_bytes"), default=None), "basis": "sysctl before dispatch and after response"}
+    le = run.data_of("limit_exceeded")
+    if le:  # A6; present only when it happened, so manifests of earlier runs still re-derive unchanged
+        out["limits_exceeded_after_response"] = len(le)
+    return out
 
 
 def manifest_bytes(run):

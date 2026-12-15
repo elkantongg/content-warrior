@@ -159,3 +159,71 @@ alternatives supported by the measurements.
 | C10 | If permitted under §4: Pilot S ran once and is reported in the same way, with structural and semantic results separated. The offline schema tests pass: the schema's enums equal the contract's constants; the Stage A placeholder reply fails the schema; and the schema accepts only replies that `schema31` also accepts on the synthetic sample replies. |
 | C11 | Comparative analysis with the §3 attribution limit; recommendation per §5. |
 | C12 | `autoeval` and full regression run after the work; results recorded (sanitised); progress and architecture updated. |
+
+## Results (session 60)
+Code: `autoeval/eval_f3h.py` (A6, A7), `autoeval/bench_f3h2a.py` (A1, A4), `autoeval/host.py` (A4 sanitiser, §2
+measurements), and the new `autoeval/bench_f3h2a1.py` (readiness, pilots U and S, `F31_SCHEMA`, A3 accounting, S1–S5,
+`contract_gate`, `sanitize-log`) and `autoeval/test_f3h2a1.py`. Evidence: `evidence/f3h2a1/`. Unsanitised originals:
+`~/CW-AUTO/f3h2a1/logs/`.
+
+**Inference: none.** Readiness failed RG2 on both measurements, so neither pilot ran (§2). There was no download, install or
+spend.
+
+| ID | Result |
+|----|--------|
+| C0 | Pass. `git status -- cw tests` is empty, and `HEAD:cw`/`HEAD:tests` are unchanged. The SHA-256 values of `evidence/f3h2a/**`, the Stage A chain, its decision file, the F3-H.2A registry and `docs/F3H2A_ACCEPTANCE.md` were identical before and after. q2 is still refused (K11 in the suite). One problem was found and fixed: the first A6 change added a manifest key, which made Stage A fail re-derivation (`verify` false). The key is now written into `host` only when a breach occurred. Stage A then verifies, and `bench_f3h2a.py summary` re-derives all six committed Stage A evidence files byte for byte |
+| C1 | Pass. A decision file forged to `proceed: true` over a failing chain does not permit Stage B, and nothing is created. Recomputation returns the chain's conditions |
+| C2 | Pass. 0.80 is compliant; 0.79 is non-compliant ("not interpretable"). Without a pilot passing S1–S4 the gate is refused |
+| C3 | Pass. A stopped synthetic run reports selected 5 / unselected 61 / completed 2 / invalid 1 / unattempted 3 (each with its reason). Stage A, newly derived (`stage_a_item_breakdown.json`): selected 5, unselected 61, completed 2, invalid 2, all-valid 0, unattempted 3 (`s41` `resource_limit`; `s51` and `s56` `run stopped`). The F3-H.2A report's "39 `not_selected`, 25 `run stopped`" mixed unselected items into the stop count; this breakdown separates them |
+| C4 | Pass. Home, git e-mail, host and account names are replaced in the test strings, in the new logs and in all of `evidence/f3h2a1/` (scanned: 0 occurrences). The originals are kept outside the repository, and each committed copy's header records the original's SHA-256 |
+| C5 | Documented below |
+| C6 | Pass. A breach seen only after response 1 keeps and imports that reply, records `limit_exceeded`, and refuses the next dispatch (`after_response: …`). S1 is false and `verify` passes. A breach after the last response also fails S1 and is counted in the manifest's `host`. Unavailable metrics after a response fail closed |
+| C7 | Pass. A start sample without swap is refused, and nothing is created. A check without a swap baseline returns "swap baseline unavailable" |
+| C8 | Done: readiness **not met** (below). No pilot ran |
+| C9 | **Not run** (RG2 failed) |
+| C10 | **Pilot S not run** (it requires Pilot U). Offline tests pass: the schema's enums equal the contract's constants, the Stage A placeholder reply fails the schema (`understanding.intent: enum`), and all 80 synthetic f3-1 sample replies were accepted by both the schema and `schema31`, with none accepted by the schema alone. The schema is sent in every chat body, and `num_ctx` is 8192. Oversize and non-turn packages are not sent |
+| C11 | No pilot data, so there is no comparison. See the decision below |
+| C12 | `autoeval` run 1 **62/62** (305.3 s, 0 `ResourceWarning`). It ran before the C0 fix, which changed `autoeval/` only, so `autoeval` run 2 **62/62** (288.8 s, 0) is the final run. Regression **543/543** (540.4 s). `tests/` does not import `autoeval/`, so the C0 fix does not affect it. 526 `ResourceWarning` lines come from the unchanged `tests/` suite (528 in F3-H.2A). The tests rewrote one F3-H.1.1 timing evidence file each time; it was restored to its committed bytes |
+
+### Readiness (C8; `evidence/f3h2a1/readiness_1.json`, `readiness_2.json`)
+| | 1 (02:12 UTC) | 2 (02:33 UTC) |
+|---|---|---|
+| Pressure level (RG1, needs 1) | 2 warn — **fail** | 1 normal — pass |
+| Swap used (RG2, ≤ 2 GiB) | 7.14 GB of 8.59 GB — **fail** | 7.11 GB of 8.59 GB — **fail** |
+| Free % (RG3, ≥ 30) | 49 — pass | 51 — pass |
+| Available estimate (vm_stat) | 4.16 GB | 4.32 GB |
+| Intensive apps (RG4) | none — pass | none — pass |
+| Models loaded (RG5) | none — pass | none — pass |
+| Apps resident > 500 MB | Google Chrome 2.8 GB, Claude 1.26 GB, Visual Studio Code 1.13 GB | similar |
+| Ollama server | unchanged from F3-H.2A §1 (`CONTEXT_LENGTH 0`, `FLASH_ATTENTION false`, default KV cache, `KEEP_ALIVE 5m`) | same |
+
+Swap was about 7 GB, already more than the 4 GiB growth ceiling allows above a 2 GiB start. macOS releases swap mainly by
+reading pages back or on restart, so closing applications alone may not bring it under 2 GiB. Nothing was closed, purged
+or reconfigured.
+
+**Founder action (manual).** Restart the Mac. Then, before the next session, open only Ollama and the Claude app: no Chrome,
+VS Code, Resolve or other large applications. Run the readiness command (metadata only):
+`python3 -I autoeval/bench_f3h2a1.py readiness --out evidence/f3h2a1/readiness_3.json` (exit 0 = ready). The pilots run only
+in a session that the founder authorises after that.
+
+### A5 Historical disclosure
+At `0c2e1bd`, 188 committed files (mostly test-run logs under `evidence/`, plus `README.md`) contain the absolute home path.
+That path names the macOS account, which is also the GitHub owner name. 66 of the repository's 131 commits add or remove that
+string. No committed file contains the e-mail address. However, every commit's author metadata carries the configured git
+e-mail, as git always does. The repository is private. History is not rewritten (no force-push). Later evidence is sanitised
+(A4).
+
+### Decision (§5)
+Neither pilot ran, so S1–S5 cannot be assessed and **no further benchmarking is recommended at this point**. The full
+66-item benchmark was not run. The only evidence about the model remains F3-H.2A: n = 2 replies, 0 valid, both copying the
+enum placeholder.
+- **If the pilots run** after the founder action:
+  - Pilot U tests whether a smaller context and a clean start keep swap growth under the ceiling. Its effects cannot be
+    separated from the changed starting conditions (§3).
+  - Pilot S tests whether grammar-constrained decoding removes the placeholder failure. Structural validity under a schema
+    says nothing about semantic or creative quality (S5 stays with review).
+- **If neither passes S1–S4**, the measurements would support:
+  - a smaller already-installed model only if one exists (the F3-H.1 metadata probe listed three installed models; none is
+    authorised here);
+  - running with Resolve and browsers closed as a fixed operating condition;
+  - or not pursuing local inference on this 16 GB machine.
