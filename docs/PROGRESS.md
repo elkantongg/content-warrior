@@ -7,8 +7,8 @@ Protocol: `docs/F4B_PROTOCOL.md`, Amendments 1 and 2. Copy of R1–R4 and Approv
 - **Overall: FAILED** under the original criteria (S1, R3 metadata). S0 accepted. The remaining non-render steps run as diagnostic validation, authorised
   by the independent reviewer. Results and the R3 investigation: `docs/F4B1_RESULTS.md`; evidence: `evidence/f4b1/`.
 - **Live so far:** S2, S4, S4b and its undo pass; S3 has a finding (inspections went stale after the clips were opened elsewhere). Project made by the bridge; no render.
-- **S5 not passed:** all four clips sound choppy in the assembled timeline, but normal in source playback. Cause not established; CW's assembly not cleared.
-- **Waiting for the founder:** making and playing the approved `manual-compare` timeline (R1 and R3) in the isolated project; then `run_live.py compare`. Then S6 and S6b.
+- **S5 not passed:** the hand-made timeline is choppy too, so CW's assembly is not needed to cause it. Most likely Resolve's timeline sound engine; not proven, CW not fully cleared.
+- **Waiting for the founder:** approval of one fix attempt: restart Resolve without the bridge; only if still choppy, audio block size Auto to 1024. Then S6 and S6b.
 - **Before F4-B.2:** the six findings of the independent review, listed in `docs/F4B1_RESULTS.md`.
 
 ## Previous: F4-B.0 (session 65): real-footage preflight done; accepted

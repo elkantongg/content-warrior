@@ -100,6 +100,40 @@ replays `f4b-assembly`. Readings fixed before the test:
 Known differences, stated before the test: the manual timeline holds whole clips (R1 14.33 s, R3 7.33 s), `f4b-assembly` holds 14 s and the first 3 s; it has two clips, not
 four, so R3 starts at another point. Size, rate, tracks and ranges of both are read and compared before the result is interpreted. Fairlight bus formats cannot be read.
 
+### Result of the hand-made comparison
+**`manual-compare` is choppy too, R1 and R3 both** (founder). By the reading fixed before the test, Content Warrior's assembly is not needed to cause the fault.
+It is **not fully cleared**: the project and its frame rate and size came from the bridge, the bridge script was running, and no project made wholly by hand was tested. Not confirmed: playback
+fps, whether the distortion repeats at the same places, and how `f4b-assembly` sounded on the replay.
+
+| | `f4b-assembly` | `manual-compare` |
+|---|---|---|
+| Size, rate, project settings read | 1920×1080, 30 fps | The same |
+| Tracks | V1 and A1, enabled, clips linked | The same |
+| R1 | 0–14 s, source frames 0–420 | 0–14.33 s, whole clip |
+| R3 | 17–20 s, first 3 s | 14.33–21.67 s, whole clip |
+| Others | R2, R4 | None |
+| Bus format, effects, clip gain | Not readable through the bridge | Not readable through the bridge |
+
+What the two share and clean source playback does not: Resolve's timeline sound engine (Fairlight).
+
+| Candidate | Evidence | Standing |
+|---|---|---|
+| Fairlight's timeline processing, including its 44.1 to 48 kHz conversion and block size | Resolve decodes all clips at 44.1 kHz and plays to 48 kHz speakers, so it converts inside itself. Its stored block size is 0 (shown as *Auto*, by our reading). The fault follows the timeline in both cases | **Most likely. Not proven**; which part is unknown |
+| Sound output overload | macOS's log since 22:03 has no overload, skipped-cycle or underrun message from Resolve or the sound service | No support. A gap inside Resolve would not show there |
+| Processor load | Idle load only; normal readings before and after. No measurement during playback | Not excluded |
+| Bridge checking twice a second | Own process, 1.4 s of processor time in 58 minutes; asleep in a system wait when sampled; calls Resolve only on a request | Very unlikely. Not excluded by a playback test |
+| iPhone microphone appearing and disappearing | macOS re-chose its sound devices and paused Resolve's output for an instant at least once (22:28:32) | Could cause a click now and then, not constant choppiness |
+
+A web search found user reports of similar crackling, with sample rate and block size among the suggestions, but no confirmed fix for this case. Two Blackmagic
+forum threads could not be opened.
+
+Side effect noted: the bridge's *read* of a timeline makes it current for a moment, and Resolve then saved the project. `f4b-assembly` has the same revision as before.
+
+**Proposed fix attempt, waiting for approval** (one round, about 5 seconds of playback each):
+1. Restart Resolve, open the project **without** starting the bridge, play R1. No setting changes. Clean: it was Resolve's running state or the bridge script; not told apart.
+2. Only if still choppy: set Resolve's *Audio processing block size* from Auto to 1024, replay. An application setting, reversible by choosing Auto again. Clean: block size is
+   the remedy. Still choppy: restore Auto; sample-rate conversion becomes the first suspect.
+
 ## Findings to resolve before F4-B.2 (independent review)
 1. A resource stop can race with output hashing and publication at the end of a render.
 2. The render guard allows thermal level 1 while rendering. The founder's rule is to stop on **any** elevated thermal pressure. (The F4-B.1 driver already
@@ -111,3 +145,4 @@ four, so R3 starts at another point. Size, rate, tracks and ranges of both are r
 
 Found in this run, for the same list:
 7. Opening a clip in another app makes its inspection stale although the content is unchanged (S3).
+8. The bridge's timeline read changes Resolve's current timeline for a moment and is followed by a project save (seen in S5).

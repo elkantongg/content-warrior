@@ -502,6 +502,333 @@
     "all four clips sound choppy in the assembled timeline, R1 and R3 worst"
    ],
    "t": "22:36:27"
+  },
+  "S5-manual-comparison": {
+   "observer": "founder, by ear",
+   "not_confirmed": [
+    "playback fps",
+    "whether the distortion repeats at the same places",
+    "how f4b-assembly sounded on the replay"
+   ],
+   "timelines": {
+    "f4b-assembly": {
+     "revision_prefix": "c06e7cc5ccb7",
+     "settings": {
+      "timelineResolutionWidth": "1920",
+      "timelineResolutionHeight": "1080",
+      "timelineFrameRate": 30.0,
+      "useCustomSettings": "0",
+      "timelineInputResMismatchBehavior": "scaleToFit",
+      "timelineOutputResMatchTimelineRes": "1"
+     },
+     "tracks": {
+      "V1": {
+       "enabled": true,
+       "locked": false,
+       "items": [
+        {
+         "clip": "R1",
+         "timeline": [
+          0,
+          420
+         ],
+         "source": [
+          0,
+          420
+         ],
+         "enabled": true,
+         "linked": [
+          "A1@0"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": 0,
+          "flags": [],
+          "versions": 1
+         }
+        },
+        {
+         "clip": "R2",
+         "timeline": [
+          420,
+          510
+         ],
+         "source": [
+          30,
+          120
+         ],
+         "enabled": true,
+         "linked": [
+          "A1@420"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": 0,
+          "flags": [],
+          "versions": 1
+         }
+        },
+        {
+         "clip": "R3",
+         "timeline": [
+          510,
+          600
+         ],
+         "source": [
+          0,
+          180
+         ],
+         "enabled": true,
+         "linked": [
+          "A1@510"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": 0,
+          "flags": [],
+          "versions": 1
+         }
+        },
+        {
+         "clip": "R4",
+         "timeline": [
+          600,
+          780
+         ],
+         "source": [
+          60,
+          240
+         ],
+         "enabled": true,
+         "linked": [
+          "A1@600"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": 0,
+          "flags": [],
+          "versions": 1
+         }
+        }
+       ]
+      },
+      "A1": {
+       "enabled": true,
+       "locked": false,
+       "items": [
+        {
+         "clip": "R1",
+         "timeline": [
+          0,
+          420
+         ],
+         "source": [
+          0,
+          420
+         ],
+         "enabled": true,
+         "linked": [
+          "V1@0"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": null,
+          "flags": [],
+          "versions": 1
+         }
+        },
+        {
+         "clip": "R2",
+         "timeline": [
+          420,
+          510
+         ],
+         "source": [
+          30,
+          120
+         ],
+         "enabled": true,
+         "linked": [
+          "V1@420"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": null,
+          "flags": [],
+          "versions": 1
+         }
+        },
+        {
+         "clip": "R3",
+         "timeline": [
+          510,
+          600
+         ],
+         "source": [
+          0,
+          180
+         ],
+         "enabled": true,
+         "linked": [
+          "V1@510"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": null,
+          "flags": [],
+          "versions": 1
+         }
+        },
+        {
+         "clip": "R4",
+         "timeline": [
+          600,
+          780
+         ],
+         "source": [
+          60,
+          240
+         ],
+         "enabled": true,
+         "linked": [
+          "V1@600"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": null,
+          "flags": [],
+          "versions": 1
+         }
+        }
+       ]
+      }
+     }
+    },
+    "manual-compare": {
+     "revision_prefix": "8f0c1501c981",
+     "settings": {
+      "timelineResolutionWidth": "1920",
+      "timelineResolutionHeight": "1080",
+      "timelineFrameRate": 30.0,
+      "useCustomSettings": "0",
+      "timelineInputResMismatchBehavior": "scaleToFit",
+      "timelineOutputResMatchTimelineRes": "1"
+     },
+     "tracks": {
+      "V1": {
+       "enabled": true,
+       "locked": false,
+       "items": [
+        {
+         "clip": "R1",
+         "timeline": [
+          0,
+          430
+         ],
+         "source": [
+          0,
+          429
+         ],
+         "enabled": true,
+         "linked": [
+          "A1@0"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": 0,
+          "flags": [],
+          "versions": 1
+         }
+        },
+        {
+         "clip": "R3",
+         "timeline": [
+          430,
+          650
+         ],
+         "source": [
+          0,
+          438
+         ],
+         "enabled": true,
+         "linked": [
+          "A1@430"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": 0,
+          "flags": [],
+          "versions": 1
+         }
+        }
+       ]
+      },
+      "A1": {
+       "enabled": true,
+       "locked": false,
+       "items": [
+        {
+         "clip": "R1",
+         "timeline": [
+          0,
+          430
+         ],
+         "source": [
+          0,
+          429
+         ],
+         "enabled": true,
+         "linked": [
+          "V1@0"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": null,
+          "flags": [],
+          "versions": 1
+         }
+        },
+        {
+         "clip": "R3",
+         "timeline": [
+          430,
+          650
+         ],
+         "source": [
+          0,
+          438
+         ],
+         "enabled": true,
+         "linked": [
+          "V1@430"
+         ],
+         "state": {
+          "fusion_comps": 0,
+          "takes": null,
+          "flags": [],
+          "versions": 1
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "mac": {
+    "output": "built-in speakers, 48000 Hz",
+    "overload_messages": 0,
+    "resolve_decoders": "AAC 44100 Hz to 44100 Hz float"
+   },
+   "bridge_process": {
+    "cpu_seconds": 1.39,
+    "over_minutes": 57.6
+   },
+   "cause": "not established",
+   "passed": false,
+   "reasons": [
+    "R1 and R3 are also choppy with static-like sound in the hand-made timeline"
+   ],
+   "t": "23:05:23"
   }
  },
  "stops": [],
@@ -609,6 +936,30 @@
    "swap_gib": 1.36,
    "free_gib": 206.89,
    "problem": null
+  },
+  {
+   "step": "S5-comparison",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.36,
+   "free_gib": 206.88,
+   "problem": null
+  },
+  {
+   "step": "S5-compare",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.36,
+   "free_gib": 206.88,
+   "problem": null
+  },
+  {
+   "step": "S5-compare",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.36,
+   "free_gib": 206.88,
+   "problem": null
   }
  ],
  "identity": {
@@ -631,5 +982,5 @@
  "founder": {
   "s1_failed_diagnostic_continuation": "authorised by the independent reviewer, session 65"
  },
- "local_record_sha256": "511ed6d31e4d45a8413ea7c981cbec7a594e7655e5f02cd913341bdb08324968"
+ "local_record_sha256": "33ccc9bf07069bf9b1320a161f06c052b2958545a46469d50fab9c71b7e316d4"
 }
