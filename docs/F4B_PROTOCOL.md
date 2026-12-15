@@ -163,3 +163,22 @@ A pass shows that these four compressed clips survive this workflow once. It doe
 1. **Copy:** "Copy R1–R4 (C11, C01, C02, C05) into a new test workspace." Optionally "and X1", "and O1".
 2. **B:** "Create one new, isolated Resolve project and run S2–S8 and S10."
 3. **C:** "Render once, S9."
+
+---
+
+# Amendment 2 (2026-12-15, session 65, F4-B.1; before any copy or Resolve work)
+
+Amendment 1 and the original text above are unchanged. Independent review accepted F4-B.0 (`d4cf521`).
+
+- **Approvals (founder):** everyone recognisable in R1–R4 has agreed. Copy R1–R4 into a new test workspace: **yes**. Approval B, one new isolated
+  Resolve project, S2–S8 and a preliminary S10: **yes**. X1 and O1 were not approved and are not used. **Approval C (render, S9): no.**
+- **Restart exception (replaces the last point of M3):** no restart is needed while every start limit passes. Chrome and its session stay open and are
+  never closed by the builder. If a limit fails, the builder names it and proposes the least disruptive remedy; the founder decides.
+- **Readings:** right after Resolve opens and before every later step. Elevated or critical pressure, thermal level above 0, swap above 2 GiB, less than
+  20 GiB free or an unreadable value stops the run before the next step. Nothing is retried to get past a limit.
+- **Preliminary S10:** the project is closed and reopened after S8, without a render. It passes when timeline id and revision equal the last ones read
+  and the timeline is still editable. The full S10 belongs to the session with S9.
+- **Result words:** with S9 not run, this session ends as *passed up to the render boundary*, *partial* or *failed*, never as a pass of F4-B.
+- **Order:** S0 and S1, readings, founder opens Resolve and the bridge, S2–S4b, S5 and S6–S6b with the founder, S7, S8, preliminary S10, S11.
+- The outstanding findings of the independent review are kept for resolution before F4-B.2 (render). Their text is not in this repository; the founder
+  supplies it before F4-B.2 is planned.
