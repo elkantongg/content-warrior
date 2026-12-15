@@ -182,3 +182,15 @@ Amendment 1 and the original text above are unchanged. Independent review accept
 - **Order:** S0 and S1, readings, founder opens Resolve and the bridge, S2–S4b, S5 and S6–S6b with the founder, S7, S8, preliminary S10, S11.
 - The outstanding findings of the independent review are kept for resolution before F4-B.2 (render). Their text is not in this repository; the founder
   supplies it before F4-B.2 is planned.
+
+# Amendment 3 (2026-12-15, session 65; before any copy or Resolve work)
+
+Found while the driver was written: the studio refuses to trim, move or split a clip whose rate differs from the timeline (W3-B rule: the exact frame
+mapping is unverified). R3 (about 60 fps) therefore cannot carry the S7 change that Amendment 1 gave it. Nothing had been run.
+- **S7** is made on **R1**, which the founder does not edit: its end is trimmed by 15 frames. First the same change is asked for on R3 and must be
+  **refused with nothing changed**. The rest of S7 is as written.
+- **S8** marks R1's *shorter* difference with the revision on screen. The second edit is another 15-frame trim of R1 from the studio.
+- **Ranges fixed now** (source frames): shot 1 R1 0–420 (14 s), shot 2 R2 30–120 (3 s), shot 3 R3 0–180 (3 s), shot 4 R4 60–240 (6 s), shot 5 no footage (2 s).
+- **Founder's S6 edits:** trim the end of R4, drag R2 to free space after the last clip on V1, add one title on V2. Sizes are the founder's choice, at
+  least 10 frames.
+- **S1** is first checked with macOS `avmediainfo` (the same Apple framework as QuickTime). That is extra; the QuickTime comparison stays the criterion.
