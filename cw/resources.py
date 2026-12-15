@@ -1,8 +1,10 @@
-"""F4-B.0 resource readings and the render guard (docs/F4B0_ACCEPTANCE.md P3, K1, K2). System calls only, no subprocess.
+"""F4-B.0 resource readings and the render guard (docs/F4B0_ACCEPTANCE.md P3, K1, K2; stricter in docs/F4B1R_ACCEPTANCE.md RS1-RS5).
+System calls only, no subprocess.
 
 A reading is taken when something heavy starts and while it runs, never in the background. It shows what macOS reports at that moment;
 it cannot promise that a computer stays cool or fast. A value that cannot be read is None, and None never passes a check.
 """
+import contextlib
 import ctypes
 import os
 import threading
@@ -10,7 +12,12 @@ import time
 
 GIB = 1 << 30
 PRESSURE = {1: "normal", 2: "elevated", 4: "critical"}
-START_FREE, STOP_FREE, SWAP_GROWTH, STOP_THERMAL, EVERY_S = 20 * GIB, 10 * GIB, 4 * GIB, 2, 2.0
+START_FREE, STOP_FREE, SWAP_GROWTH, STOP_THERMAL, EVERY_S = 20 * GIB, 10 * GIB, 4 * GIB, 1, 2.0  # RS4: any thermal pressure stops
+MAX_GAP_S = 10.0  # RS5: readings further apart than this are lost readings
+
+
+class Stopped(Exception):
+    """Work ended early: a time limit, the resource guard or a cancel."""
 
 
 def memory_pressure():
@@ -81,15 +88,20 @@ def stop_problem(r, base, thermal=STOP_THERMAL, growth=SWAP_GROWTH):
 
 
 class Guard:
-    """Takes a reading every `every` seconds between start() and close(). The first problem is kept in `why` and `on_stop` is called once."""
+    """The stop record of one piece of heavy work, and its readings every `every` seconds between start() and close().
+
+    Resource problems, lost readings and a founder cancel all end in stop(): the first reason is kept in `why`/`kind` and `on_stop` is
+    called once. A reading, a stop and the publication step hold the same lock, so none of them can fall between the parts of another.
+    """
 
     def __init__(self, read, on_stop=None, every=EVERY_S):
         self.read, self.on_stop, self.every = read, on_stop, every
-        self.why, self.samples, self.peak = None, 0, {}
+        self.why, self.kind, self.samples, self.peak = None, None, 0, {}
         self.base, self._end, self._t = None, threading.Event(), None
+        self.lock, self.last, self.published, self.unsent = threading.RLock(), None, False, None
 
     def start(self, base):
-        self.base = base
+        self.base, self.last = base, time.monotonic()
         self._t = threading.Thread(target=self._loop, daemon=True)
         self._t.start()
         return self
@@ -98,23 +110,50 @@ class Guard:
         while not self._end.wait(self.every):
             self.check()
 
+    def stop(self, why, kind="resource"):
+        """Ask for an end. False: too late, the result is already published."""
+        with self.lock:
+            if self.published:
+                return False
+            if not self.why:
+                self.why, self.kind = why, kind
+                if self.on_stop:
+                    try:
+                        self.on_stop(why)
+                    except Exception as e:  # noqa: BLE001 - the stop stands even when the request to Resolve could not be left
+                        self.unsent = type(e).__name__
+            return True
+
     def check(self):
-        try:
-            r = self.read()
-            why = stop_problem(r, self.base)
-        except Exception as e:  # noqa: BLE001 - a guard that cannot read must stop the work, not die quietly
-            r, why = {}, "resource readings failed (%s)" % type(e).__name__
-        self.samples += 1
-        for k in ("pressure", "thermal", "swap"):
-            if r.get(k) is not None:
-                self.peak[k] = max(self.peak.get(k, 0), r[k])
-        if r.get("free") is not None:
-            self.peak["free_min"] = min(self.peak.get("free_min", r["free"]), r["free"])
-        if why and not self.why:
-            self.why = why
-            if self.on_stop:
-                self.on_stop(why)
-        return self.why
+        with self.lock:
+            t = time.monotonic()
+            try:
+                r = self.read()
+                why = stop_problem(r, self.base)
+            except Exception as e:  # noqa: BLE001 - a guard that cannot read must stop the work, not die quietly
+                r, why = {}, "resource readings failed (%s)" % type(e).__name__
+            if not why and self.last is not None and t - self.last > MAX_GAP_S:
+                why = "no resource reading for %.0f s" % (t - self.last)
+            self.last = time.monotonic()
+            self.samples += 1
+            for k in ("pressure", "thermal", "swap"):
+                if r.get(k) is not None:
+                    self.peak[k] = max(self.peak.get(k, 0), r[k])
+            if r.get("free") is not None:
+                self.peak["free_min"] = min(self.peak.get("free_min", r["free"]), r["free"])
+            if why:
+                self.stop(why)
+            return self.why
+
+    @contextlib.contextmanager
+    def publishing(self):
+        """RS2: the step that makes a result real. Starts with one more reading; refuses when anything asked for a stop before it."""
+        with self.lock:
+            self.check()
+            if self.why:
+                raise Stopped(self.why)
+            yield
+            self.published = True
 
     def close(self):
         self._end.set()
@@ -123,4 +162,5 @@ class Guard:
         return self.report()
 
     def report(self):
-        return {"stopped": self.why, "samples": self.samples, "every_s": self.every, "start": self.base, "peak": dict(self.peak)}
+        return {"stopped": self.why, "kind": self.kind, "samples": self.samples, "every_s": self.every, "start": self.base, "peak": dict(self.peak),
+                **({"stop_request_failed": self.unsent} if self.unsent else {})}

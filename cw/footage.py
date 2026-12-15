@@ -24,7 +24,7 @@ from fractions import Fraction
 from . import media
 from .editing import FILE_RX, MEDIA_EXT, Invalid
 from .production import DELIVERABLES, FORMATS, Production
-from .resources import memory_pressure
+from .resources import memory_pressure, thermal_level
 from .store import Conflict, NotFound, new_id, now
 from .validation import ValidationError, check_id
 
@@ -201,18 +201,21 @@ def replaced(a, b):
 
 
 class Footage:
-    def __init__(self, store, paths=None, editing=None, bounds=None, ffprobe=None, pressure=memory_pressure):
+    def __init__(self, store, paths=None, editing=None, bounds=None, ffprobe=None, pressure=memory_pressure, thermal=thermal_level):
         self.store, self.paths, self.editing = store, paths, editing
-        self.bounds, self._ffprobe, self.pressure = bounds or Bounds(), ffprobe, pressure
+        self.bounds, self._ffprobe, self.pressure, self.thermal = bounds or Bounds(), ffprobe, pressure, thermal
         self.proc, self.proc_lock = None, threading.Lock()
         self.level, self.read_at = None, 0.0
 
     def _steady(self):
-        """F4-B.0 K1: pressure is read again while a file is read, at most every 0.5 s. Above the starting level, the inspection ends."""
+        """F4-B.0 K1: pressure is read again while a file is read, at most every 0.5 s. Above the starting level, the inspection ends.
+        F4-B.1R RS4: any thermal pressure ends it too."""
         if self.level is None or time.time() - self.read_at < RECHECK_S:
             return None
-        self.read_at, x = time.time(), self.pressure()
-        return None if x is not None and x <= self.level else "memory pressure %s during the inspection" % ("could not be read" if x is None else "rose")
+        self.read_at, x, hot = time.time(), self.pressure(), self.thermal()
+        if x is None or x > self.level:
+            return "memory pressure %s during the inspection" % ("could not be read" if x is None else "rose")
+        return None if hot == 0 else "the thermal level %s during the inspection" % ("could not be read" if hot is None else "rose to %d" % hot)
 
     # ---- which file (N1): ids and plain names of existing records; a path is never accepted
     def locate(self, b, p, source, ref):
@@ -287,6 +290,9 @@ class Footage:
             return dict(st, reused=True)
         if level is None or level >= 4:
             raise Refused("not inspected: memory pressure is %s. Close something and try again." % ("critical" if level else "unreadable"))
+        hot = self.thermal()
+        if hot != 0:
+            raise Refused("not inspected: %s. Try again later." % ("the thermal level cannot be read" if hot is None else "the computer is warm (thermal level %d)" % hot))
         probe = self._ffprobe or shutil.which("ffprobe")
         if not probe:
             raise Refused("not inspected: ffprobe is not installed")

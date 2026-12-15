@@ -39,9 +39,9 @@ class Resources(unittest.TestCase):
         for k, v in (("pressure", 2), ("pressure", 4), ("thermal", 1), ("free", 19 * G), *((k, None) for k in OK)):
             self.assertTrue(rs.start_problem(dict(OK, **{k: v})), (k, v))
         self.assertTrue(rs.start_problem(dict(OK, swap=3 * G), 2 * G))
-        for k, v in (("pressure", 2), ("pressure", 4), ("thermal", 2), ("swap", 5.1 * G), ("free", 9 * G), *((k, None) for k in OK)):
+        for k, v in (("pressure", 2), ("pressure", 4), ("thermal", 1), ("thermal", 2), ("swap", 5.1 * G), ("free", 9 * G), *((k, None) for k in OK)):
             self.assertTrue(rs.stop_problem(dict(OK, **{k: v}), OK), (k, v))
-        self.assertIsNone(rs.stop_problem(dict(OK, thermal=1, swap=4.9 * G, free=11 * G), OK))
+        self.assertIsNone(rs.stop_problem(dict(OK, swap=4.9 * G, free=11 * G), OK))  # F4-B.1R RS4: thermal 1 is now a stop, above
 
     def test_k2_guard_stops_once_and_fails_closed(self):
         seq, hits = iter([OK, dict(OK, pressure=2), dict(OK, pressure=4)]), []

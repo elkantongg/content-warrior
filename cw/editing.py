@@ -16,7 +16,6 @@ import json
 import os
 import re
 import secrets
-import shutil
 import subprocess
 import tempfile
 import threading
@@ -344,11 +343,11 @@ def fuscript_processes():
 
 
 # ---------------------------------------------------------------- render verification (ffprobe/ffmpeg)
+HEAVY_NATIVE = ("import_assets", "build_timeline")
 VERIFY_S = 600  # one limit for the whole verification of a render (F4-B.0 K4)
 
 
-class Stopped(Exception):
-    """A verification ended early: its time limit, or the resource guard."""
+Stopped = resources.Stopped
 
 
 def _bounded(cmd, deadline, stop, out=False):
@@ -406,12 +405,27 @@ def verify_render(path, width, height, fps, frames, audio, stop=lambda: None):
     return res, bool(c) and all(c.values())
 
 
-def sha256_file(p):
+def _halt(stop):
+    why = stop()
+    if why:
+        raise Stopped(why)
+
+
+def sha256_file(p, stop=lambda: None):
     h = hashlib.sha256()
     with open(p, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
+            _halt(stop)
     return h.hexdigest()
+
+
+def copy_file(src, dst, stop):
+    """RS3: a copy that ends at the next MiB when something asks for a stop."""
+    with open(src, "rb") as f, open(dst, "wb") as g:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            g.write(chunk)
+            _halt(stop)
 
 
 # ---------------------------------------------------------------- validation
@@ -528,6 +542,7 @@ class Editing:
         self.dir = Path(data_dir) / "editing"
         self.cleaned = []
         self.readings, self.guard_s = resources.readings, resources.EVERY_S  # F4-B.0 K2; replaced in tests only
+        self.guards = {}  # RS1: request id -> stop record of the render in progress
 
     # ---- helpers
     @staticmethod
@@ -982,6 +997,20 @@ class Editing:
             raise Conflict("this request is already recorded (submitted twice at the same time); open it instead")
 
     def _run(self, bind, body, dg, conf, bop, bargs, timeline, check=None):
+        if bop not in HEAVY_NATIVE:
+            return self._run_sent(bind, body, dg, conf, bop, bargs, timeline, check)
+        # F4-B.1R SC1: readings around the two calls that make Resolve work hard. The call itself cannot be interrupted.
+        base = self.readings(self.dir.parent)
+        why = resources.start_problem(base)
+        if why:
+            raise Conflict("not started: %s. Nothing was sent to Resolve." % why)
+        guard = resources.Guard(lambda: self.readings(self.dir.parent), None, self.guard_s).start(base)
+        try:
+            return self._run_sent(bind, body, dg, conf, bop, bargs, timeline, check, guard)
+        finally:
+            guard.close()
+
+    def _run_sent(self, bind, body, dg, conf, bop, bargs, timeline, check=None, guard=None):
         if not self.client.lock.acquire(timeout=5):
             raise Busy("the bridge is busy (%s)" % (self.client.activity or "another request"))
         try:
@@ -1000,6 +1029,10 @@ class Editing:
             self._mark_uncertain(oid, st, res)
         finally:
             self.client.lock.release()
+        if guard:
+            guard.check()
+            if isinstance(res.get("result"), dict):
+                res["result"]["resources"] = dict(guard.report(), interruptible=False, covers="this call only, not work started in Resolve")
         return self._outcome(bind, oid, st, res, conf)
 
     def _mark_uncertain(self, oid, st, res):
@@ -1088,10 +1121,13 @@ class Editing:
             raise Conflict("not rendered: %s. Nothing was sent to Resolve." % why)
         if not self.client.lock.acquire(timeout=5):
             raise Busy("the bridge is busy (%s)" % (self.client.activity or "another request"))
+        rid = body["request_id"]
         try:
             self._gate_locked(bind, body)
+            self.guards[rid] = resources.Guard(lambda: self.readings(self.dir.parent), self._guard_stop(rid), self.guard_s)
             oid = self._insert(bind, body, dg, {}, bind["timeline"])
         except BaseException:
+            self.guards.pop(rid, None)
             self.client.lock.release()
             raise
         self.client.activity = "rendering (%s)" % body["request_id"]
@@ -1106,10 +1142,12 @@ class Editing:
             self._finish(oid, "refused", error="not rendered, nothing was sent: %s" % e)
             self.client.activity = None
             self.client.lock.release()
+        finally:
+            self.guards.pop(bargs["request_id"], None)
 
     def _render_job(self, bind, oid, bargs):
         """F4-B.0 K2: resources are read every 2 s from before the request until verification has ended."""
-        guard = None
+        guard = self.guards[bargs["request_id"]]
         try:
             try:
                 base = self.readings(self.dir.parent)
@@ -1117,11 +1155,10 @@ class Editing:
             except Exception as e:  # noqa: BLE001 - the bridge lock is released in _render_guarded, whatever happens here
                 why = "resource readings failed (%s)" % type(e).__name__
             if not why:
-                guard = resources.Guard(lambda: self.readings(self.dir.parent), self._guard_stop(bargs["request_id"]), self.guard_s).start(base)
+                guard.start(base)
             self._render_guarded(bind, oid, bargs, guard, why)
         finally:
-            if guard:
-                guard.close()
+            guard.close()
 
     def _guard_stop(self, request_id):
         return lambda why: self._cancel_file(request_id, "stopped by Content Warrior: %s" % why)
@@ -1130,6 +1167,8 @@ class Editing:
         try:
             if why:
                 return self._finish(oid, "refused", error="not rendered, nothing was sent: %s" % why)
+            if guard.why:  # cancelled or stopped between the click and this point
+                return self._finish(oid, self._stopped_as(guard), error="nothing was sent: %s" % guard.why)
             try:
                 st, res = self.client.call("render", bargs, timeout=bargs["max_seconds"] + 120)
             except BridgeDown as e:
@@ -1143,22 +1182,38 @@ class Editing:
             self.client.activity = None
             self.client.lock.release()
         if st != 200 or not res.get("ok"):
-            self._outcome(bind, oid, st, res, {}) if st != 409 else self._finish(oid, "refused", st, error=res.get("error"))
+            if st != 409:
+                self._outcome(bind, oid, st, res, {})
+            else:  # RS7: the bridge refuses a render whose stop request is already there
+                self._finish(oid, self._stopped_as(guard) if guard.why else "refused", st, error=res.get("error"))
             return
         r = res["result"]
         try:
             guard.check()
             r["resources"] = guard.report()  # kept with the operation's result
             if guard.why:
-                return self._finish(oid, "failed", 200, r, error="stopped to protect the computer: %s. No deliverable." % guard.why)
+                return self._finish(oid, self._stopped_as(guard), 200, dict(r, staging_kept=self._kept(bargs)), error="%s: %s. No deliverable." % (
+                    "cancelled" if guard.kind == "cancel" else "stopped to protect the computer", guard.why))
             self._deliver(bind, oid, bargs, r, guard)
         except Stopped as e:
-            self._finish(oid, "failed", 200, dict(r, resources=guard.report()), error="verification stopped: %s. No deliverable." % e)
+            self._finish(oid, self._stopped_as(guard), 200, dict(r, resources=guard.report(), staging_kept=self._kept(bargs)),
+                         error="stopped after the render, before publication: %s. No deliverable." % e)
         except Exception as e:  # noqa: BLE001 - a verification crash must never leave a deliverable
-            self._finish(oid, "failed", 200, r, error="verification error: %s" % e)
+            self._finish(oid, "failed", 200, dict(r, resources=guard.report(), staging_kept=self._kept(bargs)), error="verification error: %s" % e)
+
+    @staticmethod
+    def _stopped_as(guard):
+        return "cancelled" if guard.kind == "cancel" else "failed"
+
+    def _kept(self, bargs):
+        """RS6: what the bridge's staging folder still holds. Content Warrior never deletes it."""
+        d = self.client.root / "staging" / bargs["request_id"]
+        return {"folder": "staging/%s" % bargs["request_id"], "files": sorted(x.name for x in d.iterdir()) if d.is_dir() else []}
 
     def _deliver(self, bind, oid, bargs, r, guard=None):
         stop = (lambda: guard.why) if guard else (lambda: None)
+        if r.get("render_ended") is False:
+            return self._finish(oid, "needs_reconciliation", 200, r, error="Resolve still reported a render after the stop: outcome unknown")
         if not r.get("completed"):
             cancelled = r.get("stop_reason") == "cancel_file" or str(r.get("status", {}).get("JobStatus")) == "Cancelled"
             return self._finish(oid, "cancelled" if cancelled else "failed", 200, r,
@@ -1177,20 +1232,20 @@ class Editing:
         part, final = d / (did + ".part"), d / (did + ".mp4")
         published = False
         try:  # closeout: a crash anywhere before the commit leaves neither the .part copy nor an unregistered file
-            shutil.copyfile(staging / want, part)
+            copy_file(staging / want, part, stop)
             exp = r["expect"]
             rep, ok = verify_render(part, exp["width"], exp["height"], exp["fps"], exp["frames"], exp["audio"], stop)
-            if stop():  # F4-B.0 K2: a late stop still means no deliverable
-                raise Stopped(stop())
-            if guard:
-                r["resources"] = guard.report()
+            _halt(stop)  # F4-B.0 K2: a late stop still means no deliverable
             if not ok:
                 part.unlink(missing_ok=True)
                 return self._finish(oid, "failed", 200, dict(r, verification=rep), error="render failed verification: no deliverable")
-            sha = sha256_file(part)
-            os.chmod(part, 0o400)
-            os.replace(part, final)
-            with self.store._conn() as c:
+            sha = sha256_file(part, stop)
+            if guard is None:
+                raise Stopped("no stop record for this render")
+            with guard.publishing(), self.store._conn() as c:  # RS2: one more reading, then nothing can come in between
+                r["resources"] = guard.report()
+                os.chmod(part, 0o400)
+                os.replace(part, final)
                 c.execute("BEGIN IMMEDIATE")
                 c.execute("INSERT INTO edit_deliverables (id, binding_id, brand_id, project_id, op_id, timeline, revision, file_name, bytes,"
                           " sha256, verification, task_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,"
@@ -1210,8 +1265,12 @@ class Editing:
         op = self.get_op(b, p, oid)
         if op["op"] != "render" or op["status"] != "pending":
             raise Conflict("only a render in progress can be cancelled")
-        self._cancel_file(op["request_id"], "cancel requested by the founder from Content Warrior")
-        return {"cancel_requested": True, "request_id": op["request_id"]}
+        why, guard = "cancel requested by the founder from Content Warrior", self.guards.get(op["request_id"])
+        if guard is None:
+            self._cancel_file(op["request_id"], why)
+        elif not guard.stop(why, "cancel"):
+            raise Conflict("too late to cancel: the render is finished and already published")
+        return {"cancel_requested": True, "request_id": op["request_id"]}  # a request: the operation says later what happened
 
     def deliverable(self, b, p, did):
         with self.store._conn() as c:
