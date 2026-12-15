@@ -3,6 +3,7 @@
 SIMULATED readings, synthetic bytes and the FAKE Resolve. Nothing is rendered, no founder clip is read and no live bridge is contacted.
 Races are forced by events at fixed points, not by waiting. This is not evidence about real Resolve behaviour.
 """
+import importlib.util
 import os
 import shutil
 import struct
@@ -25,6 +26,9 @@ from cw.store import Conflict, Store  # noqa: E402
 G = rs.GIB
 OK = {"pressure": 1, "thermal": 0, "swap": 1 * G, "free": 100 * G}
 HOT = dict(OK, thermal=1)
+spec = importlib.util.spec_from_file_location("cw_session", EXP9.parent / "014-live-session-control" / "session.py")
+ss = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ss)
 
 
 class GuardRules(unittest.TestCase):
@@ -720,6 +724,138 @@ class Touched(unittest.TestCase):
         self.assertNotEqual(c["inspection"]["identity"]["sha256"], a["inspection"]["identity"]["sha256"])
         os.utime(self.f, (5, 5))
         self.assertEqual((self.state()["state"], self.state()["unconfirmed"]), ("changed", False))
+
+
+class LiveSession(unittest.TestCase):
+    """SC2-SC4 with a simulated clock."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="cw-f4b1r-s-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.t, self.now = 1000.0, dict(OK)
+        self.kw = dict(clock=lambda: self.t, read=lambda: dict(self.now), sleep=self.wait)
+
+    def wait(self, s):
+        self.t += s
+
+    def open(self, name="s", minutes=90):
+        return ss.Session.open(self.tmp / name, minutes * 60, **self.kw)
+
+    def again(self, name="s"):
+        return ss.Session(self.tmp / name, **self.kw)  # as after a restart of the script
+
+    def test_sc2_founder_time_counts_and_nothing_starts_late(self):
+        s = self.open()
+        with s.step("S2", 300):
+            self.wait(200)
+        self.wait(80 * 60)  # the founder watches clips; no script runs
+        s = self.again()
+        with self.assertRaisesRegex(ss.Refused, "checkpoint"):
+            with s.step("S4", 600):
+                self.fail("started without enough time")
+        with s.step("S4", 300):
+            pass
+        self.wait(10 * 60)
+        with self.assertRaisesRegex(ss.Refused, "deadline has passed"):
+            with s.step("S5", 1):
+                self.fail("started after the deadline")
+        self.wait(3600)
+        st = s.status()
+        self.assertEqual((st["closed"], st["done"], st["left_s"]), ("the deadline has passed", ["S2", "S4"], 0.0))
+        self.assertEqual(st["elapsed_s"], 200 + 5400)  # the session ended when it was found closed; it does not go on growing
+        for bad in (91, 0, -1):
+            with self.assertRaises(ss.Refused):
+                self.open("x", bad)
+        with self.assertRaisesRegex(ss.Refused, "never reused"):
+            self.open()
+
+    def test_sc2_the_f4b1_times_would_have_been_stopped(self):
+        s = self.open()
+        self.wait(88 * 60)  # 21:55:26 to 23:23: S6
+        with s.step("S6", 60):
+            pass
+        self.wait(13 * 60)
+        with self.assertRaises(ss.Refused):
+            with s.step("S6b", 60):
+                self.fail("S6b ran 102 minutes after the start in F4-B.1")
+
+    def test_sc2_overrun_failure_and_clock(self):
+        s = self.open("a")
+        with self.assertRaisesRegex(ss.Refused, "after its time"):
+            with s.step("S2", 10):
+                self.wait(11)
+        self.assertEqual((s.status()["done"], s.status()["closed"]), ([], "step S2 ran past its time"))
+        s = self.open("b")
+        with self.assertRaises(ZeroDivisionError):
+            with s.step("S2", 10):
+                1 / 0
+        with self.assertRaisesRegex(ss.Refused, "already ran"):
+            with s.step("S2", 10):
+                self.fail("a failed step was repeated")
+        self.t -= 60
+        with self.assertRaisesRegex(ss.Refused, "backwards"):
+            with s.step("S3", 10):
+                self.fail("ran with a clock that went backwards")
+        s = self.open("c")
+        self.now = dict(HOT)
+        with self.assertRaisesRegex(ss.Refused, "already warm"):
+            with s.step("S2", 10):
+                self.fail("ran warm")
+        self.now = dict(OK, swap=None)
+        with self.assertRaisesRegex(ss.Refused, "unavailable"):
+            self.open("d")
+
+    def test_sc3_resume(self):
+        s = self.open()
+        with s.step("S2", 10):
+            pass
+        s._add("step", name="S4", budget_s=60)  # the script was killed inside S4
+        s = self.again()
+        with self.assertRaisesRegex(ss.Refused, "never ended"):
+            with s.step("S5", 10):
+                self.fail("ran beside an open step")
+        go = lambda words="continue with S5 (fictional)", n="t": ss.Session.resume(self.tmp / n, self.tmp / "s", words, **self.kw)  # noqa: E731
+        with self.assertRaisesRegex(ss.Refused, "still open"):
+            go()
+        s.close("pause")
+        with self.assertRaisesRegex(ss.Refused, "never ended"):
+            go()
+        with self.assertRaisesRegex(ss.Refused, "written down"):
+            s.settle("S4", " ")
+        s.settle("S4", "timeline exists, revision read (fictional)")
+        with self.assertRaisesRegex(ss.Refused, "words"):
+            go(" ")
+        self.wait(86400)
+        n = go()
+        self.assertEqual((n.status()["done"], n.status()["elapsed_s"]), (["S2", "S4"], 0.0))
+        with self.assertRaisesRegex(ss.Refused, "already ran"):
+            with n.step("S4", 10):
+                self.fail("a finished step ran again")
+        with self.assertRaisesRegex(ss.Refused, "already resumed"):
+            go(n="u")
+
+    def test_sc4_watch_and_coverage(self):
+        s, said, n = self.open(minutes=10), [], []
+        self.assertIsNone(s.watch("playback", stop=lambda: n.append(1) or len(n) > 12, say=said.append))
+        self.wait(240)  # nobody watches
+        c = s.coverage()
+        self.assertEqual((c["passed_s"], c["watched_s"], c["not_watched_s"], c["readings"]), (300, 60, 240, 12))
+        self.assertNotIn("complete", c["text"])
+        self.assertIn("deadline", s.watch("playback", say=said.append))
+        self.assertIn("STOP", said[-1])
+        self.assertLessEqual(s.status()["over_s"], ss.EVERY_S)
+        s = self.open("hot")
+        real = self.kw["sleep"]
+        s.sleep = lambda x: (real(x), self.now.update(thermal=1))
+        self.assertEqual(s.watch("playback", say=said.append), "thermal level reached 1")
+        self.assertIn("Nothing was stopped for you", said[-1])
+        self.assertEqual(self.again("hot").status()["closed"], "thermal level reached 1")
+        self.now = dict(OK)
+        s = self.open("gap")
+        s.sleep = lambda x: real(600)  # the computer slept
+        n.clear()
+        s.watch("playback", stop=lambda: n.append(1) or len(n) > 1, say=said.append)
+        self.assertEqual(s.coverage()["watched_s"], 0)
 
 
 if __name__ == "__main__":
