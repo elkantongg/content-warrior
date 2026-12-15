@@ -18,7 +18,8 @@ the remaining non-render steps as **diagnostic validation**. Their results do no
 | S4b undo | **Pass** (diagnostic). Report and revision equal S4's |
 | S5 | **Not passed.** In the assembled timeline all four clips sound choppy, R1 and R3 worst. All four are upright and correctly shaped; R1's claps appear in sync. See below |
 | S6 | **Pass** (diagnostic). The trim, the move and the title are each reported, and no unchanged clip. See below |
-| S6b, S7, S8, preliminary S10, S11 | Not run yet |
+| S6b | **Pass** (diagnostic). *Leaves out 30 source frames* reported for shot 4, with the new gap. R4 is now frames 600–660 and 690–766, picture and sound; exactly 1.00 s removed. All else the bridge reads is identical to S6 |
+| S6b undo, S7, S8, preliminary S10, S11 | Not run yet |
 | S9 | Not approved, not run |
 
 S1 sources: size, rate, codecs, channels and colour are from QuickTime's Inspector, read by the founder and the reviewer. Precise lengths were not visible there; they

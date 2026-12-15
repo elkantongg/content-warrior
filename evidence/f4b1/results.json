@@ -946,6 +946,110 @@
    "passed": true,
    "reasons": [],
    "t": "23:23:54"
+  },
+  "S6b": {
+   "report": {
+    "result": "differences",
+    "differences": [
+     [
+      "gap",
+      null
+     ],
+     [
+      "gap",
+      null
+     ],
+     [
+      "gap",
+      null
+     ],
+     [
+      "layered",
+      null
+     ],
+     [
+      "order",
+      null
+     ],
+     [
+      "shorter",
+      "sh_shot04"
+     ],
+     [
+      "source_gap",
+      "sh_shot04"
+     ],
+     [
+      "source_range",
+      "sh_shot04"
+     ],
+     [
+      "unassigned_item",
+      null
+     ]
+    ],
+    "intended": [],
+    "could_not_check": [
+     [
+      "not_traceable",
+      "sh_shot05"
+     ]
+    ],
+    "ambiguous": 0,
+    "shots": {
+     "sh_shot01": [
+      "found",
+      14,
+      14.0
+     ],
+     "sh_shot02": [
+      "found",
+      3,
+      3.0
+     ],
+     "sh_shot03": [
+      "found",
+      3,
+      3.0
+     ],
+     "sh_shot04": [
+      "found",
+      6,
+      4.5333
+     ],
+     "sh_shot05": [
+      "untraceable",
+      2,
+      null
+     ]
+    },
+    "reading_verified": true,
+    "same_timeline": true,
+    "canvas": [
+     1920,
+     1080
+    ],
+    "rate": 30.0
+   },
+   "passed": true,
+   "reasons": [],
+   "t": "23:37:19"
+  },
+  "S6b-exact-comparison": {
+   "compared": "every field the bridge reads, S6 reading against S6b reading, ids left out",
+   "changed": {
+    "R4 picture and sound": "600-766 became 600-660 (source 60-120) and 690-766 (source 150-226); 30 frames removed, 1.00 s"
+   },
+   "identical": [
+    "R1",
+    "R2",
+    "R3",
+    "Text",
+    "size, rate and project settings read"
+   ],
+   "passed": true,
+   "reasons": [],
+   "t": "23:37:29"
   }
  },
  "stops": [],
@@ -1093,6 +1197,22 @@
    "swap_gib": 1.36,
    "free_gib": 206.87,
    "problem": null
+  },
+  {
+   "step": "S6b-edit",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.36,
+   "free_gib": 206.87,
+   "problem": null
+  },
+  {
+   "step": "S6b",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.34,
+   "free_gib": 205.44,
+   "problem": null
   }
  ],
  "identity": {
@@ -1115,10 +1235,15 @@
    "same_binding_as_S4": true,
    "same_timeline_as_S4": true,
    "revision": "4b54b3dd1155"
+  },
+  "S6b": {
+   "same_binding_as_S4": true,
+   "same_timeline_as_S4": true,
+   "revision": "7aa023914b36"
   }
  },
  "founder": {
   "s1_failed_diagnostic_continuation": "authorised by the independent reviewer, session 65"
  },
- "local_record_sha256": "da15dd76a28096ea3168d6ce0c9e03c0db4febb388df9869592fd23298521e3a"
+ "local_record_sha256": "91533062d4ddf1bdb1191a7ec5ca6a7293e2d9aaa79669d7bf344556be1a7e78"
 }
