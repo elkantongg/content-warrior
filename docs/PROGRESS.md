@@ -1,8 +1,20 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 62: F3-H.2B alternative local model screening)._
+_Last updated 2026-12-15 (session 63: F3-I runtime independence and grounding integrity)._
 
-## Current milestone: F3-H.2B (session 62): pilot run; stopped for independent review
+## Current milestone: F3-I (session 63): built and verified offline; stopped for independent review
+Criteria `cfc1702` before code. Results: `docs/F3I_ACCEPTANCE.md`; design and limits: `docs/F3I_ARCHITECTURE.md`; evidence:
+`evidence/f3i/`. No live inference, download, install or spend.
+- **Decisions recorded:** F3-H.2B accepted; S5 FAIL for `qwen3-vl:4b-instruct`; local screening closed; F3-H.3 deferred.
+- **Runtime eligibility:** code checks reviewed records before every request. Nothing is qualified. Rejected models get nothing;
+  unqualified ones can only discuss; hosted routes need `cost` and `workspaces` in `runtime.json`.
+- **Grounding (R1 partly mitigated):** each statement shows its origin, current records appear beside the replies, and deliverables,
+  proposals and advice get the existing check. Whether a sentence is true is still not decided by anything.
+- **Tests:** regression run 1 564/569 (5 failures, one cause, explained in the results), run 2 **569/569**; `autoeval` **66/66**.
+- **F3-G** can now resume only from a separate checkout of `302d119`.
+- **Next:** independent review of F3-I, then a decision on the F4 sequence (`docs/F4_READINESS.md`; not approved, nothing built).
+
+## Previous: F3-H.2B (session 62): pilot run; accepted, S5 FAIL (session 63)
 Criteria `13752d0` before code and inference. Results: `docs/F3H2B_ACCEPTANCE.md`; evidence: `evidence/f3h2b/`; run data:
 `~/CW-AUTO/f3h2b/`.
 - **Decision recorded:** F3-H.2A.1 accepted; **S5 FAIL for both `qwen2.5-coder:7b` pilots**. That model is rejected: no more

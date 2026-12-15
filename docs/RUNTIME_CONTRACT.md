@@ -506,3 +506,16 @@ then `python3 tests/eval_compare.py blind`. Caps: 26 requests, 60K tokens; total
 - **Not authorised:** paid APIs, real client data, any further live inference.
 - The reasoning layer stays **provider-independent**; manual copy/paste is temporary, not the intended final UX.
 - Unchanged: both F2-E Q1 failures, F2-B G6/E1 (FAILED), the F2-E stop rule. F3 design: `docs/F3A_ARCHITECTURE.md`.
+
+## 14. Runtime independence and eligibility (session 63, F3-I): authoritative
+- **Direction:** provider independence. No dependence on one model or subscription. Local-model screening is closed, independent
+  qualification (F3-H.3) is deferred, and **no runtime is qualified**.
+- **Rule:** `authorised_by_founder` allows a connection; it does not qualify a model. `cw/eligibility.py` decides before every
+  request, from the reviewed records in `cw/runtime_records.json`. States, routes and limits: `docs/F3I_ARCHITECTURE.md` §2.
+- **New `runtime.json` keys, required when a request leaves this computer:** `"cost"` (`"none"`, `"free_tier"`; `"metered"` is
+  refused because the app has no spend control) and `"workspaces"` (a list of workspace ids, or `"all_fictional"` when the whole
+  data folder is fictional). The Groq configuration in §10 sends nothing until both are added.
+- **Proposals and specialist runs** need an independently qualified runtime for that route. Exception, for evaluation: a
+  development-only runtime in a data folder declared entirely fictional.
+- **No substitution:** no fallback, no redirects, and a reply that names another model is not used.
+- **Manual bridge:** a development and reference route, not a qualified runtime.

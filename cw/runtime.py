@@ -24,6 +24,10 @@ import urllib.request
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
+from . import eligibility as elig
+
+ADAPTER_VERSION = "openai-chat-1"  # F3-I E5: part of the configuration a qualification is tied to
+TEMPERATURE = 0.7
 TIMEOUT_S = 60
 MAX_EVAL_TIMEOUT_S = 120  # W1f-E Part 4: cap for the evaluation-only `timeout_s`
 MAX_OUTPUT_TOKENS = 1200
@@ -44,7 +48,12 @@ class RuntimeUnavailable(Exception):
 
 
 class RuntimeFailed(Exception):
-    """The authorised runtime was called and failed (stored as a failed reply)."""
+    """The authorised runtime was called and failed (stored as a failed reply). `unavailable`: it could not be used at all
+    (unreachable, refused the key, over quota or down), as opposed to answering badly."""
+
+    def __init__(self, msg, unavailable=False):
+        super().__init__(msg)
+        self.unavailable = unavailable
 
 
 def _limits(cfg=None):
@@ -81,11 +90,32 @@ def _provider_message(e):
     return re.sub(r"\s+", " ", str(m)).strip()[:200] if m else ""
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """F3-I E9: a redirect would send the key (and a changed request) to an address the founder did not configure."""
+
+    def redirect_request(self, *a, **k):
+        return None
+
+
+def _open(req, timeout, local):
+    """No redirects anywhere; a local address never goes through a proxy from the environment (E9)."""
+    handlers = [_NoRedirect] + ([urllib.request.ProxyHandler({})] if local else [])
+    return urllib.request.build_opener(*handlers).open(req, timeout=timeout)
+
+
+def _served_name(x):
+    n = x.strip().lower()
+    return n[7:] if n.startswith("models/") else n
+
+
 class Runtime:
     """Loaded once at startup. `status()` is what the UI and /api/session disclose."""
 
-    def __init__(self, data_dir=None, env=None):
+    def __init__(self, data_dir=None, env=None, records=None):
+        """`records`: (list, problem) for in-process tests only; the app always reads cw/runtime_records.json (F3-I E4)."""
         env = os.environ if env is None else env
+        self.records, self.records_problem = elig.load_records() if records is None else records
+        self.last = None  # F3-I E2: the last observed availability, for disclosure only
         self.lock = threading.Lock()
         self.config, self.problem = None, None
         # W1f-C (C10): opt-in, evaluation-only record of the exact HTTP bodies sent (never the key, which is a header).
@@ -117,7 +147,31 @@ class Runtime:
     def max_context(self):
         return ((self.config or {}).get("max_context_kib") or 32) * 1024
 
-    def status(self):
+    # ----- F3-I eligibility (docs/F3I_ACCEPTANCE.md E1-E10)
+    def _missing(self):
+        c = self.config or {}
+        if c.get("key_env") and not c.get("key_keychain") and not os.environ.get(c["key_env"]):
+            return f"the environment variable {c['key_env']} is not set"
+        return None
+
+    def decision(self, route, brand=None):
+        return elig.decide(self.config, self.records, self.records_problem, route, brand, self._missing())
+
+    def eligibility(self, brand=None):
+        return elig.view(self.config, self.records, self.records_problem, brand, self._missing(), self.last)
+
+    def declared(self):
+        """How a stored proposal or run names its source: the runtime and, when it is not qualified, that fact."""
+        s = self.label()
+        if self.fixture:
+            return f"{s['provider']} · {s['model']} (TEST FIXTURE, not AI)"
+        q, _ = elig.qualification(self.config, self.records)
+        return f"{s['provider']} · {s['model']}" + ("" if q == "independently_qualified" else f" ({elig.STATE_TEXT[q]})")
+
+    def status(self, brand=None):
+        return {**self._status(), "eligibility": self.eligibility(brand)}
+
+    def _status(self):
         lim = _limits(self.config)
         if not self.config:
             return {"mode": "not_configured", "integrated": False, "model_connected": False,
@@ -132,11 +186,11 @@ class Runtime:
             return {"mode": "test_fixture", "integrated": True, "model_connected": False, "provider": "test_fixture",
                     "model": "fixture", "label": "Test fixture runtime", "detail": FIXTURE_LABEL, "limits": lim,
                     "cost": "None (no model).", "data": "Nothing leaves this computer."}
-        local = urlsplit(c["base_url"]).hostname in ("127.0.0.1", "localhost", "::1")
+        local = not elig.leaves_computer(c)  # F3-I E8: a cloud-backed tag behind a local address is not local
         return {"mode": "integrated", "integrated": True, "model_connected": True, "provider": c["provider"],
                 "model": c["model"], "label": f"{c['provider']} · {c['model']} (authorised by the founder)",
                 "detail": ("Local model on this Mac; nothing leaves this computer." if local else
-                           f"Hosted provider at {urlsplit(c['base_url']).hostname}. Its own terms, quotas, retention and "
+                           f"Hosted model reached through {urlsplit(c['base_url']).hostname}. Its own terms, quotas, retention and "
                            "review policies apply."),
                 "data": {"local": "Local only.", "fictional_only": "Fictional or non-confidential data only.",
                          "authorised_client_data": "Client data authorised by the founder for this provider."}[c["data"]],
@@ -144,19 +198,36 @@ class Runtime:
                         "provider's own usage page.", "limits": lim}
 
     def label(self):
-        s = self.status()
+        s = self._status()
         return {"provider": s.get("provider"), "model": s.get("model"), "mode": s["mode"]}
 
     # ----- calling
-    def complete(self, messages):
-        """messages: [{role: system|user|assistant, content}]. Returns {text, usage, wall_s}."""
-        if not self.config:
-            raise RuntimeUnavailable("no AI runtime is authorised; nothing was sent")
+    def complete(self, messages, route="conversation", brand=None):
+        """messages: [{role: system|user|assistant, content}]. Returns {text, usage, wall_s}. The only place a request leaves the
+        app: the eligibility policy is checked here whatever the caller did (F3-I E1)."""
+        d = self.decision(route, brand)
+        if not d["allowed"]:
+            raise RuntimeUnavailable(d["reason"])
         if self.fixture:
             return self._fixture(messages)
+        try:
+            out = self._call(messages)
+        except RuntimeUnavailable as e:
+            self._saw("unavailable", str(e))
+            raise
+        except RuntimeFailed as e:
+            self._saw("unavailable" if e.unavailable else "failed", str(e))
+            raise
+        self._saw("answered", "")
+        return out
+
+    def _saw(self, state, detail):
+        self.last = {"state": state, "detail": detail, "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+    def _call(self, messages):
         c = self.config
         req_body = {"model": c["model"], "messages": messages, "max_tokens": c.get("max_output_tokens") or MAX_OUTPUT_TOKENS,
-                    "temperature": 0.7, "stream": False}
+                    "temperature": TEMPERATURE, "stream": False}
         if c.get("reasoning_effort"):
             req_body["reasoning_effort"] = c["reasoning_effort"]
         body = json.dumps(req_body).encode()
@@ -181,7 +252,7 @@ class Runtime:
                                      method="POST")
         t0 = time.time()
         try:
-            with urllib.request.urlopen(req, timeout=c.get("timeout_s") or TIMEOUT_S) as r:
+            with _open(req, c.get("timeout_s") or TIMEOUT_S, urlsplit(c["base_url"]).hostname in elig.LOOPBACK) as r:
                 out = json.loads(r.read(2 * 1024 * 1024))
                 # F2-E T9: the provider's quota headers, recorded only (names x-ratelimit-*, ≤ 8, values ≤ 64 chars)
                 quota = dict(list({k.lower(): str(x)[:64] for k, x in r.headers.items()
@@ -191,12 +262,12 @@ class Runtime:
                 msg = self._clean(_http_error(e), key)
             finally:
                 e.close()  # W2-B B17: an HTTPError holds the response and its socket until closed
-            raise RuntimeFailed(msg)
+            raise RuntimeFailed(msg, unavailable=e.code in (401, 402, 403, 429, 500, 502, 503, 504))
         except (TimeoutError, OSError) as e:
             if "timed out" in str(e).lower() or isinstance(e, TimeoutError) or \
                     isinstance(getattr(e, "reason", None), TimeoutError):
-                raise RuntimeFailed(f"no reply within {c.get('timeout_s') or TIMEOUT_S} s (timeout); nothing was retried")
-            raise RuntimeFailed(f"the runtime could not be reached ({type(e).__name__}); nothing was retried")
+                raise RuntimeFailed(f"no reply within {c.get('timeout_s') or TIMEOUT_S} s (timeout); nothing was retried", True)
+            raise RuntimeFailed(f"the runtime could not be reached ({type(e).__name__}); nothing was retried", True)
         except ValueError:
             raise RuntimeFailed("the runtime returned a malformed response (not JSON)")
         try:
@@ -207,6 +278,10 @@ class Runtime:
             fr = out.get("choices", [{}])[0].get("finish_reason") if isinstance(out, dict) and out.get("choices") else None
             raise RuntimeFailed("the model used its output limit before giving an answer (finish_reason=length)"
                                 if fr == "length" else "the runtime returned no text")
+        served = out.get("model") if isinstance(out.get("model"), str) else None
+        if served and _served_name(served) != _served_name(c["model"]):  # F3-I E9: never use a substituted model's answer
+            raise RuntimeFailed(f"the provider answered with another model ({self._clean(served, key)[:100]}) than the configured one; "
+                                "the reply was not used and nothing was retried")
         u = out.get("usage") or {}
         details = u.get("completion_tokens_details") if isinstance(u.get("completion_tokens_details"), dict) else {}
         # finish_reason and reasoning_tokens are recorded only (W1f-C final evaluation): "length" means the visible
@@ -214,6 +289,7 @@ class Runtime:
         return {"text": text[:20000], "wall_s": round(time.time() - t0, 2),
                 "usage": {"tokens_in": u.get("prompt_tokens"), "tokens_out": u.get("completion_tokens"),
                           "reasoning_tokens": details.get("reasoning_tokens"), "finish_reason": choice.get("finish_reason"),
+                          "served_model": served,  # F3-I E9: null when the provider does not say
                           "total_tokens": u.get("total_tokens"),  # W1f-E: budget counting (may include thinking tokens)
                           **({"quota": quota} if quota else {})}}
 
@@ -271,7 +347,7 @@ def validate_config(cfg, env):
     if not isinstance(cfg, dict):
         raise ValueError("it must be a JSON object")
     allowed = {"provider", "base_url", "model", "key_env", "key_keychain", "authorised_by_founder", "data",
-               "max_output_tokens", "reasoning_effort", "max_context_kib", "timeout_s", "structured_reply"}
+               "max_output_tokens", "reasoning_effort", "max_context_kib", "timeout_s", "structured_reply", "cost", "workspaces"}
     extra = set(cfg) - allowed
     if extra:
         raise ValueError("unknown keys " + ", ".join(sorted(extra)))
@@ -310,7 +386,16 @@ def validate_config(cfg, env):
     sr = cfg.get("structured_reply", False)  # F2-C K3: request the f2c-1 contract (default off; an F2-E decision)
     if type(sr) is not bool:
         raise ValueError("structured_reply must be true or false")
-    return {"provider": cfg["provider"], "base_url": cfg["base_url"], "model": cfg["model"], "key_env": key_env,
+    cost = cfg.get("cost")  # F3-I E7: the founder's declaration; the app cannot check a provider's price
+    if cost is not None and (cost not in elig.COSTS or (cost == "none" and not local)):
+        raise ValueError("cost must be none (local only), free_tier or metered")
+    ws = cfg.get("workspaces")  # F3-I E8: which workspaces may leave this computer
+    if ws is not None and ws != elig.ALL_FICTIONAL and not (isinstance(ws, list) and len(ws) <= 200
+                                                            and all(isinstance(x, str) and re.fullmatch(r"br_[0-9a-f]{16}", x) for x in ws)):
+        raise ValueError('workspaces must list workspace ids (br_…) or be "all_fictional"')
+    if ws == elig.ALL_FICTIONAL and data == "authorised_client_data":
+        raise ValueError("all_fictional cannot be combined with authorised_client_data; list the authorised workspaces")
+    return {"cost": cost, "workspaces": ws, "provider": cfg["provider"], "base_url": cfg["base_url"], "model": cfg["model"], "key_env": key_env,
             "key_keychain": kc, "data": data, "max_output_tokens": mot, "reasoning_effort": re_,
             "max_context_kib": mck, "timeout_s": to, "structured_reply": sr}
 

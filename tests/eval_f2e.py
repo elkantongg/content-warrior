@@ -185,7 +185,8 @@ class Stub:
 
     def config(self):
         return {**{k: x for k, x in F2E_FIXED.items() if k != "key_keychain"}, "provider": "stub",
-                "base_url": f"http://127.0.0.1:{self.port}/openai/v1", "key_env": STUB_KEY_ENV}
+                "base_url": f"http://127.0.0.1:{self.port}/openai/v1", "key_env": STUB_KEY_ENV,
+                "workspaces": "all_fictional"}  # F3-I E6: the stub dry run declares its temp data folder fictional (F2E_FIXED unchanged)
 
     def stop(self):
         self.httpd.shutdown()

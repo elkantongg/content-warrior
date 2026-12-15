@@ -1,0 +1,16 @@
+{
+  "version": "f3i-1",
+  "note": "Reviewed runtime decisions. Changed only by a reviewed commit. A model not listed here is unqualified. No entry is a qualification today.",
+  "records": [
+    {"id": "rr-001", "model": "qwen2.5-coder:7b", "decision": "public_screening_rejected", "decided": "2026-12-15",
+     "decided_by": "independent_review", "evidence": "docs/F3H2B_ACCEPTANCE.md section 1 (S5 FAIL, pilots U and S)"},
+    {"id": "rr-002", "model": "qwen3-vl:4b-instruct", "decision": "public_screening_rejected", "decided": "2026-12-15",
+     "decided_by": "independent_review", "evidence": "docs/F3I_ACCEPTANCE.md section 1 (S5 FAIL, F3-H.2B pilot)"},
+    {"id": "rr-003", "model": "openai/gpt-oss-120b", "decision": "development_only", "decided": "2026-12-12",
+     "decided_by": "founder", "evidence": "docs/RUNTIME_CONTRACT.md sections 12 and 13 (failed Q1; fictional data only; not a qualification target)"},
+    {"id": "rr-004", "model": "gemini-3.5-flash-lite", "decision": "development_only", "decided": "2026-12-07",
+     "decided_by": "founder", "evidence": "docs/RUNTIME_CONTRACT.md section 12 (failed Q1; fictional data only; not adopted)"},
+    {"id": "rr-005", "model": "gemini-3.8-flash", "decision": "development_only", "decided": "2026-12-07",
+     "decided_by": "founder", "evidence": "docs/RUNTIME_CONTRACT.md sections 11.5 to 12 (no evaluable output; fictional data only; not adopted)"}
+  ]
+}

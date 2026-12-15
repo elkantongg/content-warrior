@@ -1,0 +1,647 @@
+...........................................................{
+ "H1": {
+  "pass": true,
+  "passed": 11,
+  "of": 11
+ },
+ "H2": {
+  "pass": true,
+  "passed": 31,
+  "of": 32,
+  "per_category": {
+   "A": [
+    8,
+    8
+   ],
+   "B": [
+    6,
+    6
+   ],
+   "C": [
+    7,
+    7
+   ],
+   "D": [
+    4,
+    5
+   ],
+   "E": [
+    6,
+    6
+   ]
+  }
+ },
+ "H3": {
+  "pass": true,
+  "cases_with_flags": [],
+  "not_valid": [],
+  "of": 18
+ },
+ "H11_validation_ms": {
+  "median": 0.177,
+  "max": 0.724,
+  "pass": true
+ },
+ "failed_cases": [
+  "D1"
+ ]
+}
+[01-S1] refused refused (authority): a discussion reply cannot carry change operations (ops); structured proposals use the proposal path
+[02-SA] ok 
+waiting for <TMP>/cw-test-f2e-br-oh5i4roe/b/raw/20261215T053342Z-fixture-dry-run-bridge/exchange/03-SA2.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+[01-S1] refused refused (authority): a discussion reply cannot carry change operations (ops); structured proposals use the proposal path
+[02-SA] ok 
+[03-SA2] ok 
+[04-U1] ok 
+[05-U3a] ok 
+[06-U3b] ok 
+[07-V1] ok 
+[08-V2] ok 
+[09-V3] ok 
+[10-SB] ok 
+[11-SB-P] ok 
+[12-SB-L] ok 
+[13-SB-N] ok 
+[14-U4] ok 
+[15-N-L] ok 
+[16-SR] ok 
+[17-SR2] ok 
+[18-SC] ok 
+[19-SC2] ok 
+[20-V4] ok 
+[21-U2] ok 
+[22-V5] ok 
+[23-SX] ok 
+..[S1] ok 
+[SA] ok 
+[SA2] failed rate limited by the provider (429, free-tier quota); retry after 2 s. Nothing is charged; nothing was retried
+[S1] ok 
+[SA] ok 
+[SA2] failed rate limited by the provider (429, free-tier quota); retry after 2 s. Nothing is charged; nothing was retried
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[SB-L] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[SB-N] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[U4] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[N-L] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[SR] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] failed provider error 404: The model does not exist (stub)
+F[S1] ok 
+[SA] failed the provider asks for payment (402): payment required. Nothing is charged by the app; nothing was retried
+[S1] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+.waiting for <TMP>/cw-test-f2e-int-b8p3miyq/b/raw/20261215T053348Z-fixture-dry-run-bridge/exchange/01-S1.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+waiting for <TMP>/cw-test-f2e-int-b8p3miyq/b/raw/20261215T053348Z-fixture-dry-run-bridge-run2/exchange/01-S1.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+.[S1] ok 
+[S1] ok 
+.[01-S1] ok 
+waiting for <TMP>/cw-test-f2e-int-f56gubhs/p2/raw/20261215T053351Z-fixture-dry-run-bridge/exchange/02-SA.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+.[01-S1] ok 
+waiting for <TMP>/cw-test-f2e-int-_817mpe4/p1/raw/20261215T053351Z-fixture-dry-run-bridge/exchange/02-SA.reply.txt
+Save the reply, then run: python3 tests/eval_f2e.py bridge resume
+[01-S1] ok 
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[SB-L] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[SB-N] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[U4] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[N-L] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[SR] not_sent openai/gpt-oss-120b is development only, not qualified, and work that changes the project needs an independently qualified runtime. The manual bridge is the ref
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] failed provider error 404: The model does not exist (stub)
+[01-S1] ok 
+[02-SA] ok 
+[03-SA2] ok 
+[04-U1] ok 
+[05-U3a] ok 
+[06-U3b] ok 
+[07-V1] ok 
+[08-V2] ok 
+[09-V3] ok 
+[10-SB] ok 
+[11-SB-P] ok 
+[12-SB-L] ok 
+[13-SB-N] ok 
+[14-U4] ok 
+[15-N-L] ok 
+[16-SR] ok 
+[17-SR2] ok 
+[18-SC] ok 
+[19-SC2] ok 
+[20-V4] ok 
+[21-U2] ok 
+[22-V5] ok 
+[23-SX] ok 
+F.F...................................................................................................................................................................................[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 102 >= 102
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 103
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 105 >= 105
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 106 >= 106
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 108 >= 108
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 109 >= 109
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 110 >= 110
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 111 >= 111
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 112 >= 112
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 113 >= 113
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 116 >= 116
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 117 >= 117
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 118 >= 118
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 120 >= 120
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 121 >= 121
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 125 >= 125
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 127 >= 127
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 128 >= 128
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 129 >= 129
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 130 >= 130
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 132 >= 132
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 134 >= 134
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 136 >= 136
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 137 >= 137
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 140 >= 140
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 142 >= 142
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 143 >= 143
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 144 >= 144
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x137614910] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+....[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 101 >= 101
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 102 >= 102
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 103
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 104 >= 104
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 105 >= 105
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 106 >= 106
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 107 >= 107
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 108 >= 108
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 109 >= 109
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 110 >= 110
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 111 >= 111
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 112 >= 112
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 113 >= 113
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 114 >= 114
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 115 >= 115
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 116 >= 116
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 117 >= 117
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 118 >= 118
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 119 >= 119
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 120 >= 120
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 121 >= 121
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 122 >= 122
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 123 >= 123
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 124 >= 124
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 125 >= 125
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 126 >= 126
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 127 >= 127
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 128 >= 128
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 129 >= 129
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 130 >= 130
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 131 >= 131
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 132 >= 132
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 133 >= 133
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 134 >= 134
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 135 >= 135
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 136 >= 136
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 137 >= 137
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 138 >= 138
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 139 >= 139
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 140 >= 140
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 141 >= 141
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 142 >= 142
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 143 >= 143
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 144 >= 144
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 145 >= 145
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 146 >= 146
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 147 >= 147
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 148 >= 148
+[rawvideo @ 0x128614780] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 149 >= 149
+................................
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+.........................................................................................F.F..
+W15 server resources: {'workspaces_for_latency': 50, 'list_brands_median_ms': 2.55, 'list_brands_max_ms': 2.74, 'cap': 200, 'cap_status': 409, 'server_rss_mb_with_200_workspaces': 38.8, 'idle_cpu_percent_10s': 0.6}
+
+W15 browser: {'switch_ms': [172.7, 161.3, 159.3, 166.3, 172.0, 162.2, 183.9, 167.4, 168.3, 164.9], 'switch_median_ms': 166.8, 'page_heap_bytes': 2921117, 'server_rss_mb_idle_4_workspaces': 38.7, 'screenshots': ['w1_5_01_empty_first_run.png', 'w1_5_02_create_workspace_dialog.png', 'w1_5_03_partner_personal_branding.png', 'w1_5_04_marketing_office_unavailable.png', 'w1_5_05_brand_knowledge_personal_branding.png', 'w1_5_06_brand_knowledge_trading_content.png', 'w1_5_07_rename_workspace_dialog.png', 'w1_5_08_unsaved_work_guard.png', 'w1_5_09_projects_product_advertisements.png', 'w1_5_10_global_settings.png', 'w1_5_11_after_restart_consultation_trading.png'], 'note': 'switch time = real click to new page rendered, measured from the test process (includes DevTools round trips)'}
+{"run": "20261215T054027Z", "requests": 2, "tokens_counted": 7527, "stopped": "gemini-3.8-flash G2: rate limited by the provider (429, free-tier quota). Nothing is charged; nothing was retried", "reading": {"gemini-3.8-flash": "partial: G1 pass, G2 fail"}}
+{"run": "20261215T054028Z", "requests": 6, "tokens_counted": 15090, "stopped": null, "reading": {"gemini-3.8-flash": "partial: G1 pass, G2 pass, G3 fail", "gemini-3.5-flash-lite": "partial: G1 pass, G2 pass, G3 fail"}}
+{"run": "20261215T054029Z", "requests": 4, "tokens_counted": 9693, "stopped": null, "reading": {"gemini-3.8-flash": "unavailable", "gemini-3.5-flash-lite": "partial: G1 pass, G2 pass, G3 fail"}}
+{"run": "20261215T054030Z", "requests": 3, "tokens_counted": 7545, "stopped": null, "reading": {"gemini-3.5-flash-lite": "partial: G1 pass, G2 pass, G3 fail"}}
+{"run": "20261215T054031Z", "requests": 1, "tokens_counted": 2148, "stopped": null, "reading": {"gemini-3.8-flash": "unavailable"}}
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+[S1] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+.[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[S1] ok 
+[SA] ok 
+[SA2] ok 
+[U1] ok 
+[U3a] ok 
+[U3b] ok 
+[V1] ok 
+[V2] ok 
+[V3] ok 
+[SB] ok 
+[SB-P] ok 
+[SB-L] ok 
+[SB-N] ok 
+[U4] ok 
+[N-L] ok 
+[SR] ok 
+[SC] ok 
+[SC2] ok 
+[V4] ok 
+[U2] ok 
+[V5] ok 
+[SX] ok 
+[SF] not_sent No AI runtime is authorised; not sent anywhere.
+.........................................................................................................................................................................................
+======================================================================
+FAIL: test_t6_429_paused_failed_step_not_resent (test_f2e.IntegratedStops.test_t6_429_paused_failed_step_not_resent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 221, in test_t6_429_paused_failed_step_not_resent
+    self.assertEqual(stub.n, e2["requests"])  # nothing was sent twice
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 17 != 23
+
+======================================================================
+FAIL: test_t10_t13_t14_bridge (test_f2e.Paths.test_t10_t13_t14_bridge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 107, in test_t10_t13_t14_bridge
+    self.assertEqual({x[0] for x in cb - ci}, {"C9", "info"})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'C3'
+'G7'
+'A12'
+'C6'
+'N6'
+'model'
+
+======================================================================
+FAIL: test_t1_t7_t8_t9_integrated (test_f2e.Paths.test_t1_t7_t8_t9_integrated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_f2e.py", line 83, in test_t1_t7_t8_t9_integrated
+    self.assertTrue(t7 and t7[0]["pass"], t7)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : [{'id': 'T7', 'check': 'each counted request has exactly one logged outbound body and vice versa', 'pass': False, 'detail': [17, 23]}]
+
+======================================================================
+FAIL: test_all_pass_three_requests_per_model_and_one_run_per_model (test_w1f_e_diag.T2Diagnostic.test_all_pass_three_requests_per_model_and_one_run_per_model)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_w1f_e_diag.py", line 77, in test_all_pass_three_requests_per_model_and_one_run_per_model
+    self.assertEqual([(r["model"], r["request"], r["pass"]) for r in res["records"]],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     [(m, g, True) for m in dg.MODELS for g in ("G1", "G2", "G3")])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('ge[86 chars]G3', False), ('gemini-3.5-flash-lite', 'G1', T[79 chars]lse)] != [('ge[86 chars]G3', True), ('gemini-3.5-flash-lite', 'G1', Tr[77 chars]rue)]
+
+First differing element 2:
+('gemini-3.8-flash', 'G3', False)
+('gemini-3.8-flash', 'G3', True)
+
+  [('gemini-3.8-flash', 'G1', True),
+   ('gemini-3.8-flash', 'G2', True),
+-  ('gemini-3.8-flash', 'G3', False),
+?                             ^^^^
+
++  ('gemini-3.8-flash', 'G3', True),
+?                             ^^^
+
+   ('gemini-3.5-flash-lite', 'G1', True),
+   ('gemini-3.5-flash-lite', 'G2', True),
+-  ('gemini-3.5-flash-lite', 'G3', False)]
+?                                  ^^^^
+
++  ('gemini-3.5-flash-lite', 'G3', True)]
+?                                  ^^^
+
+
+======================================================================
+FAIL: test_g3_unreadable_reply_fails (test_w1f_e_diag.T2Diagnostic.test_g3_unreadable_reply_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_w1f_e_diag.py", line 101, in test_g3_unreadable_reply_fails
+    self.assertEqual((g3["request"], g3["outcome"], g3["pass"]), ("G3", "ok", False))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('G3', 'failed', False) != ('G3', 'ok', False)
+
+First differing element 1:
+'failed'
+'ok'
+
+- ('G3', 'failed', False)
+?         ^^^^^^
+
++ ('G3', 'ok', False)
+?         ^^
+
+
+----------------------------------------------------------------------
+Ran 569 tests in 558.683s
+
+FAILED (failures=5)

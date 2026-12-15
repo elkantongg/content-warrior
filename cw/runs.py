@@ -44,6 +44,7 @@ REASONS = {
     "dependency_unsatisfied": "an upstream task has no approved work yet",
     "stale": "the inputs changed after you confirmed",
     "no_runtime": "no AI runtime is authorised",
+    "runtime_not_eligible": "this AI runtime may not do this work",
     "daily_cap": f"the daily limit of {DAILY_CAP} AI requests would be exceeded",
 }
 
@@ -197,6 +198,10 @@ class Runs:
             return refuse(bad["code"], f"“{bad['title']}” ({bad['label']})")
         if transport == "integrated" and not self.runtime.config:
             return refuse("no_runtime")
+        if transport == "integrated":  # F3-I E6: quality-critical work needs a runtime qualified for it
+            gate = self.runtime.decision("specialist_run", b)
+            if not gate["allowed"]:
+                return refuse("runtime_not_eligible", gate["reason"])
         pkg = self.office._package(c, b, p, tid, run=True)
         out["identity"] = _sha({"package": pkg, "plan": dr, "satisfied": [(d["task_id"], d["satisfied_by"]) for d in out["dependencies"]],
                                 "marks": [(m["mark"], m["state"]) for m in out["premise_marks"]]})
@@ -363,7 +368,7 @@ class Runs:
     def _run_integrated(self, b, p, bid):
         rt = self.runtime
         label = rt.label()
-        declared = f"{label['provider']} · {label['model']}" + (" (TEST FIXTURE, not AI)" if rt.fixture else "")
+        declared = rt.declared()
         with self.store._conn() as c:
             runs = self._runs(c, b, p, bid)
         for run in runs:
@@ -371,7 +376,7 @@ class Runs:
             if prepared is None:
                 return
             try:  # the call happens outside any database transaction, bounded by the runtime's timeout
-                out = rt.complete(prepared["messages"])
+                out = rt.complete(prepared["messages"], "specialist_run", b)
             except RuntimeUnavailable as e:
                 self._tx(lambda c: (ledger.settle_ref(c, "specialist_run", run["id"], "released"),
                                     self._stop(c, b, p, bid, run, "failed", str(e), 0)))
@@ -487,7 +492,11 @@ class Runs:
                                (r["request_id"], b)).fetchone()
                 row["proposal"] = dict(pp) if pp else None
             if r["state"] == "done" and r["kind"] == "advice":
-                row.update(advice=r["advice"], advice_label=ADVICE_LABEL)
+                from . import grounding as gr  # F3-I T4: flags only
+                from . import provenance as pv
+                row.update(advice=r["advice"], advice_label=ADVICE_LABEL,
+                           text_flags=pv.text_flags(gr.ledger(self.store, c, b, p), {"advice": r["advice"]},
+                                                    [t["title"] if t else ""]).get("advice") or [])
             if r["state"] == "awaiting_reply":
                 row["package"] = r["package"] if r["kind"] == "advice" else self.bridge.package(b, p, r["request_id"])
             runs.append(row)
@@ -507,7 +516,7 @@ class Runs:
             for bt in rows:
                 self._sync(c, b, p, bt["id"])
             return {"batches": [self._view(c, b, p, bt) for bt in rows], "max_batch": MAX_BATCH, "advice_label": ADVICE_LABEL,
-                    "runtime": self.runtime.status()["mode"],
+                    "runtime": self.runtime.status()["mode"], "runtime_gate": self.runtime.decision("specialist_run", b),
                     "basis": "Runs happen only when you confirm them, one at a time. Results are proposals or labelled advice; "
                              "nothing is applied until you accept it."}
 

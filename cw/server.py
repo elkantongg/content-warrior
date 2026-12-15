@@ -780,7 +780,7 @@ class Handler(BaseHTTPRequestHandler):
         proj = parse_qs(urlsplit(self.path).query).get("project", [""])[0]
         if proj:
             self.app.store.get_project(b, v.check_id(proj, "pr"))
-        return 200, {"conversations": self._convs().list(b, proj or None), "runtime": self.app.runtime.status()}
+        return 200, {"conversations": self._convs().list(b, proj or None), "runtime": self.app.runtime.status(b)}
 
     def h_conversation_create(self, bid, body, sess):
         b = self._ws(bid)

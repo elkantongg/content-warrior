@@ -165,7 +165,8 @@ function runsBlock(b, p, A) {
       h("span", { "data-run-state": r.state, text: r.state.replace("_", " ") }), r.reason ? ` · ${r.reason}` : ""];
     if (r.proposal) parts.push(" · ", h("a", { href: refHref(b, p, { kind: "proposal", id: r.proposal.id }), "data-run-proposal": r.proposal.id,
       text: `proposal ${r.proposal.status} (review and accept it yourself)` }));
-    if (r.advice) parts.push(h("p", { class: "small muted", text: r.advice_label }), h("blockquote", { "data-run-advice": r.id, text: r.advice }));
+    if (r.advice) parts.push(h("p", { class: "small muted", text: r.advice_label }), h("blockquote", { "data-run-advice": r.id, text: r.advice }),
+      (r.text_flags || []).length ? h("p", { class: "small muted", "data-run-flags": r.id, text: flagText(r.text_flags) }) : null);
     if (r.premise_marks.length) parts.push(h("p", { class: "small muted", text: "Placeholders carried: " + r.premise_marks.map(m => m.detail).join(", ") }));
     if (r.package) {
       const paste = h("textarea", { rows: 3, "data-run-paste": r.id, placeholder: "Paste the reply here" });
@@ -181,7 +182,7 @@ function runsBlock(b, p, A) {
   async function load() {
     let d;
     try { d = await api("GET", base); } catch (e) { if (!(e instanceof StaleNavigation)) results.replaceChildren(errorBox(e)); return; }
-    if (d.runtime !== "not_configured" && !transport.dataset.set) { transport.value = "integrated"; } else if (!transport.dataset.set) transport.value = "bridge";
+    if (d.runtime_gate.allowed && !transport.dataset.set) { transport.value = "integrated"; } else if (!transport.dataset.set) transport.value = "bridge";
     results.replaceChildren(...(d.batches.length ? d.batches.map(bt => {
       const next = bt.transport === "bridge" && bt.status === "awaiting_reply" && !bt.runs.some(r => r.state === "awaiting_reply") && bt.runs.some(r => r.state === "queued")
         ? h("button", { type: "button", class: "secondary", "data-run-next": bt.id, text: "Prepare the next package",

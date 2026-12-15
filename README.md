@@ -72,7 +72,10 @@ to `http://127.0.0.1:8765/`. Each start prints a new link. Add `--open` to open 
   a plan item or treatment field to stop any AI proposal from changing it. **No runtime is authorised by
   default:** messages are saved, not sent. To authorise one, create `~/Movies/CW-WORKSPACE/runtime.json`
   (never commit it), for example a local model:
-  `{"provider": "ollama", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3-vl:4b-instruct", "authorised_by_founder": true, "data": "local"}`.
+  `{"provider": "ollama", "base_url": "http://127.0.0.1:11434/v1", "model": "<model name>", "authorised_by_founder": true, "data": "local"}`.
+  An authorised model is still **not qualified**: it can discuss, but it cannot write proposals or do specialist work, and a
+  model that failed review is sent nothing. A hosted model also needs `"cost"` and `"workspaces"`
+  (`docs/RUNTIME_CONTRACT.md` §14).
   Hosted options and their terms: `docs/RUNTIME_CONTRACT.md` §9 (key in an environment variable named by
   `key_env`, never in the file). The first W1f start migrates schema v6 to v7 (adds conversations, messages
   and rejected-op memory; existing rows unchanged).

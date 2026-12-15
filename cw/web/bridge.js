@@ -28,7 +28,7 @@ async function bridgePanel(b, p) {
   const R = ov.runtime;
   const runtime = h("div", { class: "runtime", "data-testid": "runtime-status", "data-mode": R.mode, "data-integrated": String(R.integrated) },
     h("p", {}, h("strong", { text: R.label }), " · no AI model connected"),
-    h("p", { class: "small", text: R.detail }), h("p", { class: "small", text: R.cost }), h("p", { class: "small", text: R.data }));
+    h("p", { class: "small", text: R.detail }), h("p", { class: "small", "data-testid": "bridge-role", text: R.role_text }), h("p", { class: "small", text: R.cost }), h("p", { class: "small", text: R.data }));
   box.append(h("h2", { text: "Creative request" }), runtime);
   const out = h("div", { "data-testid": "bridge-work" });
 
@@ -176,6 +176,7 @@ async function proposalView(b, p, base, id) {
         `${r.date_suggested} is not in your request or brief. If you accept, it is kept as a suggestion in the plan, not as the scheduled date, until you approve it there.`) : null,
       h("div", { class: "ba" }, h("div", {}, h("p", { class: "label", text: "Now" }), fieldList(r.before)),
         h("div", {}, h("p", { class: "label", text: "Proposed" }), fieldList(r.after))),
+      (r.text_flags || []).length ? h("p", { class: "small muted", "data-testid": "op-flags", text: flagText(r.text_flags) }) : null,
       r.editable.length && open ? h("details", {}, h("summary", { class: "small", text: "Edit before accepting" }), editBox) : null);
   }));
   wrap.append(h("h4", { text: "Changes" }), list);

@@ -20,6 +20,7 @@ from . import grounding as gr
 from . import holds
 from . import interaction as ix
 from . import proposals as props
+from . import provenance as pv
 from . import reasoning as rs
 from . import validation as v
 from .runtime import DAILY_CAP, RuntimeFailed, RuntimeUnavailable, today
@@ -150,8 +151,9 @@ class Conversations:
                 dr = c.execute("SELECT id, number, revision FROM plans WHERE brand_id=? AND project_id=? AND status='draft'",
                                (b, d["project_id"])).fetchone()
                 d["draft"] = dict(dr) if dr else None
+                d["records_now"] = pv.records_now(self.store, c, b, d["project_id"])  # F3-I T3: the authority, from the records
             hstates, _ = holds.message_states(c, b, cid)
-        msgs = []
+        msgs, said = [], []
         for r in rows:
             m = dict(r)
             for k in ("runtime", "usage", "grounding"):
@@ -164,10 +166,14 @@ class Conversations:
             if hv:
                 hv = {**hv, **hold_binding(con)}
             m["hold"] = hv
+            if m["role"] == "user":
+                said.append(m["text"])
+            elif m["status"] == "ok" and m["assistance"] == "discuss" and m["reply_state"] not in rs.UNREADABLE:
+                m["statements"] = pv.statements(m["text"], m["grounding"], said)  # F3-I T1/T2: derived, never stored
             m["help"] = help_view(m, con)  # F3-D S8: which reading governs the help shown for this reply
             msgs.append(m)
         d["messages"] = msgs
-        d["runtime"] = self.runtime.status()
+        d["runtime"] = self.runtime.status(b)
         return d
 
     # ----- context (deterministic, this workspace and this conversation only)
@@ -247,6 +253,11 @@ class Conversations:
         reply; the same user message is sent again (no new user row) and the call is counted like any other. F3-D S10: with
         `refs` it is the founder's explicit request for more context (`kind: more_context`)."""
         rt = self.runtime
+        # F3-I E1: the route's eligibility, before anything is stored, reserved or built (checked again when sending)
+        kind = ("more_context" if retry_of.get("refs") else "retry") if retry_of else \
+            ("proposal" if msg["assistance"] == "propose" else "conversation")
+        gate = rt.decision(kind, b)
+        go = gate["allowed"]
         cut = retry_of["user_rowid"] if retry_of else None
         with self.store._conn() as c:
             conv = self._conv(c, b, cid)
@@ -271,7 +282,7 @@ class Conversations:
                 if msg.get("delegation_id"):  # W2-A: refused before anything is stored or sent (re-checked on create)
                     from .office import request_delegation
                     request_delegation(c, b, conv["project_id"], msg["delegation_id"], msg["task"], msg["scope"])
-            if rt.config:
+            if go:
                 used = calls.counted(c)  # F3-E.1 R1: one ledger across conversation, proposal, retry, more-context and runs
                 if used >= DAILY_CAP:
                     raise CapReached(f"the daily limit of {DAILY_CAP} AI requests is reached; nothing was sent")
@@ -288,7 +299,7 @@ class Conversations:
             led, prem = self.grounded_context(c, b, conv, msg["text"], user_texts)
             ugr = {"version": gr.VERSION, "premises": prem, **({"consult_only": True} if msg.get("consult_only") else {}),
                    **({"offer": msg["offer"]} if msg.get("offer") else {})}
-            status = "stored" if rt.config else "not_sent"
+            status = "stored" if go else "not_sent"
             if retry_of:
                 uid = retry_of["user_id"]
             else:
@@ -296,14 +307,15 @@ class Conversations:
                 c.execute("INSERT INTO messages (id, conversation_id, brand_id, role, assistance, task, text, status, error, created_at,"
                           " grounding) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                           (uid, cid, b, "user", msg["assistance"], msg["task"], msg["text"], status,
-                           None if rt.config else "No AI runtime is authorised; not sent anywhere.", now(), json.dumps(ugr)))
+                           None if go else "No AI runtime is authorised; not sent anywhere." if not rt.config else gate["reason"], now(),
+                           json.dumps(ugr)))
                 title = conv["title"]
                 if title == "New conversation":
                     title = msg["text"].strip().splitlines()[0][:60] or title
                 c.execute("UPDATE conversations SET title=?, updated_at=? WHERE id=? AND brand_id=?", (title, now(), cid, b))
             own, pnotes = holds.provenance(c, b, conv["project_id"], led["brand_name"], msg["text"], prem)  # F3-C.1 Q1-Q3
             hctx = {"user_mid": uid, "own": own, "inherit": inherit, "retry_of": retry_of, "provenance": pnotes}
-            if not rt.config:
+            if not go:
                 return self.get(b, cid)
             f3 = None
             if bool(rt.config.get("structured_reply")) and msg["assistance"] == "discuss":  # F3-D: the primary path
@@ -359,13 +371,12 @@ class Conversations:
             return self._finish(b, cid, conv, msg, req, label, text, st, err, out, "", rt, sent=False, reading=reading, hctx=hctx)
         payload = [{"role": "system", "content": system}, *hist, {"role": "user", "content": last}]
         blob = json.dumps(payload, ensure_ascii=False)
-        route = ("more_context" if retry_of.get("refs") else "retry") if retry_of else ("proposal" if req else "conversation")
         try:  # F3-E.1 R2: an atomic reservation immediately before the call; a cap lost to a race sends nothing
-            call = calls.reserve_one(self.store, b, route, cid)
+            call = calls.reserve_one(self.store, b, kind, cid)
         except calls.CapExceeded as e:
             return self._finish(b, cid, conv, msg, req, label, "", "failed", str(e), None, "", rt, sent=False, reading=reading, hctx=hctx)
         try:
-            out = rt.complete(payload)
+            out = rt.complete(payload, kind, b)
             text, st, err = out["text"], "ok", None
             calls.settle_now(self.store, call, "sent")
         except RuntimeUnavailable as e:
@@ -393,7 +404,7 @@ class Conversations:
             try:
                 pid = None
                 if req and st == "ok":
-                    declared = f"{label['provider']} · {label['model']}" + (" (TEST FIXTURE, not AI)" if rt.fixture else "")
+                    declared = rt.declared()
                     pid, _ = self.bridge._import(c, b, conv["project_id"], req["id"], text, declared)
                 if st == "ok" and hctx and hctx.get("provenance"):  # F3-C.1 Q3: display only; no route reads it
                     grounding = {**(grounding or {}), "premise_provenance": hctx["provenance"]}
@@ -408,6 +419,7 @@ class Conversations:
                           (mid, cid, b, "assistant", msg["assistance"], msg["task"], text, st, err, json.dumps(label),
                            json.dumps({**(out["usage"] if out else {}), "wall_s": out["wall_s"] if out else None,
                                        **({"interaction": reading} if reading else {}),
+                                       **({"eligibility": rt.eligibility(b)["qualification"]} if sent else {}),
                                        **({("more_context_of" if retry.get("refs") else "retry_of"): retry["message_id"]}
                                           if retry else {}),
                                        **({"more_context_refs": list(retry["refs"])} if retry and retry.get("refs") else {})}),
@@ -672,8 +684,8 @@ class Conversations:
                           (mid, cid, b)).fetchone()
             if not m or m["role"] != "assistant":
                 raise NotFound("reply")
-            if not self.runtime.config:
-                raise Conflict("no AI runtime is authorised; nothing was sent")
+            if not self.runtime.decision("retry", b)["allowed"]:
+                raise Conflict(self.runtime.decision("retry", b)["reason"])
             if (json.loads(m["runtime"]) if m["runtime"] else {}).get("provider") == "manual_bridge":
                 raise Conflict("a bridge reply is not retried here; paste the reply again in the bridge box")
             con = ((json.loads(m["grounding"]) if m["grounding"] else {}).get("contract")) or {}
@@ -773,8 +785,8 @@ class Conversations:
                           (mid, cid, b)).fetchone()
             if not m or m["role"] != "assistant":
                 raise NotFound("reply")
-            if not self.runtime.config:
-                raise Conflict("no AI runtime is authorised; nothing was sent")
+            if not self.runtime.decision("more_context", b)["allowed"]:
+                raise Conflict(self.runtime.decision("more_context", b)["reason"])
             if (json.loads(m["runtime"]) if m["runtime"] else {}).get("provider") == "manual_bridge":
                 raise Conflict("for a bridge reply, prepare a new bridge package with these records")
             if self._requested_refs(c, b, cid, body["refs"]) != mid:
@@ -1025,6 +1037,8 @@ def contract_result(raw, led, user_texts, current, reading, gtext, prem, bridge=
     shown = con.pop("reply") if con["status"] == "valid" else raw
     agr = gr.check_reply(shown, gtext, prem)
     agr["contract"] = con
+    if con.get("deliverables"):  # F3-I T4: the same free-text check on text meant to be used
+        agr["deliverable_checks"] = pv.deliverable_checks(con, gtext, prem)
     return shown, "ok", None, agr
 
 

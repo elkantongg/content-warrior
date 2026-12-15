@@ -33,6 +33,8 @@ from .store import Conflict, NotFound, new_id, now
 RUNTIME = {
     "mode": "manual_bridge", "integrated": False, "model_connected": False,
     "label": "Manual AI bridge (founder-mediated)",
+    "role": "development_reference", "qualification": "not_qualified",  # F3-I E10
+    "role_text": "Development and reference route. The AI tool you use is declared by you, not verified, and not qualified.",
     "detail": "No AI model is connected to Content Warrior. You copy a context package into an AI chat you already "
               "use, then paste its reply back. Content Warrior validates the reply; you choose what to accept.",
     "cost": "No Content Warrior charge. Your chat service's own plan, limits, data retention and training settings apply.",
@@ -699,6 +701,15 @@ class Bridge:
             d["stale"] = self.staleness(c, b, p, req) if d["status"] == "proposed" else []
             d["review"] = review(d["parsed"], self.planning._get(c, b, p, req["plan_id"])["content"] if d["parsed"] else None,
                                  req["context"], ungrounded_dates(d["parsed"]["ops"], req)) if d["parsed"] else None
+            if d["status"] == "proposed" and d["review"]:  # F3-I T4: flags only; acceptance is unchanged
+                from . import grounding as gr
+                from . import provenance as pv
+                ct = self.planning._get(c, b, p, req["plan_id"])["content"]
+                fl = pv.text_flags(gr.ledger(self.store, c, b, p),
+                                   {x["op"]: "\n".join(t for t in (x["after"] or {}).values() if isinstance(t, str)) for x in d["review"]},
+                                   [req["request_text"], gr._text_of(ct)])
+                for x in d["review"]:
+                    x["text_flags"] = fl.get(x["op"]) or []
         d["request"] = {k: req[k] for k in ("id", "task", "request_text", "plan_id", "plan_revision", "created_at", "package_bytes",
                                             "mode", "conversation_id")}
         d["request"]["scope"] = req["selection"].get("scope")

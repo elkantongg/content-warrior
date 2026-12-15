@@ -53,7 +53,7 @@ class T2Diagnostic(unittest.TestCase):
         self.base.write_text(json.dumps({"provider": "stub", "base_url": f"http://127.0.0.1:{self.stub.port}/v1beta/openai",
                                          "model": "unused", "key_env": "CW_STUB_KEY", "authorised_by_founder": True,
                                          "data": "fictional_only", "max_output_tokens": 2048, "reasoning_effort": "low",
-                                         "max_context_kib": 16}))
+                                         "max_context_kib": 16, "workspaces": "all_fictional"}))  # F3-I E6
         self.out = self.tmp / "out"
 
     def tearDown(self):

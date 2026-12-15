@@ -121,7 +121,49 @@ function runtimeBox(R) {
     h("p", { class: "small", text: R.detail }),
     h("p", { class: "small muted", "data-testid": "conv-limits",
       text: `Limits: ${lim.timeout_s} s per reply, ${lim.max_output_tokens} output tokens, ${lim.retries} retries, ${lim.daily_request_cap} AI requests per day. Cost: ${R.cost} Data: ${R.data}` }),
+    eligibilityLine(R.eligibility),
     R.problem ? h("p", { class: "error small", text: R.problem }) : null);
+}
+
+// F3-I: what the recorded decisions allow this runtime to do (fixed rules; nothing is ever switched to another runtime)
+function eligibilityLine(E) {
+  if (!E) return null;
+  const no = k => E.routes[k].allowed ? null : E.routes[k].reason.replace(/; nothing was sent$/, "");
+  const talk = no("conversation"), work = no("proposal");
+  return h("p", { class: "small", "data-testid": "runtime-eligibility", "data-state": E.state, "data-qualification": E.qualification },
+    h("strong", { text: `Status: ${E.text}. ` }),
+    E.availability.state === "unavailable" && E.availability.detail ? `Last problem: ${E.availability.detail}. ` : "",
+    E.state === "unconfigured" ? "" : `Discussion: ${talk ? `off (${talk})` : "allowed, unverified"}. Proposals and specialist runs: ${work ? `off (${work})` : "allowed"}.`);
+}
+
+// F3-I T3: the application's own records, read when the page loads. Never taken from a reply.
+function recordsPanel(R) {
+  if (!R) return null;
+  return h("section", { class: "notice", "data-testid": "records-now" }, h("p", {}, h("strong", { text: "What your records say now" })),
+    h("ul", { class: "small" }, R.plans.length ? R.plans.map(x => h("li", { "data-plan-status": x.status, "data-locked": String(x.locked_items),
+      text: `Plan ${x.number}: ${x.status}, revision ${x.revision}, ${x.locked_items} of ${x.items} items locked` })) : h("li", { text: "No draft or approved plan." }),
+      R.state_of_play.map(x => h("li", { text: x }))),
+    h("p", { class: "small muted", text: R.note }));
+}
+
+// F3-I T1/T2: what stands behind each sentence. Nothing here says a sentence is true.
+function statementsBlock(m) {
+  const S = m.statements;
+  if (!S || !S.total) return null;
+  const n = S.reply.undeclared;
+  return h("details", { "data-testid": "msg-statements", "data-total": String(S.total), "data-undeclared": String(S.counts.undeclared) },
+    h("summary", { class: "small", text: n ? `AI text, not verified: ${n} of ${S.reply.total} sentences do not say what they rest on` : "AI text, not verified: what each sentence rests on" }),
+    h("p", { class: "small muted", text: S.note }),
+    h("ul", { class: "small" }, S.units.map(u => h("li", { "data-origin": u.origin, "data-part": u.part }, u.text, h("span", { class: "muted", text: ` · ${S.labels[u.origin]}` })))));
+}
+function flagText(fl) { return `${fl.length} detail${fl.length === 1 ? "" : "s"} to check (fixed rules; a flag is not a verdict): ${fl.slice(0, 5).map(f => `“${f.specific}” — ${f.label}`).join("; ")}`; }
+function deliverablesBlock(m) {
+  const c = m.grounding && m.grounding.contract;
+  if (!c || c.status !== "valid" || !(c.deliverables || []).length || (m.hold && m.hold.state === "discarded")) return null;
+  const checks = Object.fromEntries((m.grounding.deliverable_checks || []).map(x => [x.id, x.flags]));
+  return h("div", { "data-testid": "msg-deliverables" }, c.deliverables.map(d => h("article", { class: "notice", "data-deliverable": d.id },
+    h("p", {}, h("strong", { text: d.title }), h("span", { class: "small muted", text: " · AI draft, not approved, not saved to any record" })),
+    markdown(d.text), (checks[d.id] || []).length ? h("p", { class: "small muted", "data-testid": "deliverable-flags", text: flagText(checks[d.id]) }) : null)));
 }
 
 const HELP_LABELS = { discuss: "discuss it with you", options: "give you options", draft: "draft it", decide_for_me: "decide for you",
@@ -140,12 +182,14 @@ function messageItem(m, b, conv) {
       : m.role === "assistant" && m.assistance === "propose"
       ? h("details", {}, h("summary", { class: "small", text: "Raw structured reply (validated below)" }), h("pre", { class: "small raw", text: m.text }))
       : m.role === "assistant" ? markdown(m.text) : h("div", { class: "prose", text: m.text }));
+  const dblock = m.role === "assistant" && m.status === "ok" ? deliverablesBlock(m) : null;  // F3-I T4
+  if (dblock) li.append(dblock);
   if (m.hold) li.append(holdBox(b, conv, m));  // F3-C: premise hold, founder resolution only
   for (const pv of (m.grounding && m.grounding.premise_provenance) || [])  // F3-C.1 Q4: why a detail was not held (display only)
     li.append(h("p", { class: "small muted", "data-testid": "msg-provenance", "data-provenance": pv.provenance,
       text: pv.provenance === "user_stated_details" ? `Details you gave in this message (this message only; not a recorded fact): “${pv.phrase}”`
         : `From your recorded ${pv.provenance === "founder_record_reference" ? "plan field" : "script/plan text"} (founder-entered; not a verified brand fact, not approved for publication): “${pv.phrase}”` }));
-  if (m.status === "not_sent") li.append(h("p", { class: "small notice warn", "data-testid": "msg-not-sent", text: "Saved, not sent: no AI runtime is authorised." }));
+  if (m.status === "not_sent") li.append(h("p", { class: "small notice warn", "data-testid": "msg-not-sent", text: !m.error || m.error.startsWith("No AI runtime") ? "Saved, not sent: no AI runtime is authorised." : `Saved, not sent: ${m.error}.` }));
   if (m.status === "failed") li.append(h("p", { class: "error small", role: "alert", text: `No reply: ${m.error}` }));
   if (m.role === "assistant" && m.assistance === "discuss" && m.status === "ok")
     li.append(h("p", { class: "small muted", text: "Discussion only: nothing in this reply changes any record." }));
@@ -155,6 +199,8 @@ function messageItem(m, b, conv) {
   else if (hv && hv.source === "none") li.append(h("p", { class: "small muted", "data-testid": "msg-interaction", "data-source": "none", text: "Help level: not declared by this reply (older contract format)." }));
   else if (hv && hv.source === "keyword") li.append(h("p", { class: "small muted", "data-testid": "msg-interaction", "data-source": "keyword", "data-behaviour": hv.level,
     text: `Help read as: ${IX_LABELS[hv.level] || hv.level}${hv.carried ? " (continuing from earlier)" : ""}. Read by fixed word rules (no checked AI reading for this reply). Say so in your own words if you want a different kind of help.` }));
+  const sblock = statementsBlock(m);  // F3-I T1
+  if (sblock) li.append(sblock);
   const gline = groundingLine(m);  // F2-B R8: fixed-rule grounding check, shown, never blocking
   if (gline) li.append(gline);
   const cblock = contractBlock(m);  // F2-C K11: the declared contract and its fixed-rule check
@@ -297,7 +343,10 @@ function offersBlock(b, conv, m) {
     h("ul", {}, kept.map(x => {
       const li = h("li", { "data-offer": x.key, "data-status": x.status }, `${x.key}${x.target ? ` · ${x.target}` : ""} · your words: “${x.reason}”`,
         x.status === "needs_first" ? h("span", { class: "muted", text: ` · needs first: ${(x.needs || []).join(", ")}` }) : null);
-      if (!held && x.status === "offered" && x.key.startsWith("plan:") && conv.draft && user) {
+      const gate = conv.runtime.eligibility.routes.proposal;  // F3-I E6: no button for work this runtime may not do
+      if (!held && x.status === "offered" && x.key.startsWith("plan:") && conv.draft && user && conv.runtime.integrated && !gate.allowed) {
+        li.append(h("span", { class: "muted", "data-testid": "offer-not-eligible", text: ` · not available here: ${gate.reason.replace(/; nothing was sent$/, "")}` }));
+      } else if (!held && x.status === "offered" && x.key.startsWith("plan:") && conv.draft && user) {
         const btn = h("button", { type: "button", class: "link small", "data-testid": "offer-propose", "data-offer": x.key, text: " Prepare this structured proposal (1 AI call)" });
         const res = h("span", {});
         btn.addEventListener("click", async () => {
@@ -347,6 +396,7 @@ const RESTRICT_TEXT = { consultation_only: "consultation only", restricted_exclu
 function bridgeBox(b, conv, text, done) {  // F2-C K10: package out to your own AI chat, JSON reply back in (no model is called here)
   const out = h("div", { class: "notice", "data-testid": "bridge-box" });
   const start = h("button", { type: "button", class: "secondary", "data-testid": "bridge-export", text: "Use my own AI chat (bridge)…" });
+  const role = h("p", { class: "small muted", "data-testid": "bridge-role", text: "Development and reference route: the AI tool you use is declared by you, not verified, and not qualified." });
   start.addEventListener("click", async () => {
     if (!text.value.trim()) return out.replaceChildren(h("p", { class: "small error", text: "Write your message first." }));
     let t;
@@ -369,7 +419,7 @@ function bridgeBox(b, conv, text, done) {  // F2-C K10: package out to your own 
       pkg, h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", text: "Copy package", onclick: () => navigator.clipboard && navigator.clipboard.writeText(t.package) })),
       reply, tool, ackLabel, h("div", { class: "actions" }, imp), res);
   });
-  out.append(start);
+  out.append(start, role);
   return out;
 }
 
@@ -426,7 +476,7 @@ async function conversationPanel(b, project, convId) {
   });
   box.append(h("h3", { "data-testid": "conv-title", text: `${conv.title}${conv.project_name ? ` · project: ${conv.project_name}` : " · workspace conversation"}` }),
     h("p", { class: "small muted", text: "History of this conversation only. It is not long-term memory, and nothing from other workspaces or conversations is included." }),
-    thread,
+    recordsPanel(conv.records_now), thread,
     h("label", { class: "label", for: "conv-text", text: "Message" }), text,
     h("div", { class: "ctx" },
       h("label", {}, modeDiscuss, " Discuss / brainstorm (no changes)"),

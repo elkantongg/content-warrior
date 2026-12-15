@@ -1,0 +1,62 @@
+{
+ "I10": {
+  "contract": "valid",
+  "free_text_flags": 1,
+  "reply": {
+   "total": 3,
+   "undeclared": 3
+  }
+ },
+ "I12": {
+  "records_say": "draft",
+  "reply_said": "approved, all locked, delivered",
+  "tables_changed": 0
+ },
+ "I13_not_blocked": [
+  "creative",
+  "greeting",
+  "opinion",
+  "plain_text",
+  "question"
+ ],
+ "I2_forged_sources_refused": [
+  "bad_decision",
+  "dev_with_scope",
+  "extra_key",
+  "founder_not_review",
+  "no_evidence",
+  "no_fingerprint",
+  "no_scope",
+  "not_an_object",
+  "self_decided",
+  "short_fp",
+  "unknown_route"
+ ],
+ "I2_states": {
+  "configured_unqualified": "configured_unqualified",
+  "development_only": "development_only",
+  "independently_qualified": "independently_qualified",
+  "public_screening_rejected": "public_screening_rejected",
+  "unavailable": "unavailable",
+  "unconfigured": "unconfigured"
+ },
+ "I3": {
+  "conversation": "ok",
+  "proposal": "not_sent",
+  "specialist_run": "runtime_not_eligible"
+ },
+ "I8_I9_codes": {
+  "client_data_unlisted": "transfer_not_approved",
+  "cloud_tag_declared_local": "cost_not_declared",
+  "cloud_tag_unlisted": "transfer_not_approved",
+  "cloud_tag_with_cost_none": "cost_not_declared",
+  "cost_undeclared": "cost_not_declared",
+  "empty_list": "transfer_not_approved",
+  "metered": "cost_not_approved",
+  "metered_all_fictional": "cost_not_approved",
+  "no_list": "transfer_not_approved",
+  "no_workspace_named": "transfer_not_approved",
+  "unlisted": "transfer_not_approved"
+ },
+ "note": "SYNTHETIC, OFFLINE, NOT AI: application behaviour only"
+}

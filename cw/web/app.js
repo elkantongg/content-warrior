@@ -1138,7 +1138,7 @@ async function boot() {
     state.csrf = s.csrf;
     state.runtime = s.ai_runtime;  // W1f: the actual runtime status, shown in the sidebar and on the partner page
     const side = document.querySelector("[data-testid=runtime-sidebar]");
-    if (side) { side.textContent = s.ai_runtime.mode === "not_configured" ? "none authorised · no model connected · manual bridge available" : s.ai_runtime.label; side.dataset.mode = s.ai_runtime.mode; }
+    if (side) { side.textContent = s.ai_runtime.mode === "not_configured" ? "none authorised · no model connected · manual bridge available" : `${s.ai_runtime.label} · ${s.ai_runtime.eligibility.text}`; side.dataset.mode = s.ai_runtime.mode; }
     state.caps = (await api("GET", "/api/capabilities")).capabilities;
     await brands(true);
     const ws = await api("GET", "/api/workspace-state");

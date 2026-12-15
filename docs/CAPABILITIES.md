@@ -29,6 +29,9 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   layout rules per format (the 9:16 subhead is too small).
 
 ## C2 — AI runtime (operational model access), provider-independent
+- **Current position (session 63, F3-I):** no runtime is qualified. Reviewed records decide what each model may do, and code enforces
+  it before every request: rejected models are sent nothing, unqualified models can only discuss, and hosted routes need a declared
+  cost and workspace list (`docs/F3I_ARCHITECTURE.md`). Maturity: *verified offline with stubs*; not used with a live model.
 - **W1f-B status (session 15, 2026-12-06):** the founder chose Groq Free + ZDR with `openai/gpt-oss-120b` and
   fictional data only (`RUNTIME_CONTRACT.md` §10). The adapter gained a keychain key source, per-provider
   output, reasoning and context caps, and specific failure handling. These are verified against a local stub
@@ -485,6 +488,13 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   - Import parity for held and placeholder marks on the ordinary and run routes.
   - Batch replay keys.
   - Verified with fixtures only (`docs/F3E1_ACCEPTANCE.md`).
+
+## C-F3I — Statement origins and records beside replies (fixed rules, no AI)
+- **Maturity:** verified offline with synthetic replies and a headless browser (`docs/F3I_ACCEPTANCE.md`). Not tried on live output.
+- **What:** every sentence of a reply or deliverable shows one origin, `undeclared` by default; the project's current records are shown
+  beside the replies, read from the database; deliverables, proposal text and advice get the existing free-text check.
+- **Not:** it does not decide whether a sentence is true, and it does not detect a contradiction. Nothing from a model is shown as
+  verified.
 
 ## C-F3C — Premise holds and reply integrity (fixed rules, no AI)
 - **Maturity:** fixture-verified (`docs/F3C_ACCEPTANCE.md`; 44 reply + 15 hold public synthetic fixtures, routes R1–R9, browser C5).

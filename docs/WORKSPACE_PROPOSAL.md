@@ -186,6 +186,17 @@ against pre-registered criteria, reusing the exp 006/007 suites.
 
 ## 7. Roadmap after W1.5
 
+**Position at session 63 (F3-I).** The table below keeps the founder's milestones; its State column dates from session 24. Since then
+W2-A/B, W3-A/B/C and W4-A/B/C were built (see their acceptance documents), then the F2 and F3 reasoning and evaluation work.
+| Stage | State |
+|---|---|
+| F3-B to F3-F.1 | Built and verified offline: contract, holds, orchestration, specialist runs, evaluation harness |
+| F3-G manual evaluation | Suspended, preserved; resumable from a checkout of `302d119` |
+| F3-H.1 to F3-H.2B | Done. Both local candidates failed review; local screening closed |
+| F3-H.3 independent qualification | Deferred: no eligible candidate |
+| F3-I runtime independence and grounding | Built; awaiting independent review |
+| F4 functional completion | **Proposed, not approved:** F4-A to F4-F in `docs/F4_READINESS.md`. Only F4-F needs a qualified model |
+
 **Authoritative roadmap (founder, session 15). It replaces the session-13 W2–W4 naming below and the numbering
 from the separate product-vision session:**
 | Milestone | Scope | State |

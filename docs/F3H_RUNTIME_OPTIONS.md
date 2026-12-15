@@ -1,5 +1,8 @@
 # Runtime strategy options (F3-H.2B, session 62)
 
+_Session 63: `qwen3-vl:4b-instruct` **failed** S5, local screening is closed and F3-H.3 is deferred. No option below is selected. The
+app's eligibility rules now exist (`docs/F3I_ARCHITECTURE.md`); the grounding gap is partly mitigated. The text below is unchanged._
+
 For the architectural review. Nothing here is implemented, selected or approved for spending. Labels: **[D]** demonstrated in this
 project, with its source; **[A]** assumption, not tested here. No prices were looked up for this note.
 
