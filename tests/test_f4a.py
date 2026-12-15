@@ -556,14 +556,14 @@ class F4aApp(unittest.TestCase):
     # ---------- gap report
     def test_a10_a11_every_gap_status(self):
         LV = [{"key": "final_landscape", "aspect": "16:9", "target_length_s": 10}]
-        for n, src in (("gone1.mp4", "a.mp4"), ("chg1.mp4", "a.mp4"), ("swap1.mp4", "a.mp4"), ("late1.mp4", "a.mp4"), ("count1.mp4", "x2997.mp4"), ("bad1.mp4", "cut.mp4")):
+        for n, src in (("gone1.mp4", "a.mp4"), ("chg1.mp4", "a.mp4"), ("swap1.mp4", "a.mp4"), ("late1.mp4", "a.mp4"), ("count1.mp4", "x2997.mp4"), ("bad1.mp4", "cut.mp4"), ("tch1.mp4", "a.mp4")):
             self.temp(n, lambda f, s=src: f.write_bytes((self.dir / s).read_bytes()))
-        files = ["a.mp4", "b.mp4", "port.mp4", "small.mp4", "r30.mp4", "hdr.mp4", "vfr.mp4", "gone1.mp4", "chg1.mp4", "swap1.mp4", "late1.mp4", "count1.mp4", "bad1.mp4"]
+        files = ["a.mp4", "b.mp4", "port.mp4", "small.mp4", "r30.mp4", "hdr.mp4", "vfr.mp4", "gone1.mp4", "chg1.mp4", "swap1.mp4", "late1.mp4", "count1.mp4", "bad1.mp4", "tch1.mp4"]
         rows = {"sh_okay1": ("a.mp4", 0, 50, 2), "sh_none1": None, "sh_gone1": ("gone1.mp4", 0, 50, 2), "sh_chg01": ("chg1.mp4", 0, 50, 2),
                 "sh_swap1": ("swap1.mp4", 0, 50, 2), "sh_late1": ("late1.mp4", 0, 50, 2), "sh_coun1": ("count1.mp4", 0, 50, 2), "sh_bad01": ("bad1.mp4", 0, 50, 2),
                 "sh_out01": ("a.mp4", 190, 240, 2), "sh_shor1": ("a.mp4", 0, 48, 2), "sh_edge1": ("a.mp4", 0, 49, 2), "sh_port1": ("port.mp4", 0, 50, 2),
                 "sh_smal1": ("small.mp4", 0, 50, 2), "sh_hdr01": ("hdr.mp4", 0, 50, 2), "sh_vfr01": ("vfr.mp4", 0, 50, 2), "sh_nodur": ("a.mp4", 60, 110, None),
-                "sh_r3001": ("r30.mp4", 0, 60, 2), "sh_long1": ("b.mp4", 0, 100, 2), "sh_stal1": ("a.mp4", 120, 170, 2)}
+                "sh_r3001": ("r30.mp4", 0, 60, 2), "sh_long1": ("b.mp4", 0, 100, 2), "sh_tch01": ("tch1.mp4", 0, 50, 2), "sh_stal1": ("a.mp4", 120, 170, 2)}
         shots = [shot(k, dur=v[3] if v else 2) for k, v in rows.items()]
         shots[0]["locked"] = True
         p, b, assets, pl = self.setup_plan(shots, LV, files, approve=False)
@@ -577,6 +577,7 @@ class F4aApp(unittest.TestCase):
                 self.insp(f, p)
         (self.dir / "gone1.mp4").unlink()
         os.utime(self.dir / "chg1.mp4", (9, 9))
+        os.chmod(self.dir / "tch1.mp4", 0o640)  # F4-B.1R FI4: only the change time moves
         (self.dir / "swap1.mp4").write_bytes((self.dir / "b.mp4").read_bytes())
         self.insp("swap1.mp4", p)  # inspected again, but no longer what was linked
         cov = self.call("GET", self.pb(p))
@@ -590,7 +591,7 @@ class F4aApp(unittest.TestCase):
         want = {"sh_okay1": "compatible", "sh_none1": "no_footage", "sh_gone1": "source_missing", "sh_chg01": "source_changed", "sh_swap1": "source_changed",
                 "sh_late1": "not_inspected", "sh_coun1": "link_conflict", "sh_bad01": "unreadable", "sh_out01": "range_outside_source", "sh_shor1": "range_too_short",
                 "sh_edge1": "compatible", "sh_port1": "format_review", "sh_smal1": "format_review", "sh_hdr01": "format_review", "sh_vfr01": "format_review",
-                "sh_nodur": "unknown", "sh_r3001": "compatible", "sh_long1": "compatible", "sh_stal1": "link_conflict"}
+                "sh_nodur": "unknown", "sh_r3001": "compatible", "sh_long1": "compatible", "sh_tch01": "unconfirmed", "sh_stal1": "link_conflict"}
         self.assertEqual({k: s["status"] for k, s in g.items()}, want, {k: s["findings"] for k, s in g.items()})
         self.assertEqual(set(want.values()), set(fo.STATUSES))  # every status is produced
         self.assertEqual(sum(r["totals"].values()), len(rows))

@@ -5,6 +5,7 @@ Races are forced by events at fixed points, not by waiting. This is not evidence
 """
 import os
 import shutil
+import struct
 import sys
 import tempfile
 import threading
@@ -14,11 +15,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_f4a import LAND, expect, item, snapshot  # noqa: E402
-from w3b_fixture import EXP9, FL, F, Studio, rid  # noqa: E402
+from w3b_fixture import EXP9, FL, F, Studio, ffmpeg, make_clip, rid  # noqa: E402
 
 from cw import editing as ED  # noqa: E402
 from cw import footage as fo  # noqa: E402
-from cw import resources as rs, timeline_check as tc  # noqa: E402
+from cw import mp4, resources as rs, timeline_check as tc  # noqa: E402
 from cw.store import Conflict, Store  # noqa: E402
 
 G = rs.GIB
@@ -497,7 +498,6 @@ class Readings(unittest.TestCase):
 class Marks(unittest.TestCase):
     def test_ti5_marks(self):
         import test_f4a as f4a
-        from w3b_fixture import make_clip
         S = Studio(prefix="cw-f4b1r-m-")
         self.addCleanup(S.close)
         T = type("T", (f4a.F4aApp,), {"runTest": lambda s: None})
@@ -565,6 +565,161 @@ class Marks(unittest.TestCase):
             dig.append(next(x["digest"] for x in tc.compare(one, LAND, snapshot(its))["discrepancies"] if x["kind"] == "disabled_item"))
         self.assertNotEqual(*dig)
 
+
+
+class Metadata(unittest.TestCase):
+    """Synthetic test patterns; the contradiction is written into the container's header afterwards."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = Path(tempfile.mkdtemp(prefix="cw-f4b1r-f-"))
+        make_clip(cls.d / "r3.mp4", 12, size="1072x1904", rate=30)
+        make_clip(cls.d / "hd.mp4", 12, size="1920x1080")
+        ffmpeg("-f", "lavfi", "-i", "testsrc2=size=320x180:rate=25", "-frames:v", 12, "-vf", "setsar=4/3", "-c:v", "libx264", "-pix_fmt", "yuv420p", cls.d / "sar.mp4")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.d, ignore_errors=True)
+
+    def measure(self, f):
+        fx = fo.Footage(None, pressure=lambda: 1, thermal=lambda: 0)
+        fx.level = 1
+        return fx._measure(shutil.which("ffprobe"), f, 1)
+
+    def patched(self, name, header=None, sample=None):
+        """A copy whose container states another height. The stream is not touched."""
+        d = bytearray((self.d / name).read_bytes())
+        if header:
+            i = d.index(b"tkhd") - 4  # the first track is the picture
+            struct.pack_into(">I", d, i + struct.unpack_from(">I", d, i)[0] - 4, header << 16)
+        if sample:
+            struct.pack_into(">H", d, d.index(b"avc1", d.index(b"stsd")) - 4 + 34, sample)
+        f = self.d / ("p_%s_%s_%s" % (header, sample, name))
+        f.write_bytes(d)
+        return f
+
+    def v(self, P, *keys):
+        return [P[k]["value"] for k in keys]
+
+    def test_fi1_fi2_the_r3_case(self):
+        P, t = self.measure(self.patched("r3.mp4", 1905, 1905))
+        self.assertEqual(self.v(P, "container_width", "container_height", "sample_width", "sample_height", "width", "height", "display_height"),
+                         [1072, 1905, 1072, 1905, 1072, 1904, 1904])
+        self.assertIn("video stream", P["height"]["source"])
+        self.assertIn("track header", P["container_height"]["source"])
+        (text,) = P["contradictions"]["value"]
+        for part in ("track header says 1072×1905", "sample description says 1072×1905", "stream says 1072×1904", "does not know which is right"):
+            self.assertIn(part, text)
+        F_ = []
+        fo.Footage._format(lambda s, x, **k: F_.append((s, x)), P, lambda k: P[k]["value"], t, [], None)
+        self.assertIn(("format_review", text), F_)
+        P, _ = self.measure(self.patched("r3.mp4", None, 1905))
+        self.assertNotIn("track header", P["contradictions"]["value"][0])
+
+    def test_fi2_no_false_contradiction(self):
+        for name in ("r3.mp4", "hd.mp4", "sar.mp4"):
+            P, _ = self.measure(self.d / name)
+            self.assertIsNone(P["contradictions"]["value"], (name, P["contradictions"]))
+            self.assertEqual(P["contradictions"]["source"], "none between the compared values")
+        P, _ = self.measure(self.d / "hd.mp4")
+        self.assertEqual(self.v(P, "height", "sample_height"), [1080, 1080])
+        self.assertIn(P["coded_height"]["value"], (1080, 1088))  # depends on what this ffprobe states; its label is what matters
+        P, _ = self.measure(self.d / "sar.mp4")
+        self.assertEqual((self.v(P, "width", "display_width"), round(P["container_width"]["value"])), ([320, 427], 427))
+
+    def test_fi2_frame_count_and_clean_aperture(self):
+        base = {k: fo.prop(x, "measured", "t") for k, x in (("width", 1920), ("height", 1080), ("frame_count", 100), ("pixel_aspect", None))}
+        P = dict(base)
+        fo.add_container(P, {"track_size": [1904, 1072], "sample_size": [1920, 1080], "clean_aperture": [1904, 1072]}, None, 100)
+        self.assertIsNone(P["contradictions"]["value"])
+        fo.add_container(P, {"track_size": [1920, 1080], "sample_size": [1920, 1080]}, None, 99)
+        self.assertIn("lists 100 frames; 99", P["contradictions"]["value"][0])
+        fo.add_container(P, None, "no index found")
+        self.assertEqual((P["contradictions"]["source"], P["container_height"]["basis"]), ("not compared: no index found", "unavailable"))
+
+    def test_fi3_rates_name_their_method(self):
+        tick = fo.Fraction(1, 90000)
+        ticks, x = [], 0
+        for n in range(440):  # the shape of R3: 435 frames of 1500 ticks and five longer ones
+            ticks.append(x)
+            x += 1650 if n in (100, 180, 260, 340, 420) else 1500
+        P = {"nominal_frame_rate": {"value": 60.0}, "average_frame_rate": {"value": 59.9}}
+        t = fo.timing_state(ticks, True)
+        fo.rates(P, t, ticks, tick)
+        self.assertEqual((len(t["rates"]), t["one_rate"], len({r["method"] for r in t["rates"]})), (4, False, 4))
+        self.assertEqual(t["rate_range"][1], 60.0)
+        self.assertIn("not known", t["rate_note"])
+        ticks = [3000 * n for n in range(100)]
+        t = fo.timing_state(ticks, True)
+        fo.rates({"nominal_frame_rate": {"value": 30.0}, "average_frame_rate": {"value": 30.0}}, t, ticks, tick)
+        self.assertEqual((t["one_rate"], t["rate_range"]), (True, [30.0, 30.0]))
+
+    def test_fi5_broken_or_huge_headers_never_fail_an_inspection(self):
+        raw = (self.d / "hd.mp4").read_bytes()
+        f = self.d / "broken.mp4"
+        i = raw.index(b"stsd")
+        for data, why in ((b"", "no index"), (raw[:40], "no index"), (raw[:i + 12] + b"\xff\xff\xff\xff" + raw[i + 16:], "broken|read"),
+                          (raw.replace(b"vide", b"xxxx"), "identified"), (struct.pack(">I4s", 24, b"moov") + struct.pack(">I4sI4s", 8, b"free", 99, b"trak"), "broken")):
+            f.write_bytes(data)
+            box, why_not = mp4.video_track(f, 1)
+            self.assertIsNone(box)
+            self.assertRegex(why_not, why)
+        old, mp4.MAX_MOOV = mp4.MAX_MOOV, 10
+        boxes, mp4.MAX_BOXES = mp4.MAX_BOXES, 10000
+        try:
+            self.assertIn("larger", mp4.video_track(self.d / "hd.mp4", 1)[1])
+            P, _ = self.measure(self.d / "hd.mp4")  # the inspection itself still works
+            self.assertEqual((P["height"]["value"], P["container_height"]["value"]), (1080, None))
+            mp4.MAX_MOOV, mp4.MAX_BOXES = old, 3
+            self.assertIn("too many", mp4.video_track(self.d / "hd.mp4", 1)[1])
+        finally:
+            mp4.MAX_MOOV, mp4.MAX_BOXES = old, boxes
+
+
+class Touched(unittest.TestCase):
+    """FI4 on a real file entry: what opening a clip elsewhere does, and what an exchanged content with the old date does."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="cw-f4b1r-t-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        store = Store(self.tmp / "cw.sqlite3")
+        self.b = store.create_brand({"name": "Fictional"})["id"]
+        self.p = store.create_project(self.b, {"name": "Fictional", "summary": "", "status": "active", "creative_direction": ""})["id"]
+        E = ED.Editing(store, self.tmp, ED.BridgeClient(self.tmp / "bridge"))
+        E.media_dir(self.b).mkdir(parents=True)
+        self.f = E.media_dir(self.b) / "x.mp4"
+        make_clip(self.f, 20)
+        self.fx, self.store = fo.Footage(store, None, E, pressure=lambda: 1, thermal=lambda: 0), store
+        self.runs, real = [], self.fx._measure
+        self.fx._measure = lambda *a: self.runs.append(1) or real(*a)
+
+    def insp(self):
+        return self.fx.inspect(self.b, self.p, {"source": "studio", "ref": "x.mp4"})
+
+    def state(self):
+        with self.store._conn() as c:
+            return self.fx.file_state(c, self.b, self.p, "studio", "x.mp4")
+
+    def test_fi4(self):
+        a = self.insp()
+        self.assertEqual((a["state"], a["confirmed"], len(self.runs)), ("inspected", False, 1))
+        os.chmod(self.f, 0o640)
+        s = self.state()
+        self.assertEqual((s["state"], s["unconfirmed"]), ("stale", True))
+        b = self.insp()
+        self.assertEqual((b["state"], b["confirmed"], b["unconfirmed"], len(self.runs)), ("inspected", True, False, 1))  # read and compared, not measured again
+        self.assertEqual(b["inspection"]["properties"], a["inspection"]["properties"])
+        self.assertEqual(b["inspection"]["resources"]["facts_from"], a["inspection"]["id"])
+        st, data = self.f.stat(), bytearray(self.f.read_bytes())
+        data[-10] ^= 1
+        self.f.write_bytes(data)
+        os.utime(self.f, ns=(st.st_atime_ns, st.st_mtime_ns))  # same size, old date
+        self.assertTrue(self.state()["unconfirmed"])
+        c = self.insp()
+        self.assertEqual((c["confirmed"], len(self.runs)), (False, 2))  # other bytes: everything is measured again
+        self.assertNotEqual(c["inspection"]["identity"]["sha256"], a["inspection"]["identity"]["sha256"])
+        os.utime(self.f, (5, 5))
+        self.assertEqual((self.state()["state"], self.state()["unconfirmed"]), ("changed", False))
 
 
 if __name__ == "__main__":

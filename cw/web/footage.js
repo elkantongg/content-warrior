@@ -5,14 +5,16 @@
 
 const GAP_TEXT = { no_footage: "No footage", source_missing: "File missing", source_changed: "File changed", link_conflict: "Check the link",
   not_inspected: "Not inspected", unreadable: "Cannot be read", range_outside_source: "Range past clip end", range_too_short: "Range too short",
-  format_review: "Format needs review", unknown: "Cannot be judged", compatible: "Technically compatible" };
+  format_review: "Format needs review", unconfirmed: "Confirm the file", unknown: "Cannot be judged", compatible: "Technically compatible" };
 const FILE_TEXT = { inspected: "Inspected", not_inspected: "Not inspected", changed: "File changed", stale: "Inspect again", missing: "File missing",
   unreadable: "Cannot be read", too_large: "Too large" };
 const RATE_TEXT = { constant_measured: "constant (all timestamps)", constant_in_sample: "constant in the part that was read", variable_measured: "variable",
   variable_indicated: "possibly variable", inconclusive: "could not be established", unknown: "not established" };
 const BASIS_TEXT = { measured: "measured", calculated: "calculated", inferred: "indication", unavailable: "not available" };
 const PROP_ROWS = [["container", "Container"], ["major_brand", "File brand"], ["video_codec", "Video codec"], ["video_profile", "Profile"], ["pixel_format", "Pixel format"],
-  ["duration_s", "Duration (s)"], ["video_duration_s", "Video duration (s)"], ["frame_count", "Frames"], ["width", "Stored width"], ["height", "Stored height"],
+  ["duration_s", "Duration (s)"], ["video_duration_s", "Video duration (s)"], ["frame_count", "Frames"], ["container_width", "Container width"], ["container_height", "Container height"],
+  ["sample_width", "Sample description width"], ["sample_height", "Sample description height"], ["coded_width", "Coded width"], ["coded_height", "Coded height"],
+  ["width", "Stream width"], ["height", "Stream height"], ["clean_aperture", "Clean aperture"], ["contradictions", "Contradictions"],
   ["rotation", "Rotation (°)"], ["pixel_aspect", "Pixel shape"], ["display_width", "Shown width"], ["display_height", "Shown height"], ["orientation", "Orientation"],
   ["nominal_frame_rate", "Nominal rate (fps)"], ["average_frame_rate", "Average rate (fps)"], ["video_streams", "Video streams"], ["audio_streams", "Audio streams"],
   ["audio_codec", "Audio codec"], ["audio_sample_rate", "Sample rate (Hz)"], ["audio_channels", "Channels"], ["audio_layout", "Channel layout"],
@@ -41,22 +43,24 @@ function fileDetails(f) {
   const t = ins.timing || {};
   const cell = x => x.value === null ? "—" : String(x.value);
   return h("details", { "data-testid": `foot-details-${f.ref}` }, h("summary", { class: "small", text: f.state === "inspected" ? "All properties" : "Earlier properties (no longer confirmed)" }),
-    h("table", { class: "et-kv small" }, h("tbody", {}, PROP_ROWS.map(([k, label]) => h("tr", { "data-prop": k, "data-basis": ins.properties[k].basis },
+    h("table", { class: "et-kv small" }, h("tbody", {}, PROP_ROWS.filter(([k]) => ins.properties[k]).map(([k, label]) => h("tr", { "data-prop": k, "data-basis": ins.properties[k].basis },
       h("th", { scope: "row", text: label }), h("td", { text: cell(ins.properties[k]) }), h("td", { class: "muted", text: `${BASIS_TEXT[ins.properties[k].basis]}: ${ins.properties[k].source}` }))),
     h("tr", { "data-prop": "frame_rate_state", "data-basis": t.basis }, h("th", { scope: "row", text: "Frame rate is" }), h("td", { text: RATE_TEXT[t.state] || "—" }),
       h("td", { class: "muted", text: `${BASIS_TEXT[t.basis] || ""}: ${t.skipped || `${t.packets} timestamps${t.median_interval_ms ? `, ${t.min_interval_ms}–${t.max_interval_ms} ms apart` : ""}`}` })))),
+    (t.rates || []).length ? h("ul", { class: "list small", "data-testid": `foot-rates-${f.ref}` }, t.rates.map(r => h("li", { text: `${r.fps} fps: ${r.method} (${r.limit})` })),
+      h("li", { text: `${t.one_rate ? "All agree within 0.1 %." : `Not one number: ${t.rate_range[0]}–${t.rate_range[1]} fps, depending on the method.`} ${t.rate_note}` })) : null,
     h("p", { class: "small muted", text: `Inspected ${fmtDate(ins.created_at)} · ${ins.inspector} · source: ${f.source === "upload" ? "uploaded reference" : "studio media folder"}` }));
 }
 
 async function footageSection(b, p) {
   const base = `/api/brands/${b}/projects/${p}/production`;
   const d = await api("GET", `${base}/footage`);
-  const inspect = f => h("div", {}, h("button", { class: "button secondary small", type: "button", "data-testid": `inspect-${f.ref}`, onclick: footAct(() => api("POST", `${base}/footage/inspect`, { source: f.source, ref: f.ref })), text: "Inspect file" }));
+  const inspect = f => h("div", {}, h("button", { class: "button secondary small", type: "button", "data-testid": `inspect-${f.ref}`, onclick: footAct(() => api("POST", `${base}/footage/inspect`, { source: f.source, ref: f.ref })), text: f.unconfirmed ? "Confirm file" : "Inspect file" }));
   const files = h("section", { class: "block", "data-testid": "foot-files" }, h("h2", { text: "Footage check" }), h("p", { class: "small muted", text: d.notice }),
     d.files.length ? h("table", { class: "sop" }, h("thead", {}, h("tr", {}, ["File", "State", "Technical facts", ""].map(x => h("th", { scope: "col", text: x })))),
       h("tbody", {}, d.files.map(f => h("tr", { "data-file": f.ref, "data-state": f.state },
         h("th", { scope: "row" }, h("div", { text: f.file_name }), h("div", { class: "small muted", text: f.source === "upload" ? "uploaded reference" : f.imported_as ? "in Resolve" : "in the media folder" })),
-        h("td", {}, h("span", { class: `tag foot-${f.state}`, text: FILE_TEXT[f.state] })),
+        h("td", {}, h("span", { class: `tag foot-${f.state}`, text: f.unconfirmed ? "Confirm the file" : FILE_TEXT[f.state] })),
         h("td", { class: "small" }, fileSummary(f), fileDetails(f)),
         h("td", {}, f.state === "missing" || f.state === "too_large" || f.state === "inspected" || f.state === "unreadable" ? null : inspect(f))))))
       : h("p", { class: "empty", text: "No footage yet. Put clips in this workspace's media folder (shown in the Editing studio) or upload a reference. No plan is needed to check a file." }),

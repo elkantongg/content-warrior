@@ -78,7 +78,7 @@ class F4aJourney(unittest.TestCase):
         br.wait("document.querySelector('[data-file=\"a.mp4\"]')?.dataset.state === 'inspected'")
         self.assertIn("1920×1080 landscape", self.js("document.querySelector('[data-file=\"a.mp4\"]').textContent"))
         self.js("document.querySelector('[data-testid=\"foot-details-a.mp4\"]').open = true")
-        self.assertEqual(self.js("document.querySelectorAll('[data-testid=\"foot-details-a.mp4\"] tr[data-basis]').length"), 33)
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=\"foot-details-a.mp4\"] tr[data-basis]').length"), 41)  # F4-B.1R FI1, FI2: eight more facts
         self.assertIn("calculated", self.js("document.querySelector('[data-testid=\"foot-details-a.mp4\"] tr[data-prop=orientation]').textContent"))
         br.screenshot(OUT / "inspection_without_plan.png", full=True)
         # 2. a planned project: gap report, then the timeline check

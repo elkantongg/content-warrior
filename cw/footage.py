@@ -21,14 +21,14 @@ import time
 from dataclasses import dataclass
 from fractions import Fraction
 
-from . import media
+from . import media, mp4
 from .editing import FILE_RX, MEDIA_EXT, Invalid
 from .production import DELIVERABLES, FORMATS, Production
 from .resources import memory_pressure, thermal_level
 from .store import Conflict, NotFound, new_id, now
 from .validation import ValidationError, check_id
 
-INSPECTOR = "cw-footage/1"
+INSPECTOR = "cw-footage/2"
 RECHECK_S = 0.5
 LIST = 100  # files listed per source; a cut is disclosed
 SOURCES = ("upload", "studio")
@@ -37,7 +37,7 @@ HDR = ("smpte2084", "arib-std-b67")
 NOTICE = ("Technical facts only: container headers, video timestamps, size and hash. The picture was not decoded. Content Warrior does "
           "not know what a clip shows, whether it is in focus or in sync, or whether it suits a shot.")
 STATUSES = ("no_footage", "source_missing", "source_changed", "link_conflict", "not_inspected", "unreadable", "range_outside_source",
-            "range_too_short", "format_review", "unknown", "compatible")
+            "range_too_short", "format_review", "unconfirmed", "unknown", "compatible")
 ORIENTATION = {"16:9": "landscape", "9:16": "portrait", "1:1": "square", "4:5": "portrait"}
 
 
@@ -135,7 +135,16 @@ def parse(pj):
          "duration_s": field(fmt, "duration", float), "video_duration_s": field(v, "duration", float),
          "video_streams": prop(len(vids), MEASURED, hdr), "audio_streams": prop(len(auds), MEASURED, hdr),
          "video_codec": field(v, "codec_name"), "video_profile": field(v, "profile"), "pixel_format": field(v, "pix_fmt"),
-         "width": field(v, "width", int), "height": field(v, "height", int), "frame_count": field(v, "nb_frames", int)}
+         "width": field(v, "width", int), "height": field(v, "height", int), "frame_count": field(v, "nb_frames", int),
+         "coded_width": field(v, "coded_width", int), "coded_height": field(v, "coded_height", int)}
+    own = P["video_codec"]["value"] in ("h264", "hevc")  # F4-B.1R FI1: these carry their own size; ffprobe returns that one, not the container's
+    for k in ("width", "height"):
+        P[k]["source"] = "video stream, after cropping (by ffprobe)" if own else "ffprobe; from the stream or the container"
+    for k in ("coded_width", "coded_height"):
+        if P[k]["value"]:
+            P[k]["source"] = "video stream, before cropping (by ffprobe)"
+        else:
+            P[k] = absent("not stated by ffprobe")
     if not (P["width"]["value"] or 0) > 0 or not (P["height"]["value"] or 0) > 0 or not P["video_codec"]["value"]:
         raise Unreadable("the video stream has no usable size or codec")
     for k in ("duration_s", "video_duration_s", "frame_count"):
@@ -143,7 +152,7 @@ def parse(pj):
             P[k] = absent("unusable value in the file")
     nominal, average = rate(v.get("r_frame_rate")), rate(v.get("avg_frame_rate"))
     P["nominal_frame_rate"] = (prop(_f(nominal), INFERRED, "ffprobe's estimate of the base rate") if nominal else absent("not stated in the file"))
-    P["average_frame_rate"] = (prop(_f(average), CALCULATED, "frames ÷ duration, by ffprobe") if average else absent("not stated in the file"))
+    P["average_frame_rate"] = (prop(_f(average), CALCULATED, "frames ÷ sum of the frame lengths, by ffprobe") if average else absent("not stated in the file"))
     # rotation and display size
     side = v.get("side_data_list") or []
     rots = [s["rotation"] for s in side if "rotation" in s]
@@ -177,6 +186,57 @@ def parse(pj):
     dovi = any("DOVI" in str(s.get("side_data_type", "")) for s in side)
     P["dolby_vision"] = prop(True, MEASURED, hdr) if dovi else absent("no Dolby Vision record found")
     return v.get("index", 0), P, nominal, average
+
+
+def px(size):
+    return "×".join("%g" % x for x in size)
+
+
+def add_container(P, box, why, packets=None):
+    """F4-B.1R FI1, FI2: what the container states, beside the stream's own values, and where the two contradict. No value is chosen as right."""
+    box = box or {}
+    for k, key, src in (("container", "track_size", "track header in the container"), ("sample", "sample_size", "sample description in the container")):
+        got = box.get(key)
+        for n, side in enumerate(("width", "height")):
+            P["%s_%s" % (k, side)] = prop(int(got[n]) if got[n] == int(got[n]) else round(got[n], 3), MEASURED, src) if got else absent(why or "not stated in the file")
+    clap = box.get("clean_aperture")
+    P["clean_aperture"] = prop(px(clap), MEASURED, "sample description in the container") if clap else absent(why or "not stated in the file")
+    w, h, sar = P["width"]["value"], P["height"]["value"], rate(str(P["pixel_aspect"]["value"] or "").replace(":", "/")) or 1
+    said, out = [], []
+    if box.get("track_size"):
+        # the track header states the shown size before rotation: exact, or within rounding (< 1) when pixels are not square
+        fits = lambda s: all(a == b if sar == 1 else abs(a - b) < 1 for a, b in zip(box["track_size"], (s[0] * sar, s[1])))  # noqa: E731
+        if not fits((w, h)) and not (clap and fits(clap)):
+            said.append("the track header says %s" % px(box["track_size"]))
+    if box.get("sample_size") and box["sample_size"] != [w, h]:
+        said.append("the sample description says %s" % px(box["sample_size"]))
+    if said:
+        out.append("The file contradicts itself about its size: %s; the video stream says %s%s. Which one a program shows can differ. Content Warrior "
+                   "calculates with the stream's size and does not know which is right." % (" and ".join(said), px((w, h)), "" if sar == 1 else " with pixels of %s" % P["pixel_aspect"]["value"]))
+    n = P["frame_count"]["value"]
+    if packets is not None and n is not None and n != packets:
+        out.append("The container lists %d frames; %d were found when reading. An edit list can hide frames." % (n, packets))
+    P["contradictions"] = prop(out, CALCULATED, "container and stream values compared") if out else absent(
+        "none between the compared values" if box else "not compared: %s" % (why or "the container states nothing"))
+
+
+def rates(P, t, ticks, tb):
+    """F4-B.1R FI3: every frame rate with the way it was worked out. They agree only when all frames last equally long."""
+    out = []
+
+    def add(method, value, limit):
+        if value:
+            out.append({"method": method, "fps": _f(value), "limit": limit})
+    add("base rate, estimated by ffprobe", P["nominal_frame_rate"]["value"], "an estimate")
+    add("frames ÷ sum of the frame lengths, by ffprobe", P["average_frame_rate"]["value"], "an average")
+    if tb and ticks and t.get("median_ticks"):
+        part = "" if t["complete"] else "; only the part that was read"
+        m = t["median_ticks"]
+        add("most common distance between frames (median)", 1 / (m * tb), "one tick more or less is %.3g fps%s" % (float(1 / (m * tb) - 1 / ((m + 1) * tb)), part))
+        add("from the first to the last display time", (len(ticks) - 1) / ((max(ticks) - min(ticks)) * tb), "an average" + part)
+    v = [x["fps"] for x in out]
+    t.update(rates=out, rate_range=[min(v), max(v)] if v else None, one_rate=bool(v) and max(v) - min(v) <= min(v) / 1000,
+             rate_note="QuickTime may show another number: how it works out a rate is not known.")
 
 
 # ---------------------------------------------------------------- files
@@ -253,7 +313,8 @@ class Footage:
         path, name, recorded = self.locate(b, p, source, ref)
         ident, problem = stat_of(path)
         ins = self.latest(c, b, p, source, ref)
-        out = {"source": source, "ref": ref, "file_name": name, "bytes": ident["size"] if ident else None, "inspection": ins, "reason": None}
+        out = {"source": source, "ref": ref, "file_name": name, "bytes": ident["size"] if ident else None, "inspection": ins, "reason": None,
+               "unconfirmed": False}
         if problem:
             out.update(state="missing", reason=problem)
         elif ident["size"] > self.bounds.max_bytes:
@@ -262,7 +323,10 @@ class Footage:
             out.update(state="not_inspected", reason="not inspected yet")
         elif replaced(ins["identity"], ident):
             out.update(state="changed", reason="the file on disk is not the one that was inspected (its size, date or file number changed)")
-        elif not same(ins["identity"], ident) or ins["inspector"] != INSPECTOR:
+        elif not same(ins["identity"], ident) and ins["inspector"] == INSPECTOR:  # F4-B.1R FI4
+            out.update(state="stale", unconfirmed=True, reason="the content was not confirmed again: only the file's change time moved since the inspection, as "
+                       "when another app opens it")
+        elif ins["inspector"] != INSPECTOR:
             out.update(state="stale", reason="the earlier inspection can no longer be confirmed for this file: inspect it again")
         elif recorded and ins["identity"]["sha256"] != recorded:
             out.update(state="changed", reason="the file no longer matches the hash recorded at upload")
@@ -305,11 +369,14 @@ class Footage:
             if problem:
                 raise Refused("not inspected: %s" % problem)
             sha = self._hash(path, before)
-            status, reason, P, timing = "inspected", None, None, None
-            try:
-                P, timing = self._measure(probe, path, level)
-            except Unreadable as e:
-                status, reason = "unreadable", str(e)
+            status, reason, P, timing, kept = "inspected", None, None, None, None
+            if st["unconfirmed"] and sha == ins["identity"]["sha256"] and not (ins["timing"] or {}).get("skipped"):
+                kept, status, reason, P, timing = ins["id"], ins["status"], ins["reason"], ins["properties"], ins["timing"]  # FI4: the same bytes
+            else:
+                try:
+                    P, timing = self._measure(probe, path, level)
+                except Unreadable as e:
+                    status, reason = "unreadable", str(e)
             after, problem = stat_of(path)
             if problem or not same(before, after):
                 raise Refused("not inspected: the file changed while it was being read")
@@ -324,8 +391,8 @@ class Footage:
                       " timing, inspector, resources, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                       (rid, b, p, source, ref, name, status, reason, json.dumps(dict(before, sha256=sha)), json.dumps(P) if P else None,
                        json.dumps(timing) if timing else None, INSPECTOR,
-                       json.dumps({"wall_s": round(time.time() - t0, 3), "memory_pressure": level}), now()))
-            return dict(self.file_state(c, b, p, source, ref), reused=False)
+                       json.dumps({"wall_s": round(time.time() - t0, 3), "memory_pressure": level, **({"facts_from": kept} if kept else {})}), now()))
+            return dict(self.file_state(c, b, p, source, ref), reused=False, confirmed=bool(kept))
 
     def _hash(self, path, ident):
         h, t0 = hashlib.sha256(), time.time()
@@ -357,6 +424,13 @@ class Footage:
         except ValueError:
             raise Unreadable("the file's metadata could not be read")
         idx, P, nominal, average = parse(pj)
+        stream = next(s for s in pj["streams"] if s.get("index", 0) == idx)
+        try:
+            track = int(str(stream.get("id")), 0)
+        except ValueError:
+            track = None
+        box, why = mp4.video_track(path, track)
+        add_container(P, box, why)
         if level != 1:
             return P, dict(timing_state(None, False, nominal, average), skipped="memory pressure was elevated: timestamps not measured")
         n = self.bounds.max_packets
@@ -365,8 +439,12 @@ class Footage:
         vals = [x.strip(", ") for x in out.decode("ascii", "replace").split("\n") if x.strip(", ")]
         if rc != 0 or any(not x.lstrip("-").isdigit() for x in vals):
             return P, {"state": "inconclusive", "basis": UNAVAILABLE, "packets": len(vals), "complete": False}
-        t = timing_state([int(x) for x in vals[:n]], len(vals) <= n, nominal, average)
-        tb = next((rate(s.get("time_base")) for s in pj["streams"] if s.get("index", 0) == idx), None)
+        ticks = [int(x) for x in vals[:n]]
+        t = timing_state(ticks, len(vals) <= n, nominal, average)
+        if t["complete"]:
+            add_container(P, box, why, len(ticks))
+        tb = rate(stream.get("time_base"))
+        rates(P, t, ticks, tb)
         if tb and t.get("median_ticks"):
             t.update({k + "_interval_ms": round(float(t[k + "_ticks"] * tb * 1000), 3) for k in ("median", "min", "max")})
         return P, t
@@ -505,16 +583,20 @@ class Footage:
             add("source_missing", "%s: %s." % (asset["file"], st["reason"]))
         elif st["state"] == "changed":
             add("source_changed", "%s: %s. Inspect it again and check the link." % (asset["file"], st["reason"]))
-        elif st["state"] in ("not_inspected", "stale"):
+        elif st["state"] == "not_inspected" or st["state"] == "stale" and not st["unconfirmed"]:
             add("not_inspected", "%s: %s." % (asset["file"], st["reason"].split(":")[0]))
         elif st["state"] in ("unreadable", "too_large"):
             add("unreadable", "%s: %s." % (asset["file"], st["reason"]))
+        elif st["unconfirmed"] and st["inspection"]["status"] == "unreadable":
+            add("unreadable", "%s: %s." % (asset["file"], st["inspection"]["reason"]))
         else:
+            if st["unconfirmed"]:
+                add("unconfirmed", "%s: %s. The facts below are from before. Inspect it again: the content is read once and compared." % (asset["file"], st["reason"]))
             r = c.execute("SELECT identity FROM footage_inspections WHERE brand_id=? AND source='studio' AND ref=? ORDER BY (created_at <= ?) DESC,"
                           " CASE WHEN created_at <= ? THEN -seq ELSE seq END LIMIT 1", (b, asset["file"], ln["created_at"], ln["created_at"])).fetchone()
             if json.loads(r["identity"])["sha256"] != st["inspection"]["identity"]["sha256"]:
                 add("source_changed", "%s has different content from when it was linked. Check the frames and link it again." % asset["file"])
-        P = st["inspection"]["properties"] if st["state"] == "inspected" else None
+        P = st["inspection"]["properties"] if st["state"] == "inspected" or st["unconfirmed"] else None
         val = (lambda k: P[k]["value"]) if P else (lambda k: None)
         # the selected range: frames as Resolve counts them
         fps, frames = rate(str(asset["fps"] or "")), asset["frames"]
@@ -553,6 +635,8 @@ class Footage:
     @staticmethod
     def _format(add, P, val, timing, declared, fps):
         o, dw, dh = val("orientation"), val("display_width"), val("display_height")
+        for text in val("contradictions") or ():
+            add("format_review", text)
         if o is None:
             add("format_review", "The clip's display shape cannot be worked out: %s." % P["orientation"]["source"])
         for d, want in declared if o else ():
@@ -571,7 +655,7 @@ class Footage:
             add("note", "Whether the frame rate is constant is not established (%s)." % str(ts).replace("_", " "))
         avg = val("average_frame_rate")
         if fps and avg and abs(float(fps) - avg) / avg > 0.001:
-            add("format_review", "Resolve reads this clip at %g fps; the file averages %g fps." % (float(fps), avg), planned=float(fps), found=avg)
+            add("format_review", "Resolve reads this clip at %g fps; the file averages %g fps (frames ÷ sum of the frame lengths)." % (float(fps), avg), planned=float(fps), found=avg)
         if val("hdr"):
             add("format_review", "The clip is tagged HDR (%s). Colour needs checking in Resolve." % val("color_transfer"))
         if val("pixel_aspect") not in (None, "1:1"):
