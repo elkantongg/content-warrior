@@ -144,6 +144,7 @@ verify it?
 | `docs/F4B1_RESULTS.md` | F4-B.1 live run up to the render boundary: step results (failed at S1), R3 metadata investigation, six findings to resolve before F4-B.2. |
 | `docs/F4B1R_ACCEPTANCE.md` | F4-B.1R offline remediation: audit, rules RS/TI/FI/SC, criteria C0–C13 (before code), results, limits, founder actions. |
 | `docs/F4B1R1_ACCEPTANCE.md` | F4-B.1R.1 review closeout: findings reproduced, rules RG/OB/BD/SL/LD/MT, criteria V0–V12 (before code), results, limits. Next live driver: `experiments/015-live-validation/`. |
+| `docs/F4B1R1_REGRESSION.md` | The one approved offline regression: plan fixed beforehand, start attempts, result, residual concern. Monitor: `tests/run_regression.py`. |
 | `docs/F4B_AUDIO_PROTOCOL.md` | S5 timeline sound diagnostic: Stage A and conditional Stage B, readings fixed beforehand (not approved, not run). |
 | `docs/F4B0_ACCEPTANCE.md` | F4-B.0 real-footage preflight: inspection rules P1–P8, safety corrections K1–K9, criteria B0–B9 (before code), clip measurements, selection, results. |
 | `docs/F4_READINESS.md` | F4 readiness assessment: what works, what is missing or blocked, dependencies, proposed sequence. Proposal only. |

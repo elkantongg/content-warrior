@@ -1,0 +1,29 @@
+# F4-B.1R.1: the one approved offline regression
+
+**Status: prepared, not started** (2026-12-16). The founder approved **one** full run. Everything in this section was fixed before the run.
+
+## Plan
+- **Code under test:** `a6e19a5`. Since then only documents and `tests/run_regression.py`, the monitor, were added.
+- **Inventory:** 700 tests in `tests/` (73 files, F4-B.1R.1 included), then 66 in `autoeval/`. No load errors. A different count ends the run.
+- **Command:** `python3 tests/run_regression.py run evidence/f4b1r1/regression`. It uses the discovery and order of `python3 -m unittest discover -s tests -v`, then `-s autoeval`, one after the other.
+- **To start:** Resolve, its script host and Ollama not running; memory pressure normal; thermal 0; swap at most 2 GiB; at least 20 GiB free.
+- **During:** a reading before every test, and one every 2 s from a separate process. Programs are listed about every 30 s.
+- **It ends at once on:** pressure not normal, thermal above 0, swap above 3 GiB, less than 20 GiB free, a failed reading, 10 s without one, Resolve or Ollama appearing, 30 minutes for `tests` or 15 for `autoeval`.
+  No further test starts. The running test gets 20 s, then the process started here is interrupted. No other program is touched.
+- **Pass:** 700/700 and 66/66, with every skip listed. A failure stays a failure and is not rerun. A run that ended early is *incomplete*, not passed.
+- **Kept:** full output, time per test, failures, skips, all readings (`evidence/f4b1r1/regression/`). Evidence files that old tests overwrite are put back.
+- The monitor itself was tried on four made-up tests: pass, failure, stop between tests, stop during a hanging test.
+
+A reading before each test is not a reading before each heavy call inside a test. The 2 s readings cover those.
+
+## Start attempt, 2026-12-16: not started
+Pressure normal, thermal 0, swap 1.15 GiB, 206 GiB free. **Resolve (with its script host) and Ollama were running.** They belong to the founder and were not closed. No regression test was run; the approved run is unused.
+
+## Residual concern from the independent review
+Heavy native operations must have a fresh resource reading immediately before dispatch, also after waiting for a lock.
+**Read in the code, not corrected here:** for heavy bridge operations `_run` takes its reading *before* `_run_sent` waits up to 5 s for the bridge lock and then makes further checks. Nothing reads again between the lock and
+the call. So the concern applies. It is open, and nothing about it is verified live.
+
+## Still live only
+Render cancellation is unverified. Blocked system calls are left behind, not interrupted. A database commit in progress is not interrupted. Monitoring has gaps between readings and does not see inside Resolve.
+**F4-B.1 stays FAILED; S1 and S5 are unresolved.** A passing regression does not requalify the live experiment.

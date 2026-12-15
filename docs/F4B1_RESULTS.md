@@ -205,3 +205,5 @@ Found in this run, for the same list:
 - The eight findings and the session limit were worked on offline: `docs/F4B1R_ACCEPTANCE.md`. None is verified live. The next S5 test is designed, not run: `docs/F4B_AUDIO_PROTOCOL.md`.
 - **Wording of the rate table (later the same day):** *Frames ÷ sum of frame lengths* gives 59.936 for R3 by our own calculation, and ffprobe reports the same number. That ffprobe calculates it this way was not checked. *Most common, or
   shortest* is correct for R3, where 435 of 440 lengths are equal; Content Warrior measured the median, which is now labelled so.
+- **S3, founder's confirmation (2026-12-16), after reinspection:** R1 and R4 are below the intended 1920×1080 output; R2 and R3 are portrait footage in a landscape output; R3 has a variable frame rate and conflicting metadata; shot 5 has
+  no footage. These are informational technical warnings, not automatic rejection criteria. This closes the question left open above. The original finding, inspections that went stale, stands.

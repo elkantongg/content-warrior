@@ -101,4 +101,5 @@ same. The earlier failures stay recorded (F4-B.0, F4-B.1R, here).
 - When a manual change was made after a lost answer and nobody read the timeline in between, the difference shown as *made in Resolve* also holds Content Warrior's own change. The outcome check says that both happened.
 - A timeline replaced while Content Warrior never reads it is noticed at the next reading, not before.
 - The watch reads the computer, not Resolve. The ledger binds only programs that use it.
-- S5 has no cause. F4-B.1 stays failed. The founder's agreement on S3 is open.
+- S5 has no cause. F4-B.1 stays failed. The founder's agreement on S3 was open when this was written; it was given later the same day (`docs/F4B1_RESULTS.md`).
+- Review's residual concern, and the full regression: `docs/F4B1R1_REGRESSION.md`.
