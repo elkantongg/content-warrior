@@ -33,6 +33,7 @@ One run at `73c634c` (product code and tests as in `a6e19a5`), about 01:28 to 01
 - Resolve and Ollama were not seen at the start of either suite or in the checks about every 30 s; a short start in between would be missed.
 - The longest test took 37 s. Output, times and readings: `evidence/f4b1r1/regression/`. Evidence files that old tests overwrote were put back.
 - **What it shows:** the offline behaviour on the FAKE Resolve, synthetic clips and simulated model replies. **Nothing about live Resolve.** `test_a7` passed here once; its cause and correction are in `docs/F4B1R1_ACCEPTANCE.md`.
+- One side effect of the monitor: `tests/eval_f2c.py` names its output after the first command word, so it wrote `evidence/f2c/child` instead of `discover`. The stray file was removed; no test result depends on it.
 
 ## Residual concern from the independent review
 Heavy native operations must have a fresh resource reading immediately before dispatch, also after waiting for a lock.
