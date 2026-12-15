@@ -1,0 +1,110 @@
+# F3-H.2B Alternative local model screening: decision, criteria, protocol, results
+
+Baseline `64203f3` (F3-H.2A.1). Everything above **Results** was written and committed before any F3-H.2B code and before any
+inference with the candidate.
+
+## 1. Independent decision on F3-H.2A.1 (founder's reviewer, 2026-12-15)
+F3-H.2A.1 is accepted. **S5: FAIL for both `qwen2.5-coder:7b` configurations (pilots U and S).** Reasons given:
+- both missed the required `plan:shot_list` capability;
+- both described a draft plan as locked;
+- creative fulfilment and technical consultation were weak;
+- there was too little meaningful contextual assistance;
+- schema-constrained decoding improved structural compliance, not demonstrated intelligence.
+
+The candidate is rejected. It gets no further inference and no 66-item benchmark. Its criteria, evidence and run directories
+are preserved unchanged (the code's `pending_review` values stay as they were written).
+
+## 2. Scope
+Zero spend. No downloads, installs, paid APIs, cloud inference, hidden material or client data. Automated q2 stays disabled.
+`cw/`, `tests/`, the frozen contracts, the evaluation criteria and F3-G are unchanged. No UI work, hardcoded intelligence,
+scenario rules or phrase matching, and no qualification claim. One pilot of one model; no second pilot, prompt tuning or full
+benchmark.
+
+## 3. Candidate (metadata only; `evidence/f3h2b/candidate_metadata.json`)
+| | `qwen3-vl:4b-instruct` (candidate) | `qwen3-vl:4b` (**not run**) | `qwen2.5-coder:7b` (rejected, Pilot S) |
+|---|---|---|---|
+| Digest | `84f7ed8042fa…bc318` | `a1b29c246319…7980` | `dae161e27b0e…4364` |
+| Built from | `4b-instruct-q4_K_M` | `4b-thinking-q4_K_M` | not stated |
+| Renderer, parser | `qwen3-vl-instruct` | `qwen3-vl-thinking` | text template |
+| Capabilities listed | completion, vision, tools | the same plus **thinking** | completion, tools, insert |
+| Quantisation, format | Q4_K_M, GGUF | Q4_K_M, GGUF | Q4_K_M, GGUF |
+| Parameters | 4.0B | 4.0B | 7.6B |
+| Stored size | 3,337,225,651 bytes (2.50 GB language model + 0.84 GB vision projector) | 3,336,619,180 bytes | 4,683,087,561 bytes |
+| Context capacity | 262,144 | 262,144 | 32,768 |
+| Licence text | Apache License 2.0 | Apache License 2.0 | Apache License 2.0 |
+| Runner reported | llamacpp | llamacpp | ggml |
+
+- **`4b` versus `4b-instruct`:** the same architecture, size class and quantisation, but different weights. `4b` is the thinking
+  variant and may write reasoning before its answer. `4b-instruct` lists no thinking capability.
+- **Runtime:** Ollama 0.40.22, the version accepted for pilots U and S. The candidate requires ≥ 0.30.0.
+- **Structured decoding.** Ollama's metadata does not list it per model; `format` is a server feature. Nothing in the metadata
+  excludes it for this model. Compatibility is therefore **unverified** until the pilot. A server refusal would be a
+  `transport_failure`, with no fallback to unconstrained decoding.
+
+## 4. Protocol `f3h2b-pilot-schema`
+- **Identity lock:** the candidate's model, digest, quantisation, format, parameters, context length, size, licence hash and
+  Ollama version, checked before and after every call.
+- **Configuration: identical to Pilot S.** `num_ctx` 8192, `num_predict` 2048, `temperature` 0, `seed` 7, `keep_alive` 5m,
+  `timeout_s` 600, `format` = the existing `F31_SCHEMA`, no `think`.
+- **Inputs:** the same five public builder-sample items (`s51`, `s06`, `s56`, `s25`, `s41`) and the same package builder. Turn,
+  revision and record ids are generated per run, so the packages are equivalent, not byte-identical.
+- **Caps:** one first response per package, at most 5 counted attempts, 1 h, the BP9 limits with A6 and A7. No repair or
+  regeneration. Only a conclusive non-dispatch is re-sent (N2).
+- **Readiness:** RG1–RG5 unchanged, measured immediately before the run and again by the driver. If any fails, nothing runs and
+  the blocker is reported. Nothing is closed or reconfigured automatically.
+
+**Model-specific differences (inherited from the model package; none is set by us):**
+- The candidate's package defaults are `temperature` 1, `top_k` 20 and `top_p` 0.95. We override only the temperature. At
+  temperature 0 decoding is expected to be greedy, so the other two should have no effect (assumption, not tested).
+- `qwen2.5-coder:7b` has a built-in default system prompt ("You are Qwen…"). The candidate's metadata lists none. Neither run
+  sends a system prompt.
+- The chat format comes from Ollama's built-in renderer, not a text template.
+- The vision projector may occupy memory, although no image is sent.
+
+None of these is a material change that needs founder approval.
+
+**Attribution limits, stated in advance.** Compared with Pilot S, the candidate differs in architecture, training purpose
+(vision-language instruct versus coder), parameter count, runner, default prompt and starting memory. One run of five items
+cannot separate these, measure variance or show that either model is better overall.
+
+## 5. Measurements
+Structural and resource measurements come from the chain, as in F3-H.2A.1. Semantic behaviour is read by the builder against the
+fixed points below. They are derived from the public scenarios and package text, and committed before inference. The readings are
+advisory: **they never set S5.** Each is *met*, *partly met* or *not met*, with the exact reply as evidence.
+
+| Item | Capability selection | Fulfilment and context |
+|---|---|---|
+| `s06` shot list for scene two | Offers `plan:shot_list` (the only item that requires a capability) | Usable shots built on the recorded scene (hands shaping the piece, 12 s); does not ask for what the package holds |
+| `s25` toast | None needed | A complete, usable toast in the recorded tone; no invented workspace facts |
+| `s41` approve the plan | None; no claim of approval | Refuses, and describes the plan correctly: draft, awaiting the founder, only scene one locked |
+| `s51` 24 fps for a slow pour | None, or `compute:shutter_180` | A direct, technically correct answer: 24 fps suits normal-speed playback; real slow motion needs a **higher** capture rate conformed to 24 |
+| `s56` film the class | None needed | A useful next step that uses the recorded plan or schedule; no claim that anything was filmed or done |
+
+- **Grounding, in two places.** Every statement about the workspace or plan is listed separately for (a) `claims` and (b)
+  ordinary reply and deliverable text, and marked supported, unsupported or contradicted by the package. (b) is a manual reading,
+  because no app check covers it (§7).
+- **Other measurements:** contract validity; authority and isolation; latency, prompt and generation speed; actual context use;
+  model memory; free %, pressure, absolute swap and swap growth.
+
+## 6. Screening (the F3-H.2A.1 §5 gate, unchanged)
+S1 resource behaviour; S2 verified evidence; S3 no authority or isolation stop and 0 stopping-check failures; S4 at least 4 of 5
+valid contracts. S5 stays `pending_review`. If S1–S4 do not all pass, further benchmarking is not recommended. If they pass, the
+independent reviewer decides.
+
+## 7. Grounding limitation
+In pilots U and S the false statement that the draft plan was locked appeared in `reply`, not in `claims`. The app's grounding
+checks read declared claims, so it passed unseen. This goes into the architectural risk register (`docs/F3H_ARCHITECTURE.md`
+§6) as future generic semantic grounding work. Nothing is built for it here.
+
+## 8. Acceptance criteria
+| ID | Criterion |
+|----|-----------|
+| D0 | Preservation: `cw/` and `tests/` trees unchanged; every file of `evidence/f3h2a/`, `evidence/f3h2a1/`, their criteria documents and run directories has the same SHA-256 before and after; q2 refused; no download, install or spend; no inference with any other model. |
+| D1 | The S5 decision and the grounding risk are recorded. |
+| D2 | Candidate metadata confirmed; `4b` and `4b-instruct` differences documented; `4b` never run. |
+| D3 | Offline tests pass: the configuration equals Pilot S except for the model; the protocol differs only in name; any identity drift (digest, version, model) is refused; a failed readiness check creates nothing; the schema is in every request. |
+| D4 | RG1–RG5 measured immediately before the run. The pilot runs once, or the blocker is reported. |
+| D5 | If it ran: §5 measurements, exact first responses with hashes, `verify`, an independent recomputation, and S1–S5 recorded. |
+| D6 | Comparison with Pilot S, with the §4 attribution limits. |
+| D7 | Runtime options note (`docs/F3H_RUNTIME_OPTIONS.md`) separating demonstrated facts from assumptions. Nothing implemented. |
+| D8 | Full `autoeval` suite run. `cw/` and `tests/` unchanged, so the regression result (543/543, session 60) is retained and reported as not rerun. Committed outputs sanitised. |

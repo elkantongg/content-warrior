@@ -1,0 +1,252 @@
+{
+ "at": "2026-12-15T05:09:08+00:00",
+ "models": {
+  "qwen2.5-coder:7b": {
+   "capabilities": [
+    "completion",
+    "tools",
+    "insert"
+   ],
+   "default_parameters": null,
+   "default_system": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant.",
+   "details": {
+    "families": [
+     "qwen2"
+    ],
+    "family": "qwen2",
+    "format": "gguf",
+    "parameter_size": "7.6B",
+    "parent_model": "",
+    "quantization_level": "Q4_K_M"
+   },
+   "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+   "layers": [
+    {
+     "digest": "sha256:60e05f2100071479f596b964f89f510f057ce397ea22f2833a0cfe029bfc2463",
+     "from": null,
+     "mediaType": "application/vnd.ollama.image.model",
+     "size": 4683074048
+    },
+    {
+     "digest": "sha256:66b9ea09bd5b7099cbb4fc820f31b575c0366fa439b08245566692c6784e281e",
+     "from": null,
+     "mediaType": "application/vnd.ollama.image.system",
+     "size": 68
+    },
+    {
+     "digest": "sha256:1e65450c30670713aa47fe23e8b9662bdf4065e81cc8e3cbfaa98924fcc0d320",
+     "from": null,
+     "mediaType": "application/vnd.ollama.image.template",
+     "size": 1615
+    },
+    {
+     "digest": "sha256:832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+     "from": null,
+     "mediaType": "application/vnd.ollama.image.license",
+     "size": 11343
+    }
+   ],
+   "license_first_line": "Apache License Version 2.0,",
+   "license_sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+   "model_info": {
+    "general.architecture": "qwen2",
+    "general.base_model.0.name": "Qwen2.5 Coder 7B",
+    "general.base_model.0.organization": "Qwen",
+    "general.base_model.0.repo_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-7B",
+    "general.base_model.count": 1,
+    "general.basename": "Qwen2.5-Coder",
+    "general.file_type": 15,
+    "general.finetune": "Instruct",
+    "general.license": "apache-2.0",
+    "general.license.link": "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/LICENSE",
+    "general.parameter_count": 7615616512,
+    "general.quantization_version": 2,
+    "general.size_label": "7B",
+    "general.type": "model",
+    "qwen2.attention.head_count": 28,
+    "qwen2.attention.head_count_kv": 4,
+    "qwen2.attention.layer_norm_rms_epsilon": 1e-06,
+    "qwen2.block_count": 28,
+    "qwen2.context_length": 32768,
+    "qwen2.embedding_length": 3584,
+    "qwen2.feed_forward_length": 18944,
+    "qwen2.rope.freq_base": 1000000
+   },
+   "parser": null,
+   "projector": false,
+   "renderer": null,
+   "requires": null,
+   "size_bytes": 4683087561,
+   "tag_runner": "ggml",
+   "template_first_300": "{{- if .Suffix }}<|fim_prefix|>{{ .Prompt }}<|fim_suffix|>{{ .Suffix }}<|fim_middle|>\n{{- else if .Messages }}\n{{- if or .System .Tools }}<|im_start|>system\n{{- if .System }}\n{{ .System }}\n{{- end }}\n{{- if .Tools }}\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou ar"
+  },
+  "qwen3-vl:4b": {
+   "capabilities": [
+    "completion",
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "default_parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95",
+   "default_system": null,
+   "details": {
+    "families": [
+     "qwen3vl"
+    ],
+    "family": "qwen3vl",
+    "format": "gguf",
+    "parameter_size": "4.0B",
+    "parent_model": "dhiltgen/qwen3-vl:4b-thinking-q4_K_M-llamacpp",
+    "quantization_level": "Q4_K_M",
+    "runner": "llamacpp"
+   },
+   "digest": "a1b29c246319cdcb1f3842f36d29f198f737c0cf516ba1bcba34b1b974e87980",
+   "layers": [
+    {
+     "digest": "sha256:ee8b93fa272aaa217f8552e59da89730c9a50ec5146357e2ee8fce36e55a7671",
+     "from": "dhiltgen/qwen3-vl:4b-thinking-q4_K_M-llamacpp",
+     "mediaType": "application/vnd.ollama.image.projector",
+     "size": 839325984
+    },
+    {
+     "digest": "sha256:02fb4392a076adea79559e7a0eb119859bf618f49cb20c966a5a068843273249",
+     "from": "dhiltgen/qwen3-vl:4b-thinking-q4_K_M-llamacpp",
+     "mediaType": "application/vnd.ollama.image.model",
+     "size": 2497281600
+    },
+    {
+     "digest": "sha256:f6417cb1e26962991f8e875a93f3cb0f92bc9b4955e004881251ccbf934a19d2",
+     "from": "dhiltgen/qwen3-vl:4b-thinking-q4_K_M-llamacpp",
+     "mediaType": "application/vnd.ollama.image.params",
+     "size": 42
+    },
+    {
+     "digest": "sha256:7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+     "from": null,
+     "mediaType": "application/vnd.ollama.image.license",
+     "size": 11355
+    },
+    {
+     "digest": "sha256:a1b29c246319cdcb1f3842f36d29f198f737c0cf516ba1bcba34b1b974e87980",
+     "from": null,
+     "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+     "size": 1065
+    }
+   ],
+   "license_first_line": "Apache License Version 2.0,",
+   "license_sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+   "model_info": {
+    "general.architecture": "qwen3vl",
+    "general.file_type": 15,
+    "general.license": "apache-2.0",
+    "general.parameter_count": 4022468096,
+    "general.quantization_version": 2,
+    "general.sampling.temp": 1,
+    "general.sampling.top_k": 20,
+    "general.sampling.top_p": 0.95,
+    "general.size_label": "4.0B",
+    "general.type": "model",
+    "qwen3vl.attention.head_count": 32,
+    "qwen3vl.attention.head_count_kv": 8,
+    "qwen3vl.attention.key_length": 128,
+    "qwen3vl.attention.layer_norm_rms_epsilon": 1e-06,
+    "qwen3vl.attention.value_length": 128,
+    "qwen3vl.block_count": 36,
+    "qwen3vl.context_length": 262144,
+    "qwen3vl.embedding_length": 2560,
+    "qwen3vl.feed_forward_length": 9728,
+    "qwen3vl.n_deepstack_layers": 3,
+    "qwen3vl.rope.freq_base": 5000000
+   },
+   "parser": "qwen3-vl-thinking",
+   "projector": true,
+   "renderer": "qwen3-vl-thinking",
+   "requires": "0.30.0",
+   "size_bytes": 3336619180,
+   "tag_runner": "llamacpp",
+   "template_first_300": "{{ .Prompt }}"
+  },
+  "qwen3-vl:4b-instruct": {
+   "capabilities": [
+    "completion",
+    "vision",
+    "tools"
+   ],
+   "default_parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95",
+   "default_system": null,
+   "details": {
+    "families": [
+     "qwen3vl",
+     "clip"
+    ],
+    "family": "qwen3vl",
+    "format": "gguf",
+    "parameter_size": "4.0B",
+    "parent_model": "dhiltgen/qwen3-vl:4b-instruct-q4_K_M-llamacpp",
+    "quantization_level": "Q4_K_M",
+    "runner": "llamacpp"
+   },
+   "digest": "84f7ed8042fa7cdbd902f7dcb7d0370e032095047cc3244179f263b77b5bc318",
+   "layers": [
+    {
+     "digest": "sha256:3a859c4dca6883593e389a08987f04762f2a374d475cabc1538360473a72b1da",
+     "from": "dhiltgen/qwen3-vl:4b-instruct-q4_K_M-llamacpp",
+     "mediaType": "application/vnd.ollama.image.model",
+     "size": 2497888288
+    },
+    {
+     "digest": "sha256:70ac570fd36b65a64fbb99883c34d5196368c1cf8f63d8402802a34a0ed2b363",
+     "from": "dhiltgen/qwen3-vl:4b-instruct-q4_K_M-llamacpp",
+     "mediaType": "application/vnd.ollama.image.projector",
+     "size": 839325760
+    },
+    {
+     "digest": "sha256:7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+     "from": "dhiltgen/qwen3-vl:4b-instruct-q4_K_M-llamacpp",
+     "mediaType": "application/vnd.ollama.image.license",
+     "size": 11355
+    },
+    {
+     "digest": "sha256:f6417cb1e26962991f8e875a93f3cb0f92bc9b4955e004881251ccbf934a19d2",
+     "from": "dhiltgen/qwen3-vl:4b-instruct-q4_K_M-llamacpp",
+     "mediaType": "application/vnd.ollama.image.params",
+     "size": 42
+    },
+    {
+     "digest": "sha256:84f7ed8042fa7cdbd902f7dcb7d0370e032095047cc3244179f263b77b5bc318",
+     "from": null,
+     "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+     "size": 1120
+    }
+   ],
+   "license_first_line": "Apache License Version 2.0,",
+   "license_sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+   "model_info": {
+    "general.architecture": "qwen3vl",
+    "general.file_type": 15,
+    "general.parameter_count": 4022468096,
+    "general.quantization_version": 2,
+    "qwen3vl.attention.head_count": 32,
+    "qwen3vl.attention.head_count_kv": 8,
+    "qwen3vl.attention.key_length": 128,
+    "qwen3vl.attention.layer_norm_rms_epsilon": 1e-06,
+    "qwen3vl.attention.value_length": 128,
+    "qwen3vl.block_count": 36,
+    "qwen3vl.context_length": 262144,
+    "qwen3vl.embedding_length": 2560,
+    "qwen3vl.feed_forward_length": 9728,
+    "qwen3vl.n_deepstack_layers": 3,
+    "qwen3vl.rope.freq_base": 5000000
+   },
+   "parser": "qwen3-vl-instruct",
+   "projector": true,
+   "renderer": "qwen3-vl-instruct",
+   "requires": "0.30.0",
+   "size_bytes": 3337225651,
+   "tag_runner": "llamacpp",
+   "template_first_300": "{{ .Prompt }}"
+  }
+ },
+ "note": "F3-H.2B model metadata (no inference): /api/version, /api/tags, /api/show and the local manifests. Values are what Ollama reports, not a test of capability.",
+ "ollama_version": "0.40.22"
+}
