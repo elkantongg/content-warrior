@@ -1,0 +1,64 @@
+{
+ "steps": [
+  {
+   "command": "du -sh \"$HOME/Movies/CW-WORKSPACE\"",
+   "exit": 0,
+   "output": "812K\t<home>/Movies/CW-WORKSPACE",
+   "as_stated": true
+  },
+  {
+   "command": "df -h \"$HOME/Movies\"",
+   "exit": 0,
+   "output": "Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s5   460Gi   215Gi   206Gi    52%",
+   "as_stated": true
+  },
+  {
+   "command": "test ! -s \"$HOME/Movies/CW-WORKSPACE/cw.sqlite3-wal\" && echo \"at rest\"",
+   "exit": 0,
+   "output": "at rest",
+   "as_stated": true
+  },
+  {
+   "command": "test ! -e \"$HOME/Movies/CW-WORKSPACE-v22-backup\" && ditto \"$HOME/Movies/CW-WORKSPACE\" \"$HOME/Movies/CW-WORKSPACE-v22-backup\"",
+   "exit": 0,
+   "output": "",
+   "as_stated": true
+  },
+  {
+   "command": "test ! -e \"$HOME/Movies/CW-WORKSPACE-v22-backup\" && ditto \"$HOME/Movies/CW-WORKSPACE\" \"$HOME/Movies/CW-WORKSPACE-v22-backup\"",
+   "exit": 1,
+   "output": "",
+   "as_stated": true
+  },
+  {
+   "command": "diff -r \"$HOME/Movies/CW-WORKSPACE\" \"$HOME/Movies/CW-WORKSPACE-v22-backup\" && echo \"identical\"",
+   "exit": 0,
+   "output": "identical",
+   "as_stated": true
+  },
+  {
+   "command": "sqlite3 \"file:$HOME/Movies/CW-WORKSPACE-v22-backup/cw.sqlite3?immutable=1\" \"PRAGMA user_version; PRAGMA integrity_check;\"",
+   "exit": 0,
+   "output": "22\nok",
+   "as_stated": true
+  },
+  {
+   "command": "sqlite3 \"file:$HOME/Movies/CW-WORKSPACE/cw.sqlite3?immutable=1\" \"PRAGMA user_version; PRAGMA integrity_check;\"",
+   "exit": 0,
+   "output": "23\nok",
+   "as_stated": true
+  },
+  {
+   "command": "sqlite3 -readonly \"$HOME/Movies/CW-WORKSPACE/cw.sqlite3\" \"PRAGMA user_version; PRAGMA integrity_check;\"",
+   "exit": 14,
+   "output": "",
+   "as_stated": false
+  }
+ ],
+ "new_version_shows_the_picture": [
+  200,
+  true
+ ],
+ "new_version_shows_the_plan": true,
+ "start_failed_after_the_change": true
+}

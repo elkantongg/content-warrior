@@ -86,7 +86,7 @@ def main():
         todo.insert(0, again)
         sh("test ! -e", code=1)  # a second backup never overwrites the first
         sh("diff -r", "identical")
-        sh("sqlite3", "22\nok")
+        sh('sqlite3 "file', "22\nok")
         # 2. migrate
         todo.remove("python3 -m cw")
         s = App(REPO)
@@ -97,7 +97,28 @@ def main():
         out["new_version_shows_the_plan"] = c.call("GET", f"{base}/planning/plans/{pl['id']}")[1]["content"] == ct
         c.call("POST", "/api/brands", {"name": "Made after the migration (fictional)"})
         s.stop()
-        sh("sqlite3", "23\nok")
+        sh('sqlite3 "file', "23\nok")
+        # 2b. a start that fails AFTER the change: the same backup, with a pictures folder that cannot be read
+        os.rename(W, movies / "kept")
+        shutil.copytree(movies / "CW-WORKSPACE-v22-backup", W)
+        os.chmod(W / "boards", 0)
+        try:
+            App(REPO).stop()
+            out["start_failed_after_the_change"] = False
+        except RuntimeError as e:
+            out["start_failed_after_the_change"] = "PermissionError" in str(e)
+        os.chmod(W / "boards", 0o700)
+        look = next(x for x in todo if x.startswith("T="))
+        sh("T=", "23\nok")
+        # the case the copy exists for: the change sits in the journal only. A second connection stays open while the folder is copied
+        c1 = sqlite3.connect(W / "cw.sqlite3")
+        c1.executescript("PRAGMA wal_checkpoint(TRUNCATE); PRAGMA user_version=24;")
+        out["journal_in_use"] = (W / "cw.sqlite3-wal").stat().st_size > 0
+        todo.insert(0, look)
+        sh("T=", "24\nok")
+        c1.close()
+        shutil.rmtree(W)
+        os.rename(movies / "kept", W)
         out["old_rows_unchanged_by_migration"] = {k: x for k, x in rows(W / "cw.sqlite3").items() if k != "brands"} == {k: x for k, x in data.items() if k != "brands"}
         out["backup_untouched_by_migration"] = files(movies / "CW-WORKSPACE-v22-backup") == before
         try:
@@ -126,8 +147,8 @@ def main():
         for s in started:  # also after a failed step: no server may outlive the rehearsal
             if s.proc.poll() is None:
                 s.stop()
-        (REPO / "evidence/f4c1r").mkdir(parents=True, exist_ok=True)
-        (REPO / "evidence/f4c1r/rehearsal.json").write_text(json.dumps(out, indent=1))
+        (REPO / "evidence/f4c2").mkdir(parents=True, exist_ok=True)
+        (REPO / "evidence/f4c2/rehearsal.json").write_text(json.dumps(out, indent=1))
         shutil.rmtree(home, ignore_errors=True)
     print(out.get("result", "stopped"))
     return 0 if out.get("result") == "pass" else 1

@@ -3,7 +3,7 @@
 **Status: prepared and rehearsed on a synthetic folder. Not approved for, and not run on, the founder's data.** Nobody (including Claude) starts this version on `~/Movies/CW-WORKSPACE` or copies that folder without the founder's separate approval.
 
 ## What happens
-- The first start of commit `c026e53` or later changes `cw.sqlite3` to v23. One transaction: it succeeds whole, or the file stays v22.
+- The first start of commit `c026e53` or later changes `cw.sqlite3` to v23. One transaction: it succeeds whole, or the file stays v22. A start can still fail **after** it (see "If the start fails").
 - It adds tables and rebuilds `board_images`. It reads no pictures or videos and changes none. At start-up, leftovers of unfinished uploads are removed, as before.
 - **There is no way down.** An older version refuses a v23 folder. The only way back is the backup, and it does not contain anything made after it.
 - Afterwards, plan exports leave pictures out until each is marked as allowed outside.
@@ -48,7 +48,17 @@ Check: the link opens; workspaces, projects and one plan look as before; picture
 ```bash
 sqlite3 "file:$HOME/Movies/CW-WORKSPACE/cw.sqlite3?immutable=1" "PRAGMA user_version; PRAGMA integrity_check;"
 ```
-If the start fails, the database is still v22. Keep the message; do not repeat it many times.
+### If the start fails
+**Do not assume that the database is still v22.** The change to v23 is one of the first steps of a start. Later steps (finishing deletions, measuring storage, reading settings) can still fail, and then the database **is already v23**.
+Keep the message, do not start again, and make sure that no app is running. Then look at the actual version. This reads a temporary copy of the database with its journal, because after a failed start the change may still sit in the journal, which the command above would miss:
+```bash
+T="$(mktemp -d)" && cp "$HOME/Movies/CW-WORKSPACE/"cw.sqlite3* "$T/" && sqlite3 "$T/cw.sqlite3" "PRAGMA user_version; PRAGMA integrity_check;"
+```
+| Result | Meaning | What to do |
+|---|---|---|
+| `22` and `ok` | The change did not happen | The old version still runs on this folder. Solve the cause before another attempt |
+| `23` and `ok` | The change is complete; something after it failed | The old version refuses this folder. Solve the cause and start the new version, or restore (section 3) |
+| Anything else, or an error | Not known | Change nothing more. Restore (section 3), and keep the folder that is put aside |
 
 ## 3. Restore (only if needed)
 Stop the app. Put the v23 folder aside; it is **not** deleted:
@@ -73,5 +83,5 @@ cd "$HOME/cw-v22" && python3 -m cw
 Never mix files of the two folders. Deleting a backup or the folder put aside is the founder's decision.
 
 ## Rehearsal
-`tests/rehearse_v23.py` takes the commands **from this page** and runs them with a temporary home folder and fictional data. Result: `evidence/f4c1r/rehearsal.json`.
+`tests/rehearse_v23.py` takes the commands **from this page** and runs them with a temporary home folder and fictional data. Results: `evidence/f4c1r/rehearsal.json` (session 69) and `evidence/f4c2/rehearsal.json` (session 70, with a start that fails after the change).
 Not covered: a large folder, real data, another disk, loss of power during the migration.
