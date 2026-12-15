@@ -291,7 +291,7 @@ class TimelineCheck:
         if not self.editing:
             raise Conflict("the Editing studio is not available")
         got = self.editing.refresh(b, p)  # F4-B.0 K8: report on exactly this snapshot, or not at all
-        return dict(self._report(b, p, (got["snapshot"]["name"], got["revision"])), read={"live": True, "at": now(), "view": got["view"],
+        return dict(self._report(b, p, got["identity"]), read={"live": True, "at": now(), "view": got["view"],
                     "text": " ".join(["Read from Resolve just now."] + [x for x in [got["view_text"]] if x])})
 
     def stored(self, b, p):
@@ -333,9 +333,10 @@ class TimelineCheck:
             no = "No timeline is chosen in the Editing studio yet."
         tl = bind["timeline"] if bind else None
         rev = self.editing.latest(c, bind["id"], tl) if not no and self.editing else None
-        if exact and (tl, rev) != exact:
-            raise Conflict("the timeline changed while it was being read: read it again")
         snap = self.editing.snap_of(c, bind["id"], tl, rev) if rev else None
+        uid = c.execute("SELECT resolve_uid FROM edit_bindings WHERE id=?", (bind["id"],)).fetchone()["resolve_uid"] if bind else None
+        if exact and (not snap or exact != {"binding_id": bind["id"], "resolve_uid": uid, "timeline": tl, "timeline_unique_id": snap.get("unique_id"), "revision": rev}):
+            raise Conflict("the timeline changed while it was being read: read it again")  # F4-B.1R.1 BD4: every part of the identity
         if not no and not snap:
             no = "Resolve's timeline has not been read yet."
         if no:
@@ -354,7 +355,9 @@ class TimelineCheck:
             same_tl = first["unique_id"] == snap["unique_id"]
         ident = {"binding_id": bind["id"], "timeline": tl, "timeline_unique_id": snap.get("unique_id"), "revision": rev,
                  "snapshot_verified": content_hash(snap) == rev == snap.get("revision"), "assembly_revision": asm["result_revision"] if asm else None,
-                 "same_timeline_as_assembly": same_tl}
+                 "same_timeline_as_assembly": same_tl, "chosen_timeline": snap.get("unique_id") == self.editing.target(c, bind)}
+        if not ident["chosen_timeline"] and same_tl is not False:  # otherwise said below
+            res["unknown"].append({"what": "timeline_not_chosen", "shot_id": None, "text": "Resolve's timeline was replaced by another with the same name since it was chosen here. It can be compared, but not edited until it is chosen again in the Editing studio."})
         if not ident["snapshot_verified"]:
             res["unknown"].append({"what": "snapshot_identity", "shot_id": None, "text": "The stored reading does not match its own revision. Read Resolve again before relying on this report."})
         if same_tl is False:

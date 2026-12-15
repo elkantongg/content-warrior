@@ -20,6 +20,41 @@ class Stopped(Exception):
     """Work ended early: a time limit, the resource guard or a cancel."""
 
 
+class Stalled(RuntimeError):
+    """A reading did not come back in time."""
+
+
+def timed(read, limit=None):
+    """F4-B.1R.1 RG1: `read()` in its own thread, waited for at most `limit` seconds. A blocked system call cannot be interrupted: it is left behind
+    and its late answer is ignored. Raises Stalled, or whatever the reading raised."""
+    limit, box = MAX_GAP_S if limit is None else limit, []
+
+    def run():
+        try:
+            box.append((read(), None))
+        except Exception as e:  # noqa: BLE001 - handed to the caller
+            box.append((None, e))
+    t = threading.Thread(target=run, daemon=True)
+    t.start()
+    t.join(limit)
+    if not box:
+        raise Stalled("a resource reading did not come back within %.0f s" % limit)
+    if box[0][1]:
+        raise box[0][1]
+    return box[0][0]
+
+
+def to_start(read, max_swap=None):
+    """(reading or None, why heavy work must not start or None). A reading that fails or does not come back prevents the start."""
+    try:
+        r = timed(read)
+        return r, start_problem(r, max_swap)
+    except Stalled as e:
+        return None, str(e)
+    except Exception as e:  # noqa: BLE001
+        return None, "resource readings failed (%s)" % type(e).__name__
+
+
 def memory_pressure():
     """macOS memory pressure: 1 normal, 2 elevated, 4 critical; None when it cannot be read."""
     try:
@@ -91,7 +126,8 @@ class Guard:
     """The stop record of one piece of heavy work, and its readings every `every` seconds between start() and close().
 
     Resource problems, lost readings and a founder cancel all end in stop(): the first reason is kept in `why`/`kind` and `on_stop` is
-    called once. A reading, a stop and the publication step hold the same lock, so none of them can fall between the parts of another.
+    called once. A reading, a stop and the publication step hold the same lock, so none of them can fall between the parts of another. A
+    reading holds it for at most MAX_GAP_S, also when it never comes back. `last` is the end of the last good reading.
     """
 
     def __init__(self, read, on_stop=None, every=EVERY_S):
@@ -124,17 +160,29 @@ class Guard:
                         self.unsent = type(e).__name__
             return True
 
+    def age(self):
+        return 0.0 if self.last is None else time.monotonic() - self.last
+
+    def still_fresh(self):
+        """RG2: asked inside the publication step, right before the commit."""
+        if self.age() > MAX_GAP_S:
+            raise Stopped("publishing took too long: no resource reading for %.0f s" % self.age())
+
     def check(self):
         with self.lock:
-            t = time.monotonic()
-            try:
-                r = self.read()
-                why = stop_problem(r, self.base)
-            except Exception as e:  # noqa: BLE001 - a guard that cannot read must stop the work, not die quietly
-                r, why = {}, "resource readings failed (%s)" % type(e).__name__
-            if not why and self.last is not None and t - self.last > MAX_GAP_S:
-                why = "no resource reading for %.0f s" % (t - self.last)
-            self.last = time.monotonic()
+            r, why, left = {}, None, MAX_GAP_S - self.age()
+            if left > 0:
+                try:
+                    r = timed(self.read, left)
+                    why = stop_problem(r, self.base)
+                except Stalled:
+                    pass  # named below, as any other gap
+                except Exception as e:  # noqa: BLE001 - a guard that cannot read must stop the work, not die quietly
+                    why = "resource readings failed (%s)" % type(e).__name__
+            if not why and (not r or self.age() > MAX_GAP_S):  # RG1: measured after the reading, so its own time counts
+                why = "no resource reading for %.0f s" % max(self.age(), MAX_GAP_S)
+            if not why:
+                self.last = time.monotonic()
             self.samples += 1
             for k in ("pressure", "thermal", "swap"):
                 if r.get(k) is not None:

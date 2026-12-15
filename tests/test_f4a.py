@@ -15,6 +15,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 from contextlib import closing
 from pathlib import Path
 
@@ -418,11 +419,22 @@ class F4aApp(unittest.TestCase):
         return time.time() - t0
 
     def test_a7_bounds_fail_closed(self):
-        pidf = self.S.tmp / "pid"
-        mark = f"open({str(pidf)!r}, 'w').write(str(os.getpid()))\n"
-        self.assertLess(self.refused("longer than", ffprobe=self.probe_script(mark + "time.sleep(60)"), bounds=fo.Bounds(probe_s=1.0)), 6)
-        with self.assertRaises(ProcessLookupError):
-            os.kill(int(pidf.read_text()), 0)  # reaped: existence probe only
+        # F4-B.1R.1 finding 8: the process id comes from the start itself. The program used to write it down, but macOS can need most of the 1 s
+        # limit to start a new file, and it was then ended, correctly, before it had written anything.
+        pids, start = [], fo.subprocess.Popen
+
+        def popen(*a, **k):
+            p = start(*a, **k)
+            if "probe_" in str(a[0][0]):
+                pids.append(p.pid)  # the stand-ins, not the ffmpeg that makes the clips
+            return p
+        with unittest.mock.patch.object(fo.subprocess, "Popen", popen):
+            for late in ("", "time.sleep(3)\n"):  # also when the program is slow to start
+                self.assertLess(self.refused("longer than", ffprobe=self.probe_script(late + "time.sleep(60)"), bounds=fo.Bounds(probe_s=1.0)), 6)
+        self.assertEqual(len(pids), 2)
+        for pid in pids:
+            with self.assertRaises(ProcessLookupError):
+                os.kill(pid, 0)  # reaped: existence probe only
         self.refused("memory", ffprobe=self.probe_script("x = bytearray(os.urandom(1 << 20) * 200)\ntime.sleep(30)"), bounds=fo.Bounds(max_rss=100 << 20))
         self.refused("larger than the inspection limit", ffprobe=self.probe_script("while True: sys.stdout.write('x' * 65536)"), bounds=fo.Bounds(max_output=1 << 20))
         self.refused("took longer", bounds=fo.Bounds(hash_s=-1))

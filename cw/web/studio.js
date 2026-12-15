@@ -58,6 +58,7 @@ function diffSummary(d) {
   if (n(d.tracks)) parts.push(`tracks: ${Object.entries(d.tracks).map(([k, v]) => `${k} ${typeof v === "string" ? v : Object.keys(v).join("/")}`).join(", ")}`);
   if (n(d.settings)) parts.push(`settings: ${Object.keys(d.settings).join(", ")}`);
   if (d.markers_changed) parts.push("timeline markers");
+  if (d.timeline_replaced) parts.push("the timeline was replaced by another with the same name");
   return parts.join(" · ") || "no covered change";
 }
 function diffDetail(d) {
@@ -123,6 +124,11 @@ async function studioPage(m) {
   // ---- banners: reconciliation block, change notices
   const banners = h("div", { "data-testid": "banners" });
   if (d.blocked.length) banners.append(reconcilePanel(base, d.blocked, reload));
+  if (d.timeline_replaced) banners.append(h("div", { class: "notice warn", role: "alert", "data-testid": "timeline-replaced" },
+    h("p", {}, h("strong", { text: "This is another timeline. " }), `“${b.timeline}” in Resolve was replaced by a timeline with the same name since it was chosen here. You can look at it. Edits and renders are refused until you choose it again.`),
+    h("button", { type: "button", "data-testid": "choose-again", disabled: !connected, text: "Choose this timeline",
+      onclick: () => dialog("Choose this timeline", h("p", { text: `Edits from the studio will then change the timeline that is named “${b.timeline}” in Resolve now.` }), "Choose",
+        async () => { await api("POST", `${base}/timeline`, { timeline: b.timeline }); reload(); }) })));
   if (shownFlash) banners.append(shownFlash);
 
   // ---- toolbar
@@ -492,7 +498,7 @@ function historyPanels(d, base, connected, handle, after) {
           o.op === "place_clip" && o.status === "done" && o.result_revision === cur && connected ? h("button", { type: "button", class: "secondary st-btn", "data-testid": "revert", text: "Revert placement",
             onclick: () => handle(async () => after(await api("POST", `${base}/ops`, { request_id: newRid(), op: "revert_placement", args: { op_id: o.id }, expected_revision: cur }))) }) : null,
           o.status === "needs_reconciliation" && /outcome unknown/.test(o.error || "") && connected ? h("button", { type: "button", class: "secondary st-btn", text: "Check outcome (resend identical request)",
-            onclick: () => handle(async () => { await api("POST", `${base}/ops/${o.id}/resend`, {}); route(); }) }) : null,
+            onclick: () => handle(async () => { const r = await api("POST", `${base}/ops/${o.id}/resend`, {}); ST.flash = h("p", { class: "notice small", role: "status", "data-testid": "outcome-text", text: r.text }); route(); }) }) : null,
           pending && o.op === "render" ? h("button", { type: "button", class: "secondary st-btn", "data-testid": "render-check", text: "Check render progress", onclick: () => route() }) : null,
           pending && o.op === "render" ? h("button", { type: "button", class: "secondary st-btn", "data-testid": "render-cancel", text: "Cancel render",
             onclick: () => handle(async () => { await api("POST", `${base}/ops/${o.id}/cancel`, {}); route(); }) }) : null));

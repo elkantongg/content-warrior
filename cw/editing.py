@@ -16,6 +16,7 @@ import json
 import os
 import re
 import secrets
+import sqlite3
 import subprocess
 import tempfile
 import threading
@@ -113,6 +114,8 @@ def diff(before, after):
     out["any"] = bool(out["added"] or out["removed"] or changed or tracks or settings or out["markers_changed"]
                       or before.get("length") != after.get("length"))
     out["revision_changed"] = before.get("revision") != after.get("revision")
+    if before.get("unique_id") != after.get("unique_id"):  # F4-B.1R.1 BD2: another timeline with the same name
+        out["any"], out["timeline_replaced"] = True, [before.get("unique_id"), after.get("unique_id")]
     return out
 
 
@@ -548,7 +551,8 @@ def reading_problem(bind, name, result):
     """Why this answer is not a reading of the expected project and timeline, or None."""
     snap, who = result["snapshot"], result.get("identity") or {}
     return ("it came from another Resolve project" if who.get("project_id") != bind["bridge_project_id"] or
-            bind["resolve_uid"] and who.get("project_uid") != bind["resolve_uid"] else
+            who.get("project_uid") != bind["resolve_uid"] else
+            "this registration holds no Resolve project id" if not bind["resolve_uid"] else
             "it shows timeline %r, not %r" % (snap.get("name"), name) if snap.get("name") != name else
             "it does not match its own revision" if not snap.get("unique_id") or content_hash(snap) != snap.get("revision") else None)
 
@@ -744,21 +748,49 @@ class Editing:
         return self._set_timeline(bind, name)
 
     def _set_timeline(self, bind, name):
-        with self.store._conn() as c:
-            c.execute("BEGIN IMMEDIATE")
-            c.execute("UPDATE edit_bindings SET timeline=?, version=version+1, updated_at=? WHERE id=?", (name, now(), bind["id"]))
-            self._event(c, bind["brand_id"], bind["project_id"], bind["id"], "timeline_selected", {"timeline": name, "was": bind["timeline"]})
-            c.execute("COMMIT")
-        bind = self.binding(bind["brand_id"], bind["project_id"])
-        self.refresh_bind(bind)
-        return bind
+        """BD1, BD3: read the timeline and make it the target of edits in one hold of the bridge lock. No reading, no choice."""
+        def chosen(snap):
+            with self.store._conn() as c:
+                c.execute("BEGIN IMMEDIATE")
+                c.execute("UPDATE edit_bindings SET timeline=?, version=version+1, updated_at=? WHERE id=?", (name, now(), bind["id"]))
+                self._event(c, bind["brand_id"], bind["project_id"], bind["id"], "timeline_selected",
+                            {"timeline": name, "was": bind["timeline"], "unique_id": snap["unique_id"], "revision": snap["revision"]})
+                c.execute("COMMIT")
+        self._read(dict(bind, timeline=name), chosen=chosen)
+        return self.binding(bind["brand_id"], bind["project_id"])
+
+    def target(self, c, bind):
+        """BD1: Resolve's id of the timeline that edits may change, or None when it was never read. Choices recorded before this rule hold no id:
+        then it is the one in the first reading after the choice, so a later exchange is still seen."""
+        tl = bind["timeline"]
+        e = c.execute("SELECT detail, created_at FROM edit_events WHERE binding_id=? AND kind='timeline_selected' ORDER BY id DESC LIMIT 1", (bind["id"],)).fetchone()
+        d = json.loads(e["detail"]) if e else {}
+        if d.get("timeline") == tl and d.get("unique_id"):
+            return d["unique_id"]
+        r = c.execute("SELECT revision FROM edit_revision_log WHERE binding_id=? AND timeline=? AND created_at>=? ORDER BY id LIMIT 1",
+                      (bind["id"], tl, e["created_at"] if e else "")).fetchone()
+        rev = r["revision"] if r else self.latest(c, bind["id"], tl)
+        snap = self.snap_of(c, bind["id"], tl, rev) if rev else None
+        return snap.get("unique_id") if snap else None
+
+    def _on_target(self, c, bind, revision):
+        """BD2, BD3: refuse unless the chosen timeline is still this one and `revision` is a reading of exactly that timeline."""
+        cur = c.execute("SELECT timeline FROM edit_bindings WHERE id=?", (bind["id"],)).fetchone()["timeline"]
+        if cur != bind["timeline"]:
+            raise Conflict("not sent: the chosen timeline is now %r, this was asked for %r" % (cur, bind["timeline"]))
+        snap = self.snap_of(c, bind["id"], cur, revision) if cur and revision else None
+        want = self.target(c, bind) if snap else None
+        if snap and snap.get("unique_id") != want:
+            raise Needs("not sent: the timeline %r in Resolve is not the one that was chosen here. It was replaced by another with the same name. Look at it, "
+                        "then choose the timeline again to allow edits on it." % cur, timeline_replaced=[want, snap.get("unique_id")])
 
     # ---- reading
     def refresh_bind(self, bind):
         return self._read(bind)[:3]
 
-    def _read(self, bind):
-        """One reading, checked and recorded while the bridge lock is held. (snapshot, changed, diff, what happened to the open timeline)"""
+    def _read(self, bind, own=None, chosen=None):
+        """One reading, checked and recorded while the bridge lock is held. (snapshot, changed, diff, what happened to the open timeline)
+        `own` (OB2): (operation id, revision it produced): the reading is logged as its result only if it equals that revision."""
         seen = {}
 
         def then(st, res):
@@ -766,19 +798,24 @@ class Editing:
                 why = reading_problem(bind, bind["timeline"], res["result"])
                 if why:
                     raise Conflict("the reading was refused and not stored: %s. Read again." % why)
-                seen["got"] = self.observe(bind, res["result"]["snapshot"], "external")
+                snap = res["result"]["snapshot"]
+                mine = own and own[1] == snap["revision"]
+                seen["got"] = self.observe(bind, snap, "cw_op" if mine else "external", own[0] if mine else None)
+                if chosen:
+                    chosen(snap)
         r = self._ok("snapshot", {"project_id": bind["bridge_project_id"], "timeline": bind["timeline"]}, then=then)
         return (r["snapshot"], *seen["got"], r.get("view"))
 
     def _observe_op(self, bind, oid, timeline, st, res):
-        """The timeline an operation left behind, recorded under the bridge lock. False: it cannot be tied to the expected timeline."""
+        """The timeline an operation left behind, recorded under the bridge lock. False: it cannot be tied to the expected timeline.
+        OB1: a replayed answer shows the timeline as it was when the operation ran. It is checked, but never recorded as a reading."""
         r = res.get("result") if st == 200 and res.get("ok") else None
         snap = r.get("snapshot") if isinstance(r, dict) else None
         if not snap:
             return True
         try:
             why = reading_problem(bind, timeline, r)
-            if not why and timeline == bind["timeline"]:  # otherwise a new timeline beside the selected one (W4-B)
+            if not why and not r.get("replayed") and timeline == bind["timeline"]:  # otherwise a new timeline beside the selected one (W4-B)
                 self.observe(bind, snap, "cw_op", oid)
         except Exception as e:  # noqa: BLE001 - the change was made in Resolve: it must not stay "pending" because recording it failed
             why = "recording it failed (%s)" % type(e).__name__
@@ -793,7 +830,11 @@ class Editing:
         with self.store._conn() as c:
             before = self.latest(c, bind["id"], bind["timeline"])
         snap, changed, d, view = self._read(bind)
-        return {"view": view, "view_text": view_text(view), "snapshot": snap, "revision": snap["revision"], "previous_revision": before, "changed": changed and before is not None,
+        with self.store._conn() as c:
+            replaced = self.target(c, bind) != snap["unique_id"]
+        return {"replaced": replaced, "identity": {"binding_id": bind["id"], "resolve_uid": bind["resolve_uid"], "timeline": bind["timeline"],
+                                                   "timeline_unique_id": snap["unique_id"], "revision": snap["revision"]},
+                "view": view, "view_text": view_text(view), "snapshot": snap, "revision": snap["revision"], "previous_revision": before, "changed": changed and before is not None,
                 "external": changed and before is not None, "diff": d}
 
     def overview(self, b, p):
@@ -812,6 +853,7 @@ class Editing:
             out["blocked"] = [r["id"] for r in c.execute("SELECT id FROM edit_ops WHERE binding_id=? AND status='needs_reconciliation'", q)]
             latest = self.latest(c, bind["id"], bind["timeline"]) if bind["timeline"] else None
             out["snapshot"] = self.snap_of(c, bind["id"], bind["timeline"], latest) if latest else None
+            out["timeline_replaced"] = bool(out["snapshot"]) and out["snapshot"].get("unique_id") != self.target(c, bind)
             out["locks"] = [r[0] for r in c.execute("SELECT unique_id FROM edit_locks WHERE binding_id=? AND released_at IS NULL", q)]  # W3-C
             out["tasks"] = [dict(r) for r in c.execute(
                 "SELECT id, title, status, responsibility FROM office_tasks WHERE brand_id=? AND project_id=? AND status NOT IN"
@@ -903,6 +945,8 @@ class Editing:
             latest = self.latest(c, bind["id"], bind["timeline"])
             shown = self.snap_of(c, bind["id"], bind["timeline"], expected)
             cur = self.snap_of(c, bind["id"], bind["timeline"], latest) if latest else None
+            if latest == expected:
+                self._on_target(c, bind, expected)
         if latest != expected:
             raise Needs("stale: the timeline changed since the revision on screen; review the changes and retry",
                         stale=True, expected=expected, current=latest, diff=diff(shown, cur) if shown and cur else None)
@@ -1039,9 +1083,11 @@ class Editing:
                        body.get("task_id"), "pending", (self.client.cfg() or {}).get("instance"), now()))
         return oid
 
-    def _finish(self, oid, status, http_status=None, result=None, error=None, result_revision=None):
+    def _finish(self, oid, status, http_status=None, result=None, error=None, result_revision=None, only_pending=False):
+        """`only_pending` (RG3): a commit that succeeded without saying so has already recorded the outcome; it stands."""
         with self.store._conn() as c:
-            c.execute("UPDATE edit_ops SET status=?, http_status=?, result=?, error=?, result_revision=?, finished_at=? WHERE id=?",
+            c.execute("UPDATE edit_ops SET status=?, http_status=?, result=?, error=?, result_revision=?, finished_at=? WHERE id=?" +
+                      (" AND status='pending'" if only_pending else ""),
                       (status, http_status, json.dumps(result, default=str) if result is not None else None,
                        (error or "")[:2000] or None, result_revision, now(), oid))
 
@@ -1056,13 +1102,14 @@ class Editing:
                         blocked=[r["id"] for r in blocked])
         if dup:
             raise Conflict("this request is already recorded (submitted twice at the same time); open it instead")
+        with self.store._conn() as c:
+            self._on_target(c, bind, body.get("expected_revision"))
 
     def _run(self, bind, body, dg, conf, bop, bargs, timeline, check=None):
         if bop not in HEAVY_NATIVE:
             return self._run_sent(bind, body, dg, conf, bop, bargs, timeline, check)
         # F4-B.1R SC1: readings around the two calls that make Resolve work hard. The call itself cannot be interrupted.
-        base = self.readings(self.dir.parent)
-        why = resources.start_problem(base)
+        base, why = self._may_start()
         if why:
             raise Conflict("not started: %s. Nothing was sent to Resolve." % why)
         guard = resources.Guard(lambda: self.readings(self.dir.parent), None, self.guard_s).start(base)
@@ -1120,11 +1167,12 @@ class Editing:
                 self._finish(oid, "done", 200, self._trim(r, conf), result_revision=snap["revision"])
                 self._set_timeline(bind, snap["name"])
                 return self.get_op(b, p, oid)
-            if snap is None and bind["timeline"]:
-                try:  # F4-B.1R TI4: an import changes no timeline, so what this reading finds was made in Resolve
+            if (snap is None or r.get("replayed")) and bind["timeline"]:
+                try:  # OB1: a replayed answer says nothing about now. F4-B.1R TI4: an import changes no timeline, so what this reading finds was made in Resolve
                     snap = self.refresh_bind(bind)[0]
                 except Conflict:
                     snap = None
+            snap = r.get("snapshot") or snap  # the operation's own result, also when it was replayed
             self._finish(oid, "done", 200, self._trim(r, conf), result_revision=snap["revision"] if snap else None)
             return self.get_op(b, p, oid)
         err = res.get("error") or "bridge error"
@@ -1171,6 +1219,9 @@ class Editing:
         return out
 
     # ---- renders
+    def _may_start(self):
+        return resources.to_start(lambda: self.readings(self.dir.parent))
+
     def _cancel_file(self, request_id, why):
         """The bridge's own stop signal for one render: it reads this file while rendering, and only for this request."""
         d = self.client.root / "cancel"
@@ -1180,7 +1231,7 @@ class Editing:
     def _start_render(self, bind, body, dg, bargs):
         if GATE.busy():  # F4-B.0 K3; taken for real in _render_thread
             raise HeavyWork("not rendered: another media operation is running (upload check, analysis, frame, inspection or render)")
-        why = resources.start_problem(self.readings(self.dir.parent))
+        _, why = self._may_start()
         if why:
             raise Conflict("not rendered: %s. Nothing was sent to Resolve." % why)
         if not self.client.lock.acquire(timeout=5):
@@ -1212,11 +1263,7 @@ class Editing:
         """F4-B.0 K2: resources are read every 2 s from before the request until verification has ended."""
         guard = self.guards[bargs["request_id"]]
         try:
-            try:
-                base = self.readings(self.dir.parent)
-                why = resources.start_problem(base)
-            except Exception as e:  # noqa: BLE001 - the bridge lock is released in _render_guarded, whatever happens here
-                why = "resource readings failed (%s)" % type(e).__name__
+            base, why = self._may_start()
             if not why:
                 guard.start(base)
             self._render_guarded(bind, oid, bargs, guard, why)
@@ -1260,10 +1307,10 @@ class Editing:
                     "cancelled" if guard.kind == "cancel" else "stopped to protect the computer", guard.why))
             self._deliver(bind, oid, bargs, r, guard)
         except Stopped as e:
-            self._finish(oid, self._stopped_as(guard), 200, dict(r, resources=guard.report(), staging_kept=self._kept(bargs)),
+            self._finish(oid, self._stopped_as(guard), 200, dict(r, resources=guard.report(), staging_kept=self._kept(bargs)), only_pending=True,
                          error="stopped after the render, before publication: %s. No deliverable." % e)
         except Exception as e:  # noqa: BLE001 - a verification crash must never leave a deliverable
-            self._finish(oid, "failed", 200, dict(r, resources=guard.report(), staging_kept=self._kept(bargs)), error="verification error: %s" % e)
+            self._finish(oid, "failed", 200, dict(r, resources=guard.report(), staging_kept=self._kept(bargs)), only_pending=True, error="verification error: %s" % e)
 
     @staticmethod
     def _stopped_as(guard):
@@ -1294,7 +1341,7 @@ class Editing:
         d = self.dir / bind["brand_id"] / bind["project_id"]
         d.mkdir(parents=True, exist_ok=True, mode=0o700)
         part, final = d / (did + ".part"), d / (did + ".mp4")
-        published = False
+        keep = False
         try:  # closeout: a crash anywhere before the commit leaves neither the .part copy nor an unregistered file
             copy_file(staging / want, part, stop)
             exp = r["expect"]
@@ -1306,34 +1353,57 @@ class Editing:
             sha = sha256_file(part, stop)
             if guard is None:
                 raise Stopped("no stop record for this render")
-            with guard.publishing(), self.store._conn() as c:  # RS2: one more reading, then nothing can come in between
+            with guard.publishing():  # RS2: one more reading, then nothing can come in between
                 r["resources"] = guard.report()
                 os.chmod(part, 0o400)
                 os.replace(part, final)
-                c.execute("BEGIN IMMEDIATE")
-                c.execute("INSERT INTO edit_deliverables (id, binding_id, brand_id, project_id, op_id, timeline, revision, file_name, bytes,"
-                          " sha256, verification, task_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,"
-                          "(SELECT task_id FROM edit_ops WHERE id=?),?)",
-                          (did, bind["id"], bind["brand_id"], bind["project_id"], oid, bind["timeline"], r["rendered_revision"],
-                           bargs["output_name"] + ".mp4", final.stat().st_size, sha, json.dumps(rep), oid, now()))
-                c.execute("UPDATE edit_ops SET status='done', http_status=200, result=?, result_revision=?, finished_at=? WHERE id=?",
-                          (json.dumps(dict(r, verification=rep, deliverable_id=did)), r["rendered_revision"], now(), oid))
-                c.execute("COMMIT")
-                published = True
+                keep = True  # RG3: from here on only the database can say whether the file belongs to a deliverable
+                try:
+                    self._register(bind, oid, bargs, r, rep, did, sha, final.stat().st_size, guard)
+                except BaseException:
+                    there = self._registered(did)
+                    keep = there is not False
+                    if not there:
+                        raise
         finally:
-            if not published:
+            if not keep:
                 part.unlink(missing_ok=True)
                 final.unlink(missing_ok=True)
+
+    def _registered(self, did):
+        """RG3: True or False, or None when the database does not answer. None leaves the file for clean_unpublished at the next start."""
+        try:
+            with self.store._conn() as c:
+                return c.execute("SELECT 1 FROM edit_deliverables WHERE id=?", (did,)).fetchone() is not None
+        except sqlite3.Error:
+            return None
+
+    def _register(self, bind, oid, bargs, r, rep, did, sha, size, guard):
+        """The deliverable and its operation, in one transaction. RG2: not committed when the last reading has become too old."""
+        with self.store._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            c.execute("INSERT INTO edit_deliverables (id, binding_id, brand_id, project_id, op_id, timeline, revision, file_name, bytes,"
+                      " sha256, verification, task_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,"
+                      "(SELECT task_id FROM edit_ops WHERE id=?),?)",
+                      (did, bind["id"], bind["brand_id"], bind["project_id"], oid, bind["timeline"], r["rendered_revision"],
+                       bargs["output_name"] + ".mp4", size, sha, json.dumps(rep), oid, now()))
+            c.execute("UPDATE edit_ops SET status='done', http_status=200, result=?, result_revision=?, finished_at=? WHERE id=?",
+                      (json.dumps(dict(r, verification=rep, deliverable_id=did)), r["rendered_revision"], now(), oid))
+            guard.still_fresh()
+            c.execute("COMMIT")
 
     def cancel_render(self, b, p, oid):
         op = self.get_op(b, p, oid)
         if op["op"] != "render" or op["status"] != "pending":
             raise Conflict("only a render in progress can be cancelled")
         why, guard = "cancel requested by the founder from Content Warrior", self.guards.get(op["request_id"])
+        if guard is not None and not guard.stop(why, "cancel"):
+            raise Conflict("too late to cancel: the render is finished and already published")
+        op = self.get_op(b, p, oid)  # RG4: it may have ended between the first look and this point
+        if op["status"] != "pending" and (guard is None or guard.kind != "cancel"):
+            raise Conflict("too late to cancel: the render had already ended (%s)" % op["status"])
         if guard is None:
             self._cancel_file(op["request_id"], why)
-        elif not guard.stop(why, "cancel"):
-            raise Conflict("too late to cancel: the render is finished and already published")
         return {"cancel_requested": True, "request_id": op["request_id"]}  # a request: the operation says later what happened
 
     def deliverable(self, b, p, did):
@@ -1396,6 +1466,8 @@ class Editing:
         if op["status"] != "needs_reconciliation" or "outcome unknown" not in (op["error"] or ""):
             raise Conflict("only an operation whose outcome is unknown can be checked this way")
         bind = self.binding(b, p)
+        if op["timeline"] != bind["timeline"]:  # BD3: sending it again could run it
+            raise Conflict("the chosen timeline is now %r; choose %r again to check this operation, or use the reconciliation" % (bind["timeline"], op["timeline"]))
         bargs = self._bridge_args_again(bind, op)
         guard, tied = list(bargs.get("unique_ids") or []), []
         with self.store._conn() as c:
@@ -1404,23 +1476,35 @@ class Editing:
             guard += [x["unique_id"] for x in ripple_impact(snap, guard)["shifts"]]
         if "unique_id" in bargs:
             guard = link_group(snap, bargs["unique_id"])[0] if snap and bargs["unique_id"] in by_uid(snap) else [bargs["unique_id"]]
+
+        def still():
+            with self.store._conn() as c:
+                self._on_target(c, bind, None)
+            self._unlocked(bind, guard)
         try:  # W3-C closeout R1: if the request never arrived, resending RUNS it; a lock placed since must stop that
-            st, res = self._call(bargs.pop("_op"), bargs, timeout=120, check=lambda: self._unlocked(bind, guard),
+            st, res = self._call(bargs.pop("_op"), bargs, timeout=120, check=still,
                                  then=lambda st, res: tied.append(self._observe_op(bind, oid, op["timeline"], st, res)))
         except BridgeLost as e:
             raise Conflict("still no answer: %s" % e)
         with self.store._conn() as c:
             c.execute("BEGIN IMMEDIATE")
             done = st == 200 and res.get("ok") and all(tied)
+            r = (res.get("result") if st == 200 else None) or {}
+            then_rev = (r.get("snapshot") or {}).get("revision")
             if done:
                 c.execute("UPDATE edit_ops SET status='reconciled' WHERE id=?", (oid,))
-            self._event(c, b, p, bind["id"], "outcome_checked", {"op_id": oid, "http": st, "replayed": bool(done and res["result"].get("replayed")),
+            self._event(c, b, p, bind["id"], "outcome_checked", {"op_id": oid, "http": st, "replayed": bool(done and r.get("replayed")), "operation_revision": then_rev,
                                                                "error": res.get("error")})
             c.execute("COMMIT")
-        if bind["timeline"]:
-            if not ((res.get("result") or {}).get("snapshot") if st == 200 else None):
-                self.refresh_bind(bind)
-        return {"http": st, "answer": res, "reconciled": bool(done)}
+        try:  # OB1: what happened then is settled above; what the timeline is now needs its own reading
+            snap = self._read(bind, own=(oid, then_rev) if done else None)[0]
+            current = {"read": True, "revision": snap["revision"], "same_as_operation": snap["revision"] == then_rev if then_rev else None}
+            text = ("The operation ran. The timeline is still as it left it." if done and current["same_as_operation"] else
+                    "The operation ran. The timeline has changed since." if done else "The outcome is still not settled. The timeline was read again.")
+        except Conflict as e:
+            current = {"read": False, "revision": None, "same_as_operation": None, "why": str(e)}
+            text = ("The operation ran. " if done else "The outcome is still not settled. ") + "The current timeline could not be read: read it before the next edit."
+        return {"http": st, "answer": res, "reconciled": bool(done), "operation_revision": then_rev, "current": current, "text": text}
 
     def _bridge_args_again(self, bind, op):
         a, base = op["args"], {"request_id": op["request_id"], "project_id": bind["bridge_project_id"]}

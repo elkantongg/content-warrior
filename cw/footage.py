@@ -24,7 +24,7 @@ from fractions import Fraction
 from . import media, mp4
 from .editing import FILE_RX, MEDIA_EXT, Invalid
 from .production import DELIVERABLES, FORMATS, Production
-from .resources import memory_pressure, thermal_level
+from .resources import memory_pressure, thermal_level, timed
 from .store import Conflict, NotFound, new_id, now
 from .validation import ValidationError, check_id
 
@@ -152,7 +152,7 @@ def parse(pj):
             P[k] = absent("unusable value in the file")
     nominal, average = rate(v.get("r_frame_rate")), rate(v.get("avg_frame_rate"))
     P["nominal_frame_rate"] = (prop(_f(nominal), INFERRED, "ffprobe's estimate of the base rate") if nominal else absent("not stated in the file"))
-    P["average_frame_rate"] = (prop(_f(average), CALCULATED, "frames ÷ sum of the frame lengths, by ffprobe") if average else absent("not stated in the file"))
+    P["average_frame_rate"] = (prop(_f(average), CALCULATED, "average rate (avg_frame_rate) as reported by ffprobe; how it is calculated was not checked") if average else absent("not stated in the file"))
     # rotation and display size
     side = v.get("side_data_list") or []
     rots = [s["rotation"] for s in side if "rotation" in s]
@@ -227,12 +227,12 @@ def rates(P, t, ticks, tb):
     def add(method, value, limit):
         if value:
             out.append({"method": method, "fps": _f(value), "limit": limit})
-    add("base rate, estimated by ffprobe", P["nominal_frame_rate"]["value"], "an estimate")
-    add("frames ÷ sum of the frame lengths, by ffprobe", P["average_frame_rate"]["value"], "an average")
+    add("base rate as reported by ffprobe", P["nominal_frame_rate"]["value"], "ffprobe's estimate; how it is calculated was not checked")
+    add("average rate as reported by ffprobe", P["average_frame_rate"]["value"], "how it is calculated was not checked")
     if tb and ticks and t.get("median_ticks"):
         part = "" if t["complete"] else "; only the part that was read"
         m = t["median_ticks"]
-        add("most common distance between frames (median)", 1 / (m * tb), "one tick more or less is %.3g fps%s" % (float(1 / (m * tb) - 1 / ((m + 1) * tb)), part))
+        add("median distance between display times", 1 / (m * tb), "the middle value, not necessarily the most common; one tick more or less is %.3g fps%s" % (float(1 / (m * tb) - 1 / ((m + 1) * tb)), part))
         add("from the first to the last display time", (len(ticks) - 1) / ((max(ticks) - min(ticks)) * tb), "an average" + part)
     v = [x["fps"] for x in out]
     t.update(rates=out, rate_range=[min(v), max(v)] if v else None, one_rate=bool(v) and max(v) - min(v) <= min(v) / 1000,
@@ -272,7 +272,12 @@ class Footage:
         F4-B.1R RS4: any thermal pressure ends it too."""
         if self.level is None or time.time() - self.read_at < RECHECK_S:
             return None
-        self.read_at, x, hot = time.time(), self.pressure(), self.thermal()
+        try:
+            x, hot = timed(lambda: (self.pressure(), self.thermal()))
+        except Exception as e:  # noqa: BLE001 - F4-B.1R.1 RG1: an inspection that cannot be watched ends
+            return "resource readings failed (%s)" % type(e).__name__
+        finally:
+            self.read_at = time.time()
         if x is None or x > self.level:
             return "memory pressure %s during the inspection" % ("could not be read" if x is None else "rose")
         return None if hot == 0 else "the thermal level %s during the inspection" % ("could not be read" if hot is None else "rose to %d" % hot)
@@ -348,13 +353,15 @@ class Footage:
         if st["state"] in ("missing", "too_large"):
             raise Refused("not inspected: %s" % st["reason"])
         ins = st["inspection"]
-        level = self.pressure()
+        try:
+            level, hot = timed(lambda: (self.pressure(), self.thermal()))
+        except Exception as e:  # noqa: BLE001
+            raise Refused("not inspected: resource readings failed (%s)" % type(e).__name__)
         if st["state"] in ("inspected", "unreadable") and not (
                 ins["timing"] and ins["timing"].get("skipped") and level == 1):  # headers only under pressure: measure fully now
             return dict(st, reused=True)
         if level is None or level >= 4:
             raise Refused("not inspected: memory pressure is %s. Close something and try again." % ("critical" if level else "unreadable"))
-        hot = self.thermal()
         if hot != 0:
             raise Refused("not inspected: %s. Try again later." % ("the thermal level cannot be read" if hot is None else "the computer is warm (thermal level %d)" % hot))
         probe = self._ffprobe or shutil.which("ffprobe")
@@ -655,7 +662,7 @@ class Footage:
             add("note", "Whether the frame rate is constant is not established (%s)." % str(ts).replace("_", " "))
         avg = val("average_frame_rate")
         if fps and avg and abs(float(fps) - avg) / avg > 0.001:
-            add("format_review", "Resolve reads this clip at %g fps; the file averages %g fps (frames ÷ sum of the frame lengths)." % (float(fps), avg), planned=float(fps), found=avg)
+            add("format_review", "Resolve reads this clip at %g fps; the file averages %g fps (as reported by ffprobe)." % (float(fps), avg), planned=float(fps), found=avg)
         if val("hdr"):
             add("format_review", "The clip is tagged HDR (%s). Colour needs checking in Resolve." % val("color_transfer"))
         if val("pixel_aspect") not in (None, "1:1"):
