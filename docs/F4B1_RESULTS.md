@@ -15,7 +15,9 @@ the remaining non-render steps as **diagnostic validation**. Their results do no
 | S3, second inspection | The four are `format_review` for the expected reasons. Recorded apart; it does not replace S3 |
 | S4 | **Pass** (diagnostic). No difference; only shot 5 could not be checked; plan order kept; reading verified |
 | S4b | **Pass** (diagnostic). The founder deleted R2: shot 2 reported as missing, the 3 s gap reported, nothing else; shot 5 stays *could not be checked* |
-| S4b undo, S5–S8, preliminary S10, S11 | Not run yet |
+| S4b undo | **Pass** (diagnostic). Report and revision equal S4's |
+| S5 | **Not passed.** R1: claps appear in sync, but speech is choppy with static-like distortion. R3: choppy. See below. R2, R4 and picture shape not reported yet |
+| S6–S8, preliminary S10, S11 | Not run yet |
 | S9 | Not approved, not run |
 
 S1 sources: size, rate, codecs, channels and colour are from QuickTime's Inspector, read by the founder and the reviewer. Precise lengths were not visible there; they
@@ -53,6 +55,19 @@ methods above gives it. R3's rate is therefore not one number, and no tool is sh
 After S1, each copy's change time moved to the minutes in which the founder had the clips open in QuickTime, and each carries macOS's
 *last used* attribute. Content hash, size, date and file number are the same. So opening a clip in another app is the likely cause: Content Warrior
 then treats its inspection as no longer confirmed (F4-A N8). That is safe and as designed, but in normal use every viewed clip must be inspected again.
+
+## S5: choppy sound in R1 and R3 (cause not established)
+Read-only checks. The sound was decoded in memory only; nothing was written, converted or played.
+
+| Possible cause | Evidence | Reading |
+|---|---|---|
+| Content Warrior's assembly | One sound item per clip on A1, no overlap, linked, ranges as planned, no retime. Copies equal the originals | No fault found |
+| Damaged source files | No decode error, no missing packet, no silent run over 1 ms, no 10 ms dropout, no isolated step, in any clip | No broken sound data found |
+| Source quality | R1 is mono at only 32 kbit/s and peaks at +0.2 dBFS, so it can clip. R3 is 64 kbit/s stereo, like R2 and R4 | Possible for R1. Does not explain R3 by itself. Distortion already in the recording would not show in these checks |
+| Rate conversion | All four clips are 44.1 kHz; the Mac's output is 48 kHz | Possible. The bridge cannot read Resolve's audio settings |
+| Resolve playback | Resources normal afterwards; no reading exists from during playback | Possible. R3 also plays 60 fps on a 30 fps timeline |
+
+**Deciding test:** the founder listens to the same files outside Resolve, and only if they are clean there, in Resolve's source viewer.
 
 ## Findings to resolve before F4-B.2 (independent review)
 1. A resource stop can race with output hashing and publication at the end of a render.

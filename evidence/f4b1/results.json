@@ -338,6 +338,121 @@
    "passed": true,
    "reasons": [],
    "t": "22:13:46"
+  },
+  "S4b-undo": {
+   "report": {
+    "result": "incomplete",
+    "differences": [],
+    "intended": [],
+    "could_not_check": [
+     [
+      "not_traceable",
+      "sh_shot05"
+     ]
+    ],
+    "ambiguous": 0,
+    "shots": {
+     "sh_shot01": [
+      "found",
+      14,
+      14.0
+     ],
+     "sh_shot02": [
+      "found",
+      3,
+      3.0
+     ],
+     "sh_shot03": [
+      "found",
+      3,
+      3.0
+     ],
+     "sh_shot04": [
+      "found",
+      6,
+      6.0
+     ],
+     "sh_shot05": [
+      "untraceable",
+      2,
+      null
+     ]
+    },
+    "reading_verified": true,
+    "same_timeline": true,
+    "canvas": [
+     1920,
+     1080
+    ],
+    "rate": 30.0
+   },
+   "passed": true,
+   "reasons": [],
+   "t": "22:24:55"
+  },
+  "S5-initial": {
+   "observer": "founder, by ear, Resolve timeline playback",
+   "not_reported": [
+    "R2 and R4 sound",
+    "upright and correct shape for each clip"
+   ],
+   "diagnosis": {
+    "audio": {
+     "R1": {
+      "codec": "AAC-LC 44100 Hz",
+      "channels": 1,
+      "kbit_s": 32,
+      "peak_dbfs": 0.22,
+      "packets_missing": 0,
+      "decode_errors": 0,
+      "silent_runs_over_1ms": 0,
+      "dropouts_10ms": 0,
+      "isolated_steps": 0
+     },
+     "R2": {
+      "codec": "AAC-LC 44100 Hz",
+      "channels": 2,
+      "kbit_s": 62,
+      "peak_dbfs": -23.9,
+      "packets_missing": 0,
+      "decode_errors": 0,
+      "silent_runs_over_1ms": 0,
+      "dropouts_10ms": 0,
+      "isolated_steps": 0
+     },
+     "R3": {
+      "codec": "AAC-LC 44100 Hz",
+      "channels": 2,
+      "kbit_s": 64,
+      "peak_dbfs": -12.9,
+      "packets_missing": 0,
+      "decode_errors": 0,
+      "silent_runs_over_1ms": 0,
+      "dropouts_10ms": 0,
+      "isolated_steps": 0
+     },
+     "R4": {
+      "codec": "AAC-LC 44100 Hz",
+      "channels": 2,
+      "kbit_s": 65,
+      "peak_dbfs": -6.7,
+      "packets_missing": 0,
+      "decode_errors": 0,
+      "silent_runs_over_1ms": 0,
+      "dropouts_10ms": 0,
+      "isolated_steps": 0
+     }
+    },
+    "assembly": "one audio item per clip on A1, no overlap, linked to its picture, same ranges as planned, track enabled, no retime",
+    "output": "built-in speakers at 48000 Hz",
+    "resources_after_playback": "normal"
+   },
+   "passed": false,
+   "reasons": [
+    "R1: claps appear in sync, speech sounds choppy with intermittent static-like distortion",
+    "R3: sound is choppy"
+   ],
+   "t": "22:25:23"
   }
  },
  "stops": [],
@@ -421,6 +536,14 @@
    "swap_gib": 1.38,
    "free_gib": 206.94,
    "problem": null
+  },
+  {
+   "step": "S4b-undo",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.36,
+   "free_gib": 206.94,
+   "problem": null
   }
  ],
  "identity": {
@@ -433,10 +556,15 @@
    "same_binding_as_S4": true,
    "same_timeline_as_S4": true,
    "revision": "f797c79876a7"
+  },
+  "S4b-undo": {
+   "same_binding_as_S4": true,
+   "same_timeline_as_S4": true,
+   "revision": "c06e7cc5ccb7"
   }
  },
  "founder": {
   "s1_failed_diagnostic_continuation": "authorised by the independent reviewer, session 65"
  },
- "local_record_sha256": "93d8c9a5419a2c92d9edb6fdb34302e30b4933f525ff781017ce7d9156ce25a8"
+ "local_record_sha256": "81b95040ede989bc74cdde323ed1d595eb310b19825ccdc278d9e642f6653caa"
 }
