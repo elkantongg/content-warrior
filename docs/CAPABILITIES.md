@@ -451,6 +451,10 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Limits:** MP4/MOV, 8 GiB; timestamps of the first 20 000 packets; damage inside the picture data is not found, because nothing is
   decoded; shots are matched to clips by inference; speed changes, transitions, effects and audio edits are invisible to the readback.
 - **Evidence:** `docs/F4A_ACCEPTANCE.md`, `evidence/f4a/`. Real-footage protocol: `docs/F4B_PROTOCOL.md`.
+- **Since then:** 12 real clips inspected read-only (F4-B.0); the plan-to-timeline check ran live with bridge 2.3.1 as diagnostic steps of F4-B.1, which **failed** (S1; S5 not passed).
+- **F4-B.1R (session 66, synthetic and FAKE Resolve only):** container and stream sizes kept apart, contradictions reported, each rate names its method; a touched file is confirmed by its
+  content; marks bound to one Resolve timeline and revision; render stop, cancel and publication cannot overlap; any thermal pressure stops. Needs bridge 2.4.0, which is **not installed
+  and never run live**; until then the Editing Studio refuses operations with 2.3.1. Live render cancellation is **unverified**. `docs/F4B1R_ACCEPTANCE.md`.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

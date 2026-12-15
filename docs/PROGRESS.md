@@ -1,8 +1,19 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 65: F4-B.1 live run complete up to the render boundary; failed at S1)._
+_Last updated 2026-12-16 (session 66: F4-B.1R offline remediation complete; nothing verified live)._
 
-## Current milestone: F4-B.1 (session 65): real footage in live Resolve, up to the render boundary
+## Current milestone: F4-B.1R (session 66): engineering remediation, offline; awaiting independent review
+Rules and criteria `1f730eb` before code. Results, limits, founder actions: `docs/F4B1R_ACCEPTANCE.md`; evidence: `evidence/f4b1r/`.
+FAKE Resolve and synthetic clips only. No live bridge, render, inference, download, install or spend.
+- **F4-B.1 stays FAILED** (S1; S5 not passed). Session-limit deviation recorded (122 min 5 s against 90). Reviewer agrees with S3; founder's agreement open.
+- **Built:** a stop or cancel can no longer lose against publication; any thermal pressure stops; readings around imports and assemblies; readings and marks tied to one
+  timeline, in order; timeline switches reported; contradicting sizes and rate methods shown; opening a clip elsewhere no longer discards its facts; session ledger with a hard deadline.
+- **Bridge 2.4.0 is written, not installed.** The studio refuses operations with the installed 2.3.1.
+- **Tests:** 23 targeted files, **262/262** (42 new). **Full regression not run**; needs approval.
+- **Next (each needs approval):** review; full regression; S5 sound protocol (`docs/F4B_AUDIO_PROTOCOL.md`, no bridge, 45 min); then bridge 2.4.0 install with live checks, with
+  experiment 013's driver moved to 2.4 and the session ledger first. Render (S9) stays unapproved.
+
+## Previous: F4-B.1 (session 65): real footage in live Resolve, up to the render boundary
 Protocol: `docs/F4B_PROTOCOL.md`, Amendments 1 and 2. Copy of R1–R4 and Approval B granted; **no render** (Approval C not granted).
 - **Overall: FAILED** under the original criteria (S1, R3 metadata). S0 accepted. The remaining non-render steps run as diagnostic validation, authorised
   by the independent reviewer. Results and the R3 investigation: `docs/F4B1_RESULTS.md`; evidence: `evidence/f4b1/`.

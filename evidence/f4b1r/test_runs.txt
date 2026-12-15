@@ -1,0 +1,51 @@
+F4-B.1R targeted test runs, 2026-12-16, in order, failures included. One file at a time; a resource reading passed before each (pressure 1, thermal 0).
+FAKE Resolve and synthetic clips only. Local start time, file, result.
+00:07:36 test_f4b1r: did not start (module path)
+00:07:43 test_f4b1r: 16 tests, FAILED (errors=10) test_cancel_before_sending, test_copy_and_hash_end_on_a_stop, test_failed_commit_leaves_no_file, test_founder_cancel_after_the_bridge_answered, test_normal, test_rs7_render_that_did_not_end_is_uncertain, test_stop_after_copy_and_after_verification, test_stop_after_hashing_before_publication, test_two_stops_keep_the_first, test_unreadable_at_the_last_moment
+00:07:47 test_f4b1r: 16 tests, OK
+00:07:52 test_f4b0: 20 tests, OK
+00:08:03 test_w3b: 25 tests, OK
+00:09:52 test_w3b: 25 tests, OK
+00:10:08 test_f4b0: 20 tests, OK
+00:12:08 test_f4b1r: 31 tests, OK
+00:12:30 test_f4b1r: 31 tests, OK
+00:12:34 test_f4a: 21 tests, FAILED (errors=1) test_a8_one_media_operation_at_a_time
+00:12:44 test_w3c: 15 tests, OK
+00:12:54 test_f4a: 21 tests, OK
+00:13:04 test_f4b1r: 31 tests, OK
+00:13:08 test_f4b0: 20 tests, OK
+00:13:18 test_w3b: 25 tests, OK
+00:13:36 test_w3c_closeout: 19 tests, OK
+00:13:47 test_w4b: 10 tests, OK
+00:13:55 test_w4b_closeout: 13 tests, OK
+00:14:06 test_w4a: 6 tests, OK
+00:14:08 test_w3a_bridge: 2 tests, OK
+00:14:16 test_w3c_live_checks: 5 tests, OK
+00:14:16 test_w3b_live_checks: 24 tests, OK
+00:15:33 test_f4a: 21 tests, FAILED (failures=1, errors=1) test_a7_bounds_fail_closed, test_a10_a11_every_gap_status
+00:16:25 test_f4b1r: 37 tests, OK
+00:16:29 test_f4a: 21 tests, OK
+00:16:39 test_f4b0: 20 tests, OK
+00:16:49 test_f4a_browser: 1 tests, FAILED (failures=1) test_journey
+00:17:27 test_f4a_browser: 1 tests, OK
+00:17:30 test_w3b_browser: 1 tests, OK
+00:18:10 test_f4b1r: 42 tests, OK
+00:18:22 test_w3c_browser: 1 tests, OK
+00:18:28 test_w4a_browser: 1 tests, OK
+00:18:32 test_w4b_browser: 1 tests, OK
+00:18:36 test_w4c: 12 tests, OK
+00:18:38 test_w4c1: 11 tests, OK
+00:18:40 test_w4c_browser: 1 tests, OK
+00:18:43 test_f2d: 16 tests, OK
+00:18:54 test_f2d1: 14 tests, OK
+00:18:59 test_f3c_studio: 1 tests, OK
+00:20:56 test_w3b: 25 tests, OK
+00:21:13 test_w3c: 15 tests, OK
+00:21:17 test_w3c_closeout: 19 tests, OK
+00:21:29 test_w4a: 6 tests, OK
+00:21:31 test_w4b: 10 tests, OK
+00:21:39 test_w4b_closeout: 13 tests, OK
+00:21:50 test_w3a_bridge: 2 tests, OK
+00:21:58 test_w3c_live_checks: 5 tests, OK
+00:21:58 test_w3b_live_checks: 24 tests, OK
+Last run of each file: 23 files, 262 tests, all pass.

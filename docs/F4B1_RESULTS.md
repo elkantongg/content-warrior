@@ -195,3 +195,11 @@ Every field the bridge reads was compared, apart from ids.
 Found in this run, for the same list:
 7. Opening a clip in another app makes its inspection stale although the content is unchanged (S3).
 8. The bridge's timeline read changes Resolve's current timeline for a moment and is followed by a project save (seen in S5).
+
+## Addendum, 2026-12-16 (F4-B.1R). Nothing above was changed
+- **Protocol deviation: session limit.** The limit was 90 minutes. The session ran from 21:55:26 to 23:57:31, **122 min 5 s, 32 min 5 s over**. The driver stored the start but never compared
+  it, and nothing counted founder time. No extension was recorded. The results of steps after the limit stand as observed, as diagnostic results of a session that broke its limit.
+- **S3:** after the second inspection the independent reviewer agrees with the technical classifications. **The founder's agreement has not been given and stays open.** The first
+  finding, *not inspected*, stays as recorded.
+- **Classification unchanged: FAILED.** S1 failed, S5 is not passed. Later diagnostic passes do not qualify F4-B.1.
+- The eight findings and the session limit were worked on offline: `docs/F4B1R_ACCEPTANCE.md`. None is verified live. The next S5 test is designed, not run: `docs/F4B_AUDIO_PROTOCOL.md`.

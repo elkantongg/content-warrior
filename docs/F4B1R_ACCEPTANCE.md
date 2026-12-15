@@ -94,3 +94,54 @@ Resources and render → bridge 2.4 → readings and marks (need 2.4's answers) 
 ## 6. Not in this phase
 Live proof of anything above; installing bridge 2.4; a heartbeat that would stop a render when Content Warrior dies (the bridge's time limit still applies); readings around reference analysis and uploads;
 any audio test or change.
+
+## Results (2026-12-16)
+Code: `d07a73e` render, `ae034d7` timeline, `9f0e62c` inspection, `4f8dbb1` session. **Everything below is verified on the FAKE Resolve, synthetic clips and simulated readings only.**
+
+| ID | Result |
+|----|--------|
+| C0 | Met: `1f730eb` precedes the code; only named files were staged |
+| C1 | Met: stops after copy, verification and hashing, at the last moment, two at once, a late cancel and a failed commit. No deliverable, staging kept |
+| C2 | Met |
+| C3 | Met on the fake. **Live cancellation: unverified** |
+| C4 | Met. The old code published after a stop and a cancel, kept the older reading as latest, and logged a manual edit as its own (`evidence/f4b1r/old_code_reproduction.txt`) |
+| C5 | Met |
+| C6 | Met. The switch is reported, not prevented, when another timeline is open |
+| C7 | Met: the 1905/1904 case is listed as a contradiction. QuickTime's 59.56 stays unexplained |
+| C8 | Met |
+| C9 | Met with a simulated clock: F4-B.1's times would have been stopped |
+| C10 | Met: list below |
+| C11 | Met: 23 files, one at a time. **Full regression not run** |
+| C12 | Met: `docs/F4B_AUDIO_PROTOCOL.md`, not run. Additions to `docs/F4B1_RESULTS.md` are dated |
+| C13 | Met by the builder. Resolve was already open throughout; it was not contacted or closed |
+
+**Tests:** last run of each file 262/262, 42 of them new. Every run, with the failed ones: `evidence/f4b1r/test_runs.txt`. Failures on the way:
+- `test_f4b1r`: module path, then test setup.
+- `test_f4a`: one real defect of the new code (clean-up of the stop record), fixed in code. Later one gap status without a test case, and `test_a7_bounds_fail_closed`, which failed once
+  and passed on the next run, as already seen in F4-B.0; its cause is not removed.
+- `test_f4a_browser`: the number of facts on the page had grown.
+
+**Changed existing tests**
+| File | Change | Reason |
+|---|---|---|
+| `test_f4b0` | Thermal level 1 is now a stop | RS4, stricter |
+| `test_w3b` | Bridge version 2.4.0 in two places | TI7 |
+| `test_f4a` | Marks send the revision; without it they are refused. A touched clip is added to the gap test | TI5, FI4 |
+| `test_f4a_browser` | 41 facts instead of 33 | FI1–FI3 |
+
+Test runs overwrite old evidence images and figures. These were put back to their state before this phase.
+
+### Unresolved
+- **Live, all unverified:** bridge 2.4.0 (not installed), render cancellation, thermal stop, identity answers, switch reports, marks.
+- Until 2.4 is installed, the Editing Studio only shows the connection with the installed 2.3.1. This is intended (TI7).
+- Imports and assemblies are measured but cannot be interrupted. Playback and manual work in Resolve are covered only while `session.py watch` runs, and it reads the computer, not Resolve.
+- If Content Warrior itself dies during a render, only the bridge's own time limit ends it. Reference analysis and uploads have no thermal readings.
+- The session tool refuses the next step; it cannot end a running step, Resolve or the founder's work. The F4-B.1 driver (experiment 013) does not use it yet and expects bridge 2.3.1.
+- Existing inspections must be repeated once, because more is now measured.
+- S5 has no cause. F4-B.1 stays failed.
+
+### Minimum founder actions
+1. Independent review of this phase.
+2. Approve one full offline regression run (resources are normal; not started without approval).
+3. Say whether each S3 status is technically right (still open).
+4. Then decide on two separate live approvals: the sound protocol (45 minutes, no bridge) and, later, installing bridge 2.4.0 with its live checks, including a cancelled render.

@@ -142,6 +142,8 @@ verify it?
 | `docs/F3I_ACCEPTANCE.md`, `docs/F3I_ARCHITECTURE.md` | F3-I runtime independence and grounding integrity: rules E1–E10 and T1–T6, criteria I0–I17 (before code), results; runtime audit, eligibility policy, grounding design and its limits. |
 | `docs/F4A_ACCEPTANCE.md`, `docs/F4B_PROTOCOL.md` | F4-A footage inspection, gap report and plan-to-timeline check: media audit, rules N1–N20, criteria A0–A20 (before code), results. F4-B real-footage protocol with Amendment 1 (not approved, not run). |
 | `docs/F4B1_RESULTS.md` | F4-B.1 live run up to the render boundary: step results (failed at S1), R3 metadata investigation, six findings to resolve before F4-B.2. |
+| `docs/F4B1R_ACCEPTANCE.md` | F4-B.1R offline remediation: audit, rules RS/TI/FI/SC, criteria C0–C13 (before code), results, limits, founder actions. |
+| `docs/F4B_AUDIO_PROTOCOL.md` | S5 timeline sound diagnostic: steps and readings fixed beforehand (not approved, not run). |
 | `docs/F4B0_ACCEPTANCE.md` | F4-B.0 real-footage preflight: inspection rules P1–P8, safety corrections K1–K9, criteria B0–B9 (before code), clip measurements, selection, results. |
 | `docs/F4_READINESS.md` | F4 readiness assessment: what works, what is missing or blocked, dependencies, proposed sequence. Proposal only. |
 | `docs/F2A_ARCHITECTURE.md` | F2-A creative intelligence architecture proposal: Q1 root-cause code audit, approaches, plan F2-B–E, criteria E1–E8, runtime/cost/data, founder decisions. |
