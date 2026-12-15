@@ -3,6 +3,7 @@
   prep      S0 copy and hashes, S1 inspection (no Resolve)
   ready     resource reading
   build     S2 new project and import, S3 plan and gap report, S4 assembly and timeline check
+  reinspect after S3 said *inspect again*: same files, second inspection, recorded apart from S3
   read X    one timeline check from Resolve, judged as step X: S4b, S4b-undo, S6, S6b, S6b-undo
   studio    S7 and S8
   reopen    preliminary S10, after the founder closed and reopened the project
@@ -283,6 +284,18 @@ def build():
         save(other_projects_registered_unchanged=all(reg2["projects"].get(k) == v for k, v in reg["projects"].items()))
 
 
+def reinspect():
+    """Added after S3 (first result kept): the founder's normal next step when a report says *inspect it again*. S3 itself is not repeated."""
+    ready("S3-after-reinspection")
+    with CW() as cw:
+        same = all(facts(copy_of(k)) == state()["copies"][k] for k in CLIPS)
+        for k in CLIPS:
+            cw.call("POST", cw.pb + "/production/footage/inspect", {"source": "studio", "ref": k + ".mp4"})
+        rep = {s["shot_id"]: {"status": s["status"], "findings": [f["text"] for f in s["findings"]]} for s in cw.call("GET", cw.pb + "/production/footage")["report"]["shots"]}
+        want = {s: "format_review" if k else "no_footage" for s, k, *_ in SHOTS}
+        record("S3-after-reinspection", (["%s: %s" % (s, rep[s]["status"]) for s in want if rep[s]["status"] != want[s]]) + ([] if same else ["a copy changed"]), copies_identical=same, report=rep)
+
+
 def read(step):
     ready(step)
     with CW() as cw:
@@ -433,13 +446,13 @@ def publish():
            "founder": s.get("founder", {}), "local_record_sha256": sha(LIVE / "state.json")}
     out = Path(os.environ.get("CW_OUT") or REPO / "evidence/f4b1")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    (out / "results.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False).replace(".mp4", "") + "\n")
 
 
 if __name__ == "__main__":
     cmd, rest = sys.argv[1], sys.argv[2:]
     try:
-        {"prep": prep, "ready": lambda: ready(rest[0] if rest else "check"), "build": build, "read": lambda: read(rest[0]), "studio": studio, "reopen": reopen,
+        {"prep": prep, "ready": lambda: ready(rest[0] if rest else "check"), "build": build, "reinspect": reinspect, "read": lambda: read(rest[0]), "studio": studio, "reopen": reopen,
          "verify": verify, "publish": publish}[cmd]()
     except Stop as e:
         save(stops=state().get("stops", []) + [{"phase": " ".join(sys.argv[1:]), "why": str(e)[:600], "t": time.strftime("%H:%M:%S")}])

@@ -6,7 +6,8 @@ _Last updated 2026-12-15 (session 65: F4-B.0 real-footage preflight)._
 Protocol: `docs/F4B_PROTOCOL.md`, Amendments 1 and 2. Copy of R1–R4 and Approval B granted; **no render** (Approval C not granted).
 - **Overall: FAILED** under the original criteria (S1, R3 metadata). S0 accepted. The remaining non-render steps run as diagnostic validation, authorised
   by the independent reviewer. Results and the R3 investigation: `docs/F4B1_RESULTS.md`; evidence: `evidence/f4b1/`.
-- **Waiting for the founder:** Resolve opened with `CW-W3B-Scratch` and one click on `cw_bridge_w3b`. Next: `run_live.py build`.
+- **Live so far:** S2 and S4 pass; S3 has a finding (inspections went stale after the clips were opened elsewhere). Project made by the bridge; no render.
+- **Waiting for the founder:** S4b (delete R2 in Resolve), then undo and S5 playback, S6, S6b. Driver phases: `read S4b`, `read S4b-undo`, and so on.
 - **Before F4-B.2:** the six findings of the independent review, listed in `docs/F4B1_RESULTS.md`.
 
 ## Previous: F4-B.0 (session 65): real-footage preflight done; accepted

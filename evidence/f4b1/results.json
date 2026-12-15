@@ -1,6 +1,6 @@
 {
  "what": "F4-B.1: four founder clips in live Resolve up to the render boundary. Sanitised: ids, technical facts, verdicts. No render.",
- "resolve_version": null,
+ "resolve_version": "21.0.3.7",
  "clips": {
   "R1": "C11",
   "R2": "C01",
@@ -105,6 +105,179 @@
     "R3: 59.56 fps in QuickTime, 59.936 in Content Warrior"
    ],
    "t": "22:03:39"
+  },
+  "S2": {
+   "clips": {
+    "R4": {
+     "resolve_frames": "570",
+     "file_frames": 570,
+     "resolve_fps": 30.0
+    },
+    "R2": {
+     "resolve_frames": "393",
+     "file_frames": 393,
+     "resolve_fps": 30.0
+    },
+    "R1": {
+     "resolve_frames": "430",
+     "file_frames": 430,
+     "resolve_fps": 30.0
+    },
+    "R3": {
+     "resolve_frames": "440",
+     "file_frames": 440,
+     "resolve_fps": 60.0
+    }
+   },
+   "passed": true,
+   "reasons": [],
+   "t": "22:06:41"
+  },
+  "S3": {
+   "unexpected": {
+    "sh_shot01": [
+     "format_review",
+     "not_inspected"
+    ],
+    "sh_shot02": [
+     "format_review",
+     "not_inspected"
+    ],
+    "sh_shot03": [
+     "format_review",
+     "not_inspected"
+    ],
+    "sh_shot04": [
+     "format_review",
+     "not_inspected"
+    ]
+   },
+   "report": {
+    "sh_shot01": {
+     "status": "not_inspected",
+     "findings": [
+      "R1: the earlier inspection can no longer be confirmed for this file."
+     ]
+    },
+    "sh_shot02": {
+     "status": "not_inspected",
+     "findings": [
+      "R2: the earlier inspection can no longer be confirmed for this file."
+     ]
+    },
+    "sh_shot03": {
+     "status": "not_inspected",
+     "findings": [
+      "R3: the earlier inspection can no longer be confirmed for this file."
+     ]
+    },
+    "sh_shot04": {
+     "status": "not_inspected",
+     "findings": [
+      "R4: the earlier inspection can no longer be confirmed for this file."
+     ]
+    },
+    "sh_shot05": {
+     "status": "no_footage",
+     "findings": [
+      "No footage is linked to this shot."
+     ]
+    }
+   },
+   "passed": true,
+   "reasons": [],
+   "t": "22:06:41"
+  },
+  "S4": {
+   "report": {
+    "result": "incomplete",
+    "differences": [],
+    "intended": [],
+    "could_not_check": [
+     [
+      "not_traceable",
+      "sh_shot05"
+     ]
+    ],
+    "ambiguous": 0,
+    "shots": {
+     "sh_shot01": [
+      "found",
+      14,
+      14.0
+     ],
+     "sh_shot02": [
+      "found",
+      3,
+      3.0
+     ],
+     "sh_shot03": [
+      "found",
+      3,
+      3.0
+     ],
+     "sh_shot04": [
+      "found",
+      6,
+      6.0
+     ],
+     "sh_shot05": [
+      "untraceable",
+      2,
+      null
+     ]
+    },
+    "reading_verified": true,
+    "same_timeline": true,
+    "canvas": [
+     1920,
+     1080
+    ],
+    "rate": 30.0
+   },
+   "passed": true,
+   "reasons": [],
+   "t": "22:06:41"
+  },
+  "S3-after-reinspection": {
+   "copies_identical": true,
+   "report": {
+    "sh_shot01": {
+     "status": "format_review",
+     "findings": [
+      "The clip is 640×352, smaller than Landscape export (1920×1080, 16:9)."
+     ]
+    },
+    "sh_shot02": {
+     "status": "format_review",
+     "findings": [
+      "The clip is portrait (1072×1920); Landscape export (1920×1080, 16:9) is landscape."
+     ]
+    },
+    "sh_shot03": {
+     "status": "format_review",
+     "findings": [
+      "The clip is portrait (1072×1904); Landscape export (1920×1080, 16:9) is landscape.",
+      "The frame rate is variable. Check movement and sound sync in Resolve: metadata cannot show sync.",
+      "Resolve reads this clip at 60 fps; the file averages 59.936 fps."
+     ]
+    },
+    "sh_shot04": {
+     "status": "format_review",
+     "findings": [
+      "The clip is 1280×720, smaller than Landscape export (1920×1080, 16:9)."
+     ]
+    },
+    "sh_shot05": {
+     "status": "no_footage",
+     "findings": [
+      "No footage is linked to this shot."
+     ]
+    }
+   },
+   "passed": true,
+   "reasons": [],
+   "t": "22:06:56"
   }
  },
  "stops": [],
@@ -124,11 +297,57 @@
    "swap_gib": 1.44,
    "free_gib": 207.19,
    "problem": null
+  },
+  {
+   "step": "after-Resolve-opened",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.39,
+   "free_gib": 206.95,
+   "problem": null
+  },
+  {
+   "step": "S2",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.39,
+   "free_gib": 206.95,
+   "problem": null
+  },
+  {
+   "step": "S3",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.39,
+   "free_gib": 206.95,
+   "problem": null
+  },
+  {
+   "step": "S4",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.39,
+   "free_gib": 206.95,
+   "problem": null
+  },
+  {
+   "step": "S3-after-reinspection",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.39,
+   "free_gib": 206.95,
+   "problem": null
   }
  ],
- "identity": {},
+ "identity": {
+  "S4": {
+   "same_binding_as_S4": true,
+   "same_timeline_as_S4": true,
+   "revision": "c06e7cc5ccb7"
+  }
+ },
  "founder": {
   "s1_failed_diagnostic_continuation": "authorised by the independent reviewer, session 65"
  },
- "local_record_sha256": "3247b6ad17c52132cb9665eac9739f2899b0826df386e221f252e3a41448645f"
+ "local_record_sha256": "fd2d8d43b3567065af7c7c01340011d197312949dce59aecb77f958f83ac149c"
 }

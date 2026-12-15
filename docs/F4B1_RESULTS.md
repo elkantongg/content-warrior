@@ -10,7 +10,11 @@ the remaining non-render steps as **diagnostic validation**. Their results do no
 |---|---|
 | S0 | **Pass**, accepted by the independent review |
 | S1 | **Fail.** R1, R2, R4 agree with QuickTime. R3: height 1905 against 1904, rate 59.56 against 59.936 fps |
-| S2–S8, preliminary S10, S11 | Not run yet |
+| S2 | **Pass** (diagnostic). New project, four media pool items, Resolve 21.0.3.7 frame counts equal the files' (430, 393, 440, 570) |
+| S3 | Shot 5 alone is `no_footage`, as required. **Finding:** the other four were `not_inspected`, not the expected `format_review`; see below. The founder's agreement is open |
+| S3, second inspection | The four are `format_review` for the expected reasons. Recorded apart; it does not replace S3 |
+| S4 | **Pass** (diagnostic). No difference; only shot 5 could not be checked; plan order kept; reading verified |
+| S4b–S8, preliminary S10, S11 | Not run yet |
 | S9 | Not approved, not run |
 
 S1 sources: size, rate, codecs, channels and colour are from QuickTime's Inspector, read by the founder and the reviewer. Precise lengths were not visible there; they
@@ -44,6 +48,11 @@ methods above gives it. R3's rate is therefore not one number, and no tool is sh
 
 **Who wrote the contradiction is not established.** The file carries a re-encoder's tag, which is an indication only. Nothing was re-encoded, replaced or corrected.
 
+## S3: why four clips read as not inspected
+After S1, each copy's change time moved to the minutes in which the founder had the clips open in QuickTime, and each carries macOS's
+*last used* attribute. Content hash, size, date and file number are the same. So opening a clip in another app is the likely cause: Content Warrior
+then treats its inspection as no longer confirmed (F4-A N8). That is safe and as designed, but in normal use every viewed clip must be inspected again.
+
 ## Findings to resolve before F4-B.2 (independent review)
 1. A resource stop can race with output hashing and publication at the end of a render.
 2. The render guard allows thermal level 1 while rendering. The founder's rule is to stop on **any** elevated thermal pressure. (The F4-B.1 driver already
@@ -52,3 +61,6 @@ methods above gives it. R3's rate is therefore not one number, and no tool is sh
 4. Limits in concurrent snapshot selection and in the identity of marks remain.
 5. Cancelling a live render is unverified.
 6. R3's metadata: report a container/stream contradiction, correct the source label, and name the method of each rate. No tolerance is widened to make S1 pass.
+
+Found in this run, for the same list:
+7. Opening a clip in another app makes its inspection stale although the content is unchanged (S3).
