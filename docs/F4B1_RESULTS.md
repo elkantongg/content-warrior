@@ -16,12 +16,12 @@ the remaining non-render steps as **diagnostic validation**. Their results do no
 | S4 | **Pass** (diagnostic). No difference; only shot 5 could not be checked; plan order kept; reading verified |
 | S4b | **Pass** (diagnostic). The founder deleted R2: shot 2 reported as missing, the 3 s gap reported, nothing else; shot 5 stays *could not be checked* |
 | S4b undo | **Pass** (diagnostic). Report and revision equal S4's |
-| S5 | **Not passed.** R1: claps appear in sync, but speech is choppy with static-like distortion. R3: choppy. See below. R2, R4 and picture shape not reported yet |
+| S5 | **Not passed.** In the assembled timeline all four clips sound choppy, R1 and R3 worst. All four are upright and correctly shaped; R1's claps appear in sync. See below |
 | S6–S8, preliminary S10, S11 | Not run yet |
 | S9 | Not approved, not run |
 
 S1 sources: size, rate, codecs, channels and colour are from QuickTime's Inspector, read by the founder and the reviewer. Precise lengths were not visible there; they
-come from `avmediainfo` only (all within 0.1 s). Whether sound is audible and in sync is open until S5.
+come from `avmediainfo` only (all within 0.1 s). Sound: see S5.
 
 ## R3: why the tools disagree (header reading only, nothing decoded; `r_headers.json`)
 **Height: established.** The file contradicts itself.
@@ -67,7 +67,35 @@ Read-only checks. The sound was decoded in memory only; nothing was written, con
 | Rate conversion | All four clips are 44.1 kHz; the Mac's output is 48 kHz | Possible. The bridge cannot read Resolve's audio settings |
 | Resolve playback | Resources normal afterwards; no reading exists from during playback | Possible. R3 also plays 60 fps on a 30 fps timeline |
 
-**Deciding test:** the founder listens to the same files outside Resolve, and only if they are clean there, in Resolve's source viewer.
+The table above is the first reading, kept as written. The listening test that followed changes it:
+
+| Where played | Sound (founder) |
+|---|---|
+| QuickTime: R1, R3 | Normal |
+| Resolve, Media Pool source playback | Normal |
+| Resolve, timeline `f4b-assembly` | All four choppy, R1 and R3 worst |
+
+So the source files and their quality are not the cause in these tests. The fault appears in timeline playback. **Content Warrior's assembly is not cleared**: it made
+the only timeline tested.
+
+### Second reading: the isolated project's own file (a local copy, read only) and Resolve's log
+
+| Area | Found | Reading |
+|---|---|---|
+| Timeline and bus | Stereo output, gain 0, one audio track, no stored mixer data | Nothing unusual visible. Bus and track formats are in Resolve's private format and are not decoded |
+| Sample rate | Resolve reads all four sources as 44100 Hz, correctly. The timeline's own rate was not found in the file | 44.1 to 48 kHz conversion in the timeline stays possible. Source playback reaches the same 48 kHz speakers and is clean |
+| Channels | R1 mono, the others stereo, as in the files. Each clip has one linked sound item | No wrong mapping visible. Mono cannot explain R2–R4 |
+| Time map | R1, R2, R4: one value each. R3: several (7.31667 and 7.3 s) | A possible extra conversion of R3's 60 fps on a 30 fps timeline. Resolve wrote it; meaning unproven. Cannot explain R1 |
+| Bridge | It makes an empty timeline, then appends picture and sound in one call, whole clip ranges. It sets frame rate and size, and no audio setting. No bridge request ran between the S4b and undo readings (22:13:46–22:24:55) | No bridge request was recorded in that interval; playback time itself was not logged. Its script stays running, checking twice a second; that is not excluded |
+| Performance | No audio or dropped-frame message in Resolve's log. Low Power Mode is off; the Mac is on battery. Readings were normal before and after | Nothing was measured **during** playback. Not excluded |
+
+**Cause: still not established.** Reading cannot separate Resolve's timeline playback from Content Warrior's assembly.
+
+**Proposed test, waiting for approval:** in the same isolated project the founder makes one timeline by hand from R1 and R3, with no setting changed, plays it, then
+replays `f4b-assembly`. Readings fixed before the test:
+- Manual choppy as well: Content Warrior's assembly is not needed to cause it. Look at Resolve's timeline playback, its audio setup, or the running bridge script.
+- Manual clean, `f4b-assembly` still choppy: the difference is in how the timeline was made. Content Warrior becomes the main suspect.
+- Both clean: the fault is intermittent. S5 stays not passed.
 
 ## Findings to resolve before F4-B.2 (independent review)
 1. A resource stop can race with output hashing and publication at the end of a render.

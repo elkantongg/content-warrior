@@ -453,6 +453,55 @@
     "R3: sound is choppy"
    ],
    "t": "22:25:23"
+  },
+  "S5-isolation": {
+   "observer": "founder, by ear and eye",
+   "quicktime": {
+    "R1": "normal",
+    "R3": "normal"
+   },
+   "resolve_source_playback": "normal",
+   "picture": "all four upright and correctly proportioned",
+   "r1_claps": "appear in sync",
+   "project_file": {
+    "source_sound_hz": 44100,
+    "channels": {
+     "R1": 1,
+     "R2": 2,
+     "R3": 2,
+     "R4": 2
+    },
+    "timeline_output_channels": 2,
+    "output_gain": 0,
+    "audio_tracks": 1,
+    "stored_mixer_data": null,
+    "time_map_s": {
+     "R1": [
+      14.3
+     ],
+     "R2": [
+      13.06667
+     ],
+     "R3": [
+      7.31667,
+      0,
+      7.3,
+      0,
+      7.31667
+     ],
+     "R4": [
+      18.96667
+     ]
+    }
+   },
+   "bridge_calls_between_22_13_46_and_22_24_55": 0,
+   "low_power_mode": false,
+   "cause": "not established",
+   "passed": false,
+   "reasons": [
+    "all four clips sound choppy in the assembled timeline, R1 and R3 worst"
+   ],
+   "t": "22:36:27"
   }
  },
  "stops": [],
@@ -544,6 +593,22 @@
    "swap_gib": 1.36,
    "free_gib": 206.94,
    "problem": null
+  },
+  {
+   "step": "S5-listening-comparison",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.36,
+   "free_gib": 206.94,
+   "problem": null
+  },
+  {
+   "step": "S5-diagnosis",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.36,
+   "free_gib": 206.89,
+   "problem": null
   }
  ],
  "identity": {
@@ -566,5 +631,5 @@
  "founder": {
   "s1_failed_diagnostic_continuation": "authorised by the independent reviewer, session 65"
  },
- "local_record_sha256": "81b95040ede989bc74cdde323ed1d595eb310b19825ccdc278d9e642f6653caa"
+ "local_record_sha256": "511ed6d31e4d45a8413ea7c981cbec7a594e7655e5f02cd913341bdb08324968"
 }
