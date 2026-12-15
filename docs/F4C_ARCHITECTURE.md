@@ -1,6 +1,6 @@
 # F4-C Creative moodboards: architecture and product design
 
-**Status: proposal for independent review (session 67, 2026-12-16). Nothing is built.** Code was read at `e4c0c3d`. No inference, Resolve contact,
+**Status: approved with amendments (review of `dd56b63`, session 68). §12 holds the amendments and wins wherever an earlier section differs.** C.1 criteria: `docs/F4C1_ACCEPTANCE.md`. Written in session 67 (2026-12-16) before anything was built. Code was read at `e4c0c3d`. No inference, Resolve contact,
 footage access, download or spend. Requirements: P7, P6, P11, D1–D4, D7, CP1–CP10 (`docs/VIDEO_REQUIREMENTS.md`), spec §15–16.
 The criteria in §9 become fixed when they are committed before code, after the review.
 
@@ -193,7 +193,7 @@ New module `cw/moodboards.py`. The board format has its own version number, and 
 - Compare any two revisions: added, removed, moved, changed.
 - Approval belongs to **one revision**, like output decisions, and unlike directions and plans. Reason: a board is worked on continuously. Locking the whole record and opening a new numbered one
   after each approval would scatter links and history over several ids. The approved content is equally protected, because no revision can change.
-  *The reviewer is asked to confirm this departure.*
+  *Confirmed by the review.*
 - Edits after approval do not extend the approval. The board reads "approved at 4, edited since (now 6)".
 
 ### 4.3 Who is authoritative for what
@@ -205,7 +205,8 @@ New module `cw/moodboards.py`. The board format has its own version number, and 
 | What was filmed, and what is on the timeline? | Footage links; Resolve |
 | Who made this picture, and what may be done with it? | `media_sources` |
 
-A **concept** is a board's title and intent, later written out in the treatment. A separate concept record would be a third place for the same sentence.
+A board can express a concept; it does not define one. A concept can exist without any picture, in a conversation, a brief or a treatment. No concept record is built now, and
+nothing in the board record assumes there will never be one (§12.5).
 
 **Links**
 - A link says "this board revision informs that". It changes neither side. An approved direction or plan stays untouched, because the link is its own row.
@@ -240,7 +241,7 @@ a project of the same workspace, explicitly. A board, its pictures and its sourc
 |---|---|
 | Two tabs edit one board | Second save refused; nothing lost on screen |
 | Same save sent twice | The second names an old revision and is refused; no double revision |
-| Same picture uploaded twice | Recognised by hash in the same scope; the existing record and its source are offered. Not merged across projects or workspaces |
+| Same picture uploaded twice | Recognised by hash in the same **workspace**: one picture, one permission history, also across its projects (§12.2). Never across workspaces |
 | Upload breaks off, or the app stops mid-way | No record; the partial file is cleaned at start |
 | Picture cannot be decoded, is renamed, or is HEIC | Refused with the reason and what to do |
 | Very large picture | Existing limits. Pages use a preview of at most 640 px |
@@ -285,12 +286,12 @@ No runtime is qualified. `qwen3-vl:4b-instruct` can take pictures but was **reje
 - Creative quality of suggestions needs its own evaluation, designed before it is run. Passing fixtures would prove plumbing, not taste.
 
 ### 6.3 The registry question (for the review; needed only before C.4)
-1. Wait until the Q2 evaluation is finished or retired, then version the registry and contract (f3-2) with a board capability. **Recommended.**
+1. Wait until the Q2 evaluation is finished or retired, then version the registry and contract (f3-2) with a board capability. **Decided by the review.**
 2. A separate board-only proposal route outside the registry. Sooner, but the partner could not offer it by itself, and two paths would need joining later.
 
 ## 7. Resources and security
-- One preview per picture, made once at upload by `ffmpeg` with a time limit, through the existing gate that allows one media operation at a time. No background work, no polling.
-- Exports embed a copy without metadata (the preview), never the original. The original stays untouched on disk. This also corrects A1 for plan exports.
+- Two derived copies per picture (preview and export), made once at upload by `ffmpeg` with a time limit, through the existing gate that allows one media operation at a time. No background work, no polling.
+- Exports embed the export copy without metadata, never the original and not the small preview. The original stays untouched on disk. This also corrects A1 for plan exports.
 - Pictures are served only by scoped id. The existing content policy stays: nothing is loaded from outside.
 - Quota and the free-space reserve apply to pictures too. Previews are counted.
 - Board export: one HTML file and JSON, on request, within the existing 32 MiB embedding limit, with source labels, stances, revision and state.
@@ -358,10 +359,9 @@ All on fictional data and synthetic pictures. A criterion fails if any single ca
 - **Source fields are work.** One choice (origin) is asked at upload, for a whole batch; the rest is optional and honestly "not known".
 - **Permissions are the founder's statements.** Content Warrior cannot check copyright, and must not appear to.
 - Removing a picture from all boards does not recall exports that were already sent.
-- Seen while reading, outside F4-C: permissions would newly apply to pictures in **plan** exports too. Existing plans with unrecorded permission would export with gaps. Proposed: plan exports keep their pictures but
-  mark them "permission not recorded", and only withdrawn ones are left out. *For the reviewer.*
+- Seen while reading, outside F4-C: permissions would newly apply to pictures in **plan** exports too. Existing plans with unrecorded permission would export with gaps. **Decided: no exception.** Unknown means not exported, old plans included (§12.1).
 
-## 11. Founder decisions
+## 11. Founder decisions (all decided in session 68: 1 yes · 2 yes, separately confirmed, after the impact is shown · 3 yes, left out unless explicitly permitted)
 | # | Decision | Recommendation |
 |---|---|---|
 | 1 | May a board exist in a workspace **without a project**? | **Yes.** Otherwise a brainstorm needs a project first, against CP1. Cost: the image table is rebuilt once |
@@ -369,3 +369,62 @@ All on fictional data and synthetic pictures. A criterion fails if any single ca
 | 3 | Third-party pictures in boards shown to clients | **Left out unless you allow that picture.** Safe by default, one click to change |
 
 Not needed now: any runtime, spend, installation or real footage. For the reviewer: approval per revision (§4.2), the registry question (§6.3), plan exports (§10).
+
+## 12. Amendments from the review (session 68)
+
+### 12.1 Privacy and export
+- **Unknown means no.** A picture or reference frame leaves in an export only when the latest entry of its permission history says it may be shown outside. This holds for plans made
+  before this rule. Left-out pictures show a labelled gap with the reason and are counted.
+- **Inside and outside are different.** Inside the app (this computer, signed in) the founder sees the original. Every file made to be passed on holds only the **export copy**.
+- Three files per picture: the **original** (never changed), a **preview** (≤ 640 px, for pages) and an **export copy** (≤ 2560 px, near-transparent quality). The numbers are stored with each copy,
+  so larger export sizes can be added later without a new record.
+- Copies are rebuilt from an allow-list: only the parts needed to decode the picture are written. Everything else (EXIF, GPS, XMP, IPTC, comments, embedded thumbnails, extra images, data after the end) is not copied. The
+  finished bytes are checked again before they are stored **and** when they are put into an export.
+- The picture inside an export says nothing about the original's file name.
+- **Files already exported cannot be recalled**, and may still contain location data. Content Warrior does not know where they are.
+
+### 12.2 One picture, one permission history
+Decision: identity is **the content (SHA-256) within one workspace**.
+```
+picture (workspace, hash) ── files: original · preview · export copy
+   │                      └─ permission history (append-only, latest governs)
+   ├─ use: project A  (im_…)  ◄── cards, boards
+   ├─ use: project B  (im_…)
+   └─ use: workspace  (im_…)
+```
+- Existing `im_…` ids become **uses** of a picture. They keep working unchanged in plans.
+- Using a picture in another project, or moving a board from the workspace into a project, adds a use. It copies neither file nor permissions.
+- Uploading the same file again finds the same picture, so a restriction cannot be shaken off by uploading twice. Old duplicates in one workspace are joined at migration.
+- Reference videos follow the same rule by their hash: withdrawing one withdraws its frames in every project of the workspace.
+- Two workspaces holding the same file hold two unrelated pictures. Neither can learn about the other.
+- **Limit:** a re-saved, cropped or resized version is a different file and is not recognised.
+
+### 12.3 Three different acts
+| Act | Effect | Undo |
+|---|---|---|
+| Remove from a board | Next revision lacks the item | Bring it back from the history |
+| Withdraw permission | Not served, not exported, anywhere in the workspace. The file stays | A new permission entry |
+| Delete permanently | Original and copies are removed from disk. Record, hash, history and a tombstone stay | None. The same file cannot be added to this workspace again |
+
+- **Deletion** first shows every board, revision, card, use and file concerned, with a code for exactly that list. Confirming needs the phrase and the code. If the list changed in between, it is refused and shown again.
+- **Crash-safe:** the decision is stored first, and from that moment the picture is gone for every route. Then files are removed, then the deletion is marked finished. An interrupted deletion is finished at the next start. Repeating
+  a request gives the same answer and changes nothing. "Recoverable" means the *operation*, not the picture.
+- Only file names recorded for that picture are removed. The founder's own file, source footage and other pictures are never touched.
+- **Limits of revocation:** exports already made, Time Machine or disk snapshots, and a page that is open right now can still hold the picture. Pictures are served with "do not store", so a reload does not bring it back. Copies a browser kept for up to
+  one hour under the earlier version are outside control. The bytes are unlinked, not overwritten.
+
+### 12.4 Safe handling
+- Order: one image operation at a time → media gate → **fresh reading** → start. Any thermal pressure, raised memory pressure or missing reading stops it, also while it runs.
+- Bounds: 5 MiB file, 8000 px a side, 50 million pixels, 20 s, 1 GiB memory (sampled), output sizes. Anything that does not decode completely is refused.
+- The decoder receives a rebuilt file without metadata. Rotation is read by our own code and applied explicitly.
+- Colour: the numeric part of an RGB profile is carried over in a new profile without text. Other profiles are dropped, and the record says so.
+- Space is reserved before work starts, for the file and its copies together, against the quota and the free-space reserve. Video uploads use the same book.
+- A picture that decodes but shows damage cannot be detected by software.
+
+### 12.5 Creative architecture
+- Every answer about a board gives **both** the current revision and the approved one. Production reads the approved one; a board without approval is labelled "exploring".
+- A later link from a conversation stores the board **and its revision**, so an old conversation still shows what was discussed (C.3).
+- Approving a newer revision supersedes the older approval. Both stay recorded.
+- Future moodboard intelligence needs a versioned registry and contract. The 31 keys, f3-1 and the sealed sets stay as they are.
+- For C.2 and C.3 the requirements stay: direct manipulation, alternatives, revision-aware conversations, connected workflow. **Moodboards are not done until C.1–C.3 are built and validated.**
+- Moved from C.1 to C.2: the board export (M2, M17). Moved from C.2 to C.1, server side only: restore and duplicate, because withdrawn pictures must not return through them.
