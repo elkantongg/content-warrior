@@ -292,24 +292,48 @@ def inspect_upload(path, limits):
 
 
 # ---------------------------------------------------------------- streaming upload
+class Space:
+    """F4-C.1 S9: one book of the space promised to uploads that are still running, so that simultaneous ones cannot pass the same check."""
+
+    def __init__(self, store, root, limits):
+        self.store, self.root, self.limits, self.lock, self.held = store, root, limits, threading.Lock(), 0
+
+    def _check(self, n):
+        if shutil.disk_usage(self.root).free - self.held - n < self.limits.min_free_after_bytes:
+            raise UploadRejected(507, "not enough free disk space for this upload (5 GiB must remain free)")
+        if self.store.workspace_bytes()["total"] + self.held + n > self.limits.max_workspace_bytes:
+            raise UploadRejected(507, "the workspace storage quota (originals + analysis outputs) would be exceeded")
+
+    def check(self, n):
+        with self.lock:
+            self._check(n)
+
+    @contextlib.contextmanager
+    def reserve(self, n):
+        with self.lock:
+            self._check(n)
+            self.held += n
+        try:
+            yield
+        finally:
+            with self.lock:
+                self.held -= n
+
+
 class Uploader:
     """One upload at a time. The body is streamed in 1 MiB chunks to a partial file while it is
     hashed; it becomes an asset only after the full declared length arrived and validation passed."""
 
-    def __init__(self, store, paths, limits):
+    def __init__(self, store, paths, limits, space=None):
         self.store, self.paths, self.limits = store, paths, limits
-        self.lock = threading.Lock()
+        self.lock, self.space = threading.Lock(), space or Space(store, paths.root, limits)
 
     def precheck(self, declared):
         if declared <= 0:
             raise UploadRejected(400, "empty upload")
         if declared > self.limits.max_upload_bytes:
             raise UploadRejected(413, f"file exceeds the upload limit of {self.limits.max_upload_bytes} bytes")
-        free = shutil.disk_usage(self.paths.root).free
-        if free - declared < self.limits.min_free_after_bytes:
-            raise UploadRejected(507, "not enough free disk space for this upload (5 GiB must remain free)")
-        if self.store.workspace_bytes()["total"] + declared > self.limits.max_workspace_bytes:
-            raise UploadRejected(507, "the workspace storage quota (originals + analysis outputs) would be exceeded")
+        self.space.check(declared)
 
     def receive(self, rfile, brand_id, project_id, filename, declared):
         """Returns the asset dict. On any failure the upload row is `failed`, no file remains."""
@@ -317,56 +341,60 @@ class Uploader:
             raise UploadRejected(429, "another upload is in progress; try again when it finishes")
         try:
             self.precheck(declared)
-            upload_id = self.store.start_upload(brand_id, project_id, filename, declared)
-            part = self.paths.part_up / f"{upload_id}.part"
-            received, h = 0, hashlib.sha256()
-            final_dir = None
-            try:
-                fd = os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-                with os.fdopen(fd, "wb") as out:
-                    while received < declared:
-                        try:
-                            chunk = rfile.read(min(CHUNK, declared - received))
-                        except (OSError, ValueError):  # socket timeout or reset
-                            chunk = b""
-                        if not chunk:
-                            raise UploadRejected(400, f"upload interrupted after {received} of {declared} bytes")
-                        if received == 0 and (len(chunk) < 12 or chunk[4:8] not in MAGIC_BOXES):
-                            raise UploadRejected(415, "not an MP4/MOV file (signature check failed)")
-                        out.write(chunk)
-                        h.update(chunk)
-                        received += len(chunk)
-                with GATE.other():
-                    container, media = inspect_upload(part, self.limits)
-                asset_id = new_id("as")
-                final_dir = self.paths.media / asset_id
-                final_dir.mkdir(mode=0o700)
-                final = final_dir / f"original.{container}"
-                os.replace(part, final)
-                os.chmod(final, 0o400)
-                asset = {"id": asset_id, "storage_name": final.name, "container": container, "bytes": received,
-                         "sha256": h.hexdigest(), "media": media, "authorisation": AUTHORISATION_TEXT,
-                         "authorised_at": now()}
-                self.store.complete_upload(upload_id, asset)
-                return self.store.get_asset(brand_id, project_id, asset_id), upload_id
-            except UploadRejected as e:
-                self.store.fail_upload(upload_id, received, e.message)
-                raise
-            except Conflict as e:
-                self.store.fail_upload(upload_id, received, str(e))
-                raise UploadRejected(409, str(e))
-            except BaseException as e:
-                self.store.fail_upload(upload_id, received, f"internal error: {type(e).__name__}")
-                raise
-            finally:
-                part.unlink(missing_ok=True)
-                if final_dir is not None and not self._asset_exists(final_dir.name):
-                    if final_dir.exists():
-                        for f in final_dir.iterdir():
-                            os.chmod(f, 0o600)
-                        _rmtree(final_dir)
+            with self.space.reserve(declared):
+                return self._receive(rfile, brand_id, project_id, filename, declared)
         finally:
             self.lock.release()
+
+    def _receive(self, rfile, brand_id, project_id, filename, declared):
+        upload_id = self.store.start_upload(brand_id, project_id, filename, declared)
+        part = self.paths.part_up / f"{upload_id}.part"
+        received, h = 0, hashlib.sha256()
+        final_dir = None
+        try:
+            fd = os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as out:
+                while received < declared:
+                    try:
+                        chunk = rfile.read(min(CHUNK, declared - received))
+                    except (OSError, ValueError):  # socket timeout or reset
+                        chunk = b""
+                    if not chunk:
+                        raise UploadRejected(400, f"upload interrupted after {received} of {declared} bytes")
+                    if received == 0 and (len(chunk) < 12 or chunk[4:8] not in MAGIC_BOXES):
+                        raise UploadRejected(415, "not an MP4/MOV file (signature check failed)")
+                    out.write(chunk)
+                    h.update(chunk)
+                    received += len(chunk)
+            with GATE.other():
+                container, media = inspect_upload(part, self.limits)
+            asset_id = new_id("as")
+            final_dir = self.paths.media / asset_id
+            final_dir.mkdir(mode=0o700)
+            final = final_dir / f"original.{container}"
+            os.replace(part, final)
+            os.chmod(final, 0o400)
+            asset = {"id": asset_id, "storage_name": final.name, "container": container, "bytes": received,
+                     "sha256": h.hexdigest(), "media": media, "authorisation": AUTHORISATION_TEXT,
+                     "authorised_at": now()}
+            self.store.complete_upload(upload_id, asset)
+            return self.store.get_asset(brand_id, project_id, asset_id), upload_id
+        except UploadRejected as e:
+            self.store.fail_upload(upload_id, received, e.message)
+            raise
+        except Conflict as e:
+            self.store.fail_upload(upload_id, received, str(e))
+            raise UploadRejected(409, str(e))
+        except BaseException as e:
+            self.store.fail_upload(upload_id, received, f"internal error: {type(e).__name__}")
+            raise
+        finally:
+            part.unlink(missing_ok=True)
+            if final_dir is not None and not self._asset_exists(final_dir.name):
+                if final_dir.exists():
+                    for f in final_dir.iterdir():
+                        os.chmod(f, 0o600)
+                    _rmtree(final_dir)
 
     def _asset_exists(self, asset_id):
         with self.store._conn() as c:
@@ -629,6 +657,12 @@ def measure_storage(store, paths):
     assets = store.asset_ids()
     jobs = store.completed_job_dirs()
     orphans = []
+    with store._conn() as c:  # F4-C.1 A3: pictures and their copies
+        known = {r[0] for r in c.execute("SELECT name FROM picture_files WHERE state='present'")}
+    boards = paths.root / "boards"
+    for f in sorted(boards.iterdir()) if boards.is_dir() else []:
+        if f.name not in known:
+            orphans.append({"area": "boards", "name": f.name, "bytes": dir_bytes(f) if f.is_dir() and not f.is_symlink() else f.lstat().st_size})
     for d in sorted(paths.media.iterdir()):
         if d.name not in assets:
             orphans.append({"area": "media", "name": d.name, "bytes": dir_bytes(d) if d.is_dir() else d.lstat().st_size})

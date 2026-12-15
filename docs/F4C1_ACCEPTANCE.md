@@ -49,5 +49,44 @@ Out: the moodboard page, annotations in a page, compare, combine, board export (
 | **S15 Quiet** | The tests start no process other than `ffmpeg` and the test server, and open no connection except to 127.0.0.1 |
 | **S16 Existing rules** | Existing tests changed by this contract are listed with the reason. None is loosened |
 
-## Results
-Not run yet.
+## Results (session 68, 2026-12-16)
+**M1–M11 and S1–S16 pass** on synthetic pictures, offline. Own tests 26/26 (`tests/test_f4c1.py`). 30 targeted test files, **398/398** (`evidence/f4c1/targeted_runs.txt`). **Full regression not run.**
+
+| Criterion | Evidence (`evidence/f4c1/`) |
+|---|---|
+| M1 | 4 images → 3 pictures; every v22 column, row and file identical; two forced failures leave v22 unchanged (`m1_migration.json`) |
+| M2 | 7 pictures taken out of an exported plan and checked: no marker found, only allowed parts. A stored copy with an added comment is kept out of the export (`m2_metadata.json`) |
+| M3, M4 | 16/16 orientations; 20 kinds of bad file refused (`m3_`, `m4_`) |
+| M5–M10 | 27 permission combinations; refused direct SQL statements and cross-workspace requests are counted in `m6_`, `m7_`, `m9_`, `m10_*.json` |
+| M11, S4 | 7 stop points of an upload and 7 of a deletion, each recovered (`m11_`, `s4_`) |
+| S9 | 8 uploads at once, room for three: 3 stored, 5 refused. 8 simultaneous promises, room for three: 3 granted |
+| S10 | Largest colour difference 1 level (limit 6) |
+| S15 | Only `ffmpeg` and one test server were started |
+
+### Failed and corrected runs (kept)
+- `run1.txt`: 12 errors in 26 tests. One product defect (board ids were not on the list of valid ids) and one test error (a column name without quotes).
+- `run2.txt`: reported 26/26, **but two tests were not good enough.** S9 had room for all eight pictures, so it could not fail; S4/S5 copied the folder while a second deletion ran, and one thread died unnoticed.
+  Both tests were made stricter; no criterion and no product code changed. `run3.txt`: 26/26.
+
+### Existing tests changed (S16)
+| Test | Why |
+|---|---|
+| Schema number 22 → 23 in seven files; new table names in three | Schema v23. The comparison of old rows is unchanged |
+| `test_w1d` D12, `test_w1e` R3 | Pictures are exported only after an explicit yes. Both now check "left out" first, then the old expectation |
+| `test_w1e` picture fixture | It was random bytes in a PNG frame, which is now refused. Replaced by a real picture of the same size |
+| `test_w1_5` route sweep | Real board added, so the sweep covers the new routes |
+| `test_w1d_browser` | Added: permission control on a card, followed by the export |
+
+### What changes for the founder
+- **Old and new plan exports leave every picture out until it is marked "may be shown outside"** (button "Source and permission" on a storyboard card). The JSON export also leaves out the file name of a reference video.
+- The first start with this version changes the database to v23. There is no way back to an older version: **copy the data folder first.** It was not tried on the founder's own data.
+
+### Limits
+- No moodboard page, and no page for deletion: both exist as routes only. **Moodboards are not complete until C.1–C.3 are built and validated.**
+- Stops were simulated by copying the data folder at each step, not by cutting power or ending the process.
+- Memory is sampled every 50 ms; a short peak above 1 GiB can be missed. A picture that decodes but shows damage is accepted.
+- Colour profiles built on tables, and grey profiles, are dropped; such pictures can look slightly different. No real camera file was tried.
+- A withdrawn reference video shows as a broken picture on older pages.
+- Text packages for AI (manual bridge) are unchanged and contain no pictures, but they can name references. The permission "may be sent to an AI service" is stored and not yet used by anything.
+- Copies that left the app earlier, backups and an open browser page are outside control (§12.3).
+- F4-B.1 stays FAILED; S1 and S5 are unresolved; the resource reading after the bridge lock is still open.

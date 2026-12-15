@@ -1,0 +1,34 @@
+.......Exception in thread Thread-17 (<lambda>):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 659, in <lambda>
+    ts = [threading.Thread(target=lambda: res.append(a.pics.delete(a.A, a.pA, im["id"], ok))) for _ in range(2)]
+                                                     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py", line 848, in delete
+    self._finish(pic["id"])
+    ~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py", line 860, in _finish
+    self.step("file marked")
+    ~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 653, in snap
+    shutil.copytree(a.root, t / "d")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/shutil.py", line 593, in copytree
+    return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
+                     ignore=ignore, copy_function=copy_function,
+                     ignore_dangling_symlinks=ignore_dangling_symlinks,
+                     dirs_exist_ok=dirs_exist_ok)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/shutil.py", line 547, in _copytree
+    raise Error(errors)
+shutil.Error: [('/var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-f4c1-0gtd_pv5/boards/pc_43d4925db86d6d0d.preview.jpg', '/var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-f4c1-s-fyurlws6/d/boards/pc_43d4925db86d6d0d.preview.jpg', "[Errno 2] No such file or directory: '/var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/cw-f4c1-0gtd_pv5/boards/pc_43d4925db86d6d0d.preview.jpg'")]
+...................
+----------------------------------------------------------------------
+Ran 26 tests in 11.214s
+
+OK
+python3 -m unittest tests.test_f4c1  8.16s user 2.50s system 94% cpu 11.303 total

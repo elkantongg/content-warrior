@@ -24,7 +24,10 @@ from datetime import date
 
 from . import validation as v
 from .consultation import FRAME_TYPES, _enum, _keys, _link, _num, check_evidence_use
+from .pictures import Pictures, allows, blocked, permission, stamp
 from .store import Conflict, NotFound, new_id, now
+
+LEFT_OUT = "(name left out: not marked as allowed outside Content Warrior)"
 
 DELIVERABLES = [  # (key, label, kind)
     ("treatment", "Creative treatment", "document"),
@@ -511,10 +514,10 @@ class Planning:
             brand, brief, direction = self._current(c, b, p)
             pins = self._pins(brand, brief, direction)
             rows = c.execute("SELECT * FROM plans WHERE brand_id=? AND project_id=? ORDER BY number DESC", (b, p)).fetchall()
-            imgs = c.execute("SELECT * FROM board_images WHERE brand_id=? AND project_id=? ORDER BY created_at", (b, p)).fetchall()
+            imgs = [Pictures.view(c, dict(r)) for r in c.execute("SELECT * FROM board_images WHERE brand_id=? AND project_id=? ORDER BY created_at, rowid", (b, p)).fetchall()]
         plans = [self._decorate(self._row(r), pins) for r in rows]
         return {"brand": brand, "brief": brief, "direction": direction, "current_sources": pins,
-                "source_values": source_values(brand, brief, direction), "plans": plans, "images": [dict(r) for r in imgs]}
+                "source_values": source_values(brand, brief, direction), "plans": plans, "images": imgs}
 
     def get(self, b, p, pid):
         self.store.get_project(b, p)
@@ -609,14 +612,21 @@ class Planning:
                                     "edited text is founder text and carries no source label")
         for i, link in enumerate(ct["treatment"]["references"]):
             check_evidence_use(c, b, p, link, TREATMENT_REF_TYPES, f"treatment.references[{i}]")
+        had = [cd["image"] for cd in prev["storyboard"]["cards"]]
         for i, cd in enumerate(ct["storyboard"]["cards"]):
             im = cd["image"]
+            if im["kind"] == "none":
+                continue
             if im["kind"] == "reference":
                 check_evidence_use(c, b, p, im["link"], FRAME_TYPES, f"storyboard.cards[{i}].image")
-            elif im["kind"] == "upload":
-                if not c.execute("SELECT 1 FROM board_images WHERE id=? AND brand_id=? AND project_id=?",
-                                 (im["image_id"], b, p)).fetchone():
+                r = c.execute("SELECT sha256 FROM assets WHERE id=? AND brand_id=?", (im["link"]["asset_id"], b)).fetchone()
+            else:
+                r = c.execute("SELECT sha256 FROM board_images WHERE id=? AND brand_id=? AND project_id=?", (im["image_id"], b, p)).fetchone()
+                if not r:
                     raise NotFound(f"image {im['image_id']} in this project")
+            why = blocked(c, b, r["sha256"])
+            if why and im not in had:  # F4-C.1 S2, S6: what was already there may stay (and stays hidden); nothing new is placed
+                raise Conflict(f"storyboard.cards[{i}]: this picture is {why}; it cannot be placed")
 
     def save_draft(self, b, p, pid, revision, deliv, ct):
         def run(c):
@@ -677,39 +687,30 @@ class Planning:
         self._tx(run)
         return self.get(b, p, pid)
 
-    # ----- storyboard images
-    def add_image(self, b, p, meta):
-        with self.store._conn() as c:
-            c.execute("INSERT INTO board_images (id, brand_id, project_id, sha256, bytes, width, height, mime, original_filename,"
-                      " created_at) VALUES (?,?,?,?,?,?,?,?,?,?)", (meta["id"], b, p, meta["sha256"], meta["bytes"], meta["width"],
-                                                                 meta["height"], meta["mime"], meta["original_filename"], now()))
-            return dict(c.execute("SELECT * FROM board_images WHERE id=?", (meta["id"],)).fetchone())
-
-    def get_image(self, b, p, iid):
-        with self.store._conn() as c:
-            r = c.execute("SELECT * FROM board_images WHERE id=? AND brand_id=? AND project_id=?", (iid, b, p)).fetchone()
-        if not r:
-            raise NotFound("image")
-        return dict(r)
-
     # ----- export
-    def export(self, b, p, pid, frame_loader=None, image_loader=None):
+    def export(self, b, p, pid):
         """The saved plan exactly as stored, plus what a reader needs offline: pinned and current source
-        versions, outdated state, totals, deliverable status and resolved evidence (times, type)."""
+        versions, outdated state, totals, deliverable status and resolved evidence (times, type).
+        F4-C.1: `_judged` (internal, never written out) is what the permissions were at the start."""
         d = self.get(b, p, pid)
         project = self.store.get_project(b, p)
         brand = self.store.get_brand(b)
         links = list(d["content"]["treatment"]["references"]) + [cd["image"]["link"] for cd in d["content"]["storyboard"]["cards"]
                                                                if cd["image"]["kind"] == "reference"]
+        ups = [cd["image"]["image_id"] for cd in d["content"]["storyboard"]["cards"] if cd["image"]["kind"] == "upload"]
         ev = {}
         with self.store._conn() as c:
+            judged = stamp(c, b, [r[0] for t, x in [("assets", l["asset_id"]) for l in links] + [("board_images", i) for i in ups]
+                                  for r in c.execute(f"SELECT sha256 FROM {t} WHERE id=? AND brand_id=? AND project_id=?", (x, b, p))])
             for l in links:
-                r = c.execute("SELECT e.type, e.t_start, e.t_end, e.value, a.original_filename FROM evidence e JOIN assets a ON a.id=e.asset_id"
+                r = c.execute("SELECT e.type, e.t_start, e.t_end, e.value, a.original_filename, a.sha256 FROM evidence e JOIN assets a ON a.id=e.asset_id"
                               " WHERE e.job_id=? AND e.asset_id=? AND e.brand_id=? AND e.project_id=? AND e.ref=?",
                               (l["job_id"], l["asset_id"], b, p, l["ref"])).fetchone()
                 if r:
+                    ok = blocked(c, b, r["sha256"]) is None and allows(permission(c, b, r["sha256"]), "share")  # F4-C.1 12.1
                     ev[f"{l['asset_id']}/{l['job_id']}/{l['ref']}"] = {"type": r["type"], "t_start": r["t_start"], "t_end": r["t_end"],
-                                                                        "reference_file": r["original_filename"],
+                                                                        "may_be_exported": ok,
+                                                                        "reference_file": r["original_filename"] if ok else LEFT_OUT,
                                                                         "frame_image": json.loads(r["value"]).get("jpg") if r["type"] == "frame_image" else None}
             from . import holds  # F3-C R7: placeholder details are named in every export
             unconf = holds.unconfirmed_details(c, b, p, d["content"])
@@ -721,52 +722,4 @@ class Planning:
                            "planned_outputs": PLANNED_TEXT},
                 "brand": {"id": brand["id"], "name": brand["name"]}, "project": {"id": project["id"], "name": project["name"]},
                 "catalogue": [{"key": k, "label": lbl, "kind": kind} for k, lbl, kind in DELIVERABLES],
-                "plan": d, "evidence": ev}
-
-
-# ---------------------------------------------------------------- storyboard images (founder uploads)
-MAX_IMAGE_BYTES = 5 << 20
-MAX_IMAGE_SIDE = 8000
-
-
-def inspect_image(data):
-    """Structural check of a PNG or baseline/progressive JPEG (stdlib only). Returns (mime, width,
-    height) or raises ValidationError. It does not decode pixels; the browser does."""
-    import struct
-    if data.startswith(b"\x89PNG\r\n\x1a\n"):
-        if len(data) < 45 or data[12:16] != b"IHDR" or not data.endswith(b"IEND\xaeB`\x82"):
-            raise v.ValidationError("not a complete PNG file")
-        w, h = struct.unpack(">II", data[16:24])
-        mime = "image/png"
-    elif data.startswith(b"\xff\xd8\xff"):
-        if not data.rstrip(b"\x00").endswith(b"\xff\xd9"):
-            raise v.ValidationError("not a complete JPEG file")
-        pos, w, h = 2, None, None
-        while pos + 4 <= len(data):
-            if data[pos] != 0xFF:
-                raise v.ValidationError("malformed JPEG segment")
-            marker = data[pos + 1]
-            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
-                pos += 2
-                continue
-            seg = struct.unpack(">H", data[pos + 2:pos + 4])[0]
-            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
-                if pos + 9 > len(data):
-                    break
-                h, w = struct.unpack(">HH", data[pos + 5:pos + 9])
-                break
-            if marker == 0xDA:
-                break
-            pos += 2 + seg
-        if not w or not h:
-            raise v.ValidationError("JPEG has no frame header")
-        mime = "image/jpeg"
-    else:
-        raise v.ValidationError("only PNG and JPEG images are accepted")
-    if not (1 <= w <= MAX_IMAGE_SIDE and 1 <= h <= MAX_IMAGE_SIDE):
-        raise v.ValidationError(f"image dimensions must be 1 to {MAX_IMAGE_SIDE} pixels")
-    return mime, w, h
-
-
-def image_path(root, img):
-    return root / "boards" / f"{img['id']}.{'png' if img['mime'] == 'image/png' else 'jpg'}"
+                "plan": d, "evidence": ev, "_judged": judged}

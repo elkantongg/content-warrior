@@ -291,7 +291,14 @@ class W1dPlanning(unittest.TestCase, PlanSeed):
         self.assertIn("Planned output · not produced (production is not built)", html)
         self.assertIn("Estimated total 10.35 s (2 scenes estimated, 1 not estimated)", html)
         self.assertIn("Empty placeholder (no image)", html)
+        # F4-C.1 contract change (§12.1): unknown permission means neither picture is embedded; after an explicit yes for each, both are
+        self.assertEqual((html.count("data:image/"), html.count("data-left-out>")), (0, 2))
+        shown = html
+        self.assertEqual(self.call("POST", f"/api/brands/{A}/projects/{pA}/board-images/{img['id']}/source", {"base": 1, "share": "yes"})[0], 201)
+        self.assertEqual(self.call("POST", f"/api/brands/{A}/projects/{pA}/assets/{self.ref['A']['asset']}/source", {"base": 0, "share": "yes"})[0], 201)
+        html = self.c.raw("GET", url + "/export.html")[2].decode()
         self.assertEqual(html.count("data:image/"), 2)  # reference frame + uploaded image embedded
+        html += shown
         for word in ("generated", "AI-written", "suggested", "rendered"):
             self.assertNotIn(word, html.replace("Nothing is AI-generated", ""))
 

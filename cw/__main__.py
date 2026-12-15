@@ -68,10 +68,15 @@ def main(argv=None):
                     max_workspace_bytes=int(a.max_workspace_mb * 2**20))
     n_up, interrupted = store.recover_interrupted()
     n_part = paths.clean_partials()
+    from .media import Space  # F4-C.1: one book of promised space for videos and pictures
+    from .pictures import Pictures
+    space = Space(store, paths.root, limits)
+    app.pictures = Pictures(store, paths, limits, space)
+    pics = app.pictures.recover()  # before the storage walk: finishes decided deletions, removes files of unfinished uploads
     store.clear_launch_codes()
     storage_scan = measure_storage(store, paths)  # one bounded walk; later views use DB sums
     runner = JobRunner(store, paths, limits)
-    media = {"paths": paths, "limits": limits, "uploader": Uploader(store, paths, limits), "runner": runner,
+    media = {"paths": paths, "limits": limits, "uploader": Uploader(store, paths, limits, space), "runner": runner,
              "storage_scan": storage_scan}
     app.store, app.media = store, media  # no request is served before serve_forever below
     app.runtime = Runtime(data_dir)  # W1f: disabled unless the founder authorised a runtime in runtime.json
@@ -91,6 +96,9 @@ def main(argv=None):
     n_dl = Production(store, app.editing).recover()
     if n_dl:
         print(f"{n_dl} download(s) were in progress when Content Warrior stopped: recorded as interrupted.", flush=True)
+    if pics["deletions_finished"] or pics["unfinished_files_removed"] or pics["missing_files"]:
+        print(f"Pictures: {pics['deletions_finished']} deletion(s) finished, {pics['unfinished_files_removed']} file(s) of unfinished uploads removed, "
+              f"{len(pics['missing_files'])} recorded file(s) missing.", flush=True)
     if app.editing.cleaned:
         print(f"{len(app.editing.cleaned)} unpublished render file(s) removed from deliverable folders: {app.editing.cleaned}", flush=True)
 
@@ -119,6 +127,7 @@ def main(argv=None):
         pass
     finally:
         runner.shutdown()
+        app.pictures.shutdown()
         app.footage.shutdown()  # F4-A: ends only this app's own running inspection child, if any
         httpd.server_close()
         try:

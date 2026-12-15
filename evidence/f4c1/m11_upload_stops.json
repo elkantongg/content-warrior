@@ -1,0 +1,30 @@
+[
+ {
+  "removed": 0,
+  "stop": "original written"
+ },
+ {
+  "removed": 0,
+  "stop": "copies made"
+ },
+ {
+  "removed": 1,
+  "stop": "moved original"
+ },
+ {
+  "removed": 2,
+  "stop": "moved preview"
+ },
+ {
+  "removed": 3,
+  "stop": "moved export"
+ },
+ {
+  "removed": 3,
+  "stop": "before commit"
+ },
+ {
+  "removed": 0,
+  "stop": "committed"
+ }
+]

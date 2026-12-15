@@ -1,0 +1,22 @@
+{
+ "animated png": "animated pictures are not supported",
+ "cmyk jpeg": "unsupported JPEG: only 8-bit grey or RGB pictures (no CMYK)",
+ "cut jpeg": "not a complete JPEG file (truncated)",
+ "cut jpeg with end mark": "the image is damaged and cannot be decoded",
+ "cut png": "not a complete PNG file (truncated)",
+ "damaged png": "the PNG file is damaged (checksum)",
+ "empty png": "not a complete PNG file (truncated)",
+ "gif": "only PNG and JPEG images are accepted",
+ "heic": "only PNG and JPEG images are accepted. This looks like HEIC or AVIF: export it as JPEG first",
+ "pdf": "only PNG and JPEG images are accepted",
+ "png bomb": "the PNG file holds more data than its size allows",
+ "png with missing data": "not a complete PNG file (picture data is missing)",
+ "png with noise as data": "the PNG file is damaged and cannot be decoded",
+ "signature only": "not a complete JPEG file (malformed or truncated)",
+ "svg": "only PNG and JPEG images are accepted",
+ "text as png": "only PNG and JPEG images are accepted",
+ "too large": "images must be 1 byte to 5242880 bytes",
+ "too many pixels": "the image has more than 50 million pixels",
+ "too wide": "image dimensions must be 1 to 8000 pixels",
+ "webp": "only PNG and JPEG images are accepted"
+}

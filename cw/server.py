@@ -35,7 +35,10 @@ from . import consultation as cons
 from .consultation import Consultation
 from . import planning as plan
 from .planning import Planning
-from .planning_export import render_html
+from .planning_export import export_file
+from . import moodboards as moods
+from . import pictures as pics
+from .pictures import Gone
 from . import proposals as props
 from .office import Office
 from .proposals import Bridge
@@ -43,7 +46,6 @@ from . import conversations as conv
 from . import editing as ed
 from .conversations import Conversations
 from .runtime import Runtime
-from .store import new_id
 from .store import MAX_WORKSPACES, Conflict, NotFound
 
 MAX_BODY = 64 * 1024
@@ -175,7 +177,6 @@ ROUTES = [  # (method, pattern, handler name)
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/discard", "plan_discard"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/export\.json", "plan_export_json"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/export\.html", "plan_export_html"),
-    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/board-images/{SEG}", "board_image_get"),
     ("PUT", r"/api/founder-preferences", "prefs_put"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/proposals", "bridge_overview"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/proposals/requests", "bridge_request"),
@@ -288,8 +289,19 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/package", "otask_package"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/package\.txt", "otask_package_text"),
 ]
+# F4-C.1: pictures and moodboards, each in a project ("p_…") and in the workspace itself ("w_…")
+PICTURE_ROUTES = [("GET", "board-images", "pic_list"), ("POST", "board-images/reuse", "pic_reuse"), ("GET", f"board-images/{SEG}", "pic_bytes"),
+                  ("GET", f"board-images/{SEG}/record", "pic_record"), ("POST", f"board-images/{SEG}/source", "pic_source"),
+                  ("POST", f"board-images/{SEG}/copies", "pic_copies"), ("GET", f"board-images/{SEG}/deletion", "pic_deletion"),
+                  ("POST", f"board-images/{SEG}/deletion", "pic_delete"),
+                  ("GET", "moodboards", "mb_list"), ("POST", "moodboards", "mb_create"), ("GET", f"moodboards/{SEG}", "mb_get"),
+                  ("PUT", f"moodboards/{SEG}", "mb_save"), ("GET", f"moodboards/{SEG}/history", "mb_history"), ("POST", f"moodboards/{SEG}/restore", "mb_restore"),
+                  ("POST", f"moodboards/{SEG}/duplicate", "mb_duplicate"), ("POST", f"moodboards/{SEG}/decisions", "mb_decide")]
+ROUTES += [(m, f"/api/brands/{SEG}/{mid}{p}", f"{k}_{n}") for m, p, n in PICTURE_ROUTES for k, mid in (("p", f"projects/{SEG}/"), ("w", ""))]
+ROUTES += [("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/source", "asset_source_get"),
+           ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/source", "asset_source_add")]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
-LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept"}
+LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept", "p_mb_create", "w_mb_create", "p_mb_save", "w_mb_save"}
 
 
 class HttpError(Exception):
@@ -303,6 +315,7 @@ class AppState:
         self.store = store
         self.port = port
         self.media = media  # dict: paths, limits, uploader, runner (None in W1a-only use)
+        self.pictures = getattr(self, "pictures", None)  # F4-C.1: cw.pictures.Pictures, attached at startup
         self.editing = getattr(self, "editing", None)  # W3-B: cw.editing.Editing, attached at startup
         self.runtime = getattr(self, "runtime", None) or Runtime(None)  # W1f: replaced at startup with the data dir's config
         self.origins = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
@@ -397,6 +410,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._check_mutation(sess, ctype="application/octet-stream")
                 self.close_connection = True
                 return self._json(*self.h_board_image_upload(*BOARD_RX.match(path).groups(), sess=sess))
+            if self.command == "POST" and WS_IMAGE_RX.match(path):  # F4-C.1: a picture of the workspace itself
+                self._check_mutation(sess, ctype="application/octet-stream")
+                self.close_connection = True
+                return self._json(*self.h_board_image_upload(WS_IMAGE_RX.match(path).group(1), None, sess=sess))
             if self.command in ("POST", "PUT"):
                 self._check_mutation(sess)
                 large = any(rx.match(path) and m == self.command and n in LARGE_BODY_ROUTES for m, rx, n in ROUTES)
@@ -426,6 +443,10 @@ class Handler(BaseHTTPRequestHandler):
             self._error(400, str(e))
         except props.ScopeConfirmationNeeded as e:  # W1f-D N2: the interpretation goes back for the user to confirm
             self._json(409, {"error": str(e), "scope_confirmation": e.preview})
+        except moods.NeedsConfirmation as e:  # F4-C.1 S12: names what would change
+            self._json(409, {"error": str(e), **e.data})
+        except Gone as e:  # F4-C.1: withdrawn or permanently deleted
+            self._error(410, str(e))
         except Conflict as e:
             self._error(409, str(e))
         except UploadRejected as e:
@@ -589,7 +610,8 @@ class Handler(BaseHTTPRequestHandler):
         return 200, {"usage": self.app.store.workspace_bytes(), "quota_bytes": lim.max_workspace_bytes,
                      "disk_free_bytes": shutil.disk_usage(m["paths"].root).free, "disk_reserve_bytes": lim.min_free_after_bytes,
                      "max_job_output_bytes": lim.max_job_output_bytes, "brands": brands,
-                     "scan": m.get("storage_scan"), "deletion": "not built: nothing is deleted automatically or from this page"}
+                     "scan": m.get("storage_scan"), "deletion": "not built for videos: nothing is deleted automatically or from this page. A single managed picture can be deleted "
+                     "permanently by the founder after its impact is shown (no page for it yet)"}
 
     # ---------- creative consultation (W1c) ----------
     def _consult(self):
@@ -668,7 +690,7 @@ class Handler(BaseHTTPRequestHandler):
                      "planned_output_text": plan.PLANNED_TEXT, "aspects": list(plan.ASPECTS),
                      "treatment_fields": list(plan.TREATMENT_FIELDS), "field_sources": plan.FIELD_SOURCES,
                      "framings": list(plan.FRAMINGS), "movements": list(plan.MOVEMENTS), "max_items": plan.MAX_ITEMS,
-                     "max_body_bytes": LARGE_BODY, "max_image_bytes": plan.MAX_IMAGE_BYTES}
+                     "max_body_bytes": LARGE_BODY, "max_image_bytes": pics.MAX_BYTES}
 
     def h_planning_get(self, bid, pid, body, sess):
         b, p = self._scope(bid, pid)
@@ -713,30 +735,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def h_plan_export_json(self, bid, pid, lid, body, sess):
         b, p = self._scope(bid, pid)
-        exp = self._plan().export(b, p, v.check_id(lid, "pl"))
-        data = json.dumps(exp, ensure_ascii=False, indent=2).encode()
-        self._send(200, data, "application/json; charset=utf-8",
-                   {"Content-Disposition": f'attachment; filename="plan-{exp["plan"]["number"]}.json"'})
+        n, data = export_file(self._plan(), self.app.pictures, self.app.media["paths"], b, p, v.check_id(lid, "pl"), "json")
+        self._send(200, data, "application/json; charset=utf-8", {"Content-Disposition": f'attachment; filename="plan-{n}.json"'})
         return None
 
     def h_plan_export_html(self, bid, pid, lid, body, sess):
         b, p = self._scope(bid, pid)
-        exp = self._plan().export(b, p, v.check_id(lid, "pl"))
-        paths = self.app.media["paths"]
-        def load(f, mime, limit):  # W1e R3: never read a file that would exceed the export's embed budget
-            if not f.is_file() or f.is_symlink():
-                return None
-            return "over" if f.stat().st_size > limit else (mime, f.read_bytes())
-        def frame(link, limit):
-            ev = exp["evidence"].get(f"{link['asset_id']}/{link['job_id']}/{link['ref']}")
-            name = ev and ev.get("frame_image")
-            if not name or not v.FRAME_NAME_RE.match(name):
-                return None
-            return load(paths.job_dir(link["asset_id"], link["job_id"]) / "frames" / name, "image/jpeg", limit)
-        def image(iid, limit):
-            img = self._plan().get_image(b, p, iid)
-            return load(plan.image_path(paths.root, img), img["mime"], limit)
-        self._send(200, render_html(exp, frame, image).encode(), "text/html; charset=utf-8", csp=EXPORT_CSP)
+        _, data = export_file(self._plan(), self.app.pictures, self.app.media["paths"], b, p, v.check_id(lid, "pl"), "html")
+        self._send(200, data, "text/html; charset=utf-8", csp=EXPORT_CSP)
         return None
 
     # ----- W1e: manual AI bridge (proposals)
@@ -1058,19 +1064,17 @@ class Handler(BaseHTTPRequestHandler):
     def h_otask_input(self, bid, pid, tid, body, sess):
         return 200, self._office().provide_input(*self._otask(bid, pid, tid), body)
 
-    def h_board_image_get(self, bid, pid, iid, body, sess):
-        b, p = self._scope(bid, pid)
-        img = self._plan().get_image(b, p, v.check_id(iid, "im"))
-        f = plan.image_path(self.app.media["paths"].root, img)
-        if not f.is_file() or f.is_symlink():
-            raise HttpError(404, "not found")
-        self._send(200, f.read_bytes(), img["mime"], {"Cache-Control": "private, max-age=3600"})
-        return None
+    # ---------- F4-C.1: pictures and moodboards ----------
+    def _place(self, bid, pid):
+        """(workspace, project or None for the workspace itself), checked before anything else."""
+        if pid is not None:
+            return self._scope(bid, pid)
+        b = v.check_id(bid, "br")
+        self.app.store.get_brand(b)
+        return b, None
 
     def h_board_image_upload(self, bid, pid, sess):
-        import hashlib
-        b, p = self._scope(bid, pid)
-        self.app.store.get_project(b, p)  # 404 before reading any of the body
+        b, p = self._place(bid, pid)  # 404 before reading any of the body
         if self.headers.get("X-CW-Authorisation") != "confirmed":
             raise HttpError(403, "confirm that you are authorised to use this image")
         if self.headers.get("Transfer-Encoding"):
@@ -1079,31 +1083,94 @@ class Handler(BaseHTTPRequestHandler):
             declared = int(self.headers.get("Content-Length", ""))
         except ValueError:
             raise HttpError(411, "Content-Length required")
-        if not 0 < declared <= plan.MAX_IMAGE_BYTES:
-            raise HttpError(413, f"images must be 1 byte to {plan.MAX_IMAGE_BYTES} bytes")
-        lim = self.app.media["limits"]
-        if self.app.store.workspace_bytes()["total"] + declared > lim.max_workspace_bytes:
-            raise HttpError(507, "the workspace quota would be exceeded")
+        self.app.pictures.precheck(declared)
         filename = v.upload_filename(self.headers.get("X-CW-Filename"))
         data = self.rfile.read(declared)
         if len(data) != declared:
             raise HttpError(400, "the upload was incomplete")
-        mime, w, h = plan.inspect_image(data)
-        meta = {"id": new_id("im"), "sha256": hashlib.sha256(data).hexdigest(), "bytes": declared, "width": w, "height": h,
-                "mime": mime, "original_filename": filename}
-        f = plan.image_path(self.app.media["paths"].root, meta)
-        f.parent.mkdir(parents=True, exist_ok=True)
-        tmp = f.with_suffix(".part")
-        with open(tmp, "xb") as out:
-            out.write(data)
-        os.chmod(tmp, 0o444)
-        os.replace(tmp, f)
-        try:
-            return 201, self._plan().add_image(b, p, meta)
-        except BaseException:
-            os.chmod(f, 0o644)
-            f.unlink(missing_ok=True)
-            raise
+        img, made = self.app.pictures.add(b, p, data, filename)
+        return (201 if made else 200), img
+
+    def do_pic_list(self, b, p, body):
+        return 200, {"images": self.app.pictures.list(b, p)}
+
+    def do_pic_reuse(self, b, p, body):
+        img, made = self.app.pictures.reuse(b, p, body)
+        return (201 if made else 200), img
+
+    def do_pic_bytes(self, b, p, body, iid):
+        kind = self._q("copy") or "original"
+        if kind not in ("original", "preview", "export"):
+            raise v.ValidationError("copy must be original, preview or export")
+        mime, data = self.app.pictures.bytes(b, p, iid, kind)
+        self._send(200, data, mime)  # no-store: a withdrawal takes effect on the next load
+        return None
+
+    def do_pic_record(self, b, p, body, iid):
+        return 200, self.app.pictures.record(b, p, iid)
+
+    def do_pic_source(self, b, p, body, iid):
+        return 201, self.app.pictures.source(b, p, iid, body)
+
+    def do_pic_copies(self, b, p, body, iid):
+        img, made = self.app.pictures.prepare(b, p, iid)
+        return (201 if made else 200), img
+
+    def do_pic_deletion(self, b, p, body, iid):
+        return 200, self.app.pictures.deletion(b, p, iid)
+
+    def do_pic_delete(self, b, p, body, iid):
+        return 200, self.app.pictures.delete(b, p, iid, body)
+
+    def _boards(self):
+        return moods.Moodboards(self.app.store)
+
+    def do_mb_list(self, b, p, body):
+        return 200, {"boards": self._boards().list(b, p)}
+
+    def do_mb_create(self, b, p, body):
+        return 201, self._boards().create(b, p, body)
+
+    def do_mb_get(self, b, p, body, mid):
+        return 200, self._boards().get(b, p, mid, self._q("revision"))
+
+    def do_mb_save(self, b, p, body, mid):
+        return 200, self._boards().save(b, p, mid, body)
+
+    def do_mb_history(self, b, p, body, mid):
+        return 200, self._boards().history(b, p, mid)
+
+    def do_mb_restore(self, b, p, body, mid):
+        return 200, self._boards().restore(b, p, mid, body)
+
+    def do_mb_duplicate(self, b, p, body, mid):
+        return 201, self._boards().duplicate(b, p, mid, body)
+
+    def do_mb_decide(self, b, p, body, mid):
+        return 201, self._boards().decide(b, p, mid, body)
+
+    def _asset_sha(self, bid, pid, aid):
+        b, p = self._scope(bid, pid)
+        with self.app.store._conn() as db:
+            r = db.execute("SELECT sha256 FROM assets WHERE id=? AND brand_id=? AND project_id=?", (v.check_id(aid, "as"), b, p)).fetchone()
+        if not r:
+            raise NotFound("reference")
+        return b, r[0]
+
+    def _not_withdrawn(self, b, sha):
+        with self.app.store._conn() as db:
+            why = pics.blocked(db, b, sha)
+        if why:
+            raise Gone(why)
+
+    def h_asset_source_get(self, bid, pid, aid, body, sess):
+        b, sha = self._asset_sha(bid, pid, aid)
+        with self.app.store._conn() as db:
+            return 200, {"permission": pics.permission(db, b, sha), "history": pics.source_history(db, b, sha)}
+
+    def h_asset_source_add(self, bid, pid, aid, body, sess):
+        b, sha = self._asset_sha(bid, pid, aid)
+        return 201, {"permission": pics.add_source(self.app.store, b, sha, body)}
 
     # ---------- references (W1b) ----------
     # ---------- W3-B Editing Studio ----------
@@ -1465,6 +1532,7 @@ class Handler(BaseHTTPRequestHandler):
         b, p = self._scope(bid, pid)
         if body:
             raise v.ValidationError("no fields are accepted")
+        self._not_withdrawn(*self._asset_sha(bid, pid, aid))  # F4-C.1
         job = self.app.store.create_job(b, p, v.check_id(aid, "as"), {})
         self.app.media["runner"].wake.set()
         return 201, job
@@ -1511,12 +1579,14 @@ class Handler(BaseHTTPRequestHandler):
         if not path.is_file() or path.is_symlink():
             raise HttpError(404, "not found")
         data = path.read_bytes()
-        self._send(200, data, "image/png" if name.endswith(".png") else "image/jpeg", {"Cache-Control": "private, max-age=3600"})
+        self._not_withdrawn(*self._asset_sha(bid, pid, aid))  # F4-C.1 M5; no-store so that a withdrawal takes effect on the next load
+        self._send(200, data, "image/png" if name.endswith(".png") else "image/jpeg")
         return None
 
     def h_asset_video(self, bid, pid, aid, body, sess):
         b, p = self._scope(bid, pid)
         asset = self.app.store.get_asset(b, p, v.check_id(aid, "as"))
+        self._not_withdrawn(*self._asset_sha(bid, pid, aid))
         path = self.app.media["paths"].original(asset)
         return self._stream(path, "video/quicktime" if asset["container"] == "mov" else "video/mp4")
 
@@ -1599,8 +1669,26 @@ def _reject_constant(name):
 
 UPLOAD_RX = re.compile(rf"/api/brands/{SEG}/projects/{SEG}/assets\Z")
 BOARD_RX = re.compile(rf"/api/brands/{SEG}/projects/{SEG}/board-images\Z")
+WS_IMAGE_RX = re.compile(rf"/api/brands/{SEG}/board-images\Z")
 EXPORT_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
 from .media import AUTHORISATION_TEXT as AUTH_TEXT  # noqa: E402
+
+
+def _two_places(name):
+    """F4-C.1: one handler for a project route and for the same route of the workspace itself."""
+    def project(self, bid, pid, *ids, body, sess):
+        b, p = self._place(bid, pid)
+        return getattr(self, "do_" + name)(b, p, body, *ids)
+
+    def workspace(self, bid, *ids, body, sess):
+        b, p = self._place(bid, None)
+        return getattr(self, "do_" + name)(b, p, body, *ids)
+    return project, workspace
+
+
+for _n in {n for _, _, n in PICTURE_ROUTES}:
+    for _k, _f in zip("pw", _two_places(_n)):
+        setattr(Handler, f"h_{_k}_{_n}", _f)
 
 
 class BoundedThreadingHTTPServer(ThreadingHTTPServer):

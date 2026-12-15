@@ -22,11 +22,14 @@ FIXTURE = "test fixture (not a model)"
 
 
 def big_png(nbytes):
-    """Structurally valid PNG with an incompressible IDAT payload (the server checks structure, not pixels)."""
+    """A decodable PNG of random pixels with transparency, about `nbytes` long. F4-C.1 contract change (M4): undecodable files are refused, so the
+    old random IDAT payload is no longer a picture. Transparency keeps the export copy a PNG of about the same size."""
+    side = int((nbytes / 4) ** 0.5)
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1600, 900, 8, 2, 0, 0, 0))
-            + chunk(b"IDAT", os.urandom(nbytes)) + chunk(b"IEND", b""))
+    raw = b"".join(b"\0" + os.urandom(side * 4) for _ in range(side))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", side, side, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 1)) + chunk(b"IEND", b""))
 
 
 class W1eBridge(unittest.TestCase, PlanSeed):
@@ -386,6 +389,13 @@ class W1eBridge(unittest.TestCase, PlanSeed):
         self.assertEqual(st, 200, x)
         st, _, html = self.c.raw("GET", f"{planning}/plans/{pl['id']}/export.html")
         self.assertEqual(st, 200)
+        # F4-C.1 contract change (§12.1): an upload is not embedded until the founder allows it outside; then its export copy is
+        self.assertEqual((html.count(b"data-left-out>"), html.count(b"data:image/")), (9, 0))
+        self.assertEqual(self.call("POST", f"/api/brands/{b}/projects/{p}/board-images/{im['id']}/source", {"base": 1, "share": "yes"})[0], 201)
+        st, _, html = self.c.raw("GET", f"{planning}/plans/{pl['id']}/export.html")
+        self.assertEqual(st, 200)
+        data = self.c.raw("GET", f"/api/brands/{b}/projects/{p}/board-images/{im['id']}?copy=export")[2]
+        self.assertGreater(len(data), 4 << 20)
         budget = 32 << 20
         self.assertLessEqual(len(html), budget * 1.4 + (1 << 20))
         self.assertEqual(html.count(b"data-not-embedded"), 9 - budget // len(data))
@@ -482,7 +492,7 @@ class W1eMigration(unittest.TestCase):
                 sys.path.remove(str(repo))
             Store(db)
             c = sqlite3.connect(db)
-            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 22)  # F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: v18 bridge turns/imports; F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1.5/W1f/W2-A/W3-B/W3-C contract change: v4 migrates through v5–v10 to v12; v12: W3-C closeout acknowledgement
+            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 23)  # F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: v18 bridge turns/imports; F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1.5/W1f/W2-A/W3-B/W3-C contract change: v4 migrates through v5–v10 to v12; v12: W3-C closeout acknowledgement
             self.assertEqual(c.execute("SELECT action FROM plan_revisions").fetchall(), [("created",)])
             c.execute("INSERT INTO plan_revisions (plan_id, brand_id, project_id, revision, action, status, deliverables, content, sources, created_at)"
                       " VALUES ('pl_00000000000000aa', ?, ?, 2, 'proposal_accepted', 'draft', '[]', '{}', '{}', 't')", (b["id"], p["id"]))

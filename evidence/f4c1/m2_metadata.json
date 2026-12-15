@@ -1,0 +1,13 @@
+{
+ "cases": [
+  "jpeg",
+  "jpeg+icc",
+  "png",
+  "png+icc",
+  "png_alpha",
+  "png_alpha+icc",
+  "reference frame"
+ ],
+ "embedded_pictures_checked": 7,
+ "markers_found": 0
+}

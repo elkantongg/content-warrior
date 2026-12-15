@@ -1,0 +1,208 @@
+EEEEE.EE.........E...EEEE.
+======================================================================
+ERROR: test_m10_forged (tests.test_f4c1.Boards.test_m10_forged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 793, in test_m10_forged
+    m = a.boards.create(a.A, a.pA, board())["id"]
+        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 364, in create
+    return self.get(b, p, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 261, in get
+    r = self._row(c, b, p, mid)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 212, in _row
+    r = c.execute("SELECT * FROM moodboards WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(mid, "mb"), b, p)).fetchone()
+                                                                                             ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_m8_stale (tests.test_f4c1.Boards.test_m8_stale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 770, in test_m8_stale
+    m = a.boards.create(a.A, a.pA, board())["id"]
+        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 364, in create
+    return self.get(b, p, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 261, in get
+    r = self._row(c, b, p, mid)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 212, in _row
+    r = c.execute("SELECT * FROM moodboards WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(mid, "mb"), b, p)).fetchone()
+                                                                                             ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_s11_revisions_and_decisions (tests.test_f4c1.Boards.test_s11_revisions_and_decisions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 749, in test_s11_revisions_and_decisions
+    mb = a.boards.create(a.A, a.pA, board(item(1, "text", text="Low side light"), intent="Hands before product"))
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 364, in create
+    return self.get(b, p, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 261, in get
+    r = self._row(c, b, p, mid)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 212, in _row
+    r = c.execute("SELECT * FROM moodboards WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(mid, "mb"), b, p)).fetchone()
+                                                                                             ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_s12_locks_and_restore (tests.test_f4c1.Boards.test_s12_locks_and_restore)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 823, in test_s12_locks_and_restore
+    m = a.boards.create(a.A, a.pA, board(t(1, "Keep", locked=True), t(2, "Loose"), language={"lighting": {"text": "Low", "locked": True}}))["id"]
+        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 364, in create
+    return self.get(b, p, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 261, in get
+    r = self._row(c, b, p, mid)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 212, in _row
+    r = c.execute("SELECT * FROM moodboards WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(mid, "mb"), b, p)).fetchone()
+                                                                                             ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_s13_optional_and_workspace_boards (tests.test_f4c1.Boards.test_s13_optional_and_workspace_boards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 844, in test_s13_optional_and_workspace_boards
+    m = a.boards.create(ws, None, board(item(1, image_id=im["id"], aspects=["lighting"], stance="take", reason="side light")))
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 364, in create
+    return self.get(b, p, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 261, in get
+    r = self._row(c, b, p, mid)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 212, in _row
+    r = c.execute("SELECT * FROM moodboards WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(mid, "mb"), b, p)).fetchone()
+                                                                                             ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_s3_impact_and_confirmation (tests.test_f4c1.Deletion.test_s3_impact_and_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 625, in test_s3_impact_and_confirmation
+    im, keep, ws, pl, b1, b2, b3 = self.case()
+                                   ~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 617, in case
+    b1 = a.boards.create(a.A, a.pA, board(item(1, image_id=im["id"]), item(2, image_id=keep["id"])))
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 364, in create
+    return self.get(b, p, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 261, in get
+    r = self._row(c, b, p, mid)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 212, in _row
+    r = c.execute("SELECT * FROM moodboards WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(mid, "mb"), b, p)).fetchone()
+                                                                                             ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_s4_s5_s6_deletion (tests.test_f4c1.Deletion.test_s4_s5_s6_deletion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 644, in test_s4_s5_s6_deletion
+    im, keep, ws, pl, b1, b2, _ = self.case()
+                                  ~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 617, in case
+    b1 = a.boards.create(a.A, a.pA, board(item(1, image_id=im["id"]), item(2, image_id=keep["id"])))
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 364, in create
+    return self.get(b, p, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 261, in get
+    r = self._row(c, b, p, mid)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 212, in _row
+    r = c.execute("SELECT * FROM moodboards WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(mid, "mb"), b, p)).fetchone()
+                                                                                             ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_m5_withdrawal_everywhere (tests.test_f4c1.Permissions.test_m5_withdrawal_everywhere)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 523, in test_m5_withdrawal_everywhere
+    mb = a.boards.create(a.A, a.pA, board(item(1, image_id=im["id"])))
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 364, in create
+    return self.get(b, p, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 261, in get
+    r = self._row(c, b, p, mid)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 212, in _row
+    r = c.execute("SELECT * FROM moodboards WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(mid, "mb"), b, p)).fetchone()
+                                                                                             ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_m9_isolation (tests.test_f4c1.Routes.test_m9_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 1038, in test_m9_isolation
+    for places, ids in (((A2, WA, B, WB, wrong), {"im": im["id"], "mb": mb["id"]}), ((A, B, WB), {"im": wim["id"], "mb": wmb["id"]})):
+                                                                        ~~^^^^^^
+KeyError: 'id'
+
+======================================================================
+ERROR: test_routes_end_to_end (tests.test_f4c1.Routes.test_routes_end_to_end)
+M5, S3-S6 and S12 over HTTP: status codes, headers and the no-store rule.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 1086, in test_routes_end_to_end
+    self.assertEqual(c.call("PUT", f"{A}/moodboards/{mb['id']}", {"revision": 1, **board(item(1, "text", text="a"))})[0], 200)
+                                                     ~~^^^^^^
+KeyError: 'id'
+
+======================================================================
+ERROR: test_m1_migration (tests.test_f4c1.Schema.test_m1_migration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 912, in test_m1_migration
+    before = self.rows(root)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 902, in rows
+    out[t] = (cs, c.execute(f"SELECT {', '.join(cs)} FROM {t} ORDER BY rowid").fetchall())
+                  ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: near "values": syntax error
+
+======================================================================
+ERROR: test_m7_direct_sql (tests.test_f4c1.Schema.test_m7_direct_sql)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 966, in test_m7_direct_sql
+    m = a.boards.create(a.A, a.pA, board(item(1, image_id=im["id"])))["id"]
+        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 364, in create
+    return self.get(b, p, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 261, in get
+    r = self._row(c, b, p, mid)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 212, in _row
+    r = c.execute("SELECT * FROM moodboards WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(mid, "mb"), b, p)).fetchone()
+                                                                                             ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+----------------------------------------------------------------------
+Ran 26 tests in 8.579s
+
+FAILED (errors=12)
+python3 -m unittest tests.test_f4c1  6.10s user 1.87s system 91% cpu 8.701 total

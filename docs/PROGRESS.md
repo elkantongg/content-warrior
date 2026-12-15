@@ -1,8 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-16 (session 67: F4-B.1R.1 accepted offline; F4-C moodboard architecture proposed, nothing built)._
+_Last updated 2026-12-16 (session 68: F4-C.1 image foundation and moodboard records built offline; awaiting review)._
 
-## Current milestone: F4-C (session 67): creative moodboards, architecture and product design; awaiting independent review
+## Current milestone: F4-C.1 (session 68): image foundation and moodboard records; awaiting independent review
+Criteria and results: `docs/F4C1_ACCEPTANCE.md`. Design: `docs/F4C_ARCHITECTURE.md` (§12 amendments). Synthetic pictures only; no Resolve, render, inference, download or spend.
+- **Built:** safe image handling, exports without private metadata, one permission history per picture and workspace, reuse, withdrawal, permanent deletion with impact list and recovery,
+  schema v23, moodboard records with fixed revisions and decisions, routes. Permission control on storyboard cards.
+- **Not built:** moodboard page, deletion page (C.2); links and conversation (C.3). **Moodboards are not complete.**
+- **Tests:** 26/26 own, 30 targeted files **398/398**. Full regression not run.
+- **Before first use:** copy the data folder; the database changes to v23 and cannot go back. Plan exports leave pictures out until each is marked as allowed outside.
+- **Workstreams stay separate.** F4-B.1 **stays FAILED**; S1, S5 and the resource reading after the bridge lock are open.
+- **Next:** independent review of C.1; then C.2 with criteria committed before code.
+
+## Previous: F4-C (session 67): creative moodboards, architecture and product design; approved with amendments (session 68)
 Proposal: `docs/F4C_ARCHITECTURE.md`. **Nothing is built.** No code, schema, test, inference, Resolve, render, footage, download or spend.
 - **Decided by the review:** F4-B.1R and F4-B.1R.1 accepted for offline engineering at `e4c0c3d` (regression 766/766).
 - **Proposed separation into two independent workstreams:**

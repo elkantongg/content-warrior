@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 22
+SCHEMA_VERSION = 23
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1462,6 +1462,186 @@ CREATE TRIGGER timeline_marks_no_delete BEFORE DELETE ON timeline_marks
   BEGIN SELECT RAISE(ABORT, 'timeline marks cannot be deleted'); END;
 """
 
+# v23 (F4-C.1, docs/F4C_ARCHITECTURE.md §12): one picture per content and workspace, its files, its append-only permission history (also for reference
+# videos, by hash) and permanent deletions; board_images becomes the USES of a picture (ids, rows and files unchanged; the project may be empty);
+# moodboards with immutable revisions and append-only decisions about one revision. No picture is read or converted here.
+MIGRATION_V23 = """
+CREATE TABLE pictures (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'pc_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL REFERENCES brands(id),
+  sha256 TEXT NOT NULL CHECK (length(sha256) = 64),
+  orientation INTEGER,
+  created_at TEXT NOT NULL,
+  UNIQUE (brand_id, sha256),
+  UNIQUE (id, brand_id, sha256)
+);
+INSERT INTO pictures (id, brand_id, sha256, orientation, created_at)
+  SELECT 'pc_' || substr(i.id, 4), i.brand_id, i.sha256, NULL, i.created_at FROM board_images i
+  WHERE i.rowid = (SELECT min(x.rowid) FROM board_images x WHERE x.brand_id = i.brand_id AND x.sha256 = i.sha256) ORDER BY i.rowid;
+
+CREATE TABLE picture_files (
+  id INTEGER PRIMARY KEY,
+  picture_id TEXT NOT NULL REFERENCES pictures(id),
+  kind TEXT NOT NULL CHECK (kind IN ('original', 'preview', 'export')),
+  name TEXT NOT NULL UNIQUE,
+  bytes INTEGER NOT NULL CHECK (bytes > 0),
+  sha256 TEXT NOT NULL CHECK (length(sha256) = 64),
+  mime TEXT NOT NULL CHECK (mime IN ('image/png', 'image/jpeg')),
+  width INTEGER NOT NULL,
+  height INTEGER NOT NULL,
+  colour TEXT,
+  state TEXT NOT NULL DEFAULT 'present' CHECK (state IN ('present', 'deleted')),
+  created_at TEXT NOT NULL,
+  deleted_at TEXT,
+  CHECK ((state = 'deleted') = (deleted_at IS NOT NULL))
+);
+CREATE INDEX picture_files_picture ON picture_files(picture_id, kind);
+INSERT INTO picture_files (picture_id, kind, name, bytes, sha256, mime, width, height, created_at)
+  SELECT p.id, 'original', i.id || CASE i.mime WHEN 'image/png' THEN '.png' ELSE '.jpg' END, i.bytes, i.sha256, i.mime, i.width, i.height, i.created_at
+  FROM board_images i JOIN pictures p ON p.brand_id = i.brand_id AND p.sha256 = i.sha256 ORDER BY i.rowid;
+
+CREATE TABLE board_images_v23 (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'im_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL REFERENCES brands(id),
+  project_id TEXT,
+  picture_id TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  bytes INTEGER NOT NULL CHECK (bytes > 0),
+  width INTEGER NOT NULL,
+  height INTEGER NOT NULL,
+  mime TEXT NOT NULL CHECK (mime IN ('image/png', 'image/jpeg')),
+  original_filename TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'founder' CHECK (source = 'founder'),
+  reused_from TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id),
+  FOREIGN KEY (picture_id, brand_id, sha256) REFERENCES pictures(id, brand_id, sha256)
+);
+INSERT INTO board_images_v23 (id, brand_id, project_id, picture_id, sha256, bytes, width, height, mime, original_filename, source, created_at)
+  SELECT i.id, i.brand_id, i.project_id, p.id, i.sha256, i.bytes, i.width, i.height, i.mime, i.original_filename, i.source, i.created_at
+  FROM board_images i JOIN pictures p ON p.brand_id = i.brand_id AND p.sha256 = i.sha256 ORDER BY i.rowid;
+DROP TRIGGER board_images_immutable;
+DROP TRIGGER board_images_no_delete;
+DROP TABLE board_images;
+ALTER TABLE board_images_v23 RENAME TO board_images;
+CREATE INDEX board_images_picture ON board_images(picture_id);
+CREATE INDEX board_images_scope ON board_images(brand_id, project_id);
+CREATE TRIGGER board_images_immutable BEFORE UPDATE ON board_images
+  BEGIN SELECT RAISE(ABORT, 'images are immutable'); END;
+CREATE TRIGGER board_images_no_delete BEFORE DELETE ON board_images
+  BEGIN SELECT RAISE(ABORT, 'images cannot be deleted'); END;
+CREATE TRIGGER pictures_immutable BEFORE UPDATE ON pictures
+  BEGIN SELECT RAISE(ABORT, 'pictures are immutable'); END;
+CREATE TRIGGER pictures_no_delete BEFORE DELETE ON pictures
+  BEGIN SELECT RAISE(ABORT, 'pictures cannot be deleted'); END;
+CREATE TRIGGER picture_files_delete_once BEFORE UPDATE ON picture_files
+  WHEN NOT (OLD.state = 'present' AND NEW.state = 'deleted' AND NEW.id IS OLD.id AND NEW.picture_id IS OLD.picture_id AND NEW.kind IS OLD.kind AND NEW.name IS OLD.name
+            AND NEW.bytes IS OLD.bytes AND NEW.sha256 IS OLD.sha256 AND NEW.mime IS OLD.mime AND NEW.width IS OLD.width AND NEW.height IS OLD.height
+            AND NEW.colour IS OLD.colour AND NEW.created_at IS OLD.created_at
+            AND EXISTS (SELECT 1 FROM picture_deletions d WHERE d.picture_id = OLD.picture_id))
+  BEGIN SELECT RAISE(ABORT, 'a file record only changes when its picture is deleted'); END;
+CREATE TRIGGER picture_files_no_delete BEFORE DELETE ON picture_files
+  BEGIN SELECT RAISE(ABORT, 'file records cannot be deleted'); END;
+
+CREATE TABLE media_sources (
+  id INTEGER PRIMARY KEY,
+  brand_id TEXT NOT NULL REFERENCES brands(id),
+  sha256 TEXT NOT NULL CHECK (length(sha256) = 64),
+  seq INTEGER NOT NULL CHECK (seq >= 1),
+  state TEXT NOT NULL CHECK (state IN ('active', 'withdrawn')),
+  origin TEXT NOT NULL CHECK (origin IN ('own_work', 'client_supplied', 'third_party', 'stock', 'ai_generated', 'not_known')),
+  creator TEXT NOT NULL,
+  found_at TEXT NOT NULL,
+  licence_note TEXT NOT NULL,
+  certainty TEXT NOT NULL CHECK (certainty IN ('stated', 'not_certain', 'not_known')),
+  share TEXT NOT NULL CHECK (share IN ('yes', 'no', 'not_known')),
+  output TEXT NOT NULL CHECK (output IN ('yes', 'no', 'not_known')),
+  ai_transfer TEXT NOT NULL CHECK (ai_transfer IN ('yes', 'no', 'not_known')),
+  note TEXT NOT NULL,
+  recorded_by TEXT NOT NULL DEFAULT 'founder' CHECK (recorded_by = 'founder'),
+  created_at TEXT NOT NULL,
+  UNIQUE (brand_id, sha256, seq)
+);
+CREATE TRIGGER media_sources_immutable BEFORE UPDATE ON media_sources
+  BEGIN SELECT RAISE(ABORT, 'source entries are immutable'); END;
+CREATE TRIGGER media_sources_no_delete BEFORE DELETE ON media_sources
+  BEGIN SELECT RAISE(ABORT, 'source entries cannot be deleted'); END;
+
+CREATE TABLE picture_deletions (
+  picture_id TEXT PRIMARY KEY REFERENCES pictures(id),
+  brand_id TEXT NOT NULL REFERENCES brands(id),
+  impact TEXT NOT NULL,
+  requested_at TEXT NOT NULL,
+  finished_at TEXT
+);
+CREATE TRIGGER picture_deletions_finish_once BEFORE UPDATE ON picture_deletions
+  WHEN NOT (OLD.finished_at IS NULL AND NEW.finished_at IS NOT NULL AND NEW.picture_id IS OLD.picture_id AND NEW.brand_id IS OLD.brand_id
+            AND NEW.impact IS OLD.impact AND NEW.requested_at IS OLD.requested_at
+            AND NOT EXISTS (SELECT 1 FROM picture_files f WHERE f.picture_id = OLD.picture_id AND f.state = 'present'))
+  BEGIN SELECT RAISE(ABORT, 'a deletion is only ever finished, once, after its files are gone'); END;
+CREATE TRIGGER picture_deletions_no_delete BEFORE DELETE ON picture_deletions
+  BEGIN SELECT RAISE(ABORT, 'deletion records cannot be deleted'); END;
+
+CREATE TABLE moodboards (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'mb_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL REFERENCES brands(id),
+  project_id TEXT,
+  current_revision INTEGER NOT NULL DEFAULT 1 CHECK (current_revision >= 1),
+  derived_board TEXT,
+  derived_revision INTEGER,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (id, brand_id),
+  CHECK ((derived_board IS NULL) = (derived_revision IS NULL)),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id),
+  FOREIGN KEY (derived_board, brand_id) REFERENCES moodboards(id, brand_id)
+);
+CREATE INDEX moodboards_scope ON moodboards(brand_id, project_id);
+CREATE TRIGGER moodboards_fixed BEFORE UPDATE ON moodboards
+  WHEN NOT (NEW.id IS OLD.id AND NEW.brand_id IS OLD.brand_id AND NEW.project_id IS OLD.project_id AND NEW.derived_board IS OLD.derived_board
+            AND NEW.derived_revision IS OLD.derived_revision AND NEW.created_at IS OLD.created_at AND NEW.current_revision = OLD.current_revision + 1)
+  BEGIN SELECT RAISE(ABORT, 'a board keeps its workspace, project and origin; its revision only goes up by one'); END;
+CREATE TRIGGER moodboards_no_delete BEFORE DELETE ON moodboards
+  BEGIN SELECT RAISE(ABORT, 'boards cannot be deleted'); END;
+
+CREATE TABLE moodboard_revisions (
+  id INTEGER PRIMARY KEY,
+  board_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  action TEXT NOT NULL CHECK (action IN ('created', 'duplicated', 'saved', 'restored')),
+  format_version INTEGER NOT NULL,
+  content TEXT NOT NULL,
+  source_entries TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  UNIQUE (board_id, revision),
+  FOREIGN KEY (board_id, brand_id) REFERENCES moodboards(id, brand_id)
+);
+CREATE TRIGGER moodboard_revisions_immutable BEFORE UPDATE ON moodboard_revisions
+  BEGIN SELECT RAISE(ABORT, 'board revisions are immutable'); END;
+CREATE TRIGGER moodboard_revisions_no_delete BEFORE DELETE ON moodboard_revisions
+  BEGIN SELECT RAISE(ABORT, 'board revisions cannot be deleted'); END;
+
+CREATE TABLE moodboard_decisions (
+  id INTEGER PRIMARY KEY,
+  board_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('approved', 'approval_withdrawn', 'set_aside', 'reopened')),
+  note TEXT NOT NULL DEFAULT '',
+  decided_by TEXT NOT NULL DEFAULT 'founder' CHECK (decided_by = 'founder'),
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (board_id, brand_id) REFERENCES moodboards(id, brand_id),
+  FOREIGN KEY (board_id, revision) REFERENCES moodboard_revisions(board_id, revision)
+);
+CREATE INDEX moodboard_decisions_board ON moodboard_decisions(board_id, id);
+CREATE TRIGGER moodboard_decisions_immutable BEFORE UPDATE ON moodboard_decisions
+  BEGIN SELECT RAISE(ABORT, 'board decisions are immutable'); END;
+CREATE TRIGGER moodboard_decisions_no_delete BEFORE DELETE ON moodboard_decisions
+  BEGIN SELECT RAISE(ABORT, 'board decisions cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1499,6 +1679,7 @@ class Store:
                      10: MIGRATION_V11 + MIGRATION_V12 + V13, 11: MIGRATION_V12 + V13, 12: V13, 13: MIGRATION_V14 + MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22,
                      14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22,
                      16: MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 17: MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 18: MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 19: MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 20: MIGRATION_V21 + MIGRATION_V22, 21: MIGRATION_V22}
+            steps = {**{k: x + MIGRATION_V23 for k, x in steps.items()}, 22: MIGRATION_V23}  # F4-C.1
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:
@@ -2034,9 +2215,13 @@ class Store:
     def workspace_bytes(self):
         """W1c R5: originals + measured analysis outputs (DB sums only; bounded)."""
         with self._conn() as c:
-            orig = c.execute("SELECT coalesce(sum(bytes), 0) FROM assets").fetchone()[0]
-            ana = c.execute("SELECT coalesce(sum(bytes), 0) FROM job_storage").fetchone()[0]
-            img = c.execute("SELECT coalesce(sum(bytes), 0) FROM board_images").fetchone()[0]  # W1d storyboard images
+            return self.bytes_in(c)
+
+    @staticmethod
+    def bytes_in(c):
+        orig = c.execute("SELECT coalesce(sum(bytes), 0) FROM assets").fetchone()[0]
+        ana = c.execute("SELECT coalesce(sum(bytes), 0) FROM job_storage").fetchone()[0]
+        img = c.execute("SELECT coalesce(sum(bytes), 0) FROM picture_files WHERE state='present'").fetchone()[0]  # F4-C.1: originals and copies
         return {"originals": orig, "analysis": ana, "board_images": img, "total": orig + ana + img}
 
     def jobs_missing_storage(self):

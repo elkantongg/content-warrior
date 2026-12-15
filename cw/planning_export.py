@@ -2,11 +2,17 @@
 script. Images are embedded as data URIs so the file works offline; printing uses the browser.
 W1e R3: embedding is bounded by EMBED_BUDGET raw bytes per export; cards beyond it show a labelled
 placeholder, so a large storyboard cannot make one export hold unbounded image data in memory.
+F4-C.1: a picture is embedded only when its latest permission entry says it may be shown outside; otherwise the card shows a labelled gap. Only copies
+without metadata are embedded, and their bytes are checked again here.
 W1e A11: items from accepted AI proposals are labelled with their origin and proposal."""
 import base64
+import json
 from html import escape
 
+from . import validation as v
+from .pictures import clean, stamp
 from .planning import DELIVERABLES, PLANNED_TEXT, TREATMENT_FIELDS
+from .store import Conflict
 
 FIELD_LABEL = {"objective": "Objective", "key_message": "Key message", "audience": "Audience",
                "visual_direction": "Visual direction", "pacing": "Pacing", "typography": "Typography", "colour": "Colour",
@@ -56,9 +62,41 @@ def _ai(x):
     return f' <span class="ai" data-origin="{_e(o)}">{AI_TEXT[o]} · {_e(pv["proposal_id"])} {_e(pv["op"])}</span>'
 
 
+def export_file(planning, pictures, paths, b, p, pid, kind):
+    """(plan number, finished bytes) of the JSON or HTML export. Refused when a permission changed while it was being made."""
+    exp = planning.export(b, p, pid)
+    judged = exp.pop("_judged")
+
+    def frame(link, limit):
+        ev = exp["evidence"].get(f"{link['asset_id']}/{link['job_id']}/{link['ref']}")
+        name = ev and ev.get("frame_image")
+        if not name or not v.FRAME_NAME_RE.match(name):
+            return None
+        if not ev["may_be_exported"]:
+            return "left_out", "not marked as allowed outside Content Warrior"
+        f = paths.job_dir(link["asset_id"], link["job_id"]) / "frames" / name
+        if not f.is_file() or f.is_symlink():
+            return None
+        if f.stat().st_size > limit:
+            return "over"
+        try:
+            return ("image/png" if name.endswith(".png") else "image/jpeg"), clean(f.read_bytes())
+        except v.ValidationError:
+            return "left_out", "the frame did not pass the privacy check"
+
+    if kind == "html":
+        data = render_html(exp, frame, lambda i, limit: pictures.export_bytes(b, p, i, limit)).encode()
+    else:
+        data = json.dumps(exp, ensure_ascii=False, indent=2).encode()
+    with planning.store._conn() as c:
+        if stamp(c, b, [x[0] for x in judged]) != judged:
+            raise Conflict("a picture permission changed while this export was being made; nothing was exported. Try again")
+    return exp["plan"]["number"], data
+
+
 def render_html(exp, frame_fn, image_fn, budget=EMBED_BUDGET):
     """frame_fn(link, max_bytes) / image_fn(image_id, max_bytes) return (mime, bytes), "over" when the
-    file is larger than max_bytes (not read), or None when unavailable."""
+    file is larger than max_bytes (not read), ("left_out", reason) when it must not leave the app, or None when unavailable."""
     d, ct = exp["plan"], exp["plan"]["content"]
     tot = d["totals"]
     scenes = ct["script"]["scenes"]
@@ -130,6 +168,7 @@ def render_html(exp, frame_fn, image_fn, budget=EMBED_BUDGET):
     cards = ct["storyboard"]["cards"]
     out.append("<h2>Storyboard</h2>")
     left = budget
+    gaps = 0
     if cards:
         out.append('<div class="cards">')
         for i, cd in enumerate(cards):
@@ -144,6 +183,9 @@ def render_html(exp, frame_fn, image_fn, budget=EMBED_BUDGET):
                 cap = "Empty placeholder (no image)"
             if pic == "over":
                 body = '<div class="ph" data-not-embedded>Image not embedded (export size limit). Open the plan in Content Warrior to see it.</div>'
+            elif pic and pic[0] == "left_out":
+                gaps += 1
+                body = f'<div class="ph" data-left-out>Picture left out: {_e(pic[1])}.</div>'
             elif pic:
                 left -= len(pic[1])
                 body = f'<img alt="" src="data:{pic[0]};base64,{base64.b64encode(pic[1]).decode()}">'
@@ -152,6 +194,8 @@ def render_html(exp, frame_fn, image_fn, budget=EMBED_BUDGET):
             scene = f'Scene {scene_no[cd["scene_id"]]}' if cd["scene_id"] else "No scene"
             out.append(f'<div class="card" data-card="{cd["id"]}">{body}<p class="small">{i + 1}. {scene} · {cap}{_ai(cd)}</p>{_txt(cd["caption"], "No caption")}</div>')
         out.append("</div>")
+        if gaps:
+            out.append(f'<p class="small" data-left-out-count="{gaps}">{gaps} picture{"s were" if gaps != 1 else " was"} left out of this file.</p>')
     else:
         out.append('<p class="empty">No storyboard cards.</p>')
 

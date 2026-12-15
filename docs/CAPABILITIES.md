@@ -458,6 +458,12 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **F4-B.1R.1 (same limits):** slow or stalled readings stop the work and prevent publication; replayed answers never become the current state; edits are tied to the chosen timeline's id and refused on a replaced one; the session
   ledger admits one process at a time. Next live driver: `experiments/015-live-validation/` (FAKE only so far). `docs/F4B1R1_ACCEPTANCE.md`.
 
+## Managed pictures and moodboard records (F4-C.1, session 68): synthetic pictures only, offline
+- **Does:** checks and decodes uploaded PNG/JPEG within fixed limits; makes copies without private metadata; keeps source and permission per picture and workspace; leaves pictures and
+  reference frames out of plan exports unless explicitly allowed; withdraws and permanently deletes; stores moodboards with fixed revisions, approval, locks and restore.
+- **Does not:** show a moodboard or deletion page (routes only), interpret pictures, recall exported files, or find damage in a picture that still decodes. Not tried on real photos or on the founder's data.
+- **Evidence:** `docs/F4C1_ACCEPTANCE.md`, `evidence/f4c1/`.
+
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's
   Scripts folder already holds third-party "resolve_bridge" scripts from an earlier project

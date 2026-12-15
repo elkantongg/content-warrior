@@ -329,6 +329,25 @@ class PlanningClickThrough(unittest.TestCase, PlanSeed):
         jhref = self.js("document.querySelector('#plan-export-json').getAttribute('href')")
         exp = self.js(f"fetch({json.dumps(jhref)}, {{credentials: 'same-origin'}}).then(r => r.json())")
         self.assertEqual(exp["plan"]["content"], ct)
+        # F4-C.1: source and permission from the card; exports follow the latest entry at once
+        self.assertNotIn("data:image/", html)
+        self.tab("storyboard")
+        def entry(**k):
+            self.br.click("[data-item]:has([data-img=upload], [data-unavailable]) [data-source-of]")
+            self.br.wait("document.querySelector('[data-testid=source-dialog]')")
+            for key, val in k.items():
+                self.set_control(f"[data-src={key}]", val)
+            self.br.click("#dialog-confirm")
+            self.br.wait("!document.querySelector('[data-testid=source-dialog]')")
+        export = f"fetch({json.dumps(href)}, {{credentials: 'same-origin'}}).then(r => r.text())"
+        entry(share="yes", origin="own_work")
+        self.br.wait("document.querySelector('[data-export=yes]')")
+        self.assertEqual(self.js(export).count("data:image/"), 1)
+        entry(state="withdrawn")
+        self.br.wait("document.querySelector('[data-unavailable=withdrawn]')")
+        self.assertEqual(self.js(export).count("data:image/"), 0)
+        entry(state="active")
+        self.br.wait("document.querySelector('[data-export=yes]')")
         if CAPTURE:
             self.br.navigate(f"{self.server.origin}{href}")
             self.br.wait("document.querySelector('h1')")

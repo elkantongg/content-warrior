@@ -1,0 +1,137 @@
+{
+ "no / no / no": [
+  false,
+  false,
+  false
+ ],
+ "no / no / not_known": [
+  false,
+  false,
+  false
+ ],
+ "no / no / yes": [
+  false,
+  false,
+  true
+ ],
+ "no / not_known / no": [
+  false,
+  false,
+  false
+ ],
+ "no / not_known / not_known": [
+  false,
+  false,
+  false
+ ],
+ "no / not_known / yes": [
+  false,
+  false,
+  true
+ ],
+ "no / yes / no": [
+  false,
+  true,
+  false
+ ],
+ "no / yes / not_known": [
+  false,
+  true,
+  false
+ ],
+ "no / yes / yes": [
+  false,
+  true,
+  true
+ ],
+ "not_known / no / no": [
+  false,
+  false,
+  false
+ ],
+ "not_known / no / not_known": [
+  false,
+  false,
+  false
+ ],
+ "not_known / no / yes": [
+  false,
+  false,
+  true
+ ],
+ "not_known / not_known / no": [
+  false,
+  false,
+  false
+ ],
+ "not_known / not_known / not_known": [
+  false,
+  false,
+  false
+ ],
+ "not_known / not_known / yes": [
+  false,
+  false,
+  true
+ ],
+ "not_known / yes / no": [
+  false,
+  true,
+  false
+ ],
+ "not_known / yes / not_known": [
+  false,
+  true,
+  false
+ ],
+ "not_known / yes / yes": [
+  false,
+  true,
+  true
+ ],
+ "yes / no / no": [
+  true,
+  false,
+  false
+ ],
+ "yes / no / not_known": [
+  true,
+  false,
+  false
+ ],
+ "yes / no / yes": [
+  true,
+  false,
+  true
+ ],
+ "yes / not_known / no": [
+  true,
+  false,
+  false
+ ],
+ "yes / not_known / not_known": [
+  true,
+  false,
+  false
+ ],
+ "yes / not_known / yes": [
+  true,
+  false,
+  true
+ ],
+ "yes / yes / no": [
+  true,
+  true,
+  false
+ ],
+ "yes / yes / not_known": [
+  true,
+  true,
+  false
+ ],
+ "yes / yes / yes": [
+  true,
+  true,
+  true
+ ]
+}

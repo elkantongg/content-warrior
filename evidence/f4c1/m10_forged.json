@@ -1,0 +1,26 @@
+{
+ "cases": [
+  "61 items",
+  "ai origin",
+  "ai provenance field",
+  "brand",
+  "brand colour not in record",
+  "brand colour wrong version",
+  "founder colour with version",
+  "image outside its area",
+  "layout",
+  "measured colour differs",
+  "measured from a frame",
+  "provenance",
+  "scope",
+  "shot as frame",
+  "text with picture",
+  "too large",
+  "two ids",
+  "unknown colour source",
+  "unknown field",
+  "unknown format",
+  "unknown section"
+ ],
+ "refused": 23
+}

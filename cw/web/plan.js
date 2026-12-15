@@ -391,8 +391,10 @@ class PlanEditor {
         cap = h("span", {}, prov("measurement"), " ", evLink(this.b, this.p, im.link, `Reference frame ${im.link.ref}`));
       } else if (im.kind === "upload") {
         const meta = this.data.images.find(x => x.id === im.image_id);
-        pic = h("img", { src: this.imageUrl(im.image_id), alt: "Founder-uploaded image", "data-img": "upload" });
-        cap = h("span", {}, prov("founder"), ` Uploaded image${meta ? " · " + meta.original_filename : ""}`);
+        pic = meta && !meta.available ? h("div", { class: "ph", "data-unavailable": meta.unavailable_reason, text: meta.unavailable_reason === "deleted" ? "Picture permanently deleted" : "Permission withdrawn: picture hidden" })
+          : h("img", { src: this.imageUrl(im.image_id), alt: "Founder-uploaded image", "data-img": "upload" });
+        cap = h("span", {}, prov("founder"), ` Uploaded image${meta ? " · " + meta.original_filename : ""}`,
+          meta ? h("span", { class: "small muted", "data-export": meta.may_be_exported ? "yes" : "no", text: meta.may_be_exported ? " · shown in exports" : " · left out of exports" }) : "");
       } else {
         pic = h("div", { class: "ph", "data-placeholder": cd.id, text: "Empty placeholder · no image" });
         cap = h("span", { class: "small muted", text: "No image chosen" });
@@ -406,10 +408,11 @@ class PlanEditor {
         this.markDirty(); this.renderPanel(); } },
         opt("none", "Empty placeholder (no image)"),
         frames.map(({ R, f }) => opt(`ref:${R.asset_id}:${R.job}:${f.ref}`, `Reference frame ${f.ref} · ${R.file} · ${f.t_start.toFixed(2)} s`)),
-        this.data.images.map(x => opt(`up:${x.id}`, `Uploaded · ${x.original_filename}`)));
+        this.data.images.filter(x => x.available || x.id === im.image_id).map(x => opt(`up:${x.id}`, `Uploaded · ${x.original_filename}`)));
       const li = h("li", { class: "pl-card", "data-item": cd.id },
         h("div", { class: "item-head" }, hd, h("strong", { class: "item-n", text: `Card ${i + 1}` }), aiBadge(cd), this.itemControls(C, i, lbl, () => this.renderPanel())),
         h("div", { class: "sb-pic" }, pic), h("p", { class: "small" }, cap),
+        im.kind === "none" ? "" : h("button", { type: "button", class: "secondary small", "data-source-of": cd.id, text: "Source and permission", onclick: () => this.sourceDialog(im) }),
         h("label", {}, h("span", { class: "label", text: "Scene" }), h("select", { class: "sb-scene", disabled: !ed, onchange: e => { cd.scene_id = e.target.value || null; this.markDirty(); } },
           h("option", { value: "", text: "No scene" }), scenes.map((s, k) => h("option", { value: s.id, selected: s.id === cd.scene_id, text: `Scene ${k + 1}${s.title ? " · " + s.title : ""}` })))),
         h("label", {}, h("span", { class: "label", text: "Image" }), pick),
@@ -421,6 +424,33 @@ class PlanEditor {
       C.push({ id: newItemId("sb"), scene_id: null, caption: "", image: { kind: "none" }, origin: "founder" }); this.markDirty(); this.renderPanel(); } });
     return h("div", {}, h("p", { class: "hint", text: "Cards show a real reference frame, an image you uploaded, or a labelled empty placeholder. No image is generated." }),
       C.length ? list : h("p", { class: "empty", text: "No storyboard cards yet." }), add, ed ? this.uploadBox() : null);
+  }
+  // F4-C.1: what the founder states about a picture or a reference video. Every save adds an entry; the latest one counts everywhere in this workspace.
+  async sourceDialog(im) {
+    const upload = im.kind === "upload";
+    const url = upload ? `${this.imageUrl(im.image_id)}/source` : `${assetBase(this.b, this.p, im.link.asset_id)}/source`;
+    let now;
+    try { now = upload ? (await api("GET", `${this.imageUrl(im.image_id)}/record`)).image.permission : (await api("GET", url)).permission; }
+    catch (e) { return this.msg.replaceChildren(errorBox(e)); }
+    const F = {}, yes = [["not_known", "Not known (counts as no)"], ["yes", "Yes"], ["no", "No"]];
+    const sel = (k, label, opts) => h("label", {}, h("span", { class: "label", text: label }), F[k] = h("select", { "data-src": k }, opts.map(([v, t]) => h("option", { value: v, text: t, selected: v === now[k] }))));
+    const txt = (k, label, n) => h("label", {}, h("span", { class: "label", text: label }), F[k] = h("input", { type: "text", "data-src": k, maxlength: n, value: now[k] }));
+    dialog("Source and permission", h("div", { "data-testid": "source-dialog" },
+      h("p", { class: "hint", text: `Applies to ${upload ? "this picture" : "this whole reference video and its frames"} everywhere in this workspace. Earlier entries are kept. Files already exported cannot be recalled.` }),
+      sel("origin", "Origin", [["not_known", "Not known"], ["own_work", "Own work"], ["client_supplied", "Supplied by the client"], ["third_party", "Third-party reference"], ["stock", "Stock"], ["ai_generated", "AI-generated elsewhere"]]),
+      txt("creator", "Creator", 200), txt("found_at", "Where it was found (text only, never opened)", 1000), txt("licence_note", "Licence note", 1000),
+      sel("certainty", "How certain is this", [["not_known", "Not known"], ["stated", "I am certain"], ["not_certain", "Not certain"]]),
+      sel("share", "May be shown outside (exports)", yes), sel("output", "May appear in finished work", yes), sel("ai_transfer", "May be sent to an AI service", yes),
+      sel("state", "Permission", [["active", "In use"], ["withdrawn", "Withdrawn: hide it everywhere"]])), "Save entry", async () => {
+      now = (await api("POST", url, { base: now.seq, ...Object.fromEntries(Object.entries(F).map(([k, el]) => [k, el.value])) })).permission;
+      if (upload) {
+        const i = this.data.images.findIndex(x => x.id === im.image_id);
+        this.data.images[i] = (await api("GET", `${this.imageUrl(im.image_id)}/record`)).image;
+        if (now.share === "yes" && now.state === "active" && !this.data.images[i].copies.includes("export"))  // a picture from before v23
+          this.data.images[i] = await api("POST", `${this.imageUrl(im.image_id)}/copies`, {});
+      }
+      this.renderPanel();
+    });
   }
   uploadBox() {
     const file = h("input", { type: "file", id: "sb-upload-file", accept: "image/png,image/jpeg" });
@@ -436,14 +466,14 @@ class PlanEditor {
           headers: { "Content-Type": "application/octet-stream", "X-CW-CSRF": state.csrf, "X-CW-Filename": encodeURIComponent(f.name), "X-CW-Authorisation": "confirmed" } });
         const d = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(d.error || res.statusText);
-        this.data.images.push(d);
+        if (!this.data.images.some(x => x.id === d.id)) this.data.images.push(d);
         status.replaceChildren(h("p", { class: "small", "data-testid": "upload-ok", text: `Uploaded ${d.original_filename} (${d.width}×${d.height}). Choose it in a card's Image list.` }));
         const empty = this.ct.storyboard.cards.find(c => c.image.kind === "none");
         if (empty) { empty.image = { kind: "upload", image_id: d.id }; this.markDirty(); this.renderPanel(); }
       } catch (e) { go.disabled = false; status.replaceChildren(errorBox(e)); }
     } });
     return h("div", { class: "upload-box" }, h("h3", { text: "Upload a storyboard image" }),
-      h("p", { class: "hint", text: "PNG or JPEG, up to 5 MB. Stored read-only in this workspace and counted in the storage quota. If a card has an empty placeholder, the first one uses the image." }),
+      h("p", { class: "hint", text: "PNG or JPEG, up to 5 MB. Stored read-only in this workspace and counted in the storage quota. It stays out of exports until you mark it as allowed outside (Source and permission on the card). If a card has an empty placeholder, the first one uses the image." }),
       file, h("label", { class: "inline" }, auth, " I am authorised to use this image"), go, status);
   }
 
