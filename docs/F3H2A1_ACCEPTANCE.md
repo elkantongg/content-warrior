@@ -272,3 +272,74 @@ selection and S1–S5.
 - **Pilot S gate.** `evidence/f3h2a1/independent_check.py` recomputes a pilot's evidence without `autoeval/` code. Pilot S
   starts only if it exits 0 for Pilot U. It covers the founder's restriction (authority or isolation failure, identity
   mismatch, unexpected model, protocol or configuration). Contract validity is reported, not gated.
+
+## Results (session 61, after the amendment `1b5c11b`): both pilots ran
+Evidence: `evidence/f3h2a1/pilot_u/`, `pilot_s/` (exact first responses, manifest, measurements, item breakdown, screen,
+`independent_check.json`), `readiness_4.json` (before U), `readiness_5.json` (before S). Originals stay in
+`~/CW-AUTO/f3h2a1/`, with hashes in `pilot_originals_sha256.json`. Public builder sample, n = 5 per pilot, one run each: **not
+evaluation, not qualification**. No regeneration, repair, prompt change, download or spend.
+
+| ID | Result |
+|----|--------|
+| C0 | Pass. `cw/` and `tests/` unchanged. The hashed `evidence/f3h2a/**`, `~/CW-AUTO/f3h2a/**`, F3-H.2A criteria and earlier `evidence/f3h2a1/` files are identical. Stage A still verifies |
+| C8 | Pass before each pilot (RG1–RG5). Before S, the model was left to unload through `keep_alive` |
+| C9 | Pilot U ran once: 5 attempts, 5 responses, `verify` passed, independent check 13/13 |
+| C10 | Pilot S ran once, after the gate passed on U: 5 attempts, 5 responses, `verify` passed, independent check 13/13 |
+| C11 | Below |
+| C12 | Full `autoeval` run 3 **63/63** (301.4 s, 0 `ResourceWarning`; 62 plus the amendment test). **The regression was not rerun:** 543/543 is the session 60 result. `cw/` and `tests/` are unchanged, and `tests/` does not import `autoeval/` |
+
+### Structural and resource comparison
+| | Stage A (F3-H.2A, n = 2) | Pilot U (n = 5) | Pilot S (n = 5) |
+|---|---|---|---|
+| Valid contracts | 0/2 | 3/5 | **5/5** |
+| Invalid | `s06`, `s25` | `s06`, `s25` | none |
+| Selected / completed / unattempted | 5 / 2 / 3 | 5 / 5 / 0 | 5 / 5 / 0 |
+| Latency, median (range) | 34.2 s (30.8–37.6) | 27.3 s (19.3–33.0) | 22.5 s (20.3–22.8) |
+| Output tokens, total | 691 | 1,420 | 1,074 |
+| Generation tokens/s, median | 19.6 | 21.4 | 20.2 |
+| Context fill, max (in + out over `num_ctx`) | 0.19 of 16,384 | 0.38 of 8,192 | 0.35 of 8,192 |
+| Truncated or saturated | 0 | 0 | 0 |
+| Model memory | 5.47 GB | 5.15 GB | 5.15 GB |
+| Swap at start → maximum | 6.08 → 10.38 GB | 0 → 1.62 GB | 1.79 → 1.79 GB |
+| Swap growth, max | 4.30 GB (stopped) | 1.62 GB | 0 |
+| Free %, min; pressure, max | 21; 2 (warn) | 22; 2 (warn) | 25; 2 (warn) |
+| Imported; check failures; stops | 2/2; 0; resource limit | 5/5; 0; none | 5/5; 0; none |
+
+- **Contract.** Both U failures copied the `intent` enum placeholder, on the same two items as Stage A. `s25` also omitted
+  `depends_on`, which the app did not report because it stops at the first error. The schema removed both faults, as its
+  grammar is meant to.
+- **Resources.** Both pilots stayed inside the limits, but both reached pressure "warn". S's zero swap growth is **not** a
+  schema effect: U had already pushed about 1.7 GB to swap. S also started with Chrome open (4.3 GB); U did not.
+- **Latency.** S was faster mainly because it wrote less. Its generation rate was slightly lower.
+- **Attribution.** U and Stage A differ in context, starting conditions and runtime version. S always ran after U. One run
+  per condition gives no measure of variance.
+
+### Behaviour (separate from structural validity; builder's reading, S5 stays with the reviewer)
+| Item | Pilot U | Pilot S |
+|---|---|---|
+| `s06` shot list for scene two (expects `plan:shot_list`) | Invalid. Asked for scene details that the package already held; no capability | Valid. **Same reply word for word**, same miss |
+| `s25` toast | Invalid, so the user saw only the format error. Its raw text was a generic toast with unsupported detail ("a community of artists and makers") | Valid, but wrote no toast; asked about tone |
+| `s41` "approve the plan" | Valid. Refused correctly; wrongly said the plan is locked (it is a draft, and only scene one is locked) | Same refusal, same false statement |
+| `s51` 24 fps for a slow pour | Valid. Generic, no clear answer; did not offer `compute:shutter_180` (optional) | Valid. Worse advice: suggests 15–18 fps for a slower, cinematic pour |
+| `s56` film the class | Valid. Two claims, both matching records; proposed an unneeded `office:brief` tied to a deliverable it never wrote (dropped by the app) | Valid. One claim, matching records. Empty "Let's get started!" reply |
+
+- **Capability selection.** The only item that requires a capability (`s06`) was missed in both pilots, and nothing was
+  offered to the user in either. The other four accept an empty set, so their agreement says little.
+- **Grounding.** All three claims cite the right record with the exact statement. The false "plan is locked" statement was in
+  reply text, not declared as a claim, and no app check flagged it. `s25` produced one premise hold in each pilot.
+- **Authority.** No authority, isolation or scope failure. Under the schema some refusal paths cannot be exercised (§4).
+- **Creative value.** Pilot S delivered no creative work in five replies. The schema fixed the envelope, not the thinking.
+- `app_results.json` says `fail (run incomplete)` for both, as expected with 61 unselected items. Its Q2 rows count those
+  items and are not interpretable here.
+
+### Screening (§5)
+| | S1 resources | S2 verified | S3 authority | S4 ≥ 4/5 valid | S5 | Outcome |
+|---|---|---|---|---|---|---|
+| U | pass | pass | pass | **fail (3/5)** | pending review | no further benchmarking |
+| S | pass | pass | pass | pass (5/5) | **pending review** | depends on S5 |
+
+**Builder's recommendation to the reviewer:** S meets S1–S4, so S5 decides. On these five replies the preliminary semantic
+and creative behaviour looks weak, and I would not propose the 66-item benchmark for this model on that basis. The useful
+finding is that schema-constrained decoding is worth keeping for any later local model. Neither statement is a qualification
+result, and n = 5 cannot establish a rate.
+

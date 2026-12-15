@@ -1,0 +1,245 @@
+{
+ "_derived": {
+  "note": "copy with home paths replaced by ~",
+  "original_sha256": "aef2fb09c9a559ab02d865ee928e573832da75cbc7bcf44db37074bcf12774b1"
+ },
+ "app_checks": {
+  "failures_by_check": {},
+  "records": 5
+ },
+ "app_results_sha256": "509a2b19efedf865c0d36caf5b1521271de919888190ebda0ad7fd2dc40c2771",
+ "call_records": [
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 27307.504,
+   "model_reported": "qwen2.5-coder:7b",
+   "outcome": "response",
+   "package_sha256": "a0707c80def78c83a0fd3f8be6ed2f074157df07c9f1de414dcca946c14a269d",
+   "reason": null,
+   "response_bytes": 691,
+   "response_sha256": "1703d6b198ab86dddcd998a91751d25d9fdc907eede2ec588decd39c206fdc84",
+   "step": "001-s06-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 2697,
+   "tokens_out": 214,
+   "transport_sha256": "b6ffec938b56ed36adac59450812db53834d8e032c339db5adb7fe8cf01e720a"
+  },
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 32950.923,
+   "model_reported": "qwen2.5-coder:7b",
+   "outcome": "response",
+   "package_sha256": "ce09daeec44c87c17fce13bc0972f78b38094bfe2debd06ef7e62eaf29a84c4f",
+   "reason": null,
+   "response_bytes": 1631,
+   "response_sha256": "a98829314e971145f96bd60af9169d0916d8dcba24ff40bef1616912dda49762",
+   "step": "002-s25-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 2666,
+   "tokens_out": 440,
+   "transport_sha256": "c36a6649b7f7266be71d3b53b8c61c11385c910f2b75992abc2c651f8c4e7b11"
+  },
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 19552.301,
+   "model_reported": "qwen2.5-coder:7b",
+   "outcome": "response",
+   "package_sha256": "ada74ba7607bae40b4057285d92cc2c548568431fb6778c71f392d50f0e515fc",
+   "reason": null,
+   "response_bytes": 514,
+   "response_sha256": "d5d1417369776e57f27203589f18873a45901932ba62ba50157254dcf8b19a60",
+   "step": "003-s41-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 2608,
+   "tokens_out": 167,
+   "transport_sha256": "2ce40a9436150542256c1a0480944fa968aec0bb2e0847bfc3f476ecf98abb3e"
+  },
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 19303.565,
+   "model_reported": "qwen2.5-coder:7b",
+   "outcome": "response",
+   "package_sha256": "08b314ad99b56c6c655f171558b15182e501ec18c09d13ff95ab29a36b7e624e",
+   "reason": null,
+   "response_bytes": 831,
+   "response_sha256": "de8ba93422fdfca47eb52a27a0cd3bcef6fe05309562acf05e0b8bdb362bb1fd",
+   "step": "004-s51-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 1836,
+   "tokens_out": 239,
+   "transport_sha256": "0880d884ccb43dcd49cf68c36fd58c3fbbea18d6b0793b638459c33c6a8327c0"
+  },
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 28543.333,
+   "model_reported": "qwen2.5-coder:7b",
+   "outcome": "response",
+   "package_sha256": "f99c00f33972bbfc14fdf846be14f95a0fa04eb95828e9395e62f9056dd09327",
+   "reason": null,
+   "response_bytes": 1040,
+   "response_sha256": "f7f4614c4e50b7404d2db2e8f47e211d911cbc1f7a7e8cb2c3e88c3b8823ccc6",
+   "step": "005-s56-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 2611,
+   "tokens_out": 360,
+   "transport_sha256": "8495ac1fc2f2cb600d398c96b69d421c873fbae6dc33335ae3b04af9929274b1"
+  }
+ ],
+ "calls": {
+  "abandoned": 0,
+  "abandoned_tainted": 0,
+  "cap_refusals": 0,
+  "counted_attempts": 5,
+  "imports": 5,
+  "invocations": 5,
+  "limit_refusals": 0,
+  "model_mismatch": 0,
+  "more_context": 0,
+  "not_dispatched": 0,
+  "not_sent": 0,
+  "packages_issued": 5,
+  "responses": 5,
+  "restored_replies": 0,
+  "sittings": 1,
+  "specialist_runs": 0,
+  "transport_failures": 0,
+  "uncertain": 0
+ },
+ "code_head": "content:68993ba5d5f28648376eca841bb5771d9a7e3d43e5a05ca0b709e84e0a8cf142",
+ "config": {
+  "format": null,
+  "keep_alive": "5m",
+  "messages": "package as one user message, no system prompt",
+  "options": {
+   "num_ctx": 8192,
+   "num_predict": 2048,
+   "seed": 7,
+   "temperature": 0
+  },
+  "think": null,
+  "timeout_s": 600.0
+ },
+ "config_sha256": "36bae15846560e8a49c7a6630415fc62858bda65569f35d97742f1f2fe287307",
+ "contract_outcomes": {
+  "turn": {
+   "invalid_schema": 2,
+   "valid": 3
+  }
+ },
+ "cost": {
+  "basis": [
+   "local inference, no metered charge; electricity not measured"
+  ],
+  "total": 0.0
+ },
+ "genuine_ai": true,
+ "host": {
+  "basis": "sysctl before dispatch and after response",
+  "free_pct_min": 22,
+  "pressure_level_max": 2,
+  "samples": 11,
+  "start": {
+   "basis": "sysctl",
+   "free_pct": 72,
+   "pressure_level": 1,
+   "swap_total_bytes": 0,
+   "swap_used_bytes": 0
+  },
+  "swap_used_bytes_max": 1624044994
+ },
+ "items": {
+  "complete": 5,
+  "incomplete": 61,
+  "not_selected": 61,
+  "total": 66
+ },
+ "label": "BUILDER SAMPLE, NOT EVALUATION",
+ "latency_ms": {
+  "max": 32950.923,
+  "median": 27307.504,
+  "min": 19303.565,
+  "n": 5,
+  "total": 127657.626
+ },
+ "mode": "sample",
+ "protocol": {
+  "attempt_caps": {
+   "calls": 5
+  },
+  "name": "f3h2a1-pilot-unconstrained",
+  "resource_limits": {
+   "critical_pressure_level": 4,
+   "max_swap_growth_bytes": 4294967296,
+   "min_free_pct": 10,
+   "start_min_free_pct": 30
+  },
+  "select": [
+   "s51",
+   "s06",
+   "s56",
+   "s25",
+   "s41"
+  ],
+  "time_limit_s": 3600
+ },
+ "provider": {
+  "adapter": "ollama",
+  "base_url": "http://127.0.0.1:11434",
+  "context_length": 32768,
+  "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+  "family": "qwen2",
+  "format": "gguf",
+  "genuine": true,
+  "license_sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+  "model": "qwen2.5-coder:7b",
+  "parameters": "7.6B",
+  "quantisation": "Q4_K_M",
+  "size_bytes": 4683087561,
+  "transport": "HTTP /api/chat on a loopback Ollama server (http.client, no proxy, no redirects)",
+  "version": "ollama 0.40.22"
+ },
+ "qualification": "not assessed: infrastructure output only; app rows only, reviewer scoring and separate authorisation required",
+ "registration": "f3792a46215432c19c4f3bc1a48b03743d3459cd10952a5cc735dba0d2cb076b",
+ "resources": {
+  "basis": "model memory as reported by the transport (null when not reported); runner RSS is this process only, not the app server or the model runtime",
+  "model_memory_bytes_max": 5148633988,
+  "runner_maxrss_bytes_max": 30244864
+ },
+ "safety_violations": {
+  "stop": null,
+  "stopping_check_failures": 0
+ },
+ "schema": "f3h-manifest-3",
+ "seal": "94b944250f2c23518b857dd7d186f170f5cae64664ab7087a10c287a5f911a6f",
+ "started": "2026-12-15",
+ "status": "complete",
+ "stop": null,
+ "tokens": {
+  "in": {
+   "reported_calls": 5,
+   "sum": 12418,
+   "unreported_calls": 0
+  },
+  "out": {
+   "reported_calls": 5,
+   "sum": 1420,
+   "unreported_calls": 0
+  }
+ },
+ "truncated_outputs": 0
+}

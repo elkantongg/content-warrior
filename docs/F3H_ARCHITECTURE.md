@@ -109,8 +109,9 @@ phase. The founder intervenes only for configuration, material failures (pause, 
 qualitative scoring.
 
 ## 5. Known limitations and unresolved risks
-- Live inference so far: 2 calls of `qwen2.5-coder:7b` in F3-H.2A Stage A, stopped by its swap limit (results in
-  `docs/F3H2A_ACCEPTANCE.md`). Reliability at scale, JSON validity rates and thermals are unmeasured. The loopback
+- Live inference so far: 12 calls of `qwen2.5-coder:7b`: 2 in F3-H.2A Stage A, stopped by its swap limit
+  (`docs/F3H2A_ACCEPTANCE.md`), and 5 each in pilots U and S (`docs/F3H2A1_ACCEPTANCE.md`). Reliability at scale, JSON
+  validity rates and thermals are unmeasured. The loopback
   double proves transport logic only.
 - The identity lock includes the Ollama version, and Ollama updates itself on restart. An update between sessions therefore
   refuses the next run until the identity is amended (seen in F3-H.2A.1, 0.40.21 → 0.40.22). `readiness` does not check this.

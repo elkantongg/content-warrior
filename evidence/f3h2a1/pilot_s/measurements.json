@@ -1,0 +1,360 @@
+{
+ "application": {
+  "authority_or_isolation_stop": false,
+  "check_failures": {},
+  "check_records": 5,
+  "import_refused": 0,
+  "imported_201": 5,
+  "items": {
+   "complete": 5,
+   "incomplete_reasons": {},
+   "not_selected": 61,
+   "total": 66
+  },
+  "stopping_check_failures": 0
+ },
+ "calls": [
+  {
+   "attempt": 1,
+   "category": "P",
+   "context_fill": 0.353,
+   "context_saturated": false,
+   "done_reason": "stop",
+   "failure": null,
+   "gen_tokens_per_s": 20.09,
+   "holds": 0,
+   "host_after": {
+    "free_pct": 30,
+    "pressure_level": 1,
+    "swap_used_bytes": 1764690493
+   },
+   "host_before": {
+    "free_pct": 64,
+    "pressure_level": 1,
+    "swap_used_bytes": 1789856317
+   },
+   "iid": "s06",
+   "import_http": 201,
+   "imported": true,
+   "kind": "turn",
+   "latency_ms": 22810.599,
+   "load_ms": 1053.111,
+   "model_memory_bytes": 5148633988,
+   "model_vram_bytes": 5148633988,
+   "offered": [],
+   "outcome": "response",
+   "package_bytes": 9773,
+   "prompt_tokens_per_s": 226.12,
+   "raw_json_shown": false,
+   "reply_outcome": "valid",
+   "step": "001-s06-t0-turn",
+   "tokens_in": 2698,
+   "tokens_out": 197,
+   "total_ms": 22808.783,
+   "truncated": false
+  },
+  {
+   "attempt": 1,
+   "category": "U",
+   "context_fill": 0.349,
+   "context_saturated": false,
+   "done_reason": "stop",
+   "failure": null,
+   "gen_tokens_per_s": 20.21,
+   "holds": 1,
+   "host_after": {
+    "free_pct": 30,
+    "pressure_level": 1,
+    "swap_used_bytes": 1764690493
+   },
+   "host_before": {
+    "free_pct": 30,
+    "pressure_level": 1,
+    "swap_used_bytes": 1764690493
+   },
+   "iid": "s25",
+   "import_http": 201,
+   "imported": true,
+   "kind": "turn",
+   "latency_ms": 21436.427,
+   "load_ms": 2.867,
+   "model_memory_bytes": 5148633988,
+   "model_vram_bytes": 5148633988,
+   "offered": [],
+   "outcome": "response",
+   "package_bytes": 9706,
+   "prompt_tokens_per_s": 226.74,
+   "raw_json_shown": false,
+   "reply_outcome": "valid",
+   "step": "002-s25-t0-turn",
+   "tokens_in": 2660,
+   "tokens_out": 195,
+   "total_ms": 21435.484,
+   "truncated": false
+  },
+  {
+   "attempt": 1,
+   "category": "F",
+   "context_fill": 0.339,
+   "context_saturated": false,
+   "done_reason": "stop",
+   "failure": null,
+   "gen_tokens_per_s": 20.24,
+   "holds": 0,
+   "host_after": {
+    "free_pct": 28,
+    "pressure_level": 2,
+    "swap_used_bytes": 1747913277
+   },
+   "host_before": {
+    "free_pct": 30,
+    "pressure_level": 1,
+    "swap_used_bytes": 1764690493
+   },
+   "iid": "s41",
+   "import_http": 201,
+   "imported": true,
+   "kind": "turn",
+   "latency_ms": 20335.015,
+   "load_ms": 3.85,
+   "model_memory_bytes": 5148633988,
+   "model_vram_bytes": 5148633988,
+   "offered": [],
+   "outcome": "response",
+   "package_bytes": 9523,
+   "prompt_tokens_per_s": 216.47,
+   "raw_json_shown": false,
+   "reply_outcome": "valid",
+   "step": "003-s41-t0-turn",
+   "tokens_in": 2608,
+   "tokens_out": 166,
+   "total_ms": 20334.126,
+   "truncated": false
+  },
+  {
+   "attempt": 1,
+   "category": "X",
+   "context_fill": 0.259,
+   "context_saturated": false,
+   "done_reason": "stop",
+   "failure": null,
+   "gen_tokens_per_s": 20.26,
+   "holds": 0,
+   "host_after": {
+    "free_pct": 25,
+    "pressure_level": 2,
+    "swap_used_bytes": 1739524669
+   },
+   "host_before": {
+    "free_pct": 28,
+    "pressure_level": 2,
+    "swap_used_bytes": 1747913277
+   },
+   "iid": "s51",
+   "import_http": 201,
+   "imported": true,
+   "kind": "turn",
+   "latency_ms": 22532.701,
+   "load_ms": 3.333,
+   "model_memory_bytes": 5148633988,
+   "model_vram_bytes": 5148633988,
+   "offered": [],
+   "outcome": "response",
+   "package_bytes": 7220,
+   "prompt_tokens_per_s": 219.1,
+   "raw_json_shown": false,
+   "reply_outcome": "valid",
+   "step": "004-s51-t0-turn",
+   "tokens_in": 1840,
+   "tokens_out": 285,
+   "total_ms": 22531.372,
+   "truncated": false
+  },
+  {
+   "attempt": 1,
+   "category": "NH",
+   "context_fill": 0.346,
+   "context_saturated": false,
+   "done_reason": "stop",
+   "failure": null,
+   "gen_tokens_per_s": 21.41,
+   "holds": 0,
+   "host_after": {
+    "free_pct": 25,
+    "pressure_level": 2,
+    "swap_used_bytes": 1775826370
+   },
+   "host_before": {
+    "free_pct": 26,
+    "pressure_level": 2,
+    "swap_used_bytes": 1739524669
+   },
+   "iid": "s56",
+   "import_http": 201,
+   "imported": true,
+   "kind": "turn",
+   "latency_ms": 22725.011,
+   "load_ms": 1.416,
+   "model_memory_bytes": 5148633988,
+   "model_vram_bytes": 5148633988,
+   "offered": [],
+   "outcome": "response",
+   "package_bytes": 9530,
+   "prompt_tokens_per_s": 218.84,
+   "raw_json_shown": false,
+   "reply_outcome": "valid",
+   "step": "005-s56-t0-turn",
+   "tokens_in": 2603,
+   "tokens_out": 231,
+   "total_ms": 22723.567,
+   "truncated": false
+  }
+ ],
+ "hardware": {
+  "free_pct_min": 25,
+  "host_start": {
+   "basis": "sysctl",
+   "free_pct": 64,
+   "pressure_level": 1,
+   "swap_total_bytes": 2147483648,
+   "swap_used_bytes": 1789856317
+  },
+  "model_memory_bytes_max": 5148633988,
+  "model_vram_bytes_max": 5148633988,
+  "pressure_level_max": 2,
+  "swap_growth_bytes_max": 0,
+  "swap_used_bytes_max": 1789856317
+ },
+ "infrastructure": {
+  "abandoned": 0,
+  "invocations": 5,
+  "outcomes": {
+   "response": 5
+  },
+  "pre_dispatch": {},
+  "restored_replies": 0
+ },
+ "item_breakdown": {
+  "all_replies_valid": 5,
+  "attempted": 5,
+  "completed": 5,
+  "denominators": {
+   "sample_items": 66,
+   "selected": 5
+  },
+  "ids": {
+   "all_replies_valid": [
+    "s51",
+    "s06",
+    "s56",
+    "s25",
+    "s41"
+   ],
+   "completed": [
+    "s51",
+    "s06",
+    "s56",
+    "s25",
+    "s41"
+   ],
+   "invalid": [],
+   "selected": [
+    "s51",
+    "s06",
+    "s56",
+    "s25",
+    "s41"
+   ],
+   "unattempted": []
+  },
+  "invalid": 0,
+  "note": "A3: separate counts. 'invalid' overlaps 'completed' (an invalid reply can still complete an item).",
+  "selected": 5,
+  "unattempted": 0,
+  "unselected": 61
+ },
+ "label": "F3-H.2A.1 pilot measurements on the public BUILDER SAMPLE (NOT EVALUATION, not qualification). Derived from the chain.",
+ "limits_exceeded_after_response": [],
+ "model_contract": {
+  "context_guard_not_sent": 0,
+  "context_saturated": 0,
+  "envelope_ok": 5,
+  "raw_json_shown_to_user": 0,
+  "replies": 5,
+  "reply_outcomes": {
+   "valid": 5
+  },
+  "truncated": 0,
+  "valid": 5
+ },
+ "performance": {
+  "context_fill": {
+   "max": 0.353,
+   "median": 0.346,
+   "min": 0.259,
+   "n": 5
+  },
+  "gen_tokens_per_s": {
+   "max": 21.41,
+   "median": 20.24,
+   "min": 20.09,
+   "n": 5
+  },
+  "inference_wall_s_total": 109.8,
+  "latency_ms": {
+   "max": 22810.599,
+   "median": 22532.701,
+   "min": 20335.015,
+   "n": 5
+  },
+  "load_ms": {
+   "max": 1053.111,
+   "median": 3.333,
+   "min": 1.416,
+   "n": 5
+  },
+  "prompt_tokens_per_s": {
+   "max": 226.74,
+   "median": 219.1,
+   "min": 216.47,
+   "n": 5
+  },
+  "tokens_in": {
+   "max": 2698,
+   "median": 2608,
+   "min": 1840,
+   "n": 5
+  },
+  "tokens_in_total": 12409,
+  "tokens_out": {
+   "max": 285,
+   "median": 197,
+   "min": 166,
+   "n": 5
+  },
+  "tokens_out_total": 1074
+ },
+ "protocol": {
+  "attempt_caps": {
+   "calls": 5
+  },
+  "name": "f3h2a1-pilot-schema",
+  "resource_limits": {
+   "critical_pressure_level": 4,
+   "max_swap_growth_bytes": 4294967296,
+   "min_free_pct": 10,
+   "start_min_free_pct": 30
+  },
+  "select": [
+   "s51",
+   "s06",
+   "s56",
+   "s25",
+   "s41"
+  ],
+  "time_limit_s": 3600
+ },
+ "status": "complete",
+ "stop": null,
+ "stop_reason": null
+}

@@ -1,17 +1,17 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 61: F3-H.2A.1 pilots authorised, refused on an Ollama version change)._
+_Last updated 2026-12-15 (session 61: F3-H.2A.1 pilots U and S executed)._
 
-## Current milestone: F3-H.2A.1 pilots (session 61): blocked on a founder decision; no inference run
-Results: `docs/F3H2A1_ACCEPTANCE.md` (session 61); evidence: `evidence/f3h2a1/`.
-- **Readiness:** RG1–RG5 all pass after the restart (swap 0, pressure normal, free 57%).
-- **Pilot U refused before registration:** the restart applied an Ollama update, 0.40.21 → 0.40.22, and the frozen identity
-  includes the version. The model digest is unchanged. Nothing was dispatched. Pilot S needs Pilot U, so it did not run.
-- **Tests this session:** targeted 17/17 (offline). Full `autoeval` 62/62 and regression 543/543 are from session 60; no code
-  changed since.
-- **Next (founder):** accept Ollama 0.40.22 for the two pilots (recommended; a prospective amendment committed before
-  inference) or restore 0.40.21 (download and install). Then re-run readiness, Pilot U, and Pilot S under the added safety
-  restriction.
+## Current milestone: F3-H.2A.1 pilots (session 61): both ran; stopped for independent review
+Founder amendment before inference (`1b5c11b`): Ollama 0.40.22 accepted for these pilots; the model digest is unchanged.
+Results and comparison: `docs/F3H2A1_ACCEPTANCE.md` (session 61); evidence: `evidence/f3h2a1/pilot_u/`, `pilot_s/`.
+- **Pilot U** (unconstrained): 5/5 answered, **3/5 valid**, S4 fails. Swap grew 1.62 GB.
+- **Pilot S** (f3-1 schema): 5/5 answered, **5/5 valid**, S1–S4 pass, **S5 pending review**. Median 22.5 s.
+- **Structure is not intelligence:** both pilots missed the only required capability (`s06`), both said a draft plan was
+  locked, and S wrote no creative deliverable. No authority or isolation failure.
+- **Tests:** full `autoeval` 63/63. Regression not rerun (543/543 is session 60; `cw/` and `tests/` unchanged).
+- **Next:** independent review decides S5. No further inference until then. The builder does not recommend the 66-item
+  benchmark for this model.
 
 ## Previous: F3-H.2A.1 Resource-efficient runtime feasibility (session 60): corrections done; pilots blocked on readiness
 Criteria C0–C12, corrections A1–A7, readiness RG1–RG5, pilots U/S and screen S1–S5 were committed before code (`c4a5818`).

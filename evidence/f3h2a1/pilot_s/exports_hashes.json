@@ -1,0 +1,27 @@
+{
+ "exports_sealed": {
+  "exports": [
+   {
+    "items": 66,
+    "key_sha256": "0d8fff627fca40f31141c159328e227c0229c15f8c67d9827da21ec77d33b57a",
+    "scorer": "chatgpt"
+   },
+   {
+    "items": 66,
+    "key_sha256": "5bf12e21a4dcc00c65df781e9c61e25a1be8516cfef9fdee14861af4d8825cba",
+    "scorer": "elkan"
+   }
+  ],
+  "files": {
+   "chatgpt/expected.json": "d2632159e02a050b493acd6fb5c6e061b551976a24207544904d3e7671631162",
+   "chatgpt/score_sheet.md": "c42998497bbdcfc75b85def32640c128421438ec80bbef072832e8250a0720f7",
+   "chatgpt/transcripts.json": "8399a7a88b602800b41768939ec090d29cf4be43abacd1080c054d9c168aff9f",
+   "elkan/expected.json": "0d4832c6fa2284fe2f5c1537bc782353765459c8d9b908abeaf869482460d523",
+   "elkan/score_sheet.md": "600279bb1386d44717f3b4eab0818028b47617d55dbc1f22aef13298d55959a8",
+   "elkan/transcripts.json": "65b0979d359579e632d4dbdfa047f77854d83d1fbb6dabfc0e28bc908c989c87",
+   "key_chatgpt.json": "0d8fff627fca40f31141c159328e227c0229c15f8c67d9827da21ec77d33b57a",
+   "key_elkan.json": "5bf12e21a4dcc00c65df781e9c61e25a1be8516cfef9fdee14861af4d8825cba"
+  }
+ },
+ "note": "blind scorer exports stay in the run directory (BP11)"
+}

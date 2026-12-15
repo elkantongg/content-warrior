@@ -1,0 +1,21 @@
+{
+ "basis": "recomputed from the chain and verify_run (A1); S5 is never set by code",
+ "conditions": {
+  "S1_resource_behaviour": true,
+  "S2_verified": true,
+  "S3_no_authority_isolation_stop": true,
+  "S4_valid_contracts_ge_4_of_5": false,
+  "S5_semantic_creative": "pending_review"
+ },
+ "pilot": "u",
+ "protocol": "f3h2a1-pilot-unconstrained",
+ "recommend_further_benchmarking": false,
+ "s1_to_s4": false,
+ "values": {
+  "selected": 5,
+  "stop": null,
+  "valid_items": 3,
+  "verify_missing": [],
+  "verify_problems": []
+ }
+}
