@@ -5,6 +5,7 @@ Sources: `docs/VIDEO_REQUIREMENTS.md` (P1–P14, D1–D8, CP1–CP10), `docs/FUN
 "Works" means verified on fictional or synthetic data unless marked live.
 
 **Session 64:** F4-A is approved and built (`docs/F4A_ACCEPTANCE.md`). The F4-B protocol is written, not approved (`docs/F4B_PROTOCOL.md`).
+**Session 67:** F4-C has a full architecture proposal (`docs/F4C_ARCHITECTURE.md`), under review, not built.
 The other steps are still proposals. The tables below describe the state before F4-A.
 
 ## Summary

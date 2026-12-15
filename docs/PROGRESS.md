@@ -1,8 +1,21 @@
 # Progress — active record
 
-_Last updated 2026-12-16 (session 66: F4-B.1R.1 review closeout complete offline; nothing verified live)._
+_Last updated 2026-12-16 (session 67: F4-B.1R.1 accepted offline; F4-C moodboard architecture proposed, nothing built)._
 
-## Current milestone: F4-B.1R.1 (session 66): independent review closeout, offline; full regression passed, awaiting final independent review
+## Current milestone: F4-C (session 67): creative moodboards, architecture and product design; awaiting independent review
+Proposal: `docs/F4C_ARCHITECTURE.md`. **Nothing is built.** No code, schema, test, inference, Resolve, render, footage, download or spend.
+- **Decided by the review:** F4-B.1R and F4-B.1R.1 accepted for offline engineering at `e4c0c3d` (regression 766/766).
+- **Proposed separation into two independent workstreams:**
+  - **Creative development:** F4-C, then F4-D. Offline, fictional data, no Resolve. Does not wait for live validation and claims nothing about it.
+  - **Live validation:** F4-B.1 **stays FAILED**; S1 and S5 unresolved; live Resolve behaviour, bridge 2.4.0 and render cancellation unverified. Paused, no new remediation or regression
+    cycle. Mandatory first step when it resumes: a fresh resource reading after the bridge lock is acquired. Each live step keeps its own approval.
+  - They meet only at shared code: work in one may not change the bridge, the Resolve path or the recorded evidence of the other.
+- **Found while reading (not fixed, planned for C.1):** plan exports embed uploaded photos with their metadata, possibly including location; image authorisation is not stored.
+- **Founder decisions:** boards without a project; permanent deletion of a picture; third-party pictures in client exports (§11, each with a recommendation).
+- **Tests:** none run; documents only.
+- **Next:** independent review and the three decisions. Then C.1 with criteria committed before code.
+
+## Previous: F4-B.1R.1 (session 66): independent review closeout, offline; accepted for offline engineering (session 67)
 Review of `473eb39`: accepted provisionally, final acceptance withheld. Criteria `cedb755` before code. Results and limits: `docs/F4B1R1_ACCEPTANCE.md`; evidence: `evidence/f4b1r1/`.
 - **F4-B.1 stays FAILED**, S5 not passed. S3: reviewer and founder agree with the classifications; the stale-inspection finding stands.
 - **All findings reproduced first, then corrected:** slow and stalled readings, publication and late cancel, replayed answers, replaced timelines, changed choice, ledger admission and history, watch endings, rate labels.
@@ -11,7 +24,7 @@ Review of `473eb39`: accepted provisionally, final acceptance withheld. Criteria
 - **Sound protocol** is staged: A 20 minutes, B only if A justifies it. Not run.
 - **Tests:** 25 targeted files, **309/309**. **Full regression, one monitored run: 700/700 and `autoeval` 66/66**, no skips (`docs/F4B1R1_REGRESSION.md`). It does not requalify the live experiment.
 - **Open, from the review:** no fresh resource reading between the bridge lock wait and a heavy call.
-- **Next:** final review. Later, each with its own approval: sound Stage A; bridge 2.4.0 install with experiment 015.
+- **Next:** (reviewed, accepted) Later, each with its own approval: sound Stage A; bridge 2.4.0 install with experiment 015.
 
 ## Previous: F4-B.1R (session 66): engineering remediation, offline; accepted provisionally
 Rules and criteria `1f730eb` before code. Results, limits, founder actions: `docs/F4B1R_ACCEPTANCE.md`; evidence: `evidence/f4b1r/`.

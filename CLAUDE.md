@@ -147,6 +147,7 @@ verify it?
 | `docs/F4B1R1_REGRESSION.md` | The one approved offline regression: plan fixed beforehand, start attempts, result, residual concern. Monitor: `tests/run_regression.py`. |
 | `docs/F4B_AUDIO_PROTOCOL.md` | S5 timeline sound diagnostic: Stage A and conditional Stage B, readings fixed beforehand (not approved, not run). |
 | `docs/F4B0_ACCEPTANCE.md` | F4-B.0 real-footage preflight: inspection rules P1–P8, safety corrections K1–K9, criteria B0–B9 (before code), clip measurements, selection, results. |
+| `docs/F4C_ARCHITECTURE.md` | F4-C moodboards, proposal only (not built): image and data-model audit, capability and interaction design, records, versions, authority, gates, sequence C.1–C.5, proposed criteria M1–M27, founder decisions. |
 | `docs/F4_READINESS.md` | F4 readiness assessment: what works, what is missing or blocked, dependencies, proposed sequence. Proposal only. |
 | `docs/F2A_ARCHITECTURE.md` | F2-A creative intelligence architecture proposal: Q1 root-cause code audit, approaches, plan F2-B–E, criteria E1–E8, runtime/cost/data, founder decisions. |
 | `docs/F2B_ACCEPTANCE.md` | F2-B grounding foundation: fixed rules R1–R8 and criteria G1–G11 (before code), results. Evaluation evidence `evidence/f2b/`. |
