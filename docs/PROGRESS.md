@@ -2,8 +2,17 @@
 
 _Last updated 2026-12-15 (session 65: F4-B.0 real-footage preflight)._
 
-## Current milestone: F4-B.0 (session 65): real-footage preflight
-Rules and criteria: `docs/F4B0_ACCEPTANCE.md` (before code and before any clip was opened). Approval A only.
+## Current milestone: F4-B.0 (session 65): real-footage preflight done; stopped for independent review
+Rules and criteria `120eced` (before code and before any clip was opened). Results: `docs/F4B0_ACCEPTANCE.md`; evidence: `evidence/f4b0/`.
+Approval A (read-only inspection) used. **Approvals B (Resolve) and C (render) not granted.** No inference, download, install or spend.
+- **Clips:** 12 of 12 inspected, unchanged. All H.264 8-bit MP4; none is shown to be an untouched iPhone file; one is an upscale.
+- **Selection:** C11 (claps), C01, C02, C05; C12 optional. Not covered: iPhone originals, HEVC, HDR, native 4K, rotation, no audio, other rates.
+- **Safety corrections:** continuous resource stop for inspections and renders, one heavy operation at a time, one verification limit, stop
+  request after a lost answer, ambiguous and discontinuous matches, missing apart from untraceable, snapshot identity, stated limits.
+- **Protocol:** `docs/F4B_PROTOCOL.md` Amendment 1; the original text is unchanged.
+- **Tests:** regression **611/611** (20 new, no existing test changed); `autoeval` **66/66**.
+- **Next:** independent review of F4-B.0. Then the founder gives the copy approval and B and C (words in Amendment 1, M7), restarts the Mac and
+  opens Resolve with one click on the bridge script. Optional: one untouched iPhone clip.
 
 ## Previous: F4-A (session 64): built and verified offline; accepted for synthetic functionality (session 65)
 Criteria `569cf7d` before code. Audit, rules and results: `docs/F4A_ACCEPTANCE.md`; evidence: `evidence/f4a/`. Synthetic clips and the

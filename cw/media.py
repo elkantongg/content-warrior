@@ -56,23 +56,50 @@ class Limits:
                 "max_job_output_bytes": self.max_job_output_bytes}
 
 
+class HeavyWork(Conflict):
+    """F4-B.0 K3: refused because another heavy operation of this app is running. Nothing was started."""
+
+
 class MediaGate:
-    """F4-A N4: a footage inspection never overlaps another media operation of this app. Existing operations keep their own
-    rules between each other; they only wait for a running inspection, which is bounded."""
+    """F4-A N4: a footage inspection never overlaps another media operation of this app. F4-B.0 K3: neither does a render.
+    Other operations keep their own rules between each other. They wait for a running inspection, which is bounded; during a render
+    a founder's request is refused and a background analysis waits."""
 
     def __init__(self):
-        self.cv, self.active, self.inspecting = threading.Condition(), 0, False
+        self.cv, self.active, self.inspecting, self.rendering = threading.Condition(), 0, False, False
 
     @contextlib.contextmanager
-    def other(self):
+    def other(self, wait_render=False):
         with self.cv:
-            self.cv.wait_for(lambda: not self.inspecting)
+            if self.rendering and not wait_render:
+                raise HeavyWork("a render is running: try again when it has finished")
+            self.cv.wait_for(lambda: not self.inspecting and not (self.rendering and wait_render))
+            if self.rendering:
+                raise HeavyWork("a render is running: try again when it has finished")
             self.active += 1
         try:
             yield
         finally:
             with self.cv:
                 self.active -= 1
+                self.cv.notify_all()
+
+    def busy(self):
+        with self.cv:
+            return bool(self.active or self.inspecting or self.rendering)
+
+    @contextlib.contextmanager
+    def render(self):
+        with self.cv:
+            if self.active or self.inspecting or self.rendering:
+                raise HeavyWork("another media operation is running (upload check, analysis, frame, inspection or render)")
+            self.active, self.rendering = 1, True
+        try:
+            yield
+        finally:
+            with self.cv:
+                self.active, self.rendering = 0, False
+                self.cv.notify_all()
 
     def try_inspect(self):
         with self.cv:
@@ -425,7 +452,7 @@ class JobRunner(threading.Thread):
                 time.sleep(0.05)
 
     def process(self, job):
-        with GATE.other():  # F4-A N4
+        with GATE.other(wait_render=True):  # F4-A N4, F4-B.0 K3
             self._process(job)
 
     def _process(self, job):

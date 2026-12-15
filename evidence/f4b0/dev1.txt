@@ -1,0 +1,120 @@
+....F.....Exception in thread Thread-11 (_render_thread):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 1104, in _render_thread
+    self._render_job(bind, oid, bargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 1126, in _render_job
+    self._event(c, bind["brand_id"], bind["project_id"], bind["id"], "render_resources", dict(g, op_id=oid), actor="system")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 545, in _event
+    c.execute("INSERT INTO edit_events (brand_id, project_id, binding_id, kind, detail, actor, created_at) VALUES (?,?,?,?,?,?,?)",
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              (b, p, bid, kind, json.dumps(detail, default=str), actor, now()))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: CHECK constraint failed: kind IN ('bound', 'timeline_selected', 'project_opened', 'reconciled', 'outcome_checked',
+    'bridge_instance', 'bridge_stopped', 'interrupted')
+.Exception in thread Thread-13 (_render_thread):
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 1104, in _render_thread
+    self._render_job(bind, oid, bargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 1126, in _render_job
+    self._event(c, bind["brand_id"], bind["project_id"], bind["id"], "render_resources", dict(g, op_id=oid), actor="system")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 545, in _event
+    c.execute("INSERT INTO edit_events (brand_id, project_id, binding_id, kind, detail, actor, created_at) VALUES (?,?,?,?,?,?,?)",
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              (b, p, bid, kind, json.dumps(detail, default=str), actor, now()))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: CHECK constraint failed: kind IN ('bound', 'timeline_selected', 'project_opened', 'reconciled', 'outcome_checked',
+    'bridge_instance', 'bridge_stopped', 'interrupted')
+E.EE.....
+======================================================================
+ERROR: test_k2_normal_render_still_delivers_and_records_its_readings (tests.test_f4b0.Renders.test_k2_normal_render_still_delivers_and_records_its_readings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_f4b0.py", line 206, in test_k2_normal_render_still_delivers_and_records_its_readings
+    e = self.event(o)
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_f4b0.py", line 183, in event
+    return next(d for d in (json.loads(r[0]) for r in c.execute("SELECT detail FROM edit_events WHERE kind='render_resources'")) if d["op_id"] == o["id"])
+StopIteration
+
+======================================================================
+ERROR: test_k2_stopped_while_rendering (tests.test_f4b0.Renders.test_k2_stopped_while_rendering)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_f4b0.py", line 217, in test_k2_stopped_while_rendering
+    self.E.source_frame(self.A, self.p, self.assets["a"], 1)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 1354, in source_frame
+    a = self.assets(bind).get(_id(asset_id, "asset"))
+        ~~~~~~~~~~~^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 584, in assets
+    reg = self.registry()
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 581, in registry
+    return self._ok("list_registry", {})
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 573, in _ok
+    st, res = self._call(op, args, timeout)
+              ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 550, in _call
+    raise Busy("the bridge is busy (%s); try again when it finishes" % (self.client.activity or "another request"))
+cw.editing.Busy: the bridge is busy (rendering (er_4c20b8132d11626c)); try again when it finishes
+
+======================================================================
+ERROR: test_k4_lost_answer_and_restart_leave_a_stop_request (tests.test_f4b0.Renders.test_k4_lost_answer_and_restart_leave_a_stop_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_f4b0.py", line 250, in test_k4_lost_answer_and_restart_leave_a_stop_request
+    x = self.done(self.render("lost"))
+                  ~~~~~~~~~~~^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_f4b0.py", line 165, in render
+    return self.E.execute(self.A, self.p, {"request_id": rid(), "op": "render", "expected_revision": self.rev,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                           "args": {"output_name": name, "width": 320, "height": 320, "max_seconds": 60}})
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 929, in execute
+    return self._start_render(bind, body, dg, bargs)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/Desktop/Personal Projects/content-warrior/cw/editing.py", line 1085, in _start_render
+    raise HeavyWork("not rendered: another media operation is running (upload check, analysis, frame, inspection or render)")
+cw.media.HeavyWork: not rendered: another media operation is running (upload check, analysis, frame, inspection or render)
+
+======================================================================
+FAIL: test_k6_discontinuous_ranges (tests.test_f4b0.Matching.test_k6_discontinuous_ranges)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/Desktop/Personal Projects/content-warrior/tests/test_f4b0.py", line 300, in test_k6_discontinuous_ranges
+    self.assertEqual(self.kinds(r), want, name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['source_gap', 'source_repeated'] != ['pieces_rearranged', 'source_gap', 'source_repeated']
+
+First differing element 0:
+'source_gap'
+'pieces_rearranged'
+
+Second list contains 1 additional elements.
+First extra element 2:
+'source_repeated'
+
+- ['source_gap', 'source_repeated']
++ ['pieces_rearranged', 'source_gap', 'source_repeated']
+?  +++++++++++++++++++++
+ : middle replaced by its own start
+
+----------------------------------------------------------------------
+Ran 20 tests in 14.735s
+
+FAILED (failures=1, errors=3)

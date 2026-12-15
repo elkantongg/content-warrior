@@ -7,6 +7,7 @@ a plan, a link or a lock, and no timeline is stored: a report is recomputed from
 A discrepancy is a difference between two records. It is not a verdict about the edit: most manual changes are intended, and the
 founder can mark one as such. The only bridge operation used is the studio's own `snapshot` read (`Editing.refresh`), on request.
 """
+import hashlib
 import json
 from fractions import Fraction
 
@@ -17,6 +18,8 @@ from .store import Conflict, now
 LIMIT = 200  # discrepancies, unknowns and notes listed per report; a cut is disclosed
 NOTE = ("A difference is not an error: it shows where the timeline and the plan no longer say the same. Clips are matched to shots by "
         "source file and overlapping frames, so a match is inferred. Nothing was changed in Resolve or in the plan.")
+NOT_COMPARED = ("the words and look of titles", "audio levels and audio-only edits", "transitions", "effects and Fusion work", "speed changes",
+                "grades", "position, scale and crop")  # F4-B.0 K9: a change here is not reported, so silence proves nothing
 
 
 def whole(v):
@@ -64,12 +67,15 @@ def picture_items(snap):
             out.append({"uid": ids[n] if n < len(ids) else None, "name": str(d.get("name")), "track": key, "start": whole(d.get("start")),
                         "end": whole(d.get("end")), "src_in": whole(d.get("source_start")), "src_out": whole(d.get("source_end")),
                         "asset_id": d.get("asset_id") if isinstance(d.get("asset_id"), str) else None, "enabled": on,
+                        # media Content Warrior cannot identify; a title has no media at all (the bridge then returns mpi_uid null)
+                        "foreign": d.get("asset_id") is None and d.get("mpi_uid") is not None,
                         "shot_id": None, "ambiguous": False, "range_known": True})
     return sorted(out, key=lambda i: (i["start"] is None, i["start"] or 0, i["track"]))
 
 
 def assign(items, expected):
-    """N16: each item goes to the shot whose expected range it overlaps most; equal candidates are shared out in order."""
+    """N16: each item goes to the shot whose expected range it overlaps most; equal candidates are shared out in order.
+    F4-B.0 K5: ambiguous when candidates are equal, or when no shot fits exactly and more than one overlaps."""
     ties = {}
     for it in items:
         cand = [e for e in expected if e["segment"] and it["asset_id"] and e["segment"]["asset_id"] == it["asset_id"]]
@@ -87,11 +93,26 @@ def assign(items, expected):
         best = tuple(s for x, s in score if x == top)
         if len(best) == 1:
             it["shot_id"] = best[0]
+            seg = next(e["segment"] for e in cand if e["shot_id"] == best[0])
+            exact = max(abs(it["src_in"] - seg["src_in"]), abs(it["src_out"] - seg["src_out"])) <= 1
+            it["ambiguous"] = not exact and sum(x > 0 for x, _ in score) > 1
         else:
             ties.setdefault(best, []).append(it)
     for shots, its in ties.items():
         for n, it in enumerate(its):
             it["shot_id"], it["ambiguous"] = shots[min(n, len(shots) - 1)], True
+
+
+def pieces(mine):
+    """F4-B.0 K6: how the pieces of one shot lie in its source: ([first, last] ranges, frames skipped, frames used twice, in source order)."""
+    runs = [[i["src_in"], i["src_out"]] for i in sorted(mine, key=lambda i: (i["start"] is None, i["start"] or 0))]
+    skipped = repeated = 0
+    end = None
+    for a, b in sorted(runs):
+        if end is not None:
+            skipped, repeated = skipped + (a - end if a - end > 1 else 0), repeated + (min(b, end) - a if min(b, end) - a > 1 else 0)
+        end = b if end is None else max(end, b)
+    return runs, skipped, repeated, all(x[0] <= y[0] for x, y in zip(runs, runs[1:]))
 
 
 def compare(expected, outputs, snap):
@@ -101,10 +122,13 @@ def compare(expected, outputs, snap):
     items = picture_items(snap)
     assign(items, expected)
     diffs, unknown, notes, shots = [], [], [], []
+    unsure = {i["shot_id"] for i in items if i["ambiguous"]}
+    foreign = sum(i["foreign"] for i in items)
 
     def diff(kind, text, shot=None, planned=None, found=None):
         facts = {"kind": kind, "shot_id": shot, "planned": planned, "found": found}
-        diffs.append(dict(facts, text=text, digest=digest(facts)))
+        sure = shot not in unsure
+        diffs.append(dict(facts, text=text if sure else text + " Which shot this clip belongs to is uncertain.", uncertain=not sure, digest=digest(facts)))
 
     def unk(what, text, shot=None):
         unknown.append({"what": what, "shot_id": shot, "text": text})
@@ -116,7 +140,7 @@ def compare(expected, outputs, snap):
         sid, seg, name = e["shot_id"], e["segment"], e["subject"] or e["shot_id"]
         mine = [i for i in items if i["shot_id"] == sid]
         row = {"shot_id": sid, "subject": e["subject"], "planned_s": e["duration_s"], "actual_s": None, "on_timeline": len(mine),
-               "expected_from": e["basis"], "ambiguous": any(i["ambiguous"] for i in mine), "in_plan": e["in_plan"], "result": "matches"}
+               "expected_from": e["basis"], "ambiguous": sid in unsure, "in_plan": e["in_plan"], "trace": "found", "result": "matches"}
         if not e["in_plan"]:
             if mine:
                 diff("shot_not_in_plan", "%s is on the timeline but is no longer in the plan." % name, sid, None, len(mine))
@@ -124,17 +148,25 @@ def compare(expected, outputs, snap):
         shots.append(row)
         d0, u0 = len(diffs), len(unknown)
         if not seg:
-            unk("not_traceable", "%s has no footage linked, so it cannot be looked for on the timeline." % name, sid)
+            row["trace"] = "untraceable"
+            unk("not_traceable", "%s has no footage linked, so it cannot be looked for on the timeline. This does not say that it is missing." % name, sid)
         elif not mine:
             same = [i for i in items if i["asset_id"] == seg["asset_id"] and (i["shot_id"] is None)]
-            if any(not i["range_known"] for i in same):
+            row["trace"] = "missing"
+            if foreign:
+                row["trace"] = "untraceable"
+                unk("missing_shot", "%s was not found, but the timeline has %d clip%s of media that Content Warrior did not import and cannot identify." %
+                    (name, foreign, "" if foreign == 1 else "s"), sid)
+            elif any(not i["range_known"] for i in same):
+                row["trace"] = "untraceable"
                 unk("missing_shot", "%s may be on the timeline: a clip of its file is there, but Resolve did not return its frames." % name, sid)
             else:
                 diff("missing_shot", "%s is planned but none of its linked frames are on the timeline%s." %
-                     (name, " (other frames of the same file are)" if same else ""), sid, seg, None)
+                     (name, " (other frames of the same file are)" if same else " of its own: another shot uses the same frames" if any(
+                         i["ambiguous"] and i["asset_id"] == seg["asset_id"] for i in items) else ""), sid, seg, None)
         else:
             if row["ambiguous"]:
-                notes.append({"shot_id": sid, "text": "%s uses the same frames as another shot. Clips were shared out in order." % name})
+                unk("ambiguous_match", "A clip on the timeline fits %s and another shot. The records cannot show which one it is; the best or next fit was used." % name, sid)
             live = [i for i in mine if i["enabled"] is not False]
             off = len(mine) - len(live)
             if off:
@@ -162,6 +194,17 @@ def compare(expected, outputs, snap):
                 if max(abs(got[0] - want[0]), abs(got[1] - want[1])) > 1:
                     diff("source_range", "%s uses source frames %d–%d; %s frames %d–%d." % (name, *got, {"assembly": "it was assembled from",
                          "link": "its link says"}[e["basis"]], *want), sid, want, got)
+                runs, skipped, repeated, ordered = pieces(mine)
+                if skipped:
+                    diff("source_gap", "%s leaves out %d source frames between its pieces." % (name, skipped), sid, want, runs)
+                if repeated:
+                    diff("source_repeated", "%s uses %d source frames more than once." % (name, repeated), sid, want, runs)
+                at = [i["start"] for i in mine]
+                between = [] if None in at else [i for i in items if i["shot_id"] not in (None, sid) and i["start"] is not None and min(at) < i["start"] < max(at)
+                                                 and i["track"] in {m["track"] for m in mine}]
+                if len(mine) > 1 and (not ordered or between):
+                    diff("pieces_rearranged", "The pieces of %s are %s." % (name, "in another order than in the source" if not ordered else
+                         "separated by another shot"), sid, want, runs)
         row["result"] = "differs" if len(diffs) > d0 else "unknown" if len(unknown) > u0 else "matches"
     # order
     plan_pos = {e["shot_id"]: n for n, e in enumerate(expected)}
@@ -235,6 +278,12 @@ def compare(expected, outputs, snap):
             "items": len(items), "rate": float(fps) if fps else None}
 
 
+def content_hash(snap):
+    """The bridge's revision, recomputed: SHA-256 of the snapshot without the revision and the item ids (cw_bridge._snapshot)."""
+    d = {k: v for k, v in snap.items() if k not in ("revision", "item_unique_ids")}
+    return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()
+
+
 class TimelineCheck:
     def __init__(self, store, editing):
         self.store, self.editing = store, editing
@@ -246,8 +295,8 @@ class TimelineCheck:
         self.store.get_project(b, p)
         if not self.editing:
             raise Conflict("the Editing studio is not available")
-        self.editing.refresh(b, p)
-        return dict(self._report(b, p), read={"live": True, "at": now(), "text": "Read from Resolve just now."})
+        got = self.editing.refresh(b, p)  # F4-B.0 K8: report on exactly this snapshot, or not at all
+        return dict(self._report(b, p, (got["snapshot"]["name"], got["revision"])), read={"live": True, "at": now(), "text": "Read from Resolve just now."})
 
     def stored(self, b, p):
         self.store.get_project(b, p)
@@ -272,7 +321,7 @@ class TimelineCheck:
         out += [{"shot_id": k, "subject": k, "duration_s": None, "in_plan": False, "segment": v, "basis": "assembly"} for k, v in segs.items()]
         return out, notes, a
 
-    def _report(self, b, p):
+    def _report(self, b, p, exact=None):
         pr = Production(self.store, self.editing)
         with self.store._conn() as c:
             plan, bind = pr._ref_plan(c, b, p), pr._binding(c, b, p)
@@ -285,6 +334,8 @@ class TimelineCheck:
                 no = "No timeline is chosen in the Editing studio yet."
             tl = bind["timeline"] if bind else None
             rev = self.editing.latest(c, bind["id"], tl) if not no and self.editing else None
+            if exact and (tl, rev) != exact:
+                raise Conflict("the timeline changed while it was being read: read it again")
             snap = self.editing.snap_of(c, bind["id"], tl, rev) if rev else None
             if not no and not snap:
                 no = "Resolve's timeline has not been read yet."
@@ -295,10 +346,20 @@ class TimelineCheck:
             exp, notes, asm = self._expected(c, pr, b, p, plan, bind, tl)
             res = compare(exp, outputs, snap)
             res["notes"] = notes + res["notes"]
+            same_tl = None
             first = None
             if asm:
                 first = self.editing.snap_of(c, bind["id"], tl, asm["result_revision"]) if asm["result_revision"] else None
                 then = {(x["kind"], x["shot_id"]) for x in compare(exp, outputs, first)["discrepancies"]} if first else None
+            if first and first.get("unique_id") and snap.get("unique_id"):
+                same_tl = first["unique_id"] == snap["unique_id"]
+            ident = {"binding_id": bind["id"], "timeline": tl, "timeline_unique_id": snap.get("unique_id"), "revision": rev,
+                     "snapshot_verified": content_hash(snap) == rev == snap.get("revision"), "assembly_revision": asm["result_revision"] if asm else None,
+                     "same_timeline_as_assembly": same_tl}
+            if not ident["snapshot_verified"]:
+                res["unknown"].append({"what": "snapshot_identity", "shot_id": None, "text": "The stored reading does not match its own revision. Read Resolve again before relying on this report."})
+            if same_tl is False:
+                res["unknown"].append({"what": "timeline_replaced", "shot_id": None, "text": "Resolve's timeline has the assembly's name but is not the same timeline. It may have been deleted and made again."})
             for x in res["discrepancies"]:
                 x["since"] = ("unknown" if not asm or then is None else "assembly" if (x["kind"], x["shot_id"]) in then else "later")
             marks = {}
@@ -321,16 +382,19 @@ class TimelineCheck:
                     plan={k: plan[k] for k in ("id", "number", "status", "revision")},
                     assembly={"id": asm["id"], "plan_number": asm["plan_number"], "plan_revision": asm["plan_revision"],
                               "unchanged_since": asm["result_revision"] == rev} if asm else None,
+                    identity=ident, not_compared=list(NOT_COMPARED),
                     history={"changed_in_resolve": log.get("external", 0), "studio_operations": log.get("cw_op", 0)}, note=NOTE,
                     read={"live": False, "at": seen["created_at"], "text": "From the last time the studio read this timeline. Resolve may have changed since."})
 
     def mark(self, b, p, body):
         """The founder says one difference is intended, or takes that back. Bound to the exact facts; changes nothing else."""
-        if not isinstance(body, dict) or set(body) - {"digest", "intended", "note"} or not {"digest", "intended"} <= set(body) \
+        if not isinstance(body, dict) or set(body) - {"digest", "intended", "note", "revision"} or not {"digest", "intended"} <= set(body) \
                 or not isinstance(body["intended"], bool):
             raise Invalid("body: {digest, intended, note}")
         note = _note(body.get("note"))
         r = self._report(b, p)
+        if "revision" in body and body["revision"] != r.get("revision"):
+            raise Conflict("the timeline was read again since this report: look at the new report first")
         x = next((x for x in r["discrepancies"] if x["digest"] == body["digest"]), None)
         if not x:
             raise Conflict("that difference is no longer in the report: read it again")

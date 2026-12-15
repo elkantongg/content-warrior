@@ -1,0 +1,2088 @@
+{
+ "what": "F4-B.0 read-only preflight of founder clips: container headers, timestamps and hashes. No picture or sound was decoded.",
+ "named_files": 12,
+ "inspected": 12,
+ "other_entries_in_folder_not_opened": 0,
+ "stopped": null,
+ "local_record_sha256": "1292511983686aa6ddc7d8a208b936d7500faa97722522f93126af083ec0b287",
+ "resources": {
+  "start": {
+   "memory_pressure": 1,
+   "thermal_level": 0,
+   "swap_gib": 1.53,
+   "free_disk_gib": 207
+  },
+  "end": {
+   "memory_pressure": 1,
+   "thermal_level": 0,
+   "swap_gib": 1.53,
+   "free_disk_gib": 207
+  },
+  "readings_while_reading": 0,
+  "highest": {
+   "memory_pressure": null,
+   "thermal_level": null
+  }
+ },
+ "selection": {
+  "clips": [
+   "C02",
+   "C11"
+  ],
+  "covered": [
+   "audio",
+   "landscape",
+   "portrait",
+   "two_frame_rates",
+   "two_resolutions",
+   "variable_rate"
+  ],
+  "not_covered": [
+   "hdr",
+   "no_audio",
+   "second_codec"
+  ]
+ },
+ "clips": [
+  {
+   "id": "C01",
+   "derived": false,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.08,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "undetermined",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 10.8,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 6.62,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.0017,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 393,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 392,
+    "median_ticks": 20,
+    "min_ticks": 20,
+    "max_ticks": 20,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "mp42",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 13.1,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 13.1,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 1072,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 1920,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 1072,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 1920,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "portrait",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": "1:1",
+     "basis": "measured"
+    },
+    "frame_count": {
+     "value": 393,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 2,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "stereo",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_transfer": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_space": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_range": {
+     "value": "tv",
+     "basis": "measured"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": false,
+     "basis": "inferred"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C02",
+   "derived": false,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.17,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "re_encoded",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 6.3,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 6.9,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.015,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 440,
+    "complete": true,
+    "state": "variable_measured",
+    "intervals": 439,
+    "median_ticks": 1500,
+    "min_ticks": 1500,
+    "max_ticks": 1650,
+    "off_median": 2,
+    "median_interval_ms": 16.667,
+    "min_interval_ms": 16.667,
+    "max_interval_ms": 18.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "isom",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 7.339,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 7.339,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 1072,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 1904,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 1072,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 1904,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "portrait",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "frame_count": {
+     "value": 440,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 60.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 59.936,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 2,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "stereo",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "color_transfer": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "color_space": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "color_range": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C03",
+   "derived": false,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.08,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "undetermined",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 2.4,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 3.25,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.0066,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 181,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 180,
+    "median_ticks": 20,
+    "min_ticks": 20,
+    "max_ticks": 20,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "mp42",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 6.033333,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 6.033333,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 720,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 1280,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 720,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 1280,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "portrait",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": "1:1",
+     "basis": "measured"
+    },
+    "frame_count": {
+     "value": 181,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 2,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "stereo",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_transfer": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_space": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_range": {
+     "value": "tv",
+     "basis": "measured"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": false,
+     "basis": "inferred"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C04",
+   "derived": false,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.09,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "undetermined",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 37.9,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 3.0,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.0083,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 3033,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 3032,
+    "median_ticks": 20,
+    "min_ticks": 20,
+    "max_ticks": 20,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "mp42",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 101.1,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 101.1,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 720,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 1280,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 720,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 1280,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "portrait",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": "1:1",
+     "basis": "measured"
+    },
+    "frame_count": {
+     "value": 3033,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 2,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "stereo",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_transfer": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_space": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_range": {
+     "value": "tv",
+     "basis": "measured"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": false,
+     "basis": "inferred"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C05",
+   "derived": false,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.08,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "undetermined",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 7.3,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 3.07,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.0633,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 570,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 569,
+    "median_ticks": 20,
+    "min_ticks": 20,
+    "max_ticks": 20,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "mp42",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 19.0,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 19.0,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 1280,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 720,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 1280,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 720,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "landscape",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": "1:1",
+     "basis": "measured"
+    },
+    "frame_count": {
+     "value": 570,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 2,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "stereo",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_transfer": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_space": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_range": {
+     "value": "tv",
+     "basis": "measured"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": false,
+     "basis": "inferred"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C06",
+   "derived": false,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.08,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "undetermined",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 8.8,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 3.15,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.0466,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 673,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 672,
+    "median_ticks": 20,
+    "min_ticks": 20,
+    "max_ticks": 20,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "mp42",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 22.433333,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 22.433333,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 1280,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 720,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 1280,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 720,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "landscape",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": "1:1",
+     "basis": "measured"
+    },
+    "frame_count": {
+     "value": 673,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 2,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "stereo",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_transfer": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_space": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_range": {
+     "value": "tv",
+     "basis": "measured"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": false,
+     "basis": "inferred"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C07",
+   "derived": false,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.08,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "undetermined",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 2.7,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 3.21,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.0016,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 205,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 204,
+    "median_ticks": 20,
+    "min_ticks": 20,
+    "max_ticks": 20,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "mp42",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 6.833333,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 6.833333,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 1280,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 720,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 1280,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 720,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "landscape",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": "1:1",
+     "basis": "measured"
+    },
+    "frame_count": {
+     "value": 205,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 2,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "stereo",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_transfer": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_space": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_range": {
+     "value": "tv",
+     "basis": "measured"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": false,
+     "basis": "inferred"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C08",
+   "derived": false,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.08,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "undetermined",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 1.9,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 3.44,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.0017,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 134,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 133,
+    "median_ticks": 20,
+    "min_ticks": 20,
+    "max_ticks": 20,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "mp42",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 4.466667,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 4.466667,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 1280,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 720,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 1280,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 720,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "landscape",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": "1:1",
+     "basis": "measured"
+    },
+    "frame_count": {
+     "value": 134,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 2,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "stereo",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_transfer": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_space": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_range": {
+     "value": "tv",
+     "basis": "measured"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": false,
+     "basis": "inferred"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C09",
+   "derived": false,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.08,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "re_encoded",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 0.4,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 0.84,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.001,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 126,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 125,
+    "median_ticks": 3000,
+    "min_ticks": 3000,
+    "max_ticks": 3000,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "isom",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 4.2,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 4.2,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 352,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 624,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 352,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 624,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "portrait",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "frame_count": {
+     "value": 126,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "mono",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "color_transfer": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "color_space": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "color_range": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": null,
+     "basis": "unavailable"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C10",
+   "derived": false,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.08,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "undetermined",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 2.3,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 3.1,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.0017,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 174,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 173,
+    "median_ticks": 20,
+    "min_ticks": 20,
+    "max_ticks": 20,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "mp42",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 5.8,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 5.8,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 1280,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 720,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 1280,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 720,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "landscape",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": "1:1",
+     "basis": "measured"
+    },
+    "frame_count": {
+     "value": 174,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 2,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "stereo",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_transfer": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_space": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_range": {
+     "value": "tv",
+     "basis": "measured"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": false,
+     "basis": "inferred"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C11",
+   "derived": false,
+   "claps": true,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.08,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "undetermined",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 1.3,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 0.74,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.0116,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 430,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 429,
+    "median_ticks": 20,
+    "min_ticks": 20,
+    "max_ticks": 20,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "mp42",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 14.333333,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 14.333333,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "High",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 640,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 352,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 640,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 352,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "landscape",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": "1:1",
+     "basis": "measured"
+    },
+    "frame_count": {
+     "value": 430,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "mono",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_transfer": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_space": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_range": {
+     "value": "tv",
+     "basis": "measured"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": false,
+     "basis": "inferred"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  },
+  {
+   "id": "C12",
+   "derived": true,
+   "claps": false,
+   "status": "inspected",
+   "unchanged": true,
+   "wall_s": 0.1,
+   "readings": 0,
+   "resources": {
+    "before": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    },
+    "after": {
+     "memory_pressure": 1,
+     "thermal_level": 0,
+     "swap_gib": 1.53,
+     "free_disk_gib": 207
+    }
+   },
+   "origin": "derived",
+   "suitable": true,
+   "suitability_reasons": [],
+   "size_mb": 47.1,
+   "sha256": "recorded locally",
+   "bit_rate_mbps": 26.28,
+   "video_tag": "avc1",
+   "av_start_difference_s": 0.0,
+   "av_length_difference_s": -0.0113,
+   "location_tag_present": false,
+   "device_tag_present": false,
+   "timing": {
+    "basis": "measured",
+    "packets": 430,
+    "complete": true,
+    "state": "constant_measured",
+    "intervals": 429,
+    "median_ticks": 512,
+    "min_ticks": 512,
+    "max_ticks": 512,
+    "off_median": 0,
+    "median_interval_ms": 33.333,
+    "min_interval_ms": 33.333,
+    "max_interval_ms": 33.333
+   },
+   "properties": {
+    "container": {
+     "value": "mov,mp4,m4a,3gp,3g2,mj2",
+     "basis": "measured"
+    },
+    "major_brand": {
+     "value": "isom",
+     "basis": "measured"
+    },
+    "duration_s": {
+     "value": 14.333333,
+     "basis": "measured"
+    },
+    "video_duration_s": {
+     "value": 14.333333,
+     "basis": "measured"
+    },
+    "video_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_streams": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "video_codec": {
+     "value": "h264",
+     "basis": "measured"
+    },
+    "video_profile": {
+     "value": "Constrained Baseline",
+     "basis": "measured"
+    },
+    "pixel_format": {
+     "value": "yuv420p",
+     "basis": "measured"
+    },
+    "width": {
+     "value": 3840,
+     "basis": "measured"
+    },
+    "height": {
+     "value": 2160,
+     "basis": "measured"
+    },
+    "display_width": {
+     "value": 3840,
+     "basis": "calculated"
+    },
+    "display_height": {
+     "value": 2160,
+     "basis": "calculated"
+    },
+    "rotation": {
+     "value": 0,
+     "basis": "inferred"
+    },
+    "orientation": {
+     "value": "landscape",
+     "basis": "calculated"
+    },
+    "pixel_aspect": {
+     "value": "1:1",
+     "basis": "measured"
+    },
+    "frame_count": {
+     "value": 430,
+     "basis": "measured"
+    },
+    "nominal_frame_rate": {
+     "value": 30.0,
+     "basis": "inferred"
+    },
+    "average_frame_rate": {
+     "value": 30.0,
+     "basis": "calculated"
+    },
+    "audio_codec": {
+     "value": "aac",
+     "basis": "measured"
+    },
+    "audio_sample_rate": {
+     "value": 44100,
+     "basis": "measured"
+    },
+    "audio_channels": {
+     "value": 1,
+     "basis": "measured"
+    },
+    "audio_layout": {
+     "value": "mono",
+     "basis": "measured"
+    },
+    "color_primaries": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_transfer": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_space": {
+     "value": "bt709",
+     "basis": "measured"
+    },
+    "color_range": {
+     "value": "tv",
+     "basis": "measured"
+    },
+    "bit_depth": {
+     "value": 8,
+     "basis": "measured"
+    },
+    "hdr": {
+     "value": false,
+     "basis": "inferred"
+    },
+    "dolby_vision": {
+     "value": null,
+     "basis": "unavailable"
+    }
+   }
+  }
+ ]
+}

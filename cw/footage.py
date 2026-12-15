@@ -24,10 +24,12 @@ from fractions import Fraction
 from . import media
 from .editing import FILE_RX, MEDIA_EXT, Invalid
 from .production import DELIVERABLES, FORMATS, Production
+from .resources import memory_pressure
 from .store import Conflict, NotFound, new_id, now
 from .validation import ValidationError, check_id
 
 INSPECTOR = "cw-footage/1"
+RECHECK_S = 0.5
 LIST = 100  # files listed per source; a cut is disclosed
 SOURCES = ("upload", "studio")
 MEASURED, CALCULATED, INFERRED, UNAVAILABLE = "measured", "calculated", "inferred", "unavailable"
@@ -58,16 +60,6 @@ class Unreadable(Exception):
 
 
 # ---------------------------------------------------------------- resource readings (no subprocess)
-def memory_pressure():
-    """macOS memory pressure: 1 normal, 2 elevated, 4 critical; None when it cannot be read."""
-    try:
-        v, n = ctypes.c_int(0), ctypes.c_size_t(4)
-        rc = ctypes.CDLL(None).sysctlbyname(b"kern.memorystatus_vm_pressure_level", ctypes.byref(v), ctypes.byref(n), None, 0)
-        return v.value if rc == 0 and v.value in (1, 2, 4) else None
-    except (OSError, AttributeError):
-        return None
-
-
 def resident_bytes(pid):
     """Resident memory of one process (libproc PROC_PIDTASKINFO); None when it cannot be read."""
     try:
@@ -213,6 +205,14 @@ class Footage:
         self.store, self.paths, self.editing = store, paths, editing
         self.bounds, self._ffprobe, self.pressure = bounds or Bounds(), ffprobe, pressure
         self.proc, self.proc_lock = None, threading.Lock()
+        self.level, self.read_at = None, 0.0
+
+    def _steady(self):
+        """F4-B.0 K1: pressure is read again while a file is read, at most every 0.5 s. Above the starting level, the inspection ends."""
+        if self.level is None or time.time() - self.read_at < RECHECK_S:
+            return None
+        self.read_at, x = time.time(), self.pressure()
+        return None if x is not None and x <= self.level else "memory pressure %s during the inspection" % ("could not be read" if x is None else "rose")
 
     # ---- which file (N1): ids and plain names of existing records; a path is never accepted
     def locate(self, b, p, source, ref):
@@ -293,6 +293,7 @@ class Footage:
         if not media.GATE.try_inspect():
             raise Refused("not inspected: another media operation is running (upload check, analysis, frame, render or inspection)")
         t0 = time.time()
+        self.level, self.read_at = level, t0
         try:
             before, problem = stat_of(path)
             if problem:
@@ -330,6 +331,9 @@ class Footage:
                 h.update(chunk)
                 if time.time() - t0 > self.bounds.hash_s:
                     raise Refused("not inspected: reading the file took longer than %g s" % self.bounds.hash_s)
+                why = self._steady()
+                if why:
+                    raise Refused("not inspected: %s" % why)
         return h.hexdigest()
 
     def _measure(self, probe, path, level):
@@ -393,6 +397,8 @@ class Footage:
                     why = "the file's metadata is larger than the inspection limit"
                 elif blind >= 20 and proc.poll() is None:
                     why = "memory use could not be monitored"
+                else:
+                    why = self._steady()
                 if why:
                     break
                 time.sleep(0.02)
