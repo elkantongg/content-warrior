@@ -296,6 +296,24 @@ def reinspect():
         record("S3-after-reinspection", (["%s: %s" % (s, rep[s]["status"]) for s in want if rep[s]["status"] != want[s]]) + ([] if same else ["a copy changed"]), copies_identical=same, report=rep)
 
 
+def compare(name="manual-compare"):
+    """Added for S5 (approved): read the founder's hand-made timeline beside f4b-assembly. Read-only; interprets nothing."""
+    ready("S5-compare")
+    s, inv = state(), {v: k for k, v in state()["aid"].items()}
+    out = {}
+    for tl in (TL, name):
+        st, r = BridgeClient(ROOT).call("snapshot", {"project_id": s["binding"]["bridge_project_id"], "timeline": tl}, 60)
+        if st != 200:
+            print(tl, st, str(r)[:300])
+            return None
+        n = r["result"]["snapshot"]
+        out[tl] = {"revision_prefix": str(n.get("revision") or r["result"].get("revision"))[:12], "settings": n["settings"],
+                   "tracks": {k: {"enabled": t["enabled"], "locked": t["locked"], "items": [{"clip": inv.get(i["asset_id"]), "timeline": [i["start"], i["end"]],
+                              "source": [i["source_start"], i["source_end"]], "enabled": i["enabled"], "linked": i["linked"], "state": i["state"]} for i in t["items"]]} for k, t in n["tracks"].items()}}
+    print(json.dumps(out, indent=1))
+    return out
+
+
 def read(step):
     ready(step)
     with CW() as cw:
@@ -452,7 +470,7 @@ def publish():
 if __name__ == "__main__":
     cmd, rest = sys.argv[1], sys.argv[2:]
     try:
-        {"prep": prep, "ready": lambda: ready(rest[0] if rest else "check"), "build": build, "reinspect": reinspect, "read": lambda: read(rest[0]), "studio": studio, "reopen": reopen,
+        {"prep": prep, "ready": lambda: ready(rest[0] if rest else "check"), "build": build, "reinspect": reinspect, "compare": compare, "read": lambda: read(rest[0]), "studio": studio, "reopen": reopen,
          "verify": verify, "publish": publish}[cmd]()
     except Stop as e:
         save(stops=state().get("stops", []) + [{"phase": " ".join(sys.argv[1:]), "why": str(e)[:600], "t": time.strftime("%H:%M:%S")}])

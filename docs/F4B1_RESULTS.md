@@ -91,11 +91,14 @@ the only timeline tested.
 
 **Cause: still not established.** Reading cannot separate Resolve's timeline playback from Content Warrior's assembly.
 
-**Proposed test, waiting for approval:** in the same isolated project the founder makes one timeline by hand from R1 and R3, with no setting changed, plays it, then
+**Test, approved, not run yet** (the reader is `run_live.py compare`)**:** in the same isolated project the founder makes one timeline by hand from R1 and R3, with no setting changed, plays it, then
 replays `f4b-assembly`. Readings fixed before the test:
 - Manual choppy as well: Content Warrior's assembly is not needed to cause it. Look at Resolve's timeline playback, its audio setup, or the running bridge script.
 - Manual clean, `f4b-assembly` still choppy: the difference is in how the timeline was made. Content Warrior becomes the main suspect.
 - Both clean: the fault is intermittent. S5 stays not passed.
+
+Known differences, stated before the test: the manual timeline holds whole clips (R1 14.33 s, R3 7.33 s), `f4b-assembly` holds 14 s and the first 3 s; it has two clips, not
+four, so R3 starts at another point. Size, rate, tracks and ranges of both are read and compared before the result is interpreted. Fairlight bus formats cannot be read.
 
 ## Findings to resolve before F4-B.2 (independent review)
 1. A resource stop can race with output hashing and publication at the end of a render.
