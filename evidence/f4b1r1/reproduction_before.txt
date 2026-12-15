@@ -1,0 +1,23 @@
+F4-B.1R.1: the review findings on the unchanged code 473eb39. FAKE Resolve, simulated readings and clocks, temporary folders. 2026-12-16.
+1a one reading that takes 0.5 s with a 0.2 s limit, stop reason -> None
+1b publication after that reading -> published
+1c reading never returns: was the render asked to stop after 1.5 s; is a founder cancel still waiting -> (False, True)
+2a lost answer, then a manual edit that was read, then resend: replayed, latest is still the current state -> (True, False)
+2b that old state logged as -> cw_op
+3a timeline exchanged for another with the same name: reading says so; an edit on it is -> (False, 'done')
+3b founder chooses timeline 'other' while an edit of 'main' waits: the edit is -> ('done', 'done', 'main')
+4a two processes open the same folder -> ['admitted', 'admitted']
+4b two processes start the same step -> ['admitted', 'admitted']
+4c two processes start different steps at once -> ['admitted', 'admitted']
+4d two processes resume the same session -> ['admitted', 'admitted']
+4e failed step after resume -> runs again, history: ['S5']
+5a exception in a reading -> ('raised OSError', 'session closed: None', 'end recorded: [None]')
+5a pressure value 3, unknown -> ('raised KeyError', 'session closed: None', 'end recorded: [None]')
+5b 600 s without a reading: watch stops -> None
+5c readiness reading takes 90 of 100 s; a 50 s step -> admitted with 10 s left
+9a cancel that arrives as the render is published; operation is done -> {'cancel_requested': True, 'request_id': 'er_0000000000000001'}
+9b publication step itself takes longer than the reading limit -> done
+7 distances 10,10,11,12,13: most common 10, median 11; the label -> ('most common distance between frames (median)', 90.9091)
+8a start-up of the stand-in program, 40 runs: first, median, max (s) -> (0.44, 0.011, 0.44)
+8b start-up delayed past the 1 s limit: the pid file the test reads exists -> False
+8c a NEW script file each time, as in the test, 20 runs (s): [0.405, 0.51, 0.51, 0.405, 0.515, 0.415, 0.508, 0.512, 0.41, 0.417, 0.361, 0.552, 0.371, 0.372, 0.39, 0.37, 0.373, 0.398, 0.399, 0.385]
