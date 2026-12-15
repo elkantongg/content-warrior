@@ -278,6 +278,66 @@
    "passed": true,
    "reasons": [],
    "t": "22:06:56"
+  },
+  "S4b": {
+   "report": {
+    "result": "differences",
+    "differences": [
+     [
+      "gap",
+      null
+     ],
+     [
+      "missing_shot",
+      "sh_shot02"
+     ]
+    ],
+    "intended": [],
+    "could_not_check": [
+     [
+      "not_traceable",
+      "sh_shot05"
+     ]
+    ],
+    "ambiguous": 0,
+    "shots": {
+     "sh_shot01": [
+      "found",
+      14,
+      14.0
+     ],
+     "sh_shot02": [
+      "missing",
+      3,
+      null
+     ],
+     "sh_shot03": [
+      "found",
+      3,
+      3.0
+     ],
+     "sh_shot04": [
+      "found",
+      6,
+      6.0
+     ],
+     "sh_shot05": [
+      "untraceable",
+      2,
+      null
+     ]
+    },
+    "reading_verified": true,
+    "same_timeline": true,
+    "canvas": [
+     1920,
+     1080
+    ],
+    "rate": 30.0
+   },
+   "passed": true,
+   "reasons": [],
+   "t": "22:13:46"
   }
  },
  "stops": [],
@@ -337,6 +397,30 @@
    "swap_gib": 1.39,
    "free_gib": 206.95,
    "problem": null
+  },
+  {
+   "step": "S4b-edit",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.39,
+   "free_gib": 206.95,
+   "problem": null
+  },
+  {
+   "step": "S4b",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.38,
+   "free_gib": 206.94,
+   "problem": null
+  },
+  {
+   "step": "S4b-undo-and-S5",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.38,
+   "free_gib": 206.94,
+   "problem": null
   }
  ],
  "identity": {
@@ -344,10 +428,15 @@
    "same_binding_as_S4": true,
    "same_timeline_as_S4": true,
    "revision": "c06e7cc5ccb7"
+  },
+  "S4b": {
+   "same_binding_as_S4": true,
+   "same_timeline_as_S4": true,
+   "revision": "f797c79876a7"
   }
  },
  "founder": {
   "s1_failed_diagnostic_continuation": "authorised by the independent reviewer, session 65"
  },
- "local_record_sha256": "fd2d8d43b3567065af7c7c01340011d197312949dce59aecb77f958f83ac149c"
+ "local_record_sha256": "93d8c9a5419a2c92d9edb6fdb34302e30b4933f525ff781017ce7d9156ce25a8"
 }

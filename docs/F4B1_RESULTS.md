@@ -14,7 +14,8 @@ the remaining non-render steps as **diagnostic validation**. Their results do no
 | S3 | Shot 5 alone is `no_footage`, as required. **Finding:** the other four were `not_inspected`, not the expected `format_review`; see below. The founder's agreement is open |
 | S3, second inspection | The four are `format_review` for the expected reasons. Recorded apart; it does not replace S3 |
 | S4 | **Pass** (diagnostic). No difference; only shot 5 could not be checked; plan order kept; reading verified |
-| S4b–S8, preliminary S10, S11 | Not run yet |
+| S4b | **Pass** (diagnostic). The founder deleted R2: shot 2 reported as missing, the 3 s gap reported, nothing else; shot 5 stays *could not be checked* |
+| S4b undo, S5–S8, preliminary S10, S11 | Not run yet |
 | S9 | Not approved, not run |
 
 S1 sources: size, rate, codecs, channels and colour are from QuickTime's Inspector, read by the founder and the reviewer. Precise lengths were not visible there; they
