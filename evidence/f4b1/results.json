@@ -829,6 +829,20 @@
     "R1 and R3 are also choppy with static-like sound in the hand-made timeline"
    ],
    "t": "23:05:23"
+  },
+  "S5-fix-attempts": {
+   "observer": "founder, by ear",
+   "original_files_playback": "clean",
+   "bridge_during_attempts": "not running: stopped by itself at 23:06:58 and not restarted by 23:15:17",
+   "buffer_setting_restored_to_auto": "not verified: the files read hold no value written after the change",
+   "cause": "unresolved",
+   "audio_work": "suspended for this session by the reviewer",
+   "passed": false,
+   "reasons": [
+    "restart of Resolve: static-like distortion remains",
+    "Playback processing buffer size Auto to 1024: static-like distortion remains"
+   ],
+   "t": "23:15:37"
   }
  },
  "stops": [],
@@ -960,6 +974,14 @@
    "swap_gib": 1.36,
    "free_gib": 206.88,
    "problem": null
+  },
+  {
+   "step": "S6-edit",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.36,
+   "free_gib": 206.88,
+   "problem": null
   }
  ],
  "identity": {
@@ -982,5 +1004,5 @@
  "founder": {
   "s1_failed_diagnostic_continuation": "authorised by the independent reviewer, session 65"
  },
- "local_record_sha256": "33ccc9bf07069bf9b1320a161f06c052b2958545a46469d50fab9c71b7e316d4"
+ "local_record_sha256": "43d3bc820d510dc16eac104ddaf728f00f1c94da67bdb3fc0e44655f60848421"
 }

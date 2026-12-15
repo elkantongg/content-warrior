@@ -134,6 +134,20 @@ Side effect noted: the bridge's *read* of a timeline makes it current for a mome
 2. Only if still choppy: set Resolve's *Audio processing block size* from Auto to 1024, replay. An application setting, reversible by choosing Auto again. Clean: block size is
    the remedy. Still choppy: restore Auto; sample-rate conversion becomes the first suspect.
 
+### Fix attempts: both unsuccessful (founder, by ear)
+| Attempt | Result |
+|---|---|
+| Resolve restarted, bridge not running | Still distorted |
+| *Playback processing buffer size* from Auto to 1024 | Still distorted |
+| Original MP4 files, for comparison | Clean |
+
+- **The running bridge script did not cause it in these attempts:** it stopped by itself when Resolve quit (23:06:58) and was not running at 23:15:17; its log shows no start
+  in between. The project and its settings still came from the bridge, so Content Warrior is **not fully cleared**.
+- **Return to Auto is not verified by reading.** Resolve saved its preferences at 23:14:10 and 23:14:46. None of the preference files searched holds a value written after
+  the change: the stored `AUDIO_BLOCK_SIZE` is 0, but its file dates from 23:06:56, before it. The founder must confirm it on screen.
+- **Root cause: unresolved.** Not attributed to Resolve. Audio troubleshooting is suspended for this session; S5 stays not passed.
+- S6–S8, preliminary S10 and S11 continue as diagnostic validation. They read positions, ranges and names, not sound.
+
 ## Findings to resolve before F4-B.2 (independent review)
 1. A resource stop can race with output hashing and publication at the end of a render.
 2. The render guard allows thermal level 1 while rendering. The founder's rule is to stop on **any** elevated thermal pressure. (The F4-B.1 driver already
