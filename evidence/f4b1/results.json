@@ -1,0 +1,85 @@
+{
+ "what": "F4-B.1: four founder clips in live Resolve up to the render boundary. Sanitised: ids, technical facts, verdicts. No render.",
+ "resolve_version": null,
+ "clips": {
+  "R1": "C11",
+  "R2": "C01",
+  "R3": "C02",
+  "R4": "C05"
+ },
+ "steps": {
+  "S0": {
+   "clips": 4,
+   "passed": true,
+   "reasons": [],
+   "t": "21:55:26"
+  },
+  "S1-avmediainfo": {
+   "clips": {
+    "R1": {
+     "rate_state": "constant_measured",
+     "apple": {
+      "duration": 14.333,
+      "size": "640 x 352",
+      "rate": 30.0,
+      "sound": true
+     }
+    },
+    "R2": {
+     "rate_state": "constant_measured",
+     "apple": {
+      "duration": 13.1,
+      "size": "1072 x 1920",
+      "rate": 30.0,
+      "sound": true
+     }
+    },
+    "R3": {
+     "rate_state": "variable_measured",
+     "apple": {
+      "duration": 7.339,
+      "size": "1072 x 1905",
+      "rate": 59.563,
+      "sound": true
+     }
+    },
+    "R4": {
+     "rate_state": "constant_measured",
+     "apple": {
+      "duration": 19.0,
+      "size": "1280 x 720",
+      "rate": 30.0,
+      "sound": true
+     }
+    }
+   },
+   "passed": false,
+   "reasons": [
+    "R3: differs from avmediainfo"
+   ],
+   "t": "21:55:27"
+  }
+ },
+ "stops": [],
+ "readings": [
+  {
+   "step": "S0",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.44,
+   "free_gib": 207.22,
+   "problem": null
+  },
+  {
+   "step": "S1",
+   "pressure": 1,
+   "thermal": 0,
+   "swap_gib": 1.44,
+   "free_gib": 207.19,
+   "problem": null
+  }
+ ],
+ "identity": {},
+ "founder": {},
+ "local_record_sha256": "17941668b812124e1bddd5af6abfad62358128c44df0d4e5f3984c27877e1979"
+}
