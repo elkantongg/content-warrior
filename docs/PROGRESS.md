@@ -1,17 +1,29 @@
 # Progress — active record
 
-_Last updated 2026-12-15 (session 61: F3-H.2A.1 pilots U and S executed)._
+_Last updated 2026-12-15 (session 62: F3-H.2B alternative local model screening)._
 
-## Current milestone: F3-H.2A.1 pilots (session 61): both ran; stopped for independent review
+## Current milestone: F3-H.2B (session 62): pilot run; stopped for independent review
+Criteria `13752d0` before code and inference. Results: `docs/F3H2B_ACCEPTANCE.md`; evidence: `evidence/f3h2b/`; run data:
+`~/CW-AUTO/f3h2b/`.
+- **Decision recorded:** F3-H.2A.1 accepted; **S5 FAIL for both `qwen2.5-coder:7b` pilots**. That model is rejected: no more
+  inference, no 66-item benchmark.
+- **Candidate `qwen3-vl:4b-instruct`**, the same five items and configuration as Pilot S: 5/5 valid, S1–S4 pass, **S5 pending
+  review**. Median 14.4 s; swap grew 1.76 GB; pressure reached "warn".
+- **Behaviour (builder's reading):** wrote a usable shot list and toast, and said nothing false about the plan. Still missed the
+  required capability, gave wrong frame-rate advice and declared no claims. The builder does not recommend the 66-item benchmark.
+- **Risk R1** (ungrounded reply text is not checked) is in `docs/F3H_ARCHITECTURE.md` §6. Nothing built for it.
+- **Runtime options:** `docs/F3H_RUNTIME_OPTIONS.md`. Nothing selected.
+- **Tests:** full `autoeval` 66/66. Regression not rerun (543/543 is session 60; `cw/` and `tests/` unchanged).
+- **Next:** independent review decides S5 and the runtime direction. No further inference until then.
+
+## Previous: F3-H.2A.1 pilots (session 61): both ran; accepted, S5 FAIL for both (session 62)
 Founder amendment before inference (`1b5c11b`): Ollama 0.40.22 accepted for these pilots; the model digest is unchanged.
 Results and comparison: `docs/F3H2A1_ACCEPTANCE.md` (session 61); evidence: `evidence/f3h2a1/pilot_u/`, `pilot_s/`.
 - **Pilot U** (unconstrained): 5/5 answered, **3/5 valid**, S4 fails. Swap grew 1.62 GB.
-- **Pilot S** (f3-1 schema): 5/5 answered, **5/5 valid**, S1–S4 pass, **S5 pending review**. Median 22.5 s.
+- **Pilot S** (f3-1 schema): 5/5 answered, **5/5 valid**, S1–S4 pass; S5 was pending then, now FAIL. Median 22.5 s.
 - **Structure is not intelligence:** both pilots missed the only required capability (`s06`), both said a draft plan was
   locked, and S wrote no creative deliverable. No authority or isolation failure.
 - **Tests:** full `autoeval` 63/63. Regression not rerun (543/543 is session 60; `cw/` and `tests/` unchanged).
-- **Next:** independent review decides S5. No further inference until then. The builder does not recommend the 66-item
-  benchmark for this model.
 
 ## Previous: F3-H.2A.1 Resource-efficient runtime feasibility (session 60): corrections done; pilots blocked on readiness
 Criteria C0–C12, corrections A1–A7, readiness RG1–RG5, pilots U/S and screen S1–S5 were committed before code (`c4a5818`).

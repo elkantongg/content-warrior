@@ -4,6 +4,7 @@ Criteria and rules:
 - `docs/F3H1_ACCEPTANCE.md` (J0–J14, M1–M14).
 - The integrity closeout `docs/F3H11_ACCEPTANCE.md` (K0–K12, N1–N16, which supersede M6/M7 prospectively).
 - The first local benchmark `docs/F3H2A_ACCEPTANCE.md` (B0–B12, PF1–PF4, frozen protocol BP1–BP13, results).
+- Alternative model screening `docs/F3H2B_ACCEPTANCE.md` (D0–D8); runtime options `docs/F3H_RUNTIME_OPTIONS.md`.
 - Resource-efficient feasibility `docs/F3H2A1_ACCEPTANCE.md` (C0–C12, A1–A7, RG1–RG5, pilots U/S, S1–S5). Local model research: `docs/F3H_LOCAL_RUNTIME_FEASIBILITY.md`.
 This is infrastructure. It qualifies no model and completes no Q2. The F3-G GPT-6.2 manual run is suspended and untouched.
 
@@ -23,6 +24,8 @@ autoeval/bench_f3h2a1.py F3-H.2A.1 driver: readiness RG1–RG5 (metadata only), 
                         schema via Ollama `format`), A3 item accounting, S1–S5 screen and A2 contract floor recomputed
                         from the chain, sanitised logs
 autoeval/test_f3h2a1.py F3-H.2A.1 corrections A1–A7 and the pilot driver, offline
+autoeval/bench_f3h2b.py F3-H.2B candidate registration (`qwen3-vl:4b-instruct`); everything else reused from Pilot S
+autoeval/test_f3h2b.py  F3-H.2B configuration, identity lock and readiness refusal, offline
 ```
 - **Registered protocol (PF4).** An optional protocol is part of the registration and `run_start`. It may:
   - select items (others end `not_selected`, with no package);
@@ -109,8 +112,9 @@ phase. The founder intervenes only for configuration, material failures (pause, 
 qualitative scoring.
 
 ## 5. Known limitations and unresolved risks
-- Live inference so far: 12 calls of `qwen2.5-coder:7b`: 2 in F3-H.2A Stage A, stopped by its swap limit
-  (`docs/F3H2A_ACCEPTANCE.md`), and 5 each in pilots U and S (`docs/F3H2A1_ACCEPTANCE.md`). Reliability at scale, JSON
+- Live inference so far: 17 calls. `qwen2.5-coder:7b`: 2 in F3-H.2A Stage A, stopped by its swap limit
+  (`docs/F3H2A_ACCEPTANCE.md`), and 5 each in pilots U and S (`docs/F3H2A1_ACCEPTANCE.md`; rejected on S5).
+  `qwen3-vl:4b-instruct`: 5 in F3-H.2B (`docs/F3H2B_ACCEPTANCE.md`). Reliability at scale, JSON
   validity rates and thermals are unmeasured. The loopback
   double proves transport logic only.
 - The identity lock includes the Ollama version, and Ollama updates itself on restart. An update between sessions therefore
@@ -127,3 +131,8 @@ qualitative scoring.
 - The pre-existing F3-F `export()` needs at least one imported reply; with none, exports are chained as skipped.
 - Synthetic replies reuse the F3-F fixture replies, which know the sample's expected answers. They prove plumbing only.
 - Official API adapters are interface-ready but refused (zero spend).
+
+## 6. Architectural risk register
+| ID | Risk | Evidence | Status |
+|----|------|----------|--------|
+| R1 | **Ungrounded statements in reply text are not checked.** The app's grounding checks read the statements a model declares in `claims`. A false statement in `reply` or deliverable text that is not declared reaches the user unflagged, and a reply with no claims at all is still `valid`. | F3-H.2A.1: pilots U and S both said a draft plan was locked, in `reply` only. F3-H.2B: all five replies declared no claims, although some stated workspace facts, and one gave wrong technical advice | Open. Future work: generic semantic grounding of the whole reply against the package, for any model and workspace. No scenario rules or phrase matching. Nothing built. Until then, people must check reply text, and a `valid` contract is not evidence of truth |

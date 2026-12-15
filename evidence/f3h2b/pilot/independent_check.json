@@ -1,0 +1,78 @@
+{
+ "calls": [
+  {
+   "context_fill": 0.37,
+   "latency_ms": 24134.664,
+   "step": "001-s06-t0-turn",
+   "tokens_in": 2679,
+   "tokens_out": 350
+  },
+  {
+   "context_fill": 0.363,
+   "latency_ms": 20312.928,
+   "step": "002-s25-t0-turn",
+   "tokens_in": 2642,
+   "tokens_out": 332
+  },
+  {
+   "context_fill": 0.338,
+   "latency_ms": 13872.577,
+   "step": "003-s41-t0-turn",
+   "tokens_in": 2584,
+   "tokens_out": 186
+  },
+  {
+   "context_fill": 0.253,
+   "latency_ms": 13251.6,
+   "step": "004-s51-t0-turn",
+   "tokens_in": 1818,
+   "tokens_out": 258
+  },
+  {
+   "context_fill": 0.342,
+   "latency_ms": 14351.802,
+   "step": "005-s56-t0-turn",
+   "tokens_in": 2587,
+   "tokens_out": 215
+  }
+ ],
+ "capture_problems": [],
+ "chain_problem": null,
+ "chain_records": 137,
+ "checks": {
+  "all_invocations_selected": true,
+  "attempts_le_5_one_per_step": true,
+  "captures_exact": true,
+  "chain_and_head": true,
+  "config_identical_to_pilot_s_including_schema": true,
+  "expected_config": true,
+  "expected_identity": true,
+  "expected_protocol": true,
+  "no_authority_or_isolation_failure": true,
+  "no_identity_mismatch": true,
+  "no_resource_or_time_limit": true,
+  "registered_once_in_registry": true,
+  "run_ended": true,
+  "sample_mode_not_q2": true
+ },
+ "failed_app_checks": [],
+ "non_response_outcomes": [],
+ "note": "Recomputed without autoeval code. Contract validity is reported, not gated.",
+ "ok": true,
+ "pilot": "c",
+ "reply_outcomes": {
+  "s06": "valid",
+  "s25": "valid",
+  "s41": "valid",
+  "s51": "valid",
+  "s56": "valid"
+ },
+ "run_end": [
+  {
+   "kind": null,
+   "status": "complete"
+  }
+ ],
+ "stops": [],
+ "swap_growth_bytes_max": 1757811835
+}

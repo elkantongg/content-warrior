@@ -1,0 +1,6 @@
+# sanitised copy (F3-H.2A.1 A4); original outside the repository, sha256 9ce8529b5bd1ca03bd1c6f7780e26cd5d73c5c98c411ef9308d95e74b146e7ff
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 48.993s
+
+OK

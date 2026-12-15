@@ -1,0 +1,65 @@
+{
+ "apps_resident_over_500MB": [
+  {
+   "app": "Google Chrome",
+   "resident_bytes": 6926172160
+  },
+  {
+   "app": "Claude",
+   "resident_bytes": 1044873216
+  },
+  {
+   "app": "Notion",
+   "resident_bytes": 689635328
+  }
+ ],
+ "at": "2026-12-15T05:11:10+00:00",
+ "available_estimate": {
+  "basis": "vm_stat free + inactive + speculative (estimate)",
+  "bytes": 6067798016,
+  "page_size": 16384,
+  "pages": {
+   "free": 5496,
+   "inactive": 361503,
+   "speculative": 3350
+  }
+ },
+ "conditions": {
+  "RG1_pressure_normal": true,
+  "RG2_swap_le_2GiB": true,
+  "RG3_free_pct_ge_30": true,
+  "RG4_no_intensive_app": true,
+  "RG5_no_model_loaded": true
+ },
+ "founder_action": [],
+ "intensive_apps": [],
+ "memory": {
+  "basis": "sysctl",
+  "free_pct": 72,
+  "pressure_level": 1,
+  "swap_total_bytes": 2147483648,
+  "swap_used_bytes": 1524168130
+ },
+ "models_loaded": [],
+ "note": "F3-H.2A.1 readiness, metadata only (no inference). Conservative starting conditions, not hardware requirements.",
+ "ollama_server_config": {
+  "OLLAMA_CONTEXT_LENGTH": "0",
+  "OLLAMA_FLASH_ATTENTION": "false",
+  "OLLAMA_HOST": "http://127.0.0.1:11434",
+  "OLLAMA_KEEP_ALIVE": "5m0s",
+  "OLLAMA_KV_CACHE_TYPE": "",
+  "OLLAMA_LOAD_TIMEOUT": "5m0s",
+  "OLLAMA_MAX_LOADED_MODELS": "0",
+  "OLLAMA_NO_CLOUD": "false",
+  "OLLAMA_NUM_PARALLEL": "0",
+  "OLLAMA_REMOTES": "[ollama.com]",
+  "source": "Ollama server log, last 'server config' line"
+ },
+ "ready": true,
+ "thresholds": {
+  "max_start_swap_bytes": 2147483648,
+  "pressure_level_required": 1,
+  "start_min_free_pct": 30
+ },
+ "unmet": []
+}

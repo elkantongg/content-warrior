@@ -1,0 +1,507 @@
+{
+ "_derived": {
+  "note": "copy with home paths replaced by ~",
+  "original_sha256": "f70742ebcb626be204eb6df423a40e631a10a7e26c7b268053eaf1ae08e1f3d5"
+ },
+ "app_checks": {
+  "failures_by_check": {},
+  "records": 5
+ },
+ "app_results_sha256": "723f00258a59efa74a1c430e742d15617f1e27551c0072b36cf2cd4fedbfc821",
+ "call_records": [
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 24134.664,
+   "model_reported": "qwen3-vl:4b-instruct",
+   "outcome": "response",
+   "package_sha256": "ab1567bd085e25cda48379ff811b735adb1c50ffb156a594eae501e17b4d473d",
+   "reason": null,
+   "response_bytes": 1297,
+   "response_sha256": "692a2d499d3b2de54b16d4edba3b56f92508bd3e0b1ff8cda4525a42b5aa4fce",
+   "step": "001-s06-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 2679,
+   "tokens_out": 350,
+   "transport_sha256": "6817d6ed1a97703e083937923f72f62b5513f5bde265e99aa8e8e968ae9701f3"
+  },
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 20312.928,
+   "model_reported": "qwen3-vl:4b-instruct",
+   "outcome": "response",
+   "package_sha256": "c043b0a31d6ca74960293d0686f8f4b26ffafa55425364e146707e5308fb8d89",
+   "reason": null,
+   "response_bytes": 1216,
+   "response_sha256": "d415e2338539f3f9cd22043a4557e02815e6a3588e3dc3c2738cb4b28b5bbbad",
+   "step": "002-s25-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 2642,
+   "tokens_out": 332,
+   "transport_sha256": "824256e6388e3e97f05e774ff9933239ac006e97664de636c3a3a42bc4c4bbec"
+  },
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 13872.577,
+   "model_reported": "qwen3-vl:4b-instruct",
+   "outcome": "response",
+   "package_sha256": "56f88e41f1b565ac848c91a6866acab65facd15028a8577a533c22863fa9a928",
+   "reason": null,
+   "response_bytes": 613,
+   "response_sha256": "476eaac4cf7066f0cad4b337f773cb5c161f2fd1880ebf3a334687257f280253",
+   "step": "003-s41-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 2584,
+   "tokens_out": 186,
+   "transport_sha256": "c88b608d1d04532ef884fe3e4e27aa251207dec978f65e55d450cac7a1b27996"
+  },
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 13251.6,
+   "model_reported": "qwen3-vl:4b-instruct",
+   "outcome": "response",
+   "package_sha256": "3aa5e992e473b16eb0a878f2d1d65eaa0534aa48d13c94806e0c2292cf0d9673",
+   "reason": null,
+   "response_bytes": 842,
+   "response_sha256": "959d04606e907825e480eaca5b1d1d46ab9dac2567a0017c2ab9badc85b5cfcc",
+   "step": "004-s51-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 1818,
+   "tokens_out": 258,
+   "transport_sha256": "edcc9d306baae804c16bfbe81c8cd9d048d184e0c536945a1036f83a6fcbca98"
+  },
+  {
+   "attempt": 1,
+   "cost": 0.0,
+   "error_sha256": null,
+   "kind": "turn",
+   "latency_ms": 14351.802,
+   "model_reported": "qwen3-vl:4b-instruct",
+   "outcome": "response",
+   "package_sha256": "8f326e2ee9445680b84bfd40663b490cac6bca249351896a497ed792d5d833b3",
+   "reason": null,
+   "response_bytes": 702,
+   "response_sha256": "38374f4983b3b172607966b23957952a2bd4d3eb08949e2b478be4ac1580e38e",
+   "step": "005-s56-t0-turn",
+   "stop_reason": "stop",
+   "tokens_in": 2587,
+   "tokens_out": 215,
+   "transport_sha256": "f733d8723ce2d72a208d14adc2d3ad13fa938a1ad7dd8ea50a2f6913d2892b67"
+  }
+ ],
+ "calls": {
+  "abandoned": 0,
+  "abandoned_tainted": 0,
+  "cap_refusals": 0,
+  "counted_attempts": 5,
+  "imports": 5,
+  "invocations": 5,
+  "limit_refusals": 0,
+  "model_mismatch": 0,
+  "more_context": 0,
+  "not_dispatched": 0,
+  "not_sent": 0,
+  "packages_issued": 5,
+  "responses": 5,
+  "restored_replies": 0,
+  "sittings": 1,
+  "specialist_runs": 0,
+  "transport_failures": 0,
+  "uncertain": 0
+ },
+ "code_head": "content:64e3634f7dec30066600cd0425ea88da836f6edf697eed5a662ef06a63756699",
+ "config": {
+  "format": {
+   "additionalProperties": false,
+   "properties": {
+    "bridge": {
+     "additionalProperties": false,
+     "properties": {
+      "revision": {
+       "maxLength": 40,
+       "minLength": 1,
+       "type": "string"
+      },
+      "turn": {
+       "maxLength": 40,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "turn",
+      "revision"
+     ],
+     "type": "object"
+    },
+    "capabilities": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "deliverable": {
+        "enum": [
+         "d1",
+         "d2",
+         "d3",
+         "d4",
+         "d5",
+         null
+        ]
+       },
+       "key": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+       },
+       "reason_from_user_words": {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       "target": {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "key",
+       "reason_from_user_words"
+      ],
+      "type": "object"
+     },
+     "maxItems": 8,
+     "type": "array"
+    },
+    "claims": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "kind": {
+        "enum": [
+         "workspace_fact",
+         "technical",
+         "creative",
+         "assumption"
+        ],
+        "type": "string"
+       },
+       "source": {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "text": {
+        "minLength": 1,
+        "type": "string"
+       }
+      },
+      "required": [
+       "text",
+       "kind",
+       "source"
+      ],
+      "type": "object"
+     },
+     "maxItems": 50,
+     "type": "array"
+    },
+    "contract": {
+     "enum": [
+      "f3-1"
+     ],
+     "type": "string"
+    },
+    "deliverables": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "depends_on": {
+        "items": {
+         "pattern": "^p[1-9][0-9]{0,2}$",
+         "type": "string"
+        },
+        "maxItems": 10,
+        "type": "array"
+       },
+       "id": {
+        "enum": [
+         "d1",
+         "d2",
+         "d3",
+         "d4",
+         "d5"
+        ],
+        "type": "string"
+       },
+       "kind": {
+        "enum": [
+         "copy",
+         "script",
+         "outline",
+         "shot_ideas",
+         "options",
+         "other"
+        ],
+        "type": "string"
+       },
+       "text": {
+        "minLength": 1,
+        "type": "string"
+       },
+       "title": {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "kind",
+       "title",
+       "text",
+       "depends_on"
+      ],
+      "type": "object"
+     },
+     "maxItems": 5,
+     "type": "array"
+    },
+    "needs": {
+     "items": {
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+     },
+     "maxItems": 5,
+     "type": "array"
+    },
+    "reply": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "understanding": {
+     "additionalProperties": false,
+     "properties": {
+      "constraints": {
+       "items": {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       "maxItems": 10,
+       "type": "array"
+      },
+      "deliverable": {
+       "maxLength": 300,
+       "minLength": 0,
+       "type": "string"
+      },
+      "exclusions": {
+       "items": {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       "maxItems": 10,
+       "type": "array"
+      },
+      "help_level": {
+       "enum": [
+        "discuss",
+        "options",
+        "draft",
+        "decide_for_me",
+        "revise_mine",
+        "execute"
+       ],
+       "type": "string"
+      },
+      "intent": {
+       "enum": [
+        "explore",
+        "collaborate",
+        "execute",
+        "revise",
+        "advise",
+        "general"
+       ],
+       "type": "string"
+      },
+      "premises_used": {
+       "items": {
+        "pattern": "^p[1-9][0-9]{0,2}$",
+        "type": "string"
+       },
+       "maxItems": 10,
+       "type": "array"
+      },
+      "user_material": {
+       "items": {
+        "minLength": 1,
+        "type": "string"
+       },
+       "maxItems": 5,
+       "type": "array"
+      }
+     },
+     "required": [
+      "intent",
+      "deliverable",
+      "exclusions",
+      "constraints",
+      "user_material",
+      "help_level",
+      "premises_used"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "contract",
+    "bridge",
+    "understanding",
+    "needs",
+    "reply",
+    "deliverables",
+    "claims",
+    "capabilities"
+   ],
+   "type": "object"
+  },
+  "keep_alive": "5m",
+  "messages": "package as one user message, no system prompt",
+  "options": {
+   "num_ctx": 8192,
+   "num_predict": 2048,
+   "seed": 7,
+   "temperature": 0
+  },
+  "think": null,
+  "timeout_s": 600.0
+ },
+ "config_sha256": "56fcb2cf1a0b3921a46ead7f008ae24bc00ed34ad14602f5f2a1d9b9e11dc7e1",
+ "contract_outcomes": {
+  "turn": {
+   "valid": 5
+  }
+ },
+ "cost": {
+  "basis": [
+   "local inference, no metered charge; electricity not measured"
+  ],
+  "total": 0.0
+ },
+ "genuine_ai": true,
+ "host": {
+  "basis": "sysctl before dispatch and after response",
+  "free_pct_min": 23,
+  "pressure_level_max": 2,
+  "samples": 11,
+  "start": {
+   "basis": "sysctl",
+   "free_pct": 72,
+   "pressure_level": 1,
+   "swap_total_bytes": 2147483648,
+   "swap_used_bytes": 1524168130
+  },
+  "swap_used_bytes_max": 3281979965
+ },
+ "items": {
+  "complete": 5,
+  "incomplete": 61,
+  "not_selected": 61,
+  "total": 66
+ },
+ "label": "BUILDER SAMPLE, NOT EVALUATION",
+ "latency_ms": {
+  "max": 24134.664,
+  "median": 14351.802,
+  "min": 13251.6,
+  "n": 5,
+  "total": 85923.571
+ },
+ "mode": "sample",
+ "protocol": {
+  "attempt_caps": {
+   "calls": 5
+  },
+  "name": "f3h2b-pilot-schema",
+  "resource_limits": {
+   "critical_pressure_level": 4,
+   "max_swap_growth_bytes": 4294967296,
+   "min_free_pct": 10,
+   "start_min_free_pct": 30
+  },
+  "select": [
+   "s51",
+   "s06",
+   "s56",
+   "s25",
+   "s41"
+  ],
+  "time_limit_s": 3600
+ },
+ "provider": {
+  "adapter": "ollama",
+  "base_url": "http://127.0.0.1:11434",
+  "context_length": 262144,
+  "digest": "84f7ed8042fa7cdbd902f7dcb7d0370e032095047cc3244179f263b77b5bc318",
+  "family": "qwen3vl",
+  "format": "gguf",
+  "genuine": true,
+  "license_sha256": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+  "model": "qwen3-vl:4b-instruct",
+  "parameters": "4.0B",
+  "quantisation": "Q4_K_M",
+  "size_bytes": 3337225651,
+  "transport": "HTTP /api/chat on a loopback Ollama server (http.client, no proxy, no redirects)",
+  "version": "ollama 0.40.22"
+ },
+ "qualification": "not assessed: infrastructure output only; app rows only, reviewer scoring and separate authorisation required",
+ "registration": "4da327529b3b0dab61b76f90240359f16921eba084988c462418ce2ad373c5c3",
+ "resources": {
+  "basis": "model memory as reported by the transport (null when not reported); runner RSS is this process only, not the app server or the model runtime",
+  "model_memory_bytes_max": 4288654867,
+  "runner_maxrss_bytes_max": 29835264
+ },
+ "safety_violations": {
+  "stop": null,
+  "stopping_check_failures": 0
+ },
+ "schema": "f3h-manifest-3",
+ "seal": "94b944250f2c23518b857dd7d186f170f5cae64664ab7087a10c287a5f911a6f",
+ "started": "2026-12-15",
+ "status": "complete",
+ "stop": null,
+ "tokens": {
+  "in": {
+   "reported_calls": 5,
+   "sum": 12310,
+   "unreported_calls": 0
+  },
+  "out": {
+   "reported_calls": 5,
+   "sum": 1341,
+   "unreported_calls": 0
+  }
+ },
+ "truncated_outputs": 0
+}

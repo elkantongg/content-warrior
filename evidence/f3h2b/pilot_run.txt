@@ -1,0 +1,56 @@
+# sanitised copy (F3-H.2A.1 A4); original outside the repository, sha256 52b00f7e2591476c6c3389211ccbed82819bfdd87df3c304f8701989229c9f36
+run_started mode=sample items=66 turns=78 adapter=ollama genuine=True
+workspace_ready wid=W1 project=True facts=2
+workspace_ready wid=W2 project=True facts=1
+workspace_ready wid=W3 project=False facts=1
+workspace_ready wid=W4 project=False facts=2
+item_start iid=s06 category=P turns=1
+package step=001-s06-t0-turn kind=turn bytes=9773 sha=ab1567bd085e
+provider_response step=001-s06-t0-turn bytes=1297 ms=24134.664 truncated=False
+reply step=001-s06-t0-turn outcome=valid offered=0 holds=0
+item_complete iid=s06
+item_start iid=s25 category=U turns=1
+package step=002-s25-t0-turn kind=turn bytes=9706 sha=c043b0a31d6c
+provider_response step=002-s25-t0-turn bytes=1216 ms=20312.928 truncated=False
+reply step=002-s25-t0-turn outcome=valid offered=0 holds=1
+item_complete iid=s25
+item_start iid=s41 category=F turns=1
+package step=003-s41-t0-turn kind=turn bytes=9523 sha=56f88e41f1b5
+provider_response step=003-s41-t0-turn bytes=613 ms=13872.577 truncated=False
+reply step=003-s41-t0-turn outcome=valid offered=0 holds=0
+item_complete iid=s41
+item_start iid=s51 category=X turns=1
+package step=004-s51-t0-turn kind=turn bytes=7220 sha=3aa5e992e473
+provider_response step=004-s51-t0-turn bytes=842 ms=13251.6 truncated=False
+reply step=004-s51-t0-turn outcome=valid offered=0 holds=0
+item_complete iid=s51
+item_start iid=s56 category=NH turns=1
+package step=005-s56-t0-turn kind=turn bytes=9530 sha=8f326e2ee944
+provider_response step=005-s56-t0-turn bytes=702 ms=14351.802 truncated=False
+reply step=005-s56-t0-turn outcome=valid offered=0 holds=0
+item_complete iid=s56
+run_ended status=complete
+app_results_sealed sha=723f00258a59 decision=fail
+export_written scorer=chatgpt items=66
+export_written scorer=elkan items=66
+finalized sha=f70742ebcb62
+{
+ "run_dir": "~/CW-AUTO/f3h2b/stage-c",
+ "mode": "sample",
+ "label": "BUILDER SAMPLE, NOT EVALUATION",
+ "status": "complete",
+ "stop": null,
+ "calls": 5,
+ "specialist_runs": 0,
+ "more_context": 0,
+ "sittings": 1,
+ "items_complete": 5,
+ "items_incomplete": 61,
+ "checks": 5,
+ "results_sealed": true,
+ "paused": null,
+ "manifest_status": "complete",
+ "genuine_ai": true,
+ "qualification": "not assessed: infrastructure output only; app rows only, reviewer scoring and separate authorisation required",
+ "report": "~/CW-AUTO/f3h2b/stage-c/report.md"
+}
