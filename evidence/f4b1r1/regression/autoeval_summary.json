@@ -1,0 +1,275 @@
+{
+ "expected": 66,
+ "run": 66,
+ "failures": [],
+ "errors": [],
+ "skipped": [],
+ "unexpected": [],
+ "stopped_early": false,
+ "durations": [
+  [
+   52.412,
+   "test_k3 (test_f3h11.K3Windows.test_k3)"
+  ],
+  [
+   30.706,
+   "test_k11_telemetry (test_f3h11.K11Misc.test_k11_telemetry)"
+  ],
+  [
+   20.721,
+   "test_k8 (test_f3h11.K8Finalize.test_k8)"
+  ],
+  [
+   10.914,
+   "test_b4_selection_and_registration (test_f3h2a.B4Protocol.test_b4_selection_and_registration)"
+  ],
+  [
+   10.65,
+   "test_k2 (test_f3h11.K2Timeout.test_k2)"
+  ],
+  [
+   10.486,
+   "test_b1_response_and_unreferenced (test_f3h2a.B1Captures.test_b1_response_and_unreferenced)"
+  ],
+  [
+   10.454,
+   "test_j4_three_attempts_then_incomplete (test_f3h.J4Unavailable.test_j4_three_attempts_then_incomplete)"
+  ],
+  [
+   10.444,
+   "test_k1 (test_f3h11.K1Kill.test_k1)"
+  ],
+  [
+   10.359,
+   "test_j6_capture_lost (test_f3h.J6Interrupt.test_j6_capture_lost)"
+  ],
+  [
+   10.331,
+   "test_j4_mid_run_resend (test_f3h.J4Unavailable.test_j4_mid_run_resend)"
+  ],
+  [
+   10.318,
+   "test_j6_after_capture (test_f3h.J6Interrupt.test_j6_after_capture)"
+  ],
+  [
+   10.299,
+   "test_j6_before_capture (test_f3h.J6Interrupt.test_j6_before_capture)"
+  ],
+  [
+   10.221,
+   "test_c10_schema_vs_contract (test_f3h2a1.C10Schema.test_c10_schema_vs_contract)"
+  ],
+  [
+   10.162,
+   "test_b2 (test_f3h2a.B2Durable.test_b2)"
+  ],
+  [
+   10.123,
+   "test_k4 (test_f3h11.K4NoRetry.test_k4)"
+  ],
+  [
+   10.102,
+   "test_k5_expiry_after_dispatch (test_f3h11.K5Caps.test_k5_expiry_after_dispatch)"
+  ],
+  [
+   9.667,
+   "test_k5_more_and_specialist (test_f3h11.K5Caps.test_k5_more_and_specialist)"
+  ],
+  [
+   4.802,
+   "test_j13_run (test_f3h.J13Ollama.test_j13_run)"
+  ],
+  [
+   3.698,
+   "test_k6_resume_busy (test_f3h11.K6Concurrency.test_k6_resume_busy)"
+  ],
+  [
+   3.501,
+   "test_k10 (test_f3h11.K10Identity.test_k10)"
+  ],
+  [
+   3.033,
+   "test_b4_limits (test_f3h2a.B4Protocol.test_b4_limits)"
+  ],
+  [
+   2.888,
+   "test_j7 (test_f3h.J7Replay.test_j7)"
+  ],
+  [
+   2.768,
+   "test_k5_sitting (test_f3h11.K5Caps.test_k5_sitting)"
+  ],
+  [
+   2.559,
+   "test_k6_same_dir (test_f3h11.K6Concurrency.test_k6_same_dir)"
+  ],
+  [
+   2.024,
+   "test_k9_redirects_and_proxies (test_f3h11.K9Transport.test_k9_redirects_and_proxies)"
+  ],
+  [
+   2.017,
+   "test_j5_adapter_timeout (test_f3h.J5Timeout.test_j5_adapter_timeout)"
+  ],
+  [
+   1.796,
+   "test_k7 (test_f3h11.K7Verify.test_k7)"
+  ],
+  [
+   1.683,
+   "test_k9_malformed (test_f3h11.K9Transport.test_k9_malformed)"
+  ],
+  [
+   1.558,
+   "test_k6_same_registration (test_f3h11.K6Concurrency.test_k6_same_registration)"
+  ],
+  [
+   1.45,
+   "test_b1_uncertain_staged (test_f3h2a.B1Captures.test_b1_uncertain_staged)"
+  ],
+  [
+   1.406,
+   "test_d3_readiness_and_requests (test_f3h2b.D3Candidate.test_d3_readiness_and_requests)"
+  ],
+  [
+   1.292,
+   "test_j4_five_consecutive_stop (test_f3h.J4Unavailable.test_j4_five_consecutive_stop)"
+  ],
+  [
+   1.157,
+   "test_b1_mismatch_and_transport_failure (test_f3h2a.B1Captures.test_b1_mismatch_and_transport_failure)"
+  ],
+  [
+   1.123,
+   "test_c6_last_response (test_f3h2a1.C6After.test_c6_last_response)"
+  ],
+  [
+   1.1,
+   "test_j8_digest_quant_options_and_reported_model (test_f3h.J8Mismatch.test_j8_digest_quant_options_and_reported_model)"
+  ],
+  [
+   1.082,
+   "test_c10_driver_offline (test_f3h2a1.C10Schema.test_c10_driver_offline)"
+  ],
+  [
+   1.036,
+   "test_j7_resume_after_end (test_f3h.J7Replay.test_j7_resume_after_end)"
+  ],
+  [
+   1.036,
+   "test_j3 (test_f3h.J3Malformed.test_j3)"
+  ],
+  [
+   1.024,
+   "test_bench_offline (test_f3h2a.BenchOffline.test_bench_offline)"
+  ],
+  [
+   1.005,
+   "test_k5_total_and_not_dispatched (test_f3h11.K5Caps.test_k5_total_and_not_dispatched)"
+  ],
+  [
+   0.805,
+   "test_c3 (test_f3h2a1.C3Items.test_c3)"
+  ],
+  [
+   0.803,
+   "test_b4_resume_mismatch (test_f3h2a.B4Protocol.test_b4_resume_mismatch)"
+  ],
+  [
+   0.744,
+   "test_c1 (test_f3h2a1.C1Decision.test_c1)"
+  ],
+  [
+   0.675,
+   "test_j9_authority (test_f3h.J9Stops.test_j9_authority)"
+  ],
+  [
+   0.609,
+   "test_c6_mid_run (test_f3h2a1.C6After.test_c6_mid_run)"
+  ],
+  [
+   0.605,
+   "test_k11_fingerprint (test_f3h11.K11Misc.test_k11_fingerprint)"
+  ],
+  [
+   0.583,
+   "test_j8_synthetic_name_and_config (test_f3h.J8Mismatch.test_j8_synthetic_name_and_config)"
+  ],
+  [
+   0.554,
+   "test_j9_canary (test_f3h.J9Stops.test_j9_canary)"
+  ],
+  [
+   0.506,
+   "test_j11 (test_f3h.J11Qualification.test_j11)"
+  ],
+  [
+   0.063,
+   "test_j12_manifest (test_f3h.FullRun.test_j12_manifest)"
+  ],
+  [
+   0.024,
+   "test_c7 (test_f3h2a1.C7Baseline.test_c7)"
+  ],
+  [
+   0.022,
+   "test_j1_complete_suite (test_f3h.FullRun.test_j1_complete_suite)"
+  ],
+  [
+   0.006,
+   "test_j9_checks_every_reply (test_f3h.FullRun.test_j9_checks_every_reply)"
+  ],
+  [
+   0.005,
+   "test_j2_exact_capture (test_f3h.FullRun.test_j2_exact_capture)"
+  ],
+  [
+   0.004,
+   "test_j10_specialist_more_multiturn (test_f3h.FullRun.test_j10_specialist_more_multiturn)"
+  ],
+  [
+   0.002,
+   "test_j13_refusals (test_f3h.J13Ollama.test_j13_refusals)"
+  ],
+  [
+   0.001,
+   "test_k11_repo_and_q2 (test_f3h11.K11Misc.test_k11_repo_and_q2)"
+  ],
+  [
+   0.001,
+   "test_j4_at_start (test_f3h.J4Unavailable.test_j4_at_start)"
+  ],
+  [
+   0.001,
+   "test_d3_identity_lock (test_f3h2b.D3Candidate.test_d3_identity_lock)"
+  ],
+  [
+   0.001,
+   "test_c4 (test_f3h2a1.C4Sanitise.test_c4)"
+  ],
+  [
+   0.0,
+   "test_k0_static (test_f3h11.K0Static.test_k0_static)"
+  ],
+  [
+   0.0,
+   "test_j11_report_labels (test_f3h.FullRun.test_j11_report_labels)"
+  ],
+  [
+   0.0,
+   "test_j0_static (test_f3h.J0Static.test_j0_static)"
+  ],
+  [
+   0.0,
+   "test_identity_amendment (test_f3h2a1.PilotIdentity.test_identity_amendment)"
+  ],
+  [
+   0.0,
+   "test_d3_configuration_and_protocol (test_f3h2b.D3Candidate.test_d3_configuration_and_protocol)"
+  ],
+  [
+   0.0,
+   "test_c2 (test_f3h2a1.C2Gate.test_c2)"
+  ]
+ ]
+}

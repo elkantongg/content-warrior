@@ -1,6 +1,6 @@
 # F4-B.1R.1: the one approved offline regression
 
-**Status: prepared, not started** (2026-12-16). The founder approved **one** full run. Everything in this section was fixed before the run.
+**Status: run once, passed 700/700 and 66/66** (2026-12-16). Awaiting final independent review. The founder approved **one** full run; it is used. The plan was fixed before the run (`73c634c`).
 
 ## Plan
 - **Code under test:** `a6e19a5`. Since then only documents and `tests/run_regression.py`, the monitor, were added.
@@ -18,6 +18,21 @@ A reading before each test is not a reading before each heavy call inside a test
 
 ## Start attempt, 2026-12-16: not started
 Pressure normal, thermal 0, swap 1.15 GiB, 206 GiB free. **Resolve (with its script host) and Ollama were running.** They belong to the founder and were not closed. No regression test was run; the approved run is unused.
+
+Two more start checks the same night were refused because Ollama was still running. The founder then quit it.
+
+## Result, 2026-12-16
+One run at `73c634c` (product code and tests as in `a6e19a5`), about 01:28 to 01:43. Nothing was rerun.
+
+| Suite | Run | Failed | Errors | Skipped | Time |
+|---|---|---|---|---|---|
+| `tests` | 700/700 | 0 | 0 | 0 | 619 s |
+| `autoeval` | 66/66 | 0 | 0 | 0 | 320 s |
+
+- **Readings:** one before each of the 766 tests, and 471 by the monitor with at most 2.06 s between them. All: pressure normal, thermal 0, swap 1.14 GiB, at least 206 GiB free. No stop condition was met.
+- Resolve and Ollama were not seen at the start of either suite or in the checks about every 30 s; a short start in between would be missed.
+- The longest test took 37 s. Output, times and readings: `evidence/f4b1r1/regression/`. Evidence files that old tests overwrote were put back.
+- **What it shows:** the offline behaviour on the FAKE Resolve, synthetic clips and simulated model replies. **Nothing about live Resolve.** `test_a7` passed here once; its cause and correction are in `docs/F4B1R1_ACCEPTANCE.md`.
 
 ## Residual concern from the independent review
 Heavy native operations must have a fresh resource reading immediately before dispatch, also after waiting for a lock.

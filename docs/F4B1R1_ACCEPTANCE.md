@@ -71,7 +71,7 @@ Everything is verified on the FAKE Resolve, synthetic clips, simulated readings 
 | V8 | Met |
 | V9 | Met: the old test fails with a program that starts 1.3 s late; the changed one passes at 3 s late, with the same 1 s and 6 s limits |
 | V10 | Met: `docs/F4B_AUDIO_PROTOCOL.md`, Stage A (20 minutes, 3 or 4 playbacks) and conditional Stage B. Not run |
-| V11, V12 | Met. **Full regression not run** |
+| V11, V12 | Met. Full regression not run at this point; run later, 700/700 and 66/66 (`docs/F4B1R1_REGRESSION.md`) |
 
 Before and after: `evidence/f4b1r1/reproduction_before.txt`, `reproduction_after.txt`.
 
