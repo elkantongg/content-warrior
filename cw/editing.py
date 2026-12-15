@@ -27,7 +27,7 @@ from . import resources
 from .media import GATE, HeavyWork
 from .store import Conflict, NotFound, new_id, now
 
-BRIDGE_VERSION = "2.3."  # compatible bridge versions (prefix)
+BRIDGE_VERSION = "2.4."  # compatible bridge versions (prefix)
 DEFAULT_ROOT = Path.home() / "Movies" / "CW-W3B"
 STILL_EXPORT_LIVE_VERIFIED = False  # set only from the W3-B live run (L9); until then the studio does not offer the still
 UNPROTECTED = ["grades and node graphs", "effects and OFX", "retime/speed", "audio levels, fades and keyframes", "transitions",
@@ -261,6 +261,8 @@ class BridgeClient:
             raise BridgeDown("the bridge is not running (no bridge.json)")
         if c.get("host") != "127.0.0.1" or not isinstance(c.get("port"), int) or not isinstance(c.get("token"), str):
             raise BridgeDown("bridge.json is not a loopback bridge configuration")
+        if op != "probe" and not str(c.get("version", "")).startswith(BRIDGE_VERSION):  # F4-B.1R TI7
+            raise BridgeDown("the running bridge is version %s; %sx is needed. Quit Resolve to end it" % (c.get("version"), BRIDGE_VERSION))
         conn = http.client.HTTPConnection("127.0.0.1", c["port"], timeout=timeout)
         try:
             conn.connect()
@@ -535,6 +537,35 @@ def validate_request(body):
     return body
 
 
+# ---------------------------------------------------------------- readings (F4-B.1R TI1, TI6)
+def content_hash(snap):
+    """The bridge's revision, recomputed: SHA-256 of the snapshot without the revision and the item ids (cw_bridge._snapshot)."""
+    d = {k: v for k, v in snap.items() if k not in ("revision", "item_unique_ids")}
+    return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def reading_problem(bind, name, result):
+    """Why this answer is not a reading of the expected project and timeline, or None."""
+    snap, who = result["snapshot"], result.get("identity") or {}
+    return ("it came from another Resolve project" if who.get("project_id") != bind["bridge_project_id"] or
+            bind["resolve_uid"] and who.get("project_uid") != bind["resolve_uid"] else
+            "it shows timeline %r, not %r" % (snap.get("name"), name) if snap.get("name") != name else
+            "it does not match its own revision" if not snap.get("unique_id") or content_hash(snap) != snap.get("revision") else None)
+
+
+def view_text(view):
+    """What an operation did to the timeline that is open in Resolve. '' when nothing happened to it."""
+    if not view:
+        return "The bridge did not say whether Resolve's open timeline was changed."
+    a, b = ((view.get(k) or {}).get("name") or "none" for k in ("before", "after"))
+    same = (view.get("before") or {}).get("unique_id") == (view.get("after") or {}).get("unique_id")
+    if not view.get("switches") and same:
+        return ""
+    if same and view.get("restored") is not False:
+        return "Resolve's open timeline was changed for a moment and set back to “%s”. Resolve may then save the project by itself." % b
+    return "Resolve's open timeline is now “%s” (before: “%s”). Resolve may then save the project by itself." % (b, a)
+
+
 # ---------------------------------------------------------------- the studio
 class Editing:
     def __init__(self, store, data_dir, client):
@@ -560,13 +591,16 @@ class Editing:
         c.execute("INSERT INTO edit_events (brand_id, project_id, binding_id, kind, detail, actor, created_at) VALUES (?,?,?,?,?,?,?)",
                   (b, p, bid, kind, json.dumps(detail, default=str), actor, now()))
 
-    def _call(self, op, args, timeout=30, wait=5, check=None):
+    def _call(self, op, args, timeout=30, wait=5, check=None, then=None):
         if not self.client.lock.acquire(timeout=wait):
             raise Busy("the bridge is busy (%s); try again when it finishes" % (self.client.activity or "another request"))
         try:
             if check:  # W3-C closeout: authority re-checked while holding the bridge lock, right before sending
                 check()
-            return self.client.call(op, args, timeout=timeout)
+            st, res = self.client.call(op, args, timeout=timeout)
+            if then:  # F4-B.1R TI3: an answer is recorded before the next request is sent, so readings keep their order
+                then(st, res)
+            return st, res
         except BridgeDown as e:
             raise Conflict("bridge unavailable, nothing was sent: %s" % e)
         finally:
@@ -583,9 +617,9 @@ class Editing:
         finally:
             self.client.lock.release()
 
-    def _ok(self, op, args, timeout=30):
+    def _ok(self, op, args, timeout=30, then=None):
         try:
-            st, res = self._call(op, args, timeout)
+            st, res = self._call(op, args, timeout, then=then)
         except BridgeLost as e:
             raise Conflict("the bridge did not answer %s (%s)" % (op, e))
         if st != 200:
@@ -721,9 +755,36 @@ class Editing:
 
     # ---- reading
     def refresh_bind(self, bind):
-        snap = self._ok("snapshot", {"project_id": bind["bridge_project_id"], "timeline": bind["timeline"]})["snapshot"]
-        changed, d = self.observe(bind, snap, "external")
-        return snap, changed, d
+        return self._read(bind)[:3]
+
+    def _read(self, bind):
+        """One reading, checked and recorded while the bridge lock is held. (snapshot, changed, diff, what happened to the open timeline)"""
+        seen = {}
+
+        def then(st, res):
+            if st == 200 and res.get("ok"):
+                why = reading_problem(bind, bind["timeline"], res["result"])
+                if why:
+                    raise Conflict("the reading was refused and not stored: %s. Read again." % why)
+                seen["got"] = self.observe(bind, res["result"]["snapshot"], "external")
+        r = self._ok("snapshot", {"project_id": bind["bridge_project_id"], "timeline": bind["timeline"]}, then=then)
+        return (r["snapshot"], *seen["got"], r.get("view"))
+
+    def _observe_op(self, bind, oid, timeline, st, res):
+        """The timeline an operation left behind, recorded under the bridge lock. False: it cannot be tied to the expected timeline."""
+        r = res.get("result") if st == 200 and res.get("ok") else None
+        snap = r.get("snapshot") if isinstance(r, dict) else None
+        if not snap:
+            return True
+        try:
+            why = reading_problem(bind, timeline, r)
+            if not why and timeline == bind["timeline"]:  # otherwise a new timeline beside the selected one (W4-B)
+                self.observe(bind, snap, "cw_op", oid)
+        except Exception as e:  # noqa: BLE001 - the change was made in Resolve: it must not stay "pending" because recording it failed
+            why = "recording it failed (%s)" % type(e).__name__
+        if why:
+            self._finish(oid, "needs_reconciliation", st, self._trim(r, {}), error="the answer could not be tied to this timeline: %s" % why)
+        return not why
 
     def refresh(self, b, p):
         bind = self.binding(b, p)
@@ -731,8 +792,8 @@ class Editing:
             raise Conflict("choose a timeline first")
         with self.store._conn() as c:
             before = self.latest(c, bind["id"], bind["timeline"])
-        snap, changed, d = self.refresh_bind(bind)
-        return {"snapshot": snap, "revision": snap["revision"], "previous_revision": before, "changed": changed and before is not None,
+        snap, changed, d, view = self._read(bind)
+        return {"view": view, "view_text": view_text(view), "snapshot": snap, "revision": snap["revision"], "previous_revision": before, "changed": changed and before is not None,
                 "external": changed and before is not None, "diff": d}
 
     def overview(self, b, p):
@@ -1027,8 +1088,11 @@ class Editing:
                 self._finish(oid, "needs_reconciliation", error="no answer after sending (%s): outcome unknown" % e)
                 return self.get_op(bind["brand_id"], bind["project_id"], oid)
             self._mark_uncertain(oid, st, res)
+            tied = self._observe_op(bind, oid, timeline, st, res)
         finally:
             self.client.lock.release()
+        if not tied:
+            return self.get_op(bind["brand_id"], bind["project_id"], oid)
         if guard:
             guard.check()
             if isinstance(res.get("result"), dict):
@@ -1057,13 +1121,11 @@ class Editing:
                 self._set_timeline(bind, snap["name"])
                 return self.get_op(b, p, oid)
             if snap is None and bind["timeline"]:
-                try:
-                    snap = self._ok("snapshot", {"project_id": bind["bridge_project_id"], "timeline": bind["timeline"]})["snapshot"]
+                try:  # F4-B.1R TI4: an import changes no timeline, so what this reading finds was made in Resolve
+                    snap = self.refresh_bind(bind)[0]
                 except Conflict:
                     snap = None
             self._finish(oid, "done", 200, self._trim(r, conf), result_revision=snap["revision"] if snap else None)
-            if snap and bind["timeline"]:
-                self.observe(bind, snap, "cw_op", oid)
             return self.get_op(b, p, oid)
         err = res.get("error") or "bridge error"
         if res.get("needs_reconciliation"):
@@ -1090,6 +1152,8 @@ class Editing:
         out = {k: v for k, v in r.items() if k != "snapshot"}
         if "snapshot" in r:
             out["snapshot_revision"] = r["snapshot"]["revision"]
+        if "view" in r:
+            out["view_text"] = view_text(r["view"])
         imp = conf.get("ripple")
         if imp is not None:
             obs = r.get("observed_shifts") or {}
@@ -1140,10 +1204,9 @@ class Editing:
                 self._render_job(bind, oid, bargs)
         except HeavyWork as e:  # raised by the gate only, before anything was sent
             self._finish(oid, "refused", error="not rendered, nothing was sent: %s" % e)
+            self.guards.pop(bargs["request_id"], None)
             self.client.activity = None
             self.client.lock.release()
-        finally:
-            self.guards.pop(bargs["request_id"], None)
 
     def _render_job(self, bind, oid, bargs):
         """F4-B.0 K2: resources are read every 2 s from before the request until verification has ended."""
@@ -1159,6 +1222,7 @@ class Editing:
             self._render_guarded(bind, oid, bargs, guard, why)
         finally:
             guard.close()
+            self.guards.pop(bargs["request_id"], None)
 
     def _guard_stop(self, request_id):
         return lambda why: self._cancel_file(request_id, "stopped by Content Warrior: %s" % why)
@@ -1333,7 +1397,7 @@ class Editing:
             raise Conflict("only an operation whose outcome is unknown can be checked this way")
         bind = self.binding(b, p)
         bargs = self._bridge_args_again(bind, op)
-        guard = list(bargs.get("unique_ids") or [])
+        guard, tied = list(bargs.get("unique_ids") or []), []
         with self.store._conn() as c:
             snap = self.snap_of(c, bind["id"], op["timeline"], op["expected_revision"]) if op["expected_revision"] else None
         if bargs.get("ripple") and snap and all(u in by_uid(snap) for u in guard):
@@ -1341,24 +1405,22 @@ class Editing:
         if "unique_id" in bargs:
             guard = link_group(snap, bargs["unique_id"])[0] if snap and bargs["unique_id"] in by_uid(snap) else [bargs["unique_id"]]
         try:  # W3-C closeout R1: if the request never arrived, resending RUNS it; a lock placed since must stop that
-            st, res = self._call(bargs.pop("_op"), bargs, timeout=120, check=lambda: self._unlocked(bind, guard))
+            st, res = self._call(bargs.pop("_op"), bargs, timeout=120, check=lambda: self._unlocked(bind, guard),
+                                 then=lambda st, res: tied.append(self._observe_op(bind, oid, op["timeline"], st, res)))
         except BridgeLost as e:
             raise Conflict("still no answer: %s" % e)
         with self.store._conn() as c:
             c.execute("BEGIN IMMEDIATE")
-            done = st == 200 and res.get("ok")
+            done = st == 200 and res.get("ok") and all(tied)
             if done:
                 c.execute("UPDATE edit_ops SET status='reconciled' WHERE id=?", (oid,))
             self._event(c, b, p, bind["id"], "outcome_checked", {"op_id": oid, "http": st, "replayed": bool(done and res["result"].get("replayed")),
                                                                "error": res.get("error")})
             c.execute("COMMIT")
         if bind["timeline"]:
-            snap = (res.get("result") or {}).get("snapshot") if st == 200 else None
-            if snap:
-                self.observe(bind, snap, "cw_op", oid)
-            else:
+            if not ((res.get("result") or {}).get("snapshot") if st == 200 else None):
                 self.refresh_bind(bind)
-        return {"http": st, "answer": res, "reconciled": bool(st == 200 and res.get("ok"))}
+        return {"http": st, "answer": res, "reconciled": bool(done)}
 
     def _bridge_args_again(self, bind, op):
         a, base = op["args"], {"request_id": op["request_id"], "project_id": bind["bridge_project_id"]}

@@ -1,4 +1,9 @@
-"""Content Warrior in-app Resolve bridge, v2.3 (W3-B Editing Studio) = v2.2.1 + own state root ~/Movies/CW-W3B and project
+"""Content Warrior in-app Resolve bridge, v2.4.0 (F4-B.1R, docs/F4B1R_ACCEPTANCE.md RS7, TI1, TI2, TI6) = v2.3.1 + every answer names the project it
+came from and says whether the current timeline was switched; duplicate timeline names are refused; a timeline changed in Resolve during a reading
+is refused; a render with a waiting cancel is not started and a stop that Resolve does not confirm is uncertain. Verified on the FAKE Resolve only;
+NOT installed. The installed file is v2.3.1 (git blob 409c10de). The v2.3.1 text below is unchanged.
+
+Content Warrior in-app Resolve bridge, v2.3 (W3-B Editing Studio) = v2.2.1 + own state root ~/Movies/CW-W3B and project
 prefix CW-W3B- (W3-A state is never visible), a parent-process watchdog, an instance id, read-only `list_timelines` and
 `export_still` (Resolve's documented ExportCurrentFrameAsStill; unverified until the W3-B live run). Installed, by founder
 approval only, as a NEW Scripts file cw_bridge_w3b.py. The v2.2.1 text below is unchanged apart from these additions.
@@ -40,7 +45,7 @@ MEDIA, STAGING, CANCEL, STATE_DIR = (os.path.join(ROOT, d) for d in ("media", "s
 CFG, LOG = os.path.join(ROOT, "bridge.json"), os.path.join(ROOT, "bridge.log")
 REGISTRY, JOURNAL = os.path.join(STATE_DIR, "registry.json"), os.path.join(STATE_DIR, "journal.json")
 PREFIX = "CW-W3B-"
-VERSION = "2.3.1"  # 2.3.1 (W3-B live setup): an exactly named, provably empty scratch project may be left; 2.3.0 (W3-B): watchdog, instance id, list_timelines, export_still; 2.2.1: SetProperty read-back verdict, single instance
+VERSION = "2.4.0"  # 2.3.1 (W3-B live setup): an exactly named, provably empty scratch project may be left; 2.3.0 (W3-B): watchdog, instance id, list_timelines, export_still; 2.2.1: SetProperty read-back verdict, single instance
 UNTITLED = ("Untitled Project",)
 SCRATCH = PREFIX + "Scratch"  # founder-created empty start project (Resolve 21 had no reachable "Untitled Project")
 MAX_BODY = 64 * 1024
@@ -73,7 +78,7 @@ class Uncertain(Err):
 
 # Per-request context: set `mutated` immediately BEFORE the first call that may change Resolve
 # state. dispatch() uses it instead of assuming which error codes happen before mutation.
-CTX = {"mutated": False, "pid": None, "rid": None}
+CTX = {"mutated": False, "pid": None, "rid": None, "switches": 0, "restored": None}
 
 
 def begin_mutation(pid):
@@ -287,10 +292,11 @@ def is_empty_scratch(cur):
 
 
 def timeline(proj, name, must=True):
-    for i in range(1, (proj.GetTimelineCount() or 0) + 1):
-        t = proj.GetTimelineByIndex(i)
-        if t.GetName() == name:
-            return t
+    found = [t for t in (proj.GetTimelineByIndex(i) for i in range(1, (proj.GetTimelineCount() or 0) + 1)) if t.GetName() == name]
+    if len(found) > 1:  # v2.4 (TI2): a name that fits two timelines identifies neither
+        raise Conflict("%d timelines are named %s; rename one in Resolve" % (len(found), name))
+    if found:
+        return found[0]
     if must:
         raise Conflict("no timeline " + name)
     return None
@@ -317,6 +323,21 @@ TL_SETTINGS = ("timelineResolutionWidth", "timelineResolutionHeight", "timelineF
                "useCustomSettings", "timelineInputResMismatchBehavior", "timelineOutputResMatchTimelineRes")
 
 
+def open_timeline(proj):
+    """{name, unique_id} of the timeline that is open in Resolve, or None."""
+    t = g(proj, "GetCurrentTimeline")
+    return {"name": g(t, "GetName"), "unique_id": g(t, "GetUniqueId")} if t and not isinstance(t, str) else None
+
+
+def switch(proj, tl):
+    """The only way this bridge changes the open timeline (v2.4, TI6): counted, so that the answer can say so."""
+    now_open = open_timeline(proj)
+    ok = proj.SetCurrentTimeline(tl)
+    if not now_open or now_open["unique_id"] != g(tl, "GetUniqueId"):
+        CTX["switches"] += 1
+    return ok
+
+
 def snapshot(tl):
     """Read a timeline. Exp 004 finding: GetIsTrackEnabled() returns False for every track of a
     timeline that is not the CURRENT timeline, so the target is made current for the read and the
@@ -325,12 +346,20 @@ def snapshot(tl):
     prev = proj.GetCurrentTimeline() if proj else None
     switched = bool(prev) and prev.GetUniqueId() != tl.GetUniqueId()
     if switched:
-        proj.SetCurrentTimeline(tl)
+        switch(proj, tl)
+    steady = False
     try:
-        return _snapshot(tl)
+        out = _snapshot(tl)
+        cur = open_timeline(proj)
+        steady = not prev or bool(cur) and cur["unique_id"] == tl.GetUniqueId()
+        if not steady:  # v2.4: somebody opened another timeline meanwhile; track states may be wrong and their choice is kept
+            raise Conflict("another timeline was opened in Resolve while %s was read: read again" % tl.GetName())
+        return out
     finally:
-        if switched:
-            proj.SetCurrentTimeline(prev)
+        if switched and open_timeline(proj) and open_timeline(proj)["unique_id"] == tl.GetUniqueId():
+            switch(proj, prev)
+            back = open_timeline(proj)
+            CTX["restored"] = CTX["restored"] is not False and bool(back) and back["unique_id"] == prev.GetUniqueId()
 
 
 def _num(v):
@@ -535,7 +564,7 @@ def op_build_timeline(a):
     tl = mp.CreateEmptyTimeline(a["timeline"])
     if not tl:
         raise Uncertain("CreateEmptyTimeline failed")
-    if not proj.SetCurrentTimeline(tl):
+    if not switch(proj, tl):
         raise Uncertain("SetCurrentTimeline(new) failed; nothing appended")
     added = mp.AppendToTimeline(infos) or []
     snap = snapshot(tl)
@@ -564,7 +593,7 @@ def op_append(a):
     clip = media_item(proj, a["asset_id"], pid)
     rec = before["start_frame"] + max([i["end"] for i in v1(before)] or [0])
     begin_mutation(pid)
-    if not proj.SetCurrentTimeline(tl):
+    if not switch(proj, tl):
         raise Uncertain("SetCurrentTimeline failed before append")
     added = proj.GetMediaPool().AppendToTimeline([{"mediaPoolItem": clip, "startFrame": a["src_in"],
                                                    "endFrame": a["src_out"], "trackIndex": 1, "recordFrame": rec}]) or []
@@ -598,7 +627,7 @@ def op_derive_vertical(a):
     if timeline(proj, a["new_timeline"], must=False):
         raise Conflict("timeline exists: " + a["new_timeline"])
     begin_mutation(a["project_id"])
-    if not proj.SetCurrentTimeline(src):
+    if not switch(proj, src):
         raise Uncertain("SetCurrentTimeline failed before duplicate")
     dup = src.DuplicateTimeline(a["new_timeline"])
     if not dup:
@@ -729,7 +758,7 @@ def diff_items(before, after, touched):
 
 
 def ensure_current(proj, tl):
-    if not proj.SetCurrentTimeline(tl):
+    if not switch(proj, tl):
         raise Uncertain("SetCurrentTimeline failed")
 
 
@@ -1013,7 +1042,7 @@ def op_set_playhead(a):
     snap = snapshot(tl)
     if a["frame"] > snap["length"]:
         raise Bad("frame beyond the timeline end")
-    if not proj.SetCurrentTimeline(tl):
+    if not switch(proj, tl):
         raise Err("SetCurrentTimeline failed")
     if g(R, "GetCurrentPage") not in ("edit", "cut"):
         R.OpenPage("edit")
@@ -1045,7 +1074,7 @@ def op_export_still(a):
     snap = snapshot(tl)
     if a["frame"] >= max(snap["length"], 1):
         raise Bad("frame beyond the timeline end")
-    if not proj.SetCurrentTimeline(tl):
+    if not switch(proj, tl):
         raise Err("SetCurrentTimeline failed")
     page0 = g(R, "GetCurrentPage")
     if page0 not in ("edit", "cut", "color"):
@@ -1082,6 +1111,9 @@ def op_render(a):
     out_dir = os.path.join(STAGING, a["request_id"])
     if os.path.exists(out_dir):
         raise Conflict("staging dir exists for this request_id")
+    cancel = os.path.join(CANCEL, a["request_id"])
+    if os.path.exists(cancel):  # v2.4 (RS7)
+        raise Conflict("a stop was requested before this render started: nothing was rendered")
     # Expectations for publication are bound HERE to the request and the authoritative snapshot,
     # so publish.py does not take them from its caller (v2.1).
     audio_items = sum(len(t["items"]) for k, t in before["tracks"].items() if k.startswith("A"))
@@ -1089,11 +1121,10 @@ def op_render(a):
               "frames": before["length"], "codec": "h264", "audio": "required" if audio_items else "any"}
     begin_mutation(a["project_id"])  # render settings and jobs are project state
     os.makedirs(out_dir)
-    cancel = os.path.join(CANCEL, a["request_id"])
-    if not proj.SetCurrentTimeline(tl):
+    if not switch(proj, tl):
         raise Uncertain("SetCurrentTimeline failed before render")
     R.OpenPage("deliver")
-    job = None
+    job, ended = None, True
     try:
         if not proj.SetCurrentRenderFormatAndCodec("mp4", "H264"):
             raise Err("SetCurrentRenderFormatAndCodec failed")
@@ -1112,10 +1143,13 @@ def op_render(a):
         if not info or mism or not str(info.get("OutputFilename", "")).startswith(a["output_name"]):
             raise Err("render job read-back mismatch: %r" % (mism or info))
         t0 = time.time()
-        if not proj.StartRendering([job], isInteractiveMode=False):
-            raise Err("StartRendering returned False")
-        stop_reason, peak = None, 0
-        while proj.IsRenderingInProgress():
+        stop_reason, peak, stop_returned = "cancel_file" if os.path.exists(cancel) else None, 0, None
+        if stop_reason is None:
+            ended = False
+            if not proj.StartRendering([job], isInteractiveMode=False):
+                ended = not proj.IsRenderingInProgress()
+                raise Err("StartRendering returned False")
+        while stop_reason is None and proj.IsRenderingInProgress():
             st = proj.GetRenderJobStatus(job) or {}
             peak = max(peak, st.get("CompletionPercentage", 0) or 0)
             if stop_reason is None and os.path.exists(cancel):
@@ -1123,23 +1157,27 @@ def op_render(a):
             elif stop_reason is None and time.time() - t0 > a["max_seconds"]:
                 stop_reason = "max_seconds"
             if stop_reason:
-                proj.StopRendering()
+                stop_returned = proj.StopRendering()
                 break
             time.sleep(0.1)
         deadline = time.time() + 30
         while proj.IsRenderingInProgress() and time.time() < deadline:
             time.sleep(0.1)
+        ended = not proj.IsRenderingInProgress()
+        if not ended:
+            raise Uncertain("Resolve still reports a render 30 s after %s; look at the Deliver page" % stop_reason)
         status = plain(proj.GetRenderJobStatus(job) or {})
         seconds = round(time.time() - t0, 2)
     finally:
-        if job:
-            g(proj, "DeleteRenderJob", job)
-        R.OpenPage("edit")
+        if ended:  # v2.4: a job that may still run stays visible on the Deliver page
+            if job:
+                g(proj, "DeleteRenderJob", job)
+            R.OpenPage("edit")
     after = snapshot(tl)
     completed = (stop_reason is None and status.get("JobStatus") == "Complete"
                  and status.get("CompletionPercentage") == 100)
     files = sorted(os.listdir(out_dir))
-    return {"completed": completed, "status": status, "stop_reason": stop_reason, "seconds": seconds,
+    return {"completed": completed, "status": status, "stop_reason": stop_reason, "seconds": seconds, "render_ended": ended, "stop_returned": stop_returned,
             "peak_percent": peak, "staging_dir": out_dir, "files": files,
             "rendered_revision": before["revision"], "expect": bound, "request_id": a["request_id"],
             "revision_changed_during_render": after["revision"] != before["revision"]}
@@ -1198,16 +1236,30 @@ def op_stop(a):
 OPS = {k: globals()["op_" + k] for k in SCHEMA}
 
 
+def run_op(op, args):
+    """v2.4 (TI1, TI6): run one operation and add which project answered and what happened to the open timeline."""
+    pid = args.get("project_id")
+    cur = pm().GetCurrentProject() if pid in REG["projects"] else None
+    before = open_timeline(cur) if is_target(cur, registered(pid) if cur else {}) else None  # nothing is read from another project
+    res = OPS[op](args)
+    cur = pm().GetCurrentProject() if pid in REG["projects"] else None
+    if cur and is_target(cur, registered(pid)):
+        uid, after = g(cur, "GetUniqueId"), open_timeline(cur)
+        res = dict(res, identity={"project_id": pid, "project_uid": uid if isinstance(uid, str) and not uid.startswith("<") else None},
+                   view={"before": before, "after": after, "switches": CTX["switches"], "restored": CTX["restored"]})
+    return res
+
+
 def dispatch(op, args):
     validate(op, args)
     rid = args.get("request_id")
-    CTX.update(mutated=False, pid=args.get("project_id"), rid=rid)
+    CTX.update(mutated=False, pid=args.get("project_id"), rid=rid, switches=0, restored=None)
     if rid and op != "reconcile" and pending_reconciliation():
         raise Conflict("reconciliation required before further automated changes: %s"
                        % pending_reconciliation())
     if not rid:
         try:
-            return OPS[op](args)
+            return run_op(op, args)
         except Exception as e:  # noqa: BLE001
             if CTX["mutated"]:
                 flag_reconciliation(CTX["pid"], "%s: %s" % (op, e))
@@ -1225,7 +1277,7 @@ def dispatch(op, args):
                 "project_id": args.get("project_id")}
     save(JOURNAL, JRN)
     try:
-        res = OPS[op](args)
+        res = run_op(op, args)
     except Exception as e:  # noqa: BLE001
         if not CTX["mutated"]:  # failed before the first mutating call: nothing changed, id reusable
             del JRN[rid]

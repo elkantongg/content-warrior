@@ -1,0 +1,4 @@
+1a pressure became critical after hashing; readings taken before publication -> done
+1b founder cancel accepted after hashing -> done
+4a latest stored reading is Resolve's current state -> False
+4b a manual colour change found after an import is logged as -> cw_op

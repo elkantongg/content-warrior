@@ -146,9 +146,9 @@ async function studioPage(m) {
     h("button", { type: "button", class: "secondary", "data-testid": "add-audio-track", disabled: !connected, text: "Add audio track",
       onclick: () => handle(async () => after(await send({ op: "add_track", args: { kind: "audio" }, expected_revision: rev() }))) }),
     h("button", { type: "button", class: "secondary", "data-testid": "refresh", disabled: !connected, text: "Read Resolve now",
-      onclick: () => handle(async () => { const r = await api("POST", `${base}/refresh`, {}); if (r.changed) flash(externalBanner(r)); reload(); }) }),
+      onclick: () => handle(async () => { const r = await api("POST", `${base}/refresh`, {}); if (r.changed || r.view_text) flash(h("div", {}, r.changed ? externalBanner(r) : null, r.view_text ? h("p", { class: "notice small", role: "status", "data-testid": "view-note", text: r.view_text }) : null)); reload(); }) }),
     h("button", { type: "button", "data-testid": "render-open", disabled: !connected, text: "Render…", onclick: () => renderDialog(send, rev, handle, after) }),
-    h("span", { class: "small muted", text: "Resolve is read when this page opens, on \"Read Resolve now\" and before every change (a changed timeline blocks the change and shows what changed)." }));
+    h("span", { class: "small muted", text: "Resolve is read on \"Read Resolve now\" and before every change (a changed timeline blocks the change and shows what changed)." }));
 
   const tl = timelineView(d, base, connected, handle);
   const insp = inspector(d, base, connected, send, rev, handle, after);
@@ -484,6 +484,7 @@ function historyPanels(d, base, connected, handle, after) {
         o.result && o.result.identity_changed ? `ids ${o.result.identity_changed.old.length}→${o.result.identity_changed.new.length} (new identities)` : "",
         o.result && o.result.revert_check ? (o.result.revert_check.restored ? "timeline restored to the earlier revision" : "timeline NOT restored to the earlier revision") : "",
         o.result && o.result.verification ? `verification: ${Object.values(o.result.verification.checks || {}).every(Boolean) ? "passed" : "failed"}` : "",
+        o.result && o.result.view_text || "",
         o.task_id ? `task ${o.task_id}` : ""].filter(Boolean).join(" · ");
       return h("tr", { "data-op": o.id, "data-status": o.status }, h("td", { text: fmtDate(o.created_at) }), h("td", { text: OP_TEXT[o.op] || o.op }),
         h("td", {}, h("span", { class: `tag op-${o.status}`, text: o.status.replace("_", " ") })), h("td", { text: detail }),

@@ -101,7 +101,7 @@ async function timelineCheckSection(b, p) {
     if (d.discrepancies.length) sec.append(h("ul", { class: "list", "data-testid": "tl-diffs" }, d.discrepancies.map(x => h("li", { "data-kind": x.kind, "data-intended": String(!!x.intended) },
       x.text, " ", x.intended ? h("span", { class: "tag", text: "intended" }) : null, " ",
       h("span", { class: "small muted", text: x.since === "later" ? "changed after assembly " : x.since === "assembly" ? "already so when assembled " : "" }),
-      h("button", { class: "link", type: "button", "data-testid": `tl-mark-${x.kind}`, onclick: run(() => api("POST", `${base}/marks`, { digest: x.digest, intended: !x.intended, revision: d.revision })), text: x.intended ? "Not intended after all" : "This is intended" })))));
+      x.uncertain && !x.intended ? null : h("button", { class: "link", type: "button", "data-testid": `tl-mark-${x.kind}`, onclick: run(() => api("POST", `${base}/marks`, { digest: x.digest, intended: !x.intended, revision: d.revision })), text: x.intended ? "Not intended after all" : "This is intended" })))));
     if (d.unknown.length) sec.append(h("h3", { text: "Could not be checked" }), h("ul", { class: "list small", "data-testid": "tl-unknown" }, d.unknown.map(x => h("li", { "data-unknown": x.what, text: x.text }))));
     if (d.notes.length) sec.append(h("ul", { class: "list small muted", "data-testid": "tl-notes" }, d.notes.map(x => h("li", { text: x.text }))));
     sec.append(h("p", { class: "small muted", "data-testid": "tl-not-compared", text: `Never compared, so check these in Resolve: ${d.not_compared.join(", ")}.` }));

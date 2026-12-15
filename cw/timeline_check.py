@@ -7,11 +7,10 @@ a plan, a link or a lock, and no timeline is stored: a report is recomputed from
 A discrepancy is a difference between two records. It is not a verdict about the edit: most manual changes are intended, and the
 founder can mark one as such. The only bridge operation used is the studio's own `snapshot` read (`Editing.refresh`), on request.
 """
-import hashlib
 import json
 from fractions import Fraction
 
-from .editing import Invalid, digest
+from .editing import Invalid, content_hash, digest, view_text
 from .production import DELIVERABLES, DURATION_TOLERANCE_S, FORMATS, Production, _aspect, _note
 from .store import Conflict, now
 
@@ -125,8 +124,10 @@ def compare(expected, outputs, snap):
     unsure = {i["shot_id"] for i in items if i["ambiguous"]}
     foreign = sum(i["foreign"] for i in items)
 
-    def diff(kind, text, shot=None, planned=None, found=None):
+    def diff(kind, text, shot=None, planned=None, found=None, which=None):
         facts = {"kind": kind, "shot_id": shot, "planned": planned, "found": found}
+        if which is not None:  # F4-B.1R TI5: where the fact is only a count, the clips that were counted belong to it
+            facts["which"] = sorted([i["track"], i["asset_id"], i["src_in"], i["src_out"]] for i in which)
         sure = shot not in unsure
         diffs.append(dict(facts, text=text if sure else text + " Which shot this clip belongs to is uncertain.", uncertain=not sure, digest=digest(facts)))
 
@@ -143,7 +144,7 @@ def compare(expected, outputs, snap):
                "expected_from": e["basis"], "ambiguous": sid in unsure, "in_plan": e["in_plan"], "trace": "found", "result": "matches"}
         if not e["in_plan"]:
             if mine:
-                diff("shot_not_in_plan", "%s is on the timeline but is no longer in the plan." % name, sid, None, len(mine))
+                diff("shot_not_in_plan", "%s is on the timeline but is no longer in the plan." % name, sid, None, len(mine), mine)
             continue
         shots.append(row)
         d0, u0 = len(diffs), len(unknown)
@@ -170,7 +171,7 @@ def compare(expected, outputs, snap):
             live = [i for i in mine if i["enabled"] is not False]
             off = len(mine) - len(live)
             if off:
-                diff("disabled_item", "%s: %d of %d clips disabled (clip or track), so not shown." % (name, off, len(mine)), sid, 0, off)
+                diff("disabled_item", "%s: %d of %d clips disabled (clip or track), so not shown." % (name, off, len(mine)), sid, 0, off, [i for i in mine if i["enabled"] is False])
             if any(i["enabled"] is None for i in mine):
                 unk("enabled", "Resolve did not say whether a clip of %s is enabled." % name, sid)
             if any(i["start"] is None or i["end"] is None for i in live):
@@ -278,12 +279,6 @@ def compare(expected, outputs, snap):
             "items": len(items), "rate": float(fps) if fps else None}
 
 
-def content_hash(snap):
-    """The bridge's revision, recomputed: SHA-256 of the snapshot without the revision and the item ids (cw_bridge._snapshot)."""
-    d = {k: v for k, v in snap.items() if k not in ("revision", "item_unique_ids")}
-    return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()
-
-
 class TimelineCheck:
     def __init__(self, store, editing):
         self.store, self.editing = store, editing
@@ -296,7 +291,8 @@ class TimelineCheck:
         if not self.editing:
             raise Conflict("the Editing studio is not available")
         got = self.editing.refresh(b, p)  # F4-B.0 K8: report on exactly this snapshot, or not at all
-        return dict(self._report(b, p, (got["snapshot"]["name"], got["revision"])), read={"live": True, "at": now(), "text": "Read from Resolve just now."})
+        return dict(self._report(b, p, (got["snapshot"]["name"], got["revision"])), read={"live": True, "at": now(), "view": got["view"],
+                    "text": " ".join(["Read from Resolve just now."] + [x for x in [got["view_text"]] if x])})
 
     def stored(self, b, p):
         self.store.get_project(b, p)
@@ -322,56 +318,61 @@ class TimelineCheck:
         return out, notes, a
 
     def _report(self, b, p, exact=None):
-        pr = Production(self.store, self.editing)
         with self.store._conn() as c:
-            plan, bind = pr._ref_plan(c, b, p), pr._binding(c, b, p)
-            no = None
-            if not plan:
-                no = "No plan in this project. A plan is optional; there is nothing to compare the timeline with."
-            elif not bind:
-                no = "No Resolve project is registered for this project yet."
-            elif not bind["timeline"]:
-                no = "No timeline is chosen in the Editing studio yet."
-            tl = bind["timeline"] if bind else None
-            rev = self.editing.latest(c, bind["id"], tl) if not no and self.editing else None
-            if exact and (tl, rev) != exact:
-                raise Conflict("the timeline changed while it was being read: read it again")
-            snap = self.editing.snap_of(c, bind["id"], tl, rev) if rev else None
-            if not no and not snap:
-                no = "Resolve's timeline has not been read yet."
-            if no:
-                return {"available": False, "reason": no, "timeline": tl, "discrepancies": [], "unknown": [], "notes": []}
-            d = c.execute("SELECT deliverables FROM plans WHERE id=? AND brand_id=?", (plan["id"], b)).fetchone()
-            outputs = [x for x in json.loads(d["deliverables"]) if x["key"] in DELIVERABLES]
-            exp, notes, asm = self._expected(c, pr, b, p, plan, bind, tl)
-            res = compare(exp, outputs, snap)
-            res["notes"] = notes + res["notes"]
-            same_tl = None
-            first = None
-            if asm:
-                first = self.editing.snap_of(c, bind["id"], tl, asm["result_revision"]) if asm["result_revision"] else None
-                then = {(x["kind"], x["shot_id"]) for x in compare(exp, outputs, first)["discrepancies"]} if first else None
-            if first and first.get("unique_id") and snap.get("unique_id"):
-                same_tl = first["unique_id"] == snap["unique_id"]
-            ident = {"binding_id": bind["id"], "timeline": tl, "timeline_unique_id": snap.get("unique_id"), "revision": rev,
-                     "snapshot_verified": content_hash(snap) == rev == snap.get("revision"), "assembly_revision": asm["result_revision"] if asm else None,
-                     "same_timeline_as_assembly": same_tl}
-            if not ident["snapshot_verified"]:
-                res["unknown"].append({"what": "snapshot_identity", "shot_id": None, "text": "The stored reading does not match its own revision. Read Resolve again before relying on this report."})
-            if same_tl is False:
-                res["unknown"].append({"what": "timeline_replaced", "shot_id": None, "text": "Resolve's timeline has the assembly's name but is not the same timeline. It may have been deleted and made again."})
-            for x in res["discrepancies"]:
-                x["since"] = ("unknown" if not asm or then is None else "assembly" if (x["kind"], x["shot_id"]) in then else "later")
-            marks = {}
-            for r in c.execute("SELECT fact_digest, kind, note, created_at FROM timeline_marks WHERE binding_id=? AND brand_id=? AND project_id=?"
-                               " AND timeline=? ORDER BY id DESC LIMIT 2000", (bind["id"], b, p, tl)):
-                marks.setdefault(r["fact_digest"], dict(r))
-            for x in res["discrepancies"]:
-                m = marks.get(x["digest"])
-                x["intended"] = {"note": m["note"], "at": m["created_at"]} if m and m["kind"] == "intended" else None
-            log = {r["source"]: r["n"] for r in c.execute("SELECT source, count(*) AS n FROM edit_revision_log WHERE binding_id=? AND timeline=?"
-                                                          " GROUP BY source LIMIT 10", (bind["id"], tl))}
-            seen = c.execute("SELECT created_at FROM edit_revision_log WHERE binding_id=? AND timeline=? ORDER BY id DESC LIMIT 1", (bind["id"], tl)).fetchone()
+            return self._compute(c, b, p, exact)
+
+    def _compute(self, c, b, p, exact=None):
+        pr = Production(self.store, self.editing)
+        plan, bind = pr._ref_plan(c, b, p), pr._binding(c, b, p)
+        no = None
+        if not plan:
+            no = "No plan in this project. A plan is optional; there is nothing to compare the timeline with."
+        elif not bind:
+            no = "No Resolve project is registered for this project yet."
+        elif not bind["timeline"]:
+            no = "No timeline is chosen in the Editing studio yet."
+        tl = bind["timeline"] if bind else None
+        rev = self.editing.latest(c, bind["id"], tl) if not no and self.editing else None
+        if exact and (tl, rev) != exact:
+            raise Conflict("the timeline changed while it was being read: read it again")
+        snap = self.editing.snap_of(c, bind["id"], tl, rev) if rev else None
+        if not no and not snap:
+            no = "Resolve's timeline has not been read yet."
+        if no:
+            return {"available": False, "reason": no, "timeline": tl, "discrepancies": [], "unknown": [], "notes": []}
+        d = c.execute("SELECT deliverables FROM plans WHERE id=? AND brand_id=?", (plan["id"], b)).fetchone()
+        outputs = [x for x in json.loads(d["deliverables"]) if x["key"] in DELIVERABLES]
+        exp, notes, asm = self._expected(c, pr, b, p, plan, bind, tl)
+        res = compare(exp, outputs, snap)
+        res["notes"] = notes + res["notes"]
+        same_tl = None
+        first = None
+        if asm:
+            first = self.editing.snap_of(c, bind["id"], tl, asm["result_revision"]) if asm["result_revision"] else None
+            then = {(x["kind"], x["shot_id"]) for x in compare(exp, outputs, first)["discrepancies"]} if first else None
+        if first and first.get("unique_id") and snap.get("unique_id"):
+            same_tl = first["unique_id"] == snap["unique_id"]
+        ident = {"binding_id": bind["id"], "timeline": tl, "timeline_unique_id": snap.get("unique_id"), "revision": rev,
+                 "snapshot_verified": content_hash(snap) == rev == snap.get("revision"), "assembly_revision": asm["result_revision"] if asm else None,
+                 "same_timeline_as_assembly": same_tl}
+        if not ident["snapshot_verified"]:
+            res["unknown"].append({"what": "snapshot_identity", "shot_id": None, "text": "The stored reading does not match its own revision. Read Resolve again before relying on this report."})
+        if same_tl is False:
+            res["unknown"].append({"what": "timeline_replaced", "shot_id": None, "text": "Resolve's timeline has the assembly's name but is not the same timeline. It may have been deleted and made again."})
+        for x in res["discrepancies"]:
+            x["since"] = ("unknown" if not asm or then is None else "assembly" if (x["kind"], x["shot_id"]) in then else "later")
+        marks = {}
+        # F4-B.1R TI5: a mark counts for the timeline it was made on (Resolve's id in the reading it names), not for its name
+        for r in c.execute("SELECT m.fact_digest, m.kind, m.note, m.created_at FROM timeline_marks m JOIN edit_snapshots s ON s.binding_id=m.binding_id"
+                           " AND s.timeline=m.timeline AND s.revision=m.revision WHERE m.binding_id=? AND m.brand_id=? AND m.project_id=? AND m.timeline=?"
+                           " AND json_extract(s.snapshot, '$.unique_id')=? ORDER BY m.id DESC LIMIT 2000", (bind["id"], b, p, tl, snap.get("unique_id"))):
+            marks.setdefault(r["fact_digest"], dict(r))
+        for x in res["discrepancies"]:
+            m = marks.get(x["digest"])
+            x["intended"] = {"note": m["note"], "at": m["created_at"]} if m and m["kind"] == "intended" else None
+        log = {r["source"]: r["n"] for r in c.execute("SELECT source, count(*) AS n FROM edit_revision_log WHERE binding_id=? AND timeline=?"
+                                                      " GROUP BY source LIMIT 10", (bind["id"], tl))}
+        seen = c.execute("SELECT created_at FROM edit_revision_log WHERE binding_id=? AND timeline=? ORDER BY id DESC LIMIT 1", (bind["id"], tl)).fetchone()
         open_ = [x for x in res["discrepancies"] if not x["intended"]]
         counts = {"open": len(open_), "intended": len(res["discrepancies"]) - len(open_), "unknown": len(res["unknown"])}
         cut = {k: len(res[k]) for k in ("discrepancies", "unknown", "notes") if len(res[k]) > LIMIT}
@@ -388,21 +389,35 @@ class TimelineCheck:
 
     def mark(self, b, p, body):
         """The founder says one difference is intended, or takes that back. Bound to the exact facts; changes nothing else."""
-        if not isinstance(body, dict) or set(body) - {"digest", "intended", "note", "revision"} or not {"digest", "intended"} <= set(body) \
-                or not isinstance(body["intended"], bool):
-            raise Invalid("body: {digest, intended, note}")
+        if not isinstance(body, dict) or set(body) - {"digest", "intended", "note", "revision"} or not {"digest", "intended", "revision"} <= set(body) \
+                or not isinstance(body["intended"], bool) or not isinstance(body["revision"], str):
+            raise Invalid("body: {digest, intended, revision (the one on screen), note}")
         note = _note(body.get("note"))
-        r = self._report(b, p)
-        if "revision" in body and body["revision"] != r.get("revision"):
+        self.store.get_project(b, p)
+        with self.store._conn() as c:
+            c.execute("BEGIN IMMEDIATE")  # the check and the mark are one step: no reading or plan change can come in between
+            try:
+                r = self._mark(c, b, p, body, note)
+                c.execute("COMMIT")
+            except BaseException:
+                c.execute("ROLLBACK")
+                raise
+        return r
+
+    def _mark(self, c, b, p, body, note):
+        r = self._compute(c, b, p)
+        if body["revision"] != r.get("revision"):
             raise Conflict("the timeline was read again since this report: look at the new report first")
         x = next((x for x in r["discrepancies"] if x["digest"] == body["digest"]), None)
         if not x:
             raise Conflict("that difference is no longer in the report: read it again")
+        if not r["identity"]["snapshot_verified"] or not r["identity"]["timeline_unique_id"]:
+            raise Conflict("this reading cannot be tied to one timeline: read Resolve again first")
+        if x["uncertain"] and body["intended"]:
+            raise Conflict("it is not certain which shot this difference belongs to, so it cannot be marked")
         if bool(x["intended"]) == body["intended"]:
             return r
-        with self.store._conn() as c:
-            bind = Production._binding(c, b, p)
-            c.execute("INSERT INTO timeline_marks (binding_id, brand_id, project_id, timeline, fact_digest, kind, facts, note, revision, created_at)"
-                      " VALUES (?,?,?,?,?,?,?,?,?,?)", (bind["id"], b, p, r["timeline"], x["digest"], "intended" if body["intended"] else "withdrawn",
-                                                        json.dumps({k: x[k] for k in ("kind", "shot_id", "planned", "found", "text")}), note, r["revision"], now()))
-        return self._report(b, p)
+        c.execute("INSERT INTO timeline_marks (binding_id, brand_id, project_id, timeline, fact_digest, kind, facts, note, revision, created_at)"
+                  " VALUES (?,?,?,?,?,?,?,?,?,?)", (r["identity"]["binding_id"], b, p, r["timeline"], x["digest"], "intended" if body["intended"] else "withdrawn",
+                                                    json.dumps({k: x[k] for k in ("kind", "shot_id", "planned", "found", "text")}), note, r["revision"], now()))
+        return self._compute(c, b, p)

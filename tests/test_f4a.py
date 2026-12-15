@@ -662,20 +662,20 @@ class F4aApp(unittest.TestCase):
         # A14: intended, withdrawn, and lapsed when the facts change
         d = kinds["shorter"]
         before = (self.resolve_state(), self.records())
-        m = self.call("POST", f"{u}/marks", {"digest": d["digest"], "intended": True, "note": "tighter (fictional)"})
+        m = self.call("POST", f"{u}/marks", {"digest": d["digest"], "intended": True, "note": "tighter (fictional)", "revision": r["revision"]})
         x = next(i for i in m["discrepancies"] if i["kind"] == "shorter")
         self.assertEqual((x["intended"]["note"], x["text"], m["counts"]["open"], m["counts"]["intended"]), ("tighter (fictional)", d["text"], 2, 1))
         self.assertEqual((self.resolve_state(), self.records()), before)
-        m = self.call("POST", f"{u}/marks", {"digest": d["digest"], "intended": False})
+        m = self.call("POST", f"{u}/marks", {"digest": d["digest"], "intended": False, "revision": r["revision"]})
         self.assertEqual((m["counts"]["open"], m["counts"]["intended"]), (3, 0))
         for k in list(kinds.values()):
-            m = self.call("POST", f"{u}/marks", {"digest": k["digest"], "intended": True})
+            m = self.call("POST", f"{u}/marks", {"digest": k["digest"], "intended": True, "revision": r["revision"]})
         self.assertEqual((m["result"], m["counts"]), ("matches", {"open": 0, "intended": 3, "unknown": 0}))
         FL.gui_trim_end("V1", 0, 5, tl="cut-1")
         r = self.call("POST", u, {})
         self.assertEqual((r["result"], r["counts"]["intended"]), ("differences", 0))  # new facts: shown again
-        self.call("POST", f"{u}/marks", {"digest": d["digest"], "intended": True}, 409)
-        for bad in ({}, {"digest": d["digest"]}, {"digest": d["digest"], "intended": "yes"}, {"digest": 1, "intended": True, "x": 1}):
+        self.call("POST", f"{u}/marks", {"digest": d["digest"], "intended": True, "revision": r["revision"]}, 409)
+        for bad in ({}, {"digest": d["digest"]}, {"digest": d["digest"], "intended": "yes"}, {"digest": 1, "intended": True, "x": 1}, {"digest": d["digest"], "intended": True}):
             self.call("POST", f"{u}/marks", bad, 400)
         self.call("POST", u, {"fix": True}, 400)
         with closing(sqlite3.connect(self.S.tmp / "data" / "cw.sqlite3")) as c:
@@ -723,7 +723,7 @@ class F4aApp(unittest.TestCase):
         self.insp("a.mp4", p)
         q = S.project(B)
         for path, body in (("footage", None), ("footage/inspect", {"source": "studio", "ref": "a.mp4"}), ("timeline-check", None), ("timeline-check", {}),
-                           ("timeline-check/marks", {"digest": d["digest"], "intended": True})):
+                           ("timeline-check/marks", {"digest": d["digest"], "intended": True, "revision": "0" * 64})):
             self.call("POST" if body is not None else "GET", f"{self.pb(p, B)}/{path}", body, 404)
         self.insp("a.mp4", q, 409, b=B)  # B's own folder has no such file
         r = self.call("GET", f"{self.pb(q, B)}/footage")
@@ -734,7 +734,7 @@ class F4aApp(unittest.TestCase):
         self.insp("a.mp4", q, 404, b=B)
         self.assertEqual(self.call("GET", f"{self.pb(q, B)}/footage")["files"], [])
         p2 = S.project(S.A)
-        self.call("POST", f"{self.pb(p2)}/timeline-check/marks", {"digest": d["digest"], "intended": True}, 409)
+        self.call("POST", f"{self.pb(p2)}/timeline-check/marks", {"digest": d["digest"], "intended": True, "revision": "0" * 64}, 409)
         self.assertEqual(self.db("SELECT count(*) FROM timeline_marks WHERE project_id=?", p2), [(0,)])
 
     def test_a1_a9_a17_source_guards(self):

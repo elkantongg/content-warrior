@@ -97,7 +97,7 @@ class W3bBridge(unittest.TestCase):
             open(os.path.join(ns["MEDIA"], "br_x", "a.mp4"), "wb").write(b"x")
             d = ns["dispatch"]
             pr = d("probe", {})
-            self.assertEqual((pr["bridge"], len(pr["instance"])), ("2.3.1", 16))
+            self.assertEqual((pr["bridge"], len(pr["instance"])), ("2.4.0", 16))
             self.assertEqual(ns["PREFIX"], "CW-W3B-")
             self.assertTrue(ns["ROOT"] == root)
             pid = d("create_project", {"request_id": "c1", "label": "x", "fps": "25", "width": 1920, "height": 1080})["project_id"]
@@ -201,7 +201,7 @@ class W3bStatus(unittest.TestCase):
             try:
                 st = ED.BridgeClient(r / "w3b").status()
                 self.assertEqual(st["state"], "connected")
-                self.assertEqual((st["probe"]["product"], st["probe"]["bridge"]), ("FAKE Resolve", "2.3.1"))
+                self.assertEqual((st["probe"]["product"], st["probe"]["bridge"]), ("FAKE Resolve", "2.4.0"))
                 self.assertTrue(st["instance"])
                 self.assertIsInstance(st["processes"], list)
             finally:
