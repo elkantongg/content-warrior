@@ -68,4 +68,48 @@ Out: attaching a board to an AI package (packages never contain a board yet), su
 | **Y13 Honest labels** | A still says "Source frame, not the edit". Markup in titles and notes is text. Nothing is called suggested, recognised or matching |
 
 ## Results
-Not run yet.
+**Session 71, 2026-12-17: PARTIAL. Built; verification not finished; not ready for acceptance.** Tests stopped at the pre-set limit: memory pressure went to level 2 during the last browser batch and was still there after 55 checks, one a minute. No process of this
+work was running then. The limit was not changed.
+
+### State of verification
+| Part | State |
+|---|---|
+| X1–X5 | Reproduced on the old code, corrected, pass (`x_run1…`, `x_browser_run1…` before; `x_run3…`, `browser_run2` after). Duplicating into a project was already refused, so that case of finding 3 was no defect |
+| X6 | Pass (`x6_sixty_demanding.json`): **measured** 98.8 MB for 60 previews, largest 1.64 MB; **guaranteed** bound 60 × 2 MiB = 125.8 MB; **decoded** 98.3 MB, calculated as width × height × 4. The real memory use of the browser was not measured. The C.2 figure (1.7 MiB) was for simple pictures |
+| M19, M20, M23–M26, Y1–Y13 | Each test passed in its last run (`server_run5`, `browser_run1`, `browser_run2`, `browser_run5`), not all in one run. The Production page was changed after that (its extra read moved into a helper); its browser test was not repeated |
+| M21, M22 | New tests pass; **open** until the browser files of the existing pages have run |
+| M27 | **Open.** The process list of the earlier runs was cleared by the test itself and is no evidence. The test is corrected and has a new source check and a two-second idle check; neither has run |
+| Existing server files | 30 files, 362/362, and `test_f4c3` 21/21 in their last runs. `test_w1a` had a file added to one check afterwards; `test_w2a` was changed (v24) and **not run** |
+| Existing browser files | **Open.** `test_f4c2_browser`: 3/11 during the pressure rise; the last normal run was 10/11, its one cause since corrected, not confirmed. The other 22 files did not start |
+| Migration rehearsal | v22 to v24 passes on fictional data (`rehearsal.json`) |
+
+**To finish:** with normal readings, run `test_f4c3`, `test_f4c3_browser`, `test_w1a`, `test_w2a`, then the browser files of the existing pages. No full regression.
+
+### What was built
+- **Links** (`cw/moodlinks.py`, table `moodboard_links`), states read at reading time. A link on a plan part follows that part through later plan versions.
+- **Adoption:** a separate answer of the server; the draft's own Save stores it and checks permission again for new uses (`consultation.py`, `planning.py`).
+- **Stills** (`cw/stills.py`, table `picture_stills`): the same picture record as any other, with the clip, frame and hash it came from.
+- **Conversation** (`cw/web/moodlink.js`): the same `MoodEditor`; posting draws the conversation again around the live editor.
+
+### Failed runs (kept in `evidence/f4c3/`)
+| Run | Result | Cause |
+|---|---|---|
+| `x_run1`, `x_run2`, `x_browser_run1` | 1/5, 1/5, 0/2 | Expected: the defects on the old code. One error in run 1 was a mistake in the test |
+| `x_after_test_f4c2_browser` | 10/11 | A sentence of the export note had been reworded; wording restored |
+| `server_run1` | 8/21 | **Code:** the id form `ml_` was not registered. Tests: file name with a space, missing title |
+| `server_run2` | 17/21 | Tests: no stand-in for the runtime; the same frame of a longer clip is pixel for pixel the same picture, which is refused as intended |
+| `srv_test_f4c1r` | 18/19 | **Code:** the comparison before an export no longer went through the one permission function. Corrected |
+| `browser_run1` to `4` | 5/9, 8/10, 3/5, 3/5 | Tests: waiting for a tab, choosing the board of another test, prepared reference too thin, capitals from the style, the remembered page counted as a change |
+| `suite_test_w4b` | 9/10 | **Code:** the Production page read twice in its own function. Moved to a helper; the rule is unchanged |
+| `final_test_f4c2_browser` | 3/11 | The app refused uploads because of memory pressure |
+
+### Changed existing tests (contract changes)
+- Schema version 24 and the two new empty tables: `test_f2b`, `test_f2c`, `test_f4c2`, `test_w1_5`, `test_w1e`, `test_w2a`, `test_w4c`, `test_w4c1`. Links added to the isolation sweep of `test_w1_5`.
+- `test_w4a`: one more optional entry point. `test_w1a`: `moodlink.js` added to the files checked for unsafe markup. No rule loosened.
+
+### Limits
+- Chrome only, synthetic pictures and clips, no founder data, no real footage. Stills from HDR clips are refused; only the first 4500 frames can be reached.
+- A still with exactly the same pixels as a picture already in the workspace is refused; the existing one is to be used.
+- A half-written message is kept only while the app's page is open. A reload of the browser loses it, as it loses unsaved board changes after the browser's own warning.
+- A board is never sent with a message and is in no package (C.4, C.5, gated).
+- The founder's database is still v22. The next start of this version would change it to v24; `docs/V23_MIGRATION.md` needs separate approval.

@@ -7,7 +7,7 @@ import base64
 import json
 
 from .moodboards import LANGUAGE
-from .pictures import credit, source_label, stamp
+from .pictures import credit, stamp
 from .planning_export import CSS, EMBED_BUDGET, _e, frame_bytes
 from .store import Conflict, now
 
@@ -65,7 +65,8 @@ def _source(d, it):
         ref, _, may = _frame(d, it)
         return "Measured reference frame", credit(ref["permission"]) if may else None
     u = d["images"][it["image_id"]]
-    return source_label(u["permission"]), "uploaded by the founder · " + credit(u["permission"]) if u["may_be_exported"] else None
+    how = "taken from source footage · " if u.get("still") else "uploaded by the founder · "
+    return u["label"], how + credit(u["permission"]) if u["may_be_exported"] else None
 
 
 def as_json(d, names):

@@ -1,0 +1,38 @@
+[
+ {
+  "expected_level": 5,
+  "frame": 0,
+  "levels": [
+   5,
+   5,
+   5
+  ]
+ },
+ {
+  "expected_level": 14,
+  "frame": 1,
+  "levels": [
+   14,
+   14,
+   14
+  ]
+ },
+ {
+  "expected_level": 126,
+  "frame": 13,
+  "levels": [
+   126,
+   126,
+   126
+  ]
+ },
+ {
+  "expected_level": 228,
+  "frame": 24,
+  "levels": [
+   228,
+   228,
+   228
+  ]
+ }
+]

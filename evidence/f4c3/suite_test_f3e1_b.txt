@@ -1,0 +1,74 @@
+...../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10672b970>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104f05d50>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104f05e40>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1078207c0>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1078208b0>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1078209a0>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107820a90>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107820b80>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1078213f0>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1078214e0>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1078215d0>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107820e50>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107820f40>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107821030>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107821120>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107821210>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1078216c0>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1078218a0>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107821990>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107821a80>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107821b70>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107821c60>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/message.py:150: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x107821d50>
+  def __init__(self, policy=compat32):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....
+----------------------------------------------------------------------
+Ran 10 tests in 6.656s
+
+OK

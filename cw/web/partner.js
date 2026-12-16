@@ -174,7 +174,7 @@ function messageItem(m, b, conv) {
   const who = m.role === "user" ? "You" : (m.runtime && m.runtime.mode === "test_fixture" ? "Test fixture (not AI)"
     : m.runtime && m.runtime.provider === "manual_bridge" ? `Creative partner · your own AI chat via the bridge · ${m.runtime.model} (declared, not verified)`
     : `Creative partner · ${m.runtime ? `${m.runtime.provider} · ${m.runtime.model}` : ""}`);
-  const li = h("li", { class: `msg msg-${m.role}`, "data-role": m.role, "data-status": m.status, "data-assistance": m.assistance, "data-message": m.id },
+  const li = h("li", { class: `msg msg-${m.role}`, "data-role": m.role, "data-status": m.status, "data-assistance": m.assistance, "data-message": m.id, "data-at": m.created_at },
     h("p", { class: "small muted" }, h("strong", { text: who }), ` · ${fmtDate(m.created_at)} · ${m.assistance === "propose" ? `proposal request (${(m.task || "").replace("_", " ")})` : "discussion"}`),
     m.reply_state === "not_json" ? h("p", { class: "small notice warn", "data-testid": "msg-unchecked",
       text: "Unchecked reply: the format was not followed; claims and capabilities were not checked." }) : null,
@@ -403,7 +403,7 @@ function bridgeBox(b, conv, text, done) {  // F2-C K10: package out to your own 
     const co = document.getElementById("conv-consult");
     try { t = await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge`, { text: text.value, ...(co && co.checked ? { consult_only: true } : {}) }); }
     catch (e) { if (!(e instanceof StaleNavigation)) out.replaceChildren(errorBox(e)); return; }
-    text.value = "";
+    text.value = ""; delete state.drafts[conv.id];
     const pkg = h("textarea", { rows: 8, readonly: true, "data-testid": "bridge-package" }); pkg.value = t.package;
     const reply = h("textarea", { rows: 6, "data-testid": "bridge-reply", placeholder: "Paste the AI chat's JSON reply here." });
     const tool = h("input", { type: "text", maxlength: 200, "data-testid": "bridge-tool", placeholder: "AI tool or model you used (recorded as declared)" });
@@ -443,7 +443,10 @@ async function conversationPanel(b, project, convId) {
 
   const conv = await api("GET", `${base}/${cur.id}`);
   const thread = h("ol", { class: "msgs", "data-testid": "conv-messages", "data-conv": conv.id }, conv.messages.map(m => messageItem(m, b, conv)));
-  const text = h("textarea", { id: "conv-text", rows: 3, maxlength: 4000, placeholder: "Brainstorm, ask for guidance, or describe the change you want." });
+  const text = h("textarea", { id: "conv-text", rows: 3, maxlength: 4000, value: state.drafts[conv.id] || "", placeholder: "Brainstorm, ask for guidance, or describe the change you want.",
+    oninput: () => { state.drafts[conv.id] = text.value; } });  // F4-C.3 N9: kept while this app page is open, per conversation
+  const mood = await mlConversation(b, conv);
+  mood.place(thread);
   const modeDiscuss = h("input", { type: "radio", name: "conv-mode", id: "conv-mode-discuss", value: "discuss", checked: true });
   const modePropose = h("input", { type: "radio", name: "conv-mode", id: "conv-mode-propose", value: "propose", disabled: !conv.draft });
   const task = h("select", { id: "conv-task", disabled: !conv.draft },
@@ -454,7 +457,7 @@ async function conversationPanel(b, project, convId) {
   state.guards.push(() => text.value.trim() !== "");  // an unsent message counts as unsaved work
   const post = async body => {
     send.disabled = true; result.replaceChildren(h("p", { class: "small muted", role: "status", text: list.runtime.integrated ? "Waiting for the reply…" : "Saving…" }));
-    try { await api("POST", `${base}/${conv.id}/messages`, body); text.value = ""; route(); }
+    try { await api("POST", `${base}/${conv.id}/messages`, body); if (text.value === body.text) text.value = ""; state.drafts[conv.id] = text.value; route(); }
     catch (e) { if (!(e instanceof StaleNavigation)) { result.replaceChildren(errorBox(e)); send.disabled = false; } }
   };
   // W1f-C (C4): a narrowing request ("only scene 2's duration") is read deterministically and SHOWN for confirmation.
@@ -485,7 +488,7 @@ async function conversationPanel(b, project, convId) {
     conv.project_id ? (conv.draft ? h("p", { class: "small muted", text: `Proposals change draft plan ${conv.draft.number} only, within the chosen task. Locked items and changes you rejected are refused. You review and accept each change.` })
       : h("p", { class: "small muted", "data-testid": "conv-no-draft", text: "This project has no draft plan, so proposals are off. Discussion works without one." }))
       : h("p", { class: "small muted", text: "Workspace conversation: discussion only. Open a project conversation for structured proposals." }),
-    h("div", { class: "actions" }, send), result, bridgeBox(b, conv, text, () => route()));
+    h("div", { class: "actions" }, send, mood.button), result, mood.el, bridgeBox(b, conv, text, () => route()));
   if (conv.editing) box.append(await conversationEditing(b, conv));  // W3-C (assist.js): the same editing records as the studio
   return box;
 }

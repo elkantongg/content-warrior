@@ -171,6 +171,14 @@ def links_in(ch, extra):
     return out
 
 
+def reference_uses(ch, links):
+    """Where a direction uses which reference evidence (F4-C.3 N6): a use that the saved draft does not have is a new one."""
+    key = lambda x: (x["asset_id"], x["job_id"], x["ref"])  # noqa: E731
+    at = [("frame", ch["composition"]["frame"]), ("rhythm", ch["rhythm"]["reference"]), *(("atmosphere", f) for f in ch["atmosphere"]["frames"]),
+          *((r, ch["colour"]["sources"][r]["link"]) for r in COLOUR_ROLES), *(("cited", x) for x in links)]
+    return {(where, *key(x)) for where, x in at if x}
+
+
 def draft_save(body):
     v._check_keys(body, ["revision", "choices", "note", "evidence_links"], required=("revision", "choices"))
     rev = v._int("revision", body["revision"], 1)
@@ -348,6 +356,15 @@ class Consultation:
                 if r["type"] != "shot" or mean_rgb_hex(val["mean_rgb"]) != colour[role]:
                     raise v.ValidationError(f"colour.{role} does not equal the measured mean colour of {s['link']['ref']}")
 
+    @staticmethod
+    def _check_permission(c, b, uses):
+        """F4-C.3 Y5: what is newly taken from a reference needs one that may still be used. What the draft already held may stay."""
+        from .pictures import blocked
+        for where, asset, _, ref in sorted(uses):
+            why = blocked(c, b, c.execute("SELECT sha256 FROM assets WHERE id=? AND brand_id=?", (asset, b)).fetchone()[0])
+            if why:
+                raise Conflict(f"{where}: the reference of {ref} is {why}; it cannot be used anew")
+
     def create_draft(self, b, p, source):
         brand = self.store.get_brand(b)
         project = self.store.get_project(b, p)
@@ -397,8 +414,9 @@ class Consultation:
         with self.store._conn() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
-                self._locked_draft(c, b, p, did, revision)
+                d = self._locked_draft(c, b, p, did, revision)
                 self._check_links(c, b, p, links, ch["colour"], ch)
+                self._check_permission(c, b, reference_uses(ch, links) - reference_uses(d["choices"], d["evidence_links"]))
                 c.execute("UPDATE directions SET choices=?, note=?, evidence_links=?, revision=revision+1, updated_at=?"
                           " WHERE id=? AND brand_id=? AND project_id=? AND status='draft' AND revision=?",
                           (json.dumps(ch), note, json.dumps(links), now(), did, b, p, revision))

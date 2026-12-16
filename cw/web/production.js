@@ -20,6 +20,7 @@ async function productionPage(m) {
     h("a", { class: "button", href: `#/brand/${b}/projects/new`, text: "Create a project" })));
   const base = `/api/brands/${b}/projects/${p}/production`;
   const d = await api("GET", base);
+  const links = d.reference_plan ? await mlShotLinks(b, p, d.reference_plan.id) : [];  // F4-C.3 Y6: read only
   const q = projectQuery(b, p);
   const msg = h("div", { "data-testid": "prod-msg" });
   const act = fn => async e => { e.preventDefault(); msg.replaceChildren(); try { await fn(); route(); } catch (err) { msg.replaceChildren(errorBox(err)); } };
@@ -50,7 +51,8 @@ async function productionPage(m) {
           asset, si, so, h("button", { class: "button secondary small", type: "submit", "data-testid": `link-save-${s.shot_id}`, text: s.link ? "Replace link" : "Link footage" }))
           : h("span", { class: "small muted", text: "Import footage in the Editing studio first." });
         return h("tr", { "data-shot": s.shot_id, "data-coverage": s.coverage },
-          h("th", { scope: "row" }, h("div", { text: s.subject || s.shot_id }), h("div", { class: "small muted", text: `${s.shot_id}${s.scene ? ` · ${s.scene}` : ""}${s.duration_s ? ` · ${s.duration_s}s` : ""}` })),
+          h("th", { scope: "row" }, h("div", { text: s.subject || s.shot_id }), h("div", { class: "small muted", text: `${s.shot_id}${s.scene ? ` · ${s.scene}` : ""}${s.duration_s ? ` · ${s.duration_s}s` : ""}` }),
+            links.some(x => x.target.item === s.shot_id) ? h("div", { "data-testid": `shot-boards-${s.shot_id}` }, h("span", { class: "label", text: "Moodboard" }), mlReadOnly(b, links.filter(x => x.target.item === s.shot_id))) : null),
           h("td", {}, h("span", { class: `tag cov-${s.coverage}`, text: COVER_TEXT[s.coverage] }), s.reason ? h("div", { class: "small muted", text: s.reason }) : null),
           h("td", { class: "small" }, s.link ? `${(s.link.asset && s.link.asset.file) || s.link.asset_id} · frames ${s.link.src_in}–${s.link.src_out}` : "—", h("div", {}, form)),
           h("td", { class: "small", text: s.schedule_tasks.map(x => `${x.title}${x.date ? ` (${x.date})` : ""}${x.done ? " ✓" : ""}`).join("; ") || "—" }),

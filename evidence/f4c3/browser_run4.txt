@@ -1,0 +1,23 @@
+...FE
+======================================================================
+ERROR: test_y7_frame_to_board (tests.test_f4c3_browser.Connected.test_y7_frame_to_board)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 473, in test_y7_frame_to_board
+    up = {"id": up.get("id") or up["asset_id"]}
+                                ~~^^^^^^^^^^^^
+KeyError: 'asset_id'
+
+======================================================================
+FAIL: test_y4_y5_y6_plan_production_overview (tests.test_f4c3_browser.Connected.test_y4_y5_y6_plan_production_overview)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 437, in test_y4_y5_y6_plan_production_overview
+    self.assertIn("Board changed since", self.text("[data-testid=shot-boards-sh_hands1]"))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Board changed since' not found in 'MOODBOARD\n“Shot board” · approved revision 1 BOARD CHANGED SINCE'
+
+----------------------------------------------------------------------
+Ran 5 tests in 10.136s
+
+FAILED (failures=1, errors=1)

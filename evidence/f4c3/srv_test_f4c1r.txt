@@ -1,0 +1,27 @@
+.........../Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:202: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105f48040>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:202: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105f49030>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:202: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105f49990>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:202: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105f48e50>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....F..
+======================================================================
+FAIL: test_export_is_one_decision (tests.test_f4c1r.R7Decision.test_export_is_one_decision)
+Two pictures. Whatever is stored before the final comparison starts is refused; during it, the comparison sees one moment.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1r.py", line 398, in test_export_is_one_decision
+    self.assertEqual(len(calls), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+----------------------------------------------------------------------
+Ran 19 tests in 8.904s
+
+FAILED (failures=1)

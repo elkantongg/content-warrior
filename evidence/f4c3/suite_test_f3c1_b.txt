@@ -1,0 +1,59 @@
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x100f9b790>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102065e40>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102065990>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102066980>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102066a70>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102066b60>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102066c50>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102066d40>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102066f20>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102066e30>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102067010>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x102067100>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1020671f0>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1020672e0>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1020673d0>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1020674c0>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1020675b0>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/parser.py:49: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1020676a0>
+  feedparser = FeedParser(self._class, policy=self.policy)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....
+----------------------------------------------------------------------
+Ran 4 tests in 2.540s
+
+OK

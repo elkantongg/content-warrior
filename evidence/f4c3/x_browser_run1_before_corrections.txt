@@ -1,0 +1,41 @@
+FF
+======================================================================
+FAIL: test_x2_decision_does_not_adopt_a_newer_revision (tests.test_f4c3_browser.Closeout.test_x2_decision_does_not_adopt_a_newer_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 51, in test_x2_decision_does_not_adopt_a_newer_revision
+    self.assertEqual((now["current_revision"], now["content"]["title"], now["approved_revision"]), (2, "Changed by the other page", None))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (3, 'Shared', None) != (2, 'Changed by the other page', None)
+
+First differing element 0:
+3
+2
+
+- (3, 'Shared', None)
++ (2, 'Changed by the other page', None)
+
+======================================================================
+FAIL: test_x5_export_summary_is_of_the_saved_revision (tests.test_f4c3_browser.Closeout.test_x5_export_summary_is_of_the_saved_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 66, in test_x5_export_summary_is_of_the_saved_revision
+    self.assertEqual((note_()[:1], count(1)), ("2", 2))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('1', 2) != ('2', 2)
+
+First differing element 0:
+'1'
+'2'
+
+- ('1', 2)
+?   ^
+
++ ('2', 2)
+?   ^
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.354s
+
+FAILED (failures=2)

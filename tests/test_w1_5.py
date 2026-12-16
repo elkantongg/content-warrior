@@ -106,6 +106,9 @@ class W15Isolation(unittest.TestCase, PlanSeed):
         cls.dirA = c.call("GET", f"/api/brands/{cls.A}/projects/{cls.pA}/consultation")[1]["directions"][0]
         st, cls.mboard = c.call("POST", f"/api/brands/{cls.A}/projects/{cls.pA}/moodboards", {"content": {"title": "W7 board (fictional)"}})  # F4-C.1
         assert st == 201, cls.mboard
+        st, cls.mlink = c.call("POST", f"/api/brands/{cls.A}/projects/{cls.pA}/moodboard-links", {  # F4-C.3 contract change
+            "board": cls.mboard["id"], "revision": 1, "target": {"kind": "direction", "id": cls.dirA["id"]}})
+        assert st == 201, cls.mlink
         # W2-A: one delegation and one office task in workspace A, so the W7 sweep covers the new routes
         st, cls.dlg = c.call("POST", f"/api/brands/{cls.A}/delegations", {
             "responsibility": "script", "mode": "delegated", "task": "Script work (fictional)", "assignee_kind": "role",
@@ -158,6 +161,7 @@ class W15Isolation(unittest.TestCase, PlanSeed):
                 "fl": "fl_0123456789abcdef",
                 "wr": self.wreq["id"],  # W4-C contract change: agency work requests (real record)
                 "wf": self.fact["id"], "bt": self.bturn,  # F2-B/F2-C contract change: workspace facts, bridge turns (real records)
+                "ml": self.mlink["id"],  # F4-C.3
                 "mb": self.mboard["id"],  # F4-C.1 contract change: moodboards (real record)
                 "ms": self.amsg["id"], "ph": self.hold, "pm": self.mark}  # F3-C.1 Q5: message, premise hold, premise mark (real records)
 
@@ -168,7 +172,7 @@ class W15Isolation(unittest.TestCase, PlanSeed):
             "snapshots": "rev", "ops": "eo", "stills": "still", "deliverables": "ed",  # W3-B
             "links": "fl", "outputs": "ed",  # W4-B contract change: production links and outputs
             "messages": "ms", "premise-holds": "ph", "premise-marks": "pm",  # F3-C.1 Q5: F3-C routes
-            "moodboards": "mb"}  # F4-C.1
+            "moodboards": "mb", "moodboard-links": "ml"}  # F4-C.1; F4-C.3 contract change: links (real record)
 
     def bodies(self):
         pl = self.plans[self.A]
@@ -429,7 +433,7 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 23)  # F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: v18 bridge turns/imports; F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 24)  # F4-C.3: v24 links, stills; F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: v18 bridge turns/imports; F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
             con.close()
             after, _ = table_hashes(db, cols)
             new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, W2-A: v8 tables, empty after migration
@@ -441,7 +445,7 @@ class W15Migration(unittest.TestCase, Base):
                                 "footage_links", "production_assemblies", "output_decisions",
                         "work_requests", "work_request_tasks", "office_task_keys", "workspace_facts", "bridge_turns", "bridge_imports", "premise_holds", "premise_marks",
                         "specialist_batches", "specialist_runs", "specialist_run_without", "ai_calls", "footage_inspections", "timeline_marks",
-                        "pictures", "picture_files", "media_sources", "picture_deletions", "moodboards", "moodboard_revisions", "moodboard_decisions"})  # F4-C.1: v23 tables; F4-A: v22 tables; F3-E.1: v21 ai_calls; F3-E A1: v20 tables; F3-C.1 Q5: v19 premise_holds, premise_marks; W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys; F2-B v17 workspace_facts; F2-C v18 bridge_turns, bridge_imports
+                        "pictures", "picture_files", "media_sources", "picture_deletions", "moodboards", "moodboard_revisions", "moodboard_decisions", "moodboard_links", "picture_stills"})  # F4-C.1: v23 tables; F4-A: v22 tables; F3-E.1: v21 ai_calls; F3-E A1: v20 tables; F3-C.1 Q5: v19 premise_holds, premise_marks; W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys; F2-B v17 workspace_facts; F2-C v18 bridge_turns, bridge_imports
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             after = {t: x for t, x in after.items() if t not in new}
             self.assertEqual(after, before)

@@ -1,0 +1,112 @@
+FF.FF.F.FFF
+======================================================================
+FAIL: test_m12_every_kind (tests.test_f4c2_browser.Build.test_m12_every_kind)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 197, in test_m12_every_kind
+    self.assertEqual(self.js("[...document.querySelectorAll('[data-testid=mb-upload-results] li')].map(x => [x.dataset.file, x.dataset.result])"), [["clay.png", "ok"], ["notes.png", "refused"], ["light.png", "ok"]])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [['clay.png', 'refused'], ['notes.png', 'refused'], ['light.png', 'refused']] != [['clay.png', 'ok'], ['notes.png', 'refused'], ['light.png', 'ok']]
+
+First differing element 0:
+['clay.png', 'refused']
+['clay.png', 'ok']
+
+- [['clay.png', 'refused'], ['notes.png', 'refused'], ['light.png', 'refused']]
+?                ^^^^^^^                                             ^^^^^^^
+
++ [['clay.png', 'ok'], ['notes.png', 'refused'], ['light.png', 'ok']]
+?                ^^                                             ^^
+
+
+======================================================================
+FAIL: test_u14_markup_is_text (tests.test_f4c2_browser.Build.test_u14_markup_is_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 390, in test_u14_markup_is_text
+    i = self.upload(T.flat(50, 40, (7, 7, 7)), "x.png")["id"]
+        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 91, in upload
+    self.assertIn(st, (200, 201), out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409 not found in (200, 201) : b'{"error": "not started: memory pressure is elevated. Try again later"}'
+
+======================================================================
+FAIL: test_u4_keyboard_only (tests.test_f4c2_browser.Build.test_u4_keyboard_only)
+Every step by key events on focused controls; no pointer.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 309, in test_u4_keyboard_only
+    i = self.upload(T.flat(160, 90, (9, 90, 160)), "kb.png")["id"]
+        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 91, in upload
+    self.assertIn(st, (200, 201), out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409 not found in (200, 201) : b'{"error": "not started: memory pressure is elevated. Try again later"}'
+
+======================================================================
+FAIL: test_m15_m16_compare_and_copy (tests.test_f4c2_browser.Compare.test_m15_m16_compare_and_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 622, in test_m15_m16_compare_and_copy
+    x, y, z = (self.upload(noisy(90, 60, s), f"p{s}.png")["id"] for s in (11, 12, 13))
+    ^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 622, in <genexpr>
+    x, y, z = (self.upload(noisy(90, 60, s), f"p{s}.png")["id"] for s in (11, 12, 13))
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 91, in upload
+    self.assertIn(st, (200, 201), out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409 not found in (200, 201) : b'{"error": "not started: memory pressure is elevated. Try again later"}'
+
+======================================================================
+FAIL: test_u6_failures_keep_work (tests.test_f4c2_browser.Keep.test_u6_failures_keep_work)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 483, in test_u6_failures_keep_work
+    i = self.upload(T.flat(60, 40, (77, 1, 1)), "gone.png")["id"]
+        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 91, in upload
+    self.assertIn(st, (200, 201), out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409 not found in (200, 201) : b'{"error": "not started: memory pressure is elevated. Try again later"}'
+
+======================================================================
+FAIL: test_u11_permanent_deletion (tests.test_f4c2_browser.Permission.test_u11_permanent_deletion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 723, in test_u11_permanent_deletion
+    i = self.upload(noisy(90, 60, 31), "delete me.png")["id"]
+        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 91, in upload
+    self.assertIn(st, (200, 201), out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409 not found in (200, 201) : b'{"error": "not started: memory pressure is elevated. Try again later"}'
+
+======================================================================
+FAIL: test_u2_u10_reuse_and_withdrawal (tests.test_f4c2_browser.Permission.test_u2_u10_reuse_and_withdrawal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 668, in test_u2_u10_reuse_and_withdrawal
+    i = self.upload(noisy(90, 60, 21), "shared.png", p="pA2")
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 91, in upload
+    self.assertIn(st, (200, 201), out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409 not found in (200, 201) : b'{"error": "not started: memory pressure is elevated. Try again later"}'
+
+======================================================================
+FAIL: test_m18_previews_only (tests.test_f4c2_browser.Sixty.test_m18_previews_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 781, in test_m18_previews_only
+    ids.append(self.upload(d, f"n{n}.png")["id"])
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 91, in upload
+    self.assertIn(st, (200, 201), out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409 not found in (200, 201) : b'{"error": "not started: memory pressure is elevated. Try again later"}'
+
+----------------------------------------------------------------------
+Ran 11 tests in 81.031s
+
+FAILED (failures=8)

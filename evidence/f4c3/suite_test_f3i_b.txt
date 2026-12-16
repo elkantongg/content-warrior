@@ -1,0 +1,53 @@
+....../Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bc9a0>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bc130>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bd300>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bd4e0>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bd5d0>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bd6c0>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bd7b0>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bd8a0>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bd210>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bd3f0>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bdb70>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bdc60>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bdd50>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bde40>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064bdf30>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/agency.py:145: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1064be020>
+  links = [dict(r) for r in c.execute("SELECT task_id, responsibility FROM work_request_tasks WHERE request_id=? AND brand_id=?"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................
+----------------------------------------------------------------------
+Ran 24 tests in 5.714s
+
+OK

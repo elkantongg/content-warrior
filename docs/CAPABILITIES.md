@@ -462,8 +462,10 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Does:** checks and decodes uploaded PNG/JPEG within fixed limits; makes copies without private metadata; keeps source and permission per picture and workspace; leaves pictures and
   reference frames out of plan exports unless explicitly allowed; withdraws and permanently deletes; stores moodboards with fixed revisions, approval, locks and restore.
 - **F4-C.2 (session 70):** Moodboards page with drag and keyboard, marks, conflicts, comparison, copying, deletion with impact list, HTML and JSON export. Tested in Chrome only. `docs/F4C2_ACCEPTANCE.md`.
-- **Does not:** link boards to conversations, directions or shots (C.3), interpret pictures, recall exported files, or find damage in a picture that still decodes. Not tried on real photos or on the founder's data.
-- **Evidence:** `docs/F4C1_ACCEPTANCE.md`, `evidence/f4c1/`, `evidence/f4c2/`.
+- **F4-C.3 (session 71):** the same editor inside conversations; links from a board revision to a conversation, direction, treatment field, card or shot, with seven states read from the records; taking a picture, colour or note into an
+  open draft; read-only lists in Production and Project overview; one numbered frame of inspected footage as a picture, which follows the permission of its clip. Synthetic pictures and clips, Chrome only. `docs/F4C3_ACCEPTANCE.md`.
+- **Does not:** send a board to a model or put it in a package, suggest anything, interpret pictures, recall exported files, or find damage in a picture that still decodes. Not tried on real photos or on the founder's data.
+- **Evidence:** `docs/F4C1_ACCEPTANCE.md`, `evidence/f4c1/`, `evidence/f4c2/`, `evidence/f4c3/`.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

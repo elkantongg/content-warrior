@@ -38,6 +38,8 @@ from .planning import Planning
 from .planning_export import export_file
 from . import moodboards as moods
 from .moodboard_export import export_file as mood_export
+from .moodlinks import Links
+from .stills import Stills
 from . import pictures as pics
 from .pictures import Gone
 from . import proposals as props
@@ -73,6 +75,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/production.js": ("production.js", "text/javascript; charset=utf-8"),  # W4-B
     "/static/footage.js": ("footage.js", "text/javascript; charset=utf-8"),  # F4-A
     "/static/moodboard.js": ("moodboard.js", "text/javascript; charset=utf-8"),  # F4-C.2
+    "/static/moodlink.js": ("moodlink.js", "text/javascript; charset=utf-8"),  # F4-C.3
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -300,11 +303,17 @@ PICTURE_ROUTES = [("GET", "board-images", "pic_list"), ("GET", "board-images/lib
                   ("POST", f"board-images/{SEG}/copies", "pic_copies"), ("GET", f"board-images/{SEG}/deletion", "pic_deletion"),
                   ("POST", f"board-images/{SEG}/deletion", "pic_delete"),
                   ("GET", "moodboards", "mb_list"), ("POST", "moodboards", "mb_create"), ("GET", "moodboards/compare", "mb_compare"),
+                  ("GET", "moodboard-links", "ml_list"), ("POST", "moodboard-links", "ml_create"), ("POST", f"moodboard-links/{SEG}/withdraw", "ml_withdraw"),  # F4-C.3
+                  ("GET", f"moodboards/{SEG}/links", "mb_links"),
                   ("GET", f"moodboards/{SEG}", "mb_get"), ("POST", f"moodboards/{SEG}/combine", "mb_combine"),  # F4-C.2
                   ("GET", rf"moodboards/{SEG}/export\.(html|json)", "mb_export"),
                   ("PUT", f"moodboards/{SEG}", "mb_save"), ("GET", f"moodboards/{SEG}/history", "mb_history"), ("POST", f"moodboards/{SEG}/restore", "mb_restore"),
                   ("POST", f"moodboards/{SEG}/duplicate", "mb_duplicate"), ("POST", f"moodboards/{SEG}/decisions", "mb_decide")]
 ROUTES += [(m, f"/api/brands/{SEG}/{mid}{p}", f"{k}_{n}") for m, p, n in PICTURE_ROUTES for k, mid in (("p", f"projects/{SEG}/"), ("w", ""))]
+# F4-C.3: what a board informs; taking its content into a draft; one frame of source footage as a picture (projects only)
+ROUTES += [("POST", rf"/api/brands/{SEG}/projects/{SEG}/moodboards/{SEG}/adopt", "mb_adopt"),
+           ("POST", rf"/api/brands/{SEG}/projects/{SEG}/board-images/stills", "still_take"),
+           ("GET", rf"/api/brands/{SEG}/projects/{SEG}/board-images/{SEG}/still", "still_state")]
 ROUTES += [("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/source", "asset_source_get"),
            ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/source", "asset_source_add")]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
@@ -1169,6 +1178,32 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._send(200, data, "text/html; charset=utf-8", csp=EXPORT_CSP)
         return None
+
+    # F4-C.3
+    def do_ml_list(self, b, p, body):
+        return 200, {"links": Links(self.app.store).list(b, p, self._q("target") or None, self._q("plan") or None)}
+
+    def do_ml_create(self, b, p, body):
+        return 201, Links(self.app.store).create(b, p, body)
+
+    def do_ml_withdraw(self, b, p, body, lid):
+        return 200, Links(self.app.store).withdraw(b, p, lid, body)
+
+    def do_mb_links(self, b, p, body, mid):
+        return 200, {"links": Links(self.app.store).of_board(b, p, mid)}
+
+    def h_mb_adopt(self, bid, pid, mid, body, sess):
+        return 200, Links(self.app.store).adopt(*self._scope(bid, pid), mid, body)
+
+    def h_still_take(self, bid, pid, body, sess):
+        img, made = self._stills().take(*self._scope(bid, pid), body)
+        return (201 if made else 200), img
+
+    def h_still_state(self, bid, pid, iid, body, sess):
+        return 200, self._stills().state(*self._scope(bid, pid), iid)
+
+    def _stills(self):
+        return Stills(self.app.store, self.app.pictures, self._foot())
 
     def do_mb_decide(self, b, p, body, mid):
         return 201, self._boards().decide(b, p, mid, body)

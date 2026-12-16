@@ -184,7 +184,7 @@ def render_html(exp, frame_fn, image_fn, budget=EMBED_BUDGET):
             elif im["kind"] == "upload":
                 pic = image_fn(im["image_id"], left)
                 cr = exp["uploads"].get(im["image_id"])
-                cap = f'Uploaded by the founder · {_e(cr["credit"])}' if cr else "Uploaded picture"
+                cap = (f'{"Source frame, not the edit" if "taken_from" in cr else "Uploaded by the founder"} · {_e(cr["credit"])}') if cr else "Uploaded picture"
             else:
                 cap = "Empty placeholder (no image)"
             if pic == "over":

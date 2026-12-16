@@ -1,0 +1,7 @@
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 26.150s
+
+OK
+
+W15 server resources: {'workspaces_for_latency': 50, 'list_brands_median_ms': 2.85, 'list_brands_max_ms': 3.15, 'cap': 200, 'cap_status': 409, 'server_rss_mb_with_200_workspaces': 43.5, 'idle_cpu_percent_10s': 0.7}

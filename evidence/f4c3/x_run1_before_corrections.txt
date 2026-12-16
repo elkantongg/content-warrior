@@ -1,0 +1,73 @@
+F.FEF
+======================================================================
+ERROR: test_x3_placeholders_stay (tests.test_f4c3.Closeout.test_x3_placeholders_stay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 147, in test_x3_placeholders_stay
+    m = self.save(m, items=[{**m["content"]["items"][0], "colours": [{**pk, "name": "kept"}, {**ms, "name": "clay"}]}] + m["content"]["items"][1:])
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2.py", line 55, in save
+    return self.a.boards.save(self.a.A, getattr(self.a, p) if p else None, m["id"], {"revision": m["current_revision"], "content": ct})
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 491, in save
+    self._tx(run)
+    ~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 255, in _tx
+    out = fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 489, in run
+    self._check(c, b, p, prev, ct, (mid,))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 407, in _check
+    r = self._evidence(c, b, p, s["link"], ("shot",), f"{n}.colours[{j}]")
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 418, in _evidence
+    raise Conflict(f"{name}: this reference is {why}; it cannot be placed")
+cw.store.Conflict: content.items[0].colours[1]: this reference is withdrawn; it cannot be placed
+
+======================================================================
+FAIL: test_x1_restore_names_removed_locks (tests.test_f4c3.Closeout.test_x1_restore_names_removed_locks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 67, in test_x1_restore_names_removed_locks
+    e = self.same(go, Conflict, "locked")
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 291, in same
+    with self.assertRaises(exc) as e:
+         ~~~~~~~~~~~~~~~~~^^^^^
+AssertionError: Conflict not raised
+
+======================================================================
+FAIL: test_x3_new_placements_after_withdrawal (tests.test_f4c3.Closeout.test_x3_new_placements_after_withdrawal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 129, in test_x3_new_placements_after_withdrawal
+    self.assertEqual({k: x for k, x in res.items() if x != "refused"}, {})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'same picture as a second item': 'accepte[425 chars]ted'} != {}
++ {}
+- {'a picked colour again in its own palette': 'accepted',
+-  'another item changes to the picture': 'accepted',
+-  'copying a palette with a measured colour': 'accepted',
+-  'same frame again': 'accepted',
+-  'same measured colour in a new palette': 'accepted',
+-  'same measured colour in another palette': 'accepted',
+-  'same measured colour twice in its own palette': 'accepted',
+-  'same picture as a second item': 'accepted',
+-  'same picture as source of another picked colour': 'accepted'}
+
+======================================================================
+FAIL: test_x4_origin_survives_removal (tests.test_f4c3.Closeout.test_x4_origin_survives_removal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 176, in test_x4_origin_survives_removal
+    self.again(less, [own, bare], v.ValidationError, "copied")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 54, in again
+    return self.same(lambda: self.save(m, items=items, **k), exc, rx)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 291, in same
+    with self.assertRaises(exc) as e:
+         ~~~~~~~~~~~~~~~~~^^^^^
+AssertionError: ValidationError not raised
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.824s
+
+FAILED (failures=3, errors=1)

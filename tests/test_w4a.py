@@ -228,7 +228,7 @@ class W4aOverview(unittest.TestCase):
         A = self.S.A
         p = self.S.project(A)
         d = self.ov(A, p)
-        self.assertEqual([e["key"] for e in d["entry_points"]], ["partner", "brief", "references", "consultation", "plan", "office", "editing",
+        self.assertEqual([e["key"] for e in d["entry_points"]], ["partner", "brief", "references", "consultation", "moodboards", "plan", "office", "editing",  # F4-C.3 contract change: one optional entry among the others
                                                             "production"])  # W4-B contract change: Production entry point
         self.assertFalse(any("required" in (e["label"] + e["hint"]).lower() and "not required" not in e["hint"].lower() for e in d["entry_points"]))
         self.assertEqual((d["state"]["pending"], d["state"]["missing"]), ([], []))  # nothing blocks because a "stage" is missing

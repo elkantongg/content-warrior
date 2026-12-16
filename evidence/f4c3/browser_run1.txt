@@ -1,0 +1,70 @@
+F.....EEE
+======================================================================
+ERROR: test_y4_y5_direction (tests.test_f4c3_browser.Connected.test_y4_y5_direction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 344, in test_y4_y5_direction
+    self.click("[data-role=accent]")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 109, in click
+    self.br.click(sel)
+    ~~~~~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 135, in click
+    x, y, _, _ = self.box(selector)
+                 ~~~~~~~~^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 127, in box
+    raise CDPError(f"no element {selector}")
+cdp.CDPError: no element [data-role=accent]
+
+======================================================================
+ERROR: test_y4_y5_y6_plan_production_overview (tests.test_f4c3_browser.Connected.test_y4_y5_y6_plan_production_overview)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 385, in test_y4_y5_y6_plan_production_overview
+    br.wait("document.querySelector('[data-take-note=lighting]')")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: document.querySelector('[data-take-note=lighting]') (last None); page: #/plan?brand=br_8a347c7e6072e62b&project=pr_ff93c5a746c9ea2f | PRODUCTION PLANNING
+
+Production plan
+
+Choose what this project needs, then write its treatment, script, storyboard, shot list and schedule as one versioned plan, linked to the approved creative direction and your reference evidence.
+
+WORKSPACE
+Halden Clay (fictional)
+PROJECT
+Autumn
+Spring
+Project br
+
+======================================================================
+ERROR: test_y7_frame_to_board (tests.test_f4c3_browser.Connected.test_y7_frame_to_board)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 458, in test_y7_frame_to_board
+    self.visit(h, "document.querySelector('[data-shot-index]')")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 326, in visit
+    self.br.wait(wait)
+    ~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: document.querySelector('[data-shot-index]') (last None); page: #/brand/br_8a347c7e6072e62b/project/pr_ff93c5a746c9ea2f/asset/as_9ce67db3932d1486 | ERROR
+
+Something went wrong
+Cannot convert undefined or null to object
+
+======================================================================
+FAIL: test_m19_y1_one_board_three_places (tests.test_f4c3_browser.Conversation.test_m19_y1_one_board_three_places)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 244, in test_m19_y1_one_board_three_places
+    self.assertIn("renewed at revision 4", self.text(".ml-ref"))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'renewed at revision 4' not found in 'Moodboard “Kitchen <b>light</b>”, revision 1 NO LONGER REFERRED TO: RENEWED AT REVISION 4 now at revision 4, none approved · put here 16 Dec 2026, 22:56'
+
+----------------------------------------------------------------------
+Ran 9 tests in 75.640s
+
+FAILED (failures=1, errors=3)

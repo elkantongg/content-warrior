@@ -1,4 +1,5 @@
 """F4-C.1R R8: rehearses docs/V23_MIGRATION.md with its own commands, a temporary HOME and fictional data. Never touches the real home folder.
+F4-C.3: the same procedure now ends at v24 (file name kept).
 Run on request: python3 tests/rehearse_v23.py"""
 import hashlib
 import json
@@ -97,7 +98,7 @@ def main():
         out["new_version_shows_the_plan"] = c.call("GET", f"{base}/planning/plans/{pl['id']}")[1]["content"] == ct
         c.call("POST", "/api/brands", {"name": "Made after the migration (fictional)"})
         s.stop()
-        sh('sqlite3 "file', "23\nok")
+        sh('sqlite3 "file', "24\nok")
         # 2b. a start that fails AFTER the change: the same backup, with a pictures folder that cannot be read
         os.rename(W, movies / "kept")
         shutil.copytree(movies / "CW-WORKSPACE-v22-backup", W)
@@ -109,13 +110,13 @@ def main():
             out["start_failed_after_the_change"] = "PermissionError" in str(e)
         os.chmod(W / "boards", 0o700)
         look = next(x for x in todo if x.startswith("T="))
-        sh("T=", "23\nok")
+        sh("T=", "24\nok")
         # the case the copy exists for: the change sits in the journal only. A second connection stays open while the folder is copied
         c1 = sqlite3.connect(W / "cw.sqlite3")
-        c1.executescript("PRAGMA wal_checkpoint(TRUNCATE); PRAGMA user_version=24;")
+        c1.executescript("PRAGMA wal_checkpoint(TRUNCATE); PRAGMA user_version=25;")
         out["journal_in_use"] = (W / "cw.sqlite3-wal").stat().st_size > 0
         todo.insert(0, look)
-        sh("T=", "24\nok")
+        sh("T=", "25\nok")
         c1.close()
         shutil.rmtree(W)
         os.rename(movies / "kept", W)
@@ -123,9 +124,9 @@ def main():
         out["backup_untouched_by_migration"] = files(movies / "CW-WORKSPACE-v22-backup") == before
         try:
             App(old).stop()
-            out["old_version_refuses_v23"] = False
+            out["old_version_refuses_v24"] = False
         except RuntimeError as e:
-            out["old_version_refuses_v23"] = "unsupported database schema version 23" in str(e)
+            out["old_version_refuses_v24"] = "unsupported database schema version 24" in str(e)
         # 3. restore
         sh("test ! -e")
         sh("test ! -e")
@@ -139,7 +140,7 @@ def main():
         out["old_version_runs_on_restored_folder"] = (st, got == d, [x["name"] for x in c.call("GET", "/api/brands")[1]["brands"]])
         s.stop()
         out["restored_rows_equal_the_first"] = rows(W / "cw.sqlite3") == data
-        out["v23_folder_kept_aside"] = (movies / "CW-WORKSPACE-v23-aside/cw.sqlite3").is_file()
+        out["v24_folder_kept_aside"] = (movies / "CW-WORKSPACE-v24-aside/cw.sqlite3").is_file()
         ok = (out["new_version_shows_the_picture"] == (200, True) and out["old_version_runs_on_restored_folder"] == (200, True, ["Rehearsal (fictional)"])
               and all(out[k] is True for k in out if k not in ("steps", "new_version_shows_the_picture", "old_version_runs_on_restored_folder")))
         out["result"] = "pass" if ok else "fail"
@@ -147,8 +148,8 @@ def main():
         for s in started:  # also after a failed step: no server may outlive the rehearsal
             if s.proc.poll() is None:
                 s.stop()
-        (REPO / "evidence/f4c2").mkdir(parents=True, exist_ok=True)
-        (REPO / "evidence/f4c2/rehearsal.json").write_text(json.dumps(out, indent=1))
+        (REPO / "evidence/f4c3").mkdir(parents=True, exist_ok=True)
+        (REPO / "evidence/f4c3/rehearsal.json").write_text(json.dumps(out, indent=1))
         shutil.rmtree(home, ignore_errors=True)
     print(out.get("result", "stopped"))
     return 0 if out.get("result") == "pass" else 1

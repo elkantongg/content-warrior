@@ -3,7 +3,7 @@
 // projectQuery, fmtDate, noWorkspace, wsChip) and office.js stateChips.
 "use strict";
 
-const ENTRY_HREF = { partner: "#/partner", brief: "#/partner", references: "#/references", consultation: "#/consult",
+const ENTRY_HREF = { partner: "#/partner", brief: "#/partner", references: "#/references", consultation: "#/consult", moodboards: "#/moodboards",
   plan: "#/plan", office: "#/office", editing: "#/editing", production: "#/production" };
 
 async function overviewPage(m) {
@@ -90,5 +90,5 @@ async function overviewPage(m) {
       h("span", { class: "small muted", text: ` · ${e.hint}` })))));
 
   render(head, selectors, h("p", { class: "small muted", "data-testid": "ov-basis", text: d.basis }), truncNote,
-    h("div", { class: "grid-2" }, h("div", {}, pending, agencySection(b, p, d.agency), progress), h("div", {}, editing, production, rel, convs, entry)));
+    h("div", { class: "grid-2" }, h("div", {}, pending, agencySection(b, p, d.agency), progress), h("div", {}, editing, production, mlOverview(b, p, d.moodboards), rel, convs, entry)));
 }

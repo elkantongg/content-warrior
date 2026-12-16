@@ -1,0 +1,29 @@
+...FE
+======================================================================
+ERROR: test_y7_frame_to_board (tests.test_f4c3_browser.Connected.test_y7_frame_to_board)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 473, in test_y7_frame_to_board
+    jobs = self.c.call("GET", f"{self.base()}/assets/{up['id']}")[1]["jobs"]
+                                                      ~~^^^^^^
+KeyError: 'id'
+
+======================================================================
+FAIL: test_y4_y5_y6_plan_production_overview (tests.test_f4c3_browser.Connected.test_y4_y5_y6_plan_production_overview)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 430, in test_y4_y5_y6_plan_production_overview
+    self.assertEqual(self.records(), before)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('BEG[77082 chars]:58:26.286+00:00\');\nCREATE TABLE uploads (\n[35404 chars], 0)) != ('BEG[77082 chars]:58:23.851+00:00\');\nCREATE TABLE uploads (\n[35400 chars], 0))
+
+First differing element 0:
+'BEGI[77081 chars]:58:26.286+00:00\');\nCREATE TABLE uploads (\n[34774 chars]MIT;'
+'BEGI[77081 chars]:58:23.851+00:00\');\nCREATE TABLE uploads (\n[34770 chars]MIT;'
+
+Diff is 124405 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 5 tests in 9.881s
+
+FAILED (failures=1, errors=1)

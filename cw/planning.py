@@ -24,7 +24,7 @@ from datetime import date
 
 from . import validation as v
 from .consultation import FRAME_TYPES, _enum, _keys, _link, _num, check_evidence_use
-from .pictures import Pictures, allows, blocked, credit, permission, stamp
+from .pictures import Pictures, allows, blocked, credit, permission, stamp, still_of
 from .store import Conflict, NotFound, new_id, now
 
 LEFT_OUT = "(name left out: not marked as allowed outside Content Warrior)"
@@ -612,7 +612,10 @@ class Planning:
                                     "edited text is founder text and carries no source label")
         for i, link in enumerate(ct["treatment"]["references"]):
             check_evidence_use(c, b, p, link, TREATMENT_REF_TYPES, f"treatment.references[{i}]")
-        had = [cd["image"] for cd in prev["storyboard"]["cards"]]
+            why = link not in prev["treatment"]["references"] and blocked(c, b, c.execute("SELECT sha256 FROM assets WHERE id=? AND brand_id=?", (link["asset_id"], b)).fetchone()[0])
+            if why:  # F4-C.3 Y5
+                raise Conflict(f"treatment.references[{i}]: this reference is {why}; it cannot be linked anew")
+        had = [(cd["id"], cd["image"]) for cd in prev["storyboard"]["cards"]]  # F4-C.3 N6: a picture stays on the card that had it
         for i, cd in enumerate(ct["storyboard"]["cards"]):
             im = cd["image"]
             if im["kind"] == "none":
@@ -625,7 +628,7 @@ class Planning:
                 if not r:
                     raise NotFound(f"image {im['image_id']} in this project")
             why = blocked(c, b, r["sha256"])
-            if why and im not in had:  # F4-C.1 S2, S6: what was already there may stay (and stays hidden); nothing new is placed
+            if why and (cd["id"], im) not in had:  # F4-C.1 S2, S6: what was already there may stay (and stays hidden); nothing new is placed
                 raise Conflict(f"storyboard.cards[{i}]: this picture is {why}; it cannot be placed")
 
     def save_draft(self, b, p, pid, revision, deliv, ct):
@@ -717,7 +720,7 @@ class Planning:
                 r = c.execute("SELECT sha256 FROM board_images WHERE id=? AND brand_id=? AND project_id=?", (i, b, p)).fetchone()
                 perm = permission(c, b, r["sha256"])
                 if blocked(c, b, r["sha256"]) is None and allows(perm, "share"):
-                    credits[i] = {"uploaded_by": "founder", "credit": credit(perm)}
+                    credits[i] = {"taken_from": "source footage, not the edit", "credit": credit(perm)} if still_of(c, b, r["sha256"]) else {"uploaded_by": "founder", "credit": credit(perm)}
             from . import holds  # F3-C R7: placeholder details are named in every export
             unconf = holds.unconfirmed_details(c, b, p, d["content"])
         return {"format": "content-warrior.production-plan", "format_version": 1, "exported_at": now(),

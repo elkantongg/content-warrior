@@ -1,0 +1,246 @@
+.....EEE.EEEF.EEEEE.E
+======================================================================
+ERROR: test_m22_packages_unchanged (tests.test_f4c3.Links.test_m22_packages_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 434, in test_m22_packages_unchanged
+    cv, pl = self.conversation(), self.plan()
+             ~~~~~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 230, in conversation
+    return conversations.Conversations(a.store, None).create(a.A, {"project_id": getattr(a, p)} if p else {})["id"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/conversations.py", line 127, in create
+    (cid, b, body["project_id"], body["title"], t, t))
+                                 ~~~~^^^^^^^^^
+KeyError: 'title'
+
+======================================================================
+ERROR: test_m24_approved_direction_row (tests.test_f4c3.Links.test_m24_approved_direction_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 307, in test_m24_approved_direction_row
+    q = self.link(m, "direction", d["id"])
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 203, in link
+    return self.L.create(a.A, getattr(a, p) if p else None, {"board": m["id"], "revision": rev or m["current_revision"], "target": t, **k})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodlinks.py", line 146, in create
+    return self.get(b, p, self.boards._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodlinks.py", line 150, in get
+    return self._view(c, self._row(c, b, p, lid))
+                         ~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodlinks.py", line 154, in _row
+    r = c.execute("SELECT * FROM moodboard_links WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(lid, "ml"), b, p)).fetchone()
+                                                                                                  ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_m24_every_state_and_nothing_changes (tests.test_f4c3.Links.test_m24_every_state_and_nothing_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 242, in test_m24_every_state_and_nothing_changes
+    ld, lf = self.link(m, "direction", d["id"]), self.link(m, "treatment_field", pl["id"], "visual_direction")
+             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 203, in link
+    return self.L.create(a.A, getattr(a, p) if p else None, {"board": m["id"], "revision": rev or m["current_revision"], "target": t, **k})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodlinks.py", line 146, in create
+    return self.get(b, p, self.boards._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodlinks.py", line 150, in get
+    return self._view(c, self._row(c, b, p, lid))
+                         ~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodlinks.py", line 154, in _row
+    r = c.execute("SELECT * FROM moodboard_links WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(lid, "ml"), b, p)).fetchone()
+                                                                                                  ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_y1_conversation_keeps_its_revision (tests.test_f4c3.Links.test_y1_conversation_keeps_its_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 315, in test_y1_conversation_keeps_its_revision
+    cv = self.conversation(p)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 230, in conversation
+    return conversations.Conversations(a.store, None).create(a.A, {"project_id": getattr(a, p)} if p else {})["id"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/conversations.py", line 127, in create
+    (cid, b, body["project_id"], body["title"], t, t))
+                                 ~~~~^^^^^^^^^
+KeyError: 'title'
+
+======================================================================
+ERROR: test_y3_rules (tests.test_f4c3.Links.test_y3_rules)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 332, in test_y3_rules
+    d, pl, cv = self.direction(), self.plan(), self.conversation()
+                                               ~~~~~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 230, in conversation
+    return conversations.Conversations(a.store, None).create(a.A, {"project_id": getattr(a, p)} if p else {})["id"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/conversations.py", line 127, in create
+    (cid, b, body["project_id"], body["title"], t, t))
+                                 ~~~~^^^^^^^^^
+KeyError: 'title'
+
+======================================================================
+ERROR: test_y6_overview_reads_only (tests.test_f4c3.Links.test_y6_overview_reads_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 463, in test_y6_overview_reads_only
+    self.link(m, "direction", d["id"])
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 203, in link
+    return self.L.create(a.A, getattr(a, p) if p else None, {"board": m["id"], "revision": rev or m["current_revision"], "target": t, **k})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodlinks.py", line 146, in create
+    return self.get(b, p, self.boards._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodlinks.py", line 150, in get
+    return self._view(c, self._row(c, b, p, lid))
+                         ~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodlinks.py", line 154, in _row
+    r = c.execute("SELECT * FROM moodboard_links WHERE id=? AND brand_id=? AND project_id IS ?", (v.check_id(lid, "ml"), b, p)).fetchone()
+                                                                                                  ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_m26_changed_and_missing_clip (tests.test_f4c3.Stills.test_m26_changed_and_missing_clip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 557, in test_m26_changed_and_missing_clip
+    sha = self.clip()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 500, in clip
+    return self.inspect(name) if inspect else None
+           ~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 503, in inspect
+    return self.foot.inspect(self.a.A, self.a.pA, {"source": "studio", "ref": name})["inspection"]["identity"]["sha256"]
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 350, in inspect
+    path, name, _ = self.locate(b, p, source, ref)
+                    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 295, in locate
+    raise NotFound("footage file")
+cw.store.NotFound: footage file
+
+======================================================================
+ERROR: test_m26_y8_the_right_frame_once (tests.test_f4c3.Stills.test_m26_y8_the_right_frame_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 519, in test_m26_y8_the_right_frame_once
+    sha = self.clip(extra=("-metadata", "comment=PRIVATEMARK", "-metadata", "location=+50.0+014.0/"))
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 500, in clip
+    return self.inspect(name) if inspect else None
+           ~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 503, in inspect
+    return self.foot.inspect(self.a.A, self.a.pA, {"source": "studio", "ref": name})["inspection"]["identity"]["sha256"]
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 350, in inspect
+    path, name, _ = self.locate(b, p, source, ref)
+                    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 295, in locate
+    raise NotFound("footage file")
+cw.store.NotFound: footage file
+
+======================================================================
+ERROR: test_stills_rows_are_fixed (tests.test_f4c3.Stills.test_stills_rows_are_fixed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 702, in test_stills_rows_are_fixed
+    sha = self.clip()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 500, in clip
+    return self.inspect(name) if inspect else None
+           ~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 503, in inspect
+    return self.foot.inspect(self.a.A, self.a.pA, {"source": "studio", "ref": name})["inspection"]["identity"]["sha256"]
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 350, in inspect
+    path, name, _ = self.locate(b, p, source, ref)
+                    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 295, in locate
+    raise NotFound("footage file")
+cw.store.NotFound: footage file
+
+======================================================================
+ERROR: test_two_clicks_at_once (tests.test_f4c3.Stills.test_two_clicks_at_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 711, in test_two_clicks_at_once
+    sha = self.clip()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 500, in clip
+    return self.inspect(name) if inspect else None
+           ~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 503, in inspect
+    return self.foot.inspect(self.a.A, self.a.pA, {"source": "studio", "ref": name})["inspection"]["identity"]["sha256"]
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 350, in inspect
+    path, name, _ = self.locate(b, p, source, ref)
+                    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 295, in locate
+    raise NotFound("footage file")
+cw.store.NotFound: footage file
+
+======================================================================
+ERROR: test_y10_n7_the_still_follows_its_clip (tests.test_f4c3.Stills.test_y10_n7_the_still_follows_its_clip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 650, in test_y10_n7_the_still_follows_its_clip
+    sha = self.clip()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 500, in clip
+    return self.inspect(name) if inspect else None
+           ~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 503, in inspect
+    return self.foot.inspect(self.a.A, self.a.pA, {"source": "studio", "ref": name})["inspection"]["identity"]["sha256"]
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 350, in inspect
+    path, name, _ = self.locate(b, p, source, ref)
+                    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 295, in locate
+    raise NotFound("footage file")
+cw.store.NotFound: footage file
+
+======================================================================
+ERROR: test_y9_refusals (tests.test_f4c3.Stills.test_y9_refusals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 577, in test_y9_refusals
+    self.same(lambda: self.take("0" * 64, 1), Conflict, "not inspected")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 292, in same
+    fn()
+    ~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 577, in <lambda>
+    self.same(lambda: self.take("0" * 64, 1), Conflict, "not inspected")
+                      ~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 509, in take
+    return self.st.take(self.a.A, getattr(self.a, p), self.body(sha, frame, **k))
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/stills.py", line 23, in take
+    n, (path, name, _) = v._int("frame", body["frame"], 0), self.footage.locate(b, p, body["source"], body["ref"])
+                                                            ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/footage.py", line 295, in locate
+    raise NotFound("footage file")
+cw.store.NotFound: footage file
+
+======================================================================
+FAIL: test_y11_m21_m23_routes (tests.test_f4c3.Routes.test_y11_m21_m23_routes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 738, in test_y11_m21_m23_routes
+    q = ok(*c.call("POST", A + "/moodboard-links", {"board": m["id"], "revision": 1, "target": {"kind": "direction", "id": d["id"]}}))
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 735, in <lambda>
+    ok = lambda st, x: self.assertIn(st, (200, 201), x) or x  # noqa: E731
+                       ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 400 not found in (200, 201) : {'error': 'invalid identifier'}
+
+----------------------------------------------------------------------
+Ran 21 tests in 3.752s
+
+FAILED (failures=1, errors=12)

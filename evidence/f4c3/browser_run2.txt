@@ -1,0 +1,29 @@
+....FF....
+======================================================================
+FAIL: test_y4_y5_y6_plan_production_overview (tests.test_f4c3_browser.Connected.test_y4_y5_y6_plan_production_overview)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 425, in test_y4_y5_y6_plan_production_overview
+    self.assertEqual(a.state(), before)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('BEG[77081 chars]:57:55.755+00:00\');\nCREATE TABLE uploads (\n[35402 chars]], 0) != ('BEG[77081 chars]:57:53.288+00:00\');\nCREATE TABLE uploads (\n[35398 chars]], 0)
+
+First differing element 0:
+'BEGI[77080 chars]:57:55.755+00:00\');\nCREATE TABLE uploads (\n[34774 chars]MIT;'
+'BEGI[77080 chars]:57:53.288+00:00\');\nCREATE TABLE uploads (\n[34770 chars]MIT;'
+
+Diff is 124395 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_y7_frame_to_board (tests.test_f4c3_browser.Connected.test_y7_frame_to_board)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 467, in test_y7_frame_to_board
+    self.assertEqual(st, 201, up)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 409 != 201 : {'error': 'this file is already in the project as as_461f7d4c3a13908c'}
+
+----------------------------------------------------------------------
+Ran 10 tests in 29.043s
+
+FAILED (failures=2)

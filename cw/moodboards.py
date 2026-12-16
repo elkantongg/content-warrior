@@ -9,6 +9,7 @@ Everything here is founder input. Nothing is suggested, ranked or described by t
 """
 import json
 import re
+from collections import Counter
 
 from . import validation as v
 from .consultation import _enum, _keys, _link, _num, check_evidence_use, mean_rgb_hex
@@ -179,17 +180,35 @@ def _bare(x):
     return {k: val for k, val in x.items() if k != "locked"}
 
 
-def locked_changes(old, new):
-    """Locked parts of `old` that are not the same in `new` (the lock itself may be taken off)."""
+def locked_changes(old, new, locks=False):
+    """Locked parts of `old` that are not the same in `new`. `locks` (F4-C.3 X1): also parts that are the same but would lose their lock. A save takes a
+    lock off as its own step; restoring an old revision would do it unnoticed."""
     out = []
+
+    def look(part, i, x, y, name):
+        how = "removed" if y is None else "changed" if _bare(y) != _bare(x) else "unlocked" if locks and not y.get("locked") else None
+        if how:
+            out.append({"part": part, "id": i, "text": name[:80], "change": how})
     for k, x in old["language"].items():
-        if x.get("locked") and _bare(new["language"].get(k, {})) != _bare(x):
-            out.append({"part": "language", "id": k, "text": x["text"][:80]})
+        if x.get("locked"):
+            look("language", k, x, new["language"].get(k), x["text"])
     now_ = {it["id"]: it for it in new["items"]}
     for it in old["items"]:
-        if it.get("locked") and _bare(now_.get(it["id"], {})) != _bare(it):
-            out.append({"part": "item", "id": it["id"], "text": (it["text"] or it["kind"])[:80]})
+        if it.get("locked"):
+            look("item", it["id"], it, now_.get(it["id"]), it["text"] or it["kind"])
     return out
+
+
+def placed(ct):
+    """F4-C.3 N6: every use of a picture, frame or colour as (item id, what it refers to). One that the revision before does not hold is a NEW placement."""
+    out = []
+    for it in ct["items"]:
+        if it["kind"] == "image":
+            out.append((it["id"], "image", it["image_id"]))
+        elif it["kind"] == "frame":
+            out.append((it["id"], "frame", _key(it["link"])))
+        out += [(it["id"], "colour", c["hex"], json.dumps(c["source"], sort_keys=True)) for c in it.get("colours", [])]
+    return Counter(out)
 
 
 # ---------------------------------------------------------------- comparison (F4-C.2 L5: differences only; nothing is scored or ranked)
@@ -366,47 +385,55 @@ class Moodboards:
 
     # ---- writing
     @staticmethod
-    def _origins(c, prev, it, n, known):
-        """F4-C.2 L4: an origin is accepted only as a record of the app already holds it, for this very item."""
-        held = [x for x in (prev or {"items": []})["items"] if x["id"] == it["id"]]
-        for mid in known if not held else ():  # an item that was removed and is brought back from the history
-            for r in c.execute("SELECT content FROM moodboard_revisions WHERE board_id=?", (mid,)):
-                held += [x for x in json.loads(r["content"])["items"] if x["id"] == it["id"]]
-        if not any(x.get("copied_from") == it["copied_from"] for x in held):
-            raise v.ValidationError(f"{n}.copied_from is written by the app only, when an item is copied")
+    def _origins(c, prev, ct, known):
+        """F4-C.2 L4, F4-C.3 X4: where an item was copied from is what a record of the app says for this very item, in any revision of the board (or of
+        the board it is kept from). It can neither be invented nor lost, also when the item was removed in between."""
+        before = {it["id"]: it for it in (prev or {"items": []})["items"]}
+        for i, it in enumerate(ct["items"]):
+            held = [before[it["id"]]] if it["id"] in before else []
+            for mid in known if not held else ():
+                for r in c.execute("SELECT content FROM moodboard_revisions WHERE board_id=? AND instr(content, ?) > 0 ORDER BY revision DESC", (mid, it["id"])):
+                    held += [x for x in json.loads(r["content"])["items"] if x["id"] == it["id"]]
+            origins, mine = [x["copied_from"] for x in held if x.get("copied_from")], it.get("copied_from")
+            if mine and mine not in origins:
+                raise v.ValidationError(f"content.items[{i}].copied_from is written by the app only, when an item is copied")
+            if origins and not mine:
+                raise v.ValidationError(f"content.items[{i}].copied_from is missing; where an item was copied from stays recorded")
 
     def _check(self, c, b, p, prev, ct, known=()):
-        """Everything NEW must exist here and now. What the previous revision already held may stay, also when its picture was withdrawn since."""
-        had = images_of(prev) if prev else set()
-        for i in sorted(images_of(ct) - had):
-            u = c.execute("SELECT sha256 FROM board_images WHERE id=? AND brand_id=? AND project_id IS ?", (i, b, p)).fetchone()
-            if not u:
-                raise NotFound(f"image {i} in this {'project' if p else 'workspace'}")
-            why = blocked(c, b, u["sha256"])
-            if why:
-                raise Conflict(f"image {i} is {why}; it cannot be placed")
-        had_origin = {x["id"] for x in prev["items"] if x.get("copied_from")} if prev else set()
-        old_links = {_key(x) for x in _links_of(prev)} if prev else set()
+        """Every new placement must exist here and be allowed now. A historical placeholder (N6) may stay, also when its source was withdrawn since."""
+        self._origins(c, prev, ct, known)
+        new = placed(ct) - (placed(prev) if prev else Counter())
         brand = self.store.get_brand(b)
-        old_colours = [x for it in (prev["items"] if prev else []) for x in it.get("colours", [])]
-        for i, it in enumerate(ct["items"]):
-            n = f"content.items[{i}]"
-            if it["kind"] == "frame" and _key(it["link"]) not in old_links:
-                self._evidence(c, b, p, it["link"], ("frame_image",), n)
-            if it.get("copied_from"):
-                self._origins(c, prev, it, n, known)
-            elif it["id"] in had_origin:
-                raise v.ValidationError(f"{n}.copied_from is missing; where an item was copied from stays recorded")
-            for j, x in enumerate(it.get("colours", [])):
-                if x in old_colours:
-                    continue
-                s = x["source"]
-                if s["kind"] == "brand" and (s["version"] != brand["version"] or x["hex"] not in [q["hex"] for q in brand["palette"]]):
-                    raise v.ValidationError(f"{n}.colours[{j}] is not a colour of the brand record at version {brand['version']}")
+        at = {it["id"]: f"content.items[{i}]" for i, it in enumerate(ct["items"])}
+        for x in new:
+            n = at[x[0]]
+            if x[1] == "image":
+                self._image(c, b, p, x[2])
+            elif x[1] == "frame":
+                self._evidence(c, b, p, dict(zip(("asset_id", "job_id", "ref"), x[2])), ("frame_image",), n)
+            else:
+                s = json.loads(x[3])
+                if s["kind"] == "brand" and (s["version"] != brand["version"] or x[2] not in [q["hex"] for q in brand["palette"]]):
+                    raise v.ValidationError(f"{n}: {x[2]} is not a colour of the brand record at version {brand['version']}")
                 if s["kind"] == "measured":
-                    r = self._evidence(c, b, p, s["link"], ("shot",), f"{n}.colours[{j}]")
-                    if mean_rgb_hex(json.loads(r["value"])["mean_rgb"]) != x["hex"]:
-                        raise v.ValidationError(f"{n}.colours[{j}] does not equal the measured mean colour of {s['link']['ref']}")
+                    self._measured(c, b, p, x[2], s["link"], n)
+                if s["kind"] == "picked":
+                    self._image(c, b, p, s["image_id"])
+
+    @staticmethod
+    def _image(c, b, p, i):
+        u = c.execute("SELECT sha256 FROM board_images WHERE id=? AND brand_id=? AND project_id IS ?", (i, b, p)).fetchone()
+        if not u:
+            raise NotFound(f"image {i} in this {'project' if p else 'workspace'}")
+        why = blocked(c, b, u["sha256"])
+        if why:
+            raise Conflict(f"image {i} is {why}; it cannot be placed")
+
+    def _measured(self, c, b, p, hexs, link, n):
+        r = self._evidence(c, b, p, link, ("shot",), n)
+        if mean_rgb_hex(json.loads(r["value"])["mean_rgb"]) != hexs:
+            raise v.ValidationError(f"{n}: {hexs} does not equal the measured mean colour of {link['ref']}")
 
     @staticmethod
     def _evidence(c, b, p, link, types, name):
@@ -505,9 +532,9 @@ class Moodboards:
             old, cur = json.loads(self._revision(c, mid, frm)["content"]), json.loads(self._revision(c, mid, n)["content"])
             if old == cur:
                 raise Conflict("the board already has this content")
-            hit = locked_changes(cur, old)
+            hit = locked_changes(cur, old, locks=True)
             if {h["id"] for h in hit} != set(ok):
-                raise NeedsConfirmation("restoring this revision changes locked parts; confirm exactly these" if hit else "nothing locked would change; confirm_locked must be empty",
+                raise NeedsConfirmation("restoring this revision changes, removes or unlocks locked parts; confirm exactly these" if hit else "nothing locked would change; confirm_locked must be empty",
                                         {"locked_changes": hit})
             self._advance(c, b, r, "restored", old, f"content of revision {frm}" + (f"; locked parts changed with confirmation: {', '.join(sorted(ok))}" if ok else ""))
         self._tx(run)
@@ -583,6 +610,8 @@ class Moodboards:
                 for col in it.get("colours", []):
                     if col["source"]["kind"] == "picked":
                         col["source"]["image_id"] = use(col["source"]["image_id"])
+                    elif col["source"]["kind"] == "measured":  # F4-C.3 X3
+                        self._measured(c, b, p, col["hex"], col["source"]["link"], f"item {x}")
                 ct["items"].append(it)
             ct = content(ct)  # size limits
             self._advance(c, b, r, "saved", ct, f"{len(ids)} item{'s' if len(ids) != 1 else ''} copied from board {sid}, revision {rev}")

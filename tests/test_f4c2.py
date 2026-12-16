@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cw import capabilities, moodboard_export, pictures as P  # noqa: E402
+from cw import store as SM  # noqa: E402
 from cw import validation as v  # noqa: E402
 from cw.store import Conflict, NotFound  # noqa: E402
 from tests import test_f4c1 as T  # noqa: E402
@@ -289,7 +290,7 @@ class Places(Base):
         self.assertIn("not stated", P.source_label({"origin": "not_known", "certainty": "not_known"}))
 
     def test_u15_frozen(self):
-        self.assertEqual((len(capabilities.REGISTRY), capabilities.VERSION, self.a.q("PRAGMA user_version")[0][0]), (31, "f3a1-31", 23))
+        self.assertEqual((len(capabilities.REGISTRY), capabilities.VERSION, self.a.q("PRAGMA user_version")[0][0]), (31, "f3a1-31", SM.SCHEMA_VERSION))  # F4-C.3 contract change: C.2 itself added no schema; C.3 adds v24
         src = (REPO / "cw/moodboard_export.py").read_text() + (REPO / "cw/moodboards.py").read_text()
         self.assertNotRegex(src, r"(?m)^\s*(?:from|import) .*(?:runtime|proposals|conversations|urllib|http|socket)")
         self.assertNotRegex((REPO / "cw/web/moodboard.js").read_text(), r"https?://|innerHTML|insertAdjacentHTML|setInterval|eval\(")

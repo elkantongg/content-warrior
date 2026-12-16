@@ -445,7 +445,7 @@ class Workflow(unittest.TestCase):
                 hits = [m.group(0) for line in f.read_text().splitlines() for m in forbidden.finditer(line)
                         if not (m.group(0) == "setTimeout" and preview_ok.search(line))]
                 self.assertEqual(hits, [], f"{f.name}: {hits}")
-        for name in ("app.js", "consult.js", "plan.js", "bridge.js", "moodboard.js"):  # W1d: plan.js added; W1e: bridge.js; F4-C.2: moodboard.js
+        for name in ("app.js", "consult.js", "plan.js", "bridge.js", "moodboard.js", "moodlink.js"):  # F4-C.3: moodlink.js; W1d: plan.js added; W1e: bridge.js; F4-C.2: moodboard.js
             js = (REPO / "cw/web" / name).read_text()
             self.assertNotIn("innerHTML", js)
             self.assertNotIn("insertAdjacentHTML", js)

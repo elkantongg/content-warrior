@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 23
+SCHEMA_VERSION = 24
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1642,6 +1642,68 @@ CREATE TRIGGER moodboard_decisions_no_delete BEFORE DELETE ON moodboard_decision
   BEGIN SELECT RAISE(ABORT, 'board decisions cannot be deleted'); END;
 """
 
+# F4-C.3 N8: two new tables; nothing that exists changes. A link is one row of its own and can only be withdrawn. A still records which frame of which
+# file a picture is.
+MIGRATION_V24 = """
+CREATE TABLE moodboard_links (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'ml_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL REFERENCES brands(id),
+  project_id TEXT,
+  board_id TEXT NOT NULL,
+  board_revision INTEGER NOT NULL,
+  target_kind TEXT NOT NULL CHECK (target_kind IN ('conversation', 'direction', 'treatment_field', 'card', 'shot')),
+  target_id TEXT NOT NULL,
+  target_item TEXT NOT NULL DEFAULT '',
+  target_digest TEXT NOT NULL,
+  target_label TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  linked_by TEXT NOT NULL DEFAULT 'founder' CHECK (linked_by = 'founder'),
+  created_at TEXT NOT NULL,
+  withdrawn_at TEXT,
+  withdraw_reason TEXT,
+  CHECK ((withdrawn_at IS NULL) = (withdraw_reason IS NULL)),
+  CHECK (project_id IS NOT NULL OR target_kind = 'conversation'),
+  CHECK ((target_item = '') = (target_kind IN ('conversation', 'direction'))),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id),
+  FOREIGN KEY (board_id, brand_id) REFERENCES moodboards(id, brand_id),
+  FOREIGN KEY (board_id, board_revision) REFERENCES moodboard_revisions(board_id, revision)
+);
+CREATE UNIQUE INDEX moodboard_links_active ON moodboard_links(board_id, target_kind, target_id, target_item) WHERE withdrawn_at IS NULL;
+CREATE INDEX moodboard_links_scope ON moodboard_links(brand_id, project_id);
+CREATE TRIGGER moodboard_links_withdraw_once BEFORE UPDATE ON moodboard_links
+  WHEN NOT (OLD.withdrawn_at IS NULL AND NEW.withdrawn_at IS NOT NULL AND NEW.id IS OLD.id AND NEW.brand_id IS OLD.brand_id AND NEW.project_id IS OLD.project_id
+            AND NEW.board_id IS OLD.board_id AND NEW.board_revision IS OLD.board_revision AND NEW.target_kind IS OLD.target_kind AND NEW.target_id IS OLD.target_id
+            AND NEW.target_item IS OLD.target_item AND NEW.target_digest IS OLD.target_digest AND NEW.target_label IS OLD.target_label AND NEW.note IS OLD.note
+            AND NEW.linked_by IS OLD.linked_by AND NEW.created_at IS OLD.created_at)
+  BEGIN SELECT RAISE(ABORT, 'a moodboard link is only ever withdrawn, once'); END;
+CREATE TRIGGER moodboard_links_no_delete BEFORE DELETE ON moodboard_links
+  BEGIN SELECT RAISE(ABORT, 'moodboard links cannot be deleted'); END;
+
+CREATE TABLE picture_stills (
+  id INTEGER PRIMARY KEY,
+  picture_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  source TEXT NOT NULL CHECK (source IN ('upload', 'studio')),
+  ref TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  clip_sha256 TEXT NOT NULL CHECK (length(clip_sha256) = 64),
+  clip_identity TEXT NOT NULL,
+  frame INTEGER NOT NULL CHECK (frame >= 0),
+  time_s REAL,
+  taken_by TEXT NOT NULL DEFAULT 'founder' CHECK (taken_by = 'founder'),
+  created_at TEXT NOT NULL,
+  UNIQUE (brand_id, clip_sha256, frame),
+  FOREIGN KEY (picture_id) REFERENCES pictures(id),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE INDEX picture_stills_picture ON picture_stills(picture_id);
+CREATE TRIGGER picture_stills_immutable BEFORE UPDATE ON picture_stills
+  BEGIN SELECT RAISE(ABORT, 'where a still came from cannot be changed'); END;
+CREATE TRIGGER picture_stills_no_delete BEFORE DELETE ON picture_stills
+  BEGIN SELECT RAISE(ABORT, 'where a still came from cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1680,6 +1742,7 @@ class Store:
                      14: MIGRATION_V15 + MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 15: MIGRATION_V16 + MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22,
                      16: MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 17: MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 18: MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 19: MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 20: MIGRATION_V21 + MIGRATION_V22, 21: MIGRATION_V22}
             steps = {**{k: x + MIGRATION_V23 for k, x in steps.items()}, 22: MIGRATION_V23}  # F4-C.1
+            steps = {**{k: x + MIGRATION_V24 for k, x in steps.items()}, 23: MIGRATION_V24}  # F4-C.3
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

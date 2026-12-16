@@ -40,6 +40,8 @@ CERTAINTY = ("stated", "not_certain", "not_known")
 NO_RECORD = {"seq": 0, "state": "active", "origin": "not_known", "creator": "", "found_at": "", "licence_note": "", "certainty": "not_known",
              "share": "not_known", "output": "not_known", "ai_transfer": "no", "note": "", "created_at": None}
 UPLOAD_NOTE = "Confirmed at upload: authorised to use this image in Content Warrior. Nothing was stated about its origin or about showing it outside."
+STILL_NOTE = "Taken from source footage in Content Warrior. Confirmed: authorised to use this clip. Nothing was stated about its origin or about showing it outside."
+STILL_WALL_S, STILL_BYTES = 30.0, 12 << 20
 LIMITS_OF_DELETION = ("Removed: the managed files listed here. Not affected: your own file, source footage, and anything already exported or sent, which cannot be "
                       "recalled. Time Machine or disk snapshots may still hold the files. The same file cannot be added to this workspace again.")
 
@@ -318,7 +320,22 @@ def fit(w, h, side):
 
 
 # ---------------------------------------------------------------- permission
+def still_of(c, b, sha):
+    """The clip frame this content was taken from (F4-C.3 N7), or None."""
+    r = c.execute("SELECT s.* FROM picture_stills s JOIN pictures p ON p.id=s.picture_id WHERE p.brand_id=? AND p.sha256=? ORDER BY s.id LIMIT 1", (b, sha)).fetchone()
+    return dict(r) if r else None
+
+
 def permission(c, b, sha):
+    """What is stated about this content now. For a still an explicit "no" on its clip holds as well; the clip's entries stay the clip's own."""
+    e, s = _entry(c, b, sha), still_of(c, b, sha)
+    if s:
+        clip = _entry(c, b, s["clip_sha256"])
+        e.update({k: "no" for k in USES if clip[k] == "no"})
+    return e
+
+
+def _entry(c, b, sha):
     """The latest entry for this content in this workspace. No entry: everything is unknown."""
     r = c.execute("SELECT * FROM media_sources WHERE brand_id=? AND sha256=? ORDER BY seq DESC LIMIT 1", (b, sha)).fetchone()
     return {k: r[k] for k in NO_RECORD} if r else dict(NO_RECORD)
@@ -326,7 +343,10 @@ def permission(c, b, sha):
 
 def stamp(c, b, shas):
     """What an export was judged by: (content, latest entry, deleted?). Compared again before the file is handed over."""
-    return sorted((s, permission(c, b, s)["seq"], deleted(c, b, s)) for s in set(shas))
+    def one(s):
+        st = still_of(c, b, s)
+        return (s, permission(c, b, s)["seq"], deleted(c, b, s), *((_entry(c, b, st["clip_sha256"])["seq"], deleted(c, b, st["clip_sha256"])) if st else ()))
+    return sorted(one(s) for s in set(shas))
 
 
 def allows(perm, use):
@@ -342,7 +362,10 @@ def blocked(c, b, sha):
     """Why this content may not be shown anywhere, or None."""
     if deleted(c, b, sha):
         return "deleted"
-    return "withdrawn" if permission(c, b, sha)["state"] == "withdrawn" else None
+    if _entry(c, b, sha)["state"] == "withdrawn":
+        return "withdrawn"
+    s = still_of(c, b, sha)  # F4-C.3 N7: a still is never shown longer than its clip may be used
+    return "withdrawn" if s and (deleted(c, b, s["clip_sha256"]) or _entry(c, b, s["clip_sha256"])["state"] == "withdrawn") else None
 
 
 def decide(c, b, sha):
@@ -364,6 +387,7 @@ def credit(perm):
     return f"creator: {perm['creator'] or 'not stated'} · origin: {ORIGIN_TEXT.get(perm['origin'], 'not stated')}{sure}"
 
 
+STILL_LABEL = "Source frame, not the edit"
 SOURCE_LABEL = {"own_work": "Your upload · own work", "client_supplied": "Your upload · supplied by the client", "third_party": "Third-party reference", "stock": "Stock picture",
                 "ai_generated": "AI-generated (made elsewhere)", "not_known": "Your upload · origin not stated"}
 
@@ -393,7 +417,7 @@ def add_source(store, b, sha, body):
     with store._conn() as c:
         c.execute("BEGIN IMMEDIATE")
         try:
-            prev = permission(c, b, sha)
+            prev = _entry(c, b, sha)
             base, e = source_body(body, prev)
             if deleted(c, b, sha):
                 raise Conflict("this picture was permanently deleted; its history is closed")
@@ -454,8 +478,9 @@ class Pictures:
         fs = c.execute("SELECT kind, name, bytes, width, height, colour FROM picture_files WHERE picture_id=? AND state='present'", (u["picture_id"],)).fetchall()
         why = blocked(c, u["brand_id"], u["sha256"])
         exp = next((f for f in fs if f["kind"] == "export"), None)
-        perm = permission(c, u["brand_id"], u["sha256"])
-        return {**u, "available": why is None, "unavailable_reason": why, "permission": perm, "label": source_label(perm), "may_be_exported": why is None and allows(perm, "share"),
+        perm, s = permission(c, u["brand_id"], u["sha256"]), still_of(c, u["brand_id"], u["sha256"])
+        return {**u, **({"still": {k: s[k] for k in ("source", "ref", "file_name", "clip_sha256", "frame", "time_s", "project_id")}} if s else {}),
+                "available": why is None, "unavailable_reason": why, "permission": perm, "label": STILL_LABEL if s else source_label(perm), "may_be_exported": why is None and allows(perm, "share"),
                 "display": {"width": exp["width"], "height": exp["height"], "colour": exp["colour"]} if exp else None,
                 "copies": sorted(f["kind"] for f in fs if f["kind"] != "original")}
 
@@ -610,16 +635,20 @@ class Pictures:
         return self._place(b, p, r["picture_id"], r["original_filename"], r["id"])
 
     def _place(self, b, p, pid, filename, origin):
+        iid, made = self.tx(lambda c: place(c, b, p, pid, filename, origin))
+        return self.get(b, p, iid), made
+
+    def tx(self, fn):
         with self.store._conn() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
-                iid, made = place(c, b, p, pid, filename, origin)
+                out = fn(c)
                 c.execute("COMMIT")
+                return out
             except BaseException:
                 if c.in_transaction:
                     c.execute("ROLLBACK")
                 raise
-        return self.get(b, p, iid), made
 
     @staticmethod
     def _use_row(c, iid, b, p, pid, sha, n, w, h, mime, filename, origin, ts):
@@ -682,7 +711,7 @@ class Pictures:
         finally:
             self.turn.release()
 
-    def _admit(self):
+    def _admit(self, wall=None):
         """F4-C.1R R3: a good reading before anything is parsed, then one time limit and repeated readings for the whole of the work."""
         why = self._problem()
         if why:
@@ -692,8 +721,8 @@ class Pictures:
         def tick():
             nonlocal checked
             t = time.monotonic()
-            if t - t0 > self.bounds.wall_s:
-                raise bad("the image was refused: processing took longer than %g s" % self.bounds.wall_s)
+            if t - t0 > (wall or self.bounds.wall_s):
+                raise bad("the image was refused: processing took longer than %g s" % (wall or self.bounds.wall_s))
             if t - checked >= self.bounds.check_s:
                 why, checked = self._problem(), time.monotonic()
                 if why:
@@ -741,8 +770,13 @@ class Pictures:
         if why:
             raise HeavyWork(f"not started: {why}. Try again later")
         self._run(cmd, log, [(f, cap) for _, f, _, cap in outs], tick)
-        icc, recs = rebuild_icc(pic["icc"]) if pic["icc"] and not pic["grey"] else None, []
+        icc = rebuild_icc(pic["icc"]) if pic["icc"] and not pic["grey"] else None
         colour = "profile_kept_as_numbers" if icc else "profile_dropped" if pic["icc"] else "no_profile"
+        return self._rebuilt(outs, ext, icc, colour), (pic["h"], pic["w"]) if pic["orientation"] >= 5 else (pic["w"], pic["h"])
+
+    def _rebuilt(self, outs, ext, icc, colour):
+        """The decoder's files, written again from picture data only and checked."""
+        recs = []
         for kind, f, size, cap in outs:
             try:
                 got = (read_png if ext == "png" else read_jpeg)(f.read_bytes())
@@ -759,7 +793,63 @@ class Pictures:
             self._put(f, d)
             recs.append({"kind": kind, "name": f.name, "bytes": len(d), "sha256": hashlib.sha256(d).hexdigest(), "mime": "image/png" if ext == "png" else "image/jpeg",
                          "width": size[0], "height": size[1], "colour": colour})
-        return recs, (pic["h"], pic["w"]) if pic["orientation"] >= 5 else (pic["w"], pic["h"])
+        return recs
+
+    # ---- F4-C.3: one frame of a source clip
+    def add_still(self, b, p, clip, spec, unchanged):
+        """Frame `spec.frame` of `clip` as a picture of project `p`. One decoder call writes the full frame, the preview and the export copy.
+        `unchanged()` raises when the clip is no longer the inspected file. Returns the use."""
+        with self._one_at_a_time():
+            tick = self._admit(STILL_WALL_S)
+            unchanged()
+            exe = self.ffmpeg or shutil.which("ffmpeg")
+            if not exe:
+                raise UploadRejected(503, "ffmpeg is not installed: no still can be taken")
+            w, hh = spec["size"]
+            kinds = (("original", (w, hh), 2, STILL_BYTES), ("preview", fit(w, hh, PREVIEW_SIDE), 4, self.bounds.preview_bytes), ("export", fit(w, hh, EXPORT_SIDE), 2, self.bounds.export_bytes))
+            most = sum(min(cap, x * y * 4 + 65536) for _, (x, y), _, cap in kinds)
+            pid, iid = new_id("pc"), new_id("im")
+            with self.space.reserve(most, SLACK):
+                work = self.paths.part_up / pid
+                work.mkdir(mode=0o700)
+                try:
+                    graph, maps, outs = [f"[0:v:0]select=eq(n\\,{spec['frame']}),split=3[a][b][c]"], [], []
+                    for lab, (kind, (x, y), q, cap) in zip("abc", kinds):
+                        f = work / f"{pid}.{kind}.jpg"
+                        graph.append(f"[{lab}]scale={x}:{y}:flags=bicubic+accurate_rnd+full_chroma_int:out_color_matrix=bt601:out_range=pc,setsar=1,format=yuvj444p[{kind}]")
+                        maps += ["-map", f"[{kind}]", "-frames:v", "1", "-map_metadata", "-1", "-threads", "1", "-c:v", "mjpeg", "-q:v", str(q), "-fs", str(cap + 4096),
+                                 "-f", "image2pipe", "file:" + str(f)]
+                        outs.append((kind, f, (x, y), cap))
+                    try:
+                        self._run([exe, "-hide_banner", "-nostdin", "-v", "error", "-xerror", "-y", "-filter_complex_threads", "1", "-threads", "2", "-protocol_whitelist", "file",
+                                   "-f", "mov", "-i", "file:" + str(clip), "-filter_complex", ";".join(graph), *maps], work / "log.txt", [(f, cap) for _, f, _, cap in outs], tick)
+                    except v.ValidationError as e:
+                        if "damaged" in e.message if hasattr(e, "message") else "damaged" in str(e):
+                            raise bad(f"frame {spec['frame']} could not be read from this clip: it does not exist there, or the file is damaged")
+                        raise bad(str(e).replace("the image was refused", "no still was taken"))
+
+                    if not all(f.is_file() and f.stat().st_size for _, f, _, _ in outs):
+                        raise bad(f"the clip has no frame {spec['frame']}")
+                    unchanged()
+                    files = self._rebuilt(outs, "jpg", None, "no_profile")
+                    sha, ts = files[0]["sha256"], now()
+
+                    def rows(c):
+                        if blocked(c, b, spec["clip_sha256"]):  # judged where the use is made (C.1R R1)
+                            raise Conflict("permission for this clip was withdrawn; no still can be taken")
+                        if c.execute("SELECT 1 FROM pictures WHERE brand_id=? AND sha256=?", (b, sha)).fetchone():
+                            raise Conflict("this exact picture is already in the workspace; use that one")
+                        c.execute("INSERT INTO pictures (id, brand_id, sha256, orientation, created_at) VALUES (?,?,?,NULL,?)", (pid, b, sha, ts))
+                        self._file_rows(c, pid, files, ts)
+                        self._use_row(c, iid, b, p, pid, sha, files[0]["bytes"], w, hh, "image/jpeg", spec["filename"], None, ts)
+                        c.execute("INSERT INTO picture_stills (picture_id, brand_id, project_id, source, ref, file_name, clip_sha256, clip_identity, frame, time_s, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                                  (pid, b, p, spec["source"], spec["ref"], spec["file_name"], spec["clip_sha256"], json.dumps(spec["identity"]), spec["frame"], spec["time_s"], ts))
+                        c.execute("INSERT INTO media_sources (brand_id, sha256, seq, state, origin, creator, found_at, licence_note, certainty, share, output, ai_transfer, note, created_at)"
+                                  " VALUES (?,?,1,'active','not_known','','','','not_known','not_known','not_known','no',?,?)", (b, sha, STILL_NOTE, ts))
+                    self._publish(work, files, rows, (most, SLACK))
+                finally:
+                    _rmtree(work)
+        return self.get(b, p, iid)
 
     def _run(self, cmd, log, outs, tick):
         from .footage import resident_bytes

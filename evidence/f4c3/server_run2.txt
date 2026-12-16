@@ -1,0 +1,83 @@
+.....E...EE...E......
+======================================================================
+ERROR: test_m22_packages_unchanged (tests.test_f4c3.Links.test_m22_packages_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 434, in test_m22_packages_unchanged
+    cv, pl = self.conversation(), self.plan()
+             ~~~~~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 230, in conversation
+    return conversations.Conversations(a.store, None).create(a.A, conversations.create_body({"project_id": getattr(a, p)} if p else {}))["id"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/conversations.py", line 128, in create
+    return self.get(b, cid)
+           ~~~~~~~~^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/conversations.py", line 176, in get
+    d["runtime"] = self.runtime.status(b)
+                   ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'status'
+
+======================================================================
+ERROR: test_y1_conversation_keeps_its_revision (tests.test_f4c3.Links.test_y1_conversation_keeps_its_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 315, in test_y1_conversation_keeps_its_revision
+    cv = self.conversation(p)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 230, in conversation
+    return conversations.Conversations(a.store, None).create(a.A, conversations.create_body({"project_id": getattr(a, p)} if p else {}))["id"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/conversations.py", line 128, in create
+    return self.get(b, cid)
+           ~~~~~~~~^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/conversations.py", line 176, in get
+    d["runtime"] = self.runtime.status(b)
+                   ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'status'
+
+======================================================================
+ERROR: test_y3_rules (tests.test_f4c3.Links.test_y3_rules)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 332, in test_y3_rules
+    d, pl, cv = self.direction(), self.plan(), self.conversation()
+                                               ~~~~~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 230, in conversation
+    return conversations.Conversations(a.store, None).create(a.A, conversations.create_body({"project_id": getattr(a, p)} if p else {}))["id"]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/conversations.py", line 128, in create
+    return self.get(b, cid)
+           ~~~~~~~~^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/conversations.py", line 176, in get
+    d["runtime"] = self.runtime.status(b)
+                   ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'status'
+
+======================================================================
+ERROR: test_m26_changed_and_missing_clip (tests.test_f4c3.Stills.test_m26_changed_and_missing_clip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 567, in test_m26_changed_and_missing_clip
+    self.assertTrue(self.take(new, 3)[1])  # another file: another still
+                    ~~~~~~~~~^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 509, in take
+    return self.st.take(self.a.A, getattr(self.a, p), self.body(sha, frame, **k))
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/stills.py", line 55, in take
+    return self.pictures.add_still(b, p, path, {"frame": n, "time_s": round(n * ms / 1000, 3) if ms and t.get("state") == "constant_measured" else None, "size": size, "filename": title,
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                                "source": body["source"], "ref": body["ref"], "file_name": name, "clip_sha256": sha, "identity": ins["identity"]}, unchanged), True
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py", line 849, in add_still
+    self._publish(work, files, rows, (most, SLACK))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py", line 933, in _publish
+    rows(c)
+    ~~~~^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py", line 841, in rows
+    raise Conflict("this exact picture is already in the workspace; use that one")
+cw.store.Conflict: this exact picture is already in the workspace; use that one
+
+----------------------------------------------------------------------
+Ran 21 tests in 6.647s
+
+FAILED (errors=4)

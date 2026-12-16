@@ -1,0 +1,14 @@
+{
+ "a picked colour again in its own palette": "refused",
+ "another item changes to the picture": "refused",
+ "copying a frame": "refused",
+ "copying a palette with a measured colour": "refused",
+ "copying a palette with a picked colour": "refused",
+ "copying a picture": "refused",
+ "same frame again": "refused",
+ "same measured colour in a new palette": "refused",
+ "same measured colour in another palette": "refused",
+ "same measured colour twice in its own palette": "refused",
+ "same picture as a second item": "refused",
+ "same picture as source of another picked colour": "refused"
+}

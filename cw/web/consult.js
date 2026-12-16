@@ -121,6 +121,7 @@ async function consultPage(m) {
     h("a", { class: "button", href: `#/brand/${b}/projects/new`, text: "Create a project" })));
   const [data, planning] = await Promise.all([api("GET", `/api/brands/${b}/projects/${p}/consultation`), api("GET", `/api/brands/${b}/projects/${p}/planning`)]);
   const C = new Consult(b, p, data);
+  if (C.dir) C.links = await new MoodLinks(b, p, {}).load();
   state.guards.push(() => C.dirty);  // W1.5: unsaved consultation edits block a silent workspace switch
   render(head, selectors, flowStrip(b, p, data, "consult", planning.plans), C.root);
   C.mount();
@@ -194,7 +195,10 @@ class Consult {
     this.panel = h("div", { class: "cs-panel", "data-testid": "panel" });
     this.tabs = h("div", { class: "cs-tabs", role: "tablist" }, TABS.map(([k, label]) => h("button", { type: "button", role: "tab", "data-tab": k, text: label, onclick: () => this.showTab(k) })));
     const left = h("div", { class: "cs-left" }, this.stage.el);
-    this.root.replaceChildren(this.status, h("div", { class: "cs-grid" }, left, h("div", { class: "cs-right" }, this.tabs, this.panel)));
+    const links = this.links;  // F4-C.3: moodboards that inform this direction, read before the page is drawn
+    const before = this.draft && this.approved && this.approved.id !== this.draft.id ? this.approved : null;
+    this.boards = links.links.length || links.boards.length ? h("section", { class: "ml-block", "data-testid": "direction-moodboards" }, h("span", { class: "label", text: "Moodboards for this direction" }), before ? links.carry(before, this.draft) : null, links.box("direction", this.dir.id)) : null;
+    this.root.replaceChildren(this.status, this.boards || "", h("div", { class: "cs-grid" }, left, h("div", { class: "cs-right" }, this.tabs, this.panel)));
     this.paintStatus();
     this.stage.paint();
     await this.showTab(this.mem.tab);
@@ -454,6 +458,8 @@ class Consult {
     return h("div", {},
       h("div", { class: "panel-head" }, h("h2", { text: "Colour" }), prov("founder")),
       h("p", { class: "hint", text: "Pick a role, then click any colour to assign it. The preview updates at once." }), roles, rules,
+      this.editable && this.links.boards.length ? h("p", {}, h("button", { type: "button", class: "secondary small", id: "colour-from-board", text: "Use a colour from a moodboard…", onclick: () => this.links.takeDialog({ kind: "direction", id: this.dir.id },
+        { what: "colour", text: "Use a colour from a moodboard", use: out => { assign(out.colour.hex, out.colour.source); } }) })) : null,
       h("h3", {}, "Brand palette ", prov("brand")), this.brand.palette.length ? h("div", { class: "pick-row" }, brandSw) : h("p", { class: "empty", text: "No brand palette recorded." }),
       h("h3", {}, "Measured in the reference ", prov("measurement", "mean colour per shot")), this.refPicker(),
       refSw.length ? h("div", { class: "pick-row", "data-testid": "ref-swatches" }, refSw) : null,

@@ -1,4 +1,4 @@
-// Content Warrior F4-C.2: moodboards (docs/F4C2_ACCEPTANCE.md). Vanilla JS after app.js, consult.js and plan.js (uses h, api, render, pageHead, errorBox,
+// Content Warrior F4-C.2 and F4-C.3: moodboards (docs/F4C2_ACCEPTANCE.md, docs/F4C3_ACCEPTANCE.md). Vanilla JS after app.js, consult.js and plan.js (uses h, api, render, pageHead, errorBox,
 // dialog, clone, FMT, fmtDate, newItemId, openSourceDialog, creditText, assetBase, contextFor, wsChip, state).
 // Safety rule as in app.js: data is written with textContent / DOM properties only.
 // The page keeps no record of its own: boards, pictures and permissions come from their routes. Work on screen is discarded only by an explicit choice (L2).
@@ -59,7 +59,7 @@ function mbSource(it, V) {
     return ["Measured reference frame", r ? creditText(r.permission) : "", r && !r.available ? (r.permission.state === "withdrawn" ? "withdrawn" : "deleted") : null];
   }
   const u = V.images[it.image_id];
-  return u ? [u.label, "uploaded by you · " + creditText(u.permission), u.unavailable_reason] : ["Picture", "", null];
+  return u ? [u.label, (u.still ? `frame ${u.still.frame} of ${u.still.file_name}, taken by you · ` : "uploaded by you · ") + creditText(u.permission), u.unavailable_reason] : ["Picture", "", null];
 }
 function mbPicture(it, V, b, p, make) {
   const [label, , gone] = mbSource(it, V);
@@ -139,13 +139,16 @@ class MoodEditor {
       for (const { it, V } of back) if (this.work.items.length < MB_MAX && !this.work.items.some(x => x.id === it.id)) {
         this.work.items.push({ ...it, section: this.work.sections.some(s => s.id === it.section) ? it.section : null }); this.learn(V); this.sel = it.id;
       }
-      mbPut(this.msg, h("div", { class: "notice", text: "Brought back from an earlier revision. Save the board to keep it." }));
+      mbPut(this.msg, h("div", { class: "notice", "data-testid": "mb-carried", text: back[0].text || "Brought back from an earlier revision. Save the board to keep it." }));
     }
     this.draw();
     if (!this.ro) this.acceptDrops();
   }
   get url() { return `${mbBase(this.b, this.p)}/moodboards/${this.board.id}`; }
-  get alive() { return this.nav === state.nav; }
+  // F4-C.3: inside a conversation the same editor stays while the conversation around it is drawn again; `host` then replaces the address bar.
+  get alive() { return this.host ? !!state.inline && state.inline.E === this : this.nav === state.nav; }
+  to(p, id) { if (this.host) this.host.show(p, id); else location.hash = mbHash(this.b, p, `&board=${id}`); }
+  here(id, rev) { return { href: mbHash(this.b, this.p, `&board=${id}${rev ? `&revision=${rev}` : ""}`), onclick: e => { if (this.host && !e.metaKey && !e.ctrlKey) { e.preventDefault(); this.host.show(this.p, id, rev); } } }; }
   learn(V) { for (const k of ["images", "references", "evidence"]) this.V[k] = { ...this.V[k], ...V[k] }; }
   adopt(board) {  // the stored board becomes what is on screen
     this.board = board; this.base = board.revision; this.work = clone(board.content); this.saved = JSON.stringify(this.payload());
@@ -176,15 +179,15 @@ class MoodEditor {
   // ----- status
   drawBar() {
     const B = this.board, aside = B.state === "set_aside", d = this.dirty, n = B.revision, btn = (id, text, fn, o) => h("button", { type: "button", id, "data-k": id, text, onclick: fn, ...(o || {}) });
-    const left = this.work.items.filter(it => it.kind === "image" ? !(this.V.images[it.image_id] || {}).may_be_exported : it.kind === "frame" ? !this.V.references[it.link.asset_id].available || this.V.references[it.link.asset_id].permission.share !== "yes" : false).length;
+    const left = B.content.items.filter(it => it.kind === "image" ? !(this.V.images[it.image_id] || {}).may_be_exported : it.kind === "frame" ? !this.V.references[it.link.asset_id].available || this.V.references[it.link.asset_id].permission.share !== "yes" : false).length;
     const exp = h("details", { class: "mb-menu" }, h("summary", { "data-k": "mb-export", text: `Export revision ${n}` }), h("div", { class: "mb-menu-in" },
-      h("p", { class: "small", "data-testid": "mb-export-note", text: left ? `${mbPlural(left, "picture")} will be left out: not marked as allowed outside (Source and permission).` : "All pictures on this board may be shown outside." }),
-      d ? h("p", { class: "small", text: "Unsaved changes are not part of it." }) : null,
+      h("p", { class: "small", "data-testid": "mb-export-note", text: left ? `${mbPlural(left, "picture")} will be left out of the file for revision ${n}: not marked as allowed outside (Source and permission).` : `All pictures of revision ${n} may be shown outside.` }),
+      d ? h("p", { class: "small", text: "Your unsaved changes are not part of it." }) : null,
       h("a", { class: "button secondary", id: "mb-export-html", href: `${this.url}/export.html?revision=${n}`, target: "_blank", rel: "noopener", text: "HTML, printable" }), " ",
       h("a", { class: "button secondary", id: "mb-export-json", href: `${this.url}/export.json?revision=${n}`, download: `moodboard-revision-${n}.json`, text: "JSON, without pictures" })));
     const acts = [];
     if (this.ro) {
-      acts.push(h("a", { class: "button", id: "mb-to-current", href: mbHash(this.b, this.p, `&board=${B.id}`), text: B.is_current ? "Edit this board" : `Open the current revision (${B.current_revision})` }));
+      acts.push(h("a", { class: "button", id: "mb-to-current", ...this.here(B.id), text: B.is_current ? "Edit this board" : `Open the current revision (${B.current_revision})` }));
       if (!B.is_current && !aside) acts.push(btn("mb-restore", `Restore as revision ${B.current_revision + 1}`, () => this.restore([]), { class: "secondary" }));
       if (!B.is_current) acts.push(h("a", { class: "button secondary", id: "mb-compare-current", href: mbHash(this.b, this.p, `&compare=${B.id}.${n}-${B.id}`), text: "Compare with the current one" }));
     } else {
@@ -203,8 +206,8 @@ class MoodEditor {
     acts.push(btn("mb-history", "History", () => this.history(), { class: "secondary" }), exp);
     const open = [...this.bar.querySelectorAll("details")].map(x => x.open);
     this.keep(() => mbPut(this.bar,
-      h("div", { class: "cs-status-text" }, h("a", { class: "small", href: mbHash(this.b, this.p), text: "All boards" }), " ", h("strong", { text: this.ro ? `${this.work.title} · revision ${n}` : this.work.title || "Untitled" }), " ", mbStateTag(B), " ",
-        B.approved_revision && B.approved_revision !== n ? h("a", { class: "small", id: "mb-see-approved", href: mbHash(this.b, this.p, `&board=${B.id}&revision=${B.approved_revision}`), text: `See approved revision ${B.approved_revision}` }) : null, " ",
+      h("div", { class: "cs-status-text" }, this.host ? h("a", { class: "small", id: "mb-own-page", href: mbHash(this.b, this.p, `&board=${B.id}${this.ro ? `&revision=${n}` : ""}`), text: "Open on its own page" }) : h("a", { class: "small", href: mbHash(this.b, this.p), text: "All boards" }), " ", h("strong", { text: this.ro ? `${this.work.title} · revision ${n}` : this.work.title || "Untitled" }), " ", mbStateTag(B), " ",
+        B.approved_revision && B.approved_revision !== n ? h("a", { class: "small", id: "mb-see-approved", ...this.here(B.id, B.approved_revision), text: `See approved revision ${B.approved_revision}` }) : null, " ",
         h("span", { class: "unsaved", "data-testid": "mb-unsaved", text: d ? "Unsaved changes" : "" })),
       h("div", { class: "actions" }, acts)));
     [...this.bar.querySelectorAll("details")].forEach((x, i) => { x.open = !!open[i]; });
@@ -247,7 +250,7 @@ class MoodEditor {
     if (this.ro || this.board.state === "set_aside") return mbPut(this.tools);
     const b = (id, text, fn) => h("button", { type: "button", class: "secondary", id, "data-k": id, text, onclick: fn });
     mbPut(this.tools, b("mb-add-upload", "Add pictures", () => this.uploadPanel([])), b("mb-add-library", "Reuse a picture", () => this.libraryPanel()),
-      this.p ? b("mb-add-frame", "Reference frame", () => this.framePanel()) : "",
+      this.p ? [b("mb-add-frame", "Reference frame", () => this.framePanel()), b("mb-add-still", "Still from footage", () => this.stillPanel())] : "",
       b("mb-add-palette", "Colours", () => this.add({ kind: "palette", text: "", colours: [] })), b("mb-add-text", "Words", () => this.add({ kind: "text", text: "" })),
       b("mb-add-section", "Section", () => {
         if (this.work.sections.length >= 20) return this.note({ message: "A board has at most 20 sections." });
@@ -256,7 +259,7 @@ class MoodEditor {
         const el = this.canvas.querySelector(`[data-group="${s.id}"] input`); el.focus(); el.select();
       }), h("span", { class: "small muted", text: "You can also drop picture files onto the board." }));
   }
-  note(e) { mbPut(this.msg, errorBox(e)); }
+  note(e) { if (!(e instanceof StaleNavigation)) mbPut(this.msg, errorBox(e)); }
   add(it, section) {
     if (this.work.items.length >= MB_MAX) { this.note({ message: `A board holds at most ${MB_MAX} items; nothing was added.` }); return false; }
     if (section && !this.work.sections.some(s => s.id === section)) section = null;
@@ -367,6 +370,32 @@ class MoodEditor {
   }
 
   // ----- the board
+  // F4-C.3: one frame of inspected footage. The app does not say what it shows; the founder names the frame and confirms the right to use it.
+  async stillPanel() {
+    const base = `${mbBase(this.b, this.p)}/production`;
+    let F;
+    try { F = (await api("GET", `${base}/footage`)).files; } catch (e) { return this.note(e); }
+    const auth = h("input", { type: "checkbox", id: "mb-still-auth" }), out = h("div", { "aria-live": "polite", "data-testid": "mb-still-result" });
+    const row = f => {
+      const t = (f.inspection || {}).timing || {}, n = h("input", { type: "number", min: 0, step: 1, value: 0, class: "num", "data-still-frame": f.ref, "aria-label": `Frame number in ${f.file_name}` });
+      const act = fn => async e => { const b = e.currentTarget; b.disabled = true; mbPut(out, h("p", { class: "small muted", text: "Working…" })); try { await fn(); } catch (x) { if (!(x instanceof StaleNavigation)) mbPut(out, errorBox(x)); } b.disabled = false; };
+      return h("li", { "data-still-file": f.ref, "data-state": f.state }, h("span", { text: f.file_name }), " ", f.state === "inspected" ? [n, t.complete ? h("span", { class: "small muted", text: ` of 0 to ${t.packets - 1} ` }) : " ",
+        h("button", { type: "button", class: "secondary small", "data-take-still": f.ref, text: "Take this frame", onclick: act(async () => {
+          if (!auth.checked) throw new Error("Confirm that you are authorised to use this footage.");
+          const u = await api("POST", `${mbBase(this.b, this.p)}/board-images/stills`, { source: f.source, ref: f.ref, frame: n.value === "" ? null : Number(n.value), clip_sha256: f.inspection.identity.sha256, authorised: true });
+          if (!this.alive) return;
+          this.V.images[u.id] = u;
+          if (this.add({ kind: "image", image_id: u.id })) mbPut(out, h("p", { class: "small", text: `Frame ${u.still.frame} of ${u.still.file_name} is on the board. It stays out of exports until you allow it. Save the board to keep it there.` }));
+        }) })]
+        : [h("span", { class: "small muted", text: ` ${f.reason || f.state} ` }), ["not_inspected", "changed", "stale"].includes(f.state) ? h("button", { type: "button", class: "secondary small", "data-inspect-still": f.ref, text: "Inspect the file", onclick: act(async () => {
+          await api("POST", `${base}/footage/inspect`, { source: f.source, ref: f.ref }); if (this.alive) await this.stillPanel(); }) }) : null]);
+    };
+    mbPut(this.panel, h("section", { class: "block mb-panel", "data-testid": "mb-stills" }, h("h3", { text: "A still from your footage" }),
+      h("p", { class: "hint", text: "Takes one frame of the source file, by its number. It shows the source, not the edit. The clip itself is not changed." }),
+      F.length ? [h("label", { class: "inline" }, auth, " I am authorised to use this footage"), h("ul", { class: "ml-stills" }, F.map(row))] : h("p", { class: "empty", text: "No footage in this project." }), out,
+      h("button", { type: "button", class: "secondary", id: "mb-panel-close", text: "Close", onclick: () => mbPut(this.panel) })));
+  }
+
   groups() { return [{ id: null, name: null }, ...this.work.sections].map(s => ({ ...s, items: this.work.items.filter(it => it.section === s.id) })); }
   drawCanvas() {
     const ro = this.ro, S = this.work.sections;
@@ -528,7 +557,7 @@ class MoodEditor {
       this.ro || this.board.state === "set_aside" ? null : this.lockButton(it.id, it, () => this.savedLock(it.id), again)));
     if (it.copied_from) out.push(h("p", { class: "small muted", "data-testid": "mb-origin" }, "Copied from ", h("a", { href: mbHash(this.b, this.p, `&board=${it.copied_from.board}&revision=${it.copied_from.revision}`), text: `another board, revision ${it.copied_from.revision}` })));
     if (this.ro) { if (!this.board.is_current && (it.kind === "text" || it.kind === "palette" || !mbSource(it, V)[2])) out.push(h("button", { type: "button", class: "secondary", id: "mb-bring-back", text: "Bring this item back", onclick: () => {
-      const { locked, ...x } = clone(it); (mbCarry[this.board.id] = mbCarry[this.board.id] || []).push({ it: x, V }); location.hash = mbHash(this.b, this.p, `&board=${this.board.id}`); } })); }
+      const { locked, ...x } = clone(it); (mbCarry[this.board.id] = mbCarry[this.board.id] || []).push({ it: x, V }); this.to(this.p, this.board.id); } })); }
     else out.push(h("button", { type: "button", class: "link small", id: "mb-remove", disabled: off, text: "Remove from this board", onclick: () => {
       const I = this.work.items, i = I.indexOf(it); I.splice(i, 1); this.sel = null; this.pending = null; this.redraw(); this.say(`${this.name(it)} removed. It stays in the history of saved revisions.`);
       const next = I[Math.min(i, I.length - 1)], f = next && this.canvas.querySelector(`[data-item="${next.id}"] .mb-open`); if (f) f.focus(); } }));
@@ -692,6 +721,7 @@ class MoodEditor {
       this.adopt(out);
       if (typed) this.work = typed;
       this.busy = false; mbPut(this.msg, h("p", { class: "small", "data-testid": "mb-saved", text: `Saved as revision ${out.revision}.` }));
+      if (this.host) this.host.saved();
       this.drawBar(); if (!typed) this.keep(() => { this.drawTop(); this.drawTools(); this.drawCanvas(); this.drawSide(); });
       return true;
     } catch (e) {
@@ -736,7 +766,7 @@ class MoodEditor {
       const bad = this.problem(); if (bad) throw new Error(bad[0]);
       const x = await api("POST", `${mbBase(this.b, this.p)}/moodboards`, { content: { ...this.payload(), title: t.value }, from: { board: this.board.id, revision: this.base } });
       this.saved = JSON.stringify(this.payload()); this.pending = null;
-      location.hash = mbHash(this.b, this.p, `&board=${x.id}`);
+      this.to(this.p, x.id);
     });
   }
 
@@ -746,16 +776,24 @@ class MoodEditor {
     dialog(title, h("div", {}, h("p", { text }), note), title.split(" ")[0] === "Approve" ? "Approve" : title, async () => {
       const out = await api("POST", `${this.url}/decisions`, { kind, revision: revision || this.base, note: note.value });
       if (!this.alive) return;
-      const D = this.dirty ? this.work : null; this.adopt(out); if (D) this.work = D;
-      mbPut(this.msg); this.draw();
+      mbPut(this.msg); this.decided(out); this.draw();
     });
+  }
+  // F4-C.3 X2: an answer about another revision than the one being worked on never becomes the base of unsaved work. Only the standing is taken over;
+  // the next save still names the old revision and is refused with the differences shown.
+  decided(out) {
+    if (out.revision === this.base) { this.board = { ...this.board, ...out, content: this.board.content }; return this.learn(out); }
+    if (!this.dirty) { this.adopt(out); return mbPut(this.msg, h("p", { class: "small", "data-testid": "mb-moved-on", text: `Revision ${out.revision} was saved elsewhere meanwhile and is shown now.` })); }
+    for (const k of ["state", "state_label", "current_revision", "approved_revision", "updated_at"]) this.board[k] = out[k];
+    this.board.is_current = false; this.board.is_approved = out.approved_revision === this.base;
+    mbPut(this.msg, h("p", { class: "notice", "data-testid": "mb-behind", text: `Revision ${out.current_revision} was saved elsewhere meanwhile. Your unsaved work is still based on revision ${this.base}; saving shows what changed.` }));
   }
   duplicate() {
     const t = h("input", { type: "text", id: "mb-dup-title", maxlength: 120, value: `${this.work.title.slice(0, 100)} (alternative)`, "aria-label": "Title" });
     const to = this.p ? null : h("select", { id: "mb-dup-place" }, h("option", { value: "", text: "The whole workspace" }), this.projects.map(x => h("option", { value: x.id, text: `Project: ${x.name}` })));
     dialog("Duplicate as alternative", h("div", {}, h("p", { class: "small", text: `A new board from revision ${this.base}. Changing it does not change this one.` }), h("label", {}, h("span", { class: "label", text: "Title" }), t), to ? h("label", {}, h("span", { class: "label", text: "Put it in" }), to) : null), "Duplicate", async () => {
       const x = await api("POST", `${this.url}/duplicate`, { revision: this.base, title: t.value, ...(to && to.value ? { project_id: to.value } : {}) });
-      location.hash = mbHash(this.b, x.project_id, `&board=${x.id}`);
+      this.to(x.project_id, x.id);
     });
   }
   async history() {
@@ -766,18 +804,19 @@ class MoodEditor {
     const title = x => x.detail.replace(/mb_[0-9a-f]{16}/g, "another board");
     mbPut(this.panel, h("section", { class: "block mb-panel", "data-testid": "mb-history-list" }, h("h3", { text: "History" }), h("ul", { class: "mb-revs" }, H.revisions.map(x => h("li", { "data-revision": x.revision },
       h("strong", { text: `Revision ${x.revision}` }), ` ${ACT[x.action]} ${fmtDate(x.created_at)}${x.detail ? " · " + title(x) : ""} `, x.revision === H.current_revision ? h("span", { class: "tag", text: "Current" }) : null, x.revision === H.approved_revision ? h("span", { class: "tag", text: "Approved" }) : null, " ",
-      h("a", { href: mbHash(this.b, this.p, `&board=${this.board.id}&revision=${x.revision}`), text: "Open" }), x.revision !== H.current_revision ? [" · ", h("a", { href: mbHash(this.b, this.p, `&compare=${this.board.id}.${x.revision}-${this.board.id}`), text: "Compare with current" })] : null,
+      h("a", { ...this.here(this.board.id, x.revision), text: "Open" }), x.revision !== H.current_revision ? [" · ", h("a", { href: mbHash(this.b, this.p, `&compare=${this.board.id}.${x.revision}-${this.board.id}`), text: "Compare with current" })] : null,
       H.decisions.filter(d => d.revision === x.revision).map(d => h("p", { class: "small muted", text: `${fmtDate(d.created_at)}: ${DEC[d.kind]}${d.note ? ` (“${d.note}”)` : ""}` }))))),
       h("button", { type: "button", class: "secondary", id: "mb-panel-close", text: "Close", onclick: () => mbPut(this.panel) })));
   }
   async restore(confirm) {
     try {
       await api("POST", `${this.url}/restore`, { revision: this.board.current_revision, from: this.board.revision, confirm_locked: confirm });
-      location.hash = mbHash(this.b, this.p, `&board=${this.board.id}`);
+      this.to(this.p, this.board.id);
     } catch (e) {
       if (!(e.data && e.data.locked_changes && e.data.locked_changes.length)) return this.note(e);
       const L = e.data.locked_changes;
-      dialog("This changes locked parts", h("div", {}, h("p", { text: "Restoring this revision would change or remove:" }), h("ul", { "data-testid": "mb-locked-changes" }, L.map(x => h("li", { "data-locked": x.id, text: x.part === "language" ? `${mbCap(x.id)}: ${x.text}` : x.text })))), "Restore anyway", () => this.restore(L.map(x => x.id)));
+      dialog("This changes locked parts", h("div", {}, h("p", { text: "Restoring this revision would change these locked parts:" }), h("ul", { "data-testid": "mb-locked-changes" }, L.map(x => h("li", { "data-locked": x.id, "data-change": x.change,
+        text: `${x.part === "language" ? `${mbCap(x.id)}: ${x.text}` : x.text} (${{ changed: "its content changes", removed: "it is removed", unlocked: "same content, but no longer locked" }[x.change]})` })))), "Restore anyway", () => this.restore(L.map(x => x.id)));
     }
   }
 

@@ -166,6 +166,7 @@ class PlanEditor {
     this.msg = h("div", { class: "cs-msg", "data-testid": "plan-msg", "aria-live": "polite" });
     if (!this.plan) { this.root.replaceChildren(this.startBlock()); return; }
     await this.loadRefs();
+    this.links = await new MoodLinks(this.b, this.p, { plan: this.plan.id, ro: !["draft", "approved"].includes(this.plan.status) }).load();  // F4-C.3
     this.deliv = h("section", { class: "block", "data-testid": "deliverables" });
     this.tabs = h("div", { class: "cs-tabs", role: "tablist" });
     this.panel = h("div", { class: "cs-panel pl-panel", role: "tabpanel" });
@@ -341,6 +342,12 @@ class PlanEditor {
       val => { obj.duration_s = val === "" || !isFinite(Number(val)) ? null : Math.round(Math.max(0, Number(val)) * 100) / 100; this.refreshTotals(); });
   }
 
+  // F4-C.3: moodboards linked to a saved part of this plan. `take` fills the open draft, which Save stores.
+  moodBox(kind, item, take) {
+    const ct = this.plan.content, saved = kind === "treatment_field" || (kind === "card" ? ct.storyboard.cards : ct.shot_list.shots).some(x => x.id === item);
+    return saved ? this.links.box(kind, this.plan.id, item, this.editable ? take : null) : null;
+  }
+
   // ----- treatment
   treatmentPanel() {
     // editing AI text keeps its provenance (the server marks it edited); editing other text makes it founder text
@@ -368,7 +375,8 @@ class PlanEditor {
         title: vals[k].text, text: `Copy from ${k.split(".")[0] === "direction" ? "approved direction" : k.split(".")[0]} · ${k.split(".")[1].replace(/_/g, " ")}`,
         onclick: () => { T.fields[f] = { ...clone(vals[k]), ...(T.fields[f].locked ? { locked: true } : {}) }; this.markDirty(); this.renderPanel(); } }));
       return h("div", { class: "tf", "data-field": f }, h("div", { class: "panel-head" }, h("label", { class: "label", for: `tf-${f}`, text: FIELD_TEXT[f] }), chipBox, this.lockBox(T.fields[f], `treatment ${f}`)),
-        ta, copies.length ? h("div", { class: "tf-copy small" }, copies) : null);
+        ta, copies.length ? h("div", { class: "tf-copy small" }, copies) : null,
+        this.moodBox("treatment_field", f, T.fields[f].locked ? null : [{ what: "note", text: "Use words from a moodboard…", use: out => { const t = T.fields[f].text; T.fields[f] = fld0(T.fields[f], t ? `${t}\n${out.text}` : out.text); this.markDirty(); this.renderPanel(); } }]));
     });
     const refs = T.references.length ? h("ul", { class: "pl-refs" }, T.references.map((l, i) => {
       const R = (this.refs || []).find(r => r.asset_id === l.asset_id && r.job === l.job_id);
@@ -422,7 +430,7 @@ class PlanEditor {
         const meta = this.data.images.find(x => x.id === im.image_id);
         pic = meta && !meta.available ? h("div", { class: "ph", "data-unavailable": meta.unavailable_reason, text: meta.unavailable_reason === "deleted" ? "Picture permanently deleted" : "Permission withdrawn: picture hidden" })
           : h("img", { src: this.imageUrl(im.image_id), alt: "Image uploaded by the founder", "data-img": "upload" });
-        cap = h("span", {}, `Uploaded by you${meta ? " · " + meta.original_filename : ""}`,
+        cap = h("span", {}, meta && meta.still ? `${meta.label}: frame ${meta.still.frame} of ${meta.still.file_name}` : `Uploaded by you${meta ? " · " + meta.original_filename : ""}`,
           meta ? h("span", { class: "small muted", "data-credit": im.image_id, text: " · " + creditText(meta.permission) }) : "",
           meta ? h("span", { class: "small muted", "data-export": meta.may_be_exported ? "yes" : "no", text: meta.may_be_exported ? " · shown in exports" : " · left out of exports" }) : "");
       } else {
@@ -438,7 +446,7 @@ class PlanEditor {
         this.markDirty(); this.renderPanel(); } },
         opt("none", "Empty placeholder (no image)"),
         frames.map(({ R, f }) => opt(`ref:${R.asset_id}:${R.job}:${f.ref}`, `Reference frame ${f.ref} · ${R.file} · ${f.t_start.toFixed(2)} s`)),
-        this.data.images.filter(x => x.available || x.id === im.image_id).map(x => opt(`up:${x.id}`, `Uploaded · ${x.original_filename}`)));
+        this.data.images.filter(x => x.available || x.id === im.image_id).map(x => opt(`up:${x.id}`, `${x.still ? "Source frame" : "Uploaded"} · ${x.original_filename}`)));
       const li = h("li", { class: "pl-card", "data-item": cd.id },
         h("div", { class: "item-head" }, hd, h("strong", { class: "item-n", text: `Card ${i + 1}` }), aiBadge(cd), this.itemControls(C, i, lbl, () => this.renderPanel())),
         h("div", { class: "sb-pic" }, pic), h("p", { class: "small" }, cap),
@@ -446,7 +454,11 @@ class PlanEditor {
         h("label", {}, h("span", { class: "label", text: "Scene" }), h("select", { class: "sb-scene", disabled: !ed, onchange: e => { cd.scene_id = e.target.value || null; this.markDirty(); } },
           h("option", { value: "", text: "No scene" }), scenes.map((s, k) => h("option", { value: s.id, selected: s.id === cd.scene_id, text: `Scene ${k + 1}${s.title ? " · " + s.title : ""}` })))),
         h("label", {}, h("span", { class: "label", text: "Image" }), pick),
-        h("label", {}, h("span", { class: "label", text: "Caption" }), this.field("textarea", { class: "sb-caption", rows: 2, maxlength: 500, placeholder: "Not filled in" }, cd.caption, val => { cd.caption = val; })));
+        h("label", {}, h("span", { class: "label", text: "Caption" }), this.field("textarea", { class: "sb-caption", rows: 2, maxlength: 500, placeholder: "Not filled in" }, cd.caption, val => { cd.caption = val; })),
+        this.moodBox("card", cd.id, cd.locked ? null : [{ what: "image", text: "Use a picture from a moodboard…", use: async out => {
+          const im2 = out.image;
+          if (im2.kind === "upload" && !this.data.images.some(x => x.id === im2.image_id)) this.data.images.push((await api("GET", `${this.imageUrl(im2.image_id)}/record`)).image);
+          cd.image = im2; this.markDirty(); this.renderPanel(); } }]));
       if (ed) dragSort(hd, li, list, (a, b) => { moveItem(C, a, b); this.markDirty(); this.renderPanel(); });
       list.append(li);
     });
@@ -501,7 +513,7 @@ class PlanEditor {
         h("td", {}, this.field("input", { type: "text", class: "sh-subject", maxlength: 300, "aria-label": `Subject of ${lbl}` }, sh.subject, val => { sh.subject = val; })),
         h("td", {}, this.durInput(sh, { class: "sh-dur", "aria-label": `Duration of ${lbl} in seconds` })),
         h("td", {}, this.field("input", { type: "text", class: "sh-assets", maxlength: 500, "aria-label": `Required assets for ${lbl}` }, sh.assets, val => { sh.assets = val; })),
-        h("td", {}, this.field("input", { type: "text", class: "sh-notes", maxlength: 1000, "aria-label": `Production notes for ${lbl}` }, sh.notes, val => { sh.notes = val; })),
+        h("td", {}, this.field("input", { type: "text", class: "sh-notes", maxlength: 1000, "aria-label": `Production notes for ${lbl}` }, sh.notes, val => { sh.notes = val; }), this.moodBox("shot", sh.id)),
         h("td", {}, this.itemControls(S, i, lbl, () => this.renderPanel())));
       if (ed) dragSort(hd, tr, body, (a, b) => { moveItem(S, a, b); this.markDirty(); this.renderPanel(); });
       body.append(tr);

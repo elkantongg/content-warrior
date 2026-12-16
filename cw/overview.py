@@ -14,6 +14,7 @@ ENTRY_POINTS = [  # U5: any of these can come first; none is required before ano
     ("brief", "Write or revise the brief", "Optional. A conversation or a plan can start without one."),
     ("references", "Add reference footage", "Upload and measure references you already have."),
     ("consultation", "Shape a creative direction", "Optional before planning; a plan records when it has none."),
+    ("moodboards", "Explore with a moodboard", "Optional. Collect pictures, colours and words, and link a board to what it informs."),  # F4-C.3
     ("plan", "Plan production", "Treatment, script, storyboard, shot list and schedule; bring your own script if you have one."),
     ("office", "Coordinate responsibilities and tasks", "Who holds what, what is missing, what waits for you."),
     ("editing", "Work on the Resolve timeline", "Register a Resolve project, edit, render and verify."),
@@ -51,6 +52,8 @@ class Overview:
                 "basis": "Composed by Content Warrior from stored records only. Reading it changes nothing. No AI is involved.",
             }
             out["truncated"] = self._truncation(c, b, p, out)  # W4-B P10b: every cut list says so
+        from .moodlinks import Links
+        out["moodboards"] = Links(self.store).summary(b, p)  # F4-C.3 Y6: read-only; empty is normal
         from .agency import Agency  # W4-C C6: the agency view travels with the overview (one request per render)
         out["agency"] = Agency(self.store).view(b, p)
         return out

@@ -1,0 +1,14 @@
+.........F
+======================================================================
+FAIL: test_source_guards (tests.test_w4b.W4bProduction.test_source_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4b.py", line 392, in test_source_guards
+    self.assertEqual(len(re.findall(r'api\("GET"', body)), 1)  # one production read per render
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 10 tests in 8.225s
+
+FAILED (failures=1)

@@ -638,3 +638,8 @@ article.card .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: c
 .mb-menu { position: relative; } .mb-menu summary { cursor: pointer; font-size: 14px; border: 1px solid var(--ink); padding: 8px 14px; list-style: none; } .mb-menu-in { position: absolute; right: 0; top: 100%; z-index: 6; width: 280px; background: var(--surface); border: 1px solid var(--ink); padding: 12px; display: grid; gap: 8px; justify-items: start; }
 .mb-cols { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 24px; } .mb-col { border-top: 2px solid var(--ink); padding-top: 10px; overflow-wrap: anywhere; }
 @media (max-width: 1100px) { .mb-work { grid-template-columns: minmax(0, 1fr); } .mb-side { position: static; max-height: none; } }
+/* F4-C.3 */
+.ml-inline:not(:empty) { margin: 14px 0; } .ml-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; border-top: 2px solid var(--ink); padding: 10px 0 2px; } .ml-head button { margin-left: auto; }
+.ml-list, .ml-take, .ml-stills { list-style: none; padding: 0; margin: 4px 0; } .ml-list li { padding: 3px 0; overflow-wrap: anywhere; } .ml-take { display: flex; flex-wrap: wrap; gap: 6px; } .ml-take button { text-align: left; white-space: normal; }
+.ml-acts { margin: 4px 0; } .ml-block { margin: 0 0 16px; } .ml-stills li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); } .ml-stills .num { width: 90px; }
+.ml-ref { border-left: 2px solid var(--rule-strong); padding-left: 12px; }

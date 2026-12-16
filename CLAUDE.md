@@ -147,12 +147,12 @@ verify it?
 | `docs/F4B1R1_REGRESSION.md` | The one approved offline regression: plan fixed beforehand, start attempts, result, residual concern. Monitor: `tests/run_regression.py`. |
 | `docs/F4B_AUDIO_PROTOCOL.md` | S5 timeline sound diagnostic: Stage A and conditional Stage B, readings fixed beforehand (not approved, not run). |
 | `docs/F4B0_ACCEPTANCE.md` | F4-B.0 real-footage preflight: inspection rules P1–P8, safety corrections K1–K9, criteria B0–B9 (before code), clip measurements, selection, results. |
-| `docs/F4C_ARCHITECTURE.md` | F4-C moodboards, approved with amendments (§12; C.1 and C.2 built, C.3–C.5 not): image and data-model audit, capability and interaction design, records, versions, authority, gates, sequence C.1–C.5, proposed criteria M1–M27, founder decisions. |
+| `docs/F4C_ARCHITECTURE.md` | F4-C moodboards, approved with amendments (§12; C.1–C.3 built, C.4–C.5 not): image and data-model audit, capability and interaction design, records, versions, authority, gates, sequence C.1–C.5, proposed criteria M1–M27, founder decisions. |
 | `docs/F4C1_ACCEPTANCE.md` | F4-C.1 image foundation and moodboard records: scope, budgets, criteria M1–M11 and S1–S16 (before code), results, changed tests, limits. |
 | `docs/F4C1R_ACCEPTANCE.md` | F4-C.1R review closeout: findings reproduced, criteria R1–R9 (before reproduction), results, deciding moments for releasing bytes, limits. |
 | `docs/F4C2_ACCEPTANCE.md` | F4-C.2 interactive moodboards: scope, rules L1–L9, budgets, criteria M12–M18 and U1–U15 (before code), results, carried C.1R limits. |
 | `docs/F4C3_ACCEPTANCE.md` | F4-C.3 connected moodboards: scope, rules N1–N9, budgets, closeout X1–X6, criteria M19–M27 and Y1–Y13 (before code), results. |
-| `docs/V23_MIGRATION.md` | Backup, migration and restoration v22 → v23 (rehearsed on synthetic data; founder data needs separate approval). |
+| `docs/V23_MIGRATION.md` | Backup, migration and restoration v22 → v24 (rehearsed on synthetic data; founder data needs separate approval). |
 | `docs/F4_READINESS.md` | F4 readiness assessment: what works, what is missing or blocked, dependencies, proposed sequence. Proposal only. |
 | `docs/F2A_ARCHITECTURE.md` | F2-A creative intelligence architecture proposal: Q1 root-cause code audit, approaches, plan F2-B–E, criteria E1–E8, runtime/cost/data, founder decisions. |
 | `docs/F2B_ACCEPTANCE.md` | F2-B grounding foundation: fixed rules R1–R8 and criteria G1–G11 (before code), results. Evaluation evidence `evidence/f2b/`. |

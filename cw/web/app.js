@@ -8,7 +8,7 @@ const state = { csrf: null, caps: [], brands: null, nav: 0,
   // epoch is discarded, so a slow reply can never render or navigate into another workspace.
   ws: null, wsPrev: null, wsEpoch: 0, routes: {}, maxWs: 200, formDirty: false, guards: [],
   // W4-A U1: the active project of each workspace (ws -> {id, name}); never applied to another workspace.
-  proj: {} };
+  proj: {}, inline: null, drafts: {} };
 // W1b C2: every route change increments state.nav. A GET response that arrives after the route
 // changed is discarded (StaleNavigation) instead of rendering over the newer page.
 class StaleNavigation extends Error {}
@@ -131,6 +131,7 @@ function setWorkspace(id) {
   if (id === state.ws) return;
   if (state.ws) state.wsPrev = state.ws;
   state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = []; state.leave = null;
+  state.inline = null; state.drafts = {};  // F4-C.3: the board in a conversation and half-written messages belong to one workspace
   applyWorkspace();
 }
 function isDirty() { return state.formDirty || state.guards.some(g => { try { return g(); } catch (_) { return false; } }); }
@@ -316,8 +317,10 @@ async function route() {
   }
   state.leave = null;
   const nav = ++state.nav;
+  if (hash !== state.shownHash) state.inline = null;
   state.shownHash = hash;
   state.formDirty = false; state.guards = [];
+  if (state.inline) mlHold();  // F4-C.3: the conversation is drawn again around the board that is open in it
   // W1.5: a route that names a workspace (deep link, in-page link) makes that workspace active.
   if (named && named !== state.ws) {
     if (!wsOf(named)) { try { await brands(true); } catch (_) { /* handled by the page */ } }
@@ -911,7 +914,7 @@ async function assetPage(b, p, a) {
     const s = shots[i];
     document.querySelectorAll("[data-shot-index]").forEach(el => el.classList.toggle("selected", Number(el.dataset.shotIndex) === i));
     if (doSeek) seek(s.t_start);
-    detail.replaceChildren(...shotDetail(s, i, frameImg[s.value.representative_frame], cutAt[s.value.start_frame], frameUrl));
+    detail.replaceChildren(...shotDetail(s, i, frameImg[s.value.representative_frame], cutAt[s.value.start_frame], frameUrl, fi => mlFrameToBoard(b, p, a, A.job_id, fi, asset.original_filename)));
   };
   const timeline = shotTimeline(shots, byType, total, (i) => select(i, true), video);
   const grid = h("div", { class: "shot-grid", "data-testid": "shot-grid" }, shots.map((s, i) => {
@@ -998,7 +1001,7 @@ function shotTimeline(shots, byType, total, onPick, video) {
   return h("div", { class: "timeline" }, h("div", { class: "tl-track" }, lane, marks, head), legend);
 }
 
-function shotDetail(s, i, fi, cut, frameUrl) {
+function shotDetail(s, i, fi, cut, frameUrl, toBoard) {
   const v = s.value;
   const sw = h("div", { class: "big-swatch", role: "img", "aria-label": `Mean colour ${FMT.hex(v.mean_rgb)}` }); sw.style.backgroundColor = FMT.hex(v.mean_rgb);
   const openFrame = () => {
@@ -1012,7 +1015,8 @@ function shotDetail(s, i, fi, cut, frameUrl) {
   const boundary = v.starts_with === "file_start" ? "Start of file" : v.starts_with === "gradual" ? "After a gradual transition (boundary placed at its midpoint; low confidence)"
     : cut ? `Hard cut · score ${cut.value.score.toFixed(3)} · margin ×${cut.value.margin.toFixed(2)}${cut.uncertainty ? " · LOW MARGIN: " + cut.uncertainty : ""}` : "Hard cut";
   return [
-    h("div", { class: "section-head" }, h("p", { class: "kicker", text: `Selected shot ${i + 1} · evidence ${s.ref}` }), h("span", { class: "small muted", text: v.id })),
+    h("div", { class: "section-head" }, h("p", { class: "kicker", text: `Selected shot ${i + 1} · evidence ${s.ref}` }), h("span", { class: "small muted", text: v.id }),
+      fi && toBoard ? h("button", { type: "button", class: "secondary small", id: "frame-to-board", text: "Add this frame to a moodboard…", onclick: () => toBoard(fi) }) : null),
     h("div", { class: "detail-grid" },
       fi ? h("button", { type: "button", class: "frame-btn", id: "open-frame", onclick: openFrame, title: "Inspect the full-resolution frame" },
         h("img", { src: frameUrl(fi.value.jpg), alt: `Representative frame ${fi.value.frame}`, "data-frame": fi.value.frame }),

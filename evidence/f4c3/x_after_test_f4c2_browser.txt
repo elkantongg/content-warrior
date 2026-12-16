@@ -1,0 +1,14 @@
+.........F.
+======================================================================
+FAIL: test_u2_u10_reuse_and_withdrawal (tests.test_f4c2_browser.Permission.test_u2_u10_reuse_and_withdrawal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 684, in test_u2_u10_reuse_and_withdrawal
+    self.assertIn("1 picture will be left out", self.js("document.querySelector('[data-testid=mb-export-note]').textContent"))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1 picture will be left out' not found in '1 picture of revision 2 will be left out: not marked as allowed outside (Source and permission).'
+
+----------------------------------------------------------------------
+Ran 11 tests in 103.684s
+
+FAILED (failures=1)

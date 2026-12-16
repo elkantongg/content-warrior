@@ -1,0 +1,17 @@
+.........../Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:202: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103d00040>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:202: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103d01030>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:202: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103d01990>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/pictures.py:202: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103d00e50>
+  n, kind = struct.unpack(">I4s", d[pos:pos + 8])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........
+----------------------------------------------------------------------
+Ran 19 tests in 9.256s
+
+OK

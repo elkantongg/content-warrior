@@ -1,0 +1,7 @@
+.....
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+..
+----------------------------------------------------------------------
+Ran 7 tests in 12.528s
+
+OK
