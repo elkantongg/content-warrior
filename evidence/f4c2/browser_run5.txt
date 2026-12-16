@@ -1,0 +1,24 @@
+F..........
+======================================================================
+FAIL: test_m12_every_kind (tests.test_f4c2_browser.Build.test_m12_every_kind)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 242, in test_m12_every_kind
+    self.assertEqual(self.order(), [["", [txt, pal]], [secs[0], [pic2, pic]], [secs[1], [fr]]])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [['',[52 chars]e', []], ['ms_8d4c3e477b', ['mi_97ef2be07f', '[29 chars]e']]] != [['',[52 chars]e', ['mi_97ef2be07f', 'mi_5ccca269bc']], ['ms_[27 chars]e']]]
+
+First differing element 1:
+['ms_3f217a59ce', []]
+['ms_3f217a59ce', ['mi_97ef2be07f', 'mi_5ccca269bc']]
+
+  [['', ['mi_f760a8a66e', 'mi_ac74038586']],
+-  ['ms_3f217a59ce', []],
+-  ['ms_8d4c3e477b', ['mi_97ef2be07f', 'mi_5ccca269bc', 'mi_f7639b33fe']]]
++  ['ms_3f217a59ce', ['mi_97ef2be07f', 'mi_5ccca269bc']],
++  ['ms_8d4c3e477b', ['mi_f7639b33fe']]]
+
+----------------------------------------------------------------------
+Ran 11 tests in 107.369s
+
+FAILED (failures=1)

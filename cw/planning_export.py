@@ -62,6 +62,23 @@ def _ai(x):
     return f' <span class="ai" data-origin="{_e(o)}">{AI_TEXT[o]} · {_e(pv["proposal_id"])} {_e(pv["op"])}</span>'
 
 
+def frame_bytes(paths, link, name, may, limit):
+    """What may be put into a file that leaves the app for a reference frame: (mime, bytes), "over", ("left_out", reason) or None (not available)."""
+    if not name or not v.FRAME_NAME_RE.match(name):
+        return None
+    if not may:
+        return "left_out", "not marked as allowed outside Content Warrior"
+    f = paths.job_dir(link["asset_id"], link["job_id"]) / "frames" / name
+    if not f.is_file() or f.is_symlink():
+        return None
+    if f.stat().st_size > limit:
+        return "over"
+    try:
+        return ("image/png" if name.endswith(".png") else "image/jpeg"), clean(f.read_bytes())
+    except v.ValidationError:
+        return "left_out", "the frame did not pass the privacy check"
+
+
 def export_file(planning, pictures, paths, b, p, pid, kind):
     """(plan number, finished bytes) of the JSON or HTML export. Refused when a permission changed while it was being made."""
     exp = planning.export(b, p, pid)
@@ -69,20 +86,7 @@ def export_file(planning, pictures, paths, b, p, pid, kind):
 
     def frame(link, limit):
         ev = exp["evidence"].get(f"{link['asset_id']}/{link['job_id']}/{link['ref']}")
-        name = ev and ev.get("frame_image")
-        if not name or not v.FRAME_NAME_RE.match(name):
-            return None
-        if not ev["may_be_exported"]:
-            return "left_out", "not marked as allowed outside Content Warrior"
-        f = paths.job_dir(link["asset_id"], link["job_id"]) / "frames" / name
-        if not f.is_file() or f.is_symlink():
-            return None
-        if f.stat().st_size > limit:
-            return "over"
-        try:
-            return ("image/png" if name.endswith(".png") else "image/jpeg"), clean(f.read_bytes())
-        except v.ValidationError:
-            return "left_out", "the frame did not pass the privacy check"
+        return frame_bytes(paths, link, ev and ev.get("frame_image"), ev and ev["may_be_exported"], limit)
 
     if kind == "html":
         data = render_html(exp, frame, lambda i, limit: pictures.export_bytes(b, p, i, limit)).encode()

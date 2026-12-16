@@ -1,4 +1,5 @@
-"""F4-C.1 moodboard records (docs/F4C_ARCHITECTURE.md §2, §4, §12; docs/F4C1_ACCEPTANCE.md). Records and rules only: there is no moodboard page yet.
+"""F4-C.1 moodboard records (docs/F4C_ARCHITECTURE.md §2, §4, §12; docs/F4C1_ACCEPTANCE.md). F4-C.2 (docs/F4C2_ACCEPTANCE.md): comparison and
+selective copying between boards. The page is cw/web/moodboard.js, the export cw/moodboard_export.py.
 
 A board is optional, belongs to a workspace and perhaps to one project of it. Every save is a new revision that can never change. A decision
 (approved, approval withdrawn, set aside, reopened) is a separate row about one revision. Production reads the APPROVED revision; the founder edits the
@@ -83,7 +84,7 @@ def _colour(name, c):
 
 
 def _item(n, it, sections, seen):
-    _keys(n, it, ("id", "kind", "section", "size", "text", "aspects", "stance", "reason", "annotations", "crop", "locked", "origin", "image_id", "link", "colours"), ("id", "kind"))
+    _keys(n, it, ("id", "kind", "section", "size", "text", "aspects", "stance", "reason", "annotations", "crop", "locked", "origin", "copied_from", "image_id", "link", "colours"), ("id", "kind"))
     kind = _enum(f"{n}.kind", it["kind"], KINDS)
     if it.get("origin", "founder") != "founder":
         raise v.ValidationError(f"{n}.origin: board items are founder input; no AI proposal path exists for boards")
@@ -120,6 +121,12 @@ def _item(n, it, sections, seen):
                                        "stance": _stance(f"{m}.stance", a.get("stance")), "text": v._str(f"{m}.text", a["text"], 1000, required=True)})
     if _flag(f"{n}.locked", it.get("locked", False)):
         out["locked"] = True
+    if it.get("copied_from") is not None:  # F4-C.2 L4: the shape only; _origins() decides whether it is true
+        f = it["copied_from"]
+        _keys(f"{n}.copied_from", f, *(("board", "revision", "item"),) * 2)
+        if not isinstance(f["item"], str) or not ITEM_ID.match(f["item"]):
+            raise v.ValidationError(f"{n}.copied_from.item is invalid")
+        out["copied_from"] = {"board": v.check_id(f["board"], "mb"), "revision": v._int(f"{n}.copied_from.revision", f["revision"], 1), "item": f["item"]}
     return out
 
 
@@ -185,6 +192,55 @@ def locked_changes(old, new):
     return out
 
 
+# ---------------------------------------------------------------- comparison (F4-C.2 L5: differences only; nothing is scored or ranked)
+def _steady(old, new):
+    """Ids that kept their place: the longest common order of two lists of the same ids."""
+    pos = {x: i for i, x in enumerate(old)}
+    best = []  # best[i] = longest increasing run ending at new[i]
+    for i, x in enumerate(new):
+        run = max((best[j] for j in range(i) if pos[new[j]] < pos[x]), key=len, default=[])
+        best.append(run + [x])
+    return set(max(best, key=len, default=[]))
+
+
+def _hexes(ct):
+    return list(dict.fromkeys(c["hex"] for it in ct["items"] for c in it.get("colours", [])))
+
+
+def compare(sides, shas):
+    """Differences between 2 to 4 board contents. `sides` = [(board id, content)], `shas` = {image id: content hash}. Two revisions of one board are
+    compared item by item (same id); different boards by what an item holds (same picture, frame, words or colours)."""
+    cts = [ct for _, ct in sides]
+    differ = lambda f: len({json.dumps(f(ct), sort_keys=True) for ct in cts}) > 1  # noqa: E731
+    hexes = [_hexes(ct) for ct in cts]
+    out = {"parts": [k for k in ("title", "intent") if differ(lambda ct: ct[k])]
+           + [f"language.{k}" for k in LANGUAGE if differ(lambda ct: ct["language"].get(k, {}).get("text", ""))]
+           + (["sections"] if differ(lambda ct: [s["name"] for s in ct["sections"]]) else []),
+           "colours": {"everywhere": [x for x in hexes[0] if all(x in h for h in hexes)],
+                       "only": [[x for x in h if not any(x in o for j, o in enumerate(hexes) if j != i)] for i, h in enumerate(hexes)]}}
+    if len(sides) == 2 and sides[0][0] == sides[1][0]:
+        a, b = ({it["id"]: it for it in ct["items"]} for ct in cts)
+        both = [i for i in b if i in a]
+        stay = _steady([i for i in a if i in b], both)
+        changed = []
+        for i in both:
+            fields = sorted(k for k in set(a[i]) | set(b[i]) if k != "section" and a[i].get(k) != b[i].get(k))
+            if a[i]["section"] != b[i]["section"]:
+                fields.append("section")
+            if fields:
+                changed.append({"id": i, "fields": fields})
+        return {"kind": "revisions", **out, "items": {"added": [i for i in b if i not in a], "removed": [i for i in a if i not in b], "moved": [i for i in both if i not in stay], "changed": changed}}
+
+    def key(it):
+        return {"image": lambda: shas[it["image_id"]], "frame": lambda: _key(it["link"]), "text": lambda: it["text"], "palette": lambda: tuple(sorted({c["hex"] for c in it["colours"]}))}[it["kind"]]()
+    found = {}
+    for i, ct in enumerate(cts):
+        for it in ct["items"]:
+            found.setdefault((it["kind"], key(it)), [[] for _ in cts])[i].append(it["id"])
+    return {"kind": "boards", **out, "items": {"shared": [x for x in found.values() if sum(map(bool, x)) > 1],
+                                               "only": [[i for x in found.values() if x[n] and sum(map(bool, x)) == 1 for i in x[n]] for n in range(len(cts))]}}
+
+
 # ---------------------------------------------------------------- records
 class Moodboards:
     """`p` None = a board of the workspace itself."""
@@ -245,7 +301,13 @@ class Moodboards:
             out = []
             for r in c.execute("SELECT * FROM moodboards WHERE brand_id=? AND project_id IS ? ORDER BY created_at, rowid", (b, p)).fetchall():
                 ct = json.loads(self._revision(c, r["id"], r["current_revision"])["content"])
-                out.append({**self._head(c, r), "title": ct["title"], "intent": ct["intent"], "items": len(ct["items"])})
+                covers = []  # F4-C.2: up to four pictures that may be shown, each with its source label
+                for it in ct["items"]:
+                    if it["kind"] == "image" and len(covers) < 4:
+                        u = Pictures.view(c, dict(c.execute("SELECT * FROM board_images WHERE id=? AND brand_id=?", (it["image_id"], b)).fetchone()))
+                        if u["available"] and "preview" in u["copies"]:
+                            covers.append({"image_id": u["id"], "label": u["label"], "crop": it["crop"]})
+                out.append({**self._head(c, r), "title": ct["title"], "intent": ct["intent"], "items": len(ct["items"]), "covers": covers})
             return out
 
     def _head(self, c, r):
@@ -276,12 +338,14 @@ class Moodboards:
             for i in sorted(images_of(ct)):
                 u = c.execute("SELECT * FROM board_images WHERE id=? AND brand_id=?", (i, b)).fetchone()
                 pics[i] = Pictures.view(c, dict(u))
-            refs = {}
+            refs, evidence = {}, {}
             for link in _links_of(ct):
-                sha = c.execute("SELECT sha256 FROM assets WHERE id=? AND brand_id=?", (link["asset_id"], b)).fetchone()[0]
-                refs[link["asset_id"]] = {"available": blocked(c, b, sha) is None, "permission": permission(c, b, sha)}
+                a = c.execute("SELECT sha256, original_filename FROM assets WHERE id=? AND brand_id=?", (link["asset_id"], b)).fetchone()
+                refs[link["asset_id"]] = {"available": blocked(c, b, a["sha256"]) is None, "permission": permission(c, b, a["sha256"]), "file": a["original_filename"]}
+                e = c.execute("SELECT type, t_start, value FROM evidence WHERE job_id=? AND asset_id=? AND brand_id=? AND ref=?", (link["job_id"], link["asset_id"], b, link["ref"])).fetchone()
+                evidence["/".join(_key(link))] = {"type": e["type"], "t_start": e["t_start"], "jpg": json.loads(e["value"]).get("jpg")}
             return {**head, "revision": n, "is_current": n == r["current_revision"], "is_approved": n == head["approved_revision"], "action": rev["action"], "detail": rev["detail"],
-                    "saved_at": rev["created_at"], "content": ct, "source_entries": json.loads(rev["source_entries"]), "images": pics, "references": refs}
+                    "saved_at": rev["created_at"], "content": ct, "source_entries": json.loads(rev["source_entries"]), "images": pics, "references": refs, "evidence": evidence}
 
     def history(self, b, p, mid):
         self._scope(b, p)
@@ -290,8 +354,28 @@ class Moodboards:
             revs = [dict(x) for x in c.execute("SELECT revision, action, detail, created_at FROM moodboard_revisions WHERE board_id=? ORDER BY revision DESC", (r["id"],))]
             return {**self._head(c, r), "revisions": revs, "decisions": self._standing(c, r)[2][::-1]}
 
+    def compare(self, b, p, spec):
+        """`spec` = "mb_….3-mb_…": 2 to 4 boards of this place, each with an optional revision number."""
+        self._scope(b, p)
+        parts = (spec or "").split("-")
+        if not 2 <= len(parts) <= 4:
+            raise v.ValidationError("compare needs 2 to 4 boards or revisions")
+        views = [self.get(b, p, *((x.split(".", 1) + [None])[:2])) for x in parts]
+        shas = {i: u["sha256"] for x in views for i, u in x["images"].items()}
+        return {"sides": views, "differences": compare([(x["id"], x["content"]) for x in views], shas)}
+
     # ---- writing
-    def _check(self, c, b, p, prev, ct):
+    @staticmethod
+    def _origins(c, prev, it, n, known):
+        """F4-C.2 L4: an origin is accepted only as a record of the app already holds it, for this very item."""
+        held = [x for x in (prev or {"items": []})["items"] if x["id"] == it["id"]]
+        for mid in known if not held else ():  # an item that was removed and is brought back from the history
+            for r in c.execute("SELECT content FROM moodboard_revisions WHERE board_id=?", (mid,)):
+                held += [x for x in json.loads(r["content"])["items"] if x["id"] == it["id"]]
+        if not any(x.get("copied_from") == it["copied_from"] for x in held):
+            raise v.ValidationError(f"{n}.copied_from is written by the app only, when an item is copied")
+
+    def _check(self, c, b, p, prev, ct, known=()):
         """Everything NEW must exist here and now. What the previous revision already held may stay, also when its picture was withdrawn since."""
         had = images_of(prev) if prev else set()
         for i in sorted(images_of(ct) - had):
@@ -301,6 +385,7 @@ class Moodboards:
             why = blocked(c, b, u["sha256"])
             if why:
                 raise Conflict(f"image {i} is {why}; it cannot be placed")
+        had_origin = {x["id"] for x in prev["items"] if x.get("copied_from")} if prev else set()
         old_links = {_key(x) for x in _links_of(prev)} if prev else set()
         brand = self.store.get_brand(b)
         old_colours = [x for it in (prev["items"] if prev else []) for x in it.get("colours", [])]
@@ -308,6 +393,10 @@ class Moodboards:
             n = f"content.items[{i}]"
             if it["kind"] == "frame" and _key(it["link"]) not in old_links:
                 self._evidence(c, b, p, it["link"], ("frame_image",), n)
+            if it.get("copied_from"):
+                self._origins(c, prev, it, n, known)
+            elif it["id"] in had_origin:
+                raise v.ValidationError(f"{n}.copied_from is missing; where an item was copied from stays recorded")
             for j, x in enumerate(it.get("colours", [])):
                 if x in old_colours:
                     continue
@@ -355,12 +444,19 @@ class Moodboards:
 
     def create(self, b, p, body):
         self._scope(b, p)
-        v._check_keys(body, ["content"], required=("content",))
-        ct = content(body["content"])
+        v._check_keys(body, ["content", "from"], required=("content",))
+        ct, src = content(body["content"]), body.get("from")
+        if src is not None:  # F4-C.2 U5: work that could not be saved becomes an alternative of the board it was made on
+            _keys("from", src, *(("board", "revision"),) * 2)
+            src = (v.check_id(src["board"], "mb"), v._int("from.revision", src["revision"], 1))
 
         def run(c):
-            self._check(c, b, p, None, ct)
-            return self._new(c, b, p, "created", ct)
+            prev = None
+            if src:
+                self._row(c, b, p, src[0])
+                prev = json.loads(self._revision(c, *src)["content"])
+            self._check(c, b, p, prev, ct, src[:1] if src else ())
+            return self._new(c, b, p, "created", ct, src, f"own version of board {src[0]}, made from revision {src[1]}" if src else "")
         return self.get(b, p, self._tx(run))
 
     def _current(self, c, b, p, mid, revision):
@@ -390,7 +486,7 @@ class Moodboards:
             hit = locked_changes(prev, ct)
             if hit:
                 raise Conflict("locked: " + ", ".join(h["id"] for h in hit) + ". Unlock first, then change or remove")
-            self._check(c, b, p, prev, ct)
+            self._check(c, b, p, prev, ct, (mid,))
             self._advance(c, b, r, "saved", ct)
         self._tx(run)
         return self.get(b, p, mid)
@@ -449,6 +545,49 @@ class Moodboards:
                             x["source"]["image_id"] = new[x["source"]["image_id"]]
             return self._new(c, b, to, "duplicated", ct, (mid, n), f"from board {mid}, revision {n}")
         return self.get(b, to, self._tx(run))
+
+    def combine(self, b, p, mid, body):
+        """F4-C.2 U9: copies chosen items of another board of this place to the end of this one, as a new revision."""
+        self.get(b, p, mid)
+        v._check_keys(body, ["revision", "from", "items"], required=("revision", "from", "items"))
+        n, src, ids = v._int("revision", body["revision"], 1), body["from"], body["items"]
+        _keys("from", src, *(("board", "revision"),) * 2)
+        sid, rev = v.check_id(src["board"], "mb"), v._int("from.revision", src["revision"], 1)
+        if not isinstance(ids, list) or not ids or len(ids) > MAX_ITEMS or not all(isinstance(x, str) for x in ids) or len(set(ids)) != len(ids):
+            raise v.ValidationError(f"items must be a list of 1 to {MAX_ITEMS} different item ids")
+        if sid == mid:
+            raise v.ValidationError("these items are already on this board")
+
+        def run(c):
+            r = self._current(c, b, p, mid, n)
+            self._row(c, b, p, sid)
+            have = {it["id"]: it for it in json.loads(self._revision(c, sid, rev)["content"])["items"]}
+            missing = [x for x in ids if x not in have]
+            if missing:
+                raise NotFound(f"item {missing[0]} on revision {rev} of that board")
+            ct, uses = json.loads(self._revision(c, mid, n)["content"]), {}
+            if len(ct["items"]) + len(ids) > MAX_ITEMS:
+                raise v.ValidationError(f"the board would have {len(ct['items']) + len(ids)} items; the limit is {MAX_ITEMS}")
+
+            def use(i):  # every copy is a new placement: judged here, in the transaction that stores it
+                u = c.execute("SELECT * FROM board_images WHERE id=? AND brand_id=?", (i, b)).fetchone()
+                uses[i] = place(c, b, p, u["picture_id"], u["original_filename"], i)[0]
+                return uses[i]
+            for x in ids:
+                it = {k: val for k, val in have[x].items() if k != "locked"}
+                it.update(id="mi_" + new_id("mb")[3:], section=None, copied_from={"board": sid, "revision": rev, "item": x})
+                if it["kind"] == "image":
+                    it["image_id"] = use(it["image_id"])
+                elif it["kind"] == "frame":
+                    self._evidence(c, b, p, it["link"], ("frame_image",), f"item {x}")
+                for col in it.get("colours", []):
+                    if col["source"]["kind"] == "picked":
+                        col["source"]["image_id"] = use(col["source"]["image_id"])
+                ct["items"].append(it)
+            ct = content(ct)  # size limits
+            self._advance(c, b, r, "saved", ct, f"{len(ids)} item{'s' if len(ids) != 1 else ''} copied from board {sid}, revision {rev}")
+        self._tx(run)
+        return self.get(b, p, mid)
 
     def decide(self, b, p, mid, body):
         self.get(b, p, mid)

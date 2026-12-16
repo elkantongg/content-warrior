@@ -1,0 +1,73 @@
+EFE
+======================================================================
+ERROR: test_m12_every_kind (tests.test_f4c2_browser.Build.test_m12_every_kind)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 196, in test_m12_every_kind
+    br.wait("document.querySelector('[data-frame=fr_1]')")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: document.querySelector('[data-frame=fr_1]') (last None); page: #/moodboards?brand=br_dc65fd1e8569162c&project=pr_9dfffb4c77b89853&board=mb_6896b46b09b41a7b | WORKSPACE
+Halden Clay (fictional)
+BOARDS OF
+The whole workspace (no project)
+Project: Autumn
+Project: Spring
+All boards Warm and slow EXPLORING · REVISION 1 Unsaved changes
+Save
+Approve revision 1
+More
+History
+Export revision 1
+internal error
+LIGHTING
+Lock
+
+Visual language:
++ Composition
++ Framing
++
+
+======================================================================
+ERROR: test_u7_u8_m14_revisions_locks (tests.test_f4c2_browser.Keep.test_u7_u8_m14_revisions_locks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 583, in test_u7_u8_m14_revisions_locks
+    br.wait("document.querySelector('[data-testid=mb-locked-changes]')")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: document.querySelector('[data-testid=mb-locked-changes]') (last None); page: #/moodboards?brand=br_8ff1e44f87e79bb5&project=pr_1e8f760ea4586f4a&board=mb_8b37c303dff8d8fa | WORKSPACE
+Halden Clay (fictional)
+BOARDS OF
+The whole workspace (no project)
+Project: Autumn
+Project: Spring
+All boards Locks APPROVED AT REVISION 5, EDITED SINCE (NOW 8) See approved revision 5
+Save
+Approve revision 8
+More
+History
+Export revision 8
+LIGHTING
+Unlock (saves the board)
+
+Visual language
+
+======================================================================
+FAIL: test_u4_keyboard_only (tests.test_f4c2_browser.Build.test_u4_keyboard_only)
+Every step by key events on focused controls; no pointer.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 336, in test_u4_keyboard_only
+    self.assertEqual(self.js("document.activeElement.id"), "mb-section")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '' != 'mb-section'
++ mb-section
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 66.706s
+
+FAILED (failures=1, errors=2)

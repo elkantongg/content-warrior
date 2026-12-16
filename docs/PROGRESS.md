@@ -1,8 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-16 (session 69: F4-C.1R review findings closed offline; awaiting review)._
+_Last updated 2026-12-16 (session 70: F4-C.2 interactive moodboards built offline; awaiting review)._
 
-## Current milestone: F4-C.1R (session 69): review closeout of F4-C.1; awaiting independent review
+## Current milestone: F4-C.2 (session 70): interactive moodboards; awaiting independent review
+Criteria (committed before code at `b1da916`), results, failed runs and limits: `docs/F4C2_ACCEPTANCE.md`. C.1 and C.1R are accepted for offline development at `2b83a1a`. Synthetic pictures only.
+- **Built:** Moodboards page for projects and the workspace itself: pictures by choice, drop or reuse, reference frames, colours, words, sections, drag and keyboard, marks, locks, revisions, restore,
+  conflicts, approval, comparison and copying, source and permission, permanent deletion with impact, HTML and JSON export. No schema change.
+- **Corrected:** `docs/V23_MIGRATION.md`: a failed start can follow a finished migration; the real version is checked first.
+- **Tests:** 25 new, 28 targeted files **243/243**. Full regression not run; planned after C.3 with separate approval.
+- **Not built (C.3):** conversation, links to directions and shots, footage stills. **Moodboards are not complete.**
+- **Open:** F4-B.1 **stays FAILED**; S1, S5 and the resource reading after the bridge lock. Founder data stays on v22; migration deferred.
+- **Next:** independent review; then C.3 with criteria committed before code.
+
+## Previous: F4-C.1R (session 69): review closeout of F4-C.1; accepted for offline development (session 70)
 Criteria and results: `docs/F4C1R_ACCEPTANCE.md`. C.1 is provisionally accepted at `c026e53`. Offline, synthetic pictures only.
 - **Findings 1–6 reproduced and corrected**; 7 (release races) not reproduced, deciding moments defined. Most serious: a crafted JPEG could have blocked the app for hours.
 - **Migration procedure:** `docs/V23_MIGRATION.md`, rehearsed on synthetic data. **Not approved for founder data; do not start this version on `~/Movies/CW-WORKSPACE` without that approval.**

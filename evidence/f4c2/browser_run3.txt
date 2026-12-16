@@ -1,0 +1,71 @@
+E..F...F...
+======================================================================
+ERROR: test_m12_every_kind (tests.test_f4c2_browser.Build.test_m12_every_kind)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 196, in test_m12_every_kind
+    br.wait("document.querySelector('[data-frame=fr_1]')")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: document.querySelector('[data-frame=fr_1]') (last None); page: #/moodboards?brand=br_e13471d8f540679c&project=pr_bad0eeb6b917b6c9&board=mb_8667acbf658ac680 | WORKSPACE
+Halden Clay (fictional)
+BOARDS OF
+The whole workspace (no project)
+Project: Autumn
+Project: Spring
+All boards Warm and slow EXPLORING · REVISION 1 Unsaved changes
+Save
+Approve revision 1
+More
+History
+Export revision 1
+internal error
+LIGHTING
+Lock
+
+Visual language:
++ Composition
++ Framing
++
+
+======================================================================
+FAIL: test_u4_keyboard_only (tests.test_f4c2_browser.Build.test_u4_keyboard_only)
+Every step by key events on focused controls; no pointer.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 349, in test_u4_keyboard_only
+    self.assertEqual((it["size"], it["section"], it["annotations"][0]["area"], it["annotations"][0]["text"]), ("L", "ms_aaaaaa", {"x": 0.48, "y": 0.5, "w": 0.1, "h": 0.05}, "area by keyboard"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('L',[14 chars]{'x': 0.48, 'y': 0.5, 'w': 0.1, 'h': 0.1}, 'area by keyboard') != ('L',[14 chars]{'x': 0.48, 'y': 0.5, 'w': 0.1, 'h': 0.05}, 'area by keyboard')
+
+First differing element 2:
+{'x': 0.48, 'y': 0.5, 'w': 0.1, 'h': 0.1}
+{'x': 0.48, 'y': 0.5, 'w': 0.1, 'h': 0.05}
+
+  ('L',
+   'ms_aaaaaa',
+-  {'h': 0.1, 'w': 0.1, 'x': 0.48, 'y': 0.5},
+?             ----------
+
++  {'h': 0.05, 'w': 0.1, 'x': 0.48, 'y': 0.5},
+?        +++++++++++
+
+   'area by keyboard')
+
+======================================================================
+FAIL: test_u7_u8_m14_revisions_locks (tests.test_f4c2_browser.Keep.test_u7_u8_m14_revisions_locks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 572, in test_u7_u8_m14_revisions_locks
+    self.assertEqual(self.text("[data-testid=mb-state]"), "Approved at revision 5, edited since (now 6)")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'APPROVED AT REVISION 5, EDITED SINCE (NOW 6)' != 'Approved at revision 5, edited since (now 6)'
+- APPROVED AT REVISION 5, EDITED SINCE (NOW 6)
++ Approved at revision 5, edited since (now 6)
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 133.571s
+
+FAILED (failures=2, errors=1)

@@ -37,6 +37,7 @@ from . import planning as plan
 from .planning import Planning
 from .planning_export import export_file
 from . import moodboards as moods
+from .moodboard_export import export_file as mood_export
 from . import pictures as pics
 from .pictures import Gone
 from . import proposals as props
@@ -71,6 +72,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/agency.js": ("agency.js", "text/javascript; charset=utf-8"),  # W4-C
     "/static/production.js": ("production.js", "text/javascript; charset=utf-8"),  # W4-B
     "/static/footage.js": ("footage.js", "text/javascript; charset=utf-8"),  # F4-A
+    "/static/moodboard.js": ("moodboard.js", "text/javascript; charset=utf-8"),  # F4-C.2
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -91,6 +93,9 @@ CAPABILITIES = [
      "detail": "Upload reference videos you are authorised to analyse, per brand and project. Shots, pacing, "
                "colour and audio are measured deterministically (no AI interpretation). Accuracy is verified "
                "on synthetic test fixtures only."},
+    {"key": "moodboards", "label": "Moodboards", "status": "available", "api": "/api/workspace-state",
+     "detail": "F4-C.2: optional boards of pictures, reference frames, colours and words, for a project or the whole workspace. Arranged and "
+               "described by you: nothing is suggested, recognised or generated. Not yet connected to conversations, directions or shots."},
     {"key": "consultation", "label": "Creative consultation", "status": "available",
      "api": "/api/consultation/options",
      "detail": "Explore and approve typography, colour, composition, editing rhythm, transitions and atmosphere per "
@@ -290,11 +295,13 @@ ROUTES = [  # (method, pattern, handler name)
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/office/tasks/{SEG}/package\.txt", "otask_package_text"),
 ]
 # F4-C.1: pictures and moodboards, each in a project ("p_…") and in the workspace itself ("w_…")
-PICTURE_ROUTES = [("GET", "board-images", "pic_list"), ("POST", "board-images/reuse", "pic_reuse"), ("GET", f"board-images/{SEG}", "pic_bytes"),
+PICTURE_ROUTES = [("GET", "board-images", "pic_list"), ("GET", "board-images/library", "pic_library"), ("POST", "board-images/reuse", "pic_reuse"), ("GET", f"board-images/{SEG}", "pic_bytes"),
                   ("GET", f"board-images/{SEG}/record", "pic_record"), ("POST", f"board-images/{SEG}/source", "pic_source"),
                   ("POST", f"board-images/{SEG}/copies", "pic_copies"), ("GET", f"board-images/{SEG}/deletion", "pic_deletion"),
                   ("POST", f"board-images/{SEG}/deletion", "pic_delete"),
-                  ("GET", "moodboards", "mb_list"), ("POST", "moodboards", "mb_create"), ("GET", f"moodboards/{SEG}", "mb_get"),
+                  ("GET", "moodboards", "mb_list"), ("POST", "moodboards", "mb_create"), ("GET", "moodboards/compare", "mb_compare"),
+                  ("GET", f"moodboards/{SEG}", "mb_get"), ("POST", f"moodboards/{SEG}/combine", "mb_combine"),  # F4-C.2
+                  ("GET", rf"moodboards/{SEG}/export\.(html|json)", "mb_export"),
                   ("PUT", f"moodboards/{SEG}", "mb_save"), ("GET", f"moodboards/{SEG}/history", "mb_history"), ("POST", f"moodboards/{SEG}/restore", "mb_restore"),
                   ("POST", f"moodboards/{SEG}/duplicate", "mb_duplicate"), ("POST", f"moodboards/{SEG}/decisions", "mb_decide")]
 ROUTES += [(m, f"/api/brands/{SEG}/{mid}{p}", f"{k}_{n}") for m, p, n in PICTURE_ROUTES for k, mid in (("p", f"projects/{SEG}/"), ("w", ""))]
@@ -1145,6 +1152,23 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_mb_duplicate(self, b, p, body, mid):
         return 201, self._boards().duplicate(b, p, mid, body)
+
+    def do_pic_library(self, b, p, body):
+        return 200, {"images": self.app.pictures.library(b, p)}
+
+    def do_mb_compare(self, b, p, body):
+        return 200, self._boards().compare(b, p, self._q("boards"))
+
+    def do_mb_combine(self, b, p, body, mid):
+        return 201, self._boards().combine(b, p, mid, body)
+
+    def do_mb_export(self, b, p, body, mid, kind):
+        n, data = mood_export(self._boards(), self.app.pictures, self.app.media["paths"], b, p, mid, self._q("revision"), kind)
+        if kind == "json":
+            self._send(200, data, "application/json; charset=utf-8", {"Content-Disposition": f'attachment; filename="moodboard-revision-{n}.json"'})
+        else:
+            self._send(200, data, "text/html; charset=utf-8", csp=EXPORT_CSP)
+        return None
 
     def do_mb_decide(self, b, p, body, mid):
         return 201, self._boards().decide(b, p, mid, body)

@@ -364,6 +364,15 @@ def credit(perm):
     return f"creator: {perm['creator'] or 'not stated'} · origin: {ORIGIN_TEXT.get(perm['origin'], 'not stated')}{sure}"
 
 
+SOURCE_LABEL = {"own_work": "Your upload · own work", "client_supplied": "Your upload · supplied by the client", "third_party": "Third-party reference", "stock": "Stock picture",
+                "ai_generated": "AI-generated (made elsewhere)", "not_known": "Your upload · origin not stated"}
+
+
+def source_label(perm):
+    """F4-C.2: the short label shown on every picture. What is uncertain says so."""
+    return SOURCE_LABEL[perm["origin"]] + (" · not certain" if perm["origin"] != "not_known" and perm["certainty"] == "not_certain" else "")
+
+
 def source_body(body, prev):
     """A complete entry: named fields from the founder, the others carried over from the previous entry."""
     v._check_keys(body, ["base", "state", "origin", "creator", "found_at", "licence_note", "certainty", "share", "output", "ai_transfer", "note"], required=("base",))
@@ -446,7 +455,7 @@ class Pictures:
         why = blocked(c, u["brand_id"], u["sha256"])
         exp = next((f for f in fs if f["kind"] == "export"), None)
         perm = permission(c, u["brand_id"], u["sha256"])
-        return {**u, "available": why is None, "unavailable_reason": why, "permission": perm, "may_be_exported": why is None and allows(perm, "share"),
+        return {**u, "available": why is None, "unavailable_reason": why, "permission": perm, "label": source_label(perm), "may_be_exported": why is None and allows(perm, "share"),
                 "display": {"width": exp["width"], "height": exp["height"], "colour": exp["colour"]} if exp else None,
                 "copies": sorted(f["kind"] for f in fs if f["kind"] != "original")}
 
@@ -459,6 +468,17 @@ class Pictures:
         self._scope(b, p)
         with self.store._conn() as c:
             return [self.view(c, dict(r)) for r in c.execute("SELECT * FROM board_images WHERE brand_id=? AND project_id IS ? ORDER BY created_at, rowid", (b, p)).fetchall()]
+
+    def library(self, b, p):
+        """F4-C.2: every picture of this workspace once, with its use here if there is one. Deleted and withdrawn pictures cannot be placed and are not offered."""
+        self._scope(b, p)
+        with self.store._conn() as c:
+            out = {}
+            for r in c.execute("SELECT * FROM board_images WHERE brand_id=? ORDER BY created_at DESC, rowid DESC", (b,)).fetchall():
+                if r["picture_id"] not in out or (r["project_id"] == p and out[r["picture_id"]]["project_id"] != p):
+                    out[r["picture_id"]] = dict(r)
+            views = [self.view(c, u) for u in out.values()]
+            return [{**u, "here": u["project_id"] == p} for u in views if u["available"]]
 
     def record(self, b, p, iid):
         self._scope(b, p)

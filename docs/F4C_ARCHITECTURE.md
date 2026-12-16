@@ -1,6 +1,6 @@
 # F4-C Creative moodboards: architecture and product design
 
-**Status: approved with amendments (review of `dd56b63`, session 68). §12 holds the amendments and wins wherever an earlier section differs.** C.1 criteria: `docs/F4C1_ACCEPTANCE.md`. Written in session 67 (2026-12-16) before anything was built. Code was read at `e4c0c3d`. No inference, Resolve contact,
+**Status: approved with amendments (review of `dd56b63`, session 68). §12 holds the amendments and wins wherever an earlier section differs.** C.1 criteria: `docs/F4C1_ACCEPTANCE.md`. C.2 built (session 70), with its differences from this design: `docs/F4C2_ACCEPTANCE.md`. Written in session 67 (2026-12-16) before anything was built. Code was read at `e4c0c3d`. No inference, Resolve contact,
 footage access, download or spend. Requirements: P7, P6, P11, D1–D4, D7, CP1–CP10 (`docs/VIDEO_REQUIREMENTS.md`), spec §15–16.
 The criteria in §9 become fixed when they are committed before code, after the review.
 

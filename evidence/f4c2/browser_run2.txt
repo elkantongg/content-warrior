@@ -1,0 +1,50 @@
+EEEEE
+======================================================================
+ERROR: setUpClass (tests.test_f4c2_browser.Build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 51, in setUpClass
+    c.execute("UPDATE jobs SET summary=? WHERE id=?", ('{"duration_s": 2, "extracted": {"0": {"jpg": "f000001.jpg"}}}', cls.link["job_id"]))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: finished jobs are locked
+
+======================================================================
+ERROR: setUpClass (tests.test_f4c2_browser.Compare)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 51, in setUpClass
+    c.execute("UPDATE jobs SET summary=? WHERE id=?", ('{"duration_s": 2, "extracted": {"0": {"jpg": "f000001.jpg"}}}', cls.link["job_id"]))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: finished jobs are locked
+
+======================================================================
+ERROR: setUpClass (tests.test_f4c2_browser.Keep)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 51, in setUpClass
+    c.execute("UPDATE jobs SET summary=? WHERE id=?", ('{"duration_s": 2, "extracted": {"0": {"jpg": "f000001.jpg"}}}', cls.link["job_id"]))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: finished jobs are locked
+
+======================================================================
+ERROR: setUpClass (tests.test_f4c2_browser.Permission)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 51, in setUpClass
+    c.execute("UPDATE jobs SET summary=? WHERE id=?", ('{"duration_s": 2, "extracted": {"0": {"jpg": "f000001.jpg"}}}', cls.link["job_id"]))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: finished jobs are locked
+
+======================================================================
+ERROR: setUpClass (tests.test_f4c2_browser.Sixty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 51, in setUpClass
+    c.execute("UPDATE jobs SET summary=? WHERE id=?", ('{"duration_s": 2, "extracted": {"0": {"jpg": "f000001.jpg"}}}', cls.link["job_id"]))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: finished jobs are locked
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.291s
+
+FAILED (errors=5)

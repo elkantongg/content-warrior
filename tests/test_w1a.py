@@ -403,12 +403,13 @@ class Workflow(unittest.TestCase):
         caps = caps["capabilities"]
         # W1.5 contract change (docs/W1_5_ACCEPTANCE.md): each workspace lists its future marketing office and
         # editing studio as honestly unavailable sections.
-        self.assertEqual([c["label"] for c in caps], ["Creative partner", "Brand knowledge", "Projects", "References",
+        self.assertEqual([c["label"] for c in caps], ["Creative partner", "Brand knowledge", "Projects", "References", "Moodboards",
                                                       "Creative consultation", "Production planning", "Production office",
                                                       "Marketing office", "Editing studio", "Production"])  # W1d, W1.5, W2-A; W4-B contract change: Production section
         status = {c["key"]: c["status"] for c in caps}
         self.assertEqual(status, {"partner": "partial", "brands": "available", "projects": "available",
                                   "references": "available", "consultation": "available", "deliverables": "available",
+                                  "moodboards": "available",  # F4-C.2 contract change: the Moodboards section (docs/F4C2_ACCEPTANCE.md)
                                   "office": "available",  # W2-A contract change: the Production office section
                                   "marketing": "unavailable",
                                   "editing": "partial", "production": "partial"})  # W1d, W1.5; W4-B contract change; W3-B contract change: the Resolve bridge studio (docs/W3B_ACCEPTANCE.md)
@@ -444,7 +445,7 @@ class Workflow(unittest.TestCase):
                 hits = [m.group(0) for line in f.read_text().splitlines() for m in forbidden.finditer(line)
                         if not (m.group(0) == "setTimeout" and preview_ok.search(line))]
                 self.assertEqual(hits, [], f"{f.name}: {hits}")
-        for name in ("app.js", "consult.js", "plan.js", "bridge.js"):  # W1d: plan.js added; W1e: bridge.js
+        for name in ("app.js", "consult.js", "plan.js", "bridge.js", "moodboard.js"):  # W1d: plan.js added; W1e: bridge.js; F4-C.2: moodboard.js
             js = (REPO / "cw/web" / name).read_text()
             self.assertNotIn("innerHTML", js)
             self.assertNotIn("insertAdjacentHTML", js)

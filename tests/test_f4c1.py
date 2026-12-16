@@ -225,14 +225,14 @@ class App:
         finally:
             c.close()
 
-    def reference(self, b, p, name="reference.mp4", colour=(181, 83, 60), secret=None):
+    def reference(self, b, p, name="reference.mp4", colour=(181, 83, 60), secret=None, summary=None):
         """A completed analysis written as rows, with one synthetic frame file (no video is analysed here)."""
         a, j, ts = SM.new_id("as"), SM.new_id("jb"), SM.now()
         sha = hashlib.sha256(name.encode()).hexdigest()
         c = sqlite3.connect(self.root / "cw.sqlite3", isolation_level=None)
         c.execute("INSERT INTO assets (id, brand_id, project_id, original_filename, storage_name, container, bytes, sha256, media, authorisation, authorised_at, upload_id, created_at)"
                   " VALUES (?,?,?,?,'original.mp4','mp4',16,?,?,'fictional',?,?,?)", (a, b, p, name, sha, '{"duration_s": 2}', ts, SM.new_id("up"), ts))
-        c.execute("INSERT INTO jobs (id, brand_id, project_id, asset_id, state, params, created_at) VALUES (?,?,?,?,'completed','{}',?)", (j, b, p, a, ts))
+        c.execute("INSERT INTO jobs (id, brand_id, project_id, asset_id, state, params, summary, created_at) VALUES (?,?,?,?,'completed','{}',?,?)", (j, b, p, a, json.dumps(summary) if summary else None, ts))
         for ref, typ, val in (("fr_1", "frame_image", {"jpg": "f000001.jpg"}), ("sh_1", "shot", {"mean_rgb": list(colour)})):
             c.execute("INSERT INTO evidence (ref, job_id, asset_id, brand_id, project_id, type, t_start, t_end, value, method) VALUES (?,?,?,?,?,?,0,1,?,'synthetic')", (ref, j, a, b, p, typ, json.dumps(val)))
         c.close()

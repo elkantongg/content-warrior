@@ -63,4 +63,51 @@ Out (C.3): conversation panel, links to directions, plans and shots, footage sti
 - Delivered bytes cannot be recalled. Stops were simulated, not produced by cutting power.
 
 ## Results
-Not run yet.
+Session 70, 2026-12-16. **M12–M18 and U1–U15: pass**, on synthetic pictures and fictional workspaces. Awaiting independent review.
+
+| Criteria | Where shown |
+|---|---|
+| M12, M13, U2 (upload), U3 | `test_f4c2_browser.Build.test_m12_every_kind` (real mouse, keys, file input and file drop); within one section: `Sixty` |
+| M14, U7, U8 | `Keep.test_u7_u8_m14_revisions_locks`, `test_f4c2` |
+| M15, M16, U9 | `Compare`, `test_f4c2` |
+| M17, U12, U13, U15 | `test_f4c2`; `evidence/f4c2/u12_private_data.json`, `u13_isolation.json`, `u15_processes.json`. Every browser class also fails on a request to another host |
+| M18 | `Sixty`; `evidence/f4c2/m18_sixty.json`: 60 picture requests, all previews, 1.7 MiB for the whole page (limit 12); none again after moving, resizing and saving; no request in 2 idle seconds |
+| U1, U4, U14 | `Build` |
+| U5, U6 | `Keep` (two open pages; server stopped and started; leaving the page, the workspace and the browser page) |
+| U2 (reuse), U10, U11 | `Permission` |
+
+**Tests:** 25 new (14 server, 11 browser); 28 targeted files, **243/243** in their last run. Every run in order, with the readings before it: `evidence/f4c2/targeted_runs.txt`. No full regression.
+After the last page change the files that open a page in the browser were run again; server-only files were not, as no server code changed after their run.
+Screenshots: `evidence/f4c2/screenshots/`.
+
+### Failed runs (kept in `evidence/f4c2/`)
+| Run | Result | Cause |
+|---|---|---|
+| Rehearsal attempt 1 | stopped | The documented version check could not open a database whose journal was in use. Procedure corrected |
+| Server run 1 | 13/14 | Test: the marker "found" also matches the word "founder" |
+| Browser run 1 | 5/11 | Test: the prepared reference had no analysis summary; three failures were only consequences of an earlier one |
+| Browser run 2 | 0 run | Test: the preparation tried to change a finished job, which the database refuses |
+| Browser runs 3, 4 | 8/11, 0/3 | Tests: preparation still incomplete, one wrong expectation of a size (0.05 instead of 0.1), one text compared after capitalisation, one restore case that changed nothing locked. **Page:** a fast change right after opening "About, section, size, lock" closed it and lost the focus |
+| Browser runs 5, 6, 7 | 10/11, 4/5, 0/1 | Test: drag ends lay outside the window or under the fixed bar. The test now checks both ends first |
+| `test_w1a` | 13/15 | Contract: a new section in the navigation. **Page:** timers and animation frames, which A10 forbids. Removed, rule unchanged |
+| `test_w1c_browser` | 4/5 | **Page:** the added section pushed Storage and Global settings out of the window. Sidebar entries are now closer together and the sidebar scrolls |
+| `test_w1b_browser` | 4/5, three times | **Page:** a leave warning was registered on every page and changed the timing of reloads. The unchanged version passed. Now registered only when a board is opened for editing |
+
+Seen on screenshots and corrected: the word "null" in the deletion dialog; the move handle covering words on text items.
+
+### Changed existing tests
+- `test_w1a`: "Moodboards" added to the expected navigation; `moodboard.js` added to the files checked for unsafe markup. No rule loosened.
+- `test_f4c1`: the helper that prepares a reference accepts an optional analysis summary. No check changed.
+
+### Differences from the design
+- Copying items between boards is stored as a `saved` revision with a description, not as its own action "combined": the list of actions is fixed in schema v23, which L1 does not allow to change.
+- Boards in comparison and copying belong to the same place. A workspace board enters a project as an alternative (duplicate).
+- The page scrolls near the window's edge only while the pointer moves (no animation frames); the wheel works during a drag.
+
+### Limits
+- One browser (Chrome), mouse and keyboard; no touch, screen reader or Safari. Lists were set by script in the tests. No real photo and no founder data.
+- Restoring names locked parts whose **content** changes. If only the lock itself is absent in the old revision, it is removed without being named.
+- Visual-language notes cannot be copied between boards selectively. Permission is set per picture, not for several at once. Undo is the revision history only.
+- Nothing typed is stored before Save: a crash of the browser loses it.
+- Exports state file-free source labels; file names, licence notes and places found are left out on purpose, so they are not a licence record.
+- C.3 is not built: no conversation, no links to directions, plans or shots, no footage stills. **Moodboards are not complete.**

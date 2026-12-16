@@ -21,6 +21,29 @@ function creditText(p) {
   const sure = p.creator || p.origin !== "not_known" ? { not_certain: " (not certain)", not_known: " (certainty not stated)", stated: "" }[p.certainty] : "";
   return `creator: ${p.creator || "not stated"} · origin: ${ORIGIN_TEXT[p.origin] || "not stated"}${sure}`;
 }
+// F4-C.1: what the founder states about a picture or a reference video. Every save adds an entry; the latest one counts everywhere in this workspace.
+// F4-C.2: one dialog for storyboard cards and moodboards. `url` = the picture or the video; onSaved(picture or null).
+async function openSourceDialog(url, upload, onSaved, extra) {
+  let now = upload ? (await api("GET", `${url}/record`)).image.permission : (await api("GET", `${url}/source`)).permission;
+  const F = {}, yes = [["not_known", "Not known (counts as no)"], ["yes", "Yes"], ["no", "No"]];
+  const sel = (k, label, opts) => h("label", {}, h("span", { class: "label", text: label }), F[k] = h("select", { "data-src": k }, opts.map(([v, t]) => h("option", { value: v, text: t, selected: v === now[k] }))));
+  const txt = (k, label, n) => h("label", {}, h("span", { class: "label", text: label }), F[k] = h("input", { type: "text", "data-src": k, maxlength: n, value: now[k] }));
+  return dialog("Source and permission", h("div", { "data-testid": "source-dialog" },
+    h("p", { class: "hint", text: `Applies to ${upload ? "this picture" : "this whole reference video and its frames"} everywhere in this workspace. Earlier entries are kept. Files already exported cannot be recalled.` }),
+    sel("origin", "Origin", [["not_known", "Not known"], ["own_work", "Own work"], ["client_supplied", "Supplied by the client"], ["third_party", "Third-party reference"], ["stock", "Stock"], ["ai_generated", "AI-generated elsewhere"]]),
+    txt("creator", "Creator", 200), txt("found_at", "Where it was found (text only, never opened)", 1000), txt("licence_note", "Licence note", 1000),
+    sel("certainty", "How certain is this", [["not_known", "Not known"], ["stated", "I am certain"], ["not_certain", "Not certain"]]),
+    sel("share", "May be shown outside (exports)", yes), sel("output", "May appear in finished work", yes), sel("ai_transfer", "May be sent to an AI service", yes),
+    sel("state", "Permission", [["active", "In use"], ["withdrawn", "Withdrawn: hide it everywhere"]]), extra || ""), "Save entry", async () => {
+    now = (await api("POST", `${url}/source`, { base: now.seq, ...Object.fromEntries(Object.entries(F).map(([k, el]) => [k, el.value])) })).permission;
+    let img = null;
+    if (upload) {
+      img = (await api("GET", `${url}/record`)).image;
+      if (now.share === "yes" && now.state === "active" && !img.copies.includes("export")) img = await api("POST", `${url}/copies`, {});  // a picture from before v23
+    }
+    onSaved(img, now);
+  });
+}
 function csOf(x) { return x === null || x === undefined ? null : Math.round(x * 100); }
 function secs(cs) { return (cs / 100).toFixed(2) + " s"; }
 function durTotal(items) {
@@ -432,32 +455,11 @@ class PlanEditor {
     return h("div", {}, h("p", { class: "hint", text: "Cards show a real reference frame, an image you uploaded, or a labelled empty placeholder. No image is generated." }),
       C.length ? list : h("p", { class: "empty", text: "No storyboard cards yet." }), add, ed ? this.uploadBox() : null);
   }
-  // F4-C.1: what the founder states about a picture or a reference video. Every save adds an entry; the latest one counts everywhere in this workspace.
   async sourceDialog(im) {
-    const upload = im.kind === "upload";
-    const url = upload ? `${this.imageUrl(im.image_id)}/source` : `${assetBase(this.b, this.p, im.link.asset_id)}/source`;
-    let now;
-    try { now = upload ? (await api("GET", `${this.imageUrl(im.image_id)}/record`)).image.permission : (await api("GET", url)).permission; }
-    catch (e) { return this.msg.replaceChildren(errorBox(e)); }
-    const F = {}, yes = [["not_known", "Not known (counts as no)"], ["yes", "Yes"], ["no", "No"]];
-    const sel = (k, label, opts) => h("label", {}, h("span", { class: "label", text: label }), F[k] = h("select", { "data-src": k }, opts.map(([v, t]) => h("option", { value: v, text: t, selected: v === now[k] }))));
-    const txt = (k, label, n) => h("label", {}, h("span", { class: "label", text: label }), F[k] = h("input", { type: "text", "data-src": k, maxlength: n, value: now[k] }));
-    dialog("Source and permission", h("div", { "data-testid": "source-dialog" },
-      h("p", { class: "hint", text: `Applies to ${upload ? "this picture" : "this whole reference video and its frames"} everywhere in this workspace. Earlier entries are kept. Files already exported cannot be recalled.` }),
-      sel("origin", "Origin", [["not_known", "Not known"], ["own_work", "Own work"], ["client_supplied", "Supplied by the client"], ["third_party", "Third-party reference"], ["stock", "Stock"], ["ai_generated", "AI-generated elsewhere"]]),
-      txt("creator", "Creator", 200), txt("found_at", "Where it was found (text only, never opened)", 1000), txt("licence_note", "Licence note", 1000),
-      sel("certainty", "How certain is this", [["not_known", "Not known"], ["stated", "I am certain"], ["not_certain", "Not certain"]]),
-      sel("share", "May be shown outside (exports)", yes), sel("output", "May appear in finished work", yes), sel("ai_transfer", "May be sent to an AI service", yes),
-      sel("state", "Permission", [["active", "In use"], ["withdrawn", "Withdrawn: hide it everywhere"]])), "Save entry", async () => {
-      now = (await api("POST", url, { base: now.seq, ...Object.fromEntries(Object.entries(F).map(([k, el]) => [k, el.value])) })).permission;
-      if (upload) {
-        const i = this.data.images.findIndex(x => x.id === im.image_id);
-        this.data.images[i] = (await api("GET", `${this.imageUrl(im.image_id)}/record`)).image;
-        if (now.share === "yes" && now.state === "active" && !this.data.images[i].copies.includes("export"))  // a picture from before v23
-          this.data.images[i] = await api("POST", `${this.imageUrl(im.image_id)}/copies`, {});
-      }
-      this.renderPanel();
-    });
+    const upload = im.kind === "upload", url = upload ? this.imageUrl(im.image_id) : assetBase(this.b, this.p, im.link.asset_id);
+    try {
+      await openSourceDialog(url, upload, img => { if (img) this.data.images[this.data.images.findIndex(x => x.id === im.image_id)] = img; this.renderPanel(); });
+    } catch (e) { this.msg.replaceChildren(errorBox(e)); }
   }
   uploadBox() {
     const file = h("input", { type: "file", id: "sb-upload-file", accept: "image/png,image/jpeg" });

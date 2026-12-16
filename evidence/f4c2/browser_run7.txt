@@ -1,0 +1,17 @@
+F
+======================================================================
+FAIL: test_m12_every_kind (tests.test_f4c2_browser.Build.test_m12_every_kind)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 244, in test_m12_every_kind
+    self.drag((f"[data-item={fr}] .mb-handle", 0.5, 0.5), (f"[data-group={secs[1]}]", 0.5, 0.8))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 134, in drag
+    self.assertTrue(hit and 70 <= y1 <= 930, f"the drag would not start or end where it says: {(x0, y0, x1, y1, hit)}")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : the drag would not start or end where it says: (612.46875, 57.03125, 694, 942.5125, False)
+
+----------------------------------------------------------------------
+Ran 1 test in 4.746s
+
+FAILED (failures=1)

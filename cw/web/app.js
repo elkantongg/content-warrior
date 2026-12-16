@@ -130,16 +130,16 @@ function applyWorkspace() {
 function setWorkspace(id) {
   if (id === state.ws) return;
   if (state.ws) state.wsPrev = state.ws;
-  state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = [];
+  state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = []; state.leave = null;
   applyWorkspace();
 }
 function isDirty() { return state.formDirty || state.guards.some(g => { try { return g(); } catch (_) { return false; } }); }
-function confirmDiscard() {
+function confirmDiscard(leaving) {
   return new Promise(res => {
     let ok = false;
     const ws = curWs();
-    const d = dialog("Unsaved changes", h("p", { "data-testid": "unsaved-warning", text: `You have unsaved edits in ${ws ? ws.name : "this workspace"}. Switching discards them; nothing has been saved. Stay to save them first.` }),
-      "Discard and switch", async () => { ok = true; });
+    const d = dialog("Unsaved changes", h("p", { "data-testid": "unsaved-warning", text: `You have unsaved edits in ${leaving || (ws ? ws.name : "this workspace")}. ${leaving ? "Leaving" : "Switching"} discards them; nothing has been saved. Stay to save them first.` }),
+      leaving ? "Discard and leave" : "Discard and switch", async () => { ok = true; });
     d.dlg.querySelector("#dialog-cancel").textContent = "Stay";
     d.dlg.addEventListener("close", () => res(ok));
   });
@@ -222,12 +222,12 @@ function noWorkspace(head) {
 
 // ---------- Navigation (rendered from the server's capability list) ----------
 const ROUTE_OF = { partner: "#/partner", brands: "#/brands", projects: "#/projects",
-  references: "#/references", consultation: "#/consult", deliverables: "#/plan", office: "#/office", marketing: "#/marketing", editing: "#/editing",
+  references: "#/references", moodboards: "#/moodboards", consultation: "#/consult", deliverables: "#/plan", office: "#/office", marketing: "#/marketing", editing: "#/editing",
   production: "#/production" };  // W4-B
 const STATUS_TEXT = { available: "Available", partial: "Conversations + manual AI bridge", unavailable: "Not yet available" };
 const STATUS_TEXT_BY_KEY = { editing: { partial: "Resolve bridge · partial" }, production: { partial: "Fixture-verified · partial" } };  // W3-B, W4-B
 // W4-A U1: modules that work on one project carry the workspace's active project in their sidebar link.
-const PROJECT_SCOPED = new Set(["partner", "references", "consultation", "deliverables", "office", "editing", "production"]);
+const PROJECT_SCOPED = new Set(["partner", "references", "moodboards", "consultation", "deliverables", "office", "editing", "production"]);
 function navHref(key) {
   const base = ROUTE_OF[key], pr = state.ws && state.proj[state.ws];
   return pr && PROJECT_SCOPED.has(key) ? `${base}?brand=${state.ws}&project=${pr.id}` : base;
@@ -289,6 +289,7 @@ const routes = [
   [/^#\/references(?:\?(.*))?$/, "references", referencesPage],
   [/^#\/brand\/(br_[0-9a-f]{16})\/project\/(pr_[0-9a-f]{16})\/asset\/(as_[0-9a-f]{16})$/, "references", m => assetPage(m[1], m[2], m[3])],
   [/^#\/consult(?:\?(.*))?$/, "consultation", m => consultPage(m)],
+  [/^#\/moodboards(?:\?(.*))?$/, "moodboards", m => moodboardsPage(m)],  // F4-C.2 (moodboard.js)
   [/^#\/storage$/, "storage", () => storagePage()],
   [/^#\/plan(?:\?(.*))?$/, "deliverables", m => planPage(m)],
   [/^#\/(deliverables)$/, "deliverables", () => { location.hash = "#/plan"; }],
@@ -309,7 +310,11 @@ async function route() {
       if (back) history.replaceState(null, "", back);  // stay: same workspace, same page, edits untouched
       return;
     }
+  } else if (state.leave && hash !== state.shownHash) {  // F4-C.2 U6: a page that holds unsaved work also asks inside its workspace
+    const what = state.leave(), back = state.shownHash;
+    if (what && !(await confirmDiscard(what))) { history.replaceState(null, "", back); return; }
   }
+  state.leave = null;
   const nav = ++state.nav;
   state.shownHash = hash;
   state.formDirty = false; state.guards = [];
@@ -320,7 +325,7 @@ async function route() {
     if (wsOf(named)) setWorkspace(named);
   }
   applyWorkspace();
-  main().classList.toggle("studio-wide", /^#\/editing/.test(hash));  // W3-B: the editing studio uses the full width
+  main().classList.toggle("studio-wide", /^#\/(editing|moodboards)/.test(hash));  // W3-B: the editing studio uses the full width
   for (const [rx, key, fn] of routes) {
     const m = hash.match(rx);
     if (m) {

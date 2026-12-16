@@ -1,0 +1,9 @@
+{
+ "all_previews": true,
+ "limit_bytes": 12582912,
+ "originals_bytes": 5154973,
+ "page_bytes_with_code_and_records": 1783399,
+ "picture_requests": 60,
+ "requests_while_idle_2s": 0,
+ "save_seconds": 0.17
+}
