@@ -1,0 +1,7 @@
+test_a_markdown_rendered_and_safe (tests.test_w1f_c_browser.W1fCClickThrough.test_a_markdown_rendered_and_safe) ... ok
+test_b_scope_confirmation (tests.test_w1f_c_browser.W1fCClickThrough.test_b_scope_confirmation) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 4.442s
+
+OK

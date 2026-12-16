@@ -1,0 +1,6 @@
+test_c5_hold_notice_raw_and_retry (tests.test_f3c_browser.F3cJourney.test_c5_hold_notice_raw_and_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.757s
+
+OK

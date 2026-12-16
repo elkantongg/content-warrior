@@ -68,22 +68,30 @@ Out: attaching a board to an AI package (packages never contain a board yet), su
 | **Y13 Honest labels** | A still says "Source frame, not the edit". Markup in titles and notes is text. Nothing is called suggested, recognised or matching |
 
 ## Results
-**Session 71, 2026-12-17: PARTIAL. Built; verification not finished; not ready for acceptance.** Tests stopped at the pre-set limit: memory pressure went to level 2 during the last browser batch and was still there after 55 checks, one a minute. No process of this
-work was running then. The limit was not changed.
+**Session 71, 2026-12-17: M19–M27, X1–X6 and Y1–Y13 pass**, on synthetic pictures and clips. Awaiting independent review.
+The first verification stopped at the pre-set limit (memory pressure 2, `c8b84a4`). Two later requests to resume were refused by the same limit; after memory was freed all thresholds passed and the rest ran with `tests/run_targeted.py`:
+readings before each file and every 2 s, no stop. Every run: `evidence/f4c3/resumed_runs.jsonl`. The limit was not changed.
 
 ### State of verification
 | Part | State |
 |---|---|
 | X1–X5 | Reproduced on the old code, corrected, pass (`x_run1…`, `x_browser_run1…` before; `x_run3…`, `browser_run2` after). Duplicating into a project was already refused, so that case of finding 3 was no defect |
-| X6 | Pass (`x6_sixty_demanding.json`): **measured** 98.8 MB for 60 previews, largest 1.64 MB; **guaranteed** bound 60 × 2 MiB = 125.8 MB; **decoded** 98.3 MB, calculated as width × height × 4. The real memory use of the browser was not measured. The C.2 figure (1.7 MiB) was for simple pictures |
-| M19, M20, M23–M26, Y1–Y13 | Each test passed in its last run (`server_run5`, `browser_run1`, `browser_run2`, `browser_run5`), not all in one run. The Production page was changed after that (its extra read moved into a helper); its browser test was not repeated |
-| M21, M22 | New tests pass; **open** until the browser files of the existing pages have run |
-| M27 | **Open.** The process list of the earlier runs was cleared by the test itself and is no evidence. The test is corrected and has a new source check and a two-second idle check; neither has run |
-| Existing server files | 30 files, 362/362, and `test_f4c3` 21/21 in their last runs. `test_w1a` had a file added to one check afterwards; `test_w2a` was changed (v24) and **not run** |
-| Existing browser files | **Open.** `test_f4c2_browser`: 3/11 during the pressure rise; the last normal run was 10/11, its one cause since corrected, not confirmed. The other 22 files did not start |
+| X6 | Pass; figures below |
+| M19–M26, Y1–Y13 | Pass: `test_f4c3` 22/22, `test_f4c3_browser` 13/13, each in one complete run |
+| M21, M22 | Also shown by the browser files of the existing pages |
+| M27 | Pass: only ffmpeg, ffprobe, the app's server and one stand-in of the test itself were started by the server tests (`m27_processes.json`); the new modules hold no way to a network, Resolve or a model; a board open in a conversation sent no request in 2 idle seconds |
+| Existing server files | 31 files, 377/377 in their last runs. 29 of them ran before the pause and were not repeated: no application code changed since `c8b84a4` |
+| Existing browser files | 24 files, 56/56 in their last runs |
 | Migration rehearsal | v22 to v24 passes on fictional data (`rehearsal.json`) |
 
-**To finish:** with normal readings, run `test_f4c3`, `test_f4c3_browser`, `test_w1a`, `test_w2a`, then the browser files of the existing pages. No full regression.
+**Total: 57 files, 468/468 in their last runs.** Not one single run, and no full regression.
+
+### Demanding board of 60 pictures (X6): three different numbers
+| | Value | Kind |
+|---|---|---|
+| Transfer size | 98.8 MB (98,776,977 bytes) | Measured once, 640 × 640 random pictures. Upper bound: 125.8 MB |
+| Decoded picture size | 98.3 MB (98,304,000 bytes) | Estimated: width × height × 4 |
+| Memory the browser really uses | 953.6 MB before, **1,100.8 MB** with all 60 shown: **+147.3 MB** | Measured once: resident memory of the test's own Chrome processes, added up. Shared memory counts several times, so the totals are too high; graphics memory may be missing. No bound follows from it |
 
 ### What was built
 - **Links** (`cw/moodlinks.py`, table `moodboard_links`), states read at reading time. A link on a plan part follows that part through later plan versions.
@@ -102,10 +110,13 @@ work was running then. The limit was not changed.
 | `browser_run1` to `4` | 5/9, 8/10, 3/5, 3/5 | Tests: waiting for a tab, choosing the board of another test, prepared reference too thin, capitals from the style, the remembered page counted as a change |
 | `suite_test_w4b` | 9/10 | **Code:** the Production page read twice in its own function. Moved to a helper; the rule is unchanged |
 | `final_test_f4c2_browser` | 3/11 | The app refused uploads because of memory pressure |
+| `resumed_test_f4c3` | 22/22, then an error at the end | Test: the M27 list named the test's own stand-in for a slow ffmpeg. The exact path is now registered; every other program still fails |
+| `resumed_test_w4a_browser` | 0/1 | Contract: nine entry points instead of eight |
+| `resumed_test_w2b_browser` | 0/1, then 4/4 | Test, not C.3: it did not wait for the new Office page and could click on the one before it. Same failure on the version before C.3 with requests slowed by 250 ms, none there with the corrected wait (`w2b_before_c3_*.txt`) |
 
 ### Changed existing tests (contract changes)
 - Schema version 24 and the two new empty tables: `test_f2b`, `test_f2c`, `test_f4c2`, `test_w1_5`, `test_w1e`, `test_w2a`, `test_w4c`, `test_w4c1`. Links added to the isolation sweep of `test_w1_5`.
-- `test_w4a`: one more optional entry point. `test_w1a`: `moodlink.js` added to the files checked for unsafe markup. No rule loosened.
+- `test_w4a`, `test_w4a_browser`: one more optional entry point. `test_w2b_browser`: waits for the new page. `test_w1a`: `moodlink.js` added to the files checked for unsafe markup. No rule loosened.
 
 ### Limits
 - Chrome only, synthetic pictures and clips, no founder data, no real footage. Stills from HDR clips are refused; only the first 4500 frames can be reached.

@@ -1,0 +1,17 @@
+test_a_end_to_end_production (tests.test_w2b_browser.W2bClickThrough.test_a_end_to_end_production) ... ERROR
+
+======================================================================
+ERROR: test_a_end_to_end_production (tests.test_w2b_browser.W2bClickThrough.test_a_end_to_end_production)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w2b_browser.py", line 142, in test_a_end_to_end_production
+    br.click(f"#rv-{sid}-ops input[data-op=add]")  # untick add
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 142, in click
+    raise CDPError(f"{selector} is not clickable (covered or moving)")
+cdp.CDPError: #rv-dl_c46a2622749ada45-ops input[data-op=add] is not clickable (covered or moving)
+
+----------------------------------------------------------------------
+Ran 1 test in 5.224s
+
+FAILED (errors=1)

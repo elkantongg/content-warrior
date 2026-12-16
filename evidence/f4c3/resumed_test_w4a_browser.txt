@@ -1,0 +1,15 @@
+test_u1_u7_u9_project_context_journey (tests.test_w4a_browser.W4aJourney.test_u1_u7_u9_project_context_journey) ... FAIL
+
+======================================================================
+FAIL: test_u1_u7_u9_project_context_journey (tests.test_w4a_browser.W4aJourney.test_u1_u7_u9_project_context_journey)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w4a_browser.py", line 98, in test_u1_u7_u9_project_context_journey
+    self.assertEqual(self.js("document.querySelectorAll('[data-testid=ov-entry] li[data-entry]').length"), 8)  # W4-B contract change: Production entry point
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 9 != 8
+
+----------------------------------------------------------------------
+Ran 1 test in 2.932s
+
+FAILED (failures=1)

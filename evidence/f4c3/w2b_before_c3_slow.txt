@@ -1,0 +1,21 @@
+E
+======================================================================
+ERROR: test_a_end_to_end_production (tests.test_w2b_slow.W2bClickThrough.test_a_end_to_end_production)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/216860568846/scratchpad/old/tests/test_w2b_slow.py", line 127, in test_a_end_to_end_production
+    self.record("script", role="copywriting", ops=("update",), task="Make every voiceover one calm sentence (fictional).",
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                scope=("sc_w2b00002:voiceover",))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/216860568846/scratchpad/old/tests/test_w2b_slow.py", line 107, in record
+    br.click(f"#dlg-ops input[data-op={o}]")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/216860568846/scratchpad/old/tests/cdp.py", line 142, in click
+    raise CDPError(f"{selector} is not clickable (covered or moving)")
+cdp.CDPError: #dlg-ops input[data-op=update] is not clickable (covered or moving)
+
+----------------------------------------------------------------------
+Ran 1 test in 3.974s
+
+FAILED (errors=1)

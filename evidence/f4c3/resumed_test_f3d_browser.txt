@@ -1,0 +1,6 @@
+test_semantic_offers_and_keyword_fallback (tests.test_f3d_browser.F3dJourney.test_semantic_offers_and_keyword_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.065s
+
+OK

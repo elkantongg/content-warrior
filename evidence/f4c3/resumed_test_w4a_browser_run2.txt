@@ -1,0 +1,6 @@
+test_u1_u7_u9_project_context_journey (tests.test_w4a_browser.W4aJourney.test_u1_u7_u9_project_context_journey) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.665s
+
+OK

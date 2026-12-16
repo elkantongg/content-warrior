@@ -62,7 +62,7 @@ class W2bClickThrough(unittest.TestCase):
         return self.br.eval(expr)
 
     def office(self):
-        self.js(f"location.hash = '#/office?brand={self.A}&project={self.p}&r=' + Math.random()")
+        self.br.wait_route(self.js(f"location.hash = '#/office?brand={self.A}&project={self.p}&r=' + Math.random()"))  # F4-C.3: not the page before it
         self.br.wait("document.querySelector('[data-testid=office-holders] table') && document.querySelector('[data-testid=office-tasks]')")
 
     def shot(self, name, full=True):

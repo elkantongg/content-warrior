@@ -1,0 +1,6 @@
+test_studio_click_through (tests.test_w3b_browser.W3bClickThrough.test_studio_click_through) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 9.755s
+
+OK

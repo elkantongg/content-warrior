@@ -1,11 +1,14 @@
 {
+ "browser_resident_bytes_before": 953565184,
+ "browser_resident_bytes_with_60_shown": 1100824576,
  "c2_figure": "1.7 MiB in evidence/f4c2/m18_sixty.json was measured with simple pictures and is no bound",
  "decoded_bytes_computed_from_natural_sizes": 98304000,
+ "decoded_is_computed": "width x height x 4, not measured",
  "guaranteed_bound_bytes": 125829120,
+ "how_resident_was_measured": "ps rss of this test's own Chrome processes, added up: one sample each; shared memory counts several times, memory on the graphics side may be missing",
  "kind": "640 x 640 random RGBA, the least compressible input for a preview",
  "largest_preview_bytes": 1644403,
  "measured_transfer_bytes": 98776977,
- "not_measured": "memory that the browser really uses; the decoded size is width x height x 4",
  "originals_bytes": 98376180,
  "pictures": 60,
  "seconds_until_all_were_shown": 1.4

@@ -5,6 +5,7 @@ import json
 import random
 import sqlite3
 import struct
+import subprocess
 import sys
 import time
 import unittest
@@ -135,6 +136,7 @@ class Closeout(Base):
         self.js("location.hash = '#/projects'")
         br.wait_route("#/projects")
         br.send("Network.setCacheDisabled", {"cacheDisabled": True})
+        before = chrome_rss(br.proc.pid)
         n0, t0 = len(br.events), time.monotonic()
         self.open(m["id"], p="pA2")
         for y in range(0, 14000, 600):
@@ -145,6 +147,7 @@ class Closeout(Base):
         br.pump(0.3)
         pics = [u for u in self.requests(n0) if "/board-images/" in u]
         sent = sum(e["params"]["encodedDataLength"] for e in br.events[n0:] if e.get("method") == "Network.loadingFinished")
+        after = chrome_rss(br.proc.pid)
         self.assertEqual((len(pics), len(set(pics)), [u for u in pics if not u.endswith("?copy=preview")]), (60, 60, []))
         decoded = self.js("[...document.querySelectorAll('.mb-tile img')].reduce((a, i) => a + i.naturalWidth * i.naturalHeight * 4, 0)")
         n0 = len(br.events)
@@ -156,8 +159,20 @@ class Closeout(Base):
         br.send("Network.setCacheDisabled", {"cacheDisabled": False})
         note("x6_sixty_demanding.json", {"pictures": 60, "kind": "640 x 640 random RGBA, the least compressible input for a preview", "originals_bytes": orig, "measured_transfer_bytes": sent, "largest_preview_bytes": max(sizes),
                                          "guaranteed_bound_bytes": 60 * (2 << 20), "decoded_bytes_computed_from_natural_sizes": decoded, "seconds_until_all_were_shown": round(seen, 1),
-                                         "not_measured": "memory that the browser really uses; the decoded size is width x height x 4",
+                                         "browser_resident_bytes_before": before, "browser_resident_bytes_with_60_shown": after,
+                                         "how_resident_was_measured": "ps rss of this test's own Chrome processes, added up: one sample each; shared memory counts several times, memory on the graphics side may be missing",
+                                         "decoded_is_computed": "width x height x 4, not measured",
                                          "c2_figure": "1.7 MiB in evidence/f4c2/m18_sixty.json was measured with simple pictures and is no bound"})
+
+
+def chrome_rss(pid):
+    """Resident memory of the Chrome started by this test and everything under it."""
+    rows = [tuple(map(int, x.split())) for x in subprocess.run(["/bin/ps", "-axo", "pid=,ppid=,rss="], capture_output=True, text=True).stdout.splitlines()]
+    own, n = {pid}, 0
+    while len(own) != n:
+        n = len(own)
+        own |= {a for a, b, _ in rows if b in own}
+    return 1024 * sum(r for a, _, r in rows if a in own)
 
 
 def demanding(side, seed):

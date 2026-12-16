@@ -1,0 +1,8 @@
+test_a_workspace_brainstorm_without_project (tests.test_w1f_browser.ConversationClickThrough.test_a_workspace_brainstorm_without_project) ... ok
+test_b_project_conversation_discuss_then_propose (tests.test_w1f_browser.ConversationClickThrough.test_b_project_conversation_discuss_then_propose) ... ok
+test_c_deep_link_into_other_workspace_asks_first (tests.test_w1f_browser.ConversationClickThrough.test_c_deep_link_into_other_workspace_asks_first) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.341s
+
+OK

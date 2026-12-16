@@ -1,0 +1,6 @@
+test_a_end_to_end_production (tests.test_w2b_browser.W2bClickThrough.test_a_end_to_end_production) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 12.932s
+
+OK

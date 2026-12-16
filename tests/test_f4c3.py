@@ -24,6 +24,9 @@ OUT = REPO / "evidence/f4c3"
 text, colour = T2.text, T2.colour
 
 
+STAND_INS = set()  # full paths of programs a test puts in the place of ffmpeg on purpose
+
+
 def setUpModule():
     T.STARTED.clear()
     subprocess.Popen = T.Recorder
@@ -34,10 +37,10 @@ def tearDownModule():
     kinds = {}
     for a in T.STARTED:
         n = Path(a[0]).name
-        k = n if n in ("ffmpeg", "ffprobe") else "server" if a[1:3] == ["-m", "cw"] else " ".join(a[:3])
+        k = "stand-in for ffmpeg (sleep)" if a[0] in STAND_INS else n if n in ("ffmpeg", "ffprobe") else "server" if a[1:3] == ["-m", "cw"] else " ".join(a[:3])
         kinds[k] = kinds.get(k, 0) + 1
     note("m27_processes.json", kinds)
-    if set(kinds) - {"ffmpeg", "ffprobe", "server"}:
+    if set(kinds) - {"ffmpeg", "ffprobe", "server", "stand-in for ffmpeg (sleep)"}:
         raise AssertionError(f"M27: other processes were started: {kinds}")
 
 
@@ -634,6 +637,7 @@ class Stills(Base):
         slow.write_text("#!/bin/sh\nexec /bin/sleep 20\n")
         slow.chmod(0o755)
         a.pics.ffmpeg = str(slow)
+        STAND_INS.add(str(slow))
         wall, P.STILL_WALL_S = P.STILL_WALL_S, 0.3
         try:
             a.pics.bounds.max_rss = 1 << 30

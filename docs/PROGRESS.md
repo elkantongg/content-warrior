@@ -1,13 +1,14 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 71: F4-C.3 connected moodboards built offline; verification paused)._
+_Last updated 2026-12-17 (session 71: F4-C.3 connected moodboards built offline; awaiting review)._
 
-## Current milestone: F4-C.3 (session 71): connected moodboards; PARTIAL, verification paused
+## Current milestone: F4-C.3 (session 71): connected moodboards; awaiting independent review
 Criteria (before code, `a73096e`), state of each, failed runs and limits: `docs/F4C3_ACCEPTANCE.md`. Synthetic data only.
 - **Built:** six review findings handled; the board editor in conversations; links with states; taking pictures, colours and notes into drafts; read-only lists in Production and overview; stills from inspected footage. Schema v24.
-- **Paused:** memory pressure reached level 2 from other apps; the test limit holds. Browser files of the existing pages are **not verified**.
+- **Tests:** 35 new, 57 targeted files **468/468** in their last runs; failed runs kept. Full regression not run. 60 demanding pictures: 98.8 MB sent, 98.3 MB decoded (estimate), +147 MB browser memory (measured once).
+- **Runner:** `tests/run_targeted.py` runs files one by one and stops a running one when a reading fails.
 - **Open:** F4-B.1 **stays FAILED**; S1, S5. Founder data stays on v22; do not start this version on it.
-- **Next:** with normal readings, finish the runs listed under "To finish" and record them; then independent review. Full regression only with its own approval.
+- **Next:** independent review of C.1–C.3 together; then the full regression, only with its own approval.
 
 ## Previous: F4-C.2 (session 70): interactive moodboards; substantially accepted, corrections made in C.3
 Criteria (committed before code at `b1da916`), results, failed runs and limits: `docs/F4C2_ACCEPTANCE.md`. C.1 and C.1R are accepted for offline development at `2b83a1a`. Synthetic pictures only.

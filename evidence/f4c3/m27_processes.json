@@ -1,3 +1,6 @@
 {
- "ffprobe": 2
+ "ffmpeg": 75,
+ "ffprobe": 28,
+ "server": 2,
+ "stand-in for ffmpeg (sleep)": 2
 }
