@@ -1,8 +1,13 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 79: F4-D.3 built, targeted tests pass)._
+_Last updated 2026-12-17 (session 80: F4-D.3R criteria fixed before reproduction)._
 
-## Current milestone: F4-D.3 inline conversational editing and pinned references (session 79): built, targeted tests pass
+## Current milestone: F4-D.3R conversational editing and reference integrity closeout (session 80): criteria fixed
+Findings F1–F5, rules G/H/K/N/Q, schema v27 (indexes only) and criteria G1–G6, H1–H5, K1–K7, N1–N2, Q1–Q6, T1–T2 fixed before reproduction:
+`docs/F4D3R_ACCEPTANCE.md`.
+
+
+## Previous: F4-D.3 inline conversational editing and pinned references (session 79): built, targeted tests pass
 Criteria were fixed and pushed before code (`6d5c5c7`). Results, runs and limits are in `docs/F4D3_ACCEPTANCE.md`. Synthetic data only.
 - **Built:**
   - Plan and direction editors inside project conversations: whole, section, item, treatment field or direction group. They reuse the page editors
