@@ -1,8 +1,22 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 73: F4-C closeout; second authorised regression passed; awaiting review)._
+_Last updated 2026-12-17 (session 74: F4-D architecture proposal; awaiting independent review)._
 
-## Current milestone: F4-C closeout (session 73): supervisor safety corrected, second regression PASSED
+## Current milestone: F4-D unified version management and conversational editing (session 74): architecture proposal only
+Proposal: `docs/F4D_ARCHITECTURE.md`. **Nothing is built.** No code, schema, test run, inference, Resolve, render, download, founder data or spend.
+- **F4-C accepted** at `2346621` after independent review; consolidated regression 887/887 (tests 821 + autoeval 66); founder demonstration 8/8 scripted checks.
+  Founder verdict: UI/UX poor, functionality first; redesign deferred (W4-D).
+- **Demonstration stopped:** the isolated demo server (port 8790, `--data-dir ~/Movies/CW-DEMO`) was ended through its own watcher after its identity and data folder
+  were checked; `~/Movies/CW-DEMO` kept (fictional data). Readings at the time: memory free 53 %, no thermal warning.
+- **Audit:** two sound version models (numbered chains for plans and directions; linear revisions plus decisions for moodboards). Plan history stored but not shown; no
+  compare or selective restore outside moodboards; only the moodboard has an inline conversation editor (the gap audit's CP8 wording overstates plan sections).
+- **Proposed:** one read model (`cw/versions.py`, no store), restore always as a new draft revision with lock, provenance, permission and impact rules; page editors mounted in
+  conversations; conversation references pinned to versions. Phases D.1–D.4; criteria V1–V18, P1–P2 proposed, binding only when committed before code.
+- **Founder decisions:** F1 brand restore (recommended: read and compare only in F4-D); F2 restore from discarded drafts (recommended: allow, labelled). Review items R1–R3.
+- **Open:** F4-B.1 **stays FAILED**; S1, S5; live validation and AI qualification gates. Founder data stays on v22.
+- **Next:** independent architecture review; founder decisions F1–F2; then D.1 with criteria committed before code.
+
+## Previous: F4-C closeout (session 73): supervisor safety corrected, second regression PASSED
 Cases (before code, `31abba4`), results and limits: `docs/F4C_FINAL_ACCEPTANCE.md`, section Closeout. Synthetic data only.
 - **Corrected:** the test supervisor ends only processes it can prove to be the tests' own; everything else is spared and reported. An ending counts only when verified. A test program starts only after the watchdog knows it. This is not process isolation.
 - **Second full regression, one run at `5e98869`: 821/821 and 66/66, no skips.** The first one stays FAILED (814/818, 66/66).
