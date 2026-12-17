@@ -265,9 +265,10 @@ class Versions:
     @staticmethod
     def _chain_events(c, kind, rid, n, after=None, limit=EVENTS_PER_ENTRY):
         _, t, fk, _ = CHAIN[kind]
-        rows = c.execute(f"SELECT id, action, status, detail, created_at FROM {t} WHERE {fk}=? AND revision=?" + (" AND id>?" if after else "") + " ORDER BY id LIMIT ?",
+        rows = c.execute(f"SELECT id, action, status, detail, created_at, made_in FROM {t} WHERE {fk}=? AND revision=?" + (" AND id>?" if after else "") + " ORDER BY id LIMIT ?",
                          (rid, n, after, limit) if after else (rid, n, limit)).fetchall()
-        return [{"key": r["id"], "address": f"{kind}:{rid}#e{r['id']}", "action": r["action"], "status_then": r["status"], "detail": r["detail"], "at": r["created_at"]} for r in rows]
+        return [{"key": r["id"], "address": f"{kind}:{rid}#e{r['id']}", "action": r["action"], "status_then": r["status"], "detail": r["detail"], "at": r["created_at"],
+                 "made_in": r["made_in"]} for r in rows]  # F4-D.3R Q-d: where the revision was saved (NULL: unknown or not a save)
 
     @staticmethod
     def _inconsistent(c, kind, rid, n, count, first=None):

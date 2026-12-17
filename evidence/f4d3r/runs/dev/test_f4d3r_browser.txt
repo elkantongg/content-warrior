@@ -1,0 +1,30 @@
+test_q1_lost_answer_then_check (tests.test_f4d3r_browser.Coordination.test_q1_lost_answer_then_check) ... ok
+test_q2_lost_before_write (tests.test_f4d3r_browser.Coordination.test_q2_lost_before_write) ... ok
+test_q3_refresh_and_reload (tests.test_f4d3r_browser.Coordination.test_q3_refresh_and_reload) ... ok
+test_q4_close_and_switch_while_pending (tests.test_f4d3r_browser.Coordination.test_q4_close_and_switch_while_pending) ... ok
+test_q5_two_editors (tests.test_f4d3r_browser.Coordination.test_q5_two_editors) ... ok
+test_q6_conflict_marks_stale (tests.test_f4d3r_browser.Coordination.test_q6_conflict_marks_stale) ... ok
+test_n1_older_versions (tests.test_f4d3r_browser.Pinning.test_n1_older_versions) ... ERROR
+test_n2_slow_parts_answer (tests.test_f4d3r_browser.Pinning.test_n2_slow_parts_answer) ... ok
+
+======================================================================
+ERROR: test_n1_older_versions (tests.test_f4d3r_browser.Pinning.test_n1_older_versions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_browser.py", line 51, in test_n1_older_versions
+    self.br.wait("[...document.querySelector('#rr-scope').options].some(o => o.value === 'item:sc_s0001')")
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: [...document.querySelector('#rr-scope').options].some(o => o.value === 'item:sc_s0001') (last False); page: #/partner?brand=br_ff7d3fbcb34419f2&project=pr_3d93564d6fae02e2&conv=cv_b46f32cafec1c911 | PRIMARY WORKSPACE
+
+Creative partner
+
+Talk to this workspace's creative partner: brainstorm, ask for guidance, or request a structured proposal for a project. No brief, project or plan is required to start.
+
+No AI runtime is authorised. Your messages are saved in this workspace's conversation but are
+
+----------------------------------------------------------------------
+Ran 8 tests in 60.468s
+
+FAILED (errors=1)

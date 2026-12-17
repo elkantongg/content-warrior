@@ -1,0 +1,7 @@
+test_f4_older_versions (tests.test_f4d3r_repro_browser.Repro.test_f4_older_versions) ... ok
+test_f5a_lost_save_answer (tests.test_f4d3r_repro_browser.Repro.test_f5a_lost_save_answer) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 8.534s
+
+OK

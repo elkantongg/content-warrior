@@ -150,5 +150,63 @@ already has the unique partial index `record_refs_active (conversation_id, kind,
 active read once the plain conversation index no longer competes for it. v27 therefore adds only `record_refs_history`, and stays at **four**
 indexes (`record_refs_history` and the three `*_revisions_made_in`); H5 is judged against these four.
 
-## Results
-_Not run yet._
+## Results (session 80)
+Runs: `evidence/f4d3r/runs/` (`repro/` at `2686fe2`, `dev/` while correcting, `final/`), each through `tests/run_targeted.py` with fresh readings
+before and during the run. Failed and incomplete runs are kept (`_runN` files, `runs.jsonl`).
+
+**Reproductions at `2686fe2`:** 6/6 server and 5/5 browser reproductions failed, all as predicted (evidence `evidence/f4d3r/repro_at_2686fe2/`):
+widened saves accepted (F1); 205 views per list, 200 saved-here rows with no continuation (F2); 145,606 bytes for one reference, altered stored
+content returned, a picture id found in voiceover text (F3); 50 options and no older versions (F4); lost answer reported "Not saved" while written,
+refresh during save ended stale, typed text replaced by a reload, a stale refresh after a newer save (F5). After correction the same files pass
+(6/6, 5/5); two reproduction harness lines were adapted to the corrected interface (the F1 save carries its editor's own grant; F2b follows `saved_next`).
+
+**Criteria (last complete runs):**
+| Id | Result | Evidence |
+|----|--------|----------|
+| G1 | Pass: no scope, broader, other item and whole section with a scoped grant are 409, dump identical | `g1_refused.json` |
+| G2 | Pass: missing, malformed, changed payload, changed mac, other conversation, kind/record, workspace, project, page-with-grant, older revision are 409; another workspace's address is 404 | `g2_integrity.json` |
+| G3 | Pass: whole, section, item, field and treatment saves with grants; returned grant names the new revision and works, the old one is refused; direction save returns a grant | `g3_granted.json` |
+| G4 | Pass: page and untagged saves without grant unchanged (also D.3 S1, V14) | `test_f4d3` |
+| G5 | Pass: grant issue leaves the dump identical (dump, not `total_changes`, measured); 409 for absent item and approved record; 404 for workspace conversation and other scopes | `test_f4d3r` |
+| G6 | Pass: only the four modules mention grants; only `inline.js` calls the route; the proposal request rejects a `grant` key (specialist routes were not separately probed) | `g6_scan.json` |
+| H1 | Pass: 3 active references on the first page; 23 `_view` calls (≤ 20 + 3) | `h1_h2_pages.json` |
+| H2 | Pass: 2,000 withdrawn references and 490 saved-here rows (plan 250, direction 120, board 120) paged to the end, each once, in SQL order | `h1_h2_pages.json` |
+| H3 | Pass after amendment 3: 183 → 183 steps ×100 (first page) and 46 → 46 (saved page); plans use `record_refs_active`, `record_refs_history` and the three `*_made_in` indexes. First dev runs failed (12.4×, then 1.73×) and are kept | `h3_bounded.json` |
+| H4 | Pass: 11 malformed cursor/limit/part forms are 400; a cursor used in another conversation returns only that conversation's rows | `test_f4d3r` |
+| H5 | Pass: v26 database written by `2686fe2` code migrates to v27 with every row equal and exactly four indexes added; a failing migration leaves v26 | `h5_migration.json` |
+| K1 | Pass: 20 whole references to 200-item plans: manifest 12,293 bytes, no content, 116–122 ms | `k1_manifest.json` |
+| K2 | Pass: the 133,511-byte whole reference is `too_large`; 250 of 813 narrower portions listed (`narrower_total` states the rest) and all 250 retrieved within budget, equal to the pinned slice | `k2_k3_portions.json` |
+| K3 | Pass: parts equal the pinned revision after later saves, approval and supersession (also D.3 V15) | `test_f4d3`, `test_f4d3r` |
+| K4 | Pass: changed stored row and a second row at the same revision both give `trusted: false`, `unverified`, no content; `diagnostic=1` returns it labelled "not verified; not context" | `k4_untrusted.json` |
+| K5 | Pass: ids in founder text only (exact, with a suffix, with a prefix) are not listed; card picture, card evidence, treatment and direction links are | `k5_k6_permissions.json` |
+| K6 | Pass: withdrawn and deleted pictures and withdrawn evidence are unavailable; no byte route in any part | `k5_k6_permissions.json` |
+| K7 | Pass: `sent_to_ai: false`; `Conversations.context()` byte-identical; registry 31 / f3a1-31; `test_f3b` passes | `test_f4d3r`, `test_f3b` |
+| N1 | Pass: 61 revisions; 50 shown, "Show older versions" adds the rest (61, no duplicate, newest first), the chosen revision 40 stays chosen; revision 1's parts are its own | `n1_older.json` |
+| N2 | Pass: a held parts answer for the previous version does not replace the current one's parts | `n2_slow_parts.json` |
+| Q1 | Pass: lost answer → "Outcome unknown", Save disabled; Check → applied, revision base+1, one PUT | `q1_lost_then_check.json` |
+| Q2 | Pass: failure before sending → Check reports not applied; Save then writes once (no duplicate row) | `q2_lost_before_write.json` |
+| Q3 | Pass: Refresh and Reload disabled while saving (no request sent); Refresh while typing keeps the text; reproduction F5c covers a reload answer after typing | `q3_refresh_reload.json` |
+| Q4 | Pass: close and workspace switch during a held save: no editor drawn, no page error, the save written once | `q4_close_switch.json` |
+| Q5 | Pass: plan save and refresh keep the direction's unsaved text; an uncertain direction save leaves the plan editor dirty and certain | `q5_two_editors.json` |
+| Q6 | Pass: a 409 marks stale and keeps the text, not uncertain | `q6_conflict.json` |
+| T1 | Pass: `test_f4d3` 24/24, `test_f4d3_browser` 6/6 with documented adaptations (below) | `runs/final/` |
+| T2 | Pass in last complete runs: `test_f4d2r` 15, `test_f4d2r_browser` 10, `test_f4d1` 16, `test_f4c3_browser` 13, `test_w1_5` 7, `test_f3b` 8, `test_f2b` 14, `test_f2c` 14, `test_w1e` 12, `test_w2a` 15, `test_w4c` 12, `test_w4c1` 11, `test_f4d2` 27, `test_f4c3` 22 | `runs/final/` |
+
+**Totals:** last complete runs 261/261 across 20 files. **Failed runs kept:** dev `test_f4d3` (2 failures, 4 errors: grants, manifest, v27),
+`test_f4d3r` (H3 twice, H4 once; the migration once on a duplicate index name), `test_f4d3r_browser` (N1 expectation), `test_f4d3r_repro` (F2b
+harness); final `test_w1_5` W7 (`/edit-grant` answered 400 to another workspace's conversation because the query was checked first: corrected to
+check the conversation first, now 404) and `test_f4c3` Y12 (its v23 fixture must drop the v27 board index before the column). Two runs were stopped
+by the supervisor for elevated memory pressure from other applications (`test_f4d3r_repro_browser` in dev, `test_f4d3r_browser` in final, both
+INCOMPLETE and kept); the pressure stayed elevated for over 10 minutes, so no further browser run was started. `test_f4d3r_browser`'s last complete run
+(8/8) predates the grant-check reorder, which changes only the order of refusals for invalid requests.
+
+**Test adaptations (D.3 criteria unchanged):** D.3 conversation saves obtain the editor's grant (`test_f4d3` helpers, V17 fixture); V15/S11 read
+content through `pinned_part`; S10 unchanged (the new size field is named `json_size`, so its "no `bytes`" check still holds); V14 reads saved-here newest first; V17 pins the migration to v26 (v27: H5); `test_f4d2`
+V17 also blanks v27; `test_f4c3` Y12 drops the v27 index in its v23 fixture; `test_w1_5` W7 maps the `pinned-context` segment; version literal
+26 → 27 in `test_f2b`, `test_f2c`, `test_w1e`, `test_w1_5`, `test_w2a`, `test_w4c`, `test_w4c1`.
+
+**Limits:** the grant is a guard against widening by the CW client, not authentication (G-e): a page save with the session cookie is still a founder
+whole-record save, as before. The key lives in process memory, so a server restart invalidates open editors' grants (they are refused 409 and
+reopened). `narrower` lists at most 250 portions; `narrower_total` states the rest, which are retrievable by their address. Pinned content still
+reaches no model. Specialist routes were not separately probed for a `grant` key. Chrome only; no founder data; no full regression and no migration
+rehearsal.

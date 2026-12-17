@@ -1,0 +1,4 @@
+{
+ "broader scope": "refused: the save names scope 'section:shots' but its editor was opened for 'item:sc_s0001'; a conversation edit cannot widen or change its scope; nothing was saved",
+ "no scope": "refused: the save names scope 'whole' but its editor was opened for 'item:sc_s0001'; a conversation edit cannot widen or change its scope; nothing was saved"
+}

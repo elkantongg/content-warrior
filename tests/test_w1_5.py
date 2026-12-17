@@ -174,7 +174,8 @@ class W15Isolation(unittest.TestCase, PlanSeed):
             "links": "fl", "outputs": "ed",  # W4-B contract change: production links and outputs
             "messages": "ms", "premise-holds": "ph", "premise-marks": "pm",  # F3-C.1 Q5: F3-C routes
             "moodboards": "mb", "moodboard-links": "ml",  # F4-C.1; F4-C.3 contract change: links (real record)
-            "record-refs": "rr", "operations": "ro"}  # F4-D.3: record references and restore operation receipts
+            "record-refs": "rr", "operations": "ro",  # F4-D.3: record references and restore operation receipts
+            "pinned-context": "rr"}  # F4-D.3R: one pinned reference's content
 
     def bodies(self):
         pl = self.plans[self.A]
@@ -436,7 +437,7 @@ class W15Migration(unittest.TestCase, Base):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 26)  # F4-D.3: v26 made_in, record_refs, restore receipts; F4-D.2: v25 history action "restored"; F4-C.3: v24 links, stills; F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: v18 bridge turns/imports; F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 27)  # F4-D.3R: v27 history and saved-here indexes; F4-D.3: v26 made_in, record_refs, restore receipts; F4-D.2: v25 history action "restored"; F4-C.3: v24 links, stills; F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: v18 bridge turns/imports; F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1f/W2-A/W3-B/W3-C contract change: v5 migrates through v6-v10 to v12 (v10: W3-B closeout uid maps; v11: W3-C); v12: W3-C closeout acknowledgement
             con.close()
             after, _ = table_hashes(db, cols)
             new = {t: x for t, x in after.items() if x[1] == "new table"}  # W1f: v7 tables, W2-A: v8 tables, empty after migration

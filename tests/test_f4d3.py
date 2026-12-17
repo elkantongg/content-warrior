@@ -41,7 +41,16 @@ class Base(D.Base):
         super().setUp()
         self.R = rr.RecordRefs(self.a.store)
 
-    def save(self, d, ct, scope=None, made_in=None, deliv=("storyboard",)):
+    def grant(self, kind, rid, made_in, scope):
+        """F4-D.3R: a conversation save carries the grant of its editor, as the UI does (None when the conversation cannot have one)."""
+        if made_in in (None, "page"):
+            return None
+        try:
+            return self.R.grant(self.a.A, made_in, kind, rid, rr.scope_text(kind, scope))["grant"]
+        except (Conflict, NotFound, v.ValidationError):
+            return None
+
+    def save(self, d, ct, scope=None, made_in=None, deliv=("storyboard",), grant_scope="same"):
         body = {"revision": d["revision"], "deliverables": [{"key": k} for k in deliv], "content": copy.deepcopy(ct)}
         if scope is not None:
             body["scope"] = scope
@@ -49,7 +58,8 @@ class Base(D.Base):
             body["made_in"] = made_in
         rev, dv, c2 = planning.save_request(body)
         sc, mi = planning.save_options(body)
-        return self.a.plans.save_draft(self.a.A, self.a.pA, d["id"], rev, dv, c2, sc, mi)
+        g = self.grant("plan", d["id"], mi, sc if grant_scope == "same" else rr.plan_scope(grant_scope))
+        return self.a.plans.save_draft(self.a.A, self.a.pA, d["id"], rev, dv, c2, sc, mi, g)
 
     def dsave(self, d, ch, note_=None, links=None, scope=None, made_in=None, p="pA"):
         body = {"revision": d["revision"], "choices": copy.deepcopy(ch), "note": d.get("note", "") if note_ is None else note_,
@@ -60,7 +70,8 @@ class Base(D.Base):
             body["made_in"] = made_in
         rev, c2, n2, l2 = consultation.draft_save(body)
         sc, mi = consultation.save_options(body)
-        return self.dirs.save_draft(self.a.A, getattr(self.a, p), d["id"], rev, c2, n2, l2, sc, mi)
+        g = self.grant("direction", d["id"], mi, sc) if p == "pA" else None
+        return self.dirs.save_draft(self.a.A, getattr(self.a, p), d["id"], rev, c2, n2, l2, sc, mi, g)
 
     def made(self, t, col, rid):
         return [r[0] for r in self.a.q(f"SELECT made_in FROM {t} WHERE {col}=? ORDER BY id", rid)]
@@ -283,7 +294,7 @@ class MadeIn(Base):
         self.assertEqual(a.q("SELECT revision, made_in FROM direction_revisions WHERE direction_id=? ORDER BY id", x["id"]),
                          [(1, None), (2, cv), (3, "page"), (4, cv)])
         here = self.R.list(a.A, cv)["saved_here"]
-        self.assertEqual([(h["kind"], h["revision"]) for h in here], [("plan", 2), ("plan", 4), ("direction", 2), ("direction", 4)])
+        self.assertEqual([(h["kind"], h["revision"]) for h in reversed(here)], [("plan", 2), ("plan", 4), ("direction", 2), ("direction", 4)])  # F4-D.3R: newest first
         note("v14_made_in.json", {"plan": revs, "saved_here": here})
 
     def test_s7_s8_conversation_identity_checked(self):
@@ -343,11 +354,11 @@ class References(Base):
         self.assertEqual(lst[item["id"]]["states"], ["changed_since"])
         self.assertEqual(lst[field["id"]]["states"], ["current"])
         self.assertTrue(lst[field["id"]]["newer_exists"])
-        got = self.R.get(a.A, cv, item["id"])
-        self.assertEqual(got["pinned"]["subject"], "Hands 1")  # the pinned revision, not the newer one
+        got = self.R.pinned_part(a.A, cv, item["id"])  # F4-D.3R: content is read per reference (K-b)
+        self.assertEqual(got["content"]["subject"], "Hands 1")  # the pinned revision, not the newer one
         ctx = self.R.pinned_context(a.A, cv)
         x = next(r for r in ctx["references"] if r["id"] == item["id"])
-        self.assertEqual((x["pinned"]["subject"], x["digest_verified"], x["newer_exists"], x["current_work"]), ("Hands 1", True, True, f"plan:{d['id']}@3"))
+        self.assertEqual((got["content"]["subject"], x["digest_verified"], x["newer_exists"], x["current_work"]), ("Hands 1", True, True, f"plan:{d['id']}@3"))
         self.assertIn("not substituted", x["reading"])
         # approval, supersession, discard: rows never change; states follow
         d2 = a.plans.approve(a.A, a.pA, d2["id"], d2["revision"])
@@ -355,7 +366,7 @@ class References(Base):
         a.plans.approve(a.A, a.pA, d3["id"], d3["revision"])
         lst = {x["id"]: x for x in self.R.list(a.A, cv)["refs"]}
         self.assertIn("superseded", lst[whole["id"]]["states"])
-        self.assertEqual(self.R.get(a.A, cv, whole["id"])["pinned"]["content"], d["content"])
+        self.assertEqual(self.R.pinned_part(a.A, cv, whole["id"])["content"]["content"], d["content"])
         d4 = self.draft(d3["id"])
         a.plans.discard(a.A, a.pA, d4["id"], d4["revision"])
         r4 = self.R.create(a.A, cv, {"kind": "plan", "record": d4["id"]})
@@ -431,7 +442,7 @@ class References(Base):
         self.assertEqual(before.replace(after, ""), "")  # byte-identical
         out = C.pinned_records(a.A, cv)
         self.assertEqual((out["sent_to_ai"], len(out["references"])), (False, 1))
-        self.assertEqual(out["references"][0]["pinned"]["content"], d["content"])
+        self.assertEqual(self.R.pinned_part(a.A, cv, out["references"][0]["id"])["content"]["content"], d["content"])  # F4-D.3R: manifest, then content
         from cw import capabilities
         self.assertEqual((len(capabilities.REGISTRY), capabilities.VERSION), (31, "f3a1-31"))
 
@@ -697,6 +708,9 @@ print(json.dumps({"A": a.A, "pA": a.pA, "pA2": a.pA2, "cv": cv}))
         return {r for r in c.execute("SELECT type, name, tbl_name, sql FROM sqlite_master")}
 
     def test_v17_s24_e18(self):
+        real27, realv = SM.MIGRATION_V27, SM.SCHEMA_VERSION  # F4-D.3R: this test checks v25 -> v26 only (v27: test_f4d3r)
+        self.addCleanup(lambda: (setattr(SM, "MIGRATION_V27", real27), setattr(SM, "SCHEMA_VERSION", realv)))
+        SM.MIGRATION_V27, SM.SCHEMA_VERSION = "", 26
         a, db, cv = self.v25()
         c = sqlite3.connect(db)
         self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 25)
@@ -746,9 +760,9 @@ print(json.dumps({"A": a.A, "pA": a.pA, "pA2": a.pA2, "cv": cv}))
         pl = a.q("SELECT id FROM plans WHERE status='approved'")[0][0]
         d2 = a.plans.create_draft(a.A, a.pA, pl)
         rev, dv, ct = planning.save_request({"revision": 1, "deliverables": [{"key": "storyboard"}], "content": rich()})
-        a.plans.save_draft(a.A, a.pA, d2["id"], rev, dv, ct, None, cv)
-        self.assertEqual(a.q("SELECT made_in FROM plan_revisions WHERE plan_id=? ORDER BY id DESC LIMIT 1", d2["id"])[0][0], cv)
         R = rr.RecordRefs(a.store)
+        a.plans.save_draft(a.A, a.pA, d2["id"], rev, dv, ct, None, cv, R.grant(a.A, cv, "plan", d2["id"], "")["grant"])
+        self.assertEqual(a.q("SELECT made_in FROM plan_revisions WHERE plan_id=? ORDER BY id DESC LIMIT 1", d2["id"])[0][0], cv)
         ref = R.create(a.A, cv, {"kind": "plan", "record": pl})
         self.assertEqual((ref["address"], ref["digest_verified"]), (f"plan:{pl}@2", True))  # pinned to a pre-v26 revision
         c = sqlite3.connect(db)

@@ -28,6 +28,7 @@ function ieScopeText(kind, s, ct) {
   const [sec, word] = IE_ITEM[v.slice(0, 2)], list = ct ? ieList(ct, sec) : [], i = list.findIndex(x => x.id === v);
   return `${word.toLowerCase()} ${i >= 0 ? i + 1 : "?"} (${v})`;
 }
+function ieCanon(x) { return JSON.stringify(x, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k2 => [k2, v[k2]])) : v); }
 function ieList(ct, sec) { return { scenes: ct.script.scenes, cards: ct.storyboard.cards, shots: ct.shot_list.shots, tasks: ct.schedule.tasks }[sec]; }
 function ieScopeOptions(kind, snap) {
   if (kind === "direction") return [["", "Whole direction"], ...IE_GROUPS.map(g => [`group:${g}`, `Group: ${g.replace(/_/g, " ")}`])];
@@ -57,17 +58,27 @@ async function ieConversation(b, conv) {
   const opening = new Set();
 
   // ---- one editor
+  // F4-D.3R (docs/F4D3R_ACCEPTANCE.md Q): one operation at a time per editor (X.op: save | reload | check; a Refresh may run beside a Save and its answer is
+  // then ignored), answers older than the editor's base are ignored, an edit counter (X.gen) keeps text typed while a reload was on its way, and a save
+  // whose answer is lost or unreadable is "outcome unknown" until checked against the stored revision. Nothing is resent automatically.
   const paintHead = X => {
     const E = X.E, dirty = !!(E && E.dirty);
     X.baseEl.textContent = `editing revision ${X.base}`;
     X.dirtyEl.textContent = dirty ? "Unsaved changes" : "";
     X.el.dataset.dirty = dirty ? "yes" : "no"; X.el.dataset.stale = X.stale ? "yes" : "no"; X.el.dataset.base = X.base;
-    X.saveBtn.disabled = !dirty || X.stale || X.saving;
-    X.stateEl.textContent = X.stale ? `Stale: ${X.newer ? `revision ${X.newer} exists` : "this record changed"}. Your unsaved changes stay here; this editor cannot save over newer work.`
-      : X.saving ? "Saving…" : X.savedRev ? `Saved revision ${X.savedRev} here.` : "";
+    X.el.dataset.op = X.op || ""; X.el.dataset.uncertain = X.uncertain ? "yes" : "no";
+    X.saveBtn.disabled = !dirty || X.stale || !!X.op || !!X.uncertain;
+    X.refreshBtn.disabled = X.op === "save" || X.op === "reload" || X.op === "check" || !!X.uncertain;
+    X.reloadBtn.disabled = !!X.op;
+    X.stateEl.textContent = X.uncertain ? `Outcome unknown: the save of revision ${X.uncertain.base} was sent but its answer was lost. Check the outcome before saving again; nothing is resent by itself.`
+      : X.stale ? `Stale: ${X.newer ? `revision ${X.newer} exists` : "this record changed"}. Your unsaved changes stay here; this editor cannot save over newer work.`
+      : X.op === "save" ? "Saving…" : X.savedRev ? `Saved revision ${X.savedRev} here.` : "";
     X.reloadBtn.hidden = !X.stale;
+    X.checkBtn.hidden = !X.uncertain;
+    X.checkBtn.disabled = !!X.op;
   };
   const recordUrl = X => X.kind === "plan" ? `${pUrl}/planning/plans/${X.id}` : `${pUrl}/consultation/directions/${X.id}`;
+  const grantFor = (kind, id, scope) => api("GET", `/api/brands/${b}/conversations/${conv.id}/edit-grant?kind=${kind}&record=${id}&scope=${encodeURIComponent(scope)}`);
   const build = async (kind, scope, epoch) => {
     let E, rec, key, ct = null;
     if (kind === "plan") {
@@ -83,18 +94,22 @@ async function ieConversation(b, conv) {
     }
     key = `${kind}:${rec.id}`;
     if (scope.startsWith("item:") && !ieList(ct, IE_ITEM[scope.slice(5, 7)][0]).some(x => x.id === scope.slice(5))) throw new Error(`${scope.slice(5)} is not in this draft any more.`);
+    const g = await grantFor(kind, rec.id, scope);  // G-a: the server binds this editor's scope to the record, conversation and base revision
     const label = `${kind === "plan" ? "Plan" : "Direction"} ${rec.number} (draft)`, stext = ieScopeText(kind, scope, ct);
-    const X = { key, kind, id: rec.id, b, conv: conv.id, scope, E, epoch, number: rec.number, base: rec.revision, stale: false, saving: false, savedRev: null, newer: null,
+    const X = { key, kind, id: rec.id, b, conv: conv.id, scope, E, epoch, number: rec.number, base: rec.revision, stale: g.revision !== rec.revision, saving: false,
+      savedRev: null, newer: g.revision !== rec.revision ? g.revision : null, grant: g.revision === rec.revision ? g.grant : null, op: null, gen: 0, uncertain: null, seq: 0,
       name: `the ${kind} editor “${label} · ${stext}”` };
     X.baseEl = h("span", { class: "small muted", "data-ie-base": "" });
     X.dirtyEl = h("span", { class: "unsaved", "data-ie-dirty": "" });
     X.stateEl = h("span", { class: "small", "data-ie-state": "" });
     X.saveBtn = h("button", { type: "button", class: "small", "data-ie-save": key, text: "Save", onclick: () => save(X) });
+    X.refreshBtn = h("button", { type: "button", class: "secondary small", "data-ie-refresh": key, text: "Refresh", onclick: act(() => refresh(X)) });
     X.reloadBtn = h("button", { type: "button", class: "secondary small", "data-ie-reload": key, hidden: "hidden", text: "Load the newer revision (discards unsaved changes here)", onclick: act(() => reload(X, true)) });
+    X.checkBtn = h("button", { type: "button", class: "secondary small", "data-ie-check": key, hidden: "hidden", text: "Check outcome", onclick: act(() => check(X)) });
     X.msg = h("div", { "aria-live": "polite", "data-ie-msg": key });
     const host = { scope: ieScopeObj(scope), conv: conv.id,
       bind: E2 => { E2.saveBtn = X.saveBtn; E2.approveBtn = h("button"); E2.unsaved = X.dirtyEl; },
-      dirtied: () => { if (X.el) paintHead(X); },
+      dirtied: () => { X.gen++; if (X.el) paintHead(X); },
       filter: panel => ieFilter(X, panel) };
     E.host = host;
     if (kind === "plan") E.mem = { tab: scope ? IE_TAB[scope.startsWith("field:") ? "treatment" : (scope.startsWith("item:") ? IE_ITEM[scope.slice(5, 7)][0] : scope.slice(8))] : (planMemory[p] || {}).tab || "treatment" };
@@ -102,13 +117,14 @@ async function ieConversation(b, conv) {
     X.el = h("section", { class: "block ie-editor", "data-editor": key, "data-kind": kind, "data-scope": scope, tabindex: "-1" },
       h("div", { class: "ml-head ie-head" }, h("strong", { "data-ie-record": rec.id, text: label }), " ", h("span", { class: "small", "data-ie-scope-text": "", text: `· scope: ${stext}` }), " ", X.baseEl, " ", X.dirtyEl,
         h("span", { class: "small muted", text: " The same record as on its own page. Messages do not change it, and it is not sent with them." }),
-        h("div", { class: "actions" }, X.saveBtn, h("button", { type: "button", class: "secondary small", "data-ie-refresh": key, text: "Refresh", onclick: act(() => refresh(X)) }), X.reloadBtn,
+        h("div", { class: "actions" }, X.saveBtn, X.refreshBtn, X.reloadBtn, X.checkBtn,
           h("button", { type: "button", class: "secondary small", "data-ie-close": key, text: "Close editor", onclick: act(() => close(X)) })), X.stateEl), X.msg, E.root);
     await E.mount();
     if (kind === "direction") {
       E.status.remove();
       if (scope) E.tabs.querySelectorAll("[data-tab]").forEach(t => { t.hidden = t.dataset.tab !== E.mem.tab; });
     }
+    X.gen = 0;
     paintHead(X);
     return X;
   };
@@ -129,38 +145,68 @@ async function ieConversation(b, conv) {
       X.el.scrollIntoView({ block: "nearest" }); X.el.focus();
     } finally { opening.delete(kind); }
   };
-  const save = async X => {
+  const bodyOf = X => {
     const E = X.E;
-    if (X.saving || X.stale || !E.dirty) return;
-    X.saving = true; paintHead(X);
     const body = X.kind === "plan" ? { revision: E.plan.revision, deliverables: E.work.deliverables, content: E.work.content }
       : { revision: E.dir.revision, choices: E.work, note: E.note, evidence_links: E.extra };
     const scope = ieScopeObj(X.scope);
     if (scope) body.scope = scope;
     body.made_in = conv.id;
-    const sent = JSON.stringify([body.deliverables, body.content, body.choices, body.note, body.evidence_links]);
+    body.grant = X.grant;
+    return body;
+  };
+  const sentOf = body => body.content !== undefined ? { deliverables: body.deliverables, content: body.content } : { choices: body.choices, note: body.note };
+  const adopt = async (X, r, typed) => {  // a saved revision becomes this editor's base; text typed since the request stays
+    const E = X.E;
+    X.base = r.revision; X.savedRev = r.revision; X.stale = false; X.newer = null;
+    if (X.kind === "plan") { E.replacePlan(r); if (!typed) { E.reset(); await E.mount(); } }
+    else { E.dir = E.draft = r; if (!typed) { E.work = clone(r.choices); E.note = r.note; E.extra = clone(r.evidence_links); E.dirty = false; } E.paint(); }
+  };
+  const save = async X => {
+    const E = X.E;
+    if (X.op || X.stale || X.uncertain || !E.dirty) return;
+    if (!X.grant) { X.stale = true; paintHead(X); return mbPut(X.msg, errorBox(new Error("This editor has no editing grant for the current revision. Refresh or reload it; your text stays."))); }
+    X.op = "save"; X.seq++; paintHead(X);
+    const body = bodyOf(X), sent = JSON.stringify([body.deliverables, body.content, body.choices, body.note, body.evidence_links]), gen0 = X.gen, base = body.revision;
+    let r;
     try {
-      const r = await api("PUT", recordUrl(X), body);
-      if (!alive(X)) { refreshThread(); return; }  // closed or left while saving: the save happened; nothing is drawn into a gone editor
-      const now = X.kind === "plan" ? [E.work.deliverables, E.work.content] : [undefined, undefined, E.work, E.note, E.extra];
-      const typed = JSON.stringify(X.kind === "plan" ? [...now, undefined, undefined, undefined] : now) !== sent;
-      X.base = r.revision; X.savedRev = r.revision; X.saving = false;
-      if (X.kind === "plan") { E.replacePlan(r); if (!typed) { E.reset(); await E.mount(); } }
-      else { E.dir = E.draft = r; if (!typed) { E.work = clone(r.choices); E.note = r.note; E.extra = clone(r.evidence_links); E.dirty = false; } E.paint(); }
-      mbPut(X.msg, h("p", { class: "small", "data-ie-saved": r.revision, text: `Saved revision ${r.revision} from this conversation.${typed ? " What you typed meanwhile is still unsaved." : ""}` }));
-      paintHead(X); refreshThread();
+      r = await api("PUT", recordUrl(X), body);
+      if (!r || typeof r.revision !== "number") throw new TypeError("the answer could not be read");
     } catch (e) {
-      X.saving = false;
+      X.op = null;
       if (e instanceof StaleNavigation) return;
-      const m = /changed since revision [0-9]+ \(now ([0-9]+)\)/.exec(e.message || "");
-      if (e.status === 409 && m) { X.stale = true; X.newer = Number(m[1]); }
-      if (alive(X)) { mbPut(X.msg, errorBox(new Error(`Not saved: ${e.message}. Your edits are still in this editor.`))); paintHead(X); }
+      if (!alive(X)) return;
+      if (e instanceof ApiError && e.status >= 400 && e.status < 500) {  // Q-c: a definitive refusal; nothing was written
+        const m = /changed since revision [0-9]+ \(now ([0-9]+)\)/.exec(e.message || "");
+        if (e.status === 409 && m) { X.stale = true; X.newer = Number(m[1]); }
+        mbPut(X.msg, errorBox(new Error(`Not saved: ${e.message}. Your edits are still in this editor.`)));
+      } else {  // Q-c: lost, unreadable or a server error: the save may have been written
+        X.uncertain = { base, sent: ieCanon(sentOf(body)) };
+        mbPut(X.msg, h("p", { class: "error", "data-ie-uncertain": "", text: `Outcome unknown (${e.message || e}). The save may or may not have been written. Your edits are still here. Check the outcome before saving again.` }));
+      }
+      paintHead(X);
+      return;
     }
+    X.op = null;
+    if (!alive(X)) { refreshThread(); return; }  // closed or left while saving: the save happened; nothing is drawn into a gone editor
+    const E2 = X.E, now = X.kind === "plan" ? [E2.work.deliverables, E2.work.content] : [undefined, undefined, E2.work, E2.note, E2.extra];
+    const typed = X.gen !== gen0 || JSON.stringify(X.kind === "plan" ? [...now, undefined, undefined, undefined] : now) !== sent;
+    X.grant = r.edit_grant || null;
+    await adopt(X, r, typed);
+    mbPut(X.msg, h("p", { class: "small", "data-ie-saved": r.revision, text: `Saved revision ${r.revision} from this conversation.${typed ? " What you typed meanwhile is still unsaved." : ""}` }));
+    paintHead(X); refreshThread();
+    void base;
+  };
+  const current = async X => {
+    const r = await api("GET", recordUrl(X).replace(/\/consultation\/directions\/.*/, "/consultation"));
+    return X.kind === "plan" ? r : r.directions.find(d => d.id === X.id);
   };
   const refresh = async X => {
-    const r = await api("GET", recordUrl(X).replace(/\/consultation\/directions\/.*/, "/consultation"));
+    if (X.op === "save" || X.op === "reload" || X.op === "check" || X.uncertain) return;
+    const seq = X.seq, base = X.base;
+    const rec = await current(X);
     if (!alive(X)) return;
-    const rec = X.kind === "plan" ? r : r.directions.find(d => d.id === X.id);
+    if (X.seq !== seq || X.base !== base || (rec && rec.revision < X.base)) return;  // Q-b: a save happened meanwhile; this answer is older
     if (!rec || rec.status !== "draft") {
       X.stale = true; X.newer = null; paintHead(X);
       return mbPut(X.msg, h("p", { class: "error", "data-ie-closed-record": "", text: `This draft is ${rec ? rec.status : "gone"} now and cannot be edited here. Your unsaved changes stay visible; close the editor when done.` }));
@@ -170,13 +216,51 @@ async function ieConversation(b, conv) {
     await reload(X, false);
   };
   const reload = async (X, ask) => {
+    if (X.op) return;
     if (ask && X.E.dirty && !(await confirmDiscard(`${X.name} (loading the newer revision discards them)`))) return;
-    const Y = await build(X.kind, X.scope, X.epoch);
+    const gen0 = X.gen, base = X.base;
+    X.op = "reload"; paintHead(X);
+    let Y;
+    try { Y = await build(X.kind, X.scope, X.epoch); } finally { X.op = null; if (alive(X)) paintHead(X); }
     if (!alive(X)) return;
     if (Y.key !== X.key) { mbPut(X.msg, errorBox(new Error("The draft of this project is now another record; close this editor and open the new one."))); return; }
+    if (Y.base < X.base || X.base !== base) return;  // Q-b: older than what this editor already has
+    if (X.gen !== gen0) {  // Q-b: typed while the reload was on its way: keep the text, the editor is stale
+      X.stale = true; X.newer = Y.base; paintHead(X);
+      return mbPut(X.msg, h("p", { class: "small", "data-ie-kept": "", text: `Revision ${Y.base} arrived after you typed; your new text is kept and not replaced. Load it again to discard your text.` }));
+    }
     state.editors = state.editors.map(x => x === X ? Y : x);
     X.el.replaceWith(Y.el);
     mbPut(Y.msg, h("p", { class: "small", "data-ie-loaded": Y.base, text: `Loaded revision ${Y.base}.` }));
+  };
+  const check = async X => {  // Q-d: the stored revision decides; nothing is resent
+    if (X.op || !X.uncertain) return;
+    const u = X.uncertain, next = u.base + 1, gen0 = X.gen;
+    X.op = "check"; paintHead(X);
+    try {
+      let at = null;
+      try { at = await api("GET", `${pUrl}/versions/${X.kind}/at?address=${encodeURIComponent(`${X.kind}:${X.id}@${next}`)}`); }
+      catch (e) { if (!(e instanceof ApiError && e.status === 404)) throw e; }
+      const rec = await current(X);
+      if (!alive(X)) return;
+      if (at && at.events.some(ev => ev.action === "saved" && ev.made_in === conv.id) && ieCanon(X.kind === "plan" ? { deliverables: at.content.deliverables, content: at.content.content }
+        : { choices: at.content.choices, note: at.content.note }) === u.sent) {
+        X.uncertain = null;
+        const typed = X.gen !== gen0 || (X.kind === "plan" ? ieCanon({ deliverables: X.E.work.deliverables, content: X.E.work.content }) : ieCanon({ choices: X.E.work, note: X.E.note })) !== u.sent;
+        if (rec && rec.revision === next && rec.status === "draft") {
+          const g = await grantFor(X.kind, X.id, X.scope);
+          X.grant = g.revision === next ? g.grant : null;
+          await adopt(X, rec, typed);
+        } else { X.base = next; X.savedRev = next; X.stale = true; X.newer = rec ? rec.revision : null; }
+        mbPut(X.msg, h("p", { class: "small", "data-ie-checked": "applied", text: `Saved: revision ${next} holds what this editor sent (checked against the stored revision).` }));
+      } else if (!at && rec && rec.revision === u.base) {
+        X.uncertain = null;
+        mbPut(X.msg, h("p", { class: "small", "data-ie-checked": "not_applied", text: `Not saved: revision ${next} does not exist and the record is still at revision ${u.base}. Your edits are here; Save sends them once.` }));
+      } else {
+        X.uncertain = null; X.stale = true; X.newer = rec ? rec.revision : null;
+        mbPut(X.msg, h("p", { class: "small", "data-ie-checked": "other", text: `Another revision was saved (${rec ? `now revision ${rec.revision}` : "the draft is gone"}); it is not what this editor sent. Your edits are kept; the editor is stale.` }));
+      }
+    } finally { X.op = null; if (alive(X)) paintHead(X); }
   };
   const close = async X => {
     if (X.E.dirty && !(await confirmDiscard(X.name))) return;
@@ -207,32 +291,46 @@ async function ieConversation(b, conv) {
       h("div", { class: "mb-row" }, k, sc, h("button", { type: "button", id: "ie-go", text: "Open editor", onclick: act(() => sc.options.length ? open(k.value, sc.value) : null) })), info));
     await fill();
   };
-  const pinChooser = async () => {
+  const pinChooser = async () => {  // F4-D.3R N: every retained version is reachable through "Show older versions"; answers are guarded by sequence
     if (chooser.querySelector("[data-testid=rr-chooser]")) return mbPut(chooser);
     const k = kindSel("rr-kind"), ver = h("select", { id: "rr-version", "aria-label": "Version" }), sc = h("select", { id: "rr-scope", "aria-label": "Part" }), info = h("p", { class: "small muted" });
+    const older = h("button", { type: "button", class: "secondary small", id: "rr-older", hidden: "hidden", text: "Show older versions" });
+    let next = null, fseq = 0, pseq = 0;
+    const opt = (want, e) => h("option", { value: e.address, text: `${want === "plan" ? "Plan" : "Direction"} ${e.record.number}, revision ${e.revision} · ${e.standing_now.record_status}${e.standing_now.is_latest_of_record ? " (latest)" : " (historical)"}` });
     const parts = async () => {
+      const addr = ver.value, mine_ = ++pseq;
       sc.replaceChildren();
-      const addr = ver.value;
       if (!addr) return;
       try {
         const x = await api("GET", `${pUrl}/versions/${k.value}/at?address=${encodeURIComponent(addr)}`);
-        if (ver.value !== addr) return;
+        if (mine_ !== pseq || ver.value !== addr) return;  // N2: a newer choice owns the parts list
         sc.replaceChildren(...ieScopeOptions(k.value, x.content).map(([v, t]) => h("option", { value: v, text: t })));
-      } catch (e) { fail(e); }
+      } catch (e) { if (mine_ === pseq) fail(e); }
     };
     const fill = async () => {
-      ver.replaceChildren(); sc.replaceChildren();
-      const want = k.value;
+      ver.replaceChildren(); sc.replaceChildren(); next = null; older.hidden = true;
+      const want = k.value, mine_ = ++fseq;
       try {
         const pg = await api("GET", `${pUrl}/versions/${want}?limit=50`);
-        if (k.value !== want) return;
-        ver.replaceChildren(...pg.entries.filter(e => !e.inconsistent).map(e => h("option", { value: e.address, text: `${want === "plan" ? "Plan" : "Direction"} ${e.record.number}, revision ${e.revision} · ${e.standing_now.record_status}${e.standing_now.is_latest_of_record ? " (latest)" : ""}` })));
-        info.textContent = pg.entries.length ? "The conversation will refer to exactly this version; later edits do not change what it refers to." : `No ${want} yet.`;
+        if (mine_ !== fseq || k.value !== want) return;
+        ver.replaceChildren(...pg.entries.filter(e => !e.inconsistent).map(e => opt(want, e)));
+        next = pg.next_before; older.hidden = next === null;
+        info.textContent = pg.entries.length ? "A pinned version is historical and read-only: the conversation refers to exactly this version, and later edits do not change it. Editing happens in an editor, not here." : `No ${want} yet.`;
         await parts();
       } catch (e) { fail(e); }
     };
+    older.onclick = act(async () => {
+      if (next === null) return;
+      const want = k.value, mine_ = fseq, keep = ver.value;
+      const pg = await api("GET", `${pUrl}/versions/${want}?limit=50&before=${encodeURIComponent(next)}`);
+      if (mine_ !== fseq || k.value !== want) return;
+      const have = new Set([...ver.options].map(o => o.value));
+      ver.append(...pg.entries.filter(e => !e.inconsistent && !have.has(e.address)).map(e => opt(want, e)));
+      ver.value = keep;  // the chosen version stays chosen
+      next = pg.next_before; older.hidden = next === null;
+    });
     k.addEventListener("change", fill); ver.addEventListener("change", parts);
-    mbPut(chooser, h("div", { class: "block mb-panel", "data-testid": "rr-chooser" }, h("div", { class: "mb-row" }, k, ver, sc,
+    mbPut(chooser, h("div", { class: "block mb-panel", "data-testid": "rr-chooser" }, h("div", { class: "mb-row" }, k, ver, older, sc,
       h("button", { type: "button", id: "rr-pin", text: "Pin to this conversation", onclick: act(async () => {
         if (!ver.value) return;
         const [, id, n] = ver.value.match(/^[a-z]+:([a-z]{2}_[0-9a-f]{16})@([0-9]+)$/);
@@ -261,21 +359,38 @@ async function ieConversation(b, conv) {
       h("p", { class: "small" },
         h("button", { type: "button", class: "link small", "data-rr-show": x.id, text: "Show pinned content", onclick: act(async () => {
           if (!pre.hidden) { pre.hidden = true; return; }
-          const r = await api("GET", `${rUrl}/${x.id}`);
-          const gone = Object.values(r.permissions_now.pictures).filter(q => !q.available).map(q => `picture ${q.id}: ${q.unavailable_reason} (not shown)`)
-            .concat(Object.entries(r.permissions_now.references).filter(([, q]) => !q.available).map(([key, q]) => `reference ${key}: ${q.unavailable_reason} (not shown)`));
-          pre.textContent = `${r.address}${r.scope ? " · " + r.scope_label : ""} · digest ${r.digest_verified ? "verified" : "does not match"}\n${gone.length ? gone.join("\n") + "\n" : ""}${JSON.stringify(r.pinned, null, 1)}`;
-          pre.hidden = false; }) }), " ",
+          await showPart(x, pre, null, false); }) }), " ",
         to ? h("button", { type: "button", class: "link small", "data-rr-renew": x.id, text: `Refer to ${to.text} from now on`, onclick: act(async () => {
           await api("POST", `${rUrl}/${x.id}/renew`, { record: to.record, revision: to.revision }); await refreshThread(); }) }) : null, " ",
         x.withdrawn_at ? null : h("button", { type: "button", class: "link small", "data-rr-withdraw": x.id, text: "Stop referring to it", onclick: act(async () => {
           await api("POST", `${rUrl}/${x.id}/withdraw`, {}); await refreshThread(); }) })), pre);
   };
+  const showPart = async (x, pre, portion, diagnostic) => {  // K-b..K-d: exact pinned content within the budget; untrusted content only labelled
+    const r = await api("GET", `/api/brands/${b}/conversations/${conv.id}/pinned-context/${x.id}?${portion ? `portion=${encodeURIComponent(portion)}&` : ""}${diagnostic ? "diagnostic=1" : ""}`);
+    const gone = r.permissions_now ? Object.values(r.permissions_now.pictures).filter(q => !q.available).map(q => `picture ${q.id}: ${q.unavailable_reason} (not shown)`)
+      .concat(Object.entries(r.permissions_now.references).filter(([, q]) => !q.available).map(([key, q]) => `reference ${key}: ${q.unavailable_reason} (not shown)`)) : [];
+    const head = `${r.address}${portion ? " · " + portion : x.scope ? " · " + x.scope_label : ""} · digest ${r.digest_verified ? "verified" : "does not match"}`;
+    pre.replaceChildren(); pre.hidden = false;
+    if (r.outcome === "content") pre.append(`${head}\n${gone.length ? gone.join("\n") + "\n" : ""}${JSON.stringify(r.content, null, 1)}`);
+    else if (r.outcome === "diagnostic") pre.append(`${head}\nDIAGNOSTIC — ${r.diagnostic_label}\n${JSON.stringify(r.diagnostic_content, null, 1)}`);
+    else if (r.outcome === "unverified") pre.append(`${head}\n${r.explanation}\n`, h("button", { type: "button", class: "link small", "data-rr-diagnostic": x.id, text: "Inspect anyway (not verified, not context)", onclick: act(() => showPart(x, pre, portion, true)) }));
+    else pre.append(`${head}\n${r.explanation} (${r.narrower_total} narrower parts)\n`, ...r.narrower.map(n => h("button", { type: "button", class: "link small", "data-rr-portion": n, text: n, onclick: act(() => showPart(x, pre, n, diagnostic)) })));
+  };
   const savedEntry = x => h("li", { class: "msg rr-saved", "data-at": x.created_at, "data-saved-address": x.address },
     h("p", { class: "small" }, h("strong", { text: "Saved here: " }), `${x.kind === "board" ? "moodboard" : x.kind} ${x.number ? x.number + ", " : ""}revision ${x.revision} (${x.address}) · ${fmtDate(x.created_at)}`));
+  const merge = (pg, key) => {  // H-b: further pages join the thread once; nothing is replaced
+    if (key === "history") { const have = new Set(R.refs.map(x => x.id)); R.refs = R.refs.concat(pg.refs.filter(x => !have.has(x.id))); R.history_next = pg.history_next; }
+    else { const have = new Set(R.saved_here.map(x => x.address + x.created_at)); R.saved_here = R.saved_here.concat(pg.saved_here.filter(x => !have.has(x.address + x.created_at))); R.saved_next = pg.saved_next; }
+  };
+  const moreHistory = h("button", { type: "button", class: "link small", id: "rr-more-history", hidden: "hidden", text: "Show older references", onclick: act(async () => {
+    const pg = await api("GET", `${rUrl}?part=history&before=${encodeURIComponent(R.history_next)}`); merge(pg, "history"); if (thread) place(thread); }) });
+  const moreSaved = h("button", { type: "button", class: "link small", id: "rr-more-saved", hidden: "hidden", text: "Show older saved entries", onclick: act(async () => {
+    const pg = await api("GET", `${rUrl}?part=saved&before=${encodeURIComponent(R.saved_next)}`); merge(pg, "saved"); if (thread) place(thread); }) });
+  el.append(h("p", { class: "small" }, moreHistory, " ", moreSaved));
   const place = ol => {
     thread = ol;
     ol.querySelectorAll(".rr-ref, .rr-saved").forEach(x => x.remove());
+    moreHistory.hidden = !R.history_next; moreSaved.hidden = !R.saved_next;
     for (const node of [...R.refs.map(refEntry), ...R.saved_here.map(savedEntry)]) {
       const next = [...ol.children].find(c => (c.dataset.at || "") > node.dataset.at);
       next ? ol.insertBefore(node, next) : ol.append(node);

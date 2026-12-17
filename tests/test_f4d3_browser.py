@@ -23,7 +23,7 @@ def note(name, data):
     (OUT / name).write_text(json.dumps(data, indent=1, sort_keys=True, default=str))
 
 
-class Inline(B3.Base):  # helpers of B3.Conversation borrowed, its tests not inherited
+class InlineBase(B3.Base):  # helpers of B3.Conversation borrowed, its tests not inherited (F4-D.3R: helpers apart from tests, for reuse)
     conv, hash, talk, start, say = B3.Conversation.conv, B3.Conversation.hash, B3.Conversation.talk, B3.Conversation.start, B3.Conversation.say
     def setUp(self):
         a = self.a
@@ -83,6 +83,10 @@ class Inline(B3.Base):  # helpers of B3.Conversation borrowed, its tests not inh
         self.br.wait("!document.querySelector('.cw-dialog')")
         return t
 
+    visit = B3.Connected.visit
+
+
+class Inline(InlineBase):
     # ---- S17, S18, V16, E10, E11
     def test_s17_s18_v16_e10_e11_several_editors(self):
         br, a = self.br, self.a
@@ -194,8 +198,6 @@ class Inline(B3.Base):  # helpers of B3.Conversation borrowed, its tests not inh
         self.click(f"{PLAN} [data-ie-refresh]")
         br.wait(f"document.querySelector('{PLAN} [data-ie-loaded]')")
         self.assertEqual((self.ed("plan", "base"), self.js(f"document.querySelector('{PLAN} #tf-key_message').value")), (str(again["revision"]), "Again from the page"))
-
-    visit = B3.Connected.visit
 
     # ---- S21
     def test_s21_races(self):

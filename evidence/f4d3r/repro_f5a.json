@@ -1,0 +1,6 @@
+{
+ "head": "Outcome unknown: the save of revision 2 was sent but its answer was lost. Check the outcome before saving again; nothing is resent by itself.",
+ "message": "Outcome unknown (connection lost). The save may or may not have been written. Your edits are still here. Check the outcome before saving again.",
+ "revision_before": 2,
+ "revision_now": 3
+}

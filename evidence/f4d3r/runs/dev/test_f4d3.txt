@@ -1,0 +1,110 @@
+test_s6_every_group (tests.test_f4d3.DirectionScope.test_s6_every_group) ... ok
+test_s6_links_follow_their_group (tests.test_f4d3.DirectionScope.test_s6_links_follow_their_group) ... ok
+test_mi_b_other_actions_write_null (tests.test_f4d3.MadeIn.test_mi_b_other_actions_write_null) ... ok
+test_s7_s8_conversation_identity_checked (tests.test_f4d3.MadeIn.test_s7_s8_conversation_identity_checked) ... ok
+test_v14_consecutive_revisions_and_made_in (tests.test_f4d3.MadeIn.test_v14_consecutive_revisions_and_made_in) ... ERROR
+test_v17_s24_e18 (tests.test_f4d3.Migration.test_v17_s24_e18) ... FAIL
+test_p4 (tests.test_f4d3.Performance.test_p4) ... /Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py:768: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105c1ff10>
+  shots=[shot(i) for i in range(1, n + 1)], tasks=[task(i) for i in range(1, n + 1)])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_s1_whole_scope_equals_page (tests.test_f4d3.PlanScope.test_s1_whole_scope_equals_page) ... ERROR
+test_s2_every_plan_scope_in_scope (tests.test_f4d3.PlanScope.test_s2_every_plan_scope_in_scope) ... ok
+test_s3_s4_outside_scope_refused (tests.test_f4d3.PlanScope.test_s3_s4_outside_scope_refused) ... ok
+test_s4_dependencies_and_existence (tests.test_f4d3.PlanScope.test_s4_dependencies_and_existence) ... ok
+test_s5_e1_stale_scoped_save (tests.test_f4d3.PlanScope.test_s5_e1_stale_scoped_save) ... ok
+test_sc5_locks_and_provenance_kept (tests.test_f4d3.PlanScope.test_sc5_locks_and_provenance_kept) ... ok
+test_rr_e_isolation (tests.test_f4d3.References.test_rr_e_isolation) ... ok
+test_s10_permissions_now (tests.test_f4d3.References.test_s10_permissions_now) ... FAIL
+test_s11_context_frozen (tests.test_f4d3.References.test_s11_context_frozen) ... ERROR
+test_s9_create_renew_withdraw (tests.test_f4d3.References.test_s9_create_renew_withdraw) ... ok
+test_v15_e9_pinned_reference_keeps_its_revision (tests.test_f4d3.References.test_v15_e9_pinned_reference_keeps_its_revision) ... ERROR
+test_s12_e15_impact_lists_references (tests.test_f4d3.RestoreLinks.test_s12_e15_impact_lists_references) ... ok
+test_s13_receipt_once (tests.test_f4d3.RestoreLinks.test_s13_receipt_once) ... ok
+test_s14_lost_response_then_second_restore_of_same_source (tests.test_f4d3.RestoreLinks.test_s14_lost_response_then_second_restore_of_same_source) ... ok
+test_s15_never_arrived_is_fenced (tests.test_f4d3.RestoreLinks.test_s15_never_arrived_is_fenced) ... ok
+test_s16_delayed_commit (tests.test_f4d3.RestoreLinks.test_s16_delayed_commit) ... ok
+test_v13_s17_isolation_and_reads (tests.test_f4d3.Routes.test_v13_s17_isolation_and_reads) ... ok
+
+======================================================================
+ERROR: test_v14_consecutive_revisions_and_made_in (tests.test_f4d3.MadeIn.test_v14_consecutive_revisions_and_made_in)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 274, in test_v14_consecutive_revisions_and_made_in
+    d = self.save(d, content(scenes=[scene(1)]), made_in=cv, scope={"section": "scenes"}, deliv=dv)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 52, in save
+    return self.a.plans.save_draft(self.a.A, self.a.pA, d["id"], rev, dv, c2, sc, mi)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 655, in save_draft
+    self._tx(run)
+    ~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 553, in _tx
+    out = fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 649, in run
+    rr.check_grant(grant, where, b, p, "plan", pid, revision, scope)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 230, in check_grant
+    raise Conflict("a save made in a conversation needs the editing grant of its editor; reopen the editor (your text stays); nothing was saved")
+cw.store.Conflict: a save made in a conversation needs the editing grant of its editor; reopen the editor (your text stays); nothing was saved
+
+======================================================================
+ERROR: test_s1_whole_scope_equals_page (tests.test_f4d3.PlanScope.test_s1_whole_scope_equals_page)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 192, in test_s1_whole_scope_equals_page
+    a = self.save(d, ct, made_in=cv)  # whole scope from a conversation
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 52, in save
+    return self.a.plans.save_draft(self.a.A, self.a.pA, d["id"], rev, dv, c2, sc, mi)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 655, in save_draft
+    self._tx(run)
+    ~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 553, in _tx
+    out = fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 649, in run
+    rr.check_grant(grant, where, b, p, "plan", pid, revision, scope)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 230, in check_grant
+    raise Conflict("a save made in a conversation needs the editing grant of its editor; reopen the editor (your text stays); nothing was saved")
+cw.store.Conflict: a save made in a conversation needs the editing grant of its editor; reopen the editor (your text stays); nothing was saved
+
+======================================================================
+ERROR: test_s11_context_frozen (tests.test_f4d3.References.test_s11_context_frozen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 434, in test_s11_context_frozen
+    self.assertEqual(out["references"][0]["pinned"]["content"], d["content"])
+                     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'pinned'
+
+======================================================================
+ERROR: test_v15_e9_pinned_reference_keeps_its_revision (tests.test_f4d3.References.test_v15_e9_pinned_reference_keeps_its_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 347, in test_v15_e9_pinned_reference_keeps_its_revision
+    self.assertEqual(got["pinned"]["subject"], "Hands 1")  # the pinned revision, not the newer one
+                     ~~~^^^^^^^^^^
+KeyError: 'pinned'
+
+======================================================================
+FAIL: test_v17_s24_e18 (tests.test_f4d3.Migration.test_v17_s24_e18)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 718, in test_v17_s24_e18
+    self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 26)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 27 != 26
+
+======================================================================
+FAIL: test_s10_permissions_now (tests.test_f4d3.References.test_s10_permissions_now)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 418, in test_s10_permissions_now
+    self.assertNotIn("bytes", json.dumps(ctx))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'bytes' unexpectedly found in '{"id": "rr_38880474eb6c0475", "kind": "plan", "address": "plan:pl_9259aad31ad39ac2@2", "scope": "item:sb_c0001", "scope_label": "card sb_c0001", "label": "Plan 1, revision 2 \\u00b7 card sb_c0001", "digest": "ea9fe0e3af89ac4e90632550c3eb0502974cdcf95f84af5a7e789a54a2712c43", "digest_verified": true, "trusted": true, "states": ["current"], "newer_exists": false, "current_work": "plan:pl_9259aad31ad39ac2@2", "approved": null, "permissions_now": {"pictures": {"im_70d1218ce2c34fd9": {"id": "im_70d1218ce2c34fd9", "available": false, "unavailable_reason": "withdrawn", "label": "Your upload \\u00b7 origin not stated"}}, "references": {}}, "bytes": 130, "within_budget": true, "reading": "pinned content; no newer content"}'
+
+----------------------------------------------------------------------
+Ran 24 tests in 12.172s
+
+FAILED (failures=2, errors=4)

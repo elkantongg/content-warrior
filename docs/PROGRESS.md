@@ -1,10 +1,19 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 80: F4-D.3R criteria fixed before reproduction)._
+_Last updated 2026-12-17 (session 80: F4-D.3R corrections and results)._
 
-## Current milestone: F4-D.3R conversational editing and reference integrity closeout (session 80): criteria fixed
-Findings F1–F5, rules G/H/K/N/Q, schema v27 (indexes only) and criteria G1–G6, H1–H5, K1–K7, N1–N2, Q1–Q6, T1–T2 fixed before reproduction:
-`docs/F4D3R_ACCEPTANCE.md`.
+## Current milestone: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
+Criteria fixed before reproduction (`1766081`, amendments `8001b15`, `2620376`, 3 after a failed H3 run). Results in `docs/F4D3R_ACCEPTANCE.md`.
+- **Reproduced at `2686fe2`:** all five findings (11/11 reproductions failed as predicted).
+- **Corrected:** editing grants bound to workspace, project, conversation, record, revision and scope (no widening, no scope removal); paged
+  reference history and saved-here entries with stable cursors; schema v27 (four indexes); pinned context as a ≤64 KiB manifest plus exact parts
+  within budget, unverifiable content only as a labelled diagnostic, structured permissions; historical versions pageable in the pin chooser;
+  inline editors report lost answers as unknown and check them against the stored revision, guard refresh and reload races.
+- **Tests:** last complete runs 261/261 in 20 targeted files; failed and supervisor-stopped runs kept. A final browser rerun stopped on elevated
+  memory pressure from other applications.
+- **Limits:** the grant is not authentication; pinned content reaches no model; no founder data, full regression or rehearsal.
+- **Open:** F4-B.1 **stays FAILED**; S1, S5, live validation, AI qualification gates. Founder data stays on v22.
+- **Next:** independent review of D.3R. F4-D.4 has not been started.
 
 
 ## Previous: F4-D.3 inline conversational editing and pinned references (session 79): built, targeted tests pass
@@ -24,7 +33,7 @@ Criteria were fixed and pushed before code (`6d5c5c7`). Results, runs and limits
 - **Limits:** the pinned context is unbounded in size (2.91 MB for 20 large references) and unused by AI. Tab close is checked only as `beforeunload`.
   There is one editor per kind, and no merge.
 - **Open:** F4-B.1 **stays FAILED**. Also open: S1, S5, live validation and the AI qualification gates. Founder data stays on v22.
-- **Next:** independent review of D.3. F4-D.4 has not been started.
+- **Next:** superseded by F4-D.3R.
 
 ## Previous: F4-D.2R restoration review closeout (session 78): corrections made, targeted tests pass
 Criteria were fixed before corrections (`5f4b60c`, amendment 1 `e401579`). Findings, runs, results and limits are in `docs/F4D2R_ACCEPTANCE.md`.

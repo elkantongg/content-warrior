@@ -1,0 +1,19 @@
+test_conversation_f31_locked_target_and_founder_only_refused (tests.test_f3b.F3bServer.test_conversation_f31_locked_target_and_founder_only_refused) ... ok
+test_conversation_f31_offers_ladder_and_isolation (tests.test_f3b.F3bServer.test_conversation_f31_offers_ladder_and_isolation) ... ok
+test_b0_seal_preserved (tests.test_f3b.F3bUnit.test_b0_seal_preserved) ... ok
+test_b1_every_key_maps_to_an_existing_callable (tests.test_f3b.F3bUnit.test_b1_every_key_maps_to_an_existing_callable) ... ok
+test_b2_no_key_reaches_approval (tests.test_f3b.F3bUnit.test_b2_no_key_reaches_approval) ... ok
+test_b3_fixture_classification (tests.test_f3b.F3bUnit.test_b3_fixture_classification) ... ok
+test_b4_f2c1_records_identical (tests.test_f3b.F3bUnit.test_b4_f2c1_records_identical) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/re/_parser.py:292: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10144bb50>
+  def tell(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/re/_parser.py:292: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1025f2f20>
+  def tell(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_r5_ladder_mapping_covers_every_status (tests.test_f3b.F3bUnit.test_r5_ladder_mapping_covers_every_status) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.481s
+
+OK

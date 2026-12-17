@@ -311,7 +311,7 @@ def _no_cycles(tasks):
 
 
 def save_request(body):
-    v._check_keys(body, ["revision", "deliverables", "content", "scope", "made_in"], required=("revision", "deliverables", "content"))  # F4-D.3: scope, made_in (save_options)
+    v._check_keys(body, ["revision", "deliverables", "content", "scope", "made_in", "grant"], required=("revision", "deliverables", "content"))  # F4-D.3: scope, made_in (save_options); F4-D.3R: grant
     return v._int("revision", body["revision"], 1), deliverables(body["deliverables"]), content(body["content"])
 
 
@@ -638,20 +638,25 @@ class Planning:
             if why and (cd["id"], im) not in had:  # F4-C.1 S2, S6: what was already there may stay (and stays hidden); nothing new is placed
                 raise Conflict(f"storyboard.cards[{i}]: this picture is {why}; it cannot be placed")
 
-    def save_draft(self, b, p, pid, revision, deliv, ct, scope=None, made_in=None):
-        """F4-D.3: `scope` (recordrefs.plan_scope) limits what may differ from the base; `made_in` is 'page' or a conversation of this project."""
+    def save_draft(self, b, p, pid, revision, deliv, ct, scope=None, made_in=None, grant=None):
+        """F4-D.3: `scope` (recordrefs.plan_scope) limits what may differ from the base; `made_in` is 'page' or a conversation of this project.
+        F4-D.3R: a save made in a conversation carries the editing grant of its editor (recordrefs.check_grant); it cannot widen its scope."""
         from . import recordrefs as rr
 
         def run(c):
             d = self._locked_draft(c, b, p, pid, revision)
             where = rr.check_made_in(c, b, p, made_in)
+            rr.check_grant(grant, where, b, p, "plan", pid, revision, scope)
             self._check(c, b, p, d["content"], ct)
             rr.plan_outside(d["deliverables"], d["content"], deliv, ct, scope)
             c.execute("UPDATE plans SET deliverables=?, content=?, revision=revision+1, updated_at=? WHERE id=? AND brand_id=?"
                       " AND project_id=? AND status='draft' AND revision=?", (json.dumps(deliv), json.dumps(ct), now(), pid, b, p, revision))
             self._history(c, self._get(c, b, p, pid), "saved", made_in=where)
         self._tx(run)
-        return self.get(b, p, pid)
+        out = self.get(b, p, pid)
+        if grant is not None:  # G-d: the next save of this editor names the new revision
+            out["edit_grant"] = rr.grant_make(b, p, made_in, "plan", pid, rr.scope_text("plan", scope), out["revision"])
+        return out
 
     def repin(self, b, p, pid, revision):
         def run(c):

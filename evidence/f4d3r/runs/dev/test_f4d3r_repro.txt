@@ -1,0 +1,20 @@
+test_f1_scope_dropped_or_widened (tests.test_f4d3r_repro.Repro.test_f1_scope_dropped_or_widened) ... ok
+test_f2a_list_resolves_every_withdrawn_row (tests.test_f4d3r_repro.Repro.test_f2a_list_resolves_every_withdrawn_row) ... ok
+test_f2b_saved_here_beyond_200 (tests.test_f4d3r_repro.Repro.test_f2b_saved_here_beyond_200) ... FAIL
+test_f3a_context_size (tests.test_f4d3r_repro.Repro.test_f3a_context_size) ... ok
+test_f3b_unverified_content_returned (tests.test_f4d3r_repro.Repro.test_f3b_unverified_content_returned) ... ok
+test_f3c_substring_permissions (tests.test_f4d3r_repro.Repro.test_f3c_substring_permissions) ... ok
+
+======================================================================
+FAIL: test_f2b_saved_here_beyond_200 (tests.test_f4d3r_repro.Repro.test_f2b_saved_here_beyond_200)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro.py", line 74, in test_f2b_saved_here_beyond_200
+    self.assertEqual(len(revs), 250)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 50 != 250
+
+----------------------------------------------------------------------
+Ran 6 tests in 10.326s
+
+FAILED (failures=1)

@@ -1,0 +1,29 @@
+test_s6_every_group (tests.test_f4d3.DirectionScope.test_s6_every_group) ... ok
+test_s6_links_follow_their_group (tests.test_f4d3.DirectionScope.test_s6_links_follow_their_group) ... ok
+test_mi_b_other_actions_write_null (tests.test_f4d3.MadeIn.test_mi_b_other_actions_write_null) ... ok
+test_s7_s8_conversation_identity_checked (tests.test_f4d3.MadeIn.test_s7_s8_conversation_identity_checked) ... ok
+test_v14_consecutive_revisions_and_made_in (tests.test_f4d3.MadeIn.test_v14_consecutive_revisions_and_made_in) ... ok
+test_v17_s24_e18 (tests.test_f4d3.Migration.test_v17_s24_e18) ... ok
+test_p4 (tests.test_f4d3.Performance.test_p4) ... ok
+test_s1_whole_scope_equals_page (tests.test_f4d3.PlanScope.test_s1_whole_scope_equals_page) ... ok
+test_s2_every_plan_scope_in_scope (tests.test_f4d3.PlanScope.test_s2_every_plan_scope_in_scope) ... ok
+test_s3_s4_outside_scope_refused (tests.test_f4d3.PlanScope.test_s3_s4_outside_scope_refused) ... ok
+test_s4_dependencies_and_existence (tests.test_f4d3.PlanScope.test_s4_dependencies_and_existence) ... ok
+test_s5_e1_stale_scoped_save (tests.test_f4d3.PlanScope.test_s5_e1_stale_scoped_save) ... ok
+test_sc5_locks_and_provenance_kept (tests.test_f4d3.PlanScope.test_sc5_locks_and_provenance_kept) ... ok
+test_rr_e_isolation (tests.test_f4d3.References.test_rr_e_isolation) ... ok
+test_s10_permissions_now (tests.test_f4d3.References.test_s10_permissions_now) ... ok
+test_s11_context_frozen (tests.test_f4d3.References.test_s11_context_frozen) ... ok
+test_s9_create_renew_withdraw (tests.test_f4d3.References.test_s9_create_renew_withdraw) ... ok
+test_v15_e9_pinned_reference_keeps_its_revision (tests.test_f4d3.References.test_v15_e9_pinned_reference_keeps_its_revision) ... ok
+test_s12_e15_impact_lists_references (tests.test_f4d3.RestoreLinks.test_s12_e15_impact_lists_references) ... ok
+test_s13_receipt_once (tests.test_f4d3.RestoreLinks.test_s13_receipt_once) ... ok
+test_s14_lost_response_then_second_restore_of_same_source (tests.test_f4d3.RestoreLinks.test_s14_lost_response_then_second_restore_of_same_source) ... ok
+test_s15_never_arrived_is_fenced (tests.test_f4d3.RestoreLinks.test_s15_never_arrived_is_fenced) ... ok
+test_s16_delayed_commit (tests.test_f4d3.RestoreLinks.test_s16_delayed_commit) ... ok
+test_v13_s17_isolation_and_reads (tests.test_f4d3.Routes.test_v13_s17_isolation_and_reads) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 13.027s
+
+OK

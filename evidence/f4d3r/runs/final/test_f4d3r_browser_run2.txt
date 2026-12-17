@@ -1,0 +1,7 @@
+test_q1_lost_answer_then_check (tests.test_f4d3r_browser.Coordination.test_q1_lost_answer_then_check) ... ok
+test_q2_lost_before_write (tests.test_f4d3r_browser.Coordination.test_q2_lost_before_write) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.921s
+
+OK

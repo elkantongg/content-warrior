@@ -1,0 +1,53 @@
+{
+ "after_withdraw_delete": {
+  "pictures": {
+   "im_974662c1bfdf23a0": {
+    "available": false,
+    "id": "im_974662c1bfdf23a0",
+    "label": "Your upload \u00b7 origin not stated",
+    "unavailable_reason": "deleted"
+   }
+  },
+  "references": {}
+ },
+ "by_scope": {
+  "field:key_message": [
+   [],
+   []
+  ],
+  "group:composition": [
+   [],
+   [
+    "as_a1e550be906a7996/jb_9899c8db1ff40281/fr_1"
+   ]
+  ],
+  "group:note": [
+   [],
+   []
+  ],
+  "item:sb_c0001": [
+   [
+    "im_974662c1bfdf23a0"
+   ],
+   []
+  ],
+  "section:cards": [
+   [
+    "im_974662c1bfdf23a0"
+   ],
+   [
+    "as_a1e550be906a7996/jb_9899c8db1ff40281/fr_1"
+   ]
+  ],
+  "section:scenes": [
+   [],
+   []
+  ],
+  "section:treatment": [
+   [],
+   [
+    "as_a1e550be906a7996/jb_9899c8db1ff40281/fr_1"
+   ]
+  ]
+ }
+}

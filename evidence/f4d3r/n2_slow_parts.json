@@ -1,0 +1,23 @@
+{
+ "errors": [],
+ "parts": [
+  "",
+  "section:treatment",
+  "field:objective",
+  "field:key_message",
+  "field:audience",
+  "field:visual_direction",
+  "field:pacing",
+  "field:typography",
+  "field:colour",
+  "field:constraints",
+  "section:scenes",
+  "item:sc_s0001",
+  "item:sc_s0002",
+  "item:sc_s0003",
+  "section:cards",
+  "section:shots",
+  "section:tasks"
+ ],
+ "selected": "plan:pl_bc30a3cb0cf153fe@4"
+}

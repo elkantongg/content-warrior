@@ -1,0 +1,342 @@
+test_k1_manifest (tests.test_f4d3r.Context.test_k1_manifest) ... ERROR
+test_k2_k3_budget_and_exact_portions (tests.test_f4d3r.Context.test_k2_k3_budget_and_exact_portions) ... ERROR
+test_k4_untrusted (tests.test_f4d3r.Context.test_k4_untrusted) ... ERROR
+test_k5_k6_structured_permissions (tests.test_f4d3r.Context.test_k5_k6_structured_permissions) ... ERROR
+test_k7_frozen (tests.test_f4d3r.Context.test_k7_frozen) ... ERROR
+test_g1_scope_cannot_widen (tests.test_f4d3r.Grants.test_g1_scope_cannot_widen) ... ERROR
+test_g2_grant_integrity (tests.test_f4d3r.Grants.test_g2_grant_integrity) ... ERROR
+test_g3_granted_saves_and_renewal (tests.test_f4d3r.Grants.test_g3_granted_saves_and_renewal) ... ERROR
+test_g4_page_saves_unchanged (tests.test_f4d3r.Grants.test_g4_page_saves_unchanged) ... ERROR
+test_g5_grant_issue (tests.test_f4d3r.Grants.test_g5_grant_issue) ... ERROR
+test_g6_no_other_path (tests.test_f4d3r.Grants.test_g6_no_other_path) ... ERROR
+test_h1_h2_complete_pages (tests.test_f4d3r.History.test_h1_h2_complete_pages) ... ERROR
+test_h3_bounded_processing (tests.test_f4d3r.History.test_h3_bounded_processing) ... ERROR
+test_h4_cursors (tests.test_f4d3r.History.test_h4_cursors) ... ERROR
+test_h5_v26_to_v27 (tests.test_f4d3r.Migration.test_h5_v26_to_v27) ... ERROR
+setUpClass (tests.test_f4d3r.Routes) ... ERROR
+
+======================================================================
+ERROR: test_k1_manifest (tests.test_f4d3r.Context.test_k1_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_k2_k3_budget_and_exact_portions (tests.test_f4d3r.Context.test_k2_k3_budget_and_exact_portions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_k4_untrusted (tests.test_f4d3r.Context.test_k4_untrusted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_k5_k6_structured_permissions (tests.test_f4d3r.Context.test_k5_k6_structured_permissions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_k7_frozen (tests.test_f4d3r.Context.test_k7_frozen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_g1_scope_cannot_widen (tests.test_f4d3r.Grants.test_g1_scope_cannot_widen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_g2_grant_integrity (tests.test_f4d3r.Grants.test_g2_grant_integrity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_g3_granted_saves_and_renewal (tests.test_f4d3r.Grants.test_g3_granted_saves_and_renewal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_g4_page_saves_unchanged (tests.test_f4d3r.Grants.test_g4_page_saves_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_g5_grant_issue (tests.test_f4d3r.Grants.test_g5_grant_issue)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_g6_no_other_path (tests.test_f4d3r.Grants.test_g6_no_other_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_h1_h2_complete_pages (tests.test_f4d3r.History.test_h1_h2_complete_pages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_h3_bounded_processing (tests.test_f4d3r.History.test_h3_bounded_processing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_h4_cursors (tests.test_f4d3r.History.test_h4_cursors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 41, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 58, in setUp
+    super().setUp()
+    ~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 282, in setUp
+    self.a = App().seed()
+             ~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: test_h5_v26_to_v27 (tests.test_f4d3r.Migration.test_h5_v26_to_v27)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r.py", line 394, in test_h5_v26_to_v27
+    Store(db)
+    ~~~~~^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+======================================================================
+ERROR: setUpClass (tests.test_f4d3r.Routes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r.py", line 562, in setUpClass
+    cls.a = T.App().seed()
+            ~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c1.py", line 197, in __init__
+    self.store, self.paths = Store(self.root / "cw.sqlite3"), media.Paths(self.root)
+                             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/store.py", line 1883, in __init__
+    c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: index record_refs_active already exists
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.896s
+
+FAILED (errors=16)

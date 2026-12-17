@@ -1,0 +1,18 @@
+{
+ "added": [
+  "direction_revisions_made_in",
+  "moodboard_revisions_made_in",
+  "plan_revisions_made_in",
+  "record_refs_history"
+ ],
+ "tables": {
+  "brands": 2,
+  "conversations": 1,
+  "moodboard_revisions": 2,
+  "moodboards": 1,
+  "plan_revisions": 2,
+  "plans": 1,
+  "projects": 3,
+  "record_refs": 2
+ }
+}

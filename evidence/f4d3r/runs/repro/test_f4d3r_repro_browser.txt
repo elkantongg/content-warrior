@@ -1,0 +1,80 @@
+test_f4_older_versions (tests.test_f4d3r_repro_browser.Repro.test_f4_older_versions) ... FAIL
+test_f5a_lost_save_answer (tests.test_f4d3r_repro_browser.Repro.test_f5a_lost_save_answer) ... FAIL
+test_f5b_refresh_while_saving (tests.test_f4d3r_repro_browser.Repro.test_f5b_refresh_while_saving) ... FAIL
+test_f5c_reload_after_typing (tests.test_f4d3r_repro_browser.Repro.test_f5c_reload_after_typing) ... FAIL
+test_f5d_stale_refresh_after_newer_save (tests.test_f4d3r_repro_browser.Repro.test_f5d_stale_refresh_after_newer_save) ... FAIL
+
+======================================================================
+FAIL: test_f4_older_versions (tests.test_f4d3r_repro_browser.Repro.test_f4_older_versions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro_browser.py", line 85, in test_f4_older_versions
+    self.assertTrue(out["revision_1_choosable"], out)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'revisions': 61, 'options': 50, 'older_button': False, 'revision_1_choosable': False}
+
+======================================================================
+FAIL: test_f5a_lost_save_answer (tests.test_f4d3r_repro_browser.Repro.test_f5a_lost_save_answer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro_browser.py", line 99, in test_f5a_lost_save_answer
+    self.assertNotIn("Not saved", msg)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 'Not saved' unexpectedly found in 'Not saved: connection lost. Your edits are still in this editor.'
+
+======================================================================
+FAIL: test_f5b_refresh_while_saving (tests.test_f4d3r_repro_browser.Repro.test_f5b_refresh_while_saving)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro_browser.py", line 115, in test_f5b_refresh_while_saving
+    self.assertEqual((out["stale_after"], out["base_after"]), ("no", str(out["revision_now"])))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('yes', '3') != ('no', '3')
+
+First differing element 0:
+'yes'
+'no'
+
+- ('yes', '3')
+?   ^^^
+
++ ('no', '3')
+?   ^^
+
+
+======================================================================
+FAIL: test_f5c_reload_after_typing (tests.test_f4d3r_repro_browser.Repro.test_f5c_reload_after_typing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro_browser.py", line 131, in test_f5c_reload_after_typing
+    self.assertEqual(out["title_after"], "Typed while reloading")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Scene 1' != 'Typed while reloading'
+- Scene 1
++ Typed while reloading
+
+
+======================================================================
+FAIL: test_f5d_stale_refresh_after_newer_save (tests.test_f4d3r_repro_browser.Repro.test_f5d_stale_refresh_after_newer_save)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro_browser.py", line 148, in test_f5d_stale_refresh_after_newer_save
+    self.assertEqual((out["base_after_old_answer"], out["stale"], out["title"]), (new_base, "no", "More after the save"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('3', 'yes', 'More after the save') != ('3', 'no', 'More after the save')
+
+First differing element 1:
+'yes'
+'no'
+
+- ('3', 'yes', 'More after the save')
+?        ^^^
+
++ ('3', 'no', 'More after the save')
+?        ^^
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 17.328s
+
+FAILED (failures=5)

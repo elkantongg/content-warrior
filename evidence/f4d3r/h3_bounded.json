@@ -1,0 +1,21 @@
+{
+ "large_steps_x100": [
+  183,
+  46
+ ],
+ "query_plans": {
+  "active": "SEARCH record_refs USING INDEX record_refs_active (conversation_id=?) USE TEMP B-TREE FOR ORDER BY",
+  "board": "SEARCH r USING INDEX moodboard_revisions_made_in (made_in=?)",
+  "direction": "SEARCH r USING INDEX direction_revisions_made_in (made_in=?) SEARCH d USING INDEX sqlite_autoindex_directions_1 (id=?)",
+  "history": "SEARCH record_refs USING INDEX record_refs_history (conversation_id=?)",
+  "plan": "SEARCH r USING INDEX plan_revisions_made_in (made_in=?) SEARCH p USING INDEX sqlite_autoindex_plans_1 (id=?)"
+ },
+ "ratio": [
+  1.0,
+  1.0
+ ],
+ "small_steps_x100": [
+  183,
+  46
+ ]
+}

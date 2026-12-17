@@ -3,18 +3,25 @@ change, and conversation references pinned to a plan or direction revision (`rec
 
 Nothing here calls a model or writes a message. A reference is written only by an explicit founder request, never changed except by being withdrawn
 once, and read against the exact revision it names: newer content is reported, never substituted. Workspace and project come first on every path."""
+import base64
 import copy
 import hashlib
+import hmac
 import json
 import re
+import secrets
 
 from . import validation as v
 from .planning import ITEM_RE, SECTIONS, TREATMENT_FIELDS
 from .store import Conflict, NotFound, new_id, now
-from .versions import Versions, _decorate
+from .consultation import links_in
+from .versions import Versions, _lkey, _picture, _reference, refs_of
 
 MAX_ACTIVE = 20            # active references per conversation (RR-f)
-SAVED_HERE_MAX = 200       # "saved here" rows read per conversation and kind
+HISTORY_PAGE, HISTORY_MAX = 20, 50    # withdrawn or renewed references per page (F4-D.3R H-b)
+SAVED_PAGE, SAVED_MAX = 50, 100       # "saved here" entries per page, across plans, directions and boards
+CONTEXT_BUDGET = 64 * 1024            # bytes of canonical JSON per returned pinned content (K-c)
+NARROWER_MAX = 250
 PLAN_SECTIONS = tuple(SECTIONS) + ("treatment",)
 GROUPS = ("typography", "colour", "composition", "rhythm", "transitions", "atmosphere", "note", "evidence_links")
 CHOICE_GROUPS = GROUPS[:6]
@@ -179,6 +186,110 @@ def direction_outside(base, ch, note, links, scope):
     d = first_diff(a, b)
     if d:
         raise Conflict(f"outside the editing scope ({scope_label('direction', scope)}): {d} differs from the revision it was made on; nothing was saved")
+
+
+# ---------------------------------------------------------------- editing grants (F4-D.3R G-a..G-f)
+_KEY = secrets.token_bytes(32)  # made when the process starts, never stored or sent: a restart invalidates every grant (the editor keeps its text)
+
+
+def scope_text(kind, scope):
+    """A normalised scope as the reference form ('' | section: | item: | field: | group:)."""
+    if not scope:
+        return ""
+    if "group" in scope:
+        return "group:" + scope["group"]
+    if "field" in scope:
+        return "field:" + scope["field"]
+    if "item" in scope:
+        return "item:" + scope["item"]
+    return "section:" + scope["section"]
+
+
+def grant_make(b, p, cv, kind, rid, scope_s, revision):
+    payload = base64.urlsafe_b64encode(canon({"b": b, "p": p, "cv": cv, "kind": kind, "record": rid, "scope": scope_s, "rev": revision}).encode()).decode().rstrip("=")
+    return "g1." + payload + "." + hmac.new(_KEY, payload.encode(), hashlib.sha256).hexdigest()
+
+
+def grant_value(body):
+    x = body.get("grant")
+    if x is None:
+        return None
+    if not isinstance(x, str) or len(x) > 2000:
+        raise v.ValidationError("grant must be text")
+    return x
+
+
+def check_grant(grant, made_in, b, p, kind, rid, revision, scope):
+    """G-c: a save made in a conversation needs the grant of its editing operation; the grant must match everything and the scope exactly."""
+    conv = made_in not in (None, "page")
+    if not conv and grant is None:
+        return
+    if not conv:
+        raise Conflict("an editing grant is used only with the conversation it was given for; nothing was saved")
+    if grant is None:
+        raise Conflict("a save made in a conversation needs the editing grant of its editor; reopen the editor (your text stays); nothing was saved")
+    parts = grant.split(".")
+    ok = len(parts) == 3 and parts[0] == "g1" and hmac.compare_digest(parts[2], hmac.new(_KEY, parts[1].encode(), hashlib.sha256).hexdigest())
+    if not ok:
+        raise Conflict("the editing grant is not valid (changed, or from before a restart); reopen the editor (your text stays); nothing was saved")
+    g = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)))
+    want = {"b": b, "p": p, "cv": made_in, "kind": kind, "record": rid}
+    bad = [k for k in want if g.get(k) != want[k]]
+    if bad:
+        raise Conflict("the editing grant is for another " + ", ".join({"b": "workspace", "p": "project", "cv": "conversation", "kind": "kind", "record": "record"}[k] for k in bad) + "; nothing was saved")
+    if g["rev"] != revision:
+        raise Conflict(f"the editing grant is for revision {g['rev']}, not {revision}; refresh the editor; nothing was saved")
+    if g["scope"] != scope_text(kind, scope):
+        raise Conflict(f"the save names scope '{scope_text(kind, scope) or 'whole'}' but its editor was opened for '{g['scope'] or 'whole'}'; a conversation edit cannot widen or change its scope; nothing was saved")
+    return g
+
+
+# ---------------------------------------------------------------- structured references of a pinned part (K-e)
+def _group_links(g, ch):
+    if g == "composition":
+        out = [ch.get("frame")]
+    elif g == "rhythm":
+        out = [ch.get("reference")]
+    elif g == "atmosphere":
+        out = list(ch.get("frames") or [])
+    elif g == "colour":
+        out = [s.get("link") for s in (ch.get("sources") or {}).values()]
+    else:
+        out = []
+    return [x for x in out if x]
+
+
+def part_refs(kind, scope, x):
+    """(picture ids, evidence links) held by the fields of a pinned part, by its shape. Text is never searched."""
+    if x is None:
+        return [], []
+    if kind == "plan":
+        if not scope:
+            return refs_of("plan", {"content": x["content"]})
+        if "field" in scope:
+            return [], []
+        sec = scope["section"]
+        if sec == "treatment":
+            return [], list(x.get("references") or [])
+        if sec != "cards":
+            return [], []
+        cards = [x] if "item" in scope else x
+        return ([cd["image"]["image_id"] for cd in cards if cd["image"]["kind"] == "upload"],
+                [cd["image"]["link"] for cd in cards if cd["image"]["kind"] == "reference"])
+    if not scope:
+        return [], links_in(x["choices"], x["evidence_links"])
+    g = scope["group"]
+    if g == "note":
+        return [], []
+    if g == "evidence_links":
+        return [], list(x)
+    return [], _group_links(g, x)
+
+
+def availability(c, b, kind, scope, x):
+    pics, links = part_refs(kind, scope, x)
+    return {"pictures": {i: _picture(c, b, i) for i in sorted(set(pics))},
+            "references": {k: _reference(c, b, link) for k, link in sorted({_lkey(y): y for y in links}.items())}}
 
 
 # ---------------------------------------------------------------- pinned parts
@@ -368,6 +479,7 @@ class RecordRefs:
 
     # ---- reading
     def _view(self, c, b, r, pointers, with_part=False):
+        """One reference, resolved against its exact revision. `with_part` adds the pinned part (internal) and its availability by structure."""
         kind, p = r["kind"], r["project_id"]
         _, scope = ref_scope(kind, r["scope"])
         rec = _record(c, kind, b, p, r["record_id"])
@@ -393,74 +505,250 @@ class RecordRefs:
         newer = rec["revision"] > r["revision"] or (top or 0) > rec["number"]
         out = {"id": r["id"], "conversation_id": r["conversation_id"], "project_id": p, "kind": kind, "record": {"id": rec["id"], "number": rec["number"], "status_now": rec["status"],
                "revision_now": rec["revision"], "latest": own}, "address": f"{kind}:{rec['id']}@{r['revision']}", "scope": r["scope"],
-               "scope_label": scope_label(kind, scope), "label": r["label"], "digest": r["digest"], "digest_verified": ok, "states": states,
+               "scope_label": scope_label(kind, scope), "label": r["label"], "digest": r["digest"], "digest_verified": ok, "trusted": ok, "states": states,
                "newer_exists": newer, "current_work": pointers[kind]["current_work"], "approved": pointers[kind]["approved"],
                "created_at": r["created_at"], "created_by": r["created_by"], "renews": r["renews"], "withdrawn_at": r["withdrawn_at"],
                "withdraw_reason": r["withdraw_reason"]}
         if with_part:
-            dec = _decorate(c, b, kind, snap)
-            text = canon(pinned)
-            out["pinned"] = pinned
-            out["permissions_now"] = {"pictures": {k: x for k, x in dec["pictures"].items() if k in text},
-                                      "references": {k: x for k, x in dec["references"].items() if all(s in text for s in k.split("/"))}}
+            out["permissions_now"] = availability(c, b, kind, scope, pinned)
+            out["json_size"] = len(canon(pinned).encode()) if pinned is not None else None
+            out["_pinned"], out["_scope"] = pinned, scope
         return out
+
+    @staticmethod
+    def _public(x):
+        return {k: y for k, y in x.items() if not k.startswith("_")}
 
     def _ptrs(self, c, b, p):
         return {k: _pointers(c, k, b, p) for k in TABLE}
 
     def get(self, b, cid, rid):
+        """K-g: one reference with its availability, without content (content: `pinned_part`)."""
         def run(c):
             conv = self._project_conv(c, b, cid)
-            return self._view(c, b, self._row(c, b, conv["id"], rid), self._ptrs(c, b, conv["project_id"]), True)
+            return self._public(self._view(c, b, self._row(c, b, conv["id"], rid), self._ptrs(c, b, conv["project_id"]), True))
         return self._read(run)
 
-    def list(self, b, cid):
-        """Every reference of the conversation (withdrawn ones too, as its history) and the revisions saved from it."""
-        def run(c):
-            conv = self._conv(c, b, cid)
-            if not conv["project_id"]:
-                return {"refs": [], "saved_here": self._saved_here(c, b, conv), "max_active": MAX_ACTIVE}
-            ptrs = self._ptrs(c, b, conv["project_id"])
-            rows = c.execute("SELECT * FROM record_refs WHERE conversation_id=? AND brand_id=? ORDER BY created_at, rowid", (conv["id"], b)).fetchall()
-            return {"refs": [self._view(c, b, dict(r), ptrs) for r in rows], "saved_here": self._saved_here(c, b, conv), "max_active": MAX_ACTIVE}
-        return self._read(run)
+    # ---- history pages (H-a..H-e)
+    @staticmethod
+    def _limit(x, default, top):
+        if x in (None, ""):
+            return default
+        if not re.fullmatch(r"[0-9]{1,4}", str(x)) or not 1 <= int(x) <= top:
+            raise v.ValidationError(f"limit must be 1 to {top}")
+        return int(x)
+
+    def _history(self, c, b, conv, ptrs, before, limit):
+        """Withdrawn or renewed references, newest first by row id; at most `limit` resolved."""
+        if before is None:
+            top = None
+        elif isinstance(before, str) and re.fullmatch(r"h[1-9][0-9]{0,17}", before):
+            top = int(before[1:])
+        else:
+            raise v.ValidationError("before must be a history cursor")
+        sql = "SELECT rowid AS k, * FROM record_refs INDEXED BY record_refs_history WHERE conversation_id=? AND brand_id=? AND withdrawn_at IS NOT NULL" + (" AND rowid<?" if top else "") + " ORDER BY rowid DESC LIMIT ?"
+        rows = c.execute(sql, (conv["id"], b, top, limit + 1) if top else (conv["id"], b, limit + 1)).fetchall()
+        out = [self._view(c, b, {k: r[k] for k in r.keys() if k != "k"}, ptrs) for r in rows[:limit]]
+        return out, (f"h{rows[limit - 1]['k']}" if len(rows) > limit else None)
+
+    SAVED = (("plan", 0, "SELECT r.id, r.plan_id AS rid, r.revision, r.action, r.created_at, p.number FROM plan_revisions r JOIN plans p ON p.id=r.plan_id"
+                         " WHERE r.made_in=? AND r.brand_id=?"),
+             ("direction", 1, "SELECT r.id, r.direction_id AS rid, r.revision, r.action, r.created_at, d.number FROM direction_revisions r JOIN directions d"
+                              " ON d.id=r.direction_id WHERE r.made_in=? AND r.brand_id=?"),
+             ("board", 2, "SELECT r.id, r.board_id AS rid, r.revision, r.action, r.created_at, NULL AS number FROM moodboard_revisions r"
+                          " WHERE r.made_in=? AND r.brand_id=?"))
 
     @staticmethod
-    def _saved_here(c, b, conv):
-        """MI-c: revision rows whose made_in names this conversation (plans and directions of its project; boards of the workspace)."""
-        out = []
-        cid = conv["id"]
-        for kind, sql in (("plan", "SELECT r.plan_id AS rid, r.revision, r.action, r.created_at, p.number FROM plan_revisions r JOIN plans p ON p.id=r.plan_id"
-                                   " WHERE r.made_in=? AND r.brand_id=? ORDER BY r.id DESC LIMIT ?"),
-                          ("direction", "SELECT r.direction_id AS rid, r.revision, r.action, r.created_at, d.number FROM direction_revisions r JOIN directions d"
-                                        " ON d.id=r.direction_id WHERE r.made_in=? AND r.brand_id=? ORDER BY r.id DESC LIMIT ?"),
-                          ("board", "SELECT r.board_id AS rid, r.revision, r.action, r.created_at, NULL AS number FROM moodboard_revisions r"
-                                    " WHERE r.made_in=? AND r.brand_id=? ORDER BY r.id DESC LIMIT ?")):
-            for r in c.execute(sql, (cid, b, SAVED_HERE_MAX)):
-                out.append({"kind": kind, "record": r["rid"], "number": r["number"], "revision": r["revision"], "action": r["action"],
-                            "address": f"{kind}:{r['rid']}@{r['revision']}", "created_at": r["created_at"]})
-        out.sort(key=lambda x: x["created_at"])
-        return out
+    def _saved_cursor(x):
+        try:
+            ca, rank, i = json.loads(base64.urlsafe_b64decode(x[1:] + "=" * (-len(x[1:]) % 4)))
+            assert x[0] == "s" and isinstance(ca, str) and len(ca) <= 40 and rank in (0, 1, 2) and isinstance(i, int) and not isinstance(i, bool)
+            return ca, rank, i
+        except Exception:
+            raise v.ValidationError("before must be a saved-here cursor")
 
+    def _saved_here(self, c, b, conv, before=None, limit=SAVED_PAGE):
+        """MI-c: revisions whose made_in names this conversation, newest first by (created_at, kind, row id) across the three tables; one page."""
+        cur = None if before is None else self._saved_cursor(before) if isinstance(before, str) and before else None
+        if before is not None and cur is None:
+            raise v.ValidationError("before must be a saved-here cursor")
+        got = []
+        for kind, rank, sql in self.SAVED:
+            args = [conv["id"], b]
+            if cur:
+                ca, rc, ic = cur
+                if rank < rc:
+                    sql += " AND r.created_at<=?"
+                    args.append(ca)
+                elif rank == rc:
+                    sql += " AND (r.created_at<? OR (r.created_at=? AND r.id<?))"
+                    args += [ca, ca, ic]
+                else:
+                    sql += " AND r.created_at<?"
+                    args.append(ca)
+            for r in c.execute(sql + " ORDER BY r.created_at DESC, r.id DESC LIMIT ?", (*args, limit + 1)):
+                got.append(((r["created_at"], rank, r["id"]), {"kind": kind, "record": r["rid"], "number": r["number"], "revision": r["revision"], "action": r["action"],
+                                                              "address": f"{kind}:{r['rid']}@{r['revision']}", "created_at": r["created_at"]}))
+        got.sort(key=lambda x: x[0], reverse=True)
+        page = got[:limit]
+        nxt = None
+        if len(got) > limit:
+            k = page[-1][0]
+            nxt = "s" + base64.urlsafe_b64encode(canon(list(k)).encode()).decode().rstrip("=")
+        return [x for _, x in page], nxt
+
+    def list(self, b, cid, part_=None, before=None, limit=None):
+        """H-a: every active reference, the first page of the history and of 'saved here'; H-b: further pages by `part_` and `before`."""
+        if part_ not in (None, "", "history", "saved"):
+            raise v.ValidationError("part must be history or saved")
+        if part_ in (None, "") and before not in (None, ""):
+            raise v.ValidationError("before needs part")
+
+        def run(c):
+            conv = self._conv(c, b, cid)
+            if part_ == "saved":
+                saved, nxt = self._saved_here(c, b, conv, before or None, self._limit(limit, SAVED_PAGE, SAVED_MAX))
+                return {"saved_here": saved, "saved_next": nxt}
+            if not conv["project_id"]:
+                if part_ == "history":
+                    return {"refs": [], "history_next": None}
+                saved, nxt = self._saved_here(c, b, conv)
+                return {"refs": [], "history_next": None, "saved_here": saved, "saved_next": nxt, "max_active": MAX_ACTIVE}
+            ptrs = self._ptrs(c, b, conv["project_id"])
+            if part_ == "history":
+                hist, hn = self._history(c, b, conv, ptrs, before or None, self._limit(limit, HISTORY_PAGE, HISTORY_MAX))
+                return {"refs": hist, "history_next": hn}
+            act = c.execute("SELECT * FROM record_refs INDEXED BY record_refs_active WHERE conversation_id=? AND brand_id=? AND withdrawn_at IS NULL ORDER BY rowid LIMIT ?",
+                            (conv["id"], b, MAX_ACTIVE)).fetchall()
+            hist, hn = self._history(c, b, conv, ptrs, None, HISTORY_PAGE)
+            saved, sn = self._saved_here(c, b, conv)
+            return {"refs": [self._view(c, b, dict(r), ptrs) for r in act] + hist, "history_next": hn, "saved_here": saved, "saved_next": sn,
+                    "max_active": MAX_ACTIVE}
+        return self._read(run)
+
+    # ---- pinned context (K-a..K-g): a manifest, and exact content on request
     def context(self, c, b, conv):
-        """The deterministic pinned-record context of one conversation (§2 Context): exact pinned parts, verified digests, states and current pointers.
-        Not part of any model payload (frozen contracts); see Conversations.pinned_records."""
+        """K-a: the manifest of the active pinned references; no content. Not part of any model payload (frozen contracts)."""
         if not conv["project_id"]:
-            return {"references": [], "sent_to_ai": False}
+            return {"references": [], "sent_to_ai": False, "budget": CONTEXT_BUDGET}
         ptrs = self._ptrs(c, b, conv["project_id"])
-        rows = c.execute("SELECT * FROM record_refs WHERE conversation_id=? AND brand_id=? AND withdrawn_at IS NULL ORDER BY created_at, rowid LIMIT ?",
+        rows = c.execute("SELECT * FROM record_refs INDEXED BY record_refs_active WHERE conversation_id=? AND brand_id=? AND withdrawn_at IS NULL ORDER BY rowid LIMIT ?",
                          (conv["id"], b, MAX_ACTIVE)).fetchall()
         refs = []
         for r in rows:
             x = self._view(c, b, dict(r), ptrs, True)
-            refs.append({k: x[k] for k in ("id", "kind", "address", "scope", "label", "pinned", "digest", "digest_verified", "states", "newer_exists",
-                                           "current_work", "approved", "permissions_now")}
-                        | {"reading": "historical pinned content; newer content exists and is not substituted" if x["newer_exists"] or "changed_since" in x["states"]
+            refs.append({k: x[k] for k in ("id", "kind", "address", "scope", "scope_label", "label", "digest", "digest_verified", "trusted", "states",
+                                           "newer_exists", "current_work", "approved", "permissions_now", "json_size")}
+                        | {"within_budget": x["json_size"] is not None and x["json_size"] <= CONTEXT_BUDGET,
+                           "reading": "historical pinned content; newer content exists and is not substituted" if x["newer_exists"] or "changed_since" in x["states"]
                            else "pinned content; no newer content"})
-        return {"references": refs, "sent_to_ai": False,
-                "note": "Read from the exact pinned revisions. Not sent to any AI: the frozen contracts (f2c-1, f3-1, package formats) do not carry it."}
+        return {"references": refs, "sent_to_ai": False, "budget": CONTEXT_BUDGET,
+                "note": "A manifest of the exact pinned revisions; content is read per reference within the budget. Not sent to any AI: the frozen "
+                        "contracts (f2c-1, f3-1, package formats) do not carry it."}
 
     def pinned_context(self, b, cid):
         def run(c):
             return self.context(c, b, self._conv(c, b, cid))
+        return self._read(run)
+
+    @staticmethod
+    def _narrower(kind, scope, x):
+        if kind == "plan" and not scope:
+            ct = x["content"]
+            out = [f"section:{s}" for s in ("treatment", "scenes", "cards", "shots", "tasks")] + [f"field:{f}" for f in ct["treatment"]["fields"]]
+            for sec in ("scenes", "cards", "shots", "tasks"):
+                top, key = SECTIONS[sec]
+                out += [f"item:{i['id']}" for i in ct[top][key]]
+            return out
+        if kind == "plan" and scope and "section" in scope and "item" not in scope:
+            if scope["section"] == "treatment":
+                return [f"field:{f}" for f in x["fields"]] + ["references"]
+            return [f"item:{i['id']}" for i in x]
+        if kind == "direction" and not scope:
+            return [f"group:{g}" for g in GROUPS]
+        return []
+
+    @staticmethod
+    def _portion(kind, scope, x, portion):
+        """K-b: a narrower part cut from the pinned part (never from a later revision). Returns (portion scope, content) or raises 400/409."""
+        if not isinstance(portion, str) or len(portion) > 80:
+            raise v.ValidationError("portion must be text")
+        if kind == "plan" and not scope:
+            if portion == "references":  # the treatment's evidence list (amendment 1)
+                return {"section": "treatment", "_refs": True}, x["content"]["treatment"]["references"]
+            sraw, ps = ref_scope("plan", portion)
+            if not ps:
+                raise v.ValidationError("portion names a part")
+            got = part("plan", {"deliverables": x["deliverables"], "content": x["content"]}, ps)
+            return ps, got
+        if kind == "plan" and scope and "section" in scope and "item" not in scope:
+            if scope["section"] == "treatment":
+                if portion == "references":
+                    return {"section": "treatment", "_refs": True}, x["references"]
+                _, ps = ref_scope("plan", portion)
+                if not ps or "field" not in ps:
+                    raise v.ValidationError("a treatment reference narrows to field: or references")
+                return ps, x["fields"].get(ps["field"])
+            _, ps = ref_scope("plan", portion)
+            if not ps or ps.get("section") != scope["section"] or "item" not in ps:
+                raise v.ValidationError("a section reference narrows to an item of that section")
+            return ps, next((i for i in x if i["id"] == ps["item"]), None)
+        if kind == "direction" and not scope:
+            _, ps = ref_scope("direction", portion)
+            if not ps:
+                raise v.ValidationError("portion names a group")
+            return ps, part("direction", x, ps)
+        raise v.ValidationError("this reference has no narrower portion")
+
+    def pinned_part(self, b, cid, rid, portion=None, diagnostic=False):
+        """K-b..K-d: the exact pinned content of one active or withdrawn reference, or a narrower portion, within the budget; untrusted content only as
+        a labelled diagnostic."""
+        def run(c):
+            conv = self._project_conv(c, b, cid)
+            x = self._view(c, b, self._row(c, b, conv["id"], rid), self._ptrs(c, b, conv["project_id"]), True)
+            kind, scope, pinned = x["kind"], x.pop("_scope"), x.pop("_pinned")
+            head = {k: x[k] for k in ("id", "kind", "address", "scope", "label", "digest", "digest_verified", "trusted", "states", "newer_exists")}
+            head["sent_to_ai"] = False
+            if not x["trusted"] and not diagnostic:
+                return {**head, "outcome": "unverified", "explanation": "The stored revision does not match the pinned digest or is inconsistent in the "
+                        "history; it is not returned as context. Ask with diagnostic=1 to inspect it, labelled as not verified."}
+            if pinned is None:
+                return {**head, "outcome": "unverified", "explanation": "The pinned part is not in the stored revision."}
+            got, ps, sub = pinned, scope, None
+            if portion not in (None, ""):
+                ps, got = self._portion(kind, scope, pinned, portion)
+                if got is None:
+                    raise NotFound(f"{portion} in {x['address']}")
+                sub = portion
+            if ps and ps.get("_refs"):
+                avail = availability(c, b, "plan", {"section": "treatment"}, {"references": got})
+            else:
+                avail = availability(c, b, kind, ps, got)
+            size = len(canon(got).encode())
+            head |= {"portion": sub, "json_size": size, "budget": CONTEXT_BUDGET, "permissions_now": avail}
+            if size > CONTEXT_BUDGET:
+                nar = self._narrower(kind, ps if sub else scope, got)
+                return {**head, "outcome": "too_large", "narrower_total": len(nar), "narrower": nar[:NARROWER_MAX],
+                        "explanation": f"{size} bytes exceed the budget of {CONTEXT_BUDGET}; nothing was cut. Ask for one of the narrower portions."}
+            if not x["trusted"]:
+                return {**head, "outcome": "diagnostic", "diagnostic_label": "not verified; not context", "diagnostic_content": got}
+            return {**head, "outcome": "content", "content": got}
+        return self._read(run)
+
+    # ---- editing grants (G-a)
+    def grant(self, b, cid, kind, record, scope_s):
+        def run(c):
+            conv = self._conv(c, b, cid)  # the conversation's scope first: another workspace's conversation is 404 whatever the query says
+            if kind not in TABLE:
+                raise v.ValidationError("kind must be plan or direction")
+            sraw, scope = ref_scope(kind, scope_s)
+            if not conv["project_id"]:
+                raise NotFound("project conversation")  # G-a: plans and directions are edited only from a conversation of their project
+            rec = _record(c, kind, b, conv["project_id"], record)
+            if rec["status"] != "draft":
+                raise Conflict(f"{kind} {rec['number']} is {rec['status']}; only a draft is edited")
+            if scope and part(kind, _latest(kind, rec), scope) is None:
+                raise Conflict(f"{scope_label(kind, scope)} is not in revision {rec['revision']}")
+            return {"grant": grant_make(b, conv["project_id"], conv["id"], kind, rec["id"], sraw, rec["revision"]), "kind": kind, "record": rec["id"],
+                    "revision": rec["revision"], "scope": sraw, "conversation_id": conv["id"]}
         return self._read(run)

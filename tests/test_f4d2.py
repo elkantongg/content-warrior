@@ -614,8 +614,8 @@ class Migration(unittest.TestCase):
     def test_v17_v24_to_v25(self):
         root = Path(tempfile.mkdtemp(prefix="cw-f4d2-mig-"))
         db = root / "cw.sqlite3"
-        real_m, real_v, real_26 = SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26
-        SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26 = "", 24, ""  # F4-D.3: v24 fixture; this test checks v24 -> v25 only (v26: test_f4d3)
+        real_m, real_v, real_26, real_27 = SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26, SM.MIGRATION_V27
+        SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26, SM.MIGRATION_V27 = "", 24, "", ""  # F4-D.3: v24 fixture; this test checks v24 -> v25 only (v26: test_f4d3; v27: test_f4d3r)
         try:
             s = Store(db)
             A = s.create_brand(v.brand_create({"name": "Halden Clay (fictional)"}))["id"]
@@ -629,9 +629,9 @@ class Migration(unittest.TestCase):
             dr = dirs.create_draft(A, P, "brand_records")
             dirs.approve(A, P, dr["id"], dr["revision"])
         finally:
-            SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26 = real_m, real_v, real_26
-        self.addCleanup(lambda: (setattr(SM, "MIGRATION_V26", real_26), setattr(SM, "SCHEMA_VERSION", real_v)))  # registered before the patch below
-        SM.MIGRATION_V26, SM.SCHEMA_VERSION = "", 25  # restored at the end of this test
+            SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26, SM.MIGRATION_V27 = real_m, real_v, real_26, real_27
+        self.addCleanup(lambda: (setattr(SM, "MIGRATION_V26", real_26), setattr(SM, "MIGRATION_V27", real_27), setattr(SM, "SCHEMA_VERSION", real_v)))  # registered before the patch below
+        SM.MIGRATION_V26, SM.MIGRATION_V27, SM.SCHEMA_VERSION = "", "", 25  # restored at the end of this test
         c = sqlite3.connect(db)
         self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 24)
         dump = lambda: {t: c.execute(f"SELECT * FROM {t} ORDER BY rowid").fetchall() for t, in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()}  # noqa: E731

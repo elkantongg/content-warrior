@@ -1,0 +1,9 @@
+{
+ "direction_after_plan_save_refresh": "Direction words",
+ "direction_dirty": "yes",
+ "direction_text": "Direction words",
+ "direction_uncertain": "yes",
+ "plan_dirty": "yes",
+ "plan_text": "Plan again",
+ "plan_uncertain": "no"
+}

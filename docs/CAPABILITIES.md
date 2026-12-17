@@ -487,10 +487,18 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   impact lists these references. Restore operation receipts report an uncertain commit as applied, fenced or unknown. Schema v26.
 - **Boundary:** the pinned context (`/pinned-context`, `Conversations.pinned_records`) is deterministic and returned with `sent_to_ai: false`. It is not
   part of `Conversations.context()`, any package format, f2c-1, f3-1 or the 31-key registry, so no model reads pinned records. Sending them would be a
-  contract change needing founder approval, and a size bound first (2.91 MB measured for 20 large references).
+  contract change needing founder approval (D.3 measured 2.91 MB for 20 large references; D.3R bounds it, below).
 - **Does not:** edit in workspace conversations (board only); open two editors of one kind in one conversation; merge concurrent edits; repeat a
   restore automatically. Chrome only; not tried on the founder's data.
-- **Evidence:** `docs/F4D3_ACCEPTANCE.md`, `evidence/f4d3/`.
+- **F4-D.3R closeout (session 80):** a conversation save needs an editing grant (`/edit-grant`, HMAC under a key held only by the running server) bound
+  to workspace, project, conversation, record, base revision and scope; it cannot widen or drop its scope, and each save returns the next grant. Page
+  saves are unchanged. The grant is a guard against widening by the CW client, not authentication: anyone holding the session cookie can still save
+  from the page, as before. Conversation history (withdrawn references, "saved here") is paged with stable cursors (pages of 20/50) and indexed
+  (schema v27). `/pinned-context` is now a manifest (identities, addresses, digests, availability, sizes; no content, ≤64 KiB) and
+  `/pinned-context/{id}` returns one reference's exact content, or a part of it, within 64 KiB; larger content is refused with the narrower parts
+  that fit. Content whose digest or revision cannot be verified is never returned as context, only as a labelled diagnostic. Permissions come from
+  the structured image and evidence fields, not from text. An uncertain inline save is reported as unknown and checked against the stored revision.
+- **Evidence:** `docs/F4D3_ACCEPTANCE.md`, `evidence/f4d3/`, `docs/F4D3R_ACCEPTANCE.md`, `evidence/f4d3r/`.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

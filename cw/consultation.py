@@ -180,7 +180,7 @@ def reference_uses(ch, links):
 
 
 def draft_save(body):
-    v._check_keys(body, ["revision", "choices", "note", "evidence_links", "scope", "made_in"], required=("revision", "choices"))  # F4-D.3: save_options
+    v._check_keys(body, ["revision", "choices", "note", "evidence_links", "scope", "made_in", "grant"], required=("revision", "choices"))  # F4-D.3: save_options; F4-D.3R: grant
     rev = v._int("revision", body["revision"], 1)
     links = body.get("evidence_links", [])
     if not isinstance(links, list) or len(links) > 60:
@@ -415,7 +415,7 @@ class Consultation:
             raise Conflict(f"the draft changed since revision {revision} (now {d['revision']}); reload before saving")
         return d
 
-    def save_draft(self, b, p, did, revision, ch, note, extra_links, scope=None, made_in=None):
+    def save_draft(self, b, p, did, revision, ch, note, extra_links, scope=None, made_in=None, grant=None):
         from . import recordrefs as rr
         links = links_in(ch, extra_links)
         with self.store._conn() as c:
@@ -423,6 +423,7 @@ class Consultation:
             try:
                 d = self._locked_draft(c, b, p, did, revision)
                 where = rr.check_made_in(c, b, p, made_in)
+                rr.check_grant(grant, where, b, p, "direction", did, revision, scope)  # F4-D.3R
                 rr.direction_outside(d, ch, note, links, scope)
                 self._check_links(c, b, p, links, ch["colour"], ch)
                 self._check_permission(c, b, reference_uses(ch, links) - reference_uses(d["choices"], d["evidence_links"]))
@@ -435,7 +436,10 @@ class Consultation:
                 if c.in_transaction:
                     c.execute("ROLLBACK")
                 raise
-        return self.get(b, p, did)
+        out = self.get(b, p, did)
+        if grant is not None:  # G-d
+            out["edit_grant"] = rr.grant_make(b, p, made_in, "direction", did, rr.scope_text("direction", scope), out["revision"])
+        return out
 
     def approve(self, b, p, did, revision):
         ts = now()

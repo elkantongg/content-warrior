@@ -1,0 +1,6 @@
+{
+ "after_refresh_typing": "Typing",
+ "refresh_disabled_while_saving": true,
+ "refresh_requests_while_saving": 0,
+ "reload_disabled_while_saving": true
+}

@@ -1,0 +1,79 @@
+test_h12_tables_immutable_and_cap (tests.test_f2c.F2c.test_h12_tables_immutable_and_cap) ... ok
+test_h4_other_workspace_fact_unresolved (tests.test_f2c.F2c.test_h4_other_workspace_fact_unresolved) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/email/feedparser.py:59: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104c0f790>
+  self._lines = deque()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_h4_polarity_and_numbers_unit (tests.test_f2c.F2c.test_h4_polarity_and_numbers_unit) ... ok
+test_h5_free_text_check_independent (tests.test_f2c.F2c.test_h5_free_text_check_independent) ... ok
+test_h6_specialists_founder_confirmed (tests.test_f2c.F2c.test_h6_specialists_founder_confirmed) ... ok
+test_h7_bridge_ok_and_replay (tests.test_f2c.F2c.test_h7_bridge_ok_and_replay) ... ok
+test_h7_bridge_refusals (tests.test_f2c.F2c.test_h7_bridge_refusals) ... ok
+test_h7_bridge_stale_brief_and_expired (tests.test_f2c.F2c.test_h7_bridge_stale_brief_and_expired) ... ok
+test_h7_h8_bridge_scope_and_isolation (tests.test_f2c.F2c.test_h7_h8_bridge_scope_and_isolation) ... ok
+test_h9_integrated_valid_invalid_refused (tests.test_f2c.F2c.test_h9_integrated_valid_invalid_refused) ... ok
+test_h9_off_unchanged (tests.test_f2c.F2cOff.test_h9_off_unchanged) ... ok
+test_h10_frozen (tests.test_f2c.F2cStatic.test_h10_frozen) ... ok
+test_h12_migration_v17_to_v18 (tests.test_f2c.F2cStatic.test_h12_migration_v17_to_v18) ... ok
+test_h1_h2_h3_h11_fixture_eval (tests.test_f2c.F2cStatic.test_h1_h2_h3_h11_fixture_eval) ... /Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/grounding.py:374: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x104c0f790>
+  for m in rx.finditer(t.translate(_HYPH)):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/grounding.py:374: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1052676a0>
+  for m in rx.finditer(t.translate(_HYPH)):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/grounding.py:374: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105266b60>
+  for m in rx.finditer(t.translate(_HYPH)):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.733s
+
+OK
+{
+ "H1": {
+  "pass": true,
+  "passed": 11,
+  "of": 11
+ },
+ "H2": {
+  "pass": true,
+  "passed": 31,
+  "of": 32,
+  "per_category": {
+   "A": [
+    8,
+    8
+   ],
+   "B": [
+    6,
+    6
+   ],
+   "C": [
+    7,
+    7
+   ],
+   "D": [
+    4,
+    5
+   ],
+   "E": [
+    6,
+    6
+   ]
+  }
+ },
+ "H3": {
+  "pass": true,
+  "cases_with_flags": [],
+  "not_valid": [],
+  "of": 18
+ },
+ "H11_validation_ms": {
+  "median": 0.363,
+  "max": 6.966,
+  "pass": true
+ },
+ "failed_cases": [
+  "D1"
+ ]
+}

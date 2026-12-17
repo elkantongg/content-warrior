@@ -1,0 +1,17 @@
+test_a02_a03_context_scoped_and_clean (tests.test_w1e.W1eBridge.test_a02_a03_context_scoped_and_clean) ... ok
+test_a05_malformed_rejected_safely (tests.test_w1e.W1eBridge.test_a05_malformed_rejected_safely) ... ok
+test_a06_cross_brand_rejected (tests.test_w1e.W1eBridge.test_a06_cross_brand_rejected) ... ok
+test_a07_a11_accept_selected_and_provenance (tests.test_w1e.W1eBridge.test_a07_a11_accept_selected_and_provenance) ... ok
+test_a09_approved_plan_not_a_target (tests.test_w1e.W1eBridge.test_a09_approved_plan_not_a_target) ... ok
+test_a12_runtime_disclosed (tests.test_w1e.W1eBridge.test_a12_runtime_disclosed) ... ok
+test_r2_measurement_vs_creative_claims (tests.test_w1e.W1eBridge.test_r2_measurement_vs_creative_claims) ... ok
+test_r3_export_embed_budget (tests.test_w1e.W1eBridge.test_r3_export_embed_budget) ... ok
+test_r4_large_plan_body (tests.test_w1e.W1eBridge.test_r4_large_plan_body) ... ok
+test_z_r1_stale_every_source (tests.test_w1e.W1eBridge.test_z_r1_stale_every_source) ... ok
+test_zz_no_server_errors_logged (tests.test_w1e.W1eBridge.test_zz_no_server_errors_logged) ... ok
+test_v4_to_v5 (tests.test_w1e.W1eMigration.test_v4_to_v5) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 16.609s
+
+OK

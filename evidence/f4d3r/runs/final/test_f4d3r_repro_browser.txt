@@ -1,0 +1,10 @@
+test_f4_older_versions (tests.test_f4d3r_repro_browser.Repro.test_f4_older_versions) ... ok
+test_f5a_lost_save_answer (tests.test_f4d3r_repro_browser.Repro.test_f5a_lost_save_answer) ... ok
+test_f5b_refresh_while_saving (tests.test_f4d3r_repro_browser.Repro.test_f5b_refresh_while_saving) ... ok
+test_f5c_reload_after_typing (tests.test_f4d3r_repro_browser.Repro.test_f5c_reload_after_typing) ... ok
+test_f5d_stale_refresh_after_newer_save (tests.test_f4d3r_repro_browser.Repro.test_f5d_stale_refresh_after_newer_save) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 17.399s
+
+OK

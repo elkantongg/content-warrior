@@ -1,0 +1,39 @@
+test_w13_examples_not_hardcoded (tests.test_w1_5.W15Isolation.test_w13_examples_not_hardcoded) ... ok
+test_w2_w9_identity_and_state_persist_across_restart (tests.test_w1_5.W15Isolation.test_w2_w9_identity_and_state_persist_across_restart) ... ok
+test_w3_w4_w5_w13_b_responses_contain_nothing_of_a (tests.test_w1_5.W15Isolation.test_w3_w4_w5_w13_b_responses_contain_nothing_of_a) ... ok
+test_w4_media_of_a_unreachable_under_b (tests.test_w1_5.W15Isolation.test_w4_media_of_a_unreachable_under_b) ... ok
+test_w7_mismatched_ids_rejected_on_every_route (tests.test_w1_5.W15Isolation.test_w7_mismatched_ids_rejected_on_every_route) ... FAIL
+test_w15_cap_and_list_latency_and_idle_resources (tests.test_w1_5.W15Limits.test_w15_cap_and_list_latency_and_idle_resources) ... ok
+test_w10_v5_data_intact (tests.test_w1_5.W15Migration.test_w10_v5_data_intact) ... ok
+
+======================================================================
+FAIL: test_w7_mismatched_ids_rejected_on_every_route (tests.test_w1_5.W15Isolation.test_w7_mismatched_ids_rejected_on_every_route)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w1_5.py", line 243, in test_w7_mismatched_ids_rejected_on_every_route
+    self.assertEqual(bad, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: Lists differ: [{'method': 'GET', 'path': '/api/brands/<B[250 chars]400}] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+{'method': 'GET', 'path': '/api/brands/<B>/conversations/cv_b6662e028e29ff32/edit-grant', 'handler': 'rr_grant', 'b_project': False, 'status': 400}
+
++ []
+- [{'b_project': False,
+-   'handler': 'rr_grant',
+-   'method': 'GET',
+-   'path': '/api/brands/<B>/conversations/cv_b6662e028e29ff32/edit-grant',
+-   'status': 400},
+-  {'b_project': True,
+-   'handler': 'rr_grant',
+-   'method': 'GET',
+-   'path': '/api/brands/<B>/conversations/cv_b6662e028e29ff32/edit-grant',
+-   'status': 400}]
+
+----------------------------------------------------------------------
+Ran 7 tests in 38.305s
+
+FAILED (failures=1)
+
+W15 server resources: {'workspaces_for_latency': 50, 'list_brands_median_ms': 5.97, 'list_brands_max_ms': 6.23, 'cap': 200, 'cap_status': 409, 'server_rss_mb_with_200_workspaces': 42.2, 'idle_cpu_percent_10s': 0.7}

@@ -1,0 +1,40 @@
+test_k1_manifest (tests.test_f4d3r.Context.test_k1_manifest) ... ok
+test_k2_k3_budget_and_exact_portions (tests.test_f4d3r.Context.test_k2_k3_budget_and_exact_portions) ... ok
+test_k4_untrusted (tests.test_f4d3r.Context.test_k4_untrusted) ... ok
+test_k5_k6_structured_permissions (tests.test_f4d3r.Context.test_k5_k6_structured_permissions) ... ok
+test_k7_frozen (tests.test_f4d3r.Context.test_k7_frozen) ... ok
+test_g1_scope_cannot_widen (tests.test_f4d3r.Grants.test_g1_scope_cannot_widen) ... ok
+test_g2_grant_integrity (tests.test_f4d3r.Grants.test_g2_grant_integrity) ... ok
+test_g3_granted_saves_and_renewal (tests.test_f4d3r.Grants.test_g3_granted_saves_and_renewal) ... ok
+test_g4_page_saves_unchanged (tests.test_f4d3r.Grants.test_g4_page_saves_unchanged) ... ok
+test_g5_grant_issue (tests.test_f4d3r.Grants.test_g5_grant_issue) ... ok
+test_g6_no_other_path (tests.test_f4d3r.Grants.test_g6_no_other_path) ... ok
+test_h1_h2_complete_pages (tests.test_f4d3r.History.test_h1_h2_complete_pages) ... ok
+test_h3_bounded_processing (tests.test_f4d3r.History.test_h3_bounded_processing) ... FAIL
+test_h4_cursors (tests.test_f4d3r.History.test_h4_cursors) ... FAIL
+test_h5_v26_to_v27 (tests.test_f4d3r.Migration.test_h5_v26_to_v27) ... ok
+test_routes (tests.test_f4d3r.Routes.test_routes) ... ok
+
+======================================================================
+FAIL: test_h3_bounded_processing (tests.test_f4d3r.History.test_h3_bounded_processing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r.py", line 318, in test_h3_bounded_processing
+    self.assertTrue(all(r <= 1.5 for r in res["ratio"]), res)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'small_steps_x100': (187, 46), 'large_steps_x100': (2320, 46), 'ratio': [12.406417112299465, 1.0], 'query_plans': {'plan': 'SEARCH r USING INDEX plan_revisions_made_in (made_in=?) SEARCH p USING INDEX sqlite_autoindex_plans_1 (id=?)', 'direction': 'SEARCH r USING INDEX direction_revisions_made_in (made_in=?) SEARCH d USING INDEX sqlite_autoindex_directions_1 (id=?)', 'board': 'SEARCH r USING INDEX moodboard_revisions_made_in (made_in=?)', 'history': 'SEARCH record_refs USING INDEX record_refs_conversation (conversation_id=?)'}}
+
+======================================================================
+FAIL: test_h4_cursors (tests.test_f4d3r.History.test_h4_cursors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r.py", line 334, in test_h4_cursors
+    self.assertEqual({r["conversation_id"] for r in got["refs"]}, {other})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the second set but not the first:
+'cv_77197b7a807ddccf'
+
+----------------------------------------------------------------------
+Ran 16 tests in 15.624s
+
+FAILED (failures=2)

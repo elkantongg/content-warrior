@@ -1,0 +1,70 @@
+test_f1_scope_dropped_or_widened (tests.test_f4d3r_repro.Repro.test_f1_scope_dropped_or_widened) ... FAIL
+test_f2a_list_resolves_every_withdrawn_row (tests.test_f4d3r_repro.Repro.test_f2a_list_resolves_every_withdrawn_row) ... FAIL
+test_f2b_saved_here_beyond_200 (tests.test_f4d3r_repro.Repro.test_f2b_saved_here_beyond_200) ... FAIL
+test_f3a_context_size (tests.test_f4d3r_repro.Repro.test_f3a_context_size) ... FAIL
+test_f3b_unverified_content_returned (tests.test_f4d3r_repro.Repro.test_f3b_unverified_content_returned) ... FAIL
+test_f3c_substring_permissions (tests.test_f4d3r_repro.Repro.test_f3c_substring_permissions) ... FAIL
+
+======================================================================
+FAIL: test_f1_scope_dropped_or_widened (tests.test_f4d3r_repro.Repro.test_f1_scope_dropped_or_widened)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro.py", line 40, in test_f1_scope_dropped_or_widened
+    self.assertTrue(all(x.startswith("refused") for x in out.values()), out)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'no scope': 'saved revision 3 (an editor opened on item sc_s0001)', 'broader scope': 'saved revision 4 (an editor opened on item sc_s0001)'}
+
+======================================================================
+FAIL: test_f2a_list_resolves_every_withdrawn_row (tests.test_f4d3r_repro.Repro.test_f2a_list_resolves_every_withdrawn_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro.py", line 62, in test_f2a_list_resolves_every_withdrawn_row
+    self.assertLessEqual(calls[0], 5 + 50)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 205 not less than or equal to 55
+
+======================================================================
+FAIL: test_f2b_saved_here_beyond_200 (tests.test_f4d3r_repro.Repro.test_f2b_saved_here_beyond_200)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro.py", line 74, in test_f2b_saved_here_beyond_200
+    self.assertEqual(len(revs), 250)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 200 != 250
+
+======================================================================
+FAIL: test_f3a_context_size (tests.test_f4d3r_repro.Repro.test_f3a_context_size)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro.py", line 83, in test_f3a_context_size
+    self.assertLessEqual(size, 65536)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 145606 not less than or equal to 65536
+
+======================================================================
+FAIL: test_f3b_unverified_content_returned (tests.test_f4d3r_repro.Repro.test_f3b_unverified_content_returned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro.py", line 102, in test_f3b_unverified_content_returned
+    self.assertNotIn("Altered in storage", json.dumps(x.get("pinned")))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Altered in storage' unexpectedly found in '[{"id": "sc_s0001", "title": "Altered in storage", "voiceover": "", "on_screen_text": "", "visual": "", "duration_s": 2, "origin": "founder"}, {"id": "sc_s0002", "title": "Scene 2", "voiceover": "", "on_screen_text": "", "visual": "", "duration_s": 2, "origin": "founder", "locked": true}, {"id": "sc_s0003", "title": "Scene 3", "voiceover": "", "on_screen_text": "", "visual": "", "duration_s": 2, "origin": "founder"}]'
+
+======================================================================
+FAIL: test_f3c_substring_permissions (tests.test_f4d3r_repro.Repro.test_f3c_substring_permissions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3r_repro.py", line 112, in test_f3c_substring_permissions
+    self.assertEqual(x["permissions_now"]["pictures"], {})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'im_14a10c9e6c291988': {'id': 'im_14a10c9[98 chars]ed'}} != {}
++ {}
+- {'im_14a10c9e6c291988': {'available': True,
+-                          'id': 'im_14a10c9e6c291988',
+-                          'label': 'Your upload · origin not stated',
+-                          'unavailable_reason': None}}
+
+----------------------------------------------------------------------
+Ran 6 tests in 9.720s
+
+FAILED (failures=6)

@@ -1,0 +1,44 @@
+test_x1_restore_names_removed_locks (tests.test_f4c3.Closeout.test_x1_restore_names_removed_locks) ... ok
+test_x3_into_a_project (tests.test_f4c3.Closeout.test_x3_into_a_project) ... ok
+test_x3_new_placements_after_withdrawal (tests.test_f4c3.Closeout.test_x3_new_placements_after_withdrawal) ... ok
+test_x3_placeholders_stay (tests.test_f4c3.Closeout.test_x3_placeholders_stay) ... ok
+test_x4_origin_survives_removal (tests.test_f4c3.Closeout.test_x4_origin_survives_removal) ... ok
+test_m22_packages_unchanged (tests.test_f4c3.Links.test_m22_packages_unchanged) ... ok
+test_m24_approved_direction_row (tests.test_f4c3.Links.test_m24_approved_direction_row) ... ok
+test_m24_every_state_and_nothing_changes (tests.test_f4c3.Links.test_m24_every_state_and_nothing_changes) ... ok
+test_m25_y5_adoption (tests.test_f4c3.Links.test_m25_y5_adoption) ... ok
+test_m27_no_way_out_in_the_new_code (tests.test_f4c3.Links.test_m27_no_way_out_in_the_new_code)
+The new modules start nothing themselves and cannot reach a network, Resolve or a model; the pages hold no timer. ... ok
+test_y1_conversation_keeps_its_revision (tests.test_f4c3.Links.test_y1_conversation_keeps_its_revision) ... ok
+test_y3_rules (tests.test_f4c3.Links.test_y3_rules) ... ok
+test_y6_overview_reads_only (tests.test_f4c3.Links.test_y6_overview_reads_only) ... ok
+test_y11_m21_m23_routes (tests.test_f4c3.Routes.test_y11_m21_m23_routes) ... ok
+test_y12_v23_to_v24 (tests.test_f4c3.Routes.test_y12_v23_to_v24) ... ERROR
+test_m26_changed_and_missing_clip (tests.test_f4c3.Stills.test_m26_changed_and_missing_clip) ... ok
+test_m26_y8_the_right_frame_once (tests.test_f4c3.Stills.test_m26_y8_the_right_frame_once) ... ok
+test_stills_rows_are_fixed (tests.test_f4c3.Stills.test_stills_rows_are_fixed) ... ok
+test_two_clicks_at_once (tests.test_f4c3.Stills.test_two_clicks_at_once) ... ok
+test_y10_n7_the_still_follows_its_clip (tests.test_f4c3.Stills.test_y10_n7_the_still_follows_its_clip) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/pathlib/_local.py:277: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105b92c50>
+  @property
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_y8_rotation_and_shape (tests.test_f4c3.Stills.test_y8_rotation_and_shape) ... ok
+test_y9_refusals (tests.test_f4c3.Stills.test_y9_refusals) ... ok
+
+======================================================================
+ERROR: test_y12_v23_to_v24 (tests.test_f4c3.Routes.test_y12_v23_to_v24)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3.py", line 812, in test_y12_v23_to_v24
+    c.executescript("DROP TABLE moodboard_links; DROP TABLE picture_stills; PRAGMA user_version=23;"
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    # F4-D.3: a v23 database also lacks the v26 additions
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "DROP TABLE record_refs; DROP TABLE restore_receipts; ALTER TABLE moodboard_revisions DROP COLUMN made_in;")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: error in index moodboard_revisions_made_in after drop column: no such column: made_in
+
+----------------------------------------------------------------------
+Ran 22 tests in 15.214s
+
+FAILED (errors=1)

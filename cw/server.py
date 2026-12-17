@@ -42,6 +42,7 @@ from .moodlinks import Links
 from .stills import Stills
 from . import versions
 from . import restore as rst
+from . import recordrefs as rr  # F4-D.3R: editing grants
 from . import pictures as pics
 from .pictures import Gone
 from . import proposals as props
@@ -333,6 +334,8 @@ ROUTES += [("GET", rf"/api/brands/{SEG}/conversations/{SEG}/record-refs", "rr_li
            ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/record-refs/{SEG}", "rr_get"),
            ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/record-refs/{SEG}/(renew|withdraw)", "rr_act"),
            ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/pinned-context", "rr_context"),
+           ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/pinned-context/{SEG}", "rr_part"),  # F4-D.3R: exact pinned content within a budget
+           ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/edit-grant", "rr_grant"),  # F4-D.3R: grant of one editing operation (writes nothing)
            ("POST", rf"/api/brands/{SEG}/projects/{SEG}/restore/(plan|direction)/operations/{SEG}/check", "restore_check")]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
 LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept", "p_mb_create", "w_mb_create", "p_mb_save", "w_mb_save"}
@@ -678,7 +681,7 @@ class Handler(BaseHTTPRequestHandler):
         b, p = self._scope(bid, pid)
         rev, ch, note, links = cons.draft_save(body)
         scope, made_in = cons.save_options(body)  # F4-D.3
-        return 200, self._consult().save_draft(b, p, v.check_id(did, "cd"), rev, ch, note, links, scope, made_in)
+        return 200, self._consult().save_draft(b, p, v.check_id(did, "cd"), rev, ch, note, links, scope, made_in, rr.grant_value(body))  # F4-D.3R
 
     def h_direction_revisions(self, bid, pid, did, body, sess):
         b, p = self._scope(bid, pid)
@@ -751,7 +754,7 @@ class Handler(BaseHTTPRequestHandler):
         b, p = self._scope(bid, pid)
         rev, deliv, ct = plan.save_request(body)
         scope, made_in = plan.save_options(body)  # F4-D.3
-        return 200, self._plan().save_draft(b, p, v.check_id(lid, "pl"), rev, deliv, ct, scope, made_in)
+        return 200, self._plan().save_draft(b, p, v.check_id(lid, "pl"), rev, deliv, ct, scope, made_in, rr.grant_value(body))  # F4-D.3R
 
     def h_plan_revisions(self, bid, pid, lid, body, sess):
         b, p = self._scope(bid, pid)
@@ -1286,7 +1289,19 @@ class Handler(BaseHTTPRequestHandler):
         return RecordRefs(self.app.store)
 
     def h_rr_list(self, bid, cid, body, sess):
-        return 200, self._rr().list(self._ws(bid), v.check_id(cid, "cv"))
+        q = parse_qs(urlsplit(self.path).query)
+        if set(q) - {"part", "before", "limit"} or any(len(x) > 1 for x in q.values()):
+            raise HttpError(400, "unknown or repeated query parameter")
+        return 200, self._rr().list(self._ws(bid), v.check_id(cid, "cv"), self._q("part") or None, self._q("before") or None, self._q("limit") or None)
+
+    def h_rr_part(self, bid, cid, rid, body, sess):
+        d = self._q("diagnostic")
+        if d not in ("", "1"):
+            raise HttpError(400, "diagnostic must be 1")
+        return 200, self._rr().pinned_part(self._ws(bid), v.check_id(cid, "cv"), v.check_id(rid, "rr"), self._q("portion") or None, d == "1")
+
+    def h_rr_grant(self, bid, cid, body, sess):
+        return 200, self._rr().grant(self._ws(bid), v.check_id(cid, "cv"), self._q("kind"), self._q("record"), self._q("scope"))
 
     def h_rr_create(self, bid, cid, body, sess):
         return 201, self._rr().create(self._ws(bid), v.check_id(cid, "cv"), body or {})

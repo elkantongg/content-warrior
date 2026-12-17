@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 26
+SCHEMA_VERSION = 27
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1828,6 +1828,14 @@ CREATE TRIGGER restore_receipts_no_delete BEFORE DELETE ON restore_receipts
   BEGIN SELECT RAISE(ABORT, 'restore receipts cannot be deleted'); END;
 """
 
+# F4-D.3R (docs/F4D3R_ACCEPTANCE.md H-d): indexes only, so that reference history and "saved here" pages read a bounded number of rows.
+MIGRATION_V27 = """
+CREATE INDEX record_refs_history ON record_refs(conversation_id) WHERE withdrawn_at IS NOT NULL;
+CREATE INDEX plan_revisions_made_in ON plan_revisions(made_in, created_at, id) WHERE made_in IS NOT NULL;
+CREATE INDEX direction_revisions_made_in ON direction_revisions(made_in, created_at, id) WHERE made_in IS NOT NULL;
+CREATE INDEX moodboard_revisions_made_in ON moodboard_revisions(made_in, created_at, id) WHERE made_in IS NOT NULL;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1869,6 +1877,7 @@ class Store:
             steps = {**{k: x + MIGRATION_V24 for k, x in steps.items()}, 23: MIGRATION_V24}  # F4-C.3
             steps = {**{k: x + MIGRATION_V25 for k, x in steps.items()}, 24: MIGRATION_V25}  # F4-D.2
             steps = {**{k: x + MIGRATION_V26 for k, x in steps.items()}, 25: MIGRATION_V26}  # F4-D.3
+            steps = {**{k: x + MIGRATION_V27 for k, x in steps.items()}, 26: MIGRATION_V27}  # F4-D.3R
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

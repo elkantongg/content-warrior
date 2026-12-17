@@ -1,0 +1,13 @@
+{"module": "test_f4d3r_repro", "run": "test_f4d3r_repro", "t": 1797517629.647939, "gap_s": 2.13, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218769436672, "problem": null}
+{"module": "test_f4d3r_repro", "run": "test_f4d3r_repro", "t": 1797517631.651176, "gap_s": 2.0, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218769514496, "problem": null}
+{"module": "test_f4d3r_repro", "run": "test_f4d3r_repro", "t": 1797517633.65697, "gap_s": 2.01, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218768400384, "problem": null}
+{"module": "test_f4d3r_repro", "run": "test_f4d3r_repro", "t": 1797517635.660335, "gap_s": 2.0, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218768400384, "problem": null}
+{"module": "test_f4d3r_repro", "run": "test_f4d3r_repro", "t": 1797517637.666075, "gap_s": 2.01, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218769510400, "problem": null}
+{"module": "test_f4d3r_repro_browser", "run": "test_f4d3r_repro_browser", "t": 1797517692.99689, "gap_s": 2.14, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218766876672, "problem": null}
+{"module": "test_f4d3r_repro_browser", "run": "test_f4d3r_repro_browser", "t": 1797517695.000135, "gap_s": 2.0, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218764328960, "problem": null}
+{"module": "test_f4d3r_repro_browser", "run": "test_f4d3r_repro_browser", "t": 1797517697.000932, "gap_s": 2.0, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218764316672, "problem": null}
+{"module": "test_f4d3r_repro_browser", "run": "test_f4d3r_repro_browser", "t": 1797517699.006048, "gap_s": 2.01, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218764210176, "problem": null}
+{"module": "test_f4d3r_repro_browser", "run": "test_f4d3r_repro_browser", "t": 1797517701.012387, "gap_s": 2.01, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218757058560, "problem": null}
+{"module": "test_f4d3r_repro_browser", "run": "test_f4d3r_repro_browser", "t": 1797517703.07389, "gap_s": 2.06, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218757148672, "problem": null}
+{"module": "test_f4d3r_repro_browser", "run": "test_f4d3r_repro_browser", "t": 1797517705.076938, "gap_s": 2.0, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218757111808, "problem": null}
+{"module": "test_f4d3r_repro_browser", "run": "test_f4d3r_repro_browser", "t": 1797517707.082023, "gap_s": 2.01, "pressure": 1, "thermal": 0, "swap": 413859840, "free": 218757189632, "problem": null}

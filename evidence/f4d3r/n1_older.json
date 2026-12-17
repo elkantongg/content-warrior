@@ -1,0 +1,24 @@
+{
+ "after_older": 61,
+ "first_page": 50,
+ "historical_labels": 60,
+ "older_hidden": true,
+ "parts_rev1": [
+  "",
+  "section:treatment",
+  "field:objective",
+  "field:key_message",
+  "field:audience",
+  "field:visual_direction",
+  "field:pacing",
+  "field:typography",
+  "field:colour",
+  "field:constraints",
+  "section:scenes",
+  "section:cards",
+  "section:shots",
+  "section:tasks"
+ ],
+ "revisions": 61,
+ "selected": "plan:pl_c1ab3542ad9459d0@40"
+}

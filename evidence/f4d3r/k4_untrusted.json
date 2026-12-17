@@ -1,0 +1,10 @@
+{
+ "digest mismatch": {
+  "diagnostic": "not verified; not context",
+  "outcome": "unverified"
+ },
+ "inconsistent revision": {
+  "diagnostic": "not verified; not context",
+  "outcome": "unverified"
+ }
+}

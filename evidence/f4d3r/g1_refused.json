@@ -1,0 +1,6 @@
+{
+ "broader": "the save names scope 'section:shots' but its editor was opened for 'item:sc_s0001'; a conversation edit cannot widen or change its scope; nothing was saved",
+ "no scope": "the save names scope 'whole' but its editor was opened for 'item:sc_s0001'; a conversation edit cannot widen or change its scope; nothing was saved",
+ "other item": "the save names scope 'item:sc_s0002' but its editor was opened for 'item:sc_s0001'; a conversation edit cannot widen or change its scope; nothing was saved",
+ "whole section": "the save names scope 'section:scenes' but its editor was opened for 'item:sc_s0001'; a conversation edit cannot widen or change its scope; nothing was saved"
+}
