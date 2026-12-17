@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 24
+SCHEMA_VERSION = 25
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1704,6 +1704,65 @@ CREATE TRIGGER picture_stills_no_delete BEFORE DELETE ON picture_stills
   BEGIN SELECT RAISE(ABORT, 'where a still came from cannot be deleted'); END;
 """
 
+# v25 (F4-D.2): plan and direction history gain the action 'restored' (docs/F4D2_ACCEPTANCE.md). SQLite cannot alter a CHECK: both tables are
+# rebuilt with the same columns, rows, row ids, index names and triggers (as v5 did for plans). Nothing else changes; `made_in` is D.3.
+MIGRATION_V25 = """
+ALTER TABLE plan_revisions RENAME TO plan_revisions_v24;
+CREATE TABLE plan_revisions (
+  id INTEGER PRIMARY KEY,
+  plan_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('created', 'saved', 'repinned', 'approved', 'superseded', 'discarded',
+                                         'proposal_accepted', 'restored')),
+  status TEXT NOT NULL,
+  deliverables TEXT NOT NULL,
+  content TEXT NOT NULL,
+  sources TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (plan_id, brand_id, project_id) REFERENCES plans(id, brand_id, project_id)
+);
+INSERT INTO plan_revisions (id, plan_id, brand_id, project_id, revision, action, status, deliverables, content, sources, detail, created_at)
+  SELECT id, plan_id, brand_id, project_id, revision, action, status, deliverables, content, sources, detail, created_at FROM plan_revisions_v24;
+DROP TRIGGER plan_revisions_immutable;
+DROP TRIGGER plan_revisions_no_delete;
+DROP TABLE plan_revisions_v24;
+CREATE INDEX plan_revisions_plan_v5 ON plan_revisions(plan_id);
+CREATE TRIGGER plan_revisions_immutable BEFORE UPDATE ON plan_revisions
+  BEGIN SELECT RAISE(ABORT, 'plan history is immutable'); END;
+CREATE TRIGGER plan_revisions_no_delete BEFORE DELETE ON plan_revisions
+  BEGIN SELECT RAISE(ABORT, 'plan history cannot be deleted'); END;
+
+ALTER TABLE direction_revisions RENAME TO direction_revisions_v24;
+CREATE TABLE direction_revisions (
+  id INTEGER PRIMARY KEY,
+  direction_id TEXT NOT NULL,
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('created', 'saved', 'approved', 'superseded', 'discarded', 'promoted', 'restored')),
+  status TEXT NOT NULL,
+  choices TEXT NOT NULL,
+  note TEXT NOT NULL,
+  evidence_links TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (direction_id, brand_id, project_id) REFERENCES directions(id, brand_id, project_id)
+);
+INSERT INTO direction_revisions (id, direction_id, brand_id, project_id, revision, action, status, choices, note, evidence_links, detail, created_at)
+  SELECT id, direction_id, brand_id, project_id, revision, action, status, choices, note, evidence_links, detail, created_at FROM direction_revisions_v24;
+DROP TRIGGER direction_revisions_immutable;
+DROP TRIGGER direction_revisions_no_delete;
+DROP TABLE direction_revisions_v24;
+CREATE INDEX direction_revisions_dir ON direction_revisions(direction_id);
+CREATE TRIGGER direction_revisions_immutable BEFORE UPDATE ON direction_revisions
+  BEGIN SELECT RAISE(ABORT, 'direction history is immutable'); END;
+CREATE TRIGGER direction_revisions_no_delete BEFORE DELETE ON direction_revisions
+  BEGIN SELECT RAISE(ABORT, 'direction history cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1743,6 +1802,7 @@ class Store:
                      16: MIGRATION_V17 + MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 17: MIGRATION_V18 + MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 18: MIGRATION_V19 + MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 19: MIGRATION_V20 + MIGRATION_V21 + MIGRATION_V22, 20: MIGRATION_V21 + MIGRATION_V22, 21: MIGRATION_V22}
             steps = {**{k: x + MIGRATION_V23 for k, x in steps.items()}, 22: MIGRATION_V23}  # F4-C.1
             steps = {**{k: x + MIGRATION_V24 for k, x in steps.items()}, 23: MIGRATION_V24}  # F4-C.3
+            steps = {**{k: x + MIGRATION_V25 for k, x in steps.items()}, 24: MIGRATION_V25}  # F4-D.2
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

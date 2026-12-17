@@ -25,7 +25,7 @@ BRAND_RECORDED = tuple(v.BRAND_TEXT) + tuple(v.BRAND_LISTS)  # recorded creative
 BRAND_UNVERSIONED = ("id", "created_at", "updated_at", "source", "version") + tuple(v.WS_FIELDS)
 SECTIONS = (("scenes", "script", "scenes"), ("cards", "storyboard", "cards"), ("shots", "shot_list", "shots"), ("tasks", "schedule", "tasks"))
 MARKS = ("locked", "origin", "provenance")  # reported apart from content changes
-CONTENT_ACTIONS = {"plan": ("created", "saved", "repinned", "proposal_accepted"), "direction": ("created", "saved")}
+CONTENT_ACTIONS = {"plan": ("created", "saved", "repinned", "proposal_accepted", "restored"), "direction": ("created", "saved", "restored")}  # D.2: restored
 
 matcher_calls = 0  # D6: how often a word comparison actually ran
 
@@ -432,13 +432,17 @@ class Versions:
         run, ok = {k: cur[k] for k in BRAND_RECORDED}, True
         if cur["version"] in wanted:
             out[cur["version"]] = dict(run)
-        if lo < floor:
-            ok = False
+        # D.2 F3: versions below the floor are answered None at the end; they never invalidate newer wanted versions
         cursor = c.execute("SELECT replaced_version, changed_fields, previous_values FROM brand_revisions WHERE brand_id=? AND replaced_version >= ? AND replaced_version < ?"
                            " ORDER BY replaced_version DESC", (cur["id"], max(lo, floor), cur["version"]))
         for s in cursor:
-            prev = json.loads(s["previous_values"])
-            for k in json.loads(s["changed_fields"]):
+            try:  # D.2 F3: an unreadable step is a broken step (this version and older unavailable), never a failure of newer ones
+                prev, changed = json.loads(s["previous_values"]), json.loads(s["changed_fields"])
+                if not isinstance(prev, dict) or not isinstance(changed, list):
+                    raise ValueError
+            except (ValueError, TypeError):
+                ok, prev, changed = False, {}, []
+            for k in changed:
                 if k in BRAND_RECORDED:
                     if k not in prev:
                         ok = False
@@ -455,16 +459,19 @@ class Versions:
         ev = None
         if what[0] == "revision":
             n = what[1]
-        else:
-            s = c.execute("SELECT id, replaced_version FROM brand_revisions WHERE id=? AND brand_id=?", (what[2], b)).fetchone()
+        else:  # D.2 F4: the event row itself, never searched among the first events of its version
+            s = c.execute("SELECT id, replaced_version, changed_fields, created_at FROM brand_revisions WHERE id=? AND brand_id=?", (what[2], b)).fetchone()
             if not s:
                 raise NotFound(f"brand:{aid}#e{what[2]}")
             n = s["replaced_version"] + 1
+            ch = json.loads(s["changed_fields"])
+            ev = {"address": f"brand:{aid}#e{s['id']}", "action": "changed", "changed_fields": ch,
+                  "recorded_creative_change": any(k in BRAND_RECORDED for k in ch), "at": s["created_at"]}
         if not 1 <= n <= cur["version"]:
-            raise NotFound(f"version {n} of this brand")
+            raise (NotFound if what[0] == "revision" else Conflict)(f"version {n} of this brand" + ("" if what[0] == "revision" else " is not in its recorded history; the event is inconsistent"))
+        if what[0] == "event" and n < floor:
+            raise Conflict(f"brand:{aid}#e{what[2]} belongs to version {n}, which cannot be reconstructed (history incomplete); nothing is guessed")
         entry = self._brand_entry(c, cur, floor, n)
-        if what[0] == "event":
-            ev = next((e for e in entry["events"] if e["address"] == f"brand:{aid}#e{what[2]}"), None)
         return entry, n, ev, cur, floor
 
     def _brand_snapshot(self, cur, fields, n):

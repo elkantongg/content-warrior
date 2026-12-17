@@ -1,0 +1,82 @@
+{
+ "detail": "restored from plan:pl_0a8d382be55fe59b@2 (from draft plan 1): scenes items sc_s0003; treatment fields key_message",
+ "preview_changes": {
+  "deliverables": null,
+  "references": {
+   "added": [],
+   "removed": []
+  },
+  "sections": {
+   "cards": {
+    "added": [],
+    "changed": [],
+    "marks": [],
+    "moved": [],
+    "removed": []
+   },
+   "scenes": {
+    "added": [
+     {
+      "duration_s": 2,
+      "id": "sc_s0003",
+      "on_screen_text": "",
+      "origin": "founder",
+      "title": "Scene 3",
+      "visual": "",
+      "voiceover": ""
+     }
+    ],
+    "changed": [],
+    "marks": [],
+    "moved": [],
+    "removed": []
+   },
+   "shots": {
+    "added": [],
+    "changed": [],
+    "marks": [],
+    "moved": [],
+    "removed": []
+   },
+   "tasks": {
+    "added": [],
+    "changed": [],
+    "marks": [],
+    "moved": [],
+    "removed": []
+   }
+  },
+  "treatment": {
+   "key_message": {
+    "from": {
+     "source": null,
+     "text": "New message"
+    },
+    "text": {
+     "words": [
+      {
+       "op": "-",
+       "words": [
+        "New"
+       ]
+      },
+      {
+       "op": "+",
+       "words": [
+        "Old"
+       ]
+      },
+      {
+       "n": 1,
+       "op": "="
+      }
+     ]
+    },
+    "to": {
+     "source": null,
+     "text": "Old message"
+    }
+   }
+  }
+ }
+}

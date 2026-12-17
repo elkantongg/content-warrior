@@ -1,8 +1,25 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 76: F4-D.1R review closeout)._
+_Last updated 2026-12-17 (session 77: F4-D.2 restoration and dependency management)._
 
-## Current milestone: F4-D.1R review closeout (session 76): corrections made, targeted tests pass
+## Current milestone: F4-D.2 restoration and dependency management (session 77): built, targeted tests pass
+Criteria were fixed and pushed before code (`2a0446d`). Results, runs and limits are in `docs/F4D2_ACCEPTANCE.md`. Synthetic data only.
+- **Built:**
+  - `cw/restore.py`: non-destructive whole and selective restore of plans and directions into the current draft or a new draft, including from discarded drafts (labelled).
+  - Read-only preview: changes, blockers, required items, locks, provenance, omissions and impact.
+  - Fingerprint-bound commit in one `BEGIN IMMEDIATE`.
+  - Restore panel in the Versions view.
+  - Schema v25: the `restored` action via a rebuild of the two history tables.
+- **D.1 follow-up:**
+  - Explicit event paging in the Versions view.
+  - A broken older brand step no longer hides newer versions.
+  - Exact brand event resolution.
+- **Tests:** last runs 247/247 across 20 files. Failed runs are kept: dev 4 runs, browser 2 runs, and final 246/247 from a wrong Y12 expectation I wrote, now reverted.
+  P3: preview about 128 ms, commit about 139 ms, response 752 KB. The full regression was not run.
+- **Open:** F4-B.1 **stays FAILED**. Also open: S1, S5, live validation and the AI qualification gates. The v25 rehearsal script was not re-run. Founder data stays on v22.
+- **Next:** independent review of D.2. F4-D.3 has not been started.
+
+## Previous: F4-D.1R review closeout (session 76): corrections made, targeted tests pass
 Criteria R1–R17 fixed before corrections (`29a65e6`); findings, runs, results and limits: `docs/F4D1R_ACCEPTANCE.md`. Synthetic data only.
 - **Reproduced (kept failed):** whole-history parsing per page, view and compare (400 revisions → 400/800 parses); all events in one entry; brand listing
   parsed every step; no request guards in the Versions view (duplicate paging, older view/comparison winning, stale errors).

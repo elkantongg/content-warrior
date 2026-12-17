@@ -215,7 +215,7 @@ class F2b(Env, unittest.TestCase):
         con.close()
         Store(path)
         con = sqlite3.connect(path)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 24)  # F4-C.3: v24 links, stills; F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: migrates on through v18
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 25)  # F4-D.2: v25 history action "restored"; F4-C.3: v24 links, stills; F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: migrates on through v18
         after = [tuple(r) for r in con.execute("SELECT * FROM messages")]
         self.assertEqual([r[:-1] for r in after], before)
         self.assertIsNone(after[0][-1])

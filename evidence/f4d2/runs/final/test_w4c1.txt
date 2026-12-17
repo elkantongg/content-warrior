@@ -1,0 +1,16 @@
+test_f1_concurrent_keyed (tests.test_w4c1.W4c1.test_f1_concurrent_keyed) ... ok
+test_f1_duplicate_free_text (tests.test_w4c1.W4c1.test_f1_duplicate_free_text) ... ok
+test_f1_duplicate_message (tests.test_w4c1.W4c1.test_f1_duplicate_message) ... ok
+test_f1_office_task_key (tests.test_w4c1.W4c1.test_f1_office_task_key) ... ok
+test_f1_retry_key (tests.test_w4c1.W4c1.test_f1_retry_key) ... ok
+test_f2_scope (tests.test_w4c1.W4c1.test_f2_scope) ... ok
+test_f3_no_unnecessary_dependency (tests.test_w4c1.W4c1.test_f3_no_unnecessary_dependency) ... ok
+test_f4_missing_upstream_blocks (tests.test_w4c1.W4c1.test_f4_missing_upstream_blocks) ... ok
+test_f5_truncation_persisted (tests.test_w4c1.W4c1.test_f5_truncation_persisted) ... ok
+test_f6_status_codes (tests.test_w4c1.W4c1.test_f6_status_codes) ... ok
+test_f7_v15_to_v16 (tests.test_w4c1.W4c1Migration.test_f7_v15_to_v16) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 4.207s
+
+OK

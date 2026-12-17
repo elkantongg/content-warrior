@@ -1,13 +1,14 @@
-# v22 → v24: backup, migration, restoration
+# v22 → v25: backup, migration, restoration
 
-**Status: prepared and rehearsed on a synthetic folder. Not approved for, and not run on, the founder's data.** Nobody (including Claude) starts this version on `~/Movies/CW-WORKSPACE` or copies that folder without the founder's separate approval.
+**Status: prepared and rehearsed on a synthetic folder up to v24. Not approved for, and not run on, the founder's data.** Nobody (including Claude) starts this version on `~/Movies/CW-WORKSPACE` or copies that folder without the founder's separate approval.
 
 ## What happens
-- The first start of the current version changes `cw.sqlite3` from v22 to v24 (v23 pictures and moodboards, v24 links and stills; this page had described v23 until session 71). One transaction for both: it succeeds whole, or the file stays v22. A start can still fail **after** it (see "If the start fails").
-- It adds tables and rebuilds `board_images`. v24 only adds two tables. It reads no pictures or videos and changes none. At start-up, leftovers of unfinished uploads are removed, as before.
-- **There is no way down.** An older version refuses a v24 folder. The only way back is the backup, and it does not contain anything made after it.
+- The first start of the current version changes `cw.sqlite3` from v22 to v25 (v23 pictures and moodboards, v24 links and stills, v25 the history action `restored`; this page described v23 until session 71 and v24 until session 77). One transaction for all three: it succeeds whole, or the file stays v22. A start can still fail **after** it (see "If the start fails").
+- It adds tables and rebuilds `board_images`. v24 only adds two tables. v25 rebuilds `plan_revisions` and `direction_revisions` with the same columns, rows, row ids, index names and triggers, so that a restore can be recorded (F4-D.2). It reads no pictures or videos and changes none. At start-up, leftovers of unfinished uploads are removed, as before.
+- **There is no way down.** An older version refuses a v25 folder (a v24 build says "unsupported database schema version 25"). The only way back is the backup, and it does not contain anything made after it.
 - Afterwards, plan exports leave pictures out until each is marked as allowed outside.
 - Renders in `~/Movies/CW-W3B` and the Resolve database are not part of this folder and are not touched. After a restoration, the old database does not know renders made since.
+- **v25 is verified by tests, not by this page's rehearsal:** `tests/test_f4d2.py` V17 (v24 → v25 on synthetic data: rows and row ids equal, only the two history tables' definitions differ, triggers, indexes and foreign keys work, a failing migration leaves v24 unchanged) and `tests/test_f4c3.py` Y12 (v23 → v25). `tests/rehearse_v23.py` still checks for `24` and was **not** re-run for v25; before founder data is migrated, update it to 25 and run it on request. Wherever this page says `24` below, the current version prints `25`.
 
 ## 1. Back up
 Stop the app first with Ctrl-C in its terminal. This must print nothing:

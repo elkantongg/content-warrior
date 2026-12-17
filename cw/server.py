@@ -41,6 +41,7 @@ from .moodboard_export import export_file as mood_export
 from .moodlinks import Links
 from .stills import Stills
 from . import versions
+from . import restore as rst
 from . import pictures as pics
 from .pictures import Gone
 from . import proposals as props
@@ -323,6 +324,8 @@ ROUTES += [("GET", rf"/api/brands/{SEG}/projects/{SEG}/versions/(plan|direction)
            ("GET", rf"/api/brands/{SEG}/projects/{SEG}/versions/moodboards/{SEG}(/at|/compare|/events)?", "ver_board_p"),
            ("GET", rf"/api/brands/{SEG}/versions/moodboards/{SEG}(/at|/compare|/events)?", "ver_board_w"),
            ("GET", rf"/api/brands/{SEG}/versions/brand(/at|/compare|/events)?", "ver_brand")]
+# F4-D.2: restore of plans and directions (founder only: session, Origin and CSRF like every mutation). Preview writes nothing. Not under /versions.
+ROUTES += [("POST", rf"/api/brands/{SEG}/projects/{SEG}/restore/(plan|direction)(/preview)?", "restore")]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
 LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept", "p_mb_create", "w_mb_create", "p_mb_save", "w_mb_save"}
 
@@ -1266,6 +1269,12 @@ class Handler(BaseHTTPRequestHandler):
     def h_ver_brand(self, bid, sub, body, sess):
         b, _ = self._place(bid, None)
         return self._versions("brand", b, None, None, sub)
+
+    # ---- F4-D.2 restore
+    def h_restore(self, bid, pid, kind, sub, body, sess):
+        b, p = self._scope(bid, pid)
+        R = rst.Restore(self.app.store)
+        return 200, (R.preview(kind, b, p, body) if sub else R.commit(kind, b, p, body))
 
     def _ed(self):
         if not self.app.editing:

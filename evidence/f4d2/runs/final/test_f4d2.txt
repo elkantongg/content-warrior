@@ -1,0 +1,32 @@
+test_e17_no_ai_path_and_s11_no_brand_route (tests.test_f4d2.Authority.test_e17_no_ai_path_and_s11_no_brand_route) ... ok
+test_p3_large_whole_restore (tests.test_f4d2.Bounds.test_p3_large_whole_restore) ... ok
+test_f3_broken_older_step (tests.test_f4d2.BrandFollowUp.test_f3_broken_older_step) ... ok
+test_f3_floor_side_named (tests.test_f4d2.BrandFollowUp.test_f3_floor_side_named) ... ok
+test_f4_exact_event (tests.test_f4d2.BrandFollowUp.test_f4_exact_event) ... ok
+test_s4_groups_links_and_colour_reference (tests.test_f4d2.Directions.test_s4_groups_links_and_colour_reference) ... ok
+test_e13_s9_and_isolation (tests.test_f4d2.Eligibility.test_e13_s9_and_isolation) ... ok
+test_s6_concurrent_commits_and_routes (tests.test_f4d2.Http.test_s6_concurrent_commits_and_routes) ... ok
+test_s5_source_status_picture_and_draft_changes (tests.test_f4d2.Impact.test_s5_source_status_picture_and_draft_changes) ... ok
+test_s5_stale_previews (tests.test_f4d2.Impact.test_s5_stale_previews) ... ok
+test_s7_preview_read_only_and_e18_rollback (tests.test_f4d2.Impact.test_s7_preview_read_only_and_e18_rollback) ... ok
+test_v12_impact_lists (tests.test_f4d2.Impact.test_v12_impact_lists) ... ok
+test_v9_exact_confirmation_and_source_locks (tests.test_f4d2.Locks.test_v9_exact_confirmation_and_source_locks) ... ok
+test_v9_removal_of_locked_needs_confirmation (tests.test_f4d2.Locks.test_v9_removal_of_locked_needs_confirmation) ... ok
+test_s2_every_section (tests.test_f4d2.Merge.test_s2_every_section) ... ok
+test_selection_errors (tests.test_f4d2.Merge.test_selection_errors) ... ok
+test_v6_approved_untouched_and_e6_noop (tests.test_f4d2.Merge.test_v6_approved_untouched_and_e6_noop) ... ok
+test_v7_s3_selective_into_draft (tests.test_f4d2.Merge.test_v7_s3_selective_into_draft) ... ok
+test_v7_whole_with_and_without_removal (tests.test_f4d2.Merge.test_v7_whole_with_and_without_removal) ... ok
+test_v17_v24_to_v25 (tests.test_f4d2.Migration.test_v17_v24_to_v25) ... ok
+test_s1_e7_e8_from_discarded_into_new_draft (tests.test_f4d2.NoDraft.test_s1_e7_e8_from_discarded_into_new_draft) ... ok
+test_s1_no_approved_empty_base_and_superseded_source (tests.test_f4d2.NoDraft.test_s1_no_approved_empty_base_and_superseded_source) ... ok
+test_v11_withdrawn_deleted_and_kept (tests.test_f4d2.Pictures.test_v11_withdrawn_deleted_and_kept) ... ok
+test_e5_pending_proposal_listed_then_refused (tests.test_f4d2.Provenance.test_e5_pending_proposal_listed_then_refused) ... ok
+test_v10_verified_restore_and_forgeries (tests.test_f4d2.Provenance.test_v10_verified_restore_and_forgeries) ... ok
+test_v8_missing_required_and_cycles (tests.test_f4d2.References.test_v8_missing_required_and_cycles) ... ok
+test_v8_removal_breaks_reference (tests.test_f4d2.References.test_v8_removal_breaks_reference) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 16.046s
+
+OK

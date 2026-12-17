@@ -1,0 +1,10 @@
+{
+ "content differs from accepted": "labelled as accepted unchanged, but differs from the accepted content",
+ "item not in accepted revision": "the accepted revision does not hold this item",
+ "op rejected": "op op3 was not accepted",
+ "other project's proposal": "the proposal is not in this project",
+ "other provenance": "the accepted revision holds other provenance for this item",
+ "proposal not accepted": "the proposal is proposed, not accepted",
+ "proposal rejected": "the proposal is rejected, not accepted",
+ "unknown proposal": "the proposal is not in this project"
+}

@@ -1,0 +1,16 @@
+[
+ [
+  "missing_reference",
+  "cards:sb_c0001",
+  "scene_id",
+  "sc_s0001",
+  "{\"scenes\": [\"sc_s0001\"]}"
+ ],
+ [
+  "missing_reference",
+  "tasks:tk_t0002",
+  "footage",
+  "sh_h0001",
+  "{\"shots\": [\"sh_h0001\"]}"
+ ]
+]

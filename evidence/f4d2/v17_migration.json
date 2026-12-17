@@ -1,0 +1,20 @@
+{
+ "schema_changed": [
+  [
+   "table",
+   "direction_revisions"
+  ],
+  [
+   "table",
+   "plan_revisions"
+  ]
+ ],
+ "tables": {
+  "brands": 1,
+  "direction_revisions": 2,
+  "directions": 1,
+  "plan_revisions": 3,
+  "plans": 1,
+  "projects": 1
+ }
+}

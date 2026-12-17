@@ -828,8 +828,10 @@ class Routes(Base):
         Store(db)
         after = dump()
         self.assertEqual({k: r for k, r in after.items() if k not in ("moodboard_links", "picture_stills")}, before)
+        # F4-D.2: migration from 23 now continues to v25; this fixture starts from a fresh v25 schema, so the v25 rebuild recreates identical SQL
+        # (the real v24 -> v25 schema change is checked by test_f4d2 V17)
         self.assertEqual((after["moodboard_links"], after["picture_stills"], old - schema()), ([], [], set()))
-        self.assertEqual((c.execute("PRAGMA user_version").fetchone()[0], c.execute("PRAGMA foreign_key_check").fetchall(), c.execute("PRAGMA integrity_check").fetchone()[0]), (24, [], "ok"))
+        self.assertEqual((c.execute("PRAGMA user_version").fetchone()[0], c.execute("PRAGMA foreign_key_check").fetchall(), c.execute("PRAGMA integrity_check").fetchone()[0]), (SM.SCHEMA_VERSION, [], "ok"))
         c.close()
         a.store = Store(db)
         self.assertEqual(a.boards.get(a.A, a.pA, m["id"])["content"], m["content"])

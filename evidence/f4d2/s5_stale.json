@@ -1,0 +1,7 @@
+{
+ "destination saved": "the destination draft changed since revision 3 (now 4); preview again",
+ "footage withdrawn": "the preview is stale: the source, destination, selection, locks, permissions, provenance or dependents changed since it was made. Preview again and confirm the new result",
+ "lock set": "the destination draft changed since revision 4 (now 5); preview again",
+ "moodboard link added": "the preview is stale: the source, destination, selection, locks, permissions, provenance or dependents changed since it was made. Preview again and confirm the new result",
+ "proposal created": "the preview is stale: the source, destination, selection, locks, permissions, provenance or dependents changed since it was made. Preview again and confirm the new result"
+}

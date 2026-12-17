@@ -148,5 +148,71 @@ fictional data only. No founder data, real migration, Resolve, render, inference
 Failed runs and their denominators are kept. Each test file runs under `tests/run_targeted.py` with its resource readings (thermal 0, normal memory
 pressure, swap admission 2 GiB, ≥ 20 GiB free disk).
 
-## Results
-_Not run. Filled in after implementation._
+## Results (session 77)
+Synthetic data only. No founder data, Resolve, render, inference, download or install. Every run used `tests/run_targeted.py`. Readings across the final runs were thermal 0,
+memory pressure normal (1), swap ≤ 0.40 GiB and free disk ≥ 203 GiB, with no supervisor problem. Failed runs are kept.
+
+**Runs**
+| Run | Files | Result |
+|---|---|---|
+| `evidence/f4d2/runs/dev1` | `test_f4d2` | run 1 FAILED (3 failures, 15 errors) · run 2 FAILED (1 failure, 1 error) · run 3 FAILED (1 failure) · run 4 27/27 |
+| `evidence/f4d2/runs/dev2` | `test_f4d2_browser` | run 1 FAILED (1 error: a click on a stale confirm button) · run 2 2/2 |
+| `evidence/f4d2/runs/final` | 20 files (V18 list + `test_f4d2`, `test_f4d2_browser`, `test_f2b`, `test_f2c`, `test_w2a`, `test_w4c1`, `test_w4c`) | **246/247**: `test_f4c3` Y12 failed because I changed its expectation wrongly (see below) |
+| `evidence/f4d2/runs/final2` | `test_f4c3` | 22/22 |
+
+Last runs: **247/247**. The full regression was not run.
+
+Dev failures came from test and implementation defects found while building: a detail text built from absent keys, a route filter that was too wide, a duplicate moodboard link in
+a fixture, `PRAGMA foreign_keys` issued inside an open transaction, a wrong label string, a fixture saved to the wrong project, and a browser race on a replaced button.
+Each was fixed in code or in the fixture. No criterion was changed.
+
+Final-run failure: I changed Y12 (`test_f4c3`) to expect the v25 rebuild to alter the SQL of `plan_revisions` and `direction_revisions`. Its fixture starts from a fresh v25
+database that is downgraded only by `user_version`, so the rebuild recreates identical SQL. The expectation went back to "no schema difference", with a comment. The real v24 → v25
+schema change is covered by V17 in `test_f4d2`, which builds a true v24 database.
+
+**Criteria** (evidence in `evidence/f4d2/*.json`, tests in `tests/test_f4d2.py` and `tests/test_f4d2_browser.py`)
+| # | State |
+|---|---|
+| V6 | Passed: approved, source and history rows byte-identical in every restore case |
+| V7, S2, S3 | Passed: in place, insertion positions, `remove_absent`, every section including task `date`/`depends_on`/`footage`/`done`, treatment fields, references and deliverables; unrelated founder edits unchanged (`v7_selective.json`) |
+| V8, E3 | Passed: missing scene, task and shot, `required` ids, removal that breaks a reference, merge-made cycle (`v8_blockers.json`) |
+| V9, E2 | Passed: exact `confirm_locked` (missing, wrong and extra refused); `restore_locks` only; never unlocks |
+| V10 | Passed: a real Bridge proposal verifies; 8 forgeries refused; founder replacement stays `ai_proposal_edited` (`v10_forgeries.json`) |
+| V11, E4 | Passed: withdrawn and deleted pictures omitted and named; captions kept (`v11_omissions.json`) |
+| V12, E15 | Passed: pins, moodboard links, footage links, assemblies, pending proposals, open bridge turns, conversation references "unavailable before D.3" (`v12_impact.json`) |
+| V13, E12 | Passed: another project's or workspace's source or destination is 404; another project's proposal is a blocker; database unchanged |
+| V17 | Passed: v24 → v25 on synthetic v24 data, rows and ids equal, only the two tables' SQL changed, triggers and foreign keys work, injected failure leaves v24 byte-identical, no `made_in` (`v17_migration.json`) |
+| V18 | Passed in last runs (above) |
+| E1, S10 | Passed: unsaved edits refuse commit; stale preview shows the conflict; cancel changes nothing; the plan page shows the new revision (`s10_browser.json`) |
+| E5 | Passed: listed in the preview; acceptance refused after the restore |
+| E6 | Passed: 409, database unchanged |
+| E7, S1, E8 | Passed: discarded source labelled and stays discarded; new draft supersedes the approved plan; one `restored` row at revision 1 |
+| E13, S9 | Passed: inconsistent or rule-failing snapshots refused, not coerced |
+| E17 | Passed: one `/restore/` route pair; AI modules and task lists name no restore; a reply op `restore` is invalid |
+| E18, S7 | Passed: failure after the history insert rolls back everything; preview leaves the dump unchanged |
+| S4 | Passed: directions per group and whole; colour with a withdrawn reference is a blocker |
+| S5 | Passed: all 8 stale cases refused with 409 (`s5_stale.json`) |
+| S6 | Passed: concurrent commits through the server, exactly one succeeds, one draft, no duplicate history |
+| S8 | Passed: `restored` is a content action; detail names the source address and selection |
+| S11 | Passed: no brand restore route; `test_f4c2` unchanged and passing |
+| P3 | Passed: 200 items in each section; preview 126.9–128.0 ms (limit 500), commit 136.2–139.1 ms (limit 800), preview 752,297 bytes at most (limit 1 MiB), lists ≤ 200 plus totals (`p3_bounds.json`) |
+| F1, F2 | Passed: one page per click, no second request while one is pending, 301 events once and in order, expansion survives "Older versions" (`f1_f2_events.json`) |
+| F3, F4 | Passed: a broken older step no longer hides newer brand versions; exact event resolved past the first 20; out-of-range event is 409, another brand's is 404 |
+| F5 | Kept: the D.1R size limits stay as recorded; nothing is claimed retroactively |
+
+**Schema.** v25 rebuilds `plan_revisions` and `direction_revisions` so their action CHECK accepts `restored`. Nothing else changes. Seven test files changed their
+version assertion from 24 to 25 (`test_f2b`, `test_f2c`, `test_w1_5`, `test_w1e`, `test_w2a`, `test_w4c1`, `test_w4c`), and Y12 in `test_f4c3` now expects v25.
+Founder data stays on v22, and no real migration was run.
+
+**Limits**
+- `tests/rehearse_v23.py` was not re-run for v25. It still checks 24, and running it would overwrite `evidence/f4c3/rehearsal.json`.
+- Conversation references are reported as unavailable until D.3.
+- Impact lists only stored links. Open bridge turns are listed, not evaluated.
+- A stale copied-text label blocks a restore rather than being relabelled.
+- A colour group whose reference was withdrawn blocks rather than being partly restored.
+- Directions have no locks or provenance to restore.
+- Browser checks ran in headless Chrome only, on synthetic data only.
+- There is no brand restore (F1), and moodboard restore is unchanged.
+- F4-B.1 stays FAILED.
+
+**Next.** Independent review of D.2. F4-D.3 has not been started.

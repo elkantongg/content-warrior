@@ -1,0 +1,7 @@
+test_f1_f2_event_paging (tests.test_f4d2_browser.Browser.test_f1_f2_event_paging) ... ok
+test_s10_restore_workflow (tests.test_f4d2_browser.Browser.test_s10_restore_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 10.668s
+
+OK

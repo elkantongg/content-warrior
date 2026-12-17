@@ -1,0 +1,19 @@
+test_m16_u9_combine_and_duplicate (tests.test_f4c2.Combine.test_m16_u9_combine_and_duplicate) ... ok
+test_u5_two_saves_at_once (tests.test_f4c2.Combine.test_u5_two_saves_at_once) ... ok
+test_u9_refusals (tests.test_f4c2.Combine.test_u9_refusals) ... ok
+test_m15_boards_exact (tests.test_f4c2.Compare.test_m15_boards_exact) ... ok
+test_m15_revisions_exact (tests.test_f4c2.Compare.test_m15_revisions_exact) ... ok
+test_export_budget (tests.test_f4c2.Export.test_export_budget) ... ok
+test_m17_gaps_escaping_labels (tests.test_f4c2.Export.test_m17_gaps_escaping_labels) ... ok
+test_u12_private_data (tests.test_f4c2.Export.test_u12_private_data) ... ok
+test_u12_revisions_and_overtaken (tests.test_f4c2.Export.test_u12_revisions_and_overtaken) ... ok
+test_labels (tests.test_f4c2.Places.test_labels) ... ok
+test_library_and_covers (tests.test_f4c2.Places.test_library_and_covers) ... ok
+test_u15_frozen (tests.test_f4c2.Places.test_u15_frozen) ... ok
+test_export_http (tests.test_f4c2.Routes.test_export_http) ... ok
+test_u13_isolation (tests.test_f4c2.Routes.test_u13_isolation) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 6.137s
+
+OK

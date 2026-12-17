@@ -1,0 +1,30 @@
+[
+ {
+  "id": "im_621095f419686a7e",
+  "kept": "caption and card; the picture is left empty",
+  "reason": "withdrawn",
+  "what": "storyboard picture",
+  "where": "cards:sb_c0001"
+ },
+ {
+  "id": "im_cde29f03f0ac6fcd",
+  "kept": "caption and card; the picture is left empty",
+  "reason": "deleted",
+  "what": "storyboard picture",
+  "where": "cards:sb_c0002"
+ },
+ {
+  "id": "as_b0c4c779d1d67a1d/jb_ffe37a437febb964/fr_1",
+  "kept": "caption and card; the picture is left empty",
+  "reason": "withdrawn",
+  "what": "storyboard picture",
+  "where": "cards:sb_c0003"
+ },
+ {
+  "id": "as_c61ab03697121f7b/jb_5a7271028638108f/sh_1",
+  "kept": "nothing else is removed",
+  "reason": "withdrawn",
+  "what": "treatment reference",
+  "where": "treatment.references"
+ }
+]

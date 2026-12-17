@@ -1,0 +1,88 @@
+{
+ "assemblies": {
+  "shown": [
+   {
+    "after": "unchanged; it stays built from that revision",
+    "assembly": "pa_0000000000000001",
+    "plan_revision": 2
+   }
+  ],
+  "total": 1
+ },
+ "conversation_references": {
+  "available": false,
+  "note": "Conversation references to plans and directions are not stored before D.3 (record_refs). Proposal requests made from a conversation are listed under pending proposals."
+ },
+ "footage_links": {
+  "shown": [
+   {
+    "after": "stale (shot differs from the linked one)",
+    "link": "fl_0000000000000001",
+    "plan": "pl_612dcc614ea3ae34",
+    "shot": "sh_h0001"
+   }
+  ],
+  "total": 1
+ },
+ "moodboard_links": {
+  "shown": [
+   {
+    "board": "mb_065da3aa14291040",
+    "board_revision": 1,
+    "link": "ml_4d4a67e6d10ba9ae",
+    "state_after": "target_changed",
+    "target": "card:sb_c0001"
+   },
+   {
+    "board": "mb_065da3aa14291040",
+    "board_revision": 1,
+    "link": "ml_b3111e393104c7b5",
+    "state_after": "target_changed",
+    "target": "shot:sh_h0001"
+   },
+   {
+    "board": "mb_065da3aa14291040",
+    "board_revision": 1,
+    "link": "ml_dd5eb0163fd61fc9",
+    "state_after": "target_changed",
+    "target": "treatment_field:key_message"
+   }
+  ],
+  "total": 3
+ },
+ "note": "Only stored links are listed. Dependents are never changed by a restore; they show their own states afterwards.",
+ "open_bridge_turns": {
+  "shown": [
+   {
+    "after": "checked when its reply is imported; refused as stale when the changed record is part of its context",
+    "conversation": "cv_0000000000000001",
+    "created_at": "2026-01-01T00:00:00.000+00:00",
+    "turn": "bt_0000000000000001"
+   }
+  ],
+  "total": 1
+ },
+ "pending_proposals": {
+  "shown": [],
+  "total": 0
+ },
+ "pins": {
+  "historical_not_restored": {
+   "brand": {
+    "id": "br_d2cfe18e1b8a9f73",
+    "version": 1
+   },
+   "brief": null,
+   "direction": null
+  },
+  "kept": {
+   "brand": {
+    "id": "br_d2cfe18e1b8a9f73",
+    "version": 1
+   },
+   "brief": null,
+   "direction": null
+  },
+  "outdated_after": []
+ }
+}

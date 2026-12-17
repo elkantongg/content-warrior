@@ -1,0 +1,329 @@
+test_e17_no_ai_path_and_s11_no_brand_route (tests.test_f4d2.Authority.test_e17_no_ai_path_and_s11_no_brand_route) ... FAIL
+test_p3_large_whole_restore (tests.test_f4d2.Bounds.test_p3_large_whole_restore) ... ok
+test_f3_broken_older_step (tests.test_f4d2.BrandFollowUp.test_f3_broken_older_step) ... ok
+test_f3_floor_side_named (tests.test_f4d2.BrandFollowUp.test_f3_floor_side_named) ... ok
+test_f4_exact_event (tests.test_f4d2.BrandFollowUp.test_f4_exact_event) ... ok
+test_s4_groups_links_and_colour_reference (tests.test_f4d2.Directions.test_s4_groups_links_and_colour_reference) ... ERROR
+test_e13_s9_and_isolation (tests.test_f4d2.Eligibility.test_e13_s9_and_isolation) ... ERROR
+test_s6_concurrent_commits_and_routes (tests.test_f4d2.Http.test_s6_concurrent_commits_and_routes) ... FAIL
+test_s5_source_status_picture_and_draft_changes (tests.test_f4d2.Impact.test_s5_source_status_picture_and_draft_changes) ... ok
+test_s5_stale_previews (tests.test_f4d2.Impact.test_s5_stale_previews) ... ERROR
+test_s7_preview_read_only_and_e18_rollback (tests.test_f4d2.Impact.test_s7_preview_read_only_and_e18_rollback) ... ERROR
+test_v12_impact_lists (tests.test_f4d2.Impact.test_v12_impact_lists) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:871: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103bcd3f0>
+  def increment_until(lineno, col, stop):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_v9_exact_confirmation_and_source_locks (tests.test_f4d2.Locks.test_v9_exact_confirmation_and_source_locks) ... ERROR
+test_v9_removal_of_locked_needs_confirmation (tests.test_f4d2.Locks.test_v9_removal_of_locked_needs_confirmation) ... ERROR
+test_s2_every_section (tests.test_f4d2.Merge.test_s2_every_section) ... ERROR
+test_selection_errors (tests.test_f4d2.Merge.test_selection_errors) ... ok
+test_v6_approved_untouched_and_e6_noop (tests.test_f4d2.Merge.test_v6_approved_untouched_and_e6_noop) ... ERROR
+test_v7_s3_selective_into_draft (tests.test_f4d2.Merge.test_v7_s3_selective_into_draft) ... ERROR
+test_v7_whole_with_and_without_removal (tests.test_f4d2.Merge.test_v7_whole_with_and_without_removal) ... ok
+test_v17_v24_to_v25 (tests.test_f4d2.Migration.test_v17_v24_to_v25) ... FAIL
+test_s1_e7_e8_from_discarded_into_new_draft (tests.test_f4d2.NoDraft.test_s1_e7_e8_from_discarded_into_new_draft) ... ERROR
+test_s1_no_approved_empty_base_and_superseded_source (tests.test_f4d2.NoDraft.test_s1_no_approved_empty_base_and_superseded_source) ... /Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py:417: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x103bcea70>
+  return next(x for x in ct[top][key] if x["id"] == iid)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_v11_withdrawn_deleted_and_kept (tests.test_f4d2.Pictures.test_v11_withdrawn_deleted_and_kept) ... ERROR
+test_e5_pending_proposal_listed_then_refused (tests.test_f4d2.Provenance.test_e5_pending_proposal_listed_then_refused) ... ERROR
+test_v10_verified_restore_and_forgeries (tests.test_f4d2.Provenance.test_v10_verified_restore_and_forgeries) ... ERROR
+test_v8_missing_required_and_cycles (tests.test_f4d2.References.test_v8_missing_required_and_cycles) ... ok
+test_v8_removal_breaks_reference (tests.test_f4d2.References.test_v8_removal_breaks_reference) ... ok
+
+======================================================================
+ERROR: test_s4_groups_links_and_colour_reference (tests.test_f4d2.Directions.test_s4_groups_links_and_colour_reference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 566, in test_s4_groups_links_and_colour_reference
+    self.go(b, "direction")
+    ~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 633, in _write
+    [f"sections {', '.join(sel['sections'])}"] * bool(sel.get("sections")) + [f"{s} items {', '.join(ids)}" for s, ids in (sel.get("items") or {}).items()]
+                           ~~~^^^^^^^^^^^^
+KeyError: 'sections'
+
+======================================================================
+ERROR: test_e13_s9_and_isolation (tests.test_f4d2.Eligibility.test_e13_s9_and_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 536, in test_e13_s9_and_isolation
+    other = self.put(self.draft(p="pA2"), content(scenes=[scene(3)]))
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1.py", line 64, in put
+    return self.a.plans.save_draft(self.a.A, self.a.pA, d["id"], rev, dv, ct)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 641, in save_draft
+    self._tx(run)
+    ~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 546, in _tx
+    out = fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 636, in run
+    d = self._locked_draft(c, b, p, pid, revision)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 590, in _locked_draft
+    d = self._get(c, b, p, pid)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 467, in _get
+    raise NotFound("plan")
+cw.store.NotFound: plan
+
+======================================================================
+ERROR: test_s5_stale_previews (tests.test_f4d2.Impact.test_s5_stale_previews)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 450, in test_s5_stale_previews
+    change(d)
+    ~~~~~~^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 440, in <lambda>
+    "moodboard link added": lambda d: self.raw("INSERT INTO moodboard_links (id, brand_id, project_id, board_id, board_revision, target_kind, target_id, target_item, target_digest, target_label, created_at)"
+                                      ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           " VALUES ('ml_0000000000000009',?,?,?,1,'shot',?,'sh_h0001','x','L','2026-01-01T00:00:00.000+00:00')", a.A, a.pA, m["id"], d["id"]),
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 394, in raw
+    c.execute(sql, args)
+    ~~~~~~~~~^^^^^^^^^^^
+sqlite3.IntegrityError: UNIQUE constraint failed: moodboard_links.board_id, moodboard_links.target_kind, moodboard_links.target_id, moodboard_links.target_item
+
+======================================================================
+ERROR: test_s7_preview_read_only_and_e18_rollback (tests.test_f4d2.Impact.test_s7_preview_read_only_and_e18_rollback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 500, in test_s7_preview_read_only_and_e18_rollback
+    self.go(b, fp=fp)
+    ~~~~~~~^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_v12_impact_lists (tests.test_f4d2.Impact.test_v12_impact_lists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 427, in test_v12_impact_lists
+    self.go(self.body(f"plan:{d['id']}@2", self.dest(d), {"sections": ["shots", "cards"], "treatment_fields": ["key_message"]}))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_v9_exact_confirmation_and_source_locks (tests.test_f4d2.Locks.test_v9_exact_confirmation_and_source_locks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 243, in test_v9_exact_confirmation_and_source_locks
+    self.go(b)
+    ~~~~~~~^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_v9_removal_of_locked_needs_confirmation (tests.test_f4d2.Locks.test_v9_removal_of_locked_needs_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 257, in test_v9_removal_of_locked_needs_confirmation
+    self.go({**b, "confirm_locked": ["scenes:sc_s0007"]})
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_s2_every_section (tests.test_f4d2.Merge.test_s2_every_section)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 137, in test_s2_every_section
+    self.go(b)
+    ~~~~~~~^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_v6_approved_untouched_and_e6_noop (tests.test_f4d2.Merge.test_v6_approved_untouched_and_e6_noop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 118, in test_v6_approved_untouched_and_e6_noop
+    self.go(self.body(f"plan:{d['id']}@2", self.dest(d2), {"sections": ["scenes"]}))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_v7_s3_selective_into_draft (tests.test_f4d2.Merge.test_v7_s3_selective_into_draft)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 84, in test_v7_s3_selective_into_draft
+    out = self.go(b)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_s1_e7_e8_from_discarded_into_new_draft (tests.test_f4d2.NoDraft.test_s1_e7_e8_from_discarded_into_new_draft)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 167, in test_s1_e7_e8_from_discarded_into_new_draft
+    out = self.go(b)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_s1_no_approved_empty_base_and_superseded_source (tests.test_f4d2.NoDraft.test_s1_no_approved_empty_base_and_superseded_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 185, in test_s1_no_approved_empty_base_and_superseded_source
+    out = self.go(self.body(f"plan:{d1['id']}@2", {"draft": None}, {"sections": ["tasks"]}))
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_v11_withdrawn_deleted_and_kept (tests.test_f4d2.Pictures.test_v11_withdrawn_deleted_and_kept)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 380, in test_v11_withdrawn_deleted_and_kept
+    self.go(b)
+    ~~~~~~~^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_e5_pending_proposal_listed_then_refused (tests.test_f4d2.Provenance.test_e5_pending_proposal_listed_then_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 356, in test_e5_pending_proposal_listed_then_refused
+    self.go(b)
+    ~~~~~~~^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+ERROR: test_v10_verified_restore_and_forgeries (tests.test_f4d2.Provenance.test_v10_verified_restore_and_forgeries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 304, in test_v10_verified_restore_and_forgeries
+    self.go(self.body(f"plan:{d['id']}@{acc_rev}", self.dest(d), {"items": {"scenes": [ai["id"]]}, "treatment_fields": ["key_message"]}))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 54, in go
+    return self.R.commit(kind, self.a.A, getattr(self.a, p), {**body, "fingerprint": f})
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 183, in commit
+    out = self._write(c, kind, b, p, req, res)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 635, in _write
+    + ["deliverables"] * bool(sel.get("deliverables")) + [f"groups {', '.join(sel['groups'])}"] * bool(sel.get("groups")))
+                                                                              ~~~^^^^^^^^^^
+KeyError: 'groups'
+
+======================================================================
+FAIL: test_e17_no_ai_path_and_s11_no_brand_route (tests.test_f4d2.Authority.test_e17_no_ai_path_and_s11_no_brand_route)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 606, in test_e17_no_ai_path_and_s11_no_brand_route
+    self.assertEqual(len(paths), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 3 != 1
+
+======================================================================
+FAIL: test_s6_concurrent_commits_and_routes (tests.test_f4d2.Http.test_s6_concurrent_commits_and_routes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 779, in test_s6_concurrent_commits_and_routes
+    self.assertEqual(sorted(res), [200, 409])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [500, 500] != [200, 409]
+
+First differing element 0:
+500
+200
+
+- [500, 500]
++ [200, 409]
+
+======================================================================
+FAIL: test_v17_v24_to_v25 (tests.test_f4d2.Migration.test_v17_v24_to_v25)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 662, in test_v17_v24_to_v25
+    with self.assertRaises(sqlite3.IntegrityError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+----------------------------------------------------------------------
+Ran 27 tests in 14.370s
+
+FAILED (failures=3, errors=15)
