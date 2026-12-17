@@ -1,0 +1,18 @@
+{
+ "after discard": {
+  "approved": "plan:pl_46dbd5e35c4bf29d@2",
+  "current_work": null
+ },
+ "approved + newer draft": {
+  "approved": "plan:pl_15be82417c7efcd7@2",
+  "current_work": "plan:pl_46dbd5e35c4bf29d@2"
+ },
+ "approved only": {
+  "approved": "plan:pl_15be82417c7efcd7@2",
+  "current_work": null
+ },
+ "draft only": {
+  "approved": null,
+  "current_work": "plan:pl_15be82417c7efcd7@2"
+ }
+}

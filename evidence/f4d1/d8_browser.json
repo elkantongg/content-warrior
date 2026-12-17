@@ -1,0 +1,19 @@
+{
+ "board": [
+  "Differences from board:mb_7372f0920a99ed36@1 to board:mb_7372f0920a99ed36@2",
+  "colours.only: [[],[]]",
+  "items.changed: [{\"id\":\"mi_000001\",\"fields\":[\"text\"]}]"
+ ],
+ "brand": [
+  "Differences from brand:br_ffbb0f7b5dc63530@1 to brand:br_ffbb0f7b5dc63530@2",
+  "fields.story.words: + Made slowly, by hand."
+ ],
+ "direction": [
+  "Differences from direction:cd_01c7cc357e0e7ffa@1 to direction:cd_01c7cc357e0e7ffa@2",
+  "choices: [\"atmosphere.words\"]"
+ ],
+ "plan": [
+  "Differences from plan:pl_060df3f93e6f267c@2 to plan:pl_060df3f93e6f267c@3",
+  "sections.scenes.added: [\"sc_one01\"]"
+ ]
+}

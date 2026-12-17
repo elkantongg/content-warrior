@@ -1,0 +1,26 @@
+test_w13_examples_not_hardcoded (tests.test_w1_5.W15Isolation.test_w13_examples_not_hardcoded) ... ok
+test_w2_w9_identity_and_state_persist_across_restart (tests.test_w1_5.W15Isolation.test_w2_w9_identity_and_state_persist_across_restart) ... ok
+test_w3_w4_w5_w13_b_responses_contain_nothing_of_a (tests.test_w1_5.W15Isolation.test_w3_w4_w5_w13_b_responses_contain_nothing_of_a) ... ok
+test_w4_media_of_a_unreachable_under_b (tests.test_w1_5.W15Isolation.test_w4_media_of_a_unreachable_under_b) ... ok
+test_w7_mismatched_ids_rejected_on_every_route (tests.test_w1_5.W15Isolation.test_w7_mismatched_ids_rejected_on_every_route) ... ERROR
+test_w15_cap_and_list_latency_and_idle_resources (tests.test_w1_5.W15Limits.test_w15_cap_and_list_latency_and_idle_resources) ... ok
+test_w10_v5_data_intact (tests.test_w1_5.W15Migration.test_w10_v5_data_intact) ... ok
+
+======================================================================
+ERROR: test_w7_mismatched_ids_rejected_on_every_route (tests.test_w1_5.W15Isolation.test_w7_mismatched_ids_rejected_on_every_route)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w1_5.py", line 222, in test_w7_mismatched_ids_rejected_on_every_route
+    for method, path, handler in self.scoped_paths(keep):
+                                 ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w1_5.py", line 205, in scoped_paths
+    kind = self.KIND[seg]
+           ~~~~~~~~~^^^^^
+KeyError: 'board'
+
+----------------------------------------------------------------------
+Ran 7 tests in 35.062s
+
+FAILED (errors=1)
+
+W15 server resources: {'workspaces_for_latency': 50, 'list_brands_median_ms': 5.65, 'list_brands_max_ms': 5.94, 'cap': 200, 'cap_status': 409, 'server_rss_mb_with_200_workspaces': 39.9, 'idle_cpu_percent_10s': 0.7}

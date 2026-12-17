@@ -217,6 +217,7 @@ class PlanEditor {
       actions.push(h("button", { type: "button", id: "plan-revise", text: P.status === "approved" ? "Create revision" : "Start a new draft from this version",
         onclick: () => this.revise() }));
     }
+    actions.push(versionsButton("plan", this.b, this.p, null, "plans of this project"));
     actions.push(h("a", { class: "button secondary", id: "plan-export-html", href: this.url(`/plans/${P.id}/export.html`), target: "_blank", rel: "noopener", text: "Export (HTML, printable)" }),
       h("a", { class: "button secondary", id: "plan-export-json", href: this.url(`/plans/${P.id}/export.json`), download: `plan-${P.number}.json`, text: "Export JSON" }));
     this.unsaved = h("span", { class: "unsaved", "data-testid": "plan-unsaved", text: this.dirty ? "Unsaved changes" : "" });

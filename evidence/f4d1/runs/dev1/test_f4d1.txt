@@ -1,0 +1,66 @@
+test_m22_packages_unchanged (tests.test_f4d1.Base.test_m22_packages_unchanged) ... ok
+test_m24_approved_direction_row (tests.test_f4d1.Base.test_m24_approved_direction_row) ... ok
+test_m24_every_state_and_nothing_changes (tests.test_f4d1.Base.test_m24_every_state_and_nothing_changes) ... ok
+test_m25_y5_adoption (tests.test_f4d1.Base.test_m25_y5_adoption) ... ok
+test_m27_no_way_out_in_the_new_code (tests.test_f4d1.Base.test_m27_no_way_out_in_the_new_code)
+The new modules start nothing themselves and cannot reach a network, Resolve or a model; the pages hold no timer. ... ok
+test_y1_conversation_keeps_its_revision (tests.test_f4d1.Base.test_y1_conversation_keeps_its_revision) ... ok
+test_y3_rules (tests.test_f4d1.Base.test_y3_rules) ... ok
+test_y6_overview_reads_only (tests.test_f4d1.Base.test_y6_overview_reads_only) ... ok
+test_d5_deterministic_and_mirrored (tests.test_f4d1.Compare.test_d5_deterministic_and_mirrored) ... ok
+test_m22_packages_unchanged (tests.test_f4d1.Compare.test_m22_packages_unchanged) ... ok
+test_m24_approved_direction_row (tests.test_f4d1.Compare.test_m24_approved_direction_row) ... ok
+test_m24_every_state_and_nothing_changes (tests.test_f4d1.Compare.test_m24_every_state_and_nothing_changes) ... ok
+test_m25_y5_adoption (tests.test_f4d1.Compare.test_m25_y5_adoption) ... ok
+test_m27_no_way_out_in_the_new_code (tests.test_f4d1.Compare.test_m27_no_way_out_in_the_new_code)
+The new modules start nothing themselves and cannot reach a network, Resolve or a model; the pages hold no timer. ... ok
+test_v3_origin_change (tests.test_f4d1.Compare.test_v3_origin_change) ... ok
+test_v3_plan_compare_exact (tests.test_f4d1.Compare.test_v3_plan_compare_exact) ... ok
+test_v4_brand_history (tests.test_f4d1.Compare.test_v4_brand_history) ... ok
+test_v4_direction_compare (tests.test_f4d1.Compare.test_v4_direction_compare) ... ok
+test_y1_conversation_keeps_its_revision (tests.test_f4d1.Compare.test_y1_conversation_keeps_its_revision) ... ok
+test_y3_rules (tests.test_f4d1.Compare.test_y3_rules) ... ok
+test_y6_overview_reads_only (tests.test_f4d1.Compare.test_y6_overview_reads_only) ... ok
+test_m22_packages_unchanged (tests.test_f4d1.History.test_m22_packages_unchanged) ... ok
+test_m24_approved_direction_row (tests.test_f4d1.History.test_m24_approved_direction_row) ... ok
+test_m24_every_state_and_nothing_changes (tests.test_f4d1.History.test_m24_every_state_and_nothing_changes) ... ok
+test_m25_y5_adoption (tests.test_f4d1.History.test_m25_y5_adoption) ... ok
+test_m27_no_way_out_in_the_new_code (tests.test_f4d1.History.test_m27_no_way_out_in_the_new_code)
+The new modules start nothing themselves and cannot reach a network, Resolve or a model; the pages hold no timer. ... ok
+test_v1_d1_repeated_revision_numbers (tests.test_f4d1.History.test_v1_d1_repeated_revision_numbers) ... ok
+test_v2_pointers_apart (tests.test_f4d1.History.test_v2_pointers_apart) ... ok
+test_y1_conversation_keeps_its_revision (tests.test_f4d1.History.test_y1_conversation_keeps_its_revision) ... ok
+test_y3_rules (tests.test_f4d1.History.test_y3_rules) ... ok
+test_y6_overview_reads_only (tests.test_f4d1.History.test_y6_overview_reads_only) ... ok
+test_m22_packages_unchanged (tests.test_f4d1.Performance.test_m22_packages_unchanged) ... ok
+test_m24_approved_direction_row (tests.test_f4d1.Performance.test_m24_approved_direction_row) ... ok
+test_m24_every_state_and_nothing_changes (tests.test_f4d1.Performance.test_m24_every_state_and_nothing_changes) ... ok
+test_m25_y5_adoption (tests.test_f4d1.Performance.test_m25_y5_adoption) ... ok
+test_m27_no_way_out_in_the_new_code (tests.test_f4d1.Performance.test_m27_no_way_out_in_the_new_code)
+The new modules start nothing themselves and cannot reach a network, Resolve or a model; the pages hold no timer. ... ok
+test_p1_compare_time (tests.test_f4d1.Performance.test_p1_compare_time) ... ok
+test_p2_history_pages (tests.test_f4d1.Performance.test_p2_history_pages) ... ok
+test_y1_conversation_keeps_its_revision (tests.test_f4d1.Performance.test_y1_conversation_keeps_its_revision) ... ok
+test_y3_rules (tests.test_f4d1.Performance.test_y3_rules) ... ok
+test_y6_overview_reads_only (tests.test_f4d1.Performance.test_y6_overview_reads_only) ... ok
+test_d2_inconsistent_snapshot (tests.test_f4d1.Reading.test_d2_inconsistent_snapshot) ... ok
+test_d3_addresses (tests.test_f4d1.Reading.test_d3_addresses) ... ok
+test_d4_current_permissions (tests.test_f4d1.Reading.test_d4_current_permissions) ... ok
+test_d6_bounds (tests.test_f4d1.Reading.test_d6_bounds) ... ok
+test_d7_workspace_board (tests.test_f4d1.Reading.test_d7_workspace_board) ... ok
+test_m22_packages_unchanged (tests.test_f4d1.Reading.test_m22_packages_unchanged) ... ok
+test_m24_approved_direction_row (tests.test_f4d1.Reading.test_m24_approved_direction_row) ... ok
+test_m24_every_state_and_nothing_changes (tests.test_f4d1.Reading.test_m24_every_state_and_nothing_changes) ... ok
+test_m25_y5_adoption (tests.test_f4d1.Reading.test_m25_y5_adoption) ... ok
+test_m27_no_way_out_in_the_new_code (tests.test_f4d1.Reading.test_m27_no_way_out_in_the_new_code)
+The new modules start nothing themselves and cannot reach a network, Resolve or a model; the pages hold no timer. ... ok
+test_v5_read_only (tests.test_f4d1.Reading.test_v5_read_only) ... ok
+test_y1_conversation_keeps_its_revision (tests.test_f4d1.Reading.test_y1_conversation_keeps_its_revision) ... ok
+test_y3_rules (tests.test_f4d1.Reading.test_y3_rules) ... ok
+test_y6_overview_reads_only (tests.test_f4d1.Reading.test_y6_overview_reads_only) ... ok
+test_v13_v5_isolation_and_methods (tests.test_f4d1.Routes.test_v13_v5_isolation_and_methods) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 25.004s
+
+OK

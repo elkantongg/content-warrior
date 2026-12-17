@@ -243,7 +243,8 @@ class Consult {
         } }),
         h("button", { type: "button", id: "promote", class: "secondary", text: "Promote to brand…", onclick: () => this.promoteDialog() })];
     st.replaceChildren(left, h("div", { class: "actions" }, ...acts,
-      h("button", { type: "button", class: "link", id: "show-history", text: "History", onclick: () => this.historyDialog() })), msg);
+      h("button", { type: "button", class: "link", id: "show-history", text: "History", onclick: () => this.historyDialog() }),
+      versionsButton("direction", this.b, this.p, null, "creative directions")), msg);
   }
   async save(msg) {
     const btn = document.getElementById("save-draft"); if (btn) btn.disabled = true;

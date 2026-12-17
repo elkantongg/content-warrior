@@ -1,10 +1,16 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 75: F4-D.1 criteria fixed before code)._
+_Last updated 2026-12-17 (session 75: F4-D.1 built and tested; awaiting independent review)._
 
-## Current milestone: F4-D.1 unified version browser (session 75): criteria fixed, build in progress
-Architecture approved with amendments (`docs/F4D_ARCHITECTURE.md` §12; F1 brand read-only, F2 discarded drafts restorable, R1–R3 approved). Criteria before code:
-`docs/F4D1_ACCEPTANCE.md`. Read-only; no restore, schema change or conversation editors.
+## Current milestone: F4-D.1 unified version browser (session 75): built, targeted tests pass
+Architecture approved with amendments (`docs/F4D_ARCHITECTURE.md` §12; F1 brand read-only, F2 discarded drafts restorable, R1–R3 approved). Criteria fixed before
+code (`cec0a73`); results, runs and limits: `docs/F4D1_ACCEPTANCE.md`. Synthetic data only.
+- **Built:** `cw/versions.py` read-only adapters (plans, directions, moodboards, brands); content-revision and event addresses; current and approved pointers;
+  historical content judged by today's permissions; deterministic compare; paginated history; Versions view on four pages. No schema change, restore or conversation editing.
+- **Tests:** new 17/17. Regression files: one failure (`test_w1_5` route sweep) fixed by renaming the board route; last runs pass. Full regression not run.
+  P1 compare about 12 ms (limit 300); P2 pages ≤ 24 KB.
+- **Open:** F4-B.1 **stays FAILED**; S1, S5; live validation and AI qualification gates. Founder data stays on v22.
+- **Next:** independent review of D.1; then D.2 (restore, v25 migration) with criteria fixed before code.
 
 ## Previous: F4-D unified version management and conversational editing (session 74): architecture proposal only
 Proposal: `docs/F4D_ARCHITECTURE.md`. **Nothing is built.** No code, schema, test run, inference, Resolve, render, download, founder data or spend.

@@ -1,0 +1,6 @@
+test_d8_versions_on_four_pages (tests.test_f4d1_browser.Versions.test_d8_versions_on_four_pages) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.644s
+
+OK

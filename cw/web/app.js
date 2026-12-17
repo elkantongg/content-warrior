@@ -508,7 +508,8 @@ async function brandPage(id) {
       h("div", { class: "actions" }, h("a", { class: "button secondary", href: `#/brand/${b.id}/projects/new`, text: "New project" }))),
     sec("Revision history", revisions.length ? h("ul", { class: "list" }, revisions.map(r => h("li", {},
       h("span", { text: `Version ${r.replaced_version} replaced: ${r.changed_fields.join(", ")}` }), h("span", { class: "meta", text: fmtDate(r.created_at) }))))
-      : h("p", { class: "empty", text: "No edits since creation." }), h("p", { class: "hint", text: "Previous values of every edit are kept." })));
+      : h("p", { class: "empty", text: "No edits since creation." }), h("p", { class: "hint", text: "Previous values of every edit are kept." }),
+      h("div", { class: "actions" }, versionsButton("brand", b.id, null, null, b.name))));
 }
 
 function decisionsSection(b, decisions) {

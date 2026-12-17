@@ -40,6 +40,7 @@ from . import moodboards as moods
 from .moodboard_export import export_file as mood_export
 from .moodlinks import Links
 from .stills import Stills
+from . import versions
 from . import pictures as pics
 from .pictures import Gone
 from . import proposals as props
@@ -76,6 +77,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/footage.js": ("footage.js", "text/javascript; charset=utf-8"),  # F4-A
     "/static/moodboard.js": ("moodboard.js", "text/javascript; charset=utf-8"),  # F4-C.2
     "/static/moodlink.js": ("moodlink.js", "text/javascript; charset=utf-8"),  # F4-C.3
+    "/static/versions.js": ("versions.js", "text/javascript; charset=utf-8"),  # F4-D.1
 }
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -316,6 +318,11 @@ ROUTES += [("POST", rf"/api/brands/{SEG}/projects/{SEG}/moodboards/{SEG}/adopt",
            ("GET", rf"/api/brands/{SEG}/projects/{SEG}/board-images/{SEG}/still", "still_state")]
 ROUTES += [("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/source", "asset_source_get"),
            ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/source", "asset_source_add")]
+# F4-D.1: read-only version browser (GET only; any other method is 405)
+ROUTES += [("GET", rf"/api/brands/{SEG}/projects/{SEG}/versions/(plan|direction)(/at|/compare)?", "ver_chain"),
+           ("GET", rf"/api/brands/{SEG}/projects/{SEG}/versions/moodboards/{SEG}(/at|/compare)?", "ver_board_p"),
+           ("GET", rf"/api/brands/{SEG}/versions/moodboards/{SEG}(/at|/compare)?", "ver_board_w"),
+           ("GET", rf"/api/brands/{SEG}/versions/brand(/at|/compare)?", "ver_brand")]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
 LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept", "p_mb_create", "w_mb_create", "p_mb_save", "w_mb_save"}
 
@@ -1233,6 +1240,31 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------- references (W1b) ----------
     # ---------- W3-B Editing Studio ----------
+    # ---- F4-D.1 versions (read only)
+    def _versions(self, kind, b, p, rid, sub):
+        V = versions.Versions(self.app.store)
+        if not sub:
+            return 200, V.history(kind, b, p, rid, self._q("limit"), self._q("before"))
+        if sub == "/at":
+            return 200, V.at(kind, b, p, rid, self._q("address"))
+        return 200, V.compare(kind, b, p, rid, self._q("a"), self._q("b"))
+
+    def h_ver_chain(self, bid, pid, kind, sub, body, sess):
+        b, p = self._scope(bid, pid)
+        return self._versions(kind, b, p, None, sub)
+
+    def h_ver_board_p(self, bid, pid, mid, sub, body, sess):
+        b, p = self._scope(bid, pid)
+        return self._versions("board", b, p, v.check_id(mid, "mb"), sub)
+
+    def h_ver_board_w(self, bid, mid, sub, body, sess):
+        b, p = self._place(bid, None)
+        return self._versions("board", b, None, v.check_id(mid, "mb"), sub)
+
+    def h_ver_brand(self, bid, sub, body, sess):
+        b, _ = self._place(bid, None)
+        return self._versions("brand", b, None, None, sub)
+
     def _ed(self):
         if not self.app.editing:
             raise HttpError(404, "not found")

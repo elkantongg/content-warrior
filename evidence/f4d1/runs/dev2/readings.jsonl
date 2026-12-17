@@ -1,0 +1,3 @@
+{"module": "test_f4d1", "run": "test_f4d1", "t": 1797486932.268791, "gap_s": 2.13, "pressure": 1, "thermal": 0, "swap": 422248448, "free": 218978680832, "problem": null}
+{"module": "test_f4d1", "run": "test_f4d1", "t": 1797486934.274267, "gap_s": 2.01, "pressure": 1, "thermal": 0, "swap": 422248448, "free": 218978562048, "problem": null}
+{"module": "test_f4d1", "run": "test_f4d1", "t": 1797486936.280067, "gap_s": 2.01, "pressure": 1, "thermal": 0, "swap": 422248448, "free": 218978672640, "problem": null}

@@ -1,0 +1,21 @@
+test_d5_deterministic_and_mirrored (tests.test_f4d1.Compare.test_d5_deterministic_and_mirrored) ... ok
+test_v3_origin_change (tests.test_f4d1.Compare.test_v3_origin_change) ... ok
+test_v3_plan_compare_exact (tests.test_f4d1.Compare.test_v3_plan_compare_exact) ... ok
+test_v4_brand_history (tests.test_f4d1.Compare.test_v4_brand_history) ... ok
+test_v4_direction_compare (tests.test_f4d1.Compare.test_v4_direction_compare) ... ok
+test_v1_d1_repeated_revision_numbers (tests.test_f4d1.History.test_v1_d1_repeated_revision_numbers) ... ok
+test_v2_pointers_apart (tests.test_f4d1.History.test_v2_pointers_apart) ... ok
+test_p1_compare_time (tests.test_f4d1.Performance.test_p1_compare_time) ... ok
+test_p2_history_pages (tests.test_f4d1.Performance.test_p2_history_pages) ... ok
+test_d2_inconsistent_snapshot (tests.test_f4d1.Reading.test_d2_inconsistent_snapshot) ... ok
+test_d3_addresses (tests.test_f4d1.Reading.test_d3_addresses) ... ok
+test_d4_current_permissions (tests.test_f4d1.Reading.test_d4_current_permissions) ... ok
+test_d6_bounds (tests.test_f4d1.Reading.test_d6_bounds) ... ok
+test_d7_workspace_board (tests.test_f4d1.Reading.test_d7_workspace_board) ... ok
+test_v5_read_only (tests.test_f4d1.Reading.test_v5_read_only) ... ok
+test_v13_v5_isolation_and_methods (tests.test_f4d1.Routes.test_v13_v5_isolation_and_methods) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 6.863s
+
+OK

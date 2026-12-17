@@ -1,0 +1,6 @@
+test_a_planning_workflow (tests.test_w1d_browser.PlanningClickThrough.test_a_planning_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 25.054s
+
+OK

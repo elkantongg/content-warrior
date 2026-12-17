@@ -20,7 +20,7 @@ The P-table status column in `VIDEO_REQUIREMENTS.md` predates W2–W4; this audi
 | P8 | Autonomous editing into an editable first cut | Partial | Deterministic assembly into a Resolve timeline (W4-B, live once, synthetic media) | AI editing missing; real footage untested |
 | P9 | Direct manipulation of timeline/canvas | Partial | Resolve GUI edits read back and preserved (W3-B, live) | CW-native manipulation surface missing (deferred by decision) |
 | P10 | Conversational revisions preserving manual edits | Partial | Targeted programmatic revisions with conflict detection (W3-B/C, live) | Conversational AI revision blocked (Q1) |
-| P11 | Version history, non-destructive editing | Partial | Immutable records, revision hashes, snapshots; originals untouched | User-facing version browser missing |
+| P11 | Version history, non-destructive editing | Partial | Immutable records, revision hashes, snapshots; originals untouched; F4-D.1 read-only version browser and comparison for plans, directions, moodboards and brands (synthetic data) | Restore outside moodboards (D.2); conversation references (D.3) |
 | P12 | Full HD downloads to computer and phone | Partial | 1920×1080/1080×1920 render, compliance, local download with sha256 (W4-B, live once) | Phone delivery missing |
 | P13 | Virtual office showing genuine state | Verified (fixtures) | Office, state of play, Agency view (W2-A/B, W4-A, W4-C/C.1) | Fixture data; W4-C/C.1 accepted (session 41) |
 | P14 | Optional Notion integration | Missing | — | Not assessed (optional) |
@@ -40,7 +40,7 @@ The P-table status column in `VIDEO_REQUIREMENTS.md` predates W2–W4; this audi
 ## Creative Partner (CP1–CP10)
 Verified: CP1 (start without artifacts), CP2 (two scopes), CP3 (no unnecessary artifacts; W4-C C3), CP6 (authority states),
 CP7 (user material preserved), CP9 (scoped memory), CP10 (runtime gate). **Partial:** CP4 (modes exist; quality fails Q1),
-CP5 (material questions only; SA scores fail Q1), CP8 (one record; inline tools cover plan sections, not typography or colour
+CP5 (material questions only; SA scores fail Q1), CP8 (one record; the only inline editor in a conversation is the moodboard; plan sections are reached by proposals, not edited inline (F4-D audit); no typography or colour
 previews).
 
 ## Video workflow (1–9)
@@ -53,7 +53,7 @@ editable output (synthetic only). **Blocked:** 2 heterogeneous real footage (exp
    (session 23): manual bridge for quality-critical work, Groq for routine. A genuine AI reasoning milestone is the largest
    functional gap; it needs an authorised runtime and data terms.
 2. **Real material:** references (P5), footage (P8, video 1–2).
-3. **Missing builds not blocked by AI:** moodboards (P7), version browser (P11), phone delivery (P12), Notion (P14, optional).
+3. **Missing builds not blocked by AI:** moodboards (P7), version restore (P11, D.2), phone delivery (P12), Notion (P14, optional).
 
 Not implemented here: this audit proposes no milestone. The founder chooses the next one.
 

@@ -42,5 +42,42 @@ editors, `record_refs`, `made_in`.
 
 Failed runs and their denominators are kept. Resource readings are recorded by `tests/run_targeted.py` (thresholds of `tests/run_regression.py`).
 
-## Results
-_Not yet run._
+## Results (session 75, 2026-12-17)
+Code: `cw/versions.py` (read model), routes in `cw/server.py`, `cw/web/versions.js` (Versions view on plan, direction, moodboard and brand pages).
+Tests: `tests/test_f4d1.py` (16), `tests/test_f4d1_browser.py` (1). All runs under `tests/run_targeted.py`; folders `evidence/f4d1/runs/`.
+
+**Route change after the criteria commit (names only, no criterion changed):** board routes are `/versions/moodboards/{mb}`, not `/versions/board/{mb}`
+as written above. The existing W1.5 isolation sweep (`test_w1_5` W7) maps each path segment before an id to an id kind and knows `moodboards`;
+`board` failed it (run `final`). Renaming keeps that frozen test unchanged and makes it cover the new routes too.
+
+| # | State | Evidence |
+|---|---|---|
+| V1 | Pass | `v1_d1_counts.json`: 10 plan rows → 6 content revisions, every row once as an event; directions 4 rows → 2; board 4 events |
+| V2 | Pass | `v2_pointers.json`: all listed plan, board and direction cases |
+| V3 | Pass | `v3_plan_compare.json`: exact equality of the whole diff; origin change by a validated pure fixture (`test_v3_origin_change`; an AI origin cannot be produced by a save) |
+| V4 | Pass | direction exact; brand: identity-only version compares as no recorded change; a missing step makes versions 4–1 unavailable (`v4_brand.json`) and compare refused |
+| V5 | Pass | module: 11 calls incl. errors, dump unchanged (`v5_module.json`); HTTP: 20 × 405 for POST/PUT/DELETE/PATCH, dump unchanged (`v13_v5_http.json`) |
+| V13 | Pass | 13 cross-scope requests → 404, database unchanged (`v13_v5_http.json`); W1.5 W7 sweep passes over the new routes (run `final2`) |
+| V18 | Pass (last runs) | run `final`: 12/13 files passed, `test_w1_5` failed (route name, above); run `final2` after the rename: `test_w1_5` 7/7, `test_f4d1` 16/16, `test_f4d1_browser` 1/1. The other 10 files were not re-run after the rename (it changes only the versions route strings) |
+| P1 | Pass | 200 items in each of four sections, long treatment texts: 12.2, 12.3, 11.9, 11.7, 11.8 ms (limit 300); response 64,508 bytes |
+| P2 | Pass | 120 revisions: pages 24,103 / 24,042 / 9,746 bytes (limit 262,144); 120 seen once; limit 100 accepted, 0 and 101 refused |
+| D1 | Pass | plan revision 3: events saved, approved, superseded; direction: saved, approved, promoted at one revision; each event address resolves to its row |
+| D2 | Pass | inserted conflicting row: revision marked inconsistent, warning shown, compare refused |
+| D3 | Pass | 14 malformed, wrong-kind, unknown and other-record addresses refused (`d3_addresses.json`) |
+| D4 | Pass | withdrawn and deleted pictures and a withdrawn reference shown as placeholders; no file name or hash in any versions response (`d4_permissions.json`) |
+| D5 | Pass | byte-identical repeat; swapped sides mirror added/removed and lock from/to |
+| D6 | Pass | 2001×2000 words: comparison skipped, matcher not called; bad `limit`/`before` refused |
+| D7 | Pass | workspace board at the workspace route; 404 at a project route |
+| D8 | Pass | headless Chrome: four pages; 50 entries, then 53 after "Older versions"; withdrawn picture placeholder, no image; compare on each page; records unchanged (`d8_browser.json`) |
+
+**Runs, all kept:** `dev1` 56/56, but by mistake it also re-ran the 40 tests of `test_f4c3.Links`, which `Base` inherited (corrected); `dev2` 16/16;
+`dev3` browser 1/1; `final` 12/13 files passed (failure above); `final2` 3/3 files passed. Resource readings (every 2 s): pressure normal, thermal 0, no
+problem reading in `final` (211 readings) or `final2` (23 readings); swap stayed at 402 MiB, as it was before the runs.
+
+**Limits:** synthetic data only. The view is functional and plain: lists, `pre` text and selects. No restore (D.2), no conversation references
+(D.3). Brand versions from before any recorded step cannot show when they were made (nothing is invented). Picture placeholders are text; no
+thumbnails are served from versions routes, including for pictures that are still available.
+
+**Usability observations for W4-D (not acted on):** differences are shown as raw path lines (e.g. `colours.only: [[],[]]` for no colour change);
+the Versions and History buttons on directions and boards overlap in purpose; addresses are shown verbatim; nothing links a difference to the item
+on the page.

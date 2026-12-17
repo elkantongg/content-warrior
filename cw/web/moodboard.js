@@ -203,7 +203,7 @@ class MoodEditor {
           d ? h("p", { class: "small muted", text: "Save first to duplicate, approve or set aside." }) : null)));
       }
     }
-    acts.push(btn("mb-history", "History", () => this.history(), { class: "secondary" }), exp);
+    acts.push(btn("mb-history", "History", () => this.history(), { class: "secondary" }), versionsButton("board", this.b, this.p, B.id, this.work.title || "board"), exp);
     const open = [...this.bar.querySelectorAll("details")].map(x => x.open);
     this.keep(() => mbPut(this.bar,
       h("div", { class: "cs-status-text" }, this.host ? h("a", { class: "small", id: "mb-own-page", href: mbHash(this.b, this.p, `&board=${B.id}${this.ro ? `&revision=${n}` : ""}`), text: "Open on its own page" }) : h("a", { class: "small", href: mbHash(this.b, this.p), text: "All boards" }), " ", h("strong", { text: this.ro ? `${this.work.title} · revision ${n}` : this.work.title || "Untitled" }), " ", mbStateTag(B), " ",

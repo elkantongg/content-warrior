@@ -1,0 +1,181 @@
+{
+ "a": "plan:pl_b2da4cec24dfc9ed@2",
+ "b": "plan:pl_b2da4cec24dfc9ed@4",
+ "differences": {
+  "deliverables": {
+   "from": [
+    {
+     "aspect": null,
+     "key": "storyboard",
+     "notes": "",
+     "target_length_s": null
+    }
+   ],
+   "to": [
+    {
+     "aspect": null,
+     "key": "storyboard",
+     "notes": "",
+     "target_length_s": null
+    },
+    {
+     "aspect": null,
+     "key": "shot_list",
+     "notes": "",
+     "target_length_s": null
+    }
+   ]
+  },
+  "references": {
+   "added": [],
+   "removed": []
+  },
+  "sections": {
+   "cards": {
+    "added": [
+     "sb_c0005"
+    ],
+    "changed": [
+     {
+      "fields": [
+       "caption"
+      ],
+      "id": "sb_c0002"
+     }
+    ],
+    "marks": [
+     {
+      "id": "sb_c0003",
+      "locked": {
+       "from": null,
+       "to": true
+      }
+     }
+    ],
+    "moved": [
+     "sb_c0004"
+    ],
+    "removed": [
+     "sb_c0001"
+    ]
+   },
+   "scenes": {
+    "added": [
+     "sc_s0005"
+    ],
+    "changed": [
+     {
+      "fields": [
+       "title"
+      ],
+      "id": "sc_s0002"
+     }
+    ],
+    "marks": [
+     {
+      "id": "sc_s0003",
+      "locked": {
+       "from": null,
+       "to": true
+      }
+     }
+    ],
+    "moved": [
+     "sc_s0004"
+    ],
+    "removed": [
+     "sc_s0001"
+    ]
+   },
+   "shots": {
+    "added": [
+     "sh_h0005"
+    ],
+    "changed": [
+     {
+      "fields": [
+       "subject"
+      ],
+      "id": "sh_h0002"
+     }
+    ],
+    "marks": [
+     {
+      "id": "sh_h0003",
+      "locked": {
+       "from": null,
+       "to": true
+      }
+     }
+    ],
+    "moved": [
+     "sh_h0004"
+    ],
+    "removed": [
+     "sh_h0001"
+    ]
+   },
+   "tasks": {
+    "added": [
+     "tk_t0005"
+    ],
+    "changed": [
+     {
+      "fields": [
+       "depends_on"
+      ],
+      "id": "tk_t0002"
+     }
+    ],
+    "marks": [
+     {
+      "id": "tk_t0003",
+      "locked": {
+       "from": null,
+       "to": true
+      }
+     }
+    ],
+    "moved": [
+     "tk_t0004"
+    ],
+    "removed": [
+     "tk_t0001"
+    ]
+   }
+  },
+  "sources": [
+   "direction"
+  ],
+  "treatment": {
+   "key_message": {
+    "text": {
+     "words": [
+      {
+       "n": 2,
+       "op": "="
+      },
+      {
+       "op": "+",
+       "words": [
+        "patient",
+        "and"
+       ]
+      },
+      {
+       "n": 1,
+       "op": "="
+      }
+     ]
+    }
+   },
+   "objective": {
+    "locked": {
+     "from": null,
+     "to": true
+    }
+   }
+  }
+ },
+ "kind": "plan"
+}
