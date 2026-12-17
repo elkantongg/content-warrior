@@ -4,7 +4,7 @@ _Last updated 2026-12-17 (session 81: F4-D.4 criteria preregistered; blocked on 
 
 ## Current milestone: F4-D.4 consolidated functional acceptance (session 81): criteria preregistered, nothing built or run
 Criteria, verification matrix, schema v28 justification (`edit_receipts`) and the full-regression plan: `docs/F4D4_ACCEPTANCE.md`.
-- **Blocker:** resource admission refused twice (memory pressure elevated from other applications; thermal 0, swap 0.41 GB, 218 GB free;
+- **Blocker:** resource admission refused three times in session 81 and once at resume in session 82 (memory pressure elevated from other applications; thermal 0, swap 0.41 GB, 218 GB free;
   `evidence/f4d4/admission.jsonl`). No test, browser or rehearsal was started; no correction code written.
 - **Found by inspection:** inline Check infers outcomes (a delayed write can follow a "Not saved"; identical content from another save can
   read as "Saved"); approvals of plans, directions and boards show no dependency impact (architecture §5.3).

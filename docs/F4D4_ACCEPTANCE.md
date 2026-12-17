@@ -3,7 +3,7 @@
 Baseline `cbb46e1` (F4-D.3R). Consolidation milestone, not a feature phase. Synthetic data only; no founder workspace, footage, Resolve,
 inference, provider, download or install. Frozen AI contracts unchanged. F4-B.1 stays **FAILED**. No F4-E. No full regression in D.4 (§9).
 
-**Status (session 81): criteria preregistered; nothing built or run.** Resource admission was refused twice (memory pressure elevated,
+**Status (session 81): criteria preregistered; nothing built or run.** Resource admission was refused three times in session 81 and once in session 82 (memory pressure elevated,
 `evidence/f4d4/admission.jsonl`), so only inspection and planning were done (brief §0). Every criterion below is open.
 
 ## 0. Resource admission (fixed before any run)
@@ -187,3 +187,10 @@ run is kept with its denominator. Nothing unexecuted is reported as passed.
 ## Results
 None yet. Admission refused at session start and before this commit (`evidence/f4d4/admission.jsonl`): memory pressure 2 (elevated), thermal 0,
 swap 0.41 GB, free 218 GB.
+
+**Admission record (reconciled, session 82).** Session 81 took **three** readings, all refused for elevated memory pressure: (1) at session
+start, not written as its own line — its values (pressure 2, thermal 0, swap 413,859,840, free 218,581,991,424) are quoted inside the
+`purpose` text of the first `admission.jsonl` line; (2) before the criteria commit `e347497` (first line); (3) after that commit (second line,
+committed in `30fa1ad`). The status line above said "twice" because it was written before reading (3). Session 82 took one reading at resume
+(third line): refused, pressure 2, thermal 0, swap 0.41 GB, free 218 GB. Per the resume brief, execution stopped there; nothing else was run,
+built or preregistered (the I5 clarification is still to be preregistered before implementation).
