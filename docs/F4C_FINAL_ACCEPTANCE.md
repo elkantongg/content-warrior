@@ -115,3 +115,27 @@ regression itself the runner ended no leftover process. The trial `interrupt_rea
 
 ### Demonstration
 Prepared, not started: `experiments/016-moodboard-demo/README.md`. Only its data script was tried, in a temporary folder.
+
+## Closeout (session 73): process ownership and verified endings
+**Cases fixed before code, 2026-12-17.** `1caa2b0` was reviewed. The regression above stays FAILED (814/818 and 66/66). R4 is replaced by O-R1: being below the child is not ownership.
+
+| # | Rule |
+|---|---|
+| **O-R1** | The child itself belongs to the runner (its handle). Anything else is ended only when **all** hold: below the child through owned processes only, or left behind in its group, or seen so before; same id and start time, read again right before the signal; and its program file, as the system reports it, is one the tests start: this Python, ffmpeg, ffprobe, or Chrome and its helpers with a profile in the temporary folder. A name or an argument alone proves nothing |
+| **O-R2** | Everything else is spared, with what is below it, and reported: *shared* (runs from a system or library location), *founder* (Resolve, its script host, Ollama) or *unknown* |
+| **O-R3** | An ending is *verified* only when the child ended, the process list could be read twice in a row with nothing owned left, and nothing unknown or of the founder's is below it. Shared programs are reported and do not prevent this. Anything else is not verified: nothing further starts, never a pass |
+| **O-R4** | The watchdog is dismissed only when nothing owned can be left. The child does nothing before the watchdog has confirmed that it knows it |
+
+| # | Pass when |
+|---|---|
+| **O1** | A program below the child that the tests do not own (a real `/bin/sleep`) is not signalled, is reported as unknown, and the ending is not verified; owned processes beside it are ended |
+| **O2** | Stand-ins for a shared updater, also under an unfamiliar name: not signalled, reported as shared; an owned-looking process started by it is spared too |
+| **O3** | Chrome with the founder's kind of profile, or without one: not owned. With a temporary profile below the child: owned. A helper left alone without proof: not owned |
+| **O4** | A process whose id, start time or program file changes between the list and the signal is not signalled |
+| **O5** | Not verified and never complete: list unreadable at the end, readable once and then not, something owned left, child not ended, unknown left |
+| **O6** | After an ending that is not certain the watchdog is not dismissed: it tries itself and its result is recorded; the run stays incomplete |
+| **O7** | Monitor killed at each point of the start (before the watchdog, before registration, between registration and release): the child's own program never starts and no process stays |
+| **O8** | Watchdog that does not start, does not confirm, or dies during the run: stop, child ended, incomplete |
+| **O9** | T1–T11 still pass, all endings within a fixed time; a real browser file stopped in the middle leaves nothing owned |
+
+These cases live in `tests/check_supervisor.py`, which discovery does not collect, so that the approved inventory stays 821 and 66. Only stand-ins are used; no real updater or service is ever signalled.
