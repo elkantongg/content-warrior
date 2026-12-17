@@ -1,8 +1,12 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 74: F4-D architecture proposal; awaiting independent review)._
+_Last updated 2026-12-17 (session 75: F4-D.1 criteria fixed before code)._
 
-## Current milestone: F4-D unified version management and conversational editing (session 74): architecture proposal only
+## Current milestone: F4-D.1 unified version browser (session 75): criteria fixed, build in progress
+Architecture approved with amendments (`docs/F4D_ARCHITECTURE.md` §12; F1 brand read-only, F2 discarded drafts restorable, R1–R3 approved). Criteria before code:
+`docs/F4D1_ACCEPTANCE.md`. Read-only; no restore, schema change or conversation editors.
+
+## Previous: F4-D unified version management and conversational editing (session 74): architecture proposal only
 Proposal: `docs/F4D_ARCHITECTURE.md`. **Nothing is built.** No code, schema, test run, inference, Resolve, render, download, founder data or spend.
 - **F4-C accepted** at `2346621` after independent review; consolidated regression 887/887 (tests 821 + autoeval 66); founder demonstration 8/8 scripted checks.
   Founder verdict: UI/UX poor, functionality first; redesign deferred (W4-D).

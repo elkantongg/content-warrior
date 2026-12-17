@@ -1,6 +1,6 @@
 # F4-D Unified version management and conversational editing: architecture proposal
 
-Session 74 (2026-12-17). **Proposal only. Nothing is built.** No code, schema change, test run, inference, Resolve contact, render, download,
+Session 74 (2026-12-17). **Approved subject to the amendments in §12 (session 75); D.1 is the only phase authorised.** Original text: **Proposal only. Nothing is built.** No code, schema change, test run, inference, Resolve contact, render, download,
 founder data or spend. Basis: `docs/F4_READINESS.md` §3 items 4–5, `docs/VIDEO_REQUIREMENTS.md` (D2, D3, D7, CP6–CP8, P11), the accepted
 F4-C moodboard design (`docs/F4C_ARCHITECTURE.md`, `docs/F4C_FINAL_ACCEPTANCE.md`) and the code at `2346621` (schema v24, read from a fresh
 synthetic database).
@@ -71,7 +71,7 @@ Not a gap: revision checks, lock refusal, AI-provenance rules (`provenance_rules
 ### 3.1 One read model, no second store (D.1)
 A module `cw/versions.py` with one adapter per artifact kind. **It stores nothing.** Every answer is computed from the existing tables in one
 read transaction, scoped by workspace and project.
-- **Address:** `kind:id@n`, e.g. `plan:pl_…@3.2` (plan number 3, draft revision 2), `direction:cd_…@1.4`, `board:mb_…@7`, `brand:br_…@5`.
+- **Address:** superseded by §12.1 (content revisions and events are addressed apart). Original: `kind:id@n`, e.g. `plan:pl_…@3.2` (plan number 3, draft revision 2), `direction:cd_…@1.4`, `board:mb_…@7`, `brand:br_…@5`.
   For chain kinds the id is the project's chain; the number pair names a row and its revision. Addresses are parsed by a fixed grammar and
   resolved only inside the caller's scope (another workspace's id is 404, as today).
 - **Version entry (same shape for every kind):** address, created_at, action, `role` ∈ {`draft`, `approved`, `superseded`, `discarded`,
@@ -233,13 +233,13 @@ Failed runs and denominators are kept, as in every milestone.
 
 ## 9. Decisions
 
-### Founder decisions (genuine)
+### Founder decisions (genuine) — decided in session 75: F1 read-only in F4-D, F2 allowed (see §12)
 - **F1 Brand restore.** Brand fields reach every project of the workspace. Recommendation: **read and compare only in F4-D**; restore of brand
   fields later, as a separate workspace-wide act with its own impact view.
 - **F2 Restore from a discarded draft.** Recommendation: **allow**, labelled "from discarded draft", since discarding was not deletion and the
   history keeps it. Alternative: discarded stays out of reach except for reading.
 
-### For the independent review (architecture, not product)
+### For the independent review (architecture, not product) — decided in session 75: R1 `record_refs` approved, R2 all sections incl. schedule and dependencies, R3 `made_in` approved with server-side scope and identity checks
 - **R1** Conversation references: new `record_refs` table (recommended) or generalising `moodboard_links` (§4.2).
 - **R2** Whether selective restore should also cover the schedule's dates and dependencies in D.2, or only script, storyboard, shot list and
   treatment first (recommended: all sections; the dependency check exists).
@@ -261,3 +261,67 @@ Failed runs and denominators are kept, as in every milestone.
 - Plan history exists but is invisible; direction history lists actions without content.
 - Inline board editor takes the full conversation width (`studio-wide`); several editors will need a layout decision.
 - Version words differ by page ("revision", "draft N", "plan N"); the read model gives one vocabulary to use later.
+
+## 12. Amendments and decisions (review of `e884e41`, session 75)
+Binding. Where they differ from §1–§11, these win.
+
+**Decisions.** F1: brands are read-only (history and comparison) in F4-D; brand restore stays a future requirement with workspace-wide impact
+checks. F2: restore from a discarded draft is allowed, labelled, and never brings back its earlier approval or status. R1: additive
+`record_refs`. R2: selective restore covers every plan section, including schedule dates and dependencies. R3: `made_in` on revision rows; the
+server checks that a named conversation exists in the same workspace (and project, when the record has one) and is not trusted from the client.
+
+### 12.1 Content revisions and events are different things (amendments 1, 2)
+- Plans and directions write one history row per *act*. Approval, supersession, discard and promotion add rows **with the revision number of the
+  content they acted on**. A revision number therefore names *content*, never an event.
+- **Content revision address:** `plan:<pl_id>@<n>`, `direction:<cd_id>@<n>`, `board:<mb_id>@<n>`, `brand:<br_id>@<n>`. One per distinct
+  (record, revision); its content is the first history row written at that revision (`created`, `saved`, `repinned`, `proposal_accepted`; boards:
+  their revision row; brand: reconstructed, §12.2).
+- **Event address:** `plan:<pl_id>#e<history row id>`, `direction:<cd_id>#e<id>`, `board:<mb_id>#r<n>` (a revision row) or `#d<decision id>`,
+  `brand:<br_id>#e<brand_revisions id>`. An event resolves to exactly one row, checked against record, workspace and project; it names the content
+  revision it refers to.
+- Later rows of the same revision must hold identical content. If one does not, that revision is reported **inconsistent**, its content is shown
+  with that warning, and comparison involving it is refused. Nothing is chosen silently.
+- **Standing now** (derived from the current rows: draft / approved / superseded / discarded; board: exploring / approved / approved, edited
+  since / set aside; is it the record's latest revision) is reported apart from **standing then** (the events at that revision, each with the
+  status it recorded and its time). Duplicate snapshots are never counted as revisions; every event is kept and listed.
+
+### 12.2 Brand history never invents values (amendment 3)
+- **Recorded creative fields** (`BRAND_TEXT` and `BRAND_LISTS` in `cw/validation.py`) are reconstructed backwards from the current row with
+  `brand_revisions.previous_values`, one step per version. A version is reconstructable only when every step from it to the current version
+  exists exactly once; otherwise it and all older versions are **unavailable: history incomplete**.
+- **Unversioned attributes** (id, created_at, updated_at, source) and **workspace identity** (`ws_color`, `ws_icon`, added by a later migration
+  with defaults, so their earlier values are unknown) are never reconstructed. They are shown for the current version only; a version whose
+  only change was to them says so and compares as "no recorded creative change".
+
+### 12.3 Restore provenance (amendment 4; D.2, not built now)
+An AI origin may return in a restore only when (a) the item's exact historical content in the source revision carried that provenance, (b) the
+named proposal exists in the same workspace and project with status `accepted`, its `accepted` ops include that op, and its
+`accepted_plan_revision` is a revision of the same chain, and (c) the existing `provenance_rules` accept the result. Item id alone is never
+enough. Existing validation is not weakened.
+
+### 12.4 Restore confirmation (amendment 5; D.2, not built now)
+A restore is confirmed with one fingerprint over: source address, destination revision, selection, the resulting diff, lock changes, picture and
+reference permission outcomes and the dependency impact. The commit recomputes all of them in one `BEGIN IMMEDIATE` transaction and refuses when
+the fingerprint differs.
+
+### 12.5 Current permissions in history (amendment 6; D.1)
+Historical content and comparisons are judged by **today's** permission and deletion state. A withdrawn or deleted picture or reference keeps a
+safe placeholder (its id, label and state) and is never served from a versions route; versions routes serve no picture bytes at all. Comparison
+uses ids and content hashes that the app already holds, never the pixels.
+
+### 12.6 Scoped inline editing (amendment 7; D.3, not built now)
+A scoped editor (e.g. one shot) must be enforced on the server: the save names its scope and is refused if anything outside it differs from the
+revision it was made on. Several editors keep each other's unsaved work: saving one never reloads or discards another's local changes; a stale
+editor is told, not overwritten.
+
+### 12.7 Conversations (amendment 8)
+A historical conversation reference and the current artifact state are shown apart. No frozen AI contract (f2c-1, f3-1, the package formats)
+changes, and no inference behaviour is added in F4-D.
+
+### 12.8 Bounds decided before work (amendment 9; D.1)
+- History is paginated by content revision (`limit` 1–100, default 50; cursor `before`); each page holds its events. Content is fetched per
+  revision, never in a list.
+- Comparison inputs are bounded by the existing record limits (`MAX_ITEMS` 200 per plan section; field length limits). A word-level comparison of
+  one text runs only when the product of both word counts is at most 4,000,000; otherwise the field is reported "changed, word comparison not
+  run (too long)", decided **before** comparing. Response sizes follow from these limits and are measured (P1, P2); nothing is truncated after
+  the fact.
