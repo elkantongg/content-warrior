@@ -99,6 +99,20 @@ are kept unchanged.
 | I8 | Isolation: preview and approve with another workspace's or project's address → 404 |
 | I9 | Bounded: impact lists use the D.2R `_Acc` bounds (200 shown, exact totals, running hash, 20,000-row scan limit → 409) |
 
+### Amendment 1 (session 83, before any implementation): I5 approval authority clarified (supersedes the I5 row above)
+The review found I5's backward compatibility would let a founder-facing approval skip the confirmed preview by omitting the fingerprint.
+**Audit (`423e975`):** founder approvals reach the server only through three HTTP routes: `plan_approve`, `direction_approve` and
+`mb_decide` with `kind: "approved"` (called by `plan.js`, `consult.js`, `moodboard.js`). No `cw/` module calls the domain methods
+`Planning.approve`, `Consultation.approve` or `Moodboards.decide(kind=approved)` except these handlers. Tests call the routes without a
+fingerprint in 17 files and the domain methods directly (board fixtures) in 6.
+| Id | Criterion (replaces I5) |
+|----|-----------|
+| I5a | The three HTTP approval operations **require** `impact_fingerprint`: missing → 400 ("preview the approval first"), malformed → 400, different from the recomputed impact → 409; dump unchanged in each case. No HTTP legacy path |
+| I5b | Every existing refusal still holds with a valid fingerprint (stale sources, holds, no deliverables, supersede chain, set aside, stale revision); the preview reports them as blockers and the approve refuses with the existing messages |
+| I5c | Legacy compatibility kept only at the domain level, not founder-facing: the domain methods take `fingerprint=None` for test fixtures. A scan test asserts that in `cw/` only the three handlers call them, always with the request's fingerprint. Justification: board fixtures in 6 test files build approved states directly; requiring a preview there tests nothing about authority |
+| I5d | Test files that approve over HTTP are adapted through one helper (`tests/harness.py` `approve_via_preview`: preview, then approve with its fingerprint; a refused preview returns its own status). Every adapted file is listed in the results and run in the targeted set; adaptations never change an expected outcome |
+| I5e | Withdrawing a board approval, discarding, and `set_aside`/`reopened` are not approvals and keep their current request shape |
+
 ## 5. Cross-surface synthetic workflow (X)
 `tests/test_f4d4_flow_browser.py` (one browser session, real server and routes, real database) plus server checks in `tests/test_f4d4.py`.
 Fictional brands only (`tests/fictional.py`), labelled synthetic. No model; founder acts are explicit UI interactions. Each step asserts state
