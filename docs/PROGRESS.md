@@ -1,8 +1,16 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 72: F4-C consolidated acceptance; the one authorised regression failed, causes corrected; awaiting review)._
+_Last updated 2026-12-17 (session 73: F4-C closeout; second authorised regression passed; awaiting review)._
 
-## Current milestone: F4-C consolidated acceptance (session 72): corrections pass, regression FAILED
+## Current milestone: F4-C closeout (session 73): supervisor safety corrected, second regression PASSED
+Cases (before code, `31abba4`), results and limits: `docs/F4C_FINAL_ACCEPTANCE.md`, section Closeout. Synthetic data only.
+- **Corrected:** the test supervisor ends only processes it can prove to be the tests' own; everything else is spared and reported. An ending counts only when verified. A test program starts only after the watchdog knows it. This is not process isolation.
+- **Second full regression, one run at `5e98869`: 821/821 and 66/66, no skips.** The first one stays FAILED (814/818, 66/66).
+- **Demonstration** prepared, not started: `experiments/016-moodboard-demo/README.md`.
+- **Open:** F4-B.1 **stays FAILED**; S1, S5; live validation and AI qualification gates. Founder data stays on v22; do not start this version on it.
+- **Next:** independent review; founder's decision on the demonstration.
+
+## Previous: F4-C consolidated acceptance (session 72): corrections pass, regression FAILED
 Cases (before code, `63c8c99`), results, every failure and limits: `docs/F4C_FINAL_ACCEPTANCE.md`. C.3 is accepted for offline functional development at `09fd482`. Synthetic data only.
 - **Corrected:** Production and overview name the revision a link names; the latest approved one is shown apart and adopted only by a click. Both test runners end within a fixed time with checked cleanup, also when the monitor dies.
 - **Full regression, one run: `tests` 814/818, `autoeval` 66/66.** Not repeated. One failure was a mistake in a new test file, one an old test race, two fit a defect of the app older than C.3 (a late page drawn over a newer one), now corrected.

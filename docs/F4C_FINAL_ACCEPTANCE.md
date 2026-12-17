@@ -149,3 +149,23 @@ were spared and reported. A real browser file stopped in the middle left nothing
 One run, authorised by the founder. **Inventory, checked by discovery without load errors:** 821 in `tests/` and 66 in `autoeval/`, by name in `evidence/f4c_closeout/inventory.txt`. **Commands:** `python3 tests/run_regression.py check`, then once
 `python3 tests/run_regression.py run evidence/f4c_closeout/regression`. Conditions, limits, readings and time budgets are those of the first run (30 and 15 minutes). New: a suite whose ending is not verified also ends the run.
 **Pass:** 821/821 and 66/66, both endings verified, every skip listed. No rerun, and no further correction cycle if it fails.
+
+### Second regression: result (`evidence/f4c_closeout/regression/`)
+**PASSED: `tests` 821/821, `autoeval` 66/66, no skips.** One run at `5e98869`, nothing rerun. The first regression stays FAILED.
+
+| Suite | Run | Failed | Errors | Skipped | Time | Ending |
+|---|---|---|---|---|---|---|
+| `tests` | 821 | 0 | 0 | 0 | 1428 s of 1800 | verified; nothing ended, left or spared |
+| `autoeval` | 66 | 0 | 0 | 0 | 683 s of 900 | verified; nothing ended, left or spared |
+
+- **Readings:** 1,046 by the monitor while the suites ran (at most 2.14 s apart), one at the start of each suite and one before each of the 887 tests. All: pressure normal, thermal 0, swap 0.39 GiB, at least 204 GiB free. No stop condition was met.
+- `tests` took 20 % longer than in the first run; the cause was not examined. 372 s of the budget were left.
+- It shows offline behaviour on synthetic data only: nothing about live Resolve, real footage, an AI runtime or the founder's data. F4-B.1 stays FAILED.
+
+### Remaining limits of the supervisor
+- **This is not process isolation.** Test programs run with the founder's rights.
+- A process that leaves the group and loses its parent between two lists (about 10 s apart, and one at every stop) is not seen and cannot be reported.
+- If the lists fail from the start of an ending, processes of the tests may stay. The ending is then not verified, and nothing is signalled by guess.
+- A few microseconds remain between the last check and the signal. A process blocked inside the system cannot be ended.
+- A Python or ffmpeg reached only through owned processes counts as the tests' own. Programs in system and library locations are called shared by their place; a leftover of a test started from there would be reported but would not prevent a verified ending.
+- The earlier incident cannot be undone; whether an update was interrupted then is not known.

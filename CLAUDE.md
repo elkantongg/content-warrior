@@ -152,7 +152,7 @@ verify it?
 | `docs/F4C1R_ACCEPTANCE.md` | F4-C.1R review closeout: findings reproduced, criteria R1–R9 (before reproduction), results, deciding moments for releasing bytes, limits. |
 | `docs/F4C2_ACCEPTANCE.md` | F4-C.2 interactive moodboards: scope, rules L1–L9, budgets, criteria M12–M18 and U1–U15 (before code), results, carried C.1R limits. |
 | `docs/F4C3_ACCEPTANCE.md` | F4-C.3 connected moodboards: scope, rules N1–N9, budgets, closeout X1–X6, criteria M19–M27 and Y1–Y13 (before code), results. |
-| `docs/F4C_FINAL_ACCEPTANCE.md` | F4-C consolidated acceptance: linked revision authority, bounded test runners, cases A/T/P (before code), the one regression (failed), results, limits. Demo: `experiments/016-moodboard-demo/`. |
+| `docs/F4C_FINAL_ACCEPTANCE.md` | F4-C consolidated acceptance: linked revision authority, bounded test runners, cases A/T/P (before code), first regression (failed), closeout O1–O9 (process ownership), second regression (passed), limits. Demo: `experiments/016-moodboard-demo/`. |
 | `docs/V23_MIGRATION.md` | Backup, migration and restoration v22 → v24 (rehearsed on synthetic data; founder data needs separate approval). |
 | `docs/F4_READINESS.md` | F4 readiness assessment: what works, what is missing or blocked, dependencies, proposed sequence. Proposal only. |
 | `docs/F2A_ARCHITECTURE.md` | F2-A creative intelligence architecture proposal: Q1 root-cause code audit, approaches, plan F2-B–E, criteria E1–E8, runtime/cost/data, founder decisions. |
