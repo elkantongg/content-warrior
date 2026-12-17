@@ -145,6 +145,10 @@ length is a separate D.1 cost and not the history this criterion measures. That 
 Correction: `record_refs_conversation` is replaced by two partial indexes, `record_refs_active (conversation_id) WHERE withdrawn_at IS NULL`
 and `record_refs_history (conversation_id) WHERE withdrawn_at IS NOT NULL` (both kept in rowid order, as H-b needs). v27 therefore adds
 **five** indexes; H5 is judged against these five. Still indexes only: no table, column, trigger or data change. The failed run stays kept.
+Correction to this amendment (found when the migration failed with "index record_refs_active already exists", before any run with it): v26
+already has the unique partial index `record_refs_active (conversation_id, kind, record_id, scope) WHERE withdrawn_at IS NULL`, which serves the
+active read once the plain conversation index no longer competes for it. v27 therefore adds only `record_refs_history`, and stays at **four**
+indexes (`record_refs_history` and the three `*_revisions_made_in`); H5 is judged against these four.
 
 ## Results
 _Not run yet._
