@@ -1,0 +1,6 @@
+test_a_office_workflow (test_w2a_browser.W2aClickThrough.test_a_office_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 18.004s
+
+OK

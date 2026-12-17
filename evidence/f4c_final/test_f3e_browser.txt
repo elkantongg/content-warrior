@@ -1,0 +1,6 @@
+test_preview_confirm_results (tests.test_f3e_browser.F3eJourney.test_preview_confirm_results) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.588s
+
+OK

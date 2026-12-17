@@ -59,6 +59,59 @@ One run, only when A1–A6, T1–T10 and the affected existing files pass. Inven
 - **Pass:** 818/818 and 66/66 with every skip listed. A failure stays a failure. A run that ended early is incomplete. No rerun.
 - **Kept:** all output, readings, times, failures, skips. Evidence of earlier milestones that old tests overwrite is put back as it was before the run.
 
+## After the regression: cases fixed before the corrections
+The run failed (results below). These cases were written after reading the failures and before changing code. They do not change the result of the run.
+| # | Pass when |
+|---|---|
+| **P1** | A page whose answers arrive late never draws over a page opened after it: the Creative partner page with its proposals answer held back, then the Production office opened, then the answer released: the office stays. Fails on the code of the run |
+| **P2** | Every reading made while a page is being drawn passes "a newer page is open" on instead of showing it as an error or going on |
+| **P3** | The new browser file loads by discovery and alone; no test of the inventory is a file that could not be loaded |
+| **P4** | `test_w1_5_browser` `test_d` reads the page of the route it asked for, not the one before it; what it asserts is unchanged |
+| **T11** | Written after the runner ended two processes of Google's updater, which the test's Chrome had started but which also serves the founder's Chrome: programs of the updater are never signalled, are named in the record as spared, and do not count as an incomplete ending. Other processes below the child are still ended |
+
 ## Performance (kept from C.3)
 60 demanding pictures: 98,776,977 bytes sent; 98,304,000 bytes decoded (estimate); about +147 MB resident browser memory (measured once). The earlier 1.7 MiB was a measurement of simple pictures, not a bound. No memory use or
 temperature is guaranteed. Further work on previews is deferred to later usability work.
+
+## Results (session 72, 2026-12-17)
+**The corrections pass their cases. The one authorised regression FAILED: 814 of 818 in `tests/`, 66 of 66 in `autoeval/`.** It was not repeated; a second run needs its own approval.
+
+### Corrections (code `20fd2aa`, before the run)
+- **Finding 1 reproduced** (`evidence/f4c_final/reproduction_before.txt`): a link at revision 1 was shown in Production as "approved revision 2". Now A1–A6 pass. `production` in a link answer gives the linked revision, its own standing and, apart,
+  `latest_approved`. Plan pages offer "Point to approved revision N". Two assertions of `test_f4c3` changed with R1.
+- **Finding 2 reproduced:** 30 s after a stop the old runner still waited and its test process ran; after the runner was killed, the test process still ran. Now T1–T10 pass (`tests/supervise.py`, used by both runners).
+- A real browser file stopped in the middle, also by an immediate kill, left nothing running (`interrupt_real_browser.txt`). In the first of these runs one Chrome or Python process that was there before was gone afterwards. The runner had signalled only its
+  own child; which process it was is not known.
+- Found while testing: macOS reports a suspended child as if it had ended; processes in their own group were lost when the child died first. Both corrected (`dev_run1.txt`, `dev_run2.txt` keep the failures).
+
+### The regression (`evidence/f4c_final/regression/`)
+| Suite | Run | Passed | Failed | Errors | Skipped | Time |
+|---|---|---|---|---|---|---|
+| `tests` | 818 | 814 | 1 | 3 | 0 | 1193 s |
+| `autoeval` | 66 | 66 | 0 | 0 | 0 | 683 s |
+
+- **Readings:** 932 by the monitor (at most 2.08 s apart) and one before every `tests` and `autoeval` test. In all of them pressure normal, thermal 0, swap 0.39 GiB, at least 204.5 GiB free. No stop condition was met and nothing was left running.
+- It ran slower than planned (31 minutes against about 21), within the budget.
+
+| Not passed | Cause | State |
+|---|---|---|
+| `test_f4c_final_browser` (could not be loaded) | **My mistake.** The new file loads another test file under a second name, which fails in discovery. It had been run only alone, and the count of 818 silently contained it | Corrected; the runner now refuses to start when a file does not load |
+| `test_w2a_browser` `test_a`, `test_w2b_browser` `test_a` | Office opened, but the Creative partner page stayed for 30 s. **A defect of the app, older than C.3:** the proposals panel (and three other places) treated "a newer page is open" as an ordinary error and went on, so the old page was drawn over the new one. Reproduced on purpose (P1) | Corrected. That these two failures had this cause fits what they show; it was not observed directly |
+| `test_w1_5_browser` `test_d` | The test read the page still shown from before. Reproduced with requests slowed by 300 ms (`p4_slow_before.txt`, `p4_slow_after.txt`) | Test corrected, assertion unchanged |
+
+### After the corrections: targeted runs only
+P1–P4 and T11 pass. 34 files, **185/185 in their last runs** (`runs.jsonl`), all 26 browser files included; 41 runs in all. One of them failed and is kept: `test_w2a_browser` 2/3, a click on a page about to be redrawn. The helper now waits for the
+route, as `test_w2b_browser` has done since C.3; the file then passed once. This failure was **not** reproduced with slowed requests, so its cause is likely, not proven.
+
+**Boundary incident.** After `test_w1_5_browser` the new runner sent an end request to two processes of Google's updater (`GoogleUpdater`, ids 82138 and 82141, in `runs.jsonl`). The test's Chrome had started them, so they met rule R4, but the updater
+also serves the founder's Chrome. They ended. The updater is still installed and the founder's Chrome was running afterwards; whether an update was interrupted is not known. Corrected with T11 (`t11_before.txt` fails, then passes). In the
+regression itself the runner ended no leftover process. The trial `interrupt_real_browser.txt` ended one process below its child and did not record its name.
+
+### Limits
+- **There is no passing full regression for the current code.** Inventory is now 821 and 66.
+- The runner does not recognise a process that leaves the group and loses its parent between two listings (about 10 s). A process blocked inside the system cannot be ended by anyone; it is named and nothing further starts.
+- Withdrawn links of plan parts stay stored but are not listed on the plan page.
+- Evidence of earlier milestones that the tests overwrote was put back as it was before the run.
+
+### Demonstration
+Prepared, not started: `experiments/016-moodboard-demo/README.md`. Only its data script was tried, in a temporary folder.

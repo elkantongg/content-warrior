@@ -1,0 +1,7 @@
+test_i15_states_and_refusals (tests.test_f3i_browser.EligibilityPage.test_i15_states_and_refusals) ... ok
+test_i15_records_beside_reply (tests.test_f3i_browser.GroundingPage.test_i15_records_beside_reply) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.578s
+
+OK

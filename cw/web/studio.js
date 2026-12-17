@@ -206,7 +206,7 @@ async function timelinePanel(base, connected, reload, send) {
   const sec = h("section", { class: "block", "data-testid": "timeline-panel" }, h("h2", { text: "Choose the timeline" }));
   if (!connected) { sec.append(h("p", { class: "empty", text: "Start the bridge to choose a timeline." })); return sec; }
   let tls = [];
-  try { tls = await api("GET", `${base}/timelines`).then(r => r.timelines); } catch (e) { sec.append(errorBox(e)); }
+  try { tls = await api("GET", `${base}/timelines`).then(r => r.timelines); } catch (e) { if (e instanceof StaleNavigation) throw e; sec.append(errorBox(e)); }
   if (tls.length) {
     const pick = h("select", { id: "tl-pick" }, tls.map(t => h("option", { value: t.name, text: t.name })));
     sec.append(h("div", { class: "st-row" }, pick, h("button", { type: "button", "data-testid": "use-timeline", text: "Use this timeline",
@@ -239,7 +239,7 @@ async function mediaLibrary(base, connected, send, rev, handle, after) {
   const sec = h("section", { class: "studio-panel media-lib", "data-testid": "media-library" }, h("p", { class: "kicker", text: "Media library" }));
   if (!connected) { sec.append(h("p", { class: "empty small", text: "Read from the bridge registry when the bridge is connected." })); return sec; }
   let media;
-  try { media = await api("GET", `${base}/media`); } catch (e) { sec.append(errorBox(e)); return sec; }
+  try { media = await api("GET", `${base}/media`); } catch (e) { if (e instanceof StaleNavigation) throw e; sec.append(errorBox(e)); return sec; }
   sec.append(h("ul", { class: "st-plain st-assets" }, media.assets.map(a => h("li", { "data-asset": a.asset_id },
     h("strong", { text: a.file.split("/").pop() }), h("span", { class: "small muted", text: ` ${a.fps} fps · ${a.frames} frames · ${a.has_audio ? "audio" : "no audio"}` }),
     h("div", { class: "st-row st-tight" },

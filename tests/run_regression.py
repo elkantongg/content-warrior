@@ -22,7 +22,7 @@ from cw import resources as rs  # noqa: E402
 G, EVERY, GAP = rs.GIB, 2.0, 10.0
 START_SWAP, STOP_SWAP, MIN_FREE = 2 * G, 3 * G, 20 * G
 LIMIT_S = {"tests": 30 * 60, "autoeval": 15 * 60}
-SUITES = (("tests", 818), ("autoeval", 66))
+SUITES = (("tests", 821), ("autoeval", 66))
 read, timed = rs.readings, rs.timed  # taken before any test can replace them
 
 
@@ -66,7 +66,10 @@ class Result(unittest.TextTestResult):
 
 def child(suite, out):
     Result.log, Result.stop_file = open(out / (suite + "_before_each_test.jsonl"), "w"), out / "STOP"
-    tests = unittest.TestLoader().discover(str(REPO / suite))
+    loader = unittest.TestLoader()
+    tests = loader.discover(str(REPO / suite))
+    if loader.errors:  # a file that cannot be loaded still counts as one test
+        sys.exit("not loaded:\n" + "\n".join(loader.errors))
     n = tests.countTestCases()
     if n != dict(SUITES)[suite]:
         sys.exit("inventory: %d tests, expected %d" % (n, dict(SUITES)[suite]))

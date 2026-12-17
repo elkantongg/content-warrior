@@ -1,0 +1,8 @@
+test_a_office_workflow (tests.test_w2a_browser.W2aClickThrough.test_a_office_workflow) ... ok
+test_b_suggested_date_decision (tests.test_w2a_browser.W2aClickThrough.test_b_suggested_date_decision) ... ok
+test_c_partner_panel_and_bridge_delegation (tests.test_w2a_browser.W2aClickThrough.test_c_partner_panel_and_bridge_delegation) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 8.397s
+
+OK

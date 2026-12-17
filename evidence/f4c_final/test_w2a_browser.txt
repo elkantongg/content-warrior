@@ -1,0 +1,22 @@
+test_a_office_workflow (tests.test_w2a_browser.W2aClickThrough.test_a_office_workflow) ... ERROR
+test_b_suggested_date_decision (tests.test_w2a_browser.W2aClickThrough.test_b_suggested_date_decision) ... ok
+test_c_partner_panel_and_bridge_delegation (tests.test_w2a_browser.W2aClickThrough.test_c_partner_panel_and_bridge_delegation) ... ok
+
+======================================================================
+ERROR: test_a_office_workflow (tests.test_w2a_browser.W2aClickThrough.test_a_office_workflow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w2a_browser.py", line 122, in test_a_office_workflow
+    br.type_into("#ot-title", "Rough cut (fictional)")
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 181, in type_into
+    self.click(selector)
+    ~~~~~~~~~~^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 142, in click
+    raise CDPError(f"{selector} is not clickable (covered or moving)")
+cdp.CDPError: #ot-title is not clickable (covered or moving)
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.578s
+
+FAILED (errors=1)

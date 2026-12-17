@@ -1,0 +1,20 @@
+test_a10_conversation_propose_with_delegation (tests.test_w2a.W2aOffice.test_a10_conversation_propose_with_delegation) ... ok
+test_a10_state_in_partner_context (tests.test_w2a.W2aOffice.test_a10_state_in_partner_context) ... ok
+test_a11_no_mandatory_sequence (tests.test_w2a.W2aOffice.test_a11_no_mandatory_sequence) ... ok
+test_a12_schedule_dates (tests.test_w2a.W2aOffice.test_a12_schedule_dates) ... ok
+test_a13_no_model_requests (tests.test_w2a.W2aOffice.test_a13_no_model_requests) ... ok
+test_a14_capability (tests.test_w2a.W2aOffice.test_a14_capability) ... ok
+test_a1_isolation (tests.test_w2a.W2aOffice.test_a1_isolation) ... ok
+test_a2_delegation_history (tests.test_w2a.W2aOffice.test_a2_delegation_history) ... ok
+test_a3_authority (tests.test_w2a.W2aOffice.test_a3_authority) ... ok
+test_a4_locks_and_rejections (tests.test_w2a.W2aOffice.test_a4_locks_and_rejections) ... ok
+test_a5_narrow_and_compound (tests.test_w2a.W2aOffice.test_a5_narrow_and_compound) ... ok
+test_a7_a8_tasks (tests.test_w2a.W2aOffice.test_a7_a8_tasks) ... ok
+test_a9_restart (tests.test_w2a.W2aRestart.test_a9_restart) ... ok
+test_a9_v7_to_v8_migration (tests.test_w2a.W2aRestart.test_a9_v7_to_v8_migration) ... ok
+test_a6_fixture_states (tests.test_w2a.W2aStateOfPlay.test_a6_fixture_states) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 7.662s
+
+OK

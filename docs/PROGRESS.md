@@ -1,8 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 71: F4-C.3 connected moodboards built offline; awaiting review)._
+_Last updated 2026-12-17 (session 72: F4-C consolidated acceptance; the one authorised regression failed, causes corrected; awaiting review)._
 
-## Current milestone: F4-C.3 (session 71): connected moodboards; awaiting independent review
+## Current milestone: F4-C consolidated acceptance (session 72): corrections pass, regression FAILED
+Cases (before code, `63c8c99`), results, every failure and limits: `docs/F4C_FINAL_ACCEPTANCE.md`. C.3 is accepted for offline functional development at `09fd482`. Synthetic data only.
+- **Corrected:** Production and overview name the revision a link names; the latest approved one is shown apart and adopted only by a click. Both test runners end within a fixed time with checked cleanup, also when the monitor dies.
+- **Full regression, one run: `tests` 814/818, `autoeval` 66/66.** Not repeated. One failure was a mistake in a new test file, one an old test race, two fit a defect of the app older than C.3 (a late page drawn over a newer one), now corrected.
+- **After the corrections:** targeted only, 34 files **185/185** in their last runs. **No passing full regression for the current code.**
+- **Incident:** the new runner once ended two processes of Google's updater that a test's Chrome had started; it now leaves them alone (T11).
+- **Demonstration** prepared, not started: `experiments/016-moodboard-demo/README.md`.
+- **Open:** F4-B.1 **stays FAILED**; S1, S5. Founder data stays on v22; do not start this version on it.
+- **Next:** independent review; founder's decision on one more full regression (821 and 66 tests).
+
+## Previous: F4-C.3 (session 71): connected moodboards; accepted for offline functional development (session 72)
 Criteria (before code, `a73096e`), state of each, failed runs and limits: `docs/F4C3_ACCEPTANCE.md`. Synthetic data only.
 - **Built:** six review findings handled; the board editor in conversations; links with states; taking pictures, colours and notes into drafts; read-only lists in Production and overview; stills from inspected footage. Schema v24.
 - **Tests:** 35 new, 57 targeted files **468/468** in their last runs; failed runs kept. Full regression not run. 60 demanding pictures: 98.8 MB sent, 98.3 MB decoded (estimate), +147 MB browser memory (measured once).

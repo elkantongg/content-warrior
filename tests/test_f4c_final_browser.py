@@ -5,7 +5,8 @@ from pathlib import Path
 
 REPO_ = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(REPO_), str(REPO_ / "tests")]
-from tests import test_f4c3_browser as B3  # noqa: E402
+import test_f4c3_browser as B3  # noqa: E402 - the name discovery uses: loading it a second time under another name fails
+from tests.harness import REPO  # noqa: E402
 
 text = B3.text
 
@@ -65,6 +66,27 @@ class Pinned(B3.Base):
         self.visit(f"#/production?{self.q()}", "document.querySelector('[data-testid=shot-boards-sh_hands1]')")
         self.assertIn("linked: approved revision 2", self.text("[data-testid=shot-boards-sh_hands1]"))
         self.assertNotIn("not linked", self.text("[data-testid=shot-boards-sh_hands1]"))
+
+    def test_p1_a_late_page_does_not_draw_over_a_newer_one(self):
+        br, a = self.br, self.a
+        self.visit(f"#/partner?{self.q()}", "document.querySelector('#brief-objective')")
+        self.js("window.__f = window.fetch; window.__go = null; window.fetch = (u, o) => String(u).endsWith('/proposals') ? new Promise(r => { window.__go = r; }).then(() => window.__f(u, o)) : window.__f(u, o)")
+        try:
+            self.js(f"location.hash = '#/partner?{self.q()}&r=1'")
+            br.wait("window.__go")
+            self.visit(f"#/office?{self.q()}", "document.querySelector('[data-testid=office-tasks]')")
+            self.js("window.__go()")
+            br.pump(1.5)
+            self.assertTrue(self.js("!!document.querySelector('[data-testid=office-tasks]') && !document.querySelector('#brief-objective')"), "the earlier page was drawn over the newer one")
+        finally:
+            self.js("window.fetch = window.__f")
+
+    def test_p2_page_readings_pass_a_newer_page_on(self):
+        for f, calls in (("bridge.js", ('ov = await api("GET", base);', "dlgs = ")), ("studio.js", ("tls = await api(", "media = await api(")), ("office.js", ("s = await api(",))):
+            src = (REPO / "cw/web" / f).read_text()
+            for c in calls:
+                at = src.index("catch (e) {", src.index("{ " + c) if "{ " + c in src else src.index(c))
+                self.assertIn("if (e instanceof StaleNavigation) throw e;", src[at:at + 80], (f, c))
 
 
 if __name__ == "__main__":

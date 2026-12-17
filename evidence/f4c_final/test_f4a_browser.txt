@@ -1,0 +1,6 @@
+test_journey (tests.test_f4a_browser.F4aJourney.test_journey) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.520s
+
+OK

@@ -1,0 +1,6 @@
+test_assist_click_through (tests.test_w3c_browser.W3cClickThrough.test_assist_click_through) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 9.300s
+
+OK

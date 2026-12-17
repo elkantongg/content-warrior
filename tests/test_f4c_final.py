@@ -233,13 +233,29 @@ class Runner(unittest.TestCase):
         rows = S.listing()
         own = S.Own(999999, rows, {same.pid: "Thu Jan  1 00:00:00 1970"})  # the id was ours once; the start time says it is another process now
         self.assertEqual(own.look(rows), {})
-        self.assertEqual(S.clean(own), {"ended": [], "left": [], "checked": True})
+        self.assertEqual(S.clean(own), {"ended": [], "left": [], "spared": [], "checked": True})
         self.assertIsNone(same.poll())
         for name in ("/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/MacOS/Resolve", "/x/fuscript", "/Applications/Ollama.app/Contents/Resources/ollama"):
             named = lambda: {k: r._replace(name=name) if k == same.pid else r for k, r in S.listing().items()}  # noqa: E731
             out = S.clean(S.Own(same.pid, named()), list_=named)
             self.assertEqual((out["ended"], out["left"]), ([], ["%d %s" % (same.pid, name)]))
         self.assertIsNone(same.poll())
+
+    def test_t11_shared_updater_is_spared(self):
+        other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+        self.addCleanup(lambda: (other.kill(), other.wait()))
+        app = "/Users/x/Library/Application Support/Google/GoogleUpdater/160.0/GoogleUpdater.app/Contents/MacOS/GoogleUpdater"
+
+        def list_():  # as if the child had started it
+            rows, ids = S.listing(), self.ids()
+            return {k: r._replace(name=app, ppid=ids[0]) if ids and k == other.pid else r for k, r in rows.items()}
+        for how, read in (("int term kids", self.bad_when_up()), ("kids short", lambda limit: (OK, None))):
+            self.ids_file.unlink(missing_ok=True)
+            d = self.go(how, read=read, list_=list_)
+            self.ended(d, 3)
+            self.assertEqual((d["ending"]["spared"], len(d["ending"]["ended"])), (["%d %s" % (other.pid, app)], 2))
+            self.assertIsNone(other.poll())
+        self.assertTrue(S.complete(d))
 
     def test_t5_monitoring_failures(self):
         def up_then(fail):

@@ -1,0 +1,8 @@
+test_a_scope_choice_and_informed_widening (tests.test_w1f_d_browser.W1fDClickThrough.test_a_scope_choice_and_informed_widening) ... ok
+test_b_ambiguous_reword_first (tests.test_w1f_d_browser.W1fDClickThrough.test_b_ambiguous_reword_first) ... ok
+test_c_help_reading_note (tests.test_w1f_d_browser.W1fDClickThrough.test_c_help_reading_note) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.808s
+
+OK

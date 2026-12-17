@@ -1,0 +1,36 @@
+[
+ {
+  "suite": "tests",
+  "result": "exit 1",
+  "complete": true,
+  "exit": 1,
+  "why": null,
+  "readings": 592,
+  "monitor_failed": false,
+  "ending": {
+   "sent": [],
+   "child_ended": true,
+   "ended": [],
+   "left": [],
+   "checked": true
+  },
+  "seconds": 1193.0
+ },
+ {
+  "suite": "autoeval",
+  "result": "exit 0",
+  "complete": true,
+  "exit": 0,
+  "why": null,
+  "readings": 338,
+  "monitor_failed": false,
+  "ending": {
+   "sent": [],
+   "child_ended": true,
+   "ended": [],
+   "left": [],
+   "checked": true
+  },
+  "seconds": 683.0
+ }
+]

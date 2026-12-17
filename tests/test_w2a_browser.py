@@ -79,7 +79,7 @@ class W2aClickThrough(unittest.TestCase):
         return self.br.eval(expr)
 
     def office(self):
-        self.js(f"location.hash = '#/office?brand={self.A}&project={self.p}&r=' + Math.random()")
+        self.br.wait_route(self.js(f"location.hash = '#/office?brand={self.A}&project={self.p}&r=' + Math.random()"))  # F4-C final: not the page before it
         self.br.wait("document.querySelector('[data-testid=sop] table') && document.querySelector('[data-testid=office-tasks]')")
 
     def test_a_office_workflow(self):

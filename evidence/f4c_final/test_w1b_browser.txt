@@ -1,0 +1,10 @@
+test_a_b15_full_click_through (tests.test_w1b_browser.ClickThrough.test_a_b15_full_click_through) ... ok
+test_b_b07_displayed_values_equal_evidence (tests.test_w1b_browser.ClickThrough.test_b_b07_displayed_values_equal_evidence) ... ok
+test_c_b01_drop_upload_and_unsafe_filename (tests.test_w1b_browser.ClickThrough.test_c_b01_drop_upload_and_unsafe_filename) ... ok
+test_d_c02_stale_response_does_not_render (tests.test_w1b_browser.ClickThrough.test_d_c02_stale_response_does_not_render) ... ok
+test_z_reload_and_restart (tests.test_w1b_browser.ClickThrough.test_z_reload_and_restart) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 20.577s
+
+OK

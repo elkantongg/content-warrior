@@ -1,0 +1,6 @@
+test_a_bridge_workflow (tests.test_w1e_browser.BridgeClickThrough.test_a_bridge_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 14.469s
+
+OK

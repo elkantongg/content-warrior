@@ -22,6 +22,7 @@ from collections import namedtuple
 from pathlib import Path
 
 NEVER = {"resolve", "ollama", "fuscript"}  # by program name: named in the record, never signalled
+SHARED = ("/googleupdater/", "/googlesoftwareupdate/")  # parts of a path: started by a test's Chrome, but serving the founder's Chrome too. Never signalled
 INT, TERM, KILL = signal.SIGINT, signal.SIGTERM, signal.SIGKILL
 STEPS = ((INT, 10.0), (INT, 10.0), (TERM, 5.0), (KILL, 5.0))  # what the child gets, and how long it may take afterwards
 GUARD_STEPS = ((INT, 5.0), (TERM, 5.0), (KILL, 5.0))
@@ -78,8 +79,8 @@ class Own:
 
 def clean(own, keep_child=False, list_=listing, soft=SOFT, hard=HARD):
     """Ends what is left of `own`: a request, then the end, then a check. Takes at most about `soft` + `hard` seconds and two listings more."""
-    out, told = {"ended": [], "left": [], "checked": False}, {}
-    t0 = time.monotonic()
+    out, told = {"ended": [], "left": [], "spared": [], "checked": False}, {}
+    t0, spared = time.monotonic(), {}
     while True:
         try:
             rows = list_()
@@ -93,9 +94,11 @@ def clean(own, keep_child=False, list_=listing, soft=SOFT, hard=HARD):
             return {**out, "ended": [x[1] for x in told.values()], "why": "the process list could not be read (%s)" % type(e).__name__}
         if keep_child:
             left.pop(own.pid, None)
+        for k in [k for k, x in left.items() if any(part in x.name.lower() for part in SHARED)]:
+            spared[k] = "%d %s" % (k, left.pop(k).name)
         waited = time.monotonic() - t0
         if not left or waited > soft + hard:
-            return {"ended": [x[1] for k, x in told.items() if k not in left], "left": ["%d %s" % (k, r.name) for k, r in left.items()], "checked": True}
+            return {"ended": [x[1] for k, x in told.items() if k not in left], "left": ["%d %s" % (k, r.name) for k, r in left.items()], "spared": list(spared.values()), "checked": True}
         sig = TERM if waited <= soft else KILL
         for k, r in left.items():
             if short(r.name) in NEVER:
@@ -104,7 +107,7 @@ def clean(own, keep_child=False, list_=listing, soft=SOFT, hard=HARD):
                 own.signal(k, sig)
                 told[k] = (sig, "%d %s" % (k, r.name))
         if all(short(r.name) in NEVER for r in left.values()):
-            return {"ended": [x[1] for k, x in told.items() if k not in left], "left": ["%d %s" % (k, r.name) for k, r in left.items()], "checked": True}
+            return {"ended": [x[1] for k, x in told.items() if k not in left], "left": ["%d %s" % (k, r.name) for k, r in left.items()], "spared": list(spared.values()), "checked": True}
         time.sleep(0.2)
 
 

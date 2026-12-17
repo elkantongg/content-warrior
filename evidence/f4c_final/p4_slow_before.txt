@@ -1,0 +1,23 @@
+test_a_create_four_workspaces (test_w1_5_browser.WorkspaceClickThrough.test_a_create_four_workspaces) ... ok
+test_b_switching_updates_whole_context (test_w1_5_browser.WorkspaceClickThrough.test_b_switching_updates_whole_context) ... ok
+test_c_rename_recolour_reicon (test_w1_5_browser.WorkspaceClickThrough.test_c_rename_recolour_reicon) ... ok
+test_d_unsaved_work_guard_and_previous (test_w1_5_browser.WorkspaceClickThrough.test_d_unsaved_work_guard_and_previous) ... FAIL
+
+======================================================================
+FAIL: test_d_unsaved_work_guard_and_previous (test_w1_5_browser.WorkspaceClickThrough.test_d_unsaved_work_guard_and_previous)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/evidence/f4c_final/slow_w1_5_d.py", line 11, in slow
+    old(self)
+    ~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w1_5_browser.py", line 210, in test_d_unsaved_work_guard_and_previous
+    self.assertEqual(self.js("document.querySelector('#brief-objective').value"), "")  # discarded, as confirmed
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Unsaved objective text (fictional).' != ''
+- Unsaved objective text (fictional).
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 16.754s
+
+FAILED (failures=1)

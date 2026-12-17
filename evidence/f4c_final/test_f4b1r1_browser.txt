@@ -1,0 +1,6 @@
+test_replaced_timeline_and_outcome_check (tests.test_f4b1r1_browser.Closeout.test_replaced_timeline_and_outcome_check) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.237s
+
+OK

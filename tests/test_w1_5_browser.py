@@ -206,7 +206,9 @@ class WorkspaceClickThrough(unittest.TestCase):
         br.wait("document.querySelector('#ws-previous')")
         self.assertIn(WS[0][0], self.js("document.querySelector('#ws-previous').title"))
         br.click("#ws-previous")
-        br.wait(f"document.body.dataset.workspace === '{self.ids[0]}' && location.hash.startsWith('#/partner') && document.querySelector('#brief-objective')")
+        br.wait(f"document.body.dataset.workspace === '{self.ids[0]}' && location.hash.startsWith('#/partner')")
+        br.wait_route(self.js("location.hash"))  # F4-C final P4: the page of this route, not the one still shown from before
+        br.wait("document.querySelector('#brief-objective')")
         self.assertEqual(self.js("document.querySelector('#brief-objective').value"), "")  # discarded, as confirmed
 
     # ---------------------------------------------------------------- W8 stale responses

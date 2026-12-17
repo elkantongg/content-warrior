@@ -1,0 +1,6 @@
+test_c12_route_from_conversation_and_overview (tests.test_w4c_browser.W4cJourney.test_c12_route_from_conversation_and_overview) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.879s
+
+OK

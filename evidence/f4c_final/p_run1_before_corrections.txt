@@ -1,0 +1,26 @@
+test_a1_a3_a4_a6_linked_and_latest_approved_revision (tests.test_f4c_final_browser.Pinned.test_a1_a3_a4_a6_linked_and_latest_approved_revision) ... ok
+test_p1_a_late_page_does_not_draw_over_a_newer_one (tests.test_f4c_final_browser.Pinned.test_p1_a_late_page_does_not_draw_over_a_newer_one) ... FAIL
+test_p2_page_readings_pass_a_newer_page_on (tests.test_f4c_final_browser.Pinned.test_p2_page_readings_pass_a_newer_page_on) ... FAIL
+
+======================================================================
+FAIL: test_p1_a_late_page_does_not_draw_over_a_newer_one (tests.test_f4c_final_browser.Pinned.test_p1_a_late_page_does_not_draw_over_a_newer_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c_final_browser.py", line 80, in test_p1_a_late_page_does_not_draw_over_a_newer_one
+    self.assertTrue(self.js("!!document.querySelector('[data-testid=office-tasks]') && !document.querySelector('#brief-objective')"), "the earlier page was drawn over the newer one")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : the earlier page was drawn over the newer one
+
+======================================================================
+FAIL: test_p2_page_readings_pass_a_newer_page_on (tests.test_f4c_final_browser.Pinned.test_p2_page_readings_pass_a_newer_page_on)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c_final_browser.py", line 89, in test_p2_page_readings_pass_a_newer_page_on
+    self.assertIn("if (e instanceof StaleNavigation) throw e;", src[at:at + 80], (f, c))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'if (e instanceof StaleNavigation) throw e;' not found in 'catch (e) { box.append(errorBox(e)); return box; }\n  const R = ov.runtime;\n  con' : ('bridge.js', 'ov = await api("GET", base);')
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.868s
+
+FAILED (failures=2)

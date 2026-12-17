@@ -1,0 +1,14 @@
+E
+======================================================================
+ERROR: test_t11_shared_updater_is_spared (tests.test_f4c_final.Runner.test_t11_shared_updater_is_spared)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c_final.py", line 256, in test_t11_shared_updater_is_spared
+    self.assertEqual((d["ending"]["spared"], len(d["ending"]["ended"])), (["%d %s" % (other.pid, app)], 2))
+                      ~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'spared'
+
+----------------------------------------------------------------------
+Ran 1 test in 3.124s
+
+FAILED (errors=1)

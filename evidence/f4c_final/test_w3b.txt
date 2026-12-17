@@ -1,0 +1,54 @@
+test_f01a_w3a_tests_on_v23 (tests.test_w3b.W3bBridge.test_f01a_w3a_tests_on_v23) ... ok
+test_f01b_v23_additions (tests.test_w3b.W3bBridge.test_f01b_v23_additions) ... /Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w3b.py:97: ResourceWarning: unclosed file <_io.BufferedWriter name='/var/folders/p_/qpfc6zpn7ws7ff71mwln6_tm0000gn/T/tmpxr8578em/media/br_x/a.mp4'>
+  open(os.path.join(ns["MEDIA"], "br_x", "a.mp4"), "wb").write(b"x")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_f01c_watchdog_stops_orphaned_bridge (tests.test_w3b.W3bBridge.test_f01c_watchdog_stops_orphaned_bridge) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=4 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/case.py:606: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_f01d_scratch_start_project_guard (tests.test_w3b.W3bBridge.test_f01d_scratch_start_project_guard)
+v2.3.1 (live setup): the bridge may leave the founder's start project only if it is named exactly ... ok
+test_startup_removes_incomplete_and_unregistered_outputs (tests.test_w3b.W3bPublishRecovery.test_startup_removes_incomplete_and_unregistered_outputs) ... ok
+test_verification_crash_leaves_no_file (tests.test_w3b.W3bPublishRecovery.test_verification_crash_leaves_no_file) ... ok
+test_pending_render_at_shutdown (tests.test_w3b.W3bShutdown.test_pending_render_at_shutdown) ... ok
+test_f04_connection_states (tests.test_w3b.W3bStatus.test_f04_connection_states) ... ok
+test_f14a_cw_sends_no_signal_but_the_probe (tests.test_w3b.W3bStatus.test_f14a_cw_sends_no_signal_but_the_probe) ... ok
+test_f02_workspace_isolation (tests.test_w3b.W3bStudio.test_f02_workspace_isolation) ... ok
+test_f03_explicit_registration (tests.test_w3b.W3bStudio.test_f03_explicit_registration) ... ok
+test_f05_snapshots_immutable_and_drawn_from_store (tests.test_w3b.W3bStudio.test_f05_snapshots_immutable_and_drawn_from_store) ... ok
+test_f06_validation_before_bridge_contact (tests.test_w3b.W3bStudio.test_f06_validation_before_bridge_contact) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:415: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x106091e40>
+  def _iterencode(o, _current_indent_level):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:415: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x106091990>
+  def _iterencode(o, _current_indent_level):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:415: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1060906d0>
+  def _iterencode(o, _current_indent_level):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_f07_stale_and_duplicate (tests.test_w3b.W3bStudio.test_f07_stale_and_duplicate) ... ok
+test_f08_ripple_cross_track_confirmation (tests.test_w3b.W3bStudio.test_f08_ripple_cross_track_confirmation) ... ok
+test_f09_replacement_safeguards (tests.test_w3b.W3bStudio.test_f09_replacement_safeguards) ... ok
+test_f10_gate_holds_for_a_request_waiting_on_the_bridge (tests.test_w3b.W3bStudio.test_f10_gate_holds_for_a_request_waiting_on_the_bridge)
+A request submitted while another is executing waits for the bridge lock. If the first ends with an uncertain ... ok
+test_f10_reconciliation_block (tests.test_w3b.W3bStudio.test_f10_reconciliation_block) ... ok
+test_f11_external_edit_readback (tests.test_w3b.W3bStudio.test_f11_external_edit_readback) ... ok
+test_f12_renders_and_deliverables (tests.test_w3b.W3bStudio.test_f12_renders_and_deliverables) ... ok
+test_f13_office_tasks (tests.test_w3b.W3bStudio.test_f13_office_tasks) ... ok
+test_f14b_stop_and_restart_detected (tests.test_w3b.W3bStudio.test_f14b_stop_and_restart_detected) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x105f3bf10>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_f15_previews (tests.test_w3b.W3bStudio.test_f15_previews) ... ok
+test_f16_revert_placement (tests.test_w3b.W3bStudio.test_f16_revert_placement) ... ok
+test_f16_revisited_revision_keeps_current_unique_ids (tests.test_w3b.W3bStudio.test_f16_revisited_revision_keeps_current_unique_ids)
+Closeout defect (dry run of the live driver): place -> revert -> the same place again returns to an earlier ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 24.260s
+
+OK
