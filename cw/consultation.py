@@ -180,13 +180,18 @@ def reference_uses(ch, links):
 
 
 def draft_save(body):
-    v._check_keys(body, ["revision", "choices", "note", "evidence_links"], required=("revision", "choices"))
+    v._check_keys(body, ["revision", "choices", "note", "evidence_links", "scope", "made_in"], required=("revision", "choices"))  # F4-D.3: save_options
     rev = v._int("revision", body["revision"], 1)
     links = body.get("evidence_links", [])
     if not isinstance(links, list) or len(links) > 60:
         raise v.ValidationError("evidence_links must be a list of at most 60 links")
     return rev, choices(body["choices"]), v._str("note", body.get("note"), 2000), [
         _link(f"evidence_links[{i}]", x) for i, x in enumerate(links)]
+
+
+def save_options(body):
+    from . import recordrefs as rr
+    return rr.direction_scope(body.get("scope")), rr.made_in_value(body)
 
 
 def draft_create(body):
@@ -328,11 +333,12 @@ class Consultation:
                              (did, b, p)).fetchall()
         return [{**dict(r), "choices": json.loads(r["choices"]), "evidence_links": json.loads(r["evidence_links"])} for r in rows]
 
-    def _history(self, c, d, action, detail=""):
+    def _history(self, c, d, action, detail="", made_in=None):
+        m = (", made_in", ",?", (made_in,)) if made_in is not None else ("", "", ())  # F4-D.3: written only when known (MI-c); NULL otherwise
         c.execute("INSERT INTO direction_revisions (direction_id, brand_id, project_id, revision, action, status, choices,"
-                  " note, evidence_links, detail, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                  f" note, evidence_links, detail, created_at{m[0]}) VALUES (?,?,?,?,?,?,?,?,?,?,?{m[1]})",
                   (d["id"], d["brand_id"], d["project_id"], d["revision"], action, d["status"], json.dumps(d["choices"]),
-                   d["note"], json.dumps(d["evidence_links"]), detail, now()))
+                   d["note"], json.dumps(d["evidence_links"]), detail, now(), *m[2]))
 
     def _check_links(self, c, b, p, links, colour, ch=None):
         for link in links:
@@ -409,18 +415,21 @@ class Consultation:
             raise Conflict(f"the draft changed since revision {revision} (now {d['revision']}); reload before saving")
         return d
 
-    def save_draft(self, b, p, did, revision, ch, note, extra_links):
+    def save_draft(self, b, p, did, revision, ch, note, extra_links, scope=None, made_in=None):
+        from . import recordrefs as rr
         links = links_in(ch, extra_links)
         with self.store._conn() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
                 d = self._locked_draft(c, b, p, did, revision)
+                where = rr.check_made_in(c, b, p, made_in)
+                rr.direction_outside(d, ch, note, links, scope)
                 self._check_links(c, b, p, links, ch["colour"], ch)
                 self._check_permission(c, b, reference_uses(ch, links) - reference_uses(d["choices"], d["evidence_links"]))
                 c.execute("UPDATE directions SET choices=?, note=?, evidence_links=?, revision=revision+1, updated_at=?"
                           " WHERE id=? AND brand_id=? AND project_id=? AND status='draft' AND revision=?",
                           (json.dumps(ch), note, json.dumps(links), now(), did, b, p, revision))
-                self._history(c, self._get(c, b, p, did), "saved")
+                self._history(c, self._get(c, b, p, did), "saved", made_in=where)
                 c.execute("COMMIT")
             except BaseException:
                 if c.in_transaction:

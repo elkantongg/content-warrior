@@ -73,6 +73,7 @@ STATIC = {  # fixed whitelist; no request path ever reaches the filesystem
     "/static/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
     "/static/assist.js": ("assist.js", "text/javascript; charset=utf-8"),  # W3-C
     "/static/overview.js": ("overview.js", "text/javascript; charset=utf-8"),  # W4-A
+    "/static/inline.js": ("inline.js", "text/javascript; charset=utf-8"),  # F4-D.3
     "/static/agency.js": ("agency.js", "text/javascript; charset=utf-8"),  # W4-C
     "/static/production.js": ("production.js", "text/javascript; charset=utf-8"),  # W4-B
     "/static/footage.js": ("footage.js", "text/javascript; charset=utf-8"),  # F4-A
@@ -326,6 +327,13 @@ ROUTES += [("GET", rf"/api/brands/{SEG}/projects/{SEG}/versions/(plan|direction)
            ("GET", rf"/api/brands/{SEG}/versions/brand(/at|/compare|/events)?", "ver_brand")]
 # F4-D.2: restore of plans and directions (founder only: session, Origin and CSRF like every mutation). Preview writes nothing. Not under /versions.
 ROUTES += [("POST", rf"/api/brands/{SEG}/projects/{SEG}/restore/(plan|direction)(/preview)?", "restore")]
+# F4-D.3: conversation references pinned to plan and direction revisions, their deterministic context, and restore operation receipts
+ROUTES += [("GET", rf"/api/brands/{SEG}/conversations/{SEG}/record-refs", "rr_list"),
+           ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/record-refs", "rr_create"),
+           ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/record-refs/{SEG}", "rr_get"),
+           ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/record-refs/{SEG}/(renew|withdraw)", "rr_act"),
+           ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/pinned-context", "rr_context"),
+           ("POST", rf"/api/brands/{SEG}/projects/{SEG}/restore/(plan|direction)/operations/{SEG}/check", "restore_check")]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
 LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept", "p_mb_create", "w_mb_create", "p_mb_save", "w_mb_save"}
 
@@ -669,7 +677,8 @@ class Handler(BaseHTTPRequestHandler):
     def h_direction_save(self, bid, pid, did, body, sess):
         b, p = self._scope(bid, pid)
         rev, ch, note, links = cons.draft_save(body)
-        return 200, self._consult().save_draft(b, p, v.check_id(did, "cd"), rev, ch, note, links)
+        scope, made_in = cons.save_options(body)  # F4-D.3
+        return 200, self._consult().save_draft(b, p, v.check_id(did, "cd"), rev, ch, note, links, scope, made_in)
 
     def h_direction_revisions(self, bid, pid, did, body, sess):
         b, p = self._scope(bid, pid)
@@ -741,7 +750,8 @@ class Handler(BaseHTTPRequestHandler):
     def h_plan_save(self, bid, pid, lid, body, sess):
         b, p = self._scope(bid, pid)
         rev, deliv, ct = plan.save_request(body)
-        return 200, self._plan().save_draft(b, p, v.check_id(lid, "pl"), rev, deliv, ct)
+        scope, made_in = plan.save_options(body)  # F4-D.3
+        return 200, self._plan().save_draft(b, p, v.check_id(lid, "pl"), rev, deliv, ct, scope, made_in)
 
     def h_plan_revisions(self, bid, pid, lid, body, sess):
         b, p = self._scope(bid, pid)
@@ -1269,6 +1279,33 @@ class Handler(BaseHTTPRequestHandler):
     def h_ver_brand(self, bid, sub, body, sess):
         b, _ = self._place(bid, None)
         return self._versions("brand", b, None, None, sub)
+
+    # ---- F4-D.3 record references (workspace first; the conversation and its project are checked in cw/recordrefs.py)
+    def _rr(self):
+        from .recordrefs import RecordRefs
+        return RecordRefs(self.app.store)
+
+    def h_rr_list(self, bid, cid, body, sess):
+        return 200, self._rr().list(self._ws(bid), v.check_id(cid, "cv"))
+
+    def h_rr_create(self, bid, cid, body, sess):
+        return 201, self._rr().create(self._ws(bid), v.check_id(cid, "cv"), body or {})
+
+    def h_rr_get(self, bid, cid, rid, body, sess):
+        return 200, self._rr().get(self._ws(bid), v.check_id(cid, "cv"), v.check_id(rid, "rr"))
+
+    def h_rr_act(self, bid, cid, rid, act, body, sess):
+        b, c, r = self._ws(bid), v.check_id(cid, "cv"), v.check_id(rid, "rr")
+        return 200, (self._rr().renew(b, c, r, body or {}) if act == "renew" else self._rr().withdraw(b, c, r, body or {}))
+
+    def h_rr_context(self, bid, cid, body, sess):
+        return 200, self._convs().pinned_records(self._ws(bid), v.check_id(cid, "cv"))
+
+    def h_restore_check(self, bid, pid, kind, op, body, sess):
+        b, p = self._scope(bid, pid)
+        if body not in (None, {}):
+            raise HttpError(400, "check takes no body")
+        return 200, rst.Restore(self.app.store).check(kind, b, p, op)
 
     # ---- F4-D.2 restore
     def h_restore(self, bid, pid, kind, sub, body, sess):

@@ -1,0 +1,277 @@
+test_s6_every_group (tests.test_f4d3.DirectionScope.test_s6_every_group) ... ok
+test_s6_links_follow_their_group (tests.test_f4d3.DirectionScope.test_s6_links_follow_their_group) ... ok
+test_mi_b_other_actions_write_null (tests.test_f4d3.MadeIn.test_mi_b_other_actions_write_null) ... ok
+test_s7_s8_conversation_identity_checked (tests.test_f4d3.MadeIn.test_s7_s8_conversation_identity_checked) ... ok
+test_v14_consecutive_revisions_and_made_in (tests.test_f4d3.MadeIn.test_v14_consecutive_revisions_and_made_in) ... ERROR
+test_v17_s24_e18 (tests.test_f4d3.Migration.test_v17_s24_e18) ... ERROR
+test_p4 (tests.test_f4d3.Performance.test_p4) ... ERROR
+test_s1_whole_scope_equals_page (tests.test_f4d3.PlanScope.test_s1_whole_scope_equals_page) ... ok
+test_s2_every_plan_scope_in_scope (tests.test_f4d3.PlanScope.test_s2_every_plan_scope_in_scope) ... ok
+test_s3_s4_outside_scope_refused (tests.test_f4d3.PlanScope.test_s3_s4_outside_scope_refused) ... ERROR
+test_s4_dependencies_and_existence (tests.test_f4d3.PlanScope.test_s4_dependencies_and_existence) ... ok
+test_s5_e1_stale_scoped_save (tests.test_f4d3.PlanScope.test_s5_e1_stale_scoped_save) ... ok
+test_sc5_locks_and_provenance_kept (tests.test_f4d3.PlanScope.test_sc5_locks_and_provenance_kept) ... ok
+test_rr_e_isolation (tests.test_f4d3.References.test_rr_e_isolation) ... ERROR
+test_s10_permissions_now (tests.test_f4d3.References.test_s10_permissions_now) ... ERROR
+test_s11_context_frozen (tests.test_f4d3.References.test_s11_context_frozen) ... ERROR
+test_s9_create_renew_withdraw (tests.test_f4d3.References.test_s9_create_renew_withdraw) ... ERROR
+test_v15_e9_pinned_reference_keeps_its_revision (tests.test_f4d3.References.test_v15_e9_pinned_reference_keeps_its_revision) ... ERROR
+test_s12_e15_impact_lists_references (tests.test_f4d3.RestoreLinks.test_s12_e15_impact_lists_references) ... ERROR
+test_s13_receipt_once (tests.test_f4d3.RestoreLinks.test_s13_receipt_once) ... ok
+test_s14_lost_response_then_second_restore_of_same_source (tests.test_f4d3.RestoreLinks.test_s14_lost_response_then_second_restore_of_same_source) ... ok
+test_s15_never_arrived_is_fenced (tests.test_f4d3.RestoreLinks.test_s15_never_arrived_is_fenced) ... ok
+test_s16_delayed_commit (tests.test_f4d3.RestoreLinks.test_s16_delayed_commit) ... ok
+test_v13_s17_isolation_and_reads (tests.test_f4d3.Routes.test_v13_s17_isolation_and_reads) ... FAIL
+
+======================================================================
+ERROR: test_v14_consecutive_revisions_and_made_in (tests.test_f4d3.MadeIn.test_v14_consecutive_revisions_and_made_in)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 273, in test_v14_consecutive_revisions_and_made_in
+    d = self.save(d, content(scenes=[scene(1)]), made_in=cv, scope={"section": "scenes"})
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 52, in save
+    return self.a.plans.save_draft(self.a.A, self.a.pA, d["id"], rev, dv, c2, sc, mi)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 652, in save_draft
+    self._tx(run)
+    ~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 552, in _tx
+    out = fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 648, in run
+    rr.plan_outside(d["deliverables"], d["content"], deliv, ct, scope)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 150, in plan_outside
+    raise Conflict(f"outside the editing scope ({scope_label('plan', scope)}): {d} differs from the revision it was made on; nothing was saved")
+cw.store.Conflict: outside the editing scope (script scenes): /deliverables/0 differs from the revision it was made on; nothing was saved
+
+======================================================================
+ERROR: test_v17_s24_e18 (tests.test_f4d3.Migration.test_v17_s24_e18)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 668, in test_v17_s24_e18
+    a, db, cv = self.v25()
+                ~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 643, in v25
+    d = a.plans.create_draft(a.A, a.pA, "new")
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 593, in create_draft
+    return self.get(b, p, self._tx(run))
+                          ~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 552, in _tx
+    out = fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 591, in run
+    self._history(c, self._get(c, b, p, pid), "created", detail)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 543, in _history
+    c.execute("INSERT INTO plan_revisions (plan_id, brand_id, project_id, revision, action, status, deliverables, content,"
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              " sources, detail, created_at, made_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              (d["id"], d["brand_id"], d["project_id"], d["revision"], action, d["status"], json.dumps(d["deliverables"]),
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               json.dumps(d["content"]), json.dumps(d["sources"]), detail, now(), made_in))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table plan_revisions has no column named made_in
+
+======================================================================
+ERROR: test_p4 (tests.test_f4d3.Performance.test_p4)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 750, in test_p4
+    self.R.create(a.A, cv, {"kind": "plan", "record": d["id"]})
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 325, in create
+    return self.get(b, cid, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 415, in get
+    return self._read(run)
+           ~~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 288, in _read
+    return fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 414, in run
+    return self._view(c, b, self._row(c, b, conv["id"], rid), self._ptrs(c, b, conv["project_id"]), True)
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 328, in _row
+    r = c.execute("SELECT * FROM record_refs WHERE id=? AND brand_id=? AND conversation_id=?", (v.check_id(rid, "rr"), b, cid)).fetchone()
+                                                                                                ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_s3_s4_outside_scope_refused (tests.test_f4d3.PlanScope.test_s3_s4_outside_scope_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 150, in test_s3_s4_outside_scope_refused
+    self.save(d, ct, scope=scope, deliv=deliv or ("storyboard",))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 50, in save
+    rev, dv, c2 = planning.save_request(body)
+                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 315, in save_request
+    return v._int("revision", body["revision"], 1), deliverables(body["deliverables"]), content(body["content"])
+                                                                                        ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 248, in content
+    cards.append({"id": uniq(n, _item_id(f"{n}.id", cd["id"], "sb")), "scene_id": scene_ref(f"{n}.scene_id", cd["scene_id"]),
+                                                                                  ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/planning.py", line 239, in scene_ref
+    raise v.ValidationError(f"{n} must name a scene of this script")
+cw.validation.ValidationError: storyboard.cards[0].scene_id must name a scene of this script
+
+======================================================================
+ERROR: test_rr_e_isolation (tests.test_f4d3.References.test_rr_e_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 446, in test_rr_e_isolation
+    ref = self.R.create(a.A, cv, {"kind": "plan", "record": d["id"]})
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 325, in create
+    return self.get(b, cid, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 415, in get
+    return self._read(run)
+           ~~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 288, in _read
+    return fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 414, in run
+    return self._view(c, b, self._row(c, b, conv["id"], rid), self._ptrs(c, b, conv["project_id"]), True)
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 328, in _row
+    r = c.execute("SELECT * FROM record_refs WHERE id=? AND brand_id=? AND conversation_id=?", (v.check_id(rid, "rr"), b, cid)).fetchone()
+                                                                                                ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_s10_permissions_now (tests.test_f4d3.References.test_s10_permissions_now)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 410, in test_s10_permissions_now
+    ref = self.R.create(a.A, cv, {"kind": "plan", "record": d["id"], "scope": "item:sb_c0001"})
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 325, in create
+    return self.get(b, cid, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 415, in get
+    return self._read(run)
+           ~~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 288, in _read
+    return fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 414, in run
+    return self._view(c, b, self._row(c, b, conv["id"], rid), self._ptrs(c, b, conv["project_id"]), True)
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 328, in _row
+    r = c.execute("SELECT * FROM record_refs WHERE id=? AND brand_id=? AND conversation_id=?", (v.check_id(rid, "rr"), b, cid)).fetchone()
+                                                                                                ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_s11_context_frozen (tests.test_f4d3.References.test_s11_context_frozen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 426, in test_s11_context_frozen
+    self.R.create(a.A, cv, {"kind": "plan", "record": d["id"]})
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 325, in create
+    return self.get(b, cid, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 415, in get
+    return self._read(run)
+           ~~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 288, in _read
+    return fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 414, in run
+    return self._view(c, b, self._row(c, b, conv["id"], rid), self._ptrs(c, b, conv["project_id"]), True)
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 328, in _row
+    r = c.execute("SELECT * FROM record_refs WHERE id=? AND brand_id=? AND conversation_id=?", (v.check_id(rid, "rr"), b, cid)).fetchone()
+                                                                                                ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_s9_create_renew_withdraw (tests.test_f4d3.References.test_s9_create_renew_withdraw)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 369, in test_s9_create_renew_withdraw
+    r1 = self.R.create(a.A, cv, {"kind": "plan", "record": d["id"], "scope": "section:scenes"})
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 325, in create
+    return self.get(b, cid, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 415, in get
+    return self._read(run)
+           ~~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 288, in _read
+    return fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 414, in run
+    return self._view(c, b, self._row(c, b, conv["id"], rid), self._ptrs(c, b, conv["project_id"]), True)
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 328, in _row
+    r = c.execute("SELECT * FROM record_refs WHERE id=? AND brand_id=? AND conversation_id=?", (v.check_id(rid, "rr"), b, cid)).fetchone()
+                                                                                                ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_v15_e9_pinned_reference_keeps_its_revision (tests.test_f4d3.References.test_v15_e9_pinned_reference_keeps_its_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 332, in test_v15_e9_pinned_reference_keeps_its_revision
+    whole = self.R.create(a.A, cv, {"kind": "plan", "record": d["id"]})
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 325, in create
+    return self.get(b, cid, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 415, in get
+    return self._read(run)
+           ~~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 288, in _read
+    return fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 414, in run
+    return self._view(c, b, self._row(c, b, conv["id"], rid), self._ptrs(c, b, conv["project_id"]), True)
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 328, in _row
+    r = c.execute("SELECT * FROM record_refs WHERE id=? AND brand_id=? AND conversation_id=?", (v.check_id(rid, "rr"), b, cid)).fetchone()
+                                                                                                ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+ERROR: test_s12_e15_impact_lists_references (tests.test_f4d3.RestoreLinks.test_s12_e15_impact_lists_references)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 481, in test_s12_e15_impact_lists_references
+    r = self.R.create(a.A, cv, {"kind": "plan", "record": d["id"], "scope": "item:sc_s0001"})
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 325, in create
+    return self.get(b, cid, self._tx(run))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 415, in get
+    return self._read(run)
+           ~~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 288, in _read
+    return fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 414, in run
+    return self._view(c, b, self._row(c, b, conv["id"], rid), self._ptrs(c, b, conv["project_id"]), True)
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/recordrefs.py", line 328, in _row
+    r = c.execute("SELECT * FROM record_refs WHERE id=? AND brand_id=? AND conversation_id=?", (v.check_id(rid, "rr"), b, cid)).fetchone()
+                                                                                                ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 19, in check_id
+    raise ValidationError("invalid identifier")
+cw.validation.ValidationError: invalid identifier
+
+======================================================================
+FAIL: test_v13_s17_isolation_and_reads (tests.test_f4d3.Routes.test_v13_s17_isolation_and_reads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3.py", line 596, in test_v13_s17_isolation_and_reads
+    self.assertEqual(st, 201, ref)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 400 != 201 : {'error': 'invalid identifier'}
+
+----------------------------------------------------------------------
+Ran 24 tests in 8.673s
+
+FAILED (failures=1, errors=10)

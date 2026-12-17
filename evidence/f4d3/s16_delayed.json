@@ -1,0 +1,9 @@
+{
+ "check_during": {
+  "address": "plan:pl_84cfa51ddbeaa71c@4",
+  "at": "2026-12-17T14:02:58.671+00:00",
+  "operation": "ro_00000000000000d1",
+  "outcome": "applied"
+ },
+ "waited_s": 1.59
+}

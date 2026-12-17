@@ -1,0 +1,14 @@
+test_f12_bounds (tests.test_w1f.W1fConversations.test_f12_bounds) ... ok
+test_f2_f9_workspace_isolation (tests.test_w1f.W1fConversations.test_f2_f9_workspace_isolation) ... ok
+test_f2_restart_keeps_conversations (tests.test_w1f.W1fConversations.test_f2_restart_keeps_conversations) ... ok
+test_f3_brainstorm_without_project_or_plan (tests.test_w1f.W1fConversations.test_f3_brainstorm_without_project_or_plan) ... ok
+test_f4_f7_levels_and_selective_accept (tests.test_w1f.W1fConversations.test_f4_f7_levels_and_selective_accept) ... ok
+test_f5_locked_script_and_task_scope (tests.test_w1f.W1fConversations.test_f5_locked_script_and_task_scope) ... ok
+test_f6_rejected_not_applied_and_not_reimportable (tests.test_w1f.W1fConversations.test_f6_rejected_not_applied_and_not_reimportable) ... ok
+test_daily_cap (tests.test_w1f.W1fDailyCap.test_daily_cap) ... ok
+test_not_configured_stores_not_sent (tests.test_w1f.W1fNoRuntime.test_not_configured_stores_not_sent) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 6.493s
+
+OK

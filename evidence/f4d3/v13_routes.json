@@ -1,0 +1,14 @@
+{
+ "GET /api/brands/br_853542a5f1746338/conversations/cv_c18e0f2eac451c40/pinned-context": 404,
+ "GET /api/brands/br_853542a5f1746338/conversations/cv_c18e0f2eac451c40/record-refs": 404,
+ "GET /api/brands/br_853542a5f1746338/conversations/cv_c18e0f2eac451c40/record-refs/rr_533d1a2deeb4412f": 404,
+ "GET /api/brands/br_ffdbed36f5d9d5eb/conversations/cv_4e1313a992a5a431/record-refs/rr_533d1a2deeb4412f": 404,
+ "POST /api/brands/br_853542a5f1746338/conversations/cv_4e1313a992a5a431/record-refs": 404,
+ "POST /api/brands/br_853542a5f1746338/conversations/cv_c18e0f2eac451c40/record-refs": 404,
+ "POST /api/brands/br_853542a5f1746338/conversations/cv_c18e0f2eac451c40/record-refs/rr_533d1a2deeb4412f/withdraw": 404,
+ "POST /api/brands/br_853542a5f1746338/projects/pr_fbc9f215b8883985/restore/plan/operations/ro_0000000000000001/check": 404,
+ "POST /api/brands/br_ffdbed36f5d9d5eb/conversations/cv_4e1313a992a5a431/record-refs/rr_533d1a2deeb4412f/renew": 404,
+ "POST /api/brands/br_ffdbed36f5d9d5eb/projects/pr_d664acbac1a97da1/restore/plan/operations/ro_0000000000000001/check": 404,
+ "PUT /api/brands/br_ffdbed36f5d9d5eb/projects/pr_eb3e2a342ba706e9/planning/plans/pl_52eacfcfca35fe74": 404,
+ "PUT /api/brands/br_ffdbed36f5d9d5eb/projects/pr_fbc9f215b8883985/planning/plans/pl_52eacfcfca35fe74": 404
+}

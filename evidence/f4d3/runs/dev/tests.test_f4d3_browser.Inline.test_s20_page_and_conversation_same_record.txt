@@ -1,0 +1,87 @@
+test_s20_page_and_conversation_same_record (tests.test_f4d3_browser.Inline.test_s20_page_and_conversation_same_record) ... DEBUG PRODUCTION PLANNING
+
+Production plan
+
+Choose what this project needs, then write its treatment, script, storyboard, shot list and schedule as one versioned plan, linked to the approved creative direction and your reference evidence.
+
+WORKSPACE
+Halden Clay (fictional)
+PROJECT
+Autumn
+Spring
+Project brief
+Not written yet
+✓
+Reference analysis
+1 of 1 measured
+Visual consultation
+Draft 1 · revision 1
+Approved direction
+None approved yet
+Production plan
+Draft plan 1 · revision 3
+PRODUCTION PLAN · THIS PROJECT
+Plan 1 DRAFT revision 3
+
+Made from brand version 1 · brief none · approved direction none
+
+Plan 1 · draft
+Save draft
+Approve plan
+Discard draft
+Versions
+Export (HTML, printable)
+Export JSON
+Deliverables
+
+Select what this project needs. Selecting an output records the requirement; it does not produce anything. Editable video projects and final exports are planned outputs: production is not built.
+
+Creative treatment
+Video script
+Storyboard
+Planning document in this plan
+Shot list
+Production schedule
+Editable video project
+Planned output · not produced (production is not built)
+Final video export
+Planned output · not produced (production is not built)
+Landscape export (1920×1080, 16:9)
+Planned output · not produced (production is not built)
+Vertical export (1080×1920, 9:16)
+Planned output · not produced (production is not built)
+Storyboard
+Reference evidence
+
+Cards show a real reference frame, an image you uploaded, or a labelled empty placeholder. No image is generated.
+
+⠿
+Card  None
+ERROR
+
+======================================================================
+ERROR: test_s20_page_and_conversation_same_record (tests.test_f4d3_browser.Inline.test_s20_page_and_conversation_same_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3_browser.py", line 178, in test_s20_page_and_conversation_same_record
+    br.wait("document.querySelector('[data-tab=treatment]')")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: document.querySelector('[data-tab=treatment]') (last None); page: #/plan?brand=br_2daa787195bf145d&project=pr_4b6767ee1ba36ba4&plan=pl_7fd9a93ab7c34b38 | PRODUCTION PLANNING
+
+Production plan
+
+Choose what this project needs, then write its treatment, script, storyboard, shot list and schedule as one versioned plan, linked to the approved creative direction and your reference evidence.
+
+WORKSPACE
+Halden Clay (fictional)
+PROJECT
+Autumn
+Spring
+Project br
+
+----------------------------------------------------------------------
+Ran 1 test in 33.823s
+
+FAILED (errors=1)

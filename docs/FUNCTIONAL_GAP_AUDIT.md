@@ -40,7 +40,7 @@ The P-table status column in `VIDEO_REQUIREMENTS.md` predates W2–W4; this audi
 ## Creative Partner (CP1–CP10)
 Verified: CP1 (start without artifacts), CP2 (two scopes), CP3 (no unnecessary artifacts; W4-C C3), CP6 (authority states),
 CP7 (user material preserved), CP9 (scoped memory), CP10 (runtime gate). **Partial:** CP4 (modes exist; quality fails Q1),
-CP5 (material questions only; SA scores fail Q1), CP8 (one record; the only inline editor in a conversation is the moodboard; plan sections are reached by proposals, not edited inline (F4-D audit); no typography or colour
+CP5 (material questions only; SA scores fail Q1), CP8 (one record; since F4-D.3 the draft plan and direction are also edited inline in project conversations, whole or scoped, with pinned versions (`docs/F4D3_ACCEPTANCE.md`); not in workspace conversations; no typography or colour
 previews).
 
 ## Video workflow (1–9)

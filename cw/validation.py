@@ -6,7 +6,7 @@ database access.
 """
 import re
 
-ID_RE = re.compile(r"^(br|pr|dc|as|jb|up|cd|an|pl|im|rq|pp|cv|ms|dl|ot|eb|eo|ed|xr|xp|fl|pa|wr|wf|bt|ph|pm|sb|sr|rw|ac|mb|ml)_[0-9a-f]{16}$")  # F4-C.3: ml; F3-E.1: ac; F3-E: sb, sr, rw; W3-B: eb, eo, ed; W3-C: xr, xp; W4-B: fl, pa; W4-C: wr; F2-B: wf; F2-C: bt; F3-C: ph, pm
+ID_RE = re.compile(r"^(br|pr|dc|as|jb|up|cd|an|pl|im|rq|pp|cv|ms|dl|ot|eb|eo|ed|xr|xp|fl|pa|wr|wf|bt|ph|pm|sb|sr|rw|ac|mb|ml|rr)_[0-9a-f]{16}$")  # F4-D.3: rr; F4-C.3: ml; F3-E.1: ac; F3-E: sb, sr, rw; W3-B: eb, eo, ed; W3-C: xr, xp; W4-B: fl, pa; W4-C: wr; F2-B: wf; F2-C: bt; F3-C: ph, pm
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 

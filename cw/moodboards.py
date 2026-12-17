@@ -455,9 +455,10 @@ class Moodboards:
             out[x["asset_id"]] = permission(c, b, c.execute("SELECT sha256 FROM assets WHERE id=? AND brand_id=?", (x["asset_id"], b)).fetchone()[0])["seq"]
         return out
 
-    def _store(self, c, b, mid, n, action, ct, detail=""):
-        c.execute("INSERT INTO moodboard_revisions (board_id, brand_id, revision, action, format_version, content, source_entries, detail, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                  (mid, b, n, action, FORMAT, json.dumps(ct, ensure_ascii=False), json.dumps(self._sources(c, b, ct), sort_keys=True), detail, now()))
+    def _store(self, c, b, mid, n, action, ct, detail="", made_in=None):
+        m = (", made_in", ",?", (made_in,)) if made_in is not None else ("", "", ())  # F4-D.3: written only when known (MI-c); NULL otherwise
+        c.execute(f"INSERT INTO moodboard_revisions (board_id, brand_id, revision, action, format_version, content, source_entries, detail, created_at{m[0]}) VALUES (?,?,?,?,?,?,?,?,?{m[1]})",
+                  (mid, b, n, action, FORMAT, json.dumps(ct, ensure_ascii=False), json.dumps(self._sources(c, b, ct), sort_keys=True), detail, now(), *m[2]))
 
     def _new(self, c, b, p, action, ct, origin=None, detail=""):
         rows = c.execute("SELECT * FROM moodboards WHERE brand_id=? AND project_id IS ?", (b, p)).fetchall()
@@ -495,18 +496,20 @@ class Moodboards:
             raise Conflict("this board is set aside; reopen it first")
         return r
 
-    def _advance(self, c, b, r, action, ct, detail=""):
+    def _advance(self, c, b, r, action, ct, detail="", made_in=None):
         n = r["current_revision"] + 1
-        self._store(c, b, r["id"], n, action, ct, detail)
+        self._store(c, b, r["id"], n, action, ct, detail, made_in)
         c.execute("UPDATE moodboards SET current_revision=?, updated_at=? WHERE id=? AND current_revision=?", (n, now(), r["id"], r["current_revision"]))
 
     def save(self, b, p, mid, body):
         self.get(b, p, mid)  # 404 before the body is looked at
-        v._check_keys(body, ["revision", "content"], required=("revision", "content"))
-        n, ct = v._int("revision", body["revision"], 1), content(body["content"])
+        v._check_keys(body, ["revision", "content", "made_in"], required=("revision", "content"))  # F4-D.3: made_in
+        from . import recordrefs as rr
+        n, ct, claim = v._int("revision", body["revision"], 1), content(body["content"]), rr.made_in_value(body)
 
         def run(c):
             r = self._current(c, b, p, mid, n)
+            where = rr.check_made_in(c, b, r["project_id"], claim, board=True)
             prev = json.loads(self._revision(c, mid, n)["content"])
             if ct == prev:
                 raise Conflict("nothing changed; no revision was made")
@@ -514,7 +517,7 @@ class Moodboards:
             if hit:
                 raise Conflict("locked: " + ", ".join(h["id"] for h in hit) + ". Unlock first, then change or remove")
             self._check(c, b, p, prev, ct, (mid,))
-            self._advance(c, b, r, "saved", ct)
+            self._advance(c, b, r, "saved", ct, made_in=where)
         self._tx(run)
         return self.get(b, p, mid)
 

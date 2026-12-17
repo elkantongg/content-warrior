@@ -1,0 +1,26 @@
+{
+ "shown": [
+  {
+   "address": "plan:pl_8a9abb949a156991@3",
+   "after": "the reference keeps its pinned revision; only its state is read anew",
+   "conversation": "cv_9a7f3e3f4e891ce8",
+   "reference": "rr_11c4c80afdd9f964",
+   "scope": "item:sc_s0001",
+   "state_after": "changed_since",
+   "state_before": "current",
+   "state_changes": true
+  },
+  {
+   "address": "plan:pl_8a9abb949a156991@3",
+   "after": "the reference keeps its pinned revision; only its state is read anew",
+   "conversation": "cv_9a7f3e3f4e891ce8",
+   "reference": "rr_1cfb143a3d46339a",
+   "scope": "item:sc_s0002",
+   "state_after": "current",
+   "state_before": "current",
+   "state_changes": false
+  }
+ ],
+ "state_changes_total": 1,
+ "total": 2
+}

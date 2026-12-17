@@ -764,7 +764,7 @@ class W2aRestart(Env, unittest.TestCase):
             finally:
                 s.stop()
             con = sqlite3.connect(db)
-            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 25)  # F4-D.2: v25 history action "restored"; F4-C.3: v24 links, stills; F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: v18 bridge turns/imports; F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W3-B/W3-C contract change: v7 migrates through v8-v10 to v12; v12: W3-C closeout acknowledgement
+            self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 26)  # F4-D.3: v26 made_in, record_refs, restore receipts; F4-D.2: v25 history action "restored"; F4-C.3: v24 links, stills; F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: v18 bridge turns/imports; F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W3-B/W3-C contract change: v7 migrates through v8-v10 to v12; v12: W3-C closeout acknowledgement
             self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
             con.close()
             after, _ = table_hashes(db, cols)
@@ -776,7 +776,7 @@ class W2aRestart(Env, unittest.TestCase):
                                 "footage_links", "production_assemblies", "output_decisions",
                         "work_requests", "work_request_tasks", "office_task_keys", "workspace_facts", "bridge_turns", "bridge_imports", "premise_holds", "premise_marks",
                         "specialist_batches", "specialist_runs", "specialist_run_without", "ai_calls", "footage_inspections", "timeline_marks",
-                        "pictures", "picture_files", "media_sources", "picture_deletions", "moodboards", "moodboard_revisions", "moodboard_decisions", "moodboard_links", "picture_stills"})  # F4-C.1: v23 tables; F4-A: v22 tables; F3-E.1: v21 ai_calls; F3-E A1: v20 tables; F3-C.1 Q5: v19 premise_holds, premise_marks; W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys; F2-B v17 workspace_facts; F2-C v18 bridge_turns, bridge_imports
+                        "pictures", "picture_files", "media_sources", "picture_deletions", "moodboards", "moodboard_revisions", "moodboard_decisions", "moodboard_links", "picture_stills", "record_refs", "restore_receipts"})  # F4-D.3: v26 tables; F4-C.1: v23 tables; F4-A: v22 tables; F3-E.1: v21 ai_calls; F3-E A1: v20 tables; F3-C.1 Q5: v19 premise_holds, premise_marks; W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys; F2-B v17 workspace_facts; F2-C v18 bridge_turns, bridge_imports
             self.assertTrue(all(n == 0 for n, _ in new.values()), new)
             self.assertEqual({k: x for k, x in after.items() if k not in new}, before)
             OUT.mkdir(parents=True, exist_ok=True)

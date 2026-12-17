@@ -809,7 +809,9 @@ class Routes(Base):
         a.plan(a.A, a.pA, [T.up(x)])
         db = a.root / "cw.sqlite3"
         c = sqlite3.connect(db)
-        c.executescript("DROP TABLE moodboard_links; DROP TABLE picture_stills; PRAGMA user_version=23;")
+        c.executescript("DROP TABLE moodboard_links; DROP TABLE picture_stills; PRAGMA user_version=23;"
+                        # F4-D.3: a v23 database also lacks the v26 additions
+                        "DROP TABLE record_refs; DROP TABLE restore_receipts; ALTER TABLE moodboard_revisions DROP COLUMN made_in;")
         dump = lambda: {t: c.execute(f"SELECT * FROM {t} ORDER BY rowid").fetchall() for t, in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()}  # noqa: E731
         schema = lambda: {r for r in c.execute("SELECT type, name, sql FROM sqlite_master").fetchall()}  # noqa: E731
         before, old = dump(), schema()
@@ -827,10 +829,11 @@ class Routes(Base):
         self.assertEqual((c.execute("PRAGMA user_version").fetchone()[0], dump(), schema()), (23, before, old))
         Store(db)
         after = dump()
-        self.assertEqual({k: r for k, r in after.items() if k not in ("moodboard_links", "picture_stills")}, before)
+        after["moodboard_revisions"] = [r[:-1] for r in after["moodboard_revisions"]]  # F4-D.3: v26 adds made_in (NULL) last
+        self.assertEqual({k: r for k, r in after.items() if k not in ("moodboard_links", "picture_stills", "record_refs", "restore_receipts")}, before)
         # F4-D.2: migration from 23 now continues to v25; this fixture starts from a fresh v25 schema, so the v25 rebuild recreates identical SQL
         # (the real v24 -> v25 schema change is checked by test_f4d2 V17)
-        self.assertEqual((after["moodboard_links"], after["picture_stills"], old - schema()), ([], [], set()))
+        self.assertEqual((after["moodboard_links"], after["picture_stills"], {r for r in old - schema() if r[1] != "moodboard_revisions"}), ([], [], set()))
         self.assertEqual((c.execute("PRAGMA user_version").fetchone()[0], c.execute("PRAGMA foreign_key_check").fetchall(), c.execute("PRAGMA integrity_check").fetchone()[0]), (SM.SCHEMA_VERSION, [], "ok"))
         c.close()
         a.store = Store(db)

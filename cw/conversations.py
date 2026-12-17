@@ -192,6 +192,12 @@ class Conversations:
             ctx["project"] = None
         return ctx
 
+    def pinned_records(self, b, cid):
+        """F4-D.3: pinned plan and direction references of this conversation, read at their exact revisions (cw/recordrefs.py). Deterministic and
+        apart from `context()`: the frozen contracts (f2c-1, f3-1, package formats) do not carry it, so nothing here reaches a model."""
+        from .recordrefs import RecordRefs
+        return RecordRefs(self.store).pinned_context(b, cid)
+
     def grounded_context(self, c, b, conv, text, user_texts):
         """F2-B R2-R4: the ledger, the premise check of this message and the record selection for CONTEXT DATA.
         Fixed rules, not AI; reads only this workspace and this conversation's user messages."""

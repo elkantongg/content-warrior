@@ -146,4 +146,69 @@ Supplementary D.3 criteria:
   ≥ 20 GiB free). Output in `evidence/f4d3/runs/`, never overwritten. Failed runs and denominators kept. No full regression.
 
 ## Results
-_Not run yet._
+Synthetic data and fictional workspaces only. No inference, Resolve, founder data, migration of real data or sealed Q2 access. Criteria above unchanged.
+
+**Built.** Schema v26 (`MIGRATION_V26`: nullable `made_in` on the three revision tables, `record_refs` with scope trigger and no-update/no-delete
+triggers, `restore_receipts`). `cw/recordrefs.py` (scopes, outside-scope checks, `made_in` checks, references, states, pinned context).
+Scoped saves and `made_in` in `planning`, `consultation` and `moodboards`. Reference, pinned-context and receipt-check routes in `cw/server.py`.
+Receipts and reference impact in `cw/restore.py`. `cw/web/inline.js` (editors and pinned references in project conversations) and scoped host mode in
+`plan.js` / `consult.js`. The guard names every dirty editor (`moodlink.js`, `app.js`). The restore panel checks its receipt (`versions.js`).
+
+**Runs** (all through `tests/run_targeted.py`; 617 readings: thermal 0, pressure normal, swap ≤ 0.39 GiB, free ≥ 202 GiB, no problem recorded).
+Failed runs are kept in `evidence/f4d3/runs/`.
+| Run | Result |
+|---|---|
+| dev `test_f4d3` 1–3 | failed: 1 failure + 10 errors (the `rr` id prefix was missing from `validation.ID_RE`; three test-case defects; v25 fixture written through v26 code), then 1 error, then 1 error (test defects in S9) |
+| dev `test_f4d3` 4 | 24/24 |
+| dev `test_f4d3_browser` 1–3 (+2 single-test runs) | failed: inherited F4-C.3 tests ran under a new setUp (helpers are now borrowed, not inherited); an import error (incomplete run); the plan page hid the treatment tab because the fixture had no treatment deliverable |
+| dev `test_f4d3_browser` 4 | 6/6 |
+| final batch 1 (17 files) | 15 passed; `test_f4d2` failed (1 failure + 9 errors), `test_f4c3_browser` failed (1 failure). Causes below |
+| final batches 2–4 | every file listed in §4 and the six files with only a version-number change pass in their last runs (table below) |
+
+Last runs (V18): `test_f4d3` 24/24, `test_f4d3_browser` 6/6, `test_f4d2` 27/27, `test_f4d2r` 15/15, `test_f4d2_browser` 2/2, `test_f4d2r_browser` 10/10,
+`test_f4d1` 16/16, `test_f4d1r` 9/9, `test_f4c3` 22/22, `test_f4c3_browser` 13/13, `test_f4c_final` 13/13, `test_w1c` 11/11, `test_w1d` 7/7, `test_w1e` 12/12,
+`test_w1f` 9/9, `test_f3b` 8/8, `test_w1_5_browser` 7/7. **211/211 across the 17 files of §4.** Also run, because their version literal changed:
+`test_f2b` 14/14, `test_f2c` 14/14, `test_w1_5` 7/7, `test_w2a` 15/15, `test_w4c` 12/12, `test_w4c1` 11/11 (73/73). Total 284/284 in last runs. No full regression.
+
+**Regression findings and corrections (batch 1 and later):**
+- `test_f4d2` V17 built its v24 fixture through current code, and `_history` always wrote `made_in`. The test's adaptation also restored `MIGRATION_V26`
+  only after the fixture, so the failure leaked an empty v26 migration into later tests (9 errors). Corrected: the three revision inserts name `made_in`
+  only when it is known (NULL otherwise, as MI-c already says), and the test restores every patched global in `finally`.
+- `test_f4d2` V12 asserted `conversation_references.available == False` (the D.2 limit that D.3 removes): now asserts the bounded list (none in its fixture).
+  E17 asserted exactly one `/restore/` route: now two (commit and receipt check), both plan or direction only.
+- `test_f4c3_browser` M19 counted every non-message thread entry as a board; the new "saved here" entry (moodboard saves included, §7) is left out of that count.
+- `test_w1_5`, `test_w2a`, `test_w4c`: older migration tests list the tables a migration may add; `record_refs` and `restore_receipts` were added to those
+  lists. `test_w1_5` W7 route sweep: new id kinds (`rr`, `ro`) and a valid `rr_create` body (an empty body was refused as 400 before the scope check;
+  with a valid body every mismatched route is 404).
+- Version literal 25 → 26 in seven files (summary of earlier adaptations: `test_f4d2` and `test_f4c3` Y12 build their old fixtures without v26).
+
+**Criteria.**
+| # | Result | Evidence |
+|---|---|---|
+| V13, E12 | pass: every new route with another workspace's or project's address is 404, database unchanged; the trigger refuses a crossing insert | `v13_routes.json`, `test_f4d3` Routes, References |
+| V14 | pass: consecutive revisions with `made_in` conversation, page, conversation for a plan and a direction | `v14_made_in.json` |
+| V15, E9 | pass: pinned rows byte-identical through save, approval, supersession and discard; states change; context reads the pinned revision | `v15_states.json` |
+| V16, E10, E11 | pass: navigation, workspace switch and conversation switch name the board, the plan editor and the direction editor; `beforeunload` default prevented; the same record twice focuses the first | `v16_e11_guard.json` |
+| V17, S24, E18 | pass: the v25 fixture is written by the baseline code itself (`git archive 751329f`, separate interpreter); rows and hashes equal, `made_in` NULL, `moodboard_links` equal; only the listed objects added; injected failure leaves v25 | `v17_migration.json` |
+| V18 | pass (above) | `evidence/f4d3/runs/final/` |
+| E1, S19 | pass: the stale save is refused, typed text kept, Refresh names the discard and loads the newer revision | `s19_stale.json` |
+| E15, S12 | pass | `s12_impact.json` |
+| S1–S6 | pass | `s2_scopes.json`, `s3_outside.json`, `s6_groups.json` |
+| S7, S8 | pass (server and browser) | `test_f4d3` MadeIn, `test_f4d3_browser` S22 |
+| S9–S11 | pass | `s10_permissions.json`, `test_f4d3` References |
+| S13–S16 | pass: the check waited 1.58 s during a held commit and reported applied | `s14_lost.json`, `s16_delayed.json` |
+| S17, S18, S20 | pass | `test_f4d3_browser` |
+| S21 | pass: leaving while opening draws nothing; double Save sends one request; close during a save draws nothing and the save is kept | `s21_races.json` |
+| S22 | pass | `s22_thread.json` |
+| S23 | pass: lost answer → "Restored (found by its receipt)", receipt `applied`; never arrived → "Not restored", receipt `fenced`; one check, one commit each | `s23_receipts.json` |
+| S25 | pass: `test_f4c3_browser` 13/13 in its last run | final runs |
+| P4 | pass: pinned context of 20 whole references to 200-item plans 115–128 ms (3 runs), 2.91 MB; scoped save of a 200-item plan 50–52 ms (5 runs) | `p4.json` |
+
+**Limits.**
+- Pinned context is computed and returned (`/pinned-context`, `Conversations.pinned_records(b, conv)`; the signature takes no connection, unlike the
+  rule's wording), with `sent_to_ai: false`. It is not sent anywhere: frozen contracts are unchanged, so no model reads pinned records yet.
+- The pinned context is not size-bounded: 2.91 MB for 20 whole 200-item references. That is in time, but too big for any future model payload; bound it before use.
+- The native tab-close prompt is checked only as a cancelled `beforeunload` event. Headless Chrome cannot show the browser's own dialog.
+- One editor per kind per conversation (the project's single draft plan or direction). No merge engine. A stale editor can only discard its work and reload.
+- An operation id fenced by a check cannot be used again; a restore then needs a fresh preview. There is no automatic repeat.
+- The v23 rehearsal was not run (D.4). Founder data stays on v22. Chrome only.

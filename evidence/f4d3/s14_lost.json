@@ -1,0 +1,26 @@
+{
+ "check_first": {
+  "address": "plan:pl_e90b440db1626b7e@4",
+  "at": "2026-12-17T14:02:56.642+00:00",
+  "operation": "ro_00000000000000b1",
+  "outcome": "applied"
+ },
+ "first": {
+  "address": "plan:pl_e90b440db1626b7e@4",
+  "detail": "restored from plan:pl_e90b440db1626b7e@2 (from draft plan 1): sections scenes",
+  "kind": "plan",
+  "number": 1,
+  "operation": "ro_00000000000000b1",
+  "record": "pl_e90b440db1626b7e",
+  "revision": 4
+ },
+ "second": {
+  "address": "plan:pl_e90b440db1626b7e@6",
+  "detail": "restored from plan:pl_e90b440db1626b7e@2 (from draft plan 1): sections scenes",
+  "kind": "plan",
+  "number": 1,
+  "operation": "ro_00000000000000b2",
+  "record": "pl_e90b440db1626b7e",
+  "revision": 6
+ }
+}

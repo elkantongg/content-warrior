@@ -1,0 +1,84 @@
+test_m19_y1_one_board_three_places (tests.test_f4d3_browser.Inline.test_m19_y1_one_board_three_places) ... FAIL
+test_m20_from_a_workspace_conversation (tests.test_f4d3_browser.Inline.test_m20_from_a_workspace_conversation) ... ok
+test_m23_words_create_nothing (tests.test_f4d3_browser.Inline.test_m23_words_create_nothing) ... ok
+test_s17_s18_v16_e10_e11_several_editors (tests.test_f4d3_browser.Inline.test_s17_s18_v16_e10_e11_several_editors) ... ok
+test_s19_e1_stale_editor (tests.test_f4d3_browser.Inline.test_s19_e1_stale_editor) ... ok
+test_s20_page_and_conversation_same_record (tests.test_f4d3_browser.Inline.test_s20_page_and_conversation_same_record) ... ERROR
+test_s21_races (tests.test_f4d3_browser.Inline.test_s21_races) ... ERROR
+test_s22_references_in_the_thread (tests.test_f4d3_browser.Inline.test_s22_references_in_the_thread) ... ok
+test_y2_unsaved_work (tests.test_f4d3_browser.Inline.test_y2_unsaved_work) ... ok
+test_c1_c6_refused_and_unsaved (tests.test_f4d3_browser.Receipt.test_c1_c6_refused_and_unsaved) ... ok
+test_c2_success_then_refresh_fails (tests.test_f4d3_browser.Receipt.test_c2_success_then_refresh_fails) ... ok
+test_c3_lost_answer_after_write (tests.test_f4d3_browser.Receipt.test_c3_lost_answer_after_write) ... ok
+test_c4_lost_before_write (tests.test_f4d3_browser.Receipt.test_c4_lost_before_write) ... ok
+test_c5_cancel_after_dispatch (tests.test_f4d3_browser.Receipt.test_c5_cancel_after_dispatch) ... ok
+test_s23_receipt_reconciliation (tests.test_f4d3_browser.Receipt.test_s23_receipt_reconciliation) ... ok
+test_u1_source_parts_latest_wins (tests.test_f4d3_browser.Receipt.test_u1_source_parts_latest_wins) ... ok
+test_u2_u3_u5_invalidation_while_pending (tests.test_f4d3_browser.Receipt.test_u2_u3_u5_invalidation_while_pending) ... ok
+test_u4_u8_lock_confirmations (tests.test_f4d3_browser.Receipt.test_u4_u8_lock_confirmations) ... ok
+test_u6_cancel_and_close_while_pending (tests.test_f4d3_browser.Receipt.test_u6_cancel_and_close_while_pending) ... ok
+test_u7_double_confirm_one_commit (tests.test_f4d3_browser.Receipt.test_u7_double_confirm_one_commit) ... ok
+
+======================================================================
+ERROR: test_s20_page_and_conversation_same_record (tests.test_f4d3_browser.Inline.test_s20_page_and_conversation_same_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3_browser.py", line 175, in test_s20_page_and_conversation_same_record
+    self.visit(f"#/plan?{B3.Connected.q(self)}&plan={self.d['id']}", "document.querySelector('#tf-key_message')")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 350, in visit
+    self.br.wait(wait)
+    ~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: document.querySelector('#tf-key_message') (last None); page: #/plan?brand=br_f25221247ed0645a&project=pr_0f3b2c180f431538&plan=pl_cf4d58df2e14ae64 | PRODUCTION PLANNING
+
+Production plan
+
+Choose what this project needs, then write its treatment, script, storyboard, shot list and schedule as one versioned plan, linked to the approved creative direction and your reference evidence.
+
+WORKSPACE
+Halden Clay (fictional)
+PROJECT
+Autumn
+Spring
+Project br
+
+======================================================================
+ERROR: test_s21_races (tests.test_f4d3_browser.Inline.test_s21_races)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3_browser.py", line 208, in test_s21_races
+    self.talk(other)  # leave while the editor is being opened
+    ~~~~~~~~~^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 196, in talk
+    self.br.wait_route(self.hash(cv, p))
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 119, in wait_route
+    self.wait(f"location.hash === {h} && state.shownHash === {h} && document.querySelector('main').dataset.nav === String(state.nav)",
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              timeout)
+              ^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: location.hash === "#/partner?brand=br_f25221247ed0645a&project=pr_0f3b2c180f431538&conv=cv_fe34a3990fdea525" && state.shownHash === "#/partner?brand=br_f25221247ed0645a&project=pr_0f3b2c180f431538&conv=cv_fe34a3990fdea525" && document.querySelector('main').dataset.nav === String(state.nav) (last False); page: #/partner?brand=br_f25221247ed0645a&project=pr_0f3b2c180f431538&conv=cv_fe34a3990fdea525 | PRIMARY WORKSPACE
+
+Creative partner
+
+Talk to this workspace's creative partner: brainstorm, ask for guidance, or request a structured proposal for a project. No brief, project or plan is required to start.
+
+No AI runtime is authorised. Your messages are saved in this workspace's conversation but are
+
+======================================================================
+FAIL: test_m19_y1_one_board_three_places (tests.test_f4d3_browser.Inline.test_m19_y1_one_board_three_places)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 233, in test_m19_y1_one_board_three_places
+    self.assertEqual(self.js("[...document.querySelectorAll('[data-testid=conv-messages] > li')].map(x => x.dataset.message ? 'message' : 'board').lastIndexOf('board')"), len(messages))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 20 tests in 123.719s
+
+FAILED (failures=1, errors=2)

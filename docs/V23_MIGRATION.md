@@ -8,6 +8,10 @@
 - **There is no way down.** An older version refuses a v25 folder (a v24 build says "unsupported database schema version 25"). The only way back is the backup, and it does not contain anything made after it.
 - Afterwards, plan exports leave pictures out until each is marked as allowed outside.
 - Renders in `~/Movies/CW-W3B` and the Resolve database are not part of this folder and are not touched. After a restoration, the old database does not know renders made since.
+- **v26 (F4-D.3) adds, and changes no existing row:** a nullable `made_in` column on `plan_revisions`, `direction_revisions` and `moodboard_revisions`
+  (old rows read NULL, "unknown"), and the empty tables `record_refs` and `restore_receipts` with their indexes and triggers. Verified by `tests/test_f4d3.py`
+  V17/S24/E18 on a v25 database written by the v25 code itself (baseline `751329f`). The rehearsal below still checks an older version and was **not** re-run
+  (D.4). After migration the current version prints `26`, and a v25 build refuses the folder.
 - **v25 is verified by tests, not by this page's rehearsal:** `tests/test_f4d2.py` V17 (v24 → v25 on synthetic data: rows and row ids equal, only the two history tables' definitions differ, triggers, indexes and foreign keys work, a failing migration leaves v24 unchanged) and `tests/test_f4c3.py` Y12 (v23 → v25). `tests/rehearse_v23.py` still checks for `24` and was **not** re-run for v25; before founder data is migrated, update it to 25 and run it on request. Wherever this page says `24` below, the current version prints `25`.
 
 ## 1. Back up

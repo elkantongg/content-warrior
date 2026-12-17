@@ -1,0 +1,16 @@
+test_k07_annotations_saved_ordered_and_bounded (tests.test_w1c.W1cConsultation.test_k07_annotations_saved_ordered_and_bounded) ... ok
+test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change (tests.test_w1c.W1cConsultation.test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change) ... ok
+test_k10_stale_cross_brand_and_foreign_evidence_rejected (tests.test_w1c.W1cConsultation.test_k10_stale_cross_brand_and_foreign_evidence_rejected) ... ok
+test_k12_promotion_needs_approved_direction_confirmation_and_current_version (tests.test_w1c.W1cConsultation.test_k12_promotion_needs_approved_direction_confirmation_and_current_version) ... ok
+test_r3_integrity_states_are_separate (tests.test_w1c.W1cConsultation.test_r3_integrity_states_are_separate) ... ok
+test_z_no_server_errors_logged (tests.test_w1c.W1cConsultation.test_z_no_server_errors_logged) ... ok
+test_r1_busy_port_start_changes_nothing (tests.test_w1c.W1cReliability.test_r1_busy_port_start_changes_nothing) ... ok
+test_r2_second_instance_cannot_touch_a_running_workspace (tests.test_w1c.W1cReliability.test_r2_second_instance_cannot_touch_a_running_workspace) ... ok
+test_r2_simultaneous_starts_and_lock_release_after_sigkill (tests.test_w1c.W1cReliability.test_r2_simultaneous_starts_and_lock_release_after_sigkill) ... ok
+test_r3_tail_corruption_rejected_at_ingest (tests.test_w1c.W1cReliability.test_r3_tail_corruption_rejected_at_ingest) ... ok
+test_r5_r6_quota_counts_analysis_and_storage_is_visible (tests.test_w1c.W1cReliability.test_r5_r6_quota_counts_analysis_and_storage_is_visible) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 34.411s
+
+OK

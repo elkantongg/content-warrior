@@ -1,0 +1,44 @@
+test_w13_examples_not_hardcoded (tests.test_w1_5.W15Isolation.test_w13_examples_not_hardcoded) ... ok
+test_w2_w9_identity_and_state_persist_across_restart (tests.test_w1_5.W15Isolation.test_w2_w9_identity_and_state_persist_across_restart) ... ok
+test_w3_w4_w5_w13_b_responses_contain_nothing_of_a (tests.test_w1_5.W15Isolation.test_w3_w4_w5_w13_b_responses_contain_nothing_of_a) ... ok
+test_w4_media_of_a_unreachable_under_b (tests.test_w1_5.W15Isolation.test_w4_media_of_a_unreachable_under_b) ... ok
+test_w7_mismatched_ids_rejected_on_every_route (tests.test_w1_5.W15Isolation.test_w7_mismatched_ids_rejected_on_every_route) ... ERROR
+test_w15_cap_and_list_latency_and_idle_resources (tests.test_w1_5.W15Limits.test_w15_cap_and_list_latency_and_idle_resources) ... ok
+test_w10_v5_data_intact (tests.test_w1_5.W15Migration.test_w10_v5_data_intact) ... FAIL
+
+======================================================================
+ERROR: test_w7_mismatched_ids_rejected_on_every_route (tests.test_w1_5.W15Isolation.test_w7_mismatched_ids_rejected_on_every_route)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w1_5.py", line 222, in test_w7_mismatched_ids_rejected_on_every_route
+    for method, path, handler in self.scoped_paths(keep):
+                                 ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w1_5.py", line 205, in scoped_paths
+    kind = self.KIND[seg]
+           ~~~~~~~~~^^^^^
+KeyError: 'record-refs'
+
+======================================================================
+FAIL: test_w10_v5_data_intact (tests.test_w1_5.W15Migration.test_w10_v5_data_intact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_w1_5.py", line 440, in test_w10_v5_data_intact
+    self.assertEqual(set(new), {"conversations", "messages", "rejected_ops",
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                "delegations", "delegation_revisions", "office_tasks", "office_task_events",
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                "specialist_batches", "specialist_runs", "specialist_run_without", "ai_calls", "footage_inspections", "timeline_marks",
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                "pictures", "picture_files", "media_sources", "picture_deletions", "moodboards", "moodboard_revisions", "moodboard_decisions", "moodboard_links", "picture_stills"})  # F4-C.1: v23 tables; F4-A: v22 tables; F3-E.1: v21 ai_calls; F3-E A1: v20 tables; F3-C.1 Q5: v19 premise_holds, premise_marks; W3-B: v9 tables; v10 (W3-B closeout) uid maps; v11 (W3-C); W4-B v13; W4-C v15 contract change; W4-C.1 v16 office_task_keys; F2-B v17 workspace_facts; F2-C v18 bridge_turns, bridge_imports
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'restore_receipts'
+'record_refs'
+
+----------------------------------------------------------------------
+Ran 7 tests in 36.105s
+
+FAILED (failures=1, errors=1)
+
+W15 server resources: {'workspaces_for_latency': 50, 'list_brands_median_ms': 6.1, 'list_brands_max_ms': 6.3, 'cap': 200, 'cap_status': 409, 'server_rss_mb_with_200_workspaces': 41.8, 'idle_cpu_percent_10s': 0.6}

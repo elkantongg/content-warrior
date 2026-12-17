@@ -422,7 +422,7 @@ class Impact(Base):
         self.assertEqual([(x["link"], x["after"]) for x in i["footage_links"]["shown"]], [("fl_0000000000000001", "stale (shot differs from the linked one)")])
         self.assertEqual([x["assembly"] for x in i["assemblies"]["shown"]], ["pa_0000000000000001"])
         self.assertEqual([x["turn"] for x in i["open_bridge_turns"]["shown"]], ["bt_0000000000000001"])
-        self.assertFalse(i["conversation_references"]["available"])
+        self.assertEqual((i["conversation_references"]["total"], i["conversation_references"]["shown"]), (0, []))  # F4-D.3: listed now (none in this fixture); D.2 said not available
         self.assertEqual(i["pins"]["kept"], d["sources"])
         before = {t: self.a.q(f"SELECT * FROM {t}") for t in ("moodboard_links", "footage_links", "production_assemblies", "bridge_turns")}
         self.go(self.body(f"plan:{d['id']}@2", self.dest(d), {"sections": ["shots", "cards"], "treatment_fields": ["key_message"]}))
@@ -606,16 +606,16 @@ class Authority(Base):
         self.assertEqual(pr["status"], "invalid")
         from cw import server
         paths = [rx.pattern for _, rx, _ in server.ROUTES if "/restore/" in rx.pattern]
-        self.assertEqual(len(paths), 1)
-        self.assertIn("(plan|direction)", paths[0])
+        self.assertEqual(len(paths), 2)  # F4-D.3: the commit and its operation receipt check, both plan or direction only
+        self.assertTrue(all("(plan|direction)" in x for x in paths))
 
 
 class Migration(unittest.TestCase):
     def test_v17_v24_to_v25(self):
         root = Path(tempfile.mkdtemp(prefix="cw-f4d2-mig-"))
         db = root / "cw.sqlite3"
-        real_m, real_v = SM.MIGRATION_V25, SM.SCHEMA_VERSION
-        SM.MIGRATION_V25, SM.SCHEMA_VERSION = "", 24
+        real_m, real_v, real_26 = SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26
+        SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26 = "", 24, ""  # F4-D.3: v24 fixture; this test checks v24 -> v25 only (v26: test_f4d3)
         try:
             s = Store(db)
             A = s.create_brand(v.brand_create({"name": "Halden Clay (fictional)"}))["id"]
@@ -629,7 +629,9 @@ class Migration(unittest.TestCase):
             dr = dirs.create_draft(A, P, "brand_records")
             dirs.approve(A, P, dr["id"], dr["revision"])
         finally:
-            SM.MIGRATION_V25, SM.SCHEMA_VERSION = real_m, real_v
+            SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26 = real_m, real_v, real_26
+        self.addCleanup(lambda: (setattr(SM, "MIGRATION_V26", real_26), setattr(SM, "SCHEMA_VERSION", real_v)))  # registered before the patch below
+        SM.MIGRATION_V26, SM.SCHEMA_VERSION = "", 25  # restored at the end of this test
         c = sqlite3.connect(db)
         self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 24)
         dump = lambda: {t: c.execute(f"SELECT * FROM {t} ORDER BY rowid").fetchall() for t, in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()}  # noqa: E731

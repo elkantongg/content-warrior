@@ -475,9 +475,22 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   preview by a fingerprint and recomputed in one transaction. Schema v25. D.2R: exact historical version (items and order) or source order on request;
   moving a locked item needs confirmation; permission decisions and bounded impact (with before and after states) are bound by the fingerprint;
   the panel guards its requests and reports an unknown commit outcome, checked against the history.
-- **Does not:** restore brands (F1) or change the moodboard restore; store conversation references to plans or directions (D.3); edit in conversations;
+- **Does not:** restore brands (F1) or change the moodboard restore; (conversation references and inline editing: F4-D.3 below);
   let any AI path restore. Lists stored links only. Chrome only; not tried on the founder's data.
 - **Evidence:** `docs/F4D1_ACCEPTANCE.md`, `docs/F4D1R_ACCEPTANCE.md`, `docs/F4D2_ACCEPTANCE.md`, `docs/F4D2R_ACCEPTANCE.md`, `evidence/f4d1/`, `evidence/f4d1r/`, `evidence/f4d2/`, `evidence/f4d2r/`.
+
+## Inline conversational editing and pinned references (F4-D.3, session 79): fixed rules, no AI, synthetic data only
+- **Does:** opens the project's draft plan or direction inside a project conversation, whole or scoped (section, item, treatment field, direction group),
+  beside a board. It saves the same record through the page routes. The server refuses out-of-scope changes and stale revisions, and a stale editor keeps
+  its typed text. Records `made_in` (page or conversation) on plan, direction and board revisions. Pins exact versions or parts in a conversation
+  (`record_refs`), with states (current, changed since, superseded, gone, withdrawn), explicit renew and withdraw, and today's permissions. Restore
+  impact lists these references. Restore operation receipts report an uncertain commit as applied, fenced or unknown. Schema v26.
+- **Boundary:** the pinned context (`/pinned-context`, `Conversations.pinned_records`) is deterministic and returned with `sent_to_ai: false`. It is not
+  part of `Conversations.context()`, any package format, f2c-1, f3-1 or the 31-key registry, so no model reads pinned records. Sending them would be a
+  contract change needing founder approval, and a size bound first (2.91 MB measured for 20 large references).
+- **Does not:** edit in workspace conversations (board only); open two editors of one kind in one conversation; merge concurrent edits; repeat a
+  restore automatically. Chrome only; not tried on the founder's data.
+- **Evidence:** `docs/F4D3_ACCEPTANCE.md`, `evidence/f4d3/`.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

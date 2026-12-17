@@ -245,12 +245,13 @@ class Consult {
     st.replaceChildren(left, h("div", { class: "actions" }, ...acts,
       h("button", { type: "button", class: "link", id: "show-history", text: "History", onclick: () => this.historyDialog() }),
       versionsButton("direction", this.b, this.p, null, "creative directions")), msg);
+    if (this.host) this.host.dirtied();  // F4-D.3: the conversation editor's head shows the same state
   }
   async save(msg) {
     const btn = document.getElementById("save-draft"); if (btn) btn.disabled = true;
     try {
       const d = await api("PUT", `/api/brands/${this.b}/projects/${this.p}/consultation/directions/${this.dir.id}`,
-        { revision: this.dir.revision, choices: this.work, note: this.note, evidence_links: this.extra });
+        { revision: this.dir.revision, choices: this.work, note: this.note, evidence_links: this.extra, made_in: "page" });  // F4-D.3
       this.dir = this.draft = d; this.work = clone(d.choices); this.extra = clone(d.evidence_links); this.dirty = false;
       this.paint(); this.status.querySelector(".cs-msg").replaceChildren(h("div", { class: "ok", "data-testid": "saved", text: `Saved as revision ${d.revision}.` }));
     } catch (e) {  // keep the founder's edits on the page; say why it failed

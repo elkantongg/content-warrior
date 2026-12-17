@@ -1,0 +1,36 @@
+test_s17_s18_v16_e10_e11_several_editors (tests.test_f4d3_browser.Inline.test_s17_s18_v16_e10_e11_several_editors) ... ok
+test_s19_e1_stale_editor (tests.test_f4d3_browser.Inline.test_s19_e1_stale_editor) ... ok
+test_s20_page_and_conversation_same_record (tests.test_f4d3_browser.Inline.test_s20_page_and_conversation_same_record) ... ERROR
+test_s21_races (tests.test_f4d3_browser.Inline.test_s21_races) ... ok
+test_s22_references_in_the_thread (tests.test_f4d3_browser.Inline.test_s22_references_in_the_thread) ... ok
+test_s23_receipt_reconciliation (tests.test_f4d3_browser.Receipt.test_s23_receipt_reconciliation) ... ok
+
+======================================================================
+ERROR: test_s20_page_and_conversation_same_record (tests.test_f4d3_browser.Inline.test_s20_page_and_conversation_same_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d3_browser.py", line 176, in test_s20_page_and_conversation_same_record
+    self.visit(f"#/plan?{B3.Connected.q(self)}&plan={self.d['id']}", "document.querySelector('[data-tab=treatment]')")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 350, in visit
+    self.br.wait(wait)
+    ~~~~~~~~~~~~^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: document.querySelector('[data-tab=treatment]') (last None); page: #/plan?brand=br_2cfb8179896a6054&project=pr_077f2b3f6b679e65&plan=pl_fefdd090a3972976 | PRODUCTION PLANNING
+
+Production plan
+
+Choose what this project needs, then write its treatment, script, storyboard, shot list and schedule as one versioned plan, linked to the approved creative direction and your reference evidence.
+
+WORKSPACE
+Halden Clay (fictional)
+PROJECT
+Autumn
+Spring
+Project br
+
+----------------------------------------------------------------------
+Ran 6 tests in 55.719s
+
+FAILED (errors=1)

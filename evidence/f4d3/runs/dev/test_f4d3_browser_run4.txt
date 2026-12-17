@@ -1,0 +1,11 @@
+test_s17_s18_v16_e10_e11_several_editors (tests.test_f4d3_browser.Inline.test_s17_s18_v16_e10_e11_several_editors) ... ok
+test_s19_e1_stale_editor (tests.test_f4d3_browser.Inline.test_s19_e1_stale_editor) ... ok
+test_s20_page_and_conversation_same_record (tests.test_f4d3_browser.Inline.test_s20_page_and_conversation_same_record) ... ok
+test_s21_races (tests.test_f4d3_browser.Inline.test_s21_races) ... ok
+test_s22_references_in_the_thread (tests.test_f4d3_browser.Inline.test_s22_references_in_the_thread) ... ok
+test_s23_receipt_reconciliation (tests.test_f4d3_browser.Receipt.test_s23_receipt_reconciliation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 27.101s
+
+OK

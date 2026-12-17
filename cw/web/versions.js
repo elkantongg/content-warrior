@@ -271,26 +271,26 @@ function restorePanel(kind, b, p, base, isAlive, getEntries) {
     if (!isAlive()) return;
     msg.replaceChildren(h("div", { class: "error", role: "alert", "data-testid": "rs-uncertain",
       text: `The restore was sent, but its outcome is unknown (${e.message || e}). It may or may not have been written. Check the history before trying again.` }),
-      h("button", { type: "button", id: "rs-reconcile", text: "Check history", onclick: reconcile }));
+      h("button", { type: "button", id: "rs-reconcile", text: "Check outcome", onclick: reconcile }));
   };
+  // F4-D.3: an uncertain commit is reconciled by its own operation receipt (docs/F4D3_ACCEPTANCE.md §2). The check is ordered against that commit on the
+  // server: applied (its receipt and address) or not applied (fenced, so a late arrival is refused). An unchanged pointer proves nothing; nothing is resent.
   const reconcile = async () => {
     const mine = uncertain;
     if (!mine || reconciling) return;
     reconciling = true;
     try {
-      const pg = await api("GET", `${base}?limit=1`);
+      const r = await api("POST", `${url}/operations/${mine.op}/check`, {});
       if (!isAlive()) return;
-      const d = mine.body.destination, cur = pg.pointers.current_work || null, e = pg.entries[0];
-      const sent = d.draft ? `${kind}:${d.draft}@${d.revision}` : null;
-      const ours = e && cur === e.address && (e.events || []).some(ev => ev.action === "restored" && (ev.detail || "").startsWith(`restored from ${mine.source.address} `));
-      const text = cur === sent ? `Not restored: the ${kind} is unchanged (${cur || "no draft"}). You can preview again.`
-        : ours ? `Restored (found in the history): ${e.address}, revision ${e.revision}.`
-        : `The ${kind} changed (now ${cur || "no draft"}), but not recognisably by this restore. Preview again before restoring.`;
+      if (r.outcome === "unknown") { msg.append(h("p", { class: "small", "data-testid": "rs-still-unknown", text: r.message })); return; }
       uncertain = null; previewBtn.disabled = false;
-      msg.replaceChildren(h("p", { class: "small", "data-testid": "rs-reconciled", text }));
-      if (ours) await refreshAfter(e);
+      const n = r.outcome === "applied" ? (r.address.match(/@([0-9]+)$/) || [])[1] : null;
+      const text = r.outcome === "applied" ? `Restored (found by its receipt): ${r.address}, revision ${n}.`
+        : `Not restored: this restore (${mine.op}) was not applied, and it can no longer be applied. You can preview again.`;
+      msg.replaceChildren(h("p", { class: "small", "data-testid": "rs-reconciled", "data-outcome": r.outcome, text }));
+      if (r.outcome === "applied") await refreshAfter(r);
     } catch (err) {
-      if (isAlive()) msg.append(errorBox(new Error(`Could not read the history (${err.message}). The outcome is still unknown; check again.`)));
+      if (isAlive()) msg.append(errorBox(new Error(`Could not check the outcome (${err.message}). It is still unknown; check again.`)));
     } finally { reconciling = false; }
   };
   const commit = async (mine) => {
@@ -302,7 +302,8 @@ function restorePanel(kind, b, p, base, isAlive, getEntries) {
     msg.replaceChildren(h("p", { class: "small", "data-testid": "rs-sending", text: "Restoring…" }));
     let r;
     try {
-      r = await api("POST", url, { ...mine.body, fingerprint: mine.fingerprint });
+      mine.op = mine.op || ("ro_" + Array.from(crypto.getRandomValues(new Uint8Array(8)), x => x.toString(16).padStart(2, "0")).join(""));  // one id per dispatch
+      r = await api("POST", url, { ...mine.body, fingerprint: mine.fingerprint, operation: mine.op });
     } catch (e) {
       committing = false;
       if (e instanceof ApiError && e.status >= 400 && e.status < 500) {  // refused: the server's transaction wrote nothing

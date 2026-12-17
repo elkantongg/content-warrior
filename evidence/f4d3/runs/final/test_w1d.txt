@@ -1,0 +1,14 @@
+test_a_plan_needs_an_approved_direction (tests.test_w1d.W1dPlanning.test_a_plan_needs_an_approved_direction) ... ok
+test_b_lifecycle (tests.test_w1d.W1dPlanning.test_b_lifecycle) ... ok
+test_c_cross_scope_rejected (tests.test_w1d.W1dPlanning.test_c_cross_scope_rejected) ... ok
+test_d_image_upload_rules (tests.test_w1d.W1dPlanning.test_d_image_upload_rules) ... ok
+test_f1_consultation_links_must_fit_their_use (tests.test_w1d.W1dPlanning.test_f1_consultation_links_must_fit_their_use) ... ok
+test_f2_fuzz_nested_input (tests.test_w1d.W1dPlanning.test_f2_fuzz_nested_input) ... 
+F2 fuzz: 1472 mutations, 1407 rejected cleanly, 65 valid and saved, 0 server errors
+ok
+test_z_no_server_errors_logged (tests.test_w1d.W1dPlanning.test_z_no_server_errors_logged) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 23.652s
+
+OK

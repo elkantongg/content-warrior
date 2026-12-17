@@ -1,0 +1,18 @@
+test_a1_approval_elsewhere_does_not_move_the_link (tests.test_f4c_final.Authority.test_a1_approval_elsewhere_does_not_move_the_link) ... ok
+test_a2_standing_of_the_linked_revision (tests.test_f4c_final.Authority.test_a2_standing_of_the_linked_revision) ... ok
+test_a3_a4_a5_renewal_is_the_only_way_and_history_stays (tests.test_f4c_final.Authority.test_a3_a4_a5_renewal_is_the_only_way_and_history_stays) ... ok
+test_t10_no_summary_is_no_pass (tests.test_f4c_final.Runner.test_t10_no_summary_is_no_pass) ... ok
+test_t11_shared_updater_is_spared (tests.test_f4c_final.Runner.test_t11_shared_updater_is_spared) ... ok
+test_t1_t2_deaf_and_suspended_children (tests.test_f4c_final.Runner.test_t1_t2_deaf_and_suspended_children) ... ok
+test_t1_t9_t10_both_runners (tests.test_f4c_final.Runner.test_t1_t9_t10_both_runners) ... ok
+test_t3_below_the_child (tests.test_f4c_final.Runner.test_t3_below_the_child) ... ok
+test_t4_strangers_are_left_alone (tests.test_f4c_final.Runner.test_t4_strangers_are_left_alone) ... ok
+test_t5_monitoring_failures (tests.test_f4c_final.Runner.test_t5_monitoring_failures) ... ok
+test_t6_monitor_killed_suspended_or_asked_to_end (tests.test_f4c_final.Runner.test_t6_monitor_killed_suspended_or_asked_to_end) ... ok
+test_t7_time_limit (tests.test_f4c_final.Runner.test_t7_time_limit) ... ok
+test_t8_a_founder_application_appears (tests.test_f4c_final.Runner.test_t8_a_founder_application_appears) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 101.668s
+
+OK

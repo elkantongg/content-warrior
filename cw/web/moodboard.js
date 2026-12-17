@@ -715,7 +715,7 @@ class MoodEditor {
     const sent = this.payload();
     this.busy = true; this.drawBar();
     try {
-      const out = await api("PUT", this.url, { revision: base || this.base, content: sent });
+      const out = await api("PUT", this.url, { revision: base || this.base, content: sent, made_in: this.host ? this.host.conv : "page" });  // F4-D.3
       if (!this.alive) return true;
       const typed = JSON.stringify(this.payload()) === JSON.stringify(sent) ? null : this.work;  // typed while the save was on its way: keep it
       this.adopt(out);

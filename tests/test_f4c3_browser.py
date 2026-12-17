@@ -230,7 +230,7 @@ class Conversation(Base):
         br.pump(2)
         self.assertEqual(self.requests(n_), [])
         self.say("And now a message after the board")
-        self.assertEqual(self.js("[...document.querySelectorAll('[data-testid=conv-messages] > li')].map(x => x.dataset.message ? 'message' : 'board').lastIndexOf('board')"), len(messages))
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-testid=conv-messages] > li:not(.rr-saved)')].map(x => x.dataset.message ? 'message' : 'board').lastIndexOf('board')"), len(messages))  # F4-D.3: 'saved here' entries left out
         self.click("#mb-own-page")
         br.wait_route(f"#/moodboards?brand={self.a.A}&project={self.a.pA}&board={mid}")
         br.type_into("#mb-intent", "written on its page")

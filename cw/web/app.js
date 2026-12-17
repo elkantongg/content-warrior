@@ -131,15 +131,15 @@ function setWorkspace(id) {
   if (id === state.ws) return;
   if (state.ws) state.wsPrev = state.ws;
   state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = []; state.leave = null;
-  state.inline = null; state.drafts = {};  // F4-C.3: the board in a conversation and half-written messages belong to one workspace
+  state.inline = null; state.editors = []; state.drafts = {};  // F4-C.3; F4-D.3: record editors too: the board in a conversation and half-written messages belong to one workspace
   applyWorkspace();
 }
 function isDirty() { return state.formDirty || state.guards.some(g => { try { return g(); } catch (_) { return false; } }); }
 function confirmDiscard(leaving) {
   return new Promise(res => {
     let ok = false;
-    const ws = curWs();
-    const d = dialog("Unsaved changes", h("p", { "data-testid": "unsaved-warning", text: `You have unsaved edits in ${leaving || (ws ? ws.name : "this workspace")}. ${leaving ? "Leaving" : "Switching"} discards them; nothing has been saved. Stay to save them first.` }),
+    const ws = curWs(), names = !leaving && typeof inlineDirtyNames === "function" ? inlineDirtyNames() : [];  // F4-D.3: name each dirty editor
+    const d = dialog("Unsaved changes", h("p", { "data-testid": "unsaved-warning", text: `You have unsaved edits in ${leaving || (names.length ? names.join("; ") : (ws ? ws.name : "this workspace"))}. ${leaving ? "Leaving" : "Switching"} discards them; nothing has been saved. Stay to save them first.` }),
       leaving ? "Discard and leave" : "Discard and switch", async () => { ok = true; });
     d.dlg.querySelector("#dialog-cancel").textContent = "Stay";
     d.dlg.addEventListener("close", () => res(ok));
@@ -317,10 +317,10 @@ async function route() {
   }
   state.leave = null;
   const nav = ++state.nav;
-  if (hash !== state.shownHash) state.inline = null;
+  if (hash !== state.shownHash) { state.inline = null; state.editors = []; }
   state.shownHash = hash;
   state.formDirty = false; state.guards = [];
-  if (state.inline) mlHold();  // F4-C.3: the conversation is drawn again around the board that is open in it
+  if (state.inline || (state.editors || []).length) mlHold();  // F4-C.3; F4-D.3: the conversation is drawn again around the board that is open in it
   // W1.5: a route that names a workspace (deep link, in-page link) makes that workspace active.
   if (named && named !== state.ws) {
     if (!wsOf(named)) { try { await brands(true); } catch (_) { /* handled by the page */ } }

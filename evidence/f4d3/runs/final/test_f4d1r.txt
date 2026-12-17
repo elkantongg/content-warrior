@@ -1,0 +1,14 @@
+test_r10_json_only (tests.test_f4d1r.Http.test_r10_json_only) ... ok
+test_r6_insert_between_reads (tests.test_f4d1r.Insertion.test_r6_insert_between_reads) ... ok
+test_r1_page_retrieval (tests.test_f4d1r.Large.test_r1_page_retrieval) ... ok
+test_r2_r3_resolution_and_compare (tests.test_f4d1r.Large.test_r2_r3_resolution_and_compare) ... ok
+test_r4_events (tests.test_f4d1r.Large.test_r4_events) ... ok
+test_r5_brand (tests.test_f4d1r.Large.test_r5_brand) ... ok
+test_r5_step_limit (tests.test_f4d1r.Large.test_r5_step_limit) ... ok
+test_r6_stable_pages (tests.test_f4d1r.Large.test_r6_stable_pages) ... ok
+test_r8_r9_r10_no_restricted_metadata (tests.test_f4d1r.Payloads.test_r8_r9_r10_no_restricted_metadata) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 30.385s
+
+OK

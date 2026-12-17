@@ -131,6 +131,7 @@ class PlanEditor {
     this.plan = ps.find(x => x.id === want) || ps.find(x => x.status === "draft") || ps.find(x => x.status === "approved") || ps[0] || null;
     this.editable = !!this.plan && this.plan.status === "draft";
     this.mem = planMemory[p] || (planMemory[p] = { tab: "treatment" });
+    this.host = null;  // F4-D.3 (inline.js): set when this editor is mounted in a conversation; it then saves with the scope and the conversation
     this.refs = null;
     this.root = h("div", { class: "plan", "data-testid": "plan-root" });
     this.reset();
@@ -167,6 +168,13 @@ class PlanEditor {
     if (!this.plan) { this.root.replaceChildren(this.startBlock()); return; }
     await this.loadRefs();
     this.links = await new MoodLinks(this.b, this.p, { plan: this.plan.id, ro: !["draft", "approved"].includes(this.plan.status) }).load();  // F4-C.3
+    if (this.host && this.host.scope) {  // F4-D.3: a scoped editor shows only its part; the server enforces the scope
+      this.deliv = h("section", { hidden: "hidden" }); this.tabs = h("div", { hidden: "hidden" });
+      this.panel = h("div", { class: "cs-panel pl-panel", role: "region" });
+      this.root.replaceChildren(this.msg, this.panel);
+      this.renderStatus(); this.renderPanel();
+      return;
+    }
     this.deliv = h("section", { class: "block", "data-testid": "deliverables" });
     this.tabs = h("div", { class: "cs-tabs", role: "tablist" });
     this.panel = h("div", { class: "cs-panel pl-panel", role: "tabpanel" });
@@ -190,7 +198,7 @@ class PlanEditor {
 
   outdatedBlock() {
     const o = this.plan.outdated;
-    if (!o.length) return h("div", { hidden: "hidden" });
+    if (!o.length || this.host) return h("div", { hidden: "hidden" });
     const changes = o.map(x => `${x.source} ${x.pinned} → ${x.current}`).join("; ");
     const box = h("div", { class: "notice warn", role: "status", "data-testid": "plan-outdated" },
       h("p", {}, h("strong", { text: "Potentially outdated. " }), `Sources changed after this plan was pinned: ${changes}. The plan has not been changed.`));
@@ -203,6 +211,7 @@ class PlanEditor {
   }
 
   renderStatus() {
+    if (this.host) { this.status.replaceChildren(); return this.host.bind(this); }  // F4-D.3: the conversation editor's own head
     const P = this.plan, s = P.sources, ps = this.data.plans, draft = ps.find(x => x.status === "draft");
     const sel = h("select", { id: "plan-version", "aria-label": "Plan version", onchange: e => { location.hash = `#/plan?brand=${this.b}&project=${this.p}&plan=${e.target.value}`; } },
       ps.map(x => h("option", { value: x.id, selected: x.id === P.id, text: `Plan ${x.number} · ${x.status}${x.approved_at ? " " + fmtDate(x.approved_at) : ""}` })));
@@ -232,12 +241,13 @@ class PlanEditor {
     this.dirty = true;
     if (this.saveBtn) { this.saveBtn.disabled = false; this.approveBtn.disabled = true; }
     if (this.unsaved) this.unsaved.textContent = "Unsaved changes";
+    if (this.host) this.host.dirtied();
   }
 
   async save() {
     this.saveBtn.disabled = true;
     try {
-      const r = await api("PUT", this.url(`/plans/${this.plan.id}`), { revision: this.plan.revision, deliverables: this.work.deliverables, content: this.work.content });
+      const r = await api("PUT", this.url(`/plans/${this.plan.id}`), { revision: this.plan.revision, deliverables: this.work.deliverables, content: this.work.content, made_in: "page" });  // F4-D.3
       this.replacePlan(r); this.reset();
       await this.mount();
       this.msg.replaceChildren(h("p", { class: "small", "data-testid": "plan-saved", text: `Saved revision ${r.revision}.` }));
@@ -305,6 +315,7 @@ class PlanEditor {
       schedule: this.schedulePanel, references: this.referencesPanel }[k];
     const notSel = !this.work.deliverables.some(d => PLAN_TABS.some(([t]) => t === d.key)) ? h("p", { class: "notice", text: "Select a planning document above to start writing it." }) : null;
     this.panel.replaceChildren(...[ed ? null : h("p", { class: "notice", "data-testid": "plan-readonly", text: `Plan ${this.plan.number} is ${this.plan.status} and read-only.` }), notSel, fn.call(this)].filter(Boolean));
+    if (this.host) this.host.filter(this.panel);  // F4-D.3
   }
   refreshTotals() {
     const ct = this.ct, sc = durTotal(ct.script.scenes), sh = durTotal(ct.shot_list.shots);

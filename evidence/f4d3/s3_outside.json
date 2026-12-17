@@ -1,0 +1,13 @@
+{
+ "field changes a scene": "outside the editing scope (treatment field key message): /content/script/scenes/0/title differs from the revision it was made on; nothing was saved",
+ "field changes another field": "outside the editing scope (treatment field key message): /content/treatment/fields/audience/text differs from the revision it was made on; nothing was saved",
+ "item changes another item": "outside the editing scope (scene sc_s0001): /content/script/scenes/1/title differs from the revision it was made on; nothing was saved",
+ "item deletes itself": "outside the editing scope (scene sc_s0003): /content/script/scenes/2 differs from the revision it was made on; nothing was saved",
+ "item reordered": "outside the editing scope (scene sc_s0001): /content/script/scenes/0 differs from the revision it was made on; nothing was saved",
+ "item scope inserts": "outside the editing scope (scene sc_s0001): /content/script/scenes/3 differs from the revision it was made on; nothing was saved",
+ "item scope unlocks another": "outside the editing scope (scene sc_s0001): /content/script/scenes/1/locked differs from the revision it was made on; nothing was saved",
+ "section changes another section": "outside the editing scope (script scenes): /content/shot_list/shots/1/subject differs from the revision it was made on; nothing was saved",
+ "section changes deliverables": "outside the editing scope (script scenes): /deliverables/1 differs from the revision it was made on; nothing was saved",
+ "task item changes another task's dependency": "outside the editing scope (task tk_t0001): /content/schedule/tasks/1/depends_on/0 differs from the revision it was made on; nothing was saved",
+ "treatment changes a card": "outside the editing scope (treatment): /content/storyboard/cards/1/caption differs from the revision it was made on; nothing was saved"
+}

@@ -10,6 +10,7 @@ import copy
 import hashlib
 import json
 import re
+import sqlite3
 
 from . import consultation as cons
 from . import planning as plan
@@ -20,6 +21,7 @@ from .moodlinks import Links
 from .pictures import blocked
 from .production import shot_digest
 from .store import Conflict, NotFound, new_id, now
+from . import recordrefs as rr
 from .versions import Versions, parse, plan_diff
 
 SEC_ORDER = ("scenes", "cards", "shots", "tasks")
@@ -28,8 +30,7 @@ SHOWN_MAX = 200     # entries shown per impact list; totals are exact and the fi
 IMPACT_SCAN_MAX = 20000  # D.2R: rows read per impact list; beyond it preview and commit refuse (409) rather than leave anything unverified
 KEY_MAX = 1000      # lock keys per request
 FP_RE = re.compile(r"^[0-9a-f]{64}$")
-CONVERSATION_REFS = {"available": False, "note": "Conversation references to plans and directions are not stored before D.3 (record_refs). "
-                                                 "Proposal requests made from a conversation are listed under pending proposals."}
+OP_RE = re.compile(r"^ro_[0-9a-f]{16}$")  # F4-D.3: one restore dispatch, made by the client; its receipt reconciles an uncertain outcome
 
 
 class Refused(NeedsConfirmation):
@@ -62,7 +63,7 @@ def _without(x, *keys):
 
 # ---------------------------------------------------------------- request shape (rule 4)
 def request(kind, body, commit):
-    keys = ["source", "destination", "selection", "remove_absent", "restore_order", "confirm_locked", "restore_locks"] + (["fingerprint"] if commit else [])
+    keys = ["source", "destination", "selection", "remove_absent", "restore_order", "confirm_locked", "restore_locks"] + (["fingerprint", "operation"] if commit else [])
     v._check_keys(body, keys, required=("source", "destination", "selection") + (("fingerprint",) if commit else ()))
     src = parse(body["source"], kind)
     dest = body["destination"]
@@ -104,9 +105,13 @@ def request(kind, body, commit):
         fp = body["fingerprint"]
         if not isinstance(fp, str) or not FP_RE.match(fp):
             raise v.ValidationError("fingerprint must be the 64-character value of a preview")
+    op = body.get("operation") if commit else None
+    if op is not None and not (isinstance(op, str) and OP_RE.match(op)):
+        raise v.ValidationError("operation must be ro_ followed by 16 hexadecimal characters")
     # D.2R semantics 1: a section in remove_absent becomes exactly the source section, items and order; restore_order reorders without removing
     return {"source": body["source"], "src": src, "dest": dst, "selection": norm, "remove_absent": rem, "restore_order": order,
-            "order_from_source": [s for s in SEC_ORDER if s in rem or s in order], "confirm_locked": conf, "restore_locks": rl, "fingerprint": fp}
+            "order_from_source": [s for s in SEC_ORDER if s in rem or s in order], "confirm_locked": conf, "restore_locks": rl, "fingerprint": fp,
+            "operation": op}
 
 
 def _plan_selection(sel):
@@ -180,6 +185,14 @@ class Restore:
         with self.store._conn() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
+                op = req["operation"]
+                if op:  # F4-D.3: an operation is applied at most once, and never after it was fenced by a check
+                    got = c.execute("SELECT brand_id, project_id, kind, outcome, address FROM restore_receipts WHERE operation=?", (op,)).fetchone()
+                    if got:
+                        same = (got["brand_id"], got["project_id"], got["kind"]) == (b, p, kind)
+                        raise Conflict(("this restore operation was already applied as " + got["address"] if got["outcome"] == "applied" else
+                                        "this restore operation was checked and fenced as not applied; it can no longer be applied. Preview again")
+                                       if same else "this operation id is already used; nothing was changed")
                 res = self._compute(c, kind, b, p, req)
                 pub = res["public"]
                 if pub["fingerprint"] != req["fingerprint"]:
@@ -188,12 +201,51 @@ class Restore:
                 if pub["blockers"]:
                     raise Refused("this restore is blocked; resolve what the preview lists", {"blockers": pub["blockers"]})
                 out = self._write(c, kind, b, p, req, res)
+                if op:
+                    c.execute("INSERT INTO restore_receipts (operation, brand_id, project_id, kind, outcome, address, created_at) VALUES (?,?,?,?,'applied',?,?)",
+                              (op, b, p, kind, out["address"], now()))
+                    out["operation"] = op
                 c.execute("COMMIT")
                 return out
             except BaseException:
                 if c.in_transaction:
                     c.execute("ROLLBACK")
                 raise
+
+    def check(self, kind, b, p, op):
+        """F4-D.3: the outcome of one dispatched restore, from its own receipt. Under the write lock, so it is ordered against that commit: applied (its
+        receipt), or not applied, in which case the operation is fenced and a late arrival of that commit is refused. A busy lock is "still unknown".
+        Nothing is resent; no creative record is written."""
+        if not (isinstance(op, str) and OP_RE.match(op)):
+            raise v.ValidationError("operation must be ro_ followed by 16 hexadecimal characters")
+        self.store.get_project(b, p)
+        try:
+            with self.store._conn() as c:
+                c.execute("BEGIN IMMEDIATE")
+                try:
+                    r = c.execute("SELECT * FROM restore_receipts WHERE operation=?", (op,)).fetchone()
+                    if r and (r["brand_id"], r["project_id"], r["kind"]) != (b, p, kind):
+                        raise NotFound("restore operation")
+                    if not r:
+                        c.execute("INSERT INTO restore_receipts (operation, brand_id, project_id, kind, outcome, address, created_at) VALUES (?,?,?,?,'fenced',NULL,?)",
+                                  (op, b, p, kind, now()))
+                        r = {"outcome": "fenced", "address": None, "created_at": None}
+                        fresh = True
+                    else:
+                        fresh = False
+                    c.execute("COMMIT")
+                except BaseException:
+                    if c.in_transaction:
+                        c.execute("ROLLBACK")
+                    raise
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e) and "busy" not in str(e):
+                raise
+            return {"operation": op, "outcome": "unknown", "message": "Another write is in progress (it may be this restore). The outcome is still unknown; check again."}
+        if r["outcome"] == "applied":
+            return {"operation": op, "outcome": "applied", "address": r["address"], "at": r["created_at"]}
+        return {"operation": op, "outcome": "not_applied", "fenced_now": fresh,
+                "message": "This restore was not applied, and it can no longer be applied. Nothing was changed by it; preview again."}
 
     # ------------------------------------------------------------ shared: source, destination
     def _source(self, c, kind, b, p, req):
@@ -420,7 +472,7 @@ class Restore:
             raise Conflict("nothing would change: the destination already holds this content")
 
         changes = _plan_changes(base, {"content": final, "deliverables": deliv, "sources": base["sources"]})
-        impact_full = self._plan_impact(c, b, p, draft, approved, base, final, src)
+        impact_full = self._plan_impact(c, b, p, draft, approved, base, final, src, deliv)
         dest["base"] = base_label
         write = {"content": final, "deliverables": deliv, "sources": base["sources"], "draft": draft, "approved": approved, "number": dest["number"]}
         shown, bound = _split(impact_full)
@@ -529,7 +581,7 @@ class Restore:
                     miss("tasks", x["id"], "footage", "shots", f)
         return out
 
-    def _plan_impact(self, c, b, p, draft, approved, base, final, src):
+    def _plan_impact(self, c, b, p, draft, approved, base, final, src, deliv=None):
         """Dependents, read through cursors into bounded accumulators (D.2R semantics 6) and judged by their own stale rules (semantics 8)."""
         cur = self.planning._pins(*self.planning._current(c, b, p))
         pins = {"kept": base["sources"], "historical_not_restored": src["sources"], "outdated_after": self.planning.staleness(base["sources"], cur)}
@@ -570,7 +622,7 @@ class Restore:
                 foot.add({"link": r["id"], "plan": r["plan_id"], "shot": r["shot_id"], "state_before": sb, "state_after": sa, "state_changes": sb != sa,
                           "after": "shot removed" if ff is None else ("stale (shot differs from the linked one)" if sa == "stale" else "matches the linked shot again")})
         return {"pins": pins, "moodboard_links": links, "footage_links": foot, "footage_note": foot_note, "assemblies": asm, "pending_proposals": props,
-                "open_bridge_turns": self._turns(c, b, p), "conversation_references": CONVERSATION_REFS,
+                "open_bridge_turns": self._turns(c, b, p), "conversation_references": self._refs(c, "plan", b, p, draft, base, {"deliverables": base["deliverables"] if deliv is None else deliv, "content": final}),
                 "note": "Only stored links are listed. Dependents are never changed by a restore; they show their own states afterwards. "
                         "state_changes says whether a record's own state changes; records whose state stays the same are listed for completeness."}
 
@@ -582,6 +634,25 @@ class Restore:
             acc.scan()
             acc.add({"turn": r["id"], "conversation": r["conversation_id"], "created_at": r["created_at"],
                      "after": "checked when its reply is imported; refused as stale when the changed record is part of its context"})
+        return acc
+
+    @staticmethod
+    def _refs(c, kind, b, p, draft, before, after):
+        """F4-D.3: active conversation references to this kind in the project (record_refs). A reference to the destination draft is judged against the
+        draft before and after (its pinned part changed since, or not); references to other versions do not change. None is ever edited."""
+        acc = _Acc("conversation_references", True)
+        for r in c.execute("SELECT id, conversation_id, record_id, revision, scope, digest FROM record_refs WHERE brand_id=? AND project_id=? AND kind=?"
+                           " AND withdrawn_at IS NULL ORDER BY created_at, id", (b, p, kind)):
+            acc.scan()
+            x = {"reference": r["id"], "conversation": r["conversation_id"], "address": f"{kind}:{r['record_id']}@{r['revision']}", "scope": r["scope"]}
+            if draft and r["record_id"] == draft["id"]:
+                _, sc = rr.ref_scope(kind, r["scope"])
+                st = lambda snap: "gone" if rr.part(kind, snap, sc) is None else ("current" if rr.digest(rr.part(kind, snap, sc)) == r["digest"] else "changed_since")  # noqa: E731
+                sb, sa = st(before), st(after)
+                x.update(state_before=sb, state_after=sa, state_changes=sb != sa, after="the reference keeps its pinned revision; only its state is read anew")
+            else:
+                x.update(state_changes=False, after="unchanged: it refers to another version")
+            acc.add(x)
         return acc
 
     # ------------------------------------------------------------ directions
@@ -661,7 +732,8 @@ class Restore:
         changes = {"choices": _paths(A["choices"], B["choices"]), "note": None if A["note"] == note else {"from": A["note"], "to": note},
                    "evidence_links": {"added": [_lkey(x) for x in links if x not in A["evidence_links"]], "removed": [_lkey(x) for x in A["evidence_links"] if x not in links]}}
         links_acc = _Acc("moodboard_links", True)
-        impact_full = {"moodboard_links": links_acc, "open_bridge_turns": self._turns(c, b, p), "conversation_references": CONVERSATION_REFS,
+        impact_full = {"moodboard_links": links_acc, "open_bridge_turns": self._turns(c, b, p),
+                       "conversation_references": self._refs(c, "direction", b, p, draft, base, B),
                        "plans": "Plans pin only the approved direction; they are affected when this draft is approved, not by the restore.",
                        "note": "Only stored links are listed. Dependents are never changed by a restore; they show their own states afterwards."}
         if draft:

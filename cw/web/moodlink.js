@@ -127,10 +127,15 @@ async function mlFrameToBoard(b, p, asset, job, frame, file) {
 
 // ---------- the moodboard inside a conversation ----------
 // state.inline = { b, conv, E }: the one live editor. Posting a message draws the conversation again around it; leaving asks first (N9).
-function mlHold() {
+function mlHold() {  // F4-D.3: one guard for every editor in the conversation (board and records), naming each dirty one
   window.addEventListener("beforeunload", mbUnload);
-  state.leave = () => { const I = state.inline; return I && I.E.dirty ? `the moodboard ${mlQuote(I.E.work.title || "untitled")}` : null; };
-  state.guards.push(() => !!state.inline && state.inline.E.dirty);
+  state.leave = () => { const n = inlineDirtyNames(); return n.length ? n.join("; ") : null; };
+  state.guards.push(() => inlineDirtyNames().length > 0);
+}
+function inlineDirtyNames() {
+  const I = state.inline, out = I && I.E.dirty ? [`the moodboard ${mlQuote(I.E.work.title || "untitled")}`] : [];
+  for (const x of state.editors || []) if (x.E && x.E.dirty) out.push(x.name);
+  return out;
 }
 async function mlConversation(b, conv) {
   const p = conv.project_id || null, base = mbBase(b, p), target = { kind: "conversation", id: conv.id };
@@ -142,6 +147,7 @@ async function mlConversation(b, conv) {
   const act = fn => async e => { const t = e.currentTarget; t.disabled = true; try { await fn(); } catch (x) { fail(x); } t.disabled = false; };
   const free = async () => { const I = state.inline; return !I || !I.E.dirty || confirmDiscard(`the moodboard ${mlQuote(I.E.work.title || "untitled")}`); };
   const host = {
+    conv: conv.id,  // F4-D.3: saves from here record this conversation (made_in)
     show: async (place, id, rev) => {
       try {
         if (!(await free())) return;

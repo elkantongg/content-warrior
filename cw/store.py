@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 25
+SCHEMA_VERSION = 26
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1763,6 +1763,71 @@ CREATE TRIGGER direction_revisions_no_delete BEFORE DELETE ON direction_revision
   BEGIN SELECT RAISE(ABORT, 'direction history cannot be deleted'); END;
 """
 
+# v26 (F4-D.3, docs/F4D3_ACCEPTANCE.md §2 "Schema v26"): additive only. Where a content revision was made (`made_in`: NULL = unknown or not recorded,
+# 'page', or a conversation id checked by the server), conversation references pinned to a plan or direction revision (`record_refs`, R1), and
+# receipts of restore operations (`restore_receipts`: applied or fenced, so an uncertain restore is reconciled by its own operation id).
+MIGRATION_V26 = """
+ALTER TABLE plan_revisions ADD COLUMN made_in TEXT CHECK (made_in IS NULL OR made_in = 'page' OR (made_in GLOB 'cv_[0-9a-f]*' AND length(made_in) = 19));
+ALTER TABLE direction_revisions ADD COLUMN made_in TEXT CHECK (made_in IS NULL OR made_in = 'page' OR (made_in GLOB 'cv_[0-9a-f]*' AND length(made_in) = 19));
+ALTER TABLE moodboard_revisions ADD COLUMN made_in TEXT CHECK (made_in IS NULL OR made_in = 'page' OR (made_in GLOB 'cv_[0-9a-f]*' AND length(made_in) = 19));
+
+CREATE TABLE record_refs (
+  id TEXT PRIMARY KEY CHECK (id GLOB 'rr_[0-9a-f]*' AND length(id) = 19),
+  brand_id TEXT NOT NULL REFERENCES brands(id),
+  project_id TEXT NOT NULL,
+  conversation_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('plan', 'direction')),
+  record_id TEXT NOT NULL CHECK (length(record_id) = 19),
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  scope TEXT NOT NULL DEFAULT '' CHECK (scope = '' OR scope GLOB 'section:*' OR scope GLOB 'item:*' OR scope GLOB 'field:*' OR scope GLOB 'group:*'),
+  digest TEXT NOT NULL CHECK (length(digest) = 64),
+  label TEXT NOT NULL,
+  created_by TEXT NOT NULL DEFAULT 'founder' CHECK (created_by = 'founder'),
+  renews TEXT REFERENCES record_refs(id),
+  created_at TEXT NOT NULL,
+  withdrawn_at TEXT,
+  withdraw_reason TEXT,
+  CHECK ((withdrawn_at IS NULL) = (withdraw_reason IS NULL)),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id),
+  FOREIGN KEY (conversation_id, brand_id) REFERENCES conversations(id, brand_id)
+);
+CREATE UNIQUE INDEX record_refs_active ON record_refs(conversation_id, kind, record_id, scope) WHERE withdrawn_at IS NULL;
+CREATE INDEX record_refs_record ON record_refs(brand_id, project_id, kind, record_id);
+CREATE TRIGGER record_refs_scope BEFORE INSERT ON record_refs
+  WHEN NOT EXISTS (SELECT 1 FROM conversations WHERE id = NEW.conversation_id AND brand_id = NEW.brand_id AND project_id = NEW.project_id)
+    OR (NEW.kind = 'plan' AND NOT EXISTS (SELECT 1 FROM plan_revisions WHERE plan_id = NEW.record_id AND brand_id = NEW.brand_id
+                                          AND project_id = NEW.project_id AND revision = NEW.revision))
+    OR (NEW.kind = 'direction' AND NOT EXISTS (SELECT 1 FROM direction_revisions WHERE direction_id = NEW.record_id AND brand_id = NEW.brand_id
+                                               AND project_id = NEW.project_id AND revision = NEW.revision))
+    OR (NEW.renews IS NOT NULL AND NOT EXISTS (SELECT 1 FROM record_refs WHERE id = NEW.renews AND conversation_id = NEW.conversation_id
+                                               AND brand_id = NEW.brand_id AND project_id = NEW.project_id AND kind = NEW.kind))
+  BEGIN SELECT RAISE(ABORT, 'a record reference stays inside its conversation, workspace and project'); END;
+CREATE TRIGGER record_refs_withdraw_once BEFORE UPDATE ON record_refs
+  WHEN NOT (OLD.withdrawn_at IS NULL AND NEW.withdrawn_at IS NOT NULL AND NEW.id IS OLD.id AND NEW.brand_id IS OLD.brand_id AND NEW.project_id IS OLD.project_id
+            AND NEW.conversation_id IS OLD.conversation_id AND NEW.kind IS OLD.kind AND NEW.record_id IS OLD.record_id AND NEW.revision IS OLD.revision
+            AND NEW.scope IS OLD.scope AND NEW.digest IS OLD.digest AND NEW.label IS OLD.label AND NEW.created_by IS OLD.created_by
+            AND NEW.renews IS OLD.renews AND NEW.created_at IS OLD.created_at)
+  BEGIN SELECT RAISE(ABORT, 'a record reference is only ever withdrawn, once'); END;
+CREATE TRIGGER record_refs_no_delete BEFORE DELETE ON record_refs
+  BEGIN SELECT RAISE(ABORT, 'record references cannot be deleted'); END;
+
+CREATE TABLE restore_receipts (
+  operation TEXT PRIMARY KEY CHECK (operation GLOB 'ro_[0-9a-f]*' AND length(operation) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('plan', 'direction')),
+  outcome TEXT NOT NULL CHECK (outcome IN ('applied', 'fenced')),
+  address TEXT,
+  created_at TEXT NOT NULL,
+  CHECK ((outcome = 'applied') = (address IS NOT NULL)),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id)
+);
+CREATE TRIGGER restore_receipts_immutable BEFORE UPDATE ON restore_receipts
+  BEGIN SELECT RAISE(ABORT, 'restore receipts are immutable'); END;
+CREATE TRIGGER restore_receipts_no_delete BEFORE DELETE ON restore_receipts
+  BEGIN SELECT RAISE(ABORT, 'restore receipts cannot be deleted'); END;
+"""
+
 JSON_FIELDS = ("values", "palette", "typography", "content_pillars")
 WS_PALETTE = ("#3D5A80", "#B5523B", "#2E7D5B", "#7A4E9E", "#C08A1E", "#1F7A8C", "#A23B6B", "#4F5D2F")
 MAX_WORKSPACES = 200  # practical limit (W1.5 W15); storage is limited separately by the quota
@@ -1803,6 +1868,7 @@ class Store:
             steps = {**{k: x + MIGRATION_V23 for k, x in steps.items()}, 22: MIGRATION_V23}  # F4-C.1
             steps = {**{k: x + MIGRATION_V24 for k, x in steps.items()}, 23: MIGRATION_V24}  # F4-C.3
             steps = {**{k: x + MIGRATION_V25 for k, x in steps.items()}, 24: MIGRATION_V25}  # F4-D.2
+            steps = {**{k: x + MIGRATION_V26 for k, x in steps.items()}, 25: MIGRATION_V26}  # F4-D.3
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

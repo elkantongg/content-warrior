@@ -1,9 +1,25 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 79: F4-D.3 criteria fixed before code)._
+_Last updated 2026-12-17 (session 79: F4-D.3 built, targeted tests pass)._
 
-## Current milestone: F4-D.3 inline conversational editing and pinned references (session 79): criteria fixed, build in progress
-Audit, rules, schema v26 scope and criteria (V13–V18, E1/E9–E12/E15/E18, S1–S25, P4) fixed before code: `docs/F4D3_ACCEPTANCE.md`.
+## Current milestone: F4-D.3 inline conversational editing and pinned references (session 79): built, targeted tests pass
+Criteria were fixed and pushed before code (`6d5c5c7`). Results, runs and limits are in `docs/F4D3_ACCEPTANCE.md`. Synthetic data only.
+- **Built:**
+  - Plan and direction editors inside project conversations: whole, section, item, treatment field or direction group. They reuse the page editors
+    and save routes. The server refuses out-of-scope changes and stale revisions.
+  - Several editors at once (plan, direction, board). The same record twice focuses the first. The guard names every dirty editor.
+  - Nullable `made_in` (page or conversation) on plan, direction and moodboard revisions, and "saved here" entries in the thread.
+  - `record_refs`: pinned versions or parts with states, explicit renew and withdraw, today's permissions, isolation by trigger.
+  - Pinned context: deterministic and returned, not sent to any model (frozen contracts unchanged).
+  - Restore: impact lists conversation references. Operation receipts (`restore_receipts`) let an uncertain commit be checked as applied, fenced or unknown.
+  - Schema v26.
+- **Tests:** dev runs failed first and are kept. Last runs 211/211 across the 17 targeted files, plus 73/73 in 6 files with only a version change.
+  Batch 1 found a leaked test global and old-fixture writes in `test_f4d2`; they were corrected, and older tests were adapted (documented).
+  No full regression, and no v23 rehearsal (D.4).
+- **Limits:** the pinned context is unbounded in size (2.91 MB for 20 large references) and unused by AI. Tab close is checked only as `beforeunload`.
+  There is one editor per kind, and no merge.
+- **Open:** F4-B.1 **stays FAILED**. Also open: S1, S5, live validation and the AI qualification gates. Founder data stays on v22.
+- **Next:** independent review of D.3. F4-D.4 has not been started.
 
 ## Previous: F4-D.2R restoration review closeout (session 78): corrections made, targeted tests pass
 Criteria were fixed before corrections (`5f4b60c`, amendment 1 `e401579`). Findings, runs, results and limits are in `docs/F4D2R_ACCEPTANCE.md`.
@@ -25,7 +41,7 @@ Synthetic data only.
   No full regression was run, and the v23 rehearsal was not run.
 - **Open:** F4-B.1 **stays FAILED**. Also open: S1, S5, live validation and the AI qualification gates. The rehearsal is deferred to D.4.
   Founder data stays on v22.
-- **Next:** independent review of D.2R. F4-D.3 has not been started.
+- **Next (then):** independent review of D.2R.
 
 ## Previous: F4-D.2 restoration and dependency management (session 77): built, targeted tests pass
 Criteria were fixed and pushed before code (`2a0446d`). Results, runs and limits are in `docs/F4D2_ACCEPTANCE.md`. Synthetic data only.

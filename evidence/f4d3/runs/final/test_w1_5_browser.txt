@@ -1,0 +1,14 @@
+test_a_create_four_workspaces (tests.test_w1_5_browser.WorkspaceClickThrough.test_a_create_four_workspaces) ... ok
+test_b_switching_updates_whole_context (tests.test_w1_5_browser.WorkspaceClickThrough.test_b_switching_updates_whole_context) ... ok
+test_c_rename_recolour_reicon (tests.test_w1_5_browser.WorkspaceClickThrough.test_c_rename_recolour_reicon) ... ok
+test_d_unsaved_work_guard_and_previous (tests.test_w1_5_browser.WorkspaceClickThrough.test_d_unsaved_work_guard_and_previous) ... ok
+test_e_stale_get_and_mutation_cannot_cross (tests.test_w1_5_browser.WorkspaceClickThrough.test_e_stale_get_and_mutation_cannot_cross) ... ok
+test_f_screens (tests.test_w1_5_browser.WorkspaceClickThrough.test_f_screens) ... ok
+test_z_restart_restores_workspace_and_route (tests.test_w1_5_browser.WorkspaceClickThrough.test_z_restart_restores_workspace_and_route) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 26.769s
+
+OK
+
+W15 browser: {'switch_ms': [286.9, 269.1, 288.4, 275.9, 391.4, 279.3, 289.0, 284.6, 286.8, 270.1], 'switch_median_ms': 285.7, 'page_heap_bytes': 2606897, 'server_rss_mb_idle_4_workspaces': 47.0, 'screenshots': ['w1_5_01_empty_first_run.png', 'w1_5_02_create_workspace_dialog.png', 'w1_5_03_partner_personal_branding.png', 'w1_5_04_marketing_office_unavailable.png', 'w1_5_05_brand_knowledge_personal_branding.png', 'w1_5_06_brand_knowledge_trading_content.png', 'w1_5_07_rename_workspace_dialog.png', 'w1_5_08_unsaved_work_guard.png', 'w1_5_09_projects_product_advertisements.png', 'w1_5_10_global_settings.png', 'w1_5_11_after_restart_consultation_trading.png'], 'note': 'switch time = real click to new page rendered, measured from the test process (includes DevTools round trips)'}

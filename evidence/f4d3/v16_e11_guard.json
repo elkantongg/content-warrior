@@ -1,0 +1,7 @@
+{
+ "beforeunload_prevented": true,
+ "conversation": "You have unsaved edits in the moodboard \u201cBoard beside\u201d; the plan editor \u201cPlan 1 (draft) \u00b7 scene 1 (sc_s0001)\u201d; the direction editor \u201cDirection 1 (draft) \u00b7 group: atmosphere\u201d. Leaving discards them; nothing has been saved. Stay to save them first.",
+ "native_tab_close": "checked as a cancelled beforeunload event only; the browser's own prompt cannot be driven headless",
+ "navigation": "You have unsaved edits in the moodboard \u201cBoard beside\u201d; the plan editor \u201cPlan 1 (draft) \u00b7 scene 1 (sc_s0001)\u201d; the direction editor \u201cDirection 1 (draft) \u00b7 group: atmosphere\u201d. Leaving discards them; nothing has been saved. Stay to save them first.",
+ "workspace": "You have unsaved edits in the moodboard \u201cBoard beside\u201d; the plan editor \u201cPlan 1 (draft) \u00b7 scene 1 (sc_s0001)\u201d; the direction editor \u201cDirection 1 (draft) \u00b7 group: atmosphere\u201d. Switching discards them; nothing has been saved. Stay to save them first."
+}

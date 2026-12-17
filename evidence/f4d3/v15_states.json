@@ -1,0 +1,363 @@
+{
+ "context": {
+  "note": "Read from the exact pinned revisions. Not sent to any AI: the frozen contracts (f2c-1, f3-1, package formats) do not carry it.",
+  "references": [
+   {
+    "address": "plan:pl_d6aee244e769bfb9@2",
+    "approved": null,
+    "current_work": "plan:pl_d6aee244e769bfb9@3",
+    "digest": "0c121c29f992fe508e572775d8d03441c8b679982861bac3b607b831f2de3a9b",
+    "digest_verified": true,
+    "id": "rr_fef860c6bba3c407",
+    "kind": "plan",
+    "label": "Plan 1, revision 2",
+    "newer_exists": true,
+    "permissions_now": {
+     "pictures": {},
+     "references": {}
+    },
+    "pinned": {
+     "content": {
+      "schedule": {
+       "tasks": [
+        {
+         "date": null,
+         "depends_on": [],
+         "done": false,
+         "footage": [],
+         "id": "tk_t0001",
+         "origin": "founder",
+         "title": "Task 1"
+        },
+        {
+         "date": null,
+         "depends_on": [
+          "tk_t0001"
+         ],
+         "done": false,
+         "footage": [
+          "sh_h0001"
+         ],
+         "id": "tk_t0002",
+         "origin": "founder",
+         "title": "Task 2"
+        }
+       ]
+      },
+      "script": {
+       "scenes": [
+        {
+         "duration_s": 2,
+         "id": "sc_s0001",
+         "on_screen_text": "",
+         "origin": "founder",
+         "title": "Scene 1",
+         "visual": "",
+         "voiceover": ""
+        },
+        {
+         "duration_s": 2,
+         "id": "sc_s0002",
+         "locked": true,
+         "on_screen_text": "",
+         "origin": "founder",
+         "title": "Scene 2",
+         "visual": "",
+         "voiceover": ""
+        },
+        {
+         "duration_s": 2,
+         "id": "sc_s0003",
+         "on_screen_text": "",
+         "origin": "founder",
+         "title": "Scene 3",
+         "visual": "",
+         "voiceover": ""
+        }
+       ]
+      },
+      "shot_list": {
+       "shots": [
+        {
+         "assets": "",
+         "duration_s": 2,
+         "framing": "",
+         "id": "sh_h0001",
+         "movement": "",
+         "notes": "",
+         "origin": "founder",
+         "scene_id": "sc_s0002",
+         "subject": "Hands 1"
+        },
+        {
+         "assets": "",
+         "duration_s": 2,
+         "framing": "",
+         "id": "sh_h0002",
+         "movement": "",
+         "notes": "",
+         "origin": "founder",
+         "scene_id": null,
+         "subject": "Hands 2"
+        }
+       ]
+      },
+      "storyboard": {
+       "cards": [
+        {
+         "caption": "Card 1",
+         "id": "sb_c0001",
+         "image": {
+          "kind": "none"
+         },
+         "origin": "founder",
+         "scene_id": "sc_s0001"
+        },
+        {
+         "caption": "Card 2",
+         "id": "sb_c0002",
+         "image": {
+          "kind": "none"
+         },
+         "origin": "founder",
+         "scene_id": null
+        }
+       ]
+      },
+      "treatment": {
+       "fields": {
+        "audience": {
+         "source": null,
+         "text": ""
+        },
+        "colour": {
+         "source": null,
+         "text": ""
+        },
+        "constraints": {
+         "source": null,
+         "text": ""
+        },
+        "key_message": {
+         "source": null,
+         "text": "Key"
+        },
+        "objective": {
+         "locked": true,
+         "source": null,
+         "text": "Aim"
+        },
+        "pacing": {
+         "source": null,
+         "text": ""
+        },
+        "typography": {
+         "source": null,
+         "text": ""
+        },
+        "visual_direction": {
+         "source": null,
+         "text": ""
+        }
+       },
+       "references": []
+      }
+     },
+     "deliverables": [
+      {
+       "aspect": null,
+       "key": "storyboard",
+       "notes": "",
+       "target_length_s": null
+      }
+     ]
+    },
+    "reading": "historical pinned content; newer content exists and is not substituted",
+    "scope": "",
+    "states": [
+     "changed_since"
+    ]
+   },
+   {
+    "address": "plan:pl_d6aee244e769bfb9@2",
+    "approved": null,
+    "current_work": "plan:pl_d6aee244e769bfb9@3",
+    "digest": "6c4d7323ccc1d68894e85e18cc894181e61a77c0b8dfe3816f040a52c9fd4ff5",
+    "digest_verified": true,
+    "id": "rr_1c163c243670d785",
+    "kind": "plan",
+    "label": "Plan 1, revision 2 \u00b7 shot sh_h0001",
+    "newer_exists": true,
+    "permissions_now": {
+     "pictures": {},
+     "references": {}
+    },
+    "pinned": {
+     "assets": "",
+     "duration_s": 2,
+     "framing": "",
+     "id": "sh_h0001",
+     "movement": "",
+     "notes": "",
+     "origin": "founder",
+     "scene_id": "sc_s0002",
+     "subject": "Hands 1"
+    },
+    "reading": "historical pinned content; newer content exists and is not substituted",
+    "scope": "item:sh_h0001",
+    "states": [
+     "changed_since"
+    ]
+   },
+   {
+    "address": "plan:pl_d6aee244e769bfb9@2",
+    "approved": null,
+    "current_work": "plan:pl_d6aee244e769bfb9@3",
+    "digest": "0377b7300554406705a0add15da3a26d37cb3e63789f5b37deadeca57a653977",
+    "digest_verified": true,
+    "id": "rr_c52d55862b8425e8",
+    "kind": "plan",
+    "label": "Plan 1, revision 2 \u00b7 treatment field key message",
+    "newer_exists": true,
+    "permissions_now": {
+     "pictures": {},
+     "references": {}
+    },
+    "pinned": {
+     "source": null,
+     "text": "Key"
+    },
+    "reading": "historical pinned content; newer content exists and is not substituted",
+    "scope": "field:key_message",
+    "states": [
+     "current"
+    ]
+   }
+  ],
+  "sent_to_ai": false
+ },
+ "list": [
+  {
+   "address": "plan:pl_d6aee244e769bfb9@2",
+   "approved": "plan:pl_3acc73ac85e59651@1",
+   "conversation_id": "cv_a9d3b1c7fc207481",
+   "created_at": "2026-12-17T14:02:55.693+00:00",
+   "created_by": "founder",
+   "current_work": null,
+   "digest": "0c121c29f992fe508e572775d8d03441c8b679982861bac3b607b831f2de3a9b",
+   "digest_verified": true,
+   "id": "rr_fef860c6bba3c407",
+   "kind": "plan",
+   "label": "Plan 1, revision 2",
+   "newer_exists": true,
+   "project_id": "pr_c0d0c40c1b9d2a78",
+   "record": {
+    "id": "pl_d6aee244e769bfb9",
+    "latest": "plan:pl_d6aee244e769bfb9@3",
+    "number": 1,
+    "revision_now": 3,
+    "status_now": "superseded"
+   },
+   "renews": null,
+   "scope": "",
+   "scope_label": "whole plan",
+   "states": [
+    "superseded",
+    "changed_since"
+   ],
+   "withdraw_reason": null,
+   "withdrawn_at": null
+  },
+  {
+   "address": "plan:pl_d6aee244e769bfb9@2",
+   "approved": "plan:pl_3acc73ac85e59651@1",
+   "conversation_id": "cv_a9d3b1c7fc207481",
+   "created_at": "2026-12-17T14:02:55.699+00:00",
+   "created_by": "founder",
+   "current_work": null,
+   "digest": "6c4d7323ccc1d68894e85e18cc894181e61a77c0b8dfe3816f040a52c9fd4ff5",
+   "digest_verified": true,
+   "id": "rr_1c163c243670d785",
+   "kind": "plan",
+   "label": "Plan 1, revision 2 \u00b7 shot sh_h0001",
+   "newer_exists": true,
+   "project_id": "pr_c0d0c40c1b9d2a78",
+   "record": {
+    "id": "pl_d6aee244e769bfb9",
+    "latest": "plan:pl_d6aee244e769bfb9@3",
+    "number": 1,
+    "revision_now": 3,
+    "status_now": "superseded"
+   },
+   "renews": null,
+   "scope": "item:sh_h0001",
+   "scope_label": "shot sh_h0001",
+   "states": [
+    "superseded",
+    "changed_since"
+   ],
+   "withdraw_reason": null,
+   "withdrawn_at": null
+  },
+  {
+   "address": "plan:pl_d6aee244e769bfb9@2",
+   "approved": "plan:pl_3acc73ac85e59651@1",
+   "conversation_id": "cv_a9d3b1c7fc207481",
+   "created_at": "2026-12-17T14:02:55.706+00:00",
+   "created_by": "founder",
+   "current_work": null,
+   "digest": "0377b7300554406705a0add15da3a26d37cb3e63789f5b37deadeca57a653977",
+   "digest_verified": true,
+   "id": "rr_c52d55862b8425e8",
+   "kind": "plan",
+   "label": "Plan 1, revision 2 \u00b7 treatment field key message",
+   "newer_exists": true,
+   "project_id": "pr_c0d0c40c1b9d2a78",
+   "record": {
+    "id": "pl_d6aee244e769bfb9",
+    "latest": "plan:pl_d6aee244e769bfb9@3",
+    "number": 1,
+    "revision_now": 3,
+    "status_now": "superseded"
+   },
+   "renews": null,
+   "scope": "field:key_message",
+   "scope_label": "treatment field key message",
+   "states": [
+    "superseded"
+   ],
+   "withdraw_reason": null,
+   "withdrawn_at": null
+  },
+  {
+   "address": "plan:pl_5af35ac15afe27d0@1",
+   "approved": "plan:pl_3acc73ac85e59651@1",
+   "conversation_id": "cv_a9d3b1c7fc207481",
+   "created_at": "2026-12-17T14:02:55.861+00:00",
+   "created_by": "founder",
+   "current_work": null,
+   "digest": "c0d100bc32e973d54d5c325d2758ba641e32b02658f3e7ba435ff065830c5ba6",
+   "digest_verified": true,
+   "id": "rr_7fd86280c31379da",
+   "kind": "plan",
+   "label": "Plan 3, revision 1",
+   "newer_exists": false,
+   "project_id": "pr_c0d0c40c1b9d2a78",
+   "record": {
+    "id": "pl_5af35ac15afe27d0",
+    "latest": "plan:pl_5af35ac15afe27d0@1",
+    "number": 3,
+    "revision_now": 1,
+    "status_now": "discarded"
+   },
+   "renews": null,
+   "scope": "",
+   "scope_label": "whole plan",
+   "states": [
+    "gone"
+   ],
+   "withdraw_reason": null,
+   "withdrawn_at": null
+  }
+ ]
+}
