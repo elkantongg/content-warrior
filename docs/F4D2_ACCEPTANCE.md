@@ -149,6 +149,8 @@ Failed runs and their denominators are kept. Each test file runs under `tests/ru
 pressure, swap admission 2 GiB, ≥ 20 GiB free disk).
 
 ## Results (session 77)
+_Review findings and their corrections are recorded in `docs/F4D2R_ACCEPTANCE.md`; the outcomes below are unchanged._
+
 Synthetic data only. No founder data, Resolve, render, inference, download or install. Every run used `tests/run_targeted.py`. Readings across the final runs were thermal 0,
 memory pressure normal (1), swap ≤ 0.40 GiB and free disk ≥ 203 GiB, with no supervisor problem. Failed runs are kept.
 

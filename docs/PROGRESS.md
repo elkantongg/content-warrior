@@ -1,8 +1,30 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 77: F4-D.2 restoration and dependency management)._
+_Last updated 2026-12-17 (session 78: F4-D.2R restoration review closeout)._
 
-## Current milestone: F4-D.2 restoration and dependency management (session 77): built, targeted tests pass
+## Current milestone: F4-D.2R restoration review closeout (session 78): corrections made, targeted tests pass
+Criteria were fixed before corrections (`5f4b60c`, amendment 1 `e401579`). Findings, runs, results and limits are in `docs/F4D2R_ACCEPTANCE.md`.
+Synthetic data only.
+- **Reproduced at `7c7fe86`:**
+  - Whole restore with removal kept the destination order, and an order-only difference was refused as a no-op (R1).
+  - Restore panel races: stale parts, stale previews, and an enabled confirm after inputs changed (R2).
+  - A lost or unreadable commit answer read "Nothing was changed" while the revision was written (R3, in part; refresh failure itself was not misreported).
+  - Impact fingerprint input grew linearly, 46 KB against 1.1 MB (R4).
+  - A grandfathered picture's permission was not bound (R5a).
+  - New-draft footage impact was wrong (R5b). Link states were missing (R5c).
+- **Corrected:**
+  - Exact recovery through `remove_absent`, plus `restore_order`, with locked moves confirmed.
+  - Bounded `_Acc` impact (200 shown, totals and a running hash bound, 20,000-row scan limit).
+  - `permissions` bound by the fingerprint, and impact judged by its authoritative stale rules.
+  - Guarded panel requests, and four commit outcomes with Check history.
+  - No schema change.
+- **Tests:** reproduction runs at baseline failed (server 2/15 and 3/15, browser 3/10, kept). Final runs 82/82 across 7 files. P3 still passes.
+  No full regression was run, and the v23 rehearsal was not run.
+- **Open:** F4-B.1 **stays FAILED**. Also open: S1, S5, live validation and the AI qualification gates. The rehearsal is deferred to D.4.
+  Founder data stays on v22.
+- **Next:** independent review of D.2R. F4-D.3 has not been started.
+
+## Previous: F4-D.2 restoration and dependency management (session 77): built, targeted tests pass
 Criteria were fixed and pushed before code (`2a0446d`). Results, runs and limits are in `docs/F4D2_ACCEPTANCE.md`. Synthetic data only.
 - **Built:**
   - `cw/restore.py`: non-destructive whole and selective restore of plans and directions into the current draft or a new draft, including from discarded drafts (labelled).

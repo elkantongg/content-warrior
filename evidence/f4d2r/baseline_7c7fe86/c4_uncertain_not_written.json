@@ -1,0 +1,9 @@
+{
+ "commit_requests": 1,
+ "confirm": "absent",
+ "mode": "net",
+ "msg": "Not restored: network failure. Nothing was changed; preview again.",
+ "preview_enabled": true,
+ "revision_before": 4,
+ "revision_now": 4
+}

@@ -1,0 +1,11 @@
+{
+ "commit_requests": 1,
+ "confirm": "absent",
+ "mode": "net",
+ "msg": "The restore was sent, but its outcome is unknown (network failure). It may or may not have been written. Check the history before trying again.\nCheck history",
+ "preview_enabled": false,
+ "preview_enabled_after": true,
+ "reconciled": "Not restored: the plan is unchanged (plan:pl_99040c7150a7dec2@4). You can preview again.",
+ "revision_before": 4,
+ "revision_now": 4
+}

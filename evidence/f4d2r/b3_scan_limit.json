@@ -1,0 +1,3 @@
+{
+ "refusal": "impact too large to verify: open_bridge_turns has more than 50 records; nothing was changed. Fewer dependents are needed before this restore can be previewed"
+}

@@ -1,0 +1,24 @@
+{
+ "garbled": {
+  "commit_requests": 1,
+  "confirm": "absent",
+  "mode": "garbled",
+  "msg": "The restore was sent, but its outcome is unknown (the answer could not be read). It may or may not have been written. Check the history before trying again.\nCheck history",
+  "preview_enabled": false,
+  "preview_enabled_after": true,
+  "reconciled": "Restored (found in the history): plan:pl_122c400bb7519331@5, revision 5.",
+  "revision_before": 4,
+  "revision_now": 5
+ },
+ "lost": {
+  "commit_requests": 1,
+  "confirm": "absent",
+  "mode": "lost",
+  "msg": "The restore was sent, but its outcome is unknown (connection lost). It may or may not have been written. Check the history before trying again.\nCheck history",
+  "preview_enabled": false,
+  "preview_enabled_after": true,
+  "reconciled": "Restored (found in the history): plan:pl_8b83093e7fce0af7@5, revision 5.",
+  "revision_before": 4,
+  "revision_now": 5
+ }
+}

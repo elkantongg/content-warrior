@@ -24,7 +24,8 @@ from .versions import Versions, parse, plan_diff
 
 SEC_ORDER = ("scenes", "cards", "shots", "tasks")
 GROUPS = ("typography", "colour", "composition", "rhythm", "transitions", "atmosphere", "note", "evidence_links")
-SHOWN_MAX = 200     # entries shown per impact list; totals are exact and the fingerprint covers the full lists
+SHOWN_MAX = 200     # entries shown per impact list; totals are exact and the fingerprint covers every entry through a running hash
+IMPACT_SCAN_MAX = 20000  # D.2R: rows read per impact list; beyond it preview and commit refuse (409) rather than leave anything unverified
 KEY_MAX = 1000      # lock keys per request
 FP_RE = re.compile(r"^[0-9a-f]{64}$")
 CONVERSATION_REFS = {"available": False, "note": "Conversation references to plans and directions are not stored before D.3 (record_refs). "
@@ -61,7 +62,7 @@ def _without(x, *keys):
 
 # ---------------------------------------------------------------- request shape (rule 4)
 def request(kind, body, commit):
-    keys = ["source", "destination", "selection", "remove_absent", "confirm_locked", "restore_locks"] + (["fingerprint"] if commit else [])
+    keys = ["source", "destination", "selection", "remove_absent", "restore_order", "confirm_locked", "restore_locks"] + (["fingerprint"] if commit else [])
     v._check_keys(body, keys, required=("source", "destination", "selection") + (("fingerprint",) if commit else ()))
     src = parse(body["source"], kind)
     dest = body["destination"]
@@ -85,21 +86,27 @@ def request(kind, body, commit):
         if bad:
             raise v.ValidationError(f"remove_absent: {bad[0]} is not selected whole; removing absent items needs the whole section")
         rem = [s for s in SEC_ORDER if s in rem]
+        order = _unique("restore_order", body.get("restore_order") or [], SEC_ORDER)
+        bad = [s for s in order if s not in whole]
+        if bad:
+            raise v.ValidationError(f"restore_order: {bad[0]} is not selected whole; the source order is restored only for a whole section")
+        order = [s for s in SEC_ORDER if s in order]
         conf = sorted(_unique("confirm_locked", body.get("confirm_locked") or []))
         rl = sorted(_unique("restore_locks", body.get("restore_locks") or []))
     else:
         norm = _direction_selection(sel)
-        for k in ("remove_absent", "confirm_locked", "restore_locks"):
+        for k in ("remove_absent", "restore_order", "confirm_locked", "restore_locks"):
             if body.get(k):
                 raise v.ValidationError(f"{k} does not apply to a creative direction (it has no items or locks)")
-        rem, conf, rl = [], [], []
+        rem, order, conf, rl = [], [], [], []
     fp = None
     if commit:
         fp = body["fingerprint"]
         if not isinstance(fp, str) or not FP_RE.match(fp):
             raise v.ValidationError("fingerprint must be the 64-character value of a preview")
-    return {"source": body["source"], "src": src, "dest": dst, "selection": norm, "remove_absent": rem, "confirm_locked": conf,
-            "restore_locks": rl, "fingerprint": fp}
+    # D.2R semantics 1: a section in remove_absent becomes exactly the source section, items and order; restore_order reorders without removing
+    return {"source": body["source"], "src": src, "dest": dst, "selection": norm, "remove_absent": rem, "restore_order": order,
+            "order_from_source": [s for s in SEC_ORDER if s in rem or s in order], "confirm_locked": conf, "restore_locks": rl, "fingerprint": fp}
 
 
 def _plan_selection(sel):
@@ -238,12 +245,13 @@ class Restore:
         else:
             body = self._direction(c, b, p, req, src_info, src, draft, approved)
         binding = {"kind": kind, "source": src_info, "destination": body["destination"], "selection": req["selection"],
-                   "remove_absent": req["remove_absent"], "confirm_locked": req["confirm_locked"], "restore_locks": req["restore_locks"],
+                   "remove_absent": req["remove_absent"], "restore_order": req["restore_order"], "order_from_source": req["order_from_source"],
+                   "confirm_locked": req["confirm_locked"], "restore_locks": req["restore_locks"],
                    "result": _sha(body["result"]), "changes": body["changes"], "locks": body.get("locks"), "omissions": body["omissions"],
-                   "provenance": body.get("provenance"), "blockers": body["blockers"], "impact": body["impact_full"]}
-        public = {k: body[k] for k in ("destination", "changes", "omissions", "blockers", "base")}
-        public.update(kind=kind, source=src_info, selection=req["selection"], remove_absent=req["remove_absent"],
-                      confirm_locked=req["confirm_locked"], restore_locks=req["restore_locks"], impact=body["impact"],
+                   "permissions": body["permissions"], "provenance": body.get("provenance"), "blockers": body["blockers"], "impact": body["impact_bound"]}
+        public = {k: body[k] for k in ("destination", "changes", "omissions", "permissions", "blockers", "base")}
+        public.update(kind=kind, source=src_info, selection=req["selection"], remove_absent=req["remove_absent"], restore_order=req["restore_order"],
+                      order_from_source=req["order_from_source"], confirm_locked=req["confirm_locked"], restore_locks=req["restore_locks"], impact=body["impact"],
                       can_commit=not body["blockers"], fingerprint=_sha(binding), result=body["result"])
         if kind == "plan":
             public.update(locks=body["locks"], provenance=body["provenance"])
@@ -268,7 +276,7 @@ class Restore:
                     "number": c.execute("SELECT coalesce(max(number), 0) + 1 FROM plans WHERE project_id=?", (p,)).fetchone()[0]}
         bc, sc = base["content"], src["content"]
         ct = copy.deepcopy(bc)
-        blockers, omissions = [], []
+        blockers, omissions, perms = [], [], []
         rl = set(req["restore_locks"])
         chosen = set()  # keys of selected source items and fields
 
@@ -305,6 +313,8 @@ class Restore:
                     res.insert(pos, self._merged(s, None, f"{sec}:{s['id']}", rl))
             if sec in req["remove_absent"]:
                 ct[top][key] = [x for x in res if x["id"] in set(src_ids)]
+            if sec in req["order_from_source"]:
+                ct[top][key] = _source_order(ct[top][key], src_ids, [x["id"] for x in bc[top][key]])
         for f in sel["treatment_fields"]:
             chosen.add(f"treatment:{f}")
             ct["treatment"]["fields"][f] = self._merged(sc["treatment"]["fields"][f], bc["treatment"]["fields"][f], f"treatment:{f}", rl)
@@ -313,9 +323,14 @@ class Restore:
         # rule 9: permissions now (omissions, never placed anew)
         had = {(cd["id"], _canon(cd["image"])) for cd in bc["storyboard"]["cards"]}
         for cd in ct["storyboard"]["cards"]:
-            if f"cards:{cd['id']}" not in chosen or cd["image"]["kind"] == "none" or (cd["id"], _canon(cd["image"])) in had:
+            if f"cards:{cd['id']}" not in chosen or cd["image"]["kind"] == "none":
                 continue
+            pid_ = cd["image"].get("image_id") or _lkey(cd["image"]["link"])
             why = self._image_now(c, b, p, cd["image"])
+            if (cd["id"], _canon(cd["image"])) in had:  # existing rule: a picture already on that card may stay; its state now is bound (D.2R M1)
+                perms.append({"where": f"cards:{cd['id']}", "what": "storyboard picture", "id": pid_, "decision": "kept (already on this card)", "now": why or "usable"})
+                continue
+            perms.append({"where": f"cards:{cd['id']}", "what": "storyboard picture", "id": pid_, "decision": "omitted" if why else "usable", "now": why or "usable"})
             if why:
                 omissions.append({"where": f"cards:{cd['id']}", "what": "storyboard picture", "id": cd["image"].get("image_id") or _lkey(cd["image"]["link"]),
                                   "reason": why, "kept": "caption and card; the picture is left empty"})
@@ -323,8 +338,11 @@ class Restore:
         if sel["treatment_references"]:
             keep = []
             for link in sc["treatment"]["references"]:
-                if link not in bc["treatment"]["references"]:
-                    why = self._reference_now(c, b, p, link, plan.TREATMENT_REF_TYPES)
+                why = self._reference_now(c, b, p, link, plan.TREATMENT_REF_TYPES)
+                if link in bc["treatment"]["references"]:
+                    perms.append({"where": "treatment.references", "what": "treatment reference", "id": _lkey(link), "decision": "kept (already in the destination)", "now": why or "usable"})
+                else:
+                    perms.append({"where": "treatment.references", "what": "treatment reference", "id": _lkey(link), "decision": "omitted" if why else "usable", "now": why or "usable"})
                     if why:
                         omissions.append({"where": "treatment.references", "what": "treatment reference", "id": _lkey(link), "reason": why, "kept": "nothing else is removed"})
                         continue
@@ -332,7 +350,7 @@ class Restore:
             ct["treatment"]["references"] = keep
 
         # rule 7: locks (from the merge, before any rule normalises origins)
-        need = []
+        need, moved = [], []
         for sec in SEC_ORDER:
             top, key = plan.SECTIONS[sec]
             now_ = {x["id"]: x for x in ct[top][key]}
@@ -340,6 +358,14 @@ class Restore:
                 if x.get("locked"):
                     y = now_.get(x["id"])
                     if y is None or _without(y, "locked") != _without(x, "locked"):
+                        need.append(f"{sec}:{x['id']}")
+            # D.2R semantics 3: a locked item's arrangement is the set of items kept from the destination that come before it
+            kept = set(now_) & {x["id"] for x in bc[top][key]}
+            before_d, before_r = _preceding([x["id"] for x in bc[top][key]], kept), _preceding([x["id"] for x in ct[top][key]], kept)
+            for x in bc[top][key]:
+                if x.get("locked") and x["id"] in kept and before_d[x["id"]] != before_r[x["id"]]:
+                    moved.append(f"{sec}:{x['id']}")
+                    if f"{sec}:{x['id']}" not in need:
                         need.append(f"{sec}:{x['id']}")
         for f in plan.TREATMENT_FIELDS:
             x, y = bc["treatment"]["fields"][f], ct["treatment"]["fields"][f]
@@ -355,7 +381,7 @@ class Restore:
         if req["confirm_locked"] != need:
             blockers.append({"kind": "locks_need_confirmation", "message": "the restore changes or removes locked parts; confirm exactly these" if need
                              else "nothing locked would change; confirm_locked must be empty", "locked_changes": need, "confirmed": req["confirm_locked"]})
-        locks = {"confirm_needed": need, "source_locks_available": sorted(src_locked - base_locked), "source_locks_restored": sorted(rl),
+        locks = {"confirm_needed": need, "moved": sorted(moved), "source_locks_available": sorted(src_locked - base_locked), "source_locks_restored": sorted(rl),
                  "kept_from_destination": sorted(base_locked & {k for k in self._keys(ct)})}
 
         # rule 8: provenance, verified before any rule may accept it
@@ -394,11 +420,12 @@ class Restore:
             raise Conflict("nothing would change: the destination already holds this content")
 
         changes = _plan_changes(base, {"content": final, "deliverables": deliv, "sources": base["sources"]})
-        impact_full = self._plan_impact(c, b, p, draft, base, final, src)
+        impact_full = self._plan_impact(c, b, p, draft, approved, base, final, src)
         dest["base"] = base_label
         write = {"content": final, "deliverables": deliv, "sources": base["sources"], "draft": draft, "approved": approved, "number": dest["number"]}
+        shown, bound = _split(impact_full)
         return {"destination": dest, "base": base_label, "result": {"content": final, "deliverables": deliv}, "changes": changes, "omissions": omissions,
-                "blockers": blockers, "locks": locks, "provenance": prov, "impact_full": impact_full, "impact": _shown(impact_full), "write": write}
+                "permissions": perms, "blockers": blockers, "locks": locks, "provenance": prov, "impact_bound": bound, "impact": shown, "write": write}
 
     @staticmethod
     def _merged(s, d, key, rl):
@@ -502,46 +529,60 @@ class Restore:
                     miss("tasks", x["id"], "footage", "shots", f)
         return out
 
-    def _plan_impact(self, c, b, p, draft, base, final, src):
+    def _plan_impact(self, c, b, p, draft, approved, base, final, src):
+        """Dependents, read through cursors into bounded accumulators (D.2R semantics 6) and judged by their own stale rules (semantics 8)."""
         cur = self.planning._pins(*self.planning._current(c, b, p))
         pins = {"kept": base["sources"], "historical_not_restored": src["sources"], "outdated_after": self.planning.staleness(base["sources"], cur)}
-        links, foot, asm, props = [], [], [], []
+        links, foot, asm, props = _Acc("moodboard_links", True), _Acc("footage_links", True), _Acc("assemblies", True), _Acc("pending_proposals", True)
         if draft:
             pid = draft["id"]
             before = {"content": base["content"], "number": draft["number"]}
             after = {"content": final, "number": draft["number"]}
-            for r in c.execute("SELECT id, board_id, board_revision, target_kind, target_item FROM moodboard_links WHERE brand_id=? AND project_id=? AND target_id=?"
-                               " AND withdrawn_at IS NULL AND target_kind IN ('treatment_field','card','shot') ORDER BY id", (b, p, pid)):
+            for r in c.execute("SELECT id, board_id, board_revision, target_kind, target_item, target_digest FROM moodboard_links WHERE brand_id=? AND project_id=?"
+                               " AND target_id=? AND withdrawn_at IS NULL AND target_kind IN ('treatment_field','card','shot') ORDER BY id", (b, p, pid)):
+                links.scan()
                 x, y = Links._part(before, r["target_kind"], r["target_item"]), Links._part(after, r["target_kind"], r["target_item"])
-                if (x or (None,))[0] != (y or (None,))[0]:
-                    links.append({"link": r["id"], "board": r["board_id"], "board_revision": r["board_revision"], "target": f"{r['target_kind']}:{r['target_item']}",
-                                  "state_after": "target_gone" if y is None else "target_changed"})
+                if (x or (None,))[0] != (y or (None,))[0]:  # V12: every link whose target digest changes; its stored state is judged as Links._view does
+                    sb, sa = _link_state(x, r["target_digest"]), _link_state(y, r["target_digest"])
+                    links.add({"link": r["id"], "board": r["board_id"], "board_revision": r["board_revision"], "target": f"{r['target_kind']}:{r['target_item']}",
+                               "state_before": sb, "state_after": sa, "state_changes": sb != sa})
             for r in c.execute("SELECT p.id, p.request_id, q.plan_revision, q.conversation_id FROM proposals p JOIN ai_requests q ON q.id=p.request_id AND q.brand_id=p.brand_id"
                                " WHERE p.brand_id=? AND p.project_id=? AND p.status='proposed' AND q.plan_id=? ORDER BY p.id", (b, p, pid)):
-                props.append({"proposal": r["id"], "request": r["request_id"], "plan_revision": r["plan_revision"], "conversation": r["conversation_id"],
-                              "after": "its acceptance is refused: the draft moves to a new revision"})
+                props.scan()
+                props.add({"proposal": r["id"], "request": r["request_id"], "plan_revision": r["plan_revision"], "conversation": r["conversation_id"],
+                           "after": "its acceptance is refused: the draft moves to a new revision", "state_changes": True})
             for r in c.execute("SELECT id, plan_number, plan_revision, created_at FROM production_assemblies WHERE brand_id=? AND project_id=? AND plan_id=? ORDER BY id", (b, p, pid)):
-                asm.append({"assembly": r["id"], "plan_revision": r["plan_revision"], "after": "unchanged; it stays built from that revision"})
-        bshots = {x["id"]: x for x in base["content"]["shot_list"]["shots"]}
-        fshots = {x["id"]: x for x in final["shot_list"]["shots"]}
-        for r in c.execute("SELECT id, plan_id, shot_id, shot_digest FROM footage_links WHERE brand_id=? AND project_id=? AND withdrawn_at IS NULL ORDER BY id", (b, p)):
-            if draft and r["plan_id"] != draft["id"] or r["shot_id"] not in bshots and r["shot_id"] not in fshots:
-                continue
-            fb, ff = bshots.get(r["shot_id"]), fshots.get(r["shot_id"])
-            if (fb and shot_digest(fb)) != (ff and shot_digest(ff)):
-                foot.append({"link": r["id"], "plan": r["plan_id"], "shot": r["shot_id"],
-                             "after": "shot removed" if ff is None else ("stale (shot differs from the linked one)" if r["shot_digest"] != shot_digest(ff) else "matches the linked shot again")})
-        turns = self._turns(c, b, p)
-        return {"pins": pins, "moodboard_links": links, "footage_links": foot, "assemblies": asm, "pending_proposals": props, "open_bridge_turns": turns,
-                "conversation_references": CONVERSATION_REFS,
-                "note": "Only stored links are listed. Dependents are never changed by a restore; they show their own states afterwards."}
+                asm.scan()
+                asm.add({"assembly": r["id"], "plan_revision": r["plan_revision"], "after": "unchanged; it stays pinned to the revision it was built from", "state_changes": False})
+        # Footage coverage is measured against Production._ref_plan: the approved plan, else the draft; links are matched by shot id
+        if approved:
+            foot_note = f"Footage coverage is measured against approved plan {approved['number']}; restoring into a draft does not change it."
+        else:
+            foot_note = "Footage coverage is measured against the draft (there is no approved plan); links are matched by shot id."
+            bshots = {x["id"]: x for x in base["content"]["shot_list"]["shots"]} if draft else {}  # no draft and no approved plan: none is measured now
+            fshots = {x["id"]: x for x in final["shot_list"]["shots"]}
+            for r in c.execute("SELECT id, plan_id, shot_id, shot_digest FROM footage_links WHERE brand_id=? AND project_id=? AND withdrawn_at IS NULL ORDER BY id", (b, p)):
+                foot.scan()
+                fb, ff = bshots.get(r["shot_id"]), fshots.get(r["shot_id"])
+                if (fb and shot_digest(fb)) == (ff and shot_digest(ff)):
+                    continue
+                sb, sa = _cover_state(fb, r["shot_digest"]), _cover_state(ff, r["shot_digest"])
+                foot.add({"link": r["id"], "plan": r["plan_id"], "shot": r["shot_id"], "state_before": sb, "state_after": sa, "state_changes": sb != sa,
+                          "after": "shot removed" if ff is None else ("stale (shot differs from the linked one)" if sa == "stale" else "matches the linked shot again")})
+        return {"pins": pins, "moodboard_links": links, "footage_links": foot, "footage_note": foot_note, "assemblies": asm, "pending_proposals": props,
+                "open_bridge_turns": self._turns(c, b, p), "conversation_references": CONVERSATION_REFS,
+                "note": "Only stored links are listed. Dependents are never changed by a restore; they show their own states afterwards. "
+                        "state_changes says whether a record's own state changes; records whose state stays the same are listed for completeness."}
 
     @staticmethod
     def _turns(c, b, p):
-        return [{"turn": r["id"], "conversation": r["conversation_id"], "created_at": r["created_at"],
-                 "after": "checked when its reply is imported; refused as stale when the changed record is part of its context"}
-                for r in c.execute("SELECT t.id, t.conversation_id, t.created_at FROM bridge_turns t JOIN conversations v ON v.id=t.conversation_id AND v.brand_id=t.brand_id"
-                                   " WHERE t.brand_id=? AND v.project_id=? AND t.status='open' ORDER BY t.created_at, t.id", (b, p))]
+        acc = _Acc("open_bridge_turns")
+        for r in c.execute("SELECT t.id, t.conversation_id, t.created_at FROM bridge_turns t JOIN conversations v ON v.id=t.conversation_id AND v.brand_id=t.brand_id"
+                           " WHERE t.brand_id=? AND v.project_id=? AND t.status='open' ORDER BY t.created_at, t.id", (b, p)):
+            acc.scan()
+            acc.add({"turn": r["id"], "conversation": r["conversation_id"], "created_at": r["created_at"],
+                     "after": "checked when its reply is imported; refused as stale when the changed record is part of its context"})
+        return acc
 
     # ------------------------------------------------------------ directions
     def _direction(self, c, b, p, req, si, src, draft, approved):
@@ -563,13 +604,17 @@ class Restore:
                     "number": c.execute("SELECT coalesce(max(number), 0) + 1 FROM directions WHERE project_id=?", (p,)).fetchone()[0]}
         ch = copy.deepcopy(base["choices"])
         note = base["note"]
-        blockers, omissions = [], []
+        blockers, omissions, perms = [], [], []
         used = cons.reference_uses(base["choices"], base["evidence_links"])
 
         def ok(where, link):
-            if link is None or (where, link["asset_id"], link["job_id"], link["ref"]) in used:
+            if link is None:
                 return True
             why = self._reference_now(c, b, p, link, cons.FRAME_TYPES if where in ("frame", "atmosphere") else ("pacing",) if where == "rhythm" else None)
+            if (where, link["asset_id"], link["job_id"], link["ref"]) in used:  # existing rule: kept; its state now is bound (D.2R semantics 7)
+                perms.append({"where": where, "what": "reference", "id": _lkey(link), "decision": "kept (already in the destination)", "now": why or "usable"})
+                return True
+            perms.append({"where": where, "what": "reference", "id": _lkey(link), "decision": "omitted" if why else "usable", "now": why or "usable"})
             if why:
                 omissions.append({"where": where, "what": "reference", "id": _lkey(link), "reason": why, "kept": "the other choices"})
             return why is None
@@ -586,9 +631,12 @@ class Restore:
             if g == "colour":
                 for role in cons.COLOUR_ROLES:
                     s = ch[g]["sources"][role]
-                    if s["kind"] == "reference" and (role, s["link"]["asset_id"], s["link"]["job_id"], s["link"]["ref"]) not in used:
+                    if s["kind"] == "reference":
                         why = self._reference_now(c, b, p, s["link"], ("shot",))
-                        if why:
+                        kept = (role, s["link"]["asset_id"], s["link"]["job_id"], s["link"]["ref"]) in used
+                        perms.append({"where": f"colour.{role}", "what": "colour reference", "id": _lkey(s["link"]),
+                                      "decision": "kept (already in the destination)" if kept else ("blocked" if why else "usable"), "now": why or "usable"})
+                        if why and not kept:
                             blockers.append({"kind": "colour_reference", "key": f"colour.{role}", "message": f"colour.{role} is taken from reference {_lkey(s['link'])}, "
                                              f"which is {why}; the colour group cannot be restored with it (deselect colour)"})
         if "note" in groups:
@@ -612,18 +660,23 @@ class Restore:
         B = {"choices": final, "note": note, "evidence_links": links}
         changes = {"choices": _paths(A["choices"], B["choices"]), "note": None if A["note"] == note else {"from": A["note"], "to": note},
                    "evidence_links": {"added": [_lkey(x) for x in links if x not in A["evidence_links"]], "removed": [_lkey(x) for x in A["evidence_links"] if x not in links]}}
-        impact_full = {"moodboard_links": [], "open_bridge_turns": self._turns(c, b, p), "conversation_references": CONVERSATION_REFS,
+        links_acc = _Acc("moodboard_links", True)
+        impact_full = {"moodboard_links": links_acc, "open_bridge_turns": self._turns(c, b, p), "conversation_references": CONVERSATION_REFS,
                        "plans": "Plans pin only the approved direction; they are affected when this draft is approved, not by the restore.",
                        "note": "Only stored links are listed. Dependents are never changed by a restore; they show their own states afterwards."}
         if draft:
             dgb, dga = digest([base["choices"], base["note"]]), digest([final, note])
             if dgb != dga:
-                impact_full["moodboard_links"] = [{"link": r["id"], "board": r["board_id"], "board_revision": r["board_revision"], "target": "direction", "state_after": "target_changed"}
-                                                  for r in c.execute("SELECT id, board_id, board_revision FROM moodboard_links WHERE brand_id=? AND project_id=? AND target_kind='direction'"
-                                                                     " AND target_id=? AND withdrawn_at IS NULL ORDER BY id", (b, p, draft["id"]))]
+                for r in c.execute("SELECT id, board_id, board_revision, target_digest FROM moodboard_links WHERE brand_id=? AND project_id=? AND target_kind='direction'"
+                                   " AND target_id=? AND withdrawn_at IS NULL ORDER BY id", (b, p, draft["id"])):
+                    links_acc.scan()
+                    sb, sa = _link_state((dgb,), r["target_digest"]), _link_state((dga,), r["target_digest"])
+                    links_acc.add({"link": r["id"], "board": r["board_id"], "board_revision": r["board_revision"], "target": "direction",
+                                   "state_before": sb, "state_after": sa, "state_changes": sb != sa})
         dest["base"] = base_label
-        return {"destination": dest, "base": base_label, "result": B, "changes": changes, "omissions": omissions, "blockers": blockers,
-                "impact_full": impact_full, "impact": _shown(impact_full), "write": {**B, "draft": draft, "approved": approved, "number": dest["number"]}}
+        shown, bound = _split(impact_full)
+        return {"destination": dest, "base": base_label, "result": B, "changes": changes, "omissions": omissions, "permissions": perms, "blockers": blockers,
+                "impact_bound": bound, "impact": shown, "write": {**B, "draft": draft, "approved": approved, "number": dest["number"]}}
 
     # ------------------------------------------------------------ writing (inside the commit transaction)
     def _write(self, c, kind, b, p, req, res):
@@ -644,6 +697,7 @@ class Restore:
         what = "whole version" if sel.get("whole") else "; ".join(parts)
         detail = (f"restored from {pub['source']['address']} ({pub['source']['label']}): {what}"
                   + (f"; removed what the source lacks in {', '.join(req['remove_absent'])}" if req["remove_absent"] else "")
+                  + (f"; source order restored in {', '.join(req['order_from_source'])}" if req["order_from_source"] else "")
                   + (f"; locked parts changed with confirmation: {', '.join(req['confirm_locked'])}" if req["confirm_locked"] else "")
                   + (f"; source locks restored with confirmation: {', '.join(req['restore_locks'])}" if req["restore_locks"] else "")
                   + (f"; left out (not usable now): {', '.join(o['id'] for o in pub['omissions'])}" if pub["omissions"] else ""))
@@ -737,13 +791,78 @@ def _cycle(tasks):
     return None
 
 
-def _shown(full):
-    out = {}
-    for k, x in full.items():
-        if isinstance(x, list):
-            out[k] = {"total": len(x), "shown": x[:SHOWN_MAX]}
-        else:
-            out[k] = x
+def _source_order(res, src_ids, dest_ids):
+    """D.2R semantics 1: source items in source order. Destination-only items still present go directly after their nearest preceding
+    destination neighbour in the result, else first; consecutive ones keep their order. Nothing is added or removed."""
+    by = {x["id"]: x for x in res}
+    out = [by[i] for i in src_ids if i in by]
+    srcs = set(src_ids)
+    for k, did in enumerate(dest_ids):
+        if did in srcs or did not in by:
+            continue
+        pos = 0
+        have = [x["id"] for x in out]
+        for prev in reversed(dest_ids[:k]):
+            if prev in have:
+                pos = have.index(prev) + 1
+                break
+        out.insert(pos, by[did])
+    assert len(out) == len(res)
     return out
 
 
+def _preceding(order, kept):
+    """For each id: the set of `kept` ids before it in `order`."""
+    seen, out = set(), {}
+    for i in order:
+        out[i] = frozenset(seen)
+        if i in kept:
+            seen.add(i)
+    return out
+
+
+def _link_state(part, stored):
+    """A moodboard link's own target state, as Links._view judges it: gone, current, or changed."""
+    return "target_gone" if part is None else ("current" if part[0] == stored else "target_changed")
+
+
+def _cover_state(sh, stored):
+    """A footage link's coverage state against one shot, as Production._coverage judges it (stale or matching)."""
+    return "shot not in plan" if sh is None else ("matches" if shot_digest(sh) == stored else "stale")
+
+
+class _Acc:
+    """D.2R semantics 6: an impact list read row by row. Keeps the first SHOWN_MAX entries, the exact total and a running sha-256 over every
+    entry in read order, so the fingerprint binds all of it without holding it. More than IMPACT_SCAN_MAX rows read: refused (409)."""
+
+    def __init__(self, name, states=False):
+        self.name, self.states = name, states
+        self.total = self.scanned = self.changes = 0
+        self.shown, self.h = [], hashlib.sha256()
+
+    def scan(self):
+        self.scanned += 1
+        if self.scanned > IMPACT_SCAN_MAX:
+            raise Conflict(f"impact too large to verify: {self.name} has more than {IMPACT_SCAN_MAX} records; nothing was changed. "
+                           "Fewer dependents are needed before this restore can be previewed")
+
+    def add(self, x):
+        self.total += 1
+        self.changes += bool(x.get("state_changes"))
+        self.h.update(_canon(x).encode() + b"\n")
+        if len(self.shown) < SHOWN_MAX:
+            self.shown.append(x)
+
+    def public(self):
+        return {"total": self.total, "shown": self.shown, **({"state_changes_total": self.changes} if self.states else {})}
+
+    def bound(self):
+        return {"total": self.total, "sha256": self.h.hexdigest(), **({"state_changes_total": self.changes} if self.states else {})}
+
+
+def _split(full):
+    """(shown, bound): what the preview shows, and what the fingerprint binds (every entry, through each list's hash)."""
+    shown, bound = {}, {}
+    for k, x in full.items():
+        shown[k], bound[k] = (x.public(), x.bound()) if isinstance(x, _Acc) else (x, x)
+    return shown, bound

@@ -1,0 +1,191 @@
+test_b1_b5_r4_fingerprint_input_and_retained_data (tests.test_f4d2r.Bounds.test_b1_b5_r4_fingerprint_input_and_retained_data) ... FAIL
+test_b2_b4_change_past_shown_entries (tests.test_f4d2r.Bounds.test_b2_b4_change_past_shown_entries) ... ERROR
+test_b3_scan_limit_refuses (tests.test_f4d2r.Bounds.test_b3_scan_limit_refuses) ... FAIL
+test_m3_r5b_new_draft_over_approved (tests.test_f4d2r.ImpactStates.test_m3_r5b_new_draft_over_approved) ... FAIL
+test_m4_m5_m6_states (tests.test_f4d2r.ImpactStates.test_m4_m5_m6_states) ... ERROR
+test_m5_target_gone (tests.test_f4d2r.ImpactStates.test_m5_target_gone) ... ERROR
+test_o1_r1_exact_whole_order (tests.test_f4d2r.Order.test_o1_r1_exact_whole_order) ... FAIL
+test_o2_r1_order_only_is_a_change (tests.test_f4d2r.Order.test_o2_r1_order_only_is_a_change) ... ERROR
+test_o3_restore_order_without_removal (tests.test_f4d2r.Order.test_o3_restore_order_without_removal) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/encoder.py:252: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x1046597b0>
+  _iterencode = c_make_encoder(
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ERROR
+test_o4_selective_keeps_destination_order (tests.test_f4d2r.Order.test_o4_selective_keeps_destination_order) ... ok
+test_o5_locked_item_moved_needs_confirmation (tests.test_f4d2r.Order.test_o5_locked_item_moved_needs_confirmation) ... ERROR
+test_o6_order_bound_by_fingerprint (tests.test_f4d2r.Order.test_o6_order_bound_by_fingerprint) ... ERROR
+test_o7_reorder_still_validated (tests.test_f4d2r.Order.test_o7_reorder_still_validated) ... ok
+test_m1_r5a_grandfathered_picture_bound (tests.test_f4d2r.Permissions.test_m1_r5a_grandfathered_picture_bound) ... FAIL
+test_m2_new_picture_withdrawn_still_stale (tests.test_f4d2r.Permissions.test_m2_new_picture_withdrawn_still_stale) ... ERROR
+
+======================================================================
+ERROR: test_b2_b4_change_past_shown_entries (tests.test_f4d2r.Bounds.test_b2_b4_change_past_shown_entries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 212, in test_b2_b4_change_past_shown_entries
+    self.raw("UPDATE bridge_turns SET status='answered', answered_at=? WHERE id=?", TS, f"bt_{4000:016x}")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 35, in raw
+    c.executemany(sql, many) if many is not None else c.execute(sql, args)
+                                                      ~~~~~~~~~^^^^^^^^^^^
+sqlite3.IntegrityError: a bridge turn is answered once and is otherwise immutable
+
+======================================================================
+ERROR: test_m4_m5_m6_states (tests.test_f4d2r.ImpactStates.test_m4_m5_m6_states)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 312, in test_m4_m5_m6_states
+    self.assertEqual((fl["fl_0000000000000001"]["before"], fl["fl_0000000000000001"]["after"], fl["fl_0000000000000001"]["state_changes"]), ("matches", "stale", True))
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'before'
+
+======================================================================
+ERROR: test_m5_target_gone (tests.test_f4d2r.ImpactStates.test_m5_target_gone)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 329, in test_m5_target_gone
+    self.assertEqual((x["target"], x["before"], x["after"], x["state_changes"]), ("shot:sh_h0003", "current", "target_gone", True))
+                                   ~^^^^^^^^^^
+KeyError: 'before'
+
+======================================================================
+ERROR: test_o2_r1_order_only_is_a_change (tests.test_f4d2r.Order.test_o2_r1_order_only_is_a_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 77, in test_o2_r1_order_only_is_a_change
+    p = self.pv(b)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 50, in pv
+    return self.R.preview(kind, self.a.A, getattr(self.a, p), body)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 166, in preview
+    return self._compute(c, kind, b, p, req)["public"]
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 237, in _compute
+    body = self._plan(c, b, p, req, src_info, src, draft, approved)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 394, in _plan
+    raise Conflict("nothing would change: the destination already holds this content")
+cw.store.Conflict: nothing would change: the destination already holds this content
+
+======================================================================
+ERROR: test_o3_restore_order_without_removal (tests.test_f4d2r.Order.test_o3_restore_order_without_removal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 96, in test_o3_restore_order_without_removal
+    p = self.pv(b)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 50, in pv
+    return self.R.preview(kind, self.a.A, getattr(self.a, p), body)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 161, in preview
+    req = request(kind, body, commit=False)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 65, in request
+    v._check_keys(body, keys, required=("source", "destination", "selection") + (("fingerprint",) if commit else ()))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 119, in _check_keys
+    raise ValidationError(f"unknown field(s) {sorted(unknown)}")
+cw.validation.ValidationError: unknown field(s) ['restore_order']
+
+======================================================================
+ERROR: test_o5_locked_item_moved_needs_confirmation (tests.test_f4d2r.Order.test_o5_locked_item_moved_needs_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 119, in test_o5_locked_item_moved_needs_confirmation
+    p = self.pv(b)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 50, in pv
+    return self.R.preview(kind, self.a.A, getattr(self.a, p), body)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 166, in preview
+    return self._compute(c, kind, b, p, req)["public"]
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 237, in _compute
+    body = self._plan(c, b, p, req, src_info, src, draft, approved)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 394, in _plan
+    raise Conflict("nothing would change: the destination already holds this content")
+cw.store.Conflict: nothing would change: the destination already holds this content
+
+======================================================================
+ERROR: test_o6_order_bound_by_fingerprint (tests.test_f4d2r.Order.test_o6_order_bound_by_fingerprint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 139, in test_o6_order_bound_by_fingerprint
+    p = self.pv(ordered)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2.py", line 50, in pv
+    return self.R.preview(kind, self.a.A, getattr(self.a, p), body)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 161, in preview
+    req = request(kind, body, commit=False)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/restore.py", line 65, in request
+    v._check_keys(body, keys, required=("source", "destination", "selection") + (("fingerprint",) if commit else ()))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/validation.py", line 119, in _check_keys
+    raise ValidationError(f"unknown field(s) {sorted(unknown)}")
+cw.validation.ValidationError: unknown field(s) ['restore_order']
+
+======================================================================
+ERROR: test_m2_new_picture_withdrawn_still_stale (tests.test_f4d2r.Permissions.test_m2_new_picture_withdrawn_still_stale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 270, in test_m2_new_picture_withdrawn_still_stale
+    self.assertEqual([y["decision"] for y in p["permissions"]], ["usable"])
+                                             ~^^^^^^^^^^^^^^^
+KeyError: 'permissions'
+
+======================================================================
+FAIL: test_b1_b5_r4_fingerprint_input_and_retained_data (tests.test_f4d2r.Bounds.test_b1_b5_r4_fingerprint_input_and_retained_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 202, in test_b1_b5_r4_fingerprint_input_and_retained_data
+    self.assertLessEqual(abs(s5k - s200), 0.01 * s200, res)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1070400 not less than or equal to 464.97 : {'fingerprint_input_bytes': {'200': 46497, '5000': 1116897}, 'peak_traced_bytes': {'200': 194882, '5000': 4164638}, 'shown': 200, 'total': 5000}
+
+======================================================================
+FAIL: test_b3_scan_limit_refuses (tests.test_f4d2r.Bounds.test_b3_scan_limit_refuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 229, in test_b3_scan_limit_refuses
+    with self.assertRaisesRegex(Conflict, "open_bridge_turns.*50") as e:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Conflict not raised
+
+======================================================================
+FAIL: test_m3_r5b_new_draft_over_approved (tests.test_f4d2r.ImpactStates.test_m3_r5b_new_draft_over_approved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 292, in test_m3_r5b_new_draft_over_approved
+    self.assertEqual(f["total"], 0, f)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : {'total': 1, 'shown': [{'link': 'fl_0000000000000001', 'plan': 'pl_1e756729c60502cc', 'shot': 'sh_h0001', 'after': 'stale (shot differs from the linked one)'}]}
+
+======================================================================
+FAIL: test_o1_r1_exact_whole_order (tests.test_f4d2r.Order.test_o1_r1_exact_whole_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 69, in test_o1_r1_exact_whole_order
+    self.assertEqual(got, {s: ids(src, s) for s in SECS})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'scenes': ['sc_s0003', 'sc_s0002', 'sc_s0001'], 'cards': ['s[87 chars]01']} != {'scenes': ['sc_s0001', 'sc_s0002', 'sc_s0003'], 'cards': ['s[87 chars]02']}
+- {'cards': ['sb_c0002', 'sb_c0001'],
++ {'cards': ['sb_c0001', 'sb_c0002'],
+-  'scenes': ['sc_s0003', 'sc_s0002', 'sc_s0001'],
+?                     ^                       ^
+
++  'scenes': ['sc_s0001', 'sc_s0002', 'sc_s0003'],
+?                     ^                       ^
+
+-  'shots': ['sh_h0002', 'sh_h0001'],
+-  'tasks': ['tk_t0002', 'tk_t0001']}
++  'shots': ['sh_h0001', 'sh_h0002'],
++  'tasks': ['tk_t0001', 'tk_t0002']}
+
+======================================================================
+FAIL: test_m1_r5a_grandfathered_picture_bound (tests.test_f4d2r.Permissions.test_m1_r5a_grandfathered_picture_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d2r.py", line 255, in test_m1_r5a_grandfathered_picture_bound
+    with self.assertRaisesRegex(Conflict, "stale"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: Conflict not raised
+
+----------------------------------------------------------------------
+Ran 15 tests in 3.665s
+
+FAILED (failures=5, errors=8)

@@ -1,0 +1,20 @@
+{
+ "garbled": {
+  "commit_requests": 1,
+  "confirm": "absent",
+  "mode": "garbled",
+  "msg": "Not restored: Cannot read properties of null (reading 'number'). Nothing was changed; preview again.",
+  "preview_enabled": true,
+  "revision_before": 4,
+  "revision_now": 5
+ },
+ "lost": {
+  "commit_requests": 1,
+  "confirm": "absent",
+  "mode": "lost",
+  "msg": "Not restored: connection lost. Nothing was changed; preview again.",
+  "preview_enabled": true,
+  "revision_before": 4,
+  "revision_now": 5
+ }
+}

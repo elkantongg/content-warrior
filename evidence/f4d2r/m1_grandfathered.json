@@ -1,0 +1,21 @@
+{
+ "after": [
+  {
+   "decision": "kept (already on this card)",
+   "id": "im_69da0c21af239aeb",
+   "now": "withdrawn",
+   "what": "storyboard picture",
+   "where": "cards:sb_c0001"
+  }
+ ],
+ "before": [
+  {
+   "decision": "kept (already on this card)",
+   "id": "im_69da0c21af239aeb",
+   "now": "usable",
+   "what": "storyboard picture",
+   "where": "cards:sb_c0001"
+  }
+ ],
+ "committed_with_old_preview": false
+}

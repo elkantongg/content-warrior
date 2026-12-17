@@ -154,6 +154,7 @@ verify it?
 | `docs/F4C3_ACCEPTANCE.md` | F4-C.3 connected moodboards: scope, rules N1–N9, budgets, closeout X1–X6, criteria M19–M27 and Y1–Y13 (before code), results. |
 | `docs/F4C_FINAL_ACCEPTANCE.md` | F4-C consolidated acceptance: linked revision authority, bounded test runners, cases A/T/P (before code), first regression (failed), closeout O1–O9 (process ownership), second regression (passed), limits. Demo: `experiments/016-moodboard-demo/`. |
 | `docs/F4D1R_ACCEPTANCE.md` | F4-D.1R review closeout: findings, structural measurement method, criteria R1–R17 (before corrections), results. |
+| `docs/F4D2R_ACCEPTANCE.md` | F4-D.2R review closeout: reproductions R1–R5, corrected semantics, criteria O/U/C/B/M/A (before corrections), amendment 1, results, limits. |
 | `docs/F4D2_ACCEPTANCE.md` | F4-D.2 restore of plans and directions: audit, interface, semantics, criteria V6–V13, V17–V18, E1–E18, S1–S11, P3, F1–F5 (before code), results, limits. |
 | `docs/F4D1_ACCEPTANCE.md` | F4-D.1 unified version browser: scope, routes, criteria V1–V5, V13, V18, P1–P2, D1–D8 (before code), results. |
 | `docs/F4D_ARCHITECTURE.md` | F4-D unified version management and conversational editing: audit of artifacts and revisions, gaps G1–G9, version read model, compare, restore, impact, inline editors, edge cases E1–E18, phases D.1–D.4, proposed criteria V1–V18 and P1–P2, founder decisions F1–F2; §12 binding amendments and decisions (session 75). |

@@ -1,0 +1,12 @@
+{
+ "fingerprint_input_bytes": {
+  "200": 2735,
+  "5000": 2736
+ },
+ "peak_traced_bytes": {
+  "200": 106715,
+  "5000": 106749
+ },
+ "shown": 200,
+ "total": 5000
+}

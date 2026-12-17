@@ -1,0 +1,80 @@
+{
+ "assemblies": {
+  "shown": [
+   {
+    "after": "unchanged; it stays built from that revision",
+    "assembly": "pa_0000000000000001",
+    "plan_revision": 2
+   }
+  ],
+  "total": 1
+ },
+ "conversation_references": {
+  "available": false,
+  "note": "Conversation references to plans and directions are not stored before D.3 (record_refs). Proposal requests made from a conversation are listed under pending proposals."
+ },
+ "footage_links": {
+  "shown": [
+   {
+    "after": "stale (shot differs from the linked one)",
+    "link": "fl_0000000000000001",
+    "plan": "pl_e01e3749a6860ae9",
+    "shot": "sh_h0001"
+   },
+   {
+    "after": "stale (shot differs from the linked one)",
+    "link": "fl_0000000000000002",
+    "plan": "pl_e01e3749a6860ae9",
+    "shot": "sh_h0002"
+   }
+  ],
+  "total": 2
+ },
+ "moodboard_links": {
+  "shown": [
+   {
+    "board": "mb_5dda8ce1b4851989",
+    "board_revision": 1,
+    "link": "ml_4a02178ac2b3a30f",
+    "state_after": "target_changed",
+    "target": "shot:sh_h0002"
+   },
+   {
+    "board": "mb_5dda8ce1b4851989",
+    "board_revision": 1,
+    "link": "ml_8ae5d5584867bb93",
+    "state_after": "target_changed",
+    "target": "shot:sh_h0001"
+   }
+  ],
+  "total": 2
+ },
+ "note": "Only stored links are listed. Dependents are never changed by a restore; they show their own states afterwards.",
+ "open_bridge_turns": {
+  "shown": [],
+  "total": 0
+ },
+ "pending_proposals": {
+  "shown": [],
+  "total": 0
+ },
+ "pins": {
+  "historical_not_restored": {
+   "brand": {
+    "id": "br_cd6828855e686e83",
+    "version": 1
+   },
+   "brief": null,
+   "direction": null
+  },
+  "kept": {
+   "brand": {
+    "id": "br_cd6828855e686e83",
+    "version": 1
+   },
+   "brief": null,
+   "direction": null
+  },
+  "outdated_after": []
+ }
+}

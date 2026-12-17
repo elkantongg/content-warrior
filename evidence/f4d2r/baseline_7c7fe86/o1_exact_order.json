@@ -1,0 +1,46 @@
+{
+ "moved": {
+  "cards": [],
+  "scenes": [],
+  "shots": [],
+  "tasks": []
+ },
+ "result": {
+  "cards": [
+   "sb_c0002",
+   "sb_c0001"
+  ],
+  "scenes": [
+   "sc_s0003",
+   "sc_s0002",
+   "sc_s0001"
+  ],
+  "shots": [
+   "sh_h0002",
+   "sh_h0001"
+  ],
+  "tasks": [
+   "tk_t0002",
+   "tk_t0001"
+  ]
+ },
+ "source": {
+  "cards": [
+   "sb_c0001",
+   "sb_c0002"
+  ],
+  "scenes": [
+   "sc_s0001",
+   "sc_s0002",
+   "sc_s0003"
+  ],
+  "shots": [
+   "sh_h0001",
+   "sh_h0002"
+  ],
+  "tasks": [
+   "tk_t0001",
+   "tk_t0002"
+  ]
+ }
+}

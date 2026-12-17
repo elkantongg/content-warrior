@@ -467,15 +467,17 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
 - **Does not:** send a board to a model or put it in a package, suggest anything, interpret pictures, recall exported files, or find damage in a picture that still decodes. Not tried on real photos or on the founder's data.
 - **Evidence:** `docs/F4C1_ACCEPTANCE.md`, `evidence/f4c1/`, `evidence/f4c2/`, `evidence/f4c3/`.
 
-## Version browsing and restore of plans and directions (F4-D.1–D.2, sessions 75–77): fixed rules, no AI, synthetic data only
+## Version browsing and restore of plans and directions (F4-D.1–D.2R, sessions 75–78): fixed rules, no AI, synthetic data only
 - **Does:** lists, opens and compares every kept revision of plans, directions, moodboards and the brand (read only, judged by today's permissions). Restores
   a whole plan or direction version, or chosen sections, items, treatment fields, references, deliverables or direction parts, as a new draft revision (or a new
   draft); preview first with exact changes, internal-reference and cycle checks, lock confirmations, verified AI provenance, pictures left out by today's
   permission, and stored dependents (pins, moodboard links, footage links, assemblies, pending proposals, open bridge turns); the commit is bound to the
-  preview by a fingerprint and recomputed in one transaction. Schema v25.
+  preview by a fingerprint and recomputed in one transaction. Schema v25. D.2R: exact historical version (items and order) or source order on request;
+  moving a locked item needs confirmation; permission decisions and bounded impact (with before and after states) are bound by the fingerprint;
+  the panel guards its requests and reports an unknown commit outcome, checked against the history.
 - **Does not:** restore brands (F1) or change the moodboard restore; store conversation references to plans or directions (D.3); edit in conversations;
   let any AI path restore. Lists stored links only. Chrome only; not tried on the founder's data.
-- **Evidence:** `docs/F4D1_ACCEPTANCE.md`, `docs/F4D1R_ACCEPTANCE.md`, `docs/F4D2_ACCEPTANCE.md`, `evidence/f4d1/`, `evidence/f4d1r/`, `evidence/f4d2/`.
+- **Evidence:** `docs/F4D1_ACCEPTANCE.md`, `docs/F4D1R_ACCEPTANCE.md`, `docs/F4D2_ACCEPTANCE.md`, `docs/F4D2R_ACCEPTANCE.md`, `evidence/f4d1/`, `evidence/f4d1r/`, `evidence/f4d2/`, `evidence/f4d2r/`.
 
 ## Present but unassessed (inventory only, not capabilities)
 - **DaVinci Resolve 21.0.3** is the App Store sandboxed free build (see C3). The container's

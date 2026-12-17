@@ -1,0 +1,15 @@
+test_c1_c6_refused_and_unsaved (tests.test_f4d2r_browser.Panel.test_c1_c6_refused_and_unsaved) ... ok
+test_c2_success_then_refresh_fails (tests.test_f4d2r_browser.Panel.test_c2_success_then_refresh_fails) ... ok
+test_c3_lost_answer_after_write (tests.test_f4d2r_browser.Panel.test_c3_lost_answer_after_write) ... ok
+test_c4_lost_before_write (tests.test_f4d2r_browser.Panel.test_c4_lost_before_write) ... ok
+test_c5_cancel_after_dispatch (tests.test_f4d2r_browser.Panel.test_c5_cancel_after_dispatch) ... ok
+test_u1_source_parts_latest_wins (tests.test_f4d2r_browser.Panel.test_u1_source_parts_latest_wins) ... ok
+test_u2_u3_u5_invalidation_while_pending (tests.test_f4d2r_browser.Panel.test_u2_u3_u5_invalidation_while_pending) ... ok
+test_u4_u8_lock_confirmations (tests.test_f4d2r_browser.Panel.test_u4_u8_lock_confirmations) ... ok
+test_u6_cancel_and_close_while_pending (tests.test_f4d2r_browser.Panel.test_u6_cancel_and_close_while_pending) ... ok
+test_u7_double_confirm_one_commit (tests.test_f4d2r_browser.Panel.test_u7_double_confirm_one_commit) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 28.875s
+
+OK

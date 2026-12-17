@@ -1,0 +1,96 @@
+{
+ "assemblies": {
+  "shown": [
+   {
+    "after": "unchanged; it stays pinned to the revision it was built from",
+    "assembly": "pa_0000000000000001",
+    "plan_revision": 2,
+    "state_changes": false
+   }
+  ],
+  "state_changes_total": 0,
+  "total": 1
+ },
+ "conversation_references": {
+  "available": false,
+  "note": "Conversation references to plans and directions are not stored before D.3 (record_refs). Proposal requests made from a conversation are listed under pending proposals."
+ },
+ "footage_links": {
+  "shown": [
+   {
+    "after": "stale (shot differs from the linked one)",
+    "link": "fl_0000000000000001",
+    "plan": "pl_62e94da28a7c018f",
+    "shot": "sh_h0001",
+    "state_after": "stale",
+    "state_before": "matches",
+    "state_changes": true
+   },
+   {
+    "after": "stale (shot differs from the linked one)",
+    "link": "fl_0000000000000002",
+    "plan": "pl_62e94da28a7c018f",
+    "shot": "sh_h0002",
+    "state_after": "stale",
+    "state_before": "stale",
+    "state_changes": false
+   }
+  ],
+  "state_changes_total": 1,
+  "total": 2
+ },
+ "footage_note": "Footage coverage is measured against the draft (there is no approved plan); links are matched by shot id.",
+ "moodboard_links": {
+  "shown": [
+   {
+    "board": "mb_34b227884a4e2389",
+    "board_revision": 1,
+    "link": "ml_19c86300eb40cb3d",
+    "state_after": "target_changed",
+    "state_before": "target_changed",
+    "state_changes": false,
+    "target": "shot:sh_h0002"
+   },
+   {
+    "board": "mb_34b227884a4e2389",
+    "board_revision": 1,
+    "link": "ml_5793c05efdcaa2d7",
+    "state_after": "target_changed",
+    "state_before": "current",
+    "state_changes": true,
+    "target": "shot:sh_h0001"
+   }
+  ],
+  "state_changes_total": 1,
+  "total": 2
+ },
+ "note": "Only stored links are listed. Dependents are never changed by a restore; they show their own states afterwards. state_changes says whether a record's own state changes; records whose state stays the same are listed for completeness.",
+ "open_bridge_turns": {
+  "shown": [],
+  "total": 0
+ },
+ "pending_proposals": {
+  "shown": [],
+  "state_changes_total": 0,
+  "total": 0
+ },
+ "pins": {
+  "historical_not_restored": {
+   "brand": {
+    "id": "br_84e9d3a8dd5d417e",
+    "version": 1
+   },
+   "brief": null,
+   "direction": null
+  },
+  "kept": {
+   "brand": {
+    "id": "br_84e9d3a8dd5d417e",
+    "version": 1
+   },
+   "brief": null,
+   "direction": null
+  },
+  "outdated_after": []
+ }
+}

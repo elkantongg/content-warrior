@@ -123,5 +123,102 @@ weakened. Corrected wording, which replaces semantics 8 bullet 3, M4 and M5:
 - **M5:** A moodboard link already `target_changed` that stays changed carries `state_changes: false`. A link going from `current` to
   `target_changed` or to `target_gone` carries `state_changes: true`.
 
-## Results
-_Not run. Filled in after the reproductions and corrections._
+## Results (session 78)
+Synthetic data only. All runs except one used `tests/run_targeted.py`. Readings across those runs (89 samples): thermal 0, memory pressure normal
+(1), swap ≤ 0.39 GiB, free disk ≥ 203 GiB, no supervisor problem. One quick development check (`python3 -m unittest tests.test_f4d2r`, about
+4 s, light) ran directly, without the runner. It is recorded here, and nothing is claimed from it. Failed runs are kept.
+
+**Runs**
+| Run | Code | Files | Result |
+|---|---|---|---|
+| `evidence/f4d2r/runs/repro` | `7c7fe86` (before corrections) | `test_f4d2r`, `test_f4d2r_browser` | server 2/15 passed (5 failures, 8 errors); browser 3/10 passed (7 failures) |
+| `…/repro` run 2 | `7c7fe86` | `test_f4d2r` (B2 test defect fixed) | 3/15 passed (5 failures, 7 errors) |
+| `evidence/f4d2r/runs/dev1` | corrected | `test_f4d2r`, `test_f4d2` | 15/15, 27/27 |
+| `evidence/f4d2r/runs/dev2` | corrected | `test_f4d2r_browser`, `test_f4d2_browser` | 10/10, 2/2 |
+| `evidence/f4d2r/runs/final` | corrected | the A1 list (7 files) | **82/82**: 15, 10, 27, 2, 1, 5, 22 |
+
+The baseline outcomes are in `evidence/f4d2r/baseline_7c7fe86/`. Some baseline errors were missing features, such as `restore_order` unknown,
+`permissions` absent or the `before` key absent: the reproductions call them directly. Test defects found and fixed during the runs:
+- B2 updated a bridge turn without `reply_message_id`, which the immutability trigger refuses.
+- O5 created a second draft in the same project.
+- O6 expected a move list that contradicted committed semantics 1.
+- M2's fixture was a no-op once its picture was left out.
+
+No criterion was changed after results. Amendment 1 was committed before any run.
+
+**Reproductions**
+| # | Outcome at `7c7fe86` |
+|---|---|
+| R1 | **Reproduced.** (a) A whole restore with `remove_absent` on every section kept the destination order (scenes `[3,2,1]`; the source is `[1,2,3]`). (b) An order-only difference was refused: "nothing would change". A locked item moved by such a restore also hit that 409. |
+| R2 | **Reproduced.** U1: the parts of source A, answered last, replaced B's. U2, U3: an older preview drew an enabled confirm after the source or a part changed. U5: a changed selection still sent one preview POST. U4/U8: after a lock confirmation was unticked, the old confirm stayed **enabled** while the new preview was pending. U6 and U7 passed at the baseline. |
+| R3 | **Reproduced, in part.** A lost answer (`connection lost`) and an unreadable 200 both read "Not restored … Nothing was changed" while the revision **was** written (4 → 5). A network failure before sending read the same, with no way to check the outcome. Cancel after dispatch said "Cancelled. Nothing was changed." The success-then-refresh-failure case did **not** show the false message: the history reload catches its own error. Only the refresh-failure note was missing. |
+| R4 | **Reproduced.** Fingerprint input: 46,497 bytes for 200 turns, 1,116,897 for 5,000. Peak traced allocation of one preview: 194,882 bytes against 4,164,638. No scan limit. A change past entry 200 **was** detected at the baseline, because the full list was hashed (B2 passed). |
+| R5a | **Reproduced.** A grandfathered card picture was withdrawn after the preview, and the commit with the old fingerprint succeeded. |
+| R5b | **Reproduced.** A new draft over approved plan 2 reported the approved plan's footage link as "stale", although coverage is measured against the approved plan. |
+| R5c | **Reproduced** as a missing distinction. Entries carried no before or after state, so an already-changed link could not be told from a newly affected one. |
+
+**Corrections** (`cw/restore.py`, `cw/web/versions.js`; no schema change; no other module changed)
+- **Order:**
+  - `remove_absent` makes a whole section exactly the source section, in items and order.
+  - The new `restore_order` takes the source order for a whole section without removing anything.
+  - Selected items never reorder.
+  - `order_from_source` is shown and bound by the fingerprint, and the restore's history detail names it.
+- **Locks:** a destination-locked item whose kept predecessors change counts as moved. It needs its exact `confirm_locked` key and is named
+  under `locks.moved`.
+- **Bounded impact:** every list is read through a cursor into `_Acc`, which keeps the first 200 entries, an exact total and a running sha-256.
+  The fingerprint binds the totals and hashes. `IMPACT_SCAN_MAX` is 20,000 rows per list, beyond which the result is 409.
+- **Permissions:** every picture and reference decision goes into `permissions`, including grandfathered ones with their state now, and is
+  bound by the fingerprint.
+- **Impact states:**
+  - Footage is read against `Production._ref_plan`, so it appears only when there is no approved plan.
+  - Moodboard links and footage links carry `state_before`, `state_after` and `state_changes`. Lists carry `state_changes_total`.
+  - Assemblies are reported as pinned and unchanged.
+  - V12's listing is kept.
+- **Interface:**
+  - Invalidation on every input.
+  - Snapshot previews.
+  - The parts request is guarded by its own sequence and source.
+  - Confirm is bound to its preview object and sent once.
+  - Four commit outcomes: refused (4xx), done, done with a refresh-failure note, and unknown. An unknown outcome blocks Preview until
+    **Check history** classifies it from the first history page.
+  - Cancel after dispatch says the restore cannot be cancelled.
+  - The minimal controls state the difference between merge and exact historical recovery.
+
+**Criteria** (evidence in `evidence/f4d2r/*.json`)
+| # | State |
+|---|---|
+| O1 | Passed: every section in source order, and content equal to the source |
+| O2 | Passed: order-only gives moves in every section and commits; a repeat is 409 |
+| O3 | Passed: scenes `[1,4,2,3]` from source `[1,2,3]` and destination `[3,1,4,2]`; cards kept the destination order |
+| O4 | Passed: in-place merge order unchanged; `restore_order` without a whole section is 400 |
+| O5 | Passed: a moved locked scene needs confirmation and keeps its lock; unchanged predecessors need none |
+| O6 | Passed: order shown; a fingerprint without the reorder is stale for the reordering request |
+| O7 | Passed: `removal_breaks_reference` still blocks |
+| U1–U8 | Passed (`u1_parts.json`, `u2_u3_u5.json`, `u4_u8.json`, `u6.json`, `u7.json`) |
+| C1–C6 | Passed: refused, then preview again (C1); dirty refused (C6); done kept with a refresh note (C2); unknown, then "Restored (found in the history) … revision 5" with one commit request, for lost and unreadable answers (C3); unknown, then "Not restored", with Preview enabled again (C4); cancel after dispatch makes no false claim (C5) |
+| B1, B5 | Passed: fingerprint input 2,735 against 2,736 bytes (200 against 5,000 turns); peak traced 106,715 against 106,749 bytes; 200 shown of 5,000 |
+| B2, B4 | Passed: turn 4,000 closed and one opened (the total stays 5,000) makes the preview stale; repeated previews are identical |
+| B3 | Passed: 409 "impact too large to verify: open_bridge_turns has more than 50 records" (limit patched); database unchanged |
+| M1 | Passed: the decision went from `now: usable` to `now: withdrawn`; the commit with the old preview is stale; a fresh preview still keeps the picture |
+| M2 | Passed |
+| M3 | Passed: no footage entry; the note names approved plan 2 |
+| M4–M6 | Passed: footage `matches → stale` (changes) and `stale → stale` (no change); moodboard links `current → target_changed`, `target_changed → target_changed` and `current → target_gone`; assembly unchanged |
+| A1 | Passed: last runs 82/82 |
+| A2, A3 | Passed (above) |
+| P3 (D.2) | Still passes: preview 127.3–129.5 ms, commit 137.3–139.3 ms, at most 752,760 bytes |
+
+The D.2 evidence files rewritten by the re-run of `test_f4d2` were restored to their committed D.2 versions. The final-run values are in the run
+files.
+
+**Limits**
+- `IMPACT_SCAN_MAX` refuses rather than pages: past 20,000 records in one list, no restore can be previewed until dependents are fewer. Real
+  projects are far below this. The limit was exercised only with a patched low value.
+- Retained memory is measured with `tracemalloc` (Python allocations only). The database still reads every row of each list once.
+- Check history recognises a restore by the newest revision's `restored` event and its source address. A later restore from the same source
+  by someone else in between would also be read as "restored".
+- The UI's "refresh failed" covers the history reload. A failed page re-render after `route()` shows in the page, not in the panel.
+- Moving a locked item counts as changing its predecessors among kept destination items. Inserted source items do not count as a move.
+- The v23 rehearsal was not run, and its evidence was not touched. The synthetic migration and backup rehearsal stays deferred to D.4.
+- Headless Chrome only; synthetic data only. F4-B.1 stays FAILED.
+
+**Next.** Independent review of D.2R. F4-D.3 has not been started.
