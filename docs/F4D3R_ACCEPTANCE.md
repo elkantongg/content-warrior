@@ -130,5 +130,11 @@ version is historical and read-only.
   order. v27 therefore adds **four** indexes (H-d lists four); "the five indexes" in H5 was a counting error and H5 is judged against the four.
 - K-b: within a treatment (`section:treatment`) reference, `references` is also a narrower portion (the treatment's evidence list), next to its fields.
 
+## Amendment 2 (before frontend correction code; resolves a conflict between Q-a and Q1(d))
+Q-a refused Save while a Refresh is pending, but Q1 requires reproduction F5(d) (a Save made while a Refresh is pending, whose stale answer then
+arrives) to pass. Resolved: Save **is allowed** while a Refresh (a read) is pending, and that Refresh's answer is then ignored (Q-b, an answer
+requested before the latest save or older than the base). Save stays refused while a Reload or Check is pending, and Refresh, Reload and Check stay
+refused while a Save is pending.
+
 ## Results
 _Not run yet._
