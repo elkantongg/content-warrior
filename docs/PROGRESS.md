@@ -1,20 +1,20 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 80: F4-D.3R corrections and results)._
+_Last updated 2026-12-17 (session 81: F4-D.4 criteria preregistered; blocked on resource admission)._
 
-## Current milestone: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
-Criteria fixed before reproduction (`1766081`, amendments `8001b15`, `2620376`, 3 after a failed H3 run). Results in `docs/F4D3R_ACCEPTANCE.md`.
-- **Reproduced at `2686fe2`:** all five findings (11/11 reproductions failed as predicted).
-- **Corrected:** editing grants bound to workspace, project, conversation, record, revision and scope (no widening, no scope removal); paged
-  reference history and saved-here entries with stable cursors; schema v27 (four indexes); pinned context as a ≤64 KiB manifest plus exact parts
-  within budget, unverifiable content only as a labelled diagnostic, structured permissions; historical versions pageable in the pin chooser;
-  inline editors report lost answers as unknown and check them against the stored revision, guard refresh and reload races.
-- **Tests:** last complete runs 261/261 in 20 targeted files; failed and supervisor-stopped runs kept. A final browser rerun stopped on elevated
-  memory pressure from other applications.
-- **Limits:** the grant is not authentication; pinned content reaches no model; no founder data, full regression or rehearsal.
-- **Open:** F4-B.1 **stays FAILED**; S1, S5, live validation, AI qualification gates. Founder data stays on v22.
-- **Next:** independent review of D.3R. F4-D.4 has not been started.
+## Current milestone: F4-D.4 consolidated functional acceptance (session 81): criteria preregistered, nothing built or run
+Criteria, verification matrix, schema v28 justification (`edit_receipts`) and the full-regression plan: `docs/F4D4_ACCEPTANCE.md`.
+- **Blocker:** resource admission refused twice (memory pressure elevated from other applications; thermal 0, swap 0.41 GB, 218 GB free;
+  `evidence/f4d4/admission.jsonl`). No test, browser or rehearsal was started; no correction code written.
+- **Found by inspection:** inline Check infers outcomes (a delayed write can follow a "Not saved"; identical content from another save can
+  read as "Saved"); approvals of plans, directions and boards show no dependency impact (architecture §5.3).
+- **Open:** R (D.3R browser rerun), U, I, X, B, M, G; full regression needs separate founder authorisation (§9). F4-B.1 **stays FAILED**.
+  S1, S5, live validation, AI qualification gates open. Founder data stays on v22.
+- **Next:** at normal memory pressure, run R1 against `cbb46e1` code, then the D.4 reproductions, in the order of §10.
 
+## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
+- Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final
+  `test_f4d3r_browser` run was stopped by the supervisor (memory pressure) and is kept INCOMPLETE.
 
 ## Previous: F4-D.3 inline conversational editing and pinned references (session 79): built, targeted tests pass
 Criteria were fixed and pushed before code (`6d5c5c7`). Results, runs and limits are in `docs/F4D3_ACCEPTANCE.md`. Synthetic data only.

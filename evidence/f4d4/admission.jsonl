@@ -1,0 +1,1 @@
+{"t": "2026-12-17 23:48:54", "purpose": "D.4 admission, before preregistration commit (second reading; first at session start gave pressure 2, thermal 0, swap 413859840, free 218581991424)", "reading": {"pressure": 2, "thermal": 0, "swap": 413859840, "free": 218569474048}, "refused": ["memory pressure is elevated"]}
