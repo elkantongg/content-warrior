@@ -1,8 +1,11 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 75: F4-D.1 built and tested; awaiting independent review)._
+_Last updated 2026-12-17 (session 76: F4-D.1R criteria fixed before corrections)._
 
-## Current milestone: F4-D.1 unified version browser (session 75): built, targeted tests pass
+## Current milestone: F4-D.1R review closeout (session 76): criteria fixed before corrections
+Review: D.1 substantially implemented, not yet accepted; `/versions/moodboards/` accepted. Criteria R1–R17 before corrections: `docs/F4D1R_ACCEPTANCE.md`.
+
+## Previous: F4-D.1 unified version browser (session 75): built, targeted tests pass
 Architecture approved with amendments (`docs/F4D_ARCHITECTURE.md` §12; F1 brand read-only, F2 discarded drafts restorable, R1–R3 approved). Criteria fixed before
 code (`cec0a73`); results, runs and limits: `docs/F4D1_ACCEPTANCE.md`. Synthetic data only.
 - **Built:** `cw/versions.py` read-only adapters (plans, directions, moodboards, brands); content-revision and event addresses; current and approved pointers;
