@@ -1,0 +1,43 @@
+test_ir1_approval_previews_exist (tests.test_f4d4_repro.Repro.test_ir1_approval_previews_exist) ... FAIL
+test_ir2_approval_without_fingerprint_refused (tests.test_f4d4_repro.Repro.test_ir2_approval_without_fingerprint_refused) ... ERROR
+test_ur3_operation_replay (tests.test_f4d4_repro.Repro.test_ur3_operation_replay) ... ERROR
+
+======================================================================
+ERROR: test_ir2_approval_without_fingerprint_refused (tests.test_f4d4_repro.Repro.test_ir2_approval_without_fingerprint_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_repro.py", line 66, in test_ir2_approval_without_fingerprint_refused
+    st_dir, r_dir = c.call("POST", f"{P}/consultation/directions/{dr['id']}/approve", {"revision": dr["revision"]})
+                                                                  ~~^^^^^^
+KeyError: 'id'
+
+======================================================================
+ERROR: test_ur3_operation_replay (tests.test_f4d4_repro.Repro.test_ur3_operation_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_repro.py", line 76, in test_ur3_operation_replay
+    d = self.plan()
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_repro.py", line 45, in plan
+    st, d = c.call("PUT", f"{P}/planning/plans/{d['id']}", {"revision": d["revision"], "deliverables": [{"key": "storyboard"}],
+                                                ~^^^^^^
+KeyError: 'id'
+
+======================================================================
+FAIL: test_ir1_approval_previews_exist (tests.test_f4d4_repro.Repro.test_ir1_approval_previews_exist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_repro.py", line 59, in test_ir1_approval_previews_exist
+    self.assertEqual(out, {"plan": 200, "direction": 200, "board": 200})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'plan': 404, 'direction': 404, 'board': 404} != {'plan': 200, 'direction': 200, 'board': 200}
+- {'board': 404, 'direction': 404, 'plan': 404}
+?           ^ ^               ^ ^          ^ ^
+
++ {'board': 200, 'direction': 200, 'plan': 200}
+?           ^ ^               ^ ^          ^ ^
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.820s
+
+FAILED (failures=1, errors=2)

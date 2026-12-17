@@ -1,0 +1,59 @@
+test_ir1_approval_previews_exist (tests.test_f4d4_repro.Repro.test_ir1_approval_previews_exist) ... FAIL
+test_ir2_approval_without_fingerprint_refused (tests.test_f4d4_repro.Repro.test_ir2_approval_without_fingerprint_refused) ... FAIL
+test_ur3_operation_replay (tests.test_f4d4_repro.Repro.test_ur3_operation_replay) ... FAIL
+
+======================================================================
+FAIL: test_ir1_approval_previews_exist (tests.test_f4d4_repro.Repro.test_ir1_approval_previews_exist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_repro.py", line 57, in test_ir1_approval_previews_exist
+    self.assertEqual(out, {"plan": 200, "direction": 200, "board": 200})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'plan': 404, 'direction': 404, 'board': 404} != {'plan': 200, 'direction': 200, 'board': 200}
+- {'board': 404, 'direction': 404, 'plan': 404}
+?           ^ ^               ^ ^          ^ ^
+
++ {'board': 200, 'direction': 200, 'plan': 200}
+?           ^ ^               ^ ^          ^ ^
+
+
+======================================================================
+FAIL: test_ir2_approval_without_fingerprint_refused (tests.test_f4d4_repro.Repro.test_ir2_approval_without_fingerprint_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_repro.py", line 70, in test_ir2_approval_without_fingerprint_refused
+    self.assertEqual((st_plan, st_dir, st_mb), (400, 400, 400), out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (200, 200, 201) != (400, 400, 400)
+
+First differing element 0:
+200
+400
+
+- (200, 200, 201)
++ (400, 400, 400) : {'plan': [200, 'approved'], 'direction': [200, 'approved'], 'board': [201, None]}
+
+======================================================================
+FAIL: test_ur3_operation_replay (tests.test_f4d4_repro.Repro.test_ur3_operation_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_repro.py", line 86, in test_ur3_operation_replay
+    self.assertEqual((first[0], second[0]), (200, 409), out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (400, 400) != (200, 409)
+
+First differing element 0:
+400
+200
+
+- (400, 400)
+?  ^      ^
+
++ (200, 409)
+?  ^      ^
+ : {'first': [400, "unknown field(s) ['operation']"], 'replay': [400, "unknown field(s) ['operation']"], 'rows': 2}
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.870s
+
+FAILED (failures=3)

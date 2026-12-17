@@ -1,0 +1,13 @@
+test_q1_lost_answer_then_check (tests.test_f4d3r_browser.Coordination.test_q1_lost_answer_then_check) ... ok
+test_q2_lost_before_write (tests.test_f4d3r_browser.Coordination.test_q2_lost_before_write) ... ok
+test_q3_refresh_and_reload (tests.test_f4d3r_browser.Coordination.test_q3_refresh_and_reload) ... ok
+test_q4_close_and_switch_while_pending (tests.test_f4d3r_browser.Coordination.test_q4_close_and_switch_while_pending) ... ok
+test_q5_two_editors (tests.test_f4d3r_browser.Coordination.test_q5_two_editors) ... ok
+test_q6_conflict_marks_stale (tests.test_f4d3r_browser.Coordination.test_q6_conflict_marks_stale) ... ok
+test_n1_older_versions (tests.test_f4d3r_browser.Pinning.test_n1_older_versions) ... ok
+test_n2_slow_parts_answer (tests.test_f4d3r_browser.Pinning.test_n2_slow_parts_answer) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 30.645s
+
+OK

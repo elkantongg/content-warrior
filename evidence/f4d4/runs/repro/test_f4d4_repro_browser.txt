@@ -1,0 +1,36 @@
+test_ur1_delayed_write_after_not_saved (tests.test_f4d4_repro_browser.Repro.test_ur1_delayed_write_after_not_saved) ... FAIL
+test_ur2_identical_content_by_another_operation (tests.test_f4d4_repro_browser.Repro.test_ur2_identical_content_by_another_operation) ... FAIL
+
+======================================================================
+FAIL: test_ur1_delayed_write_after_not_saved (tests.test_f4d4_repro_browser.Repro.test_ur1_delayed_write_after_not_saved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_repro_browser.py", line 70, in test_ur1_delayed_write_after_not_saved
+    self.assertEqual((shown, now["revision"]), ("not_applied", base), out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('not_applied', 3) != ('not_applied', 2)
+
+First differing element 1:
+3
+2
+
+- ('not_applied', 3)
+?                 ^
+
++ ('not_applied', 2)
+?                 ^
+ : {'check_said': 'not_applied', 'late_status': 200, 'revision_after_late': 3, 'base': 2, 'stored_title': 'Delayed write', 'typed_kept': 'Delayed write'}
+
+======================================================================
+FAIL: test_ur2_identical_content_by_another_operation (tests.test_f4d4_repro_browser.Repro.test_ur2_identical_content_by_another_operation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_repro_browser.py", line 83, in test_ur2_identical_content_by_another_operation
+    self.assertNotEqual(shown, "applied", out)  # the original save was never written; another operation must not be taken for it
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'applied' == 'applied' : {'other_status': 200, 'revision': 3, 'base': 2, 'check_said': 'applied', 'stale': 'no', 'typed_kept': 'Same words'}
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.107s
+
+FAILED (failures=2)
