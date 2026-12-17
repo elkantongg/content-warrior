@@ -1,8 +1,11 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 78: F4-D.2R restoration review closeout)._
+_Last updated 2026-12-17 (session 79: F4-D.3 criteria fixed before code)._
 
-## Current milestone: F4-D.2R restoration review closeout (session 78): corrections made, targeted tests pass
+## Current milestone: F4-D.3 inline conversational editing and pinned references (session 79): criteria fixed, build in progress
+Audit, rules, schema v26 scope and criteria (V13–V18, E1/E9–E12/E15/E18, S1–S25, P4) fixed before code: `docs/F4D3_ACCEPTANCE.md`.
+
+## Previous: F4-D.2R restoration review closeout (session 78): corrections made, targeted tests pass
 Criteria were fixed before corrections (`5f4b60c`, amendment 1 `e401579`). Findings, runs, results and limits are in `docs/F4D2R_ACCEPTANCE.md`.
 Synthetic data only.
 - **Reproduced at `7c7fe86`:**
