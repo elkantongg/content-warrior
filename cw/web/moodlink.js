@@ -41,6 +41,7 @@ class MoodLinks {
     mbPut(x.el, L.length ? h("ul", { class: "small ml-list" }, L.map(l => h("li", { "data-link": l.id, "data-states": l.states.join(" ") },
       h("a", { href: mlBoardHref(this.b, l, l.board.revision), text: `${mlQuote(l.board.title)}, revision ${l.board.revision}` }), " ", mlTags(l), h("span", { class: "muted", text: ` ${mlStand(l.board)}` }), l.note ? h("span", { class: "pre", text: ` · ${l.note}` }) : null,
       this.ro ? null : [" ", l.states.includes("board_changed") && l.board.state !== "set_aside" ? h("button", { type: "button", class: "link small", "data-renew": l.id, text: `Point to revision ${l.board.current_revision}`, onclick: act(() => api("POST", this.url, { board: l.board.id, revision: l.board.current_revision, target, note: l.note, renews: l.id })) }) : null, " ",
+        l.production.latest_approved && l.production.latest_approved !== l.board.current_revision && l.board.state !== "set_aside" ? h("button", { type: "button", class: "link small", "data-renew-approved": l.id, text: `Point to approved revision ${l.production.latest_approved}`, onclick: act(() => api("POST", this.url, { board: l.board.id, revision: l.production.latest_approved, target, note: l.note, renews: l.id })) }) : null, " ",
         h("button", { type: "button", class: "link small", "data-unlink": l.id, text: "Withdraw link", onclick: act(() => api("POST", `${this.url}/${l.id}/withdraw`, {})) })]))) : null,
       this.ro || !this.boards.length ? null : h("p", { class: "small ml-acts" }, left.length ? h("button", { type: "button", class: "link small", "data-link-board": x.item || x.id, text: "Link a moodboard", onclick: () => this.linkDialog(target, left) }) : null,
         (x.take || []).map(t => [" ", h("button", { type: "button", class: "link small", "data-take": t.what, text: t.text, onclick: () => this.takeDialog(x, t) })])), msg);
@@ -55,8 +56,11 @@ class MoodLinks {
   }
   // Take one picture, colour or note of a saved board revision into the open draft.
   takeDialog(x, t) {
-    const linked = this.at(x.kind, x.id, x.item).map(l => ({ id: l.board.id, project_id: l.board.project_id, title: l.board.title, rev: l.production.revision, why: l.production.label }));
-    const all = [...linked, ...this.boards.map(y => ({ id: y.id, project_id: y.project_id, title: y.title, rev: y.current_revision, why: `revision ${y.current_revision}` })).filter(y => !linked.some(l => l.id === y.id && l.rev === y.rev))];
+    // The linked revision first. The latest approved one and the current one are other revisions: choices of their own that say so.
+    const L = this.at(x.kind, x.id, x.item), of = (y, rev, why) => ({ id: y.id, project_id: y.project_id, title: y.title, rev, why });
+    const linked = L.map(l => of(l.board, l.board.revision, l.production.label)), all = [...linked];
+    for (const y of [...L.filter(l => l.production.latest_approved).map(l => of(l.board, l.production.latest_approved, `latest approved revision ${l.production.latest_approved}, not linked`)),
+      ...this.boards.map(q => of(q, q.current_revision, `revision ${q.current_revision}${linked.some(l => l.id === q.id) ? ", not linked" : ""}`))]) if (!all.some(a => a.id === y.id && a.rev === y.rev)) all.push(y);
     const sel = h("select", { id: "ml-from", "aria-label": "Moodboard", onchange: () => show() }, all.map((y, i) => h("option", { value: i, text: `${y.title} · ${y.why}${i < linked.length ? " · linked here" : ""}` })));
     const list = h("div", { "data-testid": "ml-take" });
     let turn = 0;
@@ -96,7 +100,8 @@ class MoodLinks {
 // ---------- read-only lists for Production and Project overview (Y6) ----------
 function mlReadOnly(b, L, where) {
   return h("ul", { class: "small ml-list" }, L.map(l => h("li", { "data-link": l.id, "data-states": l.states.join(" ") }, where ? `${l.target.label_now || l.target.label}: ` : null,
-    h("a", { href: mlBoardHref(b, l, l.production.revision), text: mlQuote(l.board.title) }), h("span", { "data-production": l.production.approved ? "approved" : "exploring", text: ` · ${l.production.label} ` }), mlTags(l), l.note ? ` · ${l.note}` : null)));
+    h("a", { href: mlBoardHref(b, l, l.production.revision), text: mlQuote(l.board.title) }), h("span", { "data-production": l.production.approved ? "approved" : "exploring", text: ` · linked: ${l.production.label} ` }), mlTags(l),
+    l.production.latest_approved ? h("span", { "data-latest-approved": l.production.latest_approved }, " · ", h("a", { href: mlBoardHref(b, l, l.production.latest_approved), text: `latest approved: revision ${l.production.latest_approved}` }), ", not linked") : null, l.note ? ` · ${l.note}` : null)));
 }
 async function mlShotLinks(b, p, plan) { return (await api("GET", `${mbBase(b, p)}/moodboard-links?plan=${plan}`)).links.filter(x => x.target.kind === "shot"); }
 function mlOverview(b, p, d) {

@@ -423,7 +423,7 @@ picture (workspace, hash) ── files: original · preview · export copy
 - A picture that decodes but shows damage cannot be detected by software.
 
 ### 12.5 Creative architecture
-- Every answer about a board gives **both** the current revision and the approved one. Production reads the approved one; a board without approval is labelled "exploring".
+- Every answer about a board gives **both** the current revision and the approved one. *Replaced in session 72 (`docs/F4C_FINAL_ACCEPTANCE.md` R1):* Production names the revision the link names, with its own standing; the latest approved one is shown apart as not linked.
 - A later link from a conversation stores the board **and its revision**, so an old conversation still shows what was discussed (C.3).
 - Approving a newer revision supersedes the older approval. Both stay recorded.
 - Future moodboard intelligence needs a versioned registry and contract. The 31 keys, f3-1 and the sealed sets stay as they are.

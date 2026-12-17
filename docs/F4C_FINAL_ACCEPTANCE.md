@@ -47,6 +47,18 @@ Made-up test programs only. "Ended" is checked in a fresh process list.
 ## Regression: conditions
 One run, only when A1–A6, T1–T10 and the affected existing files pass. Inventory, commands and budget are written here before it starts.
 
+**Plan, fixed before the run:**
+- **Inventory:** 818 tests in `tests/` (81 files; 805 before this session, 13 new), then 66 in `autoeval/` (5 files). Every test by name: `evidence/f4c_final/inventory.txt`. Another count ends the run. C.1 to C.3, all browser files and the
+  `autoeval` infrastructure are included. Live checks against Resolve are not part of discovery and are not run.
+- **Commands:** `python3 tests/run_regression.py check`, then once `python3 tests/run_regression.py run evidence/f4c_final/regression`. Sequential: one process, one suite after the other.
+- **To start:** Resolve, its script host and Ollama not running; pressure normal; thermal 0; swap at most 2 GiB; at least 20 GiB free; every reading available.
+- **Budget:** at most 30 minutes for `tests` and 15 for `autoeval`; swap at most 3 GiB; at least 20 GiB free. Expected from the last runs: about 15 and 6 minutes.
+- **Readings:** one before every test and one every 2 s, each stored with its values; programs listed about every 10 s.
+- **It ends on:** pressure not normal, any thermal level, swap or disk over the limit, a failed, missing or late reading (10 s), a founder application, the time limit, a failing monitor. The running test gets 20 s; then at most about 45 s of
+  signals to the child and what it started.
+- **Pass:** 818/818 and 66/66 with every skip listed. A failure stays a failure. A run that ended early is incomplete. No rerun.
+- **Kept:** all output, readings, times, failures, skips. Evidence of earlier milestones that old tests overwrite is put back as it was before the run.
+
 ## Performance (kept from C.3)
 60 demanding pictures: 98,776,977 bytes sent; 98,304,000 bytes decoded (estimate); about +147 MB resident browser memory (measured once). The earlier 1.7 MiB was a measurement of simple pictures, not a bound. No memory use or
 temperature is guaranteed. Further work on previews is deferred to later usability work.

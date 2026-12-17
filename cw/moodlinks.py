@@ -18,6 +18,7 @@ PLAN = ("treatment_field", "card", "shot")
 PREFIX = {"conversation": "cv", "direction": "cd", "treatment_field": "pl", "card": "pl", "shot": "pl"}
 STATE_TEXT = {"current": "Current", "board_changed": "Board changed since", "target_changed": "Target changed since", "target_superseded": "Target superseded", "target_gone": "Target gone",
               "board_set_aside": "Board set aside", "source_withdrawn": "Source withdrawn"}
+STANDING = {"approved": "approved revision {}", "approval_replaced": "revision {}, its approval was replaced by another revision", "approval_withdrawn": "revision {}, its approval was withdrawn", "exploring": "revision {}, exploring"}
 FIELD = {"key_message": "Key message", "visual_direction": "Visual direction", "constraints": "Creative constraints"}
 
 
@@ -73,12 +74,24 @@ class Links:
         gone = sum(1 for s in shas if blocked(c, b, s))
         states = ((["board_set_aside"] if head["state"] == "set_aside" else []) + (["board_changed"] if head["current_revision"] != r["board_revision"] else [])
                   + ([t[2]] if t[2] else []) + (["target_changed"] if t[2] != "target_gone" and t[0] != r["target_digest"] else []) + (["source_withdrawn"] if gone else [])) or ["current"]
-        ok = head["approved_revision"]
         return {"id": r["id"], "project_id": p, "states": states, "state_labels": [STATE_TEXT[s] for s in states], "note": r["note"], "created_at": r["created_at"],
                 "withdrawn_at": r["withdrawn_at"], "withdraw_reason": r["withdraw_reason"], "sources_withdrawn": gone,
                 "board": {"id": m["id"], "project_id": m["project_id"], "title": ct["title"], "revision": r["board_revision"], **{k: head[k] for k in ("current_revision", "approved_revision", "state", "state_label")}},
                 "target": {"kind": r["target_kind"], "id": r["target_id"], "item": r["target_item"], "label": r["target_label"], "label_now": t[1]},
-                "production": {"revision": ok or r["board_revision"], "approved": ok is not None, "label": f"approved revision {ok}" if ok else f"revision {r['board_revision']}, exploring"}}
+                "production": self._informs(c, m, r["board_revision"])}
+
+    def _informs(self, c, m, n):
+        """The linked revision and its own standing; it stays the linked one whatever is approved later. `latest_approved` names another
+        revision that is approved now. It is information, not what was linked (docs/F4C_FINAL_ACCEPTANCE.md R1, R2)."""
+        ok, _, decisions = self.boards._standing(c, m)
+        at, ended = None, None  # the last approval of revision n, and what ended it
+        for d in decisions:
+            if d["kind"] == "approved" and d["revision"] == n:
+                at, ended = d, None
+            elif at and not ended and d["kind"] in ("approved", "approval_withdrawn"):
+                ended = d["kind"]
+        standing = "exploring" if not at else {None: "approved", "approved": "approval_replaced", "approval_withdrawn": "approval_withdrawn"}[ended]
+        return {"revision": n, "approved": standing == "approved", "standing": standing, "label": STANDING[standing].format(n), "latest_approved": ok if ok != n else None}
 
     def list(self, b, p, target=None, plan=None):
         """Links of one place. With `target` (a conversation or direction) also the withdrawn ones, as its history. `plan`: read plan parts against this version."""

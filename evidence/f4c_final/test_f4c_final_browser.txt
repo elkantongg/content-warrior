@@ -1,0 +1,6 @@
+test_a1_a3_a4_a6_linked_and_latest_approved_revision (tests.test_f4c_final_browser.Pinned.test_a1_a3_a4_a6_linked_and_latest_approved_revision) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.582s
+
+OK

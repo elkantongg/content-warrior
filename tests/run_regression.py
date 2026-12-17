@@ -1,16 +1,14 @@
-"""One monitored run of the offline regression (docs/F4B1R1_REGRESSION.md). Not a test, and not part of discovery.
+"""One monitored run of the offline regression (docs/F4C_FINAL_ACCEPTANCE.md; first used in docs/F4B1R1_REGRESSION.md). Not a test, and not part of discovery.
 
   python3 tests/run_regression.py check                      preconditions only
   python3 tests/run_regression.py run <empty output folder>  both suites, one after the other, once
 
 The same discovery and order as `python3 -m unittest discover -s tests -v`, then `-s autoeval`. A fresh reading is taken immediately before every
 test; a second process (this one) reads every 2 s. A problem, a failed or late reading, or a founder application that appears ends the run: no further
-test starts, the running one may end for 20 s, then the child started here (and only it) gets an interrupt. Nothing is retried.
+test starts, the running one may end for 20 s, then the child started here and what it started are ended within a fixed time (tests/supervise.py).
+Nothing is retried. A run that ended early is incomplete, not passed.
 """
 import json
-import os
-import signal
-import subprocess
 import sys
 import time
 import unittest
@@ -18,19 +16,20 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
+import supervise  # noqa: E402
 from cw import resources as rs  # noqa: E402
 
 G, EVERY, GAP = rs.GIB, 2.0, 10.0
 START_SWAP, STOP_SWAP, MIN_FREE = 2 * G, 3 * G, 20 * G
 LIMIT_S = {"tests": 30 * 60, "autoeval": 15 * 60}
-SUITES = (("tests", 700), ("autoeval", 66))
+SUITES = (("tests", 818), ("autoeval", 66))
 read, timed = rs.readings, rs.timed  # taken before any test can replace them
 
 
-def problem(swap):
+def problem(swap, limit=GAP):
     """(reading, why not to go on). Any pressure above normal, any thermal level above 0, and anything unreadable."""
     try:
-        r = timed(lambda: read(REPO), GAP)
+        r = timed(lambda: read(REPO), limit)
     except Exception as e:  # noqa: BLE001
         return {}, "a resource reading failed (%s)" % type(e).__name__
     why = rs.start_problem(r, swap)
@@ -39,11 +38,10 @@ def problem(swap):
 
 def founder_apps():
     """Resolve, its script host and Ollama, by the name of the program. They are only named, never ended. None: could not be listed."""
-    p = subprocess.run(["/bin/ps", "-axo", "pid=,comm="], capture_output=True, text=True, timeout=10)
-    if p.returncode:
+    try:
+        return ["%d %s" % (k, r.name) for k, r in supervise.listing().items() if supervise.short(r.name) in supervise.NEVER and not r.state.startswith("Z")]
+    except Exception:  # noqa: BLE001
         return None
-    names = {"resolve", "ollama", "fuscript"}
-    return [x.strip() for x in p.stdout.splitlines() if x.strip().split(None, 1)[-1].rsplit("/", 1)[-1].lower() in names]
 
 
 def check():
@@ -80,45 +78,41 @@ def child(suite, out):
     sys.exit(0 if r.wasSuccessful() and not r.shouldStop else 1)
 
 
-def main(out):
+def recorder(log, **more):
+    """Stores one reading at once. An error here stops the run (supervise.run)."""
+    def record(x):
+        log.write(json.dumps({**more, **x}) + "\n")
+        log.flush()
+    return record
+
+
+def finished(summary):
+    """Did the suite run to its end? Without a summary it did not; it also stops by itself when a reading before a test fails."""
+    s = json.loads(summary.read_text()) if summary.exists() else {"stopped_early": True}
+    return not s["stopped_early"] and s["run"] == s["expected"]
+
+
+def main(out, suites=None, limits=None, command=None, **k):
     out.mkdir(parents=True)
-    log, done = open(out / "readings.jsonl", "w"), []
-    for suite, _ in SUITES:
-        r, bad = check()
-        log.write(json.dumps({"t": time.time(), "suite": suite, "at": "start", "problems": bad, **r}) + "\n")
-        if bad:
-            done.append([suite, "not started", bad])
-            break
-        t0 = last = time.monotonic()
-        with open(out / (suite + "_output.txt"), "w") as f:
-            p = subprocess.Popen([sys.executable, "-W", "ignore", __file__, "child", suite, str(out)], cwd=REPO, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
-            why, asked, n = None, None, 0
-            while p.poll() is None:
-                time.sleep(EVERY)
-                r, bad = problem(STOP_SWAP)
-                now = time.monotonic()
-                n += 1
-                if not bad and now - last > GAP:
-                    bad = "no reading for %.0f s" % (now - last)
-                if not bad and n % 15 == 0:
-                    apps = founder_apps()
-                    bad = "running: %s" % apps if apps or apps is None else None
-                if not bad and now - t0 > LIMIT_S[suite]:
-                    bad = "the time limit of %d minutes was reached" % (LIMIT_S[suite] // 60)
-                log.write(json.dumps({"t": time.time(), "suite": suite, "gap_s": round(now - last, 2), "problem": bad, **r}) + "\n")
-                log.flush()
-                last = now
-                if bad and not why:
-                    why, asked = bad, now
-                    (out / "STOP").write_text(bad)
-                if why and asked and now - asked > 20:
-                    p.send_signal(signal.SIGINT)
-                    asked = now + 40  # at the earliest a minute later again
-        done.append([suite, "exit %d" % p.returncode, why, round(time.monotonic() - t0, 1)])
-        if why:
-            break
-    (out / "run.json").write_text(json.dumps(done, indent=1))
+    suites, limits, done = suites or [x for x, _ in SUITES], limits or LIMIT_S, []
+    command = command or (lambda suite: [sys.executable, "-W", "ignore", __file__, "child", suite, str(out)])
+    k = {"grace": 20.0, "every": EVERY, "gap": GAP, **k}
+    with open(out / "readings.jsonl", "w") as log:
+        for suite in suites:
+            r, bad = check()
+            recorder(log)({"t": time.time(), "suite": suite, "at": "start", "problem": bad or None, **r})
+            if bad:
+                done.append({"suite": suite, "result": "not started", "why": bad, "complete": False})
+            else:
+                d = supervise.run(command(suite), REPO, out / (suite + "_output.txt"), lambda limit: problem(STOP_SWAP, limit), recorder(log, suite=suite), limits[suite],
+                                  out / (suite + "_guard.json"), stop_file=out / "STOP", **k)
+                ok = supervise.complete(d) and finished(out / (suite + "_summary.json"))
+                done.append({"suite": suite, "result": "exit %s" % d["exit"], "complete": ok, **d})
+            (out / "run.json").write_text(json.dumps(done, indent=1))
+            if not done[-1]["complete"]:
+                break
     print(json.dumps(done))
+    return 0 if len(done) == len(suites) and all(d["complete"] and d["exit"] == 0 for d in done) else 2
 
 
 if __name__ == "__main__":
@@ -128,7 +122,7 @@ if __name__ == "__main__":
         print({k: round(v / G, 2) if k in ("swap", "free") else v for k, v in r.items()}, bad or "ready")
         sys.exit(bool(bad))
     elif a[:1] == ["run"] and len(a) == 2:
-        main(Path(a[1]).resolve())
+        sys.exit(main(Path(a[1]).resolve()))
     elif a[:1] == ["child"] and len(a) == 3:
         child(a[1], Path(a[2]))
     else:

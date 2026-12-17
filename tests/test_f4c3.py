@@ -258,7 +258,7 @@ class Links(Base):
         m2 = self.save(m, intent="now with words")
         self.assertEqual({tuple(self.states(q["id"])) for q in (ld, lf, lc, ls)}, {("board_changed",)})
         q = self.L.get(a.A, a.pA, ls["id"])
-        self.assertEqual((q["board"]["revision"], q["board"]["current_revision"], q["production"]), (1, 2, {"revision": 1, "approved": False, "label": "revision 1, exploring"}))
+        self.assertEqual((q["board"]["revision"], q["board"]["current_revision"], q["production"]), (1, 2, {"revision": 1, "approved": False, "standing": "exploring", "label": "revision 1, exploring", "latest_approved": None}))
         # target changed since: each kind on its own
         ct = pl["content"]
         ct["shot_list"]["shots"][0]["subject"] = "Hands and clay"
@@ -304,7 +304,7 @@ class Links(Base):
         self.assertEqual(self.states(l2["id"]), ["board_set_aside", "source_withdrawn"])
         a.boards.decide(a.A, a.pA, m["id"], {"kind": "reopened", "revision": 2})
         a.boards.decide(a.A, a.pA, m["id"], {"kind": "approved", "revision": 2})
-        self.assertEqual(self.L.get(a.A, a.pA, ls["id"])["production"], {"revision": 2, "approved": True, "label": "approved revision 2"})
+        self.assertEqual(self.L.get(a.A, a.pA, ls["id"])["production"], {"revision": 1, "approved": False, "standing": "exploring", "label": "revision 1, exploring", "latest_approved": 2})  # F4-C final A1
         self.assertEqual(set(moodlinks.STATE_TEXT), {"current", "board_changed", "target_changed", "target_superseded", "target_gone", "board_set_aside", "source_withdrawn"})
 
     def test_m24_approved_direction_row(self):

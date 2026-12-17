@@ -1,0 +1,3 @@
+finding 1: link names revision 1 | Production is told: {'revision': 2, 'approved': True, 'label': 'approved revision 2'}
+finding 2a: 30 s after the stop the runner is still waiting | its test process is still running
+finding 2b: after the runner was killed, its test process is still running

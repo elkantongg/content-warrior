@@ -1,0 +1,15 @@
+test_j1_plan_first_full_journey (tests.test_w4b.W4bProduction.test_j1_plan_first_full_journey) ... ok
+test_j2_footage_first_without_plan (tests.test_w4b.W4bProduction.test_j2_footage_first_without_plan) ... ok
+test_j3_coverage_states (tests.test_w4b.W4bProduction.test_j3_coverage_states) ... ok
+test_j4_j8_revision_and_preservation (tests.test_w4b.W4bProduction.test_j4_j8_revision_and_preservation) ... ok
+test_j5_stale_review_after_spec_change (tests.test_w4b.W4bProduction.test_j5_stale_review_after_spec_change) ... ok
+test_j6_failed_verification (tests.test_w4b.W4bProduction.test_j6_failed_verification) ... ok
+test_j7_rejected_render_stays_rejected (tests.test_w4b.W4bProduction.test_j7_rejected_render_stays_rejected) ... ok
+test_j9_cross_workspace_refusal (tests.test_w4b.W4bProduction.test_j9_cross_workspace_refusal) ... ok
+test_p10b_truncation_disclosed (tests.test_w4b.W4bProduction.test_p10b_truncation_disclosed) ... ok
+test_source_guards (tests.test_w4b.W4bProduction.test_source_guards) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 8.101s
+
+OK
