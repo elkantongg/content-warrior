@@ -110,5 +110,18 @@ A finding that cannot be reproduced is recorded with its evidence, and nothing i
 | A2 | The R1–R5 reproductions run against `7c7fe86` before corrections, and their outcomes are recorded. Failed runs and denominators are kept. |
 | A3 | Resource readings are fresh for every run under `tests/run_targeted.py`: thermal 0, normal memory pressure, 2 GiB swap admission, at least 20 GiB free disk. |
 
+## Amendment 1 (before any reproduction or correction; same session, after `5f4b60c`)
+Semantics 8, M4 and M5 as committed would stop listing links whose target digest changes while their stored state stays the same. D.2 V12 lists
+exactly those links ("footage links whose shot digest would change", "moodboard links whose target digest would change"), and V12 must not be
+weakened. Corrected wording, which replaces semantics 8 bullet 3, M4 and M5:
+- **Semantics 8, bullet 3:** every entry whose target digest changes stays listed, as V12 requires. Each entry now carries `before` and
+  `after` states and `state_changes` (true or false). Each list also carries `state_changes_total` beside its exact total, which separates
+  records genuinely affected from records whose content changes while their state does not.
+- **M4:** Restore into the draft when no approved plan exists. Footage links whose shot digest changes are listed with their before and after
+  coverage states. A link that is stale before and stays stale carries `state_changes: false`. A link that goes from matching to stale, or
+  whose shot is removed, carries `state_changes: true`.
+- **M5:** A moodboard link already `target_changed` that stays changed carries `state_changes: false`. A link going from `current` to
+  `target_changed` or to `target_gone` carries `state_changes: true`.
+
 ## Results
 _Not run. Filled in after the reproductions and corrections._
