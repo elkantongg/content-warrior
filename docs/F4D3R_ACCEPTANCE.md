@@ -136,5 +136,15 @@ arrives) to pass. Resolved: Save **is allowed** while a Refresh (a read) is pend
 requested before the latest save or older than the base). Save stays refused while a Reload or Check is pending, and Refresh, Reload and Check stay
 refused while a Save is pending.
 
+## Amendment 3 (after a failed H3 dev run, before the index change; criteria unchanged)
+Dev run `evidence/f4d3r/runs/dev/test_f4d3r.txt` failed H3: the first page of a conversation took 187 → 2,320 (later 324) progress steps ×100
+from 50 to 2,000 withdrawn references. Cause: the **active** references are read with `withdrawn_at IS NULL`, and the index on
+`(conversation_id)` alone (amendment 1) visits every row of the conversation, withdrawn ones included. The first measurement also grew the
+pinned record's own chain (2,000 revisions of the same plan); the harness now puts the extra plan revisions on another record, because chain
+length is a separate D.1 cost and not the history this criterion measures. That harness change is recorded here, not hidden.
+Correction: `record_refs_conversation` is replaced by two partial indexes, `record_refs_active (conversation_id) WHERE withdrawn_at IS NULL`
+and `record_refs_history (conversation_id) WHERE withdrawn_at IS NOT NULL` (both kept in rowid order, as H-b needs). v27 therefore adds
+**five** indexes; H5 is judged against these five. Still indexes only: no table, column, trigger or data change. The failed run stays kept.
+
 ## Results
 _Not run yet._
