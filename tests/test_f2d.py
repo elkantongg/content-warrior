@@ -19,6 +19,7 @@ import eval_f2b  # noqa: E402
 import eval_f2c  # noqa: E402
 from fictional import HALDEN_BRIEF  # noqa: E402
 from harness import REPO  # noqa: E402
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from test_f2b import FROZEN_RULES_SHA  # noqa: E402
 from test_f2c import RESPONSE_FORMAT_SHA, StructuredEnv, contract  # noqa: E402
 from test_w1d import PlanSeed  # noqa: E402
@@ -98,7 +99,7 @@ class F2dBase(W2bBase):
         p, pl = self.project(name)
         cb = f"/api/brands/{self.A}/projects/{p}/consultation/directions"
         d1 = self.call("POST", cb, {"from": "brand_records"})[1]
-        self.assertEqual(self.call("POST", f"{cb}/{d1['id']}/approve", {"revision": d1["revision"]})[0], 200)
+        self.assertEqual(approve_via_preview(self.call, f"{cb}/{d1['id']}/approve", {"revision": d1["revision"]})[0], 200)
         for task, op in (("treatment", {"id": "op1", "op": "set_field", "field": "objective", "text": "Rejected treatment idea (fictional)."}),
                          ("script", upd("op1", "sc_w2b00001", voiceover="Rejected scene line (fictional).")),
                          ("shot_list", {"id": "op1", "op": "update", "section": "shots", "target": "sh_w2b00001", "changes": {"subject": "Rejected shot (fictional)"}})):

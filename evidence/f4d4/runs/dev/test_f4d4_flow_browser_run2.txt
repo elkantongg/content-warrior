@@ -1,0 +1,23 @@
+test_x_connected_workflow (tests.test_f4d4_flow_browser.Flow.test_x_connected_workflow) ... ERROR
+
+======================================================================
+ERROR: test_x_connected_workflow (tests.test_f4d4_flow_browser.Flow.test_x_connected_workflow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_flow_browser.py", line 182, in test_x_connected_workflow
+    self.click("#plan-approve")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 109, in click
+    self.br.click(sel)
+    ~~~~~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 135, in click
+    x, y, _, _ = self.box(selector)
+                 ~~~~~~~~^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 127, in box
+    raise CDPError(f"no element {selector}")
+cdp.CDPError: no element #plan-approve
+
+----------------------------------------------------------------------
+Ran 1 test in 6.169s
+
+FAILED (errors=1)

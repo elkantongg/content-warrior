@@ -1,0 +1,14 @@
+{
+ "checked": "applied",
+ "dirty": "yes",
+ "puts": 1,
+ "receipts": [
+  [
+   "applied",
+   3
+  ]
+ ],
+ "revision": 3,
+ "stored_title": "Sent once",
+ "typed_kept": "Typed during the check"
+}

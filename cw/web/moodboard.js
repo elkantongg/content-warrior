@@ -732,7 +732,11 @@ class MoodEditor {
     }
   }
   async saveFailed(e) {
-    const kept = h("p", { class: "small", "data-testid": "mb-kept", text: "Nothing was saved. All your work is still on this page." });
+    // F4-D.4 U11: only a refusal (4xx) proves nothing was written; a lost answer or a server error leaves the outcome unknown
+    const unknown = !e.status || e.status >= 500;
+    const kept = h("p", { class: "small", "data-testid": "mb-kept", "data-mb-outcome": unknown ? "unknown" : "not_saved", text: unknown
+      ? "Outcome unknown: the save may or may not have been written. All your work is still on this page. Nothing is resent by itself; if it was written, saving again is refused and shows what changed."
+      : "Nothing was saved. All your work is still on this page." });
     const alt = () => h("button", { type: "button", class: "secondary", id: "mb-keep-alternative", text: "Keep mine as an alternative board", onclick: () => this.keepAlternative() });
     if (!e.status) return mbPut(this.msg, h("div", { class: "error", role: "alert" }, h("p", { text: "Content Warrior did not answer. Is it still running?" }), kept, h("p", { class: "small", text: "Start it again if needed, then save again. If you are asked to open the launch link, open it in another tab and keep this one." })));
     if (e.status !== 409) return mbPut(this.msg, h("div", { class: "error", role: "alert" }, h("p", { text: e.message }), kept));
@@ -773,6 +777,14 @@ class MoodEditor {
   // ----- decisions, history
   decide(kind, title, text, revision) {
     const note = h("textarea", { id: "mb-decision-note", rows: 2, maxlength: 1000, placeholder: kind === "set_aside" ? "Why? (optional)" : "Note (optional)", "aria-label": "Note" });
+    if (kind === "approved") {  // F4-D.4 I4: through the approval preview
+      const n = revision || this.base;
+      return approvalDialog(title, `${this.url}/approval-preview?revision=${n}`, async fp => {
+        const out = await api("POST", `${this.url}/decisions`, { kind, revision: n, note: note.value, impact_fingerprint: fp });
+        if (!this.alive) return;
+        mbPut(this.msg); this.decided(out); this.draw();
+      }, h("div", {}, h("p", { text }), note));
+    }
     dialog(title, h("div", {}, h("p", { text }), note), title.split(" ")[0] === "Approve" ? "Approve" : title, async () => {
       const out = await api("POST", `${this.url}/decisions`, { kind, revision: revision || this.base, note: note.value });
       if (!this.alive) return;

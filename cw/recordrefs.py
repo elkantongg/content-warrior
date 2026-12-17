@@ -339,6 +339,44 @@ def part(kind, snap, scope):
 TABLE = {"plan": ("plans", "pl"), "direction": ("directions", "cd")}
 
 
+# ---------------------------------------------------------------- F4-D.4 edit receipts (docs/F4D4_ACCEPTANCE.md §3, U1-U9)
+EO_RE = re.compile(r"^eo_[0-9a-f]{16}$")
+
+
+def operation_value(body):
+    """The client-made id of one inline save dispatch (`eo_` + 16 hex), or None for saves that do not carry one (page and API saves, U9)."""
+    x = body.get("operation")
+    if x is None:
+        return None
+    if not (isinstance(x, str) and EO_RE.match(x)):
+        raise v.ValidationError("operation must be eo_ followed by 16 hexadecimal characters")
+    return x
+
+
+def receipt_before(c, b, p, made_in, kind, rid, op):
+    """U1/U2/U7: inside the save transaction, before anything is written. An operation is used only by a save made in a conversation; one that
+    was applied is never applied again, one that was fenced by a check can never be applied, and one that names another save is refused."""
+    if op is None:
+        return
+    if made_in in (None, "page"):
+        raise Conflict("an edit operation is used only by a save made in a conversation; nothing was saved")
+    r = c.execute("SELECT * FROM edit_receipts WHERE operation=?", (op,)).fetchone()
+    if not r:
+        return
+    if (r["brand_id"], r["project_id"], r["conversation_id"], r["kind"], r["record_id"]) != (b, p, made_in, kind, rid):
+        raise Conflict("this edit operation belongs to another save; nothing was saved")
+    if r["outcome"] == "applied":
+        raise Conflict(f"this save was already applied as revision {r['revision']}; nothing was saved again")
+    raise Conflict("this save was checked and fenced as not applied, so it can no longer be written; nothing was saved. Your text stays; save again")
+
+
+def receipt_applied(c, b, p, made_in, kind, rid, base, op):
+    """U1: the receipt is written in the same transaction as the revision it records."""
+    if op is not None:
+        c.execute("INSERT INTO edit_receipts (operation, brand_id, project_id, conversation_id, kind, record_id, base_revision, outcome, revision, created_at)"
+                  " VALUES (?,?,?,?,?,?,?,'applied',?,?)", (op, b, p, made_in, kind, rid, base, base + 1, now()))
+
+
 def _record(c, kind, b, p, rid):
     t, pre = TABLE[kind]
     rid = v.check_id(rid, pre)
@@ -368,6 +406,53 @@ class RecordRefs:
         self.V = Versions(store)
 
     # ---- scope
+    def check_edit(self, b, cid, op, body):
+        """U2: the outcome of one dispatched inline save, from its own receipt, under the write lock (so it is ordered against that save's
+        transaction): applied (its receipt names the revision), or not applied, in which case the operation is fenced now and a late arrival of that
+        save is refused. A busy lock is "still unknown" and fences nothing. Nothing is resent; no creative record is written."""
+        import sqlite3
+        with self.store._conn() as c:  # the conversation's scope first: another workspace's conversation is 404 whatever the request says
+            self._conv(c, b, cid)
+        if not (isinstance(op, str) and EO_RE.match(op)):
+            raise v.ValidationError("operation must be eo_ followed by 16 hexadecimal characters")
+        v._check_keys(body, ["kind", "record", "revision"], required=("kind", "record", "revision"))
+        kind = body["kind"]
+        if kind not in TABLE:
+            raise v.ValidationError("kind must be plan or direction")
+        base = v._int("revision", body["revision"], 1)
+        try:
+            with self.store._conn() as c:
+                c.execute("BEGIN IMMEDIATE")
+                try:
+                    conv = self._conv(c, b, cid)
+                    if not conv["project_id"]:
+                        raise NotFound("project conversation")
+                    p = conv["project_id"]
+                    rid = _record(c, kind, b, p, body["record"])["id"]
+                    r = c.execute("SELECT * FROM edit_receipts WHERE operation=?", (op,)).fetchone()
+                    if r and (r["brand_id"], r["project_id"], r["conversation_id"], r["kind"], r["record_id"]) != (b, p, cid, kind, rid):
+                        raise NotFound("edit operation")
+                    fresh = not r
+                    if fresh:
+                        c.execute("INSERT INTO edit_receipts (operation, brand_id, project_id, conversation_id, kind, record_id, base_revision, outcome, revision, created_at)"
+                                  " VALUES (?,?,?,?,?,?,?,'fenced',NULL,?)", (op, b, p, cid, kind, rid, base, now()))
+                        r = {"outcome": "fenced", "revision": None, "base_revision": base}
+                    else:
+                        r = dict(r)
+                    c.execute("COMMIT")
+                except BaseException:
+                    if c.in_transaction:
+                        c.execute("ROLLBACK")
+                    raise
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e) and "busy" not in str(e):
+                raise
+            return {"operation": op, "outcome": "unknown", "message": "Another write is in progress (it may be this save). The outcome is still unknown; check again."}
+        if r["outcome"] == "applied":
+            return {"operation": op, "outcome": "applied", "revision": r["revision"], "base_revision": r["base_revision"]}
+        return {"operation": op, "outcome": "not_applied", "fenced_now": fresh, "base_revision": r["base_revision"],
+                "message": "This save was not applied, and it can no longer be applied."}
+
     def _conv(self, c, b, cid):
         r = c.execute("SELECT * FROM conversations WHERE id=? AND brand_id=?", (v.check_id(cid, "cv"), b)).fetchone()
         if not r:

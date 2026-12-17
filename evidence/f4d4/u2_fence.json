@@ -1,0 +1,23 @@
+{
+ "first_check": {
+  "base_revision": 2,
+  "fenced_now": true,
+  "message": "This save was not applied, and it can no longer be applied.",
+  "operation": "eo_0000000000000002",
+  "outcome": "not_applied"
+ },
+ "late_arrival": "refused 409",
+ "new_operation": {
+  "base_revision": 2,
+  "operation": "eo_0000000000000003",
+  "outcome": "applied",
+  "revision": 3
+ },
+ "second_check": {
+  "base_revision": 2,
+  "fenced_now": false,
+  "message": "This save was not applied, and it can no longer be applied.",
+  "operation": "eo_0000000000000002",
+  "outcome": "not_applied"
+ }
+}

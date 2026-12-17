@@ -1,0 +1,8 @@
+test_u11r_board_lost_answer_after_write (tests.test_f4d4_repro_browser.BoardRepro.test_u11r_board_lost_answer_after_write) ... ok
+test_ur1_delayed_write_after_not_saved (tests.test_f4d4_repro_browser.Repro.test_ur1_delayed_write_after_not_saved) ... ok
+test_ur2_identical_content_by_another_operation (tests.test_f4d4_repro_browser.Repro.test_ur2_identical_content_by_another_operation) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 8.192s
+
+OK

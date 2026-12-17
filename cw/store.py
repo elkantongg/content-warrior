@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from . import validation as v
 
-SCHEMA_VERSION = 27
+SCHEMA_VERSION = 28
 
 SCHEMA = """
 CREATE TABLE brands (
@@ -1853,6 +1853,32 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
+# F4-D.4 (docs/F4D4_ACCEPTANCE.md §3, U1-U10): additive only. Receipts of inline save dispatches, so that an uncertain save is reconciled by its own
+# operation id: applied (written in the save's transaction) or fenced by a check (a late arrival of that save is then refused).
+MIGRATION_V28 = """
+CREATE TABLE edit_receipts (
+  operation TEXT PRIMARY KEY CHECK (operation GLOB 'eo_[0-9a-f]*' AND length(operation) = 19),
+  brand_id TEXT NOT NULL,
+  project_id TEXT NOT NULL,
+  conversation_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('plan', 'direction')),
+  record_id TEXT NOT NULL CHECK (length(record_id) = 19),
+  base_revision INTEGER NOT NULL CHECK (base_revision >= 1),
+  outcome TEXT NOT NULL CHECK (outcome IN ('applied', 'fenced')),
+  revision INTEGER CHECK (revision IS NULL OR revision = base_revision + 1),
+  created_at TEXT NOT NULL,
+  CHECK ((outcome = 'applied') = (revision IS NOT NULL)),
+  FOREIGN KEY (project_id, brand_id) REFERENCES projects(id, brand_id),
+  FOREIGN KEY (conversation_id, brand_id) REFERENCES conversations(id, brand_id)
+);
+CREATE INDEX edit_receipts_record ON edit_receipts(brand_id, project_id, kind, record_id);
+CREATE TRIGGER edit_receipts_immutable BEFORE UPDATE ON edit_receipts
+  BEGIN SELECT RAISE(ABORT, 'edit receipts are immutable'); END;
+CREATE TRIGGER edit_receipts_no_delete BEFORE DELETE ON edit_receipts
+  BEGIN SELECT RAISE(ABORT, 'edit receipts cannot be deleted'); END;
+"""
+
+
 def new_id(prefix):
     return f"{prefix}_{secrets.token_hex(8)}"
 
@@ -1878,6 +1904,7 @@ class Store:
             steps = {**{k: x + MIGRATION_V25 for k, x in steps.items()}, 24: MIGRATION_V25}  # F4-D.2
             steps = {**{k: x + MIGRATION_V26 for k, x in steps.items()}, 25: MIGRATION_V26}  # F4-D.3
             steps = {**{k: x + MIGRATION_V27 for k, x in steps.items()}, 26: MIGRATION_V27}  # F4-D.3R
+            steps = {**{k: x + MIGRATION_V28 for k, x in steps.items()}, 27: MIGRATION_V28}  # F4-D.4
             if ver in steps:  # migrate in one transaction
                 c.executescript("BEGIN;" + steps[ver] + f"PRAGMA user_version={SCHEMA_VERSION}; COMMIT;")
             elif ver != SCHEMA_VERSION:

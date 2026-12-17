@@ -21,6 +21,7 @@ from tests import test_f4c3 as S3  # noqa: E402
 from tests import test_f4c2_browser as B2  # noqa: E402
 from tests import test_w1b as W1B  # noqa: E402
 from tests.harness import REPO  # noqa: E402
+from tests.harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 
 B2.OUT = OUT = REPO / "evidence/f4c3"  # screenshots and notes of this file go to its own folder
 note, noisy = B2.note, B2.noisy
@@ -36,7 +37,8 @@ class Base(B2.Base):
         self.br.wait("!document.querySelector('.cw-dialog')")
 
     def decide(self, mid, kind, rev, p="pA"):
-        st, out = self.c.call("POST", f"{self.base(p)}/moodboards/{mid}/decisions", {"kind": kind, "revision": rev})
+        path, body = f"{self.base(p)}/moodboards/{mid}/decisions", {"kind": kind, "revision": rev}
+        st, out = approve_via_preview(self.c.call, path, body) if kind == "approved" else self.c.call("POST", path, body)  # F4-D.4 I5d
         self.assertEqual(st, 201, out)
 
     def conflict(self):
@@ -386,7 +388,7 @@ class Connected(Base):
         d = self.c.call("GET", b + "/consultation")[1]["directions"][0]
         self.assertEqual((d["choices"]["colour"]["accent"], d["choices"]["colour"]["sources"]["accent"]["kind"]), ("#2E7D5B", "founder"))
         self.shot("c5_direction_with_board")
-        st, d = self.c.call("POST", f"{b}/consultation/directions/{d['id']}/approve", {"revision": d["revision"]})
+        st, d = approve_via_preview(self.c.call, f"{b}/consultation/directions/{d['id']}/approve", {"revision": d["revision"]})
         self.assertEqual(st, 200, d)
         st, e = self.c.call("POST", b + "/consultation/directions", {"from": "approved"})
         self.js("location.hash = '#/projects'")
@@ -454,7 +456,7 @@ class Connected(Base):
         self.assertIn("approved revision 1", self.text("[data-testid=shot-boards-sh_hands1]"))
         self.assertIn("board changed since", self.text("[data-testid=shot-boards-sh_hands1]").lower())
         # the next plan version still shows the link
-        st, cur = self.c.call("POST", f"{b}/planning/plans/{cur['id']}/approve", {"revision": cur["revision"]})
+        st, cur = approve_via_preview(self.c.call, f"{b}/planning/plans/{cur['id']}/approve", {"revision": cur["revision"]})
         self.assertEqual(st, 200, cur)
         st, nxt = self.c.call("POST", f"{b}/planning/plans", {"from": cur["id"]})
         nxt["content"]["shot_list"]["shots"][0]["subject"] = "Other hands"
@@ -480,8 +482,8 @@ class Connected(Base):
             t = self.text().lower()
             self.assertEqual(self.js("document.querySelectorAll('.ml a, .ml button, [data-testid=direction-moodboards], [data-testid=ov-moodboards], .error').length"), 0, h)
             self.assertLessEqual(t.count("moodboard"), {"overview": 2}.get(h, 0), h)
-        self.assertEqual(self.c.call("POST", f"{b}/planning/plans/{pl['id']}/approve", {"revision": pl["revision"]})[0], 200)
-        self.assertEqual(self.c.call("POST", f"{b}/consultation/directions/{d['id']}/approve", {"revision": d["revision"]})[0], 200)
+        self.assertEqual(approve_via_preview(self.c.call, f"{b}/planning/plans/{pl['id']}/approve", {"revision": pl["revision"]})[0], 200)
+        self.assertEqual(approve_via_preview(self.c.call, f"{b}/consultation/directions/{d['id']}/approve", {"revision": d["revision"]})[0], 200)
 
     def test_y7_frame_to_board(self):
         a, br = self.a, self.br

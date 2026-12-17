@@ -1,0 +1,31 @@
+test_i1_i6_i7_plan_preview_and_approval (tests.test_f4d4.Approvals.test_i1_i6_i7_plan_preview_and_approval) ... FAIL
+test_i2_board_preview_and_fingerprint (tests.test_f4d4.Approvals.test_i2_board_preview_and_fingerprint) ... ok
+test_i2_direction_preview_lists_pinned_plans (tests.test_f4d4.Approvals.test_i2_direction_preview_lists_pinned_plans) ... ok
+test_i3_material_changes_refuse (tests.test_f4d4.Approvals.test_i3_material_changes_refuse) ... ok
+test_i5b_existing_refusals_hold_with_a_fingerprint (tests.test_f4d4.Approvals.test_i5b_existing_refusals_hold_with_a_fingerprint) ... ok
+test_i5c_only_the_handlers_approve (tests.test_f4d4.Approvals.test_i5c_only_the_handlers_approve) ... ok
+test_i9_bounded_impact (tests.test_f4d4.Approvals.test_i9_bounded_impact) ... ok
+test_i5a_i8_http (tests.test_f4d4.Http.test_i5a_i8_http) ... ok
+test_u2_u7_http (tests.test_f4d4.Http.test_u2_u7_http) ... ok
+test_u10_v27_to_v28 (tests.test_f4d4.Migration.test_u10_v27_to_v28) ... ok
+test_u1_u5_applied_once (tests.test_f4d4.Receipts.test_u1_u5_applied_once) ... ok
+test_u2_busy_lock_is_still_unknown (tests.test_f4d4.Receipts.test_u2_busy_lock_is_still_unknown) ... ok
+test_u2_fence_then_late_arrival (tests.test_f4d4.Receipts.test_u2_fence_then_late_arrival) ... ok
+test_u3_identical_content_by_another_operation (tests.test_f4d4.Receipts.test_u3_identical_content_by_another_operation) ... ok
+test_u7_scope_and_grants_unchanged (tests.test_f4d4.Receipts.test_u7_scope_and_grants_unchanged) ... ok
+test_u9_page_and_api_saves_unchanged (tests.test_f4d4.Receipts.test_u9_page_and_api_saves_unchanged) ... ok
+
+======================================================================
+FAIL: test_i1_i6_i7_plan_preview_and_approval (tests.test_f4d4.Approvals.test_i1_i6_i7_plan_preview_and_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4.py", line 284, in test_i1_i6_i7_plan_preview_and_approval
+    self.assertEqual(self.R.pinned_part(a.A, cv, ref_old["id"]), part_before)  # I7
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'id'[283 chars]': ['superseded'], 'newer_exists': True, 'sent[561 chars]r'}]} != {'id'[283 chars]': ['current'], 'newer_exists': False, 'sent_t[559 chars]r'}]}
+Diff is 1386 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 16 tests in 11.261s
+
+FAILED (failures=1)

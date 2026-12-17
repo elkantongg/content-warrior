@@ -1,0 +1,18 @@
+{
+ "added": [
+  "edit_receipts",
+  "edit_receipts_immutable",
+  "edit_receipts_no_delete",
+  "edit_receipts_record",
+  "sqlite_autoindex_edit_receipts_1"
+ ],
+ "from": "cbb46e1",
+ "tables": {
+  "brands": 2,
+  "conversations": 1,
+  "plan_revisions": 2,
+  "plans": 1,
+  "projects": 3,
+  "record_refs": 1
+ }
+}

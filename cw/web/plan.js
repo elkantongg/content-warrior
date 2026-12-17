@@ -255,6 +255,12 @@ class PlanEditor {
   }
   replacePlan(r) { const i = this.data.plans.findIndex(x => x.id === r.id); if (i >= 0) this.data.plans[i] = r; else this.data.plans.unshift(r); this.plan = r; this.editable = r.status === "draft"; }
   act(kind, question) {
+    if (kind === "approve") {  // F4-D.4 I4: through the approval preview
+      return approvalDialog(`Approve plan ${this.plan.number}?`, this.url(`/plans/${this.plan.id}/approval-preview?revision=${this.plan.revision}`), async fp => {
+        await api("POST", this.url(`/plans/${this.plan.id}/approve`), { revision: this.plan.revision, impact_fingerprint: fp });
+        route();
+      }, h("p", { class: "small", text: question }));
+    }
     dialog(kind === "approve" ? "Approve plan" : kind === "repin" ? "Re-pin sources" : "Discard draft", h("p", { text: question }), kind === "approve" ? "Approve" : kind === "repin" ? "Re-pin" : "Discard", async () => {
       await api("POST", this.url(`/plans/${this.plan.id}/${kind}`), { revision: this.plan.revision });
       route();

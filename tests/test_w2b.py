@@ -12,6 +12,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fictional import HALDEN_BRIEF  # noqa: E402
 from harness import Client, Server  # noqa: E402
@@ -233,7 +234,7 @@ class W2bPackages(W2bBase, unittest.TestCase):
         p, pl = self.project("Relevance (fictional)")
         cb = f"/api/brands/{self.A}/projects/{p}/consultation/directions"
         d1 = self.call("POST", cb, {"from": "brand_records"})[1]
-        self.assertEqual(self.call("POST", f"{cb}/{d1['id']}/approve", {"revision": d1["revision"]})[0], 200)
+        self.assertEqual(approve_via_preview(self.call, f"{cb}/{d1['id']}/approve", {"revision": d1["revision"]})[0], 200)
         self.dl(p, "script", ops=("update",), task="Tighten every voiceover to one sentence (fictional).")
         script = self.mk_task(p, responsibility="script", title="Voiceover pass (fictional)", description="Keep the tone calm.",
                               inputs=[{"kind": "brief"}, {"kind": "plan"}, {"kind": "info", "label": "Narrator", "value": "Founder (fictional)"}],
@@ -360,7 +361,7 @@ class W2bHandoffs(W2bBase, unittest.TestCase):
         p, pl = self.project("Inputs (fictional)")
         cb = f"/api/brands/{self.A}/projects/{p}/consultation/directions"
         d1 = self.call("POST", cb, {"from": "brand_records"})[1]
-        self.call("POST", f"{cb}/{d1['id']}/approve", {"revision": d1["revision"]})
+        approve_via_preview(self.call, f"{cb}/{d1['id']}/approve", {"revision": d1["revision"]})
         t = self.mk_task(p, responsibility="script", title="Script (fictional)",
                          inputs=[{"kind": "brief"}, {"kind": "plan"}, {"kind": "direction"}, {"kind": "info", "label": "Narrator", "value": "A"}])
         def handoff():
@@ -416,7 +417,7 @@ class W2bHandoffs(W2bBase, unittest.TestCase):
 
     def _new_direction(self, cb):
         d = self.call("POST", cb, {"from": "approved"})[1]
-        st, out = self.call("POST", f"{cb}/{d['id']}/approve", {"revision": d["revision"]})
+        st, out = approve_via_preview(self.call, f"{cb}/{d['id']}/approve", {"revision": d["revision"]})
         self.assertEqual(st, 200, out)
 
     # ---------------------------------------------------------------- B12 review, B13 coordination, B15 flexible

@@ -8,6 +8,7 @@ from pathlib import Path
 
 REPO_ = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(REPO_), str(REPO_ / "tests")]
+import test_f4c2_browser as C2  # noqa: E402
 import test_f4d3r_repro_browser as RB  # noqa: E402
 from tests.harness import REPO  # noqa: E402
 
@@ -81,6 +82,29 @@ class Repro(RB.Base):
         note("repro_ur2.json", out)
         self.assertEqual(out["typed_kept"], "Same words")
         self.assertNotEqual(shown, "applied", out)  # the original save was never written; another operation must not be taken for it
+
+
+class BoardRepro(C2.Base):
+    """U11 (audit of the board editor's lost-answer path): a save whose answer is lost after it was written must not be reported as not saved.
+    Run before the board editor was changed (moodboard.js as at the criteria commit), so a failure is the reproduction."""
+
+    def test_u11r_board_lost_answer_after_write(self):
+        m = self.make(C2.T.item(1, "text", text="start"), title="Lost answer (fictional)")
+        self.open(m["id"])
+        self.click("[data-item=mi_000001] .mb-open")
+        self.br.type_into("#mb-reason", "written, answer lost")
+        self.js("""(() => { const f = window.__fb = window.__fb || window.fetch; window.fetch = (u, o) => {
+          if (((o && o.method) || 'GET') === 'PUT' && String(u).includes('/moodboards/')) { window.fetch = f; return f(u, o).then(() => { throw new TypeError('connection lost'); }); }
+          return f(u, o); }; })()""")
+        self.click("#mb-save")
+        self.br.wait("document.querySelector('[data-testid=mb-msg]') && document.querySelector('[data-testid=mb-msg]').innerText.trim().length > 0")
+        self.br.pump(0.4)
+        msg = self.js("document.querySelector('[data-testid=mb-msg]').innerText")
+        out = {"message": msg, "stored_revision": self.stored(m["id"])["current_revision"], "typed_kept": "written, answer lost" in self.text("[data-testid=mb-canvas]")}
+        note("repro_u11r.json", out)
+        self.assertTrue(out["typed_kept"], out)
+        self.assertEqual(out["stored_revision"], 2, out)
+        self.assertNotIn("Nothing was saved", msg, out)  # the save was written: a definitive "not saved" is false
 
 
 if __name__ == "__main__":

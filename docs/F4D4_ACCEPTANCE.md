@@ -208,3 +208,16 @@ start, not written as its own line — its values (pressure 2, thermal 0, swap 4
 committed in `30fa1ad`). The status line above said "twice" because it was written before reading (3). Session 82 took one reading at resume
 (third line): refused, pressure 2, thermal 0, swap 0.41 GB, free 218 GB. Per the resume brief, execution stopped there; nothing else was run,
 built or preregistered (the I5 clarification is still to be preregistered before implementation).
+
+**Session 83 results (partial; the final targeted set was still running at commit time).** Admission passed at resume and before the final set
+(`admission.jsonl`). R1 `test_f4d3r_browser` 8/8 (`runs/d3r/`). Reproductions at `56f7f43` failed as predicted (`runs/repro/`,
+`repro_at_56f7f43/`); after corrections `test_f4d4_repro` 3/3, `test_f4d4_repro_browser` 3/3, `test_f4d4` 16/16, `test_f4d4_browser` 4/4,
+`test_f4d4_flow_browser` 1/1 (X1–X20, `x_flow.json`). Rehearsal M1–M12: 4/4 on the fifth run (four harness-failure runs kept;
+`rehearsal/v22…v27.json`, `docs/V23_MIGRATION.md`). Final set (`runs/final/`, first runs kept): failed **only through test adaptation defects, no
+product defect found**: `test_f4c3` (Y12 table list lacked `edit_receipts`), `test_f4c3_browser` (board `decide` helper not adapted), `test_w1_5`
+(adapted a site that runs the old W1e server, which has no preview route; reverted), `test_w2a`, `test_w4c` (table lists), `test_f4a` (helper
+returned the body, not a status pair; same fix applied before their runs to `test_w4b`, `test_w4b_closeout`). Each is corrected; **the corrected
+files have not been rerun yet**. Passed in the final set: all others completed before the commit. Not yet run: `test_w4b_closeout` and the four
+W-series browser files (running). Limits: board saves have no receipts (honest "outcome unknown" only); domain-level `fingerprint=None` path for
+fixtures; `tests/capture_w1c_evidence.py` not adapted. R2: 261/261 stays "last complete targeted runs at D.3R". R3: D.3R dev runs remain in
+`evidence/f4d3r/runs/dev/`. Full regression not run (separate gate).

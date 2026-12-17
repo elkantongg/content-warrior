@@ -1,0 +1,14 @@
+{
+ "board": [
+  400,
+  "preview the approval first: impact_fingerprint is required"
+ ],
+ "direction": [
+  400,
+  "impact_fingerprint is required"
+ ],
+ "plan": [
+  400,
+  "impact_fingerprint is required"
+ ]
+}

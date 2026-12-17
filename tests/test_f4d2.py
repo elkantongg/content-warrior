@@ -614,7 +614,9 @@ class Migration(unittest.TestCase):
     def test_v17_v24_to_v25(self):
         root = Path(tempfile.mkdtemp(prefix="cw-f4d2-mig-"))
         db = root / "cw.sqlite3"
-        real_m, real_v, real_26, real_27 = SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26, SM.MIGRATION_V27
+        real_m, real_v, real_26, real_27, real_28 = SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26, SM.MIGRATION_V27, SM.MIGRATION_V28
+        self.addCleanup(lambda: setattr(SM, "MIGRATION_V28", real_28))  # F4-D.4: v28 blanked for this whole test (v24 -> v25 only)
+        SM.MIGRATION_V28 = ""
         SM.MIGRATION_V25, SM.SCHEMA_VERSION, SM.MIGRATION_V26, SM.MIGRATION_V27 = "", 24, "", ""  # F4-D.3: v24 fixture; this test checks v24 -> v25 only (v26: test_f4d3; v27: test_f4d3r)
         try:
             s = Store(db)

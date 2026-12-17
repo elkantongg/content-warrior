@@ -1,0 +1,10 @@
+{
+ "another conversation": "refused",
+ "check other conversation": "refused",
+ "check other kind": "refused",
+ "check other workspace": "refused",
+ "malformed operation": "operation must be eo_ followed by 16 hexadecimal characters",
+ "no grant": "a save made in a conversation needs the editing grant of its editor; reopen the editor (your text stays); nothing was saved",
+ "page save with an operation": "an edit operation is used only by a save made in a conversation; nothing was saved",
+ "stale revision": "the plan changed since revision 1 (now 2); reload before saving"
+}

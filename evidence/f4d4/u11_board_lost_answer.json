@@ -1,0 +1,7 @@
+{
+ "message": "Outcome unknown: the save may or may not have been written. All your work is still on this page. Nothing is resent by itself; if it was written, saving again is refused and shows what changed.",
+ "outcome": "unknown",
+ "revision_after_second_save": 2,
+ "stored_revision": 2,
+ "typed_kept": true
+}

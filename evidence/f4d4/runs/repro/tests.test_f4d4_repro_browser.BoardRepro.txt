@@ -1,0 +1,15 @@
+test_u11r_board_lost_answer_after_write (tests.test_f4d4_repro_browser.BoardRepro.test_u11r_board_lost_answer_after_write) ... FAIL
+
+======================================================================
+FAIL: test_u11r_board_lost_answer_after_write (tests.test_f4d4_repro_browser.BoardRepro.test_u11r_board_lost_answer_after_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_repro_browser.py", line 107, in test_u11r_board_lost_answer_after_write
+    self.assertNotIn("Nothing was saved", msg, out)  # the save was written: a definitive "not saved" is false
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Nothing was saved' unexpectedly found in 'Content Warrior did not answer. Is it still running?\n\nNothing was saved. All your work is still on this page.\n\nStart it again if needed, then save again. If you are asked to open the launch link, open it in another tab and keep this one.' : {'message': 'Content Warrior did not answer. Is it still running?\n\nNothing was saved. All your work is still on this page.\n\nStart it again if needed, then save again. If you are asked to open the launch link, open it in another tab and keep this one.', 'stored_revision': 2, 'typed_kept': True}
+
+----------------------------------------------------------------------
+Ran 1 test in 2.557s
+
+FAILED (failures=1)

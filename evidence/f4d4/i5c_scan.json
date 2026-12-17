@@ -1,0 +1,17 @@
+[
+ [
+  "server.py",
+  698,
+  "return 200, self._consult().approve(b, p, did, *approval.approve_request(body))  # F4-D.4 I5a: the confirmed preview's fingerprint"
+ ],
+ [
+  "server.py",
+  777,
+  "return 200, self._plan().approve(b, p, lid, *approval.approve_request(body))  # F4-D.4 I5a"
+ ],
+ [
+  "server.py",
+  1252,
+  "return 201, self._boards().decide(b, p, mid, body)"
+ ]
+]

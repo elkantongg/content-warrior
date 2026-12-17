@@ -180,7 +180,7 @@ def reference_uses(ch, links):
 
 
 def draft_save(body):
-    v._check_keys(body, ["revision", "choices", "note", "evidence_links", "scope", "made_in", "grant"], required=("revision", "choices"))  # F4-D.3: save_options; F4-D.3R: grant
+    v._check_keys(body, ["revision", "choices", "note", "evidence_links", "scope", "made_in", "grant", "operation"], required=("revision", "choices"))  # F4-D.3: save_options; F4-D.3R: grant
     rev = v._int("revision", body["revision"], 1)
     links = body.get("evidence_links", [])
     if not isinstance(links, list) or len(links) > 60:
@@ -415,12 +415,13 @@ class Consultation:
             raise Conflict(f"the draft changed since revision {revision} (now {d['revision']}); reload before saving")
         return d
 
-    def save_draft(self, b, p, did, revision, ch, note, extra_links, scope=None, made_in=None, grant=None):
+    def save_draft(self, b, p, did, revision, ch, note, extra_links, scope=None, made_in=None, grant=None, operation=None):
         from . import recordrefs as rr
         links = links_in(ch, extra_links)
         with self.store._conn() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
+                rr.receipt_before(c, b, p, rr.check_made_in(c, b, p, made_in) if operation else made_in, "direction", did, operation)  # F4-D.4 U1
                 d = self._locked_draft(c, b, p, did, revision)
                 where = rr.check_made_in(c, b, p, made_in)
                 rr.check_grant(grant, where, b, p, "direction", did, revision, scope)  # F4-D.3R
@@ -431,6 +432,7 @@ class Consultation:
                           " WHERE id=? AND brand_id=? AND project_id=? AND status='draft' AND revision=?",
                           (json.dumps(ch), note, json.dumps(links), now(), did, b, p, revision))
                 self._history(c, self._get(c, b, p, did), "saved", made_in=where)
+                rr.receipt_applied(c, b, p, where, "direction", did, revision, operation)  # F4-D.4 U1
                 c.execute("COMMIT")
             except BaseException:
                 if c.in_transaction:
@@ -441,12 +443,17 @@ class Consultation:
             out["edit_grant"] = rr.grant_make(b, p, made_in, "direction", did, rr.scope_text("direction", scope), out["revision"])
         return out
 
-    def approve(self, b, p, did, revision):
+    def approve(self, b, p, did, revision, fingerprint=None):
+        """F4-D.4 I3/I5: see Planning.approve; `fingerprint=None` exists only for test fixtures (I5c)."""
+        from . import approval
+        from .planning import Planning
         ts = now()
         with self.store._conn() as c:
             c.execute("BEGIN IMMEDIATE")
             try:
                 d = self._locked_draft(c, b, p, did, revision)
+                if fingerprint is not None:
+                    approval.check_fingerprint(fingerprint, approval.direction(self, Planning(self.store), c, b, p, did, revision))
                 cur = c.execute("SELECT id FROM directions WHERE project_id=? AND brand_id=? AND status='approved'", (p, b)).fetchone()
                 if cur and d["supersedes"] != cur["id"]:
                     raise Conflict("another direction is approved; this draft does not supersede it. Start a new draft from the approved direction")
@@ -463,6 +470,11 @@ class Consultation:
                     c.execute("ROLLBACK")
                 raise
         return self.get(b, p, did)
+
+    def approval_preview(self, b, p, did, revision):  # F4-D.4 I1
+        from . import approval
+        from .planning import Planning
+        return approval.preview_read(self.store, lambda c: approval.direction(self, Planning(self.store), c, b, p, did, revision))
 
     def discard(self, b, p, did, revision):
         with self.store._conn() as c:

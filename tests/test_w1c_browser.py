@@ -354,7 +354,7 @@ class ConsultationClickThrough(unittest.TestCase, Seeded):
         # Approve (K9 in the UI) and see it on the creative partner page (K14)
         b.wait("!document.querySelector('#approve-direction').disabled")
         b.click("#approve-direction")
-        b.wait("document.querySelector('#dialog-confirm')")
+        b.wait("document.querySelector('[data-testid=approval-preview][data-state=ready]')")  # F4-D.4 I4: Confirm is bound to the loaded approval preview
         b.click("#dialog-confirm")
         b.wait("document.querySelector('[data-dir-status=approved]')")
         b.click("[data-cap=partner]")

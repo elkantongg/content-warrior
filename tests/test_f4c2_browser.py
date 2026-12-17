@@ -562,6 +562,7 @@ class Keep(Base):
         self.saved(4)
         # approve what is on screen; a newer one in between is refused
         self.click("#mb-approve")
+        br.wait("document.querySelector('[data-testid=approval-preview][data-state=ready]')")  # F4-D.4 I4
         self.save(m["id"], intent="from elsewhere")
         self.click("#dialog-confirm")
         br.wait("document.querySelector('.cw-dialog .error')")
@@ -570,6 +571,7 @@ class Keep(Base):
         self.go("")
         self.open(m["id"])
         self.click("#mb-approve")
+        br.wait("document.querySelector('[data-testid=approval-preview][data-state=ready]')")  # F4-D.4 I4
         br.type_into("#mb-decision-note", "good")
         self.click("#dialog-confirm")
         br.wait("document.querySelector('[data-testid=mb-state]').dataset.state === 'approved'")

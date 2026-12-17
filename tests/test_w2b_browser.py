@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from fictional import HALDEN, HALDEN_BRIEF, NORTHBOUND  # noqa: E402
 from harness import CHROME, REPO, Client, Server  # noqa: E402
 from test_w1b_browser import new_link  # noqa: E402
@@ -44,7 +45,7 @@ class W2bClickThrough(unittest.TestCase):
         c.call("POST", f"/api/brands/{A}/projects/{p}/briefs", {**HALDEN_BRIEF, "base_version": 0})
         cb = f"/api/brands/{A}/projects/{p}/consultation/directions"
         d1 = c.call("POST", cb, {"from": "brand_records"})[1]
-        c.call("POST", f"{cb}/{d1['id']}/approve", {"revision": d1["revision"]})
+        approve_via_preview(c.call, f"{cb}/{d1['id']}/approve", {"revision": d1["revision"]})
         cls.plan = fill_plan(c, A, p, scenes=3, extra=lock_first_scene)
         cls.br = Browser()
         cls.br.navigate(new_link(cls.tmp / "data"))

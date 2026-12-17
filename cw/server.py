@@ -41,6 +41,7 @@ from .moodboard_export import export_file as mood_export
 from .moodlinks import Links
 from .stills import Stills
 from . import versions
+from . import approval  # F4-D.4
 from . import restore as rst
 from . import recordrefs as rr  # F4-D.3R: editing grants
 from . import pictures as pics
@@ -174,6 +175,7 @@ ROUTES = [  # (method, pattern, handler name)
     ("PUT", rf"/api/brands/{SEG}/projects/{SEG}/consultation/directions/{SEG}", "direction_save"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/consultation/directions/{SEG}/revisions", "direction_revisions"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/consultation/directions/{SEG}/approve", "direction_approve"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/consultation/directions/{SEG}/approval-preview", "direction_approval_preview"),  # F4-D.4 I1
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/consultation/directions/{SEG}/discard", "direction_discard"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/consultation/promote", "direction_promote"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/annotations", "annotations_list"),
@@ -186,6 +188,7 @@ ROUTES = [  # (method, pattern, handler name)
     ("PUT", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}", "plan_save"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/revisions", "plan_revisions"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/approve", "plan_approve"),
+    ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/approval-preview", "plan_approval_preview"),  # F4-D.4 I1
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/repin", "plan_repin"),
     ("POST", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/discard", "plan_discard"),
     ("GET", rf"/api/brands/{SEG}/projects/{SEG}/planning/plans/{SEG}/export\.json", "plan_export_json"),
@@ -313,7 +316,8 @@ PICTURE_ROUTES = [("GET", "board-images", "pic_list"), ("GET", "board-images/lib
                   ("GET", f"moodboards/{SEG}", "mb_get"), ("POST", f"moodboards/{SEG}/combine", "mb_combine"),  # F4-C.2
                   ("GET", rf"moodboards/{SEG}/export\.(html|json)", "mb_export"),
                   ("PUT", f"moodboards/{SEG}", "mb_save"), ("GET", f"moodboards/{SEG}/history", "mb_history"), ("POST", f"moodboards/{SEG}/restore", "mb_restore"),
-                  ("POST", f"moodboards/{SEG}/duplicate", "mb_duplicate"), ("POST", f"moodboards/{SEG}/decisions", "mb_decide")]
+                  ("POST", f"moodboards/{SEG}/duplicate", "mb_duplicate"), ("POST", f"moodboards/{SEG}/decisions", "mb_decide"),
+                  ("GET", f"moodboards/{SEG}/approval-preview", "mb_approval_preview")]  # F4-D.4 I1
 ROUTES += [(m, f"/api/brands/{SEG}/{mid}{p}", f"{k}_{n}") for m, p, n in PICTURE_ROUTES for k, mid in (("p", f"projects/{SEG}/"), ("w", ""))]
 # F4-C.3: what a board informs; taking its content into a draft; one frame of source footage as a picture (projects only)
 ROUTES += [("POST", rf"/api/brands/{SEG}/projects/{SEG}/moodboards/{SEG}/adopt", "mb_adopt"),
@@ -336,7 +340,8 @@ ROUTES += [("GET", rf"/api/brands/{SEG}/conversations/{SEG}/record-refs", "rr_li
            ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/pinned-context", "rr_context"),
            ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/pinned-context/{SEG}", "rr_part"),  # F4-D.3R: exact pinned content within a budget
            ("GET", rf"/api/brands/{SEG}/conversations/{SEG}/edit-grant", "rr_grant"),  # F4-D.3R: grant of one editing operation (writes nothing)
-           ("POST", rf"/api/brands/{SEG}/projects/{SEG}/restore/(plan|direction)/operations/{SEG}/check", "restore_check")]
+           ("POST", rf"/api/brands/{SEG}/projects/{SEG}/restore/(plan|direction)/operations/{SEG}/check", "restore_check"),
+           ("POST", rf"/api/brands/{SEG}/conversations/{SEG}/edit-receipts/{SEG}/check", "rr_edit_check")]  # F4-D.4 U2
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
 LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept", "p_mb_create", "w_mb_create", "p_mb_save", "w_mb_save"}
 
@@ -681,7 +686,7 @@ class Handler(BaseHTTPRequestHandler):
         b, p = self._scope(bid, pid)
         rev, ch, note, links = cons.draft_save(body)
         scope, made_in = cons.save_options(body)  # F4-D.3
-        return 200, self._consult().save_draft(b, p, v.check_id(did, "cd"), rev, ch, note, links, scope, made_in, rr.grant_value(body))  # F4-D.3R
+        return 200, self._consult().save_draft(b, p, v.check_id(did, "cd"), rev, ch, note, links, scope, made_in, rr.grant_value(body), rr.operation_value(body))  # F4-D.3R, D.4
 
     def h_direction_revisions(self, bid, pid, did, body, sess):
         b, p = self._scope(bid, pid)
@@ -689,7 +694,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def h_direction_approve(self, bid, pid, did, body, sess):
         b, p = self._scope(bid, pid)
-        return 200, self._consult().approve(b, p, v.check_id(did, "cd"), cons.revision_only(body))
+        did = self._consult().get(b, p, v.check_id(did, "cd"))["id"]  # the record's scope first: another scope's address is 404 whatever the body says
+        return 200, self._consult().approve(b, p, did, *approval.approve_request(body))  # F4-D.4 I5a: the confirmed preview's fingerprint
+
+    def h_direction_approval_preview(self, bid, pid, did, body, sess):  # F4-D.4 I1
+        b, p = self._scope(bid, pid)
+        did = self._consult().get(b, p, v.check_id(did, "cd"))["id"]  # scope first (404), then the query (400)
+        return 200, self._consult().approval_preview(b, p, did, approval.revision_query(self._q("revision")))
 
     def h_direction_discard(self, bid, pid, did, body, sess):
         b, p = self._scope(bid, pid)
@@ -754,7 +765,7 @@ class Handler(BaseHTTPRequestHandler):
         b, p = self._scope(bid, pid)
         rev, deliv, ct = plan.save_request(body)
         scope, made_in = plan.save_options(body)  # F4-D.3
-        return 200, self._plan().save_draft(b, p, v.check_id(lid, "pl"), rev, deliv, ct, scope, made_in, rr.grant_value(body))  # F4-D.3R
+        return 200, self._plan().save_draft(b, p, v.check_id(lid, "pl"), rev, deliv, ct, scope, made_in, rr.grant_value(body), rr.operation_value(body))  # F4-D.3R, D.4
 
     def h_plan_revisions(self, bid, pid, lid, body, sess):
         b, p = self._scope(bid, pid)
@@ -762,7 +773,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def h_plan_approve(self, bid, pid, lid, body, sess):
         b, p = self._scope(bid, pid)
-        return 200, self._plan().approve(b, p, v.check_id(lid, "pl"), cons.revision_only(body))
+        lid = self._plan().get(b, p, v.check_id(lid, "pl"))["id"]  # scope first (404), then the body (400)
+        return 200, self._plan().approve(b, p, lid, *approval.approve_request(body))  # F4-D.4 I5a
+
+    def h_plan_approval_preview(self, bid, pid, lid, body, sess):  # F4-D.4 I1
+        b, p = self._scope(bid, pid)
+        lid = self._plan().get(b, p, v.check_id(lid, "pl"))["id"]  # scope first (404), then the query (400)
+        return 200, self._plan().approval_preview(b, p, lid, approval.revision_query(self._q("revision")))
 
     def h_plan_repin(self, bid, pid, lid, body, sess):
         b, p = self._scope(bid, pid)
@@ -1229,7 +1246,14 @@ class Handler(BaseHTTPRequestHandler):
         return Stills(self.app.store, self.app.pictures, self._foot())
 
     def do_mb_decide(self, b, p, body, mid):
+        if isinstance(body, dict) and body.get("kind") == "approved":
+            self._boards().get(b, p, mid)  # scope first (404), then the body (400)
+            approval.fingerprint_value(body)  # F4-D.4 I5a: an approval over HTTP carries the confirmed preview's fingerprint
         return 201, self._boards().decide(b, p, mid, body)
+
+    def do_mb_approval_preview(self, b, p, body, mid):  # F4-D.4 I1
+        self._boards().get(b, p, mid)  # scope first (404), then the query (400)
+        return 200, self._boards().approval_preview(b, p, mid, approval.revision_query(self._q("revision")))
 
     def _asset_sha(self, bid, pid, aid):
         b, p = self._scope(bid, pid)
@@ -1299,6 +1323,9 @@ class Handler(BaseHTTPRequestHandler):
         if d not in ("", "1"):
             raise HttpError(400, "diagnostic must be 1")
         return 200, self._rr().pinned_part(self._ws(bid), v.check_id(cid, "cv"), v.check_id(rid, "rr"), self._q("portion") or None, d == "1")
+
+    def h_rr_edit_check(self, bid, cid, op, body, sess):  # F4-D.4 U2
+        return 200, self._rr().check_edit(self._ws(bid), v.check_id(cid, "cv"), op, body or {})
 
     def h_rr_grant(self, bid, cid, body, sess):
         return 200, self._rr().grant(self._ws(bid), v.check_id(cid, "cv"), self._q("kind"), self._q("record"), self._q("scope"))

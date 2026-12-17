@@ -1,0 +1,21 @@
+test_z11_unbound_notes (tests.test_f2d.F2dBridgeNotes.test_z11_unbound_notes) ... ok
+test_z5_editing_context (tests.test_f2d.F2dEditing.test_z5_editing_context) ... ok
+test_z7_editing_without_plan (tests.test_f2d.F2dEditing.test_z7_editing_without_plan) ... ok
+test_z12_computed_only_when_calculated (tests.test_f2d.F2dLabels.test_z12_computed_only_when_calculated) ... ok
+test_z12_no_verification_wording_and_unchanged_results (tests.test_f2d.F2dLabels.test_z12_no_verification_wording_and_unchanged_results) ... ok
+test_z13_known_misses_preserved (tests.test_f2d.F2dLabels.test_z13_known_misses_preserved) ... ok
+test_z2_references (tests.test_f2d.F2dReferences.test_z2_references) ... ok
+test_z10_size_and_determinism (tests.test_f2d.F2dSelection.test_z10_size_and_determinism) ... ok
+test_z14_resources_and_frozen (tests.test_f2d.F2dSelection.test_z14_resources_and_frozen) ... ok
+test_z1_relevant_selection (tests.test_f2d.F2dSelection.test_z1_relevant_selection) ... ok
+test_z3_scope_enforcement (tests.test_f2d.F2dSelection.test_z3_scope_enforcement) ... ok
+test_z4_stale_context_bridge (tests.test_f2d.F2dSelection.test_z4_stale_context_bridge) ... ok
+test_z6_isolation (tests.test_f2d.F2dSelection.test_z6_isolation) ... ok
+test_z7_flexible_entry (tests.test_f2d.F2dSelection.test_z7_flexible_entry) ... ok
+test_z8_manual_edit_preservation (tests.test_f2d.F2dSelection.test_z8_manual_edit_preservation) ... ok
+test_z9_constraints_and_material (tests.test_f2d.F2dSelection.test_z9_constraints_and_material) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 23.791s
+
+OK

@@ -1,0 +1,11 @@
+test_u2_u3_u4_overview_composes_records (tests.test_w4a.W4aOverview.test_u2_u3_u4_overview_composes_records) ... ok
+test_u3_reconciliation_is_a_blocker (tests.test_w4a.W4aOverview.test_u3_reconciliation_is_a_blocker) ... ok
+test_u3_unbound_project_unchanged (tests.test_w4a.W4aOverview.test_u3_unbound_project_unchanged) ... ok
+test_u5_empty_project_entry_points (tests.test_w4a.W4aOverview.test_u5_empty_project_entry_points) ... ok
+test_u6_read_only_and_isolated (tests.test_w4a.W4aOverview.test_u6_read_only_and_isolated) ... ok
+test_u6_u8_source_guards (tests.test_w4a.W4aOverview.test_u6_u8_source_guards) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.053s
+
+OK

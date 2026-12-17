@@ -498,6 +498,13 @@ Evidence labels: **experimentally verified** (an experiment in this repo, with e
   `/pinned-context/{id}` returns one reference's exact content, or a part of it, within 64 KiB; larger content is refused with the narrower parts
   that fit. Content whose digest or revision cannot be verified is never returned as context, only as a labelled diagnostic. Permissions come from
   the structured image and evidence fields, not from text. An uncertain inline save is reported as unknown and checked against the stored revision.
+- **F4-D.4 (session 83):** an inline plan or direction save carries an operation id; the server writes an `applied` receipt in the save's own transaction
+  (schema v28 `edit_receipts`, immutable). Check asks for that operation: applied (from the receipt), or not applied (a `fenced` receipt is written first,
+  so a delayed request can no longer land), or still unknown when the database is busy. A replayed operation is refused. A board save whose answer is
+  lost says "outcome unknown" instead of "Nothing was saved" (boards have no receipts). Plan, direction and board approvals show a read-only preview
+  (exact revision, what is approved now, differences, blockers and the dependents: pins, board links, footage links, assemblies, pending proposals,
+  conversation references) and need its fingerprint over HTTP; a change in between is refused 409 and the preview is shown again. Approval edits no
+  dependent and approves nothing downstream. Verified on synthetic data: `docs/F4D4_ACCEPTANCE.md`.
 - **Evidence:** `docs/F4D3_ACCEPTANCE.md`, `evidence/f4d3/`, `docs/F4D3R_ACCEPTANCE.md`, `evidence/f4d3r/`.
 
 ## Present but unassessed (inventory only, not capabilities)

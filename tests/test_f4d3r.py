@@ -379,6 +379,9 @@ print(json.dumps({"A": a.A, "pA": a.pA, "cv": cv, "plan": d["id"]}))
         return data / "cw.sqlite3", json.loads(r.stdout.strip().splitlines()[-1])
 
     def test_h5_v26_to_v27(self):
+        real28, realv = SM.MIGRATION_V28, SM.SCHEMA_VERSION  # F4-D.4: this test checks v26 -> v27 only (v28: test_f4d4 U10)
+        self.addCleanup(lambda: (setattr(SM, "MIGRATION_V28", real28), setattr(SM, "SCHEMA_VERSION", realv)))
+        SM.MIGRATION_V28, SM.SCHEMA_VERSION = "", 27
         db, ids = self.v26()
         dump = S.Migration.dump
         schema = S.Migration.schema

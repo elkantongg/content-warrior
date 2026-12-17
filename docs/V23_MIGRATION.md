@@ -94,3 +94,24 @@ Never mix files of the two folders. Deleting a backup or the folder put aside is
 ## Rehearsal
 `tests/rehearse_v23.py` takes the commands **from this page** and runs them with a temporary home folder and fictional data. Results: `evidence/f4c1r/rehearsal.json` (session 69) and `evidence/f4c2/rehearsal.json` (session 70, with a start that fails after the change), both for v23; `evidence/f4c3/rehearsal.json` (session 71) for v24.
 Not covered: a large folder, real data, another disk, loss of power during the migration.
+
+### F4-D.4 rehearsal to v28 (session 83) — verified behaviour, synthetic data only
+`tests/rehearse_f4d4.py` (under the supervisor; evidence `evidence/f4d4/rehearsal/v22.json`, `v24.json`, `v26.json`, `v27.json`; runs
+`evidence/f4d4/runs/rehearsal/`, four failed harness runs kept, fifth passed 4/4). What it **verified**, for each of v22 (`b60a88a`), v24
+(`2a0446d`), v26 (`2686fe2`) and v27 (`cbb46e1`):
+- the database was written by that version's own code (`git archive`, started as `python -m cw`) through its own routes: a brand, a project,
+  a picture, an approved direction, a plan with two saves; from v24 a board and a link; from v26 a conversation, a reference and a save made in
+  it (with a v27 grant);
+- the folder copy matches a SHA-256 manifest of every file;
+- an injected failure in the last migration step leaves the database at its old version, byte-identical, with no file changed;
+- the current code migrates it to v28 at its normal start; `integrity_check` ok, `foreign_key_check` empty; every old row of every old table
+  equal by column name (sign-in tables judged as "every old row kept", since signing in adds a row); revisions from before v26 have
+  `made_in` NULL (unknown); the picture is served byte-identical; no other workspace file changed (`workspace.lock` excepted: the running
+  process rewrites it);
+- after migration the `record_refs` scope trigger refuses a reference to a missing revision, `edit_receipts` refuses deletion, a granted save
+  with an operation writes an `applied` receipt and a Check of another operation fences it;
+- restoring the backup folder gives a byte-identical manifest, and the old version starts on it and serves the same picture.
+
+**Not verified:** real data, a large folder, another disk, loss of power, the founder's own machine state. The commands above in §1–§3 are the
+**proposed** founder instructions; this rehearsal ran its own copy and restore steps, not those command lines (that remains `tests/rehearse_v23.py`,
+last run for v24). The founder workspace stays on v22; no real migration is authorised.

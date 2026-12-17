@@ -167,7 +167,9 @@ async function ieConversation(b, conv) {
     if (X.op || X.stale || X.uncertain || !E.dirty) return;
     if (!X.grant) { X.stale = true; paintHead(X); return mbPut(X.msg, errorBox(new Error("This editor has no editing grant for the current revision. Refresh or reload it; your text stays."))); }
     X.op = "save"; X.seq++; paintHead(X);
-    const body = bodyOf(X), sent = JSON.stringify([body.deliverables, body.content, body.choices, body.note, body.evidence_links]), gen0 = X.gen, base = body.revision;
+    const body = bodyOf(X);
+    body.operation = "eo_" + [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, "0")).join("");  // F4-D.4 U1: this dispatch's own id
+    const sent = JSON.stringify([body.deliverables, body.content, body.choices, body.note, body.evidence_links]), gen0 = X.gen, base = body.revision;
     let r;
     try {
       r = await api("PUT", recordUrl(X), body);
@@ -181,7 +183,7 @@ async function ieConversation(b, conv) {
         if (e.status === 409 && m) { X.stale = true; X.newer = Number(m[1]); }
         mbPut(X.msg, errorBox(new Error(`Not saved: ${e.message}. Your edits are still in this editor.`)));
       } else {  // Q-c: lost, unreadable or a server error: the save may have been written
-        X.uncertain = { base, sent: ieCanon(sentOf(body)) };
+        X.uncertain = { base, op: body.operation, sent: ieCanon(sentOf(body)) };
         mbPut(X.msg, h("p", { class: "error", "data-ie-uncertain": "", text: `Outcome unknown (${e.message || e}). The save may or may not have been written. Your edits are still here. Check the outcome before saving again.` }));
       }
       paintHead(X);
@@ -233,33 +235,39 @@ async function ieConversation(b, conv) {
     X.el.replaceWith(Y.el);
     mbPut(Y.msg, h("p", { class: "small", "data-ie-loaded": Y.base, text: `Loaded revision ${Y.base}.` }));
   };
-  const check = async X => {  // Q-d: the stored revision decides; nothing is resent
+  const check = async X => {  // F4-D.4 U2: the operation's own receipt decides (applied, or fenced now so it can never land); nothing is resent
     if (X.op || !X.uncertain) return;
-    const u = X.uncertain, next = u.base + 1, gen0 = X.gen;
+    const u = X.uncertain, gen0 = X.gen;
     X.op = "check"; paintHead(X);
     try {
-      let at = null;
-      try { at = await api("GET", `${pUrl}/versions/${X.kind}/at?address=${encodeURIComponent(`${X.kind}:${X.id}@${next}`)}`); }
-      catch (e) { if (!(e instanceof ApiError && e.status === 404)) throw e; }
+      const r = await api("POST", `/api/brands/${b}/conversations/${conv.id}/edit-receipts/${u.op}/check`, { kind: X.kind, record: X.id, revision: u.base });
+      if (!alive(X)) return;
+      if (r.outcome === "unknown") {
+        mbPut(X.msg, h("p", { class: "small", "data-ie-checked": "unknown", text: `Still unknown: ${r.message} Your edits are still here.` }));
+        return;
+      }
       const rec = await current(X);
       if (!alive(X)) return;
-      if (at && at.events.some(ev => ev.action === "saved" && ev.made_in === conv.id) && ieCanon(X.kind === "plan" ? { deliverables: at.content.deliverables, content: at.content.content }
-        : { choices: at.content.choices, note: at.content.note }) === u.sent) {
-        X.uncertain = null;
+      X.uncertain = null;
+      if (r.outcome === "applied") {
+        const next = r.revision;
         const typed = X.gen !== gen0 || (X.kind === "plan" ? ieCanon({ deliverables: X.E.work.deliverables, content: X.E.work.content }) : ieCanon({ choices: X.E.work, note: X.E.note })) !== u.sent;
         if (rec && rec.revision === next && rec.status === "draft") {
           const g = await grantFor(X.kind, X.id, X.scope);
           X.grant = g.revision === next ? g.grant : null;
           await adopt(X, rec, typed);
         } else { X.base = next; X.savedRev = next; X.stale = true; X.newer = rec ? rec.revision : null; }
-        mbPut(X.msg, h("p", { class: "small", "data-ie-checked": "applied", text: `Saved: revision ${next} holds what this editor sent (checked against the stored revision).` }));
-      } else if (!at && rec && rec.revision === u.base) {
-        X.uncertain = null;
-        mbPut(X.msg, h("p", { class: "small", "data-ie-checked": "not_applied", text: `Not saved: revision ${next} does not exist and the record is still at revision ${u.base}. Your edits are here; Save sends them once.` }));
+        mbPut(X.msg, h("p", { class: "small", "data-ie-checked": "applied", text: `Saved: this editor's save is revision ${next} (from its own receipt).` }));
+        refreshThread();
+      } else if (rec && rec.status === "draft" && rec.revision === u.base) {
+        mbPut(X.msg, h("p", { class: "small", "data-ie-checked": "not_applied", text: `Not saved: that save was not applied, and it can no longer be applied. The record is still at revision ${u.base}. Your edits are here; Save sends them once.` }));
       } else {
-        X.uncertain = null; X.stale = true; X.newer = rec ? rec.revision : null;
-        mbPut(X.msg, h("p", { class: "small", "data-ie-checked": "other", text: `Another revision was saved (${rec ? `now revision ${rec.revision}` : "the draft is gone"}); it is not what this editor sent. Your edits are kept; the editor is stale.` }));
+        X.stale = true; X.newer = rec ? rec.revision : null;
+        mbPut(X.msg, h("p", { class: "small", "data-ie-checked": "not_applied", "data-ie-other": "", text: `Not saved: that save was not applied, and it can no longer be applied. Another save changed the record (${rec ? `now revision ${rec.revision}` : "the draft is gone"}). Your edits are kept; the editor is stale.` }));
       }
+    } catch (e) {
+      if (e instanceof StaleNavigation || !alive(X)) return;
+      mbPut(X.msg, h("p", { class: "error", "data-ie-checked": "unknown", text: `Still unknown: the check could not be completed (${e.message || e}). Your edits are still here; check again.` }));
     } finally { X.op = null; if (alive(X)) paintHead(X); }
   };
   const close = async X => {

@@ -1,0 +1,8 @@
+test_ir1_approval_previews_exist (tests.test_f4d4_repro.Repro.test_ir1_approval_previews_exist) ... ok
+test_ir2_approval_without_fingerprint_refused (tests.test_f4d4_repro.Repro.test_ir2_approval_without_fingerprint_refused) ... ok
+test_ur3_operation_replay (tests.test_f4d4_repro.Repro.test_ur3_operation_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.543s
+
+OK

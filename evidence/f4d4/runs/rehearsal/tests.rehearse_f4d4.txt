@@ -1,0 +1,85 @@
+test_v22 (tests.rehearse_f4d4.Rehearsal.test_v22) ... FAIL
+test_v24 (tests.rehearse_f4d4.Rehearsal.test_v24) ... FAIL
+test_v26 (tests.rehearse_f4d4.Rehearsal.test_v26) ... FAIL
+test_v27 (tests.rehearse_f4d4.Rehearsal.test_v27) ... FAIL
+
+======================================================================
+FAIL: test_v22 (tests.rehearse_f4d4.Rehearsal.test_v22)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 270, in test_v22
+    self.rehearse(22)
+    ~~~~~~~~~~~~~^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 223, in rehearse
+    self.assertEqual(cols2[t][:k], cols0[t], t)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['id'[24 chars]d', 'picture_id', 'sha256', 'bytes', 'width', [43 chars]rce'] != ['id'[24 chars]d', 'sha256', 'bytes', 'width', 'height', 'mim[43 chars]_at']
+
+First differing element 3:
+'picture_id'
+'sha256'
+
+  ['id',
+   'brand_id',
+   'project_id',
+-  'picture_id',
+   'sha256',
+   'bytes',
+   'width',
+   'height',
+   'mime',
+   'original_filename',
+-  'source']
+?          ^
+
++  'source',
+?          ^
+
++  'created_at'] : board_images
+
+======================================================================
+FAIL: test_v24 (tests.rehearse_f4d4.Rehearsal.test_v24)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 273, in test_v24
+    self.rehearse(24)
+    ~~~~~~~~~~~~~^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 188, in rehearse
+    ids = self.populate(ver, s)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 145, in populate
+    self.assertEqual(st, 201, im)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 503 != 201 : b'{"error": "ffmpeg is not installed: pictures cannot be checked"}'
+
+======================================================================
+FAIL: test_v26 (tests.rehearse_f4d4.Rehearsal.test_v26)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 276, in test_v26
+    self.rehearse(26)
+    ~~~~~~~~~~~~~^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 188, in rehearse
+    ids = self.populate(ver, s)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 145, in populate
+    self.assertEqual(st, 201, im)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 503 != 201 : b'{"error": "ffmpeg is not installed: pictures cannot be checked"}'
+
+======================================================================
+FAIL: test_v27 (tests.rehearse_f4d4.Rehearsal.test_v27)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 279, in test_v27
+    self.rehearse(27)
+    ~~~~~~~~~~~~~^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 188, in rehearse
+    ids = self.populate(ver, s)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 145, in populate
+    self.assertEqual(st, 201, im)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 503 != 201 : b'{"error": "ffmpeg is not installed: pictures cannot be checked"}'
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.389s
+
+FAILED (failures=4)

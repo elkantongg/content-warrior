@@ -131,3 +131,13 @@ def chrome(profile, url, *args, timeout=60):
     if r.returncode != 0:
         raise RuntimeError(f"chrome exit {r.returncode}: {r.stderr[-800:]}")
     return r.stdout
+
+
+def approve_via_preview(call, path, body):
+    """F4-D.4 amendment 1 I5d: an approval made over HTTP as the founder's UI makes it: the read-only preview first, then the approval carrying that
+    preview's fingerprint. A refused preview returns its own status and answer, and nothing is approved. Expected outcomes are never changed."""
+    base = path[: -len("/decisions")] if path.endswith("/decisions") else path[: -len("/approve")]
+    st, pv = call("GET", f"{base}/approval-preview?revision={body.get('revision')}")
+    if st != 200:
+        return st, pv
+    return call("POST", path, {**body, "impact_fingerprint": pv["fingerprint"]})

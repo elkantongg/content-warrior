@@ -708,9 +708,9 @@ print(json.dumps({"A": a.A, "pA": a.pA, "pA2": a.pA2, "cv": cv}))
         return {r for r in c.execute("SELECT type, name, tbl_name, sql FROM sqlite_master")}
 
     def test_v17_s24_e18(self):
-        real27, realv = SM.MIGRATION_V27, SM.SCHEMA_VERSION  # F4-D.3R: this test checks v25 -> v26 only (v27: test_f4d3r)
-        self.addCleanup(lambda: (setattr(SM, "MIGRATION_V27", real27), setattr(SM, "SCHEMA_VERSION", realv)))
-        SM.MIGRATION_V27, SM.SCHEMA_VERSION = "", 26
+        real27, real28, realv = SM.MIGRATION_V27, SM.MIGRATION_V28, SM.SCHEMA_VERSION  # F4-D.3R: this test checks v25 -> v26 only (v27: test_f4d3r; v28: test_f4d4)
+        self.addCleanup(lambda: (setattr(SM, "MIGRATION_V27", real27), setattr(SM, "MIGRATION_V28", real28), setattr(SM, "SCHEMA_VERSION", realv)))
+        SM.MIGRATION_V27, SM.MIGRATION_V28, SM.SCHEMA_VERSION = "", "", 26
         a, db, cv = self.v25()
         c = sqlite3.connect(db)
         self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 25)

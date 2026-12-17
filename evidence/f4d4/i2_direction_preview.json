@@ -1,0 +1,51 @@
+{
+ "approved_now": {
+  "address": "direction:cd_cb2449a4929610f3@1",
+  "after": "superseded (kept, readable, never edited)",
+  "approved_at": "2026-12-17T16:50:30.216+00:00",
+  "number": 1
+ },
+ "artifact": {
+  "address": "direction:cd_68a4593e929d724a@2",
+  "content_digest": "1d5949cc7413ac9e3b6c2e68f39939e41fd7c51dc8f9bf8993e8651aa01de2d1",
+  "number": 2,
+  "revision": 2,
+  "status": "draft"
+ },
+ "blockers": [],
+ "can_approve": true,
+ "differences": {
+  "against": "the approved direction",
+  "groups_changed": [],
+  "note_changed": true
+ },
+ "fingerprint": "22a63ff9f30ed5ed079f18b247f7f968b68cfb83f35bc88bb0eb82aa45d18ebc",
+ "impact": {
+  "conversation_references": {
+   "shown": [],
+   "state_changes_total": 0,
+   "total": 0
+  },
+  "moodboard_links": {
+   "shown": [],
+   "state_changes_total": 0,
+   "total": 0
+  },
+  "plans_pinned": {
+   "shown": [
+    {
+     "after": "outdated: its pinned direction is no longer the approved one; it is never re-pinned by itself",
+     "number": 1,
+     "pinned_direction": "cd_cb2449a4929610f3",
+     "plan": "pl_e33c2ade8829fe2c",
+     "state_changes": true,
+     "status": "draft"
+    }
+   ],
+   "state_changes_total": 1,
+   "total": 1
+  }
+ },
+ "kind": "direction",
+ "note": "Read-only. Approving changes only this record (and supersedes the approved one); dependents are never edited and nothing downstream is approved. Their own states show the change afterwards."
+}

@@ -1,0 +1,20 @@
+test_b1_b5_r4_fingerprint_input_and_retained_data (tests.test_f4d2r.Bounds.test_b1_b5_r4_fingerprint_input_and_retained_data) ... ok
+test_b2_b4_change_past_shown_entries (tests.test_f4d2r.Bounds.test_b2_b4_change_past_shown_entries) ... ok
+test_b3_scan_limit_refuses (tests.test_f4d2r.Bounds.test_b3_scan_limit_refuses) ... ok
+test_m3_r5b_new_draft_over_approved (tests.test_f4d2r.ImpactStates.test_m3_r5b_new_draft_over_approved) ... ok
+test_m4_m5_m6_states (tests.test_f4d2r.ImpactStates.test_m4_m5_m6_states) ... ok
+test_m5_target_gone (tests.test_f4d2r.ImpactStates.test_m5_target_gone) ... ok
+test_o1_r1_exact_whole_order (tests.test_f4d2r.Order.test_o1_r1_exact_whole_order) ... ok
+test_o2_r1_order_only_is_a_change (tests.test_f4d2r.Order.test_o2_r1_order_only_is_a_change) ... ok
+test_o3_restore_order_without_removal (tests.test_f4d2r.Order.test_o3_restore_order_without_removal) ... ok
+test_o4_selective_keeps_destination_order (tests.test_f4d2r.Order.test_o4_selective_keeps_destination_order) ... ok
+test_o5_locked_item_moved_needs_confirmation (tests.test_f4d2r.Order.test_o5_locked_item_moved_needs_confirmation) ... ok
+test_o6_order_bound_by_fingerprint (tests.test_f4d2r.Order.test_o6_order_bound_by_fingerprint) ... ok
+test_o7_reorder_still_validated (tests.test_f4d2r.Order.test_o7_reorder_still_validated) ... ok
+test_m1_r5a_grandfathered_picture_bound (tests.test_f4d2r.Permissions.test_m1_r5a_grandfathered_picture_bound) ... ok
+test_m2_new_picture_withdrawn_still_stale (tests.test_f4d2r.Permissions.test_m2_new_picture_withdrawn_still_stale) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 4.703s
+
+OK

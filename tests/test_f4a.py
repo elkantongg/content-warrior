@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import REPO  # noqa: E402
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from w3b_fixture import FL, F, Studio, ffmpeg, make_clip, rid  # noqa: E402
 
 from cw import footage as fo  # noqa: E402
@@ -299,7 +300,8 @@ class F4aApp(unittest.TestCase):
         ct["shot_list"]["shots"] = shots
         pl = self.call("PUT", f"{u}/{pl['id']}", {"revision": pl["revision"], "content": ct, "deliverables": deliverables})
         if approve:
-            pl = self.call("POST", f"{u}/{pl['id']}/approve", {"revision": pl["revision"]})
+            st, pl = approve_via_preview(self.c.call, f"{u}/{pl['id']}/approve", {"revision": pl["revision"]})
+            self.assertEqual(st, 200, pl)
         return p, b, assets, pl
 
     def link(self, p, sid, aid, i, o, **k):

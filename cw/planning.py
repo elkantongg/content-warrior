@@ -311,7 +311,7 @@ def _no_cycles(tasks):
 
 
 def save_request(body):
-    v._check_keys(body, ["revision", "deliverables", "content", "scope", "made_in", "grant"], required=("revision", "deliverables", "content"))  # F4-D.3: scope, made_in (save_options); F4-D.3R: grant
+    v._check_keys(body, ["revision", "deliverables", "content", "scope", "made_in", "grant", "operation"], required=("revision", "deliverables", "content"))  # F4-D.3: scope, made_in (save_options); F4-D.3R: grant; F4-D.4: operation
     return v._int("revision", body["revision"], 1), deliverables(body["deliverables"]), content(body["content"])
 
 
@@ -638,12 +638,13 @@ class Planning:
             if why and (cd["id"], im) not in had:  # F4-C.1 S2, S6: what was already there may stay (and stays hidden); nothing new is placed
                 raise Conflict(f"storyboard.cards[{i}]: this picture is {why}; it cannot be placed")
 
-    def save_draft(self, b, p, pid, revision, deliv, ct, scope=None, made_in=None, grant=None):
+    def save_draft(self, b, p, pid, revision, deliv, ct, scope=None, made_in=None, grant=None, operation=None):
         """F4-D.3: `scope` (recordrefs.plan_scope) limits what may differ from the base; `made_in` is 'page' or a conversation of this project.
         F4-D.3R: a save made in a conversation carries the editing grant of its editor (recordrefs.check_grant); it cannot widen its scope."""
         from . import recordrefs as rr
 
         def run(c):
+            rr.receipt_before(c, b, p, rr.check_made_in(c, b, p, made_in) if operation else made_in, "plan", pid, operation)  # F4-D.4 U1
             d = self._locked_draft(c, b, p, pid, revision)
             where = rr.check_made_in(c, b, p, made_in)
             rr.check_grant(grant, where, b, p, "plan", pid, revision, scope)
@@ -652,6 +653,7 @@ class Planning:
             c.execute("UPDATE plans SET deliverables=?, content=?, revision=revision+1, updated_at=? WHERE id=? AND brand_id=?"
                       " AND project_id=? AND status='draft' AND revision=?", (json.dumps(deliv), json.dumps(ct), now(), pid, b, p, revision))
             self._history(c, self._get(c, b, p, pid), "saved", made_in=where)
+            rr.receipt_applied(c, b, p, where, "plan", pid, revision, operation)  # F4-D.4 U1: same transaction as the revision
         self._tx(run)
         out = self.get(b, p, pid)
         if grant is not None:  # G-d: the next save of this editor names the new revision
@@ -674,9 +676,15 @@ class Planning:
         self._tx(run)
         return self.get(b, p, pid)
 
-    def approve(self, b, p, pid, revision):
+    def approve(self, b, p, pid, revision, fingerprint=None):
+        """F4-D.4 I3/I5: over HTTP the founder's approval carries the fingerprint of the preview it confirmed (approval.approve_request); the impact is
+        recomputed here, inside this transaction, and a difference refuses. `fingerprint=None` exists only for test fixtures (I5c)."""
+        from . import approval
+
         def run(c):
             d = self._locked_draft(c, b, p, pid, revision)
+            if fingerprint is not None:
+                approval.check_fingerprint(fingerprint, approval.plan(self, c, b, p, pid, revision))
             stale = self.staleness(d["sources"], self._pins(*self._current(c, b, p)))
             if stale:
                 raise Conflict("sources changed since this draft was pinned (" + ", ".join(s["source"] for s in stale)
@@ -698,6 +706,10 @@ class Planning:
             self._history(c, self._get(c, b, p, pid), "approved", "approved by the founder")
         self._tx(run)
         return self.get(b, p, pid)
+
+    def approval_preview(self, b, p, pid, revision):  # F4-D.4 I1
+        from . import approval
+        return approval.preview_read(self.store, lambda c: approval.plan(self, c, b, p, pid, revision))
 
     def discard(self, b, p, pid, revision):
         def run(c):

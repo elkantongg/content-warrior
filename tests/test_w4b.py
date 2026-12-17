@@ -16,6 +16,7 @@ from contextlib import closing
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from w3b_fixture import FL, F, Studio, make_clip, rid  # noqa: E402
 from harness import REPO  # noqa: E402
 
@@ -68,7 +69,9 @@ class W4bProduction(unittest.TestCase):
                                     "footage": list(footage), "done": False, "origin": "founder"}]
         pl = self.call("PUT", f"{pb}/{pl['id']}", {"revision": pl["revision"], "content": ct, "deliverables": [
             {"key": "shot_list"}, {"key": "final_export", "aspect": aspect, "target_length_s": length}]})
-        return self.call("POST", f"{pb}/{pl['id']}/approve", {"revision": pl["revision"]})
+        st, d = approve_via_preview(self.c.call, f"{pb}/{pl['id']}/approve", {"revision": pl["revision"]})
+        self.assertEqual(st, 200, d)
+        return d
 
     def render(self, b, name, w=640, hgt=360, frames=None, mode="complete"):
         src = self.S.tmp / f"{name}.mp4"

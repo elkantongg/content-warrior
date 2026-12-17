@@ -14,6 +14,7 @@ import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from fictional import HALDEN_BRIEF, NORTHBOUND  # noqa: E402
 from test_w1c import dbdump  # noqa: E402
 from test_w1d import PlanSeed  # noqa: E402
@@ -329,7 +330,7 @@ class W1eBridge(unittest.TestCase, PlanSeed):
         r = self.request(b, p)
         st, prop = self.imp(r, self.two_scenes(r["id"]), b=b, p=p)
         self.assertEqual(prop["status"], "proposed", prop)
-        st, ap = self.call("POST", f"{planning}/plans/{d['id']}/approve", {"revision": x["revision"]})
+        st, ap = approve_via_preview(self.call, f"{planning}/plans/{d['id']}/approve", {"revision": x["revision"]})
         self.assertEqual(st, 200, ap)
         snap = self.call("GET", f"{planning}/plans/{d['id']}")[1]
         st, _ = self.call("POST", f"{self.base(b, p)}/{prop['id']}/accept", {"plan_revision": r["plan_revision"], "selected": [{"op": "op1"}]})
@@ -348,7 +349,7 @@ class W1eBridge(unittest.TestCase, PlanSeed):
         if not plans:
             st, dd = c.call("POST", f"/api/brands/{b}/projects/{p}/consultation/directions", {"from": "brand_records"})
             assert st == 201, dd
-            assert c.call("POST", f"/api/brands/{b}/projects/{p}/consultation/directions/{dd['id']}/approve", {"revision": 1})[0] == 200
+            assert approve_via_preview(c.call, f"/api/brands/{b}/projects/{p}/consultation/directions/{dd['id']}/approve", {"revision": 1})[0] == 200
             st, pl = c.call("POST", f"{planning}/plans", {"from": "new"})
             assert st == 201, pl
             return pl
@@ -417,7 +418,7 @@ class W1eBridge(unittest.TestCase, PlanSeed):
             cb = f"/api/brands/{A}/projects/{pA}/consultation/directions"
             st, d = self.call("POST", cb, {"from": "approved"})
             self.assertEqual(st, 201, d)
-            self.assertEqual(self.call("POST", f"{cb}/{d['id']}/approve", {"revision": d["revision"]})[0], 200)
+            self.assertEqual(approve_via_preview(self.call, f"{cb}/{d['id']}/approve", {"revision": d["revision"]})[0], 200)
         def change_plan():
             d = self.draft()
             pl = self.call("GET", f"/api/brands/{A}/projects/{pA}/planning/plans/{d['id']}")[1]
@@ -492,7 +493,7 @@ class W1eMigration(unittest.TestCase):
                 sys.path.remove(str(repo))
             Store(db)
             c = sqlite3.connect(db)
-            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 27)  # F4-D.3R: v27 history and saved-here indexes; F4-D.3: v26 made_in, record_refs, restore receipts; F4-D.2: v25 history action "restored"; F4-C.3: v24 links, stills; F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: v18 bridge turns/imports; F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1.5/W1f/W2-A/W3-B/W3-C contract change: v4 migrates through v5–v10 to v12; v12: W3-C closeout acknowledgement
+            self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], 28)  # F4-D.4: v28 edit receipts; F4-D.3R: v27 history and saved-here indexes; F4-D.3: v26 made_in, record_refs, restore receipts; F4-D.2: v25 history action "restored"; F4-C.3: v24 links, stills; F4-C.1: v23 pictures, sources, moodboards; F4-A: v22 footage inspections and timeline marks; F3-E.1: v21 call ledger; F3-E: v20 specialist runs; F3-C: v19 premise holds and marks; F2-C: v18 bridge turns/imports; F2-B: v17 workspace facts and message grounding; W4-C.1: v16 retry keys and wiring; W4-C: v15 work requests; W4-B closeout: v14 format-scoped output decisions; W4-B: v13 production records; W1.5/W1f/W2-A/W3-B/W3-C contract change: v4 migrates through v5–v10 to v12; v12: W3-C closeout acknowledgement
             self.assertEqual(c.execute("SELECT action FROM plan_revisions").fetchall(), [("created",)])
             c.execute("INSERT INTO plan_revisions (plan_id, brand_id, project_id, revision, action, status, deliverables, content, sources, created_at)"
                       " VALUES ('pl_00000000000000aa', ?, ?, 2, 'proposal_accepted', 'draft', '[]', '{}', '{}', 't')", (b["id"], p["id"]))

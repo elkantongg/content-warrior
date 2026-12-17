@@ -14,6 +14,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from w3b_fixture import F, Studio, make_clip  # noqa: E402
 from harness import REPO  # noqa: E402
 
@@ -102,7 +103,7 @@ class W4aOverview(unittest.TestCase):
         self.assertEqual(c.call("POST", f"/api/brands/{A}/projects/{p}/briefs", BRIEF)[0], 201)
         cb = f"/api/brands/{A}/projects/{p}/consultation/directions"
         d1 = c.call("POST", cb, {"from": "brand_records"})[1]
-        self.assertEqual(c.call("POST", f"{cb}/{d1['id']}/approve", {"revision": d1["revision"]})[0], 200)
+        self.assertEqual(approve_via_preview(c.call, f"{cb}/{d1['id']}/approve", {"revision": d1["revision"]})[0], 200)
         pb = f"/api/brands/{A}/projects/{p}/planning/plans"
         pl = c.call("POST", pb, {"from": "new"})[1]
         st, pl = c.call("PUT", f"{pb}/{pl['id']}", {"revision": pl["revision"], "deliverables": [{"key": "script"}, {"key": "final_export"}],

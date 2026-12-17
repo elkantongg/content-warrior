@@ -1,0 +1,16 @@
+{
+ "approve different": 409,
+ "approve extra key": 400,
+ "approve malformed": 400,
+ "approve missing": 400,
+ "board approve missing": 400,
+ "board preview": 200,
+ "other scope board approve": 404,
+ "other scope board preview": 404,
+ "other scope direction preview": 404,
+ "other scope plan approve": 404,
+ "other scope plan approve, project": 404,
+ "other scope plan preview": 404,
+ "plan preview": 200,
+ "set aside without fingerprint": 201
+}

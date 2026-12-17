@@ -1,0 +1,92 @@
+test_a12_each_discrepancy (tests.test_f4a.Compare.test_a12_each_discrepancy) ... ok
+test_a12_matching_timeline_reports_nothing (tests.test_f4a.Compare.test_a12_matching_timeline_reports_nothing) ... ok
+test_a13_unknown_is_neither_match_nor_discrepancy (tests.test_f4a.Compare.test_a13_unknown_is_neither_match_nor_discrepancy) ... ok
+test_both_formats_planned (tests.test_f4a.Compare.test_both_formats_planned) ... ok
+test_n16_split_layers_ambiguity_and_orders (tests.test_f4a.Compare.test_n16_split_layers_ambiguity_and_orders) ... ok
+test_a10_a11_every_gap_status (tests.test_f4a.F4aApp.test_a10_a11_every_gap_status) ... ok
+test_a12_a14_a15_live_path (tests.test_f4a.F4aApp.test_a12_a14_a15_live_path) ... ERROR
+test_a13_not_available_states (tests.test_f4a.F4aApp.test_a13_not_available_states) ... ERROR
+test_a16_isolation (tests.test_f4a.F4aApp.test_a16_isolation) ... ERROR
+test_a1_a9_a17_source_guards (tests.test_f4a.F4aApp.test_a1_a9_a17_source_guards) ... ok
+test_a2_a3_a18_measured_properties_without_a_plan (tests.test_f4a.F4aApp.test_a2_a3_a18_measured_properties_without_a_plan) ... ok
+test_a5_unusable_files (tests.test_f4a.F4aApp.test_a5_unusable_files) ... ok
+test_a6_file_changed_during_inspection (tests.test_f4a.F4aApp.test_a6_file_changed_during_inspection) ... ok
+test_a6_reuse_stale_and_changed (tests.test_f4a.F4aApp.test_a6_reuse_stale_and_changed) ... ok
+test_a7_bounds_fail_closed (tests.test_f4a.F4aApp.test_a7_bounds_fail_closed) ... ok
+test_a7_elevated_pressure_skips_timestamps_then_measures (tests.test_f4a.F4aApp.test_a7_elevated_pressure_skips_timestamps_then_measures) ... ok
+test_a8_one_media_operation_at_a_time (tests.test_f4a.F4aApp.test_a8_one_media_operation_at_a_time) ... ok
+test_n13_no_invented_targets (tests.test_f4a.F4aApp.test_n13_no_invented_targets) ... ERROR
+test_uploads_are_inspected_too (tests.test_f4a.F4aApp.test_uploads_are_inspected_too) ... ok
+test_a3_parse_rotation_shape_and_missing_values (tests.test_f4a.Timing.test_a3_parse_rotation_shape_and_missing_values) ... ok
+test_a4_states (tests.test_f4a.Timing.test_a4_states) ... ok
+
+======================================================================
+ERROR: test_a12_a14_a15_live_path (tests.test_f4a.F4aApp.test_a12_a14_a15_live_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 654, in test_a12_a14_a15_live_path
+    p, b, assets, u = self.assembled()
+                      ~~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 637, in assembled
+    p, b, assets, pl = self.setup_plan([shot("sh_aaaa1"), shot("sh_bbbb1"), shot("sh_cccc1", "sc_two001")],
+                       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                       [{"key": "final_landscape", "aspect": "16:9", "target_length_s": 6}], ("a.mp4", "b.mp4", "r30.mp4"))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 303, in setup_plan
+    pl = approve_via_preview(self.call, f"{u}/{pl['id']}/approve", {"revision": pl["revision"]})
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 140, in approve_via_preview
+    st, pv = call("GET", f"{base}/approval-preview?revision={body.get('revision')}")
+    ^^^^^^
+ValueError: too many values to unpack (expected 2)
+
+======================================================================
+ERROR: test_a13_not_available_states (tests.test_f4a.F4aApp.test_a13_not_available_states)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 719, in test_a13_not_available_states
+    p, b, assets, _ = self.setup_plan([shot("sh_aaaa1")], [{"key": "final_landscape"}])
+                      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 303, in setup_plan
+    pl = approve_via_preview(self.call, f"{u}/{pl['id']}/approve", {"revision": pl["revision"]})
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 140, in approve_via_preview
+    st, pv = call("GET", f"{base}/approval-preview?revision={body.get('revision')}")
+    ^^^^^^
+ValueError: too many values to unpack (expected 2)
+
+======================================================================
+ERROR: test_a16_isolation (tests.test_f4a.F4aApp.test_a16_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 734, in test_a16_isolation
+    p, b, assets, u = self.assembled()
+                      ~~~~~~~~~~~~~~^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 637, in assembled
+    p, b, assets, pl = self.setup_plan([shot("sh_aaaa1"), shot("sh_bbbb1"), shot("sh_cccc1", "sc_two001")],
+                       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                       [{"key": "final_landscape", "aspect": "16:9", "target_length_s": 6}], ("a.mp4", "b.mp4", "r30.mp4"))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 303, in setup_plan
+    pl = approve_via_preview(self.call, f"{u}/{pl['id']}/approve", {"revision": pl["revision"]})
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 140, in approve_via_preview
+    st, pv = call("GET", f"{base}/approval-preview?revision={body.get('revision')}")
+    ^^^^^^
+ValueError: too many values to unpack (expected 2)
+
+======================================================================
+ERROR: test_n13_no_invented_targets (tests.test_f4a.F4aApp.test_n13_no_invented_targets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 627, in test_n13_no_invented_targets
+    p, b, assets, _ = self.setup_plan([shot("sh_aaaa1")], [{"key": "final_export", "aspect": None, "target_length_s": None}])
+                      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4a.py", line 303, in setup_plan
+    pl = approve_via_preview(self.call, f"{u}/{pl['id']}/approve", {"revision": pl["revision"]})
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/harness.py", line 140, in approve_via_preview
+    st, pv = call("GET", f"{base}/approval-preview?revision={body.get('revision')}")
+    ^^^^^^
+ValueError: too many values to unpack (expected 2)
+
+----------------------------------------------------------------------
+Ran 21 tests in 16.601s
+
+FAILED (errors=4)

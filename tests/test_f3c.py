@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import test_f3b  # noqa: E402
 from fictional import HALDEN  # noqa: E402
 from harness import REPO  # noqa: E402
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from test_f2c import StructuredEnv  # noqa: E402
 from test_w2a import SCENES, TASKS  # noqa: E402
 
@@ -481,7 +482,7 @@ class F3cServer(StructuredEnv, unittest.TestCase):
                                  "prod_accept": ("POST", f"/api/brands/{b}/projects/{p}/production/outputs/{fake}/accept", {}),
                                  "prod_download": ("GET", f"/api/brands/{b}/projects/{p}/production/outputs/{fake}/download", None),
                                  "ed_download": ("GET", f"/api/brands/{b}/projects/{p}/editing/deliverables/{fake}/download", None)}.items():
-            st, e = self.call(m, u, bd)
+            st, e = approve_via_preview(self.call, u, bd) if name == "plan_approve" else self.call(m, u, bd)  # F4-D.4 I5d
             refusals[name] = (st, "unconfirmed details" in (e or {}).get("error", ""))
         st, e = self.call("POST", f"/api/brands/{b}/projects/{p}/production/outputs/{fake}/review", {})
         refusals["prod_review_not_gated"] = (st, "unconfirmed details" in (e or {}).get("error", ""))

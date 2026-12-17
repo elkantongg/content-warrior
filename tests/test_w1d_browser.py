@@ -310,7 +310,7 @@ class PlanningClickThrough(unittest.TestCase, PlanSeed):
 
         # D9: approve through the dialog; the page becomes read-only
         self.br.click("#plan-approve")
-        self.br.wait("document.querySelector('#dialog-confirm')")
+        self.br.wait("document.querySelector('[data-testid=approval-preview][data-state=ready]')")  # F4-D.4 I4
         self.capture("approve_dialog")
         self.br.click("#dialog-confirm")
         self.br.wait("document.querySelector('[data-testid=plan-state]') && document.querySelector('[data-testid=plan-state]').textContent === 'approved'")
@@ -370,7 +370,7 @@ class PlanningClickThrough(unittest.TestCase, PlanSeed):
         self.assertEqual(self.js("document.querySelector('[data-total=script]').textContent"), "Estimated total 13.35 s (3 scenes estimated, 0 not estimated)")
         self.save()
         self.br.click("#plan-approve")
-        self.br.wait("document.querySelector('#dialog-confirm')")
+        self.br.wait("document.querySelector('[data-testid=approval-preview][data-state=ready]')")  # F4-D.4 I4
         self.br.click("#dialog-confirm")
         self.br.wait("document.querySelector('[data-testid=plan-state]').textContent === 'approved'")
         plan2 = self.api_plan(pid2)

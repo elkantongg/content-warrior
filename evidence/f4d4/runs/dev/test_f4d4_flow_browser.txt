@@ -1,0 +1,18 @@
+test_x_connected_workflow (tests.test_f4d4_flow_browser.Flow.test_x_connected_workflow) ... ERROR
+
+======================================================================
+ERROR: test_x_connected_workflow (tests.test_f4d4_flow_browser.Flow.test_x_connected_workflow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_flow_browser.py", line 82, in test_x_connected_workflow
+    self.assertTrue(all(r["revision"] == n for r in refs.values()))
+                    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_flow_browser.py", line 82, in <genexpr>
+    self.assertTrue(all(r["revision"] == n for r in refs.values()))
+                        ~^^^^^^^^^^^^
+KeyError: 'revision'
+
+----------------------------------------------------------------------
+Ran 1 test in 3.301s
+
+FAILED (errors=1)

@@ -18,6 +18,7 @@ from contextlib import closing
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from w3b_fixture import F, Studio, make_clip, rid  # noqa: E402
 from harness import REPO  # noqa: E402
 
@@ -86,7 +87,9 @@ class W4bCloseout(unittest.TestCase):
         self.assertEqual(st, status, d)
         if st != 200:
             return d
-        return self.call("POST", f"{pb}/{d['id']}/approve", {"revision": d["revision"]})
+        st, d = approve_via_preview(self.c.call, f"{pb}/{d['id']}/approve", {"revision": d["revision"]})
+        self.assertEqual(st, 200, d)
+        return d
 
     def render(self, b, name, w=640, hgt=360):
         src = self.S.tmp / f"{name}_{w}x{hgt}.mp4"

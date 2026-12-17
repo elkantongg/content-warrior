@@ -621,10 +621,18 @@ class Moodboards:
         self._tx(run)
         return self.get(b, p, mid)
 
+    def approval_preview(self, b, p, mid, revision):  # F4-D.4 I1
+        from . import approval
+        return approval.preview_read(self.store, lambda c: approval.board(self, c, b, p, mid, revision))
+
     def decide(self, b, p, mid, body):
         self.get(b, p, mid)
-        v._check_keys(body, ["kind", "revision", "note"], required=("kind", "revision"))
+        v._check_keys(body, ["kind", "revision", "note", "impact_fingerprint"], required=("kind", "revision"))  # F4-D.4: impact_fingerprint (approved only)
         kind, n = _enum("kind", body["kind"], ("approved", "approval_withdrawn", "set_aside", "reopened")), v._int("revision", body["revision"], 1)
+        from . import approval
+        fp = approval.fingerprint_value(body) if body.get("impact_fingerprint") is not None else None
+        if fp is not None and kind != "approved":
+            raise v.ValidationError("impact_fingerprint belongs only to an approval")
         note = v._str("note", body.get("note"), 1000)
 
         def run(c):
@@ -641,6 +649,8 @@ class Moodboards:
                 raise Conflict("this board is set aside; reopen it first")
             if kind == "approved" and approved == n:
                 raise Conflict(f"revision {n} is already approved")
+            if kind == "approved" and fp is not None:  # F4-D.4 I3: recomputed in this transaction
+                approval.check_fingerprint(fp, approval.board(self, c, b, p, mid, n))
             c.execute("INSERT INTO moodboard_decisions (board_id, brand_id, revision, kind, note, created_at) VALUES (?,?,?,?,?,?)", (mid, b, n, kind, note, now()))
         self._tx(run)
         return self.get(b, p, mid)

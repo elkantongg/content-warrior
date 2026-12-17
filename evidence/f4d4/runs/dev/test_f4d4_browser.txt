@@ -1,0 +1,43 @@
+test_i4_plan_approval_dialog (tests.test_f4d4_browser.Approval.test_i4_plan_approval_dialog) ... ok
+test_u11_board_lost_answer_is_unknown (tests.test_f4d4_browser.Board.test_u11_board_lost_answer_is_unknown) ... ok
+test_u4_u6_one_put_and_typing_during_check (tests.test_f4d4_browser.Inline.test_u4_u6_one_put_and_typing_during_check) ... ERROR
+test_u8_close_while_check_pending (tests.test_f4d4_browser.Inline.test_u8_close_while_check_pending) ... ERROR
+
+======================================================================
+ERROR: test_u4_u6_one_put_and_typing_during_check (tests.test_f4d4_browser.Inline.test_u4_u6_one_put_and_typing_during_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_browser.py", line 44, in test_u4_u6_one_put_and_typing_during_check
+    self.br.wait("window.__q.length === 1")
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: window.__q.length === 1 (last False); page: #/partner?brand=br_10963f49f8b022a0&project=pr_5276805d4c59b193&conv=cv_9952e9fb5e45cb3f | PRIMARY WORKSPACE
+
+Creative partner
+
+Talk to this workspace's creative partner: brainstorm, ask for guidance, or request a structured proposal for a project. No brief, project or plan is required to start.
+
+No AI runtime is authorised. Your messages are saved in this workspace's conversation but are
+
+======================================================================
+ERROR: test_u8_close_while_check_pending (tests.test_f4d4_browser.Inline.test_u8_close_while_check_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_browser.py", line 68, in test_u8_close_while_check_pending
+    self.br.wait("window.__q.length === 1")
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: window.__q.length === 1 (last False); page: #/partner?brand=br_10963f49f8b022a0&project=pr_5276805d4c59b193&conv=cv_841cf4cbd62bb7b5 | PRIMARY WORKSPACE
+
+Creative partner
+
+Talk to this workspace's creative partner: brainstorm, ask for guidance, or request a structured proposal for a project. No brief, project or plan is required to start.
+
+No AI runtime is authorised. Your messages are saved in this workspace's conversation but are
+
+----------------------------------------------------------------------
+Ran 4 tests in 74.900s
+
+FAILED (errors=2)

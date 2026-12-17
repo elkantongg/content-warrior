@@ -1,0 +1,80 @@
+{
+ "commit": "cbb46e1",
+ "steps": {
+  "M10_restore": {
+   "manifest_identical": true,
+   "old_version_runs": true,
+   "picture_identical": true
+  },
+  "M11_media": {
+   "not_compared": "cw.sqlite3* (migrated, compared row by row) and workspace.lock (the running process's lock, rewritten at every start)",
+   "picture_served_identical": true,
+   "workspace_files_other_than_database_unchanged": {
+    "boards/pc_fbc26736c4bef37b.export.jpg": true,
+    "boards/pc_fbc26736c4bef37b.original.png": true,
+    "boards/pc_fbc26736c4bef37b.preview.jpg": true
+   }
+  },
+  "M1_old_schema_version_in_code": "SCHEMA_VERSION = 27",
+  "M1_written_by_old_code": {
+   "rows": {
+    "board_images": 1,
+    "brands": 1,
+    "conversations": 1,
+    "direction_revisions": 2,
+    "directions": 1,
+    "media_sources": 1,
+    "moodboard_links": 1,
+    "moodboard_revisions": 1,
+    "moodboards": 1,
+    "picture_files": 3,
+    "pictures": 1,
+    "plan_revisions": 4,
+    "plans": 1,
+    "projects": 1,
+    "record_refs": 1,
+    "sessions": 1
+   },
+   "user_version": 27
+  },
+  "M2_backup": {
+   "files": 7,
+   "manifest_verified": true
+  },
+  "M3_migrated": {
+   "new_tables": [
+    "edit_receipts"
+   ],
+   "user_version": 28
+  },
+  "M4_M8_checks": {
+   "edit_receipts_delete": "refused: edit receipts cannot be deleted",
+   "fenced": "not_applied",
+   "foreign_keys": [],
+   "integrity": "ok",
+   "receipt": "applied",
+   "record_refs_scope_trigger": "refused: a record reference stays inside its conversation, workspace and project",
+   "reference_part": "content",
+   "restore_receipts_delete": "allowed",
+   "version": 28
+  },
+  "M5_M6_rows": {
+   "all_equal": true,
+   "moodboard_links": 1,
+   "plan_revisions": 4,
+   "rows": 22,
+   "tables": 69
+  },
+  "M7_new_columns": {},
+  "M9_failure": {
+   "database_file_identical": true,
+   "files_changed": [],
+   "refused": "refused: table plans already exists",
+   "rows_equal": true,
+   "schema_equal": true,
+   "version": 27
+  },
+  "history_entries_after": 4
+ },
+ "version": 27
+}

@@ -1,0 +1,14 @@
+test_b2_scope_validation (tests.test_w2b.W2bDelegation.test_b2_scope_validation) ... ok
+test_b3_precedence_and_b4_history (tests.test_w2b.W2bDelegation.test_b3_precedence_and_b4_history) ... ok
+test_b5_authority_continuity (tests.test_w2b.W2bDelegation.test_b5_authority_continuity) ... ok
+test_b10_input_integrity (tests.test_w2b.W2bHandoffs.test_b10_input_integrity) ... ok
+test_b12_b13_b15_review_coordination_flexible (tests.test_w2b.W2bHandoffs.test_b12_b13_b15_review_coordination_flexible) ... ok
+test_b6_relevance_and_b16_labels (tests.test_w2b.W2bPackages.test_b6_relevance_and_b16_labels) ... ok
+test_b7_isolation_and_size (tests.test_w2b.W2bPackages.test_b7_isolation_and_size) ... ok
+test_b8_bridge_and_b9_no_inference (tests.test_w2b.W2bPackages.test_b8_bridge_and_b9_no_inference) ... ok
+test_b14_restart_and_concurrency (tests.test_w2b.W2bPersistence.test_b14_restart_and_concurrency) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 8.694s
+
+OK

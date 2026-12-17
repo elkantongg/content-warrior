@@ -20,7 +20,7 @@ The P-table status column in `VIDEO_REQUIREMENTS.md` predates W2–W4; this audi
 | P8 | Autonomous editing into an editable first cut | Partial | Deterministic assembly into a Resolve timeline (W4-B, live once, synthetic media) | AI editing missing; real footage untested |
 | P9 | Direct manipulation of timeline/canvas | Partial | Resolve GUI edits read back and preserved (W3-B, live) | CW-native manipulation surface missing (deferred by decision) |
 | P10 | Conversational revisions preserving manual edits | Partial | Targeted programmatic revisions with conflict detection (W3-B/C, live) | Conversational AI revision blocked (Q1) |
-| P11 | Version history, non-destructive editing | Partial | Immutable records, revision hashes, snapshots; originals untouched; F4-D.1 read-only version browser and comparison for plans, directions, moodboards and brands (synthetic data) | Restore outside moodboards (D.2); conversation references (D.3) |
+| P11 | Version history, non-destructive editing | Partial | Immutable records and revision hashes; F4-D.1–D.4 (synthetic data, offline): version browser and comparison for plans, directions, boards and brands; selective restore of plans and directions with impact preview and receipts; pinned conversation references; inline conversational editing with grants and save receipts; approval previews with dependency impact (`docs/F4D4_ACCEPTANCE.md` §G) | Brand restore (F1, not built); not live-verified on founder data; no merge of concurrent edits; board saves have no receipts |
 | P12 | Full HD downloads to computer and phone | Partial | 1920×1080/1080×1920 render, compliance, local download with sha256 (W4-B, live once) | Phone delivery missing |
 | P13 | Virtual office showing genuine state | Verified (fixtures) | Office, state of play, Agency view (W2-A/B, W4-A, W4-C/C.1) | Fixture data; W4-C/C.1 accepted (session 41) |
 | P14 | Optional Notion integration | Missing | — | Not assessed (optional) |
@@ -47,6 +47,21 @@ previews).
 Verified: 3 originals never modified, 4 pipeline (live, synthetic), 5 manual edits survive (live), 6 both Full HD outputs with
 fit/reframe declared, 7 verified deliverables only, 8 honest labelling, 9 project isolation. **Partial:** 1 real footage →
 editable output (synthetic only). **Blocked:** 2 heterogeneous real footage (exp 004 rerun needs founder footage, blocker 3).
+
+## F4-D consolidated reading (session 83, F4-D.4 G1–G3)
+| Class | Items |
+|---|---|
+| Implemented and verified offline (synthetic data) | Version browser and compare (D.1/D.1R); plan and direction restore with preview, impact, fingerprint and receipts (D.2/D.2R); pinned references, inline editing, grants, bounded history (D.3/D.3R); inline save receipts and approval impact previews (D.4); the connected X1–X20 workflow in one browser session; migration v22/v24/v26/v27 → v28 rehearsal |
+| Implemented, not live-verified | All of the above on the founder's real workspace (stays v22; migration not authorised); browsers other than Chrome |
+| Outstanding gaps | Brand restore (F1); board saves without receipts (honest "outcome unknown" only); concurrent-edit merging; two editors of one kind per conversation; inline editing in workspace conversations |
+| Runtime-dependent | Any AI use of pinned records or approval impact (no model reads them; contract change needs founder approval); conversational AI revision (Q1) |
+| Founder decisions | Full regression run and its 45/15-minute budget (not authorised); real migration; F4-E start |
+| Future UI/UX | Presentation of previews, histories and receipts (functionality before aesthetics) |
+
+**Judgement (G3):** the accepted F4-D requirements hold as a connected system on synthetic data, offline, in Chrome: one workflow crosses direction,
+plan, board, conversation references, inline editing, the plan page, history, comparison, selective restore, approval and workspace isolation without
+a mock (`evidence/f4d4/x_flow.json`). This is not a full regression (separate gate, not run) and not live verification. **F4-B.1 remains FAILED**;
+footage compatibility, audio reliability, render cancellation, live Resolve and production AI qualification are not claimed.
 
 ## What blocks the most
 1. **Creative reasoning (Q1 unpassed)** blocks or limits P1, P3–P8, P10, D1, D3, D5, D7, CP4, CP5. Founder decision

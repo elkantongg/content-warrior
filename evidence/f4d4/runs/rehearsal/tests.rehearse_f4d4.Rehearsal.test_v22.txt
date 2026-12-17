@@ -1,0 +1,20 @@
+test_v22 (tests.rehearse_f4d4.Rehearsal.test_v22) ... FAIL
+
+======================================================================
+FAIL: test_v22 (tests.rehearse_f4d4.Rehearsal.test_v22)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 280, in test_v22
+    self.rehearse(22)
+    ~~~~~~~~~~~~~^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 251, in rehearse
+    self.assertEqual(diff, {}, sorted(manifest(W)))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'workspace.lock': False} != {}
+- {'workspace.lock': False}
++ {} : ['boards/im_4250d3105234e8bb.png', 'cw.sqlite3', 'cw.sqlite3-shm', 'cw.sqlite3-wal', 'workspace.lock']
+
+----------------------------------------------------------------------
+Ran 1 test in 1.049s
+
+FAILED (failures=1)

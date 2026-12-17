@@ -104,6 +104,48 @@ function dialog(title, body, confirmText, onConfirm) {
   return { dlg, ok };
 }
 
+// F4-D.4 I1-I4: every approval opens its read-only preview first. Confirm stays disabled until the preview has loaded and is bound to that preview's
+// fingerprint; if what the approval affects changed meanwhile, the server refuses (409), a fresh preview is shown and needs a fresh confirmation.
+function approvalView(pv) {
+  const li = x => h("li", { class: "small mono", text: Object.entries(x).filter(([k]) => k !== "state_changes").map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" · ") });
+  const lists = Object.entries(pv.impact).filter(([, x]) => x && typeof x === "object" && "total" in x).map(([k, x]) =>
+    h("div", { "data-impact": k }, h("p", { class: "small", text: `${k.replace(/_/g, " ")}: ${x.total}${"state_changes_total" in x ? ` (${x.state_changes_total} change standing)` : ""}${x.total > x.shown.length ? `, first ${x.shown.length} shown` : ""}` }),
+      x.shown.length ? h("ul", {}, x.shown.map(li)) : null));
+  const d = pv.differences || {};
+  return h("div", {},
+    h("p", { "data-approval-artifact": pv.artifact.address, text: `Approving exactly ${pv.artifact.address} (revision ${pv.artifact.revision}).` }),
+    h("p", { "data-approval-approved-now": pv.approved_now ? pv.approved_now.address : "", class: "small", text: pv.approved_now ? `Approved now: ${pv.approved_now.address} — ${pv.approved_now.after}.` : "Nothing is approved now." }),
+    h("details", { "data-approval-differences": "" }, h("summary", { text: "Differences from what is approved now" }), h("pre", { class: "small", text: JSON.stringify(d, null, 1) })),
+    pv.blockers.length ? h("div", { class: "error", "data-approval-blockers": pv.blockers.length }, pv.blockers.map(x => h("p", { text: x.message }))) : null,
+    h("div", { "data-approval-impact": "" }, h("p", { class: "small", text: "Dependents (listed, never edited; nothing downstream is approved):" }), ...lists),
+    h("p", { class: "small muted", text: pv.note }));
+}
+function approvalDialog(title, previewUrl, approve, extra) {
+  const box = h("div", { "data-testid": "approval-preview" }, h("p", { class: "small muted", text: "Loading what this approval affects…" }));
+  const S = { fp: null, can: false };
+  const D = dialog(title, h("div", {}, box, extra || null), "Approve", async () => {
+    if (!S.fp) throw new Error("The preview has not loaded; nothing was approved.");
+    try { await approve(S.fp); }
+    catch (e) {
+      if (e instanceof ApiError && e.status === 409 && /changed since the preview/.test(e.message || "")) {
+        await load(); setTimeout(() => { D.ok.disabled = !S.can; }, 0);
+        throw new Error(`${e.message} A new preview is shown; confirm it to approve.`);
+      }
+      throw e;
+    }
+  });
+  D.ok.disabled = true;
+  const load = async () => {
+    S.fp = null; S.can = false; D.ok.disabled = true; box.dataset.state = "loading";
+    const pv = await api("GET", previewUrl);
+    if (!D.dlg.isConnected) return;
+    box.replaceChildren(approvalView(pv)); box.dataset.fingerprint = pv.fingerprint; box.dataset.state = "ready";
+    S.fp = pv.fingerprint; S.can = pv.can_approve; D.ok.disabled = !pv.can_approve;
+  };
+  load().catch(e => { if (D.dlg.isConnected) { box.dataset.state = "failed"; box.replaceChildren(errorBox(e)); } });
+  return D;
+}
+
 // ---------- page ----------
 async function consultPage(m) {
   const params = new URLSearchParams(m[1] || "");
@@ -259,16 +301,15 @@ class Consult {
       msg.replaceChildren(errorBox(e.status === 409 ? new Error(`Not saved: ${e.message}. Your edits are still on this page.`) : new Error(`Not saved: ${e.message}. Your edits are still on this page.`)));
     }
   }
-  approveDialog() {
-    dialog(`Approve direction ${this.dir.number}?`, h("div", {},
-      h("p", { text: "It becomes this project's approved creative direction and is locked. Later changes need a new draft, which supersedes it only when you approve that draft." }),
-      this.approved ? h("p", { class: "small", text: `Direction ${this.approved.number} will be marked superseded (kept in history).` }) : null,
-      h("p", { class: "small muted", text: "Approving does not change the brand record. Promotion to brand knowledge is a separate step." })),
-      "Approve direction", async () => {
-        await api("POST", `/api/brands/${this.b}/projects/${this.p}/consultation/directions/${this.dir.id}/approve`, { revision: this.dir.revision });
-        route();
-      });
+  approveDialog() {  // F4-D.4 I4: through the approval preview
+    const url = `/api/brands/${this.b}/projects/${this.p}/consultation/directions/${this.dir.id}`;
+    approvalDialog(`Approve direction ${this.dir.number}?`, `${url}/approval-preview?revision=${this.dir.revision}`, async fp => {
+      await api("POST", `${url}/approve`, { revision: this.dir.revision, impact_fingerprint: fp });
+      route();
+    }, h("div", {}, h("p", { class: "small", text: "It becomes this project's approved creative direction and is locked. Later changes need a new draft, which supersedes it only when you approve that draft." }),
+      h("p", { class: "small muted", text: "Approving does not change the brand record. Promotion to brand knowledge is a separate step." })));
   }
+
   discardDialog() {
     dialog(`Discard draft ${this.dir.number}?`, h("p", { text: "The draft is closed and kept in history. Nothing else changes." }), "Discard draft", async () => {
       await api("POST", `/api/brands/${this.b}/projects/${this.p}/consultation/directions/${this.dir.id}/discard`, { revision: this.dir.revision });

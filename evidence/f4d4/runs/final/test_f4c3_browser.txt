@@ -1,0 +1,43 @@
+test_x2_decision_does_not_adopt_a_newer_revision (tests.test_f4c3_browser.Closeout.test_x2_decision_does_not_adopt_a_newer_revision) ... FAIL
+test_x2_newer_revision_in_between_unlock_and_words_during_a_save (tests.test_f4c3_browser.Closeout.test_x2_newer_revision_in_between_unlock_and_words_during_a_save) ... ok
+test_x5_export_summary_is_of_the_saved_revision (tests.test_f4c3_browser.Closeout.test_x5_export_summary_is_of_the_saved_revision) ... ok
+test_x6_sixty_demanding_pictures (tests.test_f4c3_browser.Closeout.test_x6_sixty_demanding_pictures) ... ok
+test_m21_without_boards (tests.test_f4c3_browser.Connected.test_m21_without_boards)
+A workspace that never had a board: no page mentions one as missing, every page works. ... ok
+test_m26_y13_still_in_the_editor (tests.test_f4c3_browser.Connected.test_m26_y13_still_in_the_editor) ... ok
+test_y4_y5_direction (tests.test_f4c3_browser.Connected.test_y4_y5_direction) ... ok
+test_y4_y5_y6_plan_production_overview (tests.test_f4c3_browser.Connected.test_y4_y5_y6_plan_production_overview) ... FAIL
+test_y7_frame_to_board (tests.test_f4c3_browser.Connected.test_y7_frame_to_board) ... ok
+test_m19_y1_one_board_three_places (tests.test_f4c3_browser.Conversation.test_m19_y1_one_board_three_places) ... ok
+test_m20_from_a_workspace_conversation (tests.test_f4c3_browser.Conversation.test_m20_from_a_workspace_conversation) ... ok
+test_m23_words_create_nothing (tests.test_f4c3_browser.Conversation.test_m23_words_create_nothing) ... ok
+test_y2_unsaved_work (tests.test_f4c3_browser.Conversation.test_y2_unsaved_work) ... ok
+
+======================================================================
+FAIL: test_x2_decision_does_not_adopt_a_newer_revision (tests.test_f4c3_browser.Closeout.test_x2_decision_does_not_adopt_a_newer_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 51, in test_x2_decision_does_not_adopt_a_newer_revision
+    self.decide(m["id"], "approved", 1)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 41, in decide
+    self.assertEqual(st, 201, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 400 != 201 : {'error': 'preview the approval first: impact_fingerprint is required'}
+
+======================================================================
+FAIL: test_y4_y5_y6_plan_production_overview (tests.test_f4c3_browser.Connected.test_y4_y5_y6_plan_production_overview)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 450, in test_y4_y5_y6_plan_production_overview
+    self.decide(m["id"], "approved", 1)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c3_browser.py", line 41, in decide
+    self.assertEqual(st, 201, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 400 != 201 : {'error': 'preview the approval first: impact_fingerprint is required'}
+
+----------------------------------------------------------------------
+Ran 13 tests in 44.409s
+
+FAILED (failures=2)

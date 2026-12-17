@@ -1,0 +1,6 @@
+test_x_connected_workflow (tests.test_f4d4_flow_browser.Flow.test_x_connected_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 7.175s
+
+OK

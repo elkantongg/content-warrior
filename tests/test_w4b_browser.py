@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from harness import CHROME, REPO  # noqa: E402
 from test_w1b_browser import new_link  # noqa: E402
 from test_w4b import SCENES, SHOTS  # noqa: E402
@@ -59,7 +60,7 @@ class W4bJourney(unittest.TestCase):
         st, pl = c.call("PUT", f"{pb}/{pl['id']}", {"revision": pl["revision"], "content": ct, "deliverables": [
             {"key": "final_export", "aspect": "16:9", "target_length_s": 4}]})
         self.assertEqual(st, 200, pl)
-        self.assertEqual(c.call("POST", f"{pb}/{pl['id']}/approve", {"revision": pl["revision"]})[0], 200)
+        self.assertEqual(approve_via_preview(c.call, f"{pb}/{pl['id']}/approve", {"revision": pl["revision"]})[0], 200)
 
         br.navigate(new_link(S.tmp / "data"))
         br.wait("document.querySelector('#nav a') && document.body.dataset.workspace")

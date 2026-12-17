@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fictional import HALDEN_BRIEF  # noqa: E402
 from harness import Client, Server  # noqa: E402
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from test_w1b import ff  # noqa: E402
 from test_w1c import Seeded, dbdump, link  # noqa: E402
 
@@ -81,7 +82,7 @@ class PlanSeed(Seeded):
             ch["rhythm"]["target_median_s"] = 2.5
             st, d = c.call("PUT", f"/api/brands/{b}/projects/{p}/consultation/directions/{d['id']}", {"revision": 1, "choices": ch})
             assert st == 200, d
-            st, d = c.call("POST", f"/api/brands/{b}/projects/{p}/consultation/directions/{d['id']}/approve", {"revision": 2})
+            st, d = approve_via_preview(c.call, f"/api/brands/{b}/projects/{p}/consultation/directions/{d['id']}/approve", {"revision": 2})
             assert st == 200, d
         cls.ev = {}
         for key in ("A", "A2", "B"):
@@ -125,6 +126,13 @@ class W1dPlanning(unittest.TestCase, PlanSeed):
         self.assertEqual(dbdump(self.tmp), before, f"{method} {path} changed the database")
         return r
 
+
+    def rejected_approval(self, path, body, status):  # F4-D.4 I5d: preview first, as the UI; refused and nothing written
+        before = dbdump(self.tmp)
+        st, r = approve_via_preview(self.call, path, body)
+        self.assertEqual(st, status, (path, r))
+        self.assertEqual(dbdump(self.tmp), before, f"approval {path} changed the database")
+        return r
     def full_content(self, base, image_id):
         ct = copy.deepcopy(base)
         ct["treatment"]["fields"]["visual_direction"] = {"text": "Hands, clay and daylight (fictional).", "source": None}
@@ -250,8 +258,8 @@ class W1dPlanning(unittest.TestCase, PlanSeed):
         self.assertEqual(self.call("GET", url)[1], snap)
 
         # D9: approve, then locked in the API and the DB
-        self.rejected("POST", url + "/approve", {"revision": 1}, 409)
-        st, ap = self.call("POST", url + "/approve", {"revision": 2})
+        self.rejected_approval(url + "/approve", {"revision": 1}, 409)
+        st, ap = approve_via_preview(self.call, url + "/approve", {"revision": 2})
         self.assertEqual((st, ap["status"]), (200, "approved"), ap)
         self.rejected("PUT", url, {"revision": 2, "deliverables": self.DELIV, "content": ct}, 409)
         self.rejected("POST", url + "/discard", {"revision": 2}, 409)
@@ -325,7 +333,7 @@ class W1dPlanning(unittest.TestCase, PlanSeed):
         g2 = self.call("GET", url2)[1]
         self.assertEqual([o["source"] for o in g2["outdated"]], ["brief"])
         self.assertEqual(g2["content"]["treatment"]["fields"]["objective"]["text"], HALDEN_BRIEF["objective"])  # not rewritten
-        self.assertIn("re-pin", self.rejected("POST", url2 + "/approve", {"revision": 2}, 409)["error"])
+        self.assertIn("re-pin", self.rejected_approval(url2 + "/approve", {"revision": 2}, 409)["error"])
         st, rp = self.call("POST", url2 + "/repin", {"revision": 2})
         self.assertEqual((st, rp["outdated"], rp["sources"]["brief"]["version"], rp["revision"]), (200, [], 2, 3))
         hist = self.call("GET", url2 + "/revisions")[1]["revisions"]
@@ -333,7 +341,7 @@ class W1dPlanning(unittest.TestCase, PlanSeed):
         self.assertIn("brief version 1 -> version 2", hist[0]["detail"])
         # the old copied objective (brief v1) is kept and still labelled v1: the page flags it field by field
         self.assertEqual(rp["content"]["treatment"]["fields"]["objective"]["source"]["version"], 1)
-        st, ap2 = self.call("POST", url2 + "/approve", {"revision": 3})
+        st, ap2 = approve_via_preview(self.call, url2 + "/approve", {"revision": 3})
         self.assertEqual((st, ap2["status"]), (200, "approved"), ap2)
         old = self.call("GET", url)[1]
         self.assertEqual((old["status"], old["superseded_by"], old["content"]), ("superseded", r2["id"], ap["content"]))
@@ -346,7 +354,7 @@ class W1dPlanning(unittest.TestCase, PlanSeed):
         cb = f"/api/brands/{A}/projects/{pA}/consultation"
         st, nd = self.call("POST", cb + "/directions", {"from": "approved"})
         self.assertEqual(st, 201)
-        st, _ = self.call("POST", f"{cb}/directions/{nd['id']}/approve", {"revision": 1})
+        st, _ = approve_via_preview(self.call, f"{cb}/directions/{nd['id']}/approve", {"revision": 1})
         self.assertEqual(st, 200)
         self.assertEqual([o["source"] for o in self.call("GET", url2)[1]["outdated"]], ["direction"])
         # brand untouched by planning

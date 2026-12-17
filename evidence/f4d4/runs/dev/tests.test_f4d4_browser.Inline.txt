@@ -1,0 +1,27 @@
+test_u4_u6_one_put_and_typing_during_check (tests.test_f4d4_browser.Inline.test_u4_u6_one_put_and_typing_during_check) ... ok
+test_u8_close_while_check_pending (tests.test_f4d4_browser.Inline.test_u8_close_while_check_pending) ... FAIL
+
+======================================================================
+FAIL: test_u8_close_while_check_pending (tests.test_f4d4_browser.Inline.test_u8_close_while_check_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_browser.py", line 80, in test_u8_close_while_check_pending
+    self.assertEqual(out["receipts"], [("fenced", None)])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('applied', 3), ('fenced', None)] != [('fenced', None)]
+
+First differing element 0:
+('applied', 3)
+('fenced', None)
+
+First list contains 1 additional elements.
+First extra element 1:
+('fenced', None)
+
+- [('applied', 3), ('fenced', None)]
++ [('fenced', None)]
+
+----------------------------------------------------------------------
+Ran 2 tests in 9.310s
+
+FAILED (failures=1)

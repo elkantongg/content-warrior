@@ -1,0 +1,57 @@
+test_v22 (tests.rehearse_f4d4.Rehearsal.test_v22) ... ERROR
+test_v24 (tests.rehearse_f4d4.Rehearsal.test_v24) ... ERROR
+test_v26 (tests.rehearse_f4d4.Rehearsal.test_v26) ... ERROR
+test_v27 (tests.rehearse_f4d4.Rehearsal.test_v27) ... ERROR
+
+======================================================================
+ERROR: test_v22 (tests.rehearse_f4d4.Rehearsal.test_v22)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 277, in test_v22
+    self.rehearse(22)
+    ~~~~~~~~~~~~~^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 244, in rehearse
+    self.assertEqual((st, hashlib.sha256(got).hexdigest()), (200, ids["picture_bytes_sha"]))
+                          ~~~~~~~~~~~~~~^^^^^
+TypeError: object supporting the buffer API required
+
+======================================================================
+ERROR: test_v24 (tests.rehearse_f4d4.Rehearsal.test_v24)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 280, in test_v24
+    self.rehearse(24)
+    ~~~~~~~~~~~~~^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 244, in rehearse
+    self.assertEqual((st, hashlib.sha256(got).hexdigest()), (200, ids["picture_bytes_sha"]))
+                          ~~~~~~~~~~~~~~^^^^^
+TypeError: object supporting the buffer API required
+
+======================================================================
+ERROR: test_v26 (tests.rehearse_f4d4.Rehearsal.test_v26)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 283, in test_v26
+    self.rehearse(26)
+    ~~~~~~~~~~~~~^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 244, in rehearse
+    self.assertEqual((st, hashlib.sha256(got).hexdigest()), (200, ids["picture_bytes_sha"]))
+                          ~~~~~~~~~~~~~~^^^^^
+TypeError: object supporting the buffer API required
+
+======================================================================
+ERROR: test_v27 (tests.rehearse_f4d4.Rehearsal.test_v27)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 286, in test_v27
+    self.rehearse(27)
+    ~~~~~~~~~~~~~^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/rehearse_f4d4.py", line 244, in rehearse
+    self.assertEqual((st, hashlib.sha256(got).hexdigest()), (200, ids["picture_bytes_sha"]))
+                          ~~~~~~~~~~~~~~^^^^^
+TypeError: object supporting the buffer API required
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.086s
+
+FAILED (errors=4)

@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fictional import HALDEN, HALDEN_BRIEF, HALDEN_PROJECTS, NORTHBOUND  # noqa: E402
 from harness import REPO, Client, Server  # noqa: E402
+from harness import approve_via_preview  # noqa: E402  F4-D.4 I5d
 from test_w1b import MEDIA, T1, T3, Base, ff  # noqa: E402
 
 T2 = MEDIA / "t2_hard_25.mp4"
@@ -135,6 +136,13 @@ class W1cConsultation(unittest.TestCase, Seeded):
         return r
 
     # ---------- K8, K9, K11 ----------
+
+    def rejected_approval(self, path, body, status):  # F4-D.4 I5d: preview first, as the UI; refused and nothing written
+        before = dbdump(self.tmp)
+        st, r = approve_via_preview(self.call, path, body)
+        self.assertEqual(st, status, (path, r))
+        self.assertEqual(dbdump(self.tmp), before, f"approval {path} changed the database")
+        return r
     def test_k08_k09_k11_lifecycle_lock_supersede_and_no_brand_change(self):
         A, pA, R = self.A, self.pA, self.ref["A"]
         brand_before = self.brand_state(A)
@@ -176,8 +184,8 @@ class W1cConsultation(unittest.TestCase, Seeded):
         self.c.cookie, self.c.csrf = cookie, csrf
         self.assertEqual(self.call("GET", self.cbase())[1], snap)
         # K9: approve; then locked in the API and in the database
-        self.rejected("POST", f"{self.cbase()}/directions/{d['id']}/approve", {"revision": 1}, 409)  # stale
-        st, ap = self.call("POST", f"{self.cbase()}/directions/{d['id']}/approve", {"revision": 2})
+        self.rejected_approval(f"{self.cbase()}/directions/{d['id']}/approve", {"revision": 1}, 409)  # stale
+        st, ap = approve_via_preview(self.call, f"{self.cbase()}/directions/{d['id']}/approve", {"revision": 2})
         self.assertEqual((st, ap["status"]), (200, "approved"))
         self.rejected("PUT", f"{self.cbase()}/directions/{d['id']}", {"revision": 2, "choices": ch}, 409)
         self.rejected("POST", f"{self.cbase()}/directions/{d['id']}/discard", {"revision": 2}, 409)
@@ -193,7 +201,7 @@ class W1cConsultation(unittest.TestCase, Seeded):
         ch3 = copy.deepcopy(ch)
         ch3["rhythm"]["target_median_s"] = 1.2
         d3 = self.call("PUT", f"{self.cbase()}/directions/{d3['id']}", {"revision": 1, "choices": ch3})[1]
-        st, ap3 = self.call("POST", f"{self.cbase()}/directions/{d3['id']}/approve", {"revision": d3["revision"]})
+        st, ap3 = approve_via_preview(self.call, f"{self.cbase()}/directions/{d3['id']}/approve", {"revision": d3["revision"]})
         self.assertEqual(st, 200, ap3)
         dirs = {x["id"]: x for x in self.call("GET", self.cbase())[1]["directions"]}
         self.assertEqual(dirs[d["id"]]["status"], "superseded")
@@ -215,7 +223,7 @@ class W1cConsultation(unittest.TestCase, Seeded):
         # brand A's direction under brand B, and under another project of A
         for b, p in ((self.B, self.pB), (self.B, A2), (self.A, self.pA)):
             self.rejected("PUT", f"/api/brands/{b}/projects/{p}/consultation/directions/{d['id']}", {"revision": 1, "choices": ch}, 404)
-            self.rejected("POST", f"/api/brands/{b}/projects/{p}/consultation/directions/{d['id']}/approve", {"revision": 1}, 404)
+            self.rejected_approval(f"/api/brands/{b}/projects/{p}/consultation/directions/{d['id']}/approve", {"revision": 1}, 404)
             self.assertEqual(self.call("GET", f"/api/brands/{b}/projects/{p}/consultation/directions/{d['id']}/revisions")[0], 404)
         # evidence of brand B (and of another project of A) cannot be linked
         for foreign in (link(RB["asset"], RB["job"], RB["shots"][0]["ref"]), link(self.ref["A"]["asset"], self.ref["A"]["job"], self.ref["A"]["shots"][0]["ref"])):

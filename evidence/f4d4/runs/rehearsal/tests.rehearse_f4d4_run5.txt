@@ -1,0 +1,9 @@
+test_v22 (tests.rehearse_f4d4.Rehearsal.test_v22) ... ok
+test_v24 (tests.rehearse_f4d4.Rehearsal.test_v24) ... ok
+test_v26 (tests.rehearse_f4d4.Rehearsal.test_v26) ... ok
+test_v27 (tests.rehearse_f4d4.Rehearsal.test_v27) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 6.688s
+
+OK
