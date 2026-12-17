@@ -319,10 +319,10 @@ ROUTES += [("POST", rf"/api/brands/{SEG}/projects/{SEG}/moodboards/{SEG}/adopt",
 ROUTES += [("GET", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/source", "asset_source_get"),
            ("POST", rf"/api/brands/{SEG}/projects/{SEG}/assets/{SEG}/source", "asset_source_add")]
 # F4-D.1: read-only version browser (GET only; any other method is 405)
-ROUTES += [("GET", rf"/api/brands/{SEG}/projects/{SEG}/versions/(plan|direction)(/at|/compare)?", "ver_chain"),
-           ("GET", rf"/api/brands/{SEG}/projects/{SEG}/versions/moodboards/{SEG}(/at|/compare)?", "ver_board_p"),
-           ("GET", rf"/api/brands/{SEG}/versions/moodboards/{SEG}(/at|/compare)?", "ver_board_w"),
-           ("GET", rf"/api/brands/{SEG}/versions/brand(/at|/compare)?", "ver_brand")]
+ROUTES += [("GET", rf"/api/brands/{SEG}/projects/{SEG}/versions/(plan|direction)(/at|/compare|/events)?", "ver_chain"),
+           ("GET", rf"/api/brands/{SEG}/projects/{SEG}/versions/moodboards/{SEG}(/at|/compare|/events)?", "ver_board_p"),
+           ("GET", rf"/api/brands/{SEG}/versions/moodboards/{SEG}(/at|/compare|/events)?", "ver_board_w"),
+           ("GET", rf"/api/brands/{SEG}/versions/brand(/at|/compare|/events)?", "ver_brand")]
 ROUTES = [(m, re.compile(p + r"\Z"), h) for m, p, h in ROUTES]
 LARGE_BODY_ROUTES = {"plan_save", "bridge_import", "proposal_accept", "p_mb_create", "w_mb_create", "p_mb_save", "w_mb_save"}
 
@@ -1247,6 +1247,8 @@ class Handler(BaseHTTPRequestHandler):
             return 200, V.history(kind, b, p, rid, self._q("limit"), self._q("before"))
         if sub == "/at":
             return 200, V.at(kind, b, p, rid, self._q("address"))
+        if sub == "/events":  # F4-D.1R: every event of one revision, page by page
+            return 200, V.events(kind, b, p, rid, self._q("address"), self._q("after"), self._q("limit"))
         return 200, V.compare(kind, b, p, rid, self._q("a"), self._q("b"))
 
     def h_ver_chain(self, bid, pid, kind, sub, body, sess):

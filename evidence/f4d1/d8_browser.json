@@ -1,19 +1,19 @@
 {
  "board": [
-  "Differences from board:mb_7372f0920a99ed36@1 to board:mb_7372f0920a99ed36@2",
+  "Differences from board:mb_e4e62e82a5f6afa4@1 to board:mb_e4e62e82a5f6afa4@2",
   "colours.only: [[],[]]",
   "items.changed: [{\"id\":\"mi_000001\",\"fields\":[\"text\"]}]"
  ],
  "brand": [
-  "Differences from brand:br_ffbb0f7b5dc63530@1 to brand:br_ffbb0f7b5dc63530@2",
+  "Differences from brand:br_bf36f828569b395c@1 to brand:br_bf36f828569b395c@2",
   "fields.story.words: + Made slowly, by hand."
  ],
  "direction": [
-  "Differences from direction:cd_01c7cc357e0e7ffa@1 to direction:cd_01c7cc357e0e7ffa@2",
+  "Differences from direction:cd_4b4d703e88f5cc96@1 to direction:cd_4b4d703e88f5cc96@2",
   "choices: [\"atmosphere.words\"]"
  ],
  "plan": [
-  "Differences from plan:pl_060df3f93e6f267c@2 to plan:pl_060df3f93e6f267c@3",
+  "Differences from plan:pl_da1607aa10e3f459@2 to plan:pl_da1607aa10e3f459@3",
   "sections.scenes.added: [\"sc_one01\"]"
  ]
 }

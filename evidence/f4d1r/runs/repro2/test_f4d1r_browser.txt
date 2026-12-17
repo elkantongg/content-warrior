@@ -1,0 +1,53 @@
+test_r11_one_older_page_request (tests.test_f4d1r_browser.Guards.test_r11_one_older_page_request) ... FAIL
+test_r12_latest_view_wins (tests.test_f4d1r_browser.Guards.test_r12_latest_view_wins) ... FAIL
+test_r13_latest_comparison_wins (tests.test_f4d1r_browser.Guards.test_r13_latest_comparison_wins) ... FAIL
+test_r14_r16_stale_error_newer_error_and_recovery (tests.test_f4d1r_browser.Guards.test_r14_r16_stale_error_newer_error_and_recovery) ... FAIL
+test_r15_answers_after_closing (tests.test_f4d1r_browser.Guards.test_r15_answers_after_closing) ... ok
+
+======================================================================
+FAIL: test_r11_one_older_page_request (tests.test_f4d1r_browser.Guards.test_r11_one_older_page_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r_browser.py", line 91, in test_r11_one_older_page_request
+    self.assertEqual(n, 1)
+    ~~~~~~~~~~~~~~~~^^^^^^
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_r12_latest_view_wins (tests.test_f4d1r_browser.Guards.test_r12_latest_view_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r_browser.py", line 102, in test_r12_latest_view_wins
+    self.assertIn("revision 31 (read only)", self.shown())
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'revision 31 (read only)' not found in 'Plan 1 · revision 30 (read only)'
+
+======================================================================
+FAIL: test_r13_latest_comparison_wins (tests.test_f4d1r_browser.Guards.test_r13_latest_comparison_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r_browser.py", line 114, in test_r13_latest_comparison_wins
+    self.assertIn(f"to {self.addr(34)}", self.text("[data-testid=ver-diff] h4"))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'to plan:pl_cf24a1ae8ff7d28f@34' not found in 'Differences from plan:pl_cf24a1ae8ff7d28f@32 to plan:pl_cf24a1ae8ff7d28f@33'
+
+======================================================================
+FAIL: test_r14_r16_stale_error_newer_error_and_recovery (tests.test_f4d1r_browser.Guards.test_r14_r16_stale_error_newer_error_and_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r_browser.py", line 124, in test_r14_r16_stale_error_newer_error_and_recovery
+    self.assertEqual(self.alerts(), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['held failure'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'held failure'
+
+- ['held failure']
++ []
+
+----------------------------------------------------------------------
+Ran 5 tests in 10.304s
+
+FAILED (failures=4)

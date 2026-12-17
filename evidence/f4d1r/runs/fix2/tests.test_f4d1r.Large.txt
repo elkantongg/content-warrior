@@ -1,0 +1,11 @@
+test_r1_page_retrieval (tests.test_f4d1r.Large.test_r1_page_retrieval) ... ok
+test_r2_r3_resolution_and_compare (tests.test_f4d1r.Large.test_r2_r3_resolution_and_compare) ... ok
+test_r4_events (tests.test_f4d1r.Large.test_r4_events) ... ok
+test_r5_brand (tests.test_f4d1r.Large.test_r5_brand) ... ok
+test_r5_step_limit (tests.test_f4d1r.Large.test_r5_step_limit) ... ok
+test_r6_stable_pages (tests.test_f4d1r.Large.test_r6_stable_pages) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 27.506s
+
+OK

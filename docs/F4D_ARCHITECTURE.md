@@ -319,8 +319,9 @@ A historical conversation reference and the current artifact state are shown apa
 changes, and no inference behaviour is added in F4-D.
 
 ### 12.8 Bounds decided before work (amendment 9; D.1)
-- History is paginated by content revision (`limit` 1–100, default 50; cursor `before`); each page holds its events. Content is fetched per
-  revision, never in a list.
+- History is paginated by content revision (`limit` 1–100, default 50; cursor `before`); each page holds at most 20 events per revision plus the exact
+  total, the rest through `…/events`. Content is fetched per revision, never in a list. _Correction (D.1R):_ the D.1 implementation did not meet this; it
+  parsed whole histories per request. Bounded since D.1R (`docs/F4D1R_ACCEPTANCE.md`); brand reconstruction is capped at 5,000 steps.
 - Comparison inputs are bounded by the existing record limits (`MAX_ITEMS` 200 per plan section; field length limits). A word-level comparison of
   one text runs only when the product of both word counts is at most 4,000,000; otherwise the field is reported "changed, word comparison not
   run (too long)", decided **before** comparing. Response sizes follow from these limits and are measured (P1, P2); nothing is truncated after

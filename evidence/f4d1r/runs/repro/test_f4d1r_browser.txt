@@ -1,0 +1,77 @@
+test_r11_one_older_page_request (tests.test_f4d1r_browser.Guards.test_r11_one_older_page_request) ... FAIL
+test_r12_latest_view_wins (tests.test_f4d1r_browser.Guards.test_r12_latest_view_wins) ... ERROR
+test_r13_latest_comparison_wins (tests.test_f4d1r_browser.Guards.test_r13_latest_comparison_wins) ... ERROR
+test_r14_r16_stale_error_newer_error_and_recovery (tests.test_f4d1r_browser.Guards.test_r14_r16_stale_error_newer_error_and_recovery) ... FAIL
+test_r15_answers_after_closing (tests.test_f4d1r_browser.Guards.test_r15_answers_after_closing) ... ok
+
+======================================================================
+ERROR: test_r12_latest_view_wins (tests.test_f4d1r_browser.Guards.test_r12_latest_view_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r_browser.py", line 96, in test_r12_latest_view_wins
+    self.view(3)
+    ~~~~~~~~~^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r_browser.py", line 72, in view
+    self.click(f"[data-view='{self.addr(n)}']")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2_browser.py", line 109, in click
+    self.br.click(sel)
+    ~~~~~~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 135, in click
+    x, y, _, _ = self.box(selector)
+                 ~~~~~~~~^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 127, in box
+    raise CDPError(f"no element {selector}")
+cdp.CDPError: no element [data-view='plan:pl_1ca7ba3e9a607f2d@3']
+
+======================================================================
+ERROR: test_r13_latest_comparison_wins (tests.test_f4d1r_browser.Guards.test_r13_latest_comparison_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r_browser.py", line 112, in test_r13_latest_comparison_wins
+    self.br.wait("document.querySelector('[data-testid=ver-diff] h4')")
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/cdp.py", line 112, in wait
+    raise CDPError(f"condition not met within {timeout}s: {expr} (last {last!r}); page: {where}")
+cdp.CDPError: condition not met within 30s: document.querySelector('[data-testid=ver-diff] h4') (last None); page: #/plan?brand=br_6ac7667d290b4361&project=pr_e418cd1d4a3b311e | PRODUCTION PLANNING
+
+Production plan
+
+Choose what this project needs, then write its treatment, script, storyboard, shot list and schedule as one versioned plan, linked to the approved creative direction and your reference evidence.
+
+WORKSPACE
+Halden Clay (fictional)
+PROJECT
+Autumn
+Spring
+Project br
+
+======================================================================
+FAIL: test_r11_one_older_page_request (tests.test_f4d1r_browser.Guards.test_r11_one_older_page_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r_browser.py", line 91, in test_r11_one_older_page_request
+    self.assertEqual(n, 1)
+    ~~~~~~~~~~~~~~~~^^^^^^
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_r14_r16_stale_error_newer_error_and_recovery (tests.test_f4d1r_browser.Guards.test_r14_r16_stale_error_newer_error_and_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r_browser.py", line 124, in test_r14_r16_stale_error_newer_error_and_recovery
+    self.assertEqual(self.alerts(), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['held failure'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'held failure'
+
+- ['held failure']
++ []
+
+----------------------------------------------------------------------
+Ran 5 tests in 39.176s
+
+FAILED (failures=2, errors=2)

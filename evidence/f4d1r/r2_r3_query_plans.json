@@ -1,0 +1,179 @@
+{
+ "history_table_scans_without_index": [],
+ "plans": {
+  "SELECT * FROM moodboard_revisions WHERE board_id=? AND revision=2": [
+   "SEARCH moodboard_revisions USING INDEX sqlite_autoindex_moodboard_revisions_1 (board_id=? AND revision=?)"
+  ],
+  "SELECT * FROM moodboard_revisions WHERE board_id=? AND revision=39": [
+   "SEARCH moodboard_revisions USING INDEX sqlite_autoindex_moodboard_revisions_1 (board_id=? AND revision=?)"
+  ],
+  "SELECT * FROM moodboard_revisions WHERE board_id=? AND revision=399": [
+   "SEARCH moodboard_revisions USING INDEX sqlite_autoindex_moodboard_revisions_1 (board_id=? AND revision=?)"
+  ],
+  "SELECT * FROM moodboard_revisions WHERE board_id=? AND revision=40": [
+   "SEARCH moodboard_revisions USING INDEX sqlite_autoindex_moodboard_revisions_1 (board_id=? AND revision=?)"
+  ],
+  "SELECT * FROM moodboard_revisions WHERE board_id=? AND revision=400": [
+   "SEARCH moodboard_revisions USING INDEX sqlite_autoindex_moodboard_revisions_1 (board_id=? AND revision=?)"
+  ],
+  "SELECT * FROM moodboards WHERE id=? AND brand_id=? AND project_id IS ?": [
+   "SEARCH moodboards USING INDEX sqlite_autoindex_moodboards_2 (id=? AND brand_id=?)"
+  ],
+  "SELECT * FROM projects WHERE id = ? AND brand_id = ?": [
+   "SEARCH projects USING INDEX sqlite_autoindex_projects_2 (id=? AND brand_id=?)"
+  ],
+  "SELECT COUNT(*) FROM moodboard_decisions WHERE board_id=? AND revision=2": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=?)"
+  ],
+  "SELECT COUNT(*) FROM moodboard_decisions WHERE board_id=? AND revision=39": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=?)"
+  ],
+  "SELECT COUNT(*) FROM moodboard_decisions WHERE board_id=? AND revision=399": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=?)"
+  ],
+  "SELECT COUNT(*) FROM moodboard_decisions WHERE board_id=? AND revision=40": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=?)"
+  ],
+  "SELECT COUNT(*) FROM moodboard_decisions WHERE board_id=? AND revision=400": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=?)"
+  ],
+  "SELECT MIN(id) AS k, COUNT(*) AS n FROM direction_revisions WHERE direction_id=? AND revision=2": [
+   "SEARCH direction_revisions USING INDEX direction_revisions_dir (direction_id=?)"
+  ],
+  "SELECT MIN(id) AS k, COUNT(*) AS n FROM direction_revisions WHERE direction_id=? AND revision=200": [
+   "SEARCH direction_revisions USING INDEX direction_revisions_dir (direction_id=?)"
+  ],
+  "SELECT MIN(id) AS k, COUNT(*) AS n FROM direction_revisions WHERE direction_id=? AND revision=201": [
+   "SEARCH direction_revisions USING INDEX direction_revisions_dir (direction_id=?)"
+  ],
+  "SELECT MIN(id) AS k, COUNT(*) AS n FROM direction_revisions WHERE direction_id=? AND revision=39": [
+   "SEARCH direction_revisions USING INDEX direction_revisions_dir (direction_id=?)"
+  ],
+  "SELECT MIN(id) AS k, COUNT(*) AS n FROM direction_revisions WHERE direction_id=? AND revision=40": [
+   "SEARCH direction_revisions USING INDEX direction_revisions_dir (direction_id=?)"
+  ],
+  "SELECT MIN(id) AS k, COUNT(*) AS n FROM plan_revisions WHERE plan_id=? AND revision=2": [
+   "SEARCH plan_revisions USING INDEX plan_revisions_plan_v5 (plan_id=?)"
+  ],
+  "SELECT MIN(id) AS k, COUNT(*) AS n FROM plan_revisions WHERE plan_id=? AND revision=39": [
+   "SEARCH plan_revisions USING INDEX plan_revisions_plan_v5 (plan_id=?)"
+  ],
+  "SELECT MIN(id) AS k, COUNT(*) AS n FROM plan_revisions WHERE plan_id=? AND revision=399": [
+   "SEARCH plan_revisions USING INDEX plan_revisions_plan_v5 (plan_id=?)"
+  ],
+  "SELECT MIN(id) AS k, COUNT(*) AS n FROM plan_revisions WHERE plan_id=? AND revision=40": [
+   "SEARCH plan_revisions USING INDEX plan_revisions_plan_v5 (plan_id=?)"
+  ],
+  "SELECT MIN(id) AS k, COUNT(*) AS n FROM plan_revisions WHERE plan_id=? AND revision=400": [
+   "SEARCH plan_revisions USING INDEX plan_revisions_plan_v5 (plan_id=?)"
+  ],
+  "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=2": [
+   "SEARCH direction_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=240": [
+   "SEARCH direction_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=241": [
+   "SEARCH direction_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=39": [
+   "SEARCH direction_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=40": [
+   "SEARCH direction_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=42": [
+   "SEARCH direction_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT deliverables, content, sources FROM plan_revisions WHERE id=2": [
+   "SEARCH plan_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT deliverables, content, sources FROM plan_revisions WHERE id=39": [
+   "SEARCH plan_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT deliverables, content, sources FROM plan_revisions WHERE id=40": [
+   "SEARCH plan_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT deliverables, content, sources FROM plan_revisions WHERE id=42": [
+   "SEARCH plan_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT deliverables, content, sources FROM plan_revisions WHERE id=439": [
+   "SEARCH plan_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT deliverables, content, sources FROM plan_revisions WHERE id=440": [
+   "SEARCH plan_revisions USING INTEGER PRIMARY KEY (rowid=?)"
+  ],
+  "SELECT id, action, status, detail, created_at FROM direction_revisions WHERE direction_id=? AND revision=2 ORDER BY id LIMIT 20": [
+   "SEARCH direction_revisions USING INDEX direction_revisions_dir (direction_id=?)"
+  ],
+  "SELECT id, action, status, detail, created_at FROM direction_revisions WHERE direction_id=? AND revision=200 ORDER BY id LIMIT 20": [
+   "SEARCH direction_revisions USING INDEX direction_revisions_dir (direction_id=?)"
+  ],
+  "SELECT id, action, status, detail, created_at FROM direction_revisions WHERE direction_id=? AND revision=201 ORDER BY id LIMIT 20": [
+   "SEARCH direction_revisions USING INDEX direction_revisions_dir (direction_id=?)"
+  ],
+  "SELECT id, action, status, detail, created_at FROM direction_revisions WHERE direction_id=? AND revision=39 ORDER BY id LIMIT 20": [
+   "SEARCH direction_revisions USING INDEX direction_revisions_dir (direction_id=?)"
+  ],
+  "SELECT id, action, status, detail, created_at FROM direction_revisions WHERE direction_id=? AND revision=40 ORDER BY id LIMIT 20": [
+   "SEARCH direction_revisions USING INDEX direction_revisions_dir (direction_id=?)"
+  ],
+  "SELECT id, action, status, detail, created_at FROM plan_revisions WHERE plan_id=? AND revision=2 ORDER BY id LIMIT 20": [
+   "SEARCH plan_revisions USING INDEX plan_revisions_plan_v5 (plan_id=?)"
+  ],
+  "SELECT id, action, status, detail, created_at FROM plan_revisions WHERE plan_id=? AND revision=39 ORDER BY id LIMIT 20": [
+   "SEARCH plan_revisions USING INDEX plan_revisions_plan_v5 (plan_id=?)"
+  ],
+  "SELECT id, action, status, detail, created_at FROM plan_revisions WHERE plan_id=? AND revision=399 ORDER BY id LIMIT 20": [
+   "SEARCH plan_revisions USING INDEX plan_revisions_plan_v5 (plan_id=?)"
+  ],
+  "SELECT id, action, status, detail, created_at FROM plan_revisions WHERE plan_id=? AND revision=40 ORDER BY id LIMIT 20": [
+   "SEARCH plan_revisions USING INDEX plan_revisions_plan_v5 (plan_id=?)"
+  ],
+  "SELECT id, action, status, detail, created_at FROM plan_revisions WHERE plan_id=? AND revision=400 ORDER BY id LIMIT 20": [
+   "SEARCH plan_revisions USING INDEX plan_revisions_plan_v5 (plan_id=?)"
+  ],
+  "SELECT id, kind, note, created_at FROM moodboard_decisions WHERE board_id=? AND revision=2 AND id>0 ORDER BY id LIMIT 19": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=? AND id>?)"
+  ],
+  "SELECT id, kind, note, created_at FROM moodboard_decisions WHERE board_id=? AND revision=39 AND id>0 ORDER BY id LIMIT 19": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=? AND id>?)"
+  ],
+  "SELECT id, kind, note, created_at FROM moodboard_decisions WHERE board_id=? AND revision=399 AND id>0 ORDER BY id LIMIT 19": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=? AND id>?)"
+  ],
+  "SELECT id, kind, note, created_at FROM moodboard_decisions WHERE board_id=? AND revision=40 AND id>0 ORDER BY id LIMIT 19": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=? AND id>?)"
+  ],
+  "SELECT id, kind, note, created_at FROM moodboard_decisions WHERE board_id=? AND revision=400 AND id>0 ORDER BY id LIMIT 19": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=? AND id>?)"
+  ],
+  "SELECT id, number, status, revision FROM directions WHERE brand_id=? AND project_id=? AND id=?": [
+   "SEARCH directions USING INDEX sqlite_autoindex_directions_2 (id=? AND brand_id=? AND project_id=?)"
+  ],
+  "SELECT id, number, status, revision FROM plans WHERE brand_id=? AND project_id=? AND id=?": [
+   "SEARCH plans USING INDEX sqlite_autoindex_plans_2 (id=? AND brand_id=? AND project_id=?)"
+  ],
+  "SELECT kind FROM moodboard_decisions WHERE board_id=? AND kind IN (?,?) ORDER BY id DESC LIMIT 1": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=?)"
+  ],
+  "SELECT kind, revision FROM moodboard_decisions WHERE board_id=? AND kind IN (?,?) ORDER BY id DESC LIMIT 1": [
+   "SEARCH moodboard_decisions USING INDEX moodboard_decisions_board (board_id=?)"
+  ],
+  "SELECT revision, action, detail, created_at FROM moodboard_revisions WHERE board_id=? AND revision=2": [
+   "SEARCH moodboard_revisions USING INDEX sqlite_autoindex_moodboard_revisions_1 (board_id=? AND revision=?)"
+  ],
+  "SELECT revision, action, detail, created_at FROM moodboard_revisions WHERE board_id=? AND revision=39": [
+   "SEARCH moodboard_revisions USING INDEX sqlite_autoindex_moodboard_revisions_1 (board_id=? AND revision=?)"
+  ],
+  "SELECT revision, action, detail, created_at FROM moodboard_revisions WHERE board_id=? AND revision=399": [
+   "SEARCH moodboard_revisions USING INDEX sqlite_autoindex_moodboard_revisions_1 (board_id=? AND revision=?)"
+  ],
+  "SELECT revision, action, detail, created_at FROM moodboard_revisions WHERE board_id=? AND revision=40": [
+   "SEARCH moodboard_revisions USING INDEX sqlite_autoindex_moodboard_revisions_1 (board_id=? AND revision=?)"
+  ],
+  "SELECT revision, action, detail, created_at FROM moodboard_revisions WHERE board_id=? AND revision=400": [
+   "SEARCH moodboard_revisions USING INDEX sqlite_autoindex_moodboard_revisions_1 (board_id=? AND revision=?)"
+  ]
+ }
+}

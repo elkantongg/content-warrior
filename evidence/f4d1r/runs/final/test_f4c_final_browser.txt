@@ -1,0 +1,8 @@
+test_a1_a3_a4_a6_linked_and_latest_approved_revision (tests.test_f4c_final_browser.Pinned.test_a1_a3_a4_a6_linked_and_latest_approved_revision) ... ok
+test_p1_a_late_page_does_not_draw_over_a_newer_one (tests.test_f4c_final_browser.Pinned.test_p1_a_late_page_does_not_draw_over_a_newer_one) ... ok
+test_p2_page_readings_pass_a_newer_page_on (tests.test_f4c_final_browser.Pinned.test_p2_page_readings_pass_a_newer_page_on) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.754s
+
+OK

@@ -1,0 +1,118 @@
+{
+ "board_40": {
+  "at": {
+   "board": 1,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "at_statements": [],
+  "compare": {
+   "board": 2,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "compare_statements": []
+ },
+ "board_400": {
+  "at": {
+   "board": 1,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "at_statements": [],
+  "compare": {
+   "board": 2,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "compare_statements": []
+ },
+ "direction_40": {
+  "at": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 1,
+   "plan": 0
+  },
+  "at_statements": [
+   "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=39"
+  ],
+  "compare": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 2,
+   "plan": 0
+  },
+  "compare_statements": [
+   "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=2",
+   "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=40"
+  ]
+ },
+ "direction_400": {
+  "at": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 1,
+   "plan": 0
+  },
+  "at_statements": [
+   "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=240"
+  ],
+  "compare": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 2,
+   "plan": 0
+  },
+  "compare_statements": [
+   "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=42",
+   "SELECT choices, note, evidence_links FROM direction_revisions WHERE id=241"
+  ]
+ },
+ "plan_40": {
+  "at": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 1
+  },
+  "at_statements": [
+   "SELECT deliverables, content, sources FROM plan_revisions WHERE id=39"
+  ],
+  "compare": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 2
+  },
+  "compare_statements": [
+   "SELECT deliverables, content, sources FROM plan_revisions WHERE id=2",
+   "SELECT deliverables, content, sources FROM plan_revisions WHERE id=40"
+  ]
+ },
+ "plan_400": {
+  "at": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 1
+  },
+  "at_statements": [
+   "SELECT deliverables, content, sources FROM plan_revisions WHERE id=439"
+  ],
+  "compare": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 2
+  },
+  "compare_statements": [
+   "SELECT deliverables, content, sources FROM plan_revisions WHERE id=42",
+   "SELECT deliverables, content, sources FROM plan_revisions WHERE id=440"
+  ]
+ }
+}

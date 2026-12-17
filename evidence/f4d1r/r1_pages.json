@@ -1,0 +1,78 @@
+{
+ "board_40": {
+  "deserialised": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "entries": 40,
+  "snapshot_statements": [],
+  "total": 40
+ },
+ "board_400": {
+  "deserialised": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "entries": 50,
+  "snapshot_statements": [],
+  "total": 400
+ },
+ "brand_301": {
+  "deserialised": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "entries": 50,
+  "snapshot_statements": []
+ },
+ "direction_40": {
+  "deserialised": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "entries": 40,
+  "snapshot_statements": [],
+  "total": 40
+ },
+ "direction_400": {
+  "deserialised": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "entries": 50,
+  "snapshot_statements": [],
+  "total": 201
+ },
+ "plan_40": {
+  "deserialised": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "entries": 40,
+  "snapshot_statements": [],
+  "total": 40
+ },
+ "plan_400": {
+  "deserialised": {
+   "board": 0,
+   "brand_step": 0,
+   "direction": 0,
+   "plan": 0
+  },
+  "entries": 50,
+  "snapshot_statements": [],
+  "total": 400
+ }
+}

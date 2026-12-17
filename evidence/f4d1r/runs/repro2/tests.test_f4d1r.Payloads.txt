@@ -1,0 +1,15 @@
+test_r8_r9_r10_no_restricted_metadata (tests.test_f4d1r.Payloads.test_r8_r9_r10_no_restricted_metadata) ... FAIL
+
+======================================================================
+FAIL: test_r8_r9_r10_no_restricted_metadata (tests.test_f4d1r.Payloads.test_r8_r9_r10_no_restricted_metadata)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r.py", line 266, in test_r8_r9_r10_no_restricted_metadata
+    self.assertIsNotNone(pn, name)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: unexpectedly None : plan_compare
+
+----------------------------------------------------------------------
+Ran 1 test in 0.768s
+
+FAILED (failures=1)

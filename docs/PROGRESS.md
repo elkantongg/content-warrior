@@ -1,9 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-17 (session 76: F4-D.1R criteria fixed before corrections)._
+_Last updated 2026-12-17 (session 76: F4-D.1R review closeout)._
 
-## Current milestone: F4-D.1R review closeout (session 76): criteria fixed before corrections
-Review: D.1 substantially implemented, not yet accepted; `/versions/moodboards/` accepted. Criteria R1–R17 before corrections: `docs/F4D1R_ACCEPTANCE.md`.
+## Current milestone: F4-D.1R review closeout (session 76): corrections made, targeted tests pass
+Criteria R1–R17 fixed before corrections (`29a65e6`); findings, runs, results and limits: `docs/F4D1R_ACCEPTANCE.md`. Synthetic data only.
+- **Reproduced (kept failed):** whole-history parsing per page, view and compare (400 revisions → 400/800 parses); all events in one entry; brand listing
+  parsed every step; no request guards in the Versions view (duplicate paging, older view/comparison winning, stale errors).
+- **Permissions:** restricted metadata exposure **not reproduced** (marker scan clean); closed two gaps: `compare()` lacked `permissions_now`, picked-colour
+  pictures were not decorated.
+- **Corrected:** bounded `cw/versions.py` (pages 0 parses, `at` 1, `compare` 2, at 40 and 400), `…/events` route, brand step cap 5,000 (409), guarded
+  `cw/web/versions.js`. No schema change. Architecture §12.8 corrected.
+- **Tests:** targeted 67/67 last runs (failed runs kept: 1/13, 1/6, 8/9). P1 ~11.5 ms, P2 ≤ 25 KB. Full regression not run.
+- **Open:** F4-B.1 **stays FAILED**; S1, S5; live validation and AI qualification gates. Founder data stays on v22.
+- **Next:** independent review of D.1R; then F4-D.2 with criteria fixed before code (not started).
 
 ## Previous: F4-D.1 unified version browser (session 75): built, targeted tests pass
 Architecture approved with amendments (`docs/F4D_ARCHITECTURE.md` §12; F1 brand read-only, F2 discarded drafts restorable, R1–R3 approved). Criteria fixed before

@@ -1,0 +1,15 @@
+{
+ "markers_found": [],
+ "responses": [
+  "board_at",
+  "board_compare",
+  "board_events",
+  "board_history",
+  "dir_at",
+  "dir_compare",
+  "dir_history",
+  "plan_at",
+  "plan_compare",
+  "plan_history"
+ ]
+}

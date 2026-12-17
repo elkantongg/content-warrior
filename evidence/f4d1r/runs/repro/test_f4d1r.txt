@@ -1,0 +1,104 @@
+test_r10_json_only (tests.test_f4d1r.Http.test_r10_json_only) ... FAIL
+test_r1_page_retrieval (tests.test_f4d1r.Large.test_r1_page_retrieval) ... FAIL
+test_r2_r3_resolution_and_compare (tests.test_f4d1r.Large.test_r2_r3_resolution_and_compare) ... FAIL
+test_r4_events (tests.test_f4d1r.Large.test_r4_events) ... FAIL
+test_r5_brand (tests.test_f4d1r.Large.test_r5_brand) ... FAIL
+test_r5_step_limit (tests.test_f4d1r.Large.test_r5_step_limit) ... ERROR
+test_r6_stable_pages (tests.test_f4d1r.Large.test_r6_stable_pages) ... ok
+test_r8_r9_r10_no_restricted_metadata (tests.test_f4d1r.Payloads.test_r8_r9_r10_no_restricted_metadata) ... ERROR
+
+======================================================================
+ERROR: test_r5_step_limit (tests.test_f4d1r.Large.test_r5_step_limit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r.py", line 185, in test_r5_step_limit
+    old = versions.BRAND_STEPS_MAX
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'cw.versions' has no attribute 'BRAND_STEPS_MAX'
+
+======================================================================
+ERROR: test_r8_r9_r10_no_restricted_metadata (tests.test_f4d1r.Payloads.test_r8_r9_r10_no_restricted_metadata)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r.py", line 235, in test_r8_r9_r10_no_restricted_metadata
+    m = self.make(T.item(1, image_id=up["id"], annotations=[{"id": "mn_000001", "area": {"x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2}, "text": "Founder annotation stays"}]),
+                  T.item(2, image_id=st["id"]), T.item(3, "frame", link=link),
+                  T.item(4, "palette", colours=[{"hex": "#B5533C", "source": {"kind": "measured", "link": link}}, {"hex": "#223344", "source": {"kind": "picked", "image_id": pk["id"], "x": 0.5, "y": 0.5}}]))
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4c2.py", line 52, in make
+    return a.boards.create(b or a.A, getattr(a, p) if p else None, T.board(*items, **k))
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 487, in create
+    return self.get(b, p, self._tx(run))
+                          ~~~~~~~~^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 274, in _tx
+    out = fn(c)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 485, in run
+    self._check(c, b, p, prev, ct, src[:1] if src else ())
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 420, in _check
+    self._measured(c, b, p, x[2], s["link"], n)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 434, in _measured
+    r = self._evidence(c, b, p, link, ("shot",), n)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/moodboards.py", line 442, in _evidence
+    r = check_evidence_use(c, b, p, link, types, name)
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/cw/consultation.py", line 231, in check_evidence_use
+    raise v.ValidationError(f"{name} must cite {' or '.join(allowed_types)} evidence; {link['ref']} is {r['type']}")
+cw.validation.ValidationError: content.items[3] must cite shot evidence; fr_1 is frame_image
+
+======================================================================
+FAIL: test_r10_json_only (tests.test_f4d1r.Http.test_r10_json_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r.py", line 299, in test_r10_json_only
+    self.assertEqual(st, 200, (u, body[:200]))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 404 != 200 : ('/api/brands/br_5d9452725b8823db/projects/pr_fc6618803887c08f/versions/plan/events?address=plan:pl_1bf756ad71b5e71d@1', b'{"error": "not found"}')
+
+======================================================================
+FAIL: test_r1_page_retrieval (tests.test_f4d1r.Large.test_r1_page_retrieval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r.py", line 129, in test_r1_page_retrieval
+    self.assertEqual(sum(cnt.values()), 0, (kind, n, cnt))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 40 != 0 : ('plan', 40, {'plan': 40, 'direction': 0, 'board': 0, 'brand_step': 0})
+
+======================================================================
+FAIL: test_r2_r3_resolution_and_compare (tests.test_f4d1r.Large.test_r2_r3_resolution_and_compare)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r.py", line 147, in test_r2_r3_resolution_and_compare
+    self.assertEqual(got, [(1, 2), (1, 2)], (kind, got))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [(40, 80), (400, 800)] != [(1, 2), (1, 2)]
+
+First differing element 0:
+(40, 80)
+(1, 2)
+
+- [(40, 80), (400, 800)]
++ [(1, 2), (1, 2)] : ('plan', [(40, 80), (400, 800)])
+
+======================================================================
+FAIL: test_r4_events (tests.test_f4d1r.Large.test_r4_events)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r.py", line 154, in test_r4_events
+    self.assertLessEqual(len(e["events"]), 20)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 301 not less than or equal to 20
+
+======================================================================
+FAIL: test_r5_brand (tests.test_f4d1r.Large.test_r5_brand)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d1r.py", line 174, in test_r5_brand
+    self.assertEqual(c["brand_step"], 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 300 != 0
+
+----------------------------------------------------------------------
+Ran 8 tests in 28.771s
+
+FAILED (failures=5, errors=2)

@@ -1,0 +1,10 @@
+test_r11_one_older_page_request (tests.test_f4d1r_browser.Guards.test_r11_one_older_page_request) ... ok
+test_r12_latest_view_wins (tests.test_f4d1r_browser.Guards.test_r12_latest_view_wins) ... ok
+test_r13_latest_comparison_wins (tests.test_f4d1r_browser.Guards.test_r13_latest_comparison_wins) ... ok
+test_r14_r16_stale_error_newer_error_and_recovery (tests.test_f4d1r_browser.Guards.test_r14_r16_stale_error_newer_error_and_recovery) ... ok
+test_r15_answers_after_closing (tests.test_f4d1r_browser.Guards.test_r15_answers_after_closing) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 11.770s
+
+OK

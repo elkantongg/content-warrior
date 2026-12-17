@@ -1,6 +1,6 @@
 {
- "a": "plan:pl_b2da4cec24dfc9ed@2",
- "b": "plan:pl_b2da4cec24dfc9ed@4",
+ "a": "plan:pl_a57ed7f2a2633e38@2",
+ "b": "plan:pl_a57ed7f2a2633e38@4",
  "differences": {
   "deliverables": {
    "from": [
@@ -177,5 +177,9 @@
    }
   }
  },
- "kind": "plan"
+ "kind": "plan",
+ "permissions_now": {
+  "pictures": {},
+  "references": {}
+ }
 }

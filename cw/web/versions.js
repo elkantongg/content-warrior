@@ -40,30 +40,56 @@ function verLines(x, at = "", out = []) {
 }
 
 async function versionsDialog(kind, b, p, id, title) {
-  const base = verBase(kind, b, p, id), entries = [];
-  const msg = h("div", { "aria-live": "polite" }), list = h("ol", { class: "list", "data-testid": "ver-list" }), view = h("section", { "data-testid": "ver-view" });
+  // D.1R: requests are guarded. Each kind of request (page, view, comparison) has its own sequence; only the latest answer of a kind is
+  // drawn, and its error only while it is the latest. One older-page request at a time. Nothing is drawn after the dialog closed.
+  const base = verBase(kind, b, p, id), entries = [], seen = new Set();
+  let alive = true, next = null, paging = false, vseq = 0, cseq = 0;
+  const listMsg = h("div", { "aria-live": "polite" }), viewMsg = h("div", { "aria-live": "polite" }), cmpMsg = h("div", { "aria-live": "polite" });
+  const list = h("ol", { class: "list", "data-testid": "ver-list" }), viewBody = h("div", {}), view = h("section", { "data-testid": "ver-view" }, viewMsg, viewBody);
   const selA = h("select", { id: "ver-a", "aria-label": "Compare from" }), selB = h("select", { id: "ver-b", "aria-label": "Compare to" });
   const more = h("button", { type: "button", class: "secondary", id: "ver-older", text: "Older versions", hidden: true });
   const head = h("p", { class: "small", "data-testid": "ver-pointers" });
-  let next = null;
-  const fail = e => msg.replaceChildren(errorBox(e));
+  const shown = (box, e) => { if (!(e instanceof StaleNavigation)) box.replaceChildren(errorBox(e)); };
+  const evText = ev => `${ev.action}${ev.status_then ? " (" + ev.status_then + ")" : ""}${ev.changed_fields ? ": " + ev.changed_fields.join(", ") : ""}${ev.detail ? " · " + ev.detail : ""} · ${fmtDate(ev.at)}`;
   const show = async (address) => {
+    const my = ++vseq;
     try {
       const x = await api("GET", `${base}/at?address=${encodeURIComponent(address)}`);
+      if (!alive || my !== vseq) return;
+      viewMsg.replaceChildren();
       const pics = Object.values((x.permissions_now || {}).pictures || {}), refs = Object.values((x.permissions_now || {}).references || {});
-      view.replaceChildren(h("h4", { text: `${verLabel(x)} (read only)` }),
+      viewBody.replaceChildren(h("h4", { text: `${verLabel(x)} (read only)` }),
         x.warning ? h("p", { class: "error", text: x.warning }) : null, x.note ? h("p", { class: "notice", text: x.note }) : null,
         pics.length || refs.length ? h("ul", { class: "small", "data-testid": "ver-permissions" },
           pics.map(u => h("li", { "data-picture": u.id, "data-available": u.available ? "yes" : "no", text: u.available ? `Picture ${u.id}: available (${u.label || "no label"})` : `Picture ${u.id}: not shown, ${u.unavailable_reason}` })),
           refs.map(u => h("li", { "data-reference": u.key, "data-available": u.available ? "yes" : "no", text: u.available ? `Reference ${u.key}: available` : `Reference ${u.key}: not shown, ${u.unavailable_reason}` }))) : null,
         x.content ? h("pre", { class: "small", "data-testid": "ver-content", text: verLines(x.content).join("\n") }) : null);
-    } catch (e) { fail(e); }
+    } catch (e) { if (alive && my === vseq) shown(viewMsg, e); }
+  };
+  const allEvents = (e, ul, btn) => async () => {  // every event of one revision, page by page, one request at a time
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const got = [];
+      let after = null;
+      do {
+        const pg = await api("GET", `${base}/events?address=${encodeURIComponent(e.address)}${after !== null ? `&after=${after}` : ""}`);
+        if (!alive) return;
+        got.push(...pg.events); after = pg.next_after;
+      } while (after !== null);
+      ul.replaceChildren(...got.map(ev => h("li", { "data-event": ev.address, text: evText(ev) })));
+      btn.remove();
+    } catch (x) { if (alive) shown(listMsg, x); btn.disabled = false; }
   };
   const paint = () => {
-    list.replaceChildren(...entries.map(e => h("li", { "data-address": e.address },
-      h("span", {}, h("strong", { text: verLabel(e) }), ` · ${verStanding(e)} · ${fmtDate(e.created_at)}`),
-      h("ul", { class: "small" }, e.events.map(ev => h("li", { "data-event": ev.address, text: `${ev.action}${ev.status_then ? " (" + ev.status_then + ")" : ""}${ev.changed_fields ? ": " + ev.changed_fields.join(", ") : ""}${ev.detail ? " · " + ev.detail : ""} · ${fmtDate(ev.at)}` }))),
-      h("button", { type: "button", class: "link", "data-view": e.address, text: "View", onclick: () => show(e.address) }))));
+    list.replaceChildren(...entries.map(e => {
+      const ul = h("ul", { class: "small" }, e.events.map(ev => h("li", { "data-event": ev.address, text: evText(ev) })));
+      const extra = e.events_total > e.events.length ? h("button", { type: "button", class: "link small", "data-all-events": e.address, text: `Show all ${e.events_total} events` }) : null;
+      if (extra) extra.addEventListener("click", allEvents(e, ul, extra));
+      return h("li", { "data-address": e.address },
+        h("span", {}, h("strong", { text: verLabel(e) }), ` · ${verStanding(e)} · ${fmtDate(e.created_at)}`), ul, extra,
+        h("button", { type: "button", class: "link", "data-view": e.address, text: "View", onclick: () => show(e.address) }));
+    }));
     for (const s of [selA, selB]) {
       const keep = s.value;
       s.replaceChildren(...entries.filter(e => e.available !== false && !e.inconsistent).map(e => h("option", { value: e.address, text: verLabel(e) })));
@@ -72,30 +98,39 @@ async function versionsDialog(kind, b, p, id, title) {
     more.hidden = next === null;
   };
   const load = async () => {
+    if (paging || !alive) return;
+    paging = true; more.disabled = true;
     try {
       const pg = await api("GET", base + (next !== null ? `?before=${next}` : ""));
-      entries.push(...pg.entries); next = pg.next_before;
+      if (!alive) return;
+      listMsg.replaceChildren();
+      for (const e of pg.entries) if (!seen.has(e.address)) { seen.add(e.address); entries.push(e); }
+      next = pg.next_before;
       head.textContent = `Current work: ${pg.pointers.current_work || "none"} · Approved: ${pg.pointers.approved || "none"} · ${pg.total} versions`;
       paint();
-    } catch (e) { fail(e); }
+    } catch (e) { if (alive) shown(listMsg, e); }
+    finally { paging = false; more.disabled = false; }
   };
   more.addEventListener("click", load);
-  const result = h("section", { "data-testid": "ver-diff" });
+  const result = h("div", {}), diff = h("section", { "data-testid": "ver-diff" }, cmpMsg, result);
   const cmp = h("button", { type: "button", id: "ver-compare", text: "Compare", onclick: async () => {
+    const my = ++cseq;
     try {
       const d = await api("GET", `${base}/compare?a=${encodeURIComponent(selA.value)}&b=${encodeURIComponent(selB.value)}`);
+      if (!alive || my !== cseq) return;
+      cmpMsg.replaceChildren();
       const lines = verLines(d.differences).filter(l => !l.endsWith(": (none)") && !l.endsWith(": null"));
       result.replaceChildren(h("h4", { text: `Differences from ${d.a} to ${d.b}` }), h("pre", { class: "small", text: lines.length ? lines.join("\n") : "No differences." }));
-    } catch (e) { fail(e); }
+    } catch (e) { if (alive && my === cseq) shown(cmpMsg, e); }
   } });
   const dlg = h("dialog", { class: "cw-dialog wide", "data-testid": "versions" }, h("h3", { text: `Versions: ${title}` }),
     h("p", { class: "small muted", text: "Read only. Every revision and every approval, supersession or discard is kept. Pictures are shown by today's permission." }),
-    head, msg, list, more, h("div", { class: "actions" }, selA, selB, cmp), result, view,
+    head, listMsg, list, more, h("div", { class: "actions" }, selA, selB, cmp), diff, view,
     h("form", { method: "dialog" }, h("button", { type: "submit", text: "Close" })));
-  dlg.addEventListener("close", () => dlg.remove());
+  dlg.addEventListener("close", () => { alive = false; dlg.remove(); });
   document.body.append(dlg); dlg.showModal();
   await load();
-  if (entries.length > 1) { selA.value = entries[1].address; selB.value = entries[0].address; }
+  if (alive && entries.length > 1) { selA.value = entries[1].address; selB.value = entries[0].address; }
   return dlg;
 }
 

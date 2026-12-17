@@ -1,0 +1,33 @@
+test_m10_forged (tests.test_f4c1.Boards.test_m10_forged) ... ok
+test_m8_stale (tests.test_f4c1.Boards.test_m8_stale) ... ok
+test_s11_revisions_and_decisions (tests.test_f4c1.Boards.test_s11_revisions_and_decisions) ... ok
+test_s12_locks_and_restore (tests.test_f4c1.Boards.test_s12_locks_and_restore) ... ok
+test_s13_optional_and_workspace_boards (tests.test_f4c1.Boards.test_s13_optional_and_workspace_boards) ... ok
+test_m11_upload_stops (tests.test_f4c1.Deletion.test_m11_upload_stops) ... ok
+test_s3_impact_and_confirmation (tests.test_f4c1.Deletion.test_s3_impact_and_confirmation) ... ok
+test_s4_s5_s6_deletion (tests.test_f4c1.Deletion.test_s4_s5_s6_deletion) ... ok
+test_s6_export_overtaken_by_withdrawal (tests.test_f4c1.Deletion.test_s6_export_overtaken_by_withdrawal) ... ok
+test_m2_no_private_metadata_leaves (tests.test_f4c1.Images.test_m2_no_private_metadata_leaves) ... ok
+test_m3_orientations (tests.test_f4c1.Images.test_m3_orientations) ... ok
+test_m4_refused_files (tests.test_f4c1.Images.test_m4_refused_files) ... ok
+test_m4b_accepted_variants (tests.test_f4c1.Images.test_m4b_accepted_variants)
+Ordinary files of the supported kinds are not refused by the strict checks. ... ok
+test_s10_colour (tests.test_f4c1.Images.test_s10_colour) ... ok
+test_s7_bounds (tests.test_f4c1.Images.test_s7_bounds) ... ok
+test_s8_readings (tests.test_f4c1.Images.test_s8_readings) ... ok
+test_s9_space (tests.test_f4c1.Images.test_s9_space) ... ok
+test_m5_withdrawal_everywhere (tests.test_f4c1.Permissions.test_m5_withdrawal_everywhere) ... ok
+test_m6_only_yes (tests.test_f4c1.Permissions.test_m6_only_yes) ... ok
+test_m8_source_entry_stale (tests.test_f4c1.Permissions.test_m8_source_entry_stale) ... ok
+test_s1_s2_identity_and_reuse (tests.test_f4c1.Permissions.test_s1_s2_identity_and_reuse) ... ok
+test_m9_isolation (tests.test_f4c1.Routes.test_m9_isolation) ... ok
+test_routes_end_to_end (tests.test_f4c1.Routes.test_routes_end_to_end)
+M5, S3-S6 and S12 over HTTP: status codes, headers and the no-store rule. ... ok
+test_m1_migration (tests.test_f4c1.Schema.test_m1_migration) ... ok
+test_m7_direct_sql (tests.test_f4c1.Schema.test_m7_direct_sql) ... ok
+test_s14_s15_frozen_and_quiet (tests.test_f4c1.Schema.test_s14_s15_frozen_and_quiet) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 28.600s
+
+OK
