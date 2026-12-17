@@ -237,14 +237,19 @@ class Runner(unittest.TestCase):
         self.assertIsNone(same.poll())
         for name in ("/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/MacOS/Resolve", "/x/fuscript", "/Applications/Ollama.app/Contents/Resources/ollama"):
             named = lambda: {k: r._replace(name=name) if k == same.pid else r for k, r in S.listing().items()}  # noqa: E731
-            out = S.clean(S.Own(same.pid, named()), list_=named)
-            self.assertEqual((out["ended"], out["left"]), ([], ["%d %s" % (same.pid, name)]))
+            parent = S.Own(999999, {})
+            parent.seen = {same.pid: named()[same.pid].start}  # even when it was once taken for ours
+            out = S.clean(parent, list_=named, soft=0.5)
+            self.assertEqual((out["ended"], out["spared"]), ([], [{"pid": same.pid, "program": name, "kind": "founder"}]))
         self.assertIsNone(same.poll())
 
     def test_t11_shared_updater_is_spared(self):
         other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
         self.addCleanup(lambda: (other.kill(), other.wait()))
-        app = "/Users/x/Library/Application Support/Google/GoogleUpdater/160.0/GoogleUpdater.app/Contents/MacOS/GoogleUpdater"
+        app = os.path.expanduser("~/Library/Application Support/Google/GoogleUpdater/160.0/GoogleUpdater.app/Contents/MacOS/GoogleUpdater")
+        real = S.facts
+        self.addCleanup(setattr, S, "facts", real)
+        S.facts = lambda k: real(k)._replace(exe=app) if k == other.pid else real(k)
 
         def list_():  # as if the child had started it
             rows, ids = S.listing(), self.ids()
@@ -253,7 +258,7 @@ class Runner(unittest.TestCase):
             self.ids_file.unlink(missing_ok=True)
             d = self.go(how, read=read, list_=list_)
             self.ended(d, 3)
-            self.assertEqual((d["ending"]["spared"], len(d["ending"]["ended"])), (["%d %s" % (other.pid, app)], 2))
+            self.assertEqual((d["ending"]["spared"], len(d["ending"]["ended"])), ([{"pid": other.pid, "program": app, "kind": "shared"}], 2))
             self.assertIsNone(other.poll())
         self.assertTrue(S.complete(d))
 

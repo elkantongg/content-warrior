@@ -1,0 +1,27 @@
+test_b12_worker_does_not_outlive_a_killed_app (tests.test_w1b.HardKill.test_b12_worker_does_not_outlive_a_killed_app) ... ok
+test_b09_size_limit_refused_before_body_and_duration_limit (tests.test_w1b.Limits.test_b09_size_limit_refused_before_body_and_duration_limit) ... ok
+test_b01_b05_upload_analyse_and_store_unchanged (tests.test_w1b.W1b.test_b01_b05_upload_analyse_and_store_unchanged) ... ok
+test_b02_db_refuses_asset_in_other_brands_project (tests.test_w1b.W1b.test_b02_db_refuses_asset_in_other_brands_project) ... ok
+test_b09_invalid_uploads_rejected_and_nothing_kept (tests.test_w1b.W1b.test_b09_invalid_uploads_rejected_and_nothing_kept) ... ok
+test_b10_cross_brand_media_access_rejected (tests.test_w1b.W1b.test_b10_cross_brand_media_access_rejected) ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x101508310>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b11_interrupted_upload_has_honest_state (tests.test_w1b.W1b.test_b11_interrupted_upload_has_honest_state) ... ok
+test_b12_b13_cancel_and_responsiveness (tests.test_w1b.W1b.test_b12_b13_cancel_and_responsiveness) ... ok
+test_b19_range_and_storage_safety (tests.test_w1b.W1b.test_b19_range_and_storage_safety) ... ok
+test_c01_project_update_needs_current_version (tests.test_w1b.W1b.test_c01_project_update_needs_current_version) ... ok
+test_c03_duplicate_brief_submissions_create_one_version (tests.test_w1b.W1b.test_c03_duplicate_brief_submissions_create_one_version) ... ok
+test_c04_new_link_without_restart (tests.test_w1b.W1b.test_c04_new_link_without_restart) ... ok
+test_c05_bounded_request_threads (tests.test_w1b.W1b.test_c05_bounded_request_threads) ... ok
+test_y_interrupted_job_and_restart (tests.test_w1b.W1b.test_y_interrupted_job_and_restart)
+B11 + B8: stop the app mid-job; after restart the job is failed (interrupted), a queued job ... /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10150b100>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_z_no_server_errors_logged (tests.test_w1b.W1b.test_z_no_server_errors_logged) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 49.096s
+
+OK

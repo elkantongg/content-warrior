@@ -21,7 +21,8 @@ def list_():
 r = S.run(kid, d, d / "o", ok, lambda x: None, 30, d / "g2", list_=list_, list_every=99, **K)
 print("2. ending checked:", r["ending"]["checked"], "| watchdog dismissed as done:", any(x.get("done") for x in told))
 os.kill(int((d / "id").read_text()), signal.SIGKILL)  # started by this script
-code = "import sys,os,signal; sys.path.insert(0,%r); import supervise as S\nS.Guard.tell=lambda self,**x: os.kill(os.getpid(), signal.SIGKILL)\nS.run([sys.executable,'-c','import os,time; open(%r,\"w\").write(str(os.getpid())); time.sleep(60)'],'.',%r,lambda l:({},None),lambda x:None,30,%r)" % (str(R / "tests"), str(d / "boundary"), str(d / "o"), str(d / "g3"))
+child = "import os, time; open(%r, 'w').write(str(os.getpid())); time.sleep(60)" % str(d / "boundary")
+code = "import sys, os, signal; sys.path.insert(0, %r); import supervise as S\nreal = S.subprocess.Popen\ndef tell(self, **x):\n  __import__('time').sleep(1); os.kill(os.getpid(), signal.SIGKILL)\nS.Guard.tell = tell\nS.run([sys.executable, '-c', %r], '.', %r, lambda l: ({}, None), lambda x: None, 30, %r)" % (str(R / "tests"), child, str(d / "o"), str(d / "g3"))
 subprocess.run([sys.executable, "-c", code]); time.sleep(3)
 pid = int((d / "boundary").read_text()) if (d / "boundary").exists() else None
 alive = pid in S.listing()

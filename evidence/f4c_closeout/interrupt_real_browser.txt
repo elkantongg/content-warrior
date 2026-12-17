@@ -1,0 +1,2 @@
+usual steps | why: the time limit of 8 s was reached | sent: ['SIGINT', 'SIGINT'] | seconds: 19.0 | ended below the child: 1 | spared: [] | verified: True | left: [] | checked: True | new Chrome or Python processes afterwards: 0 | earlier ones gone: 0 | complete: False
+killed at once | why: the time limit of 8 s was reached | sent: ['SIGKILL'] | seconds: 8.9 | ended below the child: 1 | spared: [] | verified: True | left: [] | checked: True | new Chrome or Python processes afterwards: 0 | earlier ones gone: 0 | complete: False

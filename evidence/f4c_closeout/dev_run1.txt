@@ -1,0 +1,23 @@
+test_o5_o6_unchecked_ending_keeps_the_watchdog (tests.check_supervisor.Endings.test_o5_o6_unchecked_ending_keeps_the_watchdog) ... ok
+test_o5_what_is_not_a_verified_ending (tests.check_supervisor.Endings.test_o5_what_is_not_a_verified_ending) ... ok
+test_o7_monitor_dies_during_the_start (tests.check_supervisor.Endings.test_o7_monitor_dies_during_the_start) ... ok
+test_o8_watchdog_missing_silent_or_lost (tests.check_supervisor.Endings.test_o8_watchdog_missing_silent_or_lost) ... ok
+test_o1_unknown_programs_are_spared_and_prevent_a_verified_ending (tests.check_supervisor.Ownership.test_o1_unknown_programs_are_spared_and_prevent_a_verified_ending) ... ok
+test_o2_shared_services_and_what_they_start (tests.check_supervisor.Ownership.test_o2_shared_services_and_what_they_start) ... ok
+test_o3_browser_needs_a_temporary_profile (tests.check_supervisor.Ownership.test_o3_browser_needs_a_temporary_profile) ... ok
+test_o4_changed_between_the_list_and_the_signal (tests.check_supervisor.Ownership.test_o4_changed_between_the_list_and_the_signal) ... ok
+test_t10_no_summary_is_no_pass (tests.test_f4c_final.Runner.test_t10_no_summary_is_no_pass) ... ok
+test_t11_shared_updater_is_spared (tests.test_f4c_final.Runner.test_t11_shared_updater_is_spared) ... ok
+test_t1_t2_deaf_and_suspended_children (tests.test_f4c_final.Runner.test_t1_t2_deaf_and_suspended_children) ... ok
+test_t1_t9_t10_both_runners (tests.test_f4c_final.Runner.test_t1_t9_t10_both_runners) ... ok
+test_t3_below_the_child (tests.test_f4c_final.Runner.test_t3_below_the_child) ... ok
+test_t4_strangers_are_left_alone (tests.test_f4c_final.Runner.test_t4_strangers_are_left_alone) ... ok
+test_t5_monitoring_failures (tests.test_f4c_final.Runner.test_t5_monitoring_failures) ... ok
+test_t6_monitor_killed_suspended_or_asked_to_end (tests.test_f4c_final.Runner.test_t6_monitor_killed_suspended_or_asked_to_end) ... ok
+test_t7_time_limit (tests.test_f4c_final.Runner.test_t7_time_limit) ... ok
+test_t8_a_founder_application_appears (tests.test_f4c_final.Runner.test_t8_a_founder_application_appears) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 130.931s
+
+OK

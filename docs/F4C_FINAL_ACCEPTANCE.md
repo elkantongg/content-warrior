@@ -139,3 +139,13 @@ Prepared, not started: `experiments/016-moodboard-demo/README.md`. Only its data
 | **O9** | T1–T11 still pass, all endings within a fixed time; a real browser file stopped in the middle leaves nothing owned |
 
 These cases live in `tests/check_supervisor.py`, which discovery does not collect, so that the approved inventory stays 821 and 66. Only stand-ins are used; no real updater or service is ever signalled.
+
+### Corrections and targeted result (before the run)
+All three findings reproduced on `1caa2b0` (`evidence/f4c_closeout/reproduction_before.txt`): a program that the tests do not own was ended; the watchdog was dismissed after an unchecked ending; a monitor killed between launch and registration left
+the child running alone. O1–O9 pass: 9 files, 78/78 (`evidence/f4c_closeout/runs.jsonl`). T4 and T11 now expect *spared* with a kind instead of *left*. In `test_w1_5_browser` the test's Chrome started the real Google updater again; both its processes
+were spared and reported. A real browser file stopped in the middle left nothing owned (`interrupt_real_browser.txt`).
+
+### Second regression: plan, fixed before the run
+One run, authorised by the founder. **Inventory, checked by discovery without load errors:** 821 in `tests/` and 66 in `autoeval/`, by name in `evidence/f4c_closeout/inventory.txt`. **Commands:** `python3 tests/run_regression.py check`, then once
+`python3 tests/run_regression.py run evidence/f4c_closeout/regression`. Conditions, limits, readings and time budgets are those of the first run (30 and 15 minutes). New: a suite whose ending is not verified also ends the run.
+**Pass:** 821/821 and 66/66, both endings verified, every skip listed. No rerun, and no further correction cycle if it fails.

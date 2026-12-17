@@ -1,0 +1,21 @@
+test_a01_documented_command_starts_serves_and_stops (tests.test_w1a.A1Startup.test_a01_documented_command_starts_serves_and_stops) ... ok
+test_a01_refuses_busy_port_without_killing (tests.test_w1a.A1Startup.test_a01_refuses_busy_port_without_killing) ... ok
+test_a01_refuses_non_loopback_host (tests.test_w1a.A1Startup.test_a01_refuses_non_loopback_host) ... ok
+test_a02_two_brands (tests.test_w1a.Workflow.test_a02_two_brands) ... ok
+test_a03_edit_and_retrieve_all_fields (tests.test_w1a.Workflow.test_a03_edit_and_retrieve_all_fields) ... ok
+test_a03b_approved_decisions_are_locked (tests.test_w1a.Workflow.test_a03b_approved_decisions_are_locked) ... ok
+test_a04_projects_per_brand (tests.test_w1a.Workflow.test_a04_projects_per_brand) ... ok
+test_a05_briefs_persist_with_versions (tests.test_w1a.Workflow.test_a05_briefs_persist_with_versions) ... ok
+test_a06_survives_restart (tests.test_w1a.Workflow.test_a06_survives_restart) ... ok
+test_a07_cross_brand_access_rejected (tests.test_w1a.Workflow.test_a07_cross_brand_access_rejected) ... ok
+test_a08_malformed_and_malicious_inputs (tests.test_w1a.Workflow.test_a08_malformed_and_malicious_inputs) ... ok
+test_a09_navigation_matches_capabilities (tests.test_w1a.Workflow.test_a09_navigation_matches_capabilities) ... ok
+test_a10_no_fake_ai_or_simulated_activity (tests.test_w1a.Workflow.test_a10_no_fake_ai_or_simulated_activity) ... ok
+test_a12_browser_renders_real_data_safely (tests.test_w1a.Workflow.test_a12_browser_renders_real_data_safely) ... ok
+test_z_no_server_errors_logged (tests.test_w1a.Workflow.test_z_no_server_errors_logged)
+No request in the whole run produced a server-side exception (5xx). ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 6.878s
+
+OK
