@@ -124,5 +124,11 @@ version is historical and read-only.
 - Every run through `tests/run_targeted.py` (supervisor; readings every 2 s; thermal 0, normal pressure, swap ≤ 2 GiB admission, ≥ 20 GiB free).
   Output in `evidence/f4d3r/runs/`, never overwritten. Failed runs and denominators kept. No full or consolidated regression; no rehearsal.
 
+## Amendment 1 (after the reproductions, before any correction code; criteria otherwise unchanged)
+- H-d index: `record_refs_conversation` is on `(conversation_id)` alone, not `(conversation_id, id)`. Reference ids are random text, so an index
+  ending in `id` cannot serve "row id descending" (H-b); SQLite orders entries of an index on `(conversation_id)` by rowid, which is the stated
+  order. v27 therefore adds **four** indexes (H-d lists four); "the five indexes" in H5 was a counting error and H5 is judged against the four.
+- K-b: within a treatment (`section:treatment`) reference, `references` is also a narrower portion (the treatment's evidence list), next to its fields.
+
 ## Results
 _Not run yet._
