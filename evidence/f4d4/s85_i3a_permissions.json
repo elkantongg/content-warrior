@@ -1,0 +1,24 @@
+{
+ "after": {
+  "pictures": {
+   "im_11b46f65db3f3b37": {
+    "available": false,
+    "id": "im_11b46f65db3f3b37",
+    "label": "Your upload \u00b7 origin not stated",
+    "unavailable_reason": "withdrawn"
+   }
+  },
+  "references": {}
+ },
+ "before": {
+  "pictures": {
+   "im_11b46f65db3f3b37": {
+    "available": true,
+    "id": "im_11b46f65db3f3b37",
+    "label": "Your upload \u00b7 origin not stated",
+    "unavailable_reason": null
+   }
+  },
+  "references": {}
+ }
+}

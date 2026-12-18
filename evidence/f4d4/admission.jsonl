@@ -5,3 +5,4 @@
 {"session": 83, "purpose": "checkpoint before final targeted set", "reading": {"pressure": 1, "thermal": 0, "swap": 413859840, "free": 218508267520}, "admitted": true}
 {"session": 84, "purpose": "closeout: before rerun of six corrected files", "reading": {"pressure": 1, "thermal": 0, "swap": 413859840, "free": 218815393792}, "admitted": true}
 {"session": 85, "purpose": "amendment 2: before reproductions", "reading": {"pressure": 1, "thermal": 0, "swap": 413859840, "free": 218064576512}, "admitted": true}
+{"session": 85, "purpose": "before amendment-2 final focused and affected runs", "reading": {"pressure": 1, "thermal": 0, "swap": 413859840, "free": 218046844928}, "admitted": true}

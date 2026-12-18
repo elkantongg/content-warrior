@@ -1,0 +1,10 @@
+{
+ "artifact": "plan:pl_1a38ca9d934b6725@3",
+ "confirm_disabled_while_loading": true,
+ "confirm_enabled_when_ready": true,
+ "new_preview": true,
+ "references_listed": "conversation references: 1 (1 change standing)\n\nreference: rr_9b14f525dab47354 \u00b7 conversation: cv_3933f8a336026bf1 \u00b7 address: plan:pl_1a38ca9d934b6725@3 \u00b7 scope: \u00b7 standing_after: approved \u00b7 after: kept at its pinned revision; its record's standing changes",
+ "refused_message": "what this approval affects changed since the preview (revision, dependents, pins, holds or permissions); nothing was approved. Preview the approval again and confirm the new preview A new preview is shown; confirm it to approve.",
+ "status_after_confirmation": "approved",
+ "status_after_refusal": "draft"
+}

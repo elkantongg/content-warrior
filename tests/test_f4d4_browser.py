@@ -23,6 +23,23 @@ def note(name, data):
     (OUT / name).write_text(json.dumps(data, indent=1, sort_keys=True, default=str))
 
 
+def posts(br, tail, since=0):
+    """Requests the page sent (Chrome's own network log): POSTs whose URL ends with `tail`."""
+    return [e for e in br.events[since:] if e.get("method") == "Network.requestWillBeSent" and e["params"]["request"]["method"] == "POST"
+            and e["params"]["request"]["url"].split("?")[0].endswith(tail)]
+
+
+def refused_then_fresh(t, fp1, confirm_once):
+    """Amendment 2 I4a/I4b: after a 409 the dialog shows a fresh preview that needs a fresh confirmation; nothing is approved meanwhile."""
+    t.br.wait("document.querySelector('.cw-dialog .error')")
+    t.br.wait(READY + " && document.querySelector('[data-testid=approval-preview]').dataset.fingerprint !== " + json.dumps(fp1))
+    out = {"refused_message": t.js("document.querySelector('.cw-dialog .error').innerText"),
+           "new_fingerprint": t.js("document.querySelector('[data-testid=approval-preview]').dataset.fingerprint") != fp1,
+           "dialog_open": t.js("!!document.querySelector('.cw-dialog')")}
+    t.br.pump(1.5)  # nothing happens by itself
+    return out
+
+
 class Inline(RB.Base):
     def puts(self):
         return self.js("window.__log.filter(x => x.startsWith('PUT ')).length")
@@ -126,6 +143,40 @@ class Approval(RB.Base):
         self.assertIn("conversation references: 1", out["references_listed"])
 
 
+class DirectionDialog(RB.Base):
+    def dstatus(self, P):
+        return next(d["status"] for d in self.c.call("GET", f"{P}/consultation")[1]["directions"] if d["id"] == self.x["id"])
+
+    def test_i4a_direction_dialog_refused_then_fresh_confirmation(self):
+        a = self.a
+        P = self.base()
+        h = f"#/consult?brand={a.A}&project={a.pA}"
+        self.js(f"location.hash = {json.dumps(h)}")
+        self.br.wait_route(h)
+        self.br.wait("document.querySelector('#approve-direction') && !document.querySelector('#approve-direction').disabled")
+        n0 = len(self.br.events)
+        self.click("#approve-direction")
+        self.br.wait(READY)
+        fp1 = self.js("document.querySelector('[data-testid=approval-preview]').dataset.fingerprint")
+        cv = self.conv()
+        st, ref = self.c.call("POST", f"/api/brands/{a.A}/conversations/{cv}/record-refs", {"kind": "direction", "record": self.x["id"]})
+        self.assertEqual(st, 201, ref)
+        self.click("#dialog-confirm")
+        out = refused_then_fresh(self, fp1, None)
+        out["status_while_open"] = self.dstatus(P)
+        out["approve_requests_after_refusal"] = len(posts(self.br, "/approve", n0))
+        out["references_listed"] = self.js("(document.querySelector('[data-impact=conversation_references]') || {}).innerText || ''")
+        self.click("#dialog-confirm")
+        self.br.wait("!document.querySelector('.cw-dialog')")
+        out["status_after_confirmation"] = self.dstatus(P)
+        out["approve_requests_total"] = len(posts(self.br, "/approve", n0))
+        note("s85_i4a_direction_dialog.json", out)
+        self.assertIn("changed since the preview", out["refused_message"])
+        self.assertEqual((out["new_fingerprint"], out["dialog_open"], out["status_while_open"], out["approve_requests_after_refusal"]), (True, True, "draft", 1))
+        self.assertIn("conversation references: 1", out["references_listed"])
+        self.assertEqual((out["status_after_confirmation"], out["approve_requests_total"]), ("approved", 2))
+
+
 class Board(C2.Base):
     def test_u11_board_lost_answer_is_unknown(self):
         m = self.make(C2.T.item(1, "text", text="start"), title="Lost answer (fictional)")
@@ -147,6 +198,30 @@ class Board(C2.Base):
         self.assertEqual((out["outcome"], out["stored_revision"], out["typed_kept"], out["revision_after_second_save"]), ("unknown", 2, True, 2))
         self.assertNotIn("Nothing was saved", out["message"])
 
+
+    def test_i4b_board_dialog_refused_then_fresh_confirmation(self):
+        im = self.upload(C2.T.flat(40, 30, (90, 120, 60)), "keep.png")["id"]
+        m = self.make(C2.T.item(1, image_id=im), title="Approve me (fictional)")
+        self.open(m["id"])
+        n0 = len(self.br.events)
+        self.click("#mb-approve")
+        self.br.wait(READY)
+        fp1 = self.js("document.querySelector('[data-testid=approval-preview]').dataset.fingerprint")
+        perm1 = self.js("document.querySelector('[data-approval-permissions]').dataset.approvalPermissions")
+        st, r = self.c.call("POST", f"{self.base()}/board-images/{im}/source", {"base": 1, "state": "withdrawn"})
+        self.assertEqual(st, 201, r)
+        self.click("#dialog-confirm")
+        out = refused_then_fresh(self, fp1, None)
+        out |= {"permissions_before": perm1, "permissions_after": self.js("document.querySelector('[data-approval-permissions]').dataset.approvalPermissions"),
+                "approved_while_open": self.stored(m["id"]).get("approved_revision"), "decision_requests_after_refusal": len(posts(self.br, "/decisions", n0))}
+        self.click("#dialog-confirm")
+        self.br.wait("document.querySelector('[data-testid=mb-state]').dataset.state === 'approved'")
+        out |= {"approved_after_confirmation": self.stored(m["id"]).get("approved_revision"), "decision_requests_total": len(posts(self.br, "/decisions", n0))}
+        note("s85_i4b_board_dialog.json", out)
+        self.assertIn("changed since the preview", out["refused_message"])
+        self.assertEqual((out["new_fingerprint"], out["dialog_open"], out["approved_while_open"], out["decision_requests_after_refusal"]), (True, True, None, 1))
+        self.assertEqual((out["permissions_before"], out["permissions_after"]), ("1/0", "1/1"))
+        self.assertEqual((out["approved_after_confirmation"], out["decision_requests_total"]), (1, 2))
 
 if __name__ == "__main__":
     unittest.main()

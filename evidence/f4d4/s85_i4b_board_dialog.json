@@ -1,0 +1,11 @@
+{
+ "approved_after_confirmation": 1,
+ "approved_while_open": null,
+ "decision_requests_after_refusal": 1,
+ "decision_requests_total": 2,
+ "dialog_open": true,
+ "new_fingerprint": true,
+ "permissions_after": "1/1",
+ "permissions_before": "1/0",
+ "refused_message": "what this approval affects changed since the preview (revision, dependents, pins, holds or permissions); nothing was approved. Preview the approval again and confirm the new preview A new preview is shown; confirm it to approve."
+}

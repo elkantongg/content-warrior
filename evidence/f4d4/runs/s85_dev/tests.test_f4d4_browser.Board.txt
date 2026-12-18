@@ -1,0 +1,7 @@
+test_i4b_board_dialog_refused_then_fresh_confirmation (tests.test_f4d4_browser.Board.test_i4b_board_dialog_refused_then_fresh_confirmation) ... ok
+test_u11_board_lost_answer_is_unknown (tests.test_f4d4_browser.Board.test_u11_board_lost_answer_is_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.536s
+
+OK

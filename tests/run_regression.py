@@ -22,7 +22,7 @@ from cw import resources as rs  # noqa: E402
 G, EVERY, GAP = rs.GIB, 2.0, 10.0
 START_SWAP, STOP_SWAP, MIN_FREE = 2 * G, 3 * G, 20 * G
 LIMIT_S = {"tests": 30 * 60, "autoeval": 15 * 60}
-SUITES = (("tests", 998), ("autoeval", 66))  # counted by discovery at F4-D.4 closeout (session 84); was 821
+SUITES = (("tests", 1006), ("autoeval", 66))  # counted by discovery at F4-D.4 amendment 2 closeout (session 85); was 998 (s84), 821 before
 read, timed = rs.readings, rs.timed  # taken before any test can replace them
 
 

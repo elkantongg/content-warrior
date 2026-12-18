@@ -274,7 +274,7 @@ class Approvals(Base):
         self.assertEqual(self.dump(), dump)  # I1: read-only
         self.assertEqual(pv["artifact"]["address"], f"plan:{d['id']}@{d['revision']}")
         self.assertEqual(pv["approved_now"]["address"], f"plan:{first['id']}@{first['revision']}")
-        self.assertEqual(pv["differences"]["by_section"]["scenes"], {"added": 0, "removed": 0, "changed": 1})
+        self.assertEqual(pv["differences"]["by_section"]["scenes"], {"added": 0, "removed": 0, "changed": 1, "moved": 0})  # "moved": amendment 2 I1a
         self.assertEqual((pv["blockers"], pv["can_approve"]), ([], True))
         self.assertEqual((pv["impact"]["moodboard_links"]["total"], pv["impact"]["conversation_references"]["total"]), (2, 2))
         out = a.plans.approve(a.A, a.pA, d["id"], d["revision"], pv["fingerprint"])

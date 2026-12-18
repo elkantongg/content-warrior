@@ -11,6 +11,7 @@ from . import validation as v
 from .restore import _Acc, _canon, _cover_state, _sha, _split
 from .store import Conflict
 from .production import shot_digest
+from .versions import _lkey, _picture, _reference, _steady, refs_of
 
 DIFF_SHOWN = 50
 FP_RE_LEN = 64
@@ -53,6 +54,14 @@ def _done(kind, artifact, approved_now, differences, blockers, full, extra=None)
                     "is approved. Their own states show the change afterwards."}
 
 
+def _permissions(c, b, kind, snap):
+    """F4-D.4 I3a: today's permission state of every picture and reference the artifact being approved uses (D.1R availability fields). Shown and
+    bound by the fingerprint, so a withdrawal or deletion between the preview and the confirmation refuses the approval (it does not block approval)."""
+    pics, links = refs_of(kind, snap)
+    return {"pictures": {i: _picture(c, b, i) for i in sorted(set(pics))},
+            "references": {k: _reference(c, b, x) for k, x in sorted({_lkey(x): x for x in links}.items())}}
+
+
 def _sections(A, B):
     """Differences by item id per section (added, removed, changed), counts exact and the first entries shown."""
     out, shown = {}, []
@@ -62,8 +71,11 @@ def _sections(A, B):
         b = {i["id"]: _canon(i) for i in get(B)}
         added, removed = [k for k in b if k not in a], [k for k in a if k not in b]
         changed = [k for k in b if k in a and a[k] != b[k]]
-        out[name] = {"added": len(added), "removed": len(removed), "changed": len(changed)}
-        for what, ids in (("added", added), ("removed", removed), ("changed", changed)):
+        both = [k for k in b if k in a]  # F4-D.4 I1a: order, with the comparison view's semantics (versions.items_diff "moved")
+        stay = _steady([k for k in a if k in b], both)
+        moved = [k for k in both if k not in stay]
+        out[name] = {"added": len(added), "removed": len(removed), "changed": len(changed), "moved": len(moved)}
+        for what, ids in (("added", added), ("removed", removed), ("changed", changed), ("moved", moved)):
             for k in ids:
                 if len(shown) < DIFF_SHOWN:
                     shown.append({"section": name, "item": k, "difference": what})
@@ -143,7 +155,8 @@ def plan(planning, c, b, p, pid, revision):
                    "after": "its acceptance is refused: an approved plan is locked"})
     full = {"pins": {"sources": d["sources"], "outdated": stale}, "moodboard_links": links, "footage_links": foot, "assemblies": asm,
             "pending_proposals": props, "conversation_references": _refs(c, "plan", b, p, ids)}
-    return _done("plan", artifact, approved_now, _sections(A["content"] if A else None, d["content"]), blockers, full)
+    return _done("plan", artifact, approved_now, _sections(A["content"] if A else None, d["content"]), blockers, full,
+                 {"permissions_now": _permissions(c, b, "plan", d)})
 
 
 # ---------------------------------------------------------------- directions
@@ -181,7 +194,7 @@ def direction(cons, planning, c, b, p, did, revision):
             links.add({"link": r["id"], "board": r["board_id"], "board_revision": r["board_revision"], "direction": r["target_id"],
                        "direction_after": ids[r["target_id"]], "state_changes": True, "after": "unchanged; it stays linked to the version it names"})
     full = {"plans_pinned": plans, "moodboard_links": links, "conversation_references": _refs(c, "direction", b, p, ids)}
-    return _done("direction", artifact, approved_now, differences, blockers, full)
+    return _done("direction", artifact, approved_now, differences, blockers, full, {"permissions_now": _permissions(c, b, "direction", d)})
 
 
 # ---------------------------------------------------------------- moodboards
@@ -212,7 +225,8 @@ def board(boards, c, b, p, mid, revision):
         links.add({"link": x["id"], "board_revision": x["board_revision"], "target": f"{x['target_kind']}:{x['target_id']}" + (f":{x['target_item']}" if x["target_item"] else ""),
                    "links_approved_revision_before": sb, "links_approved_revision_after": sa, "state_changes": sb != sa,
                    "after": "unchanged; it stays linked to the board revision it names"})
-    return _done("moodboard", artifact, approved_now, differences, blockers, {"moodboard_links": links})
+    return _done("moodboard", artifact, approved_now, differences, blockers, {"moodboard_links": links},
+                 {"permissions_now": _permissions(c, b, "board", json.loads(rv["content"]))})
 
 
 def preview_read(store, fn, *k):

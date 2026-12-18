@@ -1,0 +1,11 @@
+test_i1a_moved_items_are_named (tests.test_f4d4s_repro.Corrected.test_i1a_moved_items_are_named) ... ok
+test_i3a_fresh_preview_reports_and_a_fresh_confirmation_approves (tests.test_f4d4s_repro.Corrected.test_i3a_fresh_preview_reports_and_a_fresh_confirmation_approves) ... ok
+test_i1r_reordered_scenes_are_shown (tests.test_f4d4s_repro.OrderOnly.test_i1r_reordered_scenes_are_shown) ... ok
+test_i3r_a_plan_card_picture_withdrawn (tests.test_f4d4s_repro.PermissionBinding.test_i3r_a_plan_card_picture_withdrawn) ... ok
+test_i3r_b_board_picture_withdrawn (tests.test_f4d4s_repro.PermissionBinding.test_i3r_b_board_picture_withdrawn) ... ok
+test_i3r_c_direction_evidence_withdrawn (tests.test_f4d4s_repro.PermissionBinding.test_i3r_c_direction_evidence_withdrawn) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.837s
+
+OK

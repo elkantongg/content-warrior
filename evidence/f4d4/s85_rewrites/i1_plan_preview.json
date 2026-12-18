@@ -1,0 +1,151 @@
+{
+ "preview": {
+  "approved_now": {
+   "address": "plan:pl_60e1fc5dba7e7ba7@2",
+   "after": "superseded (kept, readable, never edited)",
+   "approved_at": "2026-12-18T16:38:34.265+00:00",
+   "number": 1
+  },
+  "artifact": {
+   "address": "plan:pl_73ec69fb818f502d@2",
+   "content_digest": "f6983855c1b62e4e1ec4cda4643563e987a920edfb0b7548e3111d235ade8955",
+   "number": 2,
+   "revision": 2,
+   "status": "draft"
+  },
+  "blockers": [],
+  "can_approve": true,
+  "differences": {
+   "against": "the approved plan",
+   "by_section": {
+    "cards": {
+     "added": 0,
+     "changed": 0,
+     "moved": 0,
+     "removed": 0
+    },
+    "scenes": {
+     "added": 0,
+     "changed": 1,
+     "moved": 0,
+     "removed": 0
+    },
+    "shots": {
+     "added": 0,
+     "changed": 0,
+     "moved": 0,
+     "removed": 0
+    },
+    "tasks": {
+     "added": 0,
+     "changed": 0,
+     "moved": 0,
+     "removed": 0
+    },
+    "treatment": {
+     "changed": []
+    }
+   },
+   "shown": [
+    {
+     "difference": "changed",
+     "item": "sc_s0001",
+     "section": "scenes"
+    }
+   ]
+  },
+  "fingerprint": "fc7d973618271492858a6398c7eb86990dbbf990baa4125c4fc67c170cd060d8",
+  "impact": {
+   "assemblies": {
+    "shown": [],
+    "state_changes_total": 0,
+    "total": 0
+   },
+   "conversation_references": {
+    "shown": [
+     {
+      "address": "plan:pl_60e1fc5dba7e7ba7@2",
+      "after": "kept at its pinned revision; its record's standing changes",
+      "conversation": "cv_6c6a5bcbf10a8eec",
+      "reference": "rr_9aba159749fb7aca",
+      "scope": "section:scenes",
+      "standing_after": "superseded",
+      "state_changes": true
+     },
+     {
+      "address": "plan:pl_73ec69fb818f502d@2",
+      "after": "kept at its pinned revision; its record's standing changes",
+      "conversation": "cv_6c6a5bcbf10a8eec",
+      "reference": "rr_affe5e4f6595160c",
+      "scope": "",
+      "standing_after": "approved",
+      "state_changes": true
+     }
+    ],
+    "state_changes_total": 2,
+    "total": 2
+   },
+   "footage_links": {
+    "shown": [],
+    "state_changes_total": 0,
+    "total": 0
+   },
+   "moodboard_links": {
+    "shown": [
+     {
+      "after": "unchanged; it stays linked to the version it names",
+      "board": "mb_33103407a9ab333f",
+      "board_revision": 1,
+      "link": "ml_2191aaf738ce87a2",
+      "plan": "pl_60e1fc5dba7e7ba7",
+      "plan_after": "superseded",
+      "state_changes": true,
+      "target": "shot:sh_h0001"
+     },
+     {
+      "after": "unchanged; it stays linked to the version it names",
+      "board": "mb_5d62ab6b7bbde3f0",
+      "board_revision": 1,
+      "link": "ml_f39bcfa0c0f003d7",
+      "plan": "pl_73ec69fb818f502d",
+      "plan_after": "approved",
+      "state_changes": true,
+      "target": "shot:sh_h0001"
+     }
+    ],
+    "state_changes_total": 2,
+    "total": 2
+   },
+   "pending_proposals": {
+    "shown": [],
+    "state_changes_total": 0,
+    "total": 0
+   },
+   "pins": {
+    "outdated": [],
+    "sources": {
+     "brand": {
+      "id": "br_34a213c955c05447",
+      "version": 1
+     },
+     "brief": null,
+     "direction": {
+      "approved_at": "2026-12-18T16:38:34.183+00:00",
+      "id": "cd_c39b0c3c1d2fbb69",
+      "number": 1
+     }
+    }
+   }
+  },
+  "kind": "plan",
+  "note": "Read-only. Approving changes only this record (and supersedes the approved one); dependents are never edited and nothing downstream is approved. Their own states show the change afterwards.",
+  "permissions_now": {
+   "pictures": {},
+   "references": {}
+  }
+ },
+ "tables_changed_by_approval": [
+  "plan_revisions",
+  "plans"
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "approved_now": null,
+ "artifact": {
+  "address": "moodboard:mb_ca31ea175c97a6a8@1",
+  "content_digest": "79087b616ff2962e2b5e95adb96a28e24ad37d89c594a645abd37c2d467bf453",
+  "revision": 1
+ },
+ "blockers": [],
+ "can_approve": true,
+ "differences": {
+  "from_revision": null,
+  "to_revision": 1
+ },
+ "fingerprint": "191032800a5b7569b86ff36bc503fe93ad84225155c485ccf31f7417a3ba80b2",
+ "impact": {
+  "moodboard_links": {
+   "shown": [
+    {
+     "after": "unchanged; it stays linked to the board revision it names",
+     "board_revision": 1,
+     "link": "ml_6e9e1fac95162d1b",
+     "links_approved_revision_after": true,
+     "links_approved_revision_before": false,
+     "state_changes": true,
+     "target": "card:pl_422726d518544740:sb_c0001"
+    },
+    {
+     "after": "unchanged; it stays linked to the board revision it names",
+     "board_revision": 1,
+     "link": "ml_ea6784c7ed59c7d9",
+     "links_approved_revision_after": true,
+     "links_approved_revision_before": false,
+     "state_changes": true,
+     "target": "shot:pl_422726d518544740:sh_h0001"
+    }
+   ],
+   "state_changes_total": 2,
+   "total": 2
+  }
+ },
+ "kind": "moodboard",
+ "note": "Read-only. Approving changes only this record (and supersedes the approved one); dependents are never edited and nothing downstream is approved. Their own states show the change afterwards.",
+ "permissions_now": {
+  "pictures": {},
+  "references": {}
+ }
+}

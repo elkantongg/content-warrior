@@ -1,0 +1,29 @@
+{
+ "original": {
+  "base_revision": 2,
+  "fenced_now": true,
+  "message": "This save was not applied, and it can no longer be applied.",
+  "operation": "eo_0000000000000005",
+  "outcome": "not_applied"
+ },
+ "other": [
+  [
+   "eo_0000000000000006",
+   "cv_71819f5f7cb30757",
+   "plan",
+   "pl_95f7bbab4919dd41",
+   2,
+   "applied",
+   3
+  ],
+  [
+   "eo_0000000000000005",
+   "cv_71819f5f7cb30757",
+   "plan",
+   "pl_95f7bbab4919dd41",
+   2,
+   "fenced",
+   null
+  ]
+ ]
+}

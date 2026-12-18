@@ -194,6 +194,7 @@ class Flow(RB.Base):
                     "impact": self.js("document.querySelector('[data-approval-impact]').innerText")}
         cur = self.get(f"{P}/planning/plans/{d2['id']}")
         self.assertEqual((X["X18"]["artifact"], X["X18"]["approved_now"]), (f"plan:{d2['id']}@{cur['revision']}", f"plan:{d1['id']}@{d1['revision']}"))
+        apv = self.get(f"{P}/planning/plans/{d2['id']}/approval-preview?revision={cur['revision']}")  # read-only; kept for B2a
         before_links = a.q("SELECT * FROM moodboard_links ORDER BY id")
         before_refs = a.q("SELECT * FROM record_refs ORDER BY id")
         self.click("#dialog-confirm")
@@ -216,6 +217,23 @@ class Flow(RB.Base):
                              self.get(f"/api/brands/{B}/projects/{a.pB}/versions/plan?limit=50")])
         self.assertFalse(any(x in listed for x in (d1["id"], d2["id"], m["id"], cv, A)))
         X["X20"] = {"probes": got, "b_lists_none_of_a": True}
+        # B2a (amendment 2): documented response limits, asserted on the responses this workflow reads
+        from cw import recordrefs as rrm, restore as rst, versions as vrs
+        lim = {}
+        hist = self.get(f"{P}/versions/plan?limit=50")
+        lim["history"] = {"entries": len(hist["entries"]), "limit": 50, "page_max": vrs.PAGE_MAX,
+                          "max_events_per_entry": max(len(e["events"]) for e in hist["entries"]), "events_per_entry": vrs.EVENTS_PER_ENTRY}
+        self.assertLessEqual(len(hist["entries"]), min(50, vrs.PAGE_MAX))
+        self.assertLessEqual(lim["history"]["max_events_per_entry"], vrs.EVENTS_PER_ENTRY)
+        man = self.get(f"{cvs}/{cv}/pinned-context")
+        lim["manifest_bytes"] = len(json.dumps(man).encode())
+        self.assertLessEqual(lim["manifest_bytes"], 64 * 1024)
+        lim["parts_json_size"] = {s_ or "whole": self.part(cv, r["id"]).get("json_size") for s_, r in refs.items()}
+        self.assertTrue(all(z is not None and z <= rrm.CONTEXT_BUDGET for z in lim["parts_json_size"].values()), lim["parts_json_size"])
+        lists = [x for z in (pv, apv) for x in z["impact"].values() if isinstance(x, dict) and "shown" in x]  # restore preview, approval preview
+        lim["impact_lists"] = [(len(x["shown"]), x["total"]) for x in lists]
+        self.assertTrue(lists and all(len(x["shown"]) <= rst.SHOWN_MAX and x["total"] >= len(x["shown"]) for x in lists), lim["impact_lists"])
+        X["B2a"] = lim
         X["errors"] = self.js("window.__errs || []")
         (OUT).mkdir(parents=True, exist_ok=True)
         (OUT / "x_flow.json").write_text(json.dumps(X, indent=1, sort_keys=True, default=str))

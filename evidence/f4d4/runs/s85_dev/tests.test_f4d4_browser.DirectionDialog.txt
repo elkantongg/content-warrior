@@ -1,0 +1,15 @@
+test_i4a_direction_dialog_refused_then_fresh_confirmation (tests.test_f4d4_browser.DirectionDialog.test_i4a_direction_dialog_refused_then_fresh_confirmation) ... ERROR
+
+======================================================================
+ERROR: test_i4a_direction_dialog_refused_then_fresh_confirmation (tests.test_f4d4_browser.DirectionDialog.test_i4a_direction_dialog_refused_then_fresh_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4_browser.py", line 163, in test_i4a_direction_dialog_refused_then_fresh_confirmation
+    out["status_while_open"] = self.c.call("GET", f"{P}/consultation/directions/{self.x['id']}")[1]["status"]
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'status'
+
+----------------------------------------------------------------------
+Ran 1 test in 5.041s
+
+FAILED (errors=1)

@@ -1,0 +1,44 @@
+{
+ "comparison_moved": [
+  "sc_s0001"
+ ],
+ "differences": {
+  "against": "the approved plan",
+  "by_section": {
+   "cards": {
+    "added": 0,
+    "changed": 0,
+    "moved": 0,
+    "removed": 0
+   },
+   "scenes": {
+    "added": 0,
+    "changed": 0,
+    "moved": 1,
+    "removed": 0
+   },
+   "shots": {
+    "added": 0,
+    "changed": 0,
+    "moved": 0,
+    "removed": 0
+   },
+   "tasks": {
+    "added": 0,
+    "changed": 0,
+    "moved": 0,
+    "removed": 0
+   },
+   "treatment": {
+    "changed": []
+   }
+  },
+  "shown": [
+   {
+    "difference": "moved",
+    "item": "sc_s0001",
+    "section": "scenes"
+   }
+  ]
+ }
+}

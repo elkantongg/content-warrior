@@ -1,0 +1,54 @@
+test_i1r_reordered_scenes_are_shown (tests.test_f4d4s_repro.OrderOnly.test_i1r_reordered_scenes_are_shown) ... FAIL
+test_i3r_a_plan_card_picture_withdrawn (tests.test_f4d4s_repro.PermissionBinding.test_i3r_a_plan_card_picture_withdrawn) ... FAIL
+test_i3r_b_board_picture_withdrawn (tests.test_f4d4s_repro.PermissionBinding.test_i3r_b_board_picture_withdrawn) ... FAIL
+test_i3r_c_direction_evidence_withdrawn (tests.test_f4d4s_repro.PermissionBinding.test_i3r_c_direction_evidence_withdrawn) ... FAIL
+
+======================================================================
+FAIL: test_i1r_reordered_scenes_are_shown (tests.test_f4d4s_repro.OrderOnly.test_i1r_reordered_scenes_are_shown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4s_repro.py", line 70, in test_i1r_reordered_scenes_are_shown
+    self.assertTrue(any(sc.values()) or any(e["section"] == "scenes" for e in pv["differences"]["shown"]), pv["differences"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'by_section': {'scenes': {'added': 0, 'removed': 0, 'changed': 0}, 'cards': {'added': 0, 'removed': 0, 'changed': 0}, 'shots': {'added': 0, 'removed': 0, 'changed': 0}, 'tasks': {'added': 0, 'removed': 0, 'changed': 0}, 'treatment': {'changed': []}}, 'shown': [], 'against': 'the approved plan'}
+
+======================================================================
+FAIL: test_i3r_a_plan_card_picture_withdrawn (tests.test_f4d4s_repro.PermissionBinding.test_i3r_a_plan_card_picture_withdrawn)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4s_repro.py", line 38, in test_i3r_a_plan_card_picture_withdrawn
+    self.refused(lambda: a.plans.approve(a.A, a.pA, d["id"], d["revision"], pv["fingerprint"]))
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4s_repro.py", line 25, in refused
+    with self.assertRaisesRegex(Conflict, "changed since the preview"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Conflict not raised
+
+======================================================================
+FAIL: test_i3r_b_board_picture_withdrawn (tests.test_f4d4s_repro.PermissionBinding.test_i3r_b_board_picture_withdrawn)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4s_repro.py", line 46, in test_i3r_b_board_picture_withdrawn
+    self.refused(lambda: a.boards.decide(a.A, a.pA, m["id"], {"kind": "approved", "revision": 1, "impact_fingerprint": pv["fingerprint"]}))
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4s_repro.py", line 25, in refused
+    with self.assertRaisesRegex(Conflict, "changed since the preview"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Conflict not raised
+
+======================================================================
+FAIL: test_i3r_c_direction_evidence_withdrawn (tests.test_f4d4s_repro.PermissionBinding.test_i3r_c_direction_evidence_withdrawn)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4s_repro.py", line 55, in test_i3r_c_direction_evidence_withdrawn
+    self.refused(lambda: self.dirs.approve(a.A, a.pA, x["id"], x["revision"], pv["fingerprint"]))
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4s_repro.py", line 25, in refused
+    with self.assertRaisesRegex(Conflict, "changed since the preview"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Conflict not raised
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.063s
+
+FAILED (failures=4)

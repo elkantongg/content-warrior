@@ -1,0 +1,10 @@
+{
+ "approve_requests_after_refusal": 1,
+ "approve_requests_total": 2,
+ "dialog_open": true,
+ "new_fingerprint": true,
+ "references_listed": "conversation references: 1 (1 change standing)\n\nreference: rr_29d97ef87c1a5923 \u00b7 conversation: cv_892dcd14f7b24072 \u00b7 address: direction:cd_3968c2db4fad976e@1 \u00b7 scope: \u00b7 standing_after: approved \u00b7 after: kept at its pinned revision; its record's standing changes",
+ "refused_message": "what this approval affects changed since the preview (revision, dependents, pins, holds or permissions); nothing was approved. Preview the approval again and confirm the new preview A new preview is shown; confirm it to approve.",
+ "status_after_confirmation": "approved",
+ "status_while_open": "draft"
+}

@@ -116,6 +116,12 @@ function approvalView(pv) {
     h("p", { "data-approval-artifact": pv.artifact.address, text: `Approving exactly ${pv.artifact.address} (revision ${pv.artifact.revision}).` }),
     h("p", { "data-approval-approved-now": pv.approved_now ? pv.approved_now.address : "", class: "small", text: pv.approved_now ? `Approved now: ${pv.approved_now.address} — ${pv.approved_now.after}.` : "Nothing is approved now." }),
     h("details", { "data-approval-differences": "" }, h("summary", { text: "Differences from what is approved now" }), h("pre", { class: "small", text: JSON.stringify(d, null, 1) })),
+    (() => {  // F4-D.4 I3a: today's permissions of the pictures and references this artifact uses (bound by the fingerprint)
+      const pm = pv.permissions_now || { pictures: {}, references: {} };
+      const all = [...Object.values(pm.pictures), ...Object.values(pm.references)], off = all.filter(x => !x.available);
+      return h("p", { class: "small", "data-approval-permissions": `${all.length}/${off.length}`, text: all.length ? `Pictures and references used: ${all.length}; unavailable now: ${off.length}` +
+        (off.length ? ` (${off.map(x => `${x.id || x.key}: ${x.unavailable_reason}`).join("; ")})` : "") + "." : "Uses no pictures or references." });
+    })(),
     pv.blockers.length ? h("div", { class: "error", "data-approval-blockers": pv.blockers.length }, pv.blockers.map(x => h("p", { text: x.message }))) : null,
     h("div", { "data-approval-impact": "" }, h("p", { class: "small", text: "Dependents (listed, never edited; nothing downstream is approved):" }), ...lists),
     h("p", { class: "small muted", text: pv.note }));

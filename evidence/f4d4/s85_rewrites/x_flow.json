@@ -1,0 +1,218 @@
+{
+ "B2a": {
+  "history": {
+   "entries": 10,
+   "events_per_entry": 20,
+   "limit": 50,
+   "max_events_per_entry": 3,
+   "page_max": 100
+  },
+  "impact_lists": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    3,
+    3
+   ]
+  ],
+  "manifest_bytes": 2670,
+  "parts_json_size": {
+   "section:cards": 269,
+   "section:scenes": 366,
+   "whole": 2015
+  }
+ },
+ "X1": {
+  "direction": "direction:cd_fb42e7a7734d2c79 approved",
+  "workspaces": [
+   "br_928cc707ff8ea263",
+   "br_e0c2dc40efe97186"
+  ]
+ },
+ "X10": {
+  "history_entries": 8,
+  "origins": {
+   "2": [
+    null
+   ],
+   "3": [
+    "cv_c0a57b827a8798e5"
+   ],
+   "4": [
+    "page"
+   ]
+  }
+ },
+ "X11": {
+  "compare_keys": [
+   "a",
+   "b",
+   "differences",
+   "kind",
+   "permissions_now"
+  ]
+ },
+ "X12_X13": {
+  "commit": null,
+  "restored_revision": 6,
+  "scene_order": [
+   "sc_s0001",
+   "sc_s0002",
+   "sc_s0003"
+  ]
+ },
+ "X14": {
+  "can_commit": true,
+  "links_listed": 0,
+  "preview_impact_keys": [
+   "assemblies",
+   "conversation_references",
+   "footage_links",
+   "footage_note",
+   "moodboard_links",
+   "note",
+   "open_bridge_turns",
+   "pending_proposals",
+   "pins"
+  ],
+  "references_listed": 3
+ },
+ "X15": {
+  "invalid": 400,
+  "stale": 409
+ },
+ "X16": {
+  "section:cards": "identical",
+  "section:scenes": "identical",
+  "whole": "identical"
+ },
+ "X17": {
+  "cards_part": {
+   "outcome": "content",
+   "pictures_now": {
+    "im_1e1ef31f946fce5f": [
+     false,
+     "deleted"
+    ],
+    "im_d2c28cc25ba9aaea": [
+     false,
+     "withdrawn"
+    ]
+   }
+  },
+  "deletion": 200,
+  "ref_address": "plan:pl_8dee623906c2ed8c@2"
+ },
+ "X18": {
+  "approved_now": "plan:pl_fc2933a6d5dc4e4c@4",
+  "artifact": "plan:pl_8dee623906c2ed8c@6",
+  "impact": "Dependents (listed, never edited; nothing downstream is approved):\n\nmoodboard links: 1 (1 change standing)\n\nlink: ml_3cb979ea43e25ae8 \u00b7 board: mb_7cea034eab796093 \u00b7 board_revision: 1 \u00b7 target: shot:sh_h0001 \u00b7 plan: pl_8dee623906c2ed8c \u00b7 plan_after: approved \u00b7 after: unchanged; it stays linked to the version it names\n\nfootage links: 0 (0 change standing)\n\nassemblies: 0 (0 change standing)\n\npending proposals: 0 (0 change standing)\n\nconversation references: 3 (3 change standing)\n\nreference: rr_2752b707fef5ce60 \u00b7 conversation: cv_c0a57b827a8798e5 \u00b7 address: plan:pl_8dee623906c2ed8c@2 \u00b7 scope: \u00b7 standing_after: approved \u00b7 after: kept at its pinned revision; its record's standing changes\nreference: rr_cf25a2280dec26dc \u00b7 conversation: cv_c0a57b827a8798e5 \u00b7 address: plan:pl_8dee623906c2ed8c@2 \u00b7 scope: section:scenes \u00b7 standing_after: approved \u00b7 after: kept at its pinned revision; its record's standing changes\nreference: rr_e87a3e8d9361f844 \u00b7 conversation: cv_c0a57b827a8798e5 \u00b7 address: plan:pl_8dee623906c2ed8c@2 \u00b7 scope: section:cards \u00b7 standing_after: approved \u00b7 after: kept at its pinned revision; its record's standing changes"
+ },
+ "X19": {
+  "links_and_refs_unchanged": true,
+  "plan_1": "superseded",
+  "plan_1_history_rows_kept": 5
+ },
+ "X2": {
+  "draft": "plan:pl_8dee623906c2ed8c@2",
+  "plan_1": "plan:pl_fc2933a6d5dc4e4c approved",
+  "sections": {
+   "cards": true,
+   "scenes": true,
+   "shots": true,
+   "tasks": true,
+   "treatment": true
+  }
+ },
+ "X20": {
+  "b_lists_none_of_a": true,
+  "probes": {
+   "/api/brands/<B>/conversations/cv_c0a57b827a8798e5/pinned-context/rr_2752b707fef5ce60": 404,
+   "/api/brands/<B>/conversations/cv_c0a57b827a8798e5/record-refs": 404,
+   "/api/brands/<B>/projects/pr_2a21bafa848dfd4a/moodboards/mb_7cea034eab796093": 404,
+   "/api/brands/<B>/projects/pr_e91f43ba9a43dc26/consultation/directions/cd_fb42e7a7734d2c79/approval-preview?revision=1": 404,
+   "/api/brands/<B>/projects/pr_e91f43ba9a43dc26/planning/plans/pl_8dee623906c2ed8c": 404,
+   "/api/brands/<B>/projects/pr_e91f43ba9a43dc26/planning/plans/pl_8dee623906c2ed8c/approval-preview?revision=1": 404,
+   "/api/brands/<B>/projects/pr_e91f43ba9a43dc26/versions/plan/at?address=plan:pl_8dee623906c2ed8c@2": 404
+  }
+ },
+ "X3": {
+  "links": [
+   "ml_3cb979ea43e25ae8",
+   "ml_445973565f048eed"
+  ]
+ },
+ "X4": {
+  "section:cards": "rr_e87a3e8d9361f844 -> plan:pl_8dee623906c2ed8c@2",
+  "section:scenes": "rr_cf25a2280dec26dc -> plan:pl_8dee623906c2ed8c@2",
+  "whole": "rr_2752b707fef5ce60 -> plan:pl_8dee623906c2ed8c@2"
+ },
+ "X5": {
+  "editors": [
+   "plan:pl_8dee623906c2ed8c",
+   "direction:cd_320f10b6f3b7dcb8"
+  ]
+ },
+ "X6": {
+  "made_in": "cv_c0a57b827a8798e5",
+  "receipts": [
+   [
+    "applied",
+    3
+   ]
+  ],
+  "revision": 3
+ },
+ "X7": {
+  "page_shows": "Opening on the wheel (fictional)"
+ },
+ "X8": {
+  "made_in": "page",
+  "revision": 4
+ },
+ "X9": {
+  "direction_editor_stale": "no",
+  "kept": "Unsaved words (fictional)",
+  "stale": "yes",
+  "stored_scene_3": "Scene 3"
+ },
+ "errors": []
+}

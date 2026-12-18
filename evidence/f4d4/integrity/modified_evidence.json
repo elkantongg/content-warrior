@@ -1,0 +1,1535 @@
+{
+ "by_folder": {
+  "f2c": 4,
+  "f2d": 2,
+  "f2d1": 1,
+  "f3c": 4,
+  "f3c1": 3,
+  "f3d": 4,
+  "f3e": 3,
+  "f3f": 2,
+  "f3h": 1,
+  "f3i": 3,
+  "f4a": 3,
+  "f4c2": 1,
+  "f4c3": 1,
+  "f4d1": 6,
+  "f4d2": 5,
+  "f4d2r": 7,
+  "f4d3": 10,
+  "f4d3r": 4,
+  "w1_5": 15,
+  "w1f": 6,
+  "w1f_c": 4,
+  "w1f_d": 4,
+  "w2a": 8,
+  "w2b": 8,
+  "w3b": 10,
+  "w3c": 7,
+  "w4a": 2,
+  "w4b": 3,
+  "w4c": 4
+ },
+ "cause": "targeted test files write their own evidence paths each time they run (D.4 final set and earlier sessions)",
+ "files": [
+  {
+   "added": "59",
+   "class": "text output re-written",
+   "deleted": "59",
+   "file": "evidence/f2c/discover",
+   "kind": "none"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f2c/screenshots/bridge_reply_contract.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f2c/screenshots/route_ai_suggestion.png",
+   "kind": "png"
+  },
+  {
+   "added": "60",
+   "class": "text output re-written",
+   "deleted": "60",
+   "file": "evidence/f2c/tests.test_f2c",
+   "kind": "test_f2c"
+  },
+  {
+   "added": "5",
+   "class": "content or structure differs",
+   "deleted": "7",
+   "differences": {
+    "keys": 0,
+    "length": 1,
+    "type": 0,
+    "value": 5,
+    "volatile": 1
+   },
+   "examples": [
+    "$.omitted",
+    "$.omitted[2]",
+    "$.omitted[3]",
+    "$.omitted[4]",
+    "$.omitted[5]"
+   ],
+   "file": "evidence/f2d/z10_size.json",
+   "kind": "json"
+  },
+  {
+   "added": "2",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "2",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 2
+   },
+   "examples": [],
+   "file": "evidence/f2d/z14_resources.json",
+   "kind": "json"
+  },
+  {
+   "added": "2",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "2",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 2
+   },
+   "examples": [],
+   "file": "evidence/f2d1/x11_resources.json",
+   "kind": "json"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3c/screenshots/c5_confirmed.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3c/screenshots/c5_held_and_unreadable.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3c/screenshots/c5_placeholder.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3c/screenshots/c5_view_raw.png",
+   "kind": "png"
+  },
+  {
+   "added": "9",
+   "class": "content or structure differs",
+   "deleted": "9",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 9,
+    "volatile": 0
+   },
+   "examples": [
+    "$.results[0].provenance[0][2]",
+    "$.results[1].provenance[0][2]",
+    "$.results[5].provenance[0][2]",
+    "$.results[6].provenance[0][2]",
+    "$.results[8].provenance[0][2]"
+   ],
+   "file": "evidence/f3c1/d1_provenance_fixtures.json",
+   "kind": "json"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3c1/screenshots/q4_founder_material_not_held.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3c1/screenshots/q4_offering_still_held.png",
+   "kind": "png"
+  },
+  {
+   "added": "2",
+   "class": "content or structure differs",
+   "deleted": "2",
+   "differences": {
+    "keys": 1,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 0
+   },
+   "examples": [
+    "$"
+   ],
+   "file": "evidence/f3d/d5_authority_server.json",
+   "kind": "json"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3d/screenshots/fallback_keyword_labelled_filtered.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3d/screenshots/offer_to_proposal_on_click.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3d/screenshots/semantic_reply_offers_no_keywords.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3e/screenshots/preview_dependency_refused.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3e/screenshots/preview_ready_call_count.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3e/screenshots/results_proposal_and_advice.png",
+   "kind": "png"
+  },
+  {
+   "added": "9",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "9",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 9
+   },
+   "examples": [],
+   "file": "evidence/f3f/f2_dry_run_app_results.json",
+   "kind": "json"
+  },
+  {
+   "added": "1",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "1",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 1
+   },
+   "examples": [],
+   "file": "evidence/f3f/f3f_results.json",
+   "kind": "json"
+  },
+  {
+   "added": "2",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "2",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 2
+   },
+   "examples": [],
+   "file": "evidence/f3h/f3h1_tests_under_f3h11.json",
+   "kind": "json"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3i/screenshots/records_and_statement_origins.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3i/screenshots/rejected_runtime.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f3i/screenshots/unqualified_runtime.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f4a/screenshots/editing_studio_timeline_check.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f4a/screenshots/gap_report_and_timeline_check.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/f4a/screenshots/inspection_without_plan.png",
+   "kind": "png"
+  },
+  {
+   "added": "1",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "1",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 1
+   },
+   "examples": [],
+   "file": "evidence/f4c2/m18_sixty.json",
+   "kind": "json"
+  },
+  {
+   "added": "3",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "3",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 3
+   },
+   "examples": [],
+   "file": "evidence/f4c3/x6_sixty_demanding.json",
+   "kind": "json"
+  },
+  {
+   "added": "6",
+   "class": "content or structure differs",
+   "deleted": "6",
+   "differences": {
+    "keys": 1,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 0
+   },
+   "examples": [
+    "$.pictures"
+   ],
+   "file": "evidence/f4d1/d4_permissions.json",
+   "kind": "json"
+  },
+  {
+   "added": "4",
+   "class": "content or structure differs",
+   "deleted": "4",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 4,
+    "volatile": 0
+   },
+   "examples": [
+    "$.plan[0]",
+    "$.board[0]",
+    "$.brand[0]",
+    "$.direction[0]"
+   ],
+   "file": "evidence/f4d1/d8_browser.json",
+   "kind": "json"
+  },
+  {
+   "added": "5",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "5",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 5
+   },
+   "examples": [],
+   "file": "evidence/f4d1/p1_compare_time.json",
+   "kind": "json"
+  },
+  {
+   "added": "3",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "3",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 3
+   },
+   "examples": [],
+   "file": "evidence/f4d1/p2_pages.json",
+   "kind": "json"
+  },
+  {
+   "added": "5",
+   "class": "content or structure differs",
+   "deleted": "5",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 5,
+    "volatile": 0
+   },
+   "examples": [
+    "$.after discard.approved",
+    "$.approved only.approved",
+    "$.approved + newer draft.current_work",
+    "$.approved + newer draft.approved",
+    "$.draft only.current_work"
+   ],
+   "file": "evidence/f4d1/v2_pointers.json",
+   "kind": "json"
+  },
+  {
+   "added": "2",
+   "class": "content or structure differs",
+   "deleted": "2",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 2,
+    "volatile": 0
+   },
+   "examples": [
+    "$.a",
+    "$.b"
+   ],
+   "file": "evidence/f4d1/v3_plan_compare.json",
+   "kind": "json"
+  },
+  {
+   "added": "15",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "15",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 15
+   },
+   "examples": [],
+   "file": "evidence/f4d2/p3_bounds.json",
+   "kind": "json"
+  },
+  {
+   "added": "1",
+   "class": "content or structure differs",
+   "deleted": "1",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 1,
+    "volatile": 0
+   },
+   "examples": [
+    "$.done"
+   ],
+   "file": "evidence/f4d2/s10_browser.json",
+   "kind": "json"
+  },
+  {
+   "added": "4",
+   "class": "content or structure differs",
+   "deleted": "4",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 2,
+    "volatile": 2
+   },
+   "examples": [
+    "$[2].id",
+    "$[3].id"
+   ],
+   "file": "evidence/f4d2/v11_omissions.json",
+   "kind": "json"
+  },
+  {
+   "added": "34",
+   "class": "content or structure differs",
+   "deleted": "18",
+   "differences": {
+    "keys": 11,
+    "length": 0,
+    "type": 0,
+    "value": 5,
+    "volatile": 9
+   },
+   "examples": [
+    "$",
+    "$.conversation_references",
+    "$.pending_proposals",
+    "$.footage_links",
+    "$.footage_links.shown[0]"
+   ],
+   "file": "evidence/f4d2/v12_impact.json",
+   "kind": "json"
+  },
+  {
+   "added": "1",
+   "class": "content or structure differs",
+   "deleted": "1",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 1,
+    "volatile": 0
+   },
+   "examples": [
+    "$.detail"
+   ],
+   "file": "evidence/f4d2/v7_selective.json",
+   "kind": "json"
+  },
+  {
+   "added": "4",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "4",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 4
+   },
+   "examples": [],
+   "file": "evidence/f4d2r/b1_b5_bounds.json",
+   "kind": "json"
+  },
+  {
+   "added": "1",
+   "class": "content or structure differs",
+   "deleted": "1",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 1,
+    "volatile": 0
+   },
+   "examples": [
+    "$.msg"
+   ],
+   "file": "evidence/f4d2r/c2_refresh_failed.json",
+   "kind": "json"
+  },
+  {
+   "added": "4",
+   "class": "content or structure differs",
+   "deleted": "4",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 4,
+    "volatile": 0
+   },
+   "examples": [
+    "$.lost.reconciled",
+    "$.lost.msg",
+    "$.garbled.reconciled",
+    "$.garbled.msg"
+   ],
+   "file": "evidence/f4d2r/c3_uncertain_written.json",
+   "kind": "json"
+  },
+  {
+   "added": "2",
+   "class": "content or structure differs",
+   "deleted": "2",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 2,
+    "volatile": 0
+   },
+   "examples": [
+    "$.reconciled",
+    "$.msg"
+   ],
+   "file": "evidence/f4d2r/c4_uncertain_not_written.json",
+   "kind": "json"
+  },
+  {
+   "added": "1",
+   "class": "content or structure differs",
+   "deleted": "1",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 1,
+    "volatile": 0
+   },
+   "examples": [
+    "$.final"
+   ],
+   "file": "evidence/f4d2r/c5_cancel_after_dispatch.json",
+   "kind": "json"
+  },
+  {
+   "added": "2",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "2",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 2
+   },
+   "examples": [],
+   "file": "evidence/f4d2r/m1_grandfathered.json",
+   "kind": "json"
+  },
+  {
+   "added": "17",
+   "class": "content or structure differs",
+   "deleted": "16",
+   "differences": {
+    "keys": 1,
+    "length": 0,
+    "type": 0,
+    "value": 4,
+    "volatile": 10
+   },
+   "examples": [
+    "$.conversation_references",
+    "$.moodboard_links.shown[0].state_before",
+    "$.moodboard_links.shown[0].target",
+    "$.moodboard_links.shown[1].state_before",
+    "$.moodboard_links.shown[1].target"
+   ],
+   "file": "evidence/f4d2r/m4_m5_m6_states.json",
+   "kind": "json"
+  },
+  {
+   "added": "9",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "9",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 9
+   },
+   "examples": [],
+   "file": "evidence/f4d3/p4.json",
+   "kind": "json"
+  },
+  {
+   "added": "2",
+   "class": "content or structure differs",
+   "deleted": "2",
+   "differences": {
+    "keys": 1,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 0
+   },
+   "examples": [
+    "$.pictures"
+   ],
+   "file": "evidence/f4d3/s10_permissions.json",
+   "kind": "json"
+  },
+  {
+   "added": "6",
+   "class": "content or structure differs",
+   "deleted": "6",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 2,
+    "volatile": 4
+   },
+   "examples": [
+    "$.shown[0].address",
+    "$.shown[1].address"
+   ],
+   "file": "evidence/f4d3/s12_impact.json",
+   "kind": "json"
+  },
+  {
+   "added": "8",
+   "class": "content or structure differs",
+   "deleted": "8",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 6,
+    "volatile": 2
+   },
+   "examples": [
+    "$.check_first.address",
+    "$.check_first.at",
+    "$.second.detail",
+    "$.second.address",
+    "$.first.detail"
+   ],
+   "file": "evidence/f4d3/s14_lost.json",
+   "kind": "json"
+  },
+  {
+   "added": "3",
+   "class": "content or structure differs",
+   "deleted": "3",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 2,
+    "volatile": 1
+   },
+   "examples": [
+    "$.check_during.address",
+    "$.check_during.at"
+   ],
+   "file": "evidence/f4d3/s16_delayed.json",
+   "kind": "json"
+  },
+  {
+   "added": "1",
+   "class": "content or structure differs",
+   "deleted": "1",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 1,
+    "volatile": 0
+   },
+   "examples": [
+    "$.rows[0][3]"
+   ],
+   "file": "evidence/f4d3/s22_thread.json",
+   "kind": "json"
+  },
+  {
+   "added": "2",
+   "class": "content or structure differs",
+   "deleted": "2",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 2,
+    "volatile": 0
+   },
+   "examples": [
+    "$.net.reconciled",
+    "$.lost.reconciled"
+   ],
+   "file": "evidence/f4d3/s23_receipts.json",
+   "kind": "json"
+  },
+  {
+   "added": "12",
+   "class": "content or structure differs",
+   "deleted": "12",
+   "differences": {
+    "keys": 1,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 0
+   },
+   "examples": [
+    "$"
+   ],
+   "file": "evidence/f4d3/v13_routes.json",
+   "kind": "json"
+  },
+  {
+   "added": "22",
+   "class": "content or structure differs",
+   "deleted": "22",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 12,
+    "volatile": 10
+   },
+   "examples": [
+    "$.saved_here[0].kind",
+    "$.saved_here[0].address",
+    "$.saved_here[0].created_at",
+    "$.saved_here[1].kind",
+    "$.saved_here[1].address"
+   ],
+   "file": "evidence/f4d3/v14_made_in.json",
+   "kind": "json"
+  },
+  {
+   "added": "62",
+   "class": "content or structure differs",
+   "deleted": "216",
+   "differences": {
+    "keys": 8,
+    "length": 0,
+    "type": 0,
+    "value": 23,
+    "volatile": 19
+   },
+   "examples": [
+    "$.list[0]",
+    "$.list[1]",
+    "$.list[2]",
+    "$.list[3]",
+    "$.context"
+   ],
+   "file": "evidence/f4d3/v15_states.json",
+   "kind": "json"
+  },
+  {
+   "added": "3",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "3",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 3
+   },
+   "examples": [],
+   "file": "evidence/f4d3r/k1_manifest.json",
+   "kind": "json"
+  },
+  {
+   "added": "7",
+   "class": "content or structure differs",
+   "deleted": "7",
+   "differences": {
+    "keys": 1,
+    "length": 0,
+    "type": 0,
+    "value": 3,
+    "volatile": 2
+   },
+   "examples": [
+    "$.after_withdraw_delete.pictures",
+    "$.by_scope.section:cards[1][0]",
+    "$.by_scope.section:treatment[1][0]",
+    "$.by_scope.group:composition[1][0]"
+   ],
+   "file": "evidence/f4d3r/k5_k6_permissions.json",
+   "kind": "json"
+  },
+  {
+   "added": "1",
+   "class": "content or structure differs",
+   "deleted": "1",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 1,
+    "volatile": 0
+   },
+   "examples": [
+    "$.selected"
+   ],
+   "file": "evidence/f4d3r/n1_older.json",
+   "kind": "json"
+  },
+  {
+   "added": "1",
+   "class": "content or structure differs",
+   "deleted": "1",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 1,
+    "volatile": 0
+   },
+   "examples": [
+    "$.selected"
+   ],
+   "file": "evidence/f4d3r/n2_slow_parts.json",
+   "kind": "json"
+  },
+  {
+   "added": "13",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "13",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 13
+   },
+   "examples": [],
+   "file": "evidence/w1_5/resources_browser.json",
+   "kind": "json"
+  },
+  {
+   "added": "4",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "4",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 4
+   },
+   "examples": [],
+   "file": "evidence/w1_5/resources_server.json",
+   "kind": "json"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_01_empty_first_run.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_02_create_workspace_dialog.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_03_partner_personal_branding.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_04_marketing_office_unavailable.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_05_brand_knowledge_personal_branding.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_06_brand_knowledge_trading_content.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_07_rename_workspace_dialog.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_08_unsaved_work_guard.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_09_projects_product_advertisements.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_10_global_settings.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1_5/screenshots/w1_5_11_after_restart_consultation_trading.png",
+   "kind": "png"
+  },
+  {
+   "added": "16",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "16",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 16
+   },
+   "examples": [],
+   "file": "evidence/w1_5/w10_migration.json",
+   "kind": "json"
+  },
+  {
+   "added": "1813",
+   "class": "content or structure differs",
+   "deleted": "147",
+   "differences": {
+    "keys": 0,
+    "length": 1,
+    "type": 0,
+    "value": 196,
+    "volatile": 32
+   },
+   "examples": [
+    "$.results",
+    "$.results[0].path",
+    "$.results[1].path",
+    "$.results[2].method",
+    "$.results[2].path"
+   ],
+   "file": "evidence/w1_5/w7_route_sweep.json",
+   "kind": "json"
+  },
+  {
+   "added": "3",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "3",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 3
+   },
+   "examples": [],
+   "file": "evidence/w1f/f7_selective_accept.json",
+   "kind": "json"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f/screenshots/w1f_01_workspace_brainstorm_no_project.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f/screenshots/w1f_02_project_proposal_in_conversation.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f/screenshots/w1f_03_selective_accept.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f/screenshots/w1f_04_plan_lock_controls.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f/screenshots/w1f_05_deep_link_unsaved_guard.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f_c/screenshots/w1f_c_01_markdown_safe.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f_c/screenshots/w1f_c_02_scope_confirm.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f_c/screenshots/w1f_c_03_scoped_proposal.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f_c/screenshots/w1f_c_04_scope_ambiguous.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f_d/screenshots/w1f_d_01_scope_choice.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f_d/screenshots/w1f_d_02_widened_proposal.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f_d/screenshots/w1f_d_03_scope_ambiguous.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w1f_d/screenshots/w1f_d_04_help_reading.png",
+   "kind": "png"
+  },
+  {
+   "added": "50",
+   "class": "content or structure differs",
+   "deleted": "10",
+   "differences": {
+    "keys": 0,
+    "length": 1,
+    "type": 0,
+    "value": 4,
+    "volatile": 9
+   },
+   "examples": [
+    "$.new_tables",
+    "$.new_tables[0]",
+    "$.new_tables[1]",
+    "$.new_tables[2]",
+    "$.new_tables[3]"
+   ],
+   "file": "evidence/w2a/migration_v7_v8.json",
+   "kind": "json"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2a/screenshots/w2a_01_office_overview.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2a/screenshots/w2a_02_responsibility_recorded.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2a/screenshots/w2a_03_handoff_waiting_review.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2a/screenshots/w2a_04_task_approved_history.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2a/screenshots/w2a_05_plan_suggested_date.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2a/screenshots/w2a_06_partner_state_and_delegated_request.png",
+   "kind": "png"
+  },
+  {
+   "added": "12",
+   "class": "content or structure differs",
+   "deleted": "10",
+   "differences": {
+    "keys": 2,
+    "length": 0,
+    "type": 0,
+    "value": 6,
+    "volatile": 4
+   },
+   "examples": [
+    "$",
+    "$.items[5].holder",
+    "$.items[10].detail",
+    "$.items[11].detail",
+    "$.items[12].detail"
+   ],
+   "file": "evidence/w2a/state_of_play_example.json",
+   "kind": "json"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2b/screenshots/w2b_01_office_nobody_delegated.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2b/screenshots/w2b_02_scope_editor_locked_item.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2b/screenshots/w2b_03_delegation_revised_history.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2b/screenshots/w2b_04_who_holds_what.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2b/screenshots/w2b_05_work_package.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2b/screenshots/w2b_06_bridge_fixture_accepted.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2b/screenshots/w2b_07_changed_since_handoff.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w2b/screenshots/w2b_08_downstream_available.png",
+   "kind": "png"
+  },
+  {
+   "added": "2",
+   "class": "content or structure differs",
+   "deleted": "2",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 2,
+    "volatile": 0
+   },
+   "examples": [
+    "$.v21_on_v22[4].detail.error",
+    "$.v21_on_v22[16].detail.error"
+   ],
+   "file": "evidence/w3b/f1_w3a_tests_on_v23.json",
+   "kind": "json"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3b/screenshots/01_register.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3b/screenshots/02_timeline_inspector_preview.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3b/screenshots/03_ripple_cross_track_confirmation.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3b/screenshots/04_external_change_banner.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3b/screenshots/05_replacement_refused.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3b/screenshots/06_replacement_disclosure.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3b/screenshots/07_stale_blocked.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3b/screenshots/08_reconciliation_lock.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3b/screenshots/09_deliverable.png",
+   "kind": "png"
+  },
+  {
+   "added": "3",
+   "class": "only volatile values (ids, hashes, times, numbers)",
+   "deleted": "3",
+   "differences": {
+    "keys": 0,
+    "length": 0,
+    "type": 0,
+    "value": 0,
+    "volatile": 3
+   },
+   "examples": [],
+   "file": "evidence/w3c/browser_records.json",
+   "kind": "json"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3c/screenshots/01_request_package.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3c/screenshots/02_proposal_review.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3c/screenshots/03_ripple_approval.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3c/screenshots/04_executed_verified.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3c/screenshots/05_stale_refused.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w3c/screenshots/06_conversation_editing.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w4a/screenshots/overview.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w4a/screenshots/workspace_b_office.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w4b/screenshots/accepted_output.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w4b/screenshots/assembly_preview.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w4b/screenshots/reload_keeps_project.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w4c/screenshots/overview_agency.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w4c/screenshots/overview_free_text.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w4c/screenshots/route_panel.png",
+   "kind": "png"
+  },
+  {
+   "added": "-",
+   "class": "screenshot re-captured (binary)",
+   "deleted": "-",
+   "file": "evidence/w4c/screenshots/routed_message.png",
+   "kind": "png"
+  }
+ ],
+ "inspected_at_commit": "5679079",
+ "method": "read-only: git diff against HEAD; JSON compared structurally; nothing deleted, reverted or staged",
+ "recheck_after_s85_runs": {
+  "d4_tracked_rewritten_by_s85_runs": [
+   "i1_plan_preview",
+   "i2_board_preview",
+   "i2_direction_preview",
+   "i4_approval_dialog",
+   "u1_u5_applied_once",
+   "u3_other_operation",
+   "x_flow"
+  ],
+  "handling": "working copies left unstaged (committed s83 versions unchanged); s85 copies kept as new files in evidence/f4d4/s85_rewrites/",
+  "outside_f4d4_modified": 135
+ },
+ "summary": {
+  "content or structure differs": 32,
+  "only volatile values (ids, hashes, times, numbers)": 19,
+  "screenshot re-captured (binary)": 82,
+  "text output re-written": 2
+ },
+ "total": 135
+}

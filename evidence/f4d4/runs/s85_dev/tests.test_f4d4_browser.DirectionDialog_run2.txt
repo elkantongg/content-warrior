@@ -1,0 +1,6 @@
+test_i4a_direction_dialog_refused_then_fresh_confirmation (tests.test_f4d4_browser.DirectionDialog.test_i4a_direction_dialog_refused_then_fresh_confirmation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.020s
+
+OK

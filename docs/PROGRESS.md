@@ -1,17 +1,18 @@
 # Progress — active record
 
-_Last updated 2026-12-18 (session 84: F4-D.4 closeout; targeted verification complete; full regression not run)._
+_Last updated 2026-12-19 (session 85: F4-D.4 amendment 2 closeout; focused runs pass; full regression not run)._
 
-## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–84): built, targeted tests pass, ready for independent review
-Criteria, amendment 1 (I5), results, limits and regression inventory: `docs/F4D4_ACCEPTANCE.md` (Results).
-- **Built:** schema v28 `edit_receipts` (synthetic development only); inline save operations, receipts and an operation Check (applied / fenced / unknown);
-  board lost-answer message "outcome unknown"; approval previews with dependency impact for plans, directions and boards; HTTP approvals need the
-  preview fingerprint (400 missing, 409 changed). 17 test files adapted through `approve_via_preview`.
-- **Verified (targeted):** R1 8/8; reproductions failed as predicted, pass after; X1–X20; rehearsal v22/v24/v26/v27 → v28 4/4. Final set 374/384
-  (10 failures in 6 files, all test adaptation defects); those 6 rerun 90/90; latest run of every file 384/384. Admission passed for every run.
-- **Open:** B2 partial; I4 409 path browser-tested for plans only; board saves without receipts. Full regression (998 + 66 tests; budget not
-  authorised) is a separate founder gate. F4-B.1 **stays FAILED**; S1, S5, live validation, AI gates open. Founder data stays on v22. F4-E not started.
-- **Next:** independent review of D.4; then the founder decides on the full-regression run.
+## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, ready for independent review
+Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
+- **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
+  (HTTP required); s85: previews bind and show today's picture and reference permissions; plan differences report reordered items (`moved`).
+- **Verified:** s83–84 latest per file 384/384; s85 reproductions 4/4 failed as predicted, then focused and affected files 62/62 (B2a limits,
+  I4 direction and board 409 recovery, I3a, I1a). Rehearsal v22/v24/v26/v27 → v28 4/4. Admission passed for every run.
+- **Prepared, not applied:** 45-min main-suite budget (`evidence/f4d4/regression_budget.patch`); worktree isolation for regression output (proposal).
+  135 historical evidence files modified by test runs: classified, unstaged, committed versions intact.
+- **Open:** full regression (1,006 + 66 tests) is a separate founder gate. F4-B.1 **stays FAILED**; S1, S5, live validation, AI gates open.
+  Founder data stays on v22. F4-E not started.
+- **Next:** independent review; founder decides on the budget patch, worktree isolation and the full-regression run.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final

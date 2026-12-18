@@ -302,3 +302,49 @@ founder data. v28 is accepted for synthetic development only.
 
 **Outstanding blockers:** none for D.4 review. Founder decisions: full-regression authorisation and budget; real migration (founder data stays
 v22). **F4-B.1 remains FAILED**; S1, S5, live validation and AI qualification stay open. F4-E not started.
+
+### Amendment 2 results (session 85; synthetic data, offline, Chrome; focused runs, not a full regression)
+**Admission and resources.** Fresh readings before the reproductions, the dev runs and the final focused set (`admission.jsonl`): pressure 1,
+thermal 0. Supervisor readings across `runs/s85_repro/`, `runs/s85_dev/`, `runs/s85_final/`: max pressure 1, thermal 0, max swap 413,859,840 B,
+min free 217,693,941,760 B. No stop, no breach.
+
+**Reproductions at `5679079` (before correction):** run 1 (`runs/s85_repro/test_f4d4s_repro.txt`) 2 errors (the `ready_plan` helper lives in
+`Approvals`, not `Base`; harness) and 2 failures as predicted; run 2 (`_run2`) **4/4 FAIL as predicted**: I3-r (a) plan card picture, (b) board
+picture, (c) direction evidence source withdrawn after the preview — approval accepted with the old fingerprint; I1-r — scenes reversed, preview
+showed `{added 0, removed 0, changed 0}` and no entry.
+
+**Corrections (`cw/approval.py`, `cw/web/consult.js`).** Previews of plans, directions and boards carry `permissions_now` for the pictures and
+references the artifact uses (`versions.refs_of`, D.1R availability fields); it is shown in the dialog (`data-approval-permissions`) and bound by
+the fingerprint. A withdrawal or deletion after the preview refuses the approval (409); permissions still do not block approval (unchanged rule).
+Plan section differences add `moved` (ids outside the longest kept order, `versions._steady`, identical to the comparison view's `items_diff`) with
+named entries. One existing assertion adapted: `test_f4d4` I1 scenes counts gain `"moved": 0`.
+
+**Final focused and affected runs (`runs/s85_final/`): 62/62** — `test_f4d4s_repro` 6/6, `test_f4d4` 16/16, `test_f4d4_repro` 3/3,
+`test_f4d4_browser` 6/6, `test_f4d4_flow_browser` 1/1, `test_f4c3_browser` 13/13, `test_w1c_browser` 5/5, `test_w1d_browser` 1/1,
+`test_f4c2_browser` 11/11. Dev runs kept (`runs/s85_dev/`: one I4a error, the direction GET route does not exist, read from the list instead).
+
+| Criterion | Outcome | Evidence |
+|---|---|---|
+| B2a | Pass: history 10 entries ≤ 50 ≤ `PAGE_MAX` 100, max 3 events ≤ 20; manifest 2,670 B ≤ 64 KiB; parts 2,015/366/269 B ≤ `CONTEXT_BUDGET`; 11 restore and approval impact lists, shown ≤ 200 and total ≥ shown. X1–X20 unchanged and passing | `s85_rewrites/x_flow.json` (`B2a`) |
+| I4a | Pass: direction dialog 409 after a new reference, fresh preview (new fingerprint), still draft after 1.5 s, one approve request; second Confirm approves (two requests in all) | `s85_i4a_direction_dialog.json` |
+| I4b | Pass: board dialog 409 after the picture was withdrawn, fresh preview shows `1/1` unavailable, not approved after 1.5 s, one request; second Confirm approves | `s85_i4b_board_dialog.json` |
+| I3-r / I3a | Reproduced (4/4 FAIL), corrected; fresh preview reports `withdrawn`, fresh confirmation approves | `test_f4d4s_repro`, `s85_i3a_permissions.json` |
+| I1-r / I1a | Reproduced, corrected; one moved scene reported `moved: 1`, named, equal to `items_diff` | `s85_i1a_moved.json` |
+| P1 | Pass: `LIMIT_S["tests"]` is 30 min; the 45-min change is `evidence/f4d4/regression_budget.patch`, checked with `git apply --check`, **not applied, not run** | patch file |
+| E1 | Pass: 135 files classified read-only — 82 screenshots re-captured, 19 JSON with only volatile values, 32 JSON with content or structure differences, 2 text outputs; nothing deleted, reverted or staged. The s85 runs rewrote 7 tracked D.4 files; their committed s83 versions are kept, the s85 copies are new files in `s85_rewrites/` | `integrity/modified_evidence.json` |
+| E2 | Proposed (below), not implemented | — |
+
+**E2 proposal: isolate regression output with a git worktree.** Run the full regression from a detached worktree of the commit under test
+(`git worktree add --detach ../cw-regression-<sha> <sha>`), with the supervisor's output folder in the main checkout. Every test that writes to
+`REPO/evidence/...` then writes into the worktree, so the committed evidence and the founder's working tree cannot be touched; the worktree's
+`git status` lists exactly what the run rewrote, for review; it is removed afterwards with `git worktree remove`. No test changes. Limits: the
+worktree needs its own copy of untracked inputs the tests read (none known; to be checked before use), about the repository's size on disk, and
+browser profiles and temporary servers stay as they are. The 135 existing modifications stay unstaged until the founder decides whether to keep
+any of them.
+
+**Regression inventory for review (s85, counted by discovery):** `tests` **1,006** tests (100 test files plus `test_f4d4s_repro`; +6 repro and
++2 I4 tests), `autoeval` 66. `SUITES` updated to 1,006. Main-suite time limit 30 min in code, 45 min proposed (patch, not applied). Full regression
+**not run**, not authorised.
+
+**Remaining limits.** Board saves have no receipts; domain-level `fingerprint=None` path for fixtures; `capture_w1c_evidence.py` not adapted;
+Chrome only; synthetic data only. **F4-B.1 remains FAILED.** F4-E not started.
