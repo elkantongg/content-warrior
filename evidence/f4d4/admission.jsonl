@@ -3,3 +3,4 @@
 {"t": "2026-12-18 00:00:35", "purpose": "D.4 resume (session 82, baseline 30fa1ad): one fresh admission reading", "reading": {"pressure": 2, "thermal": 0, "swap": 413859840, "free": 218529570816}, "refused": ["memory pressure is elevated"]}
 {"t": "2026-12-18 00:27:22", "purpose": "D.4 resume (session 83, baseline 423e975) after founder reduced workloads: one fresh admission reading", "reading": {"pressure": 1, "thermal": 0, "swap": 413859840, "free": 218462015488}, "refused": []}
 {"session": 83, "purpose": "checkpoint before final targeted set", "reading": {"pressure": 1, "thermal": 0, "swap": 413859840, "free": 218508267520}, "admitted": true}
+{"session": 84, "purpose": "closeout: before rerun of six corrected files", "reading": {"pressure": 1, "thermal": 0, "swap": 413859840, "free": 218815393792}, "admitted": true}

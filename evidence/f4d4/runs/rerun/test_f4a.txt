@@ -1,0 +1,26 @@
+test_a12_each_discrepancy (tests.test_f4a.Compare.test_a12_each_discrepancy) ... ok
+test_a12_matching_timeline_reports_nothing (tests.test_f4a.Compare.test_a12_matching_timeline_reports_nothing) ... ok
+test_a13_unknown_is_neither_match_nor_discrepancy (tests.test_f4a.Compare.test_a13_unknown_is_neither_match_nor_discrepancy) ... ok
+test_both_formats_planned (tests.test_f4a.Compare.test_both_formats_planned) ... ok
+test_n16_split_layers_ambiguity_and_orders (tests.test_f4a.Compare.test_n16_split_layers_ambiguity_and_orders) ... ok
+test_a10_a11_every_gap_status (tests.test_f4a.F4aApp.test_a10_a11_every_gap_status) ... ok
+test_a12_a14_a15_live_path (tests.test_f4a.F4aApp.test_a12_a14_a15_live_path) ... ok
+test_a13_not_available_states (tests.test_f4a.F4aApp.test_a13_not_available_states) ... ok
+test_a16_isolation (tests.test_f4a.F4aApp.test_a16_isolation) ... ok
+test_a1_a9_a17_source_guards (tests.test_f4a.F4aApp.test_a1_a9_a17_source_guards) ... ok
+test_a2_a3_a18_measured_properties_without_a_plan (tests.test_f4a.F4aApp.test_a2_a3_a18_measured_properties_without_a_plan) ... ok
+test_a5_unusable_files (tests.test_f4a.F4aApp.test_a5_unusable_files) ... ok
+test_a6_file_changed_during_inspection (tests.test_f4a.F4aApp.test_a6_file_changed_during_inspection) ... ok
+test_a6_reuse_stale_and_changed (tests.test_f4a.F4aApp.test_a6_reuse_stale_and_changed) ... ok
+test_a7_bounds_fail_closed (tests.test_f4a.F4aApp.test_a7_bounds_fail_closed) ... ok
+test_a7_elevated_pressure_skips_timestamps_then_measures (tests.test_f4a.F4aApp.test_a7_elevated_pressure_skips_timestamps_then_measures) ... ok
+test_a8_one_media_operation_at_a_time (tests.test_f4a.F4aApp.test_a8_one_media_operation_at_a_time) ... ok
+test_n13_no_invented_targets (tests.test_f4a.F4aApp.test_n13_no_invented_targets) ... ok
+test_uploads_are_inspected_too (tests.test_f4a.F4aApp.test_uploads_are_inspected_too) ... ok
+test_a3_parse_rotation_shape_and_missing_values (tests.test_f4a.Timing.test_a3_parse_rotation_shape_and_missing_values) ... ok
+test_a4_states (tests.test_f4a.Timing.test_a4_states) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 17.064s
+
+OK

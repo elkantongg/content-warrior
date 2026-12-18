@@ -1,0 +1,6 @@
+test_production_journey (tests.test_w4b_browser.W4bJourney.test_production_journey) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.700s
+
+OK

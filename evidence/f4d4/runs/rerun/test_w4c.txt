@@ -1,0 +1,18 @@
+test_c10_v14_to_v15 (tests.test_w4c.W4cMigration.test_c10_v14_to_v15) ... ok
+test_c11_resources_and_no_model_call (tests.test_w4c.W4cRouting.test_c11_resources_and_no_model_call) ... ok
+test_c1_fixtures_exact_and_deterministic (tests.test_w4c.W4cRouting.test_c1_fixtures_exact_and_deterministic) ... ok
+test_c2_upstream_statuses_and_no_guess (tests.test_w4c.W4cRouting.test_c2_upstream_statuses_and_no_guess) ... ok
+test_c3_reads_and_messages_create_nothing (tests.test_w4c.W4cRouting.test_c3_reads_and_messages_create_nothing) ... ok
+test_c4_partial_and_broad (tests.test_w4c.W4cRouting.test_c4_partial_and_broad) ... ok
+test_c5_validation_and_isolation (tests.test_w4c.W4cRouting.test_c5_validation_and_isolation) ... ok
+test_c6_agency_view (tests.test_w4c.W4cRouting.test_c6_agency_view) ... ok
+test_c7_derived_status_follows_office_actions (tests.test_w4c.W4cRouting.test_c7_derived_status_follows_office_actions) ... ok
+test_c8_traceability (tests.test_w4c.W4cRouting.test_c8_traceability) ... ok
+test_c9_honest_labels (tests.test_w4c.W4cRouting.test_c9_honest_labels) ... ok
+test_rules_shape (tests.test_w4c.W4cRules.test_rules_shape)
+The fixed maps are acyclic upstream-first and never route final approval. ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 6.327s
+
+OK

@@ -209,15 +209,69 @@ committed in `30fa1ad`). The status line above said "twice" because it was writt
 (third line): refused, pressure 2, thermal 0, swap 0.41 GB, free 218 GB. Per the resume brief, execution stopped there; nothing else was run,
 built or preregistered (the I5 clarification is still to be preregistered before implementation).
 
-**Session 83 results (partial; the final targeted set was still running at commit time).** Admission passed at resume and before the final set
-(`admission.jsonl`). R1 `test_f4d3r_browser` 8/8 (`runs/d3r/`). Reproductions at `56f7f43` failed as predicted (`runs/repro/`,
-`repro_at_56f7f43/`); after corrections `test_f4d4_repro` 3/3, `test_f4d4_repro_browser` 3/3, `test_f4d4` 16/16, `test_f4d4_browser` 4/4,
-`test_f4d4_flow_browser` 1/1 (X1–X20, `x_flow.json`). Rehearsal M1–M12: 4/4 on the fifth run (four harness-failure runs kept;
-`rehearsal/v22…v27.json`, `docs/V23_MIGRATION.md`). Final set (`runs/final/`, first runs kept): failed **only through test adaptation defects, no
-product defect found**: `test_f4c3` (Y12 table list lacked `edit_receipts`), `test_f4c3_browser` (board `decide` helper not adapted), `test_w1_5`
-(adapted a site that runs the old W1e server, which has no preview route; reverted), `test_w2a`, `test_w4c` (table lists), `test_f4a` (helper
-returned the body, not a status pair; same fix applied before their runs to `test_w4b`, `test_w4b_closeout`). Each is corrected; **the corrected
-files have not been rerun yet**. Passed in the final set: all others completed before the commit. Not yet run: `test_w4b_closeout` and the four
-W-series browser files (running). Limits: board saves have no receipts (honest "outcome unknown" only); domain-level `fingerprint=None` path for
-fixtures; `tests/capture_w1c_evidence.py` not adapted. R2: 261/261 stays "last complete targeted runs at D.3R". R3: D.3R dev runs remain in
-`evidence/f4d3r/runs/dev/`. Full regression not run (separate gate).
+### Results (sessions 83–84; synthetic data only, offline, Chrome; targeted runs, not a full regression)
+**Admission and resources.** Readings in `evidence/f4d4/admission.jsonl`: refused ×3 (s81) and ×1 (s82), all memory pressure 2; admitted at
+s83 resume, before the s83 final set and before the s84 rerun (pressure 1, thermal 0, swap 0.41 GB, free ≥ 218 GB). Supervisor readings every 2 s
+(`runs/*/readings.jsonl`): final set and rerun max pressure 1, thermal 0, max swap 413,859,840 B, min free 218,159,222,784 B. No stop, no breach.
+
+**Denominators (every run kept; outputs never overwritten).**
+| Run | Folder | Result |
+|---|---|---|
+| R1 D.3R browser rerun, at `cbb46e1`-equivalent code | `runs/d3r/` | 8/8 |
+| Reproductions at `56f7f43` (before correction) | `runs/repro/`, `repro_at_56f7f43/` | server: run 1 errors (harness, kept), run 2 3/3 FAIL as predicted; browser 2/2 FAIL as predicted; board U11-r: run 1 load error (module name), run 2 FAIL as predicted |
+| Dev runs | `runs/dev/` | `test_f4d4` 16/16 on run 3 (runs 1–2 failed, kept); `test_f4d4_browser` 4/4 on run 2 (two failed runs kept); flow 1/1 on runs 3–4 (two failed); repro 3/3, repro browser 3/3 |
+| Rehearsal | `runs/rehearsal/` | 4/4 on run 5 (runs 1–4 failed in the rehearsal script, kept) |
+| Final targeted set (s83) | `runs/final/` | 36 files, **374/384**; 10 failures in 6 files, all test-adaptation defects (below) |
+| Rerun of the 6 corrected files (s84) | `runs/rerun/` | **90/90** |
+| Latest run of each final-set file | | **384/384** (no product code changed between the final set and the rerun; only those six test files) |
+
+**Final-set failures (test adaptation defects, none in product code):** `test_f4c3` Y12 and `test_w2a` A9, `test_w4c` C10 compared table lists
+without the new empty `edit_receipts` table (also added in `test_w1_5` W10, not reached before its failure); `test_f4c3_browser` board `decide`
+helper still approved without the preview (I5d site missed); `test_w1_5` W10 had been adapted at a site that runs the old W1e server, which has no
+preview route (reverted to the plain approve; correct there); `test_f4a` passed `self.call` (returns the body only) to `approve_via_preview`
+(same defect fixed in `test_w4b` and `test_w4b_closeout` before they ran; both passed).
+
+**Criteria outcomes.**
+| Criteria | Outcome | Evidence |
+|---|---|---|
+| R1 | Pass | `runs/d3r/test_f4d3r_browser.txt` |
+| R2 | Pass: 261/261 is cited only as "last complete targeted runs at D.3R" | this file, PROGRESS |
+| R3 | Pass: D.3R failed dev runs and fixture distinction untouched | `evidence/f4d3r/runs/dev/` (unchanged in git) |
+| U-r1, U-r2, U11-r | Failed as predicted before correction; pass after | `runs/repro/`, `runs/final/test_f4d4_repro*.txt` |
+| U1–U3, U5, U7, U9, U10 | Pass | `test_f4d4` (u1_u5, u2 fence/busy, u3, u7, u9, u10 from a v27 database written by `cbb46e1` code; Http u2_u7) |
+| U4, U6, U8 | Pass | `test_f4d4_browser` u4_u6, u8 |
+| U11 | Reproduced, then changed: a lost board answer says "outcome unknown"; boards have no receipts | `test_f4d4_browser` u11 |
+| I1–I3, I6, I7, I9 | Pass | `test_f4d4` i1_i6_i7, i2 ×2, i3, i9 |
+| I4 | Pass for the plan dialog including the 409 re-preview; direction and board dialogs wait for the ready preview (`test_w1c_browser`, `test_w1d_browser`, `test_f4c2_browser`), their 409 path is not separately exercised in a browser | `test_f4d4_browser` i4 |
+| I5a–I5e (amendment 1) | Pass; 17 files adapted through `approve_via_preview` | `test_f4d4` i5a_i8, i5b, i5c scan |
+| I8 | Pass | i5a_i8, X20 |
+| X1–X20 | Pass in one browser session | `test_f4d4_flow_browser`, `evidence/f4d4/x_flow.json` |
+| B1 | Pass (citations): version paging D.1R; events D.2; restore impact `_Acc` D.2R; reference history and saved-here paging D.3R H1–H3; manifest ≤ 64 KiB and parts K1–K2; approval impact uses the same `_Acc` (I9) | the cited acceptance docs |
+| B2 | **Partial:** approval previews bounded (I9); X does not separately assert each page response's limit | — |
+| B3 | Pass: frozen contracts unchanged (`test_f3b` 8/8); `sent_to_ai: false` and the context boundary unchanged (`test_f4d3` 24/24) | `runs/final/` |
+| M1–M11 | Pass for v22, v24, v26, v27 → v28 | `evidence/f4d4/rehearsal/v*.json` |
+| M12 | Pass: verified behaviour separated from proposed instructions | `docs/V23_MIGRATION.md` |
+| G1–G3 | Pass | `docs/FUNCTIONAL_GAP_AUDIT.md` (F4-D consolidated reading), `docs/F4_READINESS.md` |
+
+**Migration rehearsal (M).** Each old database was written by that version's own code (`b60a88a` v22, `2a0446d` v24, `2686fe2` v26, `cbb46e1`
+v27) through its own routes. Backup manifest verified; injected failure left the database at its version, byte-identical; migration to v28 with
+integrity ok and no foreign-key faults; every old row equal by column name (sign-in tables as a superset); pre-v26 `made_in` NULL; picture served
+byte-identical; new triggers refuse; receipts usable; restore byte-identical and the old version runs on it. Rehearsal-script corrections (kept
+as failed runs 1–4): machine PATH for picture checks, comparison by column name, sign-in tables, served-bytes comparison, the process lock file.
+
+**Evidence integrity check (s84).** Every file under `evidence/f4d4/` is new or appended in D.4; no earlier D.4 output was replaced
+(`test_w4b_closeout.txt` was committed while still being written and is now complete). Outside `evidence/f4d4/`, 135 tracked historical evidence
+files differ in the working tree because targeted test files rewrite their own evidence when run (known behaviour, memory note). They are **not
+staged**: the committed historical evidence is unchanged in git. Untracked strays (`evidence/f2c/-c`, `evidence/f3f/q2_runs.json`,
+`evidence/f3f1/dev*.txt`) predate D.4 and are left alone.
+
+**Limits.** Board saves have no receipts (honest "outcome unknown" only); the domain-level `fingerprint=None` path stays for fixtures (scanned,
+I5c); `tests/capture_w1c_evidence.py` not adapted (not a test); B2 partial; I4 409 path browser-tested for plans only; Chrome only; not run on
+founder data. v28 is accepted for synthetic development only.
+
+**Regression inventory for review (counted by discovery, s84):** `tests` 998 tests in 100 files (36 browser files), `autoeval` 66; the runner's
+`SUITES` constant updated from 821 to 998 (the only change to `tests/run_regression.py`). Scaling the last full run (1,428 s for 821) gives about
+29 min before the heavier D.x browser files; the proposed 45/15-minute budget (§9) remains **not authorised**. Not run.
+
+**Outstanding blockers:** none for D.4 review. Founder decisions: full-regression authorisation and budget; real migration (founder data stays
+v22). **F4-B.1 remains FAILED**; S1, S5, live validation and AI qualification stay open. F4-E not started.

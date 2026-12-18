@@ -1,15 +1,16 @@
 # Progress — active record
 
-_Last updated 2026-12-18 (session 83: F4-D.4 built and verified on targeted runs; full regression not run)._
+_Last updated 2026-12-18 (session 84: F4-D.4 closeout; targeted verification complete; full regression not run)._
 
-## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–83): built; targeted verification partial (adaptation fixes not yet rerun)
-Criteria, amendment 1 (I5), results and limits: `docs/F4D4_ACCEPTANCE.md`. Admission: refused ×3 (s81), ×1 (s82); admitted s83 (`evidence/f4d4/admission.jsonl`).
+## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–84): built, targeted tests pass, ready for independent review
+Criteria, amendment 1 (I5), results, limits and regression inventory: `docs/F4D4_ACCEPTANCE.md` (Results).
 - **Built:** schema v28 `edit_receipts` (synthetic development only); inline save operations, receipts and an operation Check (applied / fenced / unknown);
   board lost-answer message "outcome unknown"; approval previews with dependency impact for plans, directions and boards; HTTP approvals need the
   preview fingerprint (400 missing, 409 changed). 17 test files adapted through `approve_via_preview`.
-- **Verified:** R1 D.3R browser 8/8; reproductions failed as predicted at `56f7f43`, pass after; X1–X20 connected workflow; rehearsal v22/v24/v26/v27 → v28.
-- **Not done:** full regression (separate founder gate; 45/15-min budget not authorised). F4-B.1 **stays FAILED**; S1, S5, live validation, AI gates open.
-  Founder data stays on v22. F4-E not started.
+- **Verified (targeted):** R1 8/8; reproductions failed as predicted, pass after; X1–X20; rehearsal v22/v24/v26/v27 → v28 4/4. Final set 374/384
+  (10 failures in 6 files, all test adaptation defects); those 6 rerun 90/90; latest run of every file 384/384. Admission passed for every run.
+- **Open:** B2 partial; I4 409 path browser-tested for plans only; board saves without receipts. Full regression (998 + 66 tests; budget not
+  authorised) is a separate founder gate. F4-B.1 **stays FAILED**; S1, S5, live validation, AI gates open. Founder data stays on v22. F4-E not started.
 - **Next:** independent review of D.4; then the founder decides on the full-regression run.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass

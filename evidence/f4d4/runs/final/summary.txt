@@ -29,3 +29,8 @@ test_w1d | exit 0 |  | Ran 7 tests in 25.763s | OK |
 test_w2b | exit 0 |  | Ran 9 tests in 8.694s | OK | 
 test_w4a | exit 0 |  | Ran 6 tests in 4.053s | OK | 
 test_w4b | exit 0 |  | Ran 10 tests in 14.345s | OK | 
+test_w4b_closeout | exit 0 |  | Ran 13 tests in 18.715s | OK | 
+test_w1c_browser | exit 0 |  | Ran 5 tests in 46.726s | OK | 
+test_w1d_browser | exit 0 |  | Ran 1 test in 25.608s | OK | 
+test_w2b_browser | exit 0 |  | Ran 1 test in 15.370s | OK | 
+test_w4b_browser | exit 0 |  | Ran 1 test in 5.700s | OK | 
