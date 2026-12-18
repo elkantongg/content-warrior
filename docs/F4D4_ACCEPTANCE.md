@@ -209,6 +209,33 @@ committed in `30fa1ad`). The status line above said "twice" because it was writt
 (third line): refused, pressure 2, thermal 0, swap 0.41 GB, free 218 GB. Per the resume brief, execution stopped there; nothing else was run,
 built or preregistered (the I5 clarification is still to be preregistered before implementation).
 
+### Amendment 2 (session 85, before any correction): supplementary closeout criteria
+Fixed before reproduction or code, after inspection of `4d130b5`. Every earlier criterion, result and failed run stands unchanged.
+
+**Inspection findings (to be reproduced, not assumed).** (a) `cw/approval.py` binds revision, differences, blockers and dependents, but no
+permission state: the picture uploads and reference links the approved artifact uses (plan cards and treatment references, direction evidence and
+frame links, board images and frames) are not in the fingerprint, although the refusal message names "permissions". (b) `_sections` compares
+plan items by id only; a section whose items were only reordered reports no difference, while the comparison view (`versions.items_diff`)
+reports them as `moved`. (c) `tests/run_regression.py` `LIMIT_S["tests"]` is 30 min; the §9 proposal is 45 min (not authorised). (d) 135 tracked
+historical evidence files differ in the working tree because test files rewrite their own evidence when run.
+
+| Id | Criterion |
+|----|-----------|
+| B2a | `test_f4d4_flow_browser` additionally asserts, on the responses it already reads: version history entries ≤ the requested `limit` and ≤ `PAGE_MAX`, events per entry ≤ `EVENTS_PER_ENTRY`; pinned-context manifest ≤ 64 KiB; each pinned part's `json_size` ≤ `CONTEXT_BUDGET`; restore and approval preview impact lists shown ≤ `SHOWN_MAX` with `total` ≥ shown. X1–X20 assertions unchanged |
+| I4a | Direction dialog (`#/consult`): preview ready; a material change after it (a conversation reference to the draft); Confirm → 409 shown, a fresh preview with a new fingerprint; the direction stays draft after a wait; exactly one approve request was sent; a second Confirm approves |
+| I4b | Board dialog: the same with a material change (a new link from the board); stays unapproved after a wait; one request; a second Confirm approves |
+| I3-r | Reproductions at this commit (`tests/test_f4d4s_repro.py`, predicted to FAIL): preview, then withdraw permission of (a) a plan card's uploaded picture, (b) a board item's picture, (c) a direction evidence link's source; approval with the preview's fingerprint is accepted |
+| I3a | After correction: the preview shows and binds `permissions_now` of the artifact being approved (pictures and references, as `versions.refs_of` and the D.1R availability fields); each I3-r change → 409 "changed since the preview", dump unchanged; a fresh preview reports the withdrawn item and a fresh confirmation approves (approval still not blocked by permissions: unchanged rule) |
+| I1-r | Reproduction (predicted to FAIL): a draft whose scenes differ from the approved plan only in order → the preview's scenes difference shows nothing |
+| I1a | After correction: each plan section reports `moved` (ids outside the longest kept order, `versions._steady`, the comparison view's semantics) and shown entries name them; order-only differences are visible; existing counts unchanged |
+| P1 | The 30/45-minute mismatch is documented; the change is prepared as an unapplied patch (`evidence/f4d4/regression_budget.patch`), not applied, not run |
+| E1 | The 135 modified evidence files are classified read-only (by folder, kind and whether only volatile values differ) into `evidence/f4d4/integrity/modified_evidence.json`; nothing deleted, reverted or staged; committed evidence unchanged |
+| E2 | A proposed isolation mechanism for future regression output, the simplest that needs no test-framework redesign, documented with its limits; not implemented |
+
+Runs: reproductions at the amendment commit; then focused files `test_f4d4s_repro`, `test_f4d4`, `test_f4d4_browser`, `test_f4d4_flow_browser`;
+materially affected: `test_f4c3_browser` (board approval UI), `test_w1c_browser`, `test_w1d_browser` (direction dialog), `test_f4c2_browser`. Each
+under the supervisor after a fresh admission. Failed runs kept.
+
 ### Results (sessions 83–84; synthetic data only, offline, Chrome; targeted runs, not a full regression)
 **Admission and resources.** Readings in `evidence/f4d4/admission.jsonl`: refused ×3 (s81) and ×1 (s82), all memory pressure 2; admitted at
 s83 resume, before the s83 final set and before the s84 rerun (pressure 1, thermal 0, swap 0.41 GB, free ≥ 218 GB). Supervisor readings every 2 s
