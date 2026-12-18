@@ -348,3 +348,41 @@ any of them.
 
 **Remaining limits.** Board saves have no receipts; domain-level `fingerprint=None` path for fixtures; `capture_w1c_evidence.py` not adapted;
 Chrome only; synthetic data only. **F4-B.1 remains FAILED.** F4-E not started.
+
+### Consolidated full regression (session 86; founder-authorised; synthetic data, offline, Chrome)
+**Authorisation:** the 45-minute main-suite budget, an isolated worktree and one monitored run. The budget patch was applied alone and pushed
+first (`c751c2b`, `LIMIT_S` tests 2,700 s, autoeval 900 s; thresholds unchanged). **Tested commit: `c751c2b`** (= `3d74f44` + budget).
+
+**Isolation (E2).** Detached worktree `../cw-regression-c751c2b` at `c751c2b`. Discovery there: `tests` 1,006, `autoeval` 66, no load errors
+(`full_regression/discovery.json`). The only untracked test inputs are the five gitignored synthetic exp 005 fixtures (`test_w1b`,
+`test_w1b_analysis`); they were copied unchanged (`copied_inputs_sha256.txt`). Nothing else was copied. Every test uses temporary data
+directories; no discovered test resolves to the founder workspace or footage. Supervisor output went to the new folder
+`evidence/f4d4/full_regression/run/`. Free disk after creation 203 GiB.
+
+**Run (`python3 tests/run_regression.py run …/run`, once, no retry).** Admission before each suite passed (pressure 1, thermal 0, swap 0.39 GiB,
+203 GiB free). 2,312 readings in all: max pressure 1, thermal 0, max swap 413,859,840 B, min free 217,624,600,576 B; no stop, no late reading.
+
+| Suite | Expected | Run | Passed | Failed | Errors | Skipped | Time / limit | Ending |
+|---|---|---|---|---|---|---|---|---|
+| `tests` | 1,006 | 1,006 | **1,005** | 1 | 0 | 0 | 1,782 s / 2,700 s | verified, nothing left |
+| `autoeval` | 66 | 66 | **66** | 0 | 0 | 0 | 718 s / 900 s | verified, nothing left |
+| **Total** | **1,072** | 1,072 | **1,071** | **1** | 0 | 0 | | supervisor exit 2 |
+
+**Result: FAILED (1,071/1,072).** The failure is not counted as passed.
+
+**Failure, investigated and classified (not corrected; no implementation authorised).** `test_w1a.Workflow.test_a10_no_fake_ai_or_simulated_activity`:
+static scan finds `setTimeout` in `cw/web/consult.js:137` (`approvalDialog` 409 recovery, `setTimeout(() => { D.ok.disabled = !S.can; }, 0)`),
+introduced at `304877d` (F4-D.4). The W1a A10 / W1c K16 rule allows a one-shot `setTimeout` only on a line marked `// founder-started preview`.
+**Class: genuine regression by F4-D.4 code against a standing rule**, deterministic, not environmental; missed because `test_w1a` was in no
+D.4 targeted set. Behaviour is not simulated activity (it re-enables Confirm after the dialog's own error path), but the rule is violated as
+written. Fix options for the founder: re-enable without a timer (e.g. after the dialog's error handler returns), or an explicit rule amendment.
+Either requires authorisation and a targeted rerun of `test_w1a`, `test_f4d4_browser`, `test_f4d4_flow_browser`.
+
+**Evidence integrity.** The main checkout's evidence tree (1,633 files) and its 147 pre-existing local changes are byte-identical before and after
+(sha256). The worktree run rewrote 147 tracked evidence files (82 screenshots) and created one untracked file (`evidence/f2c/child`); 140 of them are
+the same files already modified in the main checkout. Preserved in `full_regression/worktree/`: status, diffstat, per-file hashes, text diff
+(`changes_text.patch`, no PNG) and the untracked file; the full binary diff (`changes.binary.patch`, 81 MB, verified reversible) stays local,
+uncommitted. **The worktree is kept, not removed**: removing it requires `--force` on a dirty tree, which needs founder review.
+
+**Limits.** Offline regression only; synthetic data; Chrome only. It does not establish live video compatibility or production AI qualification.
+**F4-B.1 remains FAILED.** F4-E not started.

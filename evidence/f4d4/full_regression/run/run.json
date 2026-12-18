@@ -1,0 +1,40 @@
+[
+ {
+  "suite": "tests",
+  "result": "exit 1",
+  "complete": true,
+  "exit": 1,
+  "why": null,
+  "readings": 883,
+  "monitor_failed": false,
+  "ending": {
+   "sent": [],
+   "child_ended": true,
+   "ended": [],
+   "left": [],
+   "spared": [],
+   "checked": true,
+   "verified": true
+  },
+  "seconds": 1782.1
+ },
+ {
+  "suite": "autoeval",
+  "result": "exit 0",
+  "complete": true,
+  "exit": 0,
+  "why": null,
+  "readings": 355,
+  "monitor_failed": false,
+  "ending": {
+   "sent": [],
+   "child_ended": true,
+   "ended": [],
+   "left": [],
+   "spared": [],
+   "checked": true,
+   "verified": true
+  },
+  "seconds": 717.7
+ }
+]

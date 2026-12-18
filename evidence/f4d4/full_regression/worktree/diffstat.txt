@@ -1,0 +1,148 @@
+ evidence/f2c/screenshots/bridge_reply_contract.png |  Bin 501436 -> 598666 bytes
+ evidence/f2c/screenshots/route_ai_suggestion.png   |  Bin 514363 -> 608616 bytes
+ evidence/f2d/z10_size.json                         |   12 +-
+ evidence/f2d/z14_resources.json                    |    4 +-
+ evidence/f2d1/x11_resources.json                   |    4 +-
+ evidence/f3c/screenshots/c5_confirmed.png          |  Bin 481965 -> 519500 bytes
+ .../f3c/screenshots/c5_held_and_unreadable.png     |  Bin 462576 -> 497843 bytes
+ evidence/f3c/screenshots/c5_placeholder.png        |  Bin 464036 -> 499558 bytes
+ evidence/f3c/screenshots/c5_view_raw.png           |  Bin 480851 -> 513623 bytes
+ evidence/f3c1/d1_provenance_fixtures.json          |   18 +-
+ .../screenshots/q4_founder_material_not_held.png   |  Bin 247051 -> 245317 bytes
+ .../f3c1/screenshots/q4_offering_still_held.png    |  Bin 224593 -> 249913 bytes
+ evidence/f3d/d5_authority_server.json              |    4 +-
+ .../fallback_keyword_labelled_filtered.png         |  Bin 227633 -> 249912 bytes
+ .../f3d/screenshots/offer_to_proposal_on_click.png |  Bin 252875 -> 249994 bytes
+ .../semantic_reply_offers_no_keywords.png          |  Bin 233893 -> 254865 bytes
+ .../f3e/screenshots/preview_dependency_refused.png |  Bin 225163 -> 239081 bytes
+ .../f3e/screenshots/preview_ready_call_count.png   |  Bin 222686 -> 236419 bytes
+ .../screenshots/results_proposal_and_advice.png    |  Bin 218775 -> 225225 bytes
+ evidence/f3f/f2_dry_run_app_results.json           |   18 +-
+ evidence/f3f/f3f_results.json                      |    2 +-
+ evidence/f3h/f3h1_tests_under_f3h11.json           |    4 +-
+ .../screenshots/records_and_statement_origins.png  |  Bin 228874 -> 232707 bytes
+ evidence/f3i/screenshots/rejected_runtime.png      |  Bin 246126 -> 250032 bytes
+ evidence/f3i/screenshots/unqualified_runtime.png   |  Bin 236827 -> 240739 bytes
+ .../screenshots/editing_studio_timeline_check.png  |  Bin 437463 -> 467321 bytes
+ .../screenshots/gap_report_and_timeline_check.png  |  Bin 408657 -> 420146 bytes
+ .../f4a/screenshots/inspection_without_plan.png    |  Bin 479793 -> 577657 bytes
+ evidence/f4c1/m7_direct_sql.json                   |    2 +-
+ evidence/f4c1r/r3_hostile.json                     |   26 +-
+ evidence/f4c2/m18_sixty.json                       |    2 +-
+ evidence/f4c3/x6_sixty_demanding.json              |    6 +-
+ evidence/f4d1/d4_permissions.json                  |   10 +-
+ evidence/f4d1/d8_browser.json                      |    8 +-
+ evidence/f4d1/p1_compare_time.json                 |   10 +-
+ evidence/f4d1/p2_pages.json                        |    6 +-
+ evidence/f4d1/v2_pointers.json                     |   10 +-
+ evidence/f4d1/v3_plan_compare.json                 |    4 +-
+ evidence/f4d1r/r1_query_plans.json                 |  360 ++--
+ evidence/f4d1r/r2_r3_query_plans.json              |   20 +-
+ evidence/f4d2/p3_bounds.json                       |   30 +-
+ evidence/f4d2/s10_browser.json                     |    2 +-
+ evidence/f4d2/v11_omissions.json                   |    8 +-
+ evidence/f4d2/v12_impact.json                      |   50 +-
+ evidence/f4d2/v7_selective.json                    |    2 +-
+ evidence/f4d2r/b1_b5_bounds.json                   |    8 +-
+ evidence/f4d2r/c2_refresh_failed.json              |    2 +-
+ evidence/f4d2r/c3_uncertain_written.json           |    8 +-
+ evidence/f4d2r/c4_uncertain_not_written.json       |    4 +-
+ evidence/f4d2r/c5_cancel_after_dispatch.json       |    2 +-
+ evidence/f4d2r/m1_grandfathered.json               |    4 +-
+ evidence/f4d2r/m4_m5_m6_states.json                |   33 +-
+ evidence/f4d3/p4.json                              |   18 +-
+ evidence/f4d3/s10_permissions.json                 |    4 +-
+ evidence/f4d3/s12_impact.json                      |   12 +-
+ evidence/f4d3/s14_lost.json                        |   16 +-
+ evidence/f4d3/s16_delayed.json                     |    6 +-
+ evidence/f4d3/s22_thread.json                      |    2 +-
+ evidence/f4d3/s23_receipts.json                    |    4 +-
+ evidence/f4d3/v13_routes.json                      |   24 +-
+ evidence/f4d3/v14_made_in.json                     |   44 +-
+ evidence/f4d3/v15_states.json                      |  278 +--
+ evidence/f4d3r/k1_manifest.json                    |    6 +-
+ evidence/f4d3r/k5_k6_permissions.json              |   14 +-
+ evidence/f4d3r/n1_older.json                       |    2 +-
+ evidence/f4d3r/n2_slow_parts.json                  |    2 +-
+ evidence/f4d3r/repro_f3c.json                      |    2 +-
+ evidence/f4d4/i1_plan_preview.json                 |   52 +-
+ evidence/f4d4/i2_board_preview.json                |   18 +-
+ evidence/f4d4/i2_direction_preview.json            |   18 +-
+ evidence/f4d4/i4_approval_dialog.json              |    4 +-
+ evidence/f4d4/s85_i3a_permissions.json             |    8 +-
+ evidence/f4d4/s85_i4a_direction_dialog.json        |    2 +-
+ evidence/f4d4/u1_u5_applied_once.json              |    4 +-
+ evidence/f4d4/u3_other_operation.json              |    8 +-
+ evidence/f4d4/x_flow.json                          |  119 +-
+ evidence/w1_5/resources_browser.json               |   26 +-
+ evidence/w1_5/resources_server.json                |    8 +-
+ .../w1_5/screenshots/w1_5_01_empty_first_run.png   |  Bin 92183 -> 104284 bytes
+ .../w1_5_02_create_workspace_dialog.png            |  Bin 110450 -> 122281 bytes
+ .../w1_5_03_partner_personal_branding.png          |  Bin 215874 -> 228710 bytes
+ .../w1_5_04_marketing_office_unavailable.png       |  Bin 87019 -> 104151 bytes
+ .../w1_5_05_brand_knowledge_personal_branding.png  |  Bin 134646 -> 153053 bytes
+ .../w1_5_06_brand_knowledge_trading_content.png    |  Bin 214605 -> 227776 bytes
+ .../w1_5_07_rename_workspace_dialog.png            |  Bin 195484 -> 206377 bytes
+ .../screenshots/w1_5_08_unsaved_work_guard.png     |  Bin 211256 -> 230619 bytes
+ .../w1_5_09_projects_product_advertisements.png    |  Bin 86812 -> 102931 bytes
+ .../w1_5/screenshots/w1_5_10_global_settings.png   |  Bin 125350 -> 141629 bytes
+ .../w1_5_11_after_restart_consultation_trading.png |  Bin 147968 -> 165113 bytes
+ evidence/w1_5/w10_migration.json                   |   32 +-
+ evidence/w1_5/w7_route_sweep.json                  | 1960 ++++++++++++++++++--
+ evidence/w1f/f7_selective_accept.json              |    6 +-
+ .../w1f_01_workspace_brainstorm_no_project.png     |  Bin 190851 -> 223186 bytes
+ .../w1f_02_project_proposal_in_conversation.png    |  Bin 218952 -> 236475 bytes
+ .../w1f/screenshots/w1f_03_selective_accept.png    |  Bin 127007 -> 146625 bytes
+ .../w1f/screenshots/w1f_04_plan_lock_controls.png  |  Bin 154463 -> 171821 bytes
+ .../screenshots/w1f_05_deep_link_unsaved_guard.png |  Bin 196676 -> 202174 bytes
+ .../w1f_c/screenshots/w1f_c_01_markdown_safe.png   |  Bin 169064 -> 221364 bytes
+ .../w1f_c/screenshots/w1f_c_02_scope_confirm.png   |  Bin 206294 -> 188333 bytes
+ .../w1f_c/screenshots/w1f_c_03_scoped_proposal.png |  Bin 218907 -> 237695 bytes
+ .../w1f_c/screenshots/w1f_c_04_scope_ambiguous.png |  Bin 173159 -> 170094 bytes
+ .../w1f_d/screenshots/w1f_d_01_scope_choice.png    |  Bin 194355 -> 192090 bytes
+ .../screenshots/w1f_d_02_widened_proposal.png      |  Bin 212573 -> 229744 bytes
+ .../w1f_d/screenshots/w1f_d_03_scope_ambiguous.png |  Bin 194234 -> 188216 bytes
+ .../w1f_d/screenshots/w1f_d_04_help_reading.png    |  Bin 191832 -> 235007 bytes
+ evidence/w2a/migration_v7_v8.json                  |   60 +-
+ .../w2a/screenshots/w2a_01_office_overview.png     |  Bin 365650 -> 504356 bytes
+ .../screenshots/w2a_02_responsibility_recorded.png |  Bin 404066 -> 549382 bytes
+ .../screenshots/w2a_03_handoff_waiting_review.png  |  Bin 467902 -> 640308 bytes
+ .../screenshots/w2a_04_task_approved_history.png   |  Bin 465876 -> 622908 bytes
+ .../w2a/screenshots/w2a_05_plan_suggested_date.png |  Bin 145636 -> 170337 bytes
+ .../w2a_06_partner_state_and_delegated_request.png |  Bin 544408 -> 569928 bytes
+ evidence/w2a/state_of_play_example.json            |   22 +-
+ .../screenshots/w2b_01_office_nobody_delegated.png |  Bin 415203 -> 429574 bytes
+ .../w2b_02_scope_editor_locked_item.png            |  Bin 475613 -> 489173 bytes
+ .../w2b_03_delegation_revised_history.png          |  Bin 555758 -> 573720 bytes
+ evidence/w2b/screenshots/w2b_04_who_holds_what.png |  Bin 587949 -> 607389 bytes
+ evidence/w2b/screenshots/w2b_05_work_package.png   |  Bin 823352 -> 846681 bytes
+ .../screenshots/w2b_06_bridge_fixture_accepted.png |  Bin 992178 -> 1014980 bytes
+ .../screenshots/w2b_07_changed_since_handoff.png   |  Bin 801038 -> 820573 bytes
+ .../screenshots/w2b_08_downstream_available.png    |  Bin 705106 -> 726840 bytes
+ evidence/w3b/f1_w3a_tests_on_v23.json              |   20 +-
+ evidence/w3b/screenshots/01_register.png           |  Bin 183672 -> 196459 bytes
+ .../screenshots/02_timeline_inspector_preview.png  |  Bin 465019 -> 543672 bytes
+ .../03_ripple_cross_track_confirmation.png         |  Bin 268922 -> 268215 bytes
+ .../w3b/screenshots/04_external_change_banner.png  |  Bin 499267 -> 573869 bytes
+ .../w3b/screenshots/05_replacement_refused.png     |  Bin 241983 -> 241783 bytes
+ .../w3b/screenshots/06_replacement_disclosure.png  |  Bin 247962 -> 247824 bytes
+ evidence/w3b/screenshots/07_stale_blocked.png      |  Bin 558862 -> 640806 bytes
+ .../w3b/screenshots/08_reconciliation_lock.png     |  Bin 626343 -> 699188 bytes
+ evidence/w3b/screenshots/09_deliverable.png        |  Bin 614822 -> 690353 bytes
+ evidence/w3c/browser_records.json                  |    6 +-
+ evidence/w3c/screenshots/01_request_package.png    |  Bin 599416 -> 650732 bytes
+ evidence/w3c/screenshots/02_proposal_review.png    |  Bin 575892 -> 625569 bytes
+ evidence/w3c/screenshots/03_ripple_approval.png    |  Bin 249357 -> 242874 bytes
+ evidence/w3c/screenshots/04_executed_verified.png  |  Bin 522724 -> 571468 bytes
+ evidence/w3c/screenshots/05_stale_refused.png      |  Bin 613026 -> 662913 bytes
+ .../w3c/screenshots/06_conversation_editing.png    |  Bin 402190 -> 503761 bytes
+ evidence/w4a/screenshots/overview.png              |  Bin 362784 -> 484644 bytes
+ evidence/w4a/screenshots/workspace_b_office.png    |  Bin 406315 -> 419215 bytes
+ evidence/w4b/screenshots/accepted_output.png       |  Bin 270786 -> 494608 bytes
+ evidence/w4b/screenshots/assembly_preview.png      |  Bin 262058 -> 417818 bytes
+ evidence/w4b/screenshots/reload_keeps_project.png  |  Bin 167895 -> 76063 bytes
+ evidence/w4c/screenshots/overview_agency.png       |  Bin 501797 -> 562245 bytes
+ evidence/w4c/screenshots/overview_free_text.png    |  Bin 523199 -> 623466 bytes
+ evidence/w4c/screenshots/route_panel.png           |  Bin 564004 -> 661724 bytes
+ evidence/w4c/screenshots/routed_message.png        |  Bin 512791 -> 629395 bytes
+ 147 files changed, 2576 insertions(+), 914 deletions(-)

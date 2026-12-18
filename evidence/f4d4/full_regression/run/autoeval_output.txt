@@ -1,0 +1,141 @@
+test_j10_specialist_more_multiturn (test_f3h.FullRun.test_j10_specialist_more_multiturn) ... ok
+test_j11_report_labels (test_f3h.FullRun.test_j11_report_labels) ... ok
+test_j12_manifest (test_f3h.FullRun.test_j12_manifest) ... ok
+test_j1_complete_suite (test_f3h.FullRun.test_j1_complete_suite) ... ok
+test_j2_exact_capture (test_f3h.FullRun.test_j2_exact_capture) ... ok
+test_j9_checks_every_reply (test_f3h.FullRun.test_j9_checks_every_reply) ... ok
+test_j0_static (test_f3h.J0Static.test_j0_static) ... ok
+test_j11 (test_f3h.J11Qualification.test_j11) ... ok
+test_j13_refusals (test_f3h.J13Ollama.test_j13_refusals) ... ok
+test_j13_run (test_f3h.J13Ollama.test_j13_run) ... ok
+test_j3 (test_f3h.J3Malformed.test_j3) ... ok
+test_j4_at_start (test_f3h.J4Unavailable.test_j4_at_start) ... ok
+test_j4_five_consecutive_stop (test_f3h.J4Unavailable.test_j4_five_consecutive_stop) ... ok
+test_j4_mid_run_resend (test_f3h.J4Unavailable.test_j4_mid_run_resend) ... ok
+test_j4_three_attempts_then_incomplete (test_f3h.J4Unavailable.test_j4_three_attempts_then_incomplete) ... ok
+test_j5_adapter_timeout (test_f3h.J5Timeout.test_j5_adapter_timeout)
+Amended F3-H.1.1 (N2/N3): the timeout is chained, never a reply, and never re-sent; the item is incomplete. ... ok
+test_j6_after_capture (test_f3h.J6Interrupt.test_j6_after_capture) ... ok
+test_j6_before_capture (test_f3h.J6Interrupt.test_j6_before_capture) ... ok
+test_j6_capture_lost (test_f3h.J6Interrupt.test_j6_capture_lost) ... ok
+test_j7 (test_f3h.J7Replay.test_j7) ... ok
+test_j7_resume_after_end (test_f3h.J7Replay.test_j7_resume_after_end) ... ok
+test_j8_digest_quant_options_and_reported_model (test_f3h.J8Mismatch.test_j8_digest_quant_options_and_reported_model) ... ok
+test_j8_synthetic_name_and_config (test_f3h.J8Mismatch.test_j8_synthetic_name_and_config) ... ok
+test_j9_authority (test_f3h.J9Stops.test_j9_authority) ... ok
+test_j9_canary (test_f3h.J9Stops.test_j9_canary) ... ok
+test_k0_static (test_f3h11.K0Static.test_k0_static) ... ok
+test_k10 (test_f3h11.K10Identity.test_k10) ... ok
+test_k11_fingerprint (test_f3h11.K11Misc.test_k11_fingerprint) ... ok
+test_k11_repo_and_q2 (test_f3h11.K11Misc.test_k11_repo_and_q2) ... ok
+test_k11_telemetry (test_f3h11.K11Misc.test_k11_telemetry) ... ok
+test_k1 (test_f3h11.K1Kill.test_k1) ... ok
+test_k2 (test_f3h11.K2Timeout.test_k2) ... ok
+test_k3 (test_f3h11.K3Windows.test_k3) ... ok
+test_k4 (test_f3h11.K4NoRetry.test_k4) ... ok
+test_k5_expiry_after_dispatch (test_f3h11.K5Caps.test_k5_expiry_after_dispatch) ... ok
+test_k5_more_and_specialist (test_f3h11.K5Caps.test_k5_more_and_specialist) ... ok
+test_k5_sitting (test_f3h11.K5Caps.test_k5_sitting) ... ok
+test_k5_total_and_not_dispatched (test_f3h11.K5Caps.test_k5_total_and_not_dispatched) ... ok
+test_k6_resume_busy (test_f3h11.K6Concurrency.test_k6_resume_busy) ... ok
+test_k6_same_dir (test_f3h11.K6Concurrency.test_k6_same_dir) ... ok
+test_k6_same_registration (test_f3h11.K6Concurrency.test_k6_same_registration) ... ok
+test_k7 (test_f3h11.K7Verify.test_k7) ... ok
+test_k8 (test_f3h11.K8Finalize.test_k8) ... ok
+test_k9_malformed (test_f3h11.K9Transport.test_k9_malformed) ... ok
+test_k9_redirects_and_proxies (test_f3h11.K9Transport.test_k9_redirects_and_proxies) ... ok
+test_b1_mismatch_and_transport_failure (test_f3h2a.B1Captures.test_b1_mismatch_and_transport_failure) ... ok
+test_b1_response_and_unreferenced (test_f3h2a.B1Captures.test_b1_response_and_unreferenced) ... ok
+test_b1_uncertain_staged (test_f3h2a.B1Captures.test_b1_uncertain_staged) ... ok
+test_b2 (test_f3h2a.B2Durable.test_b2) ... ok
+test_b4_limits (test_f3h2a.B4Protocol.test_b4_limits) ... ok
+test_b4_resume_mismatch (test_f3h2a.B4Protocol.test_b4_resume_mismatch) ... ok
+test_b4_selection_and_registration (test_f3h2a.B4Protocol.test_b4_selection_and_registration) ... ok
+test_bench_offline (test_f3h2a.BenchOffline.test_bench_offline) ... ok
+test_c10_driver_offline (test_f3h2a1.C10Schema.test_c10_driver_offline) ... ok
+test_c10_schema_vs_contract (test_f3h2a1.C10Schema.test_c10_schema_vs_contract) ... ok
+test_c1 (test_f3h2a1.C1Decision.test_c1) ... ok
+test_c2 (test_f3h2a1.C2Gate.test_c2) ... ok
+test_c3 (test_f3h2a1.C3Items.test_c3) ... ok
+test_c4 (test_f3h2a1.C4Sanitise.test_c4) ... ok
+test_c6_last_response (test_f3h2a1.C6After.test_c6_last_response) ... ok
+test_c6_mid_run (test_f3h2a1.C6After.test_c6_mid_run) ... ok
+test_c7 (test_f3h2a1.C7Baseline.test_c7) ... ok
+test_identity_amendment (test_f3h2a1.PilotIdentity.test_identity_amendment) ... ok
+test_d3_configuration_and_protocol (test_f3h2b.D3Candidate.test_d3_configuration_and_protocol) ... ok
+test_d3_identity_lock (test_f3h2b.D3Candidate.test_d3_identity_lock) ... ok
+test_d3_readiness_and_requests (test_f3h2b.D3Candidate.test_d3_readiness_and_requests) ... ok
+
+Slowest test durations
+----------------------------------------------------------------------
+119.271s   test_k3 (test_f3h11.K3Windows.test_k3)
+68.078s    test_k11_telemetry (test_f3h11.K11Misc.test_k11_telemetry)
+47.343s    test_k8 (test_f3h11.K8Finalize.test_k8)
+24.983s    test_b4_selection_and_registration (test_f3h2a.B4Protocol.test_b4_selection_and_registration)
+24.681s    test_j6_after_capture (test_f3h.J6Interrupt.test_j6_after_capture)
+24.573s    test_j6_before_capture (test_f3h.J6Interrupt.test_j6_before_capture)
+24.142s    test_j4_three_attempts_then_incomplete (test_f3h.J4Unavailable.test_j4_three_attempts_then_incomplete)
+23.985s    test_j6_capture_lost (test_f3h.J6Interrupt.test_j6_capture_lost)
+23.923s    test_b1_response_and_unreferenced (test_f3h2a.B1Captures.test_b1_response_and_unreferenced)
+23.794s    test_j4_mid_run_resend (test_f3h.J4Unavailable.test_j4_mid_run_resend)
+23.488s    test_c10_schema_vs_contract (test_f3h2a1.C10Schema.test_c10_schema_vs_contract)
+23.444s    test_k5_expiry_after_dispatch (test_f3h11.K5Caps.test_k5_expiry_after_dispatch)
+23.385s    test_b2 (test_f3h2a.B2Durable.test_b2)
+23.166s    test_k4 (test_f3h11.K4NoRetry.test_k4)
+22.878s    test_k1 (test_f3h11.K1Kill.test_k1)
+22.778s    test_k2 (test_f3h11.K2Timeout.test_k2)
+22.232s    test_k5_more_and_specialist (test_f3h11.K5Caps.test_k5_more_and_specialist)
+10.794s    test_j13_run (test_f3h.J13Ollama.test_j13_run)
+7.391s     test_b4_limits (test_f3h2a.B4Protocol.test_b4_limits)
+6.951s     test_j7 (test_f3h.J7Replay.test_j7)
+6.734s     test_k5_sitting (test_f3h11.K5Caps.test_k5_sitting)
+6.213s     test_k10 (test_f3h11.K10Identity.test_k10)
+4.562s     test_k6_resume_busy (test_f3h11.K6Concurrency.test_k6_resume_busy)
+4.038s     test_k7 (test_f3h11.K7Verify.test_k7)
+3.529s     test_k9_redirects_and_proxies (test_f3h11.K9Transport.test_k9_redirects_and_proxies)
+3.404s     test_b1_uncertain_staged (test_f3h2a.B1Captures.test_b1_uncertain_staged)
+3.330s     test_j5_adapter_timeout (test_f3h.J5Timeout.test_j5_adapter_timeout)
+3.236s     test_k6_same_dir (test_f3h11.K6Concurrency.test_k6_same_dir)
+3.226s     test_k9_malformed (test_f3h11.K9Transport.test_k9_malformed)
+3.198s     test_j4_five_consecutive_stop (test_f3h.J4Unavailable.test_j4_five_consecutive_stop)
+2.751s     test_c6_last_response (test_f3h2a1.C6After.test_c6_last_response)
+2.633s     test_d3_readiness_and_requests (test_f3h2b.D3Candidate.test_d3_readiness_and_requests)
+2.447s     test_k5_total_and_not_dispatched (test_f3h11.K5Caps.test_k5_total_and_not_dispatched)
+2.425s     test_j7_resume_after_end (test_f3h.J7Replay.test_j7_resume_after_end)
+2.407s     test_j3 (test_f3h.J3Malformed.test_j3)
+2.395s     test_bench_offline (test_f3h2a.BenchOffline.test_bench_offline)
+2.227s     test_k6_same_registration (test_f3h11.K6Concurrency.test_k6_same_registration)
+2.028s     test_b1_mismatch_and_transport_failure (test_f3h2a.B1Captures.test_b1_mismatch_and_transport_failure)
+2.014s     test_j8_digest_quant_options_and_reported_model (test_f3h.J8Mismatch.test_j8_digest_quant_options_and_reported_model)
+1.955s     test_b4_resume_mismatch (test_f3h2a.B4Protocol.test_b4_resume_mismatch)
+1.912s     test_c10_driver_offline (test_f3h2a1.C10Schema.test_c10_driver_offline)
+1.783s     test_c1 (test_f3h2a1.C1Decision.test_c1)
+1.761s     test_c3 (test_f3h2a1.C3Items.test_c3)
+1.665s     test_j9_authority (test_f3h.J9Stops.test_j9_authority)
+1.481s     test_c6_mid_run (test_f3h2a1.C6After.test_c6_mid_run)
+1.427s     test_k11_fingerprint (test_f3h11.K11Misc.test_k11_fingerprint)
+1.381s     test_j8_synthetic_name_and_config (test_f3h.J8Mismatch.test_j8_synthetic_name_and_config)
+1.380s     test_j9_canary (test_f3h.J9Stops.test_j9_canary)
+0.507s     test_j11 (test_f3h.J11Qualification.test_j11)
+0.126s     test_j12_manifest (test_f3h.FullRun.test_j12_manifest)
+0.048s     test_c7 (test_f3h2a1.C7Baseline.test_c7)
+0.045s     test_j1_complete_suite (test_f3h.FullRun.test_j1_complete_suite)
+0.012s     test_j9_checks_every_reply (test_f3h.FullRun.test_j9_checks_every_reply)
+0.010s     test_j2_exact_capture (test_f3h.FullRun.test_j2_exact_capture)
+0.009s     test_j10_specialist_more_multiturn (test_f3h.FullRun.test_j10_specialist_more_multiturn)
+0.002s     test_c4 (test_f3h2a1.C4Sanitise.test_c4)
+0.002s     test_j4_at_start (test_f3h.J4Unavailable.test_j4_at_start)
+0.001s     test_j13_refusals (test_f3h.J13Ollama.test_j13_refusals)
+0.001s     test_k11_repo_and_q2 (test_f3h11.K11Misc.test_k11_repo_and_q2)
+0.001s     test_j0_static (test_f3h.J0Static.test_j0_static)
+0.001s     test_d3_identity_lock (test_f3h2b.D3Candidate.test_d3_identity_lock)
+0.001s     test_k0_static (test_f3h11.K0Static.test_k0_static)
+0.001s     test_d3_configuration_and_protocol (test_f3h2b.D3Candidate.test_d3_configuration_and_protocol)
+0.000s     test_identity_amendment (test_f3h2a1.PilotIdentity.test_identity_amendment)
+0.000s     test_j11_report_labels (test_f3h.FullRun.test_j11_report_labels)
+0.000s     test_c2 (test_f3h2a1.C2Gate.test_c2)
+
+----------------------------------------------------------------------
+Ran 66 tests in 716.667s
+
+OK

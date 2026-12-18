@@ -1,8 +1,8 @@
 # Progress — active record
 
-_Last updated 2026-12-19 (session 85: F4-D.4 amendment 2 closeout; focused runs pass; full regression not run)._
+_Last updated 2026-12-19 (session 86: F4-D consolidated full regression run once at `c751c2b`: 1,071/1,072, one failure)._
 
-## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, ready for independent review
+## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
   (HTTP required); s85: previews bind and show today's picture and reference permissions; plan differences report reordered items (`moved`).
@@ -12,7 +12,10 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   135 historical evidence files modified by test runs: classified, unstaged, committed versions intact.
 - **Open:** full regression (1,006 + 66 tests) is a separate founder gate. F4-B.1 **stays FAILED**; S1, S5, live validation, AI gates open.
   Founder data stays on v22. F4-E not started.
-- **Next:** independent review; founder decides on the budget patch, worktree isolation and the full-regression run.
+- **Full regression (s86, authorised, once):** tested `c751c2b` (budget 45/15 min applied) in a detached worktree. `tests` 1,005/1,006, `autoeval`
+  66/66; no stop, thermal 0, max swap 0.39 GiB. **FAILED:** `test_w1a` A10 finds a `setTimeout` added by D.4 in `consult.js:137` (rule W1c K16);
+  classified, not corrected. Main-checkout evidence unchanged. Worktree `../cw-regression-c751c2b` kept (dirty, evidence preserved).
+- **Next:** founder decides the A10 fix (or rule amendment) with a targeted rerun, and worktree removal; then independent review.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final

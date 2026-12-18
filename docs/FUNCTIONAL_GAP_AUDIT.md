@@ -55,12 +55,12 @@ editable output (synthetic only). **Blocked:** 2 heterogeneous real footage (exp
 | Implemented, not live-verified | All of the above on the founder's real workspace (stays v22; migration not authorised); browsers other than Chrome |
 | Outstanding gaps | Brand restore (F1); board saves without receipts (honest "outcome unknown" only); concurrent-edit merging; two editors of one kind per conversation; inline editing in workspace conversations |
 | Runtime-dependent | Any AI use of pinned records or approval impact (no model reads them; contract change needs founder approval); conversational AI revision (Q1) |
-| Founder decisions | Full regression run and its 45/15-minute budget (not authorised); real migration; F4-E start |
+| Founder decisions | A10 `setTimeout` fix or rule amendment after the full regression (1,071/1,072, s86); worktree removal; real migration; F4-E start |
 | Future UI/UX | Presentation of previews, histories and receipts (functionality before aesthetics) |
 
 **Judgement (G3):** the accepted F4-D requirements hold as a connected system on synthetic data, offline, in Chrome: one workflow crosses direction,
 plan, board, conversation references, inline editing, the plan page, history, comparison, selective restore, approval and workspace isolation without
-a mock (`evidence/f4d4/x_flow.json`). This is not a full regression (separate gate, not run) and not live verification. **F4-B.1 remains FAILED**;
+a mock (`evidence/f4d4/x_flow.json`). The full regression ran once (s86): 1,071/1,072, one failure and not live verification. **F4-B.1 remains FAILED**;
 footage compatibility, audio reliability, render cancellation, live Resolve and production AI qualification are not claimed.
 
 ## What blocks the most

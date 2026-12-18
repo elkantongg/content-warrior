@@ -1,0 +1,71 @@
+{
+ "tested_commit": "c751c2bbc8dda647f00cccbc5da7cdbd5c7418a1",
+ "baseline": "3d74f44 + founder-authorised budget patch (LIMIT_S tests 45 min, autoeval 15 min)",
+ "worktree": "../cw-regression-c751c2b (detached; kept, not removed: dirty with test-rewritten evidence, see worktree/)",
+ "untracked_inputs_copied": "5 synthetic exp 005 fixtures (gitignored, ffmpeg test patterns, make_fixtures.py) copied unchanged from the main checkout; hashes in copied_inputs_sha256.txt. Nothing else copied.",
+ "admission_pre_run": {
+  "pressure": 1,
+  "thermal": 0,
+  "swap_gib": 0.39,
+  "free_gib": 203.07,
+  "utc": "2026-12-18T17:38:55Z"
+ },
+ "suites": {
+  "tests": {
+   "expected": 1006,
+   "run": 1006,
+   "passed": 1005,
+   "failures": [
+    "test_w1a.Workflow.test_a10_no_fake_ai_or_simulated_activity"
+   ],
+   "errors": [],
+   "skipped": [],
+   "stopped_early": false,
+   "seconds": 1782.1,
+   "limit_s": 2700,
+   "supervisor_readings": 883,
+   "ending_verified": true
+  },
+  "autoeval": {
+   "expected": 66,
+   "run": 66,
+   "passed": 66,
+   "failures": [],
+   "errors": [],
+   "skipped": [],
+   "stopped_early": false,
+   "seconds": 717.7,
+   "limit_s": 900,
+   "supervisor_readings": 355,
+   "ending_verified": true
+  }
+ },
+ "total": {
+  "expected": 1072,
+  "passed": 1071,
+  "failed": 1,
+  "errors": 0,
+  "skipped": 0,
+  "unexecuted": 0
+ },
+ "resources_all_readings": {
+  "count": 2312,
+  "max_pressure": 1,
+  "max_thermal": 0,
+  "max_swap_bytes": 413859840,
+  "min_free_bytes": 217624600576,
+  "stops": 0
+ },
+ "supervisor_exit": 2,
+ "main_checkout_evidence_unchanged": true,
+ "finished_utc": "2026-12-18T18:20:35Z",
+ "worktree_changes": {
+  "modified_tracked": 147,
+  "untracked": 1,
+  "png": 82,
+  "text_patch": "worktree/changes_text.patch",
+  "binary_patch": "worktree/changes.binary.patch (81 MB, local only, not committed)",
+  "hashes": "worktree/worktree_file_hashes.txt",
+  "overlap_with_main_modified": 140
+ }
+}
