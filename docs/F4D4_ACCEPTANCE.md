@@ -419,3 +419,48 @@ after the preview) takes the generic path: no refresh, Confirm enabled on a prev
 Q1–Q5, Q8, Q9), **not run**. The admission before the reproductions was refused: Ollama is running (PIDs 1089, 1190; a founder application, not
 ended), pressure 1, thermal 0, swap 0.0 GiB, 214 GiB free (`admission.jsonl`). No test ran, `cw/web/consult.js` is unchanged, Q11 was not checked
 and every criterion Q1–Q12 is open. The regression worktree `../cw-regression-c751c2b` is untouched.
+
+### Amendment 3 results (session 86, after the founder quit Ollama; synthetic data, offline, Chrome; targeted runs, not a full regression)
+**Admission:** refused once (Ollama running, recorded), then passed before the reproductions, each rerun and the final set: pressure 1, thermal 0,
+swap 0.0 GiB, ≥ 214 GiB free. Final-set supervisor readings (141): max pressure 1, thermal 0, swap 0, min free 229,455,560,704 B. No stop.
+
+**Reproductions at uncorrected code (`runs/s86_repro/`, kept).** Run 1: 5/6 failed. Q1 (`setTimeout`) and Q4 failed as predicted; Q5, Q8 and Q9 failed
+on a harness fault (every test uploaded the same picture, and Q4 had already withdrawn it in the shared workspace). The fault was fixed with one
+picture per test. Run 2: **Q1, Q4 and Q5 failed as predicted.** Q4: after a failed 409 refresh, the preview stayed `loading` and Confirm was
+**enabled** with no fingerprint. Q5: a 409 with another message (board set aside) did not refresh, and Confirm was enabled. Q2/Q3, Q8 and Q9 passed
+at baseline (coverage).
+
+**Correction (`cw/web/consult.js` only).** `dialog()` takes an optional `canConfirm`, so its error path no longer re-enables Confirm unconditionally
+(the default is unchanged for other dialogs). In `approvalDialog`, `ready()` is true only for a loaded, approvable, fingerprinted preview. Every 409
+loads a fresh preview and asks for a fresh click. A failed refresh marks the preview `failed` and leaves Confirm disabled. The `setTimeout` was removed,
+and no timer or marker comment was added. No server change, and W1a A10 and W1c K16 are unchanged.
+
+**Amendment 3a (criterion error, found in the final run).** Q1 said the file's `// founder-started preview` count "stays 1". It was already **9** at
+`3395fc8`, and I wrote the figure without checking. The final run of `test_f4d4c_browser` failed on it (5/6, kept). The intent, that no marker is
+added, holds: 9 before, 9 after, none in the diff. The test now expects 9, and the rerun passed 6/6. Both runs are kept.
+
+**Final targeted runs (`runs/s86_final/`): 60/60 latest per file.** `test_f4d4c_browser` 6/6 (run 1: 5/6, Q1 count), `test_w1a` 15/15,
+`test_f4d4_browser` 6/6, `test_f4d4_flow_browser` 1/1, `test_f4c3_browser` 13/13, `test_w1c_browser` 5/5, `test_w1d_browser` 1/1,
+`test_f4c2_browser` 11/11.
+
+| # | Outcome | Evidence |
+|---|---|---|
+| Q1 | Pass (after 3a): no timer in `approvalDialog`; markers 9 → 9; `test_w1a` A10 passes, file unchanged | `test_f4d4c_browser`, `test_w1a` |
+| Q2 | Pass: Confirm disabled while the first preview loads (Q2/Q3 test) and while the 409 refresh loads (Q4 test) | `s86_q2_q3_first_preview.json`, `s86_q4_failed_refresh.json` |
+| Q3 | Pass: first preview `failed`, Confirm disabled, 0 requests | `s86_q2_q3_first_preview.json` |
+| Q4 | Reproduced, corrected: `failed`, Confirm disabled, 1 request, not approved | `s86_q4_failed_refresh.json` |
+| Q5 | Reproduced, corrected: fresh preview with the set-aside blocker, Confirm disabled, 1 request, not approved | `s86_q5_blocked_refresh.json` |
+| Q6 | Pass: I4, I4a and I4b unchanged and passing (two explicit clicks, approved on the second) | `test_f4d4_browser` |
+| Q7 | Pass: requests equal explicit clicks in Q4, Q5, Q8, Q9, I4a and I4b | the files above |
+| Q8 | Pass: dialog gone, 0 dialogs, no page error, 1 request, board `exploring` | `s86_q8_close_during_refresh.json` |
+| Q9 | Pass: Confirm enabled again for the ready preview, 1 request until the explicit second click, then approved (2) | `s86_q9_network_failure.json` |
+| Q10 | Pass: 60/60 latest per file. The failed runs are kept | `runs/s86_final/` |
+| Q11 | Pass: the binary patch applied to `c751c2b` in a temporary index and object store reproduces all 148 hashes (147 tracked plus the untracked copy); the text patch applies (65 files); the worktree is kept and unchanged (148 entries) | `full_regression/worktree/q11_recovery.txt` |
+| Q12 | **Fail.** The targeted runs ran in the main checkout and rewrote test outputs. Two locally modified files were restored to their exact prior bytes from `s85_rewrites/` (`i4_approval_dialog.json`, `x_flow.json`). One committed file was restored from `HEAD` (`s85_i4a_direction_dialog.json`). The prior **uncommitted** versions of `evidence/f4c2/m18_sixty.json` and `evidence/f4c3/x6_sixty_demanding.json` are **lost**: they existed in no commit or copy. Both were classified "only volatile values" against their committed versions (`integrity/modified_evidence.json`). The committed versions are intact. The s86 outputs of all five files are kept in `s86_rewrites/` | sha256 lists |
+
+**Lesson (Q12).** Targeted runs need the same worktree isolation as the full regression. Running them in the main checkout breaks the "leave the
+evidence untouched" rule.
+
+**Remaining limits.** The binary patch (`changes.binary.patch`, 72.6 MB, sha256 `b00b7b09…`) exists only locally and is not committed. Recovery without
+the worktree depends on that file. Board saves have no receipts. Chrome only, synthetic data only. The full regression was not rerun: the last full
+result is still 1,071/1,072 at `c751c2b`. **F4-B.1 remains FAILED.** F4-E not started.

@@ -1,0 +1,59 @@
+test_q2_q3_first_preview_loading_and_failed (tests.test_f4d4c_browser.Dialog.test_q2_q3_first_preview_loading_and_failed) ... ok
+test_q4_failed_refresh_leaves_confirm_disabled (tests.test_f4d4c_browser.Dialog.test_q4_failed_refresh_leaves_confirm_disabled) ... FAIL
+test_q5_blocked_refresh_leaves_confirm_disabled (tests.test_f4d4c_browser.Dialog.test_q5_blocked_refresh_leaves_confirm_disabled) ... FAIL
+test_q8_close_during_refresh (tests.test_f4d4c_browser.Dialog.test_q8_close_during_refresh) ... ok
+test_q9_network_failure_needs_an_explicit_click (tests.test_f4d4c_browser.Dialog.test_q9_network_failure_needs_an_explicit_click) ... ok
+test_q1_no_timer_in_the_approval_dialog (tests.test_f4d4c_browser.Static.test_q1_no_timer_in_the_approval_dialog) ... FAIL
+
+======================================================================
+FAIL: test_q4_failed_refresh_leaves_confirm_disabled (tests.test_f4d4c_browser.Dialog.test_q4_failed_refresh_leaves_confirm_disabled)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4c_browser.py", line 104, in test_q4_failed_refresh_leaves_confirm_disabled
+    self.assertEqual((out["preview"], out["confirm_disabled"], out["fingerprint_shown"]), ("failed", True, False), out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('loading', False, False) != ('failed', True, False)
+
+First differing element 0:
+'loading'
+'failed'
+
+- ('loading', False, False)
++ ('failed', True, False) : {'disabled_while_refreshing': True, 'preview': 'loading', 'confirm_disabled': False, 'error': 'network failure', 'fingerprint_shown': False, 'requests': 1, 'approved': None, 'errors': []}
+
+======================================================================
+FAIL: test_q5_blocked_refresh_leaves_confirm_disabled (tests.test_f4d4c_browser.Dialog.test_q5_blocked_refresh_leaves_confirm_disabled)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4c_browser.py", line 125, in test_q5_blocked_refresh_leaves_confirm_disabled
+    self.assertEqual((out["preview"], out["confirm_disabled"], out["new_fingerprint"]), ("ready", True, True), out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('ready', False, False) != ('ready', True, True)
+
+First differing element 1:
+False
+True
+
+- ('ready', False, False)
++ ('ready', True, True) : {'preview': 'ready', 'confirm_disabled': False, 'error': 'this board is set aside; reopen it first', 'blockers': '', 'new_fingerprint': False, 'requests': 2, 'approved': None}
+
+======================================================================
+FAIL: test_q1_no_timer_in_the_approval_dialog (tests.test_f4d4c_browser.Static.test_q1_no_timer_in_the_approval_dialog)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/elkantongg/Desktop/Personal Projects/content-warrior/tests/test_f4d4c_browser.py", line 33, in test_q1_no_timer_in_the_approval_dialog
+    self.assertEqual(re.findall(r"setTimeout|setInterval|requestAnimationFrame|queueMicrotask", body), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['setTimeout'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'setTimeout'
+
+- ['setTimeout']
++ []
+
+----------------------------------------------------------------------
+Ran 6 tests in 18.017s
+
+FAILED (failures=3)

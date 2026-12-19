@@ -1,0 +1,9 @@
+test_f4d4c_browser | exit 1 |  | FAIL: test_q1_no_timer_in_the_approval_dialog (tests.test_f4d4c_browser.Static.test_q1_no_timer_in_the_approval_dialog) | Ran 6 tests in 18.141s | FAILED (failures=1) | 
+test_w1a | exit 0 |  | Ran 15 tests in 6.636s | OK | 
+test_f4d4_browser | exit 0 |  | Ran 6 tests in 23.478s | OK | 
+test_f4d4_flow_browser | exit 0 |  | Ran 1 test in 7.101s | OK | 
+test_f4c3_browser | exit 0 |  | Ran 13 tests in 46.896s | OK | 
+test_w1c_browser | exit 0 |  | Ran 5 tests in 48.036s | OK | 
+test_w1d_browser | exit 0 |  | Ran 1 test in 25.974s | OK | 
+test_f4c2_browser | exit 0 |  | Ran 11 tests in 116.429s | OK | 
+exit 1

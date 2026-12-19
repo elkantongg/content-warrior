@@ -31,7 +31,7 @@ class Static(unittest.TestCase):
         start = js.index("function approvalDialog(")
         body = js[start:js.index("\n}\n", start)]
         self.assertEqual(re.findall(r"setTimeout|setInterval|requestAnimationFrame|queueMicrotask", body), [])
-        self.assertEqual(js.count("// founder-started preview"), 1)
+        self.assertEqual(js.count("// founder-started preview"), 9)  # as at 3395fc8 (amendment 3a: the criterion said 1 in error; none may be added)
 
 
 class Dialog(C2.Base):
@@ -54,8 +54,8 @@ class Dialog(C2.Base):
         return len([e for e in self.br.events[self.n0:] if e.get("method") == "Network.requestWillBeSent" and e["params"]["request"]["method"] == "POST"
                     and e["params"]["request"]["url"].split("?")[0].endswith("/decisions")])
 
-    def board(self, title):
-        im = self.upload(C2.T.flat(40, 30, (90, 120, 60)), "keep.png")["id"]
+    def board(self, title, rgb):
+        im = self.upload(C2.T.flat(40, 30, rgb), "keep.png")["id"]  # one picture per test: the class shares one workspace
         m = self.make(C2.T.item(1, image_id=im), title=title)
         self.open(m["id"])
         self.js(RB.HOLD3)
@@ -70,7 +70,7 @@ class Dialog(C2.Base):
                 "error": self.js("(document.querySelector('.cw-dialog [aria-live] .error') || {innerText: ''}).innerText")}
 
     def test_q2_q3_first_preview_loading_and_failed(self):
-        m, _ = self.board("First preview fails (fictional)")
+        m, _ = self.board("First preview fails (fictional)", (91, 120, 60))
         self.hold("GET", "/approval-preview")
         self.click("#mb-approve")
         self.br.wait("window.__q.length === 1")
@@ -84,7 +84,7 @@ class Dialog(C2.Base):
         self.assertEqual((out["disabled_while_loading"], out["preview"], out["confirm_disabled"], out["requests"], out["approved"]), (True, "failed", True, 0, None))
 
     def test_q4_failed_refresh_leaves_confirm_disabled(self):
-        m, im = self.board("Refresh fails (fictional)")
+        m, im = self.board("Refresh fails (fictional)", (92, 120, 60))
         self.click("#mb-approve")
         self.br.wait(READY)
         self.withdraw(im)
@@ -106,7 +106,7 @@ class Dialog(C2.Base):
         self.assertEqual((out["requests"], out["approved"]), (1, None), out)
 
     def test_q5_blocked_refresh_leaves_confirm_disabled(self):
-        m, _ = self.board("Set aside after the preview (fictional)")
+        m, _ = self.board("Set aside after the preview (fictional)", (93, 120, 60))
         self.click("#mb-approve")
         self.br.wait(READY)
         fp1 = self.js(f"{BOX}.dataset.fingerprint")
@@ -127,7 +127,7 @@ class Dialog(C2.Base):
         self.assertEqual((out["requests"], out["approved"]), (1, None), out)
 
     def test_q8_close_during_refresh(self):
-        m, im = self.board("Closed during the refresh (fictional)")
+        m, im = self.board("Closed during the refresh (fictional)", (94, 120, 60))
         self.click("#mb-approve")
         self.br.wait(READY)
         self.withdraw(im)
@@ -146,7 +146,7 @@ class Dialog(C2.Base):
         self.assertEqual((out["page_state"], out["stored_state"]), ("exploring", "exploring"), out)
 
     def test_q9_network_failure_needs_an_explicit_click(self):
-        m, _ = self.board("Network failure (fictional)")
+        m, _ = self.board("Network failure (fictional)", (95, 120, 60))
         self.click("#mb-approve")
         self.br.wait(READY)
         self.hold("POST", "/decisions", send=False)

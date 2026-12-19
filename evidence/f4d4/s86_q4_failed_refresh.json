@@ -1,0 +1,10 @@
+{
+ "approved": null,
+ "confirm_disabled": true,
+ "disabled_while_refreshing": true,
+ "error": "what this approval affects changed since the preview (revision, dependents, pins, holds or permissions); nothing was approved. Preview the approval again and confirm the new preview The new preview could not be loaded; nothing was approved. Close this and open the approval again.",
+ "errors": [],
+ "fingerprint_shown": false,
+ "preview": "failed",
+ "requests": 1
+}

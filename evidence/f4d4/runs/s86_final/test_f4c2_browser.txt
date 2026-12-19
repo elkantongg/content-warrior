@@ -1,0 +1,17 @@
+test_m12_every_kind (tests.test_f4c2_browser.Build.test_m12_every_kind) ... ok
+test_u14_markup_is_text (tests.test_f4c2_browser.Build.test_u14_markup_is_text) ... ok
+test_u1_places (tests.test_f4c2_browser.Build.test_u1_places) ... ok
+test_u4_keyboard_only (tests.test_f4c2_browser.Build.test_u4_keyboard_only)
+Every step by key events on focused controls; no pointer. ... ok
+test_m15_m16_compare_and_copy (tests.test_f4c2_browser.Compare.test_m15_m16_compare_and_copy) ... ok
+test_u5_two_open_pages (tests.test_f4c2_browser.Keep.test_u5_two_open_pages) ... ok
+test_u6_failures_keep_work (tests.test_f4c2_browser.Keep.test_u6_failures_keep_work) ... ok
+test_u7_u8_m14_revisions_locks (tests.test_f4c2_browser.Keep.test_u7_u8_m14_revisions_locks) ... ok
+test_u11_permanent_deletion (tests.test_f4c2_browser.Permission.test_u11_permanent_deletion) ... ok
+test_u2_u10_reuse_and_withdrawal (tests.test_f4c2_browser.Permission.test_u2_u10_reuse_and_withdrawal) ... ok
+test_m18_previews_only (tests.test_f4c2_browser.Sixty.test_m18_previews_only) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 116.429s
+
+OK

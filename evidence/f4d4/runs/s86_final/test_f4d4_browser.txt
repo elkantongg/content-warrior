@@ -1,0 +1,11 @@
+test_i4_plan_approval_dialog (tests.test_f4d4_browser.Approval.test_i4_plan_approval_dialog) ... ok
+test_i4b_board_dialog_refused_then_fresh_confirmation (tests.test_f4d4_browser.Board.test_i4b_board_dialog_refused_then_fresh_confirmation) ... ok
+test_u11_board_lost_answer_is_unknown (tests.test_f4d4_browser.Board.test_u11_board_lost_answer_is_unknown) ... ok
+test_i4a_direction_dialog_refused_then_fresh_confirmation (tests.test_f4d4_browser.DirectionDialog.test_i4a_direction_dialog_refused_then_fresh_confirmation) ... ok
+test_u4_u6_one_put_and_typing_during_check (tests.test_f4d4_browser.Inline.test_u4_u6_one_put_and_typing_during_check) ... ok
+test_u8_close_while_check_pending (tests.test_f4d4_browser.Inline.test_u8_close_while_check_pending) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 23.478s
+
+OK

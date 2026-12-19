@@ -90,14 +90,14 @@ function evLink(b, p, link, text) {
     "data-link-job": link.job_id, "data-link-ref": link.ref, title: `Evidence ${link.ref} · job ${link.job_id}`, text: text || link.ref });
 }
 function clone(x) { return JSON.parse(JSON.stringify(x)); }
-function dialog(title, body, confirmText, onConfirm) {
+function dialog(title, body, confirmText, onConfirm, canConfirm) {  // canConfirm: whether Confirm may be enabled again after a failure (default: yes)
   const status = h("div", { "aria-live": "polite" });
   const ok = h("button", { type: "button", id: "dialog-confirm", text: confirmText });
   const dlg = h("dialog", { class: "cw-dialog", "data-testid": "dialog" }, h("h3", { text: title }), body, status,
     h("div", { class: "actions" }, ok, h("button", { type: "button", class: "secondary", id: "dialog-cancel", text: "Cancel", onclick: () => dlg.close() })));
   ok.addEventListener("click", async () => {
     ok.disabled = true;
-    try { await onConfirm(); dlg.close(); } catch (e) { ok.disabled = false; status.replaceChildren(errorBox(e)); }
+    try { await onConfirm(); dlg.close(); } catch (e) { ok.disabled = canConfirm ? !canConfirm() : false; status.replaceChildren(errorBox(e)); }
   });
   dlg.addEventListener("close", () => dlg.remove());
   document.body.append(dlg); dlg.showModal();
@@ -129,17 +129,20 @@ function approvalView(pv) {
 function approvalDialog(title, previewUrl, approve, extra) {
   const box = h("div", { "data-testid": "approval-preview" }, h("p", { class: "small muted", text: "Loading what this approval affects…" }));
   const S = { fp: null, can: false };
+  // F4-D.4 amendment 3: Confirm is enabled only for a loaded, approvable, fingerprinted preview, never by the generic error path. Any 409 refusal
+  // loads a fresh preview that needs a fresh click; a refresh that fails or is blocked leaves Confirm disabled. Nothing is retried.
+  const ready = () => !!S.fp && S.can && box.dataset.state === "ready";
   const D = dialog(title, h("div", {}, box, extra || null), "Approve", async () => {
-    if (!S.fp) throw new Error("The preview has not loaded; nothing was approved.");
+    if (!ready()) throw new Error("The preview has not loaded or cannot be approved; nothing was approved.");
     try { await approve(S.fp); }
     catch (e) {
-      if (e instanceof ApiError && e.status === 409 && /changed since the preview/.test(e.message || "")) {
-        await load(); setTimeout(() => { D.ok.disabled = !S.can; }, 0);
-        throw new Error(`${e.message} A new preview is shown; confirm it to approve.`);
+      if (e instanceof ApiError && e.status === 409) {
+        const fresh = await refresh();
+        throw new Error(`${e.message} ${fresh ? "A new preview is shown; confirm it to approve." : "The new preview could not be loaded; nothing was approved. Close this and open the approval again."}`);
       }
       throw e;
     }
-  });
+  }, ready);
   D.ok.disabled = true;
   const load = async () => {
     S.fp = null; S.can = false; D.ok.disabled = true; box.dataset.state = "loading";
@@ -148,7 +151,8 @@ function approvalDialog(title, previewUrl, approve, extra) {
     box.replaceChildren(approvalView(pv)); box.dataset.fingerprint = pv.fingerprint; box.dataset.state = "ready";
     S.fp = pv.fingerprint; S.can = pv.can_approve; D.ok.disabled = !pv.can_approve;
   };
-  load().catch(e => { if (D.dlg.isConnected) { box.dataset.state = "failed"; box.replaceChildren(errorBox(e)); } });
+  const refresh = () => load().then(() => true, e => { if (D.dlg.isConnected) { box.dataset.state = "failed"; box.replaceChildren(errorBox(e)); } return false; });
+  refresh();
   return D;
 }
 

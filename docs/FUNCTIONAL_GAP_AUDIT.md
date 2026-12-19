@@ -55,7 +55,7 @@ editable output (synthetic only). **Blocked:** 2 heterogeneous real footage (exp
 | Implemented, not live-verified | All of the above on the founder's real workspace (stays v22; migration not authorised); browsers other than Chrome |
 | Outstanding gaps | Brand restore (F1); board saves without receipts (honest "outcome unknown" only); concurrent-edit merging; two editors of one kind per conversation; inline editing in workspace conversations |
 | Runtime-dependent | Any AI use of pinned records or approval impact (no model reads them; contract change needs founder approval); conversational AI revision (Q1) |
-| Founder decisions | A10 `setTimeout` fix or rule amendment after the full regression (1,071/1,072, s86); worktree removal; real migration; F4-E start |
+| Founder decisions | Review of the amendment 3 correction (A10 fixed, targeted 60/60) and the Q12 evidence loss; whether to commit the binary patch; worktree removal; any second full regression; real migration; F4-E start |
 | Future UI/UX | Presentation of previews, histories and receipts (functionality before aesthetics) |
 
 **Judgement (G3):** the accepted F4-D requirements hold as a connected system on synthetic data, offline, in Chrome: one workflow crosses direction,

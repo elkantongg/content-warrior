@@ -1,0 +1,7 @@
+Q11 (session 86): recovery without the worktree, temporary index and object store (scratch), base c751c2b
+binary patch sha256: b00b7b09b67beee1f5e7a9a75143ba30bb4dddb4fe3833137d857b0d201ce59b  size 72569221
+git apply --cached changes.binary.patch: applied
+matched 148 mismatched 0 missing/mismatch []
+untracked evidence/f2c/child: compared from untracked/evidence_f2c_child (included above)
+git apply --cached changes_text.patch: applied, 65 files (147 tracked minus 82 PNG)
+worktree ../cw-regression-c751c2b: kept, status 148 entries, unchanged

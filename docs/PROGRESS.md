@@ -1,6 +1,6 @@
 # Progress — active record
 
-_Last updated 2026-12-19 (session 86: F4-D consolidated full regression run once at `c751c2b`: 1,071/1,072, one failure)._
+_Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
@@ -15,9 +15,11 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
 - **Full regression (s86, authorised, once):** tested `c751c2b` (budget 45/15 min applied) in a detached worktree. `tests` 1,005/1,006, `autoeval`
   66/66; no stop, thermal 0, max swap 0.39 GiB. **FAILED:** `test_w1a` A10 finds a `setTimeout` added by D.4 in `consult.js:137` (rule W1c K16);
   classified, not corrected. Main-checkout evidence unchanged. Worktree `../cw-regression-c751c2b` kept (dirty, evidence preserved).
-- **Amendment 3 (s86, authorised corrective closure):** criteria Q1–Q12 committed (`da4aeab`), reproductions written, **not run: admission refused
-  (Ollama running)**. No correction made; worktree untouched.
-- **Next:** founder quits Ollama (we never end it); then rerun admission, reproductions, correction, targeted runs and Q11.
+- **Amendment 3 (s86, corrective closure):** criteria `da4aeab`. Q4 (a failed 409 refresh left Confirm enabled with no fingerprint) and Q5
+  (a 409 for another reason, with no refresh) were reproduced and then corrected in `consult.js`, and the `setTimeout` was removed. Targeted
+  runs 60/60, latest per file. Q1 needed a criterion correction (3a: the marker count is 9, not 1). Q11 passes (evidence recoverable without
+  the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
+- **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final

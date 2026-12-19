@@ -1,0 +1,10 @@
+{
+ "approved": 1,
+ "approved_after_failure": null,
+ "confirm_disabled": false,
+ "disabled_while_sending": true,
+ "error": "network failure",
+ "preview": "ready",
+ "requests_after_failure": 1,
+ "requests_total": 2
+}

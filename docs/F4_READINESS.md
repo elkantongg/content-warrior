@@ -10,7 +10,7 @@ The other steps are still proposals. The tables below describe the state before 
 
 ## Summary
 - **Status at session 84 (F4-D.4 closeout):** F4-C and F4-D (D.1–D.4) built and verified offline on synthetic data by targeted runs (D.4: 384/384
-  latest per file; amendment 2 focused runs 62/62, session 85); the full regression (1,006 + 66 tests) ran once at `c751c2b` (session 86): 1,071/1,072, one static-rule failure (`test_w1a` A10, D.4 `setTimeout`), not corrected. **F4-B.1 remains FAILED** (`docs/F4B1_RESULTS.md`); S1, S5, live validation and AI qualification stay open. F4-E not started.
+  latest per file; amendment 2 focused runs 62/62, session 85); the full regression (1,006 + 66 tests) ran once at `c751c2b` (session 86): 1,071/1,072, one static-rule failure (`test_w1a` A10, D.4 `setTimeout`), corrected in amendment 3 (targeted 60/60; no second full regression). **F4-B.1 remains FAILED** (`docs/F4B1_RESULTS.md`); S1, S5, live validation and AI qualification stay open. F4-E not started.
 - About half of the remaining product work does **not** depend on a model. It depends on building it, or on real material.
 - The two largest gaps are different in kind: creative judgement (blocked by qualification) and **proof on real footage** (blocked only
   by the founder supplying files).

@@ -1,0 +1,10 @@
+test_a_complete_consultation_workflow (tests.test_w1c_browser.ConsultationClickThrough.test_a_complete_consultation_workflow) ... ok
+test_b_promotion_dialog_needs_explicit_approval (tests.test_w1c_browser.ConsultationClickThrough.test_b_promotion_dialog_needs_explicit_approval) ... ok
+test_c_unplayable_codec_and_failed_frame_are_disclosed (tests.test_w1c_browser.ConsultationClickThrough.test_c_unplayable_codec_and_failed_frame_are_disclosed) ... ok
+test_d_storage_view (tests.test_w1c_browser.ConsultationClickThrough.test_d_storage_view) ... ok
+test_e_no_page_errors_and_heap_bounded (tests.test_w1c_browser.ConsultationClickThrough.test_e_no_page_errors_and_heap_bounded) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 48.036s
+
+OK
