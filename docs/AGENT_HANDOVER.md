@@ -83,6 +83,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
   - The plan must also prove that the P1–P4 changes do not alter Mac behaviour (targeted tests on the Mac, a local job).
 - **Remains Mac-only:** CW-F4D-REGRESSION-02 itself, Q11/Q12 preservation evidence, the 72.6 MB binary patch and worktree `../cw-regression-c751c2b`, thermal admission, Resolve and Ollama.
 - **Next:** ChatGPT review, then a founder decision on whether to authorise P1–P7. No further work on this task until then.
+- **Founder instruction (live, in the cloud Claude session, 2026-12-20):** "from now on I approve whatever chatgpt recommends. continue the work." Claude records this verbatim. It has not been verified anywhere outside that session. Claude applies it as follows:
+  - A bounded ChatGPT recommendation that ChatGPT records on main as READY now counts as founder-approved.
+  - Claude still asks the founder directly before any spend, paid API, install, external publication, real or sensitive data, live inference, Resolve operation, live migration, irreversible or destructive action, or vision change.
+  - The instruction does not cover Claude's own proposals until ChatGPT recommends them. That includes P1–P7.
+  - At this baseline (`dc428b6`), ChatGPT has made no recommendation that cloud Claude can carry out, so no work was started. CW-F4D-REGRESSION-02 stays Mac-only and blocked in the cloud.
 
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
