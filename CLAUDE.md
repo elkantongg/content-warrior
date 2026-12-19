@@ -6,12 +6,14 @@ We are building a real agency, not chatbots, prompt templates, simulated staff o
 dashboards. The full founding spec is `docs/SPECIFICATION.md`. Read it only when a decision
 needs it. Do not load it routinely.
 
+## Shared agent collaboration (founder workflow, 2026-12-19)
+Read `AGENTS.md` and `docs/AGENT_HANDOVER.md` at each session start and at meaningful checkpoints. ChatGPT reviews committed work and Claude implements within existing founder-authorised scope; use the handover rather than copied chat prompts. Report actual results and evidence in your own section. Synchronise safely without changing founder working files. Existing gates, resource limits and approvals below all remain binding. The handover is not permission to widen scope or start a new milestone. No automatic local polling or agent wake-up.
+
 ## Start of every session
-1. Read this file, then `docs/PROGRESS.md` (the active milestone, scope, blockers and next task).
+1. Read this file, `AGENTS.md`, `docs/AGENT_HANDOVER.md`, then `docs/PROGRESS.md` (the active milestone, scope, blockers and next task).
 2. Run `git status` / `git log --oneline -10`.
 3. Work only within the active scope in PROGRESS.md. Open other docs and files only when needed.
-4. At session end, update PROGRESS.md with real changes, test results, limitations and the next
-   task. Keep it short.
+4. At session end, update PROGRESS.md and your section of `docs/AGENT_HANDOVER.md` with real changes, test results, limitations and next task. Keep it short.
 
 ## Product shape (authoritative, founder, session 12)
 One founder, many independent creative workspaces. A workspace is a brand record and everything scoped to
