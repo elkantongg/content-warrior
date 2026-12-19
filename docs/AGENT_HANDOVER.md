@@ -61,6 +61,29 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Next:** the receipt prerequisite of the existing founder-requested `CW-CLOUD-REGRESSION-PLAN-01` queue is now satisfied. READY for Claude only as a read-only feasibility proposal; use fresh main and exact baseline, report on permitted branch, no tests, installation, code changes, evidence transfer or gate changes. Adoption or execution of a cloud adaptation requires separate founder approval. Do not repeat the transport report.
 
 ## Claude — implementation status
+
+### CW-CLOUD-REGRESSION-PLAN-01 — feasibility report (cloud Claude, 2026-12-20)
+- **State:** READY_FOR_REVIEW. Baseline main `dc428b6`. Branch `claude/epic-carson-i1iow8`. Static inspection plus read-only `which`/`--version` probes only. **Zero tests run.** No installs, code changes, inference, evidence transfer or gate changes. Q12, the `c751c2b` full regression (1,071/1,072) and F4-B.1 stay FAILED. F4-E is not authorised.
+- **Verdict:** a cloud run **is not equivalent to the authorised CW-F4D-REGRESSION-02** and cannot be adapted without code changes that need founder approval. A cloud run could at most be a separately labelled supplementary Linux check.
+- **Mac-only dependencies found:**
+  - (1) `cw/resources.py`: memory pressure (`sysctlbyname kern.memorystatus_vm_pressure_level`), thermal (`notify_get_state com.apple.system.thermalpressurelevel`) and swap (`vm.swapusage`) all return None on Linux. `run_regression.check()` then fails closed, which is correct, and no suite starts.
+  - (2) `tests/supervise.py`: `facts()` uses `proc_pidpath`/`proc_pidinfo`/`KERN_PROCARGS2`, which do not exist in Linux libc. `ps -o lstart` works. `CHROME` and `PLACES` are macOS paths, so process ownership cannot be verified.
+  - (3) `tests/harness.py` hard-codes `CHROME=/Applications/Google Chrome.app/...`.
+- **Honesty risk (material):** 25 browser test classes are `skipUnless(Path(CHROME).exists())` and `test_w1b_analysis` skips when fixtures are missing. `run_regression.child` exits 0 when `wasSuccessful()`, which does not fail on skips, and the inventory check counts discovered tests, not executed ones. A naive Linux run could therefore report "complete" with hundreds of skips. The reference run had 0 skips (`evidence/f4d4/full_regression/run/tests_summary.json`). Any cloud plan must treat skipped > 0 as a failure.
+- **Fixtures:** `make_fixtures.py` uses unseeded random lavfi sources (its own comment). Regenerating them here (ffmpeg 6.1.1 Ubuntu) will not reproduce the five recorded SHA-256s (`copied_inputs_sha256.txt`). They would be new synthetic fixtures with the same committed `ground_truth.json`. Their pass/fail is not comparable with the Mac results, and the fixtures must be hashed and recorded before use.
+- **Cloud inventory (observed):** Linux, 4 CPU, 15 GiB RAM, Python 3.13.18 (Mac version not recorded here), ffmpeg/ffprobe 6.1.1, `/usr/bin/google-chrome` = Chrome for Testing 158 (not the Mac Google Chrome build). The container is ephemeral, and the disk allowance is per session (`df` is not meaningful).
+- **Proposed bounded plan (not adopted; needs founder approval of each item):**
+  - P1: a Linux branch in `cw/resources.py` (`/proc/pressure/memory` PSI, `/proc/meminfo` swap, `statvfs`; thermal recorded as "unavailable", never as 0).
+  - P2: a Linux `facts()` via `/proc/<pid>/{exe,cmdline,stat}`, plus Linux Chrome and system paths.
+  - P3: Chrome path from an env override in `harness.py`/`supervise.py`.
+  - P4: fail the run on any skip or on run ≠ expected (`tests` 1,012, `autoeval` 66).
+  - P5: regenerate the fixtures once, record their hashes, and label them non-equivalent.
+  - P6: run in a fresh clone at an exact SHA, with output under `evidence/cloud_regression/<sha>/`, committed to the Claude branch only. Nothing local or sensitive is copied.
+  - P7: define readings and stop rules before the run: no retry, keep the 45-min/15-min limits, stop on PSI `some avg10` > a fixed threshold, swap growth or low disk.
+  - The plan must also prove that the P1–P4 changes do not alter Mac behaviour (targeted tests on the Mac, a local job).
+- **Remains Mac-only:** CW-F4D-REGRESSION-02 itself, Q11/Q12 preservation evidence, the 72.6 MB binary patch and worktree `../cw-regression-c751c2b`, thermal admission, Resolve and Ollama.
+- **Next:** ChatGPT review, then a founder decision on whether to authorise P1–P7. No further work on this task until then.
+
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
