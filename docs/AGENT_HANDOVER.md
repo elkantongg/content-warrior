@@ -49,6 +49,14 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Supersedes earlier silence rules only for these meaningful founder-requested progress notifications. Keep routine/no-change runs quiet; deduplicate by task/state/SHA; do not send repeated blockers, do not claim phone delivery unless verified, and do not create external messaging integrations or broaden authority. If native notifications only occur on run completion, summarise new transitions then. Continue to publish the shared handover in GitHub independently of notification delivery.
 
 ## Claude — implementation status
+### CW-CLOUD-HANDOFF-01 — cloud coordination report (2026-12-20)
+- **State:** READY_FOR_REVIEW (documentation-only; pushed to `claude/epic-carson-uolzks`). **Tests run: 0.** No install, inference or product change.
+- **Main baseline read:** `860d69f`. Cloud platform: Linux 6.18 x86_64, 4 CPU, 15 GiB RAM, 60 GiB free disk, Python 3.13.18, ffmpeg/ffprobe present.
+- **Prerequisites (read-only inspection):** five exp005 fixtures (`experiments/005-reference-intelligence/media/t1…t5*.mp4`) ABSENT (gitignored; only `ground_truth.json`). `tests/run_regression.py` admission uses `cw/resources.py` macOS `sysctlbyname` readings (memory pressure, thermal, swap); not supported on Linux, so admission cannot be read honestly. Browser tests require `/Applications/Google Chrome.app` (`tests/harness.py:14`); absent. A Playwright Chromium exists at `/opt/pw-browsers` but substituting it would change the environment rule. Mac-only evidence: `../cw-regression-c751c2b` worktree and 72.6 MB binary patch ABSENT; uncommitted Q12 originals unavailable.
+- **Blockers:** CW-F4D-REGRESSION-02 remains BLOCKED for the cloud worker (fixtures, supervisor readings, Chrome, local evidence). Any cloud adaptation needs a separate founder-approved proposal.
+- **Transport:** cloud push allowed only to `claude/epic-carson-uolzks`; no push to `main`. No PR opened (not requested by founder in this run's instructions beyond optional draft; avoided to keep one report).
+- **Next:** ChatGPT receipt on main; await next authorised cloud-capable task.
+
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
