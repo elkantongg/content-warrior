@@ -386,3 +386,31 @@ uncommitted. **The worktree is kept, not removed**: removing it requires `--forc
 
 **Limits.** Offline regression only; synthetic data; Chrome only. It does not establish live video compatibility or production AI qualification.
 **F4-B.1 remains FAILED.** F4-E not started.
+
+### Amendment 3 (session 86, before any correction): corrective closure of the regression failure
+Founder-authorised after independent review of `3395fc8`. Scope: the A10 violation and the approval dialog's error handling only. W1a A10 and W1c K16
+are **not** amended. No second full regression, no F4-E, no migration, no inference, no frozen-contract or Q2 change. Synthetic data, offline, Chrome.
+
+**Finding under review (from code reading, to be reproduced).** `dialog()` re-enables Confirm unconditionally on any error. In `approvalDialog`, a 409
+refresh that fails (`load()` throws) leaves `S.fp = null`, the box still `loading` and Confirm **enabled** by the generic handler; only the removed
+`setTimeout` ever corrected the state, and only on a successful refresh. A refusal that is a 409 with another message (e.g. the board was set aside
+after the preview) takes the generic path: no refresh, Confirm enabled on a preview that no longer holds.
+
+**Criteria (fixed before code; tests `tests/test_f4d4c_browser.py`, run at `3395fc8`-equivalent code first, failures kept in `evidence/f4d4/runs/s86_repro/`):**
+
+| # | Criterion | Check |
+|---|---|---|
+| Q1 | `cw/web/consult.js` has no `setTimeout`, `setInterval`, `requestAnimationFrame` or `queueMicrotask` in the approval dialog; the count of `// founder-started preview` lines stays 1; `test_w1a` unchanged and A10 passes | static test + `test_w1a` |
+| Q2 | Confirm is disabled while the first preview loads, and while a 409 refresh loads | browser, held GET |
+| Q3 | A failed first preview: state `failed`, Confirm disabled, no approval request | browser, `net` |
+| Q4 (repro) | A failed 409 refresh: state `failed`, Confirm disabled, no fingerprint held, exactly one approval request in 1.5 s, not approved | browser, `net` on the refresh |
+| Q5 (repro) | Any 409 refusal refreshes the preview; a refresh that cannot be approved (blocker) leaves Confirm disabled; one request in 1.5 s, not approved | browser, board set aside after the preview |
+| Q6 | A successful 409 refresh needs a fresh explicit confirmation: new fingerprint, nothing approved and one request in 1.5 s; a second click approves | existing I4, I4a, I4b (unchanged) |
+| Q7 | No automatic retry anywhere: approval requests equal explicit clicks in Q4–Q6 and Q9 | request counts from Chrome's network log |
+| Q8 | Closing the dialog during a refresh: dialog gone, no new dialog, no page error, no further request, board not approved, state unchanged after the held answer arrives | browser |
+| Q9 | A non-409 failure (network) with a valid preview: Confirm enabled again only because the shown preview is ready, approvable and fingerprinted; nothing is sent until the next explicit click | browser |
+| Q10 | Targeted runs pass: `test_w1a`, `test_f4d4_browser`, `test_f4d4_flow_browser`, `test_f4d4c_browser`, `test_f4c3_browser`, `test_w1c_browser`, `test_w1d_browser`, `test_f4c2_browser` (dialog users); every run kept | `tests/run_targeted.py` |
+| Q11 | Regression worktree evidence recoverable without the worktree: the binary patch applied to `c751c2b` in a temporary index reproduces every changed file's sha256; the text patch applies; the untracked copy matches; the worktree is not removed | script output kept |
+| Q12 | Main checkout's pre-existing evidence modifications byte-identical before and after this work | sha256 lists |
+
+`SUITES` is updated to the new discovered count (inventory only). Failing reproduction runs are kept and not counted as passed.
