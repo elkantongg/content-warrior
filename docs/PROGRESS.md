@@ -15,7 +15,9 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
 - **Full regression (s86, authorised, once):** tested `c751c2b` (budget 45/15 min applied) in a detached worktree. `tests` 1,005/1,006, `autoeval`
   66/66; no stop, thermal 0, max swap 0.39 GiB. **FAILED:** `test_w1a` A10 finds a `setTimeout` added by D.4 in `consult.js:137` (rule W1c K16);
   classified, not corrected. Main-checkout evidence unchanged. Worktree `../cw-regression-c751c2b` kept (dirty, evidence preserved).
-- **Next:** founder decides the A10 fix (or rule amendment) with a targeted rerun, and worktree removal; then independent review.
+- **Amendment 3 (s86, authorised corrective closure):** criteria Q1–Q12 committed (`da4aeab`), reproductions written, **not run: admission refused
+  (Ollama running)**. No correction made; worktree untouched.
+- **Next:** founder quits Ollama (we never end it); then rerun admission, reproductions, correction, targeted runs and Q11.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final

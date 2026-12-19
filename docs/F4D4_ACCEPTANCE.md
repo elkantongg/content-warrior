@@ -414,3 +414,8 @@ after the preview) takes the generic path: no refresh, Confirm enabled on a prev
 | Q12 | Main checkout's pre-existing evidence modifications byte-identical before and after this work | sha256 lists |
 
 `SUITES` is updated to the new discovered count (inventory only). Failing reproduction runs are kept and not counted as passed.
+
+**Amendment 3 status (session 86): stopped at admission.** Criteria committed (`da4aeab`); reproduction tests written (`tests/test_f4d4c_browser.py`,
+Q1–Q5, Q8, Q9), **not run**. The admission before the reproductions was refused: Ollama is running (PIDs 1089, 1190; a founder application, not
+ended), pressure 1, thermal 0, swap 0.0 GiB, 214 GiB free (`admission.jsonl`). No test ran, `cw/web/consult.js` is unchanged, Q11 was not checked
+and every criterion Q1–Q12 is open. The regression worktree `../cw-regression-c751c2b` is untouched.

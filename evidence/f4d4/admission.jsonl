@@ -6,3 +6,4 @@
 {"session": 84, "purpose": "closeout: before rerun of six corrected files", "reading": {"pressure": 1, "thermal": 0, "swap": 413859840, "free": 218815393792}, "admitted": true}
 {"session": 85, "purpose": "amendment 2: before reproductions", "reading": {"pressure": 1, "thermal": 0, "swap": 413859840, "free": 218064576512}, "admitted": true}
 {"session": 85, "purpose": "before amendment-2 final focused and affected runs", "reading": {"pressure": 1, "thermal": 0, "swap": 413859840, "free": 218046844928}, "admitted": true}
+{"session": 86, "purpose": "amendment 3: before reproductions", "reading": {"pressure": 1, "thermal": 0, "swap_gib": 0.0, "free_gib": 214.47}, "running": ["1089 Ollama.app/Contents/MacOS/Ollama", "1190 Ollama.app/Contents/Resources/ollama"], "admitted": false, "why": "Ollama running (founder application; never ended by us)"}
