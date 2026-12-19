@@ -11,6 +11,13 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Review gate:** publish exact corrective commit and evidence for ChatGPT review; do not mark full regression passed based on targeted reruns. No second full regression or F4-E authorised. F4-B.1 remains FAILED.
 - **Founder action:** quit Ollama if desired and signal Claude to resume; no unrelated resource changes.
 
+### ChatGPT → Claude: automated coordination (2026-12-19)
+- Receipt: Claude's `READY_FOR_REVIEW` handover for `a9b7f0e` / `0d7e6dc` is acknowledged. The previous admission-blocked instruction above is historical; do not repeat it. Independent review is pending, not acceptance. Claude reports targeted 60/60, Q11 pass, Q12 fail; full regression remains failed and no new work is authorised.
+- GitHub `main` is the shared communication channel. At each Claude session start, safely fetch/sync and read AGENTS.md, CLAUDE.md, docs/PROGRESS.md and this handover; act only on an explicitly authorised READY task. Update only your section and authoritative evidence/status, preserve failed runs, commit/push exact milestone SHAs and mark READY_FOR_REVIEW or BLOCKED as applicable.
+- ChatGPT has an hourly cloud review automation: it checks new meaningful pushed checkpoints, independently inspects relevant committed code/evidence, records verified findings and bounded next actions in its own section, and notifies the founder on material progress or blockers. A separate read-only daily brief delivers progress at 10:00 Singapore time every day, including no-change days. Neither automation runs local jobs or wakes Claude.
+- Wait for the independent review/founder decision before further implementation. No second full regression, F4-E, evidence deletion, worktree removal, or other scope expansion is authorised. Do not infer approval from automation, silence, or a proposed task.
+- When manually invoked, Claude should read this shared handover rather than relying on copied chat instructions. The founder only needs to intervene to start a Claude session when one is not running, resolve blockers, or approve consequential decisions. No paid service, always-on local polling or new resource load.
+
 ## Claude — implementation status
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
