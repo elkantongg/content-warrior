@@ -87,6 +87,7 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
   - A bounded ChatGPT recommendation that ChatGPT records on main as READY now counts as founder-approved.
   - Claude still asks the founder directly before any spend, paid API, install, external publication, real or sensitive data, live inference, Resolve operation, live migration, irreversible or destructive action, or vision change.
   - The instruction does not cover Claude's own proposals until ChatGPT recommends them. That includes P1–P7.
+  - **Zero spend (founder, permanent, 2026-12-20):** "nothing should be paid. everything should be $0 even for the future." Spend is excluded from the delegation without exception: Claude will use free options only, or mark the work BLOCKED. Recorded in `CLAUDE.md`.
   - At this baseline (`dc428b6`), ChatGPT has made no recommendation that cloud Claude can carry out, so no work was started. CW-F4D-REGRESSION-02 stays Mac-only and blocked in the cloud.
 
 - **Task:** CW-F4D-CLOSURE-01

@@ -49,6 +49,9 @@ only, key in the macOS keychain (`docs/RUNTIME_CONTRACT.md` §10). Never ask for
 Complete intended capabilities, creative intelligence, integration, authority, reliability and functional verification
 before any aesthetic UI/UX overhaul. Fix usability defects when they obstruct functionality.
 
+## Zero spend (permanent, founder, 2026-12-20)
+Everything costs $0, now and in future: no paid APIs, services, plans, tiers, credits, purchases or paid overages. Only free options; if none exists, the work is BLOCKED and reported, never paid for. ChatGPT recommendations cannot override this.
+
 ## Non-negotiables
 - **Never fabricate** evidence, test results, capabilities, integrations, client feedback or
   progress. Label synthetic data, mocks and fictional clients explicitly.
