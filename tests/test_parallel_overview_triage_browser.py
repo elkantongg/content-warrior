@@ -1,8 +1,9 @@
-"""CW-PARALLEL-OVERVIEW-DECISION-TRIAGE-01 (docs/PARALLEL_OVERVIEW_DECISION_TRIAGE.md OT1–OT12): decision and blocker triage on the
+"""CW-PARALLEL-OVERVIEW-DECISION-TRIAGE-01/-02 (docs/PARALLEL_OVERVIEW_DECISION_TRIAGE.md OT1–OT12, OC1–OC7): decision and blocker triage on the
 read-only Project overview, in headless Google Chrome (tests/cdp.py) over the FAKE Resolve. Fictional data; no model is called.
 
 AUTHORED, NOT RUN (source-only parallel package). Two kinds of case:
-- REAL ENDPOINT: every row comes from GET /overview over stored synthetic records (W4-B P10b footage sentinel, a real editing proposal).
+- REAL ENDPOINT: every row comes from GET /overview over stored synthetic records (W4-B P10b footage sentinel after one founder-declared
+  footage link to the fake Studio asset, as in test_w4b.test_p10b_truncation_disclosed; a real editing proposal).
 - BROWSER-ONLY FIXTURE (labelled `synthetic_state`): the page's `api` is wrapped so the one real overview read is made, then its `state`
   (and `truncated`) is replaced by a fixed synthetic object. This exercises unknown kinds, escaping and empty/only-sentinel lists that the
   server cannot produce on demand. It is not evidence about server behaviour.
@@ -45,7 +46,33 @@ SYN_ITEMS = [
     {"key": "plan", "label": "Plan", "states": ["proposed"], "detail": "", "record": {"kind": "plan", "id": "pl_syn01"}, "holder": None},
     {"key": "odd", "label": "Odd item", "states": ["weird_state"], "detail": "", "record": {"kind": "nonexistent", "id": "z"}, "holder": None},
 ]
-SYN_TRUNC = {"conversations": {"total": 51, "shown": 50}, "state": ["7 more editing proposals wait for you (not shown here)"]}
+SYN_TRUNC = {"conversations": {"total": 51, "shown": 50},  # OC5: lists both synthetic sentinels, as Office._state would
+             "state": [SYN_PENDING[3]["label"], SYN_MISSING[3]["label"]]}
+
+# OC6 adversarial synthetic rows: inherited JS property names, ordinary unknowns, absent/malformed ids, non-object refs, valid links.
+ADV_PENDING = [
+    {"kind": "constructor", "label": "Ctor decision (fictional)", "ref": {"kind": "constructor", "id": "x1"}},
+    {"kind": "toString", "label": "ToString decision (fictional)", "ref": {"kind": "toString"}},
+    {"kind": "__proto__", "label": "Proto decision (fictional)", "ref": {"kind": "__proto__", "id": "x2"}},
+    {"kind": "hasOwnProperty", "label": "String ref decision (fictional)", "ref": "plan"},
+    {"kind": "plan_draft", "label": "Plan with bad id (fictional)", "ref": {"kind": "plan", "id": "a&b"}},
+    {"kind": "plan_draft", "label": "Plan with object id (fictional)", "ref": {"kind": "plan", "id": {"x": 1}}},
+    {"kind": "proposal", "label": "Valid proposal (fictional)", "ref": {"kind": "proposal"}},
+    {"kind": "task_review", "label": "Valid task review (fictional)", "ref": {"kind": "task", "id": "tk_abcd1234"}},
+]
+ADV_MISSING = [
+    {"label": "Task without id (fictional)", "for": "X", "ref": {"kind": "task"}},
+    {"label": "Asset with empty id (fictional)", "for": "X", "ref": {"kind": "asset", "id": ""}},
+    {"label": "Array ref (fictional)", "for": "X", "ref": ["task", "tk_abcd1234"]},
+    {"label": "Unknown ref kind (fictional)", "for": "X", "ref": {"kind": "mystery", "id": "m1"}},
+    {"label": "Valid footage gap (fictional)", "for": "Footage capture", "ref": {"kind": "production", "id": "sh_abcd"}},
+]
+ADV_ITEMS = [
+    {"key": "a1", "label": "Ctor item", "states": ["constructor", "approved"], "detail": "", "record": {"kind": "constructor"}, "holder": None},
+    {"key": "a2", "label": "Proto item", "states": ["__proto__", "toString"], "detail": "", "record": {"kind": "__proto__", "id": "z1"}, "holder": None},
+    {"key": "a3", "label": "Non-array states", "states": "locked", "detail": "", "record": {"kind": "conversation"}, "holder": None},
+    {"key": "a4", "label": "Unknown state", "states": ["mystery"], "detail": "", "record": {"kind": "task", "id": "tk_ok12"}, "holder": None},
+]
 
 INSTALL = """(() => {
   if (window.__ovOrig) return true;
@@ -155,13 +182,14 @@ class OverviewTriage(unittest.TestCase):
                                                           ["k:edit_proposal", "Editing proposal"], ["k:mystery_kind", "Other (mystery_kind)"]])
         self.assertEqual(self.options("ov-blocker-cat"), [["*", "All categories"], ["k:production", "Production footage"],
                                                          ["k:task", "Production task"], ["n:", "Uncategorised"]])
-        # OT12: literal text, no markup from data
-        self.assertEqual(self.js("document.querySelectorAll('main b, main img').length"), 0)
+        # OT12/OC5: literal text, no markup from data (scoped to the triage and progress sections only)
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=ov-pending] :is(b, img), [data-testid=ov-progress] :is(b, img)').length"), 0)
         self.assertIsNone(self.js("window.__pwned || null"))
         self.assertIn("<b>bold</b>", self.js("document.querySelector('[data-testid=ov-decisions]').textContent"))
         self.assertIn("<img src=x", self.js("document.querySelector('[data-testid=ov-blockers]').textContent"))
-        # OT7: the server truncation notice is unchanged
-        self.assertIn("conversations 50 of 51", self.text("ov-truncated"))
+        # OT7/OC5: the server truncation notice is unchanged and names both sentinels
+        for t in ("conversations 50 of 51", SYN_PENDING[3]["label"], SYN_MISSING[3]["label"]):
+            self.assertIn(t, self.text("ov-truncated"))
         # OT12: labelled native controls
         for t in ("ov-triage-search", "ov-decision-cat", "ov-blocker-cat", "ov-progress-state"):
             self.assertTrue(self.js(f"!!document.querySelector('[data-testid={t}]').getAttribute('aria-label')"), t)
@@ -282,8 +310,60 @@ class OverviewTriage(unittest.TestCase):
         self.assertEqual([r["label"] for r in self.rows("ov-decisions")], [x["label"] for x in apiB["state"]["pending"]])
         self.assertNotIn("Triage film", self.js("document.querySelector('main').textContent"))
 
-    # ---------- REAL ENDPOINT: stored records, P10b footage sentinel, real editing proposal
+    # ---------- OC2/OC3/OC4/OC6: inherited names, unknowns and malformed refs stay literal; valid links kept; no fake route
+    def test_oc6_inherited_unknown_and_malformed_refs(self):
+        self.patch({"pending": ADV_PENDING, "missing": ADV_MISSING, "items": ADV_ITEMS})
+        self.open(self.A, self.p1)
+        q = f"brand={self.A}&project={self.p1}"
+        dec, blk = self.rows("ov-decisions"), self.rows("ov-blockers")
+        self.assertEqual([r["label"] for r in dec], [x["label"] for x in ADV_PENDING])
+        self.assertEqual([r["href"] for r in dec], [None] * 6 + [f"#/partner?{q}", f"#/office?{q}&task=tk_abcd1234"])
+        self.assertEqual([r["label"] for r in blk], [x["label"] for x in ADV_MISSING])
+        self.assertEqual([r["href"] for r in blk], [None] * 4 + [f"#/production?{q}"])
+        cat = "[...document.querySelectorAll('[data-testid=%s] li [data-category]')].map(e => e.textContent)"
+        self.assertEqual(self.js(cat % "ov-decisions"), [" · Other (constructor)", " · Other (toString)", " · Other (__proto__)",
+                                                         " · Other (hasOwnProperty)", " · Plan draft", " · Plan draft", " · AI proposal",
+                                                         " · Task handoff review"])
+        self.assertEqual(self.js(cat % "ov-blockers"), [" · Production task", " · Other (asset)", " · Uncategorised",
+                                                        " · Other (mystery)", " · Production footage"])
+        self.assertEqual([o[1] for o in self.options("ov-decision-cat")],
+                         ["All categories", "Other (constructor)", "Other (toString)", "Other (__proto__)", "Other (hasOwnProperty)",
+                          "Plan draft", "AI proposal", "Task handoff review"])
+        self.set_select("ov-decision-cat", "k:__proto__")
+        self.assertEqual(self.visible_labels("ov-decisions"), [ADV_PENDING[2]["label"]])
+        self.set_select("ov-decision-cat", "*")
+        chips = "[...document.querySelectorAll('tr[data-item=%s] .sop-states > *')].map(e => [e.dataset.state || null, e.className, e.textContent])"
+        self.assertEqual(self.js(chips % "a1"), [["constructor", "tag", "constructor"], ["approved", "tag sop-approved", "approved"]])
+        self.assertEqual(self.js(chips % "a2"), [["__proto__", "tag", "__proto__"], ["toString", "tag", "toString"]])
+        self.assertEqual(self.js(chips % "a3"), [[None, "small muted", "not tracked"]])
+        self.assertEqual(self.js(chips % "a4"), [["mystery", "tag", "mystery"]])
+        self.assertEqual(self.options("ov-progress-state"), [["*", "All states"], ["s:approved", "approved"], ["s:constructor", "constructor"],
+                                                             ["s:__proto__", "__proto__"], ["s:toString", "toString"], ["s:mystery", "mystery"],
+                                                             ["n:", "not tracked"]])
+        vis = "[...document.querySelectorAll('[data-testid=ov-progress] tr[data-item]')].filter(r => !r.hidden).map(r => r.dataset.item)"
+        self.set_select("ov-progress-state", "s:toString")
+        self.assertEqual(self.js(vis), ["a2"])
+        self.set_select("ov-progress-state", "s:constructor")
+        self.assertEqual(self.js(vis), ["a1"])
+        self.set_select("ov-progress-state", "n:")
+        self.assertEqual(self.js(vis), ["a3"])
+        self.set_select("ov-progress-state", "*")
+        link = "(k => { const a = document.querySelector(`tr[data-item=${k}] [data-testid=ov-item-link]`); return a ? a.getAttribute('href') : null; })"
+        for k in ("a1", "a2", "a3"):
+            self.assertIsNone(self.js(f"{link}('{k}')"), k)
+            self.assertEqual(self.js(f"document.querySelector('tr[data-item={k}] [data-link]').dataset.link"), "unavailable")
+        self.assertEqual(self.js(f"{link}('a4')"), f"#/office?{q}&task=tk_ok12")
+        hrefs = self.js("[...document.querySelectorAll('[data-testid=ov-pending] a, [data-testid=ov-progress] a')].map(a => a.getAttribute('href'))")
+        for x in hrefs:  # no invented or malformed target
+            self.assertTrue(x.startswith("#/"), x)
+            for bad in ("undefined", "null", "[object", "a&b", "function", "constructor", "__proto__", "toString"):
+                self.assertNotIn(bad, x, x)
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=ov-pending] :is(b, img), [data-testid=ov-progress] :is(b, img)').length"), 0)
+        self.unpatch()
+
+    # ---------- REAL ENDPOINT (OC1): stored records, P10b footage sentinel after one founder-declared link, real editing proposal
     def test_real_endpoint_rows_sentinel_and_links(self):
+        self.assertTrue(self.js(INSTALL))  # pass-through wrapper only: counts requests, no state patch
         self.unpatch()
         A, p, b, assets = self.S.studio(self.A)
         v = sorted(self.S.items(b, "V1"), key=lambda x: x["start"])[0]
@@ -300,23 +380,58 @@ class OverviewTriage(unittest.TestCase):
         self.assertEqual((st, prop["status"]), (201, "proposed"), prop)
         many = [W4B.shot("sh_t%04d" % i, "sc_open01", f"Shot {i} (fictional)") for i in range(25)]
         self.plan(A, p, shots=many, footage=())
+        # OC1 prerequisite (verified W4-B P10b pattern): footage gaps and their sentinel exist only once a footage link exists.
+        self.call("POST", f"{self.pb(A, p)}/links", {"shot_id": "sh_t0000", "asset_id": assets["a"], "src_in": 0, "src_out": 9}, 201)
         ov = self.call("GET", f"/api/brands/{A}/projects/{p}/overview")
         S = ov["state"]
+        foot = [m for m in S["missing"] if m["for"] == "Footage capture"]
+        self.assertEqual(len(foot), 21)  # 24 gaps: 20 shown + 1 sentinel
+        self.assertTrue(foot[-1].get("truncated"))
+        self.assertTrue(foot[-1]["label"].startswith("4 more shots without current footage"), foot[-1])
         sent_m = [x for x in S["missing"] if x.get("truncated")]
-        self.assertEqual(len(sent_m), 1)  # fixture prerequisite: the real P10b footage sentinel exists
+        self.assertEqual(sent_m, [foot[-1]])
+        self.assertIn(foot[-1]["label"], ov["truncated"]["state"])
         self.assertTrue(any(x["kind"] == "edit_proposal" and not x.get("truncated") for x in S["pending"]))
         self.open(A, p)
-        dec, blk = self.rows("ov-decisions"), self.rows("ov-blockers")
-        self.assertEqual([r["label"] for r in dec], [x["label"] for x in S["pending"]])
-        self.assertEqual([r["label"] for r in blk], [x["label"] for x in S["missing"]])
-        self.assertEqual([r["sentinel"] for r in blk], [bool(x.get("truncated")) for x in S["missing"]])
+        exp_dec = [[x["label"], bool(x.get("truncated"))] for x in S["pending"]]
+        exp_blk = [[x["label"], bool(x.get("truncated"))] for x in S["missing"]]
+        snap = lambda box: [[r["label"], r["sentinel"]] for r in self.rows(box)]
+        self.assertEqual(snap("ov-decisions"), exp_dec)
+        self.assertEqual(snap("ov-blockers"), exp_blk)
+        self.assertFalse(any(r["hidden"] for r in self.rows("ov-decisions") + self.rows("ov-blockers")))
         real_m = len(S["missing"]) - 1
-        self.assertTrue(self.text("ov-blocker-count").startswith(f"Showing {real_m} of {real_m} returned blockers"))
+        self.assertTrue(self.text("ov-blocker-count").startswith(f"Showing {real_m} of {real_m} returned blockers · 1 notice"))
+        notice = self.text("ov-truncated")
+        self.assertIn(sent_m[0]["label"], notice or "")
         self.br.wait(f"document.querySelector(\"[data-testid=ov-pending] li[data-pending=edit_proposal] a[data-ref='{prop['id']}']\")")
+        before = self.js("window.__fetches.length")
+        # filters: nothing matches -> sentinels only
         self.set_search("zz-no-such-row")
         self.assertEqual(self.visible_labels("ov-blockers"), [sent_m[0]["label"]])
+        self.assertEqual(self.visible_labels("ov-decisions"), [x["label"] for x in S["pending"] if x.get("truncated")])
         self.assertTrue(self.shown("ov-blocker-nomatch"))
-        self.assertIn(sent_m[0]["label"], self.text("ov-truncated") or "")  # P10b notice unchanged by filters
+        # category + search: one real footage gap plus the sentinel
+        self.set_select("ov-blocker-cat", "k:production")
+        self.set_search("SH_T0001")
+        want = [x["label"] for x in S["missing"] if x.get("truncated") or
+                ((x.get("ref") or {}).get("kind") == "production" and "sh_t0001" in (x["label"] + "\n" + x["for"]).lower())]
+        self.assertEqual(len(want), 2, want)
+        self.assertEqual(self.visible_labels("ov-blockers"), want)
+        self.assertTrue(self.text("ov-blocker-count").startswith(f"Showing 1 of {real_m} returned blockers"))
+        missing_items = [it["key"] for it in S["items"] if "missing" in (it.get("states") or [])]
+        self.assertTrue(missing_items)
+        self.set_select("ov-progress-state", "s:missing")
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-testid=ov-progress] tr[data-item]')].filter(r => !r.hidden)"
+                                 ".map(r => r.dataset.item)"), missing_items)
+        self.assertEqual(snap("ov-decisions"), exp_dec)  # filters never reorder or add rows
+        self.assertEqual(snap("ov-blockers"), exp_blk)
+        self.assertEqual(self.text("ov-truncated"), notice)
+        self.js("document.querySelector('[data-testid=ov-triage-reset]').click()")
+        self.assertEqual(snap("ov-decisions"), exp_dec)
+        self.assertEqual(snap("ov-blockers"), exp_blk)
+        self.assertFalse(any(r["hidden"] for r in self.rows("ov-decisions") + self.rows("ov-blockers")))
+        self.assertEqual(self.text("ov-truncated"), notice)
+        self.assertEqual(self.js("window.__fetches.length"), before)  # no request from local filters
         for it in S["items"]:
             rec = it.get("record") or {}
             got = self.js(f"(() => {{ const a = document.querySelector('tr[data-item={it['key']}] [data-testid=ov-item-link]');"
