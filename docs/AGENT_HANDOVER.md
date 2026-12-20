@@ -410,6 +410,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-BRAND-KNOWLEDGE-LINEAGE-01 (issue #37, instruction `701c2f6`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Fresh branch `claude/epic-carson-sogpu5` from `701c2f6`; no other branch integrated. Criteria BL1–BL11
+  `f32b569c852b94e76f130f2c152dfca8cca48267` before code `36ede6a82a1166e7797507163c904dedbed04a77`; tests
+  `9d3b8c87866d9ee9e5d65dd5c0e7c72874f11e78`; report = branch head. 7 methods authored, **0 executed**; pin 1,012 unchanged. Limits:
+  `docs/PARALLEL_BRAND_KNOWLEDGE_LINEAGE.md` Results. Q12/F4-B.1/`c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED; F4-E not authorised.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

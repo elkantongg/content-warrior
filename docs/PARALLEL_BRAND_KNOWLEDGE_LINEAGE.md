@@ -60,3 +60,21 @@ schema, API, grounding, ledger, frozen-contract, AI, Resolve or media change. In
   supersede 404; unknown brand route shows no lineage. L4 no request on opening lineage; existing controls present. L5 synthetic
   in-page helper calls (labelled) for malformed id/brand/duplicate/missing/one-sided/self/cycle/fork/unknown status and provenance/null
   vs missing successor/hostile text/non-array. L6 static scope guard. Existing tests and pin 1,012 preserved. Not executed in this package.
+
+## Results (source only, UNTESTED)
+- Commits on `claude/epic-carson-sogpu5` from instruction main `701c2f6`: criteria `f32b569c852b94e76f130f2c152dfca8cca48267` before source
+  `36ede6a82a1166e7797507163c904dedbed04a77` (`cw/web/app.js` +150/−2: `LIN*` constants, `brandLineage`, `lineageView`; one lineage child
+  per decision article and fact row), tests `9d3b8c87866d9ee9e5d65dd5c0e7c72874f11e78`; this report is the branch head.
+- Authored 7 methods: L1 (real decisions A→B→C, title collision, independent approved/proposed/withdrawn, authority wording, controls,
+  DB unchanged), L2 (real facts A→B→C with changed subject/category/provenance, plain retire, retired disclosure, controls), L3 (other
+  workspace ids/titles absent, real route switch, cross-workspace supersede 404 on both kinds, unknown brand route has no lineage), L4
+  (open/close sends no request; no link/button/input inside), L5 and L5b (SYNTHETIC in-memory lists: one-sided, missing target, self,
+  cycle, fork, unknown status, wrong-kind pointer, malformed pointer, duplicate, wrong brand, bad id, null vs missing successor, unknown
+  provenance, hostile text, bad time, non-array), L6 static scope guard. **0 executed**: no syntax check, discovery, browser or test run
+  (bounds: 0 runtime without admission). Existing tests unchanged; pin 1,012 unchanged.
+- Limits / untested expectations: behaviour, CSS appearance and harness compatibility (B2 `Base` reuse, global-scope access to `const`
+  helpers from CDP evaluation, error-page selector in L3, millisecond `created_at` ties) are unverified. Timestamps of a transition
+  are the predecessor's recorded `updated_at` / `retired_at`; equality with the successor's `created_at` is not checked. A singleton
+  approved decision also reads "Current approved decision of this lineage". Request observation covers the toggle window only, not
+  exhaustive attribution. The legacy fact meta line still shows "Stated by you" for an unknown provenance (unchanged, out of scope).
+  Later evidence needs an independently admitted run of this module plus `test_w1a`, `test_f2b` and the brand-page browser modules.
