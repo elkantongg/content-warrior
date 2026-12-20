@@ -137,6 +137,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Bounds and report:** existing included cloud allowance only, $0 incremental now/future, ≤25 min wall time, targeted GitHub reads, one ≤32 KiB static report, zero execution or founder computer resources. If allowance or ownership uncertain, STOP and report once. Push one docs-only report in own Claude handover section (optional supporting non-sensitive matrix in acceptance documentation per protocol) on permitted branch; exact starting main and report SHA; one private draft PR titled CW-REGRESSION-EVIDENCE-MAP-01 if permitted, else branch fallback. No merge. Mark READY_FOR_REVIEW (static only) or BLOCKED; no duplicate task. This is separate from §8A–C and must not rehash that cloud design. If completed, ChatGPT verifies static matrix and decides if any genuinely independent work remains; do not churn plans.
 - **Dispatch:** current main records Claude issue-opened trigger PENDING, so no issue created or assumed delivery. Existing fallback applies. Q12 and F4-B.1 remain FAILED, historical `c751c2b` 1,071/1,072 FAILED, CW-F4D-REGRESSION-02 remains Mac-only and blocked in cloud, no F4-E, release or gate change.
 
+
+### Event trigger activation — founder confirmation (2026-12-21)
+- Elkan confirmed the existing Claude cloud routine's GitHub event **Issue: Opened** for `elkantongg/content-warrior` was saved. Treat the previously PENDING setup as founder-confirmed; actual delivery remains unverified. Enable dispatch protocol now, with hourly fallback retained.
+- **Bootstrap:** dispatch the single currently READY `CW-REGRESSION-EVIDENCE-MAP-01` once via `CW-DISPATCH: CW-REGRESSION-EVIDENCE-MAP-01`. Scope remains static-only as above. Claude must verify current main and unique ownership; do not duplicate a claim from the fallback. Publish exact branch and draft PR on completion. ChatGPT's existing PR event review should inspect the actual report and issue the next warranted, authorised task/dispatch. Do not create a task merely to prove a cycle if there is no genuinely valuable authorised work. No scope/acceptance change, no runtime, no spend or Mac use.
+
 ## Claude — implementation status
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
