@@ -115,9 +115,11 @@ async function timelineCheckSection(b, p) {
   }
 }
 
-// CW-PARALLEL-TIMELINE-CHECK-TRACE-01 (docs/PARALLEL_TIMELINE_CHECK_TRACE.md TC1–TC10): what was compared, shot by shot. Read-only.
+// CW-PARALLEL-TIMELINE-CHECK-TRACE-01 (docs/PARALLEL_TIMELINE_CHECK_TRACE.md TC1–TC10; TRACE-02 TC11–TC14): what was compared, shot by shot. Read-only.
 // Only own-property allowlists, typed values and literal text; anything else is shown as unavailable or unknown.
-const TL_HEX64 = /^[0-9a-f]{64}$/, TL_SHOT = /^sh_[0-9a-z]{4,16}$/;
+const TL_HEX64 = /^[0-9a-f]{64}$/, TL_SHOT = /^sh_[0-9a-z]{4,16}$/, TL_PLAN_ID = /^pl_[0-9a-f]{16}$/;
+// TRACE-02 TC12: a display bound for the opaque Resolve timeline id, not a grammar: 1–200 characters, no path separator or control character.
+const TL_UID_BAD = /[\/\\\u0000-\u001f\u007f]/;
 const TL_PLAN_STATUS = { draft: "draft", approved: "approved", superseded: "superseded" };
 const TL_FROM = { assembly: "the assembly", link: "its current footage link" };
 const TL_TRACE = { found: "found", missing: "missing", untraceable: "untraceable" };
@@ -126,6 +128,9 @@ function tlPick(map, v) { return typeof v === "string" && Object.prototype.hasOw
 function tlInt(v, min) { return Number.isSafeInteger(v) && v >= min ? v : null; }
 function tlSecs(v) { return typeof v === "number" && Number.isFinite(v) && v >= 0 ? `${v.toFixed(2)} s` : "—"; }
 function tlText(v) { return typeof v === "string" && v.length && v.length <= 200 ? v : null; }
+function tlUid(v) { return tlText(v) !== null && !TL_UID_BAD.test(v) ? v : null; }
+// TRACE-02 TC14: the reading is of the timeline chosen in the studio and matches its own revision.
+function tlEstablished(id) { return id.snapshot_verified === true && id.chosen_timeline === true; }
 
 function tlProvenance(d) {
   const pl = d.plan && typeof d.plan === "object" ? d.plan : {}, id = d.identity && typeof d.identity === "object" ? d.identity : {};
@@ -136,20 +141,25 @@ function tlProvenance(d) {
   const chosen = id.chosen_timeline === true ? "chosen" : id.chosen_timeline === false ? "replaced" : "unknown";
   const same = id.same_timeline_as_assembly === true ? "same" : id.same_timeline_as_assembly === false ? "different"
     : id.same_timeline_as_assembly === null ? "not_established" : "unknown";
+  const est = tlEstablished(id) ? "established" : "not_established";
   const row = (k, v, attr) => h("tr", attr || {}, h("th", { scope: "row", text: k }), h("td", { text: v }));
-  return h("table", { class: "small", "data-testid": "tl-provenance", "data-read": live, "data-verified": ver, "data-chosen": chosen, "data-same-assembly": same },
+  return h("table", { class: "small", "data-testid": "tl-provenance", "data-read": live, "data-verified": ver, "data-chosen": chosen, "data-same-assembly": same,
+      "data-identity": est },
     h("caption", { class: "muted", text: "What was compared (read-only)" }),
     h("tbody", {},
-      row("Plan", num === null ? "unavailable" : `plan ${num}, revision ${prev === null ? "unavailable" : prev}, ${st === "unknown" ? "unrecognised status" : TL_PLAN_STATUS[st]}`, { "data-plan-status": st }),
+      row("Plan id", typeof pl.id === "string" && TL_PLAN_ID.test(pl.id) ? pl.id : "unavailable"),
+      row("Plan", `plan ${num ?? "unavailable"}, revision ${prev ?? "unavailable"}, ${st === "unknown" ? "unrecognised status" : TL_PLAN_STATUS[st]}`, { "data-plan-status": st }),
       row("Timeline revision", typeof d.revision === "string" && TL_HEX64.test(d.revision) ? d.revision : "unavailable"),
-      row("Resolve timeline id", tlText(id.timeline_unique_id) ?? "unavailable"),
+      row("Resolve timeline id", tlUid(id.timeline_unique_id) ?? "unavailable"),
       row("Assembly revision", typeof id.assembly_revision === "string" && TL_HEX64.test(id.assembly_revision) ? id.assembly_revision
         : id.assembly_revision === null ? "none recorded" : "unavailable"),
       row("Reading", { live: "live read from Resolve", stored: "stored reading (Resolve may have changed since)", unknown: "unknown" }[live]),
       row("Reading checked against its revision", { verified: "verified", not_verified: "not verified", unavailable: "unavailable" }[ver]),
       row("Timeline chosen in the studio", { chosen: "this timeline", replaced: "replaced since it was chosen", unknown: "unknown" }[chosen]),
       row("Same timeline as the assembly", { same: "same", different: "different timeline with the same name", not_established: "cannot be established",
-        unknown: "unknown" }[same])));
+        unknown: "unknown" }[same]),
+      row("Identity of the compared timeline", est === "established" ? "established: a verified reading of the timeline chosen in the studio"
+        : "not established: matches below are unconfirmed", { "data-identity-row": est })));
 }
 
 function tlShots(d) {
@@ -157,7 +167,7 @@ function tlShots(d) {
     h("p", { class: "small muted", text: "Clips are matched to shots by inference. The comparison is technical: not a judgement of quality and not an approval." }));
   if (!Array.isArray(d.shots)) return wrap.append(h("p", { class: "empty", "data-testid": "tl-shots-none", "data-why": "unavailable", text: "Shot detail is not available in this report." })), wrap;
   if (!d.shots.length) return wrap.append(h("p", { class: "empty", "data-testid": "tl-shots-none", "data-why": "zero", text: "The plan has no shots to compare." })), wrap;
-  const sure = d.identity && d.identity.snapshot_verified === true;
+  const id = d.identity && typeof d.identity === "object" ? d.identity : {}, sure = tlEstablished(id);
   wrap.append(h("table", { class: "small", "data-testid": "tl-shots" },
     h("thead", {}, h("tr", {}, ["Shot", "Planned", "Measured", "Clips matched", "Expected from", "Trace", "Matching", "Comparison"].map(t => h("th", { scope: "col", text: t })))),
     h("tbody", {}, d.shots.map(s => {
@@ -165,8 +175,11 @@ function tlShots(d) {
       const sid = typeof s.shot_id === "string" && TL_SHOT.test(s.shot_id) ? s.shot_id : null, sub = tlText(s.subject);
       const from = s.expected_from === null ? "none" : tlPick(TL_FROM, s.expected_from), tr = tlPick(TL_TRACE, s.trace), res = tlPick(TL_RESULT, s.result);
       const amb = s.ambiguous === true ? "ambiguous" : s.ambiguous === false ? "inferred" : "unknown", n = tlInt(s.on_timeline, 0);
-      const shown = res === "matches" && (amb !== "inferred" || !sure) ? "matches_unconfirmed" : res;
-      return h("tr", { "data-shot": sid, "data-trace": tr, "data-from": from, "data-matching": amb, "data-result": shown },
+      // TRACE-02 TC13: a plain technical match needs every fact behind it; the server value is kept as data-server-result.
+      const basis = from === "assembly" ? id.same_timeline_as_assembly === true : from === "link" ? id.same_timeline_as_assembly !== false : false;
+      const confirmed = sid !== null && tr === "found" && amb === "inferred" && sure && basis;
+      const shown = res === "matches" && !confirmed ? "matches_unconfirmed" : res;
+      return h("tr", { "data-shot": sid, "data-trace": tr, "data-from": from, "data-matching": amb, "data-result": shown, "data-server-result": res },
         h("td", { text: sid ? (sub ? `${sid} · ${sub}` : sid) : "—" }), h("td", { text: tlSecs(s.planned_s) }), h("td", { text: tlSecs(s.actual_s) }),
         h("td", { text: n === null ? "—" : String(n) }),
         h("td", { text: from === "none" ? "nothing linked (cannot be traced)" : from === "unknown" ? "unknown" : TL_FROM[from] }),
