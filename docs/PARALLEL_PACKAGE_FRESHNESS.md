@@ -58,3 +58,47 @@ browser harness (`tests/test_w2b_browser.py` pattern) under admitted resources: 
 - **Remaining runtime checks (need admission):** run `tests/test_package_freshness.py`; `tests/test_w2b_browser.py`;
   `tests/test_w1a.py` (forbidden-pattern scan); a browser check of PF2 states, PF6 rapid double-Refresh, PF7 route/workspace
   switch mid-read, failed read after an earlier success.
+
+# CW-PARALLEL-PACKAGE-FRESHNESS-02 — correction of the ChatGPT source review (PROPOSED/UNTESTED)
+
+Base: branch `claude/epic-carson-qx463n` = PR #7 report `79c3e38` merged with main `2d7ad0e` (no rebase). Corrects review findings
+(1)–(3) and test gaps of `docs/AGENT_HANDOVER.md` "ChatGPT independent source review — CW-PARALLEL-PACKAGE-FRESHNESS-01". Same
+scope and bounds as -01 (presentation only; no server, schema, API, package bytes, mutation, timer, polling). PF1–PF11 stay, except
+where PF12–PF20 below supersede PF3/PF4 wording and PF5 labelling.
+
+## Criteria (fixed before code)
+- **PF12 bridge stays mounted (A).** The bridge (`bridgeFromTask`) is built at most once per view, outside the re-rendered package
+  box. A refresh, reopen, failed read or invalid response never rebuilds, resets or detaches its textarea (founder's unsent text),
+  prepared result, scope choice or in-flight response target. Refresh issues no bridge request and no re-prepare. The bridge
+  carries a visible note that it uses the task as loaded with the page, not the refreshed package.
+- **PF13 validate before commit (B).** A 2xx body is rendered only if it has the shape the renderer reads (object; `capability`
+  string; `holder`, `authority`, `decisions`, `task`, `brand` objects; `inputs`, `upstream`, `missing`, `omitted`,
+  `decisions.brand_decisions`, `authority.plan_sections_changeable`, `authority.operations`, `task.expected_deliverables`
+  arrays). Otherwise the read is `failed` ("unreadable package response").
+- **PF14 commit only after successful render (B).** New nodes are built off-document first. Only after they are built does the
+  view replace the box, advance the comparison baseline (`shownIdn`), the read time and the `fresh` state, and clear the stale
+  marker. A render error leaves the previous package, baseline and read time untouched, marks the earlier package stale and
+  shows `failed`.
+- **PF15 view-owned guard (B).** Each read captures sequence, `state.nav` and `state.wsEpoch` at dispatch. On both settlement
+  paths (resolve and reject, including a network rejection before `api()`'s own guard) the result is applied only if the
+  sequence is latest, the view is still open and connected and nav/epoch are unchanged. Closing the view invalidates any read
+  in flight (no hidden render, no `fresh` marking); the next open reads once. `load` never rejects (no unhandled promise).
+- **PF16 known vs unknown identities (C).** An identity is known only if it is a non-null value or an object with no null or
+  missing field (so `{job: null}`, `{version: null}`, a direction/plan without `revision` are unknown). Input availability is
+  compared on its own and a change of it is a known change even when the identity is unknown. Upstream rows compare status,
+  task `version`, handed-off deliverables (kind, id, revision when present; missing kind/id = unknown) and the moved list.
+- **PF17 stable keys, ambiguity (C).** Inputs are keyed by kind + label, upstream rows by task title; no index keys, so a pure
+  reorder is not a change. A key occurring more than once on either side is reported as ambiguous/unknown, never compared.
+- **PF18 honest wording (C).** The no-change note says only that the compared recorded identities did not change and that
+  content not covered by them was not compared; never "no change in sources".
+- **PF19 upstream labels (C).** Approved with handoff records: "approved handoff snapshot (revisions handed off)". Approved
+  without handoff: "completed directly, no handoff records: no snapshot". A moved entry ending "(no longer available)" is
+  labelled unavailable, others "revised since approval". The view states that only upstream entries are approval snapshots and
+  that brief, plan and inputs are read from current records; nothing is adopted or approved automatically.
+- **PF20 tests.** Behavioural browser tests in the existing Chrome/CDP harness (`tests/cdp.py`, `tests/harness.py`; skip only
+  when Chrome is absent, as every existing browser test) using an in-page controllable `fetch` for the package URL, covering:
+  null/partial 2xx after a prior success, render failure, late overlapping successes and failures, close/reopen, route and
+  workspace change mid-read, no baseline advance after failure, bridge draft/result/in-flight target preserved, nested missing
+  identity, availability and version change, duplicate and reordered rows, no-handoff and unavailable upstream, escaped text.
+  The Node helper tests of -01 are removed (no new Node dependency, no optional skip). Static checks stay supplementary.
+  `tests/run_regression.py` inventory pin is not changed. Existing tests unchanged.
