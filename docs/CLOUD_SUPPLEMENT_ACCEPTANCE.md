@@ -132,3 +132,19 @@ was not run.
 **Before any real supplementary run (a separate approval):** the §4 items (`test_f4c_final` needs the adapter in its process; classify the
 `cw.resources` tests). Set `CW_LINUX_CHROME` to a real ELF browser binary, and generate the fixtures in fresh storage and hash them. If any Mac-only case
 cannot run, that run is BLOCKED (L12).
+
+## 7. CW-CLOUD-SUPPLEMENT-02 admission (2026-12-20 04:13 UTC run): BLOCKED before implementation
+
+The brief requires admission to be established before any criteria, change or test. Read-only probes in this session:
+
+| Requirement | Reading | Verdict |
+|---|---|---|
+| $0 incremental cost now and future | Nothing in the container exposes billing, plan, overage setting or quota. Session usage counts against the account's Claude plan; whether overage billing is enabled is not observable from here. | **Not established** |
+| CPU ≤ 1 core, enforced | cgroup v1 `cpu` is read-only (`touch` denied), `cfs_quota_us` = -1, 4 CPUs visible. A per-process `sched_setaffinity` pin is possible but is not a job-wide cgroup ceiling. | Not enforceable job-wide by existing limits |
+| Memory ≤ 1 GiB job-wide | Own memory cgroup v1 limit 14,338,207,744 B (13.35 GiB), memsw unlimited, no swap. A child cgroup can be created (one probe `mkdir` was made and immediately removed, empty `tasks`, verified absent), which could enforce 1 GiB, but that is a configuration change the brief did not authorise during admission. | Existing limit too high; stricter bound needs an unadmitted change |
+| Storage ≤ 64 MiB all write roots | Per-session disk allowance is not readable; `df` shows the shared 252 GB device (60 GB avail), which the environment notes is misleading. No quota file, `RLIMIT_FSIZE` unlimited and per-file only. | **Not established** |
+| PSI | `/proc/pressure/{cpu,io,memory}` present; memory `some avg10=0.00`. | Available |
+| Race-safe signalling | `os.pidfd_open` available (Python), `pid_max` 32,768. | Available (relevant to (B) if admitted) |
+| Product drift | `git diff a9b7f0e 69bd2b3 -- cw tests autoeval` and `b1f942c..9370434` on the same paths: empty. | No drift |
+
+Disposition: per the brief, STOP. No criteria preregistered, no code changed, no test run, no fixture, discovery or browser. Missing proof: (1) a founder or account-level confirmation that this cloud session cannot incur overage or other charges; (2) authority to create a private memory child cgroup and a size-bounded private tmpfs (mount namespace) as the job-wide memory and storage ceilings, or another stated enforcement source; (3) acceptance that a CPU-affinity pin is a sufficient one-core bound where the cpu cgroup is read-only. Q12, `c751c2b` and F4-B.1 remain FAILED; CW-F4D-REGRESSION-02 remains BLOCKED in cloud; no F4-E.

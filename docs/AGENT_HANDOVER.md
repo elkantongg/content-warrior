@@ -99,6 +99,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 
 
 ## Claude — implementation status
+### CW-CLOUD-SUPPLEMENT-02 (cloud Claude, 2026-12-20 04:13 UTC run)
+- **State: BLOCKED at admission (reported once).** Branch `claude/epic-carson-b9zons`, from `69bd2b3` merged with main `9370434`. No criteria, code, tests, discovery, fixtures or browser. Original cw/tests/autoeval unchanged since `a9b7f0e`.
+- **Missing proof:** (1) $0 incremental cost: billing/overage not observable in the container. (2) Job-wide ceilings: CPU cgroup read-only and unlimited; existing memory cgroup 13.35 GiB; disk allowance unreadable. A child memory cgroup and private tmpfs could enforce 1 GiB / 64 MiB but are unadmitted configuration changes. One probe child cgroup was created and removed immediately (empty, verified absent).
+- **Evidence:** `docs/CLOUD_SUPPLEMENT_ACCEPTANCE.md` §7.
+- **Next:** founder/ChatGPT decide on (1)–(3) in §7. Q12, `c751c2b`, F4-B.1 stay FAILED; no F4-E.
+
 ### CW-CLOUD-SUPPLEMENT-01 (cloud Claude, 2026-12-20 03:13 UTC run)
 - **State: READY_FOR_REVIEW.** Branch `claude/epic-carson-swobef`. The baseline is main `b1f942c`, and product and test code are unchanged from `a9b7f0e`. Criteria L1–L12 and S0–S14 were committed before code at `7830c68`. The implementation and evidence are at `46b5308`. Results are in `docs/CLOUD_SUPPLEMENT_ACCEPTANCE.md` §6 and `evidence/cloud_supplement/`.
 - **Built (in `cloudreg/` only, outside discovery):** Linux readings (PSI, own cgroup v1/v2, meminfo, statvfs, output-folder bytes, thermal "unavailable") with fail-closed L4/L5 limits. An adapter that runs the unchanged `tests/supervise.py` on Linux, using /proc facts, no shared places and the browser only from `CW_LINUX_CHROME` (an ELF binary). A strict runner in which any skip, expected failure or count difference fails. Original blobs are unchanged (S1).

@@ -2,6 +2,8 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Side task CW-CLOUD-SUPPLEMENT-02 (cloud, 2026-12-20): BLOCKED at admission; $0 cost and job-wide CPU/memory/storage ceilings not provable read-only (`docs/CLOUD_SUPPLEMENT_ACCEPTANCE.md` §7). No code or tests.
+
 ## Side task CW-CLOUD-SUPPLEMENT-01 (cloud, 2026-12-20): Linux supplementary regression harness built, targeted 20/20, awaiting review
 `cloudreg/` only. Criteria `7830c68` (before code), code and evidence `46b5308`, results in `docs/CLOUD_SUPPLEMENT_ACCEPTANCE.md`. Not a regression
 and not Mac qualification. The full supplementary run needs separate approval after review.
