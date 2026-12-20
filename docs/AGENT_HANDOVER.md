@@ -356,6 +356,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-DIRECTION-LINK-HISTORY-01 (issue #29, instruction `291d780`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Fresh branch `claude/epic-carson-2uen9r` from `291d780`; no other branch integrated. Criteria DH1–DH10
+  `95b902ed21f9695a02a3061d6400ff5b798a871e` before code `f970dbc7add781cb2c5169e10dc590911b0a4167`; tests
+  `295a8dbdadea2245d98e367b96244dae3295cc3f`; report = branch head. 7 methods authored, **0 executed**; pin 1,012 unchanged. Limits:
+  `docs/PARALLEL_DIRECTION_LINK_HISTORY.md` Results. Q12/F4-B.1/`c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
