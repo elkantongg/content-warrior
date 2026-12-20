@@ -148,3 +148,127 @@ The brief requires admission to be established before any criteria, change or te
 | Product drift | `git diff a9b7f0e 69bd2b3 -- cw tests autoeval` and `b1f942c..9370434` on the same paths: empty. | No drift |
 
 Disposition: per the brief, STOP. No criteria preregistered, no code changed, no test run, no fixture, discovery or browser. Missing proof: (1) a founder or account-level confirmation that this cloud session cannot incur overage or other charges; (2) authority to create a private memory child cgroup and a size-bounded private tmpfs (mount namespace) as the job-wide memory and storage ceilings, or another stated enforcement source; (3) acceptance that a CPU-affinity pin is a sufficient one-core bound where the cpu cgroup is read-only. Q12, `c751c2b` and F4-B.1 remain FAILED; CW-F4D-REGRESSION-02 remains BLOCKED in cloud; no F4-E.
+
+## 8. CW-STATIC-CLOSEOUT-01 (2026-12-20 16:13 UTC run): static remediation design and coverage matrix
+
+Static source inspection only. No tests, discovery, fixtures, browser, installs or host probes were run, and no executable code was changed. Nothing here
+is executable, tested or accepted. Baseline: main `1d5cccd` (contains receipt `9734614`). Branch `claude/epic-carson-ujuyt0` = `8a2c256` + main.
+Drift: `git diff a9b7f0e 1d5cccd -- cw tests autoeval` empty; `git diff 69bd2b3 HEAD -- cloudreg tests cw autoeval` empty. Line anchors are at `69bd2b3`
+(cloudreg) and `1d5cccd` (cw, tests, autoeval). CW-CLOUD-SUPPLEMENT-02 stays BLOCKED at admission; every test below needs that admission first.
+
+### 8A. Corrective design for the CW-CLOUD-SUPPLEMENT-01 review findings
+
+**A1. Invalid metrics** (`cloudreg/linux_resources.py:128` `_unreadable`, only `is None`).
+- Replace with `_invalid(r)`: for every key in `KEYS`, require `type(v) in (int, float)` (bool refused) and `math.isfinite(v)`. Ranges: PSI keys
+  `0 <= v <= 100`; `mem_total > 0`; `0 <= mem_avail <= mem_total`; `swap_used >= 0`; `0 < cg_limit`; `0 <= cg_used <= cg_limit`; `free >= 0`;
+  `write_bytes >= 0`. Return the first `"reading invalid: key=value"`; `start_problem` (`:138`) and `stop_problem` (`:161`) call it first. `stop_problem`
+  also runs `_invalid(base)` (today `:176` only checks `base["swap_used"] is None`).
+- `_psi` (`:47`): require all four of some/full × avg10/avg60 parsed; a missing line or token is `ValueError` (caught at `:98`/`:103`, key stays None,
+  then refused). `_meminfo` (`:59`): refuse `SwapFree > SwapTotal` and `MemAvailable > MemTotal`.
+- Fail-closed: any invalid value stops or refuses; no clamping or default.
+- Oracle (fabricated dicts, no process): NaN, ±inf, -1, 101 for each PSI key; `True`; `"1"`; `mem_avail > mem_total`; `cg_used > cg_limit`;
+  `cg_limit = 0`; base with NaN swap. Each must give a non-None `start_problem` and `stop_problem`; the S-suite valid reading must still give None.
+
+**A2. Unreadable traversal and all-write-root accounting** (`folder_bytes` `:73`, `readings` `:122`, out only).
+- `folder_bytes(paths)`: `os.walk(p, onerror=raise_, followlinks=False)`; any walk error returns None (refused). Count every entry with `os.lstat`
+  using `st_blocks * 512` (allocated, catches sparse) plus directory entries; tolerate `FileNotFoundError` on a file's `lstat` only (deletion cannot add
+  bytes). Cap stays (None after `cap` entries).
+- New `job_roots(job)` = `{job/out, job/tmp, job/home, job/cache, job/pycache, job/checkout}` under one job root that must not exist before the run.
+  New `job_env(job)` sets `TMPDIR/TMP/TEMP`, `HOME`, `XDG_CACHE_HOME`, `XDG_CONFIG_HOME`, `PYTHONPYCACHEPREFIX` into those roots; `readings` reports
+  `write_bytes = folder_bytes(job_roots(job))` (rename of `out_bytes`; L4/L5 limits unchanged in value, or re-preregistered if the 64 MiB package cap applies).
+- Detective outside-root check (not preventive): before and after each suite, (a) `git -C <main checkout> status --porcelain --untracked-files=all`
+  and a hash list of tracked evidence must be identical; (b) new entries in the system temp dir owned by this uid must be none. Any difference fails the
+  run (records the paths, deletes nothing).
+- Optional defence in depth: `resource.setrlimit(RLIMIT_FSIZE, 64 MiB)` in the child `preexec_fn` (stdlib, no host change). Per file only.
+- Oracle: tree with sparse file (blocks counted, not size); injected walk error via a patched `os.scandir` raising `PermissionError` (chmod is not
+  a valid oracle: the container runs as root); symlink loop not followed; bytes written to `job/tmp` and `job/checkout` both counted; a file written
+  to the main checkout during a stand-in suite fails (a).
+- **Remaining constraint:** sampled stops are not hard ceilings. A hard job-wide memory/storage/CPU bound needs the unadmitted child cgroup and
+  size-bounded tmpfs (§7 (2)) or an external sandbox. Without it a burst between samples can exceed the cap; this must stay a stated limit.
+
+**A3. Process identity: full start tick, race-safe signals** (`cloudreg/linux_supervise.py:48–52` truncates `ticks // hz`; original `Own.signal`
+`tests/supervise.py:169–182` compares `seconds(row.start)` from `ps lstart` then `os.kill`).
+- Adapter replaces `S.listing` with `proc_listing()` reading `/proc/<pid>/stat` directly: `Row(ppid=f[3], pgid=f[4], state=f[2], start="tick:%d" % f[21],
+  name=comm)` (fields after the last `)`); raises like the original (`tests/supervise.py:38–47`) when `/proc` cannot be read or its own pid is absent.
+  `facts()` returns `start="tick:%d"` from the same field; `S.seconds` becomes identity for that key. Every original comparison
+  (`Own.look :133`, `Own.signal :172`) then compares exact ticks, and `ps` is no longer used.
+- `S.Own.signal` replaced in the adapter: `fd = os.pidfd_open(pid)` (ProcessLookupError → False), then re-read `facts(pid)`; send only if
+  `f.start == row.start` and the existing kind check passes, via `signal.pidfd_send_signal(fd, sig)`; always close fd. The pidfd pins the process,
+  so identity checked after opening it cannot be a reused pid. `_end`'s `os.kill(p.pid, …)` (`:478`) stays: the unreaped child's pid cannot be reused.
+- Fail-closed: `load()` raises if `os.pidfd_open` or `signal.pidfd_send_signal` is missing or returns ENOSYS; the runner then refuses to start.
+- Oracle (only stand-in processes started by the test): Row with the right pid and seconds but a tick off by one → `signal` returns False and the
+  stand-in still runs; stand-in exits between open and send → False, no exception; `"Thu Jan  1 00:00:00 1970"` seen entry (`tests/test_f4c_final.py:233`)
+  still treated as another process; an unrelated stand-in in its own session is spared and listed.
+
+**A4. Watchdog final acknowledgement** (`tests/supervise.py:249–268` `Guard.close` suppresses the `done` write error and never hears back; the run loop
+`:390` can end with zero `tell` for a fast child, so watchdog death before success is invisible).
+- Adapter `AckGuard(S.Guard)`, installed as `S.Guard` (looked up by `S.run` at call time). `close(done=True)`: `tell(done=True)` without suppressing
+  OSError; then `confirm("done-ack", 5.0)`; record `ACKS[str(report)] = True` only on that line; else False. `close(done=False)` unchanged.
+- Adapter `__main__` guard branch (`cloudreg/linux_supervise.py:128–131`): after `S.guard(...)` returns normally and no report file exists, write
+  `done-ack` to stdout. A watchdog that died, was killed or took over never writes it.
+- Runner gate: `complete_linux(d) = S.complete(d) and ACKS.get(report) is True and d["exit"] == 0`.
+- Oracle: watchdog SIGKILLed while a 0.1 s stand-in child runs → no ack → not complete; watchdog SIGSTOPped through the end → confirm times out →
+  not complete; monitor killed (existing S9) still taken over; normal stand-in → ack True. Caps: ≤ 10 s per case.
+
+**A5. Strict summary, counts, exit and ending** (`cloudreg/run_linux.py:76–84`, `:142–146`).
+- `strict(summary, suite, inventory, run_id)` never raises: JSON or key errors return `(False, "malformed summary: …")`. Require exact types; `expected
+  == inventory[suite]` where `inventory` comes from the tested commit (`git show <sha>:tests/run_regression.py`, `ast.literal_eval` of `SUITES`), not
+  from the summary or the runtime module; `discovered == run == expected`; empty `load_errors`, `failures`, `errors`, `skipped`, `expected_failures`,
+  `unexpected`; `stopped_early is False`; `summary["run_id"] == run_id` (a nonce passed to the child by env, written into the summary at `:109`).
+- Loop (`:142–145`): `complete = complete_linux(d) and ok`; break on anything else. Final (`:146`): `d.get("exit") == 0` (a not-started entry has no
+  `exit` key and raises `KeyError` today). Wrap each suite in `try/finally` so `run.json` always records an outcome, including runner errors.
+- Oracle (fabricated summaries/stand-ins): discovered 1011 of 1012; expected field 5 with inventory 1012; missing `skipped`; `"run": "5"`; invalid
+  JSON; stale run_id; first suite exit 1 with an otherwise perfect summary → second suite never starts and result 2; not-started last suite → 2, no raise.
+
+**A6. Prerequisite provenance and isolated roots** (`prerequisites` `:51–66`; `main` uses `REPO = HERE.parent` `:21`).
+- Check every `git` return code; `status --porcelain --untracked-files=all` must be empty (untracked code can enter discovery). Require the checkout to
+  be `job/checkout`, a fresh clone at the tested SHA (`rev-parse --show-toplevel` equals it; it is not the founder/main checkout path). Hash
+  `ground_truth.json` and require it equals the committed blob (`git hash-object` vs `git rev-parse <sha>:experiments/005-reference-intelligence/media/ground_truth.json`);
+  record new fixture hashes as non-Mac provenance. Require a committed harness self-test result whose recorded code SHA equals the current `cloudreg/`
+  tree hash; missing or mismatched → refuse before any real suite.
+- Oracle: temp git repo in scratch with an untracked `.py` → refused; failing `git` (bad dir) → refused; ground truth edited by one byte → refused;
+  runner pointed at the main checkout → refused; job root pre-existing → refused.
+
+**A7. New finding N1 (fidelity): runner rebinds `RR.problem`** (`cloudreg/run_linux.py:90`). `tests/test_f4c_final.py:284–287` patches `rr.read` and
+calls `rr.problem`; under the runner it would get the Linux lambda, which ignores `rr.read`, so the test would exercise different logic. Fix: a
+`LinuxResult(RR.Result)` with its own `startTest` reading (same log and stop semantics, `tests/run_regression.py:55–65`); leave `RR.problem` untouched.
+Oracle: after `child()` setup, `RR.problem is` the original function; a stop reading still marks the next test skipped and stops.
+
+### 8B. Source-level coverage matrix (§4 items)
+
+| Item | Source evidence | Static verdict | Needs |
+|---|---|---|---|
+| `tests/test_f4c_final.py` import | `:19` `import supervise as S` | Loads in the runner child: the adapter is registered first (`run_linux.py:26`) | Linux |
+| its macOS paths | `:238`, `:366` names only; `kind()` matches `short(name)` in `NEVER` | Portable | Linux |
+| its `rr.problem` case | `:284–287` | Wrong under current runner (N1); portable after A7 | Linux + A7 |
+| its MONITOR subprocess | `:309–314` fresh `python` with `tests/` first on `sys.path`, `import supervise` → original → `LIB.proc_pidpath` AttributeError at import (`tests/supervise.py:62`, `:82`) | **Fails on Linux** unless every child Python preloads the adapter (e.g. `sitecustomize` via `PYTHONPATH`); that is an environment injection needing its own preregistered fidelity criterion | decision |
+| Browser cases | 25 files use `Path(CHROME).exists()` (24 browser files plus `test_w1a.py` once); `CHROME` is macOS Google Chrome (`tests/harness.py:14`); import names `harness` and `tests.harness` both used (e.g. `test_f2c_browser.py`, `test_f4c2_browser.py`) | Skip on Linux → L8 fail. Runner patches both copies (`run_linux.py:91–98`). The only no-install binary is Playwright Chromium (`/opt/pw-browsers/chromium`), not Google Chrome: equivalence of flags, profile and helper processes is unestablished | Linux browser decision |
+| `cw.resources` real reading | `tests/test_f4b0.py:59–60` asserts real `rs.readings("/")` all non-None; on Linux `memory_pressure`, `thermal_level`, `swap_used` return None (`cw/resources.py:58–89`) | **Mac-only; fails on Linux**, cannot pass without changing the test or substituting `cw.resources` (both weaken) | Mac |
+| other `cw.resources` cases | `test_f4b0.py:37–48, 407–408`, `test_f4b1r.py:37–86`, `test_f4b1r1.py:35–90` use fabricated readings or patched `rs.readings`; `test_f4b1r.py:139` uses `self.E.readings` (default `cw/editing.py:579` is replaced "in tests only") | Likely portable; `:139` needs discovery/execution to confirm | Linux, after discovery |
+| Fixtures | `experiments/*/media/*.mp4` gitignored (`.gitignore:11`); `ground_truth.json` committed; `test_w1b_analysis.py:41` skips without the five `.mp4`; `test_w1b.py:27` uses three | Without regeneration: skips → L8 fail. Regeneration needs ffmpeg and a run of `make_fixtures.py`; bytes never match the Mac originals | Linux + regeneration authority |
+| `autoeval/host.py` | `/usr/sbin/sysctl` (`:16–19`), `mac_ver` (`:38`); only test user `autoeval/test_f3h2a1.py:119` passes the file to `sanitize_log` | Portable as far as static reading shows | Linux |
+| Mac-only by nature | thermal admission, Resolve, Ollama, Q11/Q12, binary patch, `../cw-regression-c751c2b` | Not reproducible in cloud | Mac |
+
+**Conclusion.** A Linux supplement cannot honestly be complete: `test_f4b0.py:59` must fail on Linux, and under L8 one failure fails the suite. The
+MONITOR case and the browser cases are each blocked on an unmade fidelity decision. Honest options: (1) keep L8 and report the supplement as
+"not complete by design", naming the Mac-only residue, or (2) preregister a separate labelled partial criterion that lists the excluded cases ahead
+of time and never counts as the regression. Either way CW-F4D-REGRESSION-02 on the Mac stays the only path to a complete run. Option (2) is a gate
+change and needs founder approval; not proposed as accepted.
+
+### 8C. Ordered patch/test queue (each independent; all blocked on execution admission)
+
+| # | Task | Smallest safe proof | Platform |
+|---|---|---|---|
+| Q1 | A1 metric validation | fabricated-dict unit tests, no process, < 5 s | any Python |
+| Q2 | A2 accounting, job env, outside-root check | ≤ 1 MiB scratch tree, patched `os.scandir`, one stand-in writer | any POSIX |
+| Q3 | A5 strict/loop + A6 provenance | fabricated summaries, scratch `git init` repo | any POSIX |
+| Q4 | A7 `LinuxResult` | in-process unit test | any Python |
+| Q5 | A3 `/proc` listing, tick identity, pidfd | owned stand-in sleepers only, ≤ 10 s | Linux |
+| Q6 | A4 final ack | owned stand-in watchdog/child, ≤ 10 s per case | Linux |
+| Q7 | MONITOR preload and Linux browser decisions | criteria only, then founder decision | — |
+| Q8 | discovery-only classification of both suites | requires separate authority (real discovery) | Linux |
+
+**Alternative if cloud admission stays unavailable:** Q1–Q4 are plain Python and could run on the Mac as a targeted run of seconds under the
+existing targeted-test rules, if the founder authorises it. Q5–Q6 need Linux. A per-job fresh VM (for example GitHub Actions on this private repo)
+would give natural write-root isolation, but $0 depends on the account's included minutes and spending limit, which is not observable here: it
+needs founder confirmation before any use. No option here is approved.
