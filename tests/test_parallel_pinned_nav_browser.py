@@ -1,4 +1,4 @@
-"""CW-PARALLEL-PINNED-PART-NAVIGATION-01 in a real headless Chrome (docs/PARALLEL_PINNED_PART_NAVIGATION.md PN1-PN9): one read-only viewer per
+"""CW-PARALLEL-PINNED-PART-NAVIGATION-01/-02 in a real headless Chrome (docs/PARALLEL_PINNED_PART_NAVIGATION.md PN1-PN14): one read-only viewer per
 pinned reference: listed vs total and filter, exact typed parts, root/back/crumbs, failure and retry, overlapping answers in both orders, hide,
 route/workspace change and thread replacement, independent pins, explicit diagnostic mode, answer identity checks, escaped text and
 availability placeholders. Responses are held by HOLD3 of the F4-D.3R reproductions; a few answers are deliberately rewritten in the browser
@@ -15,7 +15,14 @@ sys.path[:0] = [str(REPO_), str(REPO_ / "tests")]
 import test_f4d3r_repro_browser as RB  # noqa: E402
 from tests import test_f4d3 as S  # noqa: E402
 
-N_BIG = 300  # 300 scenes of 200-character voiceovers: section:scenes alone exceeds 64 KiB; whole plan lists 250 of > 1,200 narrower parts
+N_BIG = 200  # PN13: planning.MAX_ITEMS; 200 scenes of 1,000-character voiceovers (2,000 allowed): section:scenes alone exceeds 64 KiB, whole plan
+VO = 1000    # lists 250 of > 800 narrower parts; one scene stays far inside the budget
+
+
+def big_content():
+    D = S.D
+    return D.content(scenes=[D.scene(i, voiceover="v" * VO) for i in range(1, N_BIG + 1)], cards=[D.card(i) for i in range(1, N_BIG + 1)],
+                     shots=[D.shot(i) for i in range(1, N_BIG + 1)], tasks=[D.task(i) for i in range(1, N_BIG + 1)])
 
 # Test-only answer rewriting: the real answer is fetched, then changed by a named mutation (no invented server behaviour is claimed).
 REWRITE = r"""(() => {
@@ -29,10 +36,24 @@ REWRITE = r"""(() => {
     sent_to_ai: r => ({ ...r, sent_to_ai: true }),
     unknown_outcome: r => ({ ...r, outcome: 'partial' }),
     no_perms: r => { const x = { ...r }; delete x.permissions_now; return x; },
+    trusted_unverified_digest: r => ({ ...r, digest_verified: false }),
+    other_digest: r => ({ ...r, digest: 'f'.repeat(64) }),
+    small_budget: r => ({ ...r, budget: 1000 }),
+    negative_size: r => ({ ...r, json_size: -1 }),
+    cap_mismatch: r => ({ ...r, narrower: r.narrower.slice(0, 10) }),
+    over_cap: r => ({ ...r, narrower: r.narrower.concat(Array.from({ length: 251 - r.narrower.length }, (_, i) => 'item:sc_z' + i)), narrower_total: Math.max(r.narrower_total, 251) }),
+    duplicate_list: r => ({ ...r, narrower: [r.narrower[0]].concat(r.narrower.slice(0, -1)) }),
+    contradictory: r => ({ ...r, content: { title: 'should never show' } }),
+    untrusted_too_large: r => ({ ...r, trusted: false, digest_verified: false }),
+    oversized_content: r => { const x = { ...r, outcome: 'content', content: { title: 'oversized' } }; delete x.narrower; delete x.narrower_total; return x; },
+    diagnostic_on_too_large: r => ({ ...r, diagnostic_label: 'x', diagnostic_content: {} }),
+    render_bomb: r => ({ ...r, content: { __bomb: 1 } }),
     hostile: r => ({ ...r, content: { title: '<script>window.__pwn = 1</script><img src=x onerror="window.__pwn = 2">' },
       permissions_now: { pictures: { 'im_<img src=x onerror="window.__pwn=3">': { id: 'im_<img src=x onerror="window.__pwn=3">', available: false, unavailable_reason: 'permission withdrawn', label: null } },
         references: { 'fr_<b>x</b>': { available: false, unavailable_reason: 'deleted' } } } }),
   };
+  if (!window.__jsonHooked) { window.__jsonHooked = true; const js = JSON.stringify;  // test only: a display error while rendering a marked value
+    JSON.stringify = (v, ...a) => { if (v && typeof v === 'object' && v.__bomb) throw new Error('render bomb'); return js(v, ...a); }; }
   window.fetch = (u, o) => {
     const rw = window.__rw;
     if (!rw || !new RegExp(rw.rx).test(String(u))) return window.__rwf(u, o);
@@ -58,8 +79,20 @@ class Nav(RB.Base):
         return self.c.call("GET", f"/api/brands/{self.a.A}/conversations/{cv}/pinned-context/{rid}?{q}")
 
     def big(self):
-        self.d = self.put_plan(self.d, S.Performance.big(None, N_BIG))
-        return self.d
+        self.d = self.put_plan(self.d, big_content())
+        cv = self.conv()
+        return cv
+
+    def big_pin(self, scope=None):  # PN13: prerequisites asserted, not assumed
+        cv = self.big()
+        ref = self.pin(cv, scope)
+        if scope is None:
+            _, whole = self.server(cv, ref["id"])
+            _, sec = self.server(cv, ref["id"], "section:scenes")
+            _, one = self.server(cv, ref["id"], "item:sc_s0001")
+            self.assertEqual((whole["outcome"], len(whole["narrower"]), sec["outcome"], one["outcome"]), ("too_large", 250, "too_large", "content"))
+            self.assertGreater(whole["narrower_total"], 250)
+        return cv, ref
 
     def open_thread(self, cv, n=1):
         self.talk(cv)
@@ -108,9 +141,7 @@ class Nav(RB.Base):
 
     # ---- PN2: listed vs total, filter of the listed parts only
     def test_pn2_listed_total_and_filter(self):
-        self.big()
-        cv = self.conv()
-        ref = self.pin(cv)
+        cv, ref = self.big_pin()
         st, whole = self.server(cv, ref["id"])
         self.assertEqual((st, whole["outcome"], len(whole["narrower"])), (200, "too_large", 250))
         self.assertGreater(whole["narrower_total"], 250)
@@ -131,9 +162,7 @@ class Nav(RB.Base):
 
     # ---- PN3: an exact part the list omits, inside the original pin; Back returns to the root in one GET
     def test_pn3_exact_part_beyond_the_list(self):
-        self.big()
-        cv = self.conv()
-        ref = self.pin(cv)
+        cv, ref = self.big_pin()
         _, whole = self.server(cv, ref["id"])
         last = f"item:{self.d['content']['schedule']['tasks'][-1]['id']}"
         self.assertNotIn(last, whole["narrower"])  # precondition: really omitted from the 250 listed
@@ -169,9 +198,7 @@ class Nav(RB.Base):
 
     # ---- PN1: nesting, crumbs, Back and Root
     def test_pn1_root_back_crumbs(self):
-        self.big()
-        cv = self.conv()
-        ref = self.pin(cv)
+        cv, ref = self.big_pin()
         _, sec = self.server(cv, ref["id"], "section:scenes")
         self.assertEqual(sec["outcome"], "too_large")  # precondition of the fixture
         self.open_thread(cv)
@@ -193,9 +220,7 @@ class Nav(RB.Base):
 
     # ---- PN5: failure keeps the breadcrumb and old content is not reused; Retry is one GET
     def test_pn5_failure_then_retry(self):
-        self.big()
-        cv = self.conv()
-        ref = self.pin(cv)
+        cv, ref = self.big_pin()
         self.open_thread(cv)
         self.show(ref["id"])
         self.hold("GET", self.PART)
@@ -213,9 +238,7 @@ class Nav(RB.Base):
 
     # ---- PN6: overlapping answers, both settlement orders, success and failure
     def overlap(self, first, modes):
-        self.big()
-        cv = self.conv()
-        ref = self.pin(cv)
+        cv, ref = self.big_pin()
         self.open_thread(cv)
         self.show(ref["id"])
         self.js(f"window.__rule = {{m: 'GET', rx: {json.dumps(self.PART)}, send: true, once: false}}")
@@ -296,23 +319,21 @@ class Nav(RB.Base):
 
     # ---- PN6: pins are independent
     def test_pn6_independent_pins(self):
-        self.big()
-        cv = self.conv()
-        r1, r2 = self.pin(cv), self.pin(cv)
+        cv, r1 = self.big_pin()
+        r2 = self.pin(cv, "section:cards")  # PN13: a distinct valid scope, never a duplicate active pin
         self.open_thread(cv, 2)
         self.show(r1["id"])
         self.show(r2["id"])
         self.portion(r1["id"], "section:treatment")
-        self.assertEqual((len(self.crumbs(r1["id"])), self.crumbs(r2["id"])), (2, ["whole pinned part"]))
+        self.assertEqual((len(self.crumbs(r1["id"])), len(self.crumbs(r2["id"]))), (2, 1))
+        self.assertIsNotNone(self.content(r2["id"]))  # r2 (section:cards, within budget) still shows its own root content
         self.click(f'[data-rr-show="{r2["id"]}"]')
         self.assertEqual((self.vstate(r1["id"]), self.vstate(r2["id"])), ("ready", "closed"))
         self.no_errors()
 
     # ---- PN8: diagnostic is an explicit choice, labelled for every outcome and descendant, reset by Root and by reopening
     def test_pn8_diagnostic_mode(self):
-        self.big()
-        cv = self.conv()
-        ref = self.pin(cv)
+        cv, ref = self.big_pin()
         c = sqlite3.connect(self.a.root / "cw.sqlite3")
         c.execute("DROP TRIGGER plan_revisions_immutable")  # test only: a stored row changed outside the application (as F4-D.3R K4)
         row = c.execute("SELECT id, content FROM plan_revisions WHERE plan_id=? AND revision=?", (self.d["id"], self.d["revision"])).fetchone()
@@ -330,6 +351,8 @@ class Nav(RB.Base):
         self.click(self.V(rid, "[data-rr-diagnostic]"))
         self.wait_state(rid, "ready")
         self.assertTrue(self.js(banner))  # diagnostic too_large still labelled
+        self.assertEqual(len(self.crumbs(rid)), 1)  # PN11: diagnostic root, yet Root (normal view) is offered
+        self.assertFalse(self.js(f"document.querySelector('[data-rr-viewer=\"{rid}\"] [data-rr-root]').hidden"))
         self.assertTrue(self.js(f"document.querySelectorAll('[data-rr-viewer=\"{rid}\"] [data-rr-portion]').length > 0"))
         self.portion(rid, "item:sc_s0001")
         self.assertTrue(self.js(banner))
@@ -347,9 +370,7 @@ class Nav(RB.Base):
 
     # ---- PN7: answers that do not match are failures, never success
     def test_pn7_mismatched_and_malformed_answers(self):
-        self.big()
-        cv = self.conv()
-        ref = self.pin(cv)
+        cv, ref = self.big_pin()
         self.open_thread(cv)
         self.js(REWRITE)
         rid, seen = ref["id"], {}
@@ -372,6 +393,86 @@ class Nav(RB.Base):
         self.wait_state(rid, "failed")
         self.assertIsNone(self.content(rid))
         self.no_errors()
+
+    # ---- PN11: a failed diagnostic request keeps the diagnostic intent; typed parts stay diagnostic; Root leaves it
+    def test_pn11_failed_diagnostic_keeps_intent(self):
+        cv, ref = self.big_pin()
+        rid = ref["id"]
+        self.alter_storage()
+        banner = f"!document.querySelector('[data-rr-viewer=\"{rid}\"] [data-rr-diag-banner]').hidden"
+        root = f"!document.querySelector('[data-rr-viewer=\"{rid}\"] [data-rr-root]').hidden"
+        self.open_thread(cv)
+        self.show(rid)
+        self.assertFalse(self.js(root))  # normal root: nothing to leave
+        self.hold("GET", self.PART)
+        self.click(self.V(rid, "[data-rr-diagnostic]"))
+        self.wait_state(rid, "loading")
+        self.assertTrue(self.js(banner) and self.js(root))  # pending diagnostic: labelled, exit offered
+        self.release("net")
+        self.wait_state(rid, "failed")
+        self.assertTrue(self.js(banner) and self.js(root))  # failed diagnostic: still labelled, exit offered
+        self.assertEqual(len(self.crumbs(rid)), 1)
+        self.typed(rid, "item:sc_s0001")
+        self.assertIn("diagnostic=1", self.js("window.__log.filter(x => x.startsWith('GET ') && x.includes('/pinned-context/')).pop()"))  # typed Go never silently left diagnostic
+        self.assertIn("DIAGNOSTIC", self.content(rid))
+        self.assertTrue(self.js(banner))
+        self.click(self.V(rid, "[data-rr-root]"))
+        self.wait_state(rid, "ready")
+        self.assertNotIn("diagnostic=1", self.js("window.__log.filter(x => x.startsWith('GET ') && x.includes('/pinned-context/')).pop()"))
+        self.assertFalse(self.js(banner) or self.js(root))
+        self.assertEqual((self.crumbs(rid), self.writes()), (["whole pinned part"], 0))
+        self.no_errors()
+
+    # ---- PN10: answers inconsistent with the actual pinned_part contract fail visibly; nothing is drawn, the breadcrumb stays
+    def test_pn10_contract_envelope(self):
+        cv, ref = self.big_pin()
+        rid = ref["id"]
+        self.open_thread(cv)
+        self.show(rid)
+        self.js(REWRITE)
+        before = self.crumbs(rid)
+        root_cases = ("trusted_unverified_digest", "other_digest", "small_budget", "negative_size", "cap_mismatch", "over_cap", "duplicate_list",
+                      "contradictory", "untrusted_too_large", "oversized_content", "diagnostic_on_too_large")
+        for m in root_cases:  # each mutates a real root too_large answer
+            self.js(f"window.__rw = {{rx: {json.dumps(self.PART)}, m: {json.dumps(m)}}}")
+            self.typed(rid, "section:scenes", state="failed")
+            self.assertIn("answer", self.text(self.V(rid, "[data-rr-status]")), m)
+            self.assertEqual((self.crumbs(rid), self.content(rid)), (before, None), m)
+            self.assertEqual(self.js(f"document.querySelectorAll('[data-rr-viewer=\"{rid}\"] [data-rr-portion]').length"), 0, m)
+        self.assertNotIn("should never show", self.js("document.body.textContent"))
+        self.assertNotIn("oversized", self.js(f"document.querySelector('[data-rr-viewer=\"{rid}\"]').textContent"))
+        self.typed(rid, "section:scenes")  # an unchanged real answer still works
+        self.assertEqual(self.crumbs(rid)[-1], "section:scenes")
+        self.assertEqual(self.writes(), 0)
+        self.no_errors()
+
+    # ---- PN12: a display error is a visible failure: no crumb advance, no drawn data, no unhandled rejection
+    def test_pn12_render_failure(self):
+        cv, ref = self.big_pin()
+        rid = ref["id"]
+        self.open_thread(cv)
+        self.show(rid)
+        self.js(REWRITE)
+        before = self.crumbs(rid)
+        self.js(f"window.__rw = {{rx: {json.dumps(self.PART)}, m: 'render_bomb'}}")
+        self.typed(rid, "item:sc_s0001", state="failed")
+        self.assertIn("could not be shown", self.text(self.V(rid, "[data-rr-status]")))
+        self.assertEqual((self.crumbs(rid), self.content(rid)), (before, None))
+        self.br.pump(0.3)
+        self.click(self.V(rid, "[data-rr-retry]"))  # Retry asks again (unchanged real answer) and only then advances
+        self.wait_state(rid, "ready")
+        self.assertEqual(self.crumbs(rid)[-1], "item:sc_s0001")
+        self.no_errors()
+
+    def alter_storage(self):  # test only: a stored row changed outside the application (as F4-D.3R K4)
+        c = sqlite3.connect(self.a.root / "cw.sqlite3")
+        c.execute("DROP TRIGGER plan_revisions_immutable")
+        row = c.execute("SELECT id, content FROM plan_revisions WHERE plan_id=? AND revision=?", (self.d["id"], self.d["revision"])).fetchone()
+        ct = json.loads(row[1])
+        ct["script"]["scenes"][0]["title"] = "Altered in storage"
+        c.execute("UPDATE plan_revisions SET content=? WHERE id=?", (json.dumps(ct), row[0]))
+        c.commit()
+        c.close()
 
     # ---- PN9: text only, availability placeholders as of this answer, no writes
     def test_pn9_escaped_text_and_placeholders(self):
