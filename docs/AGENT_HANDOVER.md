@@ -276,6 +276,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Dispatch:** exactly one issue after conditional main write under confirmed protocol, deduplicate both states, no other wake mechanism.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-PRODUCTION-COVERAGE-TRACE-02 (issue #19) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch
+  `claude/epic-carson-0s9dz4` continues `37c940ac4aabb7da2eea84e4a2ab75a374b7e5ef` (no merge/rebase); instruction main `096b63da21f9821b211790838f0f2f682aa15518`.
+  Criteria PC1–PC9 `670746e9f8e26d1a1c087082188140947bc977f3` before source `7a5384e3f17444091022650df91c50a3da138770`; tests
+  `d52ff5a932ba80898b911d06b6d0fe33326575d9`; report = branch head. `cw/web/production.js` only; module 9 methods (+4), pin 1,012 unchanged,
+  **0 executed**. Limits: doc Results — TRACE-02. Q12/F4-B.1/`c751c2b` remain FAILED.
 - **Task:** CW-PARALLEL-PRODUCTION-COVERAGE-TRACE-01 (issue #17) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch
   `claude/epic-carson-wksxi4` from main `4b3b42f495dffeb0631d6f8c161252539834a8f3` only (excludes `aa04b87`/`b37d9c6`, `4d7c401`, `aff4bb0`,
   `526e4e4`). Criteria PT1–PT12 `7752778481da1253316e3b8b35b2ba4d9d11fd50` before code `47ee27690b153adee2af9063d5794d67abe22ec9`; tests

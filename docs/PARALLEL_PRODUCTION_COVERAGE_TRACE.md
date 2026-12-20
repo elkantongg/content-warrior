@@ -101,3 +101,21 @@ mutation change. Server grammar used (audit): `SHOT_RX ^sh_[0-9a-z]{4,16}$`, `AS
   via valid reason/subject); malformed vs valid withdrawn totals; unknown ordinary/inherited/typed states; real J3 stale fixture for
   `stale`; labelled synthetic `unavailable` row with consistent totals; all five state filters + attention/order/totals; zero
   requests on filters; real project switch and workspace switch reset; asset/in/out values and row identity across hide/show.
+
+### Results — TRACE-02 (source only, UNTESTED)
+- SHAs: criteria PC1–PC9 `670746e9f8e26d1a1c087082188140947bc977f3` before source `7a5384e3f17444091022650df91c50a3da138770`; tests
+  `d52ff5a932ba80898b911d06b6d0fe33326575d9`; report = branch `claude/epic-carson-0s9dz4` head.
+- Source (`cw/web/production.js` only): generic `prodTxt`/number-coercing `prodStr` replaced by `prodId` (server grammar), `prodInt`
+  (nonnegative safe integers), `prodWhen` (ISO-shaped, parseable dates before `fmtDate`), string-only `prodStr`, `prodCov` (five-state
+  list). Plan line, totals detail, orphaned/withdrawn rows and `data-plan`/`data-link` use them. Withdrawn total: absent → N of N;
+  valid ≥ N → N of T; otherwise "total is unavailable". Shot rows: unknown coverage → fixed label, class `tag`, `data-coverage=
+  "unrecognised"`; filter classifies from `prodCov`, not the DOM attribute. Known rows unchanged.
+- Tests: module now 9 methods (+4 vs TRACE-01; +9 discovery delta vs main; pin 1,012 unchanged): synthetic malformed expectations
+  corrected (PC1–PC4), `test_pc5_withdrawn_total`, `test_pc6_unknown_coverage` (ordinary, `constructor`, `toString`, `__proto__`,
+  `hasOwnProperty`, number, object, null, empty), `test_pc7_search_strings_only`, `test_pc9_states_values_scope` (real J3 stale, labelled
+  synthetic `unavailable` with consistent totals, all five filters + attention, asset/in/out/row identity, zero requests, real project
+  and workspace switch reset); static guard extended. **0 executed** — no syntax check, discovery, browser or test run.
+- Evidence-write isolation unchanged: no writes under `evidence/`; Studio temp data dir only.
+- Limits: unexecuted; `Date.parse` acceptance of ISO-shaped strings is browser-defined; id grammar mirrors current server rules (a new
+  id format would show "—" until mapped); not a general response validator (shot table fields other than coverage/search keep their
+  existing rendering); `unavailable` is exercised only through the labelled synthetic response.
