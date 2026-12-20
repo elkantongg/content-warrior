@@ -1,0 +1,57 @@
+# CW-PARALLEL-PRODUCTION-COVERAGE-TRACE-01 — shot coverage filter and footage declaration history (parallel, source only)
+
+Status: **PROPOSED / UNTESTED** parallel branch work (founder parallel delegation `042fd97`, instruction main `4b3b42f`). This doc does
+not amend accepted W4-B / F4-C results; Q12, F4-B.1 and `c751c2b` 1,071/1,072 remain FAILED. No merge, release or gate change.
+
+Baseline: main `4b3b42f495dffeb0631d6f8c161252539834a8f3` (= `2553f9a` + instruction). Excludes overview `aa04b87`/`b37d9c6`, pinned
+navigation `4d7c401`, versions `aff4bb0`, freshness `526e4e4` and evidence branches. No change to overview.js, inline.js, versions.js,
+office.js, app.js, server, schema or API.
+
+## Audit (before code)
+- `GET /production` (`Production.state`, `cw/production.py`): `reference_plan {id, number, status, revision}` or `null`; `reference_note`;
+  `coverage_totals {covered, missing, stale, unavailable, out_of_range, shots}` over all reference-plan shots; `shots[]` in script-scene
+  then shot-list order with `shot_id, scene_id, scene, subject, framing, duration_s, coverage, reason, link|null, schedule_tasks`.
+  `orphaned_links[]` = active (not withdrawn) `footage_links` rows whose shot is absent from the reference plan, from a query capped at
+  1,000 active links, not disclosed in `truncated` (full rows: `id, plan_id, shot_id, asset_id, src_in, src_out, created_at, …, label`).
+  `withdrawn_links[]` = `id, shot_id, asset_id, src_in, src_out, created_at, withdrawn_at, withdraw_reason`, newest withdrawal first, at
+  most 100; `truncated.withdrawn_links` = full count when cut. `_ref_plan` = latest approved plan, else latest draft (a newer draft does
+  not displace an approved reference).
+- `cw/web/production.js`: shows plan number/status, one combined "unusable" count, flat shot table (`[data-shot]`, `data-coverage`,
+  `link-asset/in/out/save-*`, Withdraw); never renders `orphaned_links` or `withdrawn_links`.
+- Guards kept: `test_w4b.test_source_guards` (no timers/streams; exactly one `api("GET"` in `productionPage` before `const show = async`),
+  `test_w4b_browser` selectors, F4-C.3 moodboard `shot-boards-*` read-only links.
+
+## Criteria (fixed before code)
+- **PT1 reference identity.** `prod-ref-plan` states plan number, id, revision and status literally. Approved: says it is the latest
+  approved plan and that a newer draft, if any, is not used. Draft: says no approved plan exists so the latest draft is used. No plan:
+  distinct `prod-ref-none` text with the reference note. `reference_note` stays visible.
+- **PT2 server totals.** `prod-totals` keeps its existing text; a new `prod-totals-detail` lists all five server totals separately
+  (unavailable and out_of_range never combined) and is never recomputed from a filtered subset.
+- **PT3 coverage filter.** `prod-cov-filter` (labelled select): All, Needs attention (= coverage ≠ covered), and each of the five
+  authoritative states by its existing label, in COVERAGE order. Rows whose coverage is not one of the five are shown under All and
+  Needs attention only (no fabricated classification).
+- **PT4 search.** `prod-shot-search` (labelled input), trimmed, case-insensitive substring over returned `shot_id`, `subject`, `scene`
+  strings only; a hint says only returned shots are searched.
+- **PT5 reset.** `prod-shot-reset` clears filter and search and shows every row.
+- **PT6 count and empty.** `prod-shot-count` (`aria-live=polite`) reads "Showing N of M returned shots"; M = `shots.length`. When a filter
+  hides every row, `prod-shot-nomatch` appears; the existing no-shot-list empty text stays distinct and gets no filter controls.
+- **PT7 non-destructive.** Filtering sets `hidden` on the existing `tr[data-shot]` elements: no rebuild, reorder, new rows, form submit,
+  selection change or loss of unsaved asset/in/out values; all link/withdraw/moodboard controls and selectors unchanged.
+- **PT8 scope.** Filter state is local to the render (created inside it, no globals or storage); a new project, workspace or re-render
+  starts unfiltered.
+- **PT9 declaration history.** Read-only `prod-history` section after the shot list with two lists:
+  `prod-orphaned` — "active links whose shot is not in the current reference plan (not in coverage or assembly)": shot id, link id,
+  asset id, frames in–out, declared date, declaring plan id; count "N returned" with a note that the server reads at most 1,000 active
+  links and no completeness is claimed. `prod-withdrawn` — "withdrawn links (history only)": shot, link, asset, frames, declared date,
+  withdrawn date, reason when present; count "Showing N of T" where T = `truncated.withdrawn_links` if present, else N.
+  Empty lists say "No … returned" (never that history is complete). No filenames, paths, media, bytes, new data, links or
+  restore/renew/withdraw/repair controls. Text only (`textContent`).
+- **PT10 truncation notice.** `prod-truncated` keeps its existing behaviour and stays visible regardless of filters.
+- **PT11 no new network or timers.** Filters and history make zero requests; still exactly one production GET per render; no
+  timers/polling/caching; assembly preview/assemble, renders/review/accept/download, `footageSection`, `timelineCheckSection` and
+  moodboard behaviour unchanged.
+- **PT12 accessible, safe.** Native labelled controls; history rows are text-only; malformed/absent values render as "—", never as
+  markup or an invented target.
+
+## Tests (authored, not run)
+`tests/test_parallel_production_trace_browser.py` (new). Existing tests and the inventory pin 1,012 are unchanged. Results below.
