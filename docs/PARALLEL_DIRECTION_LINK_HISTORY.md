@@ -72,3 +72,37 @@ already show their history (F4-C.3 Y1) and are not touched.
   the previous read. H1 creates links by API (fixture), not by GUI. DH9 non-interference of active controls rests on unchanged code and
   the static guard, not on an executed check. Plan-part withdrawn history remains out of scope. Later evidence needs an independently
   admitted run of this module plus the F4-C.3/final browser modules, with outputs preserved.
+
+## CW-PARALLEL-DIRECTION-LINK-HISTORY-02 — one bounded correction (criteria fixed before code)
+Instruction main `efa4377` (review of PR #30 head `8f82051`), issue #31. Continues `8f82051` on a new permitted branch (the session's named
+branch already held main `efa4377`, so continuing `8f82051` there would need a force-push, which is forbidden). Source only, **UNTESTED**.
+DH1–DH10 stand except where tightened below. Scope: `mlDirHistory`/`dh*` in `cw/web/moodlink.js`, this module, its test file, progress and
+the Claude handover. No `app.js`, route, server, schema, API, active link, approval or other consult change.
+- **DR1 Owner.** At creation the history records its owner: `state.nav`, `state.wsEpoch`, `state.ws`, the brand, project and direction
+  id. It is owned only while attached, `state.nav`/`state.wsEpoch` unchanged, `state.ws` is the brand and `main().dataset.nav` equals the
+  owner nav (a route change increments `state.nav` before the new page is drawn, so the old page is still attached in that gap). Not owned
+  at open or Refresh → no request and no rows (state `superseded`, "This page is being replaced; nothing was read."). Not owned at
+  settlement → the answer is discarded. `route()`/`app.js`/shared lifecycle untouched.
+- **DR2 Open state.** Every `toggle` event advances the turn; when the details is open it starts one read, otherwise it shows `closed`. A
+  close and reopen that the browser reports as one coalesced `toggle` still starts a new turn, so the earlier pending read can never
+  settle into the view. Closing sends nothing.
+- **DR3 Refresh while loading.** The `loading` state clears earlier rows and keeps an enabled `Refresh`; each real click sends exactly one
+  scoped GET (if owned) and only the latest turn may update the view.
+- **DR4 No silent hang.** Unexpected errors in building the view become `unavailable` ("could not be shown") and are logged with
+  `console.error`; nothing leaves the view in `loading` after its own turn settled. `StaleNavigation` and stale turns stay silent.
+- **DR5 Required keys (actual `_view`).** Each row must have own keys `id` (`ml_`…, unique in the response), `project_id` (= page project),
+  `created_at` (ISO), `withdrawn_at` (null or ISO), `withdraw_reason`, `note` (each null or string; missing is invalid), `states`/
+  `state_labels` (string arrays of equal length), `target` {own `kind` = "direction", own `id` = displayed direction}, `board` {own `id`
+  (`mb_`…), own `project_id` (null or page project), own `title` (null or string), own `revision` (positive integer)}. Any failure →
+  `unavailable`. A row with unknown withdrawal is never shown as linked now.
+- **DR6 Optional values.** `sources_withdrawn`, `production`, `board.current_revision`/`approved_revision`/`state` are shown only when
+  correctly typed, otherwise "not recorded"; never inferred. Pinned standing is labelled "linked revision: …" (or "standing of the linked
+  revision not recorded"). Board facts are under "board now: …". When the board's approved revision (or `production.latest_approved`) is
+  another revision than the pinned one, the row says "revision N approved — another revision, not linked here". Nothing in the history
+  claims a currently active or approved direction.
+- **DR7 Tests (authored).** H1 adds exact server ids/timestamps/pins/approval standing, a later approved revision labelled not linked
+  here, active controls still present and no mutating control in history. H2/H3 assert the displayed direction id and an empty `links`
+  array from the server for that scope. Synthetic: missing `withdrawn_at`/`note`/`withdraw_reason`/`board.title`, duplicate ids,
+  malformed optional values (neutral), Refresh clicked during loading (newest success wins, stale error discarded), close/reopen in both
+  settlement orders for success and error, and a held route GET that keeps the old page attached: no history request on open or Refresh
+  from it, then the new page's own read. No settled-promise rejection is used as evidence.
