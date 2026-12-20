@@ -56,3 +56,51 @@ evidence files. Pin 1,012 unchanged (new module only).
   validated details; legacy fields (`status.replace`, `diffSummary`) still assume strings/objects; the Detail cell now holds a span plus the
   details element (its textContent includes lineage text). Synthetic L4 values are not internally consistent server snapshots. Cap text
   states the server's fixed limits from `cw/editing.py`; it cannot tell whether a returned list was actually truncated.
+
+# CW-PARALLEL-STUDIO-OPERATION-LINEAGE-02 — bounded correction (source only, UNTESTED)
+Instruction `3a63246` (issue #27), continuing exact `71fe471` (PR #26). OL1–OL10 stand except where OL13 replaces the inaccurate OL9 refusal
+sentence. Scope: `historyPanels` and local `lin*` helpers in `cw/web/studio.js`, the lineage test module, this doc, PROGRESS, Claude handover.
+
+## Audit (before code)
+- `cw/editing.py` `_outcome`: any non-200/non-ok bridge answer that is not 500 or uncertain is recorded `refused` **after** the request was
+  sent (W3-B F7: a GUI edit then `add_track` → bridge 409 revision mismatch → `refused` op, refresh logs an `external` revision). Refusals
+  "nothing was sent" exist too (`BridgeDown`, render admission). CW's own stale preflight (`expected_revision` older than CW's latest,
+  ~l.951) raises before `_insert`: no op row and no bridge request (F7 asserts the request count and journal unchanged).
+- `observe`: the first reading of a timeline is stored `initial` even when an operation made it (e.g. `build_timeline`), so a valid op id
+  with source `initial` is legitimate. `external` rows carry no op id. Other sources are not produced by the server.
+- LINEAGE-01 `real_project` placed on track 2 without adding V2 (Studio.studio builds V1/A1 only). W3-B F16 places on V1 at frame 150
+  (free after the 0–100 build).
+
+## Criteria (fixed before code)
+- **OL11** Status cell: a known status (pending/done/refused/failed/cancelled/needs_reconciliation/reconciled, own-key) keeps its exact
+  tag text, `op-<status>` class and `data-status`. Any other value: class `op-unknown`, tag text the literal string if it is a string of
+  ≤40 chars, else "unknown status"; `data-status` the literal string or "unknown". Recovery gating and payloads unchanged.
+- **OL12** Lineage adds "Recorded status" with: a status alone does not show whether the request reached Resolve or what it changed;
+  `refused` adds "refused before sending or by Resolve's bridge; the record alone does not say which". Never inferred from error text.
+- **OL13** Operations note: "<n> operation record(s) returned, newest first. The server returns at most 100, so older records may be
+  omitted; no total is given." plus the OL12 status/transmission sentence; no "never sent". Revision/event notes: "may be omitted" (100/50).
+  An empty returned list says "None returned. This is the returned list, not proof that none ever existed."
+- **OL14** Revision source: own-key `cw_op`/`external`/`initial` keep exact tag text and `src-<source>` class; anything else gets tag
+  "source not recorded", class `src-unknown`, `data-source` literal string ≤40 chars or "unknown"; never "first reading".
+- **OL15** Revision record "Operation": valid op id → the id; none with `external`/`initial` → "no studio operation"; none with `cw_op` →
+  "not recorded"; none with unknown source → "not recorded (source unknown)"; anything else → "unrecognised identifier". Operation lineage
+  joins only on exact valid `op_id`, independent of source. Linked rows show the source label or "source not recorded" (no `String()`).
+- **OL16** Diff summary in revision lines and linked rows: `initial` source → "first reading"; a diff whose `added`/`removed`/`changed`/
+  `tracks`/`settings` are absent or plain objects with the shapes `diffSummary`/`diffDetail` read → the existing `diffSummary` text; null
+  or absent otherwise → "no diff recorded"; anything else → "diff not recognised". The external "What changed" details render only for
+  such a valid diff; `diffSummary`/`diffDetail` themselves are unchanged.
+- **OL17** Times shown in lineage only when a string ≤64 matching ISO `YYYY-MM-DDTHH:MM:SS(.fraction)?(Z|±HH:MM)?` and `Date.parse` is
+  finite. Timeline labels (lineage and revision line): string ≤200 else "not recorded". Operation name: own-key `OP_TEXT` label, else the
+  literal string, else "unknown operation".
+- **OL18** No new request, control, link, storage, timer or shared-helper change; disclosure stays native `<details>`.
+
+## Focused tests (preregistered, authored only)
+L1 real: V1 placement at free frame 150 (F16 args) with exact pre/post revisions, recorded link, `done`, Revert placement shown and the
+snapshot-equality label while the result is current. L2 real: same placement, then a CW stale preflight with the old revision (409, no
+op row, bridge count unchanged), then a GUI edit and a bridge-refused `add_track` (409, `refused` op, external revision without op id,
+journal unchanged); placement no longer current → no Revert, no snapshot label; refused row says before-or-by-bridge. L3 real: details
+open/close state and zero fetch/bridge requests. L4 real: same-workspace project switch, then `switchWorkspace(B)` and B project: rows
+scoped. L5 synthetic (labelled browser-only rewrite): exact join vs equal/prefix/unrelated; unknown/inherited/non-string source/status;
+malformed timestamps and nested diff; empty lists and 100/50 caps; failed/pending/cancelled/reconciled/needs_reconciliation/render rows
+with recovery controls asserted present/absent by the unchanged gating, never clicked. L6 static: new helpers contain no `api(`, `fetch`,
+`onclick`, `setTimeout`, `localStorage` or `innerHTML`, and `diffSummary`/`diffDetail` are byte-identical to main `3a63246`.
