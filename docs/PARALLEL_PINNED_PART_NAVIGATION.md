@@ -65,3 +65,40 @@ evidence-bearing main checkout (D8/Q12 lesson).
   test-only mutations of real answers. Filter matches substrings of listed addresses only. Cancelled navigation is not exercised. The
   existing F4-D.3 S22 test relies on `[data-rr-content]` being hidden until an answer; preserved (pre hidden while loading/failed).
 - Evidence isolation: module writes no evidence; run in a disposable worktree only.
+
+# CW-PARALLEL-PINNED-PART-NAVIGATION-02 — one corrective package (source only)
+
+Instruction: main `ca6526892c9334a562adf34ad8298100b0205a9f` (dispatch issue #12). Continues `ac74a29d9bca3874086b80c952a7028a2f25534d` on permitted
+branch `claude/epic-carson-hw7dz3` (descendant, no merge/rebase/force). Fixes the four review findings together; PN1–PN9 stay except where
+tightened below. Server contract re-read at `cw/recordrefs.py` `pinned_part` (788–821): `head` always carries `id, kind, address, scope, label,
+digest, digest_verified, trusted, states, newer_exists, sent_to_ai:false`; `unverified` adds only `explanation` (no `portion`/`json_size`/`budget`/
+`permissions_now`); every other outcome adds `portion` (requested portion or null), `json_size`, `budget` = `CONTEXT_BUDGET` 65,536 and
+`permissions_now`; `too_large` iff `json_size > budget`, `narrower = nar[:250]`, `narrower_total = len(nar)`; `diagnostic` only when untrusted
+and `diagnostic=1`; `content` only when trusted. Server sets `trusted = digest_verified = ok`; the client does not rely on that equality.
+
+## Criteria (fixed before code)
+- **PN10 envelope (replaces the PN7 checker).** Identity: `id, kind, address, scope` and `digest` equal to the pin's listed values;
+  `sent_to_ai === false`; boolean `trusted`/`digest_verified`; `trusted ⇒ digest_verified` (never trusted inferred from digest_verified);
+  known outcome. `unverified`: `trusted === false`, string `explanation`, none of `content, diagnostic_content, diagnostic_label, narrower,
+  narrower_total`; `portion`/`json_size`/`budget`/`permissions_now` may be absent, but any present one is checked as below. Other outcomes:
+  `portion` present and equal to the request (null at root), `budget === 65536`, `json_size` a non-negative integer, valid
+  `permissions_now`. `content`: `trusted`, `json_size ≤ budget`, `content` key, no diagnostic/narrower keys. `diagnostic`: a diagnostic
+  request, `trusted === false`, `json_size ≤ budget`, string label, `diagnostic_content` key, no `content`/narrower keys. `too_large`:
+  `json_size > budget`; a normal request requires `trusted`; `narrower` an array of distinct non-empty strings ≤ 80 characters with
+  `narrower.length === min(narrower_total, 250)` and integer `narrower_total`; string `explanation`; no `content`/`diagnostic_content`.
+  Any failure → failed "answer does not match", no raw display, no breadcrumb advance. No client hashing, no new API.
+- **PN11 diagnostic intent.** The viewer holds one mode (`normal | diagnostic`) separate from pending and committed crumbs. Only
+  "Inspect anyway" enters diagnostic; only Root ("Root (normal view)") or close/reopen returns to normal. Typed, listed, crumb, Back and
+  Retry requests use the current mode and never change it. The banner is visible whenever the mode is diagnostic (loading, ready, failed,
+  any outcome). A Root control (`[data-rr-root]`) is visible whenever the mode is diagnostic or the path is deeper than root, including a
+  pending or failed diagnostic request at root; it asks for the normal root.
+- **PN12 staged render.** The answer is validated and rendered into detached nodes first; only then are the path, crumbs and view swapped in.
+  A validation or render exception is a visible failure with unchanged crumbs and no drawn data; the request handler catches every
+  exception (no unhandled rejection). Ownership/sequence checks stay at dispatch and both settlements and also before the swap.
+- **PN13 fixtures.** A valid synthetic plan (≤ 200 entries per array, `planning.MAX_ITEMS`): 200 scenes with 1,000-character voiceovers
+  (≤ 2,000 allowed), 200 cards, shots and tasks; prerequisites asserted (whole plan and `section:scenes` too_large, > 250 narrower parts,
+  item within budget). Independent pins use distinct valid scopes (never a duplicate active pin of the same record and scope).
+- **PN14 tests.** Focused cases for: trust/digest flags, wrong digest, budget, cap/length mismatch, contradictory keys, oversized content,
+  diagnostic root Root exit, failed diagnostic keeps intent (typed Go stays diagnostic; Root leaves), render exception without crumb advance
+  or unhandled rejection; original PN cases updated to the fixture. Original tests and inventory pin 1,012 untouched; 0 executions unless
+  admitted.
