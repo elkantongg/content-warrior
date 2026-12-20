@@ -102,3 +102,16 @@ and `diagnostic=1`; `content` only when trusted. Server sets `trusted = digest_v
   diagnostic root Root exit, failed diagnostic keeps intent (typed Go stays diagnostic; Root leaves), render exception without crumb advance
   or unhandled rejection; original PN cases updated to the fixture. Original tests and inventory pin 1,012 untouched; 0 executions unless
   admitted.
+
+## Results -02 (source only, UNTESTED)
+- Criteria PN10–PN14 `3230d63ffe9edf790a7671625354922869ba1130` committed before code `031518d10a79948ff26216b532034f20a6f80712` (`cw/web/inline.js` pinned viewer
+  only) and tests `c996451f764442bf5b3e373faf9fcd77e5fe0ac7`. Findings 1–4 addressed: `rrCheck` follows the actual contract (digest identity,
+  trusted ⇒ digest_verified, budget 65,536, sizes, outcome/trust/key consistency, list length = min(total, 250), distinct entries, unverified
+  without portion allowed); viewer-level diagnostic mode with a persistent Root (normal view) exit; staged render with every exception caught;
+  fixture 200 per array (1,000-character voiceovers) with asserted prerequisites; independent pins use whole plan + `section:cards`.
+- Tests: 18 methods (15 prior, PN8 and independent-pins updated; +3: PN10 envelope with 11 contract mutations, PN11 failed diagnostic
+  intent, PN12 render failure). Discovery delta +18 if collected. **0 executed** (no syntax, discovery, browser or test run). Inventory pin
+  1,012 and original tests untouched.
+- Limits: mutations are test-only rewrites of real answers; the render-failure case hooks `JSON.stringify` for a marked value (test only);
+  permission entries are checked for `available`/reason only; label/states/newer_exists not validated; filter matches listed addresses only;
+  cancelled navigation not exercised; route step uses `#/brands?brand=…`. Run only in a disposable checkout (module writes no evidence).

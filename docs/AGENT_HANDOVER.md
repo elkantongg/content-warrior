@@ -231,6 +231,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Dispatch:** single issue after conditional write using confirmed protocol, deduplicate open/closed exact title; no extra wake mechanism.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-PINNED-PART-NAVIGATION-02 (issue #12) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch `claude/epic-carson-hw7dz3`,
+  descendant of `ac74a29d9bca3874086b80c952a7028a2f25534d` (no merge/rebase); instruction main `ca6526892c9334a562adf34ad8298100b0205a9f`. Criteria PN10–PN14
+  `3230d63ffe9edf790a7671625354922869ba1130` before code `031518d10a79948ff26216b532034f20a6f80712`; tests `c996451f764442bf5b3e373faf9fcd77e5fe0ac7`; report = branch head.
+  All four findings addressed in `cw/web/inline.js` pinned viewer only; 18 test methods authored (+3), **0 executed**. Limits:
+  `docs/PARALLEL_PINNED_PART_NAVIGATION.md` Results -02. Q12/F4-B.1/`c751c2b` remain FAILED; no server/app.js/editor change.
 - **Task:** CW-PARALLEL-PINNED-PART-NAVIGATION-01 (issue #11) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch `claude/epic-carson-l2ffjl`
   from main `678678f` only (excludes `aff4bb0`, `318daa8`, `526e4e4`). Criteria PN1–PN9 `59f0f8367f2c0132b071c86f30302944948bd25f` before code `90035e78f372779114e5fd9672d9fb0a276354a6`; report = branch head.
   `cw/web/inline.js` pinned inspection only (per-pin viewer: crumbs/Back/Root/Retry, listed-vs-total + filter, exact typed part ≤80, per-pin

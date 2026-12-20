@@ -5,6 +5,8 @@ _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; 
 ## Parallel branch work (PROPOSED / UNTESTED, not a release)
 - CW-PARALLEL-PINNED-PART-NAVIGATION-01 (branch `claude/epic-carson-l2ffjl`): navigable per-pin pinned-reference viewer, criteria `59f0f8367f2c0132b071c86f30302944948bd25f` before code
   `90035e78f372779114e5fd9672d9fb0a276354a6`; 15 tests authored, 0 executed. `docs/PARALLEL_PINNED_PART_NAVIGATION.md`. Awaiting review; Q12/F4-B.1 failures unchanged.
+- CW-PARALLEL-PINNED-PART-NAVIGATION-02 (branch `claude/epic-carson-hw7dz3`, from `ac74a29`): one correction (PN10–PN14), criteria `3230d63` before
+  code `031518d`, tests `c996451`; 18 tests authored, 0 executed. Awaiting review; repeated finding parks the feature.
 
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
