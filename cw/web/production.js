@@ -51,15 +51,16 @@ async function productionPage(m) {
           { shot_id: s.shot_id, asset_id: asset.value, src_in: +si.value, src_out: +so.value, replace: !!s.link })) },
           asset, si, so, h("button", { class: "button secondary small", type: "submit", "data-testid": `link-save-${s.shot_id}`, text: s.link ? "Replace link" : "Link footage" }))
           : h("span", { class: "small muted", text: "Import footage in the Editing studio first." });
-        return h("tr", { "data-shot": s.shot_id, "data-coverage": s.coverage },
+        const cov = prodCov(s.coverage);  // PC6: own-list lookup; unknown never gets a derived label/class
+        return h("tr", { "data-shot": s.shot_id, "data-coverage": cov || "unrecognised" },
           h("th", { scope: "row" }, h("div", { text: s.subject || s.shot_id }), h("div", { class: "small muted", text: `${s.shot_id}${s.scene ? ` · ${s.scene}` : ""}${s.duration_s ? ` · ${s.duration_s}s` : ""}` }),
             links.some(x => x.target.item === s.shot_id) ? h("div", { "data-testid": `shot-boards-${s.shot_id}` }, h("span", { class: "label", text: "Moodboard" }), mlReadOnly(b, links.filter(x => x.target.item === s.shot_id))) : null),
-          h("td", {}, h("span", { class: `tag cov-${s.coverage}`, text: COVER_TEXT[s.coverage] }), s.reason ? h("div", { class: "small muted", text: s.reason }) : null),
+          h("td", {}, h("span", { class: cov ? `tag cov-${cov}` : "tag", text: cov ? COVER_TEXT[cov] : "Unrecognised coverage state" }), s.reason ? h("div", { class: "small muted", text: s.reason }) : null),
           h("td", { class: "small" }, s.link ? `${(s.link.asset && s.link.asset.file) || s.link.asset_id} · frames ${s.link.src_in}–${s.link.src_out}` : "—", h("div", {}, form)),
           h("td", { class: "small", text: s.schedule_tasks.map(x => `${x.title}${x.date ? ` (${x.date})` : ""}${x.done ? " ✓" : ""}`).join("; ") || "—" }),
           h("td", {}, s.link ? h("button", { class: "button secondary small", onclick: act(() => api("POST", `${base}/links/${s.link.id}/withdraw`, { reason: "withdrawn by you" })), text: "Withdraw" }) : null));
       })));
-    const flt = prodShotFilter([...table.tBodies[0].rows].map((tr, i) => ({ tr, s: d.shots[i] })));  // PT3–PT8: hides rows only
+    const flt = prodShotFilter([...table.tBodies[0].rows].map((tr, i) => ({ tr, s: d.shots[i], cov: prodCov(d.shots[i] && d.shots[i].coverage) })));  // PT3–PT8: hides rows only
     shots.append(flt.bar, table, flt.none);
   } else {
     shots.append(h("p", { class: "empty" }, "No shot list yet. ", h("a", { href: `#/plan?${q}`, text: "Plan shots" }), " — or skip straight to renders below."));
@@ -136,25 +137,33 @@ async function productionPage(m) {
 // ---- CW-PARALLEL-PRODUCTION-COVERAGE-TRACE-01 (docs/PARALLEL_PRODUCTION_COVERAGE_TRACE.md PT1–PT12). Presentation of the one
 // production GET only: no requests, timers, storage or mutation controls. Server strings go to textContent only.
 const COVER_ORDER = ["covered", "missing", "stale", "unavailable", "out_of_range"];  // cw/production.py COVERAGE
-const prodStr = v => typeof v === "string" ? v : (typeof v === "number" && Number.isFinite(v) ? String(v) : null);
-const prodTxt = v => prodStr(v) || "—";
+// CW-PARALLEL-PRODUCTION-COVERAGE-TRACE-02 (PC1–PC7): field-specific display; anything else renders as a dash.
+const PROD_RX = { shot: /^sh_[0-9a-z]{4,16}$/, asset: /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/, link: /^fl_[0-9a-f]{16}$/, plan: /^pl_[0-9a-f]{16}$/,
+  status: /^[a-z_]{1,32}$/ };  // cw/production.py SHOT_RX/ASSET_RX; cw/store.py new_id
+const prodId = (kind, v) => typeof v === "string" && PROD_RX[kind].test(v) ? v : null;  // PC1/PC4
+const prodInt = v => Number.isSafeInteger(v) && v >= 0 ? String(v) : null;  // PC2
+const prodStr = v => typeof v === "string" && v ? v : null;  // PC4/PC7: literal strings only, never coerced
+const prodWhen = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) && !Number.isNaN(Date.parse(v)) ? fmtDate(v) : "—";  // PC3
+const prodCov = v => typeof v === "string" && COVER_ORDER.includes(v) ? v : null;  // PC6
+const dash = v => v === null ? "—" : v;
 
 function prodRefLine(d) {  // PT1: exact reference plan identity; no plan is distinct
   const rp = d.reference_plan;
-  if (!rp || typeof rp !== "object") return h("p", { class: "small muted", "data-testid": "prod-ref-none", text: `No reference plan. ${prodTxt(d.reference_note)}` });
+  if (!rp || typeof rp !== "object") return h("p", { class: "small muted", "data-testid": "prod-ref-none", text: `No reference plan. ${dash(prodStr(d.reference_note))}` });
+  const pid = prodId("plan", rp.id);
   const why = rp.status === "approved" ? "the latest approved plan is the reference; a newer draft, if any, is not used"
     : rp.status === "draft" ? "no approved plan exists, so the latest draft is the reference" : "status as stored";
-  return h("p", { class: "small muted", "data-testid": "prod-ref-plan", "data-plan": prodTxt(rp.id),
-    text: `Reference plan ${prodTxt(rp.number)} · id ${prodTxt(rp.id)} · revision ${prodTxt(rp.revision)} · ${prodTxt(rp.status)}: ${why}. ${prodTxt(d.reference_note)}` });
+  return h("p", { class: "small muted", "data-testid": "prod-ref-plan", ...(pid ? { "data-plan": pid } : {}),
+    text: `Reference plan ${dash(prodInt(rp.number))} · id ${dash(pid)} · revision ${dash(prodInt(rp.revision))} · ${dash(prodId("status", rp.status))}: ${why}. ${dash(prodStr(d.reference_note))}` });
 }
 
 function prodTotalsDetail(t) {  // PT2: the server's own totals over every reference-plan shot, never the filtered subset
   return h("p", { class: "small muted", "data-testid": "prod-totals-detail",
-    text: `Server totals for all ${prodTxt(t.shots)} reference-plan shots: ${COVER_ORDER.map(k => `${COVER_TEXT[k]} ${prodTxt(t[k])}`).join(" · ")}` });
+    text: `Server totals for all ${dash(prodInt(t.shots))} reference-plan shots: ${COVER_ORDER.map(k => `${COVER_TEXT[k]} ${dash(prodInt(t[k]))}`).join(" · ")}` });
 }
 
 function prodShotFilter(rows) {  // PT3–PT8: rows = existing [data-shot] rows in server order; only `hidden` changes
-  const hay = rows.map(r => [r.s && r.s.shot_id, r.s && r.s.subject, r.s && r.s.scene].map(prodStr).filter(Boolean).join("\n").toLowerCase());
+  const hay = rows.map(r => (r.s && typeof r.s === "object" ? [r.s.shot_id, r.s.subject, r.s.scene] : []).map(prodStr).filter(Boolean).join("\n").toLowerCase());
   const sel = h("select", { "aria-label": "Show shots by coverage", "data-testid": "prod-cov-filter" },
     h("option", { value: "", text: "All shots" }), h("option", { value: "attention", text: "Needs attention (not footage linked)" }),
     COVER_ORDER.map(k => h("option", { value: k, text: COVER_TEXT[k] })));
@@ -165,8 +174,8 @@ function prodShotFilter(rows) {  // PT3–PT8: rows = existing [data-shot] rows 
     const f = sel.value, s = q.value.trim().toLowerCase();
     let n = 0;
     rows.forEach((r, i) => {
-      const cov = r.tr.dataset.coverage;
-      const show = (!f || (f === "attention" ? cov !== "covered" : cov === f)) && (!s || hay[i].includes(s));
+      const cov = r.cov;  // known state or null (PC6): null shows under All and Needs attention only
+      const show = (!f || (f === "attention" ? cov !== "covered" : cov !== null && cov === f)) && (!s || hay[i].includes(s));
       r.tr.hidden = !show;
       if (show) n++;
     });
@@ -186,21 +195,22 @@ function prodHistory(d) {  // PT9: read-only declaration history; no controls, l
   const rec = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
   const orph = Array.isArray(d.orphaned_links) ? d.orphaned_links.map(rec) : [];
   const wd = Array.isArray(d.withdrawn_links) ? d.withdrawn_links.map(rec) : [];
-  const tw = d.truncated && Number.isInteger(d.truncated.withdrawn_links) ? d.truncated.withdrawn_links : wd.length;
-  const when = v => typeof v === "string" && v ? fmtDate(v) : "—";
-  const core = x => `Shot ${prodTxt(x.shot_id)} · link ${prodTxt(x.id)} · asset ${prodTxt(x.asset_id)} · frames ${prodTxt(x.src_in)}–${prodTxt(x.src_out)} · declared ${when(x.created_at)}`;
+  const raw = d.truncated && typeof d.truncated === "object" && Object.prototype.hasOwnProperty.call(d.truncated, "withdrawn_links") ? d.truncated.withdrawn_links : undefined;
+  const tw = raw === undefined ? wd.length : (Number.isSafeInteger(raw) && raw >= wd.length ? raw : null);  // PC5: null = unavailable, never invented
+  const core = x => `Shot ${dash(prodId("shot", x.shot_id))} · link ${dash(prodId("link", x.id))} · asset ${dash(prodId("asset", x.asset_id))} · frames ${dash(prodInt(x.src_in))}–${dash(prodInt(x.src_out))} · declared ${prodWhen(x.created_at)}`;
   const list = (tid, rows, line, empty) => rows.length
-    ? h("ul", { class: "list small", "data-testid": tid }, rows.map(x => h("li", { "data-link": prodStr(x.id), text: line(x) })))
+    ? h("ul", { class: "list small", "data-testid": tid }, rows.map(x => h("li", { ...(prodId("link", x.id) ? { "data-link": x.id } : {}), text: line(x) })))
     : h("p", { class: "empty", "data-testid": `${tid}-empty`, text: empty });
   return h("section", { class: "block", "data-testid": "prod-history" }, h("h2", { text: "Footage declaration history (read only)" }),
     h("p", { class: "small muted", text: "Where earlier footage links went when plans changed. Shown from stored records only; nothing here can be changed from this list." }),
     h("h3", { text: "Active links whose shot is not in the current reference plan" }),
     h("p", { class: "small muted", "data-testid": "prod-orphaned-count",
       text: `${orph.length} returned. These links are not withdrawn but are not in coverage or assembly. The server reads at most 1,000 active links, so this list is not claimed to be complete.` }),
-    list("prod-orphaned", orph, x => `${core(x)} · declared against plan ${prodTxt(x.plan_id)}`, "No active links outside the reference plan were returned."),
+    list("prod-orphaned", orph, x => `${core(x)} · declared against plan ${dash(prodId("plan", x.plan_id))}`, "No active links outside the reference plan were returned."),
     h("h3", { text: "Withdrawn links (history only)" }),
     h("p", { class: "small muted", "data-testid": "prod-withdrawn-count",
-      text: `Showing ${wd.length} of ${tw} withdrawn links, most recent withdrawal first.${tw > wd.length ? " The rest are not shown." : ""}` }),
-    list("prod-withdrawn", wd, x => `${core(x)} · withdrawn ${when(x.withdrawn_at)}${prodStr(x.withdraw_reason) ? ` · reason: ${x.withdraw_reason}` : ""}`,
+      text: tw === null ? `Showing ${wd.length} returned withdrawn links; the total is unavailable.`
+        : `Showing ${wd.length} of ${tw} withdrawn links, most recent withdrawal first.${tw > wd.length ? " The rest are not shown." : ""}` }),
+    list("prod-withdrawn", wd, x => `${core(x)} · withdrawn ${prodWhen(x.withdrawn_at)}${prodStr(x.withdraw_reason) ? ` · reason: ${x.withdraw_reason}` : ""}`,
       "No withdrawn links were returned."));
 }
