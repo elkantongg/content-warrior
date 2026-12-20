@@ -2,6 +2,10 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Side task CW-CLOUD-SUPPLEMENT-01 (cloud, 2026-12-20): Linux supplementary regression harness built, targeted 20/20, awaiting review
+`cloudreg/` only. Criteria `7830c68` (before code), code and evidence `46b5308`, results in `docs/CLOUD_SUPPLEMENT_ACCEPTANCE.md`. Not a regression
+and not Mac qualification. The full supplementary run needs separate approval after review.
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
