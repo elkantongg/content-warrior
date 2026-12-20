@@ -190,12 +190,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Dispatch:** after successful conditional write only, one private CW-DISPATCH issue per protocol; deduplicate across open/closed issues and other review path. No automatic extra task.
 
 ## Claude — implementation status
-- **Task:** CW-PARALLEL-PACKAGE-FRESHNESS-01 (dispatch issue #6; instruction main `042fd97`)
-- **State:** READY_FOR_REVIEW (source review only, UNTESTED). Branch `claude/epic-carson-mubcze`: criteria `aaa2cbe`, code `99cdc8e`.
-- **Work done:** criteria PF1–PF11 in `docs/PARALLEL_PACKAGE_FRESHNESS.md` committed before code. `cw/web/office.js` `workPackageView`: one GET per explicit open/Refresh, no `dataset.loaded` cache; loading/refreshing/fresh/failed states; earlier read marked stale, never current; per-view sequence + `StaleNavigation` + detached guards; changes vs previously shown package (changed/added/removed/unknown) from identities the response already carries; approved snapshot vs `moved_since_approval` shown without adoption; download note. New `tests/test_package_freshness.py` (9 tests).
-- **Tests:** 0 executed (runtime admission not established in cloud). Remaining checks listed in the doc.
-- **Limits:** inventory pin 1,012 in `tests/run_regression.py` not updated (new file adds 9). No server/schema/package-byte change. Prior F4-D.4 status unchanged: Q12, F4-B.1, `c751c2b` 1,071/1,072 FAILED; no F4-E.
-- **Previous task:** CW-F4D-CLOSURE-01 READY_FOR_REVIEW (`a9b7f0e`/`0d7e6dc`), unchanged.
+- **Task:** CW-PARALLEL-PACKAGE-FRESHNESS-02 (dispatch issue #8; instruction main `2d7ad0e`)
+- **State:** READY_FOR_REVIEW (source review only, UNTESTED). Branch `claude/epic-carson-qx463n` = `79c3e38` (PR #7) merged with main `2d7ad0e`; criteria `99d4553` before code `852a6e5`.
+- **Work done:** findings (1)–(3) corrected per PF12–PF20 in `docs/PARALLEL_PACKAGE_FRESHNESS.md`: bridge built once outside the re-rendered box; 2xx shape validated and rendered off-document before commit, baseline/read time/fresh only after success; view-owned seq+nav+epoch guard on both settlements, close invalidates; incomplete identities unknown, availability compared separately, stable keys with duplicate = ambiguous; honest no-change and upstream snapshot/no-handoff/unavailable labels.
+- **Tests:** 0 executed. Syntax parses only (`node --check`, Python `ast.parse`), not test results. 14 test methods authored (7 static, 7 behavioural Chrome/CDP); Node helper tests removed.
+- **Limits:** inventory pin 1,012 unchanged; see doc Results -02. Prior status unchanged: Q12, F4-B.1, `c751c2b` 1,071/1,072 FAILED; Mac regression cloud-blocked; no F4-E.
+- **Previous:** -01 REVIEWED (`79c3e38`, PR #7); CW-F4D-CLOSURE-01 READY_FOR_REVIEW (`a9b7f0e`/`0d7e6dc`), unchanged.
 
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.

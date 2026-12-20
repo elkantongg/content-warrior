@@ -102,3 +102,20 @@ where PF12–PF20 below supersede PF3/PF4 wording and PF5 labelling.
   identity, availability and version change, duplicate and reordered rows, no-handoff and unavailable upstream, escaped text.
   The Node helper tests of -01 are removed (no new Node dependency, no optional skip). Static checks stay supplementary.
   `tests/run_regression.py` inventory pin is not changed. Existing tests unchanged.
+
+## Results -02 (scheduled cloud run 2026-12-21; criteria commit `99d4553`, code `852a6e5`)
+- **State: UNTESTED — source review only.** 0 test executions (runtime admission not established; Chrome harness is Mac-only). Only
+  syntax parses ran in the cloud container at $0: `node --check cw/web/office.js` (2×, pass) and Python `ast.parse` of the two test
+  files (pass). These are not test results.
+- **Changed:** `cw/web/office.js` view rewritten (`knownIdentity`, `packageShapeOk`, `upstreamItem` added; `packageIdentity`,
+  `packageChanges`, `packageChangeNote`, `workPackageView` corrected); `tests/test_package_freshness.py` (Node class removed, 7
+  static checks); new `tests/test_package_freshness_browser.py` (7 behavioural tests in the existing Chrome/CDP harness, fixtures
+  labelled). No change to `cw/office.py`, schema, API, package bytes, `bridgeFromTask`, approval/delegation logic or existing tests.
+- **Criteria status:** PF12–PF20 implemented as designed, all UNVERIFIED.
+- **Limits:** discovery: the two files add 14 test methods to main (5 more than -01's 9); `tests/run_regression.py` pin 1,012 not
+  changed, so a regression on this branch stops at inventory until a reviewed pin update. Identities compare only what the response
+  carries (no hashing): a brief/brand field edit without a version change, or plan content without a revision change, is not
+  detected. Inputs keyed by kind + label and upstream by title: a renamed item shows as removed + added. The bridge keeps the page's
+  task snapshot (by design, labelled). The browser tests' in-page `fetch` hook and route/workspace steps are unexecuted and may need
+  selector fixes on first run.
+- **Remaining runtime checks (need admission):** both new files, `tests/test_w2b_browser.py`, `tests/test_w1a.py` forbidden-pattern scan.
