@@ -56,3 +56,19 @@ already show their history (F4-C.3 Y1) and are not touched.
   H4 controlled synthetic responses (labelled) for failed/unavailable/malformed identity/hostile text; stale success and stale error
   after close/reopen and refresh overlap discarded. H5 no history controls, exact pinned href, no media requests, active controls
   intact. H6 static guard on scope of change. Existing tests and pin 1,012 preserved. Not executed in this package.
+
+## Results (source only, UNTESTED)
+- Commits on `claude/epic-carson-2uen9r` from instruction main `291d780`: criteria `95b902ed21f9695a02a3061d6400ff5b798a871e` before source
+  `f970dbc7add781cb2c5169e10dc590911b0a4167` (`cw/web/moodlink.js` +61: `mlDirHistory` and local `dh*` helpers; `cw/web/consult.js` one
+  placement in `Consult.mount`), tests `295a8dbdadea2245d98e367b96244dae3295cc3f`; this report is the branch head.
+- Authored 7 methods: H1 (real route: link, explicit renewal, withdrawal; exact GET counts on open/refresh/close; pinned href; literal
+  text; direction row unchanged), H2 (own App: no boards, section omitted, genuine empty), H3 (own App: new direction, other project,
+  other workspace), H4 ×3 (SYNTHETIC in-page stub: failed vs unavailable incl. wrong identity/project/time/id/states/board; literal
+  hostile text, permission/set-aside labels, only Refresh, no media; stale success/error after close/reopen, refresh overlap,
+  navigation), H6 static. **0 executed**: no syntax check, discovery, browser or test run (bounds: 0 runtime without admission).
+  Existing tests unchanged; pin 1,012 unchanged.
+- Limits / untested expectations: behaviour, CSS appearance and harness compatibility (B2/B3 `Base`, `br.events`, CDP microtask timing
+  of the stub's plain response object) are unverified. A reopened history re-reads (earlier rows cleared on close) rather than showing
+  the previous read. H1 creates links by API (fixture), not by GUI. DH9 non-interference of active controls rests on unchanged code and
+  the static guard, not on an executed check. Plan-part withdrawn history remains out of scope. Later evidence needs an independently
+  admitted run of this module plus the F4-C.3/final browser modules, with outputs preserved.
