@@ -331,7 +331,7 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 ## Claude — implementation status
 - **Task:** CW-PARALLEL-STUDIO-OPERATION-LINEAGE-01 (issue #25) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch
   `claude/epic-carson-092xxk` from main `5cbe4a8effb8d1a655fae1205dba5e8c6f2d65b8` only (no other parallel branch). Criteria OL1–OL10
-  `9ae10f6da930a6a6bca2927b7351f4fc8eecb2ec` before code `58baad7ad2e5db172d759e48e165065a948ff217`; tests
+  `9ae10f6da930a6a6bca2927b7351f4fc8eecb2ec` before code `58baad7ae2e5db172d759e48e165065a948ff217`; tests
   `5e3540f34a6a91e3089284b9693946d802b75e79`; report = branch head. `cw/web/studio.js` historyPanels only; 4 methods authored (pin 1,012
   unchanged), **0 executed**. Limits: `docs/PARALLEL_STUDIO_OPERATION_LINEAGE.md` Results. Q12/F4-B.1/`c751c2b` remain FAILED.
 - **Task:** CW-F4D-CLOSURE-01
