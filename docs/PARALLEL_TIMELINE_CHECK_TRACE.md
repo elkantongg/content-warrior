@@ -50,5 +50,15 @@ labelled `synthetic_state` (api wrapper replaces fields of one real GET) for amb
 Asserts order, null vs zero, read vs stored, scope redraw, no extra requests/timers/controls, legacy labels intact. Writes nothing under
 `evidence/`. Inventory pin 1,012 (`tests/run_regression.py`) is unchanged; discovery would add the authored methods only when admitted.
 
-## Results
-Pending.
+## Results (source only, UNTESTED)
+- Commits: criteria `e30371039acea763a1238ce5e97d349d4ed1a989` before source `bc0e1defd39701a8d4648da4c65edf2fe4c24019`; tests
+  `8bc55ce98e8fa122094e119c22f3d81aa2996824`; report = branch head. Branch `claude/epic-carson-lspbjc` from main `1857f48` (= `096b63d` +
+  instruction) only; excludes every other parallel branch.
+- `cw/web/footage.js`: `timelineCheckSection` appends `tlProvenance(d)` and `tlShots(d)` before the read button; new read-only helpers only.
+  `footageSection`, production.js, editing.js, app.js, server and payloads unchanged.
+- Tests: 6 methods authored (3 REAL ENDPOINT, 2 `synthetic_state`, 1 static), **0 executed**: no syntax check, discovery, browser or test run
+  (no admission). Pin 1,012 unchanged; an admitted run would discover +6.
+- Limits: unexecuted, so selectors, fixture timing (`clip` needs ffmpeg; `gui_trim_end` 1.60 s expectation copied from the F4-A journey)
+  and the B-workspace project helper are unverified. Durations are shown to 2 dp (server stores 4). `timeline_unique_id` is printed as literal
+  text (≤200 chars) because no grammar is documented. Legacy `tl-read-state` still truncates the revision and assumes a valid shape (unchanged
+  by scope). "Matches (unconfirmed)" is a presentation rule over the server row result, not a server change.
