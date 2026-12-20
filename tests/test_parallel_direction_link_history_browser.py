@@ -1,4 +1,4 @@
-"""CW-PARALLEL-DIRECTION-LINK-HISTORY-01 (docs/PARALLEL_DIRECTION_LINK_HISTORY.md DH1-DH10) in headless Chrome on the F4-C.3 harness.
+"""CW-PARALLEL-DIRECTION-LINK-HISTORY-01/-02 (docs/PARALLEL_DIRECTION_LINK_HISTORY.md DH1-DH10, DR1-DR7) in headless Chrome on the F4-C.3 harness.
 Fictional workspaces and synthetic boards only. Responses marked SYNTHETIC are produced in the page by a controlled fetch stub, never by the
 server, and are labelled so in the test. AUTHORED, NOT EXECUTED in this package (source only, UNTESTED)."""
 import json
@@ -19,8 +19,9 @@ ROUTE = "/moodboard-links?target="
 # SYNTHETIC: a stub for history reads only. Each call is queued; the test resolves or rejects it by index. Other requests pass through.
 STUB = """(() => {
   if (window.__dhReal) return;
-  window.__dhReal = window.fetch; window.__dhQ = [];
+  window.__dhReal = window.fetch; window.__dhQ = []; window.__dhH = []; window.__dhHold = null;
   window.fetch = (url, o) => {
+    if (window.__dhHold && String(url).includes(window.__dhHold)) return new Promise((ok, no) => window.__dhH.push(() => window.__dhReal(url, o).then(ok, no)));
     if (!String(url).includes(%s)) return window.__dhReal(url, o);
     return new Promise((ok, no) => window.__dhQ.push({ url: String(url), ok, no }));
   };
@@ -93,6 +94,13 @@ class Route(Base):
         self.assertIn(st, (200, 201), out)
         self.assertEqual(a.q("SELECT id, withdrawn_at IS NOT NULL, withdraw_reason FROM moodboard_links WHERE target_id=? ORDER BY rowid", d["id"]),
                          [(first["id"], 1, "renewed at revision 2"), (renewed["id"], 0, None), (gone["id"], 1, "not this one <i>")])  # prerequisite data
+        self.save(m["id"], title="Renamed again")  # revision 3
+        st, out = approve_via_preview(self.c.call, f"{self.base()}/moodboards/{m['id']}/decisions", {"kind": "approved", "revision": 3})
+        self.assertEqual(st, 201, out)  # DR6/DR7: a later revision approved, not the linked ones
+        srv = {r[0]: r[1:] for r in a.q("SELECT id, created_at, withdrawn_at, board_revision FROM moodboard_links WHERE target_id=?", d["id"])}
+        st, got = self.c.call("GET", f"{self.base()}/moodboard-links?target={d['id']}")
+        self.assertEqual(st, 200, got)
+        self.assertEqual([x["id"] for x in got["links"]], [first["id"], renewed["id"], gone["id"]])  # prerequisite: server order and rows
         row0 = a.q("SELECT * FROM directions WHERE id=?", d["id"])
         n0 = len(br.events)
         self.visit()
@@ -110,7 +118,15 @@ class Route(Base):
         self.assertIn("renewed at revision 2", old)
         self.assertIn("the early mood", old)
         self.assertIn(m["id"], old)
-        self.assertIn("board now: at revision 2", old)
+        self.assertIn("board now: at revision 3, revision 3 approved — another revision, not linked here", old)
+        self.assertIn("board now: at revision 3, revision 3 approved — another revision, not linked here", self.row(renewed["id"]))
+        for lid, (created, withdrawn, rev) in srv.items():  # DR7: exact server values
+            self.assertEqual(self.js(f"document.querySelector('[data-history-link={lid}]').dataset.pinned"), str(rev))
+            self.assertEqual(self.js(f"document.querySelector('[data-history-link={lid}] [data-history-withdrawn]')?.dataset.historyWithdrawn ?? null"), withdrawn)
+            self.assertIn(self.js(f"fmtDate({json.dumps(created)})"), self.row(lid))
+        self.assertEqual(self.js(f"[...document.querySelectorAll('{HIST} button')].map(b => b.dataset.testid)"), ["dh-refresh"], "no mutating control in history")
+        self.assertEqual(self.js(f"document.querySelectorAll('{HIST} [data-unlink], {HIST} [data-renew], {HIST} [data-link], {HIST} #ml-carry').length"), 0)
+        self.assertTrue(self.js(f"!!document.querySelector('[data-testid=direction-moodboards] [data-unlink]')"), "active controls still present")
         self.assertIn("not this one <i>", self.row(gone["id"]))  # DH5 literal text
         self.assertEqual(self.js(f"document.querySelector('{HIST} i, {HIST} b')"), None)
         self.assertEqual(self.js(f"document.querySelector('[data-history-link={first['id']}] a').getAttribute('href')"),
@@ -139,17 +155,21 @@ class Scope(Base):
         st, d2 = approve_via_preview(self.c.call, f"{self.base()}/consultation/directions/{d['id']}/approve", {"revision": d["revision"]})
         self.assertEqual(st, 200, d2)
         e = self.direction(frm="approved")
+        self.assertEqual(self.c.call("GET", f"{self.base()}/moodboard-links?target={e['id']}"), (200, {"links": []}), "prerequisite: new direction has no rows")
         self.visit()
         self.assertEqual(self.js(f"document.querySelector('{HIST}').dataset.direction"), e["id"])
         self.open_()
         self.wait_state("empty")
         self.assertEqual(self.js("document.querySelectorAll('[data-history-link]').length"), 0, "DH8: new direction inherits nothing")
         for p, b in (("pA2", None), ("pB", a.B)):
-            self.direction(p, b=b)
+            o = self.direction(p, b=b)
+            self.assertEqual(self.c.call("GET", f"{self.base(p, b)}/moodboard-links?target={o['id']}"), (200, {"links": []}), f"prerequisite ({p})")
             self.visit(p, b)
+            self.assertEqual(self.js(f"document.querySelector('{HIST}').dataset.direction"), o["id"])
             self.open_()
-            self.wait_state("empty", "ok")
-            self.assertNotIn(m["id"], self.text(HIST), f"DH8: no rows of another place ({p})")
+            self.wait_state("empty")
+            self.assertEqual(self.js("document.querySelectorAll('[data-history-link]').length"), 0, f"DH8: no rows of another place ({p})")
+            self.assertNotIn(m["id"], self.text(HIST))
 
 
 class NoBoards(Base):
@@ -158,7 +178,9 @@ class NoBoards(Base):
         self.assertEqual([x for x in self.c.call("GET", self.base() + "/moodboards")[1]["boards"] if x["state"] != "set_aside"], [])
         self.assertEqual([x for x in self.c.call("GET", self.base(None) + "/moodboards")[1]["boards"] if x["state"] != "set_aside"], [])
         d = self.direction()
+        self.assertEqual(self.c.call("GET", f"{self.base()}/moodboard-links?target={d['id']}"), (200, {"links": []}), "prerequisite: server has none")
         self.visit()
+        self.assertEqual(self.js(f"document.querySelector('{HIST}').dataset.direction"), d["id"])
         self.assertEqual(self.js("document.querySelector('[data-testid=direction-moodboards]')"), None, "prerequisite: active section omitted")
         n0 = len(self.br.events)
         self.open_()
@@ -232,7 +254,6 @@ class Synthetic(Base):
         self.js(answer(1, 200, {"links": []}))
         self.wait_state("empty")
         self.js(answer(0, 200, {"links": [self.good()]}))  # old success arrives late
-        self.js("window.__dhQ[0].no(new TypeError('synthetic late error'))")  # already settled: no effect; the queued answer above is the stale one
         self.assertEqual(self.state_(), "empty", "DH7 stale success/error discarded")
         self.click("[data-testid=dh-refresh]")
         self.br.wait("window.__dhQ.length === 3")
@@ -250,6 +271,144 @@ class Synthetic(Base):
         self.assertEqual(self.js(f"document.querySelector('{HIST}')"), None)
 
 
+class Correction(Base):
+    """CW-PARALLEL-DIRECTION-LINK-HISTORY-02 (DR1-DR7). SYNTHETIC responses from the in-page stub; route GETs held only in the gap test.
+    Not a subclass of Synthetic, so its tests are not run twice."""
+    setUp = Synthetic.setUp
+    good = Synthetic.good
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        st, cls.d = cls.c.call("POST", f"/api/brands/{cls.a.A}/projects/{cls.a.pA}/consultation/directions", {"from": "brand_records"})
+        assert st == 201, cls.d
+        st, cls.d2 = cls.c.call("POST", f"/api/brands/{cls.a.A}/projects/{cls.a.pA2}/consultation/directions", {"from": "brand_records"})
+        assert st == 201, cls.d2
+
+    def n(self):
+        return self.js("window.__dhQ.length")
+
+    def test_dr5_required_keys_and_duplicates(self):
+        self.open_()
+        self.br.wait("window.__dhQ.length === 1")
+        self.js(answer(0, 200, {"links": [self.good()]}))
+        self.wait_state("ok")
+        def without(k, inner=None):
+            r = self.good()
+            del (r[inner] if inner else r)[k]
+            return r
+        bad = [without("withdrawn_at"), without("note"), without("withdraw_reason"), without("title", "board"), without("project_id", "board"),
+               without("id"), [self.good(), self.good()]]
+        for body in bad:
+            k = self.n()
+            self.click("[data-testid=dh-refresh]")
+            self.br.wait(f"window.__dhQ.length === {k + 1}")
+            self.js(answer(k, 200, {"links": body if isinstance(body, list) else [body]}))
+            self.wait_state("unavailable")
+            self.assertEqual(self.js("document.querySelectorAll('[data-history-link]').length"), 0, body)
+            self.assertIsNone(self.js("document.querySelector('[data-testid=dh-now]')"), "DR5: unknown withdrawal is never linked now")
+
+    def test_dr6_optional_values_neutral_and_other_approval(self):
+        self.open_()
+        self.br.wait("window.__dhQ.length === 1")
+        odd = self.good(production="x", sources_withdrawn="1", board={"id": "mb_" + "2" * 16, "project_id": None, "title": None, "revision": 3,
+                                                                       "current_revision": "4", "approved_revision": "x", "state": 5})
+        other = self.good(id="ml_" + "3" * 16, withdrawn_at="2026-12-02T10:00:00.000+00:00", withdraw_reason=None,
+                          board={"id": "mb_" + "4" * 16, "project_id": self.a.pA, "title": "Later approved", "revision": 1, "current_revision": 2,
+                                 "approved_revision": 2, "state": "active"})
+        self.js(answer(0, 200, {"links": [odd, other]}))
+        self.wait_state("ok")
+        t = self.row("ml_" + "1" * 16)
+        for s in ("current revision not recorded", "approval not recorded", "board state not recorded", "standing of the linked revision not recorded",
+                  "source permission not recorded", '"untitled"'):
+            self.assertIn(s, t)
+        o = self.row("ml_" + "3" * 16)
+        self.assertIn("revision 2 approved — another revision, not linked here", o)
+        self.assertIn("reason not recorded", o)
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-testid=dh-former] [data-history-link]')].map(x => x.dataset.historyLink)"), ["ml_" + "3" * 16])
+
+    def test_dr3_refresh_while_loading(self):
+        self.open_()
+        self.br.wait("window.__dhQ.length === 1")
+        self.assertEqual(self.state_(), "loading")
+        self.click("[data-testid=dh-refresh]")  # the visible control in the loading state
+        self.br.wait("window.__dhQ.length === 2")
+        self.js(answer(1, 200, {"links": [self.good()]}))
+        self.wait_state("ok")
+        self.js(answer(0, 500, {"error": "stale"}))
+        self.assertEqual(self.state_(), "ok", "older error discarded")
+        self.click("[data-testid=dh-refresh]")
+        self.br.wait("window.__dhQ.length === 3")
+        self.click("[data-testid=dh-refresh]")
+        self.br.wait("window.__dhQ.length === 4")
+        self.assertEqual(self.js("document.querySelectorAll('[data-history-link]').length"), 0, "DR3 earlier rows cleared while loading")
+        self.js(answer(2, 200, {"links": [self.good()]}))  # older success first: not shown
+        self.assertEqual(self.state_(), "loading")
+        self.js(answer(3, 200, {"links": []}))
+        self.wait_state("empty")
+
+    def cycle(self, old, new, first, expect):
+        """Open (pending old), close, reopen (pending new), settle in the given order; old/new are (status, body)."""
+        if self.js(f"document.querySelector('{HIST}').open"):
+            self.open_()
+            self.br.wait(f"!document.querySelector('{HIST}').open")
+        k = self.n()
+        self.open_()
+        self.br.wait(f"window.__dhQ.length === {k + 1}")
+        self.open_()
+        self.br.wait(f"!document.querySelector('{HIST}').open")
+        self.assertEqual(self.state_(), "closed")
+        self.open_()
+        self.br.wait(f"window.__dhQ.length === {k + 2}")
+        order = [(k, old), (k + 1, new)] if first == "old" else [(k + 1, new), (k, old)]
+        for i, (st, body) in order:
+            self.js(answer(i, st, body))
+            if i == k:
+                self.assertEqual(self.state_(), "loading" if first == "old" else expect, "stale old answer discarded")
+        self.wait_state(expect)
+        self.assertEqual(self.state_(), expect)
+
+    def test_dr2_close_reopen_both_orders(self):
+        ok, err = (200, {"links": [self.good()]}), (500, {"error": "synthetic"})
+        self.cycle(ok, err, "old", "failed")
+        self.cycle(err, (200, {"links": []}), "old", "empty")
+        self.cycle(ok, (200, {"links": []}), "new", "empty")
+        self.cycle(err, ok, "new", "ok")
+
+    def test_dr1_navigation_gap_old_page_attached(self):
+        self.open_()
+        self.br.wait("window.__dhQ.length === 1")
+        self.js(answer(0, 200, {"links": [self.good()]}))
+        self.wait_state("ok")
+        self.click("[data-testid=dh-refresh]")
+        self.br.wait("window.__dhQ.length === 2")  # pending when the route changes
+        self.js(f"window.__dhHold = {json.dumps('/projects/' + self.a.pA2 + '/')}")
+        n0 = len(self.br.events)
+        self.js(f"location.hash = {json.dumps('#/consult?' + self.q('pA2'))}")
+        self.br.wait("window.__dhH.length > 0")  # the new route's GET is held: the old page is still attached
+        self.assertEqual(self.js(f"document.querySelector('{HIST}').dataset.direction"), self.d["id"], "old page still attached")
+        self.assertNotEqual(self.js("String(state.nav)"), self.js("document.querySelector('main').dataset.nav"))
+        self.js(answer(1, 200, {"links": [self.good()]}))  # late old answer
+        self.assertEqual(self.state_(), "loading", "DR1 late answer discarded (StaleNavigation, silent)")
+        self.assertEqual(self.js("document.querySelectorAll('[data-history-link]').length"), 0)
+        self.click("[data-testid=dh-refresh]")  # Refresh from the old page during the gap
+        self.wait_state("superseded")
+        self.open_()  # close
+        self.open_()  # open from the old page during the gap
+        self.wait_state("superseded")
+        self.assertEqual(self.n(), 2, "DR1: no old-owner history request")
+        self.assertEqual([u for u in (r["url"] for r in self.sent(n0)) if ROUTE in u], [], "nothing sent on the wire either")
+        self.js("window.__dhHold = null; window.__dhH.splice(0).forEach(f => f())")
+        self.br.wait_route("#/consult?" + self.q("pA2"))
+        self.br.wait(f"document.querySelector('{HIST}')?.dataset.direction === {json.dumps(self.d2['id'])}")
+        self.open_()
+        self.br.wait("window.__dhQ.length === 3")
+        self.assertIn(f"target={self.d2['id']}", self.js("window.__dhQ[2].url"))
+        self.assertIn(f"/projects/{self.a.pA2}/", self.js("window.__dhQ[2].url"))
+        self.js(answer(2, 200, {"links": []}))
+        self.wait_state("empty")
+
+
 class Static(unittest.TestCase):
     def test_h6_scope_of_change(self):
         ml = (REPO_ / "cw/web/moodlink.js").read_text()
@@ -259,6 +418,8 @@ class Static(unittest.TestCase):
         self.assertNotIn("setInterval", body)
         self.assertNotIn("setTimeout", body)
         self.assertNotIn("innerHTML", ml[ml.index("// ---------- link history"):ml.index("// ---------- a reference frame")])
+        self.assertLess(body.index("if (!owned())"), body.index('api("GET"'), "DR1 owner checked before any request")
+        self.assertIn("console.error", body, "DR4 not silent")
         self.assertEqual(cs.count("mlDirHistory("), 1)
         self.assertIn('this.boards || "", mlDirHistory(this.b, this.p, this.dir),', cs)
 
