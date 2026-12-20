@@ -254,6 +254,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Dispatch:** exactly one issue under confirmed protocol after conditional main write; deduplicate both states; no other wake mechanism.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-OVERVIEW-DECISION-TRIAGE-01 (issue #13) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch `claude/epic-carson-qbmhjc`
+  from main `079e91c26958e7d78bbff60228bdbc75d7239b27` only (excludes `4d7c401`/`ac74a29`, `aff4bb0`, `526e4e4`). Criteria OT1–OT12
+  `2b463cdcfbc2252d0b7a81d9d4b698590bcdccb3` before code `83283d897e15ab1b927fc06d2b1b38a27216f5a5`; tests `6652d9a5e751a01007f639402e5bc8b94bfa4b0f`; report = branch head.
+  `cw/web/overview.js` only; 7 test methods authored (+7 discovery delta, pin 1,012 unchanged), **0 executed**. Limits:
+  `docs/PARALLEL_OVERVIEW_DECISION_TRIAGE.md` Results. Q12/F4-B.1/`c751c2b` remain FAILED; no server/API/app.js change.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

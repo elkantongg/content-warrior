@@ -2,6 +2,11 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel branch work (PROPOSED / UNTESTED, not a release)
+- CW-PARALLEL-OVERVIEW-DECISION-TRIAGE-01 (branch `claude/epic-carson-qbmhjc`, from main `079e91c`): overview decision/blocker triage and progress
+  state filter + record links, criteria OT1–OT12 `2b463cd` before code `83283d8`, tests `6652d9a`; 7 tests authored, 0 executed.
+  `docs/PARALLEL_OVERVIEW_DECISION_TRIAGE.md`. Awaiting review; Q12/F4-B.1 failures unchanged.
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint

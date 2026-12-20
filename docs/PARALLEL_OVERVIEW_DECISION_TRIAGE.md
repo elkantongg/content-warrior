@@ -51,3 +51,19 @@ versions `aff4bb0`, freshness `526e4e4` and evidence branches. No change to inli
 
 ## Tests (authored, not run)
 `tests/test_parallel_overview_triage_browser.py` (new). Existing tests and the inventory pin 1,012 are unchanged. Results below.
+
+## Results (source only, UNTESTED)
+- SHAs: criteria `2b463cdcfbc2252d0b7a81d9d4b698590bcdccb3` before code `83283d897e15ab1b927fc06d2b1b38a27216f5a5`; tests
+  `6652d9a5e751a01007f639402e5bc8b94bfa4b0f`; report = branch `claude/epic-carson-qbmhjc` head.
+- Changed: `cw/web/overview.js` only (pending/missing block rebuilt by `ovTriage`/`ovTriageList`; progress table gains a state filter and a
+  "Record" column; other sections untouched). New `tests/test_parallel_overview_triage_browser.py`: 7 test methods (6 browser: 5
+  browser-only fixture `synthetic_state`, 1 real endpoint; 1 static source guard). **0 executed** — no syntax check, discovery, browser or
+  test run (no admission). Static self-review against OT1–OT12 and the existing W4-A U6/U8 guards (one `await api(`, no timers, no writes,
+  no forbidden control text) only.
+- Discovery delta when admitted: tests 1,012 → 1,019 (+7); the pin in `tests/run_regression.py` is deliberately unchanged.
+- Evidence-write isolation: the new module writes nothing under `evidence/` and uses its own Studio temp dir; it needs Chrome and the
+  ffmpeg-backed W3-B fixture (real-endpoint case and fixture setup), so it is a Mac/admitted-runner job.
+- Limits: unverified in a browser; the existing `test_w4a_browser`/`test_w2a_browser` selectors are kept by construction, not by run.
+  Category names for known kinds are presentation text chosen here. Search covers returned rows only. Rows now carry a category span, so
+  any external test comparing whole `li` text exactly would change (none found in `tests/`). Real-endpoint case borrows `test_w4b` helpers
+  (`call`, `plan`, `pb`, `shot`); a change there affects this test.
