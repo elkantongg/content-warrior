@@ -111,64 +111,82 @@ function mlOverview(b, p, d) {
     d.links.length ? [h("h3", { text: "What they inform" }), mlReadOnly(b, d.links, true)] : null);
 }
 
-// ---------- link history of one displayed direction (CW-PARALLEL-DIRECTION-LINK-HISTORY-01, docs/PARALLEL_DIRECTION_LINK_HISTORY.md) ----------
+// ---------- link history of one displayed direction (CW-PARALLEL-DIRECTION-LINK-HISTORY-01/-02, docs/PARALLEL_DIRECTION_LINK_HISTORY.md) ----------
 // Read-only provenance: one scoped GET when opened or refreshed, nothing kept beyond this element, no controls but Refresh.
 const DH_ML = /^ml_[0-9a-f]{16}$/, DH_MB = /^mb_[0-9a-f]{16}$/, DH_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 const dhIso = s => typeof s === "string" && DH_ISO.test(s) && !Number.isNaN(Date.parse(s));
-const dhStr = s => s === null || s === undefined || typeof s === "string";
 const dhObj = o => !!o && typeof o === "object" && !Array.isArray(o);
-const dhOwn = (o, k) => dhObj(o) && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
+const dhHas = (o, k) => dhObj(o) && Object.prototype.hasOwnProperty.call(o, k);
+const dhOwn = (o, k) => dhHas(o, k) ? o[k] : undefined;
+const dhNs = (o, k) => dhHas(o, k) && (o[k] === null || typeof o[k] === "string");  // DR5: required key, null or text (missing is not null)
 const dhInt = n => Number.isInteger(n) && n > 0;
+const dhStrs = a => Array.isArray(a) && a.every(s => typeof s === "string");
 function dhValid(d, dirId, p) {
-  const L = dhOwn(d, "links");
+  const L = dhOwn(d, "links"), seen = new Set();
   if (!Array.isArray(L)) return null;
   for (const x of L) {
-    const B = dhOwn(x, "board"), T = dhOwn(x, "target"), S = dhOwn(x, "states"), SL = dhOwn(x, "state_labels");
-    if (!dhObj(x) || typeof x.id !== "string" || !DH_ML.test(x.id) || !dhObj(T) || dhOwn(T, "kind") !== "direction" || dhOwn(T, "id") !== dirId
-      || dhOwn(x, "project_id") !== p || !dhObj(B) || typeof B.id !== "string" || !DH_MB.test(B.id) || !(dhOwn(B, "project_id") === null || dhOwn(B, "project_id") === p)
-      || !dhInt(dhOwn(B, "revision")) || !dhIso(dhOwn(x, "created_at")) || !(dhOwn(x, "withdrawn_at") === null || dhOwn(x, "withdrawn_at") === undefined || dhIso(x.withdrawn_at))
-      || !dhStr(dhOwn(x, "withdraw_reason")) || !dhStr(dhOwn(x, "note")) || !dhStr(dhOwn(B, "title"))
-      || !Array.isArray(S) || !Array.isArray(SL) || S.length !== SL.length || !S.every(s => typeof s === "string") || !SL.every(s => typeof s === "string")) return null;
+    const B = dhOwn(x, "board"), T = dhOwn(x, "target"), S = dhOwn(x, "states"), SL = dhOwn(x, "state_labels"), id = dhOwn(x, "id"), w = dhOwn(x, "withdrawn_at");
+    if (!dhObj(x) || typeof id !== "string" || !DH_ML.test(id) || seen.has(id) || !dhObj(T) || dhOwn(T, "kind") !== "direction" || dhOwn(T, "id") !== dirId
+      || dhOwn(x, "project_id") !== p || !dhObj(B) || typeof dhOwn(B, "id") !== "string" || !DH_MB.test(B.id) || !dhHas(B, "project_id") || !(B.project_id === null || B.project_id === p)
+      || !dhInt(dhOwn(B, "revision")) || !dhNs(B, "title") || !dhIso(dhOwn(x, "created_at")) || !dhHas(x, "withdrawn_at") || !(w === null || dhIso(w))
+      || !dhNs(x, "withdraw_reason") || !dhNs(x, "note") || !dhStrs(S) || !dhStrs(SL) || S.length !== SL.length) return null;
+    seen.add(id);
   }
   return L;
 }
+function dhBoardNow(x) {  // DR6: board facts as returned, never inferred; another approved revision is said not to be linked here
+  const B = x.board, pin = B.revision, cur = dhOwn(B, "current_revision"), apr = dhOwn(B, "approved_revision"), late = dhOwn(dhOwn(x, "production"), "latest_approved");
+  const other = n => `revision ${n} approved — another revision, not linked here`;
+  return [dhInt(cur) ? `at revision ${cur}` : "current revision not recorded",
+    dhInt(apr) ? (apr === pin ? `revision ${apr} approved (the linked revision)` : other(apr)) : apr === null ? "none approved" : "approval not recorded",
+    dhInt(late) && late !== pin && late !== apr ? other(late) : null,
+    dhOwn(B, "state") === "set_aside" ? "set aside" : typeof dhOwn(B, "state") === "string" ? null : "board state not recorded"].filter(Boolean).join(", ");
+}
 function dhRow(b, x) {
-  const B = x.board, P = dhOwn(x, "production"), cur = dhOwn(B, "current_revision"), apr = dhOwn(B, "approved_revision"), off = dhOwn(x, "sources_withdrawn");
-  const now = [dhInt(cur) ? `at revision ${cur}` : "current revision not recorded", dhInt(apr) ? `revision ${apr} approved` : apr === null ? "none approved" : "approval not recorded",
-    dhOwn(B, "state") === "set_aside" ? "set aside" : null].filter(Boolean).join(", ");
-  return h("li", { "data-history-link": x.id, "data-withdrawn": x.withdrawn_at ? "yes" : "no", "data-pinned": String(B.revision) },
-    h("a", { href: mlBoardHref(b, x, B.revision), "data-history-open": B.revision, text: `${mlQuote(B.title || "untitled")}, revision ${B.revision}` }),
+  const B = x.board, P = dhOwn(x, "production"), off = dhOwn(x, "sources_withdrawn");
+  return h("li", { "data-history-link": x.id, "data-withdrawn": x.withdrawn_at === null ? "no" : "yes", "data-pinned": String(B.revision) },
+    h("a", { href: mlBoardHref(b, x, B.revision), "data-history-open": B.revision, text: `${mlQuote(B.title === null ? "untitled" : B.title)}, revision ${B.revision}` }),
     h("span", { class: "muted", text: ` · board ${B.id} · linked ${fmtDate(x.created_at)}` }),
-    x.note ? h("span", { class: "pre", text: ` · note: ${x.note}` }) : null, " ",
+    x.note !== null ? h("span", { class: "pre", text: ` · note: ${x.note}` }) : null, " ",
     x.state_labels.map((t, i) => h("span", { class: "tag", "data-history-state": x.states[i], text: t })),
-    typeof dhOwn(P, "label") === "string" ? h("span", { "data-history-standing": "", text: ` · linked revision: ${P.label}` }) : null,
-    h("span", { class: "muted", "data-history-board-now": "", text: ` · board now: ${now}` }),
-    Number.isInteger(off) && off > 0 ? h("span", { "data-history-permission": off, text: ` · permission withdrawn for ${off} source${off === 1 ? "" : "s"}` }) : null,
-    x.withdrawn_at ? h("span", { "data-history-withdrawn": x.withdrawn_at, text: ` · withdrawn ${fmtDate(x.withdrawn_at)}: ${typeof x.withdraw_reason === "string" ? x.withdraw_reason : "reason not recorded"}` }) : null);
+    h("span", { "data-history-standing": "", text: typeof dhOwn(P, "label") === "string" ? ` · linked revision: ${P.label}` : " · standing of the linked revision not recorded" }),
+    h("span", { class: "muted", "data-history-board-now": "", text: ` · board now: ${dhBoardNow(x)}` }),
+    Number.isInteger(off) && off > 0 ? h("span", { "data-history-permission": off, text: ` · permission withdrawn for ${off} source${off === 1 ? "" : "s"}` })
+      : Number.isInteger(off) && off === 0 ? null : h("span", { class: "muted", "data-history-permission": "", text: " · source permission not recorded" }),
+    x.withdrawn_at !== null ? h("span", { "data-history-withdrawn": x.withdrawn_at, text: ` · withdrawn ${fmtDate(x.withdrawn_at)}: ${x.withdraw_reason === null ? "reason not recorded" : x.withdraw_reason}` }) : null);
 }
 function mlDirHistory(b, p, dir) {
   const body = h("div", { "aria-live": "polite", "data-testid": "dh-body" });
   const el = h("details", { class: "ml-history", "data-testid": "direction-link-history", "data-direction": dir.id, "data-state": "closed" },
     h("summary", { class: "small", text: `Moodboard link history of direction ${dir.number} (read only)` }), body);
+  const own = { nav: state.nav, epoch: state.wsEpoch, dir: dir.id };  // DR1: the route that drew this page owns it
+  const owned = () => el.isConnected && own.nav === state.nav && own.epoch === state.wsEpoch && state.ws === b && (main() || {}).dataset?.nav === String(own.nav);
   let turn = 0;
   const set = (st, ...kids) => { el.dataset.state = st; mbPut(body, ...kids); };
+  const refresh = () => h("button", { type: "button", class: "link small", "data-testid": "dh-refresh", text: "Refresh", onclick: () => { read(); } });
   const read = async () => {
-    const n = ++turn, nav = state.nav, epoch = state.wsEpoch, live = () => n === turn && el.isConnected && el.open && nav === state.nav && epoch === state.wsEpoch;
-    set("loading", h("p", { class: "small muted", text: "Reading link history…" }));
-    let d;
-    try { d = await api("GET", `${mbBase(b, p)}/moodboard-links?target=${encodeURIComponent(dir.id)}`); }
-    catch (e) { if (e instanceof StaleNavigation || !live()) return; return set("failed", h("p", { class: "small", text: "Link history could not be read." }), errorBox(e), refresh()); }
-    if (!live()) return;
-    const L = dhValid(d, dir.id, p);
-    if (!L) return set("unavailable", h("p", { class: "small", text: "The link history returned could not be verified, so none is shown." }), refresh());
-    const at = h("p", { class: "small muted", "data-testid": "dh-as-of", text: `As read at ${fmtDate(new Date().toISOString())}; it does not update by itself.` });
-    if (!L.length) return set("empty", at, h("p", { class: "empty", text: "No moodboard has ever been linked to this direction." }), refresh());
-    const on = L.filter(x => !x.withdrawn_at), off = L.filter(x => x.withdrawn_at);
-    set("ok", at, h("h4", { text: "Linked now" }), on.length ? h("ul", { class: "small", "data-testid": "dh-now" }, on.map(x => dhRow(b, x))) : h("p", { class: "small muted", text: "None linked now." }),
-      h("h4", { text: "Formerly linked" }), off.length ? h("ul", { class: "small", "data-testid": "dh-former" }, off.map(x => dhRow(b, x))) : h("p", { class: "small muted", text: "None withdrawn or renewed." }), refresh());
+    const n = ++turn, live = () => n === turn && el.open && owned();
+    if (!owned()) return set("superseded", h("p", { class: "small muted", text: "This page is being replaced; nothing was read." }));
+    set("loading", h("p", { class: "small muted", text: "Reading link history…" }), refresh());  // DR3: earlier rows cleared, Refresh stays usable
+    try {
+      let d;
+      try { d = await api("GET", `${mbBase(b, p)}/moodboard-links?target=${encodeURIComponent(own.dir)}`); }
+      catch (e) { if (e instanceof StaleNavigation || !live()) return; return set("failed", h("p", { class: "small", text: "Link history could not be read." }), errorBox(e), refresh()); }
+      if (!live()) return;
+      const L = dhValid(d, own.dir, p);
+      if (!L) return set("unavailable", h("p", { class: "small", text: "The link history returned could not be verified, so none is shown." }), refresh());
+      const at = h("p", { class: "small muted", "data-testid": "dh-as-of", text: `As read at ${fmtDate(new Date().toISOString())}; it does not update by itself.` });
+      if (!L.length) return set("empty", at, h("p", { class: "empty", text: "No moodboard has ever been linked to this direction." }), refresh());
+      const on = L.filter(x => x.withdrawn_at === null), off = L.filter(x => x.withdrawn_at !== null);
+      const now = on.map(x => dhRow(b, x)), former = off.map(x => dhRow(b, x));  // built before the view changes, so a failure cannot leave half a list
+      set("ok", at, h("h4", { text: "Linked now" }), now.length ? h("ul", { class: "small", "data-testid": "dh-now" }, now) : h("p", { class: "small muted", text: "None linked now." }),
+        h("h4", { text: "Formerly linked" }), former.length ? h("ul", { class: "small", "data-testid": "dh-former" }, former) : h("p", { class: "small muted", text: "None withdrawn or renewed." }), refresh());
+    } catch (e) {  // DR4: never left loading, never silent
+      console.error("direction link history", e);
+      if (live()) set("unavailable", h("p", { class: "small", text: "The link history could not be shown." }), refresh());
+    }
   };
-  const refresh = () => h("button", { type: "button", class: "link small", "data-testid": "dh-refresh", text: "Refresh", onclick: () => { read().catch(() => {}); } });
-  el.addEventListener("toggle", () => { if (el.open) read().catch(() => {}); else { turn++; set("closed"); } });
+  el.addEventListener("toggle", () => { if (el.open) read(); else { turn++; set("closed"); } });  // DR2: every toggle is a new turn
   return el;
 }
 
