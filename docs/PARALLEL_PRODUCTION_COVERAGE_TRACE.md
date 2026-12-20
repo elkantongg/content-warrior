@@ -72,3 +72,32 @@ office.js, app.js, server, schema or API.
 - Limits: unexecuted; assertions on exact sentences and on `fmtDate` output for malformed dates are unverified; orphaned-link
   completeness beyond the server's 1,000 active-link read is undisclosed by the API (the page says so, it cannot count it); search
   covers only returned shot id, subject and scene title; filter state resets on every re-render (including after a link save).
+
+## CW-PARALLEL-PRODUCTION-COVERAGE-TRACE-02 — one source-only correction (criteria fixed before code)
+Instruction main `096b63da21f9821b211790838f0f2f682aa15518` (prior main `4b3b42f`); continues unmerged `37c940ac4aabb7da2eea84e4a2ab75a374b7e5ef`
+on `claude/epic-carson-0s9dz4`. PT1–PT12 stand. Scope: shot/history presentation in `cw/web/production.js`, this doc, the existing
+parallel test module, progress and Claude handover. No server, API, shared helper (`fmtDate`, `h`, `refHref`, `stateChips`) or
+mutation change. Server grammar used (audit): `SHOT_RX ^sh_[0-9a-z]{4,16}$`, `ASSET_RX ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`
+(`cw/production.py`), link `fl_` + 16 hex and plan `pl_` + 16 hex (`new_id`, `cw/store.py`), dates `now()` ISO-8601 UTC.
+- **PC1 identifiers.** Plan id, shot id, link id, asset id and declaring plan id are shown (and used in `data-plan`/`data-link`) only when
+  a string matching that grammar; otherwise "—" and no attribute. Numbers, paths, markup-shaped or empty values are never shown as ids.
+- **PC2 integers.** Plan number/revision, frame in/out, the five coverage totals and `shots` are shown only as nonnegative safe integers;
+  otherwise "—". No string or fractional value is shown as a count or frame.
+- **PC3 dates.** `created_at`/`withdrawn_at` go to `fmtDate` only when a string of the form `YYYY-MM-DDTHH:MM…` that `Date.parse`
+  accepts; otherwise "—" (never "Invalid Date").
+- **PC4 literal text.** Reason, reference note, plan status and subject/scene are shown only when strings (literal `textContent`); a
+  number/object reason is not shown; status outside `^[a-z_]{1,32}$` is "—".
+- **PC5 withdrawn total.** Absent `truncated.withdrawn_links`: "Showing N of N". A nonnegative integer ≥ N: "Showing N of T", plus
+  "The rest are not shown." when T > N. Negative, fractional, non-number or < N: "Showing N returned withdrawn links; the total is
+  unavailable." — no total is printed. `prod-truncated` unchanged (PT10). Orphaned stays "N returned … not claimed to be complete".
+- **PC6 unknown coverage.** Coverage is known only if a string in the five-state list (no object/prototype lookup). Unknown (ordinary,
+  `constructor`, `toString`, `__proto__`, number, object, null) shows the fixed label "Unrecognised coverage state", class `tag` only
+  (no `cov-` class from the value), `data-coverage="unrecognised"`; visible under All and Needs attention only. Known rows keep their
+  existing label, `tag cov-<state>` class and `data-coverage`.
+- **PC7 search.** The haystack holds only `shot_id`, `subject`, `scene` values that are strings; numbers are not coerced.
+- **PC8 behaviour kept.** Real row order, all forms/actions/selectors, hide-only filtering, zero requests on filter/reset, one GET per
+  render, no timers/storage; filter state resets on project and workspace change with no rows from the previous scope.
+- **PC9 tests (authored, not run).** Synthetic malformed expectations corrected (invalid ids/frames/dates → "—"; hostile strings only
+  via valid reason/subject); malformed vs valid withdrawn totals; unknown ordinary/inherited/typed states; real J3 stale fixture for
+  `stale`; labelled synthetic `unavailable` row with consistent totals; all five state filters + attention/order/totals; zero
+  requests on filters; real project switch and workspace switch reset; asset/in/out values and row identity across hide/show.
