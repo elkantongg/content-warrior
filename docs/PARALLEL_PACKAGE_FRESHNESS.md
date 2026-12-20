@@ -42,5 +42,19 @@ New focused test `tests/test_package_freshness.py` (static source checks for PF1
 helpers for PF3/PF4/PF9 when Node is available; skips otherwise). Browser behaviour (PF2, PF6, PF7 timing) needs the existing
 browser harness (`tests/test_w2b_browser.py` pattern) under admitted resources: listed as remaining runtime checks.
 
-## Results
-Recorded after implementation below.
+## Results (session: scheduled cloud run 2026-12-21; criteria commit `aaa2cbe`)
+- **State: UNTESTED — source review only.** Zero test executions, zero syntax checks: runtime admission (independently verified $0
+  entitlement and job-wide resource bounds) was not established in this cloud session, so nothing was run (handover rule).
+- **Changed:** `cw/web/office.js` (`workPackageView` rewritten; new pure helpers `packageIdentity`, `packageChanges`,
+  `packageChangeNote`); new `tests/test_package_freshness.py` (5 static + 4 Node-helper tests, source only, never executed).
+  No change to `cw/office.py`, schema, API, package bytes, bridge, approval/delegation logic or existing tests.
+- **Criteria status:** PF1–PF11 implemented as designed, all UNVERIFIED. Existing `tests/test_w2b_browser.py` package assertions
+  (`ot-package`, `package-capability`, `package-download`, listed text) read the same elements and should stay compatible; not run.
+- **Limits:** identity comparison uses only what the package response already carries; reordered inputs/upstream rows show as
+  removed + added (index-keyed). Upstream `version` is not compared. Item-level change of instructions/brand fields is not
+  reported (only brand version). Read time is client time. The new test file adds 9 tests: `tests/run_regression.py` pins
+  inventory 1,012 and was deliberately not changed, so a regression run on this branch would stop at inventory until a reviewed
+  pin update. A response arriving after the view is closed but still attached is rendered (hidden) and marked fresh.
+- **Remaining runtime checks (need admission):** run `tests/test_package_freshness.py`; `tests/test_w2b_browser.py`;
+  `tests/test_w1a.py` (forbidden-pattern scan); a browser check of PF2 states, PF6 rapid double-Refresh, PF7 route/workspace
+  switch mid-read, failed read after an earlier success.

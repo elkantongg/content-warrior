@@ -396,17 +396,76 @@ function taskCard(b, p, base, t, records, msg, reload, d) {
 }
 
 // ---------- W2-B: the specialist work package, and a bridge request prepared from it ----------
+// CW-PARALLEL-PACKAGE-FRESHNESS-01 (docs/PARALLEL_PACKAGE_FRESHNESS.md PF1-PF11): every explicit open or Refresh reads the package
+// again (one GET, no timers); a late or superseded response is discarded; an earlier read is never shown as current.
+function packageIdentity(k) {  // pure: the identities a package response itself carries, keyed for comparison (PF3/PF4)
+  const out = new Map(), put = (key, label, val) => out.set(key, { label, val: val === undefined || val === null ? null : JSON.stringify(val) });
+  const dir = k.decisions && k.decisions.approved_direction;
+  put("brand", "Brand", k.brand ? k.brand.version : null);
+  put("brief", "Brief", k.brief ? k.brief.version : null);
+  put("direction", "Approved direction", dir ? { number: dir.number, revision: dir.revision } : null);
+  put("plan", "Plan", k.plan ? { number: k.plan.number, revision: k.plan.revision, status: k.plan.status } : null);
+  (k.inputs || []).forEach((x, i) => put(`input:${x.kind}:${x.label}:${i}`, `Input ${x.label}`,
+    x.identity === undefined || x.identity === null ? null : { available: x.available, identity: x.identity }));
+  (k.upstream || []).forEach((u, i) => put(`upstream:${u.task}:${i}`, `Upstream “${u.task}”`, { status: u.status,
+    deliverables: (u.deliverables || []).map(r => [r.kind, r.id, r.revision === undefined ? null : r.revision]), moved: u.moved_since_approval || [] }));
+  return out;
+}
+function packageChanges(prev, next) {  // pure: compare two packageIdentity maps; null prev = no earlier read in this view
+  if (!prev) return null;
+  const r = { changed: [], added: [], removed: [], unknown: [] };
+  for (const [key, n] of next) {
+    const o = prev.get(key);
+    if (!o) r.added.push(n.label);
+    else if (o.val === null || n.val === null) r.unknown.push(n.label);
+    else if (o.val !== n.val) r.changed.push(n.label);
+  }
+  for (const [key, o] of prev) if (!next.has(key)) r.removed.push(o.label);
+  return r;
+}
+function packageChangeNote(ch) {
+  if (!ch) return h("p", { class: "small muted", "data-pkg-changes": "first", text: "First read in this view: no earlier read to compare with." });
+  const rows = [["changed", ch.changed, "changed since the previous read"], ["added", ch.added, "new since the previous read"],
+    ["removed", ch.removed, "no longer in the package"], ["unknown", ch.unknown, "change unknown (identity not recorded)"]];
+  if (!rows.some(([, xs]) => xs.length)) return h("p", { class: "small", "data-pkg-changes": "none", text: "No change in sources or inputs since the previous read." });
+  return h("div", { class: "notice warn small", "data-pkg-changes": "some" }, h("p", { text: "Compared with the package shown before this read:" }),
+    h("ul", {}, rows.flatMap(([kind, xs, txt]) => xs.map(x => h("li", { "data-pkg-change": kind, text: `${x}: ${txt}` })))));
+}
 function workPackageView(b, p, base, t, d, msg, reload) {
   const box = h("div", { "data-package": t.id });
-  const det = h("details", { class: "small", "data-testid": "ot-package" }, h("summary", { text: "What this needs (work package)" }), box);
-  det.addEventListener("toggle", async () => {
-    if (!det.open || box.dataset.loaded) return;
+  const status = h("div", { class: "small", role: "status", "data-pkg-state": "idle" });
+  let seq = 0, shownIdn = null, shownAt = null;
+  const setState = (st, ...kids) => { status.dataset.pkgState = st; box.dataset.pkgState = st; status.replaceChildren(...kids); };
+  const earlier = () => shownAt ? ` The package below is an earlier read (${fmtDate(shownAt)}) and may be out of date.` : "";
+  const load = async () => {
+    const mine = ++seq;
+    if (shownAt) { box.dataset.stale = "1"; setState("refreshing", `Reading the current package…${earlier()}`); }
+    else setState("loading", "Reading the current package…");
     let k;
-    try { k = await api("GET", `${base}/${t.id}/package`); } catch (e) { box.replaceChildren(errorBox(e)); return; }
-    box.dataset.loaded = "1";
+    try { k = await api("GET", `${base}/${t.id}/package`); }
+    catch (e) {
+      if (e instanceof StaleNavigation || mine !== seq || !det.isConnected) return;  // PF6/PF7: a newer read or page owns this
+      if (shownAt) box.dataset.stale = "1";
+      setState("failed", h("strong", { text: "Could not read the current package." }), earlier() || " Nothing is shown.", " ", errorBox(e));
+      return;
+    }
+    if (mine !== seq || !det.isConnected) return;
+    const idn = packageIdentity(k), changes = packageChanges(shownIdn, idn);
+    shownIdn = idn; shownAt = new Date().toISOString();
+    delete box.dataset.stale;
+    renderPackage(k, changes);
+    setState("fresh", `Current package, read ${fmtDate(shownAt)}.`);
+  };
+  const refresh = h("button", { type: "button", class: "secondary", "data-pkg-refresh": t.id, text: "Refresh", onclick: () => load() });
+  const det = h("details", { class: "small", "data-testid": "ot-package" }, h("summary", { text: "What this needs (work package)" }),
+    h("div", { class: "actions" }, refresh), status, box);
+  det.addEventListener("toggle", () => { if (det.open) load(); });  // PF1/PF8: each explicit open reads again; closing reads nothing
+  const renderPackage = (k, changes) => {
     const fi = k.founder_instructions, au = k.authority, dir = k.decisions.approved_direction;
     const kv = (label, val) => val === null || val === undefined || val === "" || (Array.isArray(val) && !val.length) ? null : [h("dt", { text: label }), h("dd", {}, val)];
+    const appr = k.upstream.filter(u => u.status === "approved");
     box.replaceChildren(
+      packageChangeNote(changes),
       h("p", { class: "muted", "data-testid": "package-capability", text: k.capability }),
       h("dl", { class: "kv" },
         kv("Held by", `${k.holder.label} · ${MODE_TEXT[k.holder.mode]}${k.holder.runs_nothing ? " · a coordination label, runs nothing" : ""}`),
@@ -416,7 +475,10 @@ function workPackageView(b, p, base, t, d, msg, reload) {
         kv("Creative decisions", [dir ? `approved direction ${dir.number}` : "", k.decisions.brand_decisions.length ? `${k.decisions.brand_decisions.length} approved brand decision(s)` : ""].filter(Boolean).join(" · ")),
         kv("Brand context", Object.keys(k.brand).filter(x => !["name", "version"].includes(x)).join(", ")),
         kv("Inputs", h("ul", {}, k.inputs.map(x => h("li", {}, h("span", { class: `tag ${x.available ? "approved" : "warn"}`, text: x.available ? "available" : "missing" }), ` ${x.label} · ${x.detail}`)))),
-        kv("Approved upstream work", k.upstream.filter(u => u.status === "approved").map(u => `“${u.task}”: ${(u.deliverables || []).map(r => r.label).join(" · ") || u.note || ""}`).join(" | ")),
+        kv("Approved upstream work", appr.length ? h("ul", {}, appr.map(u => h("li", { "data-upstream-moved": String(!!(u.moved_since_approval || []).length) },
+          `“${u.task}” (approved snapshot): ${(u.deliverables || []).map(r => r.revision !== undefined ? `${r.label} rev ${r.revision}` : r.label).join(" · ") || u.note || ""}`,
+          (u.moved_since_approval || []).length ? h("span", { class: "tag warn", text: `current source changed since approval: ${u.moved_since_approval.join(", ")}` }) : null,
+          (u.moved_since_approval || []).length ? h("span", { class: "muted", text: " · this package keeps the approved revision; nothing was adopted or approved automatically" }) : null))) : null),
         kv("Missing", k.missing.join(" · ")),
         kv("May change", au.plan_sections_changeable.length ? `${au.plan_sections_changeable.join(", ")} · ${au.operations.join(", ") || "nothing"}${au.scope ? " · only " + au.scope : ""}` : "no plan items (you or a collaborator record the result as a handoff)"),
         kv("Expected deliverables", k.task.expected_deliverables.join(" · ")),
@@ -424,8 +486,9 @@ function workPackageView(b, p, base, t, d, msg, reload) {
         kv("Plan context", k.plan ? `plan ${k.plan.number} (${k.plan.status}, revision ${k.plan.revision}): ${Object.keys(k.plan.sections).join(", ")}` : "no plan"),
         kv("Left out to keep it short", k.omitted.join(" · "))),
       h("div", { class: "actions" }, h("a", { class: "button secondary", href: `${base}/${t.id}/package.txt`, download: "", "data-testid": "package-download", text: "Download for a collaborator (.txt)" })),
+      h("p", { class: "small muted", "data-testid": "package-download-note", text: "The download is generated again from the current records when you click it, so it can differ from the copy shown here if records changed since this read." }),
       bridgeFromTask(b, p, t, d, msg));
-  });
+  };
   return det;
 }
 
