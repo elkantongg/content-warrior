@@ -47,5 +47,12 @@ Asserts: exact full hashes; op_id joins exact only; equal vs different vs unknow
 status unchanged; zero fetches when toggling details; redraw on a different project; no markup from hostile strings. Writes no
 evidence files. Pin 1,012 unchanged (new module only).
 
-## Results
-(pending)
+## Results (source only, UNTESTED)
+- Criteria `9ae10f6` before code `58baad7` (`cw/web/studio.js` `historyPanels` plus local `lin*`/`opLineage` helpers only; studioPage,
+  timeline view, viewer, render, recovery actions and backend untouched); tests `5e3540f` (`tests/test_parallel_studio_lineage_browser.py`,
+  4 methods: 3 real endpoint L1–L3, 1 synthetic L4). **0 executed**: no syntax check, discovery, browser or test run (bounds: default 0
+  runtime without separately verified admission). Pin 1,012 unchanged.
+- Limits: legacy row text is unchanged, so a non-`external`/`cw_op` source still shows the legacy "first reading" tag beside the new
+  validated details; legacy fields (`status.replace`, `diffSummary`) still assume strings/objects; the Detail cell now holds a span plus the
+  details element (its textContent includes lineage text). Synthetic L4 values are not internally consistent server snapshots. Cap text
+  states the server's fixed limits from `cw/editing.py`; it cannot tell whether a returned list was actually truncated.
