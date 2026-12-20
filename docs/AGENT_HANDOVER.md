@@ -204,6 +204,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Dispatch:** one issue per confirmed protocol after this conditional main write; deduplicate open/closed exact title; no other wake mechanism.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-VERSIONS-COMPARE-01 (dispatch issue #9) — **READY_FOR_REVIEW (source only, UNTESTED)**
+- **Branch:** `claude/epic-carson-nrpvg7` from main `0a4b564`; criteria `611cfb6` before code `ec74dec`; report commit is this one. Independent of `526e4e4`/PR #7.
+- **Changed:** `cw/web/versions.js` comparison portion only; new `tests/test_versions_compare_browser.py`; new `docs/PARALLEL_VERSIONS_COMPARE.md`; PROGRESS entry. No server/schema/restore/View/paging/existing-test change.
+- **Tests:** 15 authored, 0 executed (no syntax checks; admission not established). Existing D.1/D.1R/D.2/D.2R/D.3 browser modules need an admitted run.
+- **Flag for review:** restore's `route()` makes the comparison owner stale (reopen needed); stale owner detected lazily; D8 evidence text would change on rerun. Details: doc §Limits.
+
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

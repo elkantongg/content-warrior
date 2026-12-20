@@ -46,5 +46,30 @@ paging, View or mutation change; no timers, polling or new dependencies. Existin
 Restore calls `route()` after a commit, which changes `state.nav` while the dialog stays open. Under VC2 the comparison then
 reports `stale-owner` and asks to reopen Versions; View and paging keep their existing behaviour. Flagged for review.
 
-## Results
-Pending.
+## Results (source only, UNTESTED)
+Criteria `611cfb6` committed before code `ec74dec`. Changed: `cw/web/versions.js` (comparison portion of `versionsDialog`, one
+`cmpSync()` call in `paint()`, close handler bumps the comparison sequence), new `tests/test_versions_compare_browser.py`.
+No server, schema, restore, View, paging or existing test change.
+
+| Criterion | Source status | Authored test(s) |
+|---|---|---|
+| VC1 | implemented | `test_vc1_*` (5) |
+| VC2 | implemented | `test_vc2_*` (6) |
+| VC3 | implemented | `test_vc3_*` (3) |
+| VC4 | preserved by design (selectors, `h4`/`pre`, `role=alert` box, `to <b>` heading text) | `test_vc4_*` (1); existing D.1/D.1R unchanged |
+| VC5 | 15 test methods authored, **0 executed** (no syntax check either; runtime admission not established) | — |
+
+Remaining admitted checks (not run): the new module; `test_f4d1_browser`, `test_f4d1r_browser`, `test_f4d2_browser`,
+`test_f4d2r_browser`, `test_f4d3_browser` (open the Versions dialog). Discovery impact: +1 module, +15 methods; inventory pin
+1,012 not edited, so a full-inventory run would report the difference until the founder decides on integration.
+
+## Limits
+- Untested source; all behaviour claims are design intent until an admitted run.
+- Stale owner is detected on the next repaint, selection change or Compare click, not proactively: after a restore (`route()`)
+  a result drawn earlier stays visible until then. Its differences remain correct (immutable revisions); its availability list
+  may be older. Comparison after restore needs reopening the dialog (recorded consequence above).
+- Running `test_f4d1_browser` D8 would rewrite `evidence/f4d1/d8_browser.json` with different first lines (status line,
+  "(read only)"); its assertions are unaffected.
+- `test_vc2_workspace_switch_refuses_dispatch` simulates the switch by changing `state.wsEpoch` only.
+- `test_vc3_no_recorded_differences` accepts either the server's same-version answer or its refusal (existing behaviour not
+  re-specified here).

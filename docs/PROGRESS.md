@@ -2,6 +2,10 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel branch (PROPOSED/UNTESTED, not a release): CW-PARALLEL-VERSIONS-COMPARE-01
+Honest read-only version comparison in `cw/web/versions.js` on `claude/epic-carson-nrpvg7` (criteria `611cfb6`, code `ec74dec`).
+15 tests authored, 0 executed. Details and limits: `docs/PARALLEL_VERSIONS_COMPARE.md`. Does not change the milestone below.
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
