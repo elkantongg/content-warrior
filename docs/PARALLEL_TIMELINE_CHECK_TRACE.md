@@ -62,3 +62,40 @@ Asserts order, null vs zero, read vs stored, scope redraw, no extra requests/tim
   and the B-workspace project helper are unverified. Durations are shown to 2 dp (server stores 4). `timeline_unique_id` is printed as literal
   text (≤200 chars) because no grammar is documented. Legacy `tl-read-state` still truncates the revision and assumes a valid shape (unchanged
   by scope). "Matches (unconfirmed)" is a presentation rule over the server row result, not a server change.
+
+# CW-PARALLEL-TIMELINE-CHECK-TRACE-02 — bounded correction (parallel, UNTESTED)
+
+Instruction `3c1f875` (review of `d5a889b`, PR #22). Branch `claude/epic-carson-24gbyz` descends from `d5a889b` only; no merge, rebase or
+other parallel branch. TC1–TC10 stand; the criteria below clarify them and are fixed before code. One corrective iteration only.
+
+## Audit additions (before code)
+- `plan.id` is `pl_` + 16 lowercase hex (planning ids). TC1 and `tlProvenance` omitted it.
+- `identity.timeline_unique_id` is the snapshot's `unique_id` from Resolve: no grammar is documented for timeline ids (`cw/editing.py`
+  `UID_RX` covers item ids only), so no grammar is invented.
+- In `_compute` a row's `result` is `matches` whenever no discrepancy or unknown names that shot, independently of `snapshot_verified`,
+  `chosen_timeline` and `same_timeline_as_assembly`; those identity facts are report-level (`identity`, `unknown[]`).
+
+## Criteria (fixed before code)
+- **TC11** Provenance shows a separate "Plan id" row: the exact id when it matches `^pl_[0-9a-f]{16}$`, else "unavailable". Plan number,
+  revision and status are each shown independently (one malformed field no longer hides the others): number/revision integer ≥1 else
+  "unavailable", status allowlisted else "unrecognised status". Full timeline revision as in TC1; existing timeline name stays in
+  `tl-read-state` (unchanged).
+- **TC12** Resolve timeline id: a string of 1–200 characters with no `/`, `\` or control character is printed literally; anything else
+  (non-string, empty, longer, path-shaped) → "unavailable". This is a display bound, not a grammar. No characters are stripped.
+- **TC13** A row is shown as a plain technical "matches" only when all hold: server `result === "matches"`, valid shot id, `trace === "found"`,
+  `expected_from` is `assembly` or `link`, `ambiguous === false`, `snapshot_verified === true`, `chosen_timeline === true`, and (for
+  `expected_from === "assembly"`) `same_timeline_as_assembly === true`, (for `link`) `same_timeline_as_assembly !== false`. Otherwise a
+  server `matches` is shown "matches (unconfirmed)" (`data-result="matches_unconfirmed"`). The canonical server value is kept on every row
+  as `data-server-result` (allowlisted, else `unknown`); `differs`/`unknown` are never reclassified.
+- **TC14** A provenance row "Identity of the compared timeline" says "established: a verified reading of the timeline chosen in the
+  studio" only when `snapshot_verified === true` and `chosen_timeline === true`; otherwise "not established: matches below are
+  unconfirmed" (`data-identity="established"|"not_established"`). Same-name/replaced wording stays distinct (TC2). Server `result`,
+  counts, diffs, unknown, notes, truncation and mark controls unchanged.
+- **TC15** Test source corrections (authored only): initial GET counted once per page open, baseline taken before clicks, exactly one POST
+  and one bridge `snapshot` per read click, no other timeline-check request; plan target 4 s (F4-A journey value) with explicit initial
+  prerequisites (initial result, row results); after the trim wait for a new full revision **and** the changed row, never a stale DOM;
+  `open()` no longer deletes nodes and waits with `cdp.wait_route` (state.nav / `main.dataset.nav`); the trim journey is one
+  self-contained method on its own fresh project, other real cases use a separate untrimmed project; synthetic states keep consistent
+  counts/result/unknown/discrepancies with the supplied report and assert the legacy blocks render exactly the supplied values; cases for
+  valid and malformed plan id, path-shaped uid, verified known match vs unconfirmed (invalid trace, missing basis, unverified, replaced,
+  different assembly timeline) and escaped hostile text (text present literally, no element created).
