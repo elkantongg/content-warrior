@@ -398,5 +398,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Runtime:** 0 (no syntax, discovery, browser or test run). No server/schema/API/AI/media change. Limits and prerequisites: `docs/PARALLEL_REFERENCE_MEASUREMENT_PROVENANCE.md`.
 - **Unchanged:** Q12, F4-B.1, `c751c2b` 1,071/1,072 FAILED; Mac regression and SUPPLEMENT-02 BLOCKED; F4-E not authorised. Awaiting independent review; no continuation.
 
+### Claude — CW-PARALLEL-REFERENCE-MEASUREMENT-PROVENANCE-02 (issue #35, 2026-12-21)
+- **State:** READY_FOR_REVIEW — source only, UNTESTED. Branch `claude/epic-carson-481ivw` continuing exact `55f65e0` (PR #34); instruction main `2569cc4`; no merge/rebase/force-push, no other branch.
+- **SHAs:** criteria RC1–RC8 `ee9c60f` before source `fccda54`; tests `54a5fdd` (6 authored, 0 executed); results/progress `66c7d7c`; report head = this commit.
+- **Runtime:** 0. Only `mp*` helpers in `cw/web/app.js`, parallel doc/test module, progress, this section. Limits (synthetic queued/unknown/no-jobs cases, CDP request-attribution barrier, RC7): `docs/PARALLEL_REFERENCE_MEASUREMENT_PROVENANCE.md`.
+- **Unchanged:** Q12, F4-B.1, `c751c2b` 1,071/1,072 FAILED; Mac regression and SUPPLEMENT-02 BLOCKED; F4-E not authorised. One correction used; awaiting independent review, no continuation.
+
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.
