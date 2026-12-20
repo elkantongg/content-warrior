@@ -6,6 +6,9 @@ _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; 
 - CW-PARALLEL-OVERVIEW-DECISION-TRIAGE-01 (branch `claude/epic-carson-qbmhjc`, from main `079e91c`): overview decision/blocker triage and progress
   state filter + record links, criteria OT1–OT12 `2b463cd` before code `83283d8`, tests `6652d9a`; 7 tests authored, 0 executed.
   `docs/PARALLEL_OVERVIEW_DECISION_TRIAGE.md`. Awaiting review; Q12/F4-B.1 failures unchanged.
+- CW-PARALLEL-OVERVIEW-DECISION-TRIAGE-02 (branch `claude/epic-carson-ssxsjo`, from `b37d9c6`): correction per review `2553f9a` —
+  own-key category/state, supported-ref allowlist, real-endpoint footage-link prerequisite. Criteria OC1–OC7 `0517a65` before code
+  `2c0652d`, tests `c0b723d`; 8 tests authored, 0 executed. Awaiting review.
 
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.

@@ -97,3 +97,19 @@ exists; `W4bProduction.plan` builds/approves only; `test_w4b.test_p10b_truncatio
   `href`.
 - **OC7 unchanged behaviour.** All real rows and sentinels shown, counts/empty/no-match/reset unchanged, zero requests on local
   filters, one `await api(`, no timers/writes; decisions-made-elsewhere, relationships, agency and server contract unchanged.
+
+## Correction 02 — results (source only, UNTESTED)
+- SHAs: criteria OC1–OC7 `0517a65bf1b496b9172faecde8fa02f97c872c80` before code `2c0652dfcd93bde02f8936b7a733a622eaec9b95`; tests
+  `c0b723dd4caf559bf83440fa997c5f4b7c4c81fe`; report = branch `claude/epic-carson-ssxsjo` head (descendant of `b37d9c6`, no merge/rebase).
+- Code (`cw/web/overview.js` only): `ovOwn` own-key lookup for category and state text; `OV_REF_KINDS` supported-kind allowlist with
+  required ids, `OV_ID_RE` id check, `refHref` result accepted only as a `#/` string; triage/progress use local `ovLink`/`ovStateChips`;
+  other sections keep the existing `link`; shared `refHref`/`stateChips`/app.js unchanged. `data-ref` only from a string id.
+- Tests (`tests/test_parallel_overview_triage_browser.py`): 8 methods (7 browser: 6 `synthetic_state` incl. new OC6 adversarial case,
+  1 real endpoint now with the W4-B P10b footage link; 1 static guard). Escaping scoped to `ov-pending`/`ov-progress`; synthetic
+  `truncated.state` names both sentinels. **0 executed** (no syntax check, discovery, browser or test run; no admission). Discovery delta
+  when admitted: 1,012 → 1,020 (+8); pin unchanged.
+- Evidence-write isolation prerequisites (unchanged): writes nothing under `evidence/`; own Studio temp dir; needs Chrome and the
+  ffmpeg-backed W3-B fixture (fake Resolve) → Mac/admitted-runner job only.
+- Limits: unverified in a browser. Expected strings (counts, "4 more shots …", category texts) are derived from source reading, not
+  observed. Ids outside `[A-Za-z0-9_-]{1,128}` now render as text without a link (none exist in current id generators). A future
+  `refHref` kind needs adding to `OV_REF_KINDS` to link from the overview triage.

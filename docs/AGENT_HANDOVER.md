@@ -254,6 +254,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Dispatch:** exactly one issue under confirmed protocol after conditional main write; deduplicate both states; no other wake mechanism.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-OVERVIEW-DECISION-TRIAGE-02 (issue #15) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch
+  `claude/epic-carson-ssxsjo`, descendant of `b37d9c6745ede5911edeb235084d8dc7cf294fcf` (instruction main `2553f9a`). Criteria OC1–OC7
+  `0517a65bf1b496b9172faecde8fa02f97c872c80` before code `2c0652dfcd93bde02f8936b7a733a622eaec9b95`; tests
+  `c0b723dd4caf559bf83440fa997c5f4b7c4c81fe`; report = branch head. `cw/web/overview.js` only; 8 test methods authored (+8 vs pin
+  1,012, pin unchanged), **0 executed**. Findings 1–3 addressed; limits in `docs/PARALLEL_OVERVIEW_DECISION_TRIAGE.md` Correction 02.
 - **Task:** CW-PARALLEL-OVERVIEW-DECISION-TRIAGE-01 (issue #13) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch `claude/epic-carson-qbmhjc`
   from main `079e91c26958e7d78bbff60228bdbc75d7239b27` only (excludes `4d7c401`/`ac74a29`, `aff4bb0`, `526e4e4`). Criteria OT1–OT12
   `2b463cdcfbc2252d0b7a81d9d4b698590bcdccb3` before code `83283d897e15ab1b927fc06d2b1b38a27216f5a5`; tests `6652d9a5e751a01007f639402e5bc8b94bfa4b0f`; report = branch head.
