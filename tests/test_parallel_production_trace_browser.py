@@ -1,4 +1,4 @@
-"""CW-PARALLEL-PRODUCTION-COVERAGE-TRACE-01 (docs/PARALLEL_PRODUCTION_COVERAGE_TRACE.md PT1–PT12): shot coverage filter, exact
+"""CW-PARALLEL-PRODUCTION-COVERAGE-TRACE-01/-02 (docs/PARALLEL_PRODUCTION_COVERAGE_TRACE.md PT1–PT12, PC1–PC9): shot coverage filter, exact
 reference plan, server totals and read-only footage declaration history on the Production page, in headless Google Chrome
 (tests/cdp.py) over the FAKE Resolve. Fictional data; synthetic media; no model is called.
 
@@ -99,9 +99,20 @@ class ProductionTrace(unittest.TestCase):
             self.js("(() => { const q = document.querySelector('[data-testid=prod-shot-search]'); q.value = %s;"
                     " q.dispatchEvent(new Event('input')); return true; })()" % json.dumps(search))
 
-    def coverage_project(self):
+    def rerendered(self, nav):
+        self.br.wait(f"state.nav > {nav} && document.querySelector('main').dataset.nav === String(state.nav)"
+                     " && document.querySelector('[data-testid=prod-history]')")
+
+    def patched(self, A, p, patch):
+        """BROWSER-ONLY FIXTURE `synthetic_state`: one real production read, then `patch` replaces selected fields."""
+        self.js(INSTALL + f"; window.__prPatch = {json.dumps(patch)}; true")
+        self.open(A, p)
+
+    def coverage_project(self, brand=None, assets_out=None):
         """W4-B J3 pattern: covered, out_of_range, missing; reference = approved plan 1."""
-        A, p, b, assets = self.S.studio(self.A)
+        A, p, b, assets = self.S.studio(brand or self.A)
+        if assets_out is not None:
+            assets_out.update(assets)
         pl = self.plan(A, p)
         base = self.pb(A, p)
         self.call("POST", f"{base}/links", {"shot_id": "sh_open01", "asset_id": assets["a"], "src_in": 0, "src_out": 40}, 201)
@@ -250,10 +261,13 @@ class ProductionTrace(unittest.TestCase):
         withdrawn = [{"id": "fl_%016x" % i, "shot_id": "sh_syn%02d" % i, "asset_id": "ea%012x" % i, "src_in": 0, "src_out": 9,
                       "created_at": "2026-12-01T10:00:00Z", "withdrawn_at": "2026-12-02T10:00:00Z", "withdraw_reason": None}
                      for i in range(3)]
-        withdrawn[0]["withdraw_reason"] = "<img src=x onerror=window.__pwned=1> (fictional)"
+        withdrawn[0]["withdraw_reason"] = "<img src=x onerror=window.__pwned=1> (fictional)"  # valid literal string: shown as text
+        withdrawn[1]["withdraw_reason"] = 42  # PC4: not a string, not shown
         withdrawn.append("not a record")
         orphans = [{"id": "fl_%016x" % 99, "plan_id": None, "shot_id": "<script>x</script>", "asset_id": 5, "src_in": "a",
-                    "src_out": None, "created_at": None}]
+                    "src_out": None, "created_at": "not-a-date"},
+                   {"id": 7, "plan_id": "pl_../../etc", "shot_id": "sh_ok01", "asset_id": "../x/y.mov", "src_in": -1, "src_out": 2.5,
+                    "created_at": "2026-13-45T99:99:00Z"}]
         patch = {"shots": shots, "orphaned_links": orphans, "withdrawn_links": withdrawn,
                  "truncated": {"withdrawn_links": 137, "renders": 140}}
         self.js(INSTALL + f"; window.__prPatch = {json.dumps(patch)}; true")
@@ -275,14 +289,153 @@ class ProductionTrace(unittest.TestCase):
         self.assertEqual(len(wl), 4)
         self.assertIn("reason: <img src=x onerror=window.__pwned=1> (fictional)", wl[0])
         self.assertNotIn("reason", wl[1])
-        self.assertIn("Shot — · link — · asset —", wl[3])
-        ol = self.js("document.querySelector('[data-testid=prod-orphaned] li').textContent")
-        self.assertIn("Shot <script>x</script>", ol)
-        self.assertIn("asset 5 · frames a–— · declared — · declared against plan —", ol)
+        self.assertNotIn("reason", wl[2])
+        self.assertIn("Shot sh_syn01 · link fl_%016x · asset ea%012x · frames 0–9" % (1, 1), wl[1])  # valid fields kept
+        self.assertIn("Shot — · link — · asset — · frames —–— · declared — · withdrawn —", wl[3])
+        ol = self.js("[...document.querySelectorAll('[data-testid=prod-orphaned] li')].map(li => [li.dataset.link || null, li.textContent])")
+        self.assertEqual([x[0] for x in ol], ["fl_%016x" % 99, None])  # PC1: invalid id gets no data-link
+        self.assertIn("Shot — · link fl_%016x · asset — · frames —–— · declared — · declared against plan —" % 99, ol[0][1])
+        self.assertIn("Shot sh_ok01 · link — · asset — · frames —–— · declared — · declared against plan —", ol[1][1])
+        hist = self.text("prod-history")
+        for bad in ("<script>", "../", "y.mov", "Invalid Date", "2.5", "-1", "42", "frames a"):
+            self.assertNotIn(bad, hist, bad)
         self.assertEqual(self.js("document.querySelectorAll('[data-testid=prod-history] img, [data-testid=prod-history] script,"
                                  " [data-testid=prod-shots] b').length"), 0)
         self.assertIsNone(self.js("window.__pwned || null"))
         self.js("window.__prPatch = null; true")
+
+    # ---------- PC5 (BROWSER-ONLY FIXTURE `synthetic_state`): malformed vs valid withdrawn totals
+    def test_pc5_withdrawn_total(self):
+        A, p, pl, st = self.coverage_project()
+        wd = [{"id": "fl_%016x" % i, "shot_id": "sh_syn%02d" % i, "asset_id": "ea%012x" % i, "src_in": 0, "src_out": 9,
+               "created_at": "2026-12-01T10:00:00Z", "withdrawn_at": "2026-12-02T10:00:00Z", "withdraw_reason": "synthetic (fictional)"}
+              for i in range(4)]
+        for raw in (-1, 2, 3.5, "137", None, True):
+            self.patched(A, p, {"withdrawn_links": wd, "truncated": {"withdrawn_links": raw}})
+            c = self.text("prod-withdrawn-count")
+            self.assertEqual(c, "Showing 4 returned withdrawn links; the total is unavailable.", repr(raw))
+            self.assertEqual(self.js("document.querySelectorAll('[data-testid=prod-withdrawn] li').length"), 4)
+        for raw, want in ((4, "Showing 4 of 4 withdrawn links"), (9, "Showing 4 of 9 withdrawn links")):
+            self.patched(A, p, {"withdrawn_links": wd, "truncated": {"withdrawn_links": raw}})
+            c = self.text("prod-withdrawn-count")
+            self.assertIn(want, c)
+            self.assertEqual("The rest are not shown." in c, raw > 4)
+            self.assertIsNotNone(self.text("prod-truncated"))  # PT10 notice unchanged
+        self.patched(A, p, {"withdrawn_links": wd, "truncated": {}})
+        self.assertIn("Showing 4 of 4 withdrawn links", self.text("prod-withdrawn-count"))
+        self.js("window.__prPatch = null; true")
+
+    # ---------- PC6 (BROWSER-ONLY FIXTURE `synthetic_state`): unknown, inherited-name and non-string coverage
+    def test_pc6_unknown_coverage(self):
+        A, p, pl, st = self.coverage_project()
+        odd = ["weird_state", "constructor", "toString", "__proto__", "hasOwnProperty", 7, {"x": 1}, None, ""]
+        extra = [dict(st["shots"][2], shot_id="sh_unk%02d" % i, coverage=v, link=None) for i, v in enumerate(odd)]
+        self.patched(A, p, {"shots": st["shots"] + extra})
+        unk = [x["shot_id"] for x in extra]
+        cells = self.js("%s.map(r => [r.dataset.shot, r.dataset.coverage, r.querySelector('td .tag').className,"
+                        " r.querySelector('td .tag').textContent])" % ROWS)
+        by = {c[0]: c[1:] for c in cells}
+        for sid in unk:
+            self.assertEqual(by[sid], ["unrecognised", "tag", "Unrecognised coverage state"], sid)
+        labels = json.loads(self.js("JSON.stringify(COVER_TEXT)"))
+        for s in st["shots"]:  # known rows keep label, class and data-coverage
+            self.assertEqual(by[s["shot_id"]], [s["coverage"], f"tag cov-{s['coverage']}", labels[s["coverage"]]])
+        self.assertEqual(self.js(f"{ROWS}.map(r => r.dataset.shot).join()"), ",".join([s["shot_id"] for s in st["shots"]] + unk))
+        self.js("window.__fetches.length = 0; true")
+        self.set_filter("attention")
+        self.assertEqual(self.js(VISIBLE).split(","), [s["shot_id"] for s in st["shots"] if s["coverage"] != "covered"] + unk)
+        for k in COVERAGE:
+            self.set_filter(k)
+            self.assertEqual(self.js(VISIBLE).split(",") if self.js(VISIBLE) else [],
+                             [s["shot_id"] for s in st["shots"] if s["coverage"] == k], k)
+        self.set_filter("", "")
+        self.assertEqual(self.text("prod-shot-count"), f"Showing {3 + len(odd)} of {3 + len(odd)} returned shots")
+        self.assertEqual(self.js("window.__fetches.length"), 0)
+        self.js("window.__prPatch = null; true")
+
+    # ---------- PC7 (BROWSER-ONLY FIXTURE `synthetic_state`): search uses returned strings only
+    def test_pc7_search_strings_only(self):
+        A, p, pl, st = self.coverage_project()
+        shots = [dict(s) for s in st["shots"]]
+        shots[0]["subject"], shots[1]["subject"], shots[1]["scene"] = 12345, None, {"t": "12345"}
+        shots[2]["subject"] = "Take 12345 (fictional)"
+        self.patched(A, p, {"shots": shots})
+        self.set_filter("", "12345")
+        self.assertEqual(self.js(VISIBLE), shots[2]["shot_id"])  # number subject not coerced into the haystack
+        self.js("window.__prPatch = null; true")
+
+    # ---------- PC8 PC9 (REAL ENDPOINT + labelled synthetic `unavailable`): all five states, values, scope reset
+    def test_pc9_states_values_scope(self):
+        assets = {}
+        A, p, pl, st = self.coverage_project(assets_out=assets)
+        order = [s["shot_id"] for s in st["shots"]]
+        self.open(A, p)
+        # asset selection, in/out and row identity survive hide/show (PT7/PC8)
+        self.js("window.__row = document.querySelector(\"tr[data-shot='sh_close1']\");"
+                "const a = document.querySelector('[data-testid=link-asset-sh_close1]'); a.value = %s;"
+                "document.querySelector('[data-testid=link-in-sh_close1]').value = '3';"
+                "document.querySelector('[data-testid=link-out-sh_close1]').value = '21'; window.__fetches.length = 0; true"
+                % json.dumps(assets["b"]))
+        self.set_filter("covered")
+        self.assertEqual(self.js(VISIBLE), "sh_open01")
+        self.set_filter("", "kiln")
+        self.js("document.querySelector('[data-testid=prod-shot-reset]').click(); true")
+        self.assertEqual(self.js(VISIBLE), ",".join(order))
+        self.assertTrue(self.js("window.__row === document.querySelector(\"tr[data-shot='sh_close1']\")"))
+        self.assertEqual(self.js("['asset','in','out'].map(k => document.querySelector(`[data-testid=link-${k}-sh_close1]`).value).join()"),
+                         f"{assets['b']},3,21")
+        self.assertEqual(self.js("window.__fetches.length"), 0)
+        # real J3 stale: the shot changes in a new approved plan
+        changed = [dict(s, subject="Kiln door, closer (fictional)") if s["id"] == "sh_open01" else s for s in W4B.SHOTS]
+        pl2 = self.plan(A, p, shots=changed, src=pl["id"])
+        st2 = self.call("GET", self.pb(A, p))
+        self.assertEqual({s["shot_id"]: s["coverage"] for s in st2["shots"]},
+                         {"sh_open01": "stale", "sh_open02": "out_of_range", "sh_close1": "missing"})  # prerequisite
+        self.open(A, p)
+        self.assertEqual(self.js("document.querySelector('[data-testid=prod-ref-plan]').dataset.plan"), pl2["id"])
+        o2 = [s["shot_id"] for s in st2["shots"]]
+        for k, want in (("stale", ["sh_open01"]), ("out_of_range", ["sh_open02"]), ("missing", ["sh_close1"]), ("covered", [])):
+            self.set_filter(k)
+            self.assertEqual(self.js(VISIBLE).split(",") if self.js(VISIBLE) else [], want, k)
+        self.set_filter("attention")
+        self.assertEqual(self.js(VISIBLE), ",".join(o2))
+        t2 = st2["coverage_totals"]
+        self.assertIn(f"Re-confirm (shot changed) {t2['stale']}", self.text("prod-totals-detail"))
+        # labelled synthetic `unavailable` (the server produces it only without a CW import record); totals kept consistent
+        shots = [dict(s, coverage="unavailable") if s["shot_id"] == "sh_open02" else dict(s) for s in st2["shots"]]
+        tot = {k: sum(s["coverage"] == k for s in shots) for k in COVERAGE}
+        tot["shots"] = len(shots)
+        self.patched(A, p, {"shots": shots, "coverage_totals": tot})
+        self.set_filter("unavailable")
+        self.assertEqual(self.js(VISIBLE), "sh_open02")
+        self.assertIn("Not in Resolve project 1", self.text("prod-totals-detail"))
+        self.assertIn("Range past clip end 0", self.text("prod-totals-detail"))
+        self.js("window.__prPatch = null; true")
+        # project switch: filter resets, only the new project's plan and rows
+        A3, p3, pl3, st3 = self.coverage_project()
+        self.assertEqual(A3, A)
+        self.open(A, p)
+        self.set_filter("missing", "close")
+        nav = self.js("state.nav")
+        self.js("(() => { const s = document.getElementById('prod-project'); s.value = %s; s.dispatchEvent(new Event('change')); return true; })()"
+                % json.dumps(p3))
+        self.rerendered(nav)
+        self.assertIn(f"project={p3}", self.js("location.hash"))
+        self.assertEqual(self.js("document.querySelector('[data-testid=prod-ref-plan]').dataset.plan"), pl3["id"])
+        self.assertEqual(self.js("[document.querySelector('[data-testid=prod-cov-filter]').value,"
+                                 " document.querySelector('[data-testid=prod-shot-search]').value].join('|')"), "|")
+        self.assertEqual(self.js(VISIBLE), ",".join(s["shot_id"] for s in st3["shots"]))
+        self.assertEqual(self.js(f"{ROWS}.length"), len(st3["shots"]))
+        # workspace switch: filter resets, only workspace B's plan and rows
+        self.set_filter("covered")
+        B, pB, plB, stB = self.coverage_project(brand=self.B)
+        self.assertNotEqual(B, A)
+        self.open(B, pB)
+        self.assertEqual(self.js("document.body.dataset.workspace"), B)
+        self.assertEqual(self.js("document.querySelector('[data-testid=prod-ref-plan]').dataset.plan"), plB["id"])
+        self.assertNotIn(pl3["id"], self.text("prod-ref-plan"))
+        self.assertEqual(self.js("document.querySelector('[data-testid=prod-cov-filter]').value"), "")
+        self.assertEqual(self.js(VISIBLE), ",".join(s["shot_id"] for s in stB["shots"]))
 
     # ---------- PT7 PT11 PT12 static source guards
     def test_static_guards(self):
@@ -301,6 +454,9 @@ class ProductionTrace(unittest.TestCase):
         self.assertNotIn("replaceChildren", flt)
         self.assertNotIn(".remove(", flt)
         self.assertIn("r.tr.hidden", flt)
+        for bad in ("COVER_TEXT[s.coverage]", "cov-${s.coverage}", "prodTxt", "String(v) :"):  # PC6/PC7
+            self.assertNotIn(bad, js, bad)
+        self.assertIn('typeof v === "string" && COVER_ORDER.includes(v)', js)
         for tid in ("data-shot", "data-coverage", "link-asset-", "link-in-", "link-out-", "link-save-", "shot-boards-", "prod-totals",
                     "prod-truncated", "prod-preview-btn", "prod-assemble"):
             self.assertIn(tid, js, tid)
