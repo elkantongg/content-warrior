@@ -896,8 +896,9 @@ async function assetPage(b, p, a) {
   const guard = playbackGuard(video, md);  // W1c R4: an unsupported codec is disclosed, never a silent black box
   const jobBox = jobPanel(b, p, a, view.jobs);
   const metaBox = metadataPanel(asset, view.analysis, view.integrity);
+  const provBox = measurementProvenance(view, b, p, a);  // CW-PARALLEL-REFERENCE-MEASUREMENT-PROVENANCE-01
   if (!view.analysis) {
-    render(head, h("div", { class: "asset-top" }, h("div", { class: "player" }, video, guard), h("div", {}, jobBox, metaBox)), limitationsPanel(null));
+    render(head, h("div", { class: "asset-top" }, h("div", { class: "player" }, video, guard), h("div", {}, jobBox, metaBox)), provBox, limitationsPanel(null));
     if (latest && ["queued", "processing"].includes(latest.state)) waitForJob(b, p, latest);
     return;
   }
@@ -928,6 +929,7 @@ async function assetPage(b, p, a) {
   grid.querySelectorAll(".shot-swatch").forEach(el => { el.style.backgroundColor = el.dataset.hex; });
   render(head,
     h("div", { class: "asset-top" }, h("div", { class: "player" }, video, guard, timeline), h("div", {}, jobBox, metaBox)),
+    provBox,
     h("section", { class: "block" }, h("div", { class: "section-head" }, h("h2", { text: "Shots" }),
       h("span", { class: "small muted", text: `${shots.length} detected · click a shot to seek the video to its first frame` })), grid),
     h("div", { class: "grid-2 wide-left" }, detail, colourPanel(shots)),
@@ -956,6 +958,105 @@ function jobPanel(b, p, a, jobs) {
       active ? h("button", { type: "button", class: "secondary", id: "job-cancel", onclick: () => act("POST", `/api/brands/${b}/projects/${p}/jobs/${j.id}/cancel`), text: "Cancel analysis" })
         : h("button", { type: "button", class: "secondary", id: "job-rerun", onclick: () => act("POST", `${assetBase(b, p, a)}/analyse`), text: j.state === "completed" ? "Measure again" : "Start a new analysis" })),
     status);
+}
+
+// CW-PARALLEL-REFERENCE-MEASUREMENT-PROVENANCE-01 (source only, UNTESTED): which exact job supplies the displayed
+// evidence, and the returned job history. Read-only, built from the already-fetched asset view: no request, timer,
+// storage or control. Raw worker errors and PIDs are never shown here (RM5/RM6).
+const MP_ID = /^jb_[0-9a-f]{16}$/;
+const MP_STAGES = 7;
+const MP_RES = [["wall_s", "Total wall time", "s"], ["analysis_wall_s", "Analysis wall time", "s"],
+  ["worker_cpu_user_s", "Worker CPU, user", "s"], ["worker_cpu_sys_s", "Worker CPU, system", "s"],
+  ["worker_peak_rss_mb_os", "Worker peak memory (operating-system figure)", "MB"],
+  ["worker_peak_rss_self_mb", "Analysis process peak memory", "MB"],
+  ["largest_child_peak_rss_mb", "Largest child process peak memory", "MB"], ["bytes_written", "Output written", "bytes"]];
+const MP_FIXED = new Set(["cancelled by the founder before it started", "cancelled by the founder during processing",
+  "cancel requested before restart", "application stopping", "exceeded the analysis output limit",
+  "interrupted: the application stopped during processing; partial output was discarded. Start a new analysis."]);
+const mpOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function mpReason(e) {
+  if (e === null || e === undefined || e === "") return null;
+  if (typeof e !== "string") return "reason recorded (not shown here)";
+  if (MP_FIXED.has(e) || /^exceeded the processing time limit of \d+ s$/.test(e)) return e;
+  const m = /^analysis worker exited (-?\d+):/.exec(e);
+  if (m) return `analysis worker exited ${m[1]} (details not shown here)`;
+  if (e.startsWith("result could not be stored:")) return "result could not be stored (details not shown here)";
+  return "reason recorded (not shown here)";
+}
+function mpWhen(t) { return typeof t === "string" && t && !isNaN(Date.parse(t)) ? fmtDate(t) : "not recorded"; }
+function mpVersion(j) { return typeof j.analysis_version === "string" && j.analysis_version ? j.analysis_version : null; }
+function mpStateText(j) { return typeof j.state === "string" && mpOwn(JOB_TEXT, j.state) ? JOB_TEXT[j.state] : "Unknown state"; }
+// RM1/RM3/RM7: validate only the provenance facts; legacy fields stay as they are.
+function mpModel(view, b, p, a) {
+  const jobs = view && typeof view === "object" ? view.jobs : undefined;
+  const okJob = j => j !== null && typeof j === "object" && !Array.isArray(j) && typeof j.id === "string" && MP_ID.test(j.id)
+    && j.brand_id === b && j.project_id === p && j.asset_id === a;
+  const valid = Array.isArray(jobs) && jobs.every(okJob) && new Set(jobs.map(j => j.id)).size === jobs.length;
+  const out = { valid, jobs: valid ? jobs : [], latest: valid && jobs.length ? jobs[0] : null, shown: null, assoc: "unavailable" };
+  if (!valid) return out;
+  const A = mpOwn(view, "analysis") ? view.analysis : undefined;
+  const firstDone = jobs.find(j => j.state === "completed") || null;
+  if (A === null) { out.assoc = !jobs.length ? "no-jobs" : firstDone ? "inconsistent" : "none-completed"; return out; }
+  if (!A || typeof A !== "object" || typeof A.job_id !== "string" || !MP_ID.test(A.job_id)) { out.assoc = "inconsistent"; return out; }
+  const match = jobs.filter(j => j.id === A.job_id);
+  if (match.length === 1 && match[0].state === "completed" && match[0] === firstDone) { out.shown = match[0]; out.assoc = "verified"; }
+  else out.assoc = "inconsistent";
+  return out;
+}
+function mpResources(r) {
+  if (r === null || r === undefined) return h("p", { class: "small muted", "data-mp-res": "none", text: "Resources: not recorded." });
+  if (typeof r !== "object" || Array.isArray(r)) return h("p", { class: "small muted", "data-mp-res": "unusable", text: "Resources: not usable (record not as expected)." });
+  return h("div", { "data-mp-res": "recorded" },
+    h("p", { class: "small muted", text: "Resources as recorded at the time; not a limit, bound, benchmark or admission reading." }),
+    h("dl", { class: "kv small" }, MP_RES.map(([k, label, unit]) => {
+      const v = r[k];
+      const txt = !mpOwn(r, k) || v === null || v === undefined ? "not recorded"
+        : typeof v === "number" && Number.isFinite(v) && v >= 0 ? `${v} ${unit}` : "not usable";
+      return [h("dt", { text: label }), h("dd", { "data-mp-key": k, text: txt })];
+    })));
+}
+function mpRow(j, M) {
+  const shown = M.shown === j, latest = M.latest === j;
+  const stages = Array.isArray(j.stages_done) ? `${j.stages_done.length} of ${MP_STAGES} stages done` : "stages not recorded";
+  const reason = mpReason(j.error);
+  return h("li", { "data-mp-job": j.id, "data-mp-state": typeof j.state === "string" && mpOwn(JOB_TEXT, j.state) ? j.state : "unknown" },
+    h("div", {}, h("span", { class: "mono", text: j.id }), " · ", h("strong", { text: mpStateText(j) }),
+      shown ? h("span", { class: "tag", "data-mp-mark": "shown", text: "evidence shown above" }) : null,
+      latest ? h("span", { class: "tag", "data-mp-mark": "latest", text: "latest attempt" }) : null),
+    h("p", { class: "small muted", text: `Created ${mpWhen(j.created_at)} · started ${mpWhen(j.started_at)} · finished ${mpWhen(j.finished_at)}` }),
+    h("p", { class: "small muted", text: stages + (j.state === "processing" && typeof j.stage === "string" ? ` · now: ${STAGE_TEXT[j.stage] || j.stage}` : "") }),
+    j.cancel_requested === 1 || j.cancel_requested === true
+      ? h("p", { class: "small", "data-mp-cancel": "requested", text: j.state === "cancelled" ? "Cancel was requested; the job is cancelled." : "Cancel was requested; the job is not recorded as cancelled." }) : null,
+    reason ? h("p", { class: "small", "data-mp-reason": "", text: `Reason: ${reason}` }) : null,
+    h("p", { class: "small muted", "data-mp-version": "", text: mpVersion(j) ? `Engine ${mpVersion(j)}` : "Engine version not recorded" }),
+    mpResources(j.resources));
+}
+function measurementProvenance(view, b, p, a) {
+  const M = mpModel(view, b, p, a), S = M.shown, L = M.latest;
+  const idSpan = j => h("span", { class: "mono", text: j.id });
+  let source;
+  if (M.assoc === "verified") {
+    source = h("p", { "data-testid": "mp-shown", "data-mp-assoc": "verified", "data-job-id": S.id },
+      "Evidence below comes from measurement job ", idSpan(S), ` · Measured · finished ${mpWhen(S.finished_at)}`,
+      mpVersion(S) ? ` · engine ${mpVersion(S)}` : "");
+  } else if (M.assoc === "no-jobs") {
+    source = h("p", { "data-testid": "mp-shown", "data-mp-assoc": "no-jobs", text: "No measurement has been made for this reference." });
+  } else if (M.assoc === "none-completed") {
+    source = h("p", { "data-testid": "mp-shown", "data-mp-assoc": "none-completed", text: "No completed measurement is displayed." });
+  } else {
+    source = h("p", { class: "error-text", "data-testid": "mp-shown", "data-mp-assoc": M.assoc,
+      text: M.valid ? "The link between the displayed evidence and its measurement job could not be verified."
+        : "Measurement provenance is unavailable (the response was not as expected)." });
+  }
+  const latestLine = L ? h("p", { class: "small", "data-testid": "mp-latest", "data-job-id": L.id }, "Latest attempt: job ", idSpan(L), ` · ${mpStateText(L)}`) : null;
+  const behind = S && L && L !== S && ["queued", "processing", "failed", "cancelled"].includes(L.state)
+    ? h("p", { class: "small", "data-testid": "mp-earlier", text: "The stored earlier measurement is still shown. The latest attempt has not produced the evidence on this page; it is not a live or newer result." }) : null;
+  const hist = M.valid
+    ? h("details", { "data-testid": "mp-history" }, h("summary", { text: `Measurement job history · ${M.jobs.length} returned by the server` }),
+      M.jobs.length ? h("ol", { class: "list" }, M.jobs.map(j => mpRow(j, M))) : h("p", { class: "small muted", text: "No jobs returned." }))
+    : h("p", { class: "small muted", "data-testid": "mp-history-unavailable", text: "Job history unavailable (response not as expected)." });
+  return h("section", { class: "block", "data-testid": "measurement-provenance" }, h("p", { class: "kicker", text: "Measurement provenance · read-only" }),
+    source, latestLine, behind, hist);
 }
 
 function metadataPanel(asset, A, integ) {
