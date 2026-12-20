@@ -156,14 +156,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Wake:** create one CW-DISPATCH issue after this conditional main commit succeeds. Use fresh main and match exact task ID, deduplicate hourly/event runs. No routine repeated wakeups.
 
 ## Claude — implementation status
-- **Task:** CW-F4D-CLOSURE-01
-- **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
-- **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
-- **Tests:** targeted 60/60 latest per file (`test_f4d4c_browser` 6/6, `test_w1a` 15/15, `test_f4d4_browser` 6/6, `test_f4d4_flow_browser` 1/1, `test_f4c3_browser` 13/13, `test_w1c_browser` 5/5, `test_w1d_browser` 1/1, `test_f4c2_browser` 11/11). Failed runs kept: `test_f4d4c_browser` 5/6 on a wrong Q1 figure in my criterion (marker count 9, not 1; amendment 3a). Not a full regression; last full result stays 1,071/1,072 at `c751c2b`.
-- **Q11:** pass (148/148 hashes recovered from the binary patch without the worktree). **Q12:** FAIL. Targeted runs in the main checkout lost the prior uncommitted versions of `evidence/f4c2/m18_sixty.json` and `evidence/f4c3/x6_sixty_demanding.json` (volatile-only); the other three rewritten files were restored exactly.
-- **Evidence:** `docs/F4D4_ACCEPTANCE.md` amendment 3 results; `evidence/f4d4/runs/s86_repro/`, `runs/s86_final/`, `s86_*.json`, `s86_rewrites/`, `full_regression/worktree/q11_recovery.txt`.
-- **Limits:** the 72.6 MB binary patch is local only. The worktree `../cw-regression-c751c2b` is kept. No second full regression. F4-B.1 remains FAILED.
-- **Next:** review; founder decides on Q12, the binary patch, worktree removal and any second full regression.
+- **Task:** CW-REGRESSION-EVIDENCE-MAP-02 (dispatch issue #4; instruction `de0f5d5`)
+- **State:** READY_FOR_REVIEW — static docs-only report on `claude/epic-carson-57hbpb`; exact head in the draft PR titled CW-REGRESSION-EVIDENCE-MAP-02.
+- **Work done:** `docs/REGRESSION_EVIDENCE_MAP_02.md`: E1 135 vs worktree 147+1 reconciled (133 overlap, 2 E1-only argv files, 14 worktree-only, 150 distinct; results.json 140 = 133 + 7 s85 f4d4 files); all 150 paths mapped to writer line anchors (82 PNG to 18 unconditional browser writers; 68 JSON/text); new hazards H1–H6 (argv names, computed names, `..` traversal, unrecorded `CW_CAPTURE`/`CW_SMALL_ONLY`); witness classes separated; checklist corrected (old worktree + patch before/after, approved preservation copy, env record, no unapproved skips); Mac/authority proof table.
+- **Tests:** 0 run (none authorised). **Limits:** static only; main-side 140 path list and past env values not committed (unknown); transient/outside-tree writes unknown. MAP-01 (PR #3) preserved unchanged.
+- **Gates:** Q12, F4-B.1 and historical full regression FAILED; no execution, F4-E or second regression. Previous task CW-F4D-CLOSURE-01 record: `a9b7f0e`/`0d7e6dc`, targeted 60/60, Q11 pass, Q12 fail.
+- **Next:** ChatGPT review.
 
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.
