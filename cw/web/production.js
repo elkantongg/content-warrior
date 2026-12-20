@@ -35,12 +35,13 @@ async function productionPage(m) {
   // ---- shots and footage
   const t = d.coverage_totals;
   const shots = h("section", { class: "block", "data-testid": "prod-shots" }, h("h2", { text: "Shots and footage" }),
-    h("p", { class: "small muted", text: d.reference_plan ? `Shots of plan ${d.reference_plan.number} (${d.reference_plan.status}). ${d.reference_note}` : d.reference_note }),
+    prodRefLine(d),  // PT1
     h("p", { class: "small", "data-testid": "prod-totals", text: `${t.covered} of ${t.shots} shots have footage linked · ${t.missing} missing · ${t.stale} to re-confirm · ${t.unavailable + t.out_of_range} unusable` }),
+    prodTotalsDetail(t),  // PT2
     h("p", { class: "small muted", text: d.footage_label }));
   if (d.shots.length) {
     const opts = d.footage.map(a => h("option", { value: a.asset_id, text: `${a.file || a.asset_id} · ${a.frames ?? "?"} frames @ ${a.fps ?? "?"} fps` }));
-    shots.append(h("table", { class: "sop" }, h("thead", {}, h("tr", {}, ["Shot", "Coverage", "Footage (your link)", "Schedule", ""].map(x => h("th", { scope: "col", text: x })))),
+    const table = h("table", { class: "sop" }, h("thead", {}, h("tr", {}, ["Shot", "Coverage", "Footage (your link)", "Schedule", ""].map(x => h("th", { scope: "col", text: x })))),
       h("tbody", {}, d.shots.map(s => {
         const asset = h("select", { "aria-label": `Footage for ${s.shot_id}`, "data-testid": `link-asset-${s.shot_id}` }, opts.map(o => o.cloneNode(true)));
         const si = h("input", { type: "number", min: 0, value: s.link ? s.link.src_in : 0, "aria-label": "In frame", "data-testid": `link-in-${s.shot_id}`, class: "num" });
@@ -57,7 +58,9 @@ async function productionPage(m) {
           h("td", { class: "small" }, s.link ? `${(s.link.asset && s.link.asset.file) || s.link.asset_id} · frames ${s.link.src_in}–${s.link.src_out}` : "—", h("div", {}, form)),
           h("td", { class: "small", text: s.schedule_tasks.map(x => `${x.title}${x.date ? ` (${x.date})` : ""}${x.done ? " ✓" : ""}`).join("; ") || "—" }),
           h("td", {}, s.link ? h("button", { class: "button secondary small", onclick: act(() => api("POST", `${base}/links/${s.link.id}/withdraw`, { reason: "withdrawn by you" })), text: "Withdraw" }) : null));
-      }))));
+      })));
+    const flt = prodShotFilter([...table.tBodies[0].rows].map((tr, i) => ({ tr, s: d.shots[i] })));  // PT3–PT8: hides rows only
+    shots.append(flt.bar, table, flt.none);
   } else {
     shots.append(h("p", { class: "empty" }, "No shot list yet. ", h("a", { href: `#/plan?${q}`, text: "Plan shots" }), " — or skip straight to renders below."));
   }
@@ -127,5 +130,77 @@ async function productionPage(m) {
   const cut = Object.entries(d.truncated || {});
   const trunc = cut.length ? h("p", { class: "notice small", "data-testid": "prod-truncated", text: `Not everything is shown: ${cut.map(([k, n]) => `${k} (${n} in total)`).join(", ")}.` }) : null;
 
-  render(head, selectors, h("p", { class: "small muted", "data-testid": "prod-basis", text: d.basis }), trunc, msg, shots, ...await footageSection(b, p), assembly, await timelineCheckSection(b, p), outputs);  // F4-A (footage.js)
+  render(head, selectors, h("p", { class: "small muted", "data-testid": "prod-basis", text: d.basis }), trunc, msg, shots, prodHistory(d), ...await footageSection(b, p), assembly, await timelineCheckSection(b, p), outputs);  // F4-A (footage.js)
+}
+
+// ---- CW-PARALLEL-PRODUCTION-COVERAGE-TRACE-01 (docs/PARALLEL_PRODUCTION_COVERAGE_TRACE.md PT1–PT12). Presentation of the one
+// production GET only: no requests, timers, storage or mutation controls. Server strings go to textContent only.
+const COVER_ORDER = ["covered", "missing", "stale", "unavailable", "out_of_range"];  // cw/production.py COVERAGE
+const prodStr = v => typeof v === "string" ? v : (typeof v === "number" && Number.isFinite(v) ? String(v) : null);
+const prodTxt = v => prodStr(v) || "—";
+
+function prodRefLine(d) {  // PT1: exact reference plan identity; no plan is distinct
+  const rp = d.reference_plan;
+  if (!rp || typeof rp !== "object") return h("p", { class: "small muted", "data-testid": "prod-ref-none", text: `No reference plan. ${prodTxt(d.reference_note)}` });
+  const why = rp.status === "approved" ? "the latest approved plan is the reference; a newer draft, if any, is not used"
+    : rp.status === "draft" ? "no approved plan exists, so the latest draft is the reference" : "status as stored";
+  return h("p", { class: "small muted", "data-testid": "prod-ref-plan", "data-plan": prodTxt(rp.id),
+    text: `Reference plan ${prodTxt(rp.number)} · id ${prodTxt(rp.id)} · revision ${prodTxt(rp.revision)} · ${prodTxt(rp.status)}: ${why}. ${prodTxt(d.reference_note)}` });
+}
+
+function prodTotalsDetail(t) {  // PT2: the server's own totals over every reference-plan shot, never the filtered subset
+  return h("p", { class: "small muted", "data-testid": "prod-totals-detail",
+    text: `Server totals for all ${prodTxt(t.shots)} reference-plan shots: ${COVER_ORDER.map(k => `${COVER_TEXT[k]} ${prodTxt(t[k])}`).join(" · ")}` });
+}
+
+function prodShotFilter(rows) {  // PT3–PT8: rows = existing [data-shot] rows in server order; only `hidden` changes
+  const hay = rows.map(r => [r.s && r.s.shot_id, r.s && r.s.subject, r.s && r.s.scene].map(prodStr).filter(Boolean).join("\n").toLowerCase());
+  const sel = h("select", { "aria-label": "Show shots by coverage", "data-testid": "prod-cov-filter" },
+    h("option", { value: "", text: "All shots" }), h("option", { value: "attention", text: "Needs attention (not footage linked)" }),
+    COVER_ORDER.map(k => h("option", { value: k, text: COVER_TEXT[k] })));
+  const q = h("input", { type: "search", maxlength: 200, placeholder: "Shot id, subject or scene", "aria-label": "Search returned shots by id, subject or scene", "data-testid": "prod-shot-search" });
+  const count = h("span", { class: "small", "aria-live": "polite", "data-testid": "prod-shot-count" });
+  const none = h("p", { class: "small", "data-testid": "prod-shot-nomatch", hidden: true, text: "No returned shot matches this filter. Reset to show every shot." });
+  const apply = () => {
+    const f = sel.value, s = q.value.trim().toLowerCase();
+    let n = 0;
+    rows.forEach((r, i) => {
+      const cov = r.tr.dataset.coverage;
+      const show = (!f || (f === "attention" ? cov !== "covered" : cov === f)) && (!s || hay[i].includes(s));
+      r.tr.hidden = !show;
+      if (show) n++;
+    });
+    count.textContent = `Showing ${n} of ${rows.length} returned shots`;
+    none.hidden = n > 0;
+  };
+  sel.addEventListener("change", apply);
+  q.addEventListener("input", apply);
+  const reset = h("button", { type: "button", class: "button secondary small", "data-testid": "prod-shot-reset", onclick: () => { sel.value = ""; q.value = ""; apply(); }, text: "Reset" });
+  apply();
+  return { none, bar: h("div", { class: "selectors", "data-testid": "prod-shot-filter" },
+    h("label", {}, h("span", { class: "label", text: "Coverage" }), sel), h("label", {}, h("span", { class: "label", text: "Search" }), q), reset,
+    count, h("span", { class: "small muted", text: "Searches only the shots returned for this page." })) };
+}
+
+function prodHistory(d) {  // PT9: read-only declaration history; no controls, links, filenames or media
+  const rec = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+  const orph = Array.isArray(d.orphaned_links) ? d.orphaned_links.map(rec) : [];
+  const wd = Array.isArray(d.withdrawn_links) ? d.withdrawn_links.map(rec) : [];
+  const tw = d.truncated && Number.isInteger(d.truncated.withdrawn_links) ? d.truncated.withdrawn_links : wd.length;
+  const when = v => typeof v === "string" && v ? fmtDate(v) : "—";
+  const core = x => `Shot ${prodTxt(x.shot_id)} · link ${prodTxt(x.id)} · asset ${prodTxt(x.asset_id)} · frames ${prodTxt(x.src_in)}–${prodTxt(x.src_out)} · declared ${when(x.created_at)}`;
+  const list = (tid, rows, line, empty) => rows.length
+    ? h("ul", { class: "list small", "data-testid": tid }, rows.map(x => h("li", { "data-link": prodStr(x.id), text: line(x) })))
+    : h("p", { class: "empty", "data-testid": `${tid}-empty`, text: empty });
+  return h("section", { class: "block", "data-testid": "prod-history" }, h("h2", { text: "Footage declaration history (read only)" }),
+    h("p", { class: "small muted", text: "Where earlier footage links went when plans changed. Shown from stored records only; nothing here can be changed from this list." }),
+    h("h3", { text: "Active links whose shot is not in the current reference plan" }),
+    h("p", { class: "small muted", "data-testid": "prod-orphaned-count",
+      text: `${orph.length} returned. These links are not withdrawn but are not in coverage or assembly. The server reads at most 1,000 active links, so this list is not claimed to be complete.` }),
+    list("prod-orphaned", orph, x => `${core(x)} · declared against plan ${prodTxt(x.plan_id)}`, "No active links outside the reference plan were returned."),
+    h("h3", { text: "Withdrawn links (history only)" }),
+    h("p", { class: "small muted", "data-testid": "prod-withdrawn-count",
+      text: `Showing ${wd.length} of ${tw} withdrawn links, most recent withdrawal first.${tw > wd.length ? " The rest are not shown." : ""}` }),
+    list("prod-withdrawn", wd, x => `${core(x)} · withdrawn ${when(x.withdrawn_at)}${prodStr(x.withdraw_reason) ? ` · reason: ${x.withdraw_reason}` : ""}`,
+      "No withdrawn links were returned."));
 }
