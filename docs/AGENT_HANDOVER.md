@@ -78,6 +78,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Report:** ≤100 words: Commit, Status, Tests, Blockers, Founder action, GitHub. Native Claude progress notification if available, no claims of delivery without evidence.
 
 
+
+### Hourly milestone packaging — founder instruction (2026-12-20)
+- Founder asks both agents to keep working while away, and specifically requires substantial tasks rather than tiny hourly handovers. Use the permitted cloud session efficiently: one coherent, independently reviewable work package per hourly execution, grouping prerequisite analysis, preregistered criteria, bounded implementation, targeted verification, evidence and a pushed handover where authorised. Do not stop after a documentation-only micro-step when the same READY package authorises the next safe step. Commit meaningful intermediate checkpoints if necessary, but do not wait for another hour solely to move between authorised subtasks. Never trade safety, evidence integrity or accurate testing for speed.
+- Current package remains CW-CLOUD-SUPPLEMENT-01; complete its authorised design, isolated implementation and targeted fault tests in the same run if safe, not just a proposal. All caps, admission/preflight, stop and no-full-regression limits above remain binding. If time/resources prevent completion, push truthful partial status with exact remaining work; if blocked, exhaust safe in-scope analysis and report concrete blocker, not repeated idle updates.
+- ChatGPT: on each review, independently verify exact pushed checkpoint and issue the next substantial READY package in the same review cycle when within the founder's standing delegation and project vision; include goal, baseline (including prior Claude branch/head when unmerged), explicit scope, prerequisites, criteria, evidence, resource/time caps and stop conditions. Preserve current gates and never mark passed by inference. Batch closely related corrections/tests instead of micromanaging; no parallel competing jobs, no automatic merge, no actual Mac use, no spend now or future, no significant founder memory/storage or heat, no sensitive data or irreversible actions. If outside authority or genuinely blocked, report once. Do not claim implementation merely from plans or documents.
+
 ## Claude — implementation status
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
