@@ -25,7 +25,7 @@ async function overviewPage(m) {
     h("a", { class: "small", href: `#/brand/${b}/project/${p}`, text: "Project record" }));
 
   const link = (ref, text, attrs) => { const href = refHref(b, p, ref); return href ? h("a", Object.assign({ href, text }, attrs || {})) : h("span", { text }); };
-  const tri = ovTriage(b, p, s, link);
+  const tri = ovTriage(b, p, s);
   const pending = h("section", { class: "block", "data-testid": "ov-pending" }, h("h2", { text: "Waiting for you" }),
     tri.controls, tri.decisions,
     h("h3", { text: "Blockers and missing information" }), tri.blockers,
@@ -97,17 +97,45 @@ async function overviewPage(m) {
 const OV_CATEGORY_TEXT = { direction_draft: "Creative direction draft", plan_draft: "Plan draft", plan_outdated: "Plan to re-pin",
   suggested_date: "Suggested date", proposal: "AI proposal", task_review: "Task handoff review", edit_proposal: "Editing proposal",
   output_decision: "Output decision", task: "Production task", edit_op: "Editing operation", production: "Production footage" };
-const OV_ID_REQUIRED = { task: true, asset: true, conversation: true };
+// Correction 02 (OC2–OC4): own-key lookups only, so inherited names (constructor, toString, __proto__) stay literal, unknown text.
+// Supported ref kinds = those refHref maps; true = an id is required.
+const OV_REF_KINDS = { brief: false, direction: false, plan: false, proposal: false, task: true, edit_proposal: false, edit_op: false,
+  asset: true, conversation: true, production: false };
+const OV_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+
+function ovOwn(table, key) {
+  return typeof key === "string" && Object.prototype.hasOwnProperty.call(table, key) && typeof table[key] === "string" ? table[key] : null;
+}
 
 function ovCategory(kind) {
   if (typeof kind !== "string" || !kind) return { key: "n:", text: "Uncategorised" };
-  return { key: `k:${kind}`, text: OV_CATEGORY_TEXT[kind] || `Other (${kind})` };
+  return { key: `k:${kind}`, text: ovOwn(OV_CATEGORY_TEXT, kind) || `Other (${kind})` };
 }
 
-function ovRecordHref(b, p, rec) {  // OT9: only a target refHref already knows; never an invented one
-  if (!rec || typeof rec !== "object" || typeof rec.kind !== "string") return null;
-  if (OV_ID_REQUIRED[rec.kind] && !rec.id) return null;
-  return refHref(b, p, rec);
+function ovRecordHref(b, p, rec) {  // OT9/OC4: only a supported target refHref already knows; never an invented one
+  if (!rec || typeof rec !== "object" || Array.isArray(rec) || typeof rec.kind !== "string") return null;
+  if (!Object.prototype.hasOwnProperty.call(OV_REF_KINDS, rec.kind)) return null;
+  const hasId = rec.id !== undefined && rec.id !== null;
+  if (hasId && (typeof rec.id !== "string" || !OV_ID_RE.test(rec.id))) return null;
+  if (OV_REF_KINDS[rec.kind] === true && !hasId) return null;
+  const href = refHref(b, p, rec);
+  return typeof href === "string" && href.startsWith("#/") && href.length > 2 ? href : null;
+}
+
+function ovLink(b, p, ref, text, attrs) {  // decisions/blockers: unsupported or malformed refs stay literal text
+  const href = ovRecordHref(b, p, ref);
+  return href ? h("a", Object.assign({ href, text }, attrs || {})) : h("span", { text });
+}
+
+function ovStates(states) {
+  return Array.isArray(states) ? states.map(x => String(x)) : [];
+}
+
+function ovStateChips(states) {  // OC3: like stateChips, but unknown states keep literal text and no derived class
+  return states.length ? states.map(x => {
+    const known = ovOwn(OFFICE_STATE_TEXT, x);
+    return h("span", { class: known ? `tag sop-${x}` : "tag", "data-state": x, text: known || x });
+  }) : h("span", { class: "small muted", text: "not tracked" });
 }
 
 function ovTriageList(rows, kindOf, forOf, rowEl, o) {
@@ -140,9 +168,10 @@ function ovTriageList(rows, kindOf, forOf, rowEl, o) {
   return { sel, box: h("div", { "data-testid": o.boxId }, h("label", {}, h("span", { class: "label", text: o.catLabel }), sel), count, list, none, onlySent), apply };
 }
 
-function ovTriage(b, p, s, link) {
+function ovTriage(b, p, s) {
+  const link = (ref, text, attrs) => ovLink(b, p, ref, text, attrs);
   const dec = ovTriageList(s.pending, x => x.kind, () => null,
-    x => h("li", { "data-pending": x.kind }, link(x.ref, x.label, { "data-ref": (x.ref && x.ref.id) || "" })),
+    x => h("li", { "data-pending": x.kind }, link(x.ref, x.label, { "data-ref": (x.ref && typeof x.ref.id === "string" && x.ref.id) || "" })),
     { catId: "ov-decision-cat", catLabel: "Decision category", countId: "ov-decision-count", noneId: "ov-decision-nomatch", onlyId: "ov-decision-only-omitted",
       boxId: "ov-decisions", noun: "decisions", listAttrs: {}, emptyText: "Nothing waits for your decision.",
       noneText: "No returned decision matches these filters. Clear them to see every decision." });
@@ -154,25 +183,26 @@ function ovTriage(b, p, s, link) {
 
   const present = new Set(), order = Object.keys(OFFICE_STATE_TEXT);
   let untracked = false;
-  for (const it of s.items) { if (!it.states.length) untracked = true; it.states.forEach(x => present.add(x)); }
+  const itemStates = s.items.map(it => ovStates(it.states));
+  for (const st of itemStates) { if (!st.length) untracked = true; st.forEach(x => present.add(x)); }
   const states = order.filter(x => present.has(x)).concat([...present].filter(x => !order.includes(x)));
   const stSel = h("select", { "data-testid": "ov-progress-state", "aria-label": "Show items in state" },
-    h("option", { value: "*", text: "All states" }), states.map(x => h("option", { value: `s:${x}`, text: OFFICE_STATE_TEXT[x] || x })),
+    h("option", { value: "*", text: "All states" }), states.map(x => h("option", { value: `s:${x}`, text: ovOwn(OFFICE_STATE_TEXT, x) || x })),
     untracked ? h("option", { value: "n:", text: "not tracked" }) : null);
-  const rows = s.items.map(it => {
-    const href = ovRecordHref(b, p, it.record);
-    const tr = h("tr", { "data-item": it.key, "data-states": it.states.join(" ") }, h("th", { scope: "row", text: it.label }),
-      h("td", {}, h("div", { class: "sop-states" }, stateChips(it.states))), h("td", { class: "small", text: it.detail || "" }),
+  const rows = s.items.map((it, i) => {
+    const href = ovRecordHref(b, p, it.record), sts = itemStates[i];
+    const tr = h("tr", { "data-item": it.key, "data-states": sts.join(" ") }, h("th", { scope: "row", text: it.label }),
+      h("td", {}, h("div", { class: "sop-states" }, ovStateChips(sts))), h("td", { class: "small", text: it.detail || "" }),
       h("td", { class: "small" }, href ? h("a", { href, "data-testid": "ov-item-link", text: "Open record" })
         : h("span", { class: "muted", "data-link": "unavailable", text: "no direct link" })));
-    return { it, tr };
+    return { it, sts, tr };
   });
   const pCount = h("p", { class: "small muted", "data-testid": "ov-progress-count", "aria-live": "polite" });
   const progressNone = h("p", { class: "empty", "data-testid": "ov-progress-nomatch", hidden: true, text: "No item is in this state." });
   const applyProgress = () => {
     let n = 0;
     for (const r of rows) {
-      const v = stSel.value, show = v === "*" || (v === "n:" ? !r.it.states.length : r.it.states.includes(v.slice(2)));
+      const v = stSel.value, show = v === "*" || (v === "n:" ? !r.sts.length : r.sts.includes(v.slice(2)));
       r.tr.hidden = !show;
       if (show) n++;
     }
