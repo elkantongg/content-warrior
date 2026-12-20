@@ -53,6 +53,21 @@ no job identity on the evidence and no job history. Server facts used (read, not
   into the fictional test database as a labelled store fixture (no worker run for them); pure-model cases on synthetic
   objects. Existing tests and inventory pin 1,012 unchanged.
 
-## Results
-Pending source and test commits. Runtime: 0 executions (no syntax check, discovery, browser or test run) — no independently
-verified applicable admission in this cloud routine.
+## Results (source only, UNTESTED)
+- Criteria `875957f` before source `61f09ee` (`cw/web/app.js`: `measurementProvenance` + local `mp*` helpers after `jobPanel`;
+  one placement in each `assetPage` render branch) and tests `7dee3ae` (5 methods authored in
+  `tests/test_parallel_reference_measurement_provenance_browser.py`, 0 executed).
+- Runtime: 0 executions — no syntax check, discovery, browser or test run (no independently verified applicable admission).
+- No server, schema, API, AI, Resolve, media or upload change; `jobPanel`, `waitForJob` and evidence rendering unchanged.
+
+## Limits and prerequisites
+- Discovery would add 5 tests; the inventory pin `tests/run_regression.py` (1,012) is unchanged and must be reconciled only
+  at an admitted verification, not silently.
+- Running the tests needs Chrome, ffmpeg and an admitted environment; `setUpClass` runs two real synthetic analyses of
+  `t1_cuts_25.mp4`. Store-fixture rows are dated 2099 so server order is deterministic; test_c asserts the server's actual
+  first completed job rather than assuming it is the new job. Test order a→e is relied on (shared class fixture).
+- The history is a snapshot of the view fetched for this render; it updates only when the page re-renders (existing route or
+  long poll). `worker_peak_rss_mb_os` is shown as recorded (ru_maxrss scaled by 2^20; platform-dependent meaning); not
+  re-interpreted. Unknown error text is withheld, not summarised. RM1 treats a non-first completed `job_id` as unverified
+  because the server rule is "first completed in server order".
+- Evidence isolation: test runs write only to temp dirs; no `evidence/` files are written by this module.
