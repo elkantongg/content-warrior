@@ -55,3 +55,20 @@ office.js, app.js, server, schema or API.
 
 ## Tests (authored, not run)
 `tests/test_parallel_production_trace_browser.py` (new). Existing tests and the inventory pin 1,012 are unchanged. Results below.
+
+## Results (source only, UNTESTED)
+- SHAs: criteria `7752778481da1253316e3b8b35b2ba4d9d11fd50` before code `47ee27690b153adee2af9063d5794d67abe22ec9`; tests
+  `c41daba3e6a3caf3616639c40d79324355df57a2` (also a comment-only wording change in production.js); report = branch
+  `claude/epic-carson-wksxi4` head.
+- Changed: `cw/web/production.js` only. Reference line replaced by `prodRefLine`; `prodTotalsDetail` added under the unchanged
+  `prod-totals`; shot table built once, then `prodShotFilter` toggles `hidden` on its rows; `prodHistory` section rendered after the shot
+  section. No other page section, helper, server, schema or API touched.
+- New `tests/test_parallel_production_trace_browser.py`: 5 test methods (+5 discovery delta; pin 1,012 unchanged): 3 real endpoint
+  (coverage filter/search/reset with draft values and row identity; withdrawn + orphaned history after a synthetic withdrawal and a new
+  approved plan removing a shot; no plan / draft-only / approved-with-newer-draft), 1 browser-only `synthetic_state` (unknown coverage,
+  137-row withdrawn truncation, malformed rows, markup literals), 1 static source guard. **0 executed** — no syntax check, discovery,
+  browser or test run (no independently verified admission in this cloud routine).
+- Evidence-write isolation: the module writes nothing under `evidence/` and uses its own Studio temp data dir.
+- Limits: unexecuted; assertions on exact sentences and on `fmtDate` output for malformed dates are unverified; orphaned-link
+  completeness beyond the server's 1,000 active-link read is undisclosed by the API (the page says so, it cannot count it); search
+  covers only returned shot id, subject and scene title; filter state resets on every re-render (including after a link save).
