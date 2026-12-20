@@ -104,3 +104,16 @@ scoped. L5 synthetic (labelled browser-only rewrite): exact join vs equal/prefix
 malformed timestamps and nested diff; empty lists and 100/50 caps; failed/pending/cancelled/reconciled/needs_reconciliation/render rows
 with recovery controls asserted present/absent by the unchanged gating, never clicked. L6 static: new helpers contain no `api(`, `fetch`,
 `onclick`, `setTimeout`, `localStorage` or `innerHTML`, and `diffSummary`/`diffDetail` are byte-identical to main `3a63246`.
+
+## Results LINEAGE-02 (source only, UNTESTED)
+- Criteria OL11–OL18 `3c3e655dd0cd7d43581400331dc79e3e6da255ba` before code `7f2eec6074725912bb19a165833c24b9be170332` (`historyPanels`
+  and local `lin*` helpers only; `diffSummary`/`diffDetail`/`short`, studioPage, recovery handlers/payloads and backend unchanged); tests
+  `a50e55dfae569b1d27c7d9760b9f99509c6db384` (module rewritten: 6 methods — L1–L4 real endpoint, L5 synthetic, L6 static in a separate
+  class that needs no Chrome). **0 executed**: no syntax check, discovery, browser or test run (bounds). Pin 1,012 unchanged.
+- Untested expectations to confirm on first isolated run: the fake bridge's journal does not grow on a revision-mismatch refusal (L2); a
+  `build_timeline` first reading may carry its op id (L1 accepts either); the in-page `api` wrapper persists across `switchWorkspace` (L4).
+- Limits: events rows (`e.kind.replace`, `JSON.stringify`) and fmtDate on legacy `created_at` are not hardened (outside OL scope); the
+  recorded status cannot say whether a refusal happened before or after sending, so the page says so instead of guessing; synthetic L5
+  rows are not internally consistent server snapshots (`blocked` stays real); caps are the server's fixed limits, truncation is not detectable.
+- Future isolated evidence prerequisites: Chrome + FAKE Resolve per `tests/w3b_fixture.py`, verified admission, separate approval; run
+  this module alone, keep failed runs.

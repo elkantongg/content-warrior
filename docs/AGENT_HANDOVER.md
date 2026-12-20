@@ -329,6 +329,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-STUDIO-OPERATION-LINEAGE-02 (issue #27, instruction `3a63246`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Continues exact `71fe471cef82eb98812d1509d0b40e5190725ba5` on `claude/epic-carson-7vu1e7` (no merge/rebase/other branch).
+  Criteria OL11–OL18 `3c3e655dd0cd7d43581400331dc79e3e6da255ba` before code `7f2eec6074725912bb19a165833c24b9be170332`; tests
+  `a50e55dfae569b1d27c7d9760b9f99509c6db384`; report = branch head. 6 methods authored (L1–L4 real, L5 synthetic, L6 static), **0 executed**;
+  pin 1,012 unchanged. Limits/untested expectations: `docs/PARALLEL_STUDIO_OPERATION_LINEAGE.md` Results LINEAGE-02. Q12/F4-B.1/`c751c2b` FAILED.
 - **Task:** CW-PARALLEL-STUDIO-OPERATION-LINEAGE-01 (issue #25) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch
   `claude/epic-carson-092xxk` from main `5cbe4a8effb8d1a655fae1205dba5e8c6f2d65b8` only (no other parallel branch). Criteria OL1–OL10
   `9ae10f6da930a6a6bca2927b7351f4fc8eecb2ec` before code `58baad7ae2e5db172d759e48e165065a948ff217`; tests
