@@ -3,6 +3,9 @@
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
 ## Parallel branch work (PROPOSED / UNTESTED, not a release)
+- CW-PARALLEL-TIMELINE-CHECK-TRACE-02 (branch `claude/epic-carson-24gbyz`, from `d5a889b` only): bounded correction TC11–TC15 (plan id,
+  bounded timeline id, confirmed vs unconfirmed matches, test accounting). Criteria `7c79579` before code `e2e0fa4`, tests `b2b35be`; 8
+  authored, 0 executed. Awaiting review; one corrective iteration used.
 - CW-PARALLEL-TIMELINE-CHECK-TRACE-01 (branch `claude/epic-carson-lspbjc`, from main `1857f48` only): read-only timeline-check provenance
   and shot-by-shot trace on Production and Editing (TC1–TC10). Criteria `e303710` before code `bc0e1de`, tests `8bc55ce`; 6 authored,
   0 executed. `docs/PARALLEL_TIMELINE_CHECK_TRACE.md`. Awaiting review; Q12, F4-B.1, `c751c2b` remain FAILED.

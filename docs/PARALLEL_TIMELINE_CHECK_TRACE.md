@@ -99,3 +99,22 @@ other parallel branch. TC1–TC10 stand; the criteria below clarify them and are
   counts/result/unknown/discrepancies with the supplied report and assert the legacy blocks render exactly the supplied values; cases for
   valid and malformed plan id, path-shaped uid, verified known match vs unconfirmed (invalid trace, missing basis, unverified, replaced,
   different assembly timeline) and escaped hostile text (text present literally, no element created).
+
+## TRACE-02 results (source only, UNTESTED)
+- Commits: criteria TC11–TC15 `7c79579f3d30a299e9337484bb176c82ae4b4c29` before source `e2e0fa434a073ebdef49552a6f6619583da5bbbc`;
+  tests `b2b35bef158ffa9fb01d10362165ce72fffc7fa9`; report = branch head. Branch `claude/epic-carson-24gbyz` descends from `d5a889b` only
+  (instruction main `3c1f875` read, not merged).
+- `cw/web/footage.js` (new helpers only; `timelineCheckSection` call line unchanged): "Plan id" row (`pl_`+16 hex else unavailable);
+  plan number/revision/status independent; timeline id bounded literal text without path separators or control characters; "Identity of
+  the compared timeline" row; plain "matches" only with valid id, trace found, known basis, not ambiguous, verified + chosen reading and,
+  for assembly basis, same timeline as the assembly; server value kept as `data-server-result`.
+- Tests: 8 methods authored (TRACE-01 had 6; +2 net): 3 REAL ENDPOINT (self-contained trim journey on its own project/timeline with
+  GET/POST/snapshot accounting and fresh-revision wait; Editing stored; scope redraw), 4 `synthetic_state` (confirmed vs unconfirmed rows,
+  identity variants, plan/timeline ids, zero/absent shots), 1 static. **0 executed**: no syntax check, discovery, browser or test run.
+  Pin 1,012 unchanged; an admitted run would discover +8.
+- Limits: unexecuted. Prerequisites asserted but unverified: before any read the stored report is `incomplete` with rows
+  matches/matches/unknown at the 4 s target; distinct timeline names per project isolate `FL.gui_trim_end`; `plan.id` and
+  `timeline_unique_id` shapes from the fake Resolve. The uid bound is a display rule, not validation. Legacy `tl-read-state` still prints
+  supplied plan number/status raw and truncates the revision (unchanged by scope). "matches (unconfirmed)" is presentation only.
+- Later isolated evidence prerequisites: an admitted Linux/Chrome run with ffmpeg (`clip`), the fake Resolve bridge, no writes outside the
+  Studio temp dir; zero Mac work.
