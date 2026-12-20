@@ -73,3 +73,41 @@ Remaining admitted checks (not run): the new module; `test_f4d1_browser`, `test_
 - `test_vc2_workspace_switch_refuses_dispatch` simulates the switch by changing `state.wsEpoch` only.
 - `test_vc3_no_recorded_differences` accepts either the server's same-version answer or its refusal (existing behaviour not
   re-specified here).
+
+---
+
+# CW-PARALLEL-VERSIONS-COMPARE-02 — one cohesive correction (parallel branch, PROPOSED/UNTESTED)
+
+Dispatched by ChatGPT review of `318daa8` (main `2012858`, issue #10); founder delegation `042fd97`. Branch
+`claude/epic-carson-cadmtq`, created from `318daa8` (permitted descendant; history preserved, no rebase/merge into main). Freshness
+`526e4e4` and older PRs excluded. Fixes review findings 1–4 together; VC1–VC5 stay in force except where tightened below.
+
+## Criteria (fixed before code)
+- **VC6 failed attempt belongs to its pair.** A failed comparison (request error or invalid answer) keeps the pair it was for.
+  A selection change, or a repaint that changes a selected value, turns `failed` (status and error box) into `idle` with no
+  request. A repaint that keeps both values keeps the failure shown.
+- **VC7 ownership change invalidates immediately.** `cw/web/app.js` gets one read-only notification, `ownerChanged()`, called
+  directly after the existing `++state.nav` in `route()` and after the existing `state.wsEpoch++` line in `setWorkspace()`; nothing
+  else in those functions changes (order, guards, cancellation, restore). Listeners are a `Set` (`ownerWatchers`); a throwing
+  listener is ignored. The dialog registers one listener after creation and removes it on close (and if found detached). On a
+  real change of the creation nav/epoch the listener at once clears a ready or pending comparison, sets `stale-owner`, disables
+  Compare and asks to reopen Versions. Cancelled navigation (no increment) does nothing. No polling, timers or extra GET.
+  Dispatch and settlement guards from VC2 stay.
+- **VC8 availability label.** The permission list is headed as availability read with this comparison: not live, not
+  historical permission or approval.
+- **VC9 answer shape.** A top-level pure `verCmpProblem(kind, d)` returns `null` or a reason. Required: object `d`, `d.kind ===
+  kind`, `a`/`b` equal to the requested pair, `differences` of the shape the server builds for that kind (`cw/versions.py`
+  `plan_diff`, `direction_diff`, `brand_diff`, `cw/moodboards.py` `compare` minus `kind`): plan → `sections.{scenes,cards,shots,
+  tasks}` each `{added, removed, moved: string[], changed: [{id, fields: string[]}], marks: [{id, …from/to}]}`, `treatment` object of
+  per-field change objects, `references {added, removed}`, `deliverables` null or `{from, to}`, `sources` string[]; direction →
+  `choices` string[], `note` null or word change, `evidence_links {added, removed}`; board → `parts` string[], `colours
+  {everywhere: string[], only: string[][]}`, `items {added, removed, moved, changed}`; brand → `fields` object of word change or
+  `{from, to}`. Word change = `{words: [{op:"=", n} | {op:"+"|"-", words: string[]}]}` or `{words: null, note}`. Arrays where an
+  object is required, missing or malformed known parts, wrong kind → failed, never "No recorded differences". Extra keys
+  tolerated (no invented requirements). `permissions_now` as VC2. No server change.
+- **VC10 tests.** Fix the VC3 fixture (press Older before choosing 2/3). New/strengthened cases: failed then selection change and
+  then repaint; ready and pending invalidated by real `location.hash` navigation and by real `setWorkspace()`; restore path
+  (`reloadList` then `route()`) via a same-route `route()` call without changing restore code; close removes the listener and later
+  ownership changes draw nothing; malformed wrong-kind / array / incomplete envelopes; legitimate empty differences for all four
+  kinds through `verCmpProblem`; escaped text in a valid shape; availability label; View/paging unchanged. Synthetic data only.
+  Executions: 0 unless separately admitted. Existing tests and inventory pin 1,012 untouched.
