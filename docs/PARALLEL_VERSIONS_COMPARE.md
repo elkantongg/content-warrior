@@ -1,0 +1,50 @@
+# CW-PARALLEL-VERSIONS-COMPARE-01 — honest read-only version comparison (parallel branch, PROPOSED/UNTESTED)
+
+Parallel product package under the founder's 2026-12-21 decision (`docs/AGENT_HANDOVER.md`, delegation `042fd97`). Not part of
+F4-D.4; changes no existing acceptance, gate or failed result (Q12, F4-B.1, historical `c751c2b` 1,071/1,072 stay FAILED). Base:
+main `0a4b564` (= `2d7ad0e` + the dispatching coordination commit). Independent of the freshness branches (`526e4e4`, PR #7).
+
+## Problem (main, `cw/web/versions.js` `versionsDialog`)
+- Changing "Compare from/to" leaves the earlier result on screen, and an in-flight comparison for the earlier pair still draws.
+- A failed comparison shows the error but leaves the earlier result looking current.
+- `compare()` (`cw/versions.py`) returns `permissions_now` (today's picture/reference availability) but the comparison never
+  shows it, unlike View; nothing tells the reader what is content difference and what is current source availability.
+- The dialog has no owner check: a comparison started or settled after navigation/workspace switch is governed only by `api()`'s
+  per-request nav capture, which takes the nav at click time, not at dialog creation.
+
+## Scope
+Read-only comparison portion of `versionsDialog` only. Existing APIs and payloads; no server, schema, contract, AI, restore,
+paging, View or mutation change; no timers, polling or new dependencies. Existing selectors (`#ver-a`, `#ver-b`, `#ver-compare`,
+`[data-testid=ver-diff]` with `h4` + `pre`, `[data-testid=ver-permissions]` for View, `role=alert` error box) are kept.
+
+## Criteria (fixed before code)
+- **VC1 pair and status.** A status element `[data-testid=ver-cmp-status]` carries exactly one `data-state`: `idle` (nothing
+  requested for the current pair), `loading`, `ready`, `failed` or `stale-owner`; it is not `role=alert`. A ready result names the
+  exact pair returned (`Differences from A to B (read only)`). Changing either select, or a repaint that changes a selected value
+  (option replaced/removed), immediately invalidates any pending request and removes the prior result (no automatic request).
+  Compare is disabled when either endpoint is empty or the owner is stale; options for unavailable/inconsistent entries stay
+  excluded (existing rule). One click = one GET. Same-version comparison keeps existing server behaviour.
+- **VC2 ownership and races.** The dialog captures `state.nav` and `state.wsEpoch` at creation. Dispatch and both settlement
+  paths require: dialog alive, open, connected, owner nav/epoch unchanged, latest sequence and the request's pair still selected.
+  Close, navigation, workspace switch, selection change and overlapping success/error (either order) cannot draw obsolete state.
+  A stale owner disables Compare and says to reopen Versions. Response validated before drawing: object; `a`/`b` equal the
+  requested pair; `differences` a non-null object; `permissions_now.pictures` / `.references` objects whose entries have string
+  `id`/`key` and boolean `available`. Invalid response or a rendering exception → `failed` with a visible message; never a fake
+  "No recorded differences". Nodes are built before replacing the shown result. No unhandled rejection.
+- **VC3 current availability.** A ready result shows `[data-testid=ver-cmp-permissions]` listing each returned picture
+  (`data-cmp-picture`, `data-available`) and reference (`data-cmp-reference`, `data-available`) using View's text idiom
+  (available with label / not shown with reason), headed as today's availability — not historical permission or approval. No
+  image bytes, `<img>`, filenames, links or new permission interpretation. Content differences stay in the `pre`; when none are
+  recorded the text is `No recorded differences.` All text via `h()`/`textContent`.
+- **VC4 compatibility.** Existing D.1/D.1R tests (`test_f4d1_browser`, `test_f4d1r_browser` R13–R15) keep passing unchanged
+  (their selectors and assertions are preserved by design). View, paging, events, restore panel untouched. Inventory pin 1,012
+  untouched; no existing test edited.
+- **VC5 evidence honesty.** New tests authored in `tests/test_versions_compare_browser.py` on the existing Chrome harness
+  (`test_f4c3_browser.Base`), synthetic data only. Executions: 0 unless separately admitted. Discovery impact: one new module.
+
+## Known consequence (recorded before code)
+Restore calls `route()` after a commit, which changes `state.nav` while the dialog stays open. Under VC2 the comparison then
+reports `stale-owner` and asks to reopen Versions; View and paging keep their existing behaviour. Flagged for review.
+
+## Results
+Pending.
