@@ -111,3 +111,28 @@ Dispatched by ChatGPT review of `318daa8` (main `2012858`, issue #10); founder d
   ownership changes draw nothing; malformed wrong-kind / array / incomplete envelopes; legitimate empty differences for all four
   kinds through `verCmpProblem`; escaped text in a valid shape; availability label; View/paging unchanged. Synthetic data only.
   Executions: 0 unless separately admitted. Existing tests and inventory pin 1,012 untouched.
+
+## Results -02 (source only, UNTESTED)
+Criteria `59e8084` committed before code `7465a66`. Changed: `cw/web/app.js` (+6: `ownerWatchers`, `ownerChanged()`, one call after
+`++state.nav` in `route()`, one after the `wsEpoch++` line in `setWorkspace()`), `cw/web/versions.js` (top-level `verCmpProblem`;
+failure keeps its pair; ownership listener registered after creation, removed on close/detach; availability wording),
+`tests/test_versions_compare_browser.py` (VC3 fixture fixed; escaped-text and invalid-answer cases use or break real shapes; +8
+methods). No server, schema, restore, View, paging, mutation or existing-test change.
+
+| Criterion | Source status | Authored test(s) |
+|---|---|---|
+| VC6 | implemented | `test_vc6_*` (2), `test_vc1_failure_never_leaves_old_result` |
+| VC7 | implemented | `test_vc7_*` (4), `test_vc2_navigation_makes_owner_stale` |
+| VC8 | implemented | `test_vc3_current_availability_withdrawn_picture` |
+| VC9 | implemented | `test_vc9_*` (2), `test_vc2_invalid_answers_fail_visibly` (+6 cases), `test_vc3_escaped_text_and_references` |
+| VC10 | 23 methods in the module (15 → 23), **0 executed**, no syntax check | — |
+
+Discovery delta vs main: +1 module, +23 methods; pin 1,012 not edited. Evidence-write isolation for later admitted runs: run in a
+clean worktree, not an evidence-bearing checkout (`test_f4d1_browser` D8 rewrites `evidence/f4d1/d8_browser.json`; Q12 lesson).
+
+## Limits -02
+- Untested source; behaviour claims are design intent until an admitted run.
+- Cancelled navigation (no increment) is covered by construction only; no test authored.
+- After a successful restore the comparison is cleared and asks to reopen Versions (restore's `route()` is an ownership change).
+- `verCmpProblem` assumes board item ids and colour hexes are strings and plan item ids are strings (as the server builds them).
+- A repaint that changes a selected value is exercised only through selection changes; paging keeps values by design.
