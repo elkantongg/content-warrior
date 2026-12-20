@@ -127,10 +127,15 @@ function applyWorkspace() {
     : [h("p", { class: "ws-kicker", text: "No workspace yet" })]));
   renderRail();
 }
+// CW-PARALLEL-VERSIONS-COMPARE-02 VC7: read-only notice that the page owner changed (route nav or workspace epoch incremented). Used only to
+// invalidate an open versions comparison. A listener never navigates, mutates or affects routing; one that throws is ignored.
+const ownerWatchers = new Set();
+function ownerChanged() { for (const f of [...ownerWatchers]) { try { f(); } catch (_) { /* ignored by design */ } } }
 function setWorkspace(id) {
   if (id === state.ws) return;
   if (state.ws) state.wsPrev = state.ws;
   state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = []; state.leave = null;
+  ownerChanged();  // CW-PARALLEL-VERSIONS-COMPARE-02 VC7: read-only notice, nothing else changes here
   state.inline = null; state.editors = []; state.drafts = {};  // F4-C.3; F4-D.3: record editors too: the board in a conversation and half-written messages belong to one workspace
   applyWorkspace();
 }
@@ -317,6 +322,7 @@ async function route() {
   }
   state.leave = null;
   const nav = ++state.nav;
+  ownerChanged();  // CW-PARALLEL-VERSIONS-COMPARE-02 VC7: read-only notice at the existing increment
   if (hash !== state.shownHash) { state.inline = null; state.editors = []; }
   state.shownHash = hash;
   state.formDirty = false; state.guards = [];

@@ -39,6 +39,38 @@ function verLines(x, at = "", out = []) {
   return out;
 }
 
+// CW-PARALLEL-VERSIONS-COMPARE-02 VC9: the comparison answer must have the shape the server builds for its kind (cw/versions.py plan_diff,
+// direction_diff, brand_diff; cw/moodboards.py compare without "kind"). Returns null when valid, otherwise a short reason. Extra keys are tolerated.
+function verCmpProblem(kind, d, want) {
+  const obj = x => !!x && typeof x === "object" && !Array.isArray(x), strs = x => Array.isArray(x) && x.every(y => typeof y === "string");
+  const ft = x => obj(x) && "from" in x && "to" in x, addRem = x => obj(x) && strs(x.added) && strs(x.removed);
+  const words = x => obj(x) && (x.words === null ? typeof x.note === "string" : Array.isArray(x.words) && x.words.every(w => obj(w)
+    && (w.op === "=" ? Number.isInteger(w.n) : (w.op === "+" || w.op === "-") && strs(w.words))));
+  const items = x => obj(x) && strs(x.added) && strs(x.removed) && strs(x.moved)
+    && Array.isArray(x.changed) && x.changed.every(c => obj(c) && typeof c.id === "string" && strs(c.fields));
+  const marks = x => Array.isArray(x) && x.every(m => obj(m) && typeof m.id === "string"
+    && Object.keys(m).every(k => k === "id" || (["locked", "origin", "provenance"].includes(k) && ft(m[k]))));
+  const shape = {
+    plan: D => obj(D.sections) && ["scenes", "cards", "shots", "tasks"].every(k => items(D.sections[k]) && marks(D.sections[k].marks))
+      && obj(D.treatment) && Object.values(D.treatment).every(t => obj(t)
+        && Object.entries(t).every(([k, x]) => k === "text" ? words(x) : ["source", "locked", "origin", "provenance"].includes(k) && ft(x)))
+      && addRem(D.references) && (D.deliverables === null || ft(D.deliverables)) && strs(D.sources),
+    direction: D => strs(D.choices) && (D.note === null || words(D.note)) && addRem(D.evidence_links),
+    board: D => strs(D.parts) && obj(D.colours) && strs(D.colours.everywhere) && Array.isArray(D.colours.only) && D.colours.only.every(strs) && items(D.items),
+    brand: D => obj(D.fields) && Object.values(D.fields).every(x => words(x) || ft(x)),
+  }[kind];
+  if (!obj(d)) return "empty answer";
+  if (d.kind !== kind) return "it is for a different kind of record";
+  if (want && (d.a !== want.a || d.b !== want.b)) return "it is for a different pair";
+  if (!shape || !obj(d.differences)) return "no differences record";
+  if (!shape(d.differences)) return "the differences record is incomplete or malformed";
+  const pn = d.permissions_now;
+  if (!obj(pn) || !obj(pn.pictures) || !obj(pn.references)) return "no availability";
+  if (!Object.values(pn.pictures).every(u => obj(u) && typeof u.id === "string" && typeof u.available === "boolean")) return "malformed picture availability";
+  if (!Object.values(pn.references).every(u => obj(u) && typeof u.key === "string" && typeof u.available === "boolean")) return "malformed reference availability";
+  return null;
+}
+
 async function versionsDialog(kind, b, p, id, title) {
   // D.1R: requests are guarded. Each kind of request (page, view, comparison) has its own sequence; only the latest answer of a kind is
   // drawn, and its error only while it is the latest. One older-page request at a time. Nothing is drawn after the dialog closed.
@@ -133,7 +165,7 @@ async function versionsDialog(kind, b, p, id, title) {
   cmpState("idle", "Choose two versions and press Compare.");
   const cmpEnable = () => { cmp.disabled = !owned() || !selA.value || !selB.value; };
   const cmpDrop = (st, text) => { cseq++; cmpPair = null; cmpMsg.replaceChildren(); result.replaceChildren(); cmpState(st, text); cmpEnable(); };
-  const staleOwner = () => cmpDrop("stale-owner", "The page behind this dialog changed (navigation, restore or workspace). Close and reopen Versions to compare.");
+  const staleOwner = () => cmpDrop("stale-owner", "The page behind this dialog changed (navigation, restore or workspace). Any comparison shown here was removed; close and reopen Versions to compare.");
   cmpSync = () => {
     if (!alive) return;
     if (!owned()) { if (cmpStatus.dataset.state !== "stale-owner") staleOwner(); return; }
@@ -143,15 +175,9 @@ async function versionsDialog(kind, b, p, id, title) {
   };
   const bad = why => { throw new Error(`The comparison answer could not be read (${why}); nothing is shown as compared.`); };
   const checkAnswer = (d, want) => {
-    if (!d || typeof d !== "object") bad("empty answer");
-    if (d.a !== want.a || d.b !== want.b) bad("it is for a different pair");
-    if (!d.differences || typeof d.differences !== "object") bad("no differences record");
-    const pn = d.permissions_now, isObj = x => x && typeof x === "object" && !Array.isArray(x);
-    if (!isObj(pn) || !isObj(pn.pictures) || !isObj(pn.references)) bad("no current availability");
-    const pics = Object.values(pn.pictures), refs = Object.values(pn.references);
-    if (!pics.every(u => isObj(u) && typeof u.id === "string" && typeof u.available === "boolean")) bad("malformed picture availability");
-    if (!refs.every(u => isObj(u) && typeof u.key === "string" && typeof u.available === "boolean")) bad("malformed reference availability");
-    return { pics, refs };
+    const why = verCmpProblem(kind, d, want);
+    if (why) bad(why);
+    return { pics: Object.values(d.permissions_now.pictures), refs: Object.values(d.permissions_now.references) };
   };
   const why = u => (typeof u.unavailable_reason === "string" && u.unavailable_reason) || "reason not recorded";
   const cmpNodes = (d, pics, refs) => {
@@ -160,13 +186,13 @@ async function versionsDialog(kind, b, p, id, title) {
       h("p", { class: "small muted", text: "Recorded content differences between the two selected versions." }),
       h("pre", { class: "small", text: lines.length ? lines.join("\n") : "No recorded differences." }),
       h("p", { class: "small muted", text: pics.length || refs.length
-        ? "Pictures and references these versions use, by today's permission. This is current availability, not the permission or approval at the time of either version."
+        ? "Pictures and references these versions use, with their availability as read by this comparison (when it answered). It is not updated live, and it is not the permission or approval at the time of either version."
         : "These versions use no pictures or references." }),
       pics.length || refs.length ? h("ul", { class: "small", "data-testid": "ver-cmp-permissions" },
         pics.map(u => h("li", { "data-cmp-picture": u.id, "data-available": u.available ? "yes" : "no",
-          text: u.available ? `Picture ${u.id}: available now (${typeof u.label === "string" && u.label ? u.label : "no label"})` : `Picture ${u.id}: not shown now, ${why(u)}` })),
+          text: u.available ? `Picture ${u.id}: available when compared (${typeof u.label === "string" && u.label ? u.label : "no label"})` : `Picture ${u.id}: not available when compared, ${why(u)}` })),
         refs.map(u => h("li", { "data-cmp-reference": u.key, "data-available": u.available ? "yes" : "no",
-          text: u.available ? `Reference ${u.key}: available now` : `Reference ${u.key}: not shown now, ${why(u)}` }))) : null];
+          text: u.available ? `Reference ${u.key}: available when compared` : `Reference ${u.key}: not available when compared, ${why(u)}` }))) : null];
   };
   const current = (my, want) => live() && my === cseq && cmpPair === want && selA.value === want.a && selB.value === want.b;
   const cmp = h("button", { type: "button", id: "ver-compare", text: "Compare", disabled: true, onclick: async () => {
@@ -183,7 +209,7 @@ async function versionsDialog(kind, b, p, id, title) {
       if (!alive) return;
       if (!owned()) { staleOwner(); return; }
       if (!current(my, want)) return;
-      cmpPair = null; cmpState("failed", `Comparison of ${want.a} with ${want.b} failed; nothing is shown as compared.`);
+      cmpState("failed", `Comparison of ${want.a} with ${want.b} failed; nothing is shown as compared.`);
       shown(cmpMsg, e);
       return;
     }
@@ -196,7 +222,7 @@ async function versionsDialog(kind, b, p, id, title) {
       result.replaceChildren(...nodes.filter(Boolean));
       cmpState("ready", `Compared ${d.a} with ${d.b} (read only).`);
     } catch (e) {
-      cmpPair = null; result.replaceChildren();
+      result.replaceChildren();  // VC6: cmpPair stays the attempted pair, so a selection change turns this failure into idle
       cmpState("failed", `Comparison of ${want.a} with ${want.b} failed; nothing is shown as compared.`);
       cmpMsg.replaceChildren(errorBox(e));
     }
@@ -209,7 +235,13 @@ async function versionsDialog(kind, b, p, id, title) {
     head, listMsg, list, more, h("div", { class: "actions" }, selA, selB, cmp), diff, view, rs ? rs.root : null,
     h("form", { method: "dialog" }, h("button", { type: "submit", text: "Close" })));
   if (rs) rs.reloadList = async () => { entries.length = 0; seen.clear(); expanded.clear(); next = null; return load(); };
-  dlg.addEventListener("close", () => { alive = false; cseq++; cmpPair = null; dlg.remove(); });
+  // VC7: an actual ownership change (app.js ownerChanged at the nav/epoch increments) invalidates a ready or pending comparison at once.
+  const onOwner = () => {
+    if (!alive || !dlg.isConnected) { ownerWatchers.delete(onOwner); return; }
+    if (!owned() && cmpStatus.dataset.state !== "stale-owner") staleOwner();
+  };
+  ownerWatchers.add(onOwner);
+  dlg.addEventListener("close", () => { alive = false; cseq++; cmpPair = null; ownerWatchers.delete(onOwner); dlg.remove(); });
   document.body.append(dlg); dlg.showModal();
   await load();
   if (alive && entries.length > 1) { selA.value = entries[1].address; selB.value = entries[0].address; }
