@@ -125,9 +125,9 @@ methods). No server, schema, restore, View, paging, mutation or existing-test ch
 | VC7 | implemented | `test_vc7_*` (4), `test_vc2_navigation_makes_owner_stale` |
 | VC8 | implemented | `test_vc3_current_availability_withdrawn_picture` |
 | VC9 | implemented | `test_vc9_*` (2), `test_vc2_invalid_answers_fail_visibly` (+6 cases), `test_vc3_escaped_text_and_references` |
-| VC10 | 23 methods in the module (15 → 23), **0 executed**, no syntax check | — |
+| VC10 | 24 methods in the module (16 → 24; the -01 report counted 15, actual 16), **0 executed**, no syntax check | — |
 
-Discovery delta vs main: +1 module, +23 methods; pin 1,012 not edited. Evidence-write isolation for later admitted runs: run in a
+Discovery delta vs main: +1 module, +24 methods; pin 1,012 not edited. Evidence-write isolation for later admitted runs: run in a
 clean worktree, not an evidence-bearing checkout (`test_f4d1_browser` D8 rewrites `evidence/f4d1/d8_browser.json`; Q12 lesson).
 
 ## Limits -02

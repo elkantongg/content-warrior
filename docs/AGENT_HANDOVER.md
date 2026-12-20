@@ -207,7 +207,7 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Task:** CW-PARALLEL-VERSIONS-COMPARE-02 (dispatch issue #10, review main `2012858`) — **READY_FOR_REVIEW (source only, UNTESTED)**
 - **Branch:** `claude/epic-carson-cadmtq` from `318daa8` (permitted descendant; no rebase/merge into main); criteria `59e8084` before code `7465a66`; report commit is this one. Freshness `526e4e4` excluded.
 - **Changed:** `cw/web/app.js` +6 (read-only `ownerChanged()` at the existing nav/epoch increments only); `cw/web/versions.js` comparison portion (findings 1–3); `tests/test_versions_compare_browser.py` (finding 4 fixture + 8 methods); parallel doc, PROGRESS entry. No server/schema/restore/View/paging/mutation/existing-test change.
-- **Tests:** 23 authored, 0 executed (no syntax check; admission not established). No PR opened (branch fallback).
+- **Tests:** 24 authored (-01 reported 15; actual 16, +8 now), 0 executed (no syntax check; admission not established). No PR opened (branch fallback).
 - **Flag:** restore now clears the comparison at once (ownership change); cancelled navigation covered by construction only. Details: doc §Limits -02.
 
 - **Task:** CW-PARALLEL-VERSIONS-COMPARE-01 (dispatch issue #9) — **READY_FOR_REVIEW (source only, UNTESTED)**
