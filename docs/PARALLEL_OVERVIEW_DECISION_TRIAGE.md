@@ -67,3 +67,33 @@ versions `aff4bb0`, freshness `526e4e4` and evidence branches. No change to inli
   Category names for known kinds are presentation text chosen here. Search covers returned rows only. Rows now carry a category span, so
   any external test comparing whole `li` text exactly would change (none found in `tests/`). Real-endpoint case borrows `test_w4b` helpers
   (`call`, `plan`, `pb`, `shot`); a change there affects this test.
+
+## Correction 02 — CW-PARALLEL-OVERVIEW-DECISION-TRIAGE-02 (criteria fixed before code)
+Instruction main `2553f9a` (review of `b37d9c6`, PR #14). Continues from `b37d9c6` on `claude/epic-carson-ssxsjo`. OT1–OT12 and
+W4-A/W4-B criteria remain. Only `cw/web/overview.js`, this file, the existing parallel test file, PROGRESS and the Claude handover change.
+Shared `refHref`/`stateChips` (app.js/office.js) are not modified.
+Prerequisites verified at source: `Production.state_items` emits footage gaps and the P10b sentinel only when a `footage_links` row
+exists; `W4bProduction.plan` builds/approves only; `test_w4b.test_p10b_truncation_disclosed` POSTs one link to `sh_m0000` with
+`assets["a"]` → 21 `Footage capture` rows (20 + sentinel). Real ids match `[A-Za-z0-9_]` (`store.new_id`, `planning.ITEM_RE`).
+- **OC1 real-endpoint fixture.** After the valid 25-shot plan, POST one founder-declared footage link (`sh_t0000`, Studio's fake
+  `assets["a"]`, 0–9) → 201. Assert 24 gaps: exactly 21 `Footage capture` missing rows, the last the only truncated one, labelled
+  "4 more shots …"; `state.truncated` contains it; a real `edit_proposal` pending row. Exact GET rows equal the visible rows (label,
+  order, sentinel flag) before filters, after filters (sentinel only visible) and after reset; `ov-truncated` text identical before/after.
+  No real Resolve/media (fake Resolve, synthetic files) as in W4-B.
+- **OC2 own-key category.** Category text only from an own key of the known-kind table; `constructor`, `toString`, `__proto__`,
+  `hasOwnProperty` and any other unknown kind show literal "Other (kind)"; non-string/empty kind "Uncategorised".
+- **OC3 own-key state chips (overview only).** Known states keep label, `tag sop-<state>` class and `data-state`, in given order, every
+  state kept. Unknown states (incl. inherited names) show the literal text with class `tag` only and literal `data-state`; non-array
+  states → "not tracked". State filter option text from own key, else literal; known vocabulary order then unknown in first appearance.
+- **OC4 safe links.** Overview triage/progress link only when the ref is a non-null, non-array object whose `kind` is an own key of
+  the supported kinds (`brief, direction, plan, proposal, task, edit_proposal, edit_op, asset, conversation, production`); `task, asset,
+  conversation` need an id; any present id must be a string matching `^[A-Za-z0-9_-]{1,128}$`; the `refHref` result is used only if a
+  nonempty string starting `#/`. Otherwise literal text (decisions/blockers) or "no direct link" (progress). No new route or invented
+  target. Other overview sections keep the existing `link`.
+- **OC5 synthetic fixture consistency.** Synthetic `truncated.state` lists both sentinel labels; the test asserts both in `ov-truncated`.
+  Literal-escaping checks are scoped to `ov-pending` and `ov-progress` only.
+- **OC6 adversarial cases.** Synthetic rows with kinds/states/ref kinds `constructor`, `toString`, `__proto__`, an ordinary unknown,
+  absent required ids, malformed ids (non-string, `a&b`), non-object refs, plus existing valid links: asserted labels/links/chips/no fake
+  `href`.
+- **OC7 unchanged behaviour.** All real rows and sentinels shown, counts/empty/no-match/reset unchanged, zero requests on local
+  filters, one `await api(`, no timers/writes; decisions-made-elsewhere, relationships, agency and server contract unchanged.
