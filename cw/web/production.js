@@ -182,7 +182,7 @@ function prodShotFilter(rows) {  // PT3–PT8: rows = existing [data-shot] rows 
     count, h("span", { class: "small muted", text: "Searches only the shots returned for this page." })) };
 }
 
-function prodHistory(d) {  // PT9: read-only declaration history; no controls, links, filenames or media
+function prodHistory(d) {  // PT9: read-only declaration history; no controls, links, media names or media
   const rec = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
   const orph = Array.isArray(d.orphaned_links) ? d.orphaned_links.map(rec) : [];
   const wd = Array.isArray(d.withdrawn_links) ? d.withdrawn_links.map(rec) : [];
