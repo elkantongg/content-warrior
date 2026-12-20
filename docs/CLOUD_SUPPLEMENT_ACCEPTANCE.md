@@ -89,5 +89,46 @@ A criterion fails if its test fails or cannot run. Failed runs are kept. No crit
 Full regression, discovery of the 1,078 tests, browser suites, fixture regeneration, installs, downloads, spend, Mac work, transfer of local evidence,
 changes to gates, merges to main.
 
-## 6. Results
-(Filled after the run.)
+## 6. Results (2026-12-20, cloud Linux, Python 3.13.18)
+Code: `cloudreg/linux_resources.py` (L3–L5 readings and limits), `cloudreg/linux_supervise.py` (adapter for the original supervisor),
+`cloudreg/run_linux.py` (prerequisites, admission and strict runner; **not executed against the real suites**), `cloudreg/check_cloudreg.py` (S1–S14).
+Invocations, wall time and exit (`evidence/cloud_supplement/timings.txt`, with the logs beside it). Total 39.9 s, and no invocation took more than 19.5 s.
+
+| Run | Classes | Result |
+|---|---|---|
+| run0 | none: the `/usr/bin/time` binary is missing (exit 127, no test ran) | harness fault, kept |
+| run1 | S1, S2, S3, S4, S5, S11, S13 | 9/9 (ResourceWarnings for unclosed files, fixed before run2) |
+| run2 | S6, S7, S8 | 4/4 |
+| run3 | S9, S10, S12 | 3/3 (deaf owned process ended in 3.50 s) |
+| run4 | runner smoke + unit + S14 | **11/13, FAILED**: both smoke cases ran into "output folder not empty" because the runner checked emptiness after writing its own `prerequisites.json`. This was a runner defect. It was fixed by reading L4 before any write, and later suites keep the 256 MiB cap. No criterion changed. |
+| run5 | runner smoke + unit + S14 | 13/13 |
+| run6 | all classes, final code | **20/20** |
+
+| Criterion | Result |
+|---|---|
+| S0 | PASS: criteria commit `7830c68` precedes every `cloudreg/` file. |
+| S1 | PASS: `git diff a9b7f0e -- cw/resources.py tests autoeval` is empty, with no working-tree changes. |
+| S2 | PASS: the start time matches `ps lstart` for self and a child, the exe is this Python, and a gone pid gives None. |
+| S3 | PASS: each source made unreadable in turn gives a named "unavailable" refusal. Malformed PSI gives None, and too many files give None. |
+| S4 | PASS: every L4 and L5 limit passes at the limit and refuses one step past it. An unlimited cgroup is refused. |
+| S5 | PASS: thermal is "unavailable" with a non-equivalence note, and 0, 0.0, None and "0" are all refused. |
+| S6 | PASS: a 2 s reading is cut off at 0.5 s ("late"). A 2.5 s reading during a run stops it ("no reading"), and the ending is verified. |
+| S7 | PASS: the 1 s limit stops the run, and the ending is verified (child ended, checked, nothing left). `complete` is false. |
+| S8 | PASS: memory PSI 12.0 stops the run. One owned grandchild is ended, and the ending is verified. |
+| S9 | PASS: the monitor was killed with SIGKILL. The watchdog report says "gone", it is checked, and the child and grandchild are ended. |
+| S10 | PASS: `/bin/sleep` below the child is spared, not signalled, and reported. The ending is not verified, and the test then ended its own stand-in. |
+| S11 | PASS: a stale start time gets no signal and the process stays alive. The same process with the correct start time is signalled. |
+| S12 | PASS: a SIGTERM/SIGINT-deaf owned Python is ended by SIGKILL in 3.50 s (limit 10 s), and the cleanup is checked. |
+| S13 | PASS: 1 skip, 1 expected failure, run ≠ expected, stopped early, failures, errors, unexpected successes, load errors, a Mac-format summary without expected failures and a missing summary are all rejected. Only a clean summary passes. |
+| S14 | PASS: 39.9 s total, with each invocation ≤ 19.5 s. No chrome, chromium or ffmpeg process was listed. After the runs, no stand-in process was found (`ps` count 0). The scratch folders were removed. |
+
+**Limits.** The S14 leftovers test runs in alphabetical order, so inside run6 it ran before S2–S9. The after-run `ps` check covers them. The cgroup
+limit (13.35 GiB) and PSI are VM/cgroup readings, but the per-session **disk allowance is not readable**, so `statvfs` is a sanity floor only and the
+256 MiB output cap is the enforced disk bound. CPU has no visible quota. The adapter reuses the original supervisor by replacing module functions at
+import, so a future change to `tests/supervise.py` internals must be checked against it. Browser ownership (L7) is implemented but was **not
+exercised**, because no browser was started. `run_linux.py` has only been run on a 2- and 3-test stand-in suite. Discovery of the real 1,012 + 66 tests
+was not run.
+
+**Before any real supplementary run (a separate approval):** the §4 items (`test_f4c_final` needs the adapter in its process; classify the
+`cw.resources` tests). Set `CW_LINUX_CHROME` to a real ELF browser binary, and generate the fixtures in fresh storage and hash them. If any Mac-only case
+cannot run, that run is BLOCKED (L12).

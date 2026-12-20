@@ -1,0 +1,12 @@
+test_monitor_killed (__main__.S9WatchdogLoss.test_monitor_killed) ...  [test_monitor_killed 2.4 s]
+ok
+test_foreign_program_is_spared (__main__.S10Unowned.test_foreign_program_is_spared) ...  [test_foreign_program_is_spared 4.7 s]
+ok
+test_deaf_owned_process (__main__.S12BoundedCleanup.test_deaf_owned_process) ...  [clean 3.50 s]
+ [test_deaf_owned_process 3.8 s]
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 10.879s
+
+OK

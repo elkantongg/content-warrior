@@ -1,0 +1,56 @@
+test_original_blobs (__main__.S1Unchanged.test_original_blobs) ... ok
+test_self_child_and_gone (__main__.S2Facts.test_self_child_and_gone) ... /home/user/content-warrior/cloudreg/linux_supervise.py:43: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/813/cmdline'>
+  argv = [x.decode(errors="replace") for x in open("/proc/%d/cmdline" % pid, "rb").read().split(b"\0")[:-1]]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/content-warrior/cloudreg/linux_supervise.py:44: ResourceWarning: unclosed file <_io.TextIOWrapper name='/proc/813/stat' mode='r' encoding='utf-8'>
+  st = open("/proc/%d/stat" % pid).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/content-warrior/cloudreg/linux_supervise.py:43: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/825/cmdline'>
+  argv = [x.decode(errors="replace") for x in open("/proc/%d/cmdline" % pid, "rb").read().split(b"\0")[:-1]]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/content-warrior/cloudreg/linux_supervise.py:44: ResourceWarning: unclosed file <_io.TextIOWrapper name='/proc/825/stat' mode='r' encoding='utf-8'>
+  st = open("/proc/%d/stat" % pid).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_each_source_unreadable (__main__.S3Missing.test_each_source_unreadable) ... /home/user/content-warrior/cloudreg/linux_resources.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/proc/pressure/memory' mode='r' encoding='utf-8'>
+  for x in open(path).read().splitlines():
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/content-warrior/cloudreg/linux_resources.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/proc/pressure/cpu' mode='r' encoding='utf-8'>
+  for x in open(path).read().splitlines():
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/content-warrior/cloudreg/linux_resources.py:56: ResourceWarning: unclosed file <_io.TextIOWrapper name='/proc/meminfo' mode='r' encoding='utf-8'>
+  for x in open(path).read().splitlines():
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/content-warrior/cloudreg/linux_resources.py:22: ResourceWarning: unclosed file <_io.TextIOWrapper name='/proc/self/cgroup' mode='r' encoding='utf-8'>
+  lines = open(proc_cgroup).read().splitlines()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/content-warrior/cloudreg/linux_resources.py:64: ResourceWarning: unclosed file <_io.TextIOWrapper name='/sys/fs/cgroup/memory/process_api/01a29170-b9bb-7104-aab0-afdcb355a7bd/claude-code-bash/memory.usage_in_bytes' mode='r' encoding='utf-8'>
+  used, limit = (open(f).read().strip() for f in files)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/content-warrior/cloudreg/linux_resources.py:64: ResourceWarning: unclosed file <_io.TextIOWrapper name='/sys/fs/cgroup/memory/process_api/01a29170-b9bb-7104-aab0-afdcb355a7bd/claude-code-bash/memory.limit_in_bytes' mode='r' encoding='utf-8'>
+  used, limit = (open(f).read().strip() for f in files)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_malformed_and_too_many_files (__main__.S3Missing.test_malformed_and_too_many_files) ... /home/user/content-warrior/cloudreg/linux_resources.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/cwcloudreg-27clzws8/psi' mode='r' encoding='utf-8'>
+  for x in open(path).read().splitlines():
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_start_limits (__main__.S4Thresholds.test_start_limits) ... ok
+test_stop_limits (__main__.S4Thresholds.test_stop_limits) ... ok
+test_never_a_number (__main__.S5Thermal.test_never_a_number) ... ok
+test_changed_start_gets_no_signal (__main__.S11PidReuse.test_changed_start_gets_no_signal) ... /home/user/content-warrior/cloudreg/linux_supervise.py:43: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/827/cmdline'>
+  argv = [x.decode(errors="replace") for x in open("/proc/%d/cmdline" % pid, "rb").read().split(b"\0")[:-1]]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/content-warrior/cloudreg/linux_supervise.py:44: ResourceWarning: unclosed file <_io.TextIOWrapper name='/proc/827/stat' mode='r' encoding='utf-8'>
+  st = open("/proc/%d/stat" % pid).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/content-warrior/cloudreg/check_cloudreg.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='/proc/827/stat' mode='r' encoding='utf-8'>
+  st = open("/proc/%d/stat" % pid).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_only_clean_passes (__main__.S13Strict.test_only_clean_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.332s
+
+OK

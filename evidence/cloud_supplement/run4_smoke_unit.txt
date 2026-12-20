@@ -1,0 +1,62 @@
+test_clean_suite_passes (__main__.RunnerSmoke.test_clean_suite_passes) ... ERROR
+ [test_clean_suite_passes 0.2 s]
+test_skip_fails (__main__.RunnerSmoke.test_skip_fails) ... ERROR
+ [test_skip_fails 0.1 s]
+test_original_blobs (__main__.S1Unchanged.test_original_blobs) ... ok
+test_self_child_and_gone (__main__.S2Facts.test_self_child_and_gone) ... ok
+test_each_source_unreadable (__main__.S3Missing.test_each_source_unreadable) ... ok
+test_malformed_and_too_many_files (__main__.S3Missing.test_malformed_and_too_many_files) ... ok
+test_start_limits (__main__.S4Thresholds.test_start_limits) ... ok
+test_stop_limits (__main__.S4Thresholds.test_stop_limits) ... ok
+test_never_a_number (__main__.S5Thermal.test_never_a_number) ... ok
+test_changed_start_gets_no_signal (__main__.S11PidReuse.test_changed_start_gets_no_signal) ... ok
+test_only_clean_passes (__main__.S13Strict.test_only_clean_passes) ... ok
+test_no_browser_or_ffmpeg (__main__.S14Leftovers.test_no_browser_or_ffmpeg) ... ok
+test_no_standin_running (__main__.S14Leftovers.test_no_standin_running) ... ok
+
+======================================================================
+ERROR: test_clean_suite_passes (__main__.RunnerSmoke.test_clean_suite_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/content-warrior/cloudreg/check_cloudreg.py", line 342, in test_clean_suite_passes
+    code, run, s = self.go(["test_a.py"], 2)
+                   ~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/user/content-warrior/cloudreg/check_cloudreg.py", line 339, in go
+    return code, json.loads((out / "run.json").read_text())[0], json.loads((out / "standin_summary.json").read_text())
+                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/cwcloudreg-shpjtri_/run/standin_summary.json'
+
+======================================================================
+ERROR: test_skip_fails (__main__.RunnerSmoke.test_skip_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/content-warrior/cloudreg/check_cloudreg.py", line 348, in test_skip_fails
+    code, run, s = self.go(["test_a.py", "test_b.py"], 3)
+                   ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/content-warrior/cloudreg/check_cloudreg.py", line 339, in go
+    return code, json.loads((out / "run.json").read_text())[0], json.loads((out / "standin_summary.json").read_text())
+                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/cwcloudreg-w0x3vr4z/run/standin_summary.json'
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.558s
+
+FAILED (errors=2)
