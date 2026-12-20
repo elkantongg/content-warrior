@@ -231,6 +231,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Dispatch:** single issue after conditional write using confirmed protocol, deduplicate open/closed exact title; no extra wake mechanism.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-PINNED-PART-NAVIGATION-01 (issue #11) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch `claude/epic-carson-l2ffjl`
+  from main `678678f` only (excludes `aff4bb0`, `318daa8`, `526e4e4`). Criteria PN1–PN9 `59f0f8367f2c0132b071c86f30302944948bd25f` before code `90035e78f372779114e5fd9672d9fb0a276354a6`; report = branch head.
+  `cw/web/inline.js` pinned inspection only (per-pin viewer: crumbs/Back/Root/Retry, listed-vs-total + filter, exact typed part ≤80, per-pin
+  sequence + creation nav/epoch + open/connected guards, answer identity checks, explicit diagnostic banner, text-only availability
+  placeholders); no server/schema/app.js/editor/renew/withdraw change. 15 browser tests authored, **0 executed** (no admitted resources).
+  Limits: `docs/PARALLEL_PINNED_PART_NAVIGATION.md` Results. No PR (branch fallback). Q12/F4-B.1/`c751c2b` remain FAILED.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

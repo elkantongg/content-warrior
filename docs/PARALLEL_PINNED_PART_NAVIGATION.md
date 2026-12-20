@@ -54,5 +54,14 @@ evidence files). Original tests and inventory pin 1,012 untouched. Execution req
 Evidence-write isolation: the module writes nothing under `evidence/`; run it only in a disposable checkout/worktree, never the
 evidence-bearing main checkout (D8/Q12 lesson).
 
-## Results
-See bottom section (filled after code).
+## Results (source only, UNTESTED)
+- Criteria `59f0f8367f2c0132b071c86f30302944948bd25f` committed before code `90035e78f372779114e5fd9672d9fb0a276354a6`. Changed: `cw/web/inline.js` (pinned inspection only: `refEntry` uses `pinViewer`; `showPart`
+  removed; editors, renew, withdraw, pinning chooser unchanged), new `tests/test_parallel_pinned_nav_browser.py` (15 test methods: PN1 1,
+  PN2 1, PN3 2, PN5 1, PN6 6, PN7 1, PN8 1, PN9 1, compatibility 1). Discovery delta +15 if collected; inventory pin 1,012 and original tests
+  untouched. **0 executed** (no syntax, discovery, browser or test run: no admitted resources). No acceptance inferred.
+- Known limits / to check at first admitted run: the route-change step uses `#/brands?brand=…` as "another route" (any real route change
+  suffices; adjust if that hash is not routable); workspace step assumes fixture workspace `a.B` in the rail (as F4-D.3R Q4); `S.Performance.big
+  (None, 300)` sizes are asserted as preconditions (`section:scenes` too_large, 250 listed < total), not assumed; REWRITE answers are
+  test-only mutations of real answers. Filter matches substrings of listed addresses only. Cancelled navigation is not exercised. The
+  existing F4-D.3 S22 test relies on `[data-rr-content]` being hidden until an answer; preserved (pre hidden while loading/failed).
+- Evidence isolation: module writes no evidence; run in a disposable worktree only.
