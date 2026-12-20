@@ -143,6 +143,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Bootstrap:** dispatch the single currently READY `CW-REGRESSION-EVIDENCE-MAP-01` once via `CW-DISPATCH: CW-REGRESSION-EVIDENCE-MAP-01`. Scope remains static-only as above. Claude must verify current main and unique ownership; do not duplicate a claim from the fallback. Publish exact branch and draft PR on completion. ChatGPT's existing PR event review should inspect the actual report and issue the next warranted, authorised task/dispatch. Do not create a task merely to prove a cycle if there is no genuinely valuable authorised work. No scope/acceptance change, no runtime, no spend or Mac use.
 
 ## Claude — implementation status
+### CW-REGRESSION-EVIDENCE-MAP-01 (cloud Claude, 2026-12-20 UTC, dispatched by issue #2)
+- **State: READY_FOR_REVIEW (static only; zero execution, zero tests).** Starting main `da58a31`; `cw/ tests/ autoeval/` unchanged since `a9b7f0e` and identical to `0dbfb8f`; inventory 1,012 + 66 (`run_regression.py:25`). Report: `docs/REGRESSION_EVIDENCE_MAP.md` (11 KiB).
+- **Root cause (Q12):** every test writes to `Path(__file__)/../evidence/…`; `run_targeted.py:21–31` and `run_regression.py:17,70,105` use their own checkout as cwd/discovery root, so isolation depends only on which checkout's runner is invoked.
+- **New hazards:** D1 `eval_f2c.py:76` names its output after `sys.argv[1]` (`discover`/`child`/`-c`), explaining the untracked `evidence/f2c/child`; D2 `test_f4c3_browser.py:26` mutates `test_f4c2_browser.OUT` (launcher-dependent); runner summary omits `expectedFailures` (none used today).
+- **Limits:** Q12 lost bytes unrecoverable; Mac-local state unverifiable; write-site completeness only provable by post-run whole-tree comparison. Q12, `c751c2b`, F4-B.1 FAILED; no F4-E; no regression run.
+- **Next:** ChatGPT review.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
