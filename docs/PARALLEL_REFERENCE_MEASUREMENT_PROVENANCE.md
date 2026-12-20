@@ -71,3 +71,40 @@ no job identity on the evidence and no job history. Server facts used (read, not
   re-interpreted. Unknown error text is withheld, not summarised. RM1 treats a non-first completed `job_id` as unverified
   because the server rule is "first completed in server order".
 - Evidence isolation: test runs write only to temp dirs; no `evidence/` files are written by this module.
+
+## Correction -02 (issue #35; ChatGPT review of `55f65e0`) — criteria fixed before code
+Continues PR #34 head `55f65e0` on permitted branch `claude/epic-carson-481ivw`; instruction main `2569cc4`. RM1–RM10 and
+W1-B unchanged; these clarify them. Scope: new `mp*` helpers in `cw/web/app.js`, this document, the existing parallel test
+module, progress and the Claude handover. `STAGE_TEXT`, `JOB_TEXT`, `jobPanel`, `waitForJob`, evidence, media, routes and
+app lifecycle are not changed.
+- **RC1 Stages.** `stages_done` counts only when it is an array of at most 7 strings, each an own known name of the exact
+  analysis contract (`cw/analysis.py` `STAGES`: probe, frame_timestamps, decode_measure, detect_shots, extract_frames, audio,
+  evidence) and without duplicates → "N of 7 stages done". Missing/null → "stages not recorded". Anything else (unknown,
+  duplicate, wrong type, overlength) → "stage record not usable" (no count).
+- **RC2 Current stage.** Shown only for `processing`, via an own-key lookup of the same seven names (labels equal to
+  `STAGE_TEXT`, read through `hasOwnProperty`); unknown → "current stage not usable"; missing → "current stage not recorded".
+  The raw value is never shown (no paths, arguments or prototype strings).
+- **RC3 Engine version.** Shown only when it matches the contract shape `cw-analysis/<n>` optionally followed by
+  ` (from <name>/<n>)` (`^cw-analysis\/\d{1,4}( \(from [0-9A-Za-z._-]{1,40}\/\d{1,4}\))?$`, ≤ 80 chars), which admits the actual
+  `cw-analysis/1 (from 005-analyze/1)`. Missing/null/empty → "engine version not recorded"; any other value → "engine version
+  not usable (not shown)". No raw unknown string appears.
+- **RC4 Timestamps.** Valid only for the exact server shape `YYYY-MM-DDTHH:MM:SS.mmm+00:00` (`store.now()`; also accepts
+  `Z`/other `±HH:MM` offsets and 0–6 fraction digits) that also parses to a real date whose UTC rendering preserves the
+  date fields (no 2026-02-30). Shown as the exact recorded string plus the local human-readable form; missing → "not
+  recorded"; anything else → "invalid record". The displayed-source line uses the same rule.
+- **RC5 Unknown latest.** Whenever a displayed completed job exists and the latest job is a different job, the page states
+  that the evidence comes from an earlier job; for queued/processing/failed/cancelled the RM2 sentence applies; for an
+  unknown latest state it says the latest attempt's state is unknown and makes no claim that it succeeded or failed.
+- **RC6 Memory units.** The two `…_mb` peak memory rows labelled "MB as recorded (ru_maxrss ÷ 2^20; meaning is
+  platform-dependent)"; still no performance, limit or admission claim.
+- **RC7 Malformed scope.** Only the new helper validates; a malformed whole view may still fail earlier in legacy
+  `assetPage` (reads `view.jobs`/`view.analysis` before the helper). Recorded as a limit, not changed.
+- **RC8 Verification (authored, not run).** Per-case setup: each browser case creates its own fictional workspace/project
+  and real synthetic upload where needed (no reliance on execution order). Cases: later real completed job distinct from
+  the original and returned first-completed (store-fixture rows dated before it), shown ID, nonempty shot image list all
+  from that job, exact timestamps/version; failed/cancelled/queued/processing/unknown-state latest with earlier source;
+  no jobs (a fictional asset row with no jobs, labelled store fixture); none completed; same-workspace distinct project and
+  other workspace switch; pure-helper cases for RC1–RC4/RC6. Request observation uses the existing CDP `Network.enable`
+  event stream (`Network.requestWillBeSent`), separating the pre-existing long poll (`/wait`) and media; zero new requests
+  attributable to opening/closing the history; no click on rerun/cancel. Where the harness cannot attribute requests, the
+  limitation is recorded rather than claimed.
