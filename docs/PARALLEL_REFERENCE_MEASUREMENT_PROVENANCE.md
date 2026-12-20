@@ -108,3 +108,22 @@ app lifecycle are not changed.
   event stream (`Network.requestWillBeSent`), separating the pre-existing long poll (`/wait`) and media; zero new requests
   attributable to opening/closing the history; no click on rerun/cancel. Where the harness cannot attribute requests, the
   limitation is recorded rather than claimed.
+
+### Correction -02 results (source only, UNTESTED)
+- Criteria RC1–RC8 `ee9c60f` before source `fccda54` and tests `54a5fdd`. Runtime: 0 executions (no syntax check,
+  discovery, browser or test run; no independently verified admission).
+- Source (`cw/web/app.js`, new `mp*` helpers only): local frozen seven-stage map `MP_STAGE`; `mpStagesDone`/`mpStagesText`
+  (RC1), `mpStageNow` (RC2), `mpVer` (RC3), `mpTime` (RC4: exact recorded string + local reading; missing vs invalid),
+  RC5 sentence for unknown latest state, RC6 memory labels. Removed raw `STAGE_TEXT[j.stage] || j.stage` and raw version
+  echo. `STAGE_TEXT`, `JOB_TEXT`, `jobPanel`, `waitForJob`, evidence, media, routes and lifecycle untouched.
+- Tests: module now has 6 authored methods (was 5): a failed/cancelled latest, b processing latest, c later real completed
+  job, d none completed (real route), e scope switch (same workspace other project; other workspace), f synthetic helper
+  cases. Each browser case builds its own fictional workspace and real synthetic analysis (7 analyses of `t1_cuts_25.mp4`
+  in total). Inventory pin 1,012 unchanged; discovery would add 6.
+- Limits: queued, unknown-state and no-jobs latest are tested only as SYNTHETIC helper renders (the DB CHECK forbids
+  unknown states, the real worker would claim a stored queued row, and the store always creates a job on upload). Request
+  observation relies on CDP `Network.requestWillBeSent` events delivered before a page macrotask barrier; a request
+  initiated later than that barrier would not be attributed — not claimed as proof beyond that. Media and the existing
+  long poll are reported separately and only checked for non-GET methods. RC7: malformed whole views may still fail in
+  legacy `assetPage` before the helper. The local timestamp reading depends on the viewer's locale; the exact recorded
+  string is authoritative.

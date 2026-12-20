@@ -21,6 +21,7 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
 - **Parallel (source only, UNTESTED, not accepted):** CW-PARALLEL-REFERENCE-MEASUREMENT-PROVENANCE-01 — asset-page displayed-job
   provenance and read-only job history; criteria `875957f`, source `61f09ee`, tests `7dee3ae` (5 authored, 0 run). `docs/PARALLEL_REFERENCE_MEASUREMENT_PROVENANCE.md`.
+  Correction -02 (issue #35): criteria RC1–RC8 `ee9c60f`, source `fccda54`, tests `54a5fdd` (6 authored, 0 run); source only, UNTESTED.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
