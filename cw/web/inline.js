@@ -359,30 +359,121 @@ async function ieConversation(b, conv) {
     return null;
   };
   const refEntry = x => {
-    const pre = h("pre", { class: "small", hidden: "hidden", "data-rr-content": x.id }), to = renewTarget(x);
+    const V = pinViewer(x), to = renewTarget(x);
     return h("li", { class: "msg rr-ref", "data-ref": x.id, "data-at": x.created_at, "data-states": x.states.join(" "), "data-withdrawn": x.withdrawn_at ? "yes" : "no" },
       h("p", { class: "small" }, h("strong", { text: "Pinned reference (historical, read-only): " }), x.label, " ",
         ...x.states.map(s => h("span", { class: "tag", "data-rr-state": s, text: RR_STATE_TEXT[s] || s })), " ",
         h("span", { class: "muted", text: `${x.address} · now: ${x.record.latest}${x.current_work ? ` · current work ${x.current_work}` : ""}${x.approved ? ` · approved ${x.approved}` : ""} · pinned ${fmtDate(x.created_at)}${x.withdrawn_at ? ` · ${x.withdraw_reason}` : ""}` })),
       h("p", { class: "small" },
-        h("button", { type: "button", class: "link small", "data-rr-show": x.id, text: "Show pinned content", onclick: act(async () => {
-          if (!pre.hidden) { pre.hidden = true; return; }
-          await showPart(x, pre, null, false); }) }), " ",
+        h("button", { type: "button", class: "link small", "data-rr-show": x.id, text: "Show pinned content", onclick: () => V.toggle() }), " ",
         to ? h("button", { type: "button", class: "link small", "data-rr-renew": x.id, text: `Refer to ${to.text} from now on`, onclick: act(async () => {
           await api("POST", `${rUrl}/${x.id}/renew`, { record: to.record, revision: to.revision }); await refreshThread(); }) }) : null, " ",
         x.withdrawn_at ? null : h("button", { type: "button", class: "link small", "data-rr-withdraw": x.id, text: "Stop referring to it", onclick: act(async () => {
-          await api("POST", `${rUrl}/${x.id}/withdraw`, {}); await refreshThread(); }) })), pre);
+          await api("POST", `${rUrl}/${x.id}/withdraw`, {}); await refreshThread(); }) })), V.box);
   };
-  const showPart = async (x, pre, portion, diagnostic) => {  // K-b..K-d: exact pinned content within the budget; untrusted content only labelled
-    const r = await api("GET", `/api/brands/${b}/conversations/${conv.id}/pinned-context/${x.id}?${portion ? `portion=${encodeURIComponent(portion)}&` : ""}${diagnostic ? "diagnostic=1" : ""}`);
-    const gone = r.permissions_now ? Object.values(r.permissions_now.pictures).filter(q => !q.available).map(q => `picture ${q.id}: ${q.unavailable_reason} (not shown)`)
-      .concat(Object.entries(r.permissions_now.references).filter(([, q]) => !q.available).map(([key, q]) => `reference ${key}: ${q.unavailable_reason} (not shown)`)) : [];
-    const head = `${r.address}${portion ? " · " + portion : x.scope ? " · " + x.scope_label : ""} · digest ${r.digest_verified ? "verified" : "does not match"}`;
-    pre.replaceChildren(); pre.hidden = false;
-    if (r.outcome === "content") pre.append(`${head}\n${gone.length ? gone.join("\n") + "\n" : ""}${JSON.stringify(r.content, null, 1)}`);
-    else if (r.outcome === "diagnostic") pre.append(`${head}\nDIAGNOSTIC — ${r.diagnostic_label}\n${JSON.stringify(r.diagnostic_content, null, 1)}`);
-    else if (r.outcome === "unverified") pre.append(`${head}\n${r.explanation}\n`, h("button", { type: "button", class: "link small", "data-rr-diagnostic": x.id, text: "Inspect anyway (not verified, not context)", onclick: act(() => showPart(x, pre, portion, true)) }));
-    else pre.append(`${head}\n${r.explanation} (${r.narrower_total} narrower parts)\n`, ...r.narrower.map(n => h("button", { type: "button", class: "link small", "data-rr-portion": n, text: n, onclick: act(() => showPart(x, pre, n, diagnostic)) })));
+  // CW-PARALLEL-PINNED-PART-NAVIGATION-01 (docs/PARALLEL_PINNED_PART_NAVIGATION.md PN1-PN9): one read-only viewer per pinned reference. The server
+  // is the only authority on scope, trust and budget; this only asks for exact portions of the original pin, one GET per intentional action.
+  const RR_OUTCOMES = new Set(["content", "diagnostic", "unverified", "too_large"]);
+  const rrIsObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const rrPerms = p => rrIsObj(p) && rrIsObj(p.pictures) && rrIsObj(p.references)
+    && [...Object.values(p.pictures), ...Object.values(p.references)].every(q => rrIsObj(q) && typeof q.available === "boolean" && (q.available || typeof q.unavailable_reason === "string"));
+  const rrCheck = (x, want, r) => {  // PN7: the answer is for this pin and this exact request, with the fields its outcome requires
+    if (!rrIsObj(r)) return "the answer was empty or unreadable";
+    if (r.id !== x.id || r.kind !== x.kind || r.address !== x.address || (r.scope ?? null) !== (x.scope ?? null)) return "the answer is for another reference";
+    if (r.sent_to_ai !== false || typeof r.trusted !== "boolean" || typeof r.digest_verified !== "boolean" || !RR_OUTCOMES.has(r.outcome)) return "the answer is malformed";
+    if ("portion" in r && (r.portion ?? null) !== (want.portion || null)) return "the answer is for another part";
+    if (r.outcome === "unverified") return typeof r.explanation === "string" && !("content" in r) && !("diagnostic_content" in r) ? null : "the answer is malformed";
+    if (!("portion" in r) || !rrPerms(r.permissions_now) || !Number.isInteger(r.json_size) || !Number.isInteger(r.budget)) return "the answer is malformed";
+    if (r.outcome === "content") return r.trusted && r.digest_verified && "content" in r && !("diagnostic_content" in r) ? null : "the answer is malformed";
+    if (r.outcome === "diagnostic") return want.diagnostic && !r.trusted && typeof r.diagnostic_label === "string" && "diagnostic_content" in r && !("content" in r) ? null : "the answer is malformed";
+    return Array.isArray(r.narrower) && r.narrower.every(n => typeof n === "string" && n.length > 0 && n.length <= 80) && Number.isInteger(r.narrower_total)
+      && r.narrower_total >= r.narrower.length && r.json_size > r.budget && typeof r.explanation === "string" && !("content" in r) ? null : "the answer is malformed";
+  };
+  const pinViewer = x => {
+    const nav0 = state.nav, ep0 = state.wsEpoch;  // PN6: owner at creation; a rebuilt thread entry gets a new viewer
+    let seq = 0, path = [], want = null;  // path: committed crumbs [{portion, diagnostic}], root first; want: the latest intended request
+    const status = h("p", { class: "small", "aria-live": "polite", "data-rr-status": x.id });
+    const banner = h("p", { class: "small", hidden: "hidden", "data-rr-diag-banner": x.id, text: "DIAGNOSTIC MODE — not verified, not context. Leave with Root." });
+    const crumbs = h("p", { class: "small", "data-rr-crumbs": x.id });
+    const pre = h("pre", { class: "small", "data-rr-content": x.id });
+    const count = h("p", { class: "small", "data-rr-count": x.id });
+    const filter = h("input", { type: "search", placeholder: "Filter the listed parts", "data-rr-filter": x.id, hidden: "hidden" });
+    const listBox = h("div", { "data-rr-list": x.id });
+    const addr = h("input", { type: "text", maxlength: "80", placeholder: "exact part, e.g. item:sc_… or field:…", "data-rr-address": x.id });
+    const addrMsg = h("span", { class: "muted", "data-rr-address-msg": x.id });
+    const retry = h("button", { type: "button", class: "link small", hidden: "hidden", "data-rr-retry": x.id, text: "Retry", onclick: () => { if (want) ask(want.target, want.commit); } });
+    const box = h("div", { class: "rr-viewer", hidden: "hidden", "data-rr-viewer": x.id, "data-rr-view-state": "closed" }, banner, status, crumbs, pre, count, filter, listBox,
+      h("p", { class: "small" }, addr, " ", h("button", { type: "button", class: "link small", "data-rr-go": x.id, text: "Show this exact part", onclick: () => {
+        const v = addr.value.trim();
+        if (!v || v.length > 80) { addrMsg.textContent = "Type an exact part of at most 80 characters; nothing was asked."; return; }
+        addrMsg.textContent = "";
+        ask({ portion: v, diagnostic: cur().diagnostic }, () => [{ portion: null, diagnostic: cur().diagnostic }, { portion: v, diagnostic: cur().diagnostic }]);
+      } }), " ", retry, addrMsg));
+    const cur = () => path[path.length - 1] || { portion: null, diagnostic: false };
+    const owned = () => box.isConnected && !box.hidden && state.nav === nav0 && state.wsEpoch === ep0;
+    const partText = p => p || (x.scope ? x.scope_label : "whole pinned part");
+    const setState = (s, text) => { box.dataset.rrViewState = s; status.textContent = text; retry.hidden = s !== "failed" || !want; };
+    const drawCrumbs = () => {
+      const nodes = [];
+      path.forEach((c, i) => { if (i) nodes.push(" › "); nodes.push(i === path.length - 1 ? h("strong", { "data-rr-crumb": String(i), text: partText(c.portion) })
+        : h("button", { type: "button", class: "link small", "data-rr-crumb": String(i), text: partText(c.portion), onclick: () => ask(path[i], () => path.slice(0, i + 1)) })); });
+      if (path.length > 1) nodes.push(" ", h("button", { type: "button", class: "link small", "data-rr-back": x.id, text: "Back", onclick: () => ask(path[path.length - 2], () => path.slice(0, -1)) }),
+        " ", h("button", { type: "button", class: "link small", "data-rr-root": x.id, text: "Root", onclick: () => ask({ portion: null, diagnostic: false }, () => [{ portion: null, diagnostic: false }]) }));
+      crumbs.replaceChildren(...nodes);
+    };
+    const clear = () => { pre.replaceChildren(); pre.hidden = true; listBox.replaceChildren(); count.textContent = ""; filter.hidden = true; filter.value = ""; };
+    const render = (target, r) => {  // PN2, PN8, PN9: text only; availability is as of this answer
+      const gone = r.permissions_now ? Object.values(r.permissions_now.pictures).filter(q => !q.available).map(q => `picture ${q.id ?? "?"}: ${q.unavailable_reason} (not shown)`)
+        .concat(Object.entries(r.permissions_now.references).filter(([, q]) => !q.available).map(([key, q]) => `reference ${key}: ${q.unavailable_reason} (not shown)`)) : [];
+      const head = `${r.address} · ${partText(target.portion)} · digest ${r.digest_verified ? "verified" : "does not match"}`;
+      const avail = gone.length ? `Availability as of this answer (not live, not historical):\n${gone.join("\n")}\n` : "";
+      clear();
+      pre.hidden = false;
+      if (r.outcome === "content") pre.append(`${head}\n${avail}${JSON.stringify(r.content, null, 1)}`);
+      else if (r.outcome === "diagnostic") pre.append(`${head}\nDIAGNOSTIC — ${r.diagnostic_label}\n${avail}${JSON.stringify(r.diagnostic_content, null, 1)}`);
+      else if (r.outcome === "unverified") {
+        pre.append(`${head}\n${r.explanation}`);
+        if (!r.trusted && !target.diagnostic) listBox.append(h("button", { type: "button", class: "link small", "data-rr-diagnostic": x.id, text: "Inspect anyway (not verified, not context)",
+          onclick: () => ask({ portion: target.portion, diagnostic: true }, () => path.slice(0, -1).concat({ portion: target.portion, diagnostic: true })) }));
+      } else {
+        pre.append(`${head}\n${avail}${r.explanation}`);
+        const n = r.narrower.length, more = r.narrower_total - n;
+        const base = n ? `${n} listed of ${r.narrower_total} narrower parts${more ? `; ${more} more are not listed — type an exact part below to ask for one` : ""}.`
+          : "No narrower part exists for this part; it cannot be shown within the budget.";
+        count.textContent = base;
+        const btns = r.narrower.map(p => h("button", { type: "button", class: "link small", "data-rr-portion": p, text: p,
+          onclick: () => ask({ portion: p, diagnostic: target.diagnostic }, () => path.concat({ portion: p, diagnostic: target.diagnostic })) }));
+        listBox.append(...btns.flatMap(b2 => [b2, " "]));
+        if (n) {
+          filter.hidden = false;
+          filter.oninput = () => { const q = filter.value.trim().toLowerCase(); let k = 0;
+            btns.forEach(b2 => { b2.hidden = !!q && !b2.textContent.toLowerCase().includes(q); if (!b2.hidden) k++; });
+            count.textContent = q ? `${base} Filter: ${k} of ${n} listed match (only the listed parts are searched).` : base; };
+        }
+      }
+    };
+    const ask = async (target, commit) => {  // PN4-PN6: one GET; only the latest request of an open, current viewer may draw
+      if (!owned()) return;
+      const mine = ++seq;
+      want = { target, commit };
+      banner.hidden = !target.diagnostic;
+      clear(); setState("loading", `Loading ${partText(target.portion)}…`);
+      let r, err = null;
+      try { r = await api("GET", `/api/brands/${b}/conversations/${conv.id}/pinned-context/${x.id}?${target.portion ? `portion=${encodeURIComponent(target.portion)}&` : ""}${target.diagnostic ? "diagnostic=1" : ""}`); }
+      catch (e) { err = e; }
+      if (mine !== seq || !owned() || err instanceof StaleNavigation) return;
+      const bad = err ? null : rrCheck(x, target, r);
+      if (err || bad) { banner.hidden = !target.diagnostic; setState("failed", `Could not show ${partText(target.portion)}: ${err ? (err.message || String(err)) : bad}. Nothing was changed; the breadcrumb is where it was.`); return; }
+      path = commit(); drawCrumbs(); render(target, r);
+      banner.hidden = !cur().diagnostic;
+      setState("ready", `Showing ${partText(target.portion)}${cur().diagnostic ? " (diagnostic)" : ""}.`);
+    };
+    const toggle = () => {
+      if (!box.hidden) { seq++; want = null; box.hidden = true; path = []; clear(); crumbs.replaceChildren(); banner.hidden = true; setState("closed", "Closed."); return; }
+      box.hidden = false; path = []; crumbs.replaceChildren(); addr.value = "";
+      ask({ portion: null, diagnostic: false }, () => [{ portion: null, diagnostic: false }]);
+    };
+    return { box, toggle };
   };
   const savedEntry = x => h("li", { class: "msg rr-saved", "data-at": x.created_at, "data-saved-address": x.address },
     h("p", { class: "small" }, h("strong", { text: "Saved here: " }), `${x.kind === "board" ? "moodboard" : x.kind} ${x.number ? x.number + ", " : ""}revision ${x.revision} (${x.address}) · ${fmtDate(x.created_at)}`));
