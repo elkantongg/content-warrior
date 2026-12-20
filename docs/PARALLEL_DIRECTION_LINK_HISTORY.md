@@ -106,3 +106,20 @@ the Claude handover. No `app.js`, route, server, schema, API, active link, appro
   malformed optional values (neutral), Refresh clicked during loading (newest success wins, stale error discarded), close/reopen in both
   settlement orders for success and error, and a held route GET that keeps the old page attached: no history request on open or Refresh
   from it, then the new page's own read. No settled-promise rejection is used as evidence.
+
+### Results -02 (source only, UNTESTED)
+- Branch `claude/direction-link-history-02-1797809611` continuing `8f82051` (no merge/rebase/force-push): criteria DR1–DR7 `75f008ff8032bf51440608bf0dec163a1ae79e09` before source
+  `d36f142ed4435d5fd517acdd37580c5733b592c4` (`cw/web/moodlink.js` only: owner capture, toggle turns, Refresh in loading, render catch with
+  `console.error`, own-key validation with duplicate ids, neutral optional values, "another revision, not linked here"), tests
+  `521c3cb579a55c05d692864f28a1af3801de43b5`; this report is the branch head. `consult.js`/`app.js` unchanged since `8f82051`.
+- Authored 12 methods (was 7): H1 strengthened (later approved revision 3, exact server ids/pins/withdrawal times/created dates, active
+  `[data-unlink]` present, no mutating control in history), H2/H3 server-empty prerequisites and exact direction identity, H4 ×3 (settled
+  rejection removed), DR5, DR6, DR3, DR2 (four close/reopen cycles, both orders, success and error), DR1 (held route GET, old page attached,
+  late answer, Refresh and reopen during the gap → `superseded`, zero history requests, then the new page's own scoped read), H6 static
+  (owner check precedes the GET, `console.error` present). **0 executed**: no syntax check, discovery, browser or test run. Pin 1,012
+  unchanged; existing tests unchanged.
+- Limits: behaviour, harness compatibility (stub hold of route GETs, `B2.save` producing revision 3 with a changed title, approval via
+  `approve_via_preview` returning 201 on board decisions, microtask settlement before the next CDP evaluation) unverified. DR2 relies on
+  Chrome firing one `toggle` per coalesced close/reopen (observed in the spec, not run here). Owner check uses `main().dataset.nav`, set
+  by `render()` before `Consult.mount`. A superseded old page shows a notice until replaced. Later evidence needs an independently admitted
+  run of this module plus F4-C.3/final browser modules, outputs preserved.

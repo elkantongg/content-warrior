@@ -356,6 +356,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-DIRECTION-LINK-HISTORY-02 (issue #31, instruction main `efa4377`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Branch `claude/direction-link-history-02-1797809611` continues `8f82051` (session branch `claude/epic-carson-l1eus2` already held main; pushing there would need a
+  force-push). Criteria DR1–DR7 `75f008ff8032bf51440608bf0dec163a1ae79e09` before code `d36f142ed4435d5fd517acdd37580c5733b592c4`; tests
+  `521c3cb579a55c05d692864f28a1af3801de43b5`; report = branch head. 12 methods authored, **0 executed**; pin 1,012 unchanged. Limits:
+  `docs/PARALLEL_DIRECTION_LINK_HISTORY.md` Results -02. Q12/F4-B.1/`c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED; F4-E not authorised.
 - **Task:** CW-PARALLEL-DIRECTION-LINK-HISTORY-01 (issue #29, instruction `291d780`) — **State: READY_FOR_REVIEW (source only,
   UNTESTED)**. Fresh branch `claude/epic-carson-2uen9r` from `291d780`; no other branch integrated. Criteria DH1–DH10
   `95b902ed21f9695a02a3061d6400ff5b798a871e` before code `f970dbc7add781cb2c5169e10dc590911b0a4167`; tests

@@ -23,6 +23,8 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
 - **Parallel (branch only, not main status):** CW-PARALLEL-DIRECTION-LINK-HISTORY-01 (branch `claude/epic-carson-2uen9r` from main `291d780`;
   issue #29): read-only moodboard link history of the displayed direction (DH1–DH10, `docs/PARALLEL_DIRECTION_LINK_HISTORY.md`). Criteria
   `95b902e` before code `f970dbc`, tests `295a8db`; 7 authored, 0 executed. UNTESTED, not accepted.
+  -02 correction (issue #31, instruction `efa4377`, branch `claude/direction-link-history-02-1797809611` from `8f82051`): DR1–DR7 `75f008f` before code `d36f142`,
+  tests `521c3cb`; 12 authored, 0 executed. UNTESTED, not accepted.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final
