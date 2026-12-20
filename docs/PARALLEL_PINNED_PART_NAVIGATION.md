@@ -1,0 +1,58 @@
+# CW-PARALLEL-PINNED-PART-NAVIGATION-01 — navigable pinned references (parallel, source only)
+
+Status: **PROPOSED / UNTESTED** parallel branch work (founder parallel delegation `042fd97`, instruction `678678f`). This doc does not
+amend accepted F4-D.3 / F4-D.3R results; Q12, F4-B.1 and `c751c2b` 1,071/1,072 remain FAILED. No merge, release or gate change.
+
+Baseline: main `678678f46709e5985c34dce32f0064584073f5d4` (= `2012858` + instruction). Excludes versions reports `aff4bb0` / `318daa8`,
+freshness `526e4e4`, PR #7 and other evidence branches. No `ownerChanged` hook; `cw/web/app.js` untouched.
+
+## Audit (before code)
+- Server `RecordRefs.pinned_part` (`cw/recordrefs.py`) is the only source. Every answer carries `id, kind, address, scope, label, digest,
+  digest_verified, trusted, states, newer_exists, sent_to_ai:false`. Outcomes: `unverified` (+`explanation`; untrusted without diagnostic, or
+  the pinned part missing — then no `portion`/`permissions_now`), `content` (trusted, +`portion, json_size, budget, permissions_now, content`),
+  `diagnostic` (untrusted with `diagnostic=1`, +`diagnostic_label, diagnostic_content`), `too_large` (+`narrower_total, narrower` ≤ 250,
+  `explanation`). A portion is always interpreted against the **original pin's** scope (`_portion(kind, scope, pinned, portion)`), ≤ 80
+  characters; a nested `too_large` lists narrower parts of that portion, all of which the whole-pin grammar accepts. Bad grammar → 400,
+  missing item → 404. The 64 KiB budget and 250 list cap are server-side.
+- Main `showPart` in `cw/web/inline.js`: replaces `pre` with raw JSON and buttons; no root/back/breadcrumb; no typed address; no listed vs
+  total; any unknown outcome rendered as `too_large`; no per-pin request sequence or ownership guard (late answers draw into a hidden or
+  replaced entry); a diagnostic descendant only labels the diagnostic outcome, not `too_large`; no response identity check.
+
+## Criteria (fixed before code)
+- **PN1 viewer.** Per-pin viewer (`[data-rr-viewer]`) inside its thread entry. Path = breadcrumb from root; Root, Back and each crumb are
+  explicit actions; Retry re-asks the current intent. `[data-rr-content]` pre still shows the head line (`address · part · digest …`).
+- **PN2 listed vs total.** `too_large` shows the explanation, "N listed of T narrower parts" and, when T > N, that the rest are not listed
+  and can be asked for by exact address. A filter (`[data-rr-filter]`) hides non-matching listed buttons only (no request, no invented
+  entries) and shows "k of N listed match". Empty narrower list: an honest "no narrower part" message.
+- **PN3 exact address.** `[data-rr-address]` + `[data-rr-go]`: trimmed, non-empty, ≤ 80 characters, else refused locally with no request.
+  Sent unchanged as `portion` on the same pin endpoint; the server stays the sole scope/trust authority; a 400/404 is shown as failed.
+  Typed addresses are placed directly under root (they are relative to the original pin), never under an unrelated crumb.
+- **PN4 one GET per intentional action.** Show, portion, Back, crumb, Root, Retry, Go and Inspect anyway each send exactly one GET; filter
+  sends none; no automatic fetch, polling, timers or background work; Hide sends none.
+- **PN5 states.** `data-rr-view-state` = `loading | ready | failed | closed`, with a text status (`[data-rr-status]`). While loading the old
+  part is cleared (never shown as current). Failure keeps the previous committed path; the breadcrumb advances only on a valid answer.
+- **PN6 ownership.** Each request captures a per-pin sequence, the viewer's creation `state.nav` / `state.wsEpoch`, and requires at
+  dispatch and at both settlements: latest sequence, viewer open, connected, same nav and epoch. Hide, thread replacement (entry rebuilt),
+  route/workspace change and overlapping requests (either settlement order) never draw a stale part or error. Pins are independent.
+- **PN7 identity.** An answer must match `id, kind, address, scope` of its pin, `sent_to_ai === false`, boolean `trusted`/
+  `digest_verified`, a known outcome with its required fields (above), `portion` equal to the requested one (`null` at root) whenever
+  present, `permissions_now` = `{pictures:{}, references:{}}` of objects with boolean `available` (string reason when unavailable);
+  `content` requires `trusted && digest_verified`; `diagnostic` requires a diagnostic request and `trusted === false`; `too_large` requires
+  an array of ≤ 80-character strings, integer total ≥ listed, `json_size > budget`. Anything else → failed "answer does not match", nothing
+  rendered as success.
+- **PN8 diagnostic.** `unverified` offers "Inspect anyway (not verified, not context)" (`[data-rr-diagnostic]`) as an explicit choice; never
+  auto-entered. While the current path entry is diagnostic, a banner (`[data-rr-diag-banner]`) is visible for every outcome (including
+  `too_large`, failure, loading) and descendants inherit it; Root and reopening reset to normal.
+- **PN9 safety.** Text only (textContent / text nodes); unavailable pictures/references as "(not shown)" placeholders labelled
+  "availability as of this answer"; no media, links, filenames beyond existing text, new data, API, editor/renew/withdraw change, AI call
+  or write. Server, schema, contracts, 64 KiB budget, 250 cap, pin immutability unchanged. Existing selectors `data-rr-show, data-rr-content,
+  data-rr-portion, data-rr-diagnostic, data-rr-renew, data-rr-withdraw` preserved.
+
+## Verification plan
+New module `tests/test_parallel_pinned_nav_browser.py` (existing headless-Chrome harness, `HOLD3` holds, synthetic data only, writes no
+evidence files). Original tests and inventory pin 1,012 untouched. Execution requires separately admitted resources; default 0 runs.
+Evidence-write isolation: the module writes nothing under `evidence/`; run it only in a disposable checkout/worktree, never the
+evidence-bearing main checkout (D8/Q12 lesson).
+
+## Results
+See bottom section (filled after code).
