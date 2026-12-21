@@ -48,5 +48,17 @@ browser or runtime. Every result below is a static prediction, not a measurement
 - C9 Escaping: markup in any stored string appears as text; no script/img/button/a/form inside the block.
 - C10 No fetch is made by rendering or opening the details; record counts unchanged.
 
-## Results
-Pending (source only; see below once written).
+## Results (source only, 0 executions)
+- Criteria `e933f15` committed before source `e757832`. Tests: `tests/test_f2c_contract_decision_browser.py`, 8 methods authored, 0 run.
+- C1–C10: predicted by static reading only; none measured. Valid K11 text, selectors and the f2c-1 "not offered" line are unchanged
+  for well-formed records; only malformed shapes change (no throw, "no reason recorded", "unreadable flag", "unrecognised kind").
+- Existing assertions read (static): `test_f2c_browser` K11 (contract line, data-contract, msg-needs, "sound (negated in your words)")
+  predicted to pass; `test_f3d_browser` `msg-not-offered` is in `offersBlock`, untouched. Not demonstrated.
+- `test_c4_real_producer_message` uses the actual f3-1 producer; the first `plan:shot_list` status (offered vs needs_first) depends on
+  the fixture project and is asserted as either.
+
+## Limits
+- Nothing here proves a decision valid or current; records are as stored when the reply arrived. Flags are never joined to decisions.
+- The new details are collapsed by default; `innerText` of closed details excludes them, `textContent` includes them.
+- `max_ai_state` is shown exactly as stored. Restriction codes reuse the existing `RESTRICT_TEXT` map; unknown codes show the raw code.
+- No syntax check, browser run or CI was performed.
