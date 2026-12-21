@@ -780,7 +780,9 @@ async function referencesPanel(brandId, projectId) {
 
 async function referencesPage(m) {
   const params = new URLSearchParams(m[1] || "");
+  const owner = rlOwner();  // RLC02 A5: captured before any await
   const ctx = await contextFor(params);
+  rlGuard(owner);
   const head = pageHead("Reference intelligence", "References",
     "Reference videos you are authorised to analyse, kept per brand and project. Shots, pacing, colour and audio are measured deterministically; nothing here is AI interpretation.");
   if (!ctx.all.length) return noWorkspace(head);
@@ -790,6 +792,7 @@ async function referencesPage(m) {
     h("div", {}, h("span", { class: "label", text: "Workspace" }), wsChip()),
     h("label", {}, h("span", { class: "label", text: "Project" }), h("select", { id: "ref-project", disabled: !projects.length, onchange: e => go(brandId, e.target.value) },
       projects.length ? projects.map(p => h("option", { value: p.id, selected: p.id === projectId, text: p.name })) : h("option", { text: "No projects yet" }))));
+  if (brandId !== owner.ws) throw new StaleNavigation();
   if (!projectId) return render(head, selectors, h("section", { class: "block" }, h("h2", { text: "No project in this workspace yet" }),
     h("a", { class: "button", href: `#/brand/${brandId}/projects/new`, text: "Create a project" })));
   const [assets, uploads, lim] = await Promise.all([
@@ -798,38 +801,64 @@ async function referencesPage(m) {
       e => { if (e instanceof StaleNavigation || e.status === 401) throw e; return { ok: false, error: e }; }),
     api("GET", `/api/brands/${brandId}/projects/${projectId}/uploads`).then(r => r.uploads),
     api("GET", "/api/references/limits")]);
+  rlGuard(owner);
   const brandName = all.find(b => b.id === brandId).name, projName = projects.find(p => p.id === projectId).name;
   head.append(h("div", { class: "actions" }, h("a", { class: "button secondary", href: `#/consult?brand=${brandId}&project=${projectId}`,
     "data-testid": "refs-to-consult", text: "Continue to visual consultation" })));
-  const owner = { nav: state.nav, epoch: state.wsEpoch, hash: location.hash || "#/partner" };  // RLC01 L9
   const lib = rlLibrary(brandId, projectId, assets, owner);
+  rlGuard(owner);
   render(head, selectors, uploadZone(brandId, projectId, brandName, projName, lim), lib.section, uploadHistory(uploads));
-  // RLC01 L7: at most one wait, only for a validated row whose validated latest job is active (producer order).
+  // RLC02 A6: at most one wait, only for an admitted row whose admitted latest job is active (producer order), only if still owned.
   const active = lib.rows.find(r => r.status === "queued" || r.status === "processing");
-  if (active) waitForJob(brandId, projectId, active.job);
+  if (active && rlOwns(owner, lib.section)) waitForJob(brandId, projectId, active.job);
 }
 
 // ----- RLC01 reference library helpers (local to the references page) -----
 const RL_ID = { as: /^as_[0-9a-f]{16}$/, jb: /^jb_[0-9a-f]{16}$/ };
 const RL_FRAME = /^f[0-9]{6}\.(png|jpg)$/;  // validation.FRAME_NAME_RE
+const RL_STAGES = ["probe", "frame_timestamps", "decode_measure", "detect_shots", "extract_frames", "audio", "evidence"];  // analysis.STAGES
+const RL_STAGE_EXTRA = { starting: "Starting", storing: "Storing results" };  // store.start_job, media runner after the last stage
+const RL_ERR_MAX = 300;
 const RL_STATUS = [["queued", "Queued"], ["processing", "Processing"], ["completed", "Measured"], ["failed", "Failed"],
   ["cancelled", "Cancelled"], ["none", "Not analysed"], ["unavailable", "Status unavailable"]];
 // .ref-card sets display:block, so the hidden attribute alone would not hide it; inline style is local to the node.
 const rlShow = (el, vis) => { el.hidden = !vis; el.style.display = vis ? "" : "none"; };
 const rlObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const rlPosInt = v => Number.isSafeInteger(v) && v > 0;
-const rlOwns = (o, node) => state.nav === o.nav && state.wsEpoch === o.epoch && (location.hash || "#/partner") === o.hash && (!node || node.isConnected);
-function rlJob(j) {  // L5: the list projection has no asset/brand/project ids; none are claimed
+// RLC02 A5: the view that started this page; checked after every await, before render/wait and in every local handler.
+const rlOwner = () => ({ nav: state.nav, epoch: state.wsEpoch, ws: state.ws, hash: state.shownHash });
+const rlCurrent = o => state.nav === o.nav && state.wsEpoch === o.epoch && state.ws === o.ws && state.shownHash === o.hash
+  && (location.hash || "#/partner") === o.hash;
+const rlGuard = o => { if (!rlCurrent(o)) throw new StaleNavigation(); };
+const rlOwns = (o, node) => rlCurrent(o) && main().dataset.nav === String(o.nav) && (!node || (node.isConnected && main().contains(node)));
+const rlExpectStage = n => n === 0 ? "starting" : n < RL_STAGES.length ? RL_STAGES[n] : "storing";
+function rlJob(j) {  // A2: the list projection has no asset/brand/project ids; none are claimed. typeof first, nothing coerced.
   if (j === null) return { status: "none", job: null };
-  const ok = rlObj(j) && typeof j.id === "string" && RL_ID.jb.test(j.id) && Object.hasOwn(JOB_TEXT, j.state)
-    && Array.isArray(j.stages_done) && j.stages_done.every(x => Object.hasOwn(STAGE_TEXT, x))
-    && (j.stage === null || j.stage === undefined || typeof j.stage === "string") && (j.error === null || j.error === undefined || typeof j.error === "string");
-  return ok ? { status: j.state, job: j } : { status: "unavailable", job: null };
+  const bad = { status: "unavailable", job: null };
+  if (!rlObj(j) || typeof j.id !== "string" || !RL_ID.jb.test(j.id) || typeof j.state !== "string" || !Object.hasOwn(JOB_TEXT, j.state)) return bad;
+  const d = j.stages_done;
+  if (!Array.isArray(d) || d.length > RL_STAGES.length || !d.every((x, i) => typeof x === "string" && x === RL_STAGES[i])) return bad;
+  if (!(j.stage === null || typeof j.stage === "string") || !(j.error === null || typeof j.error === "string")) return bad;
+  const exp = rlExpectStage(d.length), s = j.state;
+  const consistent = s === "queued" ? d.length === 0 && j.stage === null
+    : s === "processing" ? j.stage === exp
+    : s === "completed" ? j.stage === null
+    : j.stage === null || j.stage === exp;  // failed / cancelled
+  return consistent ? { status: s, job: j } : bad;
 }
-function rlThumb(t) {
-  if (!rlObj(t) || typeof t.job_id !== "string" || !RL_ID.jb.test(t.job_id) || typeof t.name !== "string" || !RL_FRAME.test(t.name)
-    || !(Number.isSafeInteger(t.frame) && t.frame >= 0)) return null;
-  return t;
+function rlThumb(t) {  // A4: undefined/null = absent; anything else must match the producer's frame contract exactly
+  if (t === null || t === undefined) return { kind: "none", t: null };
+  const ok = rlObj(t) && typeof t.job_id === "string" && RL_ID.jb.test(t.job_id) && Number.isSafeInteger(t.frame)
+    && t.frame >= 0 && t.frame <= 999999 && typeof t.name === "string" && RL_FRAME.test(t.name)
+    && t.name.slice(1, 7) === String(t.frame).padStart(6, "0");
+  return ok ? { kind: "valid", t } : { kind: "invalid", t: null };
+}
+function rlThumbRelation(th, status, job) {  // A4: what the listing alone can say about the frame's job vs the latest job
+  if (th.kind !== "valid") return th.kind;
+  if (status === "unavailable") return "unknown";
+  if (!job) return "conflict";  // a completed job exists but the listing reports none
+  if (th.t.job_id === job.id) return status === "completed" ? "current" : "conflict";
+  return status === "completed" ? "conflict" : "prior";
 }
 function rlMediaText(a) {  // L4: every value checked on its own; unknown is never 0 or "no audio"
   const md = rlObj(a.media) ? a.media : {};
@@ -848,17 +877,17 @@ function rlRows(raw, b, p) {  // L2: only exact-scope, unique, identifiable rows
       && typeof a.original_filename === "string" && a.original_filename.trim() !== "";
     if (!ok) { omitted++; continue; }
     const { status, job } = rlJob(a.latest_job === undefined ? {} : a.latest_job);
-    rows.push({ a, status, job, thumb: rlThumb(a.thumbnail) });
+    const th = rlThumb(a.thumbnail), rel = rlThumbRelation(th, status, job);
+    rows.push({ a, status, job, thumb: ["current", "prior", "unknown"].includes(rel) ? th.t : null, rel });
   }
   return { rows, omitted };
 }
 function rlLibrary(b, p, res, owner) {
   const sec = h("section", { class: "block" }, h("h2", { text: "Library" }));
-  const raw = res.ok ? (Array.isArray(res.body) ? res.body : rlObj(res.body) && Array.isArray(res.body.assets) ? res.body.assets : null) : null;
-  if (!raw) {  // L1
+  const raw = res.ok && rlObj(res.body) && Array.isArray(res.body.assets) ? res.body.assets : null;  // A1: producer envelope only
+  if (!raw) {  // A1: fixed text; nothing from the reply is shown
     sec.append(h("div", { class: "error", role: "alert", "data-testid": "ref-library-unavailable",
-      text: res.ok ? "The reference library could not be read (unexpected reply). This does not mean the library is empty."
-        : `The reference library could not be read (${res.error && res.error.message || "request failed"}). This does not mean the library is empty.` }));
+      text: "The reference library could not be read. This does not mean the library is empty." }));
     return { section: sec, rows: [] };
   }
   const { rows, omitted } = rlRows(raw, b, p);
@@ -900,24 +929,25 @@ function waitForJob(b, p, job) {
 function assetCard(b, p, r, owner) {  // RLC01: r is a validated row from rlRows
   const a = r.a, j = r.job, st = r.status, t = r.thumb;
   const label = st === "none" ? "Not analysed" : st === "unavailable" ? "Status unavailable" : JOB_TEXT[st];
-  const prior = t && (!j || t.job_id !== j.id);  // L6: the frame comes from an earlier completed analysis
-  const placeholder = text => h("div", { class: "ref-thumb empty-thumb", text });
-  let thumb = placeholder(label);
+  const rel = r.rel;  // A4: none | invalid | conflict | current | prior | unknown
+  const placeholder = text => h("div", { class: "ref-thumb empty-thumb", "data-thumb": rel, text });
+  let thumb = placeholder(rel === "invalid" ? "Frame reference unreadable" : rel === "conflict" ? "Frame unavailable (the record is inconsistent)" : label);
   if (t) {
     thumb = h("img", { class: "ref-thumb", src: `${assetBase(b, p, a.id)}/jobs/${t.job_id}/frames/${t.name}`,
-      alt: `Frame ${t.frame} of ${a.original_filename}`, loading: "lazy", "data-thumb-job": t.job_id });
+      alt: `Frame ${t.frame} of ${a.original_filename}`, loading: "lazy", "data-thumb-job": t.job_id, "data-thumb": rel });
     thumb.addEventListener("error", () => {  // no retry, no inferred cause; only while this page still owns the card
       if (!rlOwns(owner, thumb)) return;
       thumb.replaceWith(h("div", { class: "ref-thumb empty-thumb", "data-thumb-error": "1", text: "Frame image unavailable" }));
     }, { once: true });
   }
   return h("a", { class: "ref-card", href: `#/brand/${b}/project/${p}/asset/${a.id}`, "data-asset": a.id, "data-status": st }, thumb,
-    prior ? h("p", { class: "small muted", "data-thumb-prior": "1", text: "Frame from an earlier measured analysis, not the latest one" }) : null,
+    rel === "prior" ? h("p", { class: "small muted", "data-thumb-prior": "1", text: "Frame from an earlier measured analysis (per this listing), not the latest one" })
+      : rel === "unknown" ? h("p", { class: "small muted", "data-thumb-unknown": "1", text: "Frame from a measured analysis; whether it is the latest is not known" }) : null,
     h("div", { class: "ref-card-head" }, h("span", { class: "ref-name", text: a.original_filename }),
       h("span", { class: `tag job-${st}`, "data-job-state": st, text: label })),
     h("p", { class: "meta", text: rlMediaText(a) }),
-    j && st === "processing" ? h("p", { class: "small muted", text: `${j.stages_done.length} of 7 stages done · now: ${Object.hasOwn(STAGE_TEXT, j.stage) ? STAGE_TEXT[j.stage] : j.stage || "unknown"}` }) : null,
-    j && st === "failed" && j.error ? h("p", { class: "small error-text", text: j.error }) : null);
+    j && st === "processing" ? h("p", { class: "small muted", text: `${j.stages_done.length} of ${RL_STAGES.length} stages done · now: ${RL_STAGE_EXTRA[j.stage] || STAGE_TEXT[j.stage]}` }) : null,
+    j && st === "failed" && j.error ? h("p", { class: "small error-text", text: j.error.length > RL_ERR_MAX ? j.error.slice(0, RL_ERR_MAX) + "…" : j.error }) : null);
 }
 
 function uploadHistory(uploads) {
