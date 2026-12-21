@@ -78,3 +78,40 @@ schema, API, grounding, ledger, frozen-contract, AI, Resolve or media change. In
   approved decision also reads "Current approved decision of this lineage". Request observation covers the toggle window only, not
   exhaustive attribution. The legacy fact meta line still shows "Stated by you" for an unknown provenance (unchanged, out of scope).
   Later evidence needs an independently admitted run of this module plus `test_w1a`, `test_f2b` and the brand-page browser modules.
+
+## CW-PARALLEL-BRAND-KNOWLEDGE-LINEAGE-02 — one bounded correction (criteria fixed before code)
+Instruction main `ccd6ca0` (review of `5b30de5`, issue #39); continues exact unmerged `5b30de5` (PR #38) on permitted descendant
+`claude/epic-carson-x99e7c`. BL1–BL11, W1a and F2-B unchanged except where a rule below is stricter. Source only, **UNTESTED**.
+Audit fact: `store.create_fact` / `create_decision` write the successor's `created_at` and the predecessor's `retired_at` /
+`updated_at` from one `ts = now()` in one transaction, so a usable pair is equal by contract.
+- **LC1 Identity-safe** (stricter BL2): non-null non-array object, own string `id` matching the kind, own `brand_id === page brand`, page
+  brand a string matching `^br_[0-9a-f]{16}$` (else every row unverifiable), id unique among every row carrying that string id. Only
+  identity-safe rows are indexed. Each result carries `safe: true` only when identity-safe; `lineageView` shows id, title/subject, status,
+  times or any `data-*` id only when `safe === true`, so an exception fallback can never emit an unverified id/title/brand.
+- **LC2 Excluded claimants**: every non-identity-safe object row with an own same-kind typed `supersedes` / `superseded_by` naming an
+  identity-safe row marks that row's group inconsistent ("a record that could not be verified links to this record"); that covers
+  duplicate/invalid-id/wrong-brand claimants against independent rows and against otherwise reciprocal chains. Excluded rows that name no
+  identity-safe row affect nothing. Their content is never read beyond the two pointer fields and is never rendered.
+- **LC3 Exception fallback**: on any exception, identity-safe rows become `inconsistent` with `safe: true` (no titles, no current or
+  independent claim), all others `unverifiable`; never inconsistent for a non-identity-safe row.
+- **LC4 Fact comparison**: fields category (`FACT_CATS`), subject, statement, provenance (founder_stated/client_supplied), source note
+  (string, may be empty). A field is comparable only when both sides hold an own value of the known type/vocabulary. Report "changed
+  from it: <labels>" for comparable differences, "could not compare: <labels>" for the rest, and "no compared field changed" only when
+  every field was comparable and equal. Labels only; no body, statement or source-note text copied.
+- **LC5 Timestamps**: strict `YYYY-MM-DDTHH:MM:SS[.fraction]` with `Z` or `±HH:MM`, calendar-checked (month, day incl. leap year, hour,
+  minute, second, offset). Shown as the exact recorded string in `<time datetime>` plus a local rendering. Missing (absent/null) →
+  "not recorded"; present but not valid → "invalid value (not shown)". A superseded decision always shows its approval line: time,
+  "approval time not recorded (historical)" or invalid.
+- **LC6 Chronology**: for each verified link with both predecessor transition time (decision `updated_at`, fact `retired_at`) and
+  successor `created_at` usable, equal instants → "recorded at the same moment as the successor was created"; different → labelled
+  "recorded times disagree; chronology not verified" (`data-chronology=disagree`); if either unusable → "chronology not verifiable".
+  No timing or state is inferred from a date alone.
+- **LC7 Unchanged**: legacy rows, order, forms, buttons, payloads, retired disclosure, routes and lifecycle; no request, poll, storage,
+  mutation, grounding or ledger logic. Only the LIN helpers and the two existing call sites.
+- **LC8 Authored tests** (same module, not executed here): L1/L2 compare against the actual returned order and keyed rows (no assumed
+  millisecond order), exact recorded transition/approval/retirement strings, changed labels incl. source note; L3 also asserts no leaked
+  ids in `data-*`; L4 starts observation only after the route rendered and the route's own `PUT /api/workspace-state` was observed
+  (or a bounded wait for it), then asserts no request attributable to the toggle (cadence limit documented); L5c synthetic excluded
+  claimants (duplicate, invalid id, wrong brand) against an independent row and a reciprocal chain, unrelated foreign row, bad page brand,
+  array row, thrown fallback without raw ids, strict dates and offsets, disagreeing chronology, missing approval time, fact compare
+  unknown fields and source-note change. L6 static guard updated. Existing tests and pin 1,012 unchanged.
