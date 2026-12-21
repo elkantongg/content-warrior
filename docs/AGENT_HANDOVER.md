@@ -449,6 +449,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Bounds ≤25 min elapsed, included Claude source allowance only, $0 additional cost now/future, zero Mac use. Default zero runtime including syntax/discovery/browser/tests/install unless independently applicable admission established. No live/client/sealed Q2, Resolve, new service, destructive action, code outside explicit scope, merge/release/gate change. Stop on scope/allowance uncertainty, or after this one correction if residual finding; report READY_FOR_REVIEW source only UNTESTED via private draft PR or permitted branch fallback. Q12/F4-B.1/`c751c2b` FAILED, Mac regression/SUPPLEMENT-02 BLOCKED, F4-E not authorised. Dispatch once under confirmed protocol after conditional main write and both-state dedup.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-STORAGE-ACCOUNTING-02 (issue #43, instruction main `591adb8`) — **State: READY_FOR_REVIEW (source only, UNTESTED)**.
+  Branch `claude/epic-carson-10a9ia`, linear on exact parent `0c9ef6a` (PR #42); no other branch integrated, nothing merged. Criteria SB1–SB10
+  `adcbef77ae68bd26e60fafec3367e447ef9d9f2e` before source `1188bafa5037ed8bafa34cf7308c4841623ab75a` + `51b50a66fb141ef1a416ce7bcb4abfeec81fae95`; tests `a083015fd2d7c9850dff2d5011a18da06ef4ac7c`; report = branch head.
+  10 methods authored, **0 executed**; pin 1,012 unchanged. Limits: `docs/PARALLEL_STORAGE_ACCOUNTING.md` Correction results. Q12/F4-B.1/
+  `c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED; F4-E not authorised.
+- **Task:** CW-PARALLEL-STORAGE-ACCOUNTING-01 — READY_FOR_REVIEW at `0c9ef6a` (PR #42), reviewed; superseded by -02 above.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
