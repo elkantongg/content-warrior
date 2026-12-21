@@ -1,4 +1,4 @@
-"""CW-PARALLEL-UPLOAD-RECEIPTS-01 (docs/PARALLEL_UPLOAD_RECEIPTS.md UR1-UR10) in headless Chrome on the F4-C.1 / storage harness
+"""CW-PARALLEL-UPLOAD-RECEIPTS-01/02 (docs/PARALLEL_UPLOAD_RECEIPTS.md UR1-UR10, RC1-RC7) in headless Chrome on the F4-C.1 / storage harness
 pattern (real server subprocess, fictional workspaces A and B). Upload and asset rows are a deterministic STORE FIXTURE written
 directly to the database (one synthetic 16-byte file; no real upload or analysis is executed). Malformed responses are SYNTHETIC:
 built here and passed to the page helper in memory, never served. AUTHORED, NOT EXECUTED (source only, UNTESTED)."""
@@ -95,7 +95,8 @@ class Real(Base):
         self.assertEqual(self.js("document.querySelector('[data-ur-list]').dataset.urShown"), "3")
         done = f"[data-upload-id={self.up_done}]"
         self.assertEqual(self.js(f"document.querySelector('{done} [data-ur-asset]').getAttribute('href')"), f"#/brand/{a.A}/project/{a.pA}/asset/{self.asset}")
-        self.assertIn("Not analysis and not approval", self.text(done))
+        self.assertIn("matched to the reference asset below. Not analysis and not approval", self.text(done))
+        self.assertEqual(self.js(f"document.querySelector('{done} [data-ur-status]').dataset.urMatched"), "true", "RC1")
         self.assertIn("(16 bytes)", self.text(f"{done} [data-ur-bytes]"))
         self.assertIn(TS1, self.text(f"{done} [data-ur-time]"))
         rv = f"[data-upload-id={self.up_recv}]"
@@ -126,15 +127,18 @@ class Real(Base):
         self.assertNotIn("coast-secret", self.text("[data-testid=upload-history]"))
 
 
+SB, SP, SP2 = "br_" + "b" * 16, "pr_" + "c" * 16, "pr_" + "d" * 16  # canonical synthetic scope (RC2)
+
+
 def U(uid, state="completed", **kw):
-    r = {"id": uid, "brand_id": "B", "project_id": "P", "original_filename": f"{uid}.mp4", "declared_bytes": 16, "received_bytes": 16,
+    r = {"id": uid, "brand_id": SB, "project_id": SP, "original_filename": f"{uid}.mp4", "declared_bytes": 16, "received_bytes": 16,
          "state": state, "error": None, "asset_id": None, "created_at": TS0, "finished_at": TS1}
     r.update(kw)
     return r
 
 
 def AS(aid, upload_id, **kw):
-    r = {"id": aid, "brand_id": "B", "project_id": "P", "bytes": 16, "upload_id": upload_id}
+    r = {"id": aid, "brand_id": SB, "project_id": SP, "bytes": 16, "upload_id": upload_id}
     r.update(kw)
     return r
 
@@ -154,8 +158,8 @@ class Synthetic(Base):
         finally:
             super().tearDown()
 
-    def show(self, ups, assets):
-        self.js(f"render(uploadHistory({json.dumps(ups)}, {json.dumps(assets)}, 'B', 'P'))")
+    def show(self, ups, assets, b=SB, p=SP):
+        self.js(f"render(uploadHistory({json.dumps(ups)}, {json.dumps(assets)}, {json.dumps(b)}, {json.dumps(p)}))")
         return self.text("[data-testid=upload-history]")
 
     def ds(self, k):
@@ -168,28 +172,43 @@ class Synthetic(Base):
         self.assertEqual(self.ds("urList"), "unreadable")
         self.assertIn("No upload records for this project.", self.show([], []))
         self.assertEqual(self.ds("urList"), "empty")
+        self.assertEqual([self.ds(k) for k in ("urReturned", "urConsidered", "urShown", "urExcluded", "urOver")], ["0"] * 5, "RC5 explicit zeros")
         t = self.show([["x"], U("up_bad"), U(u1, state="paused")], [])
         self.assertEqual((self.ds("urList"), self.ds("urExcluded"), self.ds("urShown")), ("read", "3", "0"))
         self.assertNotIn("No upload records for this project.", t)
 
     def test_s2_link_only_for_consistent_pair(self):
         self.show([U(u1, asset_id=a1)], [AS(a1, u1)])
-        self.assertEqual(self.js("document.querySelector('[data-ur-asset]').getAttribute('href')"), f"#/brand/B/project/P/asset/{a1}")
+        self.assertEqual(self.js("document.querySelector('[data-ur-asset]').getAttribute('href')"), f"#/brand/{SB}/project/{SP}/asset/{a1}")
         for ups, assets, why in (
                 ([U(u1, asset_id=a1)], [], "not in the library list"),
                 ([U(u1, asset_id=a1)], None, "library list could not be read"),
                 ([U(u1, asset_id=a1)], [AS(a1, u2)], "do not point at each other"),
-                ([U(u1, asset_id=a1)], [AS(a1, u1, project_id="Q")], "different scope"),
+                ([U(u1, asset_id=a1)], [AS(a1, u1, project_id=SP2)], "different scope"),
                 ([U(u1, asset_id=a1)], [AS(a1, u1), AS(a1, u1)], "appears more than once"),
                 ([U(u1, asset_id=a1)], [AS(a1, u1), {"id": a2, "upload_id": u1}], "do not point at each other"),
                 ([U(u1, asset_id=a1), U(u2, state="failed", asset_id=a1)], [AS(a1, u1)], "more than one upload record"),
                 ([U(u1, asset_id=a1), {"id": u2, "asset_id": a1}], [AS(a1, u1)], "more than one upload record"),
                 ([U(u1, asset_id=a1, received_bytes=15)], [AS(a1, u1)], "recorded bytes differ"),
-                ([U(u1, asset_id="as_<b>x</b>")], [], "no valid asset id")):
+                ([U(u1, asset_id="as_<b>x</b>")], [], "no valid asset id"),
+                ([U(u1, asset_id=a1)], [AS(a1, u1, bytes="16")], "asset bytes unknown"),
+                ([U(u1, asset_id=a1, declared_bytes=None)], [AS(a1, u1)], "declared bytes unknown"),
+                ([U(u1, asset_id=a1, declared_bytes=15)], [AS(a1, u1)], "recorded bytes differ"),
+                ([U(u1, asset_id=a1, declared_bytes=0, received_bytes=0)], [AS(a1, u1, bytes=0)], "received bytes recorded as zero"),
+                ([U(u1, asset_id=a1)], [{**AS(a1, u1), "upload_id": None}], "do not point at each other"),
+                ([U(u1, asset_id=a1), {"x": 1, "asset_id": a1}], [AS(a1, u1)], "more than one upload record"),
+                ([U(u1, asset_id=a1, finished_at=None)], [AS(a1, u1)], "finish time unknown or invalid"),
+                ([U(u1, asset_id=a1, created_at="2026-13-01T00:00:00.000+00:00")], [AS(a1, u1)], "start time unknown or invalid"),
+                ([U(u1, asset_id=a1, created_at=TS1, finished_at=TS0)], [AS(a1, u1)], "finished before it started"),
+                ([U(u1, asset_id=a1, error="disk full")], [AS(a1, u1)], "failure reason is recorded on a completed upload")):
             with self.subTest(why=why):
                 t = self.show(ups, assets)
                 self.assertEqual(self.js("document.querySelectorAll('[data-ur-asset]').length"), 0)
                 self.assertIn(why, t)
+                self.assertIn("could not be matched", t, "RC1: no categorical completion")
+                self.assertNotIn("file was stored", t)
+                self.assertNotIn("failed", self.js("document.querySelector('[data-ur-status=completed]').textContent"), "no inferred failure")
+                self.assertEqual(self.js("document.querySelector('[data-ur-status=completed]').dataset.urMatched"), "false")
         self.show([U(u1, state="failed", asset_id=a1)], [AS(a1, u1)])
         self.assertEqual(self.js("document.querySelectorAll('[data-ur-asset]').length"), 0, "failed never linked")
         self.assertIn("not completed; not linked", self.text("[data-testid=upload-history]"))
@@ -224,7 +243,8 @@ class Synthetic(Base):
         ups = [U("up_" + f"{i:016x}", state="failed") for i in range(25)]
         t = self.show(ups, [])
         self.assertEqual((self.ds("urReturned"), self.ds("urShown")), ("25", "20"))
-        self.assertIn("5 readable record(s) beyond 20 not shown", t)
+        self.assertIn("5 beyond the first 20 not shown", t)
+        self.assertEqual(self.ds("urOver"), "5")
         self.assertEqual(self.js("[...document.querySelectorAll('[data-upload-state]')].map(x => x.dataset.uploadId)"), [u["id"] for u in ups[:20]])
 
     def test_s6_text_only(self):
@@ -232,6 +252,50 @@ class Synthetic(Base):
         self.assertEqual(self.js("document.querySelectorAll('[data-testid=upload-history] img, [data-testid=upload-history] b').length"), 0)
         self.assertIsNone(self.js("window.__pwned ?? null"))
         self.assertLessEqual(len(self.text("[data-ur-status]")), len("Recorded as failed: ") + 500)
+
+    def test_s7_scope_fails_closed(self):
+        for b, p in (("B", "P"), (SB, "pr_C" + "c" * 15), (None, SP), (SB, ["pr_" + "c" * 16]), ({"toString": SB}, SP)):
+            with self.subTest(b=b, p=p):
+                t = self.show([U(u1, asset_id=a1)], [AS(a1, u1)], b, p)
+                self.assertEqual(self.ds("urList"), "scope")
+                self.assertEqual(self.js("document.querySelectorAll('[data-testid=upload-history] [data-upload-state], [data-testid=upload-history] a').length"), 0)
+                self.assertNotIn(u1, t)
+        t = self.show([U(u1, brand_id=["br_" + "b" * 16]), U(u2, id=None), {**U(u3), "id": ["up_" + "3" * 16]}], [])
+        self.assertEqual((self.ds("urShown"), self.ds("urExcluded")), ("0", "3"), "type-coerced ids/scope are unreadable")
+
+    def test_s8_received_zero_vs_unknown(self):
+        for st in ("receiving", "failed"):
+            with self.subTest(st=st):
+                t = self.show([U(u1, state=st, received_bytes=0, finished_at=None if st == "receiving" else TS1, error="x" if st == "failed" else None)], [])
+                self.assertIn("received 0 KB (0 bytes)", t)
+                t = self.show([U(u1, state=st, received_bytes=None, finished_at=None if st == "receiving" else TS1)], [])
+                self.assertIn("received unknown", t)
+                self.assertEqual(self.js("document.querySelectorAll('[data-ur-asset]').length"), 0)
+        t = self.show([U(u1, asset_id=a1, received_bytes=0, declared_bytes=0)], [AS(a1, u1)])
+        self.assertIn("completed with zero bytes recorded", t)
+
+    def test_s9_raw_bound_and_duplicates_beyond_cap(self):
+        ups = [["bad"]] + [U("up_" + f"{i:016x}", state="failed") for i in range(1, 25)]
+        self.show(ups, [])
+        ids = self.js("[...document.querySelectorAll('[data-upload-state]')].map(x => x.dataset.uploadId)")
+        self.assertEqual(ids, [u["id"] for u in ups[1:20]], "slot 21+ never drawn when an earlier slot is unreadable")
+        self.assertEqual([self.ds(k) for k in ("urReturned", "urConsidered", "urShown", "urExcluded", "urOver")], ["25", "20", "19", "1", "5"])
+        dup = [U(u1, asset_id=a1)] + [U("up_" + f"{i:016x}", state="failed") for i in range(1, 22)] + [U(u1, state="failed")]
+        self.show(dup, [AS(a1, u1)])
+        self.assertEqual(self.js(f"document.querySelectorAll('[data-upload-id={u1}]').length"), 0, "duplicate id beyond the cap still excludes")
+        claim = [U(u1, asset_id=a1)] + [U("up_" + f"{i:016x}", state="failed") for i in range(1, 22)] + [{"id": "junk", "asset_id": a1}]
+        t = self.show(claim, [AS(a1, u1)])
+        self.assertEqual(self.js("document.querySelectorAll('[data-ur-asset]').length"), 0)
+        self.assertIn("more than one upload record claims this asset", t)
+
+    def test_s10_control_characters_and_length(self):
+        self.show([U(u1, state="failed", original_filename="a\u202e\x00b\n" + XSS + "n" * 400, error="line1\nline2\x07" + "e" * 700)], [])
+        name = self.text(f"[data-upload-id={u1}] strong")
+        self.assertLessEqual(len(name), 200)
+        self.assertNotIn("\x00", self.js(f"document.querySelector('[data-upload-id={u1}] strong').textContent"))
+        self.assertNotIn("\x07", self.js("document.querySelector('[data-ur-status]').textContent"))
+        self.assertLessEqual(len(self.js("document.querySelector('[data-ur-status]').textContent")), len("Recorded as failed: ") + 500)
+        self.assertIsNone(self.js("window.__pwned ?? null"))
 
 
 if __name__ == "__main__":
