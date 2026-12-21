@@ -360,7 +360,8 @@ async function partnerPage(m) {
       "Your messages are saved in this workspace's conversation but are not sent to any model until you authorise a runtime (see docs/RUNTIME_CONTRACT.md §9). The manual bridge below still works: you carry a context package to an AI chat you already use and paste its reply back.")) : null;
   if (!all.length || !curWs()) return noWorkspace(head);
   const brandId = state.ws;  // W1.5: always the active workspace
-  const [brand, projects] = await Promise.all([api("GET", `/api/brands/${brandId}`), api("GET", `/api/brands/${brandId}/projects`).then(r => r.projects)]);
+  const pcsBrandOwner = pcsOwner();  // PCS01 P1/P2: a failed brand-detail read affects only the context panel
+  const [brand, projects] = await Promise.all([pcsRead(`/api/brands/${brandId}`), api("GET", `/api/brands/${brandId}/projects`).then(r => r.projects)]);
   const projectId = pickProject(brandId, projects, params);
   noteProject(brandId, projects.find(p => p.id === projectId));
   const go = (b, p) => { location.hash = `#/partner?brand=${b}${p ? `&project=${p}` : ""}`; };
@@ -387,7 +388,7 @@ async function partnerPage(m) {
   const dir = projectId ? await directionPanel(brandId, projectId) : null;  // W1c: brief -> references -> consultation -> direction
   const sop = projectId ? await partnerStatePanel(brandId, projectId) : null;  // W2-A: deterministic state of play (office.js)
   render(head, notice, selectors, talk, dir ? dir.strip : null, h("div", { class: "grid-2" }, h("div", {}, composer, left),
-    h("div", {}, sop, dir ? dir.panel : null, dir ? planSummary(brandId, projectId, dir.planning) : null, refs, brandContext(brand, projects.find(p => p.id === projectId)))));
+    h("div", {}, sop, dir ? dir.panel : null, dir ? planSummary(brandId, projectId, dir.planning) : null, refs, brandContext(brand, projects, projectId, brandId, pcsBrandOwner))));
 }
 
 const BRIEF_FIELDS = [
@@ -435,15 +436,83 @@ function briefHistory(briefs) {
       h("summary", { text: `Version ${b.version} · ${fmtDate(b.created_at)}` }),
       h("dl", {}, BRIEF_FIELDS.filter(([k]) => b[k]).map(([k, label]) => [h("dt", { class: "label", text: label }), h("dd", { class: "prose", text: b[k] })])))));
 }
-function brandContext(brand, project) {
-  const dl = h("dl", {},
-    h("dt", { text: "Positioning" }), h("dd", { text: brand.positioning || "Not recorded" }),
-    h("dt", { text: "Tone of voice" }), h("dd", { text: brand.tone_of_voice || "Not recorded" }),
-    h("dt", { text: "Palette" }), h("dd", {}, brand.palette.length ? h("div", { class: "strip" }, brand.palette.map(p => chip(p.hex))) : "Not recorded"),
-    project ? [h("dt", { text: "Project creative direction" }), h("dd", { text: project.creative_direction || "Not recorded" })] : null);
-  return h("aside", { class: "context" }, h("section", { class: "block" },
-    h("p", { class: "kicker", text: "Brand context · founder-entered" }), h("h2", {}, h("a", { href: `#/brand/${brand.id}`, text: brand.name })), dl,
-    project ? h("p", { class: "small", style: null }, h("a", { href: `#/brand/${brand.id}/project/${project.id}`, text: "Open project record" })) : null));
+// ---------- PCS01: partner context snapshot (docs/PCS01_ACCEPTANCE.md P1-P13) ----------
+// The sidebar shows only founder-recorded context that this page load actually read, validated against the exact
+// workspace/project the page was drawn for. It is not the model input and not evidence of the partner's understanding.
+const PCS_ID = { br: /^br_[0-9a-f]{16}$/, pr: /^pr_[0-9a-f]{16}$/, as: /^as_[0-9a-f]{16}$/ };
+const PCS_TEXT = [["positioning", "Positioning", 4000], ["tone_of_voice", "Tone of voice", 4000],
+  ["audience", "Audience", 4000], ["creative_preferences", "Creative preferences", 6000]];
+const pcsObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const pcsStr = (v, min, max) => typeof v === "string" && v.trim().length >= min && v.length <= max;
+function pcsOwner() { return { ws: state.ws, epoch: state.wsEpoch, nav: state.nav, shown: state.shownHash }; }
+function pcsCheck(o) {  // P1: a superseded partner page never builds its sidebar (the router discards StaleNavigation)
+  if (!o || o.ws !== state.ws || o.epoch !== state.wsEpoch || o.nav !== state.nav || o.shown !== state.shownHash) throw new StaleNavigation();
+}
+async function pcsRead(path) {  // P2/P10: failure stays local to one sidebar panel; 401 and stale replies propagate unchanged
+  try { return { ok: true, data: await api("GET", path) }; } catch (e) {
+    if (e instanceof StaleNavigation || (e && e.status === 401)) throw e;
+    return { ok: false };
+  }
+}
+function pcsField(v, max) {  // P4: value | "Not recorded" (genuinely empty) | "Unreadable" (missing, wrong type, over limit)
+  if (typeof v !== "string" || v.length > max) return h("dd", { class: "muted", "data-pcs": "unreadable", text: "Unreadable" });
+  if (!v.trim()) return h("dd", { class: "muted", "data-pcs": "empty", text: "Not recorded" });
+  return h("dd", { "data-pcs": "value", text: v });
+}
+function pcsList(v, max, ok) {  // P5/P6: {items, omitted} | null when the list itself is unreadable
+  if (!Array.isArray(v) || v.length > max) return null;
+  const items = v.filter(ok);
+  return { items, omitted: v.length - items.length };
+}
+const pcsPal = p => pcsObj(p) && pcsStr(p.name, 1, 60) && typeof p.hex === "string" && HEX.test(p.hex) && (p.role === undefined || p.role === null || pcsStr(p.role, 0, 60));
+const pcsType = t => pcsObj(t) && pcsStr(t.role, 1, 60) && pcsStr(t.family, 1, 120);
+const pcsPillar = t => pcsObj(t) && pcsStr(t.title, 1, 120);
+function pcsListDd(list, empty, draw) {
+  if (!list) return h("dd", { class: "muted", "data-pcs": "unreadable", text: "Unreadable" });
+  if (!list.items.length && !list.omitted) return h("dd", { class: "muted", "data-pcs": "empty", text: empty });
+  return h("dd", { "data-pcs": "value" }, h("ul", {}, list.items.map(draw)),
+    list.omitted ? h("p", { class: "small muted", "data-pcs": "omitted", text: `${list.omitted} unreadable item${list.omitted === 1 ? "" : "s"} not shown` }) : null);
+}
+function pcsProject(projects, projectId, brandId) {  // P8: exact, unique, in-scope selected project row, or a reason
+  if (!projectId) return { state: "none" };
+  const rows = Array.isArray(projects) ? projects.filter(p => pcsObj(p) && p.id === projectId) : [];
+  const p = rows[0];
+  if (rows.length !== 1 || !PCS_ID.pr.test(p.id) || p.brand_id !== brandId || !pcsStr(p.name, 1, 160)) return { state: "unavailable" };
+  return { state: "ok", project: p };
+}
+function brandContext(read, projects, projectId, brandId, owner) {
+  pcsCheck(owner);
+  const kicker = h("p", { class: "kicker", text: "Context snapshot · founder-recorded" });
+  const note = h("p", { class: "small muted", "data-testid": "pcs-disclosure",
+    text: "What this workspace's records said when this page loaded. It is not what is sent to a model and not evidence of what the partner currently understands." });
+  const brand = read && read.ok ? read.data : null;
+  const valid = pcsObj(brand) && typeof brand.id === "string" && PCS_ID.br.test(brand.id) && brand.id === brandId && brand.id === owner.ws;
+  let brandPart;
+  if (!valid) {
+    brandPart = [h("h2", { text: "Brand context" }),
+      h("p", { class: "empty", "data-testid": "pcs-brand-unavailable", text: "Brand context could not be read for this workspace. The conversation and project tools still work; open the brand record to check it." })];
+  } else {
+    const name = pcsStr(brand.name, 1, 120) ? brand.name : "Brand (name unreadable)";
+    const ver = Number.isInteger(brand.version) && brand.version >= 1 && typeof brand.updated_at === "string" && !Number.isNaN(Date.parse(brand.updated_at))
+      ? h("p", { class: "small muted", "data-testid": "pcs-brand-version", text: `Brand profile version ${brand.version} · updated ${fmtDate(brand.updated_at)}` }) : null;
+    const pal = pcsList(brand.palette, 24, pcsPal), typ = pcsList(brand.typography, 12, pcsType), pil = pcsList(brand.content_pillars, 12, pcsPillar);
+    brandPart = [h("h2", {}, h("a", { href: `#/brand/${brand.id}`, text: name })), ver,
+      h("dl", { "data-testid": "pcs-brand" },
+        PCS_TEXT.map(([k, label, max]) => [h("dt", { text: label }), pcsField(brand[k], max)]),
+        h("dt", { text: "Palette" }), pcsListDd(pal, "Not recorded", p => h("li", { "data-pcs": "swatch" },
+          h("span", { class: "strip inline", "aria-hidden": "true" }, chip(p.hex)), ` ${p.name} · ${p.hex}${p.role && p.role.trim() ? ` · ${p.role}` : ""}`)),
+        h("dt", { text: "Typography" }), pcsListDd(typ, "Not recorded", t => h("li", { text: `${t.role} · ${t.family}` })),
+        h("dt", { text: "Content pillars" }), pcsListDd(pil, "Not recorded", t => h("li", { text: t.title })))];
+  }
+  const pj = pcsProject(projects, projectId, brandId);
+  let projPart;
+  if (pj.state === "none") projPart = h("p", { class: "small muted", "data-testid": "pcs-no-project", text: "No project selected: only brand context applies." });
+  else if (pj.state === "unavailable") projPart = h("p", { class: "empty", "data-testid": "pcs-project-unavailable", text: "Project context unavailable for this page." });
+  else projPart = h("div", { "data-testid": "pcs-project" }, h("h3", {}, h("a", { href: `#/brand/${brandId}/project/${pj.project.id}`, text: pj.project.name })),
+    h("dl", {}, h("dt", { text: "Project creative direction" }), pcsField(pj.project.creative_direction, 6000)),
+    Number.isInteger(pj.project.version) && pj.project.version >= 1 ? h("p", { class: "small muted", text: `Project record version ${pj.project.version}` }) : null);
+  return h("aside", { class: "context", "data-testid": "partner-context" }, h("section", { class: "block" }, kicker, note, brandPart,
+    h("p", { class: "kicker", text: "Project · this workspace only" }), projPart));
 }
 
 // ---------- Brand knowledge ----------
@@ -767,15 +836,38 @@ async function contextFor(params) {
   return { all, brandId, projects, projectId };
 }
 
-async function referencesPanel(brandId, projectId) {
-  const assets = (await api("GET", `/api/brands/${brandId}/projects/${projectId}/assets`)).assets;
-  return h("section", { class: "block refs-panel", "data-testid": "partner-references" },
-    h("p", { class: "kicker", text: "References · this project" }),
-    assets.length ? h("div", { class: "ref-mini" }, assets.slice(0, 4).map(a => h("a", { href: `#/brand/${brandId}/project/${projectId}/asset/${a.id}`, class: "ref-mini-item" },
-      h("span", { class: "ref-name", text: a.original_filename }), h("span", { class: `tag job-${a.latest_job ? a.latest_job.state : "none"}`, text: a.latest_job ? JOB_TEXT[a.latest_job.state] : "Not analysed" }))))
-      : h("p", { class: "empty", text: "No reference videos for this project yet." }),
-    h("a", { class: "button secondary", href: `#/references?brand=${brandId}&project=${projectId}`, "data-testid": "open-references",
-      text: assets.length ? `Open references (${assets.length})` : "Add reference videos" }));
+async function referencesPanel(brandId, projectId) {  // PCS01 P10-P12: a list snapshot; failure stays in this panel
+  const owner = pcsOwner();
+  const read = await pcsRead(`/api/brands/${brandId}/projects/${projectId}/assets`);
+  pcsCheck(owner);
+  const lib = `#/references?brand=${brandId}&project=${projectId}`;
+  const kicker = h("p", { class: "kicker", text: "References · this project" });
+  const env = read.ok ? read.data : null;
+  if (!pcsObj(env) || !Array.isArray(env.assets)) {
+    return h("section", { class: "block refs-panel", "data-testid": "partner-references" }, kicker,
+      h("p", { class: "empty", "data-testid": "pcs-refs-unavailable", text: "Reference list unavailable right now. The conversation still works; open the library to check." }),
+      h("a", { class: "button secondary", href: lib, "data-testid": "open-references", text: "Open references" }));
+  }
+  const ids = new Map();
+  for (const a of env.assets) if (pcsObj(a) && typeof a.id === "string") ids.set(a.id, (ids.get(a.id) || 0) + 1);
+  const valid = env.assets.filter(a => pcsObj(a) && typeof a.id === "string" && PCS_ID.as.test(a.id) && ids.get(a.id) === 1
+    && a.brand_id === brandId && a.project_id === projectId && pcsStr(a.original_filename, 1, 1024));
+  const omitted = env.assets.length - valid.length;
+  const status = j => {
+    if (j === null) return ["none", "Not analysed"];
+    if (pcsObj(j) && typeof j.state === "string" && Object.hasOwn(JOB_TEXT, j.state)) return [j.state, JOB_TEXT[j.state]];
+    return ["unknown", "Status unknown"];
+  };
+  return h("section", { class: "block refs-panel", "data-testid": "partner-references" }, kicker,
+    valid.length ? h("div", { class: "ref-mini" }, valid.slice(0, 4).map(a => {
+      const [k, t] = status(a.latest_job);
+      return h("a", { href: `#/brand/${brandId}/project/${projectId}/asset/${a.id}`, class: "ref-mini-item", "data-pcs-asset": a.id },
+        h("span", { class: "ref-name", text: a.original_filename }), h("span", { class: `tag job-${k}`, text: t }));
+    })) : (omitted ? null : h("p", { class: "empty", "data-testid": "pcs-refs-empty", text: "No reference videos for this project yet." })),
+    valid.length ? h("p", { class: "small muted", text: "Statuses are a snapshot of the list when this page loaded." }) : null,
+    omitted ? h("p", { class: "small muted", "data-testid": "pcs-refs-omitted", text: `${omitted} record${omitted === 1 ? "" : "s"} could not be shown (unreadable or outside this project).` }) : null,
+    h("a", { class: "button secondary", href: lib, "data-testid": "open-references",
+      text: valid.length ? `Open references (${valid.length} shown${omitted ? ", more may exist" : ""})` : omitted ? "Open references" : "Add reference videos" }));
 }
 
 async function referencesPage(m) {
