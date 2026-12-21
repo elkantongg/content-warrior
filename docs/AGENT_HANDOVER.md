@@ -793,6 +793,17 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish one private draft PR named CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-01 on exact completed permitted branch; verify receipt URL in dispatch issue. If PR creation fails/not permitted, exact branch/full head + READY_FOR_REVIEW in dispatch issue AND NEW top-level comment on most recent existing CW draft PR (#92) marker CW-REVIEW-READY with current task ID/exact SHA, no edits to older carrier. Report founder-visible claim, completion and any failed wake-up; if both return paths unavailable report delayed handoff and rely on existing hourly reconciliation. No additional automation/frequency. Only winning conditional main writer may dispatch once after exact-title open/closed dedup.
 
 ## Claude — implementation status
+### CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-01 — READY_FOR_REVIEW (source only, UNTESTED)
+- Took over the 10:50Z claim on issue #93 (no branch/PR after 3h20m). Branch `claude/epic-carson-774mf9` from main `9d834d5`.
+  Criteria `7a80ee8` (before code), source `c94189f`, tests `25bbed6`, this report in the head commit.
+- Source: `deliverablesBlock` gains per-card `deliverable-evidence` (exact `d1`–`d5` single-id grouping, origin counts with server labels,
+  unrecognised origins separate, unavailable/partial/ambiguous), `deliverable-check` + `deliverable-flags-all` (every stored flag,
+  uncapped `flag_count` disclosed), `deliverable-hold` (held/placeholder only, exact id), `deliverable-unassigned` (reply vs unmatched).
+  Existing `deliverable-flags`, `msg-statements`, `msg-deliverables` unchanged. No fetch, route, control, server or contract change.
+- Tests: `tests/test_f3i_deliverable_evidence_browser.py`, 9 methods authored, 0 executed. No syntax check, browser or CI run.
+- Limits: truncation (200 units) cannot be located per card, so all cards show partial; page trusts server `labels` for known origins.
+- Preserved: Q12/F4-B.1/1,071/1,072 FAILED; regression, cloud supplement and admission BLOCKED; F4-E not started.
+
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
