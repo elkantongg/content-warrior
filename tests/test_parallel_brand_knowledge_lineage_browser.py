@@ -1,6 +1,6 @@
 """CW-PARALLEL-BRAND-KNOWLEDGE-LINEAGE-01 (docs/PARALLEL_BRAND_KNOWLEDGE_LINEAGE.md BL1-BL11) in headless Chrome on the F4-C.2 harness (real
 server, fictional workspaces A and B). L5 lists are SYNTHETIC: built in the test and passed to the page's helper in memory, never stored or
-served. AUTHORED, NOT EXECUTED in this package (source only, UNTESTED)."""
+served. LIN-02 (LC1-LC8) corrections added. AUTHORED, NOT EXECUTED (source only, UNTESTED)."""
 import json
 import re
 import sys
@@ -25,8 +25,8 @@ class Base(B2.Base):
         self.assertEqual(st, 201, d)
         return d
 
-    def fact(self, subject, category="offering", provenance="founder_stated", supersedes=None, b=None):
-        body = {"category": category, "subject": subject, "statement": f"{subject} statement", "provenance": provenance, "source_note": "",
+    def fact(self, subject, category="offering", provenance="founder_stated", supersedes=None, b=None, note=""):
+        body = {"category": category, "subject": subject, "statement": f"{subject} statement", "provenance": provenance, "source_note": note,
                 **({"supersedes": supersedes} if supersedes else {})}
         st, f = self.c.call("POST", self.bpath(b) + "/facts", body)
         self.assertEqual(st, 201, f)
@@ -65,13 +65,16 @@ class Decisions(Base):
         wd = self.decision("Withdrawn one", status="proposed")
         st, out = self.c.call("POST", f"{self.bpath()}/decisions/{wd['id']}/transition", {"action": "withdraw"})
         self.assertEqual(st, 200, out)
-        self.assertEqual(a.q("SELECT id, status, supersedes, superseded_by FROM decisions WHERE id IN (?,?,?) ORDER BY created_at, id", da["id"], db["id"], dc["id"]),
-                         [(da["id"], "superseded", None, db["id"]), (db["id"], "superseded", da["id"], dc["id"]), (dc["id"], "approved", db["id"], None)])  # prerequisite
+        got = {r[0]: r[1:] for r in a.q("SELECT id, status, supersedes, superseded_by FROM decisions WHERE id IN (?,?,?)", da["id"], db["id"], dc["id"])}
+        self.assertEqual(got, {da["id"]: ("superseded", None, db["id"]), db["id"]: ("superseded", da["id"], dc["id"]), dc["id"]: ("approved", db["id"], None)})  # prerequisite, keyed (no assumed ms order)
         rows0 = a.q("SELECT * FROM decisions ORDER BY id")
         self.visit()
         order = self.js("[...document.querySelectorAll('article.decision')].map(x => x.dataset.decision)")
         listed = self.c.call("GET", self.bpath() + "/decisions")[1]["decisions"]
-        self.assertEqual(order, [x["id"] for x in reversed(listed)], "BL1: existing newest-first order kept")
+        self.assertEqual(order, [x["id"] for x in reversed(listed)], "BL1: existing newest-first order of the actual returned list kept")
+        row = {x["id"]: x for x in listed}
+        self.assertEqual((row[da["id"]]["updated_at"], row[db["id"]]["updated_at"]), (row[db["id"]]["created_at"], row[dc["id"]]["created_at"]), "store contract: one ts per supersede")
+        self.assertEqual([self.attr(x["id"], "chronology") for x in (da, db, dc)], ["same", "same", "same"], "LC6")
         self.assertEqual((self.attr(da["id"], "linkState"), self.attr(da["id"], "pred"), self.attr(da["id"], "succ")), ("linked", None, db["id"]))
         self.assertEqual((self.attr(db["id"], "linkState"), self.attr(db["id"], "pred"), self.attr(db["id"], "succ")), ("linked", da["id"], dc["id"]))
         self.assertEqual((self.attr(dc["id"], "linkState"), self.attr(dc["id"], "pred"), self.attr(dc["id"], "succ")), ("linked", db["id"], None))
@@ -80,6 +83,8 @@ class Decisions(Base):
         self.assertIn("Record 1 of 3", old)
         self.assertIn(f"Superseded by {db['id']}", old)
         self.assertIn("Replaced — not currently approved or locked.", old)
+        self.assertIn(f"Approval recorded {row[da['id']]['approved_at']}", old)  # LC5: exact recorded string
+        self.assertIn(f"at {row[da['id']]['updated_at']}", old)
         self.assertIn("(historical)", old)
         self.assertNotIn("Current approved decision", old)
         mid = self.body(db["id"])
@@ -105,14 +110,18 @@ class Facts(Base):
         a = self.a
         fa = self.fact("Opening hours", category="schedule")
         fb = self.fact("Opening times", category="schedule", provenance="client_supplied", supersedes=fa["id"])
-        fc = self.fact("Opening times", category="policy", provenance="founder_stated", supersedes=fb["id"])
+        fc = self.fact("Opening times", category="policy", provenance="founder_stated", supersedes=fb["id"], note="From the menu")
         alone = self.fact("Old price")
         st, out = self.c.call("POST", f"{self.bpath()}/facts/{alone['id']}/retire", {})
         self.assertEqual(st, 200, out)
         keep = self.fact("Location")
         self.assertEqual(a.q("SELECT status, superseded_by FROM workspace_facts WHERE id=?", alone["id"]), [("retired", None)])  # prerequisite
         self.visit()
-        self.assertEqual(self.js("[...document.querySelectorAll('[data-testid=workspace-facts] > ul.list > li')].map(x => x.dataset.fact)"), [fc["id"], keep["id"]])
+        listed = self.c.call("GET", self.bpath() + "/facts")[1]["facts"]
+        row = {x["id"]: x for x in listed}
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-testid=workspace-facts] > ul.list > li')].map(x => x.dataset.fact)"),
+                         [x["id"] for x in listed if x["status"] == "active"], "existing active order = actual returned order")
+        self.assertEqual((row[fa["id"]]["retired_at"], row[fb["id"]]["retired_at"]), (row[fb["id"]]["created_at"], row[fc["id"]]["created_at"]))
         self.assertIn("3 retired", self.text("[data-testid=workspace-facts] details:not(.version):not(.lineage) > summary"))
         self.assertEqual((self.attr(fa["id"], "succ"), self.attr(fb["id"], "pred"), self.attr(fb["id"], "succ"), self.attr(fc["id"], "pred")),
                          (fb["id"], fa["id"], fc["id"], fb["id"]))
@@ -127,10 +136,14 @@ class Facts(Base):
         t_b = self.body(fb["id"])
         self.assertIn("changed from it: subject, statement, source", t_b)
         self.assertIn("source: supplied by the client", t_b)
-        self.assertIn("changed from it: category, source", self.body(fc["id"]))
+        t_c = self.body(fc["id"])
+        self.assertIn("changed from it: category, source, source note", t_c)  # LC4: labels only
+        self.assertNotIn("From the menu", t_c.split("This record")[1] if "This record" in t_c else t_c)
+        self.assertIn(f"replaced {row[fb['id']]['retired_at']}", t_c)
+        self.assertEqual([self.attr(x["id"], "chronology") for x in (fa, fb, fc)], ["same", "same", "same"])
         t_alone = self.body(alone["id"])
         self.assertEqual(self.attr(alone["id"], "linkState"), "independent")
-        self.assertIn("Retired without replacement", t_alone)
+        self.assertIn(f"Retired without replacement {row[alone['id']]['retired_at']}", t_alone)
         self.assertNotIn("Corrected by", t_alone)
         self.assertIsNone(self.attr(alone["id"], "current"))
         self.assertTrue(self.js(f"[...document.querySelectorAll(\"li[data-fact='{fc['id']}'] button\")].map(b => b.textContent).join() === 'Correct,Retire'"))
@@ -150,7 +163,7 @@ class Scope(Base):
         page = self.js("document.querySelector('#main').innerHTML")
         self.assertIn(fa["id"], page)
         for leak in (fb_other["id"], db_other["id"], "Secret other title"):
-            self.assertNotIn(leak, page)
+            self.assertNotIn(leak, page)  # innerHTML includes every data-* attribute
         self.assertEqual(self.attr(fa["id"], "linkState"), "independent")
         self.visit(a.B)  # real workspace switch by route
         self.assertEqual(self.js("document.body.dataset.workspace"), a.B)
@@ -170,6 +183,12 @@ class Requests(Base):
         d = self.decision("Quiet")
         f = self.fact("Quiet fact")
         self.visit()
+        # LC8: the route's own bookkeeping PUT /api/workspace-state (rememberRoute) follows render. Wait for its completion entry, bounded,
+        # because the app may legitimately skip it (same route already saved). Cadence limit: CDP events only, not exhaustive attribution.
+        try:
+            self.br.wait("performance.getEntriesByType('resource').some(e => e.name.endsWith('/api/workspace-state'))", timeout=5)
+        except Exception:
+            pass
         for rid in (d["id"], f["id"]):
             self.assertFalse(self.js(f"document.querySelector({json.dumps(self.lin(rid))}).open"), "BL1: closed initially")
             n0 = len(self.br.events)
@@ -274,9 +293,66 @@ class Helper(Base):
         self.assertNotIn("<b>", out[1][3].replace("&lt;b&gt;", ""))
         self.assertIsNone(self.js("window.__pwned || null"))
         bad_time = [fct(1, "retired", retired_at="yesterday")]
-        self.assertIn("Retired without replacement not recorded", self.run_("fact", bad_time)[0][2])
+        self.assertIn("Retired without replacement invalid value (not shown)", self.run_("fact", bad_time)[0][2])  # LC5 invalid vs missing
+        self.assertIn("Retired without replacement not recorded", self.run_("fact", [fct(1, "retired", retired_at=None)])[0][2])
         active_with_successor = [fct(1, "active", by=2), fct(2, sup=1)]
         self.assertEqual([x[0] for x in self.run_("fact", active_with_successor)], ["inconsistent", "inconsistent"])
+
+
+    def test_l5c_excluded_claimants_fallback_times_and_compare(self):
+        """LIN-02 LC1-LC6 on SYNTHETIC in-memory lists."""
+        self.visit()
+        T = "2026-12-02T00:00:00.000+00:00"
+        dup_a, dup_b = dict(dec(9), superseded_by=f"dc_{1:016x}"), dec(9)
+        claimants = {
+            "duplicate claimant": [dec(1, "withdrawn"), dup_a, dup_b],
+            "invalid-id claimant": [dec(1, "withdrawn"), dict(dec(9, sup=1), id="dc_bad")],
+            "wrong-brand claimant": [dec(1, "withdrawn"), dec(9, sup=1, brand=OTHER, title="Foreign secret")],
+        }
+        for name, recs in claimants.items():
+            with self.subTest(name):
+                out = self.run_("decision", recs)
+                self.assertEqual(out[0][0], "inconsistent", (name, out))  # never false independent
+                self.assertTrue(all(s == "unverifiable" for s, *_ in out[1:]), name)
+                txt = "".join(x[2] + x[3] for x in out)
+                self.assertNotIn("dc_bad", txt)
+                self.assertNotIn("Foreign secret", txt)
+                self.assertNotIn(f"dc_{9:016x}", txt, "LC1: no unverified id in text or data-*")
+        chain = [dec(1, "superseded", by=2, updated_at=T), dec(2, sup=1, created_at=T), dict(dec(3, sup=1), id="dc_" + "z" * 16)]
+        self.assertEqual(self.states("decision", chain)[:2], ["inconsistent", "inconsistent"], "LC2: extra excluded claimant on a reciprocal chain")
+        unrelated = [dec(1, "superseded", by=2, updated_at=T), dec(2, sup=1, created_at=T), dec(7, brand=OTHER, supersedes=f"dc_{8:016x}")]
+        self.assertEqual(self.states("decision", unrelated)[:2], ["linked", "linked"], "LC2: unrelated foreign row does not contaminate")
+        self.assertEqual(self.js(f"[...brandLineage('decision', {json.dumps([dec(1)])}, 'br_X').values()].map(v => v.state)"), ["unverifiable"], "LC1: bad page brand")
+        self.assertEqual(self.js(f"[...brandLineage('decision', [[{json.dumps(dec(1))}]], {json.dumps(BR)}).values()].map(v => v.state)"), ["unverifiable"], "LC1: array row")
+        thrown = self.js(f"""(() => {{ const L = [{json.dumps(dec(1))}, {json.dumps(dict(dec(2), id='dc_raw<x>'))}];
+          Object.defineProperty(L[0], 'status', {{ get() {{ throw new Error('boom'); }} }});
+          const m = brandLineage('decision', L, {json.dumps(BR)});
+          return L.map(r => {{ const v = lineageView('decision', m.get(r), {{id: r.id}}); return [v.dataset.linkState, v.outerHTML]; }}); }})()""")
+        self.assertEqual([x[0] for x in thrown], ["inconsistent", "unverifiable"], "LC3 fallback")
+        self.assertNotIn("dc_raw", thrown[1][1])
+        late = "2026-12-02T00:00:01.000+00:00"
+        out = self.run_("decision", [dec(1, "superseded", by=2, updated_at=T), dec(2, sup=1, created_at=late)])
+        self.assertIn("recorded times disagree; chronology not verified", out[0][2])
+        same_instant = [dec(1, "superseded", by=2, updated_at="2026-12-02T08:00:00.000+08:00"), dec(2, sup=1, created_at=T)]
+        self.assertIn("recorded at the same moment", self.run_("decision", same_instant)[0][2], "LC6: same instant, different zone")
+        for bad in ("2026-02-30T00:00:00Z", "2026-12-02T24:00:00Z", "2026-12-02T00:00:00", "2026-12-02 00:00:00Z", "2026-12-02T00:00:00+15:00", "2026-13-01T00:00:00Z"):
+            with self.subTest(bad):
+                self.assertIn("Retired without replacement invalid value (not shown)", self.run_("fact", [fct(1, "retired", retired_at=bad)])[0][2])
+        self.assertIn("2024-02-29T00:00:00.000+00:00", self.run_("fact", [fct(1, "retired", retired_at="2024-02-29T00:00:00.000+00:00")])[0][2])
+        no_appr = self.run_("decision", [dec(1, "superseded", by=2, approved_at=None), dec(2, sup=1)])[0][2]
+        self.assertIn("Approval time not recorded (historical).", no_appr)
+        p, s = fct(1, "retired", by=2, source_note="old note"), fct(2, sup=1, source_note="new note")
+        del s["statement"]
+        txt = self.run_("fact", [p, s])[1][2]
+        self.assertIn("changed from it: source note", txt)
+        self.assertIn("could not compare: statement", txt)
+        self.assertNotIn("old note", txt)
+        self.assertNotIn("new note", txt)
+        q = fct(2, sup=1, provenance="partner_claimed")
+        txt = self.run_("fact", [fct(1, "retired", by=2), q])[1][2]
+        self.assertIn("could not compare: source", txt)
+        self.assertNotIn("changed from it", txt)
+        self.assertNotIn("no compared field changed", txt)
 
 
 class Static(unittest.TestCase):
@@ -286,6 +362,8 @@ class Static(unittest.TestCase):
         self.assertEqual(src.count("lineageView("), 3)
         start, end = src.index("const LIN = {"), src.index("function decisionsSection(")
         block = src[start:end]
+        self.assertIn("linChrono(", block)
+        self.assertIn("safe === true", block)
         for banned in ("api(", "fetch(", "setTimeout", "setInterval", "localStorage", "sessionStorage", "innerHTML", "location.", "route("):
             self.assertNotIn(banned, block, banned)
 
