@@ -2,6 +2,12 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel source-only package: CW-PARALLEL-GLOBAL-NOTES-CONTINUITY-01 (22 Dec 2026, cloud): READY_FOR_REVIEW, 0 executed
+Criteria/results `docs/GNC01_ACCEPTANCE.md` (G1–G12). Global founder notes: strict read validation with unavailable panel, conservative server
+normalisation with disclosure, raw dirty guard, owner checks, frozen single attempt, pre-save read (no PUT on change), verified receipt,
+unknown-outcome no-retry with read-only check. No CAS (disclosed). 12 tests authored, not run. Not accepted.
+Q12/F4-B.1/historical 1,071/1,072 FAILED unchanged; second regression, cloud supplement, admission BLOCKED.
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
