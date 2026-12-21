@@ -4,6 +4,10 @@ SOURCE ONLY: authored without any execution (no run, syntax check, parse or brow
 founder's data. Each method gets its own temporary data directory, server and browser (no shared state between methods).
 Producer facts asserted through an independent API client (tests/harness.Client), not through the page.
 "Simulated" below marks a reply fabricated by a Fetch intercept: it is a shape fault, never producer evidence.
+Superseded by GNC02 (docs/GNC01_ACCEPTANCE.md amendment H9; replacements in tests/test_gnc02_browser.py): test_b (whitespace-only
+change of a non-empty field is a deliberate clear, not a no-op), test_d (one workspace, may already be active), test_e
+("Nothing was sent" copy is now "No PUT was sent"), test_g (expected row read after the refusal, not frozen before). They are
+skipped, not deleted. arm()/paused() were corrected in place: unrelated paused requests are continued, not held.
 """
 import base64
 import json
@@ -92,18 +96,26 @@ class GlobalNotesContinuity(unittest.TestCase):
         self.br.send("Fetch.enable", {"patterns": [{"urlPattern": f"*{PATH}", "requestStage": stage}]})
         self._want = method
 
-    def paused(self):
+    def release(self, p):  # GNC02 H9: let an unrelated paused request through unchanged (request or response stage)
+        verb = "Fetch.continueResponse" if "responseStatusCode" in p or "responseErrorReason" in p else "Fetch.continueRequest"
+        self.br.send(verb, {"requestId": p["requestId"]})
+
+    def paused(self):  # bounded wait (10 s); unrelated methods (e.g. the pre-save GET) are continued, not held
         for _ in range(100):
-            for e in self.br.events:
-                if e.get("method") == "Fetch.requestPaused" and e["params"]["request"]["method"] == self._want:
-                    self.br.events.remove(e)
+            for e in list(self.br.events):
+                if e.get("method") != "Fetch.requestPaused":
+                    continue
+                self.br.events.remove(e)
+                if e["params"]["request"]["method"] == self._want:
                     return e["params"]
+                self.release(e["params"])
             self.br.pump(0.1)
         self.fail(f"{self._want} was not intercepted")
 
     def disarm(self):
         for e in [e for e in self.br.events if e.get("method") == "Fetch.requestPaused"]:
-            self.br.send("Fetch.continueRequest", {"requestId": e["params"]["requestId"]})
+            self.br.events.remove(e)
+            self.release(e["params"])
         self.br.send("Fetch.disable")
 
     def fulfill(self, p, code, body):  # SIMULATED reply: the server never answers this request
@@ -134,6 +146,7 @@ class GlobalNotesContinuity(unittest.TestCase):
         self.assertEqual(self.value("working_style"), FIX["working_style"])  # the verified receipt became the base
 
     # ---------------------------------------------------------------- G3, G7: deliberate clear, limits, no-op
+    @unittest.skip("superseded by GNC02 H9 (test_b)")
     def test_b_clear_limits_and_noop(self):
         self.put(FIX)
         self.open_settings()
@@ -180,6 +193,7 @@ class GlobalNotesContinuity(unittest.TestCase):
         self.assertNotIn("PUT", self.sent())
 
     # ---------------------------------------------------------------- G4: in-workspace leave and workspace switch guards
+    @unittest.skip("superseded by GNC02 H9 (test_d)")
     def test_d_dirty_leave_stay_discard_and_switch(self):
         self.put(FIX)
         st, ws = self.c.call("POST", "/api/brands", {"name": "Notes Guard Workspace (fictional)"})
@@ -208,6 +222,7 @@ class GlobalNotesContinuity(unittest.TestCase):
         self.assertEqual(self.sent(), [])
 
     # ---------------------------------------------------------------- G7: changed elsewhere -> no PUT, comparison, no adoption
+    @unittest.skip("superseded by GNC02 H9 (test_e)")
     def test_e_conflicting_pre_save_read_sends_no_put(self):
         self.put(FIX)
         self.open_settings()
@@ -242,6 +257,7 @@ class GlobalNotesContinuity(unittest.TestCase):
         self.assertEqual(self.row()["working_style"], "Once only (fictional).")
 
     # ---------------------------------------------------------------- G9: real producer 400 is a definite refusal
+    @unittest.skip("superseded by GNC02 H9 (test_g)")
     def test_g_real_validation_refusal_keeps_draft(self):
         self.put(FIX)
         self.open_settings()
