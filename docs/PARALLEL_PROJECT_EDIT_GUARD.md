@@ -92,3 +92,22 @@ commits the INSERT before `get_project`, so a 5xx after create is genuinely ambi
 - **PG15** Ownership: nav/epoch/hash captured at function entry before any request. A stale page is never rendered and never registers a
   guard; submit on a stale form returns before any request or state change; a settlement (success or error) after nav/epoch changed or the
   form was detached changes nothing. If only the hash differs (a prompt is open), a success is shown in place with a link, without redirect.
+
+### GUARD-02 results (source only, UNTESTED)
+- Criteria PG11–PG15 `cabd294862ff350ec0234cd1c45e09ccaa3a5dc7` before source `dbb66e9156d6cec090b5cb32c1680774c8eebd3e` (`cw/web/app.js`,
+  `projectEditPage` only) and tests `b066327e8bd854b7b1cd6e3de52738a13d04a6d2`; report = branch head. Dedup: no branch, PR, commit or claim for
+  GUARD-02 existed at 02:20 UTC 21 Dec.
+- Source: owner captured at entry and checked before render, submit and settlement; form `input`/`change` stopped at the form, page no longer
+  writes `state.formDirty`; uncertain outcome freezes the form (read-only text, disabled select/submit, read-only copy of what was sent),
+  guard reports clean, no resubmit from that form; definitive rejection only for audited statuses with a string `error` (409 PUT only);
+  success requires object + id shape + matching `brand_id` (+ `id === pid` on edit); hash-only mismatch shows success in place.
+- Tests: 17 methods authored (Real R1–R7 incl. R3b Back, R5 cross-workspace Stay/revert/discard, R5b clean revert, R7 real 400;
+  Controlled C1–C7 incl. C5 eight unexpected/malformed/foreign subcases, C5b 409 on POST, C7 stale form), **0 executed**: no syntax check,
+  discovery, browser or test run (default 0 runtime; no admission in this cloud routine). Teardown now navigates and confirms only the prompt
+  raised by that transition. Pin 1,012 unchanged (discovery would add 17 if merged). Not accepted.
+- Limits: (1) shared `confirmDiscard` text unchanged; in pending/uncertain phases this page raises no prompt (stated on screen). (2) Stopping
+  this form's events at the form also hides them from any future `#main` listener (only `formDirty` today). (3) Status classification rests on
+  the audited server code at `f63cad7`; a proxy or future handler could differ. (4) Cancel stays clickable while pending (request not cancelled,
+  stated). (5) Barrier `__pg.settled` assumes the app reads the body via `res.json()`; network-mode barrier is two macrotasks. (6) C1/C4 key
+  and click on disabled/read-only fields depend on Chrome focus behaviour. (7) Visuals and screen-reader output unverified. No third
+  correction without founder decision.

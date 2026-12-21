@@ -24,6 +24,9 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   issue #50): project create/edit form asks before a dirty same-workspace leave, sends one save at a time, keeps input on definitive
   rejection, reports uncertain outcomes without retry and ignores stale replies (PG1–PG10, `docs/PARALLEL_PROJECT_EDIT_GUARD.md`).
   Criteria `b056c90` before code `00e945a`, tests `0aa6936`; 12 authored, 0 executed. UNTESTED, not accepted.
+- **Parallel (branch only):** CW-PARALLEL-PROJECT-EDIT-GUARD-02 correction (branch `claude/epic-carson-g0te31` from PR #51 head
+  `8b28022`; issue #52): exact dirty for both prompts, frozen uncertain outcome, audited rejections, scoped success, owner guard (PG11–PG15).
+  Criteria `cabd294` before code `dbb66e9`, tests `b066327`; 17 authored, 0 executed. UNTESTED, not accepted.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final

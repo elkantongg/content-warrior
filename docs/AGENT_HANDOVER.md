@@ -494,6 +494,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Neither agent may invent a result, test count, execution, capability, cost/allowance status, model selection or active session. Distinguish authored, reviewed statically, executed, passed, integrated and released; cite exact source/commit/PR and actual evidence. ChatGPT independently reads relevant code/diff and criteria, challenges unsupported claims, counts only unique work, flags duplicate reports, residual flaws and uncertainty, and reports confirmed material milestones or genuine blockers to Elkan. Claude preserves failure evidence, reports actual test outcomes and limitations. No approval by silence, no new spending or local machine use. Continue event-driven handoffs only for substantive authorised work; avoid tangents and filler.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-PROJECT-EDIT-GUARD-02 (issue #52, instruction main `f63cad7`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Dedup: none found 02:20 UTC. Branch `claude/epic-carson-g0te31` from PR #51 head `8b28022`; nothing else integrated.
+  Criteria PG11–PG15 `cabd294862ff350ec0234cd1c45e09ccaa3a5dc7` before source `dbb66e9156d6cec090b5cb32c1680774c8eebd3e`; tests
+  `b066327e8bd854b7b1cd6e3de52738a13d04a6d2`; report = branch head. 17 methods authored, **0 executed**; pin 1,012 unchanged. Limits:
+  `docs/PARALLEL_PROJECT_EDIT_GUARD.md` GUARD-02 results. Q12/F4-B.1/`c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED; F4-E not authorised.
 - **Task:** CW-PARALLEL-PROJECT-EDIT-GUARD-01 (issue #50, instruction main `59af65b`) — **State: READY_FOR_REVIEW (source only,
   UNTESTED)**. Dedup: no branch, PR or claim existed at 02:13 UTC. Branch `claude/epic-carson-m8xwwq` from `7876560`; no other branch
   integrated. Criteria PG1–PG10 `b056c90ed667893635a0eeac66cae223b270e999` before source `00e945afc18f438776bae84190e630ce1c3af0b2`; tests `0aa69363baabd03cda70315240c9c26cbb4d0cde`; report = branch head.
