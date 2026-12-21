@@ -72,3 +72,32 @@ PROGRESS and the Claude handover section. Untouched: `offersBlock`, `conversatio
   source in future would be misread. Statuses other than 400/404/409 are treated as unknown.
 - After any later action the earlier package's Copy button is disabled (attempt guard); reopen the turn to copy again.
 - Local notice only: navigating away discards it (stated in the panel). No server, schema, router or shared-helper change was needed.
+
+## Amendment 1 — CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-02 (criteria fixed before code)
+Task: handover § CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-02 (dispatch issue #83), one bounded correction of review findings MB1/5/7/8/9/10/11/12/13
+on source head `991611e`. Branch `claude/epic-carson-wmii2x`. Same scope as above; **SOURCE ONLY / UNTESTED**. MB1–MB14 stand, tightened:
+- **MB1a view guard.** Every rendered turn view carries a view generation. Its form, Add, check, recheck, unlock and copy controls act only
+  while that view is current (no newer reopen/prepare replaced it), their node is attached and the owner is live. A retained control from a
+  replaced view cannot POST, GET, mutate, draw or route even though the same outer box stays mounted.
+- **MB1b post-await recheck.** After the browser digest and before any request, and again after every response, the attempt, view, read
+  generation and owner are rechecked; on mismatch nothing is requested or drawn.
+- **MB7a receipts.** A turn read is accepted only if every receipt is an object with canonical `bi_` id (unique), outcome accepted|refused,
+  reason string (non-empty for refused) or null, `raw_sha256` 64 hex, positive integer `raw_bytes`, non-empty `declared_runtime` ≤ 200,
+  `created_at` string. Otherwise the whole read is "could not be confirmed".
+- **MB9a 201 candidate.** A 201 yields a candidate only if the conversation scope is valid, the original user row (`t.user_message_id`, role
+  user, `grounding.bridge_turn` = turn id) is present, and exactly one assistant row not previously rendered has `runtime.provider`
+  manual_bridge, `runtime.turn` = turn id, `context_sha256` = the turn's `package_sha256`, and comes after that user row.
+- **MB9b classification.** After a candidate, a verified turn read decides: answered with `reply_message_id` = candidate → "answered by this
+  reply"; open with an accepted receipt matching the frozen raw SHA-256/bytes/declared tool → "recorded as note/unreadable, still open";
+  anything else (answered by another id, no matching accepted receipt, no digest) → unknown, locked. The candidate indicator stays visible
+  through and after the read; the read result is drawn beside it, not over it.
+- **MB10a refusal.** After a 409 the form stays locked with the raw kept. Only a verified read showing the turn open offers the unlock, and it
+  needs a fresh duplicate-risk acknowledgement. Answered is always locked.
+- **MB11a failed read.** A failed or unconfirmable read keeps the form locked and offers only a read-only recheck. The unlock control exists
+  only for the latest successful verified read of the current view showing status open.
+- **MB5a export check.** The check button and its unlock act only for the current export attempt. The observed list scans all rows of the
+  validated conversation (not the 10-cap list), counts every match and shows at most 10 with the remainder count. A failed or unconfirmable
+  read offers only a recheck, never the unlock. When an earlier verified package is on screen during an uncertain export it is labelled as
+  an earlier separate turn, not the result of the uncertain attempt.
+- **MB13a copy.** Copy works by click on the current view's verified package (positive case) and does nothing from a replaced or detached view.
+- No new persistence, idempotency, freshness guarantee or server change. Server stays the authority.
