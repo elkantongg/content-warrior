@@ -922,5 +922,14 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Limits:** the 72.6 MB binary patch is local only. The worktree `../cw-regression-c751c2b` is kept. No second full regression. F4-B.1 remains FAILED.
 - **Next:** review; founder decides on Q12, the binary patch, worktree removal and any second full regression.
 
+### Claude — CW-PARALLEL-BRIEF-REVISION-CONTINUITY-01 (2026-12-21 UTC, cloud)
+- **State:** READY_FOR_REVIEW (source only). Branch `claude/epic-carson-y2302o` from main `7dd15c3a293fc063a51ae1601fef831053137799`;
+  claim on issue #109. Commits: criteria `f691b6f` → source `54eef0a` → tests `f4b7127` → docs (this entry; exact head in the PR/issue).
+- **Changed:** `cw/web/app.js` `briefForm`/`briefHistory` + `brf*` helpers only; new `docs/BRIEF_REVISION_ACCEPTANCE.md` (BR1–BR12,
+  BV1–BV13, residuals R1–R8); new `tests/test_brief_revision_browser.py` (14 methods, fictional); PROGRESS bullet.
+- **Tests:** 0 executed, 0 syntax/parse checks (none authorised). All results predicted only.
+- **Limits:** R1 `mlHold` replaces `state.leave` (re-wrapped on next brief input only); same-hash redraws, reload and other actors
+  unguarded; shared dialog wording (R7). No merge. Q12/F4-B.1/historical regression unchanged.
+
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.

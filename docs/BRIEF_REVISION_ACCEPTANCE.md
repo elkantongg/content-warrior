@@ -87,5 +87,32 @@ check, parse, browser, runtime). Nothing here is measured; every result is a sta
 - R4 Browser close/reload is not guarded (no `beforeunload` added; would need shared lifecycle coordination).
 - R5 The receipt is in memory only; a reload loses it, so the notice is not shown after reload (safe direction).
 
-## Results
-Pending (see below once implemented). No test, syntax check or browser run is authorised for this task.
+## Results (static only; 0 executions)
+Commits: criteria `f691b6f` (before code) → source `54eef0a` (`cw/web/app.js` only: `briefForm`, `briefHistory`, new `brfReceipt`,
+`brfFieldsOf`, `brfVerdict`, `brfFailure`, `brfGuard`, `brfCompare`) → tests `f4b7127` (`tests/test_brief_revision_browser.py`, 14 authored
+methods: 1 producer test against the real server, 13 full partner-page browser tests; none run). No test, syntax check, parse, browser or
+runtime was run. Every BV row is **PREDICTED, not measured**; nothing is accepted.
+
+| ID | Static prediction | Where |
+|----|-------------------|-------|
+| BV1 | pass (producer unchanged) | `test_bv1_same_base_once` |
+| BV2 | pass: `freeze(true)` sets `readOnly`, `pending` early return | `test_bv2_bv4_…` |
+| BV3 | pass: `mounted()` blocks draws after redraw/workspace change; success navigates only if `sameRoute()` | `test_bv3_…` |
+| BV4 | pass: `brfVerdict` + receipt | `test_bv2_bv4_…` |
+| BV5 | pass: four uncertain shapes | `test_bv5_*` |
+| BV6–BV8 | pass: `brfFailure`; `base` const per form | `test_bv6_…`, `test_bv7_…` |
+| BV9 | pass: `checkSeq`, GET only, caveat text | `test_bv6_…`, `test_bv9_…` |
+| BV10 | pass: receipt required | `test_bv10_…` |
+| BV11–BV12 | pass with residual R1 (stand-in test only, no real inline editor) | `test_bv11_…`, `test_bv12_…` |
+| BV13 | pass: `textContent`, `data-version`, current version named | `test_bv13_…` |
+
+Additional residuals found while writing code (not in the predicted list):
+- R6 On a project switch that the founder cancels (Stay), the hash is restored but the project `<select>` keeps the new choice (shared
+  `partnerPage` selector, out of scope).
+- R7 The shared cross-workspace dialog (`confirmDiscard`) still says "nothing has been saved" even while a brief save is in flight; the
+  same-workspace wording comes from the brief guard and is accurate. Shared text, out of scope.
+- R8 If a definite success arrives while the form is still mounted but the hash changed without a redraw, the form shows the saved
+  notice and stays frozen instead of navigating.
+- Browser tests share one server and run in method-name order; earlier methods add brief versions that later ones read relative to
+  `len(rows)`. Existing tests that use the brief form (`test_w1_5_browser` pending-switch, `test_w1c_browser` save notice) are
+  predicted compatible: the success notice still appears via the receipt and the cross-workspace prompt is unchanged.
