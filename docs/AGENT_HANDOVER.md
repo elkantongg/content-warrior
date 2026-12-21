@@ -585,6 +585,16 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Work as one substantial bounded package within included Claude allowance; stop if cost/authority cannot be assured; don't touch local Mac. Read AGENTS.md, CLAUDE.md, docs/PROGRESS.md, docs/F3E_ACCEPTANCE.md, docs/F3E1_ACCEPTANCE.md, docs/W4C_ACCEPTANCE.md and actual contracts first. Commit criteria before implementation. Claim via dispatch issue; push permitted branch, open private draft PR with task ID in title, update own handover/progress with exact commits, files, source evidence, authored test count, zero executed and remaining limitations. Send milestone/completion or actionable blocker notification. No merge. ChatGPT independently reviews the PR then dispatches next non-overlapping meaningful product task if authorised; no need for founder to click each handoff.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-SPECIALIST-RUN-CONTINUITY-01 (issue #61, instruction `4284f76`) — **READY_FOR_REVIEW** (source only, UNTESTED)
+- **Branch:** `claude/epic-carson-llw8xf` from main `4284f76`. Commits: criteria `97ed393` (before code), implementation `456453b`
+  (`cw/web/agency.js` runsBlock only), test source + results `f65ce0d`, docs (this entry). Draft PR: see issue #61.
+- **Done:** C1 preview snapshot/sequence ownership, confirm sends snapshot order/transport; C2 single in-flight confirm with locked
+  inputs, 4xx spends the preview, unknown outcome → GET-only check → explicit same-key retry, no automatic retry; C3 load sequence and
+  detached-block guard, memory-only per-run bridge drafts; C4 import/next single-flight. Server, contracts, existing tests unchanged.
+- **Tests:** 11 authored (`tests/test_runs_continuity_browser.py`), **0 executed** (no test/syntax/CI authorised). No evidence written.
+- **Limits:** `docs/SPECIALIST_RUN_CONTINUITY_ACCEPTANCE.md` § Limitations. Q12 FAIL, prior entry below, all gates unchanged. No merge.
+- **Next:** ChatGPT independent review of the PR head.
+
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
