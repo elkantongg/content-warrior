@@ -655,117 +655,136 @@ async function brandEditPage(id) {
 }
 
 // ---------- Projects ----------
-// CW-PARALLEL-PROJECT-ENTRY-CONTINUITY-01 (docs/PEC01_ACCEPTANCE.md): validate producer data before linking or
-// claiming brief state; local-only filter; owner rechecked before drawing and before noteProject.
+// CW-PARALLEL-PROJECT-ENTRY-CONTINUITY-01/-02 (docs/PEC01_ACCEPTANCE.md, amendment 1): validate the full producer shape before
+// linking or claiming state; local-only filter; owner rechecked after every await, on success and on error.
 const PE_STATUSES = ["draft", "active", "on_hold", "complete", "archived"];
-const PE_PID = /^pr_[0-9a-f]{16}$/;
+const PE_PID = /^pr_[0-9a-f]{16}$/, PE_BID = /^br_[0-9a-f]{16}$/;
+const PE_TS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
 function peOwner() { return { nav: state.nav, epoch: state.wsEpoch, hash: location.hash, ws: state.ws }; }
 function peOwns(o) { return o.nav === state.nav && o.epoch === state.wsEpoch && o.hash === location.hash
   && o.hash === state.shownHash && o.ws === state.ws; }
+function peObj(x) { return x !== null && typeof x === "object" && !Array.isArray(x); }
+function peStr(x) { return typeof x === "string"; }
+function peName(x, max) { return peStr(x) && x.trim() !== "" && x.length <= max; }
+function peTs(x) { return peStr(x) && PE_TS.test(x) && !Number.isNaN(Date.parse(x)); }
 function peIsVersion(v) { return Number.isInteger(v) && v >= 1; }
-function peProjectOk(p, bid) {
-  return !!p && typeof p === "object" && !Array.isArray(p) && typeof p.id === "string" && PE_PID.test(p.id)
-    && p.brand_id === bid && typeof p.name === "string" && p.name.trim() !== "" && PE_STATUSES.includes(p.status);
+function peBrandOk(b, bid) { return peObj(b) && b.id === bid && PE_BID.test(bid) && peName(b.name, 120); }
+function peProjectOk(p, bid) {  // PE10: complete producer shape; blank text allowed only once typed as a string
+  return peObj(p) && peStr(p.id) && PE_PID.test(p.id) && p.brand_id === bid && peName(p.name, 160)
+    && PE_STATUSES.includes(p.status) && peStr(p.summary) && peStr(p.creative_direction)
+    && peTs(p.created_at) && peTs(p.updated_at) && Date.parse(p.created_at) <= Date.parse(p.updated_at) && peIsVersion(p.version);
 }
-function peCheckList(data, bid) {  // -> {ok: false} | {ok: true, rows, dropped}
-  if (!data || typeof data !== "object" || !Array.isArray(data.projects)) return { ok: false };
+function peCheckList(data, bid) {  // PE9/PE13 -> {ok: false} | {ok: true, rows, returned, dropped}
+  if (!peObj(data) || !Array.isArray(data.projects)) return { ok: false };
   const seen = new Set(), dup = new Set();
-  for (const p of data.projects) if (p && typeof p.id === "string") { if (seen.has(p.id)) dup.add(p.id); seen.add(p.id); }
+  for (const p of data.projects) if (peObj(p) && peStr(p.id)) { if (seen.has(p.id)) dup.add(p.id); seen.add(p.id); }
   const rows = data.projects.filter(p => peProjectOk(p, bid) && !dup.has(p.id)
     && (p.brief_version === null || peIsVersion(p.brief_version)));
-  return { ok: true, rows, dropped: data.projects.length - rows.length };
+  return { ok: true, rows, returned: data.projects.length, dropped: data.projects.length - rows.length };
 }
-function peCheckBriefs(data, bid, pid) {  // -> null when the history cannot be verified
-  if (!data || typeof data !== "object" || !Array.isArray(data.briefs)) return null;
+function peCheckBriefs(data, bid, pid) {  // PE12: null when the returned history cannot be verified
+  if (!peObj(data) || !Array.isArray(data.briefs)) return null;
   const bs = data.briefs, n = bs.length;
   for (let i = 0; i < n; i++) {
     const r = bs[i];
-    if (!r || typeof r !== "object" || r.project_id !== pid || r.brand_id !== bid || r.version !== n - i) return null;
+    if (!peObj(r) || r.project_id !== pid || r.brand_id !== bid || r.version !== n - i || r.source !== "founder"
+      || !peTs(r.created_at) || !BRIEF_FIELDS.every(([k]) => peStr(r[k]))) return null;
   }
   return bs;
 }
 function peStatusText(s) { return s.replace("_", " "); }
+async function peAwait(own, pr) {  // PE14: a lost owner never reaches the shared error page or a render
+  let v;
+  try { v = await pr; } catch (e) { if (!peOwns(own)) throw new StaleNavigation(); throw e; }
+  if (!peOwns(own)) throw new StaleNavigation();
+  return v;
+}
 
 async function projectsPage() {  // W1.5: this workspace's projects only
-  const own = peOwner();  // PE4: captured before the first await
-  await brands(true);
-  if (!peOwns(own)) throw new StaleNavigation();
+  const own = peOwner();  // PE4/PE14: captured before the first await
+  await peAwait(own, brands(true));
   const head = pageHead("Work", "Projects", "Projects of this workspace. A project's creative direction stays with the project, never with the brand.");
   if (!curWs()) return noWorkspace(head);
   const b = curWs();
-  let data = null;
-  try { data = await api("GET", `/api/brands/${b.id}/projects`); } catch (e) {
-    if (e instanceof StaleNavigation || e.status === 401 || !peOwns(own)) throw e;
-    data = { error: e };
+  let data = null, failed = false;
+  try { data = await peAwait(own, api("GET", `/api/brands/${b.id}/projects`)); } catch (e) {
+    if (e instanceof StaleNavigation || e.status === 401) throw e;
+    failed = true;
   }
-  if (!peOwns(own)) throw new StaleNavigation();
   head.append(h("div", { class: "actions" }, h("a", { class: "button", href: `#/brand/${b.id}/projects/new`, text: "New project" })));
-  const chk = data.error ? { ok: false } : peCheckList(data, b.id);
+  const chk = failed ? { ok: false } : peCheckList(data, b.id);  // PE9: null/broken JSON lands here, never dereferenced
+  const block = (...kids) => render(head, h("section", { class: "block", "data-brand": b.id }, ...kids));
   if (!chk.ok) {
-    return render(head, h("section", { class: "block", "data-brand": b.id },
-      h("p", { class: "error", role: "alert", "data-testid": "pe-unreadable",
-        text: "The project list could not be read, so no projects are shown. Nothing was changed. Reload to try again." })));
+    return block(h("p", { class: "error", role: "alert", "data-testid": "pe-unreadable",
+      text: "The project list could not be read, so no projects are shown. Nothing was changed. Reload to try again." }));
   }
   const ps = chk.rows;
-  const partial = chk.dropped ? h("p", { class: "notice", role: "note", "data-testid": "pe-partial",
-    text: `Partial list: ${chk.dropped} entr${chk.dropped === 1 ? "y" : "ies"} could not be verified and ${chk.dropped === 1 ? "is" : "are"} not shown.` }) : null;
-  if (!ps.length) {
-    return render(head, h("section", { class: "block", "data-brand": b.id }, partial,
-      partial ? null : h("p", { class: "empty", "data-testid": "pe-none", text: "No projects in this workspace yet." })));
+  if (!ps.length && chk.returned) {  // PE13: all-invalid is not "no projects"
+    return block(h("p", { class: "error", role: "alert", "data-testid": "pe-allinvalid",
+      text: `None of the ${chk.returned} entr${chk.returned === 1 ? "y" : "ies"} returned could be verified, so none is shown. Nothing was changed. Reload to try again.` }));
   }
+  if (!ps.length) return block(h("p", { class: "empty", "data-testid": "pe-none", text: "No projects in this workspace yet." }));
+  const partial = chk.dropped ? h("p", { class: "notice", role: "note", "data-testid": "pe-partial",
+    text: `Partial list: showing ${ps.length} verified of ${chk.returned} returned; ${chk.dropped} could not be verified and ${chk.dropped === 1 ? "is" : "are"} not shown.` }) : null;
   const statusSel = h("select", { id: "pe-status", "aria-label": "Filter by status" },
     h("option", { value: "", text: "All statuses" }), PE_STATUSES.map(s => h("option", { value: s, text: peStatusText(s) })));
   const search = h("input", { type: "search", id: "pe-search", placeholder: "Search name or summary", "aria-label": "Search projects" });
-  const items = ps.map(p => ({ p, hay: `${p.name}\n${typeof p.summary === "string" ? p.summary : ""}`.toLowerCase(),
+  const items = ps.map(p => ({ p, hay: `${p.name}\n${p.summary}`.toLowerCase(),
     li: h("li", { "data-project": p.id },
       h("a", { href: `#/brand/${b.id}/project/${p.id}`, text: p.name }),
       h("span", { class: "meta" }, h("span", { class: "tag", text: peStatusText(p.status) }),
         ` brief ${p.brief_version === null ? "not started" : "v" + p.brief_version}`)) }));
   const list = h("ul", { class: "list", "data-testid": "project-list" }, items.map(x => x.li));
+  const reset = () => { statusSel.value = ""; search.value = ""; apply(); };
   const none = h("p", { class: "empty", "data-testid": "pe-nomatch", hidden: "" }, "No projects match this filter. ",
-    h("button", { type: "button", class: "link", onclick: () => { statusSel.value = ""; search.value = ""; apply(); }, text: "Clear filter" }));
+    h("button", { type: "button", class: "link", onclick: reset, text: "Clear filter" }));
   const count = h("p", { class: "small muted", "data-testid": "pe-count", "aria-live": "polite" });
-  const clear = h("button", { type: "button", class: "secondary", "data-testid": "pe-clear", onclick: () => { statusSel.value = ""; search.value = ""; apply(); }, text: "Clear" });
+  const clear = h("button", { type: "button", class: "secondary", "data-testid": "pe-clear", onclick: reset, text: "Clear" });
+  const unit = chk.dropped ? " verified" : "";
   function apply() {
     const st = statusSel.value, q = search.value.trim().toLowerCase();
     let shown = 0;
     for (const x of items) { const vis = (!st || x.p.status === st) && (!q || x.hay.includes(q)); x.li.hidden = !vis; if (vis) shown++; }
     none.hidden = shown !== 0; list.hidden = shown === 0;
-    count.textContent = st || q ? `${shown} of ${items.length} shown` : `${items.length} project${items.length === 1 ? "" : "s"}`;
+    count.textContent = st || q ? `${shown} of ${items.length}${unit} shown`
+      : chk.dropped ? `${items.length} verified of ${chk.returned} returned` : `${items.length} project${items.length === 1 ? "" : "s"}`;
   }
   statusSel.addEventListener("change", apply); search.addEventListener("input", apply);
   apply();
-  render(head, h("section", { class: "block", "data-brand": b.id }, partial,
-    h("div", { class: "actions", "data-testid": "pe-filter" }, statusSel, search, clear), count, list, none));
+  block(partial, h("div", { class: "actions", "data-testid": "pe-filter" }, statusSel, search, clear), count, list, none);
 }
 
 async function projectPage(bid, pid) {
-  const own = peOwner();
+  const own = peOwner();  // PE14: before the first await
   const soft = pr => pr.then(v => ({ v }), e => { if (e instanceof StaleNavigation || e.status === 401) throw e; return { e }; });
-  const [b, p, bl] = await Promise.all([api("GET", `/api/brands/${bid}`), api("GET", `/api/brands/${bid}/projects/${pid}`),
-    soft(api("GET", `/api/brands/${bid}/projects/${pid}/briefs`))]);
-  if (!peOwns(own)) throw new StaleNavigation();
-  if (own.ws !== bid || !b || b.id !== bid || !peProjectOk(p, bid) || p.id !== pid) {
+  const [rb, rp, bl] = await peAwait(own, Promise.all([soft(api("GET", `/api/brands/${bid}`)),
+    soft(api("GET", `/api/brands/${bid}/projects/${pid}`)), soft(api("GET", `/api/brands/${bid}/projects/${pid}/briefs`))]));
+  const b = rb.v, p = rp.v;
+  if (own.ws !== bid || rb.e || rp.e || !peBrandOk(b, bid) || !peProjectOk(p, bid) || p.id !== pid) {  // PE9–PE11
     return render(pageHead("Project", "Project could not be verified"), h("p", { class: "error", role: "alert", "data-testid": "pe-project-invalid",
-      text: "The project returned does not match this workspace and project, so it is not shown and not made active. Nothing was changed." }),
+      text: "The project could not be read or does not match this workspace and project, so it is not shown and not made active. Nothing was changed." }),
       h("a", { class: "button secondary", href: "#/projects", text: "Back to projects" }));
   }
   const briefs = bl.e ? null : peCheckBriefs(bl.v, bid, pid);
   const latest = briefs && briefs[0];
+  if (!peOwns(own)) throw new StaleNavigation();  // synchronous since the check above; kept explicit before noteProject
   noteProject(bid, p);
   let briefBlock;
   if (!briefs) briefBlock = [h("p", { class: "kicker", text: "Brief" }), h("p", { class: "notice", role: "note", "data-testid": "pe-brief-unverified",
     text: "Brief history could not be verified, so no latest version is shown. You can still open the overview or work on the brief." })];
-  else briefBlock = [h("p", { class: "kicker", text: latest ? `Brief · version ${latest.version} of ${briefs.length}` : "Brief" }),
-    latest ? h("dl", {}, BRIEF_FIELDS.map(([k, label]) => [h("dt", { class: "label", text: label }), h("dd", {}, textOr(typeof latest[k] === "string" ? latest[k] : "", "—"))])) : h("p", { class: "empty", text: "No brief yet." })];
-  render(pageHead(`Project · ${b.name}`, p.name, typeof p.summary === "string" && p.summary ? p.summary : null,
+  else briefBlock = [h("p", { class: "kicker", "data-testid": "pe-brief-latest", text: latest ? `Brief · latest returned: version ${latest.version}` : "Brief" }),
+    latest ? h("p", { class: "small muted", "data-testid": "pe-brief-returned",
+      text: `${briefs.length} version${briefs.length === 1 ? "" : "s"} returned by this reply; reload to see changes made since.` }) : null,
+    latest ? h("dl", {}, BRIEF_FIELDS.map(([k, label]) => [h("dt", { class: "label", text: label }), h("dd", {}, textOr(latest[k], "—"))]))
+      : h("p", { class: "empty", text: "No brief yet." })];
+  render(pageHead(`Project · ${b.name}`, p.name, p.summary || null,
       h("a", { class: "button secondary", href: `#/overview?${projectQuery(bid, pid)}`, "data-testid": "open-overview", text: "Project overview" }),
       h("a", { class: "button secondary", href: `#/brand/${bid}/project/${pid}/edit`, text: "Edit project" }),
       h("a", { class: "button", href: `#/partner?brand=${bid}&project=${pid}`, text: "Work on brief" })),
     h("p", { class: "meta" }, h("span", { class: "tag", text: peStatusText(p.status) }), ` · created ${fmtDate(p.created_at)} · updated ${fmtDate(p.updated_at)}`),
     h("div", { class: "grid-2" },
       h("section", { class: "block" }, ...briefBlock),
-      h("section", { class: "block" }, h("p", { class: "kicker", text: "Project creative direction" }), textOr(typeof p.creative_direction === "string" ? p.creative_direction : "", "No direction recorded."),
+      h("section", { class: "block" }, h("p", { class: "kicker", text: "Project creative direction" }), textOr(p.creative_direction, "No direction recorded."),
         h("p", { class: "hint", text: "Specific to this project. The brand record is not changed by it." }))));
 }
 
