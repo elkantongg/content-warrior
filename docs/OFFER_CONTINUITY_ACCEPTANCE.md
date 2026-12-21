@@ -63,5 +63,21 @@ Only `offersBlock` in `cw/web/partner.js` and new local helpers directly beside 
 `tests/test_offer_continuity_browser.py`: deterministic fixture browser cases, fictional data, TEST FIXTURE runtime (NOT AI).
 Counts and outcomes in Results.
 
-## Results
-Pending (filled after source).
+## Results (source only; nothing executed)
+Criteria `cbeff61` before source `a5874f4`; tests `6d01031`. Compare vs `c9ee641`: `cw/web/partner.js` (offersBlock + `oc*`
+helpers), this doc, `tests/test_offer_continuity_browser.py`, PROGRESS, Claude handover section.
+- Tests: 11 authored, **0 executed** (no syntax check, discovery, browser, CI). No criterion is claimed as passed.
+- OC1–OC13: implemented in source as described; UNTESTED.
+
+## Limitations
+- Source review only; JavaScript was never parsed or run. The test file's waits/selectors are unverified against the real page.
+- Success is judged against the rows in the rendered view: a record created by another tab in the same window can be reported as
+  "new". Matches during inspection are never attributed to the click.
+- An assistant row after a validated offer is not confirmed as the reply to this request; the redraw is authoritative only if it reads.
+- Non-429 4xx answers (e.g. 409 "that reply does not offer this") are treated as uncertain although most are raised before storing;
+  verifying each status is pre-store was out of scope. This is conservative, not a measured failure.
+- After a validated success the page redraws; if that redraw fails, the block stays locked (`done`) until the page is reopened.
+- A bridge package prepared here cannot receive its reply from this panel (bridgeBox redesign is out of scope); stated in the UI.
+- `OC_TASK_SCOPE` mirrors `proposals.TASK_SCOPE` and could drift; the server re-checks.
+- The more-context control now also requires a preceding user message in the view (needed for the bridge body); no eligibility change.
+- Navigation between independent blocks or the composer is not coordinated (by scope).
