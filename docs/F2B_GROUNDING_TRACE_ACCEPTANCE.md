@@ -32,5 +32,18 @@ Scope: `groundingLine` in `cw/web/partner.js` and new `gt*` read-only helpers be
 | GT11 | Scope held: only `groundingLine` + `gt*` helpers changed in `cw/web/partner.js`. | Diff review |
 | GT12 | Tests authored, 0 executed; no acceptance claimed. | Stated |
 
-## Results
-Pending (filled at completion).
+## Results (source only; 0 executions)
+Criteria `225ac31` before source `ee2307c`; test source `b0e2098` (`tests/test_f2b_trace_browser.py`, 10 methods: 1 full-page producer
+case, 9 isolated renderer cases). **No test, syntax check, browser or CI run** (task cap). Every outcome below is a prediction.
+| ID | Status | Note |
+|----|--------|------|
+| GT1–GT10 | Implemented, UNTESTED | Mapped one-to-one to test methods `test_gt1`…`test_gt10`. |
+| GT11 | Held (diff review) | Only `groundingLine` replaced and `gt*` helpers added in `cw/web/partner.js`. |
+| GT12 | Held | 0 executions; nothing accepted. |
+
+Limits: legacy compatibility is predicted from the copied old summary text (`legacy()` in the test), not measured. The full-page case's
+counts (≥ 60 S1 flags, 50 stored, an assumption, an R4 premise) are predictions about the actual producer on fictional text. The 64 KiB note
+uses JS string length (UTF-16), which can exceed the Python character count the producer slices; it can fire for a reply just under the
+limit with astral characters. Assumption-only problems mark the check partial while the legacy flag summary stays (flags well formed). A
+discarded reply's text is still shown by `messageItem` (out of scope); only the grounding line stops repeating its specifics. A user message
+with a check of unknown version and no premises shows a partial note (previously nothing).
