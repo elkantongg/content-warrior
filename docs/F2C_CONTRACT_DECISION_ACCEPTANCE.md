@@ -62,3 +62,44 @@ browser or runtime. Every result below is a static prediction, not a measurement
 - The new details are collapsed by default; `innerText` of closed details excludes them, `textContent` includes them.
 - `max_ai_state` is shown exactly as stored. Restriction codes reuse the existing `RESTRICT_TEXT` map; unknown codes show the raw code.
 - No syntax check, browser run or CI was performed.
+
+## Amendment 1 — CW-PARALLEL-CONTRACT-DECISION-INSPECTION-02 (fixed before source; one corrective iteration)
+Task: ChatGPT handover, CW-PARALLEL-CONTRACT-DECISION-INSPECTION-02 (dispatch #99), review of `5d9985b`. Baseline: exact #98 head
+`5d9985b1abbcb7ad8e06203630c463b1eb6d8265` (main `31ddff6` + coordination `cebd51b`). Branch `claude/epic-carson-tszc5c`. Same scope
+as above; `offersBlock`, `messageItem`, shared rendering, backend and contracts untouched. Source only, **0 executions**.
+
+Producer shapes re-read (static): every valid f3-1/f2c-1 contract stores `flag_count = len(flags)` (`reasoning.py` 389/775/954,
+`holds.py` 160) and always stores `capabilities` (f3-1) / `specialists` (f2c-1), `claims`, `needs`, `notes`. `check_capabilities`:
+offered → `code ""`, `needs []`, `max_ai_state`; needs_first → `code ""`, non-empty `needs`, `max_ai_state`; dropped → non-empty
+`code`, `needs []`, no `max_ai_state`. `govern` drop: `code`, non-empty `sources`, `needs` removed. `holds.bind` drop:
+`code held_deliverable`, `needs` removed, `max_ai_state` kept. f2c-1 specialist: suggested → `why ""`; dropped → non-empty `why`,
+`govern` adds `code`/`sources`. Flag `unit` is an integer index; `claim` an integer index.
+
+- A1 Flag evidence is one computed state shared by headline and panel: `none` only for an empty array **and** `flag_count === 0`;
+  `all` for readable rows with matching count; `partial` for unreadable rows, malformed optional flag metadata, count missing,
+  count invalid, or count disagreeing; `unavailable` when flags is not an array.
+- A2 Valid `all`/`none`: K11 headline text and `data-flags` (row count) unchanged. `partial`/`unavailable`: `data-flags` is the
+  state word (never a number), and the headline states the reason and "This is not a clean result."; never "0 flags." for a
+  positive, missing or invalid count. Panel count line distinguishes `unrecorded` (missing) from `invalid`.
+- A3 A flag row with malformed optional metadata (code, sources, claim, unit, deliverable, premise present but wrongly typed) keeps
+  its valid text, omits the bad values, is marked `data-partial` and makes the panel `partial`.
+- A4 `capabilities` (f3-1) / `specialists` (f2c-1) missing → `unavailable` ("not recorded"); non-array → `unavailable`
+  ("unreadable"); `[]` → `none`. The historic/not-current-eligibility notice and the held/discarded/not-actionable note appear in
+  every one of these cases and when the version is unrecognised. Refused/invalid/absent show the not-usable note when it applies,
+  never capability content; unreadable reply states still render nothing.
+- A5 A readable decision row is checked against the producer shape for its status; any contradiction (offered with needs or code,
+  needs_first without needs or with code, offered/needs_first without `max_ai_state` or with `sources`, dropped without code or
+  with non-empty needs, missing `target`/`deliverable` key, wrongly typed optional value, unknown code) is listed in the row as
+  "incomplete or contradictory record: …", marks `data-partial`, and makes the block `partial`. Unknown status stays
+  `unrecognised` and also makes the block `partial`. Known codes show the existing `RESTRICT_TEXT` wording plus the exact code;
+  unknown codes are shown raw and labelled "not recognised". No reason is invented.
+- A6 Duplicate key+target+deliverable rows stay separate, carry `data-ambiguous="true"` and the text "ambiguous: … which one an
+  offer refers to is not determined here"; the block carries `data-ambiguous="true"`. (Duplicates are a legitimate producer
+  outcome, so they mark ambiguity, not `partial`.)
+- A7 Legacy specialists: unknown status `unrecognised`; suggested with non-empty why/code/sources or dropped without why,
+  wrongly typed code/sources → `data-partial`, block `partial`.
+- A8 Claim kind label only for a string own key of `CLAIM_KIND`; unreadable claim rows, needs entries and notes entries stay
+  visible as "unreadable … (not shown)" items with a count; non-array claims/needs/notes show "not available"; nothing is
+  silently filtered into a clean summary.
+- A9 R1/R5 unchanged: read-only, no new control/fetch/write, text only via `h`. Malformed checks are on `contractBlock` in
+  isolation; the full-message path is exercised only by the real-producer fixture, and `offersBlock` is not hardened here.
