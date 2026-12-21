@@ -80,5 +80,26 @@ Branch `claude/epic-carson-cx36l4` from immutable rehearsal receipt `c2ee0aaed04
   prerequisites; F4-B.0 real-footage tests need founder media and cannot run in cloud.
 - `test_w3b*` lineage L6 needs git object `3a63246` (full clone).
 
-## 5. Results
-(Filled after authoring.)
+## 5. Results (receipt; static only, 0 tests executed)
+Commits: criteria `8b69c04cd536c64c9e2d458c452dfdcfad6cea45` → source + authored tests `3be83d637ed5855f8b24ba11731620c8169832e1` → this receipt.
+Changed paths: `docs/CLOUD_INTEGRATION_HARNESS_ACCEPTANCE.md`, `cloudharness/admission.py`, `cloudharness/run_cloud.py`,
+`cloudharness/test_cloud_admission.py`, `docs/PROGRESS.md`, `docs/AGENT_HANDOVER.md` (Claude section).
+
+| # | Static result (author's reading; not verified by execution) |
+|---|---|
+| C0 | Met: `8b69c04` precedes the first `cloudharness/` commit. |
+| C1 | Met: `git diff --stat c2ee0aa 3be83d6 -- cw tests autoeval evidence experiments .github` empty. Pin 1012/66 unchanged. |
+| C2 | Met: no `.github/`, requirements, install, host config or service. |
+| C3 | Authored: `EXECUTION_AUTHORISED = False`; `decide` adds `entry:execution_not_authorised` whatever else passes; `main` returns 2. |
+| C4 | Authored: refusal codes for H3 metric, H4 entitlement, H5 ceiling, H6 browser, H7 platform, H8 roots/write targets, H9 fixtures, H10 identity, H11 run outcome, H12 summary/suites. |
+| C5 | Authored: 49 test methods in 13 classes (`test_cloud_admission.py`) covering every listed case. **Not run**; may contain defects. |
+| C6 | Authored: stdlib + temp dirs; stand-in "browser" is header bytes never executed; process/write guard test patches `subprocess`, `os.kill`, `open`. |
+| C7 | Met: §4. |
+| C8 | Met by this section. |
+
+**Limitations.** Nothing executed: no syntax check, discovery or test run, so authored code and tests are unverified. The contract checks
+*supplied* readings; it does not measure them, enforce ceilings, create cgroups/tmpfs, open pidfds or run a watchdog: those mechanisms
+(H5, H10, H11 enforcement) remain unimplemented and are prerequisites for any runner. `child_bootstrap` (H14) is not called and assumes
+`tests/` on `sys.path` in a future child. The real-suite runner, inventory digest binding to discovery, trusted ffmpeg record and fixture
+generator are not written. Entitlement/no-overage remains unestablished (SUPPLEMENT-02 finding stands). No Linux/Mac equivalence. Held:
+freshness, storage A/B, Studio. Q12, F4-B.1, historical regression FAILED; second Mac regression and SUPPLEMENT-02 BLOCKED; no F4-E, no merge.
