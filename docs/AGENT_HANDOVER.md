@@ -461,6 +461,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Bounds ≤25 min elapsed included Claude source allowance only, $0 additional cost now/future, zero Mac work. Default 0 runtime (incl syntax/discovery/browser/tests/install) unless independently verified applicable admission; no client/live/sealed Q2, Resolve, inference, new services, destruction, merge/release/phase/gate changes. Stop on uncertainty/cost/scope issue; report READY_FOR_REVIEW source-only UNTESTED with one private draft PR or permitted exact branch fallback. Q12/F4-B.1/`c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED, F4-E not authorised. Dispatch once under confirmed protocol after conditional write and both-state dedup.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-UPLOAD-RECEIPTS-02 (issue #48, instruction `d1b16e9`) — **State: READY_FOR_REVIEW (source only, UNTESTED)**.
+  Branch `claude/epic-carson-69b9si` from exact report parent `17952ca` (PR #47); no other branch integrated; dedup found no prior report.
+  Criteria RC1–RC7 `f5245020f6b0e227ef0e18c297e2ee55960223a8` before source `a5ba752e619312add3fb1c8d295bb2a06b3cb742`; tests `de74c7c941daf58f7cd46afe3fa123bbdddff061`; report = branch head.
+  12 methods authored, **0 executed**; pin 1,012 unchanged. Limits: `docs/PARALLEL_UPLOAD_RECEIPTS.md` Results RC. One correction used.
+  Q12/F4-B.1/`c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED; F4-E not authorised.
 - **Task:** CW-PARALLEL-UPLOAD-RECEIPTS-01 (issue #46, instruction main `bd258e5`) — **State: READY_FOR_REVIEW (source only,
   UNTESTED)**. Fresh branch `claude/epic-carson-n2me0h` from `bd258e5`; no other branch integrated. Criteria UR1–UR10 `59b1da51862387d204222300d36a41df3aea5510` before
   source `b1a8eec157720966783b18be8450bbc4964f78b2`; tests `c8e6469448c8076b3fc5b28e62142b50520e673c`; report = branch head. 8 methods authored, **0 executed**; pin 1,012 unchanged. Limits:

@@ -24,6 +24,9 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   issue #46): References page shows recent upload receipts by state (receiving/failed/completed) with validated bytes, times, scope and
   reciprocal asset links (UR1–UR10, `docs/PARALLEL_UPLOAD_RECEIPTS.md`). Criteria `59b1da5` before code `b1a8eec`, tests `c8e6469`;
   8 authored, 0 executed. UNTESTED, not accepted.
+- **Parallel (branch only):** CW-PARALLEL-UPLOAD-RECEIPTS-02 (issue #48; branch `claude/epic-carson-69b9si` from report `17952ca`): single
+  correction RC1–RC7 (matched vs unmatched completed, canonical scope fail-closed, strict link gate, raw 20-slot bound, text bounds). Criteria
+  `f524502` before code `a5ba752`, tests `de74c7c`; 12 authored, 0 executed. UNTESTED, not accepted.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final

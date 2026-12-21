@@ -98,3 +98,13 @@ where they conflict; UR1, UR6, UR7, UR9, UR10 kept.
   and ids, declared/received/asset unknown, zero and mismatch, missing/foreign/duplicate association (never categorical completion or link),
   missing/impossible terminal times and conflicting error, valid record still linkable; raw overflow with unreadable early row and duplicate
   beyond cap; exact zero counters; receiving/failed received 0 vs unknown; literal name/error with control chars; no new request.
+
+### Results RC (source only, UNTESTED)
+- Criteria `f5245020f6b0e227ef0e18c297e2ee55960223a8` before source `a5ba752e619312add3fb1c8d295bb2a06b3cb742` (`cw/web/app.js` `ur*` helpers and `uploadHistory` only);
+  tests `de74c7c941daf58f7cd46afe3fa123bbdddff061`; report = branch head.
+- 12 methods authored (R1–R2, S1–S10; S7–S10 new; S1/S2/S5 extended), **0 executed**: no syntax check, discovery, browser or test run
+  (default 0 runtime; no admission in this cloud routine). Existing tests and inventory pin 1,012 unchanged. Not accepted.
+- Limits: (1) R1 second-GET equality still relies on static fixture rows, not a same-response capture. (2) Control-character replacement
+  covers C0/C1 only; bidi controls (e.g. U+202E) are not replaced. (3) Snapshot divergence between the two GETs is labelled, not resolved.
+  (4) `referencesPage` still uses `assets.length` (non-array assets fails there, outside scope). (5) Appearance unverified. (6) Counter line
+  is now always shown with explicit zeros; title/hint wording changed. Single correction used; any residual finding needs founder direction.
