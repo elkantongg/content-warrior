@@ -80,3 +80,58 @@ package, bridge, routing, other pages, server, schema, approval and AI contracts
   missing inputs) also goes to needs-check rather than refusal, by design (OT6). After a success that does not redraw, the card
   and form stay frozen until "Show updated tasks". Cancel stays an unconfirmed explicit click, as before. `request_changes`
   with an empty note is a server 400 refusal (drafts kept).
+
+## Amendment 1 — CW-PARALLEL-OFFICE-TASK-CONTINUITY-02 (criteria fixed before code)
+Authority: READY entry in `docs/AGENT_HANDOVER.md` at main `1b537d0` (issue #71), correcting the ChatGPT review of PR #70
+head `6c3f952`. Branch `claude/epic-carson-15vneh`, a descendant of `6c3f952`. Same scope (tasksSection, the taskCard
+mutation prefix before `inputs`' rendering, adjacent `ot*` helpers), this document, the focused test file, PROGRESS and the
+Claude handover section. No server, router, work-package, bridge or approval change.
+
+Further server facts (read from `cw/office.py`, `cw/server.py`, `cw/validation.py` at `1b537d0`):
+- Every task event row carries `version`, `action`, `from_status`, `to_status`, `detail` and a `snapshot` of the task right
+  after that change (`responsibility`, `title`, `description`, `depends_on`, `inputs`, `deliverables`, `handoff`,
+  `review_note`, `status`). Creation writes event version 1, action `created`, `from_status` null, status `open`.
+- Text is stored stripped (`validation._str` strips and cleans); `depends_on`, `inputs` and `deliverables` keep the sent
+  order; an `info` input is `{kind, label}` plus `value` only when non-empty. Action `detail` is the stripped note
+  (empty for start/complete/cancel as sent here); approve/request_changes store the note as `review_note`; a handoff stores
+  `{deliverables: [{kind, id, label, …}], note, at, holder, inputs}`; input events keep the status.
+- Refusal paths: request validation (400) and CSRF/body checks (400/403/413) happen before or inside the rolled-back
+  transaction. Every `NotFound`/`Conflict` inside `act`/`provide_input`/`create_task` also rolls back, but the handlers then
+  call `get_task` AFTER the commit, which can itself answer 404 (project or task gone) or 500. A 4xx without the server's
+  JSON `{error}` body may come from something other than this server.
+
+Criteria (OT1–OT10 still hold except where corrected here):
+- **OT11 View ownership.** The section captures one owner at construction (`state.nav`, `state.shownHash`, `state.wsEpoch`
+  and its element). Every initiating or settling click (Add, retry, check, abandon, card action, input Save, card check,
+  redraw, Show updated/current) first requires that owner to be live (element connected, same nav/hash/epoch); otherwise it
+  does nothing and sends nothing.
+- **OT12 Attempt identity.** Each add attempt and card operation is an object; every callback captures it and acts only
+  while it is still the current one (and in the expected phase). Only the Add button starts a fresh attempt (new body, the
+  current key); retry/check/abandon act on their captured attempt only and never create a new body or key. A check that
+  settles after its attempt was abandoned or replaced changes nothing. Retry is refused while that attempt is checking.
+- **OT13 Creation verified from the creation event.** Known add success needs: id `ot_`+16 hex, this brand/project, and an
+  event at version 1 with action `created`, `from_status` null, `to_status` `open` and a snapshot whose responsibility,
+  title, description (both trimmed), depends_on, inputs (canonical deep equality) and deliverables equal the captured body.
+  Current mutable fields are not compared (a replay may follow later edits). It is still not proof of the caller or key.
+- **OT14 Card success verified from the event at rendered + 1.** Needs this task id/brand/project, integer version >
+  rendered, and the event at rendered + 1 with the expected action, `from_status` = rendered status, the expected
+  `to_status` (start→in_progress, handoff→handed_off, approve/complete→approved, request_changes→changes_requested,
+  cancel→cancelled, input→unchanged), snapshot status = `to_status`, detail = stripped note (actions) or `label: provided|
+  cleared` (input), and in the snapshot: approve/request_changes `review_note` = stripped note; handoff `handoff.note` =
+  stripped note and `handoff.deliverables` kind/id = sent references in order; input the info item's `value` = stripped value
+  (absent when cleared). Anything else is unknown. The notice names the original event version and, separately, the current
+  version/status if later changes exist.
+- **OT15 Conservative refusal.** A definitive refusal needs an `ApiError` carrying the server's JSON `{error}` string AND a
+  status whose server path is pre-commit: card 400/403/413; add 400/403/409/413 (only with no earlier uncertain attempt on
+  that key). 404, other 4xx, 5xx, loss, StaleNavigation, malformed or foreign 2xx are unknown. A card 409 is worded as
+  unknown (another or this change may be recorded), not "not applied".
+- **OT16 Checks validate scope.** Card check accepts only this id/brand/project, integer version ≥ rendered, a known status
+  and events that each have an integer version and string action; add check accepts only a `tasks` array whose entries are
+  this brand/project with `ot_` ids. Otherwise the reply is not shown as current facts and the state stays unresolved.
+- **OT17 Redraw coordination.** Every redraw control (Show updated tasks, Show the current task) goes through the section:
+  while another operation is sending it refuses and says which; while another is unknown, or an unsent draft exists, it
+  requires an explicit acknowledgement naming them before redrawing. Automatic redraw only when nothing else is sending or
+  unknown and no draft exists. A known success that is not redrawn keeps its card frozen with a notice saying why.
+- **OT18 Drafts.** The add-form draft includes a changed responsibility; a created-but-not-redrawn form is not a draft;
+  card drafts exclude exactly the frozen submitted intent. No new persistence, timer, storage or global guard; a failed
+  redraw by the router cannot be held locally (limit, disclosed).
