@@ -54,5 +54,12 @@ router, `api`, state, formatters, backend, schema, AI/context contracts, CSS, ea
   assets GET only and labelled simulated; real synthetic rows come from the existing producer. Request counts asserted from
   CDP Network events.
 
-## Results
-Source and tests authored; 0 executions (cap: 0 runtime/test/CI/syntax/parse/browser). No pass claimed. See PROGRESS and handover.
+## Results (source only; 0 executions)
+- Commits: criteria `bc5983c`, source `3fdac7f` (`cw/web/app.js` only: `referencesPage` list read/render/wait choice, `assetCard`,
+  new `rl*` helpers), tests `39b01e6` (`tests/test_rlc01_browser.py`, 10 methods + 1 subTest loop over 4 envelopes). None executed;
+  no syntax/parse check run. No criterion is claimed as passed.
+- Limits: `uploadHistory` still receives `r.uploads` unchecked (excluded scope). A shared route re-render (job change, workspace
+  switch) resets search/filter. Hiding uses inline `display:none` because `.ref-card` sets `display:block` (no CSS change).
+  Rejecting every copy of a duplicated id is conservative. Thumbnail image errors give no cause (404 and withdrawal look alike).
+  `projectPage` summary still reads `r.assets` unchecked (outside scope). The stale test relies on the shared epoch/nav discard
+  in `api`. Tests use simulated list replies for all rows; no real uploaded row is exercised.
