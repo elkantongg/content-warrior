@@ -1,0 +1,56 @@
+# CW-PARALLEL-UPLOAD-RECEIPTS-01 — trustworthy reference upload receipts (parallel, UNTESTED)
+
+Parallel package under founder delegation `042fd97`; instruction main `bd258e5` (task written against `591adb8`), issue #46.
+Source only, **UNTESTED**. Not a release, not an acceptance, not merged, not a benchmark. Q12, F4-B.1 and historical regression
+`c751c2b` 1,071/1,072 remain FAILED; Mac regression and SUPPLEMENT-02 BLOCKED; F4-E not authorised. Fictional data only. No server,
+schema, API, store, upload, analysis or route change. Independent of every other unmerged parallel branch (storage `e6d0c35`/`0c9ef6a`,
+measurement provenance, brand lineage, direction history, studio, timeline, production, overview, pinned, versions, freshness).
+
+## Audit (main `bd258e5`, before code)
+- `referencesPage` already makes one scoped `GET …/assets` and one scoped `GET …/uploads` (with limits) in parallel, then calls
+  `uploadHistory(uploads)`. `uploadHistory` drops every `completed` record, titles `receiving` and `failed` together "Uploads that did not
+  complete", says "These never became assets. Nothing partial is kept" even while a record is still `receiving`, and prints
+  `received_bytes of declared_bytes` as if live.
+- `store.list_uploads(b, p, limit=20)`: latest ≤ 20 rows for that brand+project, `ORDER BY created_at DESC`. Fields: `id` (`up_`+16 hex),
+  `brand_id`, `project_id`, `original_filename`, `declared_bytes`, `received_bytes` (0 at start; written only at a terminal transition),
+  `state` ∈ receiving/completed/failed, `error` (≤ 500 chars), `asset_id`, `created_at`, `finished_at` (UTC ISO, milliseconds, `+00:00`).
+- `complete_upload` inserts the asset (with reciprocal `upload_id`, same brand/project, `bytes`) and marks the upload completed with
+  `received_bytes = asset.bytes` and `asset_id`, in one transaction. `fail_upload` / `recover_interrupted` mark failed, never completed;
+  `asset_id` stays null. The two GETs are separate snapshots: a record can legitimately change between them.
+- Accepted W1b B1/B3/B9/B10/B11/B15 and W1.5 W4 evidence is historical; not rerun here.
+
+## Criteria (fixed before code)
+- **UR1** Read-only: uses only the `assets` and `uploads` arrays `referencesPage` already fetched. No new request, timer, poll, storage,
+  upload/cancel/retry action, deletion or cleanup advice. `uploadZone`, `waitForJob`, `assetCard`, `contextFor`, shared formatters and the
+  router are unchanged; helpers are local and adjacent to `uploadHistory`.
+- **UR2** Panel always present (`data-testid=upload-history`), titled as recent upload receipts, stating: at most the 20 most recent
+  records for this project as returned when the page loaded, in returned order; not all history, not live progress, not analysis outcome.
+  Shows returned count, shown count and unreadable count. A valid empty list says so; a missing or non-array list is "could not be read",
+  never "none".
+- **UR3** Row validity: object; `id` `up_`+16 lowercase hex; `brand_id`/`project_id` equal to the active page scope; `state` one of the
+  three; `original_filename` a nonempty string. Raw ids are counted across the whole returned list (including malformed rows) before
+  filtering; every row whose id appears more than once is excluded. Excluded rows are counted, never drawn. Unknown state is excluded.
+- **UR4** Display cap: at most 20 rows drawn; extra returned rows are not drawn and are flagged as more than the server's documented limit.
+- **UR5** States: `receiving` — "Recorded as receiving; not finished when this page loaded. Not a promise of completion; bytes are not
+  live progress." No claim about partial data. `failed` — "Recorded as failed" with the existing stored reason as text only (≤ 500
+  chars; missing reason stated as not recorded); no retry or cleanup advice; no asset link. `completed` — "Ingest receipt: the file was
+  stored as a reference asset. Not analysis and not approval."
+- **UR6** Bytes: declared and received accepted only as nonnegative safe integers; otherwise "unknown", never 0. Exact bytes shown with
+  the human-readable size. `received > declared` flagged. For `receiving`, received is labelled as recorded at last write, not progress.
+- **UR7** Timestamps: started and finished shown only when the strict store shape `YYYY-MM-DDTHH:MM:SS.mmm+00:00` with a real calendar
+  date; otherwise "unknown". `finished_at` present on `receiving`, or `finished_at` earlier than `created_at`, is flagged.
+- **UR8** Completed link: exactly one existing scoped link `#/brand/{b}/project/{p}/asset/{a}` only when: the upload is completed;
+  `asset_id` is `as_`+16 hex; exactly one returned asset row has that id (asset ids counted across all raw asset rows); that asset has the
+  same brand/project as the page and `upload_id` equal to this upload id; no other returned upload claims that asset id and no other asset
+  claims this upload id; `received_bytes` equals asset `bytes` (both valid). Otherwise no link and the reason is stated (asset not in the
+  returned library, inconsistent association, byte mismatch); the two GETs are separate snapshots, so this is labelled, not corrected.
+  `failed`/`receiving` rows carrying an `asset_id` are flagged inconsistent, never linked.
+- **UR9** Text only: every value written with `textContent`; names, errors and ids with HTML stay literal. No raw paths beyond the
+  stored fields; ids shown as text.
+- **UR10** Existing contracts: `data-testid=upload-history` and `data-upload-state` on each drawn row are kept; library cards, links and
+  route behaviour unchanged. Valid receiving/failed rows remain visible.
+
+## Verification authored (not executed)
+`tests/test_parallel_upload_receipts_browser.py`, on the F4-C.1/storage harness (real server subprocess, headless Chrome, fictional
+workspaces A and B). Upload and asset rows are a deterministic STORE FIXTURE (rows written directly; a synthetic 16-byte file; no real
+upload or analysis executed). Malformed responses are SYNTHETIC: built in the test and passed to the page helper in memory, never served.
