@@ -56,5 +56,15 @@ workspaces A and B). Board pictures come from the real HTTP upload route with sy
 `App.reference` store fixture (rows + one synthetic frame file; no video analysed). One `unknown.bin` in `boards/` before server start
 gives a real startup scan. Synthetic malformed responses are built in the test and passed to the page helper in memory, never served.
 
-## Results
-Pending. See the report section below once source and tests are committed.
+## Results (source only, UNTESTED)
+- Branch `claude/epic-carson-1mnxe0` from exact main `e8bdddc` (instruction commit). Criteria `6052475149df95b5b8faa2217bb155ef1e9fb7c8` before source `d311feb39acb96f8dfdaea6b0fc84a86316852ce` (`cw/web/app.js`:
+  `storagePage` now fetches once and draws `storageView`; local `st*` helpers adjacent), tests `bfb64c0dd625f1f00385b421d7daf77528b9f832`; report = branch head.
+- 8 test methods authored (`Real` S1–S3, `Synthetic` S4–S8), **0 executed**: no syntax check, discovery, browser or test run (default 0 runtime;
+  no admission evidence in this cloud routine). Existing tests and inventory pin 1,012 unchanged. Not accepted.
+- Limits: (1) `test_w1c_browser.test_d_storage_view` counts `[data-storage-asset]` against every asset in the response; it still holds for
+  well-formed responses only, by design (invalid rows are no longer drawn). (2) The third bar segment's stripe is set from JS (no CSS change in
+  scope); visual appearance unverified. (3) S1 request attribution counts one `/api/storage` GET and tolerates the existing `PUT
+  /api/workspace-state` route bookkeeping plus other GETs the app makes on navigation; it cannot prove no incidental GET. (4) Workspace
+  subtotal checks compare figures read in separate DB connections; a "differ" label can be legitimate concurrency and is worded so. (5) The
+  existing no-delete notice is kept verbatim, including its existing "remove folders yourself only after a backup" sentence; no new cleanup
+  advice was added. Whether to reword it is a founder/reviewer decision. (6) `stTime` accepts only the store's `+00:00` millisecond shape.
