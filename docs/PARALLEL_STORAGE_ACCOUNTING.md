@@ -68,3 +68,41 @@ gives a real startup scan. Synthetic malformed responses are built in the test a
   subtotal checks compare figures read in separate DB connections; a "differ" label can be legitimate concurrency and is worded so. (5) The
   existing no-delete notice is kept verbatim, including its existing "remove folders yourself only after a backup" sentence; no new cleanup
   advice was added. Whether to reword it is a founder/reviewer decision. (6) `stTime` accepts only the store's `+00:00` millisecond shape.
+
+# CW-PARALLEL-STORAGE-ACCOUNTING-02 — single bounded correction (source only, UNTESTED)
+
+Issue #43; instruction main `591adb86720c08ae9c10d4e966ce29ab865d210f`; same delegation `042fd97`. Parent: exact report
+`0c9ef6a5582a9e961af0cd6edb67ee1c198479c7` (PR #42, base `e8bdddc`), continued linearly on `claude/epic-carson-10a9ia`; no other
+unmerged package integrated. Scope: `storagePage` and adjacent `st*` helpers in `cw/web/app.js`, this document, the existing parallel test
+module, progress and the Claude handover. No API, schema, store, media, CSS, admission, route or shared helper change. SA1–SA12 stand; the
+rules below tighten them and are fixed before code.
+
+## Correction criteria (fixed before code)
+- **SB1 List states.** Every list (`brands`, a project's `projects`, a project's `assets`, the scan list) is one of: *unknown* (missing,
+  null or not an array), *empty* (a valid empty array), *complete* (every row readable and unambiguous) or *incomplete* (some rows not
+  shown). "No references stored" appears only for a valid empty `brands` array. A sum over an unknown or incomplete list is never shown as
+  a matched figure or as zero.
+- **SB2 Global reconciliation.** When `brands` is complete or empty, the workspace subtotals (an empty list sums to 0) are compared with the
+  global originals and analysis separately; if unknown or incomplete, the comparison is stated as unchecked with the reason.
+- **SB3 Ambiguity before validation.** Duplicate ids are counted over the raw rows (any row carrying that id string, whatever its other
+  fields) before name or payload validation; every row with a duplicated id is excluded and counted. Reference ids must be unique across all
+  projects of the active workspace: an id repeated in two projects is excluded in both (no two conflicting links).
+- **SB4 Active-workspace subtotal.** When the active workspace's `projects` list is complete (or a valid empty list), the sum of its project
+  originals and analysis is compared with that workspace's returned subtotal, separately; unknown/incomplete is stated as unchecked. A
+  project whose `assets` is unknown says its references could not be read and shows no match. No board-image attribution.
+- **SB5 Scan list cap.** At most the first 200 entries of the supplied list are considered; any entries beyond 200 are never shown and are
+  flagged with their count as exceeding the reported cap. Unreadable entries within the first 200 are counted separately.
+- **SB6 Scan field states.** Missing/invalid `scanned_at`, list, count and bytes are each named. "None found" only when the timestamp is
+  valid, count 0, bytes 0 and the list a valid empty array; an invalid timestamp with 0/0/[] says the measurement is incomplete.
+- **SB7 Scan contradictions.** Flag `data-scan-check="mismatch"` when: readable listed entries exceed the reported count; listed bytes exceed
+  reported bytes; the list is complete (all readable, no overflow) with count ≤ 200 but listed count ≠ count; or listed count equals the
+  reported count and listed bytes ≠ reported bytes. A listed sum over a list with unreadable/overflow entries is labelled "readable listed
+  entries only"; an unknown list gives an unknown listed sum, distinct from a valid empty 0. No new path, link or scan; existing bounded
+  `area/name` text (analysis names may contain one `/` as the server emits) only.
+- **SB8 Notice.** `data-testid=no-delete` stays: no automatic deletion and deletion not built; the manual folder-removal suggestion is
+  removed and no cleanup action, instruction or permission replaces it.
+- **SB9 Unchanged.** Global quota/disk separation, one GET, no timer/storage/mutation/admission claim; existing selectors and order of
+  well-formed rows and exact totals kept.
+- **SB10 Verification honesty.** S1 compares the displayed disk figures with the same response the browser received (CDP
+  `Network.getResponseBody` for the observed `/api/storage` request) and never with a second, separately read GET; if the body cannot be
+  captured the test fails rather than falling back to a volatile comparison.
