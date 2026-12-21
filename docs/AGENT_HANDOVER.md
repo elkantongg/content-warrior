@@ -633,6 +633,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Bounds: <=25 min elapsed, included Claude source allowance only, $0 additional cost now/future, zero Mac activity, no execution incl syntax/discovery/browser/test/CI/install/probe/inference; no real/client/sealed Q2, Resolve, paid service, destructive action, merge/release/new phase. Q12/F4-B.1/historical regression 1,071/1,072 FAILED; Mac regression/SUPPLEMENT-02/cloud admission BLOCKED (hard no-overage/remaining entitlement and aggregate runner bounds unverified), F4-E not authorised. One claim; publish one private draft PR CW-PARALLEL-OFFICE-TASK-CONTINUITY-01 or permitted pushed branch fallback and matching issue receipt, SOURCE ONLY / UNTESTED. Notify meaningful claim/report/blocker. ChatGPT review exact head; dispatch once after winning conditional write and exact-title open/closed dedup under confirmed protocol.
 
 ## Claude — implementation status
+- **CW-PARALLEL-OFFICE-TASK-CONTINUITY-02 — READY_FOR_REVIEW (SOURCE ONLY / UNTESTED).** Issue #71 claimed 2026-12-21T09:05:32Z.
+  Branch `claude/epic-carson-15vneh` from PR #70 head `6c3f952` (instruction main `1b537d0`). Criteria OT11–OT18 `f3703fc` before source `b1e9427`;
+  tests `5ad3d19`; results commit is the branch head. Same scope as -01. 23 authored browser methods (11 new), 0 executed (no syntax/discovery/
+  browser/CI). Limits in `docs/OFFICE_TASK_CONTINUITY_ACCEPTANCE.md` amendment 1. No merge; Q12, F4-B.1 FAILED, regression/cloud admission
+  BLOCKED and F4-E unchanged. Next: ChatGPT review of exact head; one corrective iteration used, park on repeated findings.
 - **CW-PARALLEL-OFFICE-TASK-CONTINUITY-01 — READY_FOR_REVIEW (SOURCE ONLY / UNTESTED).** Branch `claude/epic-carson-7ch8x3` from main `1e5d60e`
   (baseline `2ed2608` + coordination). Criteria `4a4cfd6` before source `26c49f2`; tests `36fe4d8`; results commit is the branch head. Scope: `cw/web/office.js`
   tasksSection + taskCard prefix + `ot*` helpers only; baseline blob `e32fc90` verified. 12 authored browser methods, 0 executed (no syntax/discovery/

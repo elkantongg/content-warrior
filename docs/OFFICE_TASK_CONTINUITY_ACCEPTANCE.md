@@ -135,3 +135,19 @@ Criteria (OT1–OT10 still hold except where corrected here):
 - **OT18 Drafts.** The add-form draft includes a changed responsibility; a created-but-not-redrawn form is not a draft;
   card drafts exclude exactly the frozen submitted intent. No new persistence, timer, storage or global guard; a failed
   redraw by the router cannot be held locally (limit, disclosed).
+
+## Amendment 1 results (source only, UNTESTED)
+- Commits: criteria `f3703fc` before source `b1e9427`; tests `5ad3d19`; branch `claude/epic-carson-15vneh` from PR #70 head `6c3f952`.
+  Scoped diff: `cw/web/office.js` (helpers, tasksSection add logic, taskCard prefix through the card draft rule; return layout,
+  `workPackageView`, bridge and router untouched), the test file, this document, PROGRESS, own handover section.
+- OT11–OT18 implemented as written. `otOwner` (click-time ownership) is replaced by the section owner `co.live()`; the unused
+  `co || otCoordinator(reload)` fallback is removed (tasksSection is the only caller).
+- Tests: 23 authored browser methods (12 earlier + 11 new: OT11 stale attached view, OT12 superseded check/old retry, OT13
+  replay after edit and wrong creation inputs, OT14 wrong handoff note and wrong input value, OT15 404-after-commit and
+  foreign 400, OT16 foreign check reply, OT17 manual redraw with unknown/sending and failed redraw, OT18 responsibility-only
+  draft), **0 executed**; no syntax check, discovery, browser, CI or other run. Earlier cases are unchanged.
+- Limits: matching events are still not proof of the caller or key. `validation._clean_text` may change a description or note
+  beyond stripping; such a genuine success reads as unknown (fail-safe). A 404 for an unknown dependency on Add, or a
+  missing-input 409 on a card, is now unknown rather than refused, by design. When the router's redraw fails, the success
+  notice cannot be kept locally; old controls become inert (OT11) rather than reloading. Existing Office browser tests were
+  not re-run.
