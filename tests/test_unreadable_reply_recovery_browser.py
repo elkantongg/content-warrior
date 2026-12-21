@@ -1,9 +1,12 @@
-"""CW-PARALLEL-UNREADABLE-REPLY-RECOVERY-01 (docs/UNREADABLE_REPLY_RECOVERY_ACCEPTANCE.md UR1–UR16) in headless Chrome (tests/cdp.py).
+"""CW-PARALLEL-UNREADABLE-REPLY-RECOVERY-01/-02 (docs/UNREADABLE_REPLY_RECOVERY_ACCEPTANCE.md UR1–UR20, amendment 1) in headless Chrome
+(tests/cdp.py).
 
-AUTHORED, NOT EXECUTED (source-only package). Real server with the TEST FIXTURE runtime (not AI); fictional data; no model is called.
+AUTHORED, NOT EXECUTED (source-only packages). Real server with the TEST FIXTURE runtime (not AI); fictional data; no model is called.
 Each test is labelled REAL (real fixture routes and records only) or INJECTED (the page's `fetch` or `crypto.subtle` is replaced in the
 browser to simulate a tampered, lost, malformed or delayed response). Injected results say nothing about the real server.
 """
+import copy
+import hashlib
 import json
 import sys
 import unittest
@@ -106,7 +109,7 @@ class UnreadableReplyRecovery(StructuredEnv, unittest.TestCase):
         self.assertEqual(self.js("document.querySelector('[data-testid=raw-text]').dataset.verified"), "match")
         self.assertIn('"contract": "f2c-1"', self.js("document.querySelector('[data-testid=raw-text]').textContent"))
         self.assertEqual(self.js("document.querySelector('[data-testid=raw-text]').children.length"), 0)  # text only, no markdown
-        self.assertIn("matches the recorded hash of the full original", self.js("document.querySelector('[data-testid=raw-status]').textContent"))
+        self.assertIn("matches the hash recorded with this message", self.js("document.querySelector('[data-testid=raw-status]').textContent"))
         self.br.click("[data-testid=raw-details] summary")  # close
         self.br.click("[data-testid=raw-details] summary")  # reopen: already loaded, no second read
         self.assertEqual(self.log("/raw"), 1)
@@ -125,37 +128,54 @@ class UnreadableReplyRecovery(StructuredEnv, unittest.TestCase):
         self.assertEqual(self.js("document.querySelector('[data-testid=raw-text]').dataset.verified"), "match")
         self.assertEqual(self.log("/retry"), 0)
 
-    def test_ur3_injected_foreign_or_tampered_raw_is_not_drawn(self):  # INJECTED: UR3, UR4 (mismatch), UR6
+    def body_hidden(self):  # UR4′: nothing of the body drawn, not marked loaded or verified, read again offered
+        self.assertEqual(self.js("document.querySelector('[data-testid=raw-text]').textContent"), "")
+        self.assertIsNone(self.js("document.querySelector('[data-testid=raw-text]').dataset.loaded || null"))
+        self.assertIsNone(self.js("document.querySelector('[data-testid=raw-text]').dataset.verified || null"))
+        self.assertFalse(self.js("document.querySelector('[data-testid=raw-again]').hidden"))
+
+    def test_ur3_injected_foreign_tampered_or_forged_raw_is_not_drawn(self):  # INJECTED: UR3′, UR4′, UR6′
         cid, mid = self.unreadable()
-        for patch in ({"message_id": "ms_" + "0" * 16}, {"transport": "bridge"}, {"stored_bytes": 3}, {"raw_sha256": "zz"}):
+        forged = "forged reply (fictional)"
+        cases = ({"message_id": "ms_" + "0" * 16}, {"transport": "bridge"}, {"stored_bytes": 3}, {"raw_sha256": "zz"},
+                 # self-consistent forgery: text, size and hash agree with each other but not with the hash rendered with the message
+                 {"raw": forged, "stored_bytes": len(forged.encode()), "raw_sha256": hashlib.sha256(forged.encode()).hexdigest()})
+        for patch in cases:
             self.open(cid, {"raw": {"patch": patch}})
             self.br.click("[data-testid=raw-details] summary")
             self.br.wait("document.querySelector('[data-testid=raw-status]').textContent.includes('unconfirmed')")
-            self.assertEqual(self.js("document.querySelector('[data-testid=raw-text]').textContent"), "", patch)
-            self.assertFalse(self.js("document.querySelector('[data-testid=raw-again]').hidden"))
-        # altered text with a consistent size: drawn, but labelled as not the full original
+            self.body_hidden()
+        self.assertIn("differs from the hash recorded", self.js("document.querySelector('[data-testid=raw-status]').textContent"))
+        # altered text keeping the real recorded hash (truncation or alteration, indistinguishable): metadata only, never the body
         self.open(cid, {"raw": {"patch": {"raw": "altered (fictional)", "stored_bytes": len("altered (fictional)")}}})
         self.br.click("[data-testid=raw-details] summary")
-        self.br.wait("document.querySelector('[data-testid=raw-text]').dataset.loaded === '1'")
-        self.assertEqual(self.js("document.querySelector('[data-testid=raw-text]').dataset.verified"), "mismatch")
-        self.assertIn("Not verified as the full original", self.js("document.querySelector('[data-testid=raw-status]').textContent"))
-        # explicit read again after an unconfirmed read is one read-only request per click
+        self.br.wait("document.querySelector('[data-testid=raw-status]').textContent.includes('not verified')")
+        self.body_hidden()
+        st = self.js("document.querySelector('[data-testid=raw-status]').textContent")
+        self.assertIn("cannot be told apart", st)
+        self.assertIn(mid, st)  # metadata: message id, state, transport, stated size
+        # explicit read again after an unconfirmed read is one read-only request per click and recovers the genuine body
         self.open(cid, {"raw": {"patch": {"message_id": "ms_" + "1" * 16}}})
         self.br.click("[data-testid=raw-details] summary")
         self.br.wait("!document.querySelector('[data-testid=raw-again]').hidden")
         self.js("window.__urMode = {}")
         self.js("const a = document.querySelector('[data-testid=raw-again]'); a.click(); a.click();")
         self.br.wait("document.querySelector('[data-testid=raw-text]').dataset.loaded === '1'")
+        self.assertEqual(self.js("document.querySelector('[data-testid=raw-text]').dataset.verified"), "match")
         self.assertEqual(self.log("/raw"), 2)
 
-    def test_ur4_injected_digest_unavailable(self):  # INJECTED: UR4 (no false verification)
+    def test_ur4_injected_digest_unavailable_then_explicit_recovery(self):  # INJECTED: UR4′, UR6′ (no false verification)
         cid, mid = self.unreadable()
         self.open(cid)
         self.js("Object.defineProperty(crypto.subtle, 'digest', { configurable: true, value: () => Promise.reject(new Error('INJECTED')) })")
         self.br.click("[data-testid=raw-details] summary")
+        self.br.wait("document.querySelector('[data-testid=raw-status]').textContent.includes('could not compute')")
+        self.body_hidden()
+        self.js("delete crypto.subtle.digest")  # the browser's own digest again (prototype method)
+        self.br.click("[data-testid=raw-again]")
         self.br.wait("document.querySelector('[data-testid=raw-text]').dataset.loaded === '1'")
-        self.assertEqual(self.js("document.querySelector('[data-testid=raw-text]').dataset.verified"), "unavailable")
-        self.assertIn("not verified", self.js("document.querySelector('[data-testid=raw-status]').textContent"))
+        self.assertEqual(self.js("document.querySelector('[data-testid=raw-text]').dataset.verified"), "match")
+        self.assertEqual(self.log("/raw"), 2)
 
     def test_ur5_injected_delayed_read_close_navigate_and_duplicates(self):  # INJECTED: UR1, UR2
         cid, mid = self.unreadable()
@@ -168,6 +188,23 @@ class UnreadableReplyRecovery(StructuredEnv, unittest.TestCase):
                      "!document.querySelector('[data-testid=raw-status]').textContent.includes('Reading')", timeout=5)
         self.assertEqual(self.js("document.querySelector('[data-testid=raw-text]').textContent"), "")
         self.assertEqual(self.log("/raw"), 1)
+        # close and reopen while in flight (UR6′): the earlier result is discarded, read again is offered, one local flight (UR17)
+        self.js("window.__urMode = {raw: {hold: true}}")
+        self.br.click("[data-testid=raw-details] summary")  # open: one read, held
+        self.br.wait("window.__urGate !== null")
+        self.br.click("[data-testid=raw-details] summary")  # close
+        self.br.click("[data-testid=raw-details] summary")  # reopen: starts nothing while the first read is in flight
+        self.js("document.querySelector('[data-testid=msg-retry]').click()")  # another control of the box during the flight
+        self.assertEqual(self.log("/retry"), 0)
+        self.assertFalse(self.js("document.querySelector('[data-testid=msg-retry]').disabled"))
+        self.js("window.__urMode = {}; window.__urGate(); window.__urGate = null")
+        self.br.wait("document.querySelector('[data-testid=raw-status]').textContent.includes('discarded')", timeout=5)
+        self.body_hidden()
+        self.assertEqual(self.log("/raw"), 2)
+        self.br.click("[data-testid=raw-details] summary")  # close: the retained read-again button is hidden and stale
+        self.js("const a = document.querySelector('[data-testid=raw-again]'); a.hidden = false; a.click()")
+        self.settle()
+        self.assertEqual(self.log("/raw"), 2)
         # navigate away while a read is held: nothing is drawn on the new page, no error
         self.js("window.__urMode = {raw: {hold: true}}")
         self.br.click("[data-testid=raw-details] summary")
@@ -181,7 +218,7 @@ class UnreadableReplyRecovery(StructuredEnv, unittest.TestCase):
         self.assertEqual(self.js("document.querySelectorAll('[data-testid=raw-text]').length"), 0)
 
     # ---------- the one counted retry ----------
-    def test_ur6_real_retry_linked_no_auto_route_and_explicit_show(self):  # REAL: UR7–UR10, UR14
+    def test_ur6_real_retry_linked_no_auto_route_and_explicit_show(self):  # REAL: UR7, UR8′, UR9′, UR10, UR14′
         cid, mid = self.unreadable()
         before = self.rows(cid)
         self.open(cid)
@@ -197,6 +234,7 @@ class UnreadableReplyRecovery(StructuredEnv, unittest.TestCase):
         new = [r for r in after if r["id"] not in {x["id"] for x in before}]
         self.assertEqual([r["role"] for r in new], ["assistant"])  # no new user row
         self.assertEqual(json.loads(new[0]["usage"]).get("retry_of"), mid)
+        self.assertIn("lost when you navigate", self.status())
         self.br.click("[data-testid=retry-show]")
         self.br.wait(f"document.querySelectorAll('li.msg').length === {n_li + 1}")
 
@@ -218,7 +256,7 @@ class UnreadableReplyRecovery(StructuredEnv, unittest.TestCase):
         self.assertTrue(self.js("document.querySelector('[data-testid=msg-retry]').disabled"))
         self.assertEqual(self.log("/retry"), 1)
 
-    def test_ur8_injected_malformed_and_unchanged_201_stay_locked(self):  # INJECTED: UR9, UR10, UR11, UR13
+    def test_ur8_injected_malformed_and_unchanged_201_stay_locked(self):  # INJECTED: UR9′, UR10, UR11, UR13′
         cid, mid = self.unreadable()
         n0 = len(self.payloads())
         self.open(cid, {"retry": {"replace": "{}", "status": 201}})
@@ -235,17 +273,108 @@ class UnreadableReplyRecovery(StructuredEnv, unittest.TestCase):
         self.assertTrue(self.js("document.querySelector('[data-testid=msg-retry]').disabled"))
         self.assertEqual(len(self.payloads()), n0)  # injected: the real route was never called
 
-    def test_ur9_real_known_refusal_before_any_call(self):  # REAL: UR12
+    def test_ur9_real_known_refusal_before_any_call(self):  # REAL: UR12′
         cid, mid = self.unreadable()
         self.open(cid)
         self.queue(f2c("A later reply (fictional)."))
         self.say(cid, "And another idea? (fictional)")  # the rendered unreadable reply is no longer the server's latest
         n0 = len(self.payloads())
         self.br.click("[data-testid=msg-retry]")
-        self.br.wait("(document.querySelector('[data-testid=retry-status]').innerText || '').includes('Refused before any call')")
+        self.br.wait("(document.querySelector('[data-testid=retry-status]').innerText || '').includes('The server answered 409')")
         self.assertIn("latest", self.status())
+        self.assertIn("cannot be told apart", self.status())  # UR12′: honest about proxy errors; locked, read-only check offered
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=retry-check]').length"), 1)
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=retry-show]').length"), 0)
         self.assertTrue(self.js("document.querySelector('[data-testid=msg-retry]').disabled"))
         self.assertEqual(len(self.payloads()), n0)
+
+    def test_ur6b_real_retry_keeps_the_founders_consult_choice(self):  # REAL: UR8′, UR9′ (R2.1 consult retention, as stored)
+        cid = self.conv()
+        self.queue(BROKEN("Consult idea (fictional)."))
+        st, d = self.call("POST", f"/api/brands/{self.A}/conversations/{cid}/messages",
+                          {"text": ASK, "assistance": "discuss", "consult_only": True})
+        self.assertIn(st, (200, 201), d)
+        mid = self.last(d)["id"]
+        uid = self.last(d, "user")["id"]
+        self.open(cid)
+        self.queue(f2c("Retried consult idea (fictional)."))
+        self.br.click("[data-testid=msg-retry]")
+        self.br.wait("(document.querySelector('[data-testid=retry-status]').innerText || '').includes('Retry recorded')")
+        conv = self.call("GET", f"/api/brands/{self.A}/conversations/{cid}")[1]
+        users = [m for m in conv["messages"] if m["role"] == "user"]
+        self.assertEqual([m["id"] for m in users], [uid])
+        self.assertTrue((users[0]["grounding"] or {}).get("consult_only"))
+        self.assertEqual(sum(1 for m in conv["messages"] if (m.get("usage") or {}).get("retry_of") == mid), 1)
+        # gap (stated): the payload's consult flag is the server's R2.1 behaviour and is not asserted here
+
+    def valid_201(self, cid, mid):  # INJECTED shape: the real conversation plus one fabricated linked reply (never stored)
+        conv = self.call("GET", f"/api/brands/{self.A}/conversations/{cid}")[1]
+        old = [m for m in conv["messages"] if m["id"] == mid][0]
+        new = {**copy.deepcopy(old), "id": "ms_" + "a" * 16, "text": "Injected reply (fictional).", "reply_state": "valid", "status": "ok",
+               "hold": None, "usage": {"retry_of": mid}, "grounding": None}
+        conv["messages"].append(new)
+        return conv
+
+    def test_ur11_injected_201_bindings(self):  # INJECTED: UR9′ (project, row scope, old row, original user, provider, position)
+        cid, mid = self.unreadable()
+        ok = self.valid_201(cid, mid)
+        self.open(cid, {"retry": {"replace": ok, "status": 201}})
+        self.br.click("[data-testid=msg-retry]")
+        self.br.wait("(document.querySelector('[data-testid=retry-status]').innerText || '').includes('Retry recorded')")
+
+        def last_new(c): return c["messages"][-1]
+        def old_row(c): return [m for m in c["messages"] if m["id"] == mid][0]
+        def user_row(c): return [m for m in c["messages"] if m["role"] == "user"][-1]
+        bad = {
+            "changed project": lambda c: c.update(project_id="pr_" + "b" * 16),
+            "foreign row brand": lambda c: last_new(c).update(brand_id="br_" + "c" * 16),
+            "foreign row conversation": lambda c: last_new(c).update(conversation_id="cv_" + "d" * 16),
+            "altered original raw hash": lambda c: old_row(c)["grounding"]["contract"].update(raw_sha256="e" * 64),
+            "original transport changed": lambda c: old_row(c).update(runtime={"provider": "manual_bridge"}),
+            "original user text changed": lambda c: user_row(c).update(text="changed (fictional)"),
+            "original user removed": lambda c: c["messages"].remove(user_row(c)),
+            "new reply without runtime": lambda c: last_new(c).update(runtime=None),
+            "new reply from the bridge": lambda c: last_new(c).update(runtime={"provider": "manual_bridge"}),
+            "new reply not last": lambda c: c["messages"].insert(len(c["messages"]) - 2, c["messages"].pop()),
+        }
+        for name, mutate in bad.items():
+            c = copy.deepcopy(ok)
+            mutate(c)
+            self.open(cid, {"retry": {"replace": c, "status": 201}})
+            self.br.click("[data-testid=msg-retry]")
+            self.br.wait("(document.querySelector('[data-testid=retry-status]').innerText || '').includes('may have been used')")
+            self.assertNotIn("Retry recorded", self.status(), name)
+            self.assertTrue(self.js("document.querySelector('[data-testid=msg-retry]').disabled"), name)
+            self.assertEqual(self.js("document.querySelectorAll('[data-testid=retry-show]').length"), 0, name)
+
+    def test_ur12_injected_missing_original_user_refuses_locally(self):  # INJECTED render: UR8′ (nothing sent)
+        cid, mid = self.unreadable()
+        conv = self.call("GET", f"/api/brands/{self.A}/conversations/{cid}")[1]
+        conv["messages"] = [m for m in conv["messages"] if m["role"] != "user"]
+        self.open(cid, {"conv": {"replace": conv}})
+        n0 = len(self.payloads())
+        self.br.click("[data-testid=msg-retry]")
+        self.br.wait("(document.querySelector('[data-testid=retry-status]').innerText || '').includes('Not sent')")
+        self.assertIn("original message is not visible", self.status())
+        self.assertEqual(self.log("/retry"), 0)
+        self.assertEqual(len(self.payloads()), n0)
+
+    def test_ur13_lost_response_then_intervening_message_check(self):  # REAL commit + INJECTED loss: UR11, UR13′
+        cid, mid = self.unreadable()
+        self.open(cid, {"retry": {"lose": True}})
+        self.queue(f2c("Retried idea (fictional)."))
+        self.br.click("[data-testid=msg-retry]")
+        self.br.wait("(document.querySelector('[data-testid=retry-status]').innerText || '').includes('outcome is unknown')")
+        self.js("window.__urMode = {}")
+        self.queue(f2c("A later reply (fictional)."))
+        self.say(cid, "And another idea? (fictional)")  # real intervening activity (one user and one assistant row)
+        self.br.click("[data-testid=retry-check]")
+        self.br.wait("(document.querySelector('[data-testid=retry-status]').innerText || '').includes('Checked:')")
+        st = self.status()
+        self.assertIn("one linked retry reply observed", st)
+        self.assertIn("2 other new message(s) appeared", st)
+        self.assertTrue(self.js("document.querySelector('[data-testid=msg-retry]').disabled"))
+        self.assertEqual(self.log("/retry"), 1)
 
     def test_ur10_detached_controls_send_nothing(self):  # INJECTED log: UR15
         cid, mid = self.unreadable()
