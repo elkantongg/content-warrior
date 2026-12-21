@@ -959,6 +959,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Wall cap 25 min; exactly 0 test/runtime/syntax/parse/browser/CI/install/inference, Mac 0, $0 incremental now/future, included Claude allowance only, stop before uncertain overage. No private/live/sealed data, Resolve, destructive action, merge/release, F4-E or gate waiver. Q12/F4-B.1/historical 1071/1072 FAILED; second Mac regression/cloud supplement/admission BLOCKED — evidence required (remaining included usage, enforced $0 overage hard stop, independent aggregate runner bounds).
 - Publish exactly one private draft PR named CW-PARALLEL-BRAND-PROFILE-CONTINUITY-02 on exact completed branch, verify receipt URL in dispatch issue. If PR creation fails/not permitted, exact branch/full head + READY_FOR_REVIEW in dispatch issue AND NEW top-level comment on existing draft PR #114 with marker CW-REVIEW-READY, exact task ID/head, no other carrier edits. Notify founder claim/completion/failed wake-up; if both unavailable explicitly delayed handoff, hourly reconciliation remains. Only winning conditional main writer dispatches once after exact-title open/closed dedup. No extra automation/frequency.
 
+### CW-PARALLEL-BRAND-PROFILE-CONTINUITY-02 — READY_FOR_REVIEW (SOURCE ONLY / UNTESTED)
+- Claimed #115 15:43 UTC. Branch `claude/epic-carson-xqdh6l` from #114 `6e3790eb8e301f186ff693ea748022245911156c` + main `4a43aa1`. Amendment BC1–BC9 `fa71566` before source; source, tests and results in the following commits; head = this handover commit (exact SHA in dispatch issue/PR).
+- Paths: `cw/web/app.js` (brandEditPage + bpf* only), `docs/BRAND_PROFILE_ACCEPTANCE.md`, `tests/test_brand_profile_browser.py` (3 producer + 19 page methods = 22), PROGRESS, this section. No shared route/api/guard/row-factory/backend edits.
+- Executions: 0 (no run/CI/browser/syntax/parse); file splices with sed/heredoc only. Mac 0, $0.
+- Residuals in amendment results (R3 same-hash redraw is shared; after 409/unknown the founder must reload to continue). Q12, F4-B.1, regression gates unchanged. Next: independent review; no third correction without founder.
+
 ## Claude — implementation status
 ### CW-PARALLEL-BRAND-PROFILE-CONTINUITY-01 — READY_FOR_REVIEW (SOURCE ONLY / UNTESTED)
 - Claimed #113 15:31:56 UTC. Branch `claude/epic-carson-oaz8hw` from main `301d71427be40f355c8cf7ee9444e4d4eb626729`. Criteria `4df2da4` before source `43d9444`; tests/results `4b8fccb`; head = this handover commit (exact SHA in dispatch issue/PR).
