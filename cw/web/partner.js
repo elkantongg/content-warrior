@@ -114,36 +114,154 @@ function scopeChoice(pv, on) {
     widen);
 }
 
+// CW-PARALLEL-CURRENT-AUTHORITY-VIEW-01 (docs/F3I_CURRENT_AUTHORITY_ACCEPTANCE.md V1-V11): a read-only display of what the backend
+// returned (cw/eligibility.py view, runtime.py status, provenance.py records_now). It decides nothing and infers nothing.
+const AUTH_ROUTES = [["conversation", "Discussion"], ["retry", "Retry of a reply"], ["more_context", "Reply with more context"],
+  ["proposal", "Structured proposals"], ["specialist_run", "Specialist runs"]];
+const AUTH_STATES = ["unconfigured", "unavailable", "configured_unqualified", "public_screening_rejected", "development_only",
+  "independently_qualified"];
+const AUTH_AVAIL = { not_checked: "not checked", answered: "the last request was answered (an observation, not a qualification)",
+  unavailable: "unavailable at the last check", failed: "the last request failed" };
+function authObj(x) { return x !== null && typeof x === "object" && !Array.isArray(x); }
+function authRoute(routes, k) {
+  const r = authObj(routes) ? routes[k] : undefined;
+  if (!authObj(r)) return { known: false, missing: true, reason: null, code: null };
+  const known = typeof r.allowed === "boolean" && typeof r.reason === "string" && typeof r.code === "string";
+  return { known, allowed: known ? r.allowed : null, reason: typeof r.reason === "string" ? r.reason : null,
+    code: typeof r.code === "string" ? r.code : null };
+}
+function authShort(r) { return r.reason.replace(/; nothing was sent$/, ""); }
+function authPhrase(r, allowedText) {
+  return !r.known ? "unknown (the decision could not be read; nothing is assumed)" : r.allowed ? allowedText : `off (${authShort(r)})`;
+}
+function authSame(a, b) { return a.known && b.known && a.allowed === b.allowed && a.reason === b.reason; }
+function authLimits(R) {
+  const lim = authObj(R.limits) ? R.limits : {};
+  const n = (v, ok, bad) => (typeof v === "number" && Number.isFinite(v) ? ok(v) : bad);
+  const txt = (v, name) => (typeof v === "string" && v ? v : `${name} not recorded.`);
+  return `Limits: ${n(lim.timeout_s, v => `${v} s per reply`, "time per reply not recorded")}, ${n(lim.max_output_tokens, v => `${v} output tokens`, "output tokens not recorded")}, `
+    + `${n(lim.retries, v => `${v} retries`, "retries not recorded")}, ${n(lim.daily_request_cap, v => `${v} AI requests per day`, "daily request cap not recorded")}. `
+    + `Cost: ${txt(R.cost, "Cost")} Data: ${txt(R.data, "Data")}`;
+}
+
 function runtimeBox(R) {
-  const lim = R.limits || {};
-  return h("div", { class: "runtime", "data-testid": "conv-runtime", "data-mode": R.mode },
-    h("p", {}, h("strong", { text: R.label }), R.mode === "test_fixture" ? h("span", { class: "prov prov-rule", text: " test fixture · not AI" }) : null),
-    h("p", { class: "small", text: R.detail }),
-    h("p", { class: "small muted", "data-testid": "conv-limits",
-      text: `Limits: ${lim.timeout_s} s per reply, ${lim.max_output_tokens} output tokens, ${lim.retries} retries, ${lim.daily_request_cap} AI requests per day. Cost: ${R.cost} Data: ${R.data}` }),
+  if (!authObj(R)) return h("div", { class: "runtime", "data-testid": "conv-runtime", "data-mode": "unknown", "data-evidence": "unavailable" },
+    h("p", { class: "small", text: "Runtime status could not be read. Nothing is assumed about what the AI may do." }));
+  const mode = typeof R.mode === "string" ? R.mode : "unknown";
+  return h("div", { class: "runtime", "data-testid": "conv-runtime", "data-mode": mode },
+    h("p", {}, h("strong", { text: typeof R.label === "string" ? R.label : "Runtime label not recorded" }),
+      mode === "test_fixture" ? h("span", { class: "prov prov-rule", text: " test fixture · not AI" }) : null),
+    typeof R.detail === "string" ? h("p", { class: "small", text: R.detail }) : null,
+    h("p", { class: "small muted", "data-testid": "conv-limits", text: authLimits(R) }),
     eligibilityLine(R.eligibility),
-    R.problem ? h("p", { class: "error small", text: R.problem }) : null);
+    typeof R.problem === "string" && R.problem ? h("p", { class: "error small", text: R.problem }) : null);
 }
 
 // F3-I: what the recorded decisions allow this runtime to do (fixed rules; nothing is ever switched to another runtime)
 function eligibilityLine(E) {
-  if (!E) return null;
-  const no = k => E.routes[k].allowed ? null : E.routes[k].reason.replace(/; nothing was sent$/, "");
-  const talk = no("conversation"), work = no("proposal");
-  return h("p", { class: "small", "data-testid": "runtime-eligibility", "data-state": E.state, "data-qualification": E.qualification },
-    h("strong", { text: `Status: ${E.text}. ` }),
-    E.availability.state === "unavailable" && E.availability.detail ? `Last problem: ${E.availability.detail}. ` : "",
-    E.state === "unconfigured" ? "" : `Discussion: ${talk ? `off (${talk})` : "allowed, unverified"}. Proposals and specialist runs: ${work ? `off (${work})` : "allowed"}.`);
+  if (E === null || E === undefined) return null;
+  if (!authObj(E)) return h("p", { class: "small", "data-testid": "runtime-eligibility", "data-state": "unknown", "data-qualification": "unknown",
+    "data-evidence": "unavailable", text: "Status: eligibility unavailable. The recorded decisions could not be read, so nothing is shown as allowed." });
+  const stOk = AUTH_STATES.includes(E.state) && typeof E.text === "string";
+  const qOk = AUTH_STATES.includes(E.qualification) && E.qualification !== "unavailable";
+  const A = authObj(E.availability) ? E.availability : null;
+  const aOk = !!A && Object.prototype.hasOwnProperty.call(AUTH_AVAIL, A.state);
+  const R = Object.fromEntries(AUTH_ROUTES.map(([k]) => [k, authRoute(E.routes, k)]));
+  const extra = authObj(E.routes) ? Object.keys(E.routes).filter(k => !AUTH_ROUTES.some(([r]) => r === k)) : [];
+  const evidence = !authObj(E.routes) ? "unavailable"
+    : stOk && qOk && aOk && !extra.length && AUTH_ROUTES.every(([k]) => R[k].known) ? "all" : "partial";
+  const talk = R.conversation, work = R.proposal, spec = R.specialist_run;
+  const parts = [];
+  if (E.state !== "unconfigured" || !stOk) {
+    parts.push(`Discussion: ${authPhrase(talk, "allowed, unverified")}.`);
+    for (const k of ["retry", "more_context"]) {
+      if (!authSame(R[k], talk)) parts.push(`${AUTH_ROUTES.find(([r]) => r === k)[1]}: ${authPhrase(R[k], "allowed, unverified")}.`);
+    }
+    parts.push(authSame(work, spec) ? `Proposals and specialist runs: ${authPhrase(work, "allowed")}.`
+      : `Proposals: ${authPhrase(work, "allowed")}. Specialist runs: ${authPhrase(spec, "allowed")}.`);
+  }
+  const avail = !A ? "Last observed availability: not recorded."
+    : aOk ? `Last observed availability: ${AUTH_AVAIL[A.state]}${typeof A.detail === "string" && A.detail ? ` (${A.detail})` : ""}`
+      + `${typeof A.at === "string" ? `, at ${A.at}` : ""}. This is not a qualification and nothing was retried or switched.`
+      : `Last observed availability: unknown (unrecognised record “${String(A.state)}”).`;
+  const qual = !qOk ? "Qualification: unknown (the record could not be read; nothing is treated as qualified)."
+    : `Qualification: ${typeof E.qualification_text === "string" ? E.qualification_text : E.qualification}`
+      + `${E.qualification === "development_only" ? " (test fixture or development use only; not qualified, not live)" : ""}.`;
+  return h("div", { "data-testid": "runtime-authority", "data-evidence": evidence },
+    h("p", { class: "small", "data-testid": "runtime-eligibility", "data-state": stOk ? E.state : "unknown",
+      "data-qualification": qOk ? E.qualification : "unknown", "data-evidence": evidence },
+      h("strong", { text: stOk ? `Status: ${E.text}. ` : "Status: unknown (eligibility unavailable or partial). " }),
+      aOk && A.state === "unavailable" && typeof A.detail === "string" && A.detail ? `Last problem: ${A.detail}. ` : "",
+      parts.join(" ")),
+    h("details", { "data-testid": "runtime-routes" },
+      h("summary", { class: "small", text: "What each kind of work may do now (recorded decisions and fixed rules, not AI)" }),
+      h("ul", { class: "small" },
+        h("li", { "data-testid": "runtime-qualification", text: qual }),
+        h("li", { "data-testid": "runtime-availability", "data-availability": aOk ? A.state : "unknown", text: avail }),
+        AUTH_ROUTES.map(([k, label]) => {
+          const r = R[k];
+          return h("li", { "data-route": k, "data-allowed": r.known ? String(r.allowed) : "unknown",
+            text: r.known ? `${label}: ${r.allowed ? "allowed" : "not allowed"} — ${r.reason} (code ${r.code})`
+              : `${label}: unknown — ${r.missing ? "no decision was returned" : "the decision is incomplete"}`
+                + `${r.reason !== null ? ` (recorded reason: ${r.reason})` : ""}${r.code !== null ? ` (code ${r.code})` : ""}; nothing is assumed allowed` });
+        }),
+        extra.length ? h("li", { "data-testid": "runtime-routes-extra", text: `${extra.length} unrecognised route entr${extra.length === 1 ? "y" : "ies"} not shown.` }) : null),
+      h("p", { class: "small muted", text: "Read when this page loaded. A decision here is not a successful call, and no route is enabled, "
+        + "retried or switched to another runtime from this view." }),
+      typeof E.note === "string" ? h("p", { class: "small muted", text: E.note }) : null));
 }
 
 // F3-I T3: the application's own records, read when the page loads. Never taken from a reply.
 function recordsPanel(R) {
-  if (!R) return null;
-  return h("section", { class: "notice", "data-testid": "records-now" }, h("p", {}, h("strong", { text: "What your records say now" })),
-    h("ul", { class: "small" }, R.plans.length ? R.plans.map(x => h("li", { "data-plan-status": x.status, "data-locked": String(x.locked_items),
-      text: `Plan ${x.number}: ${x.status}, revision ${x.revision}, ${x.locked_items} of ${x.items} items locked` })) : h("li", { text: "No draft or approved plan." }),
-      R.state_of_play.map(x => h("li", { text: x }))),
-    h("p", { class: "small muted", text: R.note }));
+  if (R === null || R === undefined) return null;
+  const head = h("p", {}, h("strong", { text: "What your records say now" }));
+  const snap = h("p", { class: "small muted", "data-testid": "records-snapshot",
+    text: "Read from the database when this page loaded; not refreshed while you stay here. Nothing here is taken from an AI reply." });
+  if (!authObj(R)) return h("section", { class: "notice", "data-testid": "records-now", "data-evidence": "unavailable" }, head,
+    h("p", { class: "small", text: "Your records could not be read for this view. Nothing is assumed about the plan or its state." }), snap);
+  let partial = false;
+  const rows = [];
+  if (!Array.isArray(R.plans)) {
+    partial = true;
+    rows.push(h("li", { "data-testid": "records-plans-unavailable", text: "Plan records unavailable: they could not be read for this view." }));
+  } else if (!R.plans.length) rows.push(h("li", { text: "No draft or approved plan." }));
+  else {
+    const seen = {};
+    for (const x of R.plans) if (authObj(x) && Number.isInteger(x.number)) seen[x.number] = (seen[x.number] || 0) + 1;
+    const drafts = R.plans.filter(x => authObj(x) && x.status === "draft").length;
+    R.plans.forEach((x, i) => {
+      if (!authObj(x) || !Number.isInteger(x.number)) {
+        partial = true;
+        rows.push(h("li", { "data-plan-unreadable": String(i + 1), text: `Unreadable plan record (entry ${i + 1}); no status or lock count is shown for it.` }));
+        return;
+      }
+      const known = x.status === "draft" || x.status === "approved";
+      const locks = Number.isInteger(x.items) && Number.isInteger(x.locked_items) && x.items >= 0 && x.locked_items >= 0 && x.locked_items <= x.items;
+      const rev = Number.isInteger(x.revision) && x.revision >= 0;
+      const notes = [];
+      if (seen[x.number] > 1) notes.push("another record has the same plan number");
+      if (x.status === "draft" && drafts > 1) notes.push("more than one draft plan is recorded");
+      const bad = !known || !locks || !rev || notes.length;
+      if (bad) partial = true;
+      rows.push(h("li", { "data-plan-status": known ? x.status : null, "data-locked": locks ? String(x.locked_items) : null,
+        "data-partial": bad ? "true" : null,
+        text: `Plan ${x.number}: ${known ? x.status : typeof x.status === "string" ? `unrecognised status “${x.status}”` : "status unreadable"}, `
+          + `${rev ? `revision ${x.revision}` : "revision unreadable"}, ${locks ? `${x.locked_items} of ${x.items} items locked` : "lock count unreadable"}`
+          + `${notes.length ? ` (contradictory records: ${notes.join("; ")})` : ""}` }));
+    });
+  }
+  if (!Array.isArray(R.state_of_play)) {
+    partial = true;
+    rows.push(h("li", { "data-testid": "records-play-unavailable", text: "State of play unavailable: it could not be read for this view." }));
+  } else if (!R.state_of_play.length) rows.push(h("li", { class: "muted", text: "No tracked state of play." }));
+  else R.state_of_play.forEach((x, i) => {
+    if (typeof x === "string") rows.push(h("li", { text: x }));
+    else { partial = true; rows.push(h("li", { "data-play-unreadable": String(i + 1), text: `Unreadable state-of-play entry (${i + 1}).` })); }
+  });
+  return h("section", { class: "notice", "data-testid": "records-now", "data-evidence": partial ? "partial" : "all" }, head,
+    h("ul", { class: "small" }, rows),
+    partial ? h("p", { class: "small", "data-testid": "records-partial", text: "Some records could not be read or contradict each other; they are shown as they are, and nothing is filled in." }) : null,
+    typeof R.note === "string" ? h("p", { class: "small muted", text: R.note }) : null, snap);
 }
 
 // F3-I T1/T2: what stands behind each sentence. Nothing here says a sentence is true.
