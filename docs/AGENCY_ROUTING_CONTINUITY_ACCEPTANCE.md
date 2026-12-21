@@ -70,3 +70,55 @@ See "Results (source only)" below, filled after implementation.
   and cannot prove identity or absence. 404 on create is treated as unknown because it can also come after COMMIT.
 - A detached panel's stale response is ignored by `isConnected`; the route-switch test cannot observe promise settlement
   directly and asserts only the absence of rendering.
+
+# CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-02 — corrective criteria (fixed before code)
+
+Status: **source only, UNTESTED.** Instruction: main `2ed2608` (docs/AGENT_HANDOVER.md, ChatGPT review of -01 findings 1–4).
+Baseline: PR #66 head `7997fce`; same scope as -01 (routePanel, messageRouting, free-text entry, adjacent local `route*`
+helpers, this document, the focused test file, PROGRESS, Claude handover). One correction only.
+
+## Additional contract facts (read from source at `7997fce`)
+- `confirm` validates body shape (`_choice`, `_skip`, `request_key`) before the transaction; inside `run`, `_source` (404/422)
+  and the held-reply check (409) run **before** the `request_key` lookup. A same-key replay of an attempt that may already have
+  committed can therefore be refused (409/422) or get 404 although the original request exists (e.g. the AI reply became held
+  after the original commit). A replay's refusal settles only that replay, not the original.
+- Suggest echoes `text` (stripped words), `conversation_id`/`message_id` (null for free text). `choosable` is every routable
+  responsibility (final approval excluded). Rendered nested data: `suggested[].matched`, `ai_suggested[].reason`, `ai_basis`,
+  `upstream[].label/status/detail/usable/tasks/more_tasks`, `existing_active_tasks[key]`, `existing_active_more[key]`,
+  `restricted[].key/why`.
+- A created/replayed work request echoes `text`, `chosen` (canonical order), `skipped`, `conversation` (`{id, title,
+  message_id}` or null) and `tasks` (one Office task per chosen responsibility, `{id: ot_…, responsibility, …}`). Office tasks
+  are never deleted, so every chosen responsibility has exactly one linked task. No request key is returned.
+
+## Criteria (pass/fail fixed now)
+- **RC6 replay refusal.** A 409/422 is a definitive refusal only for the FIRST send of an attempt. For an explicit same-key
+  retry of an attempt whose outcome is unknown, 409/422 (and every other failure) keeps the frozen body, the same key, locked
+  choices and the visible UNKNOWN state, and says that the refusal settles the retry only, not the original attempt. Check,
+  same-key retry and acknowledged abandon remain the only ways out. No automatic replay, clear or new key. Initial refusal
+  behaviour is unchanged.
+- **RC7 suggestion validation.** Before rendering: exact `conversation_id`/`message_id` (free text: `message_id` null,
+  `conversation_id` equal to the panel's, null when none); words equal after whitespace collapse to the asked words (free
+  text) or the message's own words (conversation entry); `choosable` non-empty, unique, well-formed keys, no final approval;
+  every key in `suggested`, `upstream`, `ai_suggested` is in `choosable`, unique within its group, never final approval;
+  every rendered nested field has the type that is rendered (strings, string arrays, known upstream status, arrays of
+  existing task ids, numeric counts). Otherwise "could not be read, nothing was created". Keyword/AI/upstream/skip
+  semantics and selectors unchanged.
+- **RC8 success validation.** `done()` only when the 2xx is a `wr_…` request whose words match (as RC7), `chosen` equals the
+  sent set, `skipped` equals the sent skip set, conversation identity matches exactly (message entry: id and message id;
+  free text in a conversation: id and null message; overview: null), `tasks` has exactly one well-formed `ot_…` task per chosen
+  responsibility and no other, and `replayed`, if present, is `true`. Anything else stays UNKNOWN. The view never claims the
+  response proves the key or that nothing else exists.
+- **RC9 words changed through resolution.** While creating/unknown, the frozen original words and an explicit notice are
+  kept. When a refusal or abandon resolves after the overview words changed, the panel does not unlock old choices or issue
+  a fresh key for the old words: it becomes non-actionable, keeps the founder's new textarea input, asks for a fresh
+  suggestion, and (for abandon) keeps the warning that the abandoned attempt may have created tasks. Unchanged words keep the
+  -01 behaviour.
+- **RC10 settlement guards.** Every send, retry, check, abandon and close acts only while the panel is current, in the
+  required phase, and for the same attempt and generation that rendered its control; a superseded check (by retry, abandon
+  or a later state) never changes the panel. A detached conversation or overview entry makes no request. No new API,
+  persistence, global guard, timer, polling or model call.
+- **RC11 tests authored.** Controlled-response cases for: first refusal vs lost-then-replay refusal (real commit with
+  injected loss, then an injected 409 labelled as standing for the server's hold-before-key order); wrong free-text words,
+  skips, conversation identity, task set; malformed/dangerous suggestion shapes; stale words on refusal and on abandon
+  (replacing the -01 expectation that created with old words); delayed check superseded by retry and by abandon; stale entry.
+  0 executed.
