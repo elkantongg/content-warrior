@@ -115,3 +115,29 @@ re-run against the change.
   inline editors and other views are not coordinated. The bridge `done` callback now routes only if this view is live.
 - Unknown state lives in the mounted view only; any rerender or navigation drops it (disclosed, no persistence added).
 - `scopeChoice` widening ids still use `Date.now()` (shared, untouched).
+
+## Amendment 1 results (source only, UNTESTED)
+Baseline PR #74 head `63e8289`; criteria `8e0a69f` before source `615d221`; tests `b1e3dab` (10 new methods, 20 authored in
+total, 0 executed). No syntax check, discovery, browser, CI or re-run of existing tests; no criterion is claimed as passed.
+Scope: `conversationPanel` composer and its local helpers, this document, the composer test file, PROGRESS and the Claude
+handover section. `scopeChoice`, `bridgeBox`, offers/retry/inline editors, app.js router, server, schema and AI contracts
+untouched.
+
+Test notes: cases 11, 15, 16, 17 and 19 use only real fixture-server responses; 12 (not_sent), 13 and 14 use INJECTED bodies
+(13 and 12 are built from a real readback, then altered); `__cc.done` in the fetch wrapper records when a held real request
+actually resolved (case 19). Case 15 asserts the sent scope and the stored user row only, not the reply or proposal outcome.
+
+## Amendment 1 limitations (static)
+- CC13 mirrors Python's whitespace table as of current CPython; a different Unicode version may differ at the edges.
+  Words the server refuses (controls, surrogates) produce an error, not a match.
+- CC4a mirrors `scope_body`, `TASK_SCOPE`, `ITEM_FIELDS` and `TREATMENT_FIELDS` in the page; a server change there would
+  make the page refuse readings it could accept (fails safe) until the mirror is updated. `scope_gate` stays the authority.
+- CC7a requires every message id seen at mount to remain; a legitimate server deletion would read as "unknown" (safe side).
+  An identical message from another tab still reads as "a matching record exists" (no request key; no attribution claimed).
+  The not_sent case is tested only by injection; no real no-runtime server is started in this file.
+- CC12a: while sending or unknown, cross-workspace switching and same-workspace navigation are NOT warned by the composer
+  (the shared dialog's "nothing has been saved" would be false and `state.leave` belongs to other editors). The words stay
+  in the per-conversation in-memory draft within the workspace; a workspace switch clears that draft (existing behaviour).
+  A truthful navigation warning needs a shared router/dialog change: remaining boundary, not done.
+- CC11a: one-way, this composer's export button only; an export already started, the bridge import and other views are not
+  coordinated.
