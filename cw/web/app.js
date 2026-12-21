@@ -1246,12 +1246,12 @@ function stScan(s, kb) {  // SA9, SB5-SB7: the startup measurement, never a live
   const head = h("p", { class: "hint", "data-scan-at": at || "unknown", text: `Measured once when the app started, at ${when}, over the boards, media and analysis folders. Not a live scan and not part of the quota above. These items are left untouched.` });
   if (!missing.length && count === 0 && bytes === 0 && list.length === 0) return [head, h("p", { class: "empty", "data-scan": "empty", "data-scan-check": "consistent", text: `None found at startup (${when}).` })];
   const listed = list ? stSum(ok.map(o => o.bytes)) : null;
-  const bad = [];  // SB7: contradictions are surfaced, never reconciled
+  const bad = overflow ? [`${list.length} entries were supplied although the list holds at most 200`] : [];  // SB5, SB7: contradictions are surfaced, never reconciled
   if (count !== null && ok.length > count) bad.push(`${ok.length} readable entries are listed but only ${count} reported`);
   if (bytes !== null && listed !== null && listed > bytes) bad.push(`the listed entries total ${stBytes(listed)}, more than the ${stBytes(bytes)} reported`);
   if (complete && count !== null && ok.length <= count && ok.length !== Math.min(count, ST_SCAN_CAP)) bad.push(`the list holds ${ok.length} entries where ${Math.min(count, ST_SCAN_CAP)} were expected for ${count} reported`);
   if (complete && count !== null && bytes !== null && ok.length === count && listed !== bytes) bad.push(`the complete list totals ${stBytes(listed)} but ${stBytes(bytes)} is reported`);
-  const check = bad.length ? "mismatch" : missing.length ? "unchecked" : "consistent";
+  const check = bad.length ? "mismatch" : missing.length || !complete ? "unchecked" : "consistent";
   return [head,
     h("p", { "data-scan": missing.length ? "partial" : "found", text: missing.length
       ? `Incomplete measurement: ${missing.join(", ")} missing or invalid. ${count === null ? "An unknown number of" : count} item(s), ${stBytes(bytes)} reported. Nothing is treated as zero.`
