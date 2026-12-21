@@ -29,6 +29,11 @@ FAKE_NEXT = """(() => { const f = window.fetch; window.__mbFake = 0; window.fetc
 HOLD_NEXT = """(() => { const f = window.fetch; window.__mbHeld = 0; window.fetch = async (u, o) => {
   if (String(u).includes(%s) && !window.__mbHeld) { window.__mbHeld = 1; await new Promise(r => { window.__mbGo = r; }); }
   return f(u, o); }; })()"""
+GETS = """(() => { const f = window.fetch; window.__mbGets = []; window.fetch = (u, o) => {
+  if (!o || !o.method || o.method === 'GET') window.__mbGets.push(String(u)); return f(u, o); }; })()"""
+# INJECTED: hold the next browser SHA-256 digest until window.__mbDigestGo() is called.
+HOLD_DIGEST = """(() => { const d = crypto.subtle.digest.bind(crypto.subtle); window.__mbDigestHeld = 0; crypto.subtle.digest = async (a, b) => {
+  if (!window.__mbDigestHeld) { window.__mbDigestHeld = 1; await new Promise(r => { window.__mbDigestGo = r; }); } return d(a, b); }; })()"""
 COUNT = """(() => { const f = window.fetch; window.__mbPosts = 0; window.fetch = (u, o) => {
   if (o && o.method === 'POST' && String(u).includes('/bridge')) window.__mbPosts++; return f(u, o); }; })()"""
 
@@ -74,6 +79,14 @@ class ManualBridgeContinuity(StructuredEnv, unittest.TestCase):
         return json.dumps({"contract": "f2c-1", "bridge": {"turn": t["id"], "revision": t["revision"]},
                            "understanding": {"intent": "explore", "deliverable": None, "exclusions": [], "constraints": [], "user_material": []},
                            "needs": [], "reply": reply, "claims": [], "specialists": []})
+
+    def reopen(self, tid=None):  # the list is a collapsed <details>: open it so the click is a visible user action
+        self.br.wait(f"{Q}('[data-testid=bridge-turns]')")
+        self.js(f"{Q}('[data-testid=bridge-turns]').open = true")
+        if tid is None:
+            self.br.click("[data-testid=bridge-reopen]")
+        else:
+            self.br.click(f"[data-testid=bridge-reopen][data-turn={tid}]")
 
     def paste(self, raw, tool="fixture chat (fictional)"):
         self.js(f"(() => {{ const t = {Q}('[data-testid=bridge-reply]'); t.value = {json.dumps(raw)}; }})()")
@@ -138,7 +151,7 @@ class ManualBridgeContinuity(StructuredEnv, unittest.TestCase):
         self.br.wait(f"{Q}('[data-testid=bridge-turns]')")
         ids = self.js("[...document.querySelectorAll('[data-testid=bridge-reopen]')].map(x => x.dataset.turn)")
         self.assertEqual(ids, [d["turn"]["id"]])
-        self.br.click("[data-testid=bridge-reopen]")
+        self.reopen()
         self.br.wait(f"{Q}('[data-testid=bridge-package]')")
         self.assertEqual(self.js(f"{Q}('[data-testid=bridge-package]').value"), d["package"])
         self.assertEqual(self.js(f"{Q}('[data-testid=bridge-turn-head]').dataset.status"), "open")
@@ -163,7 +176,7 @@ class ManualBridgeContinuity(StructuredEnv, unittest.TestCase):
         cid = self.conv()
         d = self.export_api(cid, "Fictional: bound path")
         self.open(cid)
-        self.br.click("[data-testid=bridge-reopen]")
+        self.reopen()
         self.br.wait(f"{Q}('[data-testid=bridge-reply]')")
         self.paste(self.bound(d))
         self.br.click("[data-testid=bridge-import]")
@@ -171,15 +184,19 @@ class ManualBridgeContinuity(StructuredEnv, unittest.TestCase):
         self.assertEqual(self.js(f"{Q}('[data-testid=bridge-check]').dataset.status"), "answered")
         t = self.rows("SELECT status, reply_message_id FROM bridge_turns WHERE id=?", d["turn"]["id"])[0]
         self.assertEqual(t["status"], "answered")
-        self.assertEqual(self.js(f"{Q}('[data-testid=bridge-import-added]').dataset.reply"), t["reply_message_id"])
+        self.assertEqual(self.js(f"{Q}('[data-testid=bridge-import-added]').dataset.reply"), t["reply_message_id"])  # MB9b: still visible
+        self.assertEqual(self.js(f"{Q}('[data-testid=bridge-check]').dataset.verdict"), "answered-this")
         self.assertTrue(self.js(f"!!{Q}('[data-testid=bridge-refresh]')"))
+        n = len(self.rows("SELECT id FROM messages WHERE conversation_id=?", cid))
+        self.br.click("[data-testid=bridge-refresh]")  # MB12: explicit refresh redraws the thread with the reply
+        self.br.wait(f"{Q}('[data-testid=conv-messages]').children.length === {n}")
 
     # MB9 / F2-D Y7: plain text without acknowledgement is a note; turn stays open; acknowledged repeat is deliberate
     def test_mb9_unbound_note_then_acknowledged(self):
         cid = self.conv()
         d = self.export_api(cid, "Fictional: plain text path")
         self.open(cid)
-        self.br.click("[data-testid=bridge-reopen]")
+        self.reopen()
         self.br.wait(f"{Q}('[data-testid=bridge-reply]')")
         self.paste("Fictional plain-text answer.")
         self.br.click("[data-testid=bridge-import]")
@@ -212,13 +229,15 @@ class ManualBridgeContinuity(StructuredEnv, unittest.TestCase):
         self.br.wait(f"{Q}('[data-testid=bridge-check]')")
         self.assertEqual(self.js(f"{Q}('[data-testid=bridge-check]').dataset.matches"), "1")
         self.assertEqual(self.js("document.querySelector('[data-testid=bridge-receipts] li').dataset.outcome"), "refused")
+        self.assertTrue(self.js(f"{Q}('[data-testid=bridge-import]').disabled"))  # MB10a: still locked after the read
+        self.assertTrue(self.js(f"!!{Q}('[data-testid=bridge-repeat]')"))  # verified open read: deliberate unlock offered
 
     # MB11: INJECTED lost import after real commit; no implicit retry; read shows a matching receipt; answered → no repeat
     def test_mb11_lost_import_no_retry(self):
         cid = self.conv()
         d = self.export_api(cid, "Fictional: lost import")
         self.open(cid)
-        self.br.click("[data-testid=bridge-reopen]")
+        self.reopen()
         self.br.wait(f"{Q}('[data-testid=bridge-reply]')")
         self.paste(self.bound(d))
         self.js(LOSE_NEXT % (json.dumps("/reply"),))
@@ -240,7 +259,7 @@ class ManualBridgeContinuity(StructuredEnv, unittest.TestCase):
         d = self.export_api(cid, "Fictional: foreign response")
         st, foreign = self.call("GET", f"/api/brands/{self.A}/conversations/{other}")
         self.open(cid)
-        self.br.click("[data-testid=bridge-reopen]")
+        self.reopen()
         self.br.wait(f"{Q}('[data-testid=bridge-reply]')")
         self.paste(self.bound(d))
         self.js(FAKE_NEXT % (json.dumps("/reply"), json.dumps(foreign), 201))
@@ -269,7 +288,7 @@ class ManualBridgeContinuity(StructuredEnv, unittest.TestCase):
         cid = self.conv()
         self.export_api(cid, "Fictional: copy me")
         self.open(cid)
-        self.br.click("[data-testid=bridge-reopen]")
+        self.reopen()
         self.br.wait(f"{Q}('[data-testid=bridge-copy]')")
         self.js("window.__mbCopies = 0; navigator.clipboard.writeText = async () => { window.__mbCopies++; }")  # INJECTED clipboard stub
         self.js(f"window.__mbOld = {Q}('[data-testid=bridge-copy]')")
@@ -277,6 +296,170 @@ class ManualBridgeContinuity(StructuredEnv, unittest.TestCase):
         self.js(f"{Q}('[data-testid=bridge-box]').remove(); window.__mbOld.click()")
         self.assertEqual(self.js("window.__mbCopies"), 0)
 
+
+    # ---------- Amendment 1 (CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-02) ----------
+    def _to_form(self, cid, d, text="Fictional: amendment path"):
+        self.open(cid)
+        self.reopen(d["turn"]["id"])
+        self.br.wait(f"{Q}('[data-testid=bridge-reply]')")
+
+    # MB1a: retained controls of a replaced view in the same mounted box do nothing
+    def test_mb1a_retained_controls_after_reopen(self):
+        cid = self.conv()
+        d1, d2 = self.export_api(cid, "Fictional one"), self.export_api(cid, "Fictional two")
+        self._to_form(cid, d1)
+        self.paste("Fictional plain-text answer.")
+        self.js(f"window.__mbOldImp = {Q}('[data-testid=bridge-import]'); window.__mbOldCopy = {Q}('[data-testid=bridge-copy]')")
+        self.reopen(d2["turn"]["id"])
+        self.br.wait(f"{Q}('[data-testid=bridge-turn-head]').dataset.turn === {json.dumps(d2['turn']['id'])}")
+        self.js("window.__mbCopies = 0; navigator.clipboard.writeText = async () => { window.__mbCopies++; }")  # INJECTED clipboard stub
+        self.js(COUNT)
+        self.js(GETS)
+        self.js("window.__mbOldImp.click(); window.__mbOldCopy.click()")
+        self.assertEqual(self.js("window.__mbPosts"), 0)
+        self.assertEqual(self.js("window.__mbGets.length"), 0)
+        self.assertEqual(self.js("window.__mbCopies"), 0)
+        self.assertEqual(len(self.rows("SELECT id FROM bridge_imports WHERE turn_id=?", d1["turn"]["id"])), 0)
+
+    # MB1b: navigation during the digest → no GET afterwards, nothing drawn
+    def test_mb1b_no_read_after_navigation_during_digest(self):
+        cid, other = self.conv(), self.conv()
+        d = self.export_api(cid, "Fictional: digest hold")
+        self._to_form(cid, d)
+        self.paste(self.bound(d))
+        self.js(FAKE_NEXT % (json.dumps("/reply"), json.dumps({"error": "server unavailable (injected)"}), 503))
+        self.br.click("[data-testid=bridge-import]")
+        self.br.wait(f"{Q}('[data-testid=bridge-import-unknown]')")
+        self.js(HOLD_DIGEST)
+        self.br.click("[data-testid=bridge-check-btn]")
+        self.br.wait("window.__mbDigestHeld === 1")
+        self.js(GETS)
+        h = f"#/partner?brand={self.A}&conv={other}"
+        self.js(f"location.hash = {json.dumps(h)}")
+        self.br.wait_route(h)
+        self.br.wait(f"{Q}('[data-testid=conv-messages]').dataset.conv === {json.dumps(other)}")
+        self.js("window.__mbGets = []; window.__mbDigestGo()")
+        self.br.wait("true")
+        self.assertEqual([u for u in self.js("window.__mbGets") if d["turn"]["id"] in u], [])
+
+    # MB9a: INJECTED 201 whose reply row carries the wrong package hash → no candidate, unknown
+    def test_mb9a_wrong_context_hash_no_candidate(self):
+        cid = self.conv()
+        d = self.export_api(cid, "Fictional: wrong context")
+        st, conv = self.call("GET", f"/api/brands/{self.A}/conversations/{cid}")
+        fake = {"id": "ms_" + "a" * 16, "conversation_id": cid, "brand_id": self.A, "role": "assistant", "text": "x",
+                "runtime": {"provider": "manual_bridge", "turn": d["turn"]["id"]}, "context_sha256": "0" * 64}
+        self._to_form(cid, d)
+        self.paste(self.bound(d))
+        self.js(FAKE_NEXT % (json.dumps("/reply"), json.dumps({**conv, "messages": conv["messages"] + [fake]}), 201))
+        self.br.click("[data-testid=bridge-import]")
+        self.br.wait(f"{Q}('[data-testid=bridge-import-unknown]')")
+        self.assertIsNone(self.js(f"{Q}('[data-testid=bridge-import-added]')"))
+        self.assertTrue(self.js(f"{Q}('[data-testid=bridge-import]').disabled"))
+
+    # MB9b: INJECTED 201 candidate but the real turn has no matching accepted receipt → unknown, locked, recheck only
+    def test_mb9b_candidate_without_receipt_unknown(self):
+        cid = self.conv()
+        d = self.export_api(cid, "Fictional: candidate only")
+        st, conv = self.call("GET", f"/api/brands/{self.A}/conversations/{cid}")
+        fake = {"id": "ms_" + "b" * 16, "conversation_id": cid, "brand_id": self.A, "role": "assistant", "text": "x",
+                "runtime": {"provider": "manual_bridge", "turn": d["turn"]["id"]}, "context_sha256": d["turn"]["package_sha256"]}
+        self._to_form(cid, d)
+        self.paste(self.bound(d))
+        self.js(FAKE_NEXT % (json.dumps("/reply"), json.dumps({**conv, "messages": conv["messages"] + [fake]}), 201))
+        self.br.click("[data-testid=bridge-import]")
+        self.br.wait(f"{Q}('[data-testid=bridge-check]')")
+        self.assertEqual(self.js(f"{Q}('[data-testid=bridge-check]').dataset.verdict"), "unknown")
+        self.assertEqual(self.js(f"{Q}('[data-testid=bridge-import-added]').dataset.reply"), fake["id"])  # stays visible
+        self.assertIsNone(self.js(f"{Q}('[data-testid=bridge-repeat]')"))
+        self.assertTrue(self.js(f"{Q}('[data-testid=bridge-import]').disabled"))
+
+    # MB7a: INJECTED malformed receipt entries → the read is not confirmed and nothing is shown
+    def test_mb7a_malformed_receipts_refused(self):
+        cid = self.conv()
+        d = self.export_api(cid, "Fictional: malformed receipts")
+        self.open(cid)
+        self.js(FAKE_NEXT % (json.dumps(d["turn"]["id"]), json.dumps({**d["turn"], "imports": [None]}), 200))
+        self.reopen(d["turn"]["id"])
+        self.br.wait(f"{Q}('[data-testid=bridge-reopen-bad]')")
+        self.assertIn("receipt", self.js(f"{Q}('[data-testid=bridge-reopen-bad]').textContent"))
+        self.assertIsNone(self.js(f"{Q}('[data-testid=bridge-package]')"))
+
+    # MB10a: INJECTED 409; the turn is then answered (real, outside the page); the read keeps the form locked
+    def test_mb10a_refusal_then_answered_stays_locked(self):
+        cid = self.conv()
+        d = self.export_api(cid, "Fictional: refusal then answered")
+        self._to_form(cid, d)
+        self.paste(self.bound(d))
+        self.js(FAKE_NEXT % (json.dumps("/reply"), json.dumps({"error": "refused (injected)"}), 409))
+        self.br.click("[data-testid=bridge-import]")
+        self.br.wait(f"{Q}('[data-testid=bridge-refused]')")
+        self.assertTrue(self.js(f"{Q}('[data-testid=bridge-import]').disabled"))
+        st, _ = self.call("POST", f"/api/brands/{self.A}/conversations/{cid}/bridge/{d['turn']['id']}/reply",
+                          {"raw": self.bound(d, "Fictional: answered elsewhere"), "declared_runtime": "fixture"})
+        self.assertEqual(st, 201)
+        self.br.click("[data-testid=bridge-check-btn]")
+        self.br.wait(f"{Q}('[data-testid=bridge-check]')")
+        self.assertEqual(self.js(f"{Q}('[data-testid=bridge-check]').dataset.status"), "answered")
+        self.assertIsNone(self.js(f"{Q}('[data-testid=bridge-repeat]')"))
+        self.assertTrue(self.js(f"{Q}('[data-testid=bridge-import]').disabled"))
+
+    # MB11a: INJECTED failed read keeps the form locked and offers only a recheck; the real recheck then succeeds
+    def test_mb11a_failed_read_then_recheck(self):
+        cid = self.conv()
+        d = self.export_api(cid, "Fictional: failed read")
+        self._to_form(cid, d)
+        self.paste(self.bound(d))
+        self.js(LOSE_NEXT % (json.dumps("/reply"),))
+        self.br.click("[data-testid=bridge-import]")
+        self.br.wait(f"{Q}('[data-testid=bridge-import-unknown]')")
+        self.js(FAKE_NEXT % (json.dumps(d["turn"]["id"]), json.dumps({"error": "unavailable (injected)"}), 500))
+        self.br.click("[data-testid=bridge-check-btn]")
+        self.br.wait(f"{Q}('[data-testid=bridge-read-failed]')")
+        self.assertIsNone(self.js(f"{Q}('[data-testid=bridge-repeat]')"))
+        self.assertTrue(self.js(f"{Q}('[data-testid=bridge-import]').disabled"))
+        self.br.click("[data-testid=bridge-check-btn]")
+        self.br.wait(f"{Q}('[data-testid=bridge-check]')")
+        self.assertEqual(self.js(f"{Q}('[data-testid=bridge-check]').dataset.status"), "answered")
+        self.assertEqual(len(self.rows("SELECT id FROM bridge_imports WHERE turn_id=?", d["turn"]["id"])), 1)
+
+    # MB5a: uncertain export beside an earlier verified package; failed read offers no unlock; old check is retired
+    def test_mb5a_export_uncertainty_with_earlier_package(self):
+        cid = self.conv()
+        d = self.export_api(cid, "Fictional: earlier package")
+        self.open(cid)
+        self.reopen(d["turn"]["id"])
+        self.br.wait(f"{Q}('[data-testid=bridge-package]')")
+        self.js(LOSE_NEXT % (json.dumps("/bridge"),))
+        self.br.type_into("#conv-text", "Fictional: uncertain words")
+        self.br.click("[data-testid=bridge-export]")
+        self.br.wait(f"{Q}('[data-testid=bridge-export-unknown]')")
+        self.assertEqual(self.js(f"{Q}('[data-testid=bridge-earlier]').dataset.turn"), d["turn"]["id"])
+        self.js(FAKE_NEXT % (json.dumps(f"/conversations/{cid}"), json.dumps({"error": "unavailable (injected)"}), 500))
+        self.br.click("[data-testid=bridge-export-check-btn]")
+        self.br.wait(f"{Q}('[data-testid=bridge-export-read-failed]')")
+        self.assertIsNone(self.js(f"{Q}('[data-testid=bridge-export-repeat]')"))
+        self.br.click("[data-testid=bridge-export-check-btn]")  # recheck (real read)
+        self.br.wait(f"{Q}('[data-testid=bridge-export-observed]')")
+        self.assertEqual(self.js(f"{Q}('[data-testid=bridge-export-observed]').dataset.count"), "1")
+        self.js(f"window.__mbOldCheck = {Q}('[data-testid=bridge-export-check-btn]')")
+        self.br.click("[data-testid=bridge-export-repeat-ack]")
+        self.br.click("[data-testid=bridge-export-repeat]")
+        self.js(GETS)
+        self.js("window.__mbOldCheck.click()")  # unlocked: the retired check does nothing
+        self.assertEqual(self.js("window.__mbGets.length"), 0)
+
+    # MB13a: positive copy of the current verified package by click
+    def test_mb13a_copy_positive(self):
+        cid = self.conv()
+        d = self.export_api(cid, "Fictional: copy positive")
+        self.open(cid)
+        self.reopen(d["turn"]["id"])
+        self.br.wait(f"{Q}('[data-testid=bridge-copy]')")
+        self.js("window.__mbCopied = null; navigator.clipboard.writeText = async t => { window.__mbCopied = t; }")  # INJECTED clipboard stub
+        self.br.click("[data-testid=bridge-copy]")
+        self.br.wait(f"{Q}('[data-testid=bridge-copied]').textContent.includes('Copied')")
+        self.assertEqual(self.js("window.__mbCopied"), d["package"])
 
 if __name__ == "__main__":
     unittest.main()
