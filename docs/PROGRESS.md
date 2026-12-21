@@ -23,6 +23,10 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   brief save sends one frozen snapshot on a frozen base, only an exact receipt counts as saved, 409/400/lost replies keep the draft with
   accurate wording, explicit read-only Check, composed navigation guard. Criteria/results `docs/BRIEF_REVISION_ACCEPTANCE.md`. **0 tests
   executed** (none authorised); not accepted. Does not change Q12, F4-B.1 or the regression gates.
+- **Correction CW-PARALLEL-BRIEF-REVISION-CONTINUITY-02 (2026-12-21, cloud, unmerged, branch `claude/epic-carson-uzyt84`, descendant of
+  #110):** mount owner (generation/nav/epoch/hash) checked before every POST/GET/draw, attempt states incl. unknown-is-dirty, complete-row
+  receipt with Python-strip normalisation, unreadable histories disable Save, context-keeping success (in place beside other editors).
+  Amendment 1 (BA1–BA9, BC1–BC10). **0 tests executed**; not accepted. Parked after this one correction if uncertainty persists.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass

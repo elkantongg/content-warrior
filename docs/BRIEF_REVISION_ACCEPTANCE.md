@@ -176,3 +176,28 @@ Predicted residuals (before code): R1, R2 (same-hash redraw still rebuilds the f
 kept. New: RA1 the shared `state.formDirty` set by brief typing stays true after an in-place success (shared flag, not cleared by
 design). RA2 BA3 deferred draw needs a founder pointer/focus in the form. RA3 Python whitespace set is hand-listed; any error yields only
 "uncertain". RA4 the client cannot distinguish 201 from other 2xx.
+
+### Amendment 1 results (static only; 0 executions)
+Commits: amendment `9b39dd9` (before code) → source `56ec029` (`cw/web/app.js` brief region only: `briefForm`, `briefHistory`, `brfVerdict`,
+`brfFailure`, `brfCompare`, `brfGuard` kept, new `brfGen`, `brfScope`, `brfPyStrip`, `brfRowOk`, `brfHistory`, `brfSavedHash`; the
+`partnerPage` call site is unchanged) → tests `f704ecd`, `2a…` (see PR head) (`tests/test_brief_revision_browser.py`: 2 producer methods,
+28 page methods; per-method fresh projects and validated teardown; interception kept alive with tracked held requests; `wait_route` /
+bounded served waits; isolated helper and stand-in methods labelled). Nothing run, parsed or syntax-checked. Every BC row is **PREDICTED**.
+
+| ID | Static prediction | Where |
+|----|-------------------|-------|
+| BC1 | pass: `owner()` needs newest generation; old form returns before POST | `test_bc1_…` (stand-in re-attachment) |
+| BC2 | pass: `done()` early return | `test_bc2_…` (open-board stand-in) |
+| BC3 | pass: `unknown` keeps `dirty()` | `test_bc3_…` |
+| BC4 | pass: `deferred` drawn by `flush()` on pointer/focus | `test_bc4_…` |
+| BC5 | pass: `brfHistory` → Save disabled | `test_bc5_*` (5 methods) |
+| BC6 | pass: `brfRowOk` per row, partial headline, input clears check, `data-compared` label | `test_bc6_…`, `test_bv6_…` |
+| BC7 | pass: in place when `state.inline`/dirty editors; `brfSavedHash` keeps `conv` | `test_bc7_*` (stand-in, isolated helper) |
+| BC8 | pass: receipt bound to gen/nav/hash, dropped once passed | `test_bc8_…` (stand-in) |
+| BC9 | pass: real 400 from `_clean_text`; 502 only as after-commit | `test_bc9_…`, `test_bv7_bc9_…` |
+| BC10 | pass by construction of the test source | helpers `open_brief`, `hold`, `wait_served`, `tearDown` |
+
+Residuals after this correction: R1, R2, R4–R7, RA1–RA4 as predicted. Further: RA5 a mutation `StaleNavigation` (workspace switched while
+in flight) records the attempt as unknown but nothing is drawn (the form is gone). RA6 an unreadable loaded history shows empty fields
+(no partial words are presented as the current brief). RA7 a success navigation still closes non-dirty inline editors through the shared
+router (existing behaviour on any route change). RA8 the BC1/BC2/BC7/BC8 page methods use labelled stand-ins, not a real F4-D.3 editor.
