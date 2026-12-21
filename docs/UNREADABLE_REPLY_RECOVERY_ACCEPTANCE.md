@@ -98,3 +98,63 @@ not a real oversized fixture. 401 and other statuses are treated as unknown (loc
 The original-user row is the latest user row before the reply in rendered order (server uses rowid); equal for normal histories, not
 proven. A "refused" message relies on the server body; a proxy-generated 4xx JSON would be misread as a refusal. Toggle-event coalescing
 (close then reopen before the event fires) lets an in-flight read draw for the reopened panel; same owner, judged acceptable, untested.
+
+---
+
+# Amendment 1 — CW-PARALLEL-UNREADABLE-REPLY-RECOVERY-02 (fixed before code)
+
+Task: `docs/AGENT_HANDOVER.md` § CW-PARALLEL-UNREADABLE-REPLY-RECOVERY-02 (dispatch issue #87), review of `5a412ac` at instruction main
+`0257e2a`. Branch `claude/epic-carson-dugn2c` from exact `5a412ac`. One correction, same scope (`unreadableBox` and `ur*` helpers, this
+document, `tests/test_unreadable_reply_recovery_browser.py`, PROGRESS, Claude handover). **SOURCE ONLY / UNTESTED.** UR1–UR16 above stay
+except where replaced below; replaced criteria are marked, never deleted. The review findings are accepted as stated (reproduced by reading
+the source: `urRawCheck` trusted the response's own hash; `urConvCheck` ignored project, row scope, original raw hash, transport and the
+original user's existence; generic 4xx were reported as definite pre-call refusals).
+
+## Additional contract facts (read, `cw/conversations.py` `get`, `raw`, `contract_result`, `retry`, `_finish`)
+- `GET …/conversations/{cid}` removes only `grounding.contract.raw` for unreadable rows; `grounding.contract.raw_sha256` (SHA-256 of the
+  full original) stays in the rendered message. The conversation carries `project_id`; each row carries `conversation_id`, `brand_id`,
+  `role`, `text`, `status`, `runtime.provider` and, on a user row, `grounding.consult_only`.
+- The stored raw is the original sliced to 65,536 **code points**. A retained body whose hash differs from the full-original hash cannot be
+  told apart from an altered body by the page.
+- A retry inserts its assistant row with `runtime = rt.label()` (integrated provider, never `manual_bridge`) and `usage.retry_of`.
+
+## Replaced and added criteria (UR3′, UR4′, UR6′, UR8′, UR9′, UR12′, UR13′, UR14′, UR17–UR20)
+- **UR3′ raw binding (replaces UR3).** In addition to UR3, the response hash must equal the **rendered** message's
+  `grounding.contract.raw_sha256` (captured at construction, 64 lowercase hex). If the rendered hash is missing or malformed, the body is
+  never drawn.
+- **UR4′ fail closed (replaces UR4; restores the dispatched rule).** The body is drawn **only** when the browser digest of the UTF-8 of
+  `raw` equals the rendered hash and the response hash. Digest unavailable, digest mismatch (truncation or alteration, indistinguishable),
+  changed or missing rendered hash, malformed body: nothing of the body is drawn, `data-loaded` and `data-verified` stay unset, and the box
+  shows metadata only (message id, reply state, transport, stated byte count) with the reason and the limitation, plus an attached
+  explicit "Read again (read only)". No server change; no claim that a retained body equals the original unless the hashes match.
+- **UR6′ read again (replaces UR6).** "Read again" acts only if visible, attached, the disclosure open, the owner live and the generation it
+  was shown for still current. Every `toggle` event advances the generation (open or close), so a coalesced close-and-reopen also discards
+  the in-flight result; checks run after the response **and** after the digest. Confirmed evidence is kept in the same view only.
+- **UR17 one local flight.** Raw read, retry and read-only check share one in-flight flag per box: while any request of this box is in
+  flight, no other control of the box starts a request. No automatic retries.
+- **UR8′ snapshot (replaces UR8).** Before any POST the box requires, from the rendered conversation: the message is the last row, an
+  assistant row with an integrated provider, its own id/status/reply_state/text/recorded raw hash and transport; the original user row (latest
+  user row before it) exists with id, text and consult choice; the conversation's brand, id and project. If any is missing, nothing is
+  sent and the box says so (refused locally, no call made).
+- **UR9′ 201 validation (replaces UR9).** In addition to UR9: `project_id` equals the rendered project (both null allowed); every row has
+  `conversation_id` = conversation and `brand_id` = brand; the old row unchanged in role, text, status, reply_state, transport and recorded
+  raw hash; the original user row unchanged in role, text and consult choice; the frozen ids keep their relative order; the single new row
+  is the last row, after the old one, role assistant, `usage.retry_of` = old id, `runtime.provider` a non-empty string other than
+  `manual_bridge`. HTTP status alone never implies a successful or approved reply (UR10 classes unchanged).
+- **UR12′ refusals (replaces UR12).** 400/404/409/429 with a JSON `error` are shown as "the server answered <status>: <error>; by its
+  documented contract this status is raised before any call, but a proxy or intermediary error cannot be told apart here". Retry stays
+  locked in this view and the read-only check is offered. No status unlocks Retry.
+- **UR13′ read-only check (replaces UR13).** Scope and frozen-row validation as UR9′, except that later rows of either role are allowed
+  (intervening conversation activity). Only rows positioned after the old row, linked by `usage.retry_of` = old id with an integrated
+  provider and in scope are reported; if other rows appeared, the box says so and that only linked rows are reported. None linked →
+  "no linked reply observed; this does not prove no call was made" (unknown, locked). Never attribution from unlinked history, never
+  unlock.
+- **UR14′ explicit show (replaces UR14).** "Show in conversation" appears only after an observed 201 result or a completed read-only check;
+  `route()` once on click, guarded by owner, attachment and the box generation. Every uncertain or observed notice says that it is local to
+  this view and is lost on navigation, and that the server alone decides a fresh attempt in the new view.
+- **UR18 known compatibility hold.** Existing `tests/test_f3c_browser.py` C5 expects an automatic redraw after Retry; it is left unchanged,
+  not classified as passed, not waived. A possible UI-action-only accommodation (the test clicking `retry-show`) is described only.
+- **UR19 tests.** The authored tests are amended to assert that mismatch and digest-unavailable show no body, that a forged self-consistent
+  raw+hash is refused against the rendered hash, and that a legitimate match and an explicit read-again recovery draw the body. Each test
+  stays labelled REAL or INJECTED; none is executed.
+- **UR20 no widening.** No change to eligibility, holds, consult, usage, routes, server, schema or any other function.
