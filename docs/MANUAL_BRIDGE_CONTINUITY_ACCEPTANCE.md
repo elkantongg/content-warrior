@@ -101,3 +101,23 @@ on source head `991611e`. Branch `claude/epic-carson-wmii2x`. Same scope as abov
   an earlier separate turn, not the result of the uncertain attempt.
 - **MB13a copy.** Copy works by click on the current view's verified package (positive case) and does nothing from a replaced or detached view.
 - No new persistence, idempotency, freshness guarantee or server change. Server stays the authority.
+
+### Amendment 1 results (SOURCE ONLY / UNTESTED)
+- Commits on `claude/epic-carson-wmii2x` from `991611e`: criteria `4645f4f` before source `8b7a123`; tests `3904b9e`; this report is the
+  branch head. Paths: `cw/web/partner.js` (bridgeBox + `mb*` helpers only), this file, the existing test file, PROGRESS, Claude handover.
+- Source: view generation retires every control of a replaced view (MB1a); attempt/view/read generation and owner rechecked after the digest
+  and every response (MB1b); receipts validated field by field (MB7a); 201 candidate bound to the original user row, turn and package hash
+  (MB9a) and classified only through a verified read: answered-this / note-this / mismatch / unknown, the candidate kept visible (MB9b);
+  409 stays locked until a verified open read plus acknowledgement (MB10a); failed or unconfirmed reads give a recheck only, unlock only on
+  the latest verified open read (MB11a); export check bound to its attempt, scans all rows, lists ≤10 with remainder, no unlock on a failed
+  read, earlier package labelled (MB5a); copy guarded by the view, positive case authored (MB13a). Review fix: the original MB9 test's
+  `bridge-import-added` assertion is now reachable (candidate drawn beside the read). Tests open the collapsed turn list before clicking.
+- Tests: **21 authored (12 original, 6 of them edited; 9 new), 0 executed.** No syntax check, discovery, browser, CI or install. All MB
+  criteria remain **not run**. INJECTED: 409/500/503 and tampered 201/turn bodies, lost responses, held digest, clipboard stubs. Real: stored
+  turns, receipts, statuses, a real answering import made outside the page.
+- Not covered by a dedicated case: MB14 labels; MB1b during the import POST (only during a read); export check generation after navigation.
+  `test_mb1b` settles with a single `wait("true")` and could pass vacuously if the GET is late.
+- Limits added: "note-this" means an accepted receipt matching the frozen raw/bytes/tool was observed with the turn open; it cannot prove it
+  is the receipt of this click. A 201 with no browser digest support is classified unknown. After a 409 a new attempt always needs a read
+  and acknowledgement (one more click than before). An earlier package stays usable during an uncertain export; the server refuses it as
+  superseded if the uncertain attempt was stored.

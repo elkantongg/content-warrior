@@ -2,6 +2,9 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel package CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-02 (21 Dec 2026): SOURCE ONLY / UNTESTED, READY_FOR_REVIEW
+- One bounded correction of review findings on `991611e`: view/read guards, 201 candidate binding and classification, locked refusal and failed reads, export check bounds. Amendment 1 in `docs/MANUAL_BRIDGE_CONTINUITY_ACCEPTANCE.md`. 21 tests authored, 0 executed. Branch `claude/epic-carson-wmii2x`. Gates unchanged: Q12, F4-B.1 and historical regression FAILED; Mac regression/cloud admission blocked; no F4-E.
+
 ## Parallel package CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-01 (21 Dec 2026): SOURCE ONLY / UNTESTED, READY_FOR_REVIEW
 - Guarded manual bridge export/import and verified reopen of prepared turns in `cw/web/partner.js` bridgeBox; criteria/limits `docs/MANUAL_BRIDGE_CONTINUITY_ACCEPTANCE.md`. 12 tests authored, 0 executed. Branch `claude/epic-carson-sws27t` from main `2d1a4d8`. Gates unchanged: Q12, F4-B.1 and historical regression FAILED; Mac regression/cloud admission blocked; no F4-E.
 
