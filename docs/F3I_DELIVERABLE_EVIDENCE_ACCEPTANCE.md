@@ -44,3 +44,36 @@ SOURCE ONLY / UNTESTED. 0 executions (no runtime, syntax check, browser, CI). Te
 - Truncation (200 units) cannot be located per card, so every card is marked partial when the list is cut.
 - Origins remain fixed-rule declarations; nothing is verified.
 - The view trusts the server's `labels` map for known origins.
+
+## Amendment 1 — CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-02 (fixed before code)
+Corrective package for the 21 Dec 22:18 SGT review of `ba2c869` (PR #94). Branch `claude/epic-carson-fjkdnp` from `ba2c869`.
+Scope: `statementsBlock`, `deliverablesBlock` and adjacent evidence helpers in `cw/web/partner.js`; `flagText` output unchanged
+(also used by `agency.js`, `bridge.js`). E1–E10 stand except where tightened below. Source only, 0 executions.
+- **A1 One index.** A single validated index governs both the legacy `deliverable-flags` summary and the full card panel. The
+  summary and full flags appear only for a card whose id is a unique well-formed `d1`–`d5` and that has exactly one well-shaped
+  check entry. Lookups use `Map`/own-property checks only: no `Object.fromEntries`, no last-wins, no prototype keys.
+- **A2 Check rows.** `deliverable_checks` missing → `unavailable`; not an array → `uncertain` on every card. A row is well-shaped
+  only if it is a plain object with string `id`, array `flags` whose every entry is an object with string `specific` and string
+  `label`, and a nonnegative integer `flag_count` with `flags.length === min(flag_count, 50)` (producer `MAX_FLAGS_STORED`).
+  Malformed or inconsistent row for the card (including positive `flag_count` with zero stored) → `uncertain`, no flags attached.
+  Rows without a usable id make an otherwise unmatched card `uncertain`, not `unavailable`. Duplicate rows → `ambiguous`.
+  `none` ("ran, nothing flagged; not a verdict") only for a valid row with `flag_count === 0`. No missing entry reads as clean.
+- **A3 Statement envelope.** Valid only if `statements` is a plain object, `units` an array of length ≤ 200 (`MAX_UNITS`), `total`
+  a nonnegative finite integer ≥ `units.length`, and `total > units.length` only when `units.length === 200`; `labels` a plain
+  non-array object. Otherwise every card says `unavailable` (malformed). Truncation keeps `partial` on every card.
+- **A4 Units and origins.** A unit is reliable only if it is a plain object with string `part`, `text`, `origin`. Malformed units
+  are counted as unreadable and never attributed. An origin is known only if it is one of the eight fixed producer ids
+  (`cw/provenance.py ORIGINS`) and `labels` has it as an own nonempty string; anything else (forged keys, `__proto__`,
+  `constructor`, `toString`, non-string label) is "unrecognised, not checked", never verified and never shown with the forged label.
+- **A5 Legacy statements list.** `statementsBlock` keeps its ordinary output byte-for-byte for valid producer data (selectors,
+  summary wording, order, `data-origin`/`data-part`). It never throws: malformed envelope → `msg-statements` with
+  `data-evidence="unavailable"` and an explicit notice; malformed `reply`/`counts` → neutral summary and no `data-undeclared`;
+  malformed unit → a "sentence record unreadable" row; unknown origin → `data-origin="unrecognised"` with the unrecognised label.
+  Omitted or non-string text is never invented.
+- **A6 Holds (F3-C P2).** In a held or placeholder reply EVERY declared card shows the reply-level hold ("held with the reply"),
+  regardless of `depends_on` or of missing/duplicate `hold.deliverables` entries. An exact single entry with a string-array
+  `depends_on` may add "declares …" as non-authoritative information only. No "not listed among the held drafts", no
+  individual eligibility. Discarded: no cards. Never "approved".
+- **A7 Robustness.** Non-array `contract.deliverables`, non-object deliverable rows, non-string id/title/text do not throw; the card
+  is ambiguous and keeps any string draft text. Read-only: no fetch, control, route or record change.
+- **A8 Tests.** The focused test file gains assertions for A1–A7 (authored, 0 runs). Old tests, fixtures and evidence unchanged.
