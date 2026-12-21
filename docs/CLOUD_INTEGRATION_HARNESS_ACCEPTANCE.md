@@ -125,3 +125,28 @@ fallback, **0 tests, syntax checks or discovery executed**. Dedup: no claim, bra
 | R10 | `run_outcome` passes only on an exact `int` 0 exit (0.0, False, "0" fail). Its watchdog/ack booleans are supplied values, documented as not evidence of a real watchdog. |
 | R11 | Summary: expected digest must be 64-char lowercase hex and equal the summary's; exit exact int 0; unknown summary keys refuse. `suites_outcome` validates the plan (non-empty list of (unique non-empty suite, positive int, hex digest)) and binds it to `EXPECTED_PLAN_DIGEST` (shipped `None` → `plan:unbound`, BLOCKED until a discovered immutable inventory is approved); malformed plan or extra summaries → every suite not started. |
 | R12 | Authored stdlib synthetic tests for each finding above, the disabled path performing no read/process/write, and preservation; existing assertions changed only where the contract changed. Expected counts recorded; 0 executed. |
+
+### 6.1 Results (receipt; static only, 0 tests executed)
+Commits on `claude/epic-carson-hn76pj` (parent `7f7acebbb322d3f225b7e835b446c63a2ef0f01e`): criteria `5fff228a8264388d562a3801f2d1323335757f86`
+→ source + authored tests `93eb2bcecb69478392a2aaa3a00b5e05dc926f52` → this receipt. Changed paths: `cloudharness/admission.py`,
+`cloudharness/run_cloud.py`, `cloudharness/test_cloud_admission.py`, this document, `docs/PROGRESS.md`, `docs/AGENT_HANDOVER.md` (Claude section).
+`git diff c2ee0aa <head> -- cw tests autoeval evidence experiments .github` empty (original blobs and pin 1012/66 unchanged).
+
+| # | Static result (author's reading; not verified by execution) |
+|---|---|
+| R0 | Met: `5fff228` precedes `93eb2bc`; C1/C2 hold. |
+| R1 | Authored: `decide` returns before any open/stat/parse unless opt-in and `authorised is True`; test `test_disabled_path_does_not_inspect_record`. |
+| R2 | Authored: `_load_record` (1 MiB cap, catches all decode/nesting errors), `admit(None)` → `record:missing`, `_guard` → `<area>:check_error`, `decide`/`suites_outcome` wrapped. |
+| R3 | Authored: `finite_number` with `MAX_NUMBER` (no float conversion of ints), `nonblank(approval_ref)`, `strict_int`. |
+| R4 | Authored: exact-key schemas, `MECHANISMS` allowlist (normalised), `STORAGE_COVERAGE` incl. checkout/fixtures. |
+| R5 | Authored; **BLOCKED** for real admission: `admit` always appends `TRUST_UNVERIFIED`. Prerequisite: an independently verifiable entitlement/enforcement proof source. |
+| R6 | Authored: canonical browser checks, `browser:unreadable`, `O_NOFOLLOW`. Stand-in only; no signing trust, no TOCTOU guarantee. |
+| R7 | Authored: `canonical_dir`, fail-closed `_symlink_component`, inode overlap, `write_target_ok` never raises. Bind-mount aliases with distinct inodes are not detectable here. |
+| R8 | Authored; generator provenance **BLOCKED** (`FIXTURE_GENERATORS = {}`) until a fixture generator exists. |
+| R9–R10 | Authored: symmetric strict identity; exact `int` 0 exit; booleans documented as not evidence. |
+| R11 | Authored; plan binding **BLOCKED** (`EXPECTED_PLAN_DIGEST = None`) until a discovered immutable inventory is approved. |
+| R12 | Authored: 68 test methods in 13 classes (was 49). **Not run**; may contain defects. Changed contract assertions: valid record now = schema-valid + trust refusals; metrics need three PSI keys; mechanism names; fixture escape code; summary digests 64-hex; `suites_outcome` takes an expected plan digest. |
+
+**Limitations.** Nothing executed (no syntax check, discovery or test), so the correction and its tests are unverified. Still no runner,
+cgroup/tmpfs/pidfd/watchdog enforcement, entitlement verifier, fixture generator, trusted ffmpeg record or discovered inventory. Execution
+disabled. Q12, F4-B.1 and historical regression FAILED; second Mac regression and SUPPLEMENT-02 BLOCKED; no F4-E, no merge.
