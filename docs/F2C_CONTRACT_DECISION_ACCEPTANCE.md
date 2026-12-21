@@ -103,3 +103,14 @@ offered → `code ""`, `needs []`, `max_ai_state`; needs_first → `code ""`, no
   silently filtered into a clean summary.
 - A9 R1/R5 unchanged: read-only, no new control/fetch/write, text only via `h`. Malformed checks are on `contractBlock` in
   isolation; the full-message path is exercised only by the real-producer fixture, and `offersBlock` is not hardened here.
+
+### Amendment 1 results (source only, 0 executions)
+- A1–A9 committed `1ef9204` before source/tests `05c4477`. Test methods: 15 (8 kept, 7 new `test_a1`…`test_a8`), **0 run**.
+- Changed existing task assertions (this task's own file only): `test_c2_c3` unreadable flags now expect `data-flags="unavailable"`
+  (was the false `"0"` the review found); `test_c4_c5` unknown code text now "reason: not recognised (fictional_new_code)".
+- Predicted only: valid K11 headline, `data-flags` count and selectors unchanged for well-formed records (`test_f2c_browser` K11
+  assertions); `offersBlock`/`msg-not-offered` untouched. Not demonstrated.
+- Limits: malformed cases call `contractBlock` in isolation; only `test_c4_real_producer_message` uses a full producer message and
+  `offersBlock`/`messageItem` remain unhardened for malformed records (out of scope). Duplicates mark ambiguity, not `partial`
+  (A6 interpretation). `data-flags` is now a word for partial/unavailable valid contracts; any external reader expecting a number
+  there would see the change (none found by grep in `tests/` outside this file). No syntax check, browser run or CI performed.

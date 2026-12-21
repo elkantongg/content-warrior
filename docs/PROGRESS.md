@@ -24,6 +24,8 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
 ## Parallel package (unmerged, source only): CW-PARALLEL-CONTRACT-DECISION-INSPECTION-01
 - Branch `claude/epic-carson-20tgvh`: read-only contract flag and f3-1 capability decision inspection in `contractBlock` (partner.js),
   f2c-1 specialists shown separately. Criteria/results `docs/F2C_CONTRACT_DECISION_ACCEPTANCE.md`. 8 tests authored, 0 run. Not accepted.
+- -02 correction (one iteration) on `claude/epic-carson-tszc5c` from `5d9985b`: amendment A1–A9 `1ef9204` before source `05c4477`;
+  15 test methods authored (7 new), 0 run. Not accepted; no third iteration without founder decision.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final
