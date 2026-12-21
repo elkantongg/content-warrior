@@ -92,3 +92,45 @@ mutation in a switched workspace cannot be reported on the old page. R3 same-has
 whitespace differences ⇒ "could not confirm", conservative only. R6 `collect()` marks are cleared only on the next Save. R7 the
 `beforeunload` listener is removed lazily on the next unload event after the form is detached. R8 tests use the CDP Fetch domain;
 response-stage faults (T10, T12) are simulated replies after a real commit, distinct from real producer outcomes (T1, T2, T8, T11).
+
+## Amendment 1 — CW-PARALLEL-BRAND-PROFILE-CONTINUITY-02 (correction; preregistered before source)
+Start: #114 `6e3790eb8e301f186ff693ea748022245911156c` + main `4a43aa1` (dispatch #115). Review 23:41 SGT findings. **0 executions**
+authorised. These rules replace BP3, BP5, BP7, BP8, BP10, BP10a, BP11 and BP12 where they conflict.
+- **BC1 no rebase, no repeat create.** BP10a button and the `force` path are removed. The base is the opened version for the life
+  of the form; nothing changes it. After an unknown create every POST from this form is refused (button, Enter, programmatic
+  `requestSubmit`); the page says how to check the workspace list, claims no identity, keeps the draft.
+- **BC2 no retransmission.** After a PUT 409 or an unknown outcome, Save stays refused for this form; the only next steps are the
+  read-only comparison and opening the brand page / reloading (leave guard still asks). 400/404/create-cap clear the attempt.
+- **BC3 complete producer shape** (`bpfRowOk`), used for the initial GET, every receipt and every comparison: exact `br_` id (and
+  equal to the route id), integer version ≥ 1, all 8 text fields strings (missing/null = malformed, `""` = genuine empty), lists
+  arrays within caps; values non-empty strings; palette items exactly {name,hex,role} strings, name non-empty, hex `#[0-9A-F]{6}`;
+  typography exactly {role,family,notes}, role/family non-empty; pillars exactly {title,description}, title non-empty.
+- **BC4 canonical delta.** `bpfCanon` maps a sent value to the producer's form (strip, hex uppercase, missing optional item keys
+  → `""`); a value with leading/trailing characters where JS trim and Python strip disagree (U+0085, U+FEFF, U+180E, U+200B) is
+  *unconfirmable*. Expected `changed_fields` = fields whose canonical sent value differs from the opened row, in producer order.
+- **BC5 PUT receipt.** Definite only when shape ok, `changed_fields` is an array of unique known names exactly equal to the
+  expected delta, and: `[]` ⇒ version = base and every sent field equals the row; non-empty ⇒ version = base + 1 and every sent
+  field equals the row. Anything else (malformed, duplicate, unrelated delta, older/newer version, mismatch, unconfirmable) ⇒
+  *unknown*: draft stays dirty, Save refused, no "saved"/"no changes" claim, no clean baseline. A readable current version in
+  the reply is reported separately as "the reply showed version N; this page cannot confirm it contains your save".
+- **BC6 create receipt.** Definite only when shape ok, version = 1 and every sent field equals the row; then navigation by the
+  route's own brand lookup (no extra list refresh). Otherwise unknown with no id or link.
+- **BC7 comparison.** Explicit, one GET per click, latest click wins; drawn only if owner, attempt identity and draft snapshot are
+  unchanged since the click and the reply passes BC3 with version ≥ opened version. Per field it shows the opened, current,
+  attempted and unsent draft values (incomplete draft rows labelled) with labels: unchanged/changed since opened; attempted
+  matches/differs/could not confirm against current; no attribution. Any input, picker, add or remove (capture-phase click, so
+  detached Remove rows count) invalidates a shown or pending comparison.
+- **BC8 owner.** Captured before the initial await: mount generation, `state.nav`, `state.wsEpoch`, `location.hash`,
+  `state.shownHash`, `state.ws`. Checked before every request, draw and navigation, and the form must be connected inside
+  `main()`. A reply received while not owner changes nothing on screen; it is recorded as unknown (late) and revealed only after
+  the page is owner again and the founder clicks the status line. No timers, polling or automatic refresh.
+- **BC9 guards.** `state.leave` composes with any previous handler instead of replacing it; the workspace guard is appended,
+  never clearing others; a definite receipt clears only this form's dirty state. The previous mount's `beforeunload` listener is
+  removed at the next mount, and on the first unload event after detachment.
+
+Planned fictional tests (authored, not executed): U1 nested malformed/partial producer shapes refuse the form; U2 duplicate /
+unrelated / no-op-with-version-change `changed_fields` and older/newer version ⇒ unknown, no success text, still dirty;
+U3 real 400 vs simulated after-commit lost reply; U4 stale hash with still-mounted form ⇒ no status change; initial-load
+staleness; U5 pending/done/unknown/409 refuse further PUT/POST incl. `requestSubmit`, and no rebase/create-again control exists;
+U6 Remove and picker invalidate a pending comparison; complete ordered comparison values; U7 escaping; U8 leave-guard
+composition keeps a prior handler.
