@@ -1127,12 +1127,14 @@ function stTime(v) {  // SA9: the exact recorded instant (store.now() shape) or 
   const t = new Date(Date.UTC(y, mo - 1, d, hh, mi, ss));
   return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d && t.getUTCHours() === hh && t.getUTCMinutes() === mi && t.getUTCSeconds() === ss ? v : null;
 }
-function stUnique(rows, ok) {  // valid rows whose id occurs exactly once; the rest are counted, never shown
-  const valid = Array.isArray(rows) ? rows.filter(ok) : [];
-  const seen = new Map();
-  valid.forEach(r => seen.set(r.__id, (seen.get(r.__id) || 0) + 1));
-  const good = valid.filter(r => seen.get(r.__id) === 1);
-  return { good, bad: (Array.isArray(rows) ? rows.length : 0) - good.length };
+function stIds(rows, key) {  // SC1: how often each string id occurs over every object row, before any payload filtering
+  const n = new Map();
+  rows.forEach(r => { const id = stOwn(r, key); if (typeof id === "string") n.set(id, (n.get(id) || 0) + 1); });
+  return n;
+}
+function stUnique(rows, key, re, readable, counts = stIds(rows, key)) {  // SC1: rows whose id is valid and unique and whose fields read; the rest are counted, never shown
+  const good = rows.filter(r => { const id = stOwn(r, key); return typeof id === "string" && re.test(id) && counts.get(id) === 1 && readable(r); });
+  return { good, bad: rows.length - good.length };
 }
 function stAccount(s) {  // SA3-SA6: the global figures, exactly as recorded, with their reconciliation
   const u = stOwn(s, "usage");
@@ -1180,57 +1182,85 @@ function stMatch(testid, what, parts, total) {  // a returned subtotal checked a
     text: st === "match" ? `${what}: the listed rows add up to ${stBytes(total)}.` : st === "unknown" ? `${what}: cannot be checked (a value is unknown).`
       : `${what}: the listed rows add up to ${stBytes(sum)}, the response says ${stBytes(total)}. They were read separately and may come from different moments; no correction is assumed.` });
 }
-function stWorkspaces(s, A, kb) {  // SA7, SA8
+function stWorkspaces(s, A, kb) {  // SA7, SA8, SC1, SC3, SC4
   const ws = typeof state.ws === "string" && ST_ID.br.test(state.ws) ? state.ws : null;
   const rows = stOwn(s, "brands");
-  if (!Array.isArray(rows)) return [h("p", { class: "empty", "data-testid": "st-ws-unknown", text: "The workspace breakdown could not be read from this response." })];
-  const { good, bad } = stUnique(rows.map(b => stObj(b) ? Object.assign(Object.create(null), { __id: stOwn(b, "id"), b }) : null),
-    r => r && typeof r.__id === "string" && ST_ID.br.test(r.__id) && typeof stOwn(r.b, "name") === "string");
-  const sub = good.map(r => ({ id: r.__id, b: r.b, o: stN(stOwn(r.b, "original_bytes")), a: stN(stOwn(r.b, "analysis_bytes")) }));
+  if (!Array.isArray(rows)) return [h("p", { class: "empty", "data-testid": "st-ws-unknown", text: "The workspace breakdown could not be read from this response: unknown, not zero." }),
+    h("p", { class: "hint", "data-testid": "st-ws-unchecked", text: "Workspace subtotals are not compared with the global figures because the breakdown could not be read." })];
+  const { good, bad } = stUnique(rows, "id", ST_ID.br, b => typeof stOwn(b, "name") === "string");
+  const sub = good.map(b => ({ id: b.id, b, o: stN(stOwn(b, "original_bytes")), a: stN(stOwn(b, "analysis_bytes")) }));
   const out = [h("p", { class: "hint", text: "Original videos + analysis only. Moodboard picture files are not broken down by workspace in this response, and this is not a per-workspace quota. Project and reference detail is shown for the active workspace only; other workspaces show totals." })];
-  if (bad) out.push(h("p", { class: "hint warn", "data-testid": "st-ws-bad", text: `${bad} workspace row(s) could not be read and are not shown.` }));
+  if (bad) out.push(h("p", { class: "hint warn", "data-testid": "st-ws-bad", text: `${bad} workspace row(s) could not be read or share an id with another row, and are not shown.` }));
   out.push(sub.length ? sub.map(w => h("div", { class: "st-brand", "data-storage-ws": w.id },
     h("h3", {}, w.b.name, h("span", { class: "meta", text: `  ${stBytes(stSum([w.o, w.a]))} (${kb(w.o)} originals · ${kb(w.a)} analysis)${w.id === ws ? " · active workspace" : ""}` })),
-    w.id === ws ? stProjects(w, kb) : null)) : h("p", { class: "empty", text: "No references stored." }));
-  if (!bad && sub.length) {
+    w.id === ws ? stProjects(w, kb) : null))
+    : rows.length ? h("p", { class: "empty", "data-testid": "st-ws-none-readable", text: "No workspace row could be read: unknown, not zero." })
+    : h("p", { class: "empty", "data-testid": "st-ws-empty", text: "No workspace rows in this response: no references are listed." }));
+  if (!bad) {  // SC4: a complete list, even a valid empty one, is checked against both global parts
     out.push(stMatch("st-ws-originals", "Workspace originals against the global figure", sub.map(w => w.o), A.parts[0].n));
     out.push(stMatch("st-ws-analysis", "Workspace analysis against the global figure", sub.map(w => w.a), A.parts[1].n));
-  } else if (bad) out.push(h("p", { class: "hint", "data-testid": "st-ws-unchecked", text: "Workspace subtotals are not compared with the global figures because some rows could not be read." }));
+  } else out.push(h("p", { class: "hint", "data-testid": "st-ws-unchecked", text: "Workspace subtotals are not compared with the global figures because some rows could not be read." }));
   return out;
 }
-function stProjects(w, kb) {  // SA8: only the validated active workspace's own detail
-  const { good, bad } = stUnique((Array.isArray(stOwn(w.b, "projects")) ? w.b.projects : []).map(p => stObj(p) ? Object.assign(Object.create(null), { __id: stOwn(p, "id"), p }) : null),
-    r => r && typeof r.__id === "string" && ST_ID.pr.test(r.__id) && typeof stOwn(r.p, "name") === "string");
-  return [bad ? h("p", { class: "hint warn", "data-testid": "st-project-bad", text: `${bad} project row(s) could not be read and are not shown.` }) : null,
-    good.map(({ __id: pid, p }) => {
-      const as = stUnique((Array.isArray(stOwn(p, "assets")) ? p.assets : []).map(a => stObj(a) ? Object.assign(Object.create(null), { __id: stOwn(a, "asset_id"), a }) : null),
-        r => r && typeof r.__id === "string" && ST_ID.as.test(r.__id) && typeof stOwn(r.a, "original_filename") === "string");
-      const po = stN(stOwn(p, "original_bytes")), pa = stN(stOwn(p, "analysis_bytes"));
-      const ao = as.good.map(r => stN(stOwn(r.a, "original_bytes"))), aa = as.good.map(r => stN(stOwn(r.a, "analysis_bytes")));
-      return h("div", { class: "st-project", "data-st-project": pid }, h("p", { class: "label", text: `${p.name} · ${kb(po)} originals · ${kb(pa)} analysis` }),
-        h("ul", { class: "list" }, as.good.map(({ __id: aid, a }, i) => h("li", { "data-storage-asset": aid }, h("a", { href: `#/brand/${w.id}/project/${pid}/asset/${aid}`, text: a.original_filename }),
-          h("span", { class: "meta", text: `${kb(ao[i])} original · ${kb(aa[i])} analysis · ${stN(stOwn(a, "completed_jobs")) ?? "unknown"} completed of ${stN(stOwn(a, "jobs")) ?? "unknown"} job(s)` })))),
-        as.bad ? h("p", { class: "hint warn", "data-testid": "st-asset-bad", text: `${as.bad} reference row(s) could not be read and are not shown.` }) : null,
-        as.bad ? null : stMatch("st-project-originals", "Project originals", ao, po), as.bad ? null : stMatch("st-project-analysis", "Project analysis", aa, pa));
-    })];
+function stProjects(w, kb) {  // SA8, SC1-SC3, SC5: only the validated active workspace's own detail
+  const rows = stOwn(w.b, "projects");
+  if (!Array.isArray(rows)) return [h("p", { class: "hint warn", "data-testid": "st-project-unknown", text: "Project detail for this workspace could not be read: unknown, not zero." }),
+    h("p", { class: "hint", "data-testid": "st-ws-projects-unchecked", text: "Project subtotals are not checked against this workspace's figures." })];
+  const aCounts = new Map();  // SC2: a reference id counts across every project row of the active workspace
+  rows.forEach(p => { const l = stOwn(p, "assets"); if (Array.isArray(l)) stIds(l, "asset_id").forEach((n, id) => aCounts.set(id, (aCounts.get(id) || 0) + n)); });
+  const { good, bad } = stUnique(rows, "id", ST_ID.pr, p => typeof stOwn(p, "name") === "string");
+  const out = [bad ? h("p", { class: "hint warn", "data-testid": "st-project-bad", text: `${bad} project row(s) could not be read or share an id with another row, and are not shown.` }) : null,
+    !rows.length ? h("p", { class: "empty", "data-testid": "st-project-empty", text: "No projects listed for this workspace." }) : null];
+  good.forEach(p => {
+    const pid = p.id, po = stN(stOwn(p, "original_bytes")), pa = stN(stOwn(p, "analysis_bytes")), list = stOwn(p, "assets");
+    const head = h("p", { class: "label", text: `${p.name} · ${kb(po)} originals · ${kb(pa)} analysis` });
+    if (!Array.isArray(list)) {
+      out.push(h("div", { class: "st-project", "data-st-project": pid }, head,
+        h("p", { class: "hint warn", "data-testid": "st-asset-unknown", text: "The reference list could not be read: unknown, not zero. Not checked." })));
+      return;
+    }
+    const as = stUnique(list, "asset_id", ST_ID.as, a => typeof stOwn(a, "original_filename") === "string", aCounts);
+    const ao = as.good.map(a => stN(stOwn(a, "original_bytes"))), aa = as.good.map(a => stN(stOwn(a, "analysis_bytes")));
+    out.push(h("div", { class: "st-project", "data-st-project": pid }, head,
+      h("ul", { class: "list" }, as.good.map((a, i) => h("li", { "data-storage-asset": a.asset_id }, h("a", { href: `#/brand/${w.id}/project/${pid}/asset/${a.asset_id}`, text: a.original_filename }),
+        h("span", { class: "meta", text: `${kb(ao[i])} original · ${kb(aa[i])} analysis · ${stN(stOwn(a, "completed_jobs")) ?? "unknown"} completed of ${stN(stOwn(a, "jobs")) ?? "unknown"} job(s)` })))),
+      as.bad ? h("p", { class: "hint warn", "data-testid": "st-asset-bad", text: `${as.bad} reference row(s) could not be read or share an id with another reference in this workspace, and are not shown.` }) : null,
+      as.bad ? h("p", { class: "hint", "data-testid": "st-project-unchecked", text: "This project's subtotal is not checked because some reference rows could not be read." }) : null,
+      as.bad ? null : stMatch("st-project-originals", "Project originals", ao, po), as.bad ? null : stMatch("st-project-analysis", "Project analysis", aa, pa)));
+  });
+  if (!bad) out.push(stMatch("st-ws-projects-originals", "Projects against this workspace's originals", good.map(p => stN(stOwn(p, "original_bytes"))), w.o),
+    stMatch("st-ws-projects-analysis", "Projects against this workspace's analysis", good.map(p => stN(stOwn(p, "analysis_bytes"))), w.a));
+  else out.push(h("p", { class: "hint", "data-testid": "st-ws-projects-unchecked", text: "Project subtotals are not checked against this workspace's figures because some project rows could not be read." }));
+  return out;
 }
-function stScan(s, kb) {  // SA9: the startup measurement, never a live scan and never part of the quota
+function stScan(s, kb) {  // SA9, SC6, SC7: the startup measurement, never a live scan and never part of the quota
   if (!stObj(s) || !Object.prototype.hasOwnProperty.call(s, "scan") || s.scan === null)
     return [h("p", { class: "empty", "data-scan": "missing", text: "No startup measurement in this response: unknown, not zero." })];
   const sc = s.scan;
   if (!stObj(sc)) return [h("p", { class: "empty", "data-scan": "malformed", text: "The startup measurement could not be read: unknown, not zero." })];
   const at = stTime(stOwn(sc, "scanned_at")), count = stN(stOwn(sc, "unaccounted_count")), bytes = stN(stOwn(sc, "unaccounted_bytes"));
-  const list = Array.isArray(stOwn(sc, "unaccounted")) ? sc.unaccounted : null;
+  const raw = stOwn(sc, "unaccounted"), list = Array.isArray(raw) ? raw.slice(0, 200) : null, over = Array.isArray(raw) ? Math.max(0, raw.length - 200) : 0;
   const ok = list ? list.filter(o => stObj(o) && ST_AREAS.includes(stOwn(o, "area")) && typeof stOwn(o, "name") === "string" && o.name.length > 0 && o.name.length <= 300
     && !/[\u0000-\u001f\u007f]/.test(o.name) && stN(stOwn(o, "bytes")) !== null) : [];
+  const unread = list ? list.length - ok.length : 0, listed = list ? stSum(ok.map(o => o.bytes)) : null;
   const when = at ? `${at} (${fmtDate(at)} local)` : "an unknown time (no valid recorded timestamp)";
   const head = h("p", { class: "hint", "data-scan-at": at || "unknown", text: `Measured once when the app started, at ${when}, over the boards, media and analysis folders. Not a live scan and not part of the quota above. These items are left untouched.` });
-  if (count === 0 && bytes === 0 && list && list.length === 0) return [head, h("p", { class: "empty", "data-scan": "empty", text: `None found at startup (${when}).` })];
-  const listed = stSum(ok.map(o => o.bytes));
-  return [head, h("p", { "data-scan": count === null || bytes === null || !list ? "partial" : "found",
-      text: `${count === null ? "An unknown number of" : count} item(s), ${stBytes(bytes)}, found at startup. They are left untouched.` }),
-    h("p", { class: "hint", "data-testid": "scan-listed", text: `${ok.length} listed${list && ok.length !== list.length ? ` (${list.length - ok.length} entry(ies) could not be read and are not shown)` : ""}${count !== null ? ` of ${count} reported (the list holds at most 200)` : ""}; listed items total ${stBytes(listed)}${bytes !== null ? ` of ${stBytes(bytes)} reported` : ""}.` }),
-    h("ul", { class: "list small" }, ok.map(o => h("li", {}, h("span", { class: "mono", text: `${o.area}/${o.name}` }), h("span", { class: "meta", text: kb(o.bytes) }))))];
+  let st;
+  if (!at || count === null || bytes === null || !list) st = "partial";
+  else if (count === 0 && bytes === 0 && raw.length === 0) st = "empty";
+  else {
+    const complete = count <= 200 && !unread && !over;
+    st = listed === null || ok.length > count || listed > bytes || (count === 0 && bytes > 0) || (complete && (ok.length !== count || listed !== bytes)) ? "mismatch" : "found";
+  }
+  if (st === "empty") return [head, h("p", { class: "empty", "data-scan": "empty", text: `None found at startup (${when}).` })];
+  const msg = st === "found" ? `${count} item(s), ${stBytes(bytes)}, found at startup. They are left untouched.`
+    : st === "mismatch" ? `The startup measurement is contradictory: it reports ${count} item(s), ${stBytes(bytes)}, but lists ${ok.length} readable item(s) totalling ${stBytes(listed)}. Neither figure is corrected. The items are left untouched.`
+    : `The startup measurement is incomplete: ${count === null ? "an unknown number of" : count} item(s), ${stBytes(bytes)}${at ? "" : ", at an unknown time"}${list ? "" : ", list unreadable"}. Unknown, not zero; not confirmed as none.`;
+  return [head, h("p", { class: st === "found" ? null : "hint warn", "data-scan": st, text: msg }),
+    over ? h("p", { class: "hint warn", "data-scan-overflow": String(over), text: `The response lists ${raw.length} entries, more than the 200 the startup measurement keeps; the ${over} extra entry(ies) are not trusted and not shown.` }) : null,
+    list ? h("p", { class: "hint", "data-testid": "scan-listed", text: `${ok.length} listed${unread ? ` (${unread} entry(ies) could not be read and are not shown)` : ""}${count !== null ? ` of ${count} reported (the list holds at most 200)` : ""}; listed items total ${stBytes(listed)}${bytes !== null ? ` of ${stBytes(bytes)} reported` : ""}.` })
+      : h("p", { class: "hint", "data-testid": "scan-listed", text: "The list of items could not be read; the listed total is unknown." }),
+    list ? h("ul", { class: "list small" }, ok.map(o => h("li", {}, h("span", { class: "mono", text: `${o.area}/${o.name}` }), h("span", { class: "meta", text: kb(o.bytes) })))) : null];
 }
 function storageView(s) {  // SA12: an unreadable response is an error, not a page of zeros
   if (!stObj(s)) return [pageHead("Workspace", "Storage", ""), h("div", { class: "error", role: "alert", "data-testid": "st-unreadable", text: "The storage response could not be read. No figures are shown." })];
@@ -1249,7 +1279,7 @@ function storageView(s) {  // SA12: an unreadable response is an error, not a pa
           : "The parts cannot be added up: a value is unknown." })),
       h("p", { class: "hint", text: "Bar, left to right: original videos (dark), analysis outputs (light), moodboard picture files (striped). An upload or analysis that could exceed the quota or the free-disk reserve is refused before it starts." }),
       stDisk(A),
-      h("p", { class: "notice small", "data-testid": "no-delete", text: "Nothing is deleted automatically. Deleting references is not built yet; to free space, stop the app and remove folders yourself only after a backup." })),
+      h("p", { class: "notice small", "data-testid": "no-delete", text: "Nothing is deleted automatically. Deleting references is not built yet." })),
     h("section", { class: "block" }, h("h2", { text: "By workspace" }), stWorkspaces(s, A, kb)),
     h("section", { class: "block", "data-testid": "unaccounted" }, h("h2", { text: "On disk without a record" }), stScan(s, kb))];
 }
