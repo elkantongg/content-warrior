@@ -59,6 +59,58 @@ Only `offersBlock` in `cw/web/partner.js` and new local helpers directly beside 
 - **OC13 text safety and scope.** All text via `h()` text nodes; no new polling, timers, storage or global state; no edits outside
   offersBlock and its `oc*` helpers.
 
+## Amendment OC-02 — CW-PARALLEL-OFFER-CONTINUITY-02 (criteria fixed before code)
+Task CW-PARALLEL-OFFER-CONTINUITY-02 (issue #79), instruction main `680c19b`, baseline PR #78 head `ebfae50`, branch
+`claude/epic-carson-ttyqab`. Corrects the ChatGPT review findings only; same scope (offersBlock + `oc*` helpers, this doc, the
+same test file, PROGRESS, Claude handover). SOURCE ONLY / UNTESTED. OC1–OC13 stay; where they conflict, R1–R12 below govern.
+
+Additional server facts read (no change): `scope_body` (1–20 targets; treatment `{section,field}` with field in
+`planning.TREATMENT_FIELDS`; item `{section,id,fields}`, id `^[a-z]{2}_[0-9a-z_]{1,40}$`, fields unique, non-empty, within
+`ITEM_FIELDS[section]`; no repeated target; section within `TASK_SCOPE[task]`). `interpret_scope` always returns exactly the five
+keys; not narrowing ⇒ scope null, description "", ambiguous [], mentions []; narrowing without scope ⇒ ≥1 reason, description "";
+with scope ⇒ ambiguous [], description `scope_text` ("Only …"), all targets of one item section (mentions one per target) or all
+treatment (mentions []). Messages: id `ms_`+16 hex, role user|assistant, assistance discuss|propose, status
+stored|not_sent|ok|failed, rows carry conversation_id/brand_id. Offer user row: propose, task, `grounding.offer` exactly
+{reply_message_id,key}, status stored or not_sent (not_sent ⇒ no model call, no assistant row). More-context: no user row; the
+assistant row (if a call ran) is discuss, task null, `usage.more_context_of`/`more_context_refs`; the answered user row keeps
+`consult_only`. Bridge: user row discuss/stored with `grounding.bridge_turn`, `more_context_refs`, `consult_only` iff the answered
+message had it; turn id `bt_`+16 hex, status open, reply_message_id null, imports [], `package_sha256` = SHA-256 hex of package.
+
+- **R1 construction-time owner.** Owner (nav, workspace epoch, active workspace, brand, conversation, project, location hash) is
+  captured when offersBlock is built. Every start, read, POST, settlement and state change requires that owner to be current, the
+  block attached and the acting control attached inside the block. A detached or old-route control never starts or adopts anything.
+- **R2 readiness before freezing.** A fresh click first checks readiness (idle, owner live), then reads the current ticked refs; a
+  refused begin freezes nothing. A repeat uses exactly the choice frozen by the attempt it repeats, only after inspection and consent.
+- **R3 full preview validation.** Exact five keys and the shapes above, internally consistent narrow/broad/ambiguous, non-empty
+  reasons and description, 1–20 distinct valid targets inside the task, fields per `ITEM_FIELDS`. Anything else offers no action.
+  `OC_*` constants mirror server tables (drift limit disclosed); the server re-checks and keeps the widen acknowledgement.
+- **R4 conversation receipt.** Response (and inspection read) accepted as evidence only if: exact conversation/brand/project,
+  messages an array of rows with canonical unique ids, valid role/assistance/status, matching conversation_id/brand_id, and every
+  row of the rendered view still present. Otherwise malformed: uncertain, never success.
+- **R5 offer outcome.** Exactly one new user row, matching words/task/propose/offer binding, status stored or not_sent (shown
+  distinctly); new assistant rows: zero, or one propose row of this task with status ok|failed (only if user row stored). Any other
+  new row ⇒ uncertain. No AI completion is inferred from status.
+- **R6 context outcome.** No new user row; zero or exactly one new assistant row matching discuss/task null/more_context_of/refs;
+  the answered message keeps its consult fact. Zero is reported as "no reply recorded" without claiming a call ran or did not.
+  Two or more, or any mismatch ⇒ uncertain.
+- **R7 bridge outcome.** Response keys exactly {turn, package}; turn canonical id, this conversation/brand, open, no reply, imports
+  [], new canonical user_message_id not in the view, package equal and byte count equal, sha256 64 hex and, where the browser can
+  compute it, equal to the computed digest (stated as checked or not checked; never claimed otherwise). The stored user row is
+  checked only by an explicit read-only "check" (GET conversation): exactly that id, words, refs, consult, discuss/stored,
+  bridge_turn = this turn. A 429 on this route is treated as unknown.
+- **R8 inspection by known id.** A bridge turn read during inspection must return exactly the requested id and match the matching
+  row. No package is shown unless the turn validates.
+- **R9 read-generation guard.** Each inspection increments a read generation, clears earlier results/acknowledgement first and
+  disables repeat while reading; acknowledgement, repeat and "show" act only for the current attempt, read generation and phase.
+  A failed read leaves no actionable stale acknowledgement.
+- **R10 no implicit retry; truthful limits.** No automatic retransmit; repeat needs explicit consent; navigation limitation
+  stated; no shared guard, router or global state change.
+- **R11 tests.** Authored deterministic fixture cases for: old attached and detached start, settled late response, fresh refs after
+  a refused begin, narrow and acknowledged widen, held/eligibility, malformed/contradictory preview, foreign/duplicate/out-of-scope or
+  missing prior row, context zero/multiple/malformed, manual wrong turn/user/refs/package and readback, stale ack while a fresh read
+  is pending/after failure, no unintended POST. Real fixture server facts vs injected outcomes labelled.
+- **R12 stop rule.** If a shared API, contract, storage or router change is needed, stop rather than expand.
+
 ## Tests (authored, not executed)
 `tests/test_offer_continuity_browser.py`: deterministic fixture browser cases, fictional data, TEST FIXTURE runtime (NOT AI).
 Counts and outcomes in Results.
