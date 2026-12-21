@@ -461,6 +461,10 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Bounds ≤25 min elapsed included Claude source allowance only, $0 additional cost now/future, zero Mac work. Default 0 runtime (incl syntax/discovery/browser/tests/install) unless independently verified applicable admission; no client/live/sealed Q2, Resolve, inference, new services, destruction, merge/release/phase/gate changes. Stop on uncertainty/cost/scope issue; report READY_FOR_REVIEW source-only UNTESTED with one private draft PR or permitted exact branch fallback. Q12/F4-B.1/`c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED, F4-E not authorised. Dispatch once under confirmed protocol after conditional write and both-state dedup.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-UPLOAD-RECEIPTS-01 (issue #46, instruction main `bd258e5`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Fresh branch `claude/epic-carson-n2me0h` from `bd258e5`; no other branch integrated. Criteria UR1–UR10 `59b1da51862387d204222300d36a41df3aea5510` before
+  source `b1a8eec157720966783b18be8450bbc4964f78b2`; tests `c8e6469448c8076b3fc5b28e62142b50520e673c`; report = branch head. 8 methods authored, **0 executed**; pin 1,012 unchanged. Limits:
+  `docs/PARALLEL_UPLOAD_RECEIPTS.md` Results. Q12/F4-B.1/`c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED; F4-E not authorised.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

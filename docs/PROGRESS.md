@@ -20,6 +20,10 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   runs 60/60, latest per file. Q1 needed a criterion correction (3a: the marker count is 9, not 1). Q11 passes (evidence recoverable without
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
+- **Parallel (branch only, not main status):** CW-PARALLEL-UPLOAD-RECEIPTS-01 (branch `claude/epic-carson-n2me0h` from main `bd258e5`;
+  issue #46): References page shows recent upload receipts by state (receiving/failed/completed) with validated bytes, times, scope and
+  reciprocal asset links (UR1–UR10, `docs/PARALLEL_UPLOAD_RECEIPTS.md`). Criteria `59b1da5` before code `b1a8eec`, tests `c8e6469`;
+  8 authored, 0 executed. UNTESTED, not accepted.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final

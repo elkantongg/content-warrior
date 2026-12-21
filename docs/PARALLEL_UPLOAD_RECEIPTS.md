@@ -54,3 +54,17 @@ measurement provenance, brand lineage, direction history, studio, timeline, prod
 `tests/test_parallel_upload_receipts_browser.py`, on the F4-C.1/storage harness (real server subprocess, headless Chrome, fictional
 workspaces A and B). Upload and asset rows are a deterministic STORE FIXTURE (rows written directly; a synthetic 16-byte file; no real
 upload or analysis executed). Malformed responses are SYNTHETIC: built in the test and passed to the page helper in memory, never served.
+
+## Results (source only, UNTESTED)
+- Branch `claude/epic-carson-n2me0h` from exact main `bd258e5` (instruction commit). Criteria `59b1da51862387d204222300d36a41df3aea5510` before source
+  `b1a8eec157720966783b18be8450bbc4964f78b2` (`cw/web/app.js`: `referencesPage` passes the already-fetched assets and scope to `uploadHistory`; local `ur*` helpers
+  adjacent), tests `c8e6469448c8076b3fc5b28e62142b50520e673c`; report = branch head.
+- 8 test methods authored (`Real` R1–R2, `Synthetic` S1–S6), **0 executed**: no syntax check, discovery, browser or test run (default 0
+  runtime; no admission evidence in this cloud routine). Existing tests and inventory pin 1,012 unchanged. Not accepted.
+- Limits: (1) R1 compares the panel with a second GET after rendering; that equality holds only because the store-fixture rows are static,
+  not as a same-response capture. (2) R1's "no new request on interaction" filter ignores non-API GETs; it cannot prove no incidental GET.
+  (3) Failed-reason text is the existing stored error, shown as before (now capped at 500 chars); it is not reworded or sanitised beyond
+  text-only rendering. (4) The panel is now always present (also for an empty or all-completed list) and the title changed from "Uploads that
+  did not complete"; no existing test asserts the old title or absence. (5) Visual appearance unverified. (6) `urTime` accepts only the
+  store's `+00:00` millisecond shape. (7) `referencesPage` itself still uses `assets.length`; a non-array assets response fails there as
+  before (outside scope); the receipt helper's non-array handling is reachable only in memory.
