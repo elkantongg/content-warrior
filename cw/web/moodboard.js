@@ -95,31 +95,101 @@ async function moodboardsPage(m) {
   render(selectors, E.root);
 }
 
+// CW-PARALLEL-MOODBOARD-PORTFOLIO-01 (docs/MBP01_ACCEPTANCE.md P1–P11): the index shows only rows whose identity, scope and standing match what the list producer
+// (cw/moodboards.py list/_head) emits. Search and standing filters are local to the returned rows: producer order, no ranking, no extra request.
+const MBP_ID = /^mb_[0-9a-f]{16}$/, MBP_IMG = /^im_[0-9a-f]{16}$/;
+const MBP_STANDING = [["all", "Any standing"], ["exploring", "Exploring"], ["approved", "Approved, unchanged since"], ["approved_edited_since", "Approved, edited since"], ["set_aside", "Set aside"]];
+const mbpObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+const mbpRev = n => Number.isSafeInteger(n) && n >= 1;
+const mbpText = (s, max, req) => typeof s === "string" && [...s].length <= max && (!req || s.trim() !== "");
+function mbpStanding(x) {
+  const c = x.current_revision, a = x.approved_revision;
+  if (!mbpRev(c)) return false;
+  if (x.state === "exploring") return a === null;
+  if (x.state === "approved") return a === c;
+  if (x.state === "approved_edited_since") return mbpRev(a) && a < c;
+  if (x.state === "set_aside") return a === null || (mbpRev(a) && a <= c);
+  return false;
+}
+// One producer row → a row safe to show, or null. Covers: only well-formed entries become preview URLs; the rest are counted.
+function mbpRow(x, b, p) {
+  if (!mbpObj(x) || typeof x.id !== "string" || !MBP_ID.test(x.id) || x.brand_id !== b || x.project_id !== (p || null)) return null;
+  if (!mbpStanding(x) || !mbpText(x.title, 120, true) || !mbpText(x.intent, 600, false) || !Number.isSafeInteger(x.items) || x.items < 0 || !Array.isArray(x.covers)) return null;
+  const d = x.derived_from;
+  if (d !== null && !(mbpObj(d) && typeof d.board === "string" && MBP_ID.test(d.board) && mbpRev(d.revision))) return null;
+  const head = x.covers.slice(0, 4), covers = head.filter(c => mbpObj(c) && typeof c.image_id === "string" && MBP_IMG.test(c.image_id) && mbpText(c.label, 200, true));
+  return { id: x.id, state: x.state, current_revision: x.current_revision, approved_revision: x.approved_revision, title: x.title, intent: x.intent, items: x.items,
+    derived_from: d ? { board: d.board, revision: d.revision } : null, covers: covers.map(c => ({ image_id: c.image_id, label: c.label })), badCovers: head.length - covers.length + Math.max(0, x.covers.length - 4) };
+}
+// The reply → { rows, omitted } or null when the envelope itself is unreadable. Every row sharing a duplicated id is left out (ambiguous).
+function mbpRows(reply, b, p) {
+  if (!mbpObj(reply) || !Array.isArray(reply.boards)) return null;
+  const n = new Map();
+  for (const x of reply.boards) if (mbpObj(x) && typeof x.id === "string") n.set(x.id, (n.get(x.id) || 0) + 1);
+  const rows = reply.boards.map(x => (mbpObj(x) && n.get(x.id) === 1 ? mbpRow(x, b, p) : null)).filter(Boolean);
+  return { rows, omitted: reply.boards.length - rows.length };
+}
+
 async function mbIndex(b, p) {
-  const url = `${mbBase(b, p)}/moodboards`, boards = (await api("GET", url)).boards, picked = new Set();
+  const url = `${mbBase(b, p)}/moodboards`, nav = state.nav, epoch = state.wsEpoch, picked = new Set();
+  let got = null, failure = null;
+  try { got = mbpRows(await api("GET", url), b, p); } catch (x) { if (x instanceof StaleNavigation || x.status === 401) throw x; failure = x; }
+  if (nav !== state.nav || epoch !== state.wsEpoch) throw new StaleNavigation();  // P9: a newer route or workspace owns the page
   const status = h("div", { "aria-live": "polite" });
   const title = h("input", { type: "text", id: "mb-new-title", maxlength: 120, placeholder: "e.g. Warm and slow", "aria-label": "Title of the new board" });
   const create = h("form", { class: "mb-new", onsubmit: async e => {
     e.preventDefault();
     if (!title.value.trim()) { title.focus(); return mbPut(status, errorBox({ message: "Give the board a title. Everything else can stay empty." })); }
-    try { location.hash = mbHash(b, p, `&board=${(await api("POST", url, { content: { title: title.value } })).id}`); } catch (x) { mbPut(status, errorBox(x)); }
+    try { const made = await api("POST", url, { content: { title: title.value } }); if (nav === state.nav) location.hash = mbHash(b, p, `&board=${made.id}`); } catch (x) { if (nav === state.nav) mbPut(status, errorBox(x)); }
   } }, title, h("button", { type: "submit", id: "mb-create", text: "New board" }));
-  const cmp = h("button", { type: "button", class: "secondary", id: "mb-compare", disabled: true, text: "Compare", onclick: () => { location.hash = mbHash(b, p, `&compare=${[...picked].join("-")}`); } });
+  const bar = h("div", { class: "mb-bar" }, create);
+  if (!got) return h("div", { "data-testid": "mb-index" }, bar, status,
+    h("p", { class: "error", role: "alert", "data-testid": "mb-unavailable", text: `The list of boards could not be read${failure && failure.message ? ` (${String(failure.message).slice(0, 200)})` : ""}. Nothing is shown rather than a guess. You can still start a new board.` }));
+  const { rows, omitted } = got, byId = new Map(rows.map(x => [x.id, x]));
+  const omittedNote = omitted ? h("p", { class: "small muted", "data-testid": "mb-omitted", text: `${mbPlural(omitted, "board")} in the reply could not be read safely and ${omitted === 1 ? "is" : "are"} not shown.` }) : null;
+  if (!rows.length) return h("div", { "data-testid": "mb-index" }, bar, status, omitted
+    ? h("p", { class: "empty", "data-testid": "mb-none-readable", text: "No board here could be shown." }) : h("p", { class: "empty", text: "No boards here yet." }), omittedNote);
+  const cmp = h("button", { type: "button", class: "secondary", id: "mb-compare", disabled: true, text: "Compare", onclick: () => {
+    const ids = [...picked].filter(i => byId.has(i));
+    if (ids.length >= 2 && ids.length <= 4) location.hash = mbHash(b, p, `&compare=${ids.join("-")}`);
+  } });
+  const cmpState = () => { cmp.disabled = picked.size < 2 || picked.size > 4; cmp.textContent = picked.size ? `Compare (${picked.size})` : "Compare"; };
   const card = x => h("li", { class: "mb-card", "data-board": x.id },
     h("a", { href: mbHash(b, p, `&board=${x.id}`), class: "mb-card-open" },
       h("div", { class: "mb-covers" }, x.covers.length ? x.covers.map(c => h("figure", {}, mbFrame(mbImg(`${mbBase(b, p)}/board-images/${c.image_id}?copy=preview`, c.label), { x: 0, y: 0, w: 1, h: 1 }, 4, 3), h("figcaption", { text: c.label })))
-        : h("div", { class: "ph", text: x.items ? "No picture to show" : "Empty board" })),
+        : h("div", { class: "ph", text: x.badCovers ? "Picture entry not readable: nothing shown" : x.items ? "No picture to show" : "Empty board" }),
+        x.covers.length && x.badCovers ? h("div", { class: "ph", "data-testid": "mb-bad-covers", text: `${x.badCovers} picture ${x.badCovers === 1 ? "entry" : "entries"} not readable: not shown` }) : null),
       h("strong", { class: "mb-card-title", text: x.title })),
     h("p", { class: "small" }, mbStateTag(x), " ", mbPlural(x.items, "item")),
     x.intent ? h("p", { class: "small", text: x.intent }) : null,
-    x.derived_from ? h("p", { class: "small muted", text: `Alternative of ${(boards.find(y => y.id === x.derived_from.board) || { title: "a workspace board" }).title}, revision ${x.derived_from.revision}` }) : null,
-    h("label", { class: "inline small" }, h("input", { type: "checkbox", "data-compare": x.id, onchange: e => {
-      e.target.checked ? picked.add(x.id) : picked.delete(x.id);
-      cmp.disabled = picked.size < 2 || picked.size > 4; cmp.textContent = picked.size ? `Compare (${picked.size})` : "Compare"; } }), " Compare"));
-  const open = boards.filter(x => x.state !== "set_aside"), aside = boards.filter(x => x.state === "set_aside");
-  return h("div", { "data-testid": "mb-index" }, h("div", { class: "mb-bar" }, create, boards.length > 1 ? cmp : null, boards.length > 1 ? h("span", { class: "small muted", text: "Choose two to four boards to see them side by side." }) : null), status,
-    open.length ? h("ul", { class: "mb-cards" }, open.map(card)) : h("p", { class: "empty", text: "No boards here yet." }),
-    aside.length ? h("details", {}, h("summary", { text: `Set aside (${aside.length})` }), h("ul", { class: "mb-cards" }, aside.map(card))) : null);
+    x.derived_from ? h("p", { class: "small muted", text: `Alternative of ${(byId.get(x.derived_from.board) || { title: "a workspace board" }).title}, revision ${x.derived_from.revision}` }) : null,
+    h("label", { class: "inline small" }, h("input", { type: "checkbox", "data-compare": x.id, checked: picked.has(x.id), onchange: e => {
+      e.target.checked ? picked.add(x.id) : picked.delete(x.id); cmpState(); } }), " Compare"));
+  // P7: local find and standing filter
+  const find = h("input", { type: "search", id: "mb-find", maxlength: 120, placeholder: "Title or intent", "aria-label": "Find boards by title or intent" });
+  const standing = h("select", { id: "mb-standing", "aria-label": "Standing" }, MBP_STANDING.map(([v, t]) => h("option", { value: v, text: t })));
+  const reset = h("button", { type: "button", class: "link", id: "mb-reset", text: "Show all" });
+  const count = h("p", { class: "small muted", "data-testid": "mb-count", "aria-live": "polite" }), note = h("p", { class: "small", "data-testid": "mb-hidden-cleared", "aria-live": "polite" });
+  const list = h("div", { "data-testid": "mb-list" });
+  const draw = () => {
+    const q = find.value.trim().toLocaleLowerCase(), st = standing.value;
+    const shown = rows.filter(x => (st === "all" || x.state === st) && (!q || x.title.toLocaleLowerCase().includes(q) || x.intent.toLocaleLowerCase().includes(q)));
+    const vis = new Set(shown.map(x => x.id)), cleared = [...picked].filter(i => !vis.has(i));
+    cleared.forEach(i => picked.delete(i)); cmpState();  // P8: no hidden board stays chosen for comparison
+    note.textContent = cleared.length ? `${mbPlural(cleared.length, "board")} no longer shown ${cleared.length === 1 ? "was" : "were"} taken out of the comparison choice.` : "";
+    const filtered = !!q || st !== "all";
+    count.textContent = filtered ? `Showing ${shown.length} of ${mbPlural(rows.length, "board")}.` : `${mbPlural(rows.length, "board")}.`;
+    reset.hidden = !filtered;
+    const open = shown.filter(x => x.state !== "set_aside"), aside = shown.filter(x => x.state === "set_aside");
+    if (!shown.length) return mbPut(list, h("p", { class: "empty", "data-testid": "mb-no-match", text: `No board matches this search and standing. There are ${mbPlural(rows.length, "board")} here: “Show all” brings them back.` }));
+    mbPut(list, open.length ? h("ul", { class: "mb-cards" }, open.map(card)) : st === "set_aside" ? null : h("p", { class: "empty", text: "No board outside “Set aside” matches." }),
+      aside.length ? (st === "set_aside" ? h("ul", { class: "mb-cards" }, aside.map(card)) : h("details", { open: filtered }, h("summary", { text: `Set aside (${aside.length})` }), h("ul", { class: "mb-cards" }, aside.map(card)))) : null);
+  };
+  find.addEventListener("input", draw); standing.addEventListener("change", draw);
+  reset.addEventListener("click", () => { find.value = ""; standing.value = "all"; draw(); find.focus(); });
+  draw();
+  return h("div", { "data-testid": "mb-index" }, h("div", { class: "mb-bar" }, create, rows.length > 1 ? cmp : null, rows.length > 1 ? h("span", { class: "small muted", text: "Choose two to four boards to see them side by side." }) : null), status,
+    h("div", { class: "mb-bar", "data-testid": "mb-filter" }, h("label", {}, h("span", { class: "label", text: "Find" }), find), h("label", {}, h("span", { class: "label", text: "Standing" }), standing), reset), count, note, omittedNote, list);
 }
 
 // ---------- one board ----------
