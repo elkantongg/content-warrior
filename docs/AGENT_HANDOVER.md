@@ -608,6 +608,14 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - One coherent package with exact criteria-before-code/source/test/receipt SHAs, authored vs executed counts, scoped diff, limitations. <=25 min included Claude source allowance only, $0 additional cost now/future, zero Mac activity, no runtime/test/syntax/CI/install/probe/inference, no live/client/sealed Q2, Resolve, new services, merge/release or new phase. Stop on uncertainty or need for wider architecture; preserve source-only UNTESTED status. Claim once via matching dispatch, publish one private draft PR with task ID or permitted branch fallback, report exact head and notify meaningful claim/report/blocker. Q12/F4-B.1/historical regression FAILED, Mac regression and cloud admission BLOCKED; F4-E not authorised. Dispatch once after successful conditional write and open/closed exact-title dedup under already confirmed protocol.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-02 (issue #67) — **READY_FOR_REVIEW, source only, UNTESTED.** Branch
+  `claude/epic-carson-t8p9b3` from PR #66 head `7997fce` (instruction main `2ed2608`). Criteria RC6–RC11 `a0c5a75` (before code),
+  source `5976f81` (`cw/web/agency.js` route helpers/routePanel/entries only), tests `312ef90` (6 new, 17 authored, 0 executed; no
+  syntax/CI run). Findings 1–4 addressed: replay refusal stays unknown; suggestion/success identity and nested shapes validated;
+  stale words never re-created on refusal/abandon; send/retry/check/abandon guarded by phase, attempt and generation. Limits:
+  `docs/AGENCY_ROUTING_CONTINUITY_ACCEPTANCE.md` (Results/Limits -02). Q12/F4-B.1 FAILED, Mac regression and cloud admission BLOCKED,
+  F4-E not authorised. Parked after this single correction.
+- *Earlier entry (kept):*
 - **Task:** CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-01 (issue #65) — **READY_FOR_REVIEW, source only, UNTESTED.** Branch `claude/epic-carson-htoyfn`,
   base main `062578e`; PR #64 and earlier candidates excluded. Criteria `ae379d7` (before code), source `7a5a6a4` (`cw/web/agency.js`
   routePanel/messageRouting/free-text entry + local `route*` helpers; runsBlock, app.js, server, API, schema unchanged), tests `b8e27bb`

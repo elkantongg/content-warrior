@@ -122,3 +122,24 @@ helpers, this document, the focused test file, PROGRESS, Claude handover). One c
   skips, conversation identity, task set; malformed/dangerous suggestion shapes; stale words on refusal and on abandon
   (replacing the -01 expectation that created with old words); delayed check superseded by retry and by abandon; stale entry.
   0 executed.
+
+## Results -02 (source only)
+- Commits: criteria `a0c5a75` (before code), source `5976f81`, tests `312ef90`. Branch `claude/epic-carson-t8p9b3` from PR #66 head
+  `7997fce`; no other candidate merged or cherry-picked. Scoped diff: `cw/web/agency.js` (local `route*` helpers, routePanel,
+  messageRouting entry guard and words, overview entry guard and edit reporting), this document, the test file, PROGRESS, the
+  Claude handover section. `runsBlock`, app.js, server, API, schema, routing keywords, AI suggestion, authority unchanged.
+- RC6–RC10 implemented as written. RC11: **6 new methods (17 authored in total), 0 executed**; the -01 expectation in
+  `test_rc3_cancel_and_abandon_during_unknown` (Create with old words after an edit) is replaced by the RC9 expectation, noted in
+  the test. No criterion is claimed passed; JavaScript and Python were not parsed or run.
+
+## Limits -02
+- UNTESTED, static only. The replay-refusal case uses an injected 409 standing for a source fact (check order in `confirm`); no
+  real held-reply fixture was built.
+- RC7/RC8 compare words after whitespace collapse only (server returns stripped words); case differences are treated as
+  foreign. Valid responsibility keys are those in the same response's `choosable` (the client holds no fixed list), so a
+  response that is internally consistent but wrong about routable keys is not detectable here; the server still validates
+  every create.
+- RC8 relies on Office tasks never being deleted (exactly one task per chosen responsibility); if that ever changes, a real
+  replay would show UNKNOWN (safe side) rather than success.
+- Only the overview reports word edits; a conversation message is immutable. On success the page re-renders (`done`), so the
+  overview textarea is reset as before -02.
