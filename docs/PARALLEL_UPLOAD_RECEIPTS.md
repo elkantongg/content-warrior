@@ -68,3 +68,33 @@ upload or analysis executed). Malformed responses are SYNTHETIC: built in the te
   did not complete"; no existing test asserts the old title or absence. (5) Visual appearance unverified. (6) `urTime` accepts only the
   store's `+00:00` millisecond shape. (7) `referencesPage` itself still uses `assets.length`; a non-array assets response fails there as
   before (outside scope); the receipt helper's non-array handling is reachable only in memory.
+
+## CW-PARALLEL-UPLOAD-RECEIPTS-02 — single bounded correction (issue #48; criteria fixed before code)
+Authority `042fd97`; instruction `d1b16e9` (main on `228a165`). Branch `claude/epic-carson-69b9si` from exact report parent `17952ca` (PR #47);
+no other branch integrated; instruction copied, main not merged. Dedup before work: no open PR, branch or commit for RECEIPTS-02 found.
+Same scope as UR1: `referencesPage` call, `uploadHistory` and adjacent `ur*` helpers only. Supersedes UR2/UR3/UR4/UR5 (completed text)/UR8
+where they conflict; UR1, UR6, UR7, UR9, UR10 kept.
+- **RC1** Completed text split: a completed row whose link gate passes says "Ingest receipt: recorded completed and matched to the reference
+  asset below. Not analysis and not approval." When the gate fails it says "Recorded as completed, but the receipt could not be matched to a
+  reference asset in this page's snapshots" plus the reason; never "the file was stored", never "failed". Snapshot caveat kept.
+- **RC2** Scope first: `uploadHistory` validates `b`/`p` as primitive strings `br_`/`pr_`+16 lowercase hex. Malformed scope fails closed:
+  no rows, no ids, no href; panel states the scope could not be confirmed (`data-ur-list=scope`).
+- **RC3** Link gate (all required): state completed; `id`/`asset_id` primitive strings of canonical shape; exactly one upload row (raw, whole
+  array) claims the asset id; exactly one asset row (raw) has that id and exactly one asset row claims this upload id; asset `id`, `upload_id`,
+  `brand_id`, `project_id` strictly equal (strings) to the upload and page scope; `declared_bytes`, `received_bytes`, asset `bytes` all safe
+  integers > 0 and equal; `created_at` and `finished_at` valid with finish ≥ start; `error` null/absent. Each failing condition is named
+  (unknown, zero, mismatch, invalid time, conflicting error). No new measurement or approval asserted.
+- **RC4** Failed and receiving never link; unknown vs valid 0 preserved (UR6). A completed row's own declared/received unknown, zero or
+  mismatch is also flagged on the row.
+- **RC5** Raw bound: the first 20 raw slots are the candidate rows (strictly the returned order). Raw slots 21+ are never drawn even when
+  earlier slots are unreadable. Upload id, upload→asset and asset→upload counts are taken over the entire supplied arrays (including
+  malformed and over-cap rows); a duplicate beyond the cap still excludes / unlinks. Counters: returned, in first 20, shown, unreadable
+  within first 20, over-cap; all shown explicitly including 0 on a valid empty list (`data-ur-*` attributes).
+- **RC6** Text bounds: `original_filename` drawn at ≤ 200 chars with control characters replaced; stored failure reason ≤ 500 chars, control
+  characters replaced (existing reason kept, no new error data). Literal text only.
+- **RC7** No new request, timer, storage, action, route or backend change; existing selectors (`upload-history`, `data-upload-state`,
+  `data-upload-id`, `data-ur-*`) and returned order kept.
+- **Tests authored (RC-T):** R1/R2 kept with real fixture scope; S1–S6 updated to canonical `br_`/`pr_` ids; new cases: malformed/coerced scope
+  and ids, declared/received/asset unknown, zero and mismatch, missing/foreign/duplicate association (never categorical completion or link),
+  missing/impossible terminal times and conflicting error, valid record still linkable; raw overflow with unreadable early row and duplicate
+  beyond cap; exact zero counters; receiving/failed received 0 vs unknown; literal name/error with control chars; no new request.
