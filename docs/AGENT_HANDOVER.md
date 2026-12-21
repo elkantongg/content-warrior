@@ -944,6 +944,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 
 
 ## Claude — implementation status
+### CW-PARALLEL-BRAND-PROFILE-CONTINUITY-01 — READY_FOR_REVIEW (SOURCE ONLY / UNTESTED)
+- Claimed #113 15:31:56 UTC. Branch `claude/epic-carson-oaz8hw` from main `301d71427be40f355c8cf7ee9444e4d4eb626729`. Criteria `4df2da4` before source `43d9444`; tests/results `4b8fccb`; head = this handover commit (exact SHA in dispatch issue/PR).
+- Paths: `cw/web/app.js` (brandEditPage + bpf* only), `docs/BRAND_PROFILE_ACCEPTANCE.md`, `tests/test_brand_profile_browser.py` (3 producer + 10 page methods), PROGRESS, this section.
+- Executions: 0 (no run/CI/browser/syntax/parse). Text splices used a small Python replacement script on files only. Mac 0, $0.
+- Deviation BP10a (explicit rebase button) disclosed; residuals R1–R8 in the acceptance doc. Q12, F4-B.1, regression gates unchanged. Next: independent review.
+
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
