@@ -304,29 +304,147 @@ function groundingLine(m) {
 }
 
 const CLAIM_KIND = { workspace_fact: "recorded fact", technical: "technical", creative: "creative idea", assumption: "assumption" };
-function contractBlock(m) {
-  const c = m.grounding && m.grounding.contract;
-  if (!c || m.role !== "assistant" || UNREADABLE.includes(m.reply_state)) return null;
-  const box = h("div", { class: "small", "data-testid": "msg-contract", "data-contract": c.status, "data-flags": String((c.flags || []).length) });
-  if (c.status === "refused") return box.appendChild(h("p", { class: "error small", text: `Contract check (fixed rules, not AI): reply refused — ${c.errors.join("; ")}` })) && box;
-  if (c.status !== "valid") {
-    box.append(h("p", { class: "small notice warn", text: c.status === "absent" ? "Not a structured reply: free-text checks only. No flag does not mean verified."
-      : `Structured reply invalid (${c.errors.join("; ")}): shown as received, free-text checks only. No flag does not mean verified.` }));
-    if (c.bridge_note) box.append(h("p", { class: "small muted", "data-testid": "msg-bridge-note", "data-binding": c.binding || "", text: "Bridge: " + c.bridge_note }));
+// CW-PARALLEL-CONTRACT-DECISION-INSPECTION-01 (docs/F2C_CONTRACT_DECISION_ACCEPTANCE.md): read-only inspection of stored contract data.
+const CD_STATUS = { offered: "offered", needs_first: "needs something first", dropped: "not offered" };
+const cdStr = x => typeof x === "string";
+const cdStrs = x => Array.isArray(x) && x.every(cdStr);
+const cdObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+const cdCount = x => Number.isInteger(x) && x >= 0;
+const cdErrors = c => (cdStrs(c.errors) && c.errors.length ? c.errors.join("; ") : "no reason recorded");
+const cdFlagOk = f => cdObj(f) && cdStr(f.type) && f.type !== "" && cdStr(f.text) && cdStr(f.why);
+function contractFlagsPanel(c) {  // C2/C3: every stored flag, in order, with only supplied well-typed metadata
+  const box = h("details", { "data-testid": "msg-contract-flags" });
+  if (!Array.isArray(c.flags)) {
+    box.dataset.evidence = "unavailable";
+    return box.appendChild(h("summary", { class: "small", text: "Contract flags: not available (stored flags unreadable). This is not a clean result." })) && box;
+  }
+  const rows = c.flags, bad = rows.filter(f => !cdFlagOk(f)).length;
+  const cnt = cdCount(c.flag_count) ? c.flag_count : null;
+  const mismatch = cnt !== null && cnt !== rows.length;
+  box.dataset.evidence = bad || mismatch || (cnt === null && rows.length) ? "partial" : rows.length ? "all" : cnt === null ? "partial" : "none";
+  box.append(h("summary", { class: "small", text: `All contract flags (${rows.length} stored; fixed rules, not AI; a flag is not a verdict)` }));
+  if (cnt === null) box.append(h("p", { class: "small muted", "data-testid": "contract-flag-count", "data-count": "unrecorded", text: "Stored flag count: not recorded, so completeness is unknown." }));
+  else if (mismatch) box.append(h("p", { class: "small notice warn", "data-testid": "contract-flag-count", "data-count": String(cnt),
+    text: `Stored flag count is ${cnt} but ${rows.length} flag${rows.length === 1 ? " is" : "s are"} listed${cnt > rows.length ? `: ${cnt - rows.length} not available` : ""}. This is not a clean result.` }));
+  if (!rows.length) box.append(h("p", { class: "small muted", text: cnt === 0 ? "No flags stored. No flag does not mean verified." : "No flags listed." }));
+  else box.append(h("ol", { class: "small" }, rows.map(f => {
+    if (!cdFlagOk(f)) return h("li", { "data-flag": "unreadable", text: "Unreadable flag record (not shown)." });
+    const meta = [];
+    if (cdStr(f.code) && f.code) meta.push(`code ${f.code}`);
+    if (cdStrs(f.sources) && f.sources.length) meta.push(`found by ${f.sources.join(" and ")}`);
+    if (cdCount(f.claim)) meta.push(`claim ${f.claim + 1}`);
+    if (cdCount(f.unit) || (cdStr(f.unit) && f.unit)) meta.push(`unit ${f.unit}`);
+    if (cdStr(f.deliverable) && f.deliverable) meta.push(`deliverable ${f.deliverable}`);
+    if (cdStr(f.premise) && f.premise) meta.push(`premise ${f.premise}`);
+    return h("li", { "data-flag": f.type }, h("span", { class: "tag", text: f.type.replace(/_/g, " ") }), ` ${f.why} — “${f.text}”`,
+      meta.length ? h("span", { class: "muted", text: ` · ${meta.join(" · ")}` }) : null);
+  })));
+  return box;
+}
+function cdNotUsable(m, c) {  // C8 / R3
+  const st = m.hold && m.hold.state;
+  if (st === "held" || st === "discarded") return `This reply is ${st}: nothing recorded here is usable.`;
+  if (c.actionable === false) return "This reply is not actionable: nothing recorded here is usable.";
+  return "";
+}
+function contractDecisions(m, c) {  // C4/C5: f3-1 capability decisions as stored, original order, never joined to flags
+  const box = h("details", { "data-testid": "msg-contract-decisions" });
+  const note = "Earlier fixed-rule decision record from when this reply arrived; not current eligibility or approval. The offers, the hold and your current records govern.";
+  const nu = cdNotUsable(m, c);
+  if (!Array.isArray(c.capabilities)) {
+    box.dataset.evidence = c.capabilities === undefined ? "none" : "unavailable";
+    box.append(h("summary", { class: "small", text: c.capabilities === undefined ? "Capability decisions: none recorded" : "Capability decisions: not available (stored record unreadable)" }));
     return box;
   }
-  const fl = c.flags || [];
+  const rows = c.capabilities;
+  const ok = x => cdObj(x) && cdStr(x.key) && x.key !== "" && cdStr(x.status) && cdStr(x.reason)
+    && (x.target === null || x.target === undefined || cdStr(x.target)) && (x.deliverable === null || x.deliverable === undefined || cdStr(x.deliverable));
+  const sig = x => JSON.stringify([x.key, x.target ?? null, x.deliverable ?? null]);
+  const seen = new Map();
+  rows.forEach(x => { if (ok(x)) seen.set(sig(x), (seen.get(sig(x)) || 0) + 1); });
+  box.dataset.evidence = rows.every(ok) ? (rows.length ? "all" : "none") : "partial";
+  box.append(h("summary", { class: "small", text: `Capability decisions (${rows.length}; fixed rules, not AI)` }),
+    h("p", { class: "small muted", text: note }));
+  if (nu) box.append(h("p", { class: "small notice warn", "data-testid": "contract-decisions-unusable", text: nu }));
+  if (!rows.length) { box.append(h("p", { class: "small muted", text: "No capability decisions recorded." })); return box; }
+  box.append(h("ol", { class: "small" }, rows.map((x, i) => {
+    if (!ok(x)) return h("li", { "data-testid": "contract-decision", "data-index": String(i), "data-status": "unreadable", text: "Unreadable decision record (not shown)." });
+    const known = Object.prototype.hasOwnProperty.call(CD_STATUS, x.status);
+    const dup = seen.get(sig(x)) > 1;
+    const bits = [];
+    if (cdStr(x.target) && x.target) bits.push(`target ${x.target}`);
+    if (cdStr(x.deliverable) && x.deliverable) bits.push(`deliverable ${x.deliverable}`);
+    if (cdStr(x.code) && x.code) bits.push(`reason: ${Object.prototype.hasOwnProperty.call(RESTRICT_TEXT, x.code) ? RESTRICT_TEXT[x.code] + " " : ""}(${x.code})`);
+    else if (x.status === "dropped") bits.push("reason: not recorded");
+    if (cdStrs(x.needs) && x.needs.length) bits.push(`needs first: ${x.needs.join(", ")}`);
+    if (cdStrs(x.sources) && x.sources.length) bits.push(`restriction found by ${x.sources.join(" and ")}`);
+    if (cdStr(x.max_ai_state) && x.max_ai_state) bits.push(`highest AI state allowed: ${x.max_ai_state}`);
+    return h("li", { "data-testid": "contract-decision", "data-index": String(i), "data-status": known ? x.status : "unrecognised", "data-duplicate": dup ? "true" : null },
+      h("span", { class: "tag", text: known ? CD_STATUS[x.status] : "unrecognised status" }), ` ${x.key} · your words as declared: “${x.reason}”`,
+      bits.length ? h("span", { class: "muted", text: ` · ${bits.join(" · ")}` }) : null,
+      !known ? h("span", { class: "muted", text: ` · stored status “${x.status}” is not recognised; not an offer` }) : null,
+      dup ? h("span", { class: "muted", text: " · same key, target and deliverable as another decision; shown separately" }) : null);
+  })));
+  return box;
+}
+function legacySpecialists(m, c) {  // C6: f2c-1 specialist suggestions only
+  const box = h("details", { "data-testid": "msg-contract-specialists" });
+  const rows = c.specialists;
+  if (!Array.isArray(rows)) {
+    box.dataset.evidence = rows === undefined ? "none" : "unavailable";
+    box.append(h("summary", { class: "small", text: rows === undefined ? "Specialist suggestions: none recorded (older contract format)" : "Specialist suggestions: not available (stored record unreadable)" }));
+    return box;
+  }
+  const ok = x => cdObj(x) && cdStr(x.key) && x.key !== "" && cdStr(x.reason) && cdStr(x.status);
+  box.dataset.evidence = rows.every(ok) ? (rows.length ? "all" : "none") : "partial";
+  box.append(h("summary", { class: "small", text: `Specialist suggestions (${rows.length}; older contract format: no capability decisions)` }),
+    h("p", { class: "small muted", text: "Earlier fixed-rule record; not current eligibility or approval." }));
+  const nu = cdNotUsable(m, c);
+  if (nu) box.append(h("p", { class: "small notice warn", "data-testid": "contract-decisions-unusable", text: nu }));
+  if (rows.length) box.append(h("ol", { class: "small" }, rows.map((x, i) => {
+    if (!ok(x)) return h("li", { "data-testid": "contract-specialist", "data-index": String(i), "data-status": "unreadable", text: "Unreadable specialist record (not shown)." });
+    const known = x.status === "suggested" || x.status === "dropped";
+    const bits = [];
+    if (cdStr(x.why) && x.why) bits.push(`why: ${x.why}`);
+    if (cdStr(x.code) && x.code) bits.push(`code ${x.code}`);
+    if (cdStrs(x.sources) && x.sources.length) bits.push(`restriction found by ${x.sources.join(" and ")}`);
+    return h("li", { "data-testid": "contract-specialist", "data-index": String(i), "data-status": known ? x.status : "unrecognised" },
+      h("span", { class: "tag", text: x.status === "suggested" ? "suggested" : x.status === "dropped" ? "not offered" : "unrecognised status" }),
+      ` ${x.key} · your words as declared: “${x.reason}”`, bits.length ? h("span", { class: "muted", text: ` · ${bits.join(" · ")}` }) : null);
+  })));
+  return box;
+}
+function contractBlock(m) {
+  const c = m.grounding && m.grounding.contract;
+  if (!cdObj(c) || m.role !== "assistant" || UNREADABLE.includes(m.reply_state)) return null;
+  const fl = Array.isArray(c.flags) ? c.flags : [];
+  const box = h("div", { class: "small", "data-testid": "msg-contract", "data-contract": cdStr(c.status) ? c.status : "unknown", "data-flags": String(fl.length) });
+  if (c.status === "refused") return box.appendChild(h("p", { class: "error small", text: `Contract check (fixed rules, not AI): reply refused — ${cdErrors(c)}` })) && box;
+  if (c.status !== "valid") {
+    box.append(h("p", { class: "small notice warn", text: c.status === "absent" ? "Not a structured reply: free-text checks only. No flag does not mean verified."
+      : `Structured reply invalid (${cdErrors(c)}): shown as received, free-text checks only. No flag does not mean verified.` }));
+    if (cdStr(c.bridge_note) && c.bridge_note) box.append(h("p", { class: "small muted", "data-testid": "msg-bridge-note", "data-binding": cdStr(c.binding) ? c.binding : "", text: "Bridge: " + c.bridge_note }));
+    return box;
+  }
+  const line = f => cdFlagOk(f) ? `${f.type.replace(/_/g, " ")} — ${f.why}` : "unreadable flag";
   box.append(h("p", { class: "small muted", "data-testid": "msg-contract-line",
     text: `Contract check (fixed rules, not AI; a flag is not a verdict and no flag does not mean verified): ${fl.length} flag${fl.length === 1 ? "" : "s"}` +
-      (fl.length ? ": " + fl.slice(0, 5).map(f => `${f.type.replace(/_/g, " ")} — ${f.why}`).join("; ") + (fl.length > 5 ? `; and ${fl.length - 5} more` : "") : ".") }));
-  if ((c.notes || []).length) box.append(h("p", { class: "small muted", text: "Note: " + c.notes.join("; ") }));
-  if ((c.claims || []).length) box.append(h("details", {}, h("summary", { class: "small", text: `Claims declared by the reply (${c.claims.length})` }),
-    h("ul", { class: "small", "data-testid": "msg-claims" }, c.claims.map(x => h("li", { "data-kind": x.kind },
-      h("span", { class: "tag", text: CLAIM_KIND[x.kind] }), ` ${x.text}`, h("span", { class: "muted", text: ` · ${x.source ? x.source + " · " : ""}${x.check}` }))))));
-  if ((c.needs || []).length) box.append(h("div", { "data-testid": "msg-needs" }, h("p", { class: "small", text: "Open questions:" }),
-    h("ul", { class: "small" }, c.needs.map(n => h("li", { text: n })))));
-  const sp = (c.specialists || []).filter(x => x.status === "dropped");
-  if (sp.length) box.append(h("p", { class: "small muted", text: "AI specialist suggestions not offered: " + sp.map(x => `${x.key} (${x.why})`).join(", ") }));
+      (fl.length ? ": " + fl.slice(0, 5).map(line).join("; ") + (fl.length > 5 ? `; and ${fl.length - 5} more` : "") : ".") }));
+  box.append(contractFlagsPanel(c));
+  if (cdStrs(c.notes) && c.notes.length) box.append(h("p", { class: "small muted", text: "Note: " + c.notes.join("; ") }));
+  const claims = Array.isArray(c.claims) ? c.claims.filter(cdObj) : [];
+  if (claims.length) box.append(h("details", {}, h("summary", { class: "small", text: `Claims declared by the reply (${claims.length})` }),
+    h("ul", { class: "small", "data-testid": "msg-claims" }, claims.map(x => h("li", { "data-kind": cdStr(x.kind) ? x.kind : "" },
+      h("span", { class: "tag", text: Object.prototype.hasOwnProperty.call(CLAIM_KIND, x.kind) ? CLAIM_KIND[x.kind] : "unrecognised kind" }), ` ${cdStr(x.text) ? x.text : "(unreadable)"}`,
+      h("span", { class: "muted", text: ` · ${cdStr(x.source) && x.source ? x.source + " · " : ""}${cdStr(x.check) ? x.check : ""}` }))))));
+  const needs = Array.isArray(c.needs) ? c.needs.filter(cdStr) : [];
+  if (needs.length) box.append(h("div", { "data-testid": "msg-needs" }, h("p", { class: "small", text: "Open questions:" }),
+    h("ul", { class: "small" }, needs.map(n => h("li", { text: n })))));
+  const sp = (Array.isArray(c.specialists) ? c.specialists : []).filter(x => cdObj(x) && x.status === "dropped" && cdStr(x.key));
+  if (sp.length) box.append(h("p", { class: "small muted", text: "AI specialist suggestions not offered: " + sp.map(x => `${x.key} (${cdStr(x.why) ? x.why : ""})`).join(", ") }));
+  if (c.version === "f3-1") box.append(contractDecisions(m, c));
+  else if (c.version === "f2c-1") box.append(legacySpecialists(m, c));
+  else box.append(h("p", { class: "small muted", "data-testid": "msg-contract-decisions-unavailable", text: "Capability decisions: not shown (contract version not recognised)." }));
   return box;
 }
 
