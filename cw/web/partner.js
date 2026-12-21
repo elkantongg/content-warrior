@@ -457,27 +457,141 @@ async function conversationPanel(b, project, convId) {
   const consult = h("input", { type: "checkbox", id: "conv-consult", "data-testid": "conv-consult" });  // F3-D S4.1: explicit founder control
   const send = h("button", { type: "button", id: "conv-send", text: "Send" });
   state.guards.push(() => text.value.trim() !== "");  // an unsent message counts as unsaved work
-  const post = async body => {
-    send.disabled = true; result.replaceChildren(h("p", { class: "small muted", role: "status", text: list.runtime.integrated ? "Waiting for the reply…" : "Saving…" }));
-    try { await api("POST", `${base}/${conv.id}/messages`, body); if (text.value === body.text) text.value = ""; state.drafts[conv.id] = text.value; route(); }
-    catch (e) { if (!(e instanceof StaleNavigation)) { result.replaceChildren(errorBox(e)); send.disabled = false; } }
+  // CW-PARALLEL-CONVERSATION-COMPOSER-01 (docs/CONVERSATION_COMPOSER_ACCEPTANCE.md CC1–CC12): the composer belongs to this
+  // mounted view; one preview or send at a time; the exact words are frozen at the explicit send; an unclear outcome is
+  // shown as unknown (the message may already be stored and an AI call made) and is never retransmitted automatically.
+  const ccOwner = { epoch: state.wsEpoch, nav: state.nav, brand: b, conv: conv.id, hash: location.hash };
+  const ccPrior = new Set((conv.messages || []).map(m => m.id));
+  const cc = { phase: "idle", gen: 0, snap: null };
+  const bridge = bridgeBox(b, conv, text, () => { if (ccLive()) route(); });
+  const ccLive = () => ccOwner.epoch === state.wsEpoch && ccOwner.nav === state.nav && location.hash === ccOwner.hash && box.isConnected;
+  const ccSnap = () => Object.freeze({ text: text.value, propose: modePropose.checked, task: task.value, consult: consult.checked });
+  const ccSame = s => !!s && text.value === s.text && modePropose.checked === s.propose && task.value === s.task && consult.checked === s.consult;
+  const ccFreeze = on => {  // CC6/CC11: inputs and the bridge export of these words wait for the outcome
+    text.readOnly = on; modeDiscuss.disabled = on; modePropose.disabled = on || !conv.draft; task.disabled = on || !conv.draft;
+    consult.disabled = on; send.disabled = on;
+    const bx = bridge.querySelector("[data-testid=bridge-export]");
+    if (bx) { bx.disabled = on; bx.title = on ? "Waiting for the outcome of the message sent directly" : ""; }
+  };
+  state.guards.push(() => cc.phase === "sending" || cc.phase === "unknown" || cc.phase === "checking");  // CC12
+  const ccEdited = () => {  // CC3: a changed message or choice discards the shown or pending scope reading
+    if ((cc.phase === "previewing" || cc.phase === "confirming") && !ccSame(cc.snap)) {
+      cc.gen++; cc.phase = "idle"; cc.snap = null; send.disabled = false;
+      result.replaceChildren(h("p", { class: "small muted", role: "status", "data-testid": "cc-superseded",
+        text: "Your message or choices changed, so the earlier scope reading was discarded. Nothing was sent. Press Send to check again." }));
+    }
+  };
+  text.addEventListener("input", ccEdited);
+  for (const el of [modeDiscuss, modePropose, task, consult]) el.addEventListener("change", ccEdited);
+  const ccPv = pv => {  // CC4: the real interpret_scope shape; nothing unreadable counts as broad
+    if (!pv || typeof pv !== "object" || typeof pv.narrowing !== "boolean") return null;
+    if (!pv.narrowing) return pv.scope == null ? "broad" : null;
+    const amb = Array.isArray(pv.ambiguous) && pv.ambiguous.every(x => typeof x === "string") ? pv.ambiguous : null;
+    if (!amb) return null;
+    if (pv.scope && typeof pv.scope === "object" && typeof pv.description === "string" && pv.description.trim()) return "scope";
+    return pv.scope == null && amb.length ? "ambiguous" : null;
+  };
+  const ccNew = r => {  // CC7: messages not in the history this view was built from (no caller attribution)
+    if (!r || typeof r !== "object" || r.id !== conv.id || r.brand_id !== conv.brand_id || !Array.isArray(r.messages)) return null;
+    if (!r.messages.every(m => m && typeof m === "object" && typeof m.id === "string" && typeof m.role === "string")) return null;
+    return r.messages.filter(m => !ccPrior.has(m.id));
+  };
+  const ccMine = (fresh, s) => fresh.find(m => m.role === "user" && m.text === s.text && m.assistance === (s.propose ? "propose" : "discuss"));
+  const ccUnknown = (s, why) => {  // CC8/CC9: keep the words and the uncertainty until the founder decides
+    cc.phase = "unknown"; ccFreeze(true);
+    const out = h("div", {});
+    const ack = h("input", { type: "checkbox", "data-testid": "cc-unlock-ack" });
+    const unlock = h("button", { type: "button", class: "secondary", "data-testid": "cc-unlock", disabled: true, text: "Unlock the message to edit or send again",
+      onclick: () => { if (!ccLive() || cc.phase !== "unknown" || !ack.checked) return; cc.phase = "idle"; cc.snap = null; ccFreeze(false);
+        result.replaceChildren(h("p", { class: "small muted", "data-testid": "cc-unlocked",
+          text: "Unlocked. Nothing was sent again. Sending now is a new message: it goes through the scope check again and may duplicate the earlier one." })); } });
+    ack.addEventListener("change", () => { unlock.disabled = !ack.checked; });
+    const check = h("button", { type: "button", class: "secondary", "data-testid": "cc-check", text: "Check this conversation now (read only)" });
+    check.addEventListener("click", async () => {
+      if (!ccLive() || cc.phase !== "unknown") return;
+      const g = ++cc.gen; cc.phase = "checking"; check.disabled = true;
+      out.replaceChildren(h("p", { class: "small muted", role: "status", text: "Reading the conversation…" }));
+      let r;
+      try { r = await api("GET", `${base}/${conv.id}`); }
+      catch (e) { if (e instanceof StaleNavigation || !ccLive() || g !== cc.gen) return;
+        cc.phase = "unknown"; check.disabled = false; out.replaceChildren(h("p", { class: "small error", "data-testid": "cc-check-failed", text: "The check failed; the outcome is still unknown." }), errorBox(e)); return; }
+      if (!ccLive() || g !== cc.gen) return;
+      cc.phase = "unknown"; check.disabled = false;
+      const fresh = ccNew(r);
+      if (!fresh) return out.replaceChildren(h("p", { class: "small error", "data-testid": "cc-check-unreadable", text: "The conversation could not be read as this conversation; the outcome is still unknown." }));
+      const mine = ccMine(fresh, s);
+      out.replaceChildren(
+        h("p", { class: "small", "data-testid": "cc-check-result", "data-found": mine ? "yes" : "no",
+          text: mine ? `A message with exactly your words is now stored (${mine.id}, ${mine.status}). This shows it exists, not that this click stored it.`
+            : "No new message with exactly your words is stored as of this read. A request still in progress could store it later." }),
+        h("ul", { class: "small muted", "data-testid": "cc-check-new" }, fresh.length ? fresh.slice(0, 10).map(m =>
+          h("li", { text: `${m.role} · ${m.status || ""} · ${String(m.text || m.error || "").slice(0, 80)}` })) : h("li", { text: "No new messages since this page was opened." })),
+        mine ? h("div", { class: "actions" }, h("button", { type: "button", "data-testid": "cc-show", text: "Show the updated conversation",
+          onclick: () => { if (!ccLive() || cc.phase !== "unknown") return; cc.phase = "idle";
+            if (text.value === s.text) { text.value = ""; delete state.drafts[conv.id]; } route(); } })) : null);
+    });
+    result.replaceChildren(h("div", { class: "notice warn", "data-testid": "cc-unknown", role: "alert" },
+      h("p", {}, h("strong", { text: "Outcome unknown. " }), "Your message may already be stored and an AI call may have been made (it counts against the daily limit). Your words are kept and nothing will be sent again automatically."),
+      why ? h("p", { class: "small muted", text: why }) : null,
+      h("div", { class: "actions" }, check), out,
+      h("label", { class: "small" }, ack, " I understand that sending again may store a duplicate message and make another AI call."),
+      h("div", { class: "actions" }, unlock)));
+  };
+  const post = async (s, body) => {  // CC6: one request for this frozen payload
+    if (!ccLive() || !ccSame(s)) return;
+    const frozen = JSON.parse(JSON.stringify(body));
+    const g = ++cc.gen; cc.phase = "sending"; cc.snap = s; ccFreeze(true);
+    result.replaceChildren(h("p", { class: "small muted", role: "status", "data-testid": "cc-sending", text: list.runtime.integrated ? "Waiting for the reply…" : "Saving…" }));
+    let r;
+    try { r = await api("POST", `${base}/${conv.id}/messages`, frozen); }
+    catch (e) {
+      if (e instanceof StaleNavigation || !ccLive() || g !== cc.gen) return;  // CC1: a newer view owns the page
+      if (e instanceof ApiError && e.status === 429) {  // CC8: the daily cap is checked before anything is stored
+        cc.phase = "idle"; cc.snap = null; ccFreeze(false);
+        result.replaceChildren(h("p", { class: "small", "data-testid": "cc-not-stored", text: "Not stored and not sent." }), errorBox(e)); return;
+      }
+      return ccUnknown(s, e instanceof ApiError ? `The server answered ${e.status}: ${e.message}` : "The reply was lost before it arrived.");
+    }
+    if (!ccLive() || g !== cc.gen) return;
+    const fresh = ccNew(r);
+    if (!fresh || !ccMine(fresh, s)) return ccUnknown(s, "The reply did not show your new message in this conversation.");
+    cc.phase = "idle"; cc.snap = null;
+    if (text.value === s.text) text.value = "";  // CC10: never clear newer words
+    state.drafts[conv.id] = text.value;
+    route();
   };
   // W1f-C (C4): a narrowing request ("only scene 2's duration") is read deterministically and SHOWN for confirmation.
   // Only a scope the user confirms is sent; the server enforces it at import and accept.
   send.addEventListener("click", async () => {
-    const propose = modePropose.checked;
-    const body = { text: text.value, assistance: propose ? "propose" : "discuss" };
-    if (!propose) return post(consult.checked ? { ...body, consult_only: true } : body);
-    body.task = task.value;
+    if (!ccLive() || cc.phase === "previewing" || cc.phase === "sending" || cc.phase === "unknown" || cc.phase === "checking") return;  // CC2
+    const s = ccSnap();
+    const body = { text: s.text, assistance: s.propose ? "propose" : "discuss" };
+    if (s.propose && s.consult) {  // CC5 (F3-D S4.1): never ignored and never switched automatically
+      cc.gen++; cc.phase = "idle";
+      return result.replaceChildren(h("p", { class: "small error", "data-testid": "cc-consult-propose",
+        text: "Consultation only applies to a discussion message. Choose Discuss, or untick Consultation only to request a proposal. Nothing was sent." }));
+    }
+    if (!s.propose) { cc.gen++; return post(s, s.consult ? { ...body, consult_only: true } : body); }
+    body.task = s.task;
+    const g = ++cc.gen; cc.phase = "previewing"; cc.snap = s; send.disabled = true;
+    result.replaceChildren(h("p", { class: "small muted", role: "status", text: "Reading the scope of your request (no AI call)…" }));
     let pv;
-    try { pv = await api("POST", `${base}/${conv.id}/scope-preview`, { text: text.value, task: task.value }); }
-    catch (e) { if (!(e instanceof StaleNavigation)) result.replaceChildren(errorBox(e)); return; }
-    if (!pv.narrowing) return post(body);
+    try { pv = await api("POST", `${base}/${conv.id}/scope-preview`, { text: s.text, task: s.task }); }
+    catch (e) { if (e instanceof StaleNavigation || !ccLive() || g !== cc.gen) return;
+      cc.phase = "idle"; send.disabled = false; result.replaceChildren(errorBox(e)); return; }
+    if (!ccLive() || g !== cc.gen) return;  // CC3: superseded or detached
+    send.disabled = false;
+    const kind = ccPv(pv);
+    if (!kind) { cc.phase = "idle"; return result.replaceChildren(h("p", { class: "small error", "data-testid": "cc-preview-unreadable",
+      text: "The scope reading could not be read, so nothing was sent. Reword the request or try Send again." })); }
+    if (kind === "broad") { cc.phase = "idle"; return post(s, body); }
+    cc.phase = "confirming";
+    const ok = () => ccLive() && g === cc.gen && cc.phase === "confirming" && ccSame(s);
     result.replaceChildren(scopeChoice(pv, {
-      scope: () => post({ ...body, scope: pv.scope }),
-      widen: () => post({ ...body, widen: { confirmed: true } }),
-      reword: () => { result.replaceChildren(); text.focus(); },
-      cancel: () => result.replaceChildren() }));
+      scope: () => { if (ok()) post(s, { ...body, scope: pv.scope }); else ccEdited(); },
+      widen: () => { if (ok()) post(s, { ...body, widen: { confirmed: true } }); else ccEdited(); },
+      reword: () => { if (g !== cc.gen) return; cc.gen++; cc.phase = "idle"; result.replaceChildren(); text.focus(); },
+      cancel: () => { if (g !== cc.gen) return; cc.gen++; cc.phase = "idle"; result.replaceChildren(); } }));
   });
   box.append(h("h3", { "data-testid": "conv-title", text: `${conv.title}${conv.project_name ? ` · project: ${conv.project_name}` : " · workspace conversation"}` }),
     h("p", { class: "small muted", text: "History of this conversation only. It is not long-term memory, and nothing from other workspaces or conversations is included." }),
@@ -490,7 +604,7 @@ async function conversationPanel(b, project, convId) {
     conv.project_id ? (conv.draft ? h("p", { class: "small muted", text: `Proposals change draft plan ${conv.draft.number} only, within the chosen task. Locked items and changes you rejected are refused. You review and accept each change.` })
       : h("p", { class: "small muted", "data-testid": "conv-no-draft", text: "This project has no draft plan, so proposals are off. Discussion works without one." }))
       : h("p", { class: "small muted", text: "Workspace conversation: discussion only. Open a project conversation for structured proposals." }),
-    h("div", { class: "actions" }, send, mood.button, ...recs.buttons), result, mood.el, recs.el, bridgeBox(b, conv, text, () => route()));
+    h("div", { class: "actions" }, send, mood.button, ...recs.buttons), result, mood.el, recs.el, bridge);
   if (conv.editing) box.append(await conversationEditing(b, conv));  // W3-C (assist.js): the same editing records as the studio
   return box;
 }
