@@ -53,6 +53,47 @@ more-context / hold logic, inline editors, moodboard, app.js, server, runtime, s
   (local, no bridgeBox change) so the same words cannot be exported while the direct turn is unresolved.
 - **CC12 leave guard.** A sending or unknown turn counts as unsaved work for the existing navigation guard.
 
+## Amendment 1 — CW-PARALLEL-CONVERSATION-COMPOSER-02 (fixed BEFORE the corrective code)
+Authority: ChatGPT review of PR #74 head `63e8289` (handover main `87fb2d7`). Baseline `63e8289`. Same scope; still
+source only, UNTESTED. These criteria replace the named parts of CC4, CC7, CC9, CC11 and CC12; the rest stands.
+
+Server facts read for this amendment: `validation._str` applies Python `str.strip()` before `_clean_text` (controls other
+than tab/newline/CR refused, lone surrogates refused) and stores the stripped text. A new user row carries `id`
+(`ms_` + 16 hex), `conversation_id`, `brand_id`, `role: user`, `assistance`, `task` (null for discuss), `text`,
+`status` `stored` (sent for an AI call) or `not_sent` (no runtime authorised; no call), and `grounding.consult_only: true`
+only when consultation-only was asked. `get` returns `id`, `brand_id`, `project_id` and `messages` in created order.
+`interpret_scope` returns exactly `{scope, description, ambiguous, narrowing, mentions}`; broad = `narrowing false,
+scope null, ambiguous [], description ""`; narrow = `scope {targets}` from `scope_body`, non-empty description, no
+ambiguous; ambiguous = `scope null`, `description ""`, ≥1 reason. `scope_body` needs `targets` (1–20), treatment
+`{section, field}` with a treatment field, item `{section, id, fields}` with an item id and unique item fields, and the
+section must belong to the chosen task (`TASK_SCOPE`).
+
+- **CC13 normalisation.** The composer compares stored words with the sent words after the same leading/trailing
+  whitespace removal Python `str.strip()` applies (explicit character list). The textarea keeps the exact raw draft; the
+  payload is the raw draft (the server strips). No other equivalence (case, inner whitespace, Unicode normal form) is
+  assumed. Residual: a Unicode-version difference in Python's whitespace table is not covered.
+- **CC4a full preview shape.** Exactly the five keys with the types above; the three readings must each be internally
+  consistent; a narrow scope must pass a local mirror of the `scope_body` shape and the task's sections. Anything else is
+  unreadable: no Send, no widen, no confirm. The server's `scope_gate` stays the authority (mirror may drift; disclosed).
+- **CC7a observed record.** A response (send or read-only check) is usable only if its `id`, `brand_id` and `project_id`
+  equal this conversation's, every message is an object with a distinct `ms_` id, this conversation and brand, a valid
+  role, and every id captured at mount is still present. A matching record is a NEW user row with the normalised words,
+  the sent assistance, task (null for discuss), consultation flag and status `stored` or `not_sent`. Exactly one match
+  is required; zero, several, or any malformed/contradictory row is "outcome unknown". A match is shown as "a matching
+  record exists" with its real status (`stored` = sent for an AI reply; `not_sent` = saved, no AI call) and whether a
+  later assistant row exists, never as caller attribution or proof of a completed AI reply.
+- **CC9a stale controls.** Every unknown/check/show/unlock/acknowledgement control is bound to its attempt number, and
+  show additionally to the read generation it came from; a check settles only if its attempt and read generation are
+  still current. A retained control from an earlier attempt or read changes nothing (no unlock, no clear, no route).
+- **CC11a bridge limit.** The export interlock stays one way: it blocks this composer's export button while a direct send
+  is in flight or unknown; it does not stop an export already started, the bridge import, or other views. Claimed as no
+  more than that.
+- **CC12a navigation honesty.** The shared discard dialog says "nothing has been saved", which is false for a sending or
+  unknown turn, and same-workspace navigation uses `state.leave` (owned by moodboard/inline editors). So the composer no
+  longer registers sending/unknown in `state.guards` and its unsent-text guard applies only before a send; instead the
+  sending and unknown notices state that leaving does not cancel the request, is not warned and drops this notice, and
+  that the words stay in this workspace's in-memory draft. Remaining boundary disclosed, no shared change.
+
 ## Tests (authored, not executed)
 `tests/test_conversation_composer_browser.py`: deterministic held / injected responses via a page-level `fetch` wrapper
 around the real fictional fixture server. Injected outcomes are labelled as injected; server facts come from the API.
