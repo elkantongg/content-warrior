@@ -2,8 +2,9 @@
 server subprocess, fictional workspaces A and B). Board pictures: real HTTP upload route, synthetic PNG bytes. References: F4-C.1
 `App.reference` STORE FIXTURE (rows + one synthetic frame file; no video is analysed). One `unknown.bin` in boards/ before the server
 starts gives a real startup scan. Malformed responses are SYNTHETIC: built here and passed to the page helper in memory, never served.
-AUTHORED, NOT EXECUTED (source only, UNTESTED)."""
+CW-PARALLEL-STORAGE-ACCOUNTING-02 adds SC1-SC9 (S9-S12; S1 disk and notice, S7 cap). AUTHORED, NOT EXECUTED (source only, UNTESTED)."""
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -71,11 +72,22 @@ class Base(unittest.TestCase):
 
     def storage(self, ws):
         """Switch to `ws` and open Storage through the app's own route; returns (requests sent, the actual response)."""
-        n0 = len(self.br.events)
+        n0 = self.route_n0 = len(self.br.events)
         self.js(f"switchWorkspace({json.dumps(ws)}, '#/storage')")
         self.br.wait_route("#/storage")
         self.br.wait("document.querySelector('[data-testid=storage-total]')")
         return self.sent(n0), self.c.call("GET", f"/api/storage?workspace={ws}")[1]
+
+    def page_body(self, n0=0):
+        """SC9: the body of the page's own last /api/storage response, read back through CDP (None if the browser no longer holds it)."""
+        rid = [e["params"]["requestId"] for e in self.br.events[n0:] if e.get("method") == "Network.requestWillBeSent"
+               and urlsplit(e["params"]["request"]["url"]).path == "/api/storage"]
+        if not rid:
+            return None
+        try:
+            return json.loads(self.br.send("Network.getResponseBody", {"requestId": rid[-1]})["body"])
+        except Exception:  # noqa: BLE001 - CDPError when the body was evicted; the fallback below is stated, not silent
+            return None
 
 
 class Real(Base):
@@ -103,8 +115,16 @@ class Real(Base):
         self.assertIn(f"({q - u['total']} bytes) remaining", self.text("[data-testid=st-quota]"))
         # SA6: disk figures as reported, not an admission claim
         disk = self.text("[data-testid=st-disk]")
-        self.assertIn(f"({s['disk_free_bytes']} bytes)", disk)
-        self.assertIn(f"({s['max_job_output_bytes']} bytes)", disk)
+        own = self.page_body(self.route_n0)
+        if own is not None:  # SC9: the page's own captured response, not a second volatile reading
+            self.assertIn(f"({own['disk_free_bytes']} bytes)", disk)
+            self.assertIn(f"({own['disk_reserve_bytes']} bytes)", disk)
+        free, reserve = (int(x) for x in re.findall(r"\((\d+) bytes\)", self.text("[data-st-disk=free]"))[:2])
+        margin = re.search(r"\((\d+) bytes\) (above|below) the reserve", self.text("[data-st-disk=free]"))
+        self.assertIsNotNone(margin)
+        self.assertEqual(int(margin.group(1)), abs(free - reserve), "SC9 internally consistent margin")
+        self.assertEqual(margin.group(2), "above" if free >= reserve else "below")
+        self.assertIn(f"({s['max_job_output_bytes']} bytes)", disk)  # a fixed configured limit, not volatile
         self.assertIn("not a guarantee", disk)
         # SA7: workspace rows are originals + analysis only; board images are not attributed to a workspace
         rows = {b["id"]: b for b in s["brands"]}
@@ -113,6 +133,7 @@ class Real(Base):
             self.assertIn(f"({b['original_bytes'] + b['analysis_bytes']} bytes)", self.text(f"[data-storage-ws={bid}] h3"))
         self.assertIn("not broken down by workspace", self.text())
         self.assertEqual((self.attr("[data-testid=st-ws-originals]", "match"), self.attr("[data-testid=st-ws-analysis]", "match")), ("match", "match"))
+        self.assertEqual((self.attr("[data-testid=st-ws-projects-originals]", "match"), self.attr("[data-testid=st-ws-projects-analysis]", "match")), ("match", "match"), "SC5 real")
         # SA8: only the active workspace's references, exact scoped links
         want = {(p["id"], x["asset_id"]) for p in rows[a.A]["projects"] for x in p["assets"]}
         self.assertEqual({x["asset_id"] for x in (self.refA, self.refA2)}, {x for _, x in want})
@@ -128,7 +149,8 @@ class Real(Base):
         self.js("document.querySelector('[data-testid=st-legend]').textContent")  # reading the drawn page sends nothing
         self.assertEqual(self.sent(n1), [])
         # SA10: existing selectors and the notice
-        self.assertEqual(self.text("[data-testid=no-delete]"), "Nothing is deleted automatically. Deleting references is not built yet; to free space, stop the app and remove folders yourself only after a backup.")
+        self.assertEqual(self.text("[data-testid=no-delete]"), "Nothing is deleted automatically. Deleting references is not built yet.", "SC8")
+        self.assertNotRegex(self.text("[data-testid=no-delete]"), r"(?i)remove|folder|free space|backup")
 
     def test_s2_switch_to_b_shows_only_b(self):
         a = self.a
@@ -283,18 +305,160 @@ class Synthetic(Base):
         del r["scan"]
         self.show(r)
         self.assertEqual(self.attr("[data-scan]", "scan"), "missing")
-        listed = [{"area": "media", "name": f"x{i:03d}", "bytes": 10} for i in range(200)]
+        listed = [{"area": "media", "name": f"x{i:03d}", "bytes": 10} for i in range(197)]
         bad = [{"area": "etc", "name": "passwd", "bytes": 1}, {"area": "boards", "name": "a\nb", "bytes": 1}, {"area": "boards", "name": "n", "bytes": -1}]
         self.show(good(A, scan={"scanned_at": "2026-02-30T00:00:00.000+00:00", "unaccounted": listed + bad, "unaccounted_count": 250, "unaccounted_bytes": 9999}))
         t = self.text("[data-testid=unaccounted]")
         self.assertEqual(self.attr("[data-scan-at]", "scanAt"), "unknown", "invalid calendar date")
-        self.assertIn("200 listed (3 entry(ies) could not be read and are not shown) of 250 reported", t)
-        self.assertIn("(2000 bytes) of ", t)
+        self.assertEqual(self.attr("[data-scan]", "scan"), "partial", "SC7 invalid timestamp is never found/empty")
+        self.assertIn("197 listed (3 entry(ies) could not be read and are not shown) of 250 reported", t)
+        self.assertIn("(1970 bytes) of ", t)
         self.assertIn("(9999 bytes) reported", t)
         self.assertNotIn("passwd", t)
         for ts in ("2026-12-21T00:00:00Z", "2026-12-21T00:00:00.000+08:00", "2026-12-21 00:00:00.000+00:00", "2026-12-21T24:00:00.000+00:00"):
             self.show(good(A, scan={**good(A)["scan"], "scanned_at": ts}))
             self.assertEqual(self.attr("[data-scan-at]", "scanAt"), "unknown", ts)
+
+    def test_s9_identity_before_payload(self):
+        """SC1/SC2: duplicates are excluded before name/payload filtering, references unique across the active workspace."""
+        A, B = self.a.A, self.a.B
+        p1, p2, a1, a2 = "pr_" + "1" * 16, "pr_" + "7" * 16, "as_" + "2" * 16, "as_" + "8" * 16
+        r = good(A)
+        r["brands"].append({"id": A, "name": 5})  # malformed duplicate of the active workspace id
+        t = self.show(r)
+        self.assertEqual(self.js("document.querySelectorAll('[data-storage-ws], [data-storage-asset]').length"), 0, "both rows sharing the id are excluded")
+        self.assertIn("2 workspace row(s) could not be read", t)
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=st-ws-originals]').length"), 0)
+        self.assertTrue(self.js("!!document.querySelector('[data-testid=st-ws-unchecked]')"))
+        self.assertNotIn("No references", t)
+        r = good(A)
+        r["brands"].append({"id": B, "name": "B", "original_bytes": 0, "analysis_bytes": 0, "projects": []})
+        r["brands"].append({"id": B})  # malformed duplicate of a valid other workspace
+        self.show(r)
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-storage-ws]')].map(x => x.dataset.storageWs)"), [A])
+        r = good(A)
+        r["brands"][0]["projects"].append({"id": p1})  # malformed duplicate project id
+        t = self.show(r)
+        self.assertEqual(self.js("document.querySelectorAll('[data-st-project], [data-storage-asset]').length"), 0)
+        self.assertIn("2 project row(s) could not be read", t)
+        self.assertTrue(self.js("!!document.querySelector('[data-testid=st-ws-projects-unchecked]')"))
+        r = good(A)
+        pr = r["brands"][0]["projects"]
+        pr[0]["assets"].append({"asset_id": a1})  # malformed duplicate reference id in the same project
+        self.show(r)
+        self.assertEqual(self.js("document.querySelectorAll('[data-storage-asset]').length"), 0)
+        self.assertEqual(self.attr("[data-testid=st-project-unchecked]", "testid"), "st-project-unchecked")
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=st-project-originals]').length"), 0)
+        r = good(A)
+        pr = r["brands"][0]["projects"]
+        pr.append({"id": p2, "name": "Q", "original_bytes": 1000, "analysis_bytes": 500, "assets": [dict(pr[0]["assets"][0]), {"asset_id": a2, "original_filename": "keep.mp4", "original_bytes": 0, "analysis_bytes": 0}]})
+        r["brands"][0]["original_bytes"], r["brands"][0]["analysis_bytes"] = 2000, 1000
+        t = self.show(r)
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-storage-asset] a')].map(x => x.getAttribute('href'))"),
+                         [f"#/brand/{A}/project/{p2}/asset/{a2}"], "SC2 the id in two projects gets no link at all")
+        self.assertNotIn(a1, self.js("document.querySelector('main').innerHTML"))
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=st-asset-bad]').length"), 2)
+
+    def test_s10_missing_vs_empty_and_reconciliation(self):
+        """SC3/SC4/SC5."""
+        A = self.a.A
+        t = self.show(good(A, brands=[]))
+        self.assertTrue(self.js("!!document.querySelector('[data-testid=st-ws-empty]')"))
+        self.assertEqual(self.attr("[data-testid=st-ws-originals]", "match"), "differ", "valid empty list against 1000 global originals")
+        self.assertEqual(self.attr("[data-testid=st-ws-analysis]", "match"), "differ")
+        self.show(good(A, brands=[], usage={"originals": 0, "analysis": 0, "board_images": 250, "total": 250}))
+        self.assertEqual((self.attr("[data-testid=st-ws-originals]", "match"), self.attr("[data-testid=st-ws-analysis]", "match")), ("match", "match"))
+        t = self.show(good(A, brands=[{"id": 1}, None, "x"]))
+        self.assertIn("3 workspace row(s) could not be read", t)
+        self.assertTrue(self.js("!!document.querySelector('[data-testid=st-ws-none-readable]')"))
+        self.assertNotIn("No references", t)
+        self.assertNotIn("no references are listed", t)
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=st-ws-originals]').length"), 0)
+        for v in (None, "x", {"0": 1}):
+            with self.subTest(projects=v):
+                r = good(A)
+                if v is None:
+                    del r["brands"][0]["projects"]
+                else:
+                    r["brands"][0]["projects"] = v
+                t = self.show(r)
+                self.assertTrue(self.js("!!document.querySelector('[data-testid=st-project-unknown]')"))
+                self.assertEqual(self.js("document.querySelectorAll('[data-testid=st-ws-projects-originals], [data-testid=st-project-originals]').length"), 0)
+                self.assertNotIn("No projects listed", t)
+            with self.subTest(assets=v):
+                r = good(A)
+                if v is None:
+                    del r["brands"][0]["projects"][0]["assets"]
+                else:
+                    r["brands"][0]["projects"][0]["assets"] = v
+                self.show(r)
+                self.assertTrue(self.js("!!document.querySelector('[data-testid=st-asset-unknown]')"))
+                self.assertEqual(self.js("document.querySelectorAll('[data-testid=st-project-originals]').length"), 0, "no matched zero")
+        r = good(A)
+        r["brands"][0]["original_bytes"] = 1200  # active project subtotal mismatch (1000 listed in projects)
+        self.show(r)
+        self.assertEqual(self.attr("[data-testid=st-ws-projects-originals]", "match"), "differ")
+        self.assertEqual(self.attr("[data-testid=st-ws-projects-analysis]", "match"), "match")
+        r = good(A)
+        r["brands"][0]["projects"][0]["original_bytes"] = "1000"
+        self.show(r)
+        self.assertEqual(self.attr("[data-testid=st-ws-projects-originals]", "match"), "unknown")
+        r = good(A)
+        r["brands"][0]["projects"] = []
+        r["brands"][0]["original_bytes"] = r["brands"][0]["analysis_bytes"] = 0
+        r["usage"] = {"originals": 0, "analysis": 0, "board_images": 0, "total": 0}
+        self.show(r)
+        self.assertTrue(self.js("!!document.querySelector('[data-testid=st-project-empty]')"))
+        self.assertEqual(self.attr("[data-testid=st-ws-projects-originals]", "match"), "match", "valid zero is zero")
+
+    def test_s11_scan_cap_and_mismatch(self):
+        """SC6/SC7."""
+        A = self.a.A
+        ts = "2026-12-21T00:00:00.000+00:00"
+        many = [{"area": "media", "name": f"y{i:03d}", "bytes": 1} for i in range(205)]
+        t = self.show(good(A, scan={"scanned_at": ts, "unaccounted": many, "unaccounted_count": 205, "unaccounted_bytes": 205}))
+        self.assertEqual(self.attr("[data-scan-overflow]", "scanOverflow"), "5")
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=unaccounted] li').length"), 200, "SC6 at most 200 shown")
+        self.assertNotIn("y200", t)
+        self.assertEqual(self.attr("[data-scan]", "scan"), "found", "200 of 205 listed is consistent")
+        cases = [({"unaccounted": [], "unaccounted_count": 0, "unaccounted_bytes": 0, "scanned_at": "bad"}, "partial"),
+                 ({"unaccounted": "x", "unaccounted_count": 0, "unaccounted_bytes": 0, "scanned_at": ts}, "partial"),
+                 ({"unaccounted": [], "unaccounted_bytes": 0, "scanned_at": ts}, "partial"),
+                 ({"unaccounted": [{"area": "media", "name": "a", "bytes": 1}] * 3, "unaccounted_count": 2, "unaccounted_bytes": 9, "scanned_at": ts}, "mismatch"),
+                 ({"unaccounted": [{"area": "media", "name": "a", "bytes": 50}], "unaccounted_count": 1, "unaccounted_bytes": 9, "scanned_at": ts}, "mismatch"),
+                 ({"unaccounted": [{"area": "media", "name": "a", "bytes": 5}], "unaccounted_count": 1, "unaccounted_bytes": 9, "scanned_at": ts}, "mismatch"),
+                 ({"unaccounted": [], "unaccounted_count": 2, "unaccounted_bytes": 9, "scanned_at": ts}, "mismatch"),
+                 ({"unaccounted": [], "unaccounted_count": 0, "unaccounted_bytes": 9, "scanned_at": ts}, "mismatch"),
+                 ({"unaccounted": [{"area": "media", "name": "e", "bytes": 0}], "unaccounted_count": 1, "unaccounted_bytes": 0, "scanned_at": ts}, "found"),
+                 ({"unaccounted": [{"area": "etc", "name": "e", "bytes": 1}], "unaccounted_count": 1, "unaccounted_bytes": 1, "scanned_at": ts}, "found"),
+                 ({"unaccounted": [], "unaccounted_count": 0, "unaccounted_bytes": 0, "scanned_at": ts}, "empty")]
+        for sc, want in cases:
+            with self.subTest(sc=sc):
+                t = self.show(good(A, scan=sc))
+                self.assertEqual(self.attr("[data-scan]", "scan"), want)
+                if want != "empty":
+                    self.assertNotIn("None found", t)
+        self.show(good(A, scan=cases[0][0]))
+        self.assertIn("not confirmed as none", self.text("[data-testid=unaccounted]"))
+        self.show(good(A, scan=cases[1][0]))
+        self.assertIn("listed total is unknown", self.text("[data-testid=unaccounted]"))
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=unaccounted] a').length"), 0)
+
+    def test_s12_scope_stable_and_notice(self):
+        """Stable A/B scope with valid rows; SC8 notice on synthetic responses too."""
+        A, B = self.a.A, self.a.B
+        r = good(A)
+        r["brands"].append({"id": B, "name": "B", "original_bytes": 0, "analysis_bytes": 0, "projects": []})
+        self.show(r)
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-storage-ws]')].map(x => x.dataset.storageWs)"), [A, B], "order kept")
+        self.assertEqual(self.js("[...document.querySelectorAll('[data-storage-asset]')].map(x => x.dataset.storageAsset)"), ["as_" + "2" * 16])
+        self.js(f"state.ws = {json.dumps(B)}")
+        try:
+            self.show(r)
+            self.assertEqual(self.js("document.querySelectorAll('[data-storage-asset]').length"), 0, "B active: A's detail is not shown")
+        finally:
+            self.js(f"state.ws = {json.dumps(A)}")
+        self.assertEqual(self.text("[data-testid=no-delete]"), "Nothing is deleted automatically. Deleting references is not built yet.")
 
     def test_s8_unreadable_response(self):
         for resp in (None, [], "x", 3):
