@@ -122,3 +122,24 @@ Amended criteria:
   "identity unverified" and partial, without `data-plan-status`/`data-locked`. `number` integer ≥ 1 and `revision` integer ≥ 1;
   otherwise unreadable/partial. Missing/nonstring `note` → partial with visible line. Valid producer rows unchanged.
 - **V12a** Tests amended (0 executions): cases above; consistent producer-shaped route sets per state; existing full-page fixtures kept.
+
+## Amendment 1 results (source only; 0 executions)
+Amendment `fef4ade` before source `2abed7d`; test source `caa71b8` (14 methods: 3 new isolated renderer methods, existing methods
+amended; full-page fixture/stub methods unchanged). No test, syntax, browser, CI or runtime execution; every outcome is a **prediction**.
+
+| Criterion | Prediction | Basis |
+|---|---|---|
+| V5a | pass | `eligibilityLine(null/undefined/nonobject)` returns an unavailable block with a visible warning; `runtimeBox` passes `undefined` for a missing key. Old test that asserted `null` amended. |
+| V5b | pass | `runtime-incomplete` (eligibility) and `runtime-box-incomplete` (runtime) sit outside `<details>` whenever evidence is partial/unavailable, listing each problem. |
+| V5c | pass | Enum checks for state/qualification/availability/mode; typed text/note/detail; `at` regex, optional only for not_checked/unavailable; `authRaw` prints strings only, never coerces objects. |
+| V6a | pass | Integer domains (≥1; retries ≥0); invalid → "not valid", missing → "not recorded"; both mark the runtime record incomplete. |
+| V2a | pass | Allowed/denied code families from `decide()`; unrecognised code, empty reason, family mismatch, allowed code ≠ qualification → unknown/contradictory, recorded text shown apart from authority. |
+| V2b | pass | Allowed route under `unconfigured`/`public_screening_rejected` → contradictory; summary shown. Observed-unavailable/failed with allowed routes stays `all`. |
+| V8a | pass | `pl_`+16 hex id, unique; number ≥1; revision ≥1; identity problems drop `data-plan-status`/`data-locked`; missing note visible. |
+| V12a | authored | Isolated renderer cases are synthetic producer-shaped records; full-page cases unchanged (actual producers). |
+
+Amendment limits: still unrun; JS/Python syntax unverified. The code-family and qualification-match checks mirror `decide()` as read at
+`c3db471`; a future producer change to codes would show as "unrecognised code" until updated. The view does not check that an allowed
+reason equals the state text, that a denied reason ends with "; nothing was sent", or which routes a qualified record's `scope` lists
+(that is policy, left to the backend). Duplicate plan identity is by exact `id` string; project/brand scope is not visible to this view.
+Workspace-conversation absence of `records_now` still shows no panel (consumer unchanged).

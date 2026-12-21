@@ -25,6 +25,9 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
 - Branch `claude/epic-carson-bezwyl` from main `c3db471`: per-route current authority (five routes), qualification vs last-observed
   availability, guarded limits, and records snapshot with partial/unavailable states in `runtimeBox`/`eligibilityLine`/`recordsPanel`
   (partner.js). Criteria/results `docs/F3I_CURRENT_AUTHORITY_ACCEPTANCE.md`. 11 tests authored, 0 run. Not accepted.
+- **-02 correction** (branch `claude/epic-carson-2tg49e` from #102 head `1580828` + `92b59e4`): explicit unavailable eligibility, visible
+  partial warnings, producer-shape enum/code/limit guards, contradiction surfacing, plan id/number/revision identity checks. Amendment 1
+  in the same doc; 14 test methods authored, 0 run. Not accepted. No third iteration without founder decision.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final
