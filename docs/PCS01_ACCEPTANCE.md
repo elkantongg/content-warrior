@@ -75,3 +75,62 @@ Commits: criteria `1b6dcdd` → source `2a5d6ee` → tests (authored) next commi
   thumbnails and stages; filename length bound 1024 is a display bound, not a producer rule. Positive asset rows are
   simulated only. Test f (401) leaves the browser on the session page until the next navigation (setUp settles away).
 - Not claimed: runtime behaviour, acceptance, merge, model-input semantics.
+
+## Amendment 1 — CW-PARALLEL-PARTNER-CONTEXT-SNAPSHOT-02 (criteria fixed before source)
+Task: `docs/AGENT_HANDOVER.md` § CW-PARALLEL-PARTNER-CONTEXT-SNAPSHOT-02 (instruction `28e20ab`), base #134 `af6506e` + main
+`4bd55ab`. One bounded correction; source only; 0 executions. Scope unchanged from P1–P13 (sidebar helpers, their call sites and
+narrowly scoped partnerPage read/ownership checks). These criteria amend P1, P4–P8, P11 and the tests; nothing else is relaxed.
+
+Producer facts added: text is stored by `validation._str` stripped, valid Unicode (no lone surrogates), no control characters
+except tab/LF/CR, length in Python code points; an absent optional text is stored as `""`. Palette `{name, hex, role}`, hex
+uppercased; typography `{role, family, notes}`, pillar `{title, description}` (optional keys stored as `""`). `store.now()` =
+`YYYY-MM-DDTHH:MM:SS.mmm+00:00`. Upload filename: `validation.upload_filename` ≤255 code points, no tab/LF/CR. Asset list
+`latest_job` = `{id jb_+16hex, state, stage, stages_done, error, created_at, finished_at}`; `stages_done` grows in
+`analysis.STAGES` order; `stage` is `starting` → next stage → `storing` while processing (written together with stages_done),
+NULL when queued or completed; a restart marks processing jobs failed with their stage kept; queued cancel → cancelled, stage NULL.
+The worker can miss a stage line (unparsed output, or exit before the last lines are read), so a stage may be absent.
+
+- **Q1 Owner (amends P1).** `pcsOwner()` is captured once at partner entry, before the brand-list await, and records
+  `ws, epoch, nav, shownHash` **and actual `location.hash`**. `pcsCheck` compares all five. Checks: after the brand-list await,
+  after the parallel brand/projects await (before `noteProject` or any sidebar work), in `referencesPanel` before the scoped GET
+  and after it, in `brandContext`, and immediately before the final render. Both helpers receive this original owner; no helper
+  captures a fresh one.
+- **Q2 Selected project (amends P8).** `pcsProject(projects, projectId, owner)` is computed once after the projects read:
+  the list must be an array; exactly one plain-object row with that exact `pr_`+16 hex id; `brand_id === owner.ws`; valid name
+  (Q3, 1–160). Its result is passed to both helpers. If invalid, `referencesPanel` builds no scoped URI, makes no GET and shows
+  no link, only a local "reference list unavailable for this project selection" state; the context shows "Project context
+  unavailable". No selection → brand-only snapshot, line "No project selected." (no authority wording), no references panel.
+  `pickProject`/`noteProject` and other partner consumers are unchanged and may still use an unverified row (limit, disclosed).
+- **Q3 Text (amends P4).** A text value is shown only if it is a string of valid Unicode (no lone surrogate), with no control
+  character other than tab/LF/CR, length ≤ max in **code points**, and not whitespace-only. `""` → "Not recorded". Anything else
+  (missing, non-string, whitespace-only, invalid Unicode/control, over limit) → "Unreadable". No coercion. Leading/trailing
+  whitespace is not rejected (JS and Python whitespace sets differ; disclosed).
+- **Q4 Lists (amends P5/P6).** Palette item: object, name Q3 1–60, hex `^#[0-9A-F]{6}$` (canonical uppercase), role Q3 0–60
+  string (missing/null rejected: producer always writes `""`). Typography: role 1–60, family 1–120 (notes not displayed, not
+  checked). Pillar: title 1–120 (description not displayed, not checked). Unknown keys ignored. Non-array/over-limit list →
+  Unreadable. A non-empty list with no valid item → Unreadable with the omitted count, never a value.
+- **Q5 Version (amends P7).** Brand version line only if `Number.isSafeInteger(version) && version ≥ 1` and `updated_at`
+  matches the exact `store.now()` format and is a real calendar instant (UTC round-trip). Project version line only for a safe
+  positive integer. Otherwise omitted. No freshness or authority claim.
+- **Q6 Wording.** Unavailable brand: "Brand context could not be read for this page." — no link, no claim that other tools work.
+  Brand record link only after verified identity (P3). Disclosure P9 kept.
+- **Q7 Job status (amends P11).** `latest_job` null → "Not analysed". Otherwise a known status only if: plain object; `id`
+  `^jb_[0-9a-f]{16}$`; `state` primitive in JOB_TEXT; `stages_done` an array of STAGES names in strictly increasing STAGES order
+  (gaps allowed, duplicates not); `stage` key present and: queued → null with empty stages_done; processing → exactly the
+  expected next (`starting` if none done, the STAGES successor of the last done, `storing` after the last); completed → null;
+  failed/cancelled → the expected next, or null only with empty stages_done. Anything else → "Status unknown". No thumbnail,
+  frame, wait or media read.
+- **Q8 Counts (amends P11).** Shown = min(4, readable). Copy "Showing S of R readable references" and, separately,
+  "K records could not be shown". Genuine `[]` → empty text; non-empty with no readable row → "No readable references in this
+  list" + omitted count; failure → unavailable. Button "Open references" (or "Add reference videos" for genuine empty). No
+  invented totals.
+- **Q9 Filename (amends P11).** `original_filename` Q3 1–255 code points and no tab/LF/CR.
+- **Q10 Requests unchanged.** Same GETs (none new); a reference GET is skipped only for an invalid selected project. 401 and
+  StaleNavigation propagate; other failures stay local.
+- **Q11 Tests (authored only).** a: baseline route-memory PUT `/api/workspace-state` allowed with exact body
+  `{active, route, project}` and expected count, every other non-GET forbidden; forbidden request substrings
+  `/frames/`, `/thumbnail`, `/wait`, `/runtime`, `/consult`, `/model` matched on the full URL. i: valid full latest_job vs
+  malformed partial/progress, 5 readable (4 shown) + 6 omitted, all-rejected and genuine empty. Brand: Unicode/control/
+  code-point boundaries, optional structure, malformed timestamps/versions, all-invalid list. Invalid selected project: no assets
+  GET and no asset links. Late brand and late reference replies across distinct project/workspace routes with exact mounted nav;
+  a late reply is only claimed when the held request reached interception.
