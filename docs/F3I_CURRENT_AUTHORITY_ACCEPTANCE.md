@@ -80,3 +80,45 @@ renderer). No test, syntax check, browser, CI or runtime execution; every V1–V
   from discussion. Plan duplicate detection is by plan number and draft count only; it does not validate `id` or project scope.
 - Workspace conversations (no `records_now`) show no panel, as before; the view cannot distinguish an intentionally absent record from a
   producer that omitted it without changing `conversationPanel`/producer (out of scope).
+
+## Amendment 1 — CW-PARALLEL-CURRENT-AUTHORITY-VIEW-02 (one bounded corrective iteration; fixed before source)
+Dispatch #103, review 22:49 SGT. Branch `claude/epic-carson-2tg49e` from exact #102 head `1580828` merged with instruction `92b59e4`.
+Same scope as above. V1–V12 stand; where an amended criterion below is stricter it replaces the earlier wording. Additive only.
+
+Producer facts re-read for this amendment (exact main):
+- `runtime.py _status()` always includes `eligibility` (from `eligibility.view`); its absence is not a legitimate state.
+- `decide()`: allowed → `{allowed: true, code: <qualification state>, reason: STATE_TEXT[code]}`, so an allowed code is one of
+  `configured_unqualified`, `development_only`, `independently_qualified` and equals `view().qualification`. Denied codes:
+  `unconfigured`, `records_unreadable`, `public_screening_rejected`, `unavailable`, `cost_not_approved`, `cost_not_declared`,
+  `transfer_not_approved`, `not_qualified`; reasons are nonempty. With no configuration every route is denied (`unconfigured`);
+  with a rejected record every route is denied (the test fixture is always `development_only`). A summary `state` of `unavailable`
+  can come from a last observation while route decisions stay allowed (legitimate; not a contradiction).
+- `availability`: `{state: not_checked, detail: ""}` or `{state: unavailable, detail}` (no `at`), or `Runtime.last`
+  `{state: answered|unavailable|failed, detail: str, at: "YYYY-MM-DDTHH:MM:SSZ"}`.
+- `_limits()`: `timeout_s`, `max_output_tokens`, `daily_request_cap`, `max_context_kib` positive integers; `retries` integer ≥ 0 (0 today).
+  `mode` ∈ `not_configured`, `test_fixture`, `integrated`.
+- plans: `id` matches `pl_` + 16 lowercase hex (store CHECK, `new_id`), `number` integer ≥ 1 (CHECK), `revision` integer starting at
+  1 and only incremented; `note` always a string; `state_of_play` a list of strings.
+
+Amended criteria:
+- **V5a** `eligibilityLine(null|undefined)` and `runtimeBox` with missing/null `eligibility` render an explicit visible
+  "eligibility unavailable" line (`data-evidence=unavailable`), never nothing.
+- **V5b** Whenever evidence is partial or unavailable, a visible warning (`data-testid=runtime-incomplete`) appears outside the
+  collapsed details, naming the kind of problem (missing/malformed/unknown/contradictory). Not dataset-only.
+- **V5c** `state`, `qualification`, availability `state`, `mode` checked against the producer enums; `text`, `qualification_text`,
+  `note` must be strings; availability `detail` must be a string, `at` optional for not_checked/unavailable and a well-formed UTC
+  timestamp string when present; otherwise partial. Unknown enums shown raw only when a string (escaped); a nonstring is never coerced
+  (no `String()`/template of objects), shown as "not readable".
+- **V6a** Limits: positive-integer domains for timeout/tokens/cap, integer ≥ 0 for retries (0 shown as "0 retries"); negative,
+  fractional, nonnumeric or missing → "not recorded"/"not valid" and partial; never 0 or `undefined`.
+- **V2a** A route is known only with boolean `allowed`, nonempty string `reason`, and a code in the matching family (allowed family /
+  denied family above). Unknown code, empty reason, or allowed/code family mismatch → unknown/contradictory (recorded strings shown as
+  recorded text, separate from authority). An allowed code different from a well-formed `qualification` → contradictory.
+- **V2b** `state` `unconfigured` or `public_screening_rejected` with any route `allowed: true` → that route is shown as
+  contradictory/uncertain, never allowed; evidence partial; the summary line is shown so the contradiction is visible.
+  Legitimate combinations are preserved: allowed routes with a last-observed unavailable/failed availability, the test fixture's
+  development_only allowance, and independently scoped proposal vs specialist_run.
+- **V8a** Plan identity: `id` must match the producer shape; missing/malformed id or an id shared by more than one row → row marked
+  "identity unverified" and partial, without `data-plan-status`/`data-locked`. `number` integer ≥ 1 and `revision` integer ≥ 1;
+  otherwise unreadable/partial. Missing/nonstring `note` → partial with visible line. Valid producer rows unchanged.
+- **V12a** Tests amended (0 executions): cases above; consistent producer-shaped route sets per state; existing full-page fixtures kept.
