@@ -59,12 +59,24 @@ package, bridge, routing, other pages, server, schema, approval and AI contracts
   no client-side gate replaces a server gate, no acceptance inferred.
 - **OT10 Honest limits.** Recorded below; tests separate injected responses from server facts.
 
-## Results
-Source only. Nothing executed: no syntax check, discovery, browser, test or CI run. Authored tests are not evidence of
-behaviour. See the section below once written.
+## Results (source only, UNTESTED)
+- Commits: criteria `4a4cfd6` before source `26c49f2`; tests `36fe4d8`. Scoped diff: `cw/web/office.js` (tasksSection, the
+  taskCard prefix up to `inputs`, new `ot*` helpers above them); new test file; this document, PROGRESS, own handover section.
+- OT1–OT9 implemented as written. Card errors now render in a per-card `[data-testid=ot-op]` box inside the card's actions
+  row instead of the section `msg` (still passed to `workPackageView`, unchanged).
+- Tests: 12 authored browser methods in `tests/test_office_task_continuity_browser.py`, **0 executed**; no syntax check,
+  discovery, browser, CI or other run. Each states which outcomes are server facts and which are injected.
+- Not measured: whether existing `test_w2a_browser`, `test_w2b_browser`, `test_w4c_browser` and other Office tests still pass.
+  A test that leaves an unsent add-form draft or card note and expects an automatic reload after another success would now
+  see the OT8 notice instead (intended, unverified).
 
 ## Limits (known before code)
 - A matching event at `rendered + 1` is consistent with, not proof of, this caller; two founders' tabs taking the same
   action at the same version are indistinguishable from the response.
 - No cross-view persistence: navigation or an explicit redraw discards unsent notes/picks/drafts (disclosed on screen).
 - The add check cannot see request keys; it can only list same-title tasks.
+- (after code) Card success needs an event exactly at rendered + 1 in the response; a server that ever stopped returning
+  `events` would turn every success into needs-check (fail-safe, not silent). A 409 from a pre-commit state rule (e.g.
+  missing inputs) also goes to needs-check rather than refusal, by design (OT6). After a success that does not redraw, the card
+  and form stay frozen until "Show updated tasks". Cancel stays an unconfirmed explicit click, as before. `request_changes`
+  with an empty note is a server 400 refusal (drafts kept).
