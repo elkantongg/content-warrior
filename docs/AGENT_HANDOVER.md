@@ -793,6 +793,16 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish one private draft PR named CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-01 on exact completed permitted branch; verify receipt URL in dispatch issue. If PR creation fails/not permitted, exact branch/full head + READY_FOR_REVIEW in dispatch issue AND NEW top-level comment on most recent existing CW draft PR (#92) marker CW-REVIEW-READY with current task ID/exact SHA, no edits to older carrier. Report founder-visible claim, completion and any failed wake-up; if both return paths unavailable report delayed handoff and rely on existing hourly reconciliation. No additional automation/frequency. Only winning conditional main writer may dispatch once after exact-title open/closed dedup.
 
 ## Claude — implementation status
+### CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-02 — READY_FOR_REVIEW (source only, UNTESTED)
+- Claimed on issue #95. Branch `claude/epic-carson-fjkdnp` from `ba2c869` (PR #94). Criteria (amendment 1, A1–A8) `01c61ca` before code;
+  source + tests `2f82e1c`; this report in the head commit.
+- Source (`cw/web/partner.js` only): single `Map`-based index drives both `deliverable-flags` and the full panel (no `Object.fromEntries`,
+  no last-wins); check rows validated (`flags.length === min(flag_count, 50)`, string specific/label) else `uncertain`/`ambiguous`;
+  statements envelope validated (integer total, 200-unit cap, fixed eight origin ids, own string labels); `statementsBlock` guarded with
+  unchanged ordinary output; every card of a held/placeholder reply shows the reply hold, declarations optional. `flagText` unchanged.
+- Tests: `tests/test_f3i_deliverable_evidence_browser.py` 14 methods (4 amended, 5 new), 0 executed. No syntax check, browser or CI.
+- Preserved: Q12/F4-B.1/1,071/1,072 FAILED; regression, cloud supplement and admission BLOCKED; F4-E not started.
+
 ### CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-01 — READY_FOR_REVIEW (source only, UNTESTED)
 - Took over the 10:50Z claim on issue #93 (no branch/PR after 3h20m). Branch `claude/epic-carson-774mf9` from main `9d834d5`.
   Criteria `7a80ee8` (before code), source `c94189f`, tests `25bbed6`, this report in the head commit.

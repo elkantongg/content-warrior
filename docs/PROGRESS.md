@@ -22,6 +22,9 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
 - **CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-01 (parallel, source only, UNTESTED):** per-deliverable grounding inspection in
   `cw/web/partner.js` (display only: exact-id statement grouping, full fixed-rule flags, unavailable/partial/ambiguous states, hold context).
   Criteria E1–E10 and limits: `docs/F3I_DELIVERABLE_EVIDENCE_ACCEPTANCE.md`; tests authored, 0 run. Branch `claude/epic-carson-774mf9`. Awaiting review.
+- **CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-02 (corrective, source only, UNTESTED):** one validated index for the legacy summary and
+  card panel; guarded statements envelope, check rows, origins and holds (amendment 1, A1–A8). Branch `claude/epic-carson-fjkdnp` from `ba2c869`;
+  criteria `01c61ca`, source/tests `2f82e1c`; 14 test methods authored, 0 run. Awaiting review.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass

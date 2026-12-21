@@ -77,3 +77,14 @@ Scope: `statementsBlock`, `deliverablesBlock` and adjacent evidence helpers in `
 - **A7 Robustness.** Non-array `contract.deliverables`, non-object deliverable rows, non-string id/title/text do not throw; the card
   is ambiguous and keeps any string draft text. Read-only: no fetch, control, route or record change.
 - **A8 Tests.** The focused test file gains assertions for A1–A7 (authored, 0 runs). Old tests, fixtures and evidence unchanged.
+
+### Amendment 1 results
+SOURCE ONLY / UNTESTED. Criteria `01c61ca`, source + tests `2f82e1c`. 0 executions (no runtime, syntax check, browser, CI).
+- Source: `stmtEnvelope` (A3/A4), `checkIndex`/`cardCheck` (A1/A2, `Map` only), guarded `statementsBlock` (A5), all-card reply
+  hold with optional exact declarations (A6), guarded deliverable rows (A7). `flagText` unchanged.
+- Tests: `tests/test_f3i_deliverable_evidence_browser.py` now 14 methods (9 from -01, 4 of them amended: E4 partial now uses the
+  200-unit producer cap, E5/E7 assert no legacy summary or full flags, E6 uses a producer-consistent 50/60 row, E8 all-card hold;
+  5 new A1–A7 methods). Authored, 0 run.
+- Predictions (not results): I15 (`tests/test_f3i_browser.py`) and C5 unaffected for producer-shaped data.
+- Limits: an `-01` fixture with `flag_count` greater than stored flags below 50 is now `uncertain` by design (A2). Global
+  `msg-statements` still does not disclose truncation (unchanged ordinary output). The page trusts only the eight fixed origin ids.
