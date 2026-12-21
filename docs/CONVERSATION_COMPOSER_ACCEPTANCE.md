@@ -57,5 +57,20 @@ more-context / hold logic, inline editors, moodboard, app.js, server, runtime, s
 `tests/test_conversation_composer_browser.py`: deterministic held / injected responses via a page-level `fetch` wrapper
 around the real fictional fixture server. Injected outcomes are labelled as injected; server facts come from the API.
 
-## Results
-Pending. Not run in this task (zero execution). Limitations recorded in the report section below once written.
+## Results (source only, UNTESTED)
+Criteria `382dd74` before source `935d5bf`; tests `02bd0f5` (10 authored methods, 0 executed). No syntax check, discovery,
+browser, CI or existing test re-run; no criterion is claimed as passed. Existing W1f-C/W1f-D/F3-D browser tests were not
+re-run against the change.
+
+## Limitations (static)
+- The scope preview contract cannot bind a draft revision; the server's own `scope_gate` re-check stays the authority.
+- Matching words in a new user message are not proof that this click stored it (no request key in the API); a message
+  added in another tab with identical words would read as "found".
+- Only 429 is classified as not stored. A 422/409 raised by `message_body` or the pre-store gates is also pre-commit, but
+  the same statuses can come from the proposal import after the user row is stored, so they are shown as unknown.
+- A settlement after the view was replaced touches nothing, so the per-conversation in-memory draft may still hold the
+  sent words when the founder returns; the leave guard (CC12) warns before leaving while sending or unknown.
+- The bridge interlock covers this composer's export button only; the bridge reply import, offers, retry, more-context,
+  inline editors and other views are not coordinated. The bridge `done` callback now routes only if this view is live.
+- Unknown state lives in the mounted view only; any rerender or navigation drops it (disclosed, no persistence added).
+- `scopeChoice` widening ids still use `Date.now()` (shared, untouched).
