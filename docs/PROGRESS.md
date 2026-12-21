@@ -5,6 +5,7 @@ _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; 
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Parallel source-only package (22 Dec 2026):** CW-PARALLEL-PROJECT-ENTRY-CONTINUITY-01, `docs/PEC01_ACCEPTANCE.md`; UNTESTED (0 runs), unmerged, awaiting review. Gates below unchanged.
+- **Correction (22 Dec 2026):** CW-PARALLEL-PROJECT-ENTRY-CONTINUITY-02, `docs/PEC01_ACCEPTANCE.md` amendment 1 (F1–F12); UNTESTED (0 runs), unmerged, awaiting review; one correction only, then park. Gates below unchanged.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
   (HTTP required); s85: previews bind and show today's picture and reference permissions; plan differences report reordered items (`moved`).
 - **Verified:** s83–84 latest per file 384/384; s85 reproductions 4/4 failed as predicted, then focused and affected files 62/62 (B2a limits,

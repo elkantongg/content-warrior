@@ -105,3 +105,15 @@ detail = `GET /api/brands/{bid}`, `GET …/projects/{pid}`, `GET …/projects/{p
 
 Evidence plan: `tests/test_pec02_browser.py` (authored, fictional data, separate fixture dir, Fetch interception disabled in
 `finally`). Real producer: F4, F6, F8 (counts with real rows), F10, F12. Simulated: F1–F3, F5, F7, F9, F11. Execution not authorised: 0 runs.
+
+### Amendment 1 results (SOURCE ONLY / UNTESTED)
+- Criteria `968b95c` before source `c9ddd46`; tests `8b72506`. Source: `projectsPage`, `projectPage` and `pe*` helpers in `cw/web/app.js` only.
+- Tests: `tests/test_pec02_browser.py`, 12 methods (F1 3 subtests, F2 2, F3 9, F5 5, F9 2, F11 2). Executed: 0, including syntax
+  and parse. No criterion is claimed met. Real producer vs simulated as listed in the evidence plan; F8 uses real rows in a simulated wrapper.
+- Superseded wording: the PEC01 E6 assertion "version 2 of 2" in `tests/test_pec01_browser.py` (unchanged, kept) now conflicts
+  with PE12/F6 and would fail if run; F6 replaces it.
+- Remaining limits (shared code not edited, PE15): a same-hash re-entry is a new `route()` call that increments `nav`, so the old
+  invocation is rejected by `nav`; the only unguarded window is `route()`'s own pre-navigation confirm prompt, which is shared code.
+  `brands(true)` failure on the list page while still owner goes to the shared error page. A returned brief history is verified for
+  internal consistency only; it cannot prove that no newer version exists (no extra request is permitted). `fmtDate` locale output and
+  the timestamp regex accept any valid offset, not only `+00:00`. `noteProject`, overview and partner pages keep their own validation.
