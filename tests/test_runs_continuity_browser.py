@@ -1,8 +1,10 @@
-"""CW-PARALLEL-SPECIALIST-RUN-CONTINUITY-01 T1-T9 (docs/SPECIALIST_RUN_CONTINUITY_ACCEPTANCE.md; criteria committed in 97ed393
+"""CW-PARALLEL-SPECIALIST-RUN-CONTINUITY-01 T1-T9 and -02 T10-T18 (docs/SPECIALIST_RUN_CONTINUITY_ACCEPTANCE.md; criteria committed in 97ed393
 before code) in headless Google Chrome (tests/cdp.py).
 
 Deterministic controlled responses: an in-page `fetch` controller (CTL) holds a chosen request's response until the test releases
-it, or reports a network failure without sending (`fail`) or after the server applied the request (`fail_after`). The server is
+it, or reports a network failure without sending (`fail`) or after the server applied the request (`fail_after`). -02 adds
+`fake` (an INJECTED response, never sent: it is not a server fact) and `map` (the real response, rewritten by a test function, e.g.
+to drop a batch as if capped out of the latest-20 list). The server is
 the real one with the TEST FIXTURE runtime (NOT AI) and pasted bridge text (NOT AI); all data FICTIONAL. Passing proves only the
 Specialist runs block's ownership, single-flight and draft rules in the browser, not model behaviour or creative quality.
 Writes no evidence or screenshot files (Q12: targeted runs must not rewrite tracked evidence).
@@ -36,8 +38,14 @@ CTL = r"""
     if (i < 0) return real(url, opts);
     const r = ctl.rules.splice(i, 1)[0];
     if (r.mode === "fail") return Promise.reject(new TypeError("Failed to fetch (test: request not sent)"));
+    const js = { "Content-Type": "application/json" };
+    if (r.mode === "fake") return Promise.resolve(new Response(JSON.stringify(r.body), { status: r.status, headers: js }));
     const sent = real(url, opts);
     if (r.mode === "fail_after") return sent.then(() => { throw new TypeError("Failed to fetch (test: response lost)"); });
+    if (r.mode === "map") return sent.then(async res => {
+      const d = await res.json();
+      return new Response(JSON.stringify(new Function("d", r.fn)(d)), { status: res.status, headers: js });
+    });
     return new Promise((res, rej) => {
       const e = { method, path, settled: false };
       e.go = () => sent.then(v => { e.settled = true; res(v); }, x => { e.settled = true; rej(x); });
@@ -91,6 +99,27 @@ class RunsContinuity(F3eBase, unittest.TestCase):
 
     def rule(self, method, path, mode="hold"):
         self.js(f"(__ctl.rules.push({{method: {json.dumps(method)}, path: {json.dumps(path)}, mode: {json.dumps(mode)}}}), true)")
+
+    def rule_fake(self, method, path, status, body):  # INJECTED response; the request is not sent
+        self.js(f"(__ctl.rules.push({{method: {json.dumps(method)}, path: {json.dumps(path)}, mode: 'fake', status: {status}, body: {json.dumps(body)}}}), true)")
+
+    def rule_map(self, method, path, fn):  # the real response, rewritten by `fn` (body of function(d))
+        self.js(f"(__ctl.rules.push({{method: {json.dumps(method)}, path: {json.dumps(path)}, mode: 'map', fn: {json.dumps(fn)}}}), true)")
+
+    def drop_batch(self, bid):
+        return f"d.batches = d.batches.filter(x => x.id !== {json.dumps(bid)}); return d;"
+
+    def unknown_bridge_confirm(self, b, p, t):  # the server creates the batch (no AI call: bridge); the browser never hears back
+        self.set_transport("bridge")
+        self.tick(t)
+        self.click("[data-testid=runs-preview-btn]")
+        self.br.wait("document.querySelector('[data-testid=runs-confirm]') && !document.querySelector('[data-testid=runs-confirm]').disabled")
+        self.rule("POST", self.base(b, p), "fail_after")
+        self.click("[data-testid=runs-confirm]")
+        self.br.wait("document.querySelector('[data-testid=runs-unknown]')")
+
+    def unknown_text(self):
+        return self.js("document.querySelector('[data-testid=runs-confirm-status]').textContent")
 
     def wait_held(self, n):
         self.br.wait(f"__ctl.held.length >= {n}")
@@ -308,9 +337,11 @@ class RunsContinuity(F3eBase, unittest.TestCase):
         self.br.wait(f"!document.querySelector('[data-run-paste=\"{r_sound['id']}\"]')")
         self.assertEqual(self.js(f"document.querySelector('[data-run-paste=\"{r_script['id']}\"]').value"), "Unsent founder draft (fictional)")
         self.assertEqual(self.js(f"document.querySelector('[data-run-tool=\"{r_script['id']}\"]').value"), "fixture chat (fictional test, NOT AI)")
-        # a failed import (network failure, not sent) keeps the draft and shows one error, replaced not stacked (C4b)
-        self.rule("POST", self.base(b, p) + "/import", "fail")
-        self.rule("POST", self.base(b, p) + "/import", "fail")
+        # a refused import keeps the draft and shows one error, replaced not stacked (C4b). Changed in -02: a network failure is
+        # now an unknown outcome (K8), so the refusal is an INJECTED 409 (not sent; not a server fact)
+        refusal = {"error": "test: injected refusal; this run is not waiting for a reply"}
+        self.rule_fake("POST", self.base(b, p) + "/import", 409, refusal)
+        self.rule_fake("POST", self.base(b, p) + "/import", 409, refusal)
         self.click(f'[data-run-import="{r_script["id"]}"]')
         self.br.wait(f"document.querySelector('[data-run-import-error=\"{r_script['id']}\"] .error')")
         self.click(f'[data-run-import="{r_script["id"]}"]')
@@ -381,6 +412,207 @@ class RunsContinuity(F3eBase, unittest.TestCase):
         self.release(0)
         self.assertFalse(self.preview_shown())
         self.assertIsNone(self.js("document.querySelector('[data-testid=runs] .error')"))
+
+    # ---------------------------------------------------------------- -02 T10-T18 (K1-K10; authored, 0 executed)
+    def test_t10_failed_check_keeps_unknown_then_recheck_offers_retry(self):
+        b, p, ts = self.setup_project()
+        self.open(b, p)
+        self.unknown_bridge_confirm(b, p, ts["sound"])
+        self.rule("GET", self.base(b, p), "fail")  # K2: the check itself fails (not sent)
+        self.click("[data-testid=runs-check]")
+        self.br.wait("document.querySelector('[data-testid=runs-unknown]') && document.querySelector('[data-testid=runs-unknown]').textContent.includes('did not complete')")
+        self.assertIsNone(self.js("document.querySelector('[data-testid=runs-retry]')"))
+        self.assertFalse(self.js("document.querySelector('[data-testid=runs-check]').disabled"))
+        self.assertEqual(len(self.posts(self.base(b, p))), 1)  # nothing retried
+        self.click("[data-testid=runs-check]")
+        self.br.wait("document.querySelector('[data-testid=runs-retry]')")
+        self.assertEqual(len(self.posts(self.base(b, p))), 1)
+
+    def test_t11_superseded_check_is_not_success_and_capped_list_is_disclosed(self):
+        b, p, ts = self.setup_project()
+        r1 = self.bridge_batch(b, p, [ts["script"]])["runs"][0]
+        self.open(b, p)
+        self.unknown_bridge_confirm(b, p, ts["sound"])
+        self.rule("GET", self.base(b, p))  # the check's GET is held
+        self.click("[data-testid=runs-check]")
+        self.wait_held(1)
+        g0 = self.gets(self.base(b, p))
+        self.type_draft(r1["id"], self.reply_for(r1, "script_update"), DECL)
+        self.click(f'[data-run-import="{r1["id"]}"]')  # its refresh is a newer load
+        self.br.wait(f"__ctl.log.filter(e => e.method === 'GET' && e.path === {json.dumps(self.base(b, p))}).length > {g0}")
+        self.br.wait(f"!document.querySelector('[data-run-paste=\"{r1['id']}\"]')")
+        self.release(0)
+        self.br.wait("document.querySelector('[data-testid=runs-unknown]').textContent.includes('did not complete')")
+        self.assertIsNone(self.js("document.querySelector('[data-testid=runs-retry]')"))
+        self.click("[data-testid=runs-check]")
+        self.br.wait("document.querySelector('[data-testid=runs-retry]')")
+        self.assertIn("at most the 20 most recent batches", self.unknown_text())
+        self.assertIn("cannot prove", self.unknown_text())
+
+    def test_t12_unknown_confirm_survives_input_changes_and_abandon_needs_acknowledgment(self):
+        b, p, ts = self.setup_project()
+        self.open(b, p)
+        self.unknown_bridge_confirm(b, p, ts["sound"])
+        key = self.js("document.querySelector('[data-testid=runs-unknown]').dataset.requestKey")
+        self.assertTrue(key.startswith("rk-"))
+        self.assertTrue(self.js("[...document.querySelectorAll('input[data-run-task]')].every(x => x.disabled)"))
+        self.assertTrue(self.js("document.querySelector('[data-testid=runs-transport]').disabled"))
+        self.assertTrue(self.js("document.querySelector('[data-testid=runs-preview-btn]').disabled"))
+        self.force_click(f'input[data-run-task="{ts["script"]}"]')  # a stale/forced control cannot change the inputs
+        self.assertFalse(self.js(f"document.querySelector('input[data-run-task=\"{ts['script']}\"]').checked"))
+        self.set_transport("integrated")
+        self.assertEqual(self.js("document.querySelector('[data-testid=runs-transport]').value"), "bridge")
+        self.force_click("[data-testid=runs-preview-btn]")
+        self.force_click("[data-testid=runs-confirm]")
+        self.assertEqual(len(self.posts(self.base(b, p) + "/preview")), 1)
+        self.assertEqual(len(self.posts(self.base(b, p))), 1)
+        self.assertEqual(self.js("document.querySelector('[data-testid=runs-unknown]').dataset.requestKey"), key)  # notice and key kept
+        self.force_click("[data-testid=runs-abandon]")  # without the acknowledgment nothing happens
+        self.assertIsNotNone(self.js("document.querySelector('[data-testid=runs-unknown]')"))
+        self.click("[data-testid=runs-abandon-ack]")
+        self.click("[data-testid=runs-abandon]")
+        self.br.wait("document.querySelector('[data-testid=runs-abandoned]')")
+        self.assertIn("may run these tasks again", self.js("document.querySelector('[data-testid=runs-abandoned]').textContent"))
+        self.assertFalse(self.js("document.querySelector('[data-testid=runs-transport]').disabled"))
+        self.assertFalse(self.preview_shown())
+        self.assertEqual(len(self.posts(self.base(b, p))), 1)  # abandoning sends nothing
+
+    def test_t13_refusal_classes_postcommit_like_409_and_malformed_2xx_are_unknown(self):
+        b, p, ts = self.setup_project()
+        self.open(b, p)
+        self.set_transport("bridge")
+        self.tick(ts["sound"])
+        cases = [  # INJECTED responses (not server facts): status, body, expected class
+            (409, {"error": "the previous run is waiting for its reply; paste it first (runs are sequential)"}, "unknown"),
+            (400, {"error": "test: injected validation error"}, "unknown"),
+            (200, {"ok": True}, "unknown"),
+            (409, {"error": "stale: the tasks or their inputs changed since the preview; nothing was created or sent. Preview again"}, "refused"),
+        ]
+        for status, body, want in cases:
+            self.click("[data-testid=runs-preview-btn]")
+            self.br.wait("document.querySelector('[data-testid=runs-confirm]') && !document.querySelector('[data-testid=runs-confirm]').disabled")
+            self.rule_fake("POST", self.base(b, p), status, body)
+            self.click("[data-testid=runs-confirm]")
+            if want == "unknown":
+                self.br.wait("document.querySelector('[data-testid=runs-unknown]')")
+                self.assertNotIn("Nothing was created", self.unknown_text())
+                self.click("[data-testid=runs-abandon-ack]")
+                self.click("[data-testid=runs-abandon]")
+                self.br.wait("document.querySelector('[data-testid=runs-abandoned]')")
+            else:
+                self.br.wait("document.querySelector('[data-testid=runs-confirm-status] .error')")
+                self.assertIsNone(self.js("document.querySelector('[data-testid=runs-unknown]')"))
+                self.assertIn("Nothing was created", self.unknown_text())
+                self.assertTrue(self.js("document.querySelector('[data-testid=runs-confirm]').disabled"))
+        self.assertEqual(self.view(b, p)["batches"], [])  # every response above was injected; nothing reached the server
+
+    def test_t14_transport_default_frozen_while_confirm_in_flight(self):
+        b, p, ts = self.setup_project()
+        r1 = self.bridge_batch(b, p, [ts["script"]])["runs"][0]
+        self.assertTrue(self.view(b, p)["runtime_gate"]["allowed"])  # precondition: the default would be integrated
+        self.open(b, p)
+        self.set_transport("bridge", event=False)  # not an explicit choice: dataset.set stays empty
+        self.tick(ts["sound"])
+        self.click("[data-testid=runs-preview-btn]")
+        self.br.wait("document.querySelector('[data-testid=runs-confirm]') && !document.querySelector('[data-testid=runs-confirm]').disabled")
+        self.rule("POST", self.base(b, p))
+        self.click("[data-testid=runs-confirm]")
+        self.wait_held(1)
+        g0 = self.gets(self.base(b, p))
+        self.type_draft(r1["id"], self.reply_for(r1, "script_update"), DECL)
+        self.click(f'[data-run-import="{r1["id"]}"]')  # its refresh runs while the confirm is in flight
+        self.br.wait(f"__ctl.log.filter(e => e.method === 'GET' && e.path === {json.dumps(self.base(b, p))}).length > {g0}")
+        self.br.wait(f"!document.querySelector('[data-run-paste=\"{r1['id']}\"]')")
+        self.assertEqual(self.js("document.querySelector('[data-testid=runs-transport]').value"), "bridge")
+        self.assertTrue(self.preview_shown())
+        self.release(0)
+        self.br.wait("document.querySelector('[data-testid=runs-confirmed]')")
+        self.assertEqual(self.posts(self.base(b, p))[0]["transport"], "bridge")
+
+    def test_t15_pending_run_without_blocks_confirm_and_a_second_run_without(self):
+        b, p, ts = self.setup_project()
+        self.open(b, p)
+        self.set_transport("bridge")
+        self.tick(ts["storyboard"])
+        self.tick(ts["sound"])
+        self.click("[data-testid=runs-preview-btn]")
+        self.br.wait(f"document.querySelector('[data-run-row=\"{ts['storyboard']}\"] [data-run-without]')")
+        rw = f"/api/brands/{b}/projects/{p}/office/tasks/{ts['storyboard']}/run-without"
+        self.rule("POST", rw)
+        self.click(f'[data-run-row="{ts["storyboard"]}"] [data-run-without="{ts["script"]}"]')
+        self.wait_held(1)
+        self.assertTrue(self.js("document.querySelector('[data-testid=runs-preview-btn]').disabled"))
+        self.assertTrue(self.js("[...document.querySelectorAll('input[data-run-task]')].every(x => x.disabled)"))
+        self.assertTrue(self.js("document.querySelector('[data-testid=runs-confirm]').disabled"))
+        self.force_click(f'[data-run-row="{ts["storyboard"]}"] [data-run-without="{ts["script"]}"]')
+        self.force_click("[data-testid=runs-confirm]")
+        self.assertEqual(len(self.posts(rw)), 1)
+        self.assertEqual(len(self.posts(self.base(b, p))), 0)
+        self.release(0)
+        self.br.wait(f"document.querySelector('[data-run-row=\"{ts['storyboard']}\"]') && document.querySelector('[data-run-row=\"{ts['storyboard']}\"]').dataset.refused === ''")
+        self.assertFalse(self.js("document.querySelector('[data-testid=runs-confirm]').disabled"))
+
+    def test_t16_block_detached_before_first_response_renders_nothing(self):
+        b, p, ts = self.setup_project()
+        _, p2, _ = self.setup_project(b)
+        self.bridge_batch(b, p, [ts["script"]])
+        self.open(b, p2)
+        self.rule("GET", self.base(b, p))  # the first load of the next block is held before it is ever answered
+        hsh = f"#/overview?brand={b}&project={p}"
+        self.js(f"location.hash = {json.dumps(hsh)}")
+        self.wait_held(1)
+        self.goto(b, p2)
+        self.release(0)
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=runs]').length"), 1)
+        self.assertIsNone(self.js("document.querySelector('[data-testid=runs] [data-batch]')"))  # p2 has no batch; p's never renders here
+        self.assertIsNone(self.js("document.querySelector('[data-testid=runs] .error')"))
+
+    def test_t17_draft_kept_when_run_absent_from_list_and_frozen_while_import_pending(self):
+        b, p, ts = self.setup_project()
+        bx = self.bridge_batch(b, p, [ts["script"]])
+        r1 = bx["runs"][0]
+        r2 = self.bridge_batch(b, p, [ts["sound"]])["runs"][0]
+        st, d = self.call("POST", f"/api/brands/{b}/projects/{p}/office/tasks/{ts['storyboard']}/run-without", {"upstream_task_id": ts["script"]})
+        self.assertEqual(st, 201, d)
+        r3 = self.bridge_batch(b, p, [ts["storyboard"]])["runs"][0]
+        self.open(b, p)
+        self.type_draft(r1["id"], "Keep me (fictional draft)", "fixture chat (fictional test, NOT AI)")
+        reply3 = self.reply_for(r3, "storyboard_add")
+        self.type_draft(r3["id"], reply3, DECL)
+        self.rule("POST", self.base(b, p) + "/import")
+        self.click(f'[data-run-import="{r3["id"]}"]')
+        self.wait_held(1)
+        self.assertTrue(self.js(f"document.querySelector('[data-run-paste=\"{r3['id']}\"]').readOnly"))
+        self.type_draft(r2["id"], self.reply_for(r2, "advice_plain"), DECL)
+        self.rule_map("GET", self.base(b, p), self.drop_batch(bx["id"]))  # as if capped out of the latest-20 list
+        self.click(f'[data-run-import="{r2["id"]}"]')
+        self.br.wait(f"!document.querySelector('[data-run-paste=\"{r2['id']}\"]')")
+        self.assertIsNone(self.js(f"document.querySelector('[data-run-paste=\"{r1['id']}\"]')"))
+        self.assertTrue(self.js(f"document.querySelector('[data-run-paste=\"{r3['id']}\"]').readOnly"))  # re-rendered, still frozen
+        self.assertEqual(self.js(f"document.querySelector('[data-run-paste=\"{r3['id']}\"]').value"), reply3)
+        self.assertTrue(self.js(f"document.querySelector('[data-run-import=\"{r3['id']}\"]').disabled"))
+        self.release(0)
+        self.br.wait(f"!document.querySelector('[data-run-paste=\"{r3['id']}\"]') && document.querySelector('[data-run-paste=\"{r1['id']}\"]')")
+        self.assertEqual(self.js(f"document.querySelector('[data-run-paste=\"{r1['id']}\"]').value"), "Keep me (fictional draft)")
+
+    def test_t18_confirmed_success_with_failed_refresh_is_reported_accurately(self):
+        b, p, ts = self.setup_project()
+        self.open(b, p)
+        self.set_transport("bridge")
+        self.tick(ts["sound"])
+        self.click("[data-testid=runs-preview-btn]")
+        self.br.wait("document.querySelector('[data-testid=runs-confirm]') && !document.querySelector('[data-testid=runs-confirm]').disabled")
+        self.rule("GET", self.base(b, p), "fail")
+        self.click("[data-testid=runs-confirm]")
+        self.br.wait("document.querySelector('[data-testid=runs-refresh-failed]')")
+        self.assertIn("Confirmed: batch", self.js("document.querySelector('[data-testid=runs-refresh-failed]').textContent"))
+        self.assertIn("Nothing was repeated", self.js("document.querySelector('[data-testid=runs-refresh-failed]').textContent"))
+        self.assertIsNone(self.js("document.querySelector('[data-testid=runs-unknown]')"))
+        self.assertEqual(len(self.posts(self.base(b, p))), 1)
+        self.click("[data-testid=runs-refresh]")
+        self.br.wait("document.querySelector('[data-batch]') && !document.querySelector('[data-testid=runs-refresh-failed]')")
+        self.assertEqual(len(self.posts(self.base(b, p))), 1)
+        self.assertEqual(len(self.view(b, p)["batches"]), 1)
 
 
 if __name__ == "__main__":
