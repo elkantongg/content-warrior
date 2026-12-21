@@ -147,94 +147,148 @@ function recordsPanel(R) {
 }
 
 // F3-I T1/T2: what stands behind each sentence. Nothing here says a sentence is true.
+// CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-02 (docs/F3I_DELIVERABLE_EVIDENCE_ACCEPTANCE.md amendment 1, A1–A8). Producer shapes:
+// cw/provenance.py statements()/deliverable_checks(), cw/grounding.py check_reply(), cw/conversations.py hold_binding().
+const ORIGIN_IDS = new Set(["user_statement", "computed_value", "creative_suggestion", "assumption", "external_unverified",
+  "model_assertion", "question", "undeclared"]);  // provenance.ORIGINS keys; anything else is unrecognised (A4)
+const MAX_STMT_UNITS = 200, MAX_FLAGS_STORED = 50;  // provenance.MAX_UNITS, grounding.MAX_FLAGS_STORED
+const UNRECOGNISED_LABEL = "origin not recognised by this page; not checked";
+const ownKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const isRec = x => !!x && typeof x === "object" && !Array.isArray(x);
+const isCount = x => Number.isInteger(x) && x >= 0;
+function stmtEnvelope(S) {  // A3/A4: null when the envelope cannot be trusted; units carry ok=false when unreadable
+  if (!isRec(S) || !Array.isArray(S.units) || S.units.length > MAX_STMT_UNITS || !isCount(S.total) || S.total < S.units.length
+      || (S.total > S.units.length && S.units.length !== MAX_STMT_UNITS) || !isRec(S.labels)) return null;
+  const label = o => ORIGIN_IDS.has(o) && ownKey(S.labels, o) && typeof S.labels[o] === "string" && S.labels[o] ? S.labels[o] : null;
+  const units = S.units.map(u => {
+    if (!isRec(u) || typeof u.part !== "string" || typeof u.text !== "string" || typeof u.origin !== "string") return { ok: false };
+    const l = label(u.origin);
+    return { ok: true, part: u.part, text: u.text, origin: l ? u.origin : "unrecognised", label: l || UNRECOGNISED_LABEL };
+  });
+  return { units, total: S.total, partial: S.total > S.units.length };
+}
 function statementsBlock(m) {
   const S = m.statements;
-  if (!S || !S.total) return null;
-  const n = S.reply.undeclared;
-  return h("details", { "data-testid": "msg-statements", "data-total": String(S.total), "data-undeclared": String(S.counts.undeclared) },
-    h("summary", { class: "small", text: n ? `AI text, not verified: ${n} of ${S.reply.total} sentences do not say what they rest on` : "AI text, not verified: what each sentence rests on" }),
-    h("p", { class: "small muted", text: S.note }),
-    h("ul", { class: "small" }, S.units.map(u => h("li", { "data-origin": u.origin, "data-part": u.part }, u.text, h("span", { class: "muted", text: ` · ${S.labels[u.origin]}` })))));
+  if (!S) return null;
+  const E = stmtEnvelope(S);
+  if (!E) return h("details", { "data-testid": "msg-statements", "data-evidence": "unavailable" },
+    h("summary", { class: "small", text: "AI text, not verified: what each sentence rests on is not available (the record could not be read)" }));
+  if (!E.total) return null;
+  const R = isRec(S.reply) && isCount(S.reply.total) && isCount(S.reply.undeclared) && S.reply.undeclared <= S.reply.total ? S.reply : null;
+  const und = isRec(S.counts) && isCount(S.counts.undeclared) ? String(S.counts.undeclared) : null;
+  const n = R ? R.undeclared : 0;
+  return h("details", { "data-testid": "msg-statements", "data-total": String(E.total), "data-undeclared": und, "data-evidence": R ? null : "partial" },
+    h("summary", { class: "small", text: !R ? "AI text, not verified: what each sentence rests on (the reply's sentence counts could not be read)"
+      : n ? `AI text, not verified: ${n} of ${R.total} sentences do not say what they rest on` : "AI text, not verified: what each sentence rests on" }),
+    typeof S.note === "string" ? h("p", { class: "small muted", text: S.note }) : null,
+    h("ul", { class: "small" }, E.units.map(u => u.ok
+      ? h("li", { "data-origin": u.origin, "data-part": u.part }, u.text, h("span", { class: "muted", text: ` · ${u.label}` }))
+      : h("li", { class: "muted", "data-origin": "unreadable", text: "A sentence record here could not be read; not shown and not checked." }))));
 }
 function flagText(fl) { return `${fl.length} detail${fl.length === 1 ? "" : "s"} to check (fixed rules; a flag is not a verdict): ${fl.slice(0, 5).map(f => `“${f.specific}” — ${f.label}`).join("; ")}`; }
 function deliverablesBlock(m) {
   const c = m.grounding && m.grounding.contract;
-  if (!c || c.status !== "valid" || !(c.deliverables || []).length || (m.hold && m.hold.state === "discarded")) return null;
-  const checks = Object.fromEntries((m.grounding.deliverable_checks || []).map(x => [x.id, x.flags]));
-  const ev = deliverableEvidenceIndex(m, c.deliverables);  // E1–E8: read-only, per declared id
-  return h("div", { "data-testid": "msg-deliverables" }, c.deliverables.map(d => h("article", { class: "notice", "data-deliverable": d.id },
-    h("p", {}, h("strong", { text: d.title }), h("span", { class: "small muted", text: " · AI draft, not approved, not saved to any record" })),
-    markdown(d.text), (checks[d.id] || []).length ? h("p", { class: "small muted", "data-testid": "deliverable-flags", text: flagText(checks[d.id]) }) : null,
-    deliverableEvidence(ev, d))), deliverableUnassigned(ev));
+  if (!c || c.status !== "valid" || !Array.isArray(c.deliverables) || !c.deliverables.length || (m.hold && m.hold.state === "discarded")) return null;
+  const ev = deliverableEvidenceIndex(m, c.deliverables);  // A1: the one index for the summary and the panel
+  return h("div", { "data-testid": "msg-deliverables" }, c.deliverables.map(d => {
+    const o = isRec(d) ? d : {};
+    const id = typeof o.id === "string" ? o.id : "";
+    const ck = cardCheck(ev.checks, id, ev.bound(id));
+    return h("article", { class: "notice", "data-deliverable": id },
+      h("p", {}, h("strong", { text: typeof o.title === "string" ? o.title : "(title could not be read)" }),
+        h("span", { class: "small muted", text: " · AI draft, not approved, not saved to any record" })),
+      markdown(typeof o.text === "string" ? o.text : ""),
+      ck.state === "flags" ? h("p", { class: "small muted", "data-testid": "deliverable-flags", text: flagText(ck.flags) }) : null,
+      deliverableEvidence(ev, id, ck));
+  }), deliverableUnassigned(ev));
 }
 
-// CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-01 (docs/F3I_DELIVERABLE_EVIDENCE_ACCEPTANCE.md E1–E10). Display only: groups the
-// statement units and fixed-rule flags the server already sent by the exact declared deliverable id. No fetch, no action, no
-// verdict. Anything that cannot be bound to exactly one card is shown as unavailable, partial or ambiguous, never guessed.
+// Display only: groups the statement units and fixed-rule flags the server already sent by the exact declared deliverable id.
+// No fetch, no action, no verdict. Anything that cannot be bound to exactly one card is unavailable, partial, uncertain or
+// ambiguous, never guessed.
 const DELIV_ID_RE = /^d[1-5]$/;
 function deliverableEvidenceIndex(m, dl) {
-  const own = Object.prototype.hasOwnProperty;
-  const seen = {};
-  for (const d of dl) { const k = typeof d.id === "string" ? d.id : ""; seen[k] = (seen[k] || 0) + 1; }
-  const bound = id => typeof id === "string" && DELIV_ID_RE.test(id) && seen[id] === 1;
-  const S = m.statements;
-  const okS = !!S && Array.isArray(S.units) && typeof S.total === "number" && !!S.labels && typeof S.labels === "object";
-  const units = {}, unassigned = { reply: 0, other: 0 };
-  if (okS) for (const u of S.units) {
-    if (!u || typeof u !== "object") { unassigned.other++; continue; }
-    if (u.part === "reply") unassigned.reply++;
-    else if (bound(u.part)) (units[u.part] = units[u.part] || []).push(u);
+  const seen = new Map();
+  for (const d of dl) if (isRec(d) && typeof d.id === "string") seen.set(d.id, (seen.get(d.id) || 0) + 1);
+  const bound = id => typeof id === "string" && DELIV_ID_RE.test(id) && seen.get(id) === 1;
+  const present = m.statements !== undefined && m.statements !== null;
+  const E = present ? stmtEnvelope(m.statements) : null;
+  const units = new Map(), unassigned = { reply: 0, other: 0, unreadable: 0 };
+  if (E) for (const u of E.units) {
+    if (!u.ok) unassigned.unreadable++;
+    else if (u.part === "reply") unassigned.reply++;
+    else if (bound(u.part)) units.set(u.part, (units.get(u.part) || []).concat([u]));
     else unassigned.other++;
   }
-  const checks = {};
-  for (const x of (m.grounding && m.grounding.deliverable_checks) || []) {
-    if (!x || typeof x.id !== "string") continue;
-    checks[x.id] = own.call(checks, x.id) ? "duplicate" : x;
-  }
-  const hv = m.hold && ["held", "placeholder"].includes(m.hold.state) ? m.hold : null;
-  return { S: okS ? S : null, partial: okS && S.total > S.units.length, units, unassigned, checks, bound, hv,
-    known: o => okS && typeof o === "string" && own.call(S.labels, o) };
+  const hv = isRec(m.hold) && (m.hold.state === "held" || m.hold.state === "placeholder") ? m.hold : null;
+  return { E, malformed: present && !E, units, unassigned, bound, hv, checks: checkIndex(m.grounding.deliverable_checks) };
 }
-function deliverableEvidence(ev, d) {
-  if (!ev.bound(d.id)) return h("p", { class: "small notice warn", "data-testid": "deliverable-evidence", "data-evidence": "ambiguous",
+function checkIndex(raw) {  // A2
+  if (raw === undefined) return { state: "unavailable" };
+  if (!Array.isArray(raw)) return { state: "uncertain" };
+  const by = new Map(); let loose = 0;
+  for (const x of raw) { if (isRec(x) && typeof x.id === "string") by.set(x.id, (by.get(x.id) || []).concat([x])); else loose++; }
+  return { by, loose };
+}
+function cardCheck(ci, id, bound) {
+  if (!bound) return { state: "ambiguous" };
+  if (ci.state) return { state: ci.state };
+  const rows = ci.by.get(id) || [];
+  if (rows.length > 1) return { state: "ambiguous" };
+  if (!rows.length) return { state: ci.loose ? "uncertain" : "unavailable" };
+  const x = rows[0];
+  const ok = Array.isArray(x.flags) && x.flags.every(f => isRec(f) && typeof f.specific === "string" && typeof f.label === "string")
+    && isCount(x.flag_count) && x.flags.length === Math.min(x.flag_count, MAX_FLAGS_STORED);
+  if (!ok) return { state: "uncertain" };
+  return x.flags.length ? { state: "flags", flags: x.flags, count: x.flag_count } : { state: "none" };
+}
+const CHECK_TEXT = {
+  unavailable: "Fixed-rule check: not available for this draft.",
+  ambiguous: "Fixed-rule check: ambiguous (this draft's id is not unique or more than one check names it); not shown.",
+  uncertain: "Fixed-rule check: uncertain (the check record could not be read or its counts disagree); not shown and not a clean result.",
+  none: "Fixed-rule check ran: nothing flagged. This is not a verdict." };
+function deliverableEvidence(ev, id, ck) {
+  if (!ev.bound(id)) return h("p", { class: "small notice warn", "data-testid": "deliverable-evidence", "data-evidence": "ambiguous",
     text: "Evidence for this draft: ambiguous. Its id is missing, malformed or repeated, so no statements or flags are attached to it here." });
-  const state = !ev.S ? "unavailable" : ev.partial ? "partial" : "available";
-  const us = ev.units[d.id] || [];
-  const counts = {};
-  for (const u of us) { const k = ev.known(u.origin) ? u.origin : "unrecognised"; counts[k] = (counts[k] || 0) + 1; }
-  const label = k => k === "unrecognised" ? "origin not recognised by this page; not checked" : ev.S.labels[k];
-  const head = !ev.S ? "What this draft's sentences rest on: not available for this reply."
-    : `What this draft's sentences rest on (fixed rules, not verified): ${us.length ? Object.entries(counts).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`).join(" · ") : "none recorded for this draft"}`
-      + (ev.partial ? ` · partial: the list stops at ${ev.S.units.length} of ${ev.S.total} sentences, so this draft may have more` : "");
+  const E = ev.E, un = ev.unassigned.unreadable;
+  const state = !E ? "unavailable" : E.partial || un ? "partial" : "available";
+  const us = ev.units.get(id) || [];
+  const counts = new Map();
+  for (const u of us) counts.set(u.origin, (counts.get(u.origin) || 0) + 1);
+  const head = !E ? `What this draft's sentences rest on: not available for this reply${ev.malformed ? " (the record could not be read)" : ""}.`
+    : `What this draft's sentences rest on (fixed rules, not verified): ${us.length ? [...counts].map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`).join(" · ") : "none recorded for this draft"}`
+      + (E.partial ? ` · partial: the list stops at ${E.units.length} of ${E.total} sentences, so this draft may have more` : "")
+      + (un ? ` · partial: ${un} sentence record${un === 1 ? "" : "s"} could not be read, so this draft may have more` : "");
   const box = h("details", { class: "small", "data-testid": "deliverable-evidence", "data-evidence": state, "data-units": String(us.length) },
     h("summary", { text: head }));
-  if (us.length) box.append(h("ul", { "data-testid": "deliverable-units" }, us.map(u => h("li", { "data-unit-origin": ev.known(u.origin) ? u.origin : "unrecognised" },
-    String(u.text ?? ""), h("span", { class: "muted", text: ` · ${label(ev.known(u.origin) ? u.origin : "unrecognised")}` })))));
-  const ck = ev.checks[d.id];
-  const fl = ck && ck !== "duplicate" && Array.isArray(ck.flags) ? ck.flags : null;
-  box.append(!ck ? h("p", { class: "muted", "data-testid": "deliverable-check", "data-check": "unavailable", text: "Fixed-rule check: not available for this draft." })
-    : !fl ? h("p", { class: "muted", "data-testid": "deliverable-check", "data-check": "ambiguous", text: "Fixed-rule check: ambiguous (more than one or malformed check for this id); not shown." })
-    : !fl.length ? h("p", { class: "muted", "data-testid": "deliverable-check", "data-check": "none", text: "Fixed-rule check ran: nothing flagged. This is not a verdict." })
+  if (us.length) box.append(h("ul", { "data-testid": "deliverable-units" }, us.map(u => h("li", { "data-unit-origin": u.origin },
+    u.text, h("span", { class: "muted", text: ` · ${u.label}` })))));
+  box.append(ck.state !== "flags" ? h("p", { class: "muted", "data-testid": "deliverable-check", "data-check": ck.state, text: CHECK_TEXT[ck.state] })
     : h("div", { "data-testid": "deliverable-check", "data-check": "flags" },
-      h("p", { class: "muted", text: `All ${fl.length} stored detail${fl.length === 1 ? "" : "s"} to check (fixed rules; a flag is not a verdict)`
-        + (typeof ck.flag_count === "number" && ck.flag_count > fl.length ? `; ${ck.flag_count - fl.length} more were found but not stored` : "") + ":" }),
-      h("ul", { "data-testid": "deliverable-flags-all" }, fl.map(f => h("li", { text: `“${String((f && f.specific) ?? "")}” — ${String((f && f.label) ?? "")}` })))));
+      h("p", { class: "muted", text: `All ${ck.flags.length} stored detail${ck.flags.length === 1 ? "" : "s"} to check (fixed rules; a flag is not a verdict)`
+        + (ck.count > ck.flags.length ? `; ${ck.count - ck.flags.length} more were found but not stored` : "") + ":" }),
+      h("ul", { "data-testid": "deliverable-flags-all" }, ck.flags.map(f => h("li", { text: `“${f.specific}” — ${f.label}` })))));
   const hv = ev.hv;
-  if (hv) {
-    const hd = (Array.isArray(hv.deliverables) ? hv.deliverables : []).filter(x => x && x.id === d.id);
+  if (hv) {  // A6 (F3-C P2): every declared draft of a held/placeholder reply is held with it; dependencies are declarations only
+    const held = hv.state === "held";
+    const hd = Array.isArray(hv.deliverables) ? hv.deliverables.filter(x => isRec(x) && x.id === id) : [];
+    const deps = hd.length === 1 && Array.isArray(hd[0].depends_on) && hd[0].depends_on.every(p => typeof p === "string") ? hd[0].depends_on : null;
     box.append(h("p", { class: "muted", "data-testid": "deliverable-hold", "data-hold": hv.state,
-      text: hv.whole_reply ? `The whole reply is ${hv.state === "held" ? "held" : "a placeholder draft"}; see the hold notice. Not approved.`
-        : hd.length === 1 ? `${hv.state === "held" ? "Held" : "Placeholder"}: this draft declares ${(hd[0].depends_on || []).join(", ") || "no premise ids"}; see the hold notice. Not approved.`
-        : hd.length > 1 ? "Hold status for this draft could not be bound to one entry; see the hold notice. Not approved."
-        : "Not listed among the held drafts; the reply's hold notice still applies. Not approved." }));
+      text: (hv.whole_reply === true ? `The whole reply is ${held ? "held" : "a placeholder draft"}, so this draft is too; see the hold notice.`
+        : `This reply is ${held ? "held" : "a placeholder draft"}, and every draft in it is ${held ? "held" : "a placeholder"} with it, this one included; see the hold notice.`)
+        + (deps ? ` It declares ${deps.join(", ") || "no premise ids"} (a declaration only, not a reason it could be released).` : "")
+        + " Not approved." }));
   }
   return box;
 }
 function deliverableUnassigned(ev) {
-  if (!ev.S || !(ev.unassigned.reply + ev.unassigned.other)) return null;
-  return h("p", { class: "small muted", "data-testid": "deliverable-unassigned", "data-reply": String(ev.unassigned.reply), "data-other": String(ev.unassigned.other),
-    text: `Not attached to any draft above: ${ev.unassigned.reply} sentence${ev.unassigned.reply === 1 ? "" : "s"} of the reply itself`
-      + (ev.unassigned.other ? ` and ${ev.unassigned.other} naming no single draft (unassigned, ambiguous)` : "") + ". All are listed under what each sentence rests on." });
+  const a = ev.unassigned;
+  if (!ev.E || !(a.reply + a.other + a.unreadable)) return null;
+  return h("p", { class: "small muted", "data-testid": "deliverable-unassigned", "data-reply": String(a.reply), "data-other": String(a.other),
+    "data-unreadable": String(a.unreadable),
+    text: `Not attached to any draft above: ${a.reply} sentence${a.reply === 1 ? "" : "s"} of the reply itself`
+      + (a.other ? ` and ${a.other} naming no single draft (unassigned, ambiguous)` : "")
+      + (a.unreadable ? `; ${a.unreadable} sentence record${a.unreadable === 1 ? "" : "s"} could not be read` : "") + ". All are listed under what each sentence rests on." });
 }
 
 const HELP_LABELS = { discuss: "discuss it with you", options: "give you options", draft: "draft it", decide_for_me: "decide for you",
