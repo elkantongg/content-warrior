@@ -41,5 +41,18 @@ cap via API setup (labelled), independence of two workspaces. Simulated faults (
 wrong-scope or contradictory bodies; held requests across workspace switch / hash change; network failure. Producer row counts and
 request logs asserted. Bounded waits only.
 
-## Results
-Not run. 0 of N authored tests executed. See handover for residuals.
+## Results (source only, 0 executed)
+Commits: criteria `4977c07` → source `e1e8718` → tests `bfa5f6a`. 15 authored test methods in `tests/test_wic01_browser.py`,
+**0 executed** (no syntax check, parse, browser or CI). No criterion is claimed as passed.
+
+Residuals and disclosed limits:
+- Held outcomes (receipt, not-opened, conflict, uncertain) are shown through the shared `dialog()` status area, which styles them as
+  `errorBox` alerts. Changing that is a shared-dialog change, out of scope.
+- Name canonicalisation is approximated (`trim` vs Python `strip`, which also removes `\x1c`–`\x1f`); a mismatch fails closed
+  ("outcome unknown"/"uncertain"), never a false success.
+- Removed the open-time discard prompt from create (creating discards nothing); the existing `switchWorkspace` guard is used for the switch.
+- A committed edit whose reply arrives after a route change is reported, but the rail/header are not refreshed until the next list load.
+- `edit` `version === opened + 1` rejects a reply re-read after a concurrent later commit (fails closed as uncertain).
+- Shared `api()` GET discard and shared `dialog()` lifecycle are unchanged; the mutation uses a local `wiSend` so a committed reply
+  is always read. Escape is blocked only while pending.
+- The old create path's `state.formDirty = false; state.guards = []` clear is gone; W1.5 test_a/test_c outcomes are expected unchanged but unverified.
