@@ -54,3 +54,19 @@ founder parallel delegation `042fd97`, agency priority `4284f76`, instruction `0
 
 ## Results
 See "Results (source only)" below, filled after implementation.
+
+## Results (source only)
+- Commits: criteria `ae379d7` (before code), source `7a5a6a4`, tests `b8e27bb`. Scoped diff: `cw/web/agency.js` (routePanel,
+  messageRouting comment, agencySection free-text entry, new local `route*` helpers above routePanel), this document, the new
+  test file, PROGRESS and the Claude handover section. `runsBlock`, app.js, server, API, schema unchanged.
+- RC1–RC4: implemented as written. RC5: **11 authored methods, 0 executed** (no syntax check, browser, CI or test run).
+  No criterion is claimed passed.
+
+## Limits
+- UNTESTED. Static review only; JavaScript was not parsed or run.
+- When the route or workspace changes while a create is in flight, the panel is gone and the outcome is not shown; the new
+  page shows whatever the server holds. No persistence or cross-view tracking of an unknown outcome (out of scope).
+- The read-only check matches recent requests by words and chosen set only; the view has no request key, lists at most 50,
+  and cannot prove identity or absence. 404 on create is treated as unknown because it can also come after COMMIT.
+- A detached panel's stale response is ignored by `isConnected`; the route-switch test cannot observe promise settlement
+  directly and asserts only the absence of rendering.

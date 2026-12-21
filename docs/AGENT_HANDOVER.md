@@ -608,6 +608,13 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - One coherent package with exact criteria-before-code/source/test/receipt SHAs, authored vs executed counts, scoped diff, limitations. <=25 min included Claude source allowance only, $0 additional cost now/future, zero Mac activity, no runtime/test/syntax/CI/install/probe/inference, no live/client/sealed Q2, Resolve, new services, merge/release or new phase. Stop on uncertainty or need for wider architecture; preserve source-only UNTESTED status. Claim once via matching dispatch, publish one private draft PR with task ID or permitted branch fallback, report exact head and notify meaningful claim/report/blocker. Q12/F4-B.1/historical regression FAILED, Mac regression and cloud admission BLOCKED; F4-E not authorised. Dispatch once after successful conditional write and open/closed exact-title dedup under already confirmed protocol.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-01 (issue #65) — **READY_FOR_REVIEW, source only, UNTESTED.** Branch `claude/epic-carson-htoyfn`,
+  base main `062578e`; PR #64 and earlier candidates excluded. Criteria `ae379d7` (before code), source `7a5a6a4` (`cw/web/agency.js`
+  routePanel/messageRouting/free-text entry + local `route*` helpers; runsBlock, app.js, server, API, schema unchanged), tests `b8e27bb`
+  (`tests/test_agency_routing_continuity_browser.py`, 11 authored, 0 executed; no syntax/CI run). Contract basis: 409/422 raised before
+  commit or rolled back = definitive refusal; 404/5xx/lost/malformed = unknown; same key + same digest replays. Limits and results:
+  `docs/AGENCY_ROUTING_CONTINUITY_ACCEPTANCE.md`. Q12/F4-B.1 FAILED, Mac regression and cloud admission BLOCKED, F4-E not authorised.
+- *Earlier entry (kept):*
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
