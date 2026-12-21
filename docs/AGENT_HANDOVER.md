@@ -1129,6 +1129,14 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-MOODBOARD-PORTFOLIO-01 (dispatch #137) — **READY_FOR_REVIEW (source only, UNTESTED)**
+- **Branch:** `claude/epic-carson-05dqfx` from main `7d3eda3`. Criteria P1–P11 `f020f6d` committed before source `7753cfb`; tests `3be3704`; head = docs commit reported in #137/PR.
+- **Scope kept:** only `mbIndex` + new `mbp*` helpers in `cw/web/moodboard.js`; shared mbStateTag/mbFrame/mbImg/mbHash, editor, compare internals, backend, router untouched. One list GET as before; no timers/storage/new requests.
+- **Tests:** 10 authored methods in `tests/test_mbp01_browser.py` (4 real-producer, 6 simulated via Fetch); 0 executed (0 test/syntax/browser runs by bound).
+- **Limits:** cover `crop` from producer ignored as before (full-frame cover); label bound 200 is conservative (producer label set is fixed); test_j late-reply may skip if the browser cancels the held request (disclosed, not a pass); create POST still uses the unchanged shared `api()`; derived_from only titles boards shown in the same reply.
+- **Unchanged:** Q12, F4-B.1, historical 1,071/1,072 FAILED; second regression/admission BLOCKED; no F4-E.
+
+Previous task below.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

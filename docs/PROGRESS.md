@@ -2,6 +2,9 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel source-only package: CW-PARALLEL-MOODBOARD-PORTFOLIO-01 (2026-12-22): READY_FOR_REVIEW, UNTESTED
+Moodboard index: producer-shaped validation of the list reply, local find by title/intent and standing filter, honest omitted/unavailable/no-match states, hidden compare selection cleared. Criteria P1–P11 and limits: `docs/MBP01_ACCEPTANCE.md`. Tests authored (`tests/test_mbp01_browser.py`, 10 methods), 0 executed. Not acceptance; does not change the F4-D.4 status below (Q12 FAILED, second regression BLOCKED, no F4-E).
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
