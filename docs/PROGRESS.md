@@ -20,6 +20,7 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   runs 60/60, latest per file. Q1 needed a criterion correction (3a: the marker count is 9, not 1). Q11 passes (evidence recoverable without
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
 - **CW-PARALLEL-INTEGRATION-REHEARSAL-01 (2026-12-21, cloud, branch `claude/epic-carson-2ijwlk`):** ten candidates composed source-only on main `8553823`, all applied clean; source `8421068`. 122 new methods (static; projected 1,134 + 66). 0 executed, UNTESTED, not accepted. Held: freshness, storage A/B, Studio. No venue admitted. `docs/PARALLEL_INTEGRATION_REHEARSAL.md`.
+- **CW-CLOUD-INTEGRATION-HARNESS-01 (2026-12-21, cloud, branch `claude/epic-carson-cx36l4` from `c2ee0aa`):** criteria `8b69c04` before code; disabled opt-in cloud admission contract and 49 authored synthetic tests in `cloudharness/` (`3be83d6`). Original cw/tests/autoeval/evidence unchanged. 0 executed, UNTESTED, not accepted; enforcement mechanisms and runner not written. `docs/CLOUD_INTEGRATION_HARNESS_ACCEPTANCE.md`.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
