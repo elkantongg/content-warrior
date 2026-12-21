@@ -138,7 +138,7 @@ class Facts(Base):
         self.assertIn("source: supplied by the client", t_b)
         t_c = self.body(fc["id"])
         self.assertIn("changed from it: category, source, source note", t_c)  # LC4: labels only
-        self.assertNotIn("From the menu", t_c.split("This record")[1] if "This record" in t_c else t_c)
+        self.assertNotIn("From the menu", t_c)  # source-note text is never copied into lineage
         self.assertIn(f"replaced {row[fb['id']]['retired_at']}", t_c)
         self.assertEqual([self.attr(x["id"], "chronology") for x in (fa, fb, fc)], ["same", "same", "same"])
         t_alone = self.body(alone["id"])
