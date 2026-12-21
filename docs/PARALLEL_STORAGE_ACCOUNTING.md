@@ -100,3 +100,5 @@ test module, PROGRESS and Claude handover. SA1–SA12 stay binding except where 
   `/api/storage` response captured via CDP (`Network.getResponseBody`) if the harness exposes it, else only checks the displayed values
   are exact integers and that the stated reserve margin/deficit equals displayed free − displayed reserve. No equality claimed across two
   independent requests.
+- **SC7a (amendment, before code, nothing run).** "or vice versa" in SC7 is withdrawn: a nonzero count with 0 bytes is legitimate (empty
+  files are counted by `measure_storage`). Only count 0 with bytes > 0 is impossible on its own.
