@@ -331,6 +331,52 @@ function contractBlock(m) {
 }
 
 // ---------- F3-D: offers from one turn (S11) and founder-triggered additional context (S10) ----------
+// ---------- CW-PARALLEL-OFFER-CONTINUITY-01 (docs/OFFER_CONTINUITY_ACCEPTANCE.md OC1–OC13): offers and founder-selected context ----------
+// Local to offersBlock. The server stays the authority (offer binding, holds, eligibility, scope gate, consult control); these helpers
+// only keep one founder choice per reply coherent, refuse to act on stale or malformed answers and never retry on their own.
+const OC_TASK_SCOPE = { treatment: ["treatment"], script: ["scenes"], storyboard: ["cards"], shot_list: ["shots"], schedule: ["tasks"],
+  revision: ["treatment", "scenes", "cards", "shots", "tasks"] };  // mirrors proposals.TASK_SCOPE (shape check only; the server re-checks)
+function ocOwner(b, conv) { return { nav: state.nav, epoch: state.wsEpoch, ws: state.ws, b, conv: conv.id }; }
+function ocLive(o, el) { return o.nav === state.nav && o.epoch === state.wsEpoch && state.ws === o.ws && o.ws === o.b && !!el && el.isConnected; }
+const ocStrs = a => Array.isArray(a) && a.every(x => typeof x === "string");
+function ocPreview(pv, task) {  // OC3: the interpret_scope shape; null when it cannot be relied on
+  if (!pv || typeof pv !== "object" || typeof pv.narrowing !== "boolean" || !ocStrs(pv.ambiguous) || typeof pv.description !== "string") return null;
+  if (!pv.narrowing) return pv.scope === null && !pv.ambiguous.length ? { kind: "none" } : null;
+  if (pv.scope === null) return pv.ambiguous.length ? { kind: "ambiguous" } : null;
+  const ts = pv.scope && typeof pv.scope === "object" && Object.keys(pv.scope).join() === "targets" ? pv.scope.targets : null;
+  const allowed = OC_TASK_SCOPE[task] || [];
+  if (!Array.isArray(ts) || !ts.length || pv.ambiguous.length || !pv.description.trim()) return null;
+  const ok = ts.every(t => t && typeof t === "object" && allowed.includes(t.section) && (t.section === "treatment"
+    ? typeof t.field === "string" && t.field && Object.keys(t).length === 2
+    : typeof t.id === "string" && t.id && ocStrs(t.fields) && t.fields.length > 0 && Object.keys(t).length === 3));
+  return ok ? { kind: "scope" } : null;
+}
+function ocNew(res, o, before) {  // the same conversation and workspace, and the rows that were not in the rendered view
+  if (!res || typeof res !== "object" || res.id !== o.conv || res.brand_id !== o.b || !Array.isArray(res.messages)) return null;
+  if (!res.messages.every(x => x && typeof x === "object" && typeof x.id === "string")) return null;
+  return res.messages.filter(x => !before.has(x.id));
+}
+const ocSame = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => x === b[i]);
+const ocOfferRow = (x, f) => x.role === "user" && x.text === f.text && x.assistance === "propose" && x.task === f.task
+  && !!(x.grounding && x.grounding.offer) && x.grounding.offer.reply_message_id === f.reply && x.grounding.offer.key === f.key;
+const ocCtxRow = (x, f) => x.role === "assistant" && !!x.usage && x.usage.more_context_of === f.reply && ocSame(x.usage.more_context_refs, f.refs);
+const ocBridgeRow = (x, f) => x.role === "user" && x.text === f.text && !!x.grounding && typeof x.grounding.bridge_turn === "string"
+  && ocSame(x.grounding.more_context_refs, f.refs);
+function ocTurn(t, pkg, o) {  // OC9: the returned bridge turn belongs here and its package is whole
+  return !!t && typeof t === "object" && typeof t.id === "string" && t.id.startsWith("bt_") && t.conversation_id === o.conv
+    && t.brand_id === o.b && t.status === "open" && typeof t.user_message_id === "string" && typeof t.package === "string"
+    && t.package === pkg && t.package_bytes === new TextEncoder().encode(pkg).length;
+}
+function ocPackage(t, note) {  // read-only package in this panel; the bridge box cannot add a reply for this turn
+  const pkg = h("textarea", { rows: 8, readonly: true, "data-testid": "oc-bridge-package" }); pkg.value = t.package;
+  return h("div", { class: "notice", "data-testid": "oc-bridge", "data-turn": t.id },
+    h("p", { class: "small muted", text: `${note} Bridge package ${t.id} (${t.package_bytes} bytes). Copy it now into an AI chat you already use; nothing was sent anywhere. Adding that chat's reply to this package is not available from this panel, and reloading the page does not show this package again.` }),
+    pkg, h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", "data-testid": "oc-bridge-copy", text: "Copy package",
+      onclick: () => navigator.clipboard && navigator.clipboard.writeText(t.package) })));
+}
+const ocKind = f => f.kind === "offer" ? "the structured proposal request" : f.kind === "context" ? "the request with these records" : "the bridge package";
+function ocDesc(x) { return `${x.role === "user" ? "your message" : "a reply"} ${x.id} · ${x.status || "no status"}${x.created_at ? ` · ${fmtDate(x.created_at)}` : ""}`; }
+
 function offersBlock(b, conv, m) {
   const c = m.grounding && m.grounding.contract;
   if (!c || m.role !== "assistant" || c.status !== "valid" || c.version !== "f3-1" || c.actionable === false || UNREADABLE.includes(m.reply_state)) return null;
@@ -338,6 +384,67 @@ function offersBlock(b, conv, m) {
   const caps = c.capabilities || [];
   const box = h("div", { class: "small", "data-testid": "msg-offers" });
   const i = conv.messages.indexOf(m), user = conv.messages.slice(0, i).reverse().find(x => x.role === "user");
+  const before = new Set(conv.messages.map(x => x.id));  // what this view showed (OC7–OC9 compare against it)
+  const consult = !!(user && user.grounding && user.grounding.consult_only);
+  // OC2: one founder choice at a time for this reply, across its plan offers and its context control
+  const L = { phase: "idle", gen: 0, ctl: [] };
+  const sync = () => { const off = L.phase !== "idle"; for (const el of L.ctl) el.disabled = off; box.dataset.ocPhase = L.phase; };
+  const reg = el => { L.ctl.push(el); return el; };
+  const free = () => { L.phase = "idle"; sync(); };
+  const begin = () => { if (L.phase !== "idle") return null; L.phase = "busy"; L.gen += 1; sync(); return { gen: L.gen, o: ocOwner(b, conv) }; };
+  const live = (t, el) => t.gen === L.gen && ocLive(t.o, el);
+  // OC10–OC12: an outcome Content Warrior cannot confirm stays visible; inspection is read-only; a repeat needs fresh consent
+  const uncertain = (t, res, f, e, run) => {
+    L.phase = "uncertain"; sync();
+    const what = f.kind === "bridge" ? "It may already be stored (no AI call is made on this route)."
+      : "It may already be stored, and the AI may already have been called.";
+    const out = h("div", { class: "notice warn", "data-testid": "oc-uncertain", "data-kind": f.kind, role: "alert" },
+      h("p", {}, h("strong", { text: `Not confirmed: ${ocKind(f)}. ` }), e ? `${e.message || String(e)}. ` : "The answer did not match this request. ", what,
+        " Nothing is sent again automatically."));
+    const look = h("button", { type: "button", class: "secondary", "data-testid": "oc-inspect", text: "Check what was recorded (read only)" });
+    const seen = h("div", {});
+    look.addEventListener("click", async () => {
+      if (look.disabled || !live(t, look)) return;
+      look.disabled = true;
+      let d;
+      try { d = await api("GET", `/api/brands/${b}/conversations/${conv.id}`); }
+      catch (err) { if (!(err instanceof StaleNavigation) && live(t, look)) { seen.replaceChildren(errorBox(err)); look.disabled = false; } return; }
+      if (!live(t, look)) return;
+      const fresh = ocNew(d, t.o, before);
+      if (!fresh) { seen.replaceChildren(h("p", { class: "error small", text: "The conversation could not be read reliably; nothing is assumed." })); look.disabled = false; return; }
+      const match = fresh.filter(x => f.kind === "offer" ? ocOfferRow(x, f) : f.kind === "context" ? ocCtxRow(x, f) : ocBridgeRow(x, f));
+      const rows = [h("p", { class: "small", "data-testid": "oc-observed", "data-new": fresh.length, "data-match": match.length,
+        text: `Since this view was drawn: ${fresh.length} new record${fresh.length === 1 ? "" : "s"}, ${match.length} matching this choice. A match may not be from this click, and a stored message is not an AI reply.` }),
+        ...match.map(x => h("p", { class: "small muted", "data-testid": "oc-observed-row", text: ocDesc(x) }))];
+      const bt = f.kind === "bridge" && match.length === 1 ? match[0].grounding.bridge_turn : null;
+      if (bt) {  // the one matching turn named in the conversation: its package can be shown here (GET of a known turn only)
+        try {
+          const tr = await api("GET", `/api/brands/${b}/conversations/${conv.id}/bridge/${encodeURIComponent(bt)}`);
+          if (!live(t, look)) return;
+          if (ocTurn(tr, tr && tr.package, t.o) && tr.user_message_id === match[0].id) rows.push(ocPackage(tr, "Recorded since your click (it may not be from this click)."));
+          else rows.push(h("p", { class: "small error", text: "The matching bridge turn could not be confirmed; its package is not shown." }));
+        } catch (err) { if (err instanceof StaleNavigation || !live(t, look)) return; rows.push(errorBox(err)); }
+      }
+      const ack = h("input", { type: "checkbox", "data-testid": "oc-repeat-ack" });
+      const again = h("button", { type: "button", class: "secondary", "data-testid": "oc-repeat", disabled: true,
+        text: f.kind === "bridge" ? "Prepare again" : "Send again (1 AI call)" });
+      ack.addEventListener("change", () => { again.disabled = !ack.checked; });
+      again.addEventListener("click", () => { if (!ack.checked || !live(t, again) || L.phase !== "uncertain") return; L.phase = "idle"; run(); });
+      rows.push(h("label", { class: "small" }, ack, ` I understand that repeating may create a duplicate ${f.kind === "bridge" ? "message and package" : "message, records and AI call"}.`),
+        h("div", { class: "actions" }, again),
+        h("button", { type: "button", class: "link small", "data-testid": "oc-show-conversation", text: "Show the conversation as stored",
+          onclick: () => { if (live(t, look)) route(); } }));
+      seen.replaceChildren(...rows);
+    });
+    if (res !== undefined) out.append(h("p", { class: "small muted", text: "An answer arrived but did not describe this request in this conversation." }));
+    out.append(h("div", { class: "actions" }, look), seen);
+    return out;
+  };
+  const settleErr = (t, slot, f, e, run) => {  // OC10: only a 429 is known to be refused before anything was stored
+    if (e instanceof StaleNavigation || !live(t, slot)) return;
+    if (e instanceof ApiError && e.status === 429) { slot.replaceChildren(errorBox(e)); free(); return; }
+    slot.replaceChildren(uncertain(t, undefined, f, e, run));
+  };
   const kept = caps.filter(x => x.status === "offered" || x.status === "needs_first");
   if (kept.length) box.append(h("p", { class: "small", text: held ? "Offers (not usable while this reply is held):" : "Offered (nothing is created unless you choose it):" }),
     h("ul", {}, kept.map(x => {
@@ -347,19 +454,46 @@ function offersBlock(b, conv, m) {
       if (!held && x.status === "offered" && x.key.startsWith("plan:") && conv.draft && user && conv.runtime.integrated && !gate.allowed) {
         li.append(h("span", { class: "muted", "data-testid": "offer-not-eligible", text: ` · not available here: ${gate.reason.replace(/; nothing was sent$/, "")}` }));
       } else if (!held && x.status === "offered" && x.key.startsWith("plan:") && conv.draft && user) {
-        const btn = h("button", { type: "button", class: "link small", "data-testid": "offer-propose", "data-offer": x.key, text: " Prepare this structured proposal (1 AI call)" });
-        const res = h("span", {});
-        btn.addEventListener("click", async () => {
-          btn.disabled = true;
-          const body = { text: user.text, assistance: "propose", task: x.key.slice(5), offer: { reply_message_id: m.id, key: x.key } };
-          try {
-            const pv = await api("POST", `/api/brands/${b}/conversations/${conv.id}/scope-preview`, { text: user.text, task: body.task });
-            const go = async extra => { await api("POST", `/api/brands/${b}/conversations/${conv.id}/messages`, { ...body, ...extra }); route(); };
-            if (!pv.narrowing) return await go({});
-            res.replaceChildren(scopeChoice(pv, { scope: () => go({ scope: pv.scope }), widen: () => go({ widen: { confirmed: true } }),
-              reword: () => res.replaceChildren(), cancel: () => { res.replaceChildren(); btn.disabled = false; } }));
-          } catch (e) { if (!(e instanceof StaleNavigation)) { res.replaceChildren(errorBox(e)); btn.disabled = false; } }
-        });
+        const btn = reg(h("button", { type: "button", class: "link small", "data-testid": "offer-propose", "data-offer": x.key, text: " Prepare this structured proposal (1 AI call)" }));
+        const res = h("span", { "data-testid": "offer-result", "data-offer": x.key });
+        const f = Object.freeze({ kind: "offer", reply: m.id, key: x.key, task: x.key.slice(5), text: user.text });  // OC5
+        const body = { text: f.text, assistance: "propose", task: f.task, offer: { reply_message_id: f.reply, key: f.key } };
+        const run = async () => {
+          const t = begin();
+          if (!t) return;
+          res.replaceChildren(h("span", { class: "muted", "data-testid": "offer-pending", text: " · reading the scope of your words…" }));
+          let pv;
+          try { pv = await api("POST", `/api/brands/${b}/conversations/${conv.id}/scope-preview`, { text: f.text, task: f.task }); }
+          catch (e) {  // the preview stores nothing: any failure here frees the block
+            if (e instanceof StaleNavigation || !live(t, res)) return;
+            res.replaceChildren(errorBox(e)); free(); return;
+          }
+          if (!live(t, res)) return;
+          const kind = ocPreview(pv, f.task);
+          if (!kind) { res.replaceChildren(h("p", { class: "error small", "data-testid": "offer-preview-invalid", role: "alert",
+            text: "The scope of your words could not be read reliably, so nothing was sent (not even as a whole-task request)." })); free(); return; }
+          const go = async extra => {  // OC4: each confirmation fires once, from the current snapshot only
+            if (!live(t, res) || L.phase !== "confirm") return;
+            L.phase = "sending"; sync();
+            res.replaceChildren(h("span", { class: "muted", "data-testid": "offer-sending", text: " · sending…" }));
+            let out;
+            try { out = await api("POST", `/api/brands/${b}/conversations/${conv.id}/messages`, { ...body, ...extra }); }
+            catch (e) { settleErr(t, res, f, e, run); return; }
+            if (!live(t, res)) return;
+            const fresh = ocNew(out, t.o, before) || [];
+            const users = fresh.filter(y => y.role === "user");
+            if (users.length === 1 && ocOfferRow(users[0], f)) { L.phase = "done"; sync(); route(); return; }  // OC7: the server's records are drawn again
+            res.replaceChildren(uncertain(t, out, f, null, run));
+          };
+          L.phase = "confirm"; sync();
+          if (kind.kind === "none") return await go({});
+          const back = (note) => { if (!live(t, res) || L.phase !== "confirm") return; res.replaceChildren(...(note ? [note] : [])); free(); };
+          res.replaceChildren(scopeChoice(pv, { scope: () => go({ scope: pv.scope }), widen: () => go({ widen: { confirmed: true } }),
+            reword: () => back(h("p", { class: "small muted", "data-testid": "offer-reword-note",
+              text: "An offer is confirmed with the exact words it answered, so it cannot be reworded here. Write a new message naming the item and the change; its reply can offer this again. Nothing was sent." })),
+            cancel: () => back(null) }));
+        };
+        btn.addEventListener("click", run);
         li.append(btn, res);
       } else if (x.key.startsWith("office:")) li.append(h("span", { class: "muted", text: " · listed, not ticked, under “Route to specialists…” on your message" }));
       return li;
@@ -369,23 +503,50 @@ function offersBlock(b, conv, m) {
     text: "Not offered: " + drop.map(x => `${x.key} (${RESTRICT_TEXT[x.code] || x.code}${x.sources ? `; found by ${x.sources.join(" and ")}` : ""})`).join(", ") }));
   const req = c.context_requests || [];
   const latest = conv.messages[conv.messages.length - 1] === m;
-  if (req.length && latest && !held) {
+  if (req.length && latest && !held && user) {
     const integrated = !(m.runtime && m.runtime.provider === "manual_bridge");
-    const picks = req.map(r => h("label", { class: "small" }, h("input", { type: "checkbox", value: r, checked: true, "data-ref": r }), ` ${r} `));
-    const res = h("div", {});
-    const btn = h("button", { type: "button", class: "secondary", "data-testid": "more-context", text: integrated ? "Send again with these records (1 AI call)" : "Prepare a bridge package with these records" });
-    btn.addEventListener("click", async () => {
-      const refs = picks.map(p => p.querySelector("input")).filter(x => x.checked).map(x => x.value);
-      if (!refs.length) return;
-      btn.disabled = true;
+    const boxes = req.map(r => reg(h("input", { type: "checkbox", value: r, checked: true, "data-ref": r })));
+    const picks = req.map((r, k) => h("label", { class: "small" }, boxes[k], ` ${r} `));
+    const res = h("div", { "data-testid": "more-context-result" });
+    const btn = reg(h("button", { type: "button", class: "secondary", "data-testid": "more-context", text: integrated ? "Send again with these records (1 AI call)" : "Prepare a bridge package with these records" }));
+    let f = null;  // OC5: frozen at the first click; a repeat after inspection reuses exactly this choice
+    const run = async () => {
+      if (!f) {
+        const refs = boxes.filter(x => x.checked).map(x => x.value);
+        if (!refs.length || !refs.every(r => req.includes(r))) return;
+        f = Object.freeze({ kind: integrated ? "context" : "bridge", reply: m.id, text: user.text, refs: Object.freeze(refs.slice()) });
+      }
+      const t = begin();
+      if (!t) return;
+      res.replaceChildren(h("span", { class: "muted", "data-testid": "more-context-pending", text: integrated ? "Sending…" : "Preparing…" }));
+      let out;
       try {
-        if (integrated) { await api("POST", `/api/brands/${b}/conversations/${conv.id}/messages/${m.id}/more-context`, { refs }); route(); }
-        else { const t = await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge`, { text: user.text, refs });
-          res.replaceChildren(h("p", { class: "small muted", text: `Bridge package ${t.turn.id} prepared (${t.turn.package_bytes} bytes); reload to copy it from the bridge box.` })); }
-      } catch (e) { if (!(e instanceof StaleNavigation)) { res.replaceChildren(errorBox(e)); btn.disabled = false; } }
-    });
-    box.append(h("div", { "data-testid": "msg-more-context" }, h("p", { class: "small", text: "The reply asks for plan records it was only given as an index. Send them only if you want to:" }), ...picks, btn, res));
+        out = integrated ? await api("POST", `/api/brands/${b}/conversations/${conv.id}/messages/${m.id}/more-context`, { refs: f.refs.slice() })
+          : await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge`, { text: f.text, refs: f.refs.slice() });
+      } catch (e) {
+        settleErr(t, res, f, e, run);
+        if (L.phase === "idle") f = null;  // a definitive refusal lets the founder choose records again
+        return;
+      }
+      if (!live(t, res)) return;
+      if (integrated) {  // OC8: the same message once more; no new user row; any new reply names this request
+        const fresh = ocNew(out, t.o, before);
+        const ok = fresh && !fresh.some(y => y.role === "user") && fresh.filter(y => y.role === "assistant").every(y => ocCtxRow(y, f));
+        if (ok && fresh.length) { L.phase = "done"; sync(); route(); return; }
+        if (ok) { L.phase = "done"; sync(); res.replaceChildren(h("p", { class: "small notice warn", "data-testid": "more-context-no-reply",
+          text: "Accepted, but no new reply was recorded (for example, no AI runtime is authorised now). Nothing else was sent." }),
+          h("button", { type: "button", class: "link small", text: "Show the conversation as stored", onclick: () => { if (live(t, res)) route(); } })); return; }
+        res.replaceChildren(uncertain(t, out, f, null, run)); return;
+      }
+      if (out && ocTurn(out.turn, out.package, t.o)) { L.phase = "done"; sync(); res.replaceChildren(ocPackage(out.turn, "Prepared.")); return; }  // OC9
+      res.replaceChildren(uncertain(t, out, f, null, run));
+    };
+    btn.addEventListener("click", run);
+    box.append(h("div", { "data-testid": "msg-more-context" }, h("p", { class: "small", text: "The reply asks for plan records it was only given as an index. Send them only if you want to:" }),
+      consult ? h("p", { class: "small muted", "data-testid": "more-context-consult", text: "Your “consultation only” choice on that message stays in force: these records inform the reply, they do not widen it." }) : null,
+      ...picks, btn, res));
   }
+  sync();
   return box.childNodes.length ? box : null;
 }
 const RESTRICT_TEXT = { consultation_only: "consultation only", restricted_exclusion: "you excluded or declined it", excluded_target: "you asked to leave that item alone",
