@@ -287,20 +287,138 @@ function unreadableBox(b, conv, m) {
   return box;
 }
 
+// CW-PARALLEL-GROUNDING-TRACE-VIEW-01 (docs/F2B_GROUNDING_TRACE_ACCEPTANCE.md GT1-GT12): read-only trace of the stored F2-B check.
+// Display only: no fetch, no mutation, no change to hold, provenance, contract or routes. Shapes follow cw/grounding.py check_reply/premises.
+const GT_VERSION = "f2b-1", GT_FLAG_CAP = 50, GT_ASSUME_CAP = 20, GT_CHECK_CHARS = 64 * 1024;
+const GT_TYPES = { S1: "money or percentage", S2: "date or year", S3: "street address", S4: "number of things", S5: "name",
+  S6: "offer, logistics or staffing detail", S7: "something your request names but your records do not describe", T: "technical calculation" };
+const GT_CLASS = { factual: "stated as fact", creative: "inside a creative idea" };
+const GT_PREMISE = { "not in records": "not in your records when you sent this message",
+  "details given by you": "details given by you in this message (this message only; not a recorded fact, not verified)" };
+const gtOwn = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
+const gtObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const gtStr = v => typeof v === "string" && v.trim() !== "";
+const gtNat = v => Number.isInteger(v) && v >= 0;
+const gtRaw = v => typeof v === "string" ? `unknown “${v.slice(0, 40)}”` : "unreadable";
+
+function gtFlag(f, units) {
+  if (!gtObj(f)) return { ok: false };
+  const type = gtOwn(GT_TYPES, f.type) ? f.type : null, cls = gtOwn(GT_CLASS, f.class) ? f.class : null;
+  const unit = gtNat(f.unit) && (!gtNat(units) || f.unit < units) ? f.unit : null;
+  const specific = gtStr(f.specific) ? f.specific : null, label = gtStr(f.label) ? f.label : null;
+  const text = typeof f.text === "string" ? f.text : null;
+  return { ok: !!(type && cls && unit !== null && specific && label && text !== null), f, type, cls, unit, specific, label, text };
+}
+
+function gtFlagItem(r, i) {
+  if (!gtObj(r.f)) return h("li", { "data-flag-index": i, "data-row": "unreadable", class: "muted", text: `Stored row ${i + 1}: unreadable (not shown).` });
+  return h("li", { "data-flag-index": i, "data-row": r.ok ? "ok" : "partial", "data-type": r.type || "", "data-class": r.cls || "", "data-unit": r.unit === null ? "" : String(r.unit) },
+    `${r.type ? `${r.type} ${GT_TYPES[r.type]}` : `type ${gtRaw(r.f.type)}`} · ${r.cls ? GT_CLASS[r.cls] : `class ${gtRaw(r.f.class)}`} · `,
+    r.specific ? `“${r.specific}”` : "specific unreadable", ` — ${r.label || "label unreadable"}`,
+    h("span", { class: "muted", text: ` · unit ${r.unit === null ? "unknown (invalid stored index)" : r.unit + 1}` }),
+    r.text !== null ? h("div", { class: "muted", "data-testid": "flag-excerpt",
+      text: `Excerpt of the checked text (stored up to 200 characters; not the full sentence, not verified): “${r.text}”` })
+      : h("div", { class: "muted", text: "Excerpt unreadable." }),
+    r.ok ? null : h("span", { class: "tag", text: "partial" }));
+}
+
+function gtAssumptions(g, units, partial) {
+  if (!gtOwn(g, "assumptions")) { partial.push("assumptions not recorded"); return null; }
+  if (!Array.isArray(g.assumptions)) { partial.push("assumptions unreadable"); return null; }
+  if (!g.assumptions.length) return null;
+  const items = g.assumptions.map((a, i) => {
+    const ok = gtObj(a) && gtNat(a.unit) && (!gtNat(units) || a.unit < units) && typeof a.text === "string";
+    if (!ok) partial.push(`assumption ${i + 1} unreadable`);
+    return h("li", { "data-assumption-index": i, "data-row": ok ? "ok" : "partial" },
+      ok ? `“${a.text}” · unit ${a.unit + 1}` : gtObj(a) && typeof a.text === "string" ? `“${a.text}” · unit unknown` : "unreadable (not shown)");
+  });
+  return h("div", { "data-testid": "grounding-assumptions" },
+    h("p", { class: "small", text: `Assumptions the reply states (${g.assumptions.length} stored${g.assumptions.length >= GT_ASSUME_CAP ? `; the stored limit of ${GT_ASSUME_CAP} was reached, more may exist` : ""}). Not counted as flags; not approved facts.` }),
+    h("ul", { class: "small" }, items));
+}
+
+function gtPremises(g) {
+  if (g === null || g === undefined) return null;  // older message, stored before the check existed
+  const warn = why => h("p", { class: "small notice warn", "data-testid": "premise-trace-partial", text: `Grounding check (fixed rules, not AI): the stored premise check is incomplete (${why}). Nothing is inferred from it.` });
+  if (!gtObj(g) || !Array.isArray(g.premises)) return warn(gtObj(g) ? "premise list missing or unreadable" : "check unreadable");
+  if (!g.premises.length && g.version === GT_VERSION) return null;  // genuine: no premise phrase found
+  const partial = g.version === GT_VERSION ? [] : [`check version ${gtRaw(g.version)}`];
+  const rows = g.premises.map((p, i) => {
+    const ok = gtObj(p) && gtStr(p.phrase) && gtOwn(GT_PREMISE, p.status);
+    if (!ok) partial.push(`row ${i + 1} unreadable`);
+    return { ok, p, i };
+  });
+  const un = rows.filter(r => r.ok && r.p.status === "not in records").map(r => r.p);
+  const wrap = h("div", { "data-testid": "premise-trace-wrap" });
+  if (un.length) wrap.append(h("p", { class: "small muted", "data-testid": "msg-premises",
+    text: `Grounding check (fixed rules, not AI): your records do not describe ${un.map(p => `“${p.phrase}”`).join(", ")}. Add it under Workspace facts, or give the details in your message.` }));
+  if (partial.length) wrap.append(warn(partial.join("; ")));
+  if (rows.length) wrap.append(h("details", { "data-testid": "premise-trace", "data-trace": partial.length ? "partial" : "complete" },
+    h("summary", { class: "small", text: `Premise check stored for this message (${rows.length} row${rows.length === 1 ? "" : "s"}; fixed rules, not AI)` }),
+    h("p", { class: "small muted", text: "An earlier fixed-rule check made when this message was sent. It is not the premise hold, is not re-checked and is not cleared by later facts." }),
+    h("ul", { class: "small" }, rows.map(r => h("li", { "data-premise-index": r.i, "data-status": r.ok ? r.p.status : "unreadable", "data-row": r.ok ? "ok" : "partial" },
+      r.ok ? `“${r.p.phrase}” · ${GT_PREMISE[r.p.status]}`
+        : gtObj(r.p) && gtStr(r.p.phrase) ? `“${r.p.phrase}” · status ${gtRaw(r.p.status)}` : "unreadable (not shown)")))));
+  return wrap.childNodes.length ? wrap : null;
+}
+
 function groundingLine(m) {
   const g = m.grounding;
-  if (m.role === "user") {
-    const un = g && (g.premises || []).filter(p => p.status === "not in records");
-    return un && un.length ? h("p", { class: "small muted", "data-testid": "msg-premises",
-      text: `Grounding check (fixed rules, not AI): your records do not describe ${un.map(p => `“${p.phrase}”`).join(", ")}. Add it under Workspace facts, or give the details in your message.` }) : null;
-  }
+  if (m.role === "user") return gtPremises(g);
   if (m.assistance !== "discuss" || m.status !== "ok" || UNREADABLE.includes(m.reply_state)) return null;
   if (!g) return h("p", { class: "small muted", "data-testid": "msg-grounding", "data-state": "not_checked", text: "Grounding check: not checked (reply stored before this check existed)." });
-  const n = g.flag_count || 0;
-  const shown = (g.flags || []).slice(0, 5).map(f => `“${f.specific}” — ${f.label}`);
-  return h("p", { class: "small muted", "data-testid": "msg-grounding", "data-flags": String(n),
-    text: n ? `Grounding check (fixed rules, not AI; a flag is not a verdict): ${n} specific${n === 1 ? "" : "s"} not found in your records or messages: ${shown.join("; ")}${n > 5 ? `; and ${n - 5} more` : ""}.`
-      : "Grounding check (fixed rules, not AI): no unrecorded specifics found. This does not verify the reply." });
+  const hold = gtObj(m.hold) ? m.hold.state : null;
+  if (hold === "discarded") return h("p", { class: "small muted", "data-testid": "msg-grounding", "data-state": "discarded",
+    text: "Grounding check: not shown, because you discarded this reply. The stored check is kept; it is not evidence for anything." });
+  const go = gtObj(g), partial = [];
+  if (!go || g.version !== GT_VERSION) partial.push(`check version ${go ? gtRaw(g.version) : "unreadable"}`);
+  const units = go && gtNat(g.units) ? g.units : null;
+  if (go && units === null) partial.push("checked unit count unreadable");
+  const flags = go && Array.isArray(g.flags) ? g.flags : null;
+  if (flags === null) partial.push("stored flag list missing or unreadable");
+  const n = go && gtNat(g.flag_count) ? g.flag_count : null;
+  if (n === null) partial.push("total flag count missing or unreadable");
+  const rows = (flags || []).map(f => gtFlag(f, units));
+  const bad = rows.filter(r => !r.ok).length;
+  if (bad) partial.push(`${bad} stored row${bad === 1 ? "" : "s"} unreadable or incomplete`);
+  let trace = "complete";
+  const capped = flags !== null && n !== null && flags.length === GT_FLAG_CAP && n > GT_FLAG_CAP;
+  if (flags !== null && n !== null && n !== flags.length) {
+    if (capped) trace = "limited";
+    else partial.push(`total ${n} does not match ${flags.length} stored`);
+  }
+  if (partial.length) trace = "partial";
+  const wrap = h("div", { "data-testid": "grounding-wrap" });
+  let line;
+  if (trace !== "partial") {  // GT1: the existing R8 summary, unchanged
+    const shown = flags.slice(0, 5).map(f => `“${f.specific}” — ${f.label}`);
+    wrap.append(line = h("p", { class: "small muted", "data-testid": "msg-grounding", "data-flags": String(n), "data-trace": trace,
+      text: n ? `Grounding check (fixed rules, not AI; a flag is not a verdict): ${n} specific${n === 1 ? "" : "s"} not found in your records or messages: ${shown.join("; ")}${n > 5 ? `; and ${n - 5} more` : ""}.`
+        : "Grounding check (fixed rules, not AI): no unrecorded specifics found. This does not verify the reply." }));
+  } else {
+    wrap.append(line = h("p", { class: "small muted", "data-testid": "msg-grounding", "data-flags": n === null ? "unknown" : String(n), "data-trace": trace,
+      text: "Grounding check (fixed rules, not AI; a flag is not a verdict): the stored check is incomplete, so this is not a count of everything found and no flag does not mean verified." }));
+    wrap.append(h("p", { class: "small notice warn", "data-testid": "grounding-trace-partial", text: `Incomplete stored check: ${partial.join("; ")}.` }));
+  }
+  if (hold === "held" || hold === "placeholder") wrap.append(h("p", { class: "small muted", "data-testid": "grounding-hold-note", "data-hold": hold,
+    text: `This check does not change the ${hold === "held" ? "hold" : "placeholder"}: the reply stays ${hold === "held" ? "held" : "a placeholder draft"} until you act.` }));
+  if (typeof m.text === "string" && m.text.length > GT_CHECK_CHARS) wrap.append(h("p", { class: "small muted", "data-testid": "grounding-checked-part",
+    text: "This reply is longer than the checked limit: only its first 64 KiB of text was checked." }));
+  const assume = go ? gtAssumptions(g, units, partial) : null;
+  if (partial.length && trace !== "partial") {  // assumptions-only problems on an otherwise well-formed check
+    trace = line.dataset.trace = "partial";
+    wrap.append(h("p", { class: "small notice warn", "data-testid": "grounding-trace-partial", text: `Incomplete stored check: ${partial.join("; ")}.` }));
+  }
+  if (rows.length || assume || trace !== "complete") {
+    const counts = `${n === null ? "total unknown" : `${n} found in total`}; ${flags === null ? "stored list unreadable" : `${flags.length} stored`}` +
+      (capped ? `; only the first ${GT_FLAG_CAP} are stored, the other ${n - GT_FLAG_CAP} are not available` : "") + (units === null ? "" : `; ${units} unit${units === 1 ? "" : "s"} checked`);
+    wrap.append(h("details", { "data-testid": "grounding-trace", "data-trace": trace },
+      h("summary", { class: "small", text: `Grounding check details (${counts})` }),
+      h("p", { class: "small muted", text: "Every stored flag, in stored order. Fixed word and number rules, not AI and not a semantic check: a flag is not a verdict, and no flag does not verify the reply. Unit numbers count the checked sentences and list lines." }),
+      rows.length ? h("ol", { class: "small", "data-testid": "grounding-flags" }, rows.map(gtFlagItem)) : null,
+      assume));
+  }
+  return wrap;
 }
 
 const CLAIM_KIND = { workspace_fact: "recorded fact", technical: "technical", creative: "creative idea", assumption: "assumption" };
