@@ -683,6 +683,9 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Bounds: <=25 min elapsed, included Claude source allowance only, $0 additional cost now/future, zero Mac activity, zero runtime incl syntax/discovery/browser/test/CI/install/probe/inference. No real/client/sealed Q2, Resolve, new service, destructive action, merge/release/new phase. Preserve Q12/F4-B.1/historical regression 1,071/1,072 FAILED, Mac regression/SUPPLEMENT-02/cloud admission BLOCKED (hard $0 overage stop, remaining included usage and aggregate runner ceilings unverified), F4-E not authorised. Claim once; publish one private draft PR CW-PARALLEL-OFFER-CONTINUITY-01 if permitted, otherwise exact permitted branch fallback plus same issue receipt. SOURCE ONLY / UNTESTED. Dispatch once after winning conditional main write and exact open/closed title dedup.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-OFFER-CONTINUITY-02 (issue #79) — **READY_FOR_REVIEW, SOURCE ONLY / UNTESTED.** Branch `claude/epic-carson-ttyqab` from PR #78 head `ebfae50`.
+  Criteria R1–R12 `56fb7ca` before source `6e83abf`; tests `7738a0e` (10 new, 21 total authored, 0 executed); report = branch head. Scope: offersBlock + `oc*` helpers only.
+  Limits in `docs/OFFER_CONTINUITY_ACCEPTANCE.md` (OC-02). No syntax/test/browser/CI run, no spend, no Mac. Q12, F4-B.1, regression and admission gates unchanged; no F4-E.
 - **Task:** CW-PARALLEL-OFFER-CONTINUITY-01 (issue #77) — **READY_FOR_REVIEW, SOURCE ONLY / UNTESTED.** Branch `claude/epic-carson-hrp9t9` from main `c9ee641`.
   Criteria OC1–OC13 `cbeff61` before source `a5874f4`; tests `6d01031` (11 authored, 0 executed); report = branch head. Scope: offersBlock + adjacent `oc*` helpers only.
   Limits in `docs/OFFER_CONTINUITY_ACCEPTANCE.md`. No syntax/test/browser/CI run, no spend, no Mac. Gates unchanged.

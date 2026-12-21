@@ -133,3 +133,25 @@ helpers), this doc, `tests/test_offer_continuity_browser.py`, PROGRESS, Claude h
 - `OC_TASK_SCOPE` mirrors `proposals.TASK_SCOPE` and could drift; the server re-checks.
 - The more-context control now also requires a preceding user message in the view (needed for the bridge body); no eligibility change.
 - Navigation between independent blocks or the composer is not coordinated (by scope).
+
+## Results OC-02 (source only; nothing executed)
+Criteria R1–R12 `56fb7ca` before source `6e83abf`; tests `7738a0e`. Base PR #78 head `ebfae50`; no other branch merged or picked.
+Files changed vs `ebfae50`: `cw/web/partner.js` (offersBlock + `oc*` helpers only), this doc, `tests/test_offer_continuity_browser.py`,
+PROGRESS, Claude handover section. Untouched: scopeChoice, bridgeBox, messageItem, composer, routing/office, retry/holds, app.js, server.
+- Tests: 21 authored in the file (11 from OC-01, 10 new `test_oc02_*`), **0 executed** (no syntax check, discovery, browser, CI).
+  New cases use the real fixture server for narrow/widen, late settlement and bridge readback; previews, receipts, read failures and
+  holds are INJECTED in the page (`fake`, `holdfake`, `hold`) and labelled. No criterion is claimed as passed.
+- R1–R12 implemented in source as described; UNTESTED.
+
+## Limitations OC-02
+- JavaScript never parsed or run; selectors, waits and the `settle()` continuation check are unverified against the real page.
+- `OC_*` tables mirror `proposals.TASK_SCOPE/ITEM_FIELDS/MAX_SCOPE_TARGETS` and `planning.TREATMENT_FIELDS`; they can drift (server re-checks).
+  The preview "Only " description prefix mirrors `scope_text`; a wording change there would make every narrow preview refused (fails safe).
+- SHA-256 is checked only where `crypto.subtle` exists (secure context); otherwise the package says "not checked". Stored-row binding of a
+  bridge package is confirmed only by the explicit read-only check, never automatically.
+- A bridge turn that already has an import attempt (imports non-empty) is not shown during inspection (conservative).
+- "New" rows are relative to the rendered view: another tab's matching record can be reported; never attributed to the click.
+- An accepted offer with zero assistant rows (stored) still redraws; the redraw, not this block, is authoritative.
+- Non-429 refusals stay conservative "uncertain"; a 429 on the bridge route is treated as unknown (not verified as pre-store).
+- Repeat after a failed `begin` leaves the uncertain notice visible but inert; a fresh deliberate click remains available.
+

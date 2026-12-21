@@ -2,6 +2,9 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel package CW-PARALLEL-OFFER-CONTINUITY-02 (21 Dec 2026): SOURCE ONLY / UNTESTED, READY_FOR_REVIEW
+- One bounded correction of the -01 review findings (R1–R12) in offersBlock; 21 tests authored (10 new), 0 executed. Branch `claude/epic-carson-ttyqab` from PR #78 head `ebfae50`. Gates unchanged.
+
 ## Parallel package CW-PARALLEL-OFFER-CONTINUITY-01 (21 Dec 2026): SOURCE ONLY / UNTESTED, READY_FOR_REVIEW
 - Guarded offers and founder-selected context in `cw/web/partner.js` offersBlock; criteria/limits `docs/OFFER_CONTINUITY_ACCEPTANCE.md`. 11 tests authored, 0 executed. Branch `claude/epic-carson-hrp9t9`. No gate changed: Q12, F4-B.1 and historical regression stay FAILED; Mac regression blocked; no F4-E.
 
