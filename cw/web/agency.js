@@ -7,56 +7,92 @@ const UP_STATUS_TEXT = { satisfied: "already in place", in_progress: "has an act
 const WR_STATUS_TEXT = { waiting_for_you: "waiting for you", changes_requested: "changes requested", blocked: "blocked",
   in_progress: "in progress", open: "open", done: "done", cancelled: "cancelled" };
 
-// CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-01 (docs/AGENCY_ROUTING_CONTINUITY_ACCEPTANCE.md RC1-RC4): local helpers for routePanel.
+// CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-01/-02 (docs/AGENCY_ROUTING_CONTINUITY_ACCEPTANCE.md RC1-RC4, RC6-RC10): local helpers for routePanel.
 const routeNorm = t => String(t == null ? "" : t).split(/\s+/).filter(Boolean).join(" ");
 const routeKey = () => "rk-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join("");
-function routeSameSource(r, src) {  // RC1/RC3: a response names the same words this panel asked about
-  if (src.message_id) return r.message_id === src.message_id && r.conversation_id === src.conversation_id;
-  return (r.message_id == null) && (r.conversation_id == null) === (src.conversation_id == null);
+const ROUTE_RESP = /^[a-z][a-z_]{0,63}$/;
+const ROUTE_TASK = /^ot_[0-9a-f]{16}$/;
+const routeStr = x => typeof x === "string";
+const routeStrs = a => Array.isArray(a) && a.every(routeStr);
+const routeSet = a => [...a].sort().join(",");
+function routeSameSource(r, src) {  // RC7/RC8: exact conversation/message identity (null for free text without a conversation)
+  const cid = src.conversation_id == null ? null : src.conversation_id, mid = src.message_id == null ? null : src.message_id;
+  return r.conversation_id === cid && r.message_id === mid;
 }
-function routeSuggestOk(s, src) {  // RC1: shape and identity of a suggestion before anything renders
-  const items = (a, f) => Array.isArray(a) && a.every(x => x && typeof x.key === "string" && typeof x.label === "string" && (!f || f(x)));
-  if (!s || typeof s !== "object" || typeof s.basis !== "string" || !s.existing_active_tasks || typeof s.existing_active_tasks !== "object") return false;
-  if (!items(s.suggested, x => Array.isArray(x.matched)) || !items(s.upstream, x => typeof x.status === "string" && Array.isArray(x.tasks)) ||
-      !items(s.choosable) || !(s.ai_suggested == null || items(s.ai_suggested)) || !(s.restricted == null || Array.isArray(s.restricted))) return false;
-  if (s.choosable.some(x => x.key === "final_approval")) return false;  // final approval is never routed
-  return routeSameSource(s, src) && (src.message_id ? true : routeNorm(s.text) === routeNorm(src.text));
+function routeSuggestOk(s, src, words) {  // RC7: shape and identity of everything that renders, before anything renders
+  if (!s || typeof s !== "object" || !routeStr(s.basis) || !routeStr(s.text)) return false;
+  if (!routeSameSource(s, src) || routeNorm(s.text) !== routeNorm(words)) return false;
+  if (!(s.keyword_used == null || typeof s.keyword_used === "boolean")) return false;
+  if (!Array.isArray(s.choosable) || !s.choosable.length) return false;
+  const ok = new Set();
+  for (const x of s.choosable) {
+    if (!x || !routeStr(x.key) || !ROUTE_RESP.test(x.key) || x.key === "final_approval" || !routeStr(x.label) || ok.has(x.key)) return false;
+    ok.add(x.key);
+  }
+  const group = (a, f) => Array.isArray(a) && new Set(a.map(x => x && x.key)).size === a.length &&
+    a.every(x => x && ok.has(x.key) && x.key !== "final_approval" && routeStr(x.label) && f(x));
+  if (!group(s.suggested, x => routeStrs(x.matched))) return false;
+  if (!group(s.upstream, x => Object.prototype.hasOwnProperty.call(UP_STATUS_TEXT, x.status) && routeStrs(x.tasks) &&
+      (x.detail == null || routeStr(x.detail)) && (x.more_tasks == null || Number.isInteger(x.more_tasks)))) return false;
+  const ai = s.ai_suggested == null ? [] : s.ai_suggested;
+  if (!group(ai, x => x.reason == null || routeStr(x.reason)) || (ai.length && !routeStr(s.ai_basis))) return false;
+  const ex = s.existing_active_tasks, more = s.existing_active_more == null ? {} : s.existing_active_more;
+  if (!ex || typeof ex !== "object" || Array.isArray(ex) || !Object.entries(ex).every(([k, v]) => ok.has(k) && routeStrs(v))) return false;
+  if (typeof more !== "object" || Array.isArray(more) || !Object.entries(more).every(([k, v]) => ok.has(k) && Number.isInteger(v))) return false;
+  return s.restricted == null || (Array.isArray(s.restricted) && s.restricted.every(x => x && routeStr(x.key) && routeStr(x.why)));
 }
-function routeCreatedOk(r, body, src) {  // RC3: a 2xx counts as success only when it is this request's work request
-  if (!r || typeof r !== "object" || typeof r.id !== "string" || !/^wr_[0-9a-f]{16}$/.test(r.id) || !Array.isArray(r.tasks) || !Array.isArray(r.chosen)) return false;
-  if (r.tasks.some(t => !t || typeof t.id !== "string")) return false;
-  if ([...r.chosen].sort().join(",") !== [...body.responsibilities].sort().join(",")) return false;
+function routeCreatedOk(r, body, src, words) {  // RC8: a 2xx counts as success only when it describes this request
+  if (!r || typeof r !== "object" || !routeStr(r.id) || !/^wr_[0-9a-f]{16}$/.test(r.id)) return false;
+  if (!routeStr(r.text) || routeNorm(r.text) !== routeNorm(words)) return false;
+  if (!routeStrs(r.chosen) || routeSet(r.chosen) !== routeSet(body.responsibilities) || new Set(r.chosen).size !== r.chosen.length) return false;
+  if (!routeStrs(r.skipped) || routeSet(r.skipped) !== routeSet(body.skip_upstream)) return false;
+  if (!(r.replayed == null || r.replayed === true)) return false;
+  if (!Array.isArray(r.tasks) || r.tasks.length !== body.responsibilities.length) return false;
+  const seen = new Set();
+  for (const t of r.tasks) {
+    if (!t || !routeStr(t.id) || !ROUTE_TASK.test(t.id) || !body.responsibilities.includes(t.responsibility) || seen.has(t.responsibility)) return false;
+    seen.add(t.responsibility);
+  }
   const conv = r.conversation;
-  if (src.message_id) return !!conv && conv.id === src.conversation_id && conv.message_id === src.message_id;
-  return src.conversation_id ? !!conv && conv.id === src.conversation_id : conv == null;
+  if (src.conversation_id == null) return conv === null;
+  return !!conv && typeof conv === "object" && conv.id === src.conversation_id &&
+    conv.message_id === (src.message_id == null ? null : src.message_id);
 }
 const ROUTE_UNRESOLVED = new Set(["creating", "unknown"]);
 
-function routePanel(b, p, src0, done) {
+function routePanel(b, p, src0, done, words0) {
   const src = Object.freeze({ ...src0 });  // RC1: the request origin is fixed for the life of this panel
+  const words = words0 != null ? words0 : src.text;  // RC7/RC8: the words this panel asked about (a message's own words, or free text)
   const owner = { nav: state.nav, ws: state.wsEpoch };
   const box = h("div", { class: "route-panel notice", "data-testid": "route-panel", "data-route-state": "reading" },
     h("p", { class: "small muted", role: "status", text: "Reading your words…" }));
-  let phase = "reading";
-  const setPhase = x => { phase = x; box.dataset.routeState = x; };
+  let phase = "reading", gen = 0;  // RC10: gen changes on every transition; a control acts only for the generation that rendered it
+  const setPhase = x => { phase = x; gen++; box.dataset.routeState = x; };
   // RC1/RC4: this panel acts only while it is attached, its route and workspace are still current and it was not invalidated
   const current = () => box.isConnected && phase !== "stale" && state.nav === owner.nav && state.wsEpoch === owner.ws;
   const closeBtn = () => h("button", { type: "button", class: "secondary", "data-testid": "route-close", text: "Close",
     onclick: () => { if (!ROUTE_UNRESOLVED.has(phase)) box.remove(); } });
   box.cwUnresolved = () => ROUTE_UNRESOLVED.has(phase);
-  let staleNote = null;
-  box.cwInvalidate = () => {  // RC1: the overview words changed after this panel was asked for
+  let staleNote = null, latestWords = null;
+  // RC9: the overview words differ from the words this panel asked about (only the overview reports edits)
+  const wordsChanged = () => latestWords !== null && routeNorm(latestWords) !== routeNorm(src.text);
+  const goStale = (...lead) => {
+    setPhase("stale");
+    box.replaceChildren(...lead, h("p", { class: "small muted", "data-testid": "route-stale",
+      text: "Your words changed, so these responsibilities no longer apply. Your new words are kept; choose “Suggest responsibilities” again." }), closeBtn());
+  };
+  const dropStaleNote = () => { if (staleNote) { staleNote.remove(); staleNote = null; } };  // words are back to the asked words
+  box.cwInvalidate = now => {  // RC1/RC9: the overview words changed after this panel was asked for
+    latestWords = now == null ? "" : String(now);
     if (ROUTE_UNRESOLVED.has(phase)) {  // an unresolved create is never discarded by an edit
       if (!staleNote) {
         staleNote = h("p", { class: "small", "data-testid": "route-words-changed",
-          text: `Your words changed. The pending request still uses the words you asked about: “${src.text}”. Resolve it first.` });
+          text: `Your words changed. The pending request still uses the words you asked about: “${src.text}”. Resolve it first; if your words still differ then, you will be asked for a fresh suggestion.` });
         box.prepend(staleNote);
       }
       return;
     }
-    setPhase("stale");
-    box.replaceChildren(h("p", { class: "small muted", "data-testid": "route-stale",
-      text: "Your words changed, so these responsibilities no longer apply. Choose “Suggest responsibilities” again." }), closeBtn());
+    if (phase !== "stale") goStale();
   };
   box.cwNotice = msg => {
     const n = box.querySelector("[data-testid=route-pending-note]") || h("p", { class: "small", "data-testid": "route-pending-note" });
@@ -64,7 +100,7 @@ function routePanel(b, p, src0, done) {
   };
   api("POST", `/api/brands/${b}/projects/${p}/agency/suggest`, src).then(s => {
     if (!current()) return;  // RC1: a superseded, detached or invalidated panel never renders
-    if (!routeSuggestOk(s, src)) {
+    if (!routeSuggestOk(s, src, words)) {
       setPhase("failed");
       box.replaceChildren(h("p", { class: "small", role: "alert", "data-testid": "route-invalid",
         text: "The suggestion could not be read (unexpected response). Nothing was created. Close this and ask again." }), closeBtn());
@@ -80,31 +116,33 @@ function routePanel(b, p, src0, done) {
     const cancel = h("button", { type: "button", class: "secondary", "data-testid": "route-cancel", text: "Cancel",
       onclick: () => { if (!ROUTE_UNRESOLVED.has(phase)) box.remove(); } });  // RC3: never discards an unresolved create
     // W4-C.1 F1: one retry key per attempt; the same key with the same body returns the same work request (replay)
-    let key = routeKey(), attempt = null, inflight = false;
+    let key = routeKey(), attempt = null, uncertain = false, inflight = false;
     const lock = on => {
       box.querySelectorAll("input[data-resp], input[data-skip]").forEach(i => { i.disabled = on; });
       create.disabled = on; cancel.disabled = on;
     };
     const { reply_message_id, ...base } = src;  // confirm is unchanged: only the founder's words and choices are sent
     const url = `/api/brands/${b}/projects/${p}/agency/requests`;
-    async function send(explicitRetry) {
+    async function send(retryGen) {
       if (inflight || !current()) return;  // RC3: one request in flight; stale clicks do nothing
-      if (attempt && !explicitRetry) return;  // an unresolved attempt is only ever retried explicitly, with the same body
-      if (!attempt) {
+      if (retryGen == null) {  // Create: only from a resolved, actionable panel, never over an unresolved attempt
+        if (attempt || !(phase === "ready" || phase === "refused")) return;
         const chosen = [...box.querySelectorAll("input[data-resp]:checked")].map(i => i.value);
         const skip = [...box.querySelectorAll("input[data-skip]:checked")].map(i => i.value);
         attempt = Object.freeze({ ...base, responsibilities: Object.freeze(chosen), skip_upstream: Object.freeze(skip), request_key: key });
-      }
-      const body = attempt;
+        uncertain = false;
+      } else if (!attempt || phase !== "unknown" || retryGen !== gen) return;  // RC10: retry only from the control of this unknown state
+      const body = attempt, replay = uncertain;  // RC6: a replay of an attempt whose outcome is unknown
       inflight = true; lock(true); setPhase("creating");
+      const myGen = gen;
       result.replaceChildren(h("p", { class: "small muted", role: "status", "data-testid": "route-creating", text: "Creating tasks…" }));
       let out, err = null;
       try { out = await api("POST", url, body); } catch (e) { err = e; }
       inflight = false;
-      if (!current() || attempt !== body) return;  // RC4: another view owns the page now (see limits: outcome not shown here)
+      if (!current() || attempt !== body || gen !== myGen) return;  // RC4/RC10: another view or state owns the page now (see limits)
       if (!err) {
-        if (routeCreatedOk(out, body, src)) {
-          setPhase("created"); attempt = null;
+        if (routeCreatedOk(out, body, src, words)) {
+          setPhase("created"); attempt = null; uncertain = false;
           result.replaceChildren(h("p", { class: "small", "data-testid": "route-created", "data-wr": out.id,
             text: out.replayed ? "This request was already recorded; showing it." : "Tasks created." }));
           done(out);
@@ -112,56 +150,73 @@ function routePanel(b, p, src0, done) {
         }
         return unknown("the reply did not describe this request");
       }
-      if (err instanceof ApiError && (err.status === 409 || err.status === 422)) {  // contract: raised before commit or rolled back
-        attempt = null; key = routeKey(); setPhase("refused"); lock(false);
+      const refusal = err instanceof ApiError && (err.status === 409 || err.status === 422);  // contract: before commit or rolled back
+      if (refusal && !replay) {  // RC6: definitive only for the first send of this attempt
+        attempt = null; key = routeKey();
+        if (wordsChanged()) {  // RC9: never a fresh key for the old words
+          goStale(errorBox(err), h("p", { class: "small muted", "data-testid": "route-refused", text: "Refused. Nothing was created by this attempt." }));
+          return;
+        }
+        setPhase("refused"); lock(false); dropStaleNote();
         result.replaceChildren(errorBox(err), h("p", { class: "small muted", "data-testid": "route-refused",
           text: "Refused. Nothing was created by this attempt. Your choices are kept." }));
         return;
       }
+      if (refusal) return unknown(`the retry was refused (${err.status}: ${err.message}). That settles the retry only: the server ` +
+        "checks the message and its AI reply before it looks up the retry key, so the original attempt may still have created tasks", true);
       unknown(err instanceof ApiError ? `the server answered ${err.status}` : "no answer was received");
     }
-    function unknown(why) {  // RC3: never claim success or that nothing happened
-      setPhase("unknown"); lock(true);
+    function unknown(why, replayRefused) {  // RC3/RC6: never claim success or that nothing happened
+      uncertain = true; setPhase("unknown"); lock(true);
+      const myGen = gen, myAttempt = attempt;
+      const mine = () => current() && phase === "unknown" && gen === myGen && attempt === myAttempt && !inflight;  // RC10
       const check = h("button", { type: "button", class: "secondary", "data-testid": "route-check", text: "Check current work requests" });
       const retry = h("button", { type: "button", "data-testid": "route-retry", text: "Retry the same request" });
       const ack = h("input", { type: "checkbox", "data-testid": "route-abandon-ack" });
       const abandon = h("button", { type: "button", class: "secondary", "data-testid": "route-abandon", text: "Abandon this attempt", disabled: true });
       const found = h("div", { class: "small", "data-testid": "route-check-result" });
+      let checkSeq = 0;
       ack.addEventListener("change", () => { abandon.disabled = !ack.checked; });
-      retry.addEventListener("click", () => send(true));
+      retry.addEventListener("click", () => { if (mine()) send(myGen); });
       check.addEventListener("click", async () => {
-        if (!current() || phase !== "unknown" || check.disabled) return;
+        if (!mine() || check.disabled) return;
+        const seq = ++checkSeq;
+        const still = () => mine() && seq === checkSeq;  // RC10: a superseded check never changes the panel
         check.disabled = true; found.replaceChildren(h("span", { class: "muted", text: "Checking…" }));
         try {
           const A = await api("GET", `/api/brands/${b}/projects/${p}/agency`);
-          if (!current() || phase !== "unknown") return;
+          if (!still()) return;
           if (!A || !Array.isArray(A.requests)) throw new Error("unexpected response");
-          const want = [...attempt.responsibilities].sort().join(",");
-          const hits = A.requests.filter(r => r && Array.isArray(r.chosen) && [...r.chosen].sort().join(",") === want &&
-            (src.message_id ? r.conversation && r.conversation.message_id === src.message_id
-              : r.conversation == null && routeNorm(r.text) === routeNorm(src.text)));
+          const want = routeSet(myAttempt.responsibilities);
+          const hits = A.requests.filter(r => r && routeStrs(r.chosen) && routeSet(r.chosen) === want && routeNorm(r.text) === routeNorm(words) &&
+            (src.message_id ? !!r.conversation && r.conversation.id === src.conversation_id && r.conversation.message_id === src.message_id
+              : (src.conversation_id ? !!r.conversation && r.conversation.id === src.conversation_id && r.conversation.message_id == null
+                : r.conversation == null)));
           found.replaceChildren(h("p", { "data-testid": "route-check-hits", "data-count": String(hits.length), text: hits.length
             ? `${hits.length} recent work request(s) match these words and choices: ${hits.map(r => r.id).join(", ")}. The list does not record request keys, so it cannot prove which one this attempt created.`
             : `No matching request among the ${A.requests.length} most recent${A.truncated ? ` of ${A.requests_total}` : ""}. This does not prove nothing was created.` }),
-            h("p", { class: "muted", text: "The outcome stays unknown. Retry uses the same key, so it returns this attempt's request if it exists." }));
+            h("p", { class: "muted", text: "The outcome stays unknown. Retry uses the same key; if the original request exists and its message can still be routed, the server returns it." }));
         } catch (e) {
-          if (e instanceof StaleNavigation || !current()) return;
+          if (e instanceof StaleNavigation || !still()) return;
           found.replaceChildren(h("p", { role: "alert", "data-testid": "route-check-failed", text: `Check failed (${e.message}). The outcome is still unknown.` }));
-        } finally { check.disabled = false; }
+        } finally { if (still()) check.disabled = false; }
       });
       abandon.addEventListener("click", () => {
-        if (!ack.checked || inflight || phase !== "unknown" || !current()) return;
-        attempt = null; key = routeKey(); setPhase("ready"); lock(false);
-        result.replaceChildren(h("p", { class: "small muted", "data-testid": "route-abandoned",
-          text: "Previous attempt abandoned. It may already have created tasks; creating again may duplicate them." }));
+        if (!ack.checked || !mine()) return;
+        attempt = null; uncertain = false; key = routeKey();
+        const warn = h("p", { class: "small muted", "data-testid": "route-abandoned",
+          text: "Previous attempt abandoned. It may already have created tasks; creating again may duplicate them." });
+        if (wordsChanged()) { goStale(warn); return; }  // RC9: no fresh key for the old words
+        setPhase("ready"); lock(false); dropStaleNote();
+        result.replaceChildren(warn);
       });
-      result.replaceChildren(h("div", { class: "notice", role: "alert", "data-testid": "route-unknown" },
+      result.replaceChildren(h("div", { class: "notice", role: "alert", "data-testid": "route-unknown", "data-replay-refused": replayRefused ? "true" : null },
         h("p", { text: `Not confirmed (${why}). Tasks may already have been created. Your choices are locked to this request.` }),
         h("div", { class: "actions" }, check, retry), found,
         h("label", { class: "small" }, ack, " I understand tasks from this attempt may already exist, and creating again may duplicate them."),
         h("div", { class: "actions" }, abandon)));
     }
-    create.addEventListener("click", () => send(false));
+    create.addEventListener("click", () => send(null));
     setPhase("ready");
     box.replaceChildren(...[  // null entries are skipped (replaceChildren would print them)
       h("p", { class: "small muted", "data-testid": "route-basis", "data-keyword": String(s.keyword_used !== false), text: s.basis }),
@@ -210,11 +265,11 @@ function messageRouting(b, m, conv) {  // partner.js: founder messages in a proj
   const wrap = h("div", { class: "msg-route" }, mine.length ? routedNote(b, p, mine) : null);
   const btn = h("button", { type: "button", class: "link small", "data-testid": "route-btn", "data-message": m.id, text: "Route to specialists…" });
   btn.addEventListener("click", () => {
-    if (wrap.querySelector("[data-testid=route-panel]")) return;  // one panel per message; a failed one offers Close
+    if (!wrap.isConnected || wrap.querySelector("[data-testid=route-panel]")) return;  // RC10: no request from a detached entry; one panel per message
     const i = conv.messages.indexOf(m), nxt = conv.messages[i + 1];  // F2-C K9: the AI reply to this message, if it suggested any
     const rep = nxt && nxt.role === "assistant" && nxt.grounding && nxt.grounding.contract && nxt.grounding.contract.actionable !== false &&
       (nxt.grounding.contract.specialists || []).some(x => x.status === "suggested") ? nxt.id : null;
-    const panel = routePanel(b, p, { conversation_id: conv.id, message_id: m.id, ...(rep ? { reply_message_id: rep } : {}) }, () => route());
+    const panel = routePanel(b, p, { conversation_id: conv.id, message_id: m.id, ...(rep ? { reply_message_id: rep } : {}) }, () => route(), m.text);
     wrap.append(panel);
     panel.scrollIntoView({ block: "nearest" });  // the message list scrolls on its own (max-height)
   });
@@ -228,13 +283,14 @@ function agencySection(b, p, A) {  // overview.js: read-only agency state plus t
   const slot = h("div", {});
   const ask = h("button", { type: "button", class: "secondary", "data-testid": "wr-suggest", text: "Suggest responsibilities" });
   ask.addEventListener("click", () => {  // RC1/RC3: an unresolved create is never replaced by a new suggestion
+    if (!ask.isConnected) return;  // RC10: a detached overview entry makes no request
     const cur = slot.querySelector("[data-testid=route-panel]");
     if (cur && cur.cwUnresolved && cur.cwUnresolved()) { cur.cwNotice("Resolve the pending request below before asking again."); return; }
     slot.replaceChildren(routePanel(b, p, { text: text.value }, () => route()));
   });
   text.addEventListener("input", () => {  // RC1: changed words invalidate a panel built from the old words
     const cur = slot.querySelector("[data-testid=route-panel]");
-    if (cur && cur.cwInvalidate) cur.cwInvalidate();
+    if (cur && cur.cwInvalidate) cur.cwInvalidate(text.value);
   });
   const reqs = A.requests.length ? h("ul", { class: "list small", "data-testid": "ag-requests" }, A.requests.map(r => h("li", { "data-wr": r.id, "data-wr-status": r.status },
     h("span", { class: `tag wr-${r.status}`, text: WR_STATUS_TEXT[r.status] }), ` “${r.text.length > 140 ? r.text.slice(0, 139) + "…" : r.text}”`,
