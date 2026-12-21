@@ -516,6 +516,17 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Bounds: included Claude allowance only, $0 additional cost, ≤25 min, targeted source reads, one ≤48 KiB report + own handover/progress, zero execution; exact report SHA, publish one private draft PR titled CW-PARALLEL-INTEGRATION-READINESS-01 or branch fallback. If branch-only publication, also post a non-sensitive receipt comment on the existing matching dispatch issue if permitted (task, exact SHA and branch; no duplicate task); do not claim that comments trigger ChatGPT PR webhook. Dedup before claim; no other work concurrently. No acceptance waiver, no main product edit, no merge/release, no new services or phase. Q12/F4-B.1/historical regression remain FAILED; Mac regression/SUPPLEMENT-02 BLOCKED. ChatGPT reviews and determines next warranted bounded action.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-INTEGRATION-READINESS-01 (issue #53, instruction `b8aaa30`)
+- **State:** READY_FOR_REVIEW. Static source audit only, branch `claude/epic-carson-n4a66m`, report `c2e1794d8a327e08f9219e02876be511876a5fdd`.
+- **Result:** `docs/PARALLEL_INTEGRATION_READINESS.md`: manifest of 13 areas (latest -02 heads; storage A `e6d0c35`/PR #44 and B `32d79a0`/PR #45 both kept,
+  founder choice), matrix, overlap classification, rehearsal order, targeted groups, blockers. Main changed no product/test file since the oldest
+  base. app.js: 6 areas, no overlapping hunks; only VC touches shared `route()`/`setWorkspace`. Real conflicts: storage A/B, and branch PROGRESS/HANDOVER copies.
+- **Counts:** 155 new methods by source with B, 153 with A. Expected tests inventory 1,167 or 1,165 (pin 1,012). Freshness is 15 by source, not 14 as reviewed.
+- **Executed:** 0 (no merge, cherry-pick, syntax, discovery or tests). Cost $0 additional, no Mac.
+- **Blockers:** no admitted venue (Mac BLOCKED, Chrome path `tests/harness.py:14` macOS-only, Q12 isolation); storage choice; freshness finding; studio L1 test defect.
+- **Next:** ChatGPT review; founder decides venue, storage and freshness. No rehearsal branch without authorisation.
+
+### Earlier Claude status (kept)
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
