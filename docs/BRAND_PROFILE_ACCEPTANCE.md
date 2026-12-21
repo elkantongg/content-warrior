@@ -71,5 +71,24 @@ switched workspace cannot be reported on the old page; same-hash redraw (`route(
 form; the workspace rail edit/create dialogs remain independent and are not covered; JS/Python whitespace differences are
 handled conservatively ("could not confirm"), not exactly.
 
-## Results
-(filled after source)
+## Results (source only — nothing executed, nothing measured)
+Criteria commit `4df2da4` precedes source `43d9444`; tests authored after. **0 of 14 planned methods executed** (none authorised),
+so every BP item below is a *source claim*, not a pass.
+- BP1–BP9, BP11, BP12 implemented in `brandEditPage` + `bpf*` helpers (`cw/web/app.js`). Shared `api`, `route`, `listEditor`,
+  `readRows`, row factories, workspace dialogs, `brandPage`, decisions/facts untouched.
+- **Deviation BP10a** (added during source, before any test, not in the preregistered list): after a valid comparison an explicit
+  "Edit on top of version N" button rebases the draft onto the compared version; nothing is sent until the founder presses Save.
+  Without it a PUT 409 was a dead end except reloading (losing the draft). Reviewer may reject it.
+- Owner split: `mounted()` (generation, epoch, form connected) drives the dirty guards, because `route()` evaluates
+  `state.leave`/`isDirty()` after the hash already changed; `owner()` (adds nav, hash, active workspace) gates every request and draw.
+- A reply arriving while a leave dialog is open (form still mounted, hash changed) is not interpreted: the form unfreezes and the
+  outcome is reported as unknown.
+- The file splice was done with a short Python text-replacement script (a file edit, not a parse or run of product code).
+
+## Residuals (expected, unverified)
+R1 shared `api()` hides status codes: a 2xx with a malformed body is "unknown", never "saved". R2 `StaleNavigation` after a committed
+mutation in a switched workspace cannot be reported on the old page. R3 same-hash redraw (`goHash` to the identical hash) skips
+`state.leave` and can redraw the form. R4 the workspace rail create/edit dialogs are independent and not covered. R5 JS/Python
+whitespace differences ⇒ "could not confirm", conservative only. R6 `collect()` marks are cleared only on the next Save. R7 the
+`beforeunload` listener is removed lazily on the next unload event after the form is detached. R8 tests use the CDP Fetch domain;
+response-stage faults (T10, T12) are simulated replies after a real commit, distinct from real producer outcomes (T1, T2, T8, T11).
