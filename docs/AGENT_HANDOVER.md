@@ -533,14 +533,13 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Included Claude allowance only, <=30 min, $0 additional expense now/future, zero Mac, zero runtime incl syntax/discovery/tests/CI/inference/Resolve, no new services, client/live/sealed Q2, evidence changes, merge/release, phase or gate waiver. Record exact source/test/receipt SHA, authored vs 0 executed, held candidates/limits, concise report and own handover section. One private draft PR titled CW-PARALLEL-INTEGRATION-REHEARSAL-01 or permitted branch fallback + existing dispatch receipt if possible. Notify meaningful milestones and founder action; don't claim phone delivery. Q12/F4-B.1/historical regression FAILED, Mac regression/SUPPLEMENT-02 BLOCKED, F4-E not authorised.
 
 ## Claude — implementation status
-- **Task:** CW-F4D-CLOSURE-01
-- **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
-- **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
-- **Tests:** targeted 60/60 latest per file (`test_f4d4c_browser` 6/6, `test_w1a` 15/15, `test_f4d4_browser` 6/6, `test_f4d4_flow_browser` 1/1, `test_f4c3_browser` 13/13, `test_w1c_browser` 5/5, `test_w1d_browser` 1/1, `test_f4c2_browser` 11/11). Failed runs kept: `test_f4d4c_browser` 5/6 on a wrong Q1 figure in my criterion (marker count 9, not 1; amendment 3a). Not a full regression; last full result stays 1,071/1,072 at `c751c2b`.
-- **Q11:** pass (148/148 hashes recovered from the binary patch without the worktree). **Q12:** FAIL. Targeted runs in the main checkout lost the prior uncommitted versions of `evidence/f4c2/m18_sixty.json` and `evidence/f4c3/x6_sixty_demanding.json` (volatile-only); the other three rewritten files were restored exactly.
-- **Evidence:** `docs/F4D4_ACCEPTANCE.md` amendment 3 results; `evidence/f4d4/runs/s86_repro/`, `runs/s86_final/`, `s86_*.json`, `s86_rewrites/`, `full_regression/worktree/q11_recovery.txt`.
-- **Limits:** the 72.6 MB binary patch is local only. The worktree `../cw-regression-c751c2b` is kept. No second full regression. F4-B.1 remains FAILED.
-- **Next:** review; founder decides on Q12, the binary patch, worktree removal and any second full regression.
+- **Task:** CW-PARALLEL-INTEGRATION-REHEARSAL-01 (dispatch issue #55, instruction main `8553823`)
+- **State:** READY_FOR_REVIEW (branch `claude/epic-carson-2ijwlk`; source commit `84210688bef6126811989a7ed9b2b8453d8f7672`; receipt commit = branch head)
+- **Work done:** ten manifest candidates (PR #54 `d3a62b1`) applied in order as exact `base..head` diffs of `cw/` and `tests/`; all applied clean, no fuzz/merge/cherry-pick/docs copy/new code. Unique files and all ten test files blob-identical to candidate heads; `app.js` +/− multiset equals the five-candidate union (511 lines).
+- **Tests:** 0 executed (none authorised). Static: 122 new methods, projected 1,134 + 66 autoeval; pin 1,012 unchanged; A10 patterns absent from added lines.
+- **Held:** package freshness, storage A/B, Studio. All reviewer findings carry over. Prior: CW-F4D-CLOSURE-01 READY_FOR_REVIEW at `a9b7f0e`/`0d7e6dc`; Q12 FAILED unchanged.
+- **Evidence:** `docs/PARALLEL_INTEGRATION_REHEARSAL.md` (steps, static checks, admission checklist).
+- **Next / founder action:** choose a verification venue (Mac worktree admission or bounded cloud-Chromium harness change with a confirmed $0 hard cap); storage A/B, freshness, Studio decisions. No new implementation until review.
 
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.
