@@ -158,3 +158,29 @@ read is `SELECT *` (always carries `project_id`, string or null).
   refresh and reveal; proxy 422 without a documented body and a documented 409 refusal; normal C5-compatible actions unchanged;
   same submitted form edited / other form dirty; null, foreign, duplicate and malformed discard receipts lock; forged fact id,
   foreign origin/project and an inconsistent inherited root read stay unknown. Request counts asserted, no model call.
+
+## Results — amendment 1 / CW-PARALLEL-PREMISE-RESOLUTION-CONTINUITY-02 (21 Dec 2026, scheduled cloud run; SOURCE ONLY / UNTESTED)
+Commits on `claude/epic-carson-fsvp7t` from `059d2b5`: amendment `56f3dd2` (before code) → source `cb8e65a` → tests `6cfffa4` →
+this results/docs commit (branch head = report SHA). Issue #91.
+- PR1′, PR6′, PR7′, PR8′, PR10′–PR14′: implemented in `holdBox` and `pr*` helpers (coordinator `prView(conv, identity)` with
+  shared `busy`/`lock`/`gen`; `hold-note` separate from `hold-result`; total `prCheckResolve`, `prCheckDiscard`, `prReadRoot`,
+  `prFactMatch`; `prId`/`prTs`/`prSig`/`prScope`). Not executed: no syntax check, browser, test, CI or install.
+- PR16: C5 is **predicted** compatible (placeholder and confirm still route after a verified receipt when no other form is dirty;
+  labels and test ids unchanged; the C5 flow types no other form); not executed. Parked #86/#88 retry C5 conflict untouched.
+- PR17′: test file now holds **15** authored tests (9 from -01, revised; 6 new). The tests commit message says 17; that count is
+  wrong and is corrected here (history not rewritten). **0 executed.** Runtime 0, Mac 0, spend $0.
+- The -01 sequence that clicked a removed `hold-refresh` is repaired: unknown/refused states now draw check and refresh together,
+  and blocked clicks write only to `hold-note`.
+
+### Limits (amendment 1)
+- A refusal unlock relies on one read showing the target unchanged; a proxy 4xx followed by a late origin commit would be seen by
+  that read only if the commit had landed. The server still refuses repeated transitions (409).
+- Coordinator and lock are per rendered conversation object and identity: another tab or any route starts clean; the lock does not
+  survive a refresh (intended: the refresh is the deliberate step).
+- `prFactMatch` compares JS `trim()` with Python `strip()`; they differ for a few characters (e.g. U+FEFF), which would read as
+  "differs" (fail closed).
+- `prCheckDiscard` requires identical message count and order: a concurrent reply elsewhere makes a real discard "unknown".
+- The normal confirm path does not re-read the fact text; attribution rests on the server's 409 for an already-confirmed root.
+- Validation of timestamps is syntactic. The rendered baseline is trusted. No runtime evidence exists for any of this.
+- Gates unchanged: Q12, F4-B.1 and historical regression 1,071/1,072 FAILED; second Mac regression, cloud supplement and admission
+  BLOCKED; F4-E not authorised; no merge or release.

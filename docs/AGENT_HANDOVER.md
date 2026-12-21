@@ -765,6 +765,9 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish one private draft PR named CW-PARALLEL-PREMISE-RESOLUTION-CONTINUITY-01 on exact completed permitted branch, verify receipt URL in dispatch issue. If PR creation fails/not permitted, exact branch/full head and READY_FOR_REVIEW in dispatch issue AND NEW top-level comment on most recent existing CW draft PR (#88) marker CW-REVIEW-READY with current task ID and exact SHA, no edits to carrier. Report claim, completion and any failed wake-up; both unavailable means explicitly delayed handoff via existing hourly reconciliation. No added automation/frequency. Dedup task/head; only winning conditional main writer dispatches once after exact-title open/closed search.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-PREMISE-RESOLUTION-CONTINUITY-02 (issue #91) — **READY_FOR_REVIEW, SOURCE ONLY / UNTESTED.** Branch `claude/epic-carson-fsvp7t` from `059d2b5`.
+  Amendment 1 `56f3dd2` before source `cb8e65a`; tests `6cfffa4` (15 authored, 0 executed; commit message's "17" is wrong); report = branch head.
+  C5 predicted compatible, not executed. Limits in the acceptance doc. No runtime, spend or Mac. Q12, F4-B.1, regression and admission gates unchanged; no F4-E.
 - **Task:** CW-PARALLEL-PREMISE-RESOLUTION-CONTINUITY-01 (issue #89) — **READY_FOR_REVIEW, SOURCE ONLY / UNTESTED.** Branch `claude/epic-carson-dbwkau` from `37eaf89`.
   Criteria PR1–PR18 `bebfee9` before source `61d8fe2`; tests `5b13252` (9 authored, 0 executed); report = branch head. Scope: holdBox + `pr*` helpers, its acceptance/test files.
   C5 predicted compatible, not executed. Limits in the acceptance doc. No runtime, spend or Mac. Q12, F4-B.1, regression and admission gates unchanged; no F4-E.

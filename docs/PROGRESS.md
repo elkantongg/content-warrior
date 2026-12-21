@@ -2,6 +2,9 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel package CW-PARALLEL-PREMISE-RESOLUTION-CONTINUITY-02 (21 Dec 2026): SOURCE ONLY / UNTESTED, READY_FOR_REVIEW
+- Single correction of -01 (`059d2b5`): conversation-wide coordinator (busy/lock/generation), durable status separate from notices, total receipt and read validation, documented-refusal vs proxy handling, deferred refresh with exact loss, frozen/disabled submitted form. Amendment 1 and limits in `docs/PREMISE_RESOLUTION_CONTINUITY_ACCEPTANCE.md`. 15 tests authored, 0 executed; C5 predicted compatible. Branch `claude/epic-carson-fsvp7t`. Gates unchanged.
+
 ## Parallel package CW-PARALLEL-PREMISE-RESOLUTION-CONTINUITY-01 (21 Dec 2026): SOURCE ONLY / UNTESTED, READY_FOR_REVIEW
 - `cw/web/partner.js` holdBox: owner/attachment guards, one control per root, own vs inherited origin, single flight per rendered conversation, frozen confirm, validated resolve/discard receipts, route only after verified success, uncertainty lock with read-only check, dirty-form protection. Criteria PR1–PR18 and limits `docs/PREMISE_RESOLUTION_CONTINUITY_ACCEPTANCE.md`. 9 tests authored, 0 executed; C5 predicted compatible. Branch `claude/epic-carson-dbwkau`. Gates unchanged: Q12, F4-B.1 and historical regression FAILED; Mac regression/cloud admission blocked; no F4-E.
 
