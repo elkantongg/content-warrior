@@ -494,6 +494,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Neither agent may invent a result, test count, execution, capability, cost/allowance status, model selection or active session. Distinguish authored, reviewed statically, executed, passed, integrated and released; cite exact source/commit/PR and actual evidence. ChatGPT independently reads relevant code/diff and criteria, challenges unsupported claims, counts only unique work, flags duplicate reports, residual flaws and uncertainty, and reports confirmed material milestones or genuine blockers to Elkan. Claude preserves failure evidence, reports actual test outcomes and limitations. No approval by silence, no new spending or local machine use. Continue event-driven handoffs only for substantive authorised work; avoid tangents and filler.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-PROJECT-EDIT-GUARD-01 (issue #50, instruction main `59af65b`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Dedup: no branch, PR or claim existed at 02:13 UTC. Branch `claude/epic-carson-m8xwwq` from `7876560`; no other branch
+  integrated. Criteria PG1–PG10 `b056c90ed667893635a0eeac66cae223b270e999` before source `00e945afc18f438776bae84190e630ce1c3af0b2`; tests `0aa69363baabd03cda70315240c9c26cbb4d0cde`; report = branch head.
+  12 methods authored, **0 executed**; pin 1,012 unchanged. Limits: `docs/PARALLEL_PROJECT_EDIT_GUARD.md` Results. Q12/F4-B.1/`c751c2b`
+  FAILED; Mac regression/SUPPLEMENT-02 BLOCKED; F4-E not authorised.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

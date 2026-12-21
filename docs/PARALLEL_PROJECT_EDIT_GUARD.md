@@ -47,3 +47,19 @@ by an accidental Cancel/Back and is not saved twice.
 `tests/test_parallel_project_edit_guard_browser.py`: real server subprocess, headless Chrome, fictional workspaces A/B (F4-C.1
 harness). REAL cases use actual scoped HTTP. CONTROLLED cases replace `window.fetch` in the page for project POST/PUT only with a
 deferred/failing/malformed stub (SYNTHETIC responses; recorded call counts and payloads; no server write).
+
+## Results (source only, UNTESTED)
+- Branch `claude/epic-carson-m8xwwq` from exact main `7876560` (contains instruction `59af65b`). Criteria `b056c90ed667893635a0eeac66cae223b270e999` before source
+  `00e945afc18f438776bae84190e630ce1c3af0b2` (`cw/web/app.js`, `projectEditPage` only: page-local snapshot, phase, `current()`, lock, uncertain outcome; sets the existing
+  `state.leave` and pushes one `state.guards` entry), tests `0aa69363baabd03cda70315240c9c26cbb4d0cde`; report = branch head.
+- 12 test methods authored (`Real` R1–R6 on actual scoped HTTP; `Controlled` C1–C6 with SYNTHETIC stubbed POST/PUT), **0 executed**:
+  no syntax check, discovery, browser or test run (default 0 runtime; no admission evidence in this cloud routine). Existing tests
+  unchanged; pin 1,012 unchanged in `tests/run_regression.py`, but discovery would count 12 more if this file were merged. Not accepted.
+- Limits: (1) The shared `confirmDiscard` still says "nothing has been saved"; this page avoids triggering it while pending or after an
+  uncertain reply, so leaving in those phases does **not** ask (stated on screen) — edits typed after an uncertain reply can be lost
+  silently and, because the shared `#main` input listener re-sets `state.formDirty`, a later cross-workspace switch may show the shared
+  text. (2) The cross-workspace prompt still also uses the broad `state.formDirty` flag, so a fully reverted form may still prompt there
+  (existing conservative behaviour); the same-workspace prompt uses the exact snapshot. (3) HTTP 4xx is treated as a definitive
+  rejection and 5xx as uncertain; this rests on server behaviour not re-verified here. (4) Cancel stays clickable while pending (the request
+  is not cancelled; documented on screen). (5) C1's Enter key and click-on-disabled steps depend on Chrome focus behaviour; unverified.
+  (6) Visual appearance and screen-reader output unverified. (7) R6 relies on the edit form loading the version before the external PUT.
