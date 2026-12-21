@@ -8,7 +8,7 @@ and each test states which: `forward` (sent to the real server; its real answer 
 `lose` (never sent; injected loss), `fake` (never sent; an injected response), `forward_fake` (sent and committed for real; an
 injected response replaces the real one). Injected outcomes are never presented as server behaviour.
 
-AUTHORED ONLY. Not executed, not syntax-checked (source-only package; see the acceptance document).
+AUTHORED ONLY. Not executed, not syntax-checked (source-only packages -01 and -02; see the acceptance document).
 """
 import json
 import sys
@@ -319,12 +319,14 @@ class AgencyRoutingContinuity(W4cBase, unittest.TestCase):
         self.br.click("[data-testid=route-abandon-ack]")
         self.br.click("[data-testid=route-abandon]")
         self.br.wait("document.querySelector('[data-testid=route-abandoned]')")
-        self.assertEqual(self.state(), "ready")
-        self.br.click("[data-testid=route-create]")
-        self.wait_held(2)
-        self.assertNotEqual(self.body(1)["request_key"], first["request_key"])
-        self.assertEqual(self.body(1)["text"], first["text"])  # the panel keeps the words it was asked about
-        self.js("__cw.lose(1)")
+        # -02 RC9 (replaces the -01 expectation that a new Create was sent with the old words after the edit): the words
+        # changed, so abandoning keeps the warning, makes the panel non-actionable and keeps the founder's new words
+        self.assertEqual(self.state(), "stale")
+        self.assertIsNotNone(self.js("document.querySelector('[data-testid=route-stale]')"))
+        self.assertIsNone(self.js("document.querySelector('[data-testid=route-create]')"))
+        self.assertEqual(self.js("document.querySelector('#wr-text').value"), "Different words")
+        self.assertEqual(self.held(), 1)
+        self.assertEqual(first["text"], "Write the script and storyboard it")
         self.assertEqual(self.requests(p), 0)
 
     # ----- RC4: a create whose answer arrives after a route switch never renders or re-routes the new page
@@ -340,6 +342,169 @@ class AgencyRoutingContinuity(W4cBase, unittest.TestCase):
         self.br.wait("document.getElementById('main').dataset.nav === " + json.dumps(nav))
         self.assertIsNone(self.js("document.querySelector('[data-testid=route-panel]')"))
         self.assertEqual(self.js("location.hash"), "#/brands")
+
+    # ===== CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-02 (RC6-RC11). Authored only; not executed.
+    def unknown_after_loss(self, forward=True):
+        self.hold("POST", "/agency/requests")
+        self.br.click("[data-testid=route-create]")
+        self.wait_held(1)
+        self.js("__cw.forward_lose(0)" if forward else "__cw.lose(0)")
+        self.br.wait("document.querySelector('[data-testid=route-unknown]')")
+        return self.body(0)
+
+    # ----- RC6: a first 409 is definitive (see test_rc3_definitive_refusal); a 409 on a same-key replay is NOT
+    def test_rc6_replay_refusal_keeps_unknown(self):
+        p = self.ready_overview()
+        first = self.unknown_after_loss()  # committed for real; the loss is injected
+        self.assertEqual(self.requests(p), 1)
+        self.br.click("[data-testid=route-retry]")
+        self.wait_held(2)
+        self.assertEqual(self.js("__cw.held[1].body"), self.js("__cw.held[0].body"))
+        # INJECTED 409, standing for the server fact that confirm checks the source and a held AI reply before the key lookup
+        # (cw/agency.py confirm: _source and the held check precede the request_key SELECT); not presented as server output
+        self.js("__cw.fake(1, 409, {error: 'the AI reply to this message is held (injected)'})")
+        self.br.wait("document.querySelector('[data-testid=route-unknown][data-replay-refused=true]')")
+        self.assertEqual(self.state(), "unknown")
+        self.assertIsNone(self.js("document.querySelector('[data-testid=route-refused]')"))
+        self.assertIn("settles the retry only", self.js("document.querySelector('[data-testid=route-unknown]').textContent"))
+        self.assertTrue(self.js("[...document.querySelectorAll('[data-testid=route-panel] input[data-resp]')].every(i => i.disabled)"))
+        self.assertTrue(self.js("document.querySelector('[data-testid=route-create]').disabled"))
+        self.br.click("[data-testid=route-retry]")  # explicit, same key again
+        self.wait_held(3)
+        self.assertEqual(self.body(2)["request_key"], first["request_key"])
+        self.js("__cw.forward(2)")  # server fact: same key, same digest -> replay (200)
+        self.br.wait("document.querySelector('[data-testid=ov-agency] li[data-wr]')")
+        self.assertEqual(self.requests(p), 1)
+
+    # ----- RC7: foreign identity, other words and dangerous nested shapes never render (injected responses built from a real one)
+    def test_rc7_suggestion_identity_and_nested_shapes(self):
+        p = self.overview("Write the script and storyboard it")
+        real = self.suggest(p, {"text": "Write the script and storyboard it"})  # server fact, used as the base of each injection
+        self.assertTrue(real["upstream"])
+        bad = [
+            {"conversation_id": "cv_0123456789abcdef"},
+            {"message_id": "ms_0123456789abcdef"},
+            {"text": "Write the script"},
+            {"suggested": real["suggested"] + [{"key": "final_approval", "label": "Final approval", "matched": ["x"]}]},
+            {"suggested": [{"key": "not_offered", "label": "X", "matched": []}]},
+            {"suggested": real["suggested"] + real["suggested"][:1]},
+            {"choosable": real["choosable"] + real["choosable"][:1]},
+            {"upstream": [dict(real["upstream"][0], status="exploded")]},
+            {"upstream": [dict(real["upstream"][0], tasks=[{"id": 1}])]},
+            {"ai_suggested": [{"key": "final_approval", "label": "Final approval", "reason": "x"}], "ai_basis": "x"},
+            {"ai_suggested": [{"key": real["choosable"][0]["key"], "label": "X", "reason": "x"}], "ai_basis": None},
+            {"existing_active_tasks": {real["suggested"][0]["key"]: "ot_0123456789abcdef"}},
+            {"existing_active_more": {real["suggested"][0]["key"]: "many"}},
+            {"restricted": [{"key": "script"}]},
+        ]
+        self.hold("POST", "/agency/suggest")
+        for i, d in enumerate(bad):
+            self.br.click("[data-testid=wr-suggest]")
+            self.wait_held(i + 1)
+            self.js(f"__cw.fake({i}, 200, {json.dumps(dict(real, **d))})")  # injected
+            self.br.wait("document.querySelector('[data-testid=route-invalid]')")
+            self.assertIsNone(self.js("document.querySelector('[data-testid=route-create]')"), d)
+        self.br.click("[data-testid=wr-suggest]")
+        self.wait_held(len(bad) + 1)
+        self.js(f"__cw.fake({len(bad)}, 200, {json.dumps(dict(real, text='  Write the script   and storyboard it '))})")  # whitespace only
+        self.br.wait("document.querySelector('[data-testid=route-panel][data-route-state=ready]')")
+        self.assertEqual(self.requests(p), 0)
+
+    # ----- RC8: a 2xx that is not this request (other words, skips, conversation, task set) stays UNKNOWN (injected responses)
+    def test_rc8_foreign_or_partial_success_is_unknown(self):
+        q, _ = self.project("Routing continuity source of a real reply (fictional)")
+        real = self.confirm(q, {"text": "Write the script and storyboard it", "responsibilities": ["script", "storyboard"]})
+        p = self.ready_overview()
+        cases = [
+            dict(real, text="Write the script"),
+            dict(real, skipped=["treatment"]),
+            dict(real, conversation={"id": "cv_0123456789abcdef", "title": None, "message_id": None}),
+            dict(real, tasks=real["tasks"][:1]),
+            dict(real, tasks=[dict(t, responsibility="script") for t in real["tasks"]]),
+            dict(real, replayed="yes"),
+        ]
+        self.hold("POST", "/agency/requests")
+        for i, c in enumerate(cases):
+            self.br.click("[data-testid=route-create]")
+            self.wait_held(i + 1)
+            self.js(f"__cw.fake({i}, 201, {json.dumps(c)})")  # injected; never sent
+            self.br.wait("document.querySelector('[data-testid=route-unknown]')")
+            self.assertIsNone(self.js("document.querySelector('[data-testid=route-created]')"), c)
+            self.br.click("[data-testid=route-abandon-ack]")
+            self.br.click("[data-testid=route-abandon]")
+            self.br.wait("document.querySelector('[data-testid=route-panel][data-route-state=ready]')")
+        self.br.click("[data-testid=route-create]")
+        self.wait_held(len(cases) + 1)
+        self.js(f"__cw.fake({len(cases)}, 201, {json.dumps(real)})")  # injected: the right shape, words and sets
+        self.br.wait("document.querySelector('[data-testid=ov-agency]') && !document.querySelector('[data-testid=route-unknown]')")
+        self.assertEqual(self.requests(p), 0)  # every answer here was injected; nothing reached the server
+
+    # ----- RC9: a first refusal after the words changed does not unlock the old words; the new words are kept
+    def test_rc9_stale_words_on_refusal(self):
+        p = self.ready_overview("Write the script")
+        self.assertEqual(self.call("POST", self.ab(p) + "/requests", {"text": "Write the script", "responsibilities": ["script"]})[0], 201)
+        self.hold("POST", "/agency/requests")
+        self.br.click("[data-testid=route-create]")
+        self.wait_held(1)
+        self.type_words("Storyboard it instead")
+        self.br.wait("document.querySelector('[data-testid=route-words-changed]')")
+        self.js("__cw.forward(0)")  # server fact: 409 already routed and still active
+        self.br.wait("document.querySelector('[data-testid=route-stale]')")
+        self.assertIsNotNone(self.js("document.querySelector('[data-testid=route-refused]')"))
+        self.assertIsNone(self.js("document.querySelector('[data-testid=route-create]')"))
+        self.assertEqual(self.js("document.querySelector('#wr-text').value"), "Storyboard it instead")
+        self.assertEqual(self.requests(p), 1)
+        # with the words changed back before a refusal, the -01 behaviour stays: choices unlock with a fresh key
+        self.type_words("Write the script")
+        self.br.click("[data-testid=wr-suggest]")
+        self.br.wait("document.querySelector('[data-testid=route-panel][data-route-state=ready]')")
+        self.br.click("[data-testid=route-create]")
+        self.wait_held(2)
+        self.type_words("Something else")
+        self.type_words("Write the script")
+        self.js("__cw.forward(1)")  # server fact: 409 again
+        self.br.wait("document.querySelector('[data-testid=route-panel][data-route-state=refused]')")
+        self.assertFalse(self.js("document.querySelector('[data-testid=route-create]').disabled"))
+
+    # ----- RC10: a delayed check superseded by a retry, then by an abandon, never changes the panel
+    def test_rc10_superseded_check(self):
+        p = self.ready_overview()
+        self.unknown_after_loss(forward=False)  # injected loss, never sent
+        self.hold("GET", "/agency")
+        self.br.click("[data-testid=route-check]")
+        self.wait_held(2)
+        self.br.click("[data-testid=route-retry]")
+        self.wait_held(3)
+        self.js("__cw.lose(2)")  # injected loss of the retry
+        self.br.wait("document.querySelector('[data-testid=route-unknown]') && document.querySelector('[data-testid=route-panel]').dataset.routeState === 'unknown'")
+        self.js("__cw.forward(1)")  # server fact: the old check answers late
+        self.br.wait("document.querySelector('[data-testid=route-check]') && !document.querySelector('[data-testid=route-check]').disabled")
+        self.assertIsNone(self.js("document.querySelector('[data-testid=route-check-hits], [data-testid=route-check-failed]')"))
+        self.br.click("[data-testid=route-check]")
+        self.wait_held(4)
+        self.br.click("[data-testid=route-abandon-ack]")
+        self.br.click("[data-testid=route-abandon]")
+        self.br.wait("document.querySelector('[data-testid=route-panel][data-route-state=ready]')")
+        self.js("__cw.forward(3)")  # server fact, superseded by the abandon
+        self.br.wait("__cw.held.length === 4")
+        self.assertIsNone(self.js("document.querySelector('[data-testid=route-check-hits], [data-testid=route-check-failed]')"))
+        self.assertEqual(self.state(), "ready")
+        self.assertEqual(self.requests(p), 0)
+
+    # ----- RC10: detached entries (overview Suggest, conversation Route, an old Retry) make no request
+    def test_rc10_stale_entry_makes_no_request(self):
+        p, cid, mid, btn = self.conversation_entry("Write the script")
+        self.js(f"window.__oldRoute = document.querySelector({json.dumps(btn)})")
+        self.js(f"location.hash = {json.dumps(f'#/overview?brand={self.A}&project={p}')}")
+        self.br.wait("document.querySelector('#wr-text')")
+        self.js("window.__oldAsk = document.querySelector('[data-testid=wr-suggest]')")
+        self.hold("POST", "/agency/suggest")
+        self.js("__oldRoute.click()")
+        self.js("location.hash = '#/brands'")
+        self.br.wait_route("#/brands")
+        self.js("__oldAsk.click()")
+        self.assertEqual(self.held(), 0)
+        self.assertEqual(self.requests(p), 0)
 
 
 if __name__ == "__main__":
