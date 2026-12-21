@@ -134,3 +134,18 @@ U3 real 400 vs simulated after-commit lost reply; U4 stale hash with still-mount
 staleness; U5 pending/done/unknown/409 refuse further PUT/POST incl. `requestSubmit`, and no rebase/create-again control exists;
 U6 Remove and picker invalidate a pending comparison; complete ordered comparison values; U7 escaping; U8 leave-guard
 composition keeps a prior handler.
+
+## Amendment 1 results (source only — nothing executed, nothing measured)
+Amendment commit `fa71566` precedes source `cb56a75`. **0 of 22 authored methods executed** (3 producer + 19 page: T3–T10, T12
+rewritten, U1 ×1, U2 ×5, U4, U5, U6, U8; U3 = T10/T11, U7 = T8). Every BC item is a source claim, not a pass.
+- BC1/BC2: rebase button, `force` path and create-again control removed; `send()` refuses whenever an attempt exists or a create
+  ended unknown, so 409/unknown/done all block PUT/POST including `requestSubmit`. 400/404/create-cap clear the attempt.
+- BC3–BC6: `bpfRowOk`, `bpfCanon`, `bpfEq`, `putDefinite`; old `bpfShapeOk`/`bpfSame`/`receiptOk` removed. The create path
+  no longer refreshes the brand list (route() does its own lookup).
+- BC7: five-column comparison; capture-phase click and draft-snapshot/attempt identity checks. BC8: `live()` captured before the
+  GET; late replies set `late` and are revealed by clicking the status line. BC9: `state.leave` composed, `bpfUnload` cleanup.
+- Residuals: R1, R2, R4, R5 (now "could not confirm" for U+0085/FEFF/180E/200B edges) unchanged. R3 same-hash `goHash` redraw still
+  bypasses `state.leave` (shared route; not edited). R6 unchanged. R7 reduced to: listener stays until next mount or unload.
+  R8 unchanged; U1's request matching and U8's direct `brandEditPage` call are test-only harness choices that may need adjustment
+  on first run. After a 409/unknown the founder must reload (leave guard asks) to edit from the current version — deliberate
+  (BC2), may feel restrictive. A 2xx whose row is newer than base+1 is reported unknown even if the save did commit.

@@ -21,6 +21,7 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
+- **CW-PARALLEL-BRAND-PROFILE-CONTINUITY-02 correction (2026-12-21, cloud, unmerged, branch `claude/epic-carson-xqdh6l`):** rebase and repeat-create removed, strict producer shape/canonical receipts, owner before await, five-column read-only compare, composed leave guard (amendment BC1–BC9). **0 of 22 methods executed.**
 - **Parallel source-only package CW-PARALLEL-BRAND-PROFILE-CONTINUITY-01 (2026-12-21, cloud, unmerged, branch `claude/epic-carson-oaz8hw`):**
   brand edit page reports incomplete palette/typography/pillar rows instead of dropping them, owner-scoped single frozen attempt,
   version-aware PUT/create receipt, accurate 409/400/lost-reply wording, explicit read-only compare (+ explicit rebase, deviation
