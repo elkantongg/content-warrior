@@ -613,8 +613,79 @@ function readRows(wrap) {
   return [...wrap.children].map(row => { const o = {}; row.querySelectorAll("[data-k]").forEach(i => { o[i.dataset.k] = i.value; }); return o; });
 }
 
+// CW-PARALLEL-BRAND-PROFILE-CONTINUITY-01/-02 (docs/BRAND_PROFILE_ACCEPTANCE.md BP1–BP12, amendment BC1–BC9): bpf* helpers are local to brandEditPage.
+const BPF_LISTS = ["values", "palette", "typography", "content_pillars"];
+const BPF_FIELDS = TEXT_FIELDS.map(f => f[0]).concat(BPF_LISTS);
+const BPF_REQ = { palette: ["name", "hex"], typography: ["role", "family"], content_pillars: ["title"] };
+const BPF_KEYS = { palette: ["name", "hex", "role"], typography: ["role", "family", "notes"], content_pillars: ["title", "description"] };
+const BPF_CAP = { values: 20, palette: 24, typography: 12, content_pillars: 12 };
+let bpfGen = 0, bpfUnload = null;
+const bpfBlank = (k, o) => k === "values" ? !(o.value || "").trim() : Object.entries(o).every(([f, v]) => !(v || "").trim() || (k === "palette" && f === "hex" && v.trim() === "#"));
+// BP1: an incomplete row is reported, never dropped; only fully empty placeholder rows are omitted.
+function bpfProblems(k, o) {
+  const out = (BPF_REQ[k] || []).filter(f => !(o[f] || "").trim() || (f === "hex" && o.hex.trim() === "#")).map(f => [f, "required"]);
+  if (k === "palette" && !out.some(p => p[0] === "hex") && !HEX.test(o.hex.trim())) out.push(["hex", "must be #RRGGBB"]);
+  return out;
+}
+// BC3: the complete producer shape (validation.py _brand_fields / store brands table). Missing or null is malformed; "" is a genuine empty.
+const bpfStr = v => typeof v === "string";
+function bpfItemOk(k, it) {
+  if (k === "values") return bpfStr(it) && !!it.trim();
+  if (!it || typeof it !== "object" || Array.isArray(it)) return false;
+  const keys = Object.keys(it).sort(), want = BPF_KEYS[k].slice().sort();
+  if (keys.length !== want.length || keys.some((x, i) => x !== want[i]) || !keys.every(x => bpfStr(it[x]))) return false;
+  if (!BPF_REQ[k].every(f => it[f].trim())) return false;
+  return k !== "palette" || /^#[0-9A-F]{6}$/.test(it.hex);
+}
+function bpfRowOk(b, id) {
+  return !!b && typeof b === "object" && !Array.isArray(b) && bpfStr(b.id) && /^br_[0-9a-f]{16}$/.test(b.id) && (!id || b.id === id)
+    && Number.isInteger(b.version) && b.version >= 1 && TEXT_FIELDS.every(([k]) => bpfStr(b[k])) && !!b.name.trim()
+    && BPF_LISTS.every(k => Array.isArray(b[k]) && b[k].length <= BPF_CAP[k] && b[k].every(it => bpfItemOk(k, it)));
+}
+// BC4: sent value -> producer form, or undefined when JS and Python whitespace rules could disagree ("could not confirm").
+const BPF_ODD = /^[\u0085\ufeff\u180e\u200b]|[\u0085\ufeff\u180e\u200b]$/;
+function bpfCanonStr(s, hex) {
+  if (!bpfStr(s)) return undefined;
+  const t = s.trim();
+  if (BPF_ODD.test(s) || BPF_ODD.test(t)) return undefined;
+  return hex ? t.toUpperCase() : t;
+}
+function bpfCanon(k, v) {
+  if (!BPF_LISTS.includes(k)) return bpfCanonStr(v, false);
+  if (!Array.isArray(v)) return undefined;
+  const out = [];
+  for (const it of v) {
+    if (k === "values") { const c = bpfCanonStr(it, false); if (c === undefined) return undefined; out.push(c); continue; }
+    if (!it || typeof it !== "object") return undefined;
+    const o = {};
+    for (const f of BPF_KEYS[k]) { const c = bpfCanonStr(it[f] === undefined ? "" : it[f], f === "hex"); if (c === undefined) return undefined; o[f] = c; }
+    out.push(o);
+  }
+  return out;
+}
+// Producer rows are already canonical (BC3); key order is fixed by BPF_KEYS so JSON equality is exact.
+const bpfKey = (k, v) => JSON.stringify(BPF_LISTS.includes(k) && k !== "values" ? v.map(o => BPF_KEYS[k].map(f => o[f])) : v);
+function bpfEq(k, sent, row) {  // true / false / null (could not confirm)
+  const c = bpfCanon(k, sent);
+  if (c === undefined) return null;
+  return bpfKey(k, c) === bpfKey(k, row[k]);
+}
+const bpfShow = v => v === null || v === undefined ? "—" : typeof v === "string" ? (v.trim() ? v : "(empty)")
+  : Array.isArray(v) ? (v.length ? v.map(x => typeof x === "string" ? x : Object.entries(x).map(([f, y]) => `${f}: ${y}`).join(" · ")).join(" | ") : "(none)") : "(unreadable)";
+
 async function brandEditPage(id) {
-  const b = id ? await api("GET", `/api/brands/${id}`) : { name: "", values: [], palette: [], typography: [], content_pillars: [] };
+  // BC8: the owner is captured before the first await.
+  const own = { gen: ++bpfGen, nav: state.nav, epoch: state.wsEpoch, hash: location.hash, shown: state.shownHash, ws: state.ws };
+  if (bpfUnload) { window.removeEventListener("beforeunload", bpfUnload); bpfUnload = null; }  // BC9: previous mount's listener
+  const live = () => own.gen === bpfGen && own.nav === state.nav && own.epoch === state.wsEpoch && own.hash === location.hash
+    && own.shown === state.shownHash && own.ws === state.ws && (!id || state.ws === id);
+  const b = id ? await api("GET", `/api/brands/${id}`) : { name: "", description: "", story: "", mission: "", audience: "", positioning: "",
+    tone_of_voice: "", creative_preferences: "", values: [], palette: [], typography: [], content_pillars: [] };
+  if (!live()) return;
+  if (id && !bpfRowOk(b, id)) {  // BC3: no form, no Save, no invented version
+    render(pageHead("Brand knowledge", "Brand could not be read"), errorBox(new Error("The recorded brand could not be read completely, so it cannot be edited safely here. Nothing was changed.")));
+    return;
+  }
   const inputs = {};
   const text = TEXT_FIELDS.map(([k, label, max, kind]) => {
     inputs[k] = kind === "input" ? h("input", { type: "text", id: `f-${k}`, maxlength: max, value: b[k] || "", required: k === "name" })
@@ -625,21 +696,151 @@ async function brandEditPage(id) {
   const palette = listEditor("palette", b.palette, paletteRow, () => ({ hex: "#" }), 24);
   const typo = listEditor("typography", b.typography, typeRow, () => ({}), 12);
   const pillars = listEditor("content_pillars", b.content_pillars, pillarRow, () => ({}), 12);
-  const status = h("div", { "aria-live": "polite" });
-  const form = h("form", { id: "brand-form", onsubmit: async e => {
-    e.preventDefault();
-    const body = {}; for (const k in inputs) body[k] = inputs[k].value;
-    body.values = readRows(values.wrap).map(o => o.value).filter(x => x.trim());
-    body.palette = readRows(palette.wrap).filter(o => o.name.trim() || o.hex.trim() !== "#").map(o => ({ ...o, hex: o.hex.trim() }));
-    body.typography = readRows(typo.wrap).filter(o => o.role.trim() || o.family.trim());
-    body.content_pillars = readRows(pillars.wrap).filter(o => o.title.trim());
-    try {
-      if (id) { body.version = b.version; await api("PUT", `/api/brands/${id}`, body); location.hash = `#/brand/${id}`; }
-      else { const created = await api("POST", "/api/brands", body); location.hash = `#/brand/${created.id}`; }
-    } catch (err) {
-      status.replaceChildren(errorBox(err.status === 409 ? new Error("This brand was changed elsewhere since you opened it. Your edits were not saved and nothing was overwritten. Copy anything you need, then reload.") : err));
+  const lists = { values, palette, typography: typo, content_pillars: pillars };
+  const status = h("div", { "aria-live": "polite", "data-testid": "brand-status" });
+  const cmpOut = h("div", { "data-testid": "brand-compare" });
+  const submit = h("button", { type: "submit", text: id ? "Save changes" : "Create brand" });
+  const base = id ? b.version : 0;  // BC1: fixed for the life of this form
+  // attempt: {seq, payload, state: pending|done|unknown|conflict, late, note}; a create that ended unknown blocks every later POST (BC1).
+  const A = { attempt: null, seq: 0, cmpSeq: 0, createBlocked: false };
+  const snap = () => JSON.stringify([TEXT_FIELDS.map(([k]) => inputs[k].value), BPF_LISTS.map(k => readRows(lists[k].wrap))]);
+  let drawn = "";
+  let guard = null;
+  // mounted: this form is still drawn in this workspace (route() evaluates guards after the hash changed, so no hash check here).
+  const mounted = () => own.gen === bpfGen && own.epoch === state.wsEpoch && form.isConnected && !!main() && main().contains(form);
+  const owner = () => live() && mounted();
+  const unresolved = () => !!(A.attempt && A.attempt.state !== "done");
+  const dirty = () => mounted() && (snap() !== drawn || unresolved());
+  const freeze = on => { form.querySelectorAll("fieldset").forEach(f => { f.disabled = on; }); submit.disabled = on || A.createBlocked || !!A.attempt; };
+  const unload = e => { if (!mounted()) { window.removeEventListener("beforeunload", unload); if (bpfUnload === unload) bpfUnload = null; return; } if (dirty()) e.preventDefault(); };
+  const say = (...nodes) => { if (owner()) status.replaceChildren(...nodes); };
+  // BP1: rows -> payload, or field-level problems; the draft itself is never edited.
+  function collect(mark) {
+    if (mark) form.querySelectorAll(".bpf-bad").forEach(el => { el.classList.remove("bpf-bad"); el.removeAttribute("aria-invalid"); });
+    if (mark) form.querySelectorAll(".bpf-note").forEach(el => el.remove());
+    const body = {}, problems = [];
+    for (const [k] of TEXT_FIELDS) body[k] = inputs[k].value;
+    if (!body.name.trim()) problems.push(["Brand name", inputs.name, "required"]);
+    for (const k of BPF_LISTS) {
+      const rows = [...lists[k].wrap.children], data = readRows(lists[k].wrap);
+      body[k] = [];
+      data.forEach((o, i) => {
+        if (bpfBlank(k, o)) return;
+        const bad = k === "values" ? [] : bpfProblems(k, o);
+        bad.forEach(([f, why]) => problems.push([`${k.replace("_", " ")} row ${i + 1} ${f}`, rows[i].querySelector(`[data-k="${f}"]`), why]));
+        if (bad.length && mark) rows[i].append(h("span", { class: "bpf-note hint", text: `Incomplete: ${bad.map(([f, why]) => `${f} ${why}`).join(", ")}. Complete it or remove the row.` }));
+        body[k].push(k === "values" ? o.value : { ...o });
+      });
     }
-  } },
+    if (mark) problems.forEach(([, el]) => { if (el) { el.classList.add("bpf-bad"); el.setAttribute("aria-invalid", "true"); } });
+    return { body, problems };
+  }
+  // BC4/BC5: expected changed_fields in producer order, or null when a sent value cannot be confirmed.
+  function expectedDelta(sent) {
+    const out = [];
+    for (const k of BPF_FIELDS) { if (!(k in sent)) continue; const r = bpfEq(k, sent[k], b); if (r === null) return null; if (r === false) out.push(k); }
+    return out;
+  }
+  const allMatch = (sent, row) => Object.keys(sent).every(k => bpfEq(k, sent[k], row) === true);
+  function putDefinite(sent, res) {  // BC5
+    if (!res || typeof res !== "object" || !bpfRowOk(res.brand, id) || !Array.isArray(res.changed_fields)) return null;
+    const cf = res.changed_fields;
+    if (!cf.every(f => bpfStr(f) && BPF_FIELDS.includes(f)) || new Set(cf).size !== cf.length) return null;
+    const want = expectedDelta(sent);
+    if (!want || want.length !== cf.length || want.some((f, i) => f !== cf[i])) return null;
+    if (res.brand.version !== (cf.length ? base + 1 : base) || !allMatch(sent, res.brand)) return null;
+    return cf.length ? `Saved as version ${base + 1}.` : `No changes — version ${base} unchanged.`;
+  }
+  function finishSaved(dest, msg) {  // BP12/BC9: clears only this form's dirty state
+    A.attempt.state = "done"; drawn = snap(); freeze(true);
+    const others = state.guards.some(g => g !== guard && (() => { try { return g(); } catch (_) { return true; } })());
+    if (owner() && !others) { location.hash = dest; return; }
+    say(h("div", { class: "notice", "data-testid": "brand-receipt" }, msg + " ", h("a", { href: dest, text: "Open the brand page" })));
+  }
+  const cell = v => h("td", { class: "prose", text: bpfShow(v) });
+  async function compare() {  // BC7: explicit, read-only, one GET per click, latest click wins
+    if (!owner() || !id) return;
+    const seq = ++A.cmpSeq, att = A.attempt, attSeq = att ? att.seq : 0, at = snap();
+    cmpOut.replaceChildren(h("p", { class: "small muted", text: "Reading the current recorded version…" }));
+    let cur;
+    try { cur = await api("GET", `/api/brands/${id}`); } catch (e) {
+      if (seq === A.cmpSeq && owner()) cmpOut.replaceChildren(errorBox(e instanceof StaleNavigation ? new Error("The page changed; the comparison was not drawn.") : e));
+      return;
+    }
+    if (seq !== A.cmpSeq || !owner() || A.attempt !== att || (att ? att.seq : 0) !== attSeq || snap() !== at) return;  // invalidated
+    if (!bpfRowOk(cur, id) || cur.version < base) { cmpOut.replaceChildren(errorBox(new Error("The current version could not be read completely or is older than the one you opened; nothing can be compared. Nothing was changed."))); return; }
+    const sent = att ? att.payload : null, draft = collect(false), dbody = draft.body;
+    const lab = r => r === true ? "matches current" : r === false ? "differs from current" : "could not confirm";
+    const rows = BPF_FIELDS.map(k => {
+      const since = bpfKey(k, b[k]) === bpfKey(k, cur[k]);
+      const incomplete = BPF_LISTS.includes(k) && draft.problems.some(p => p[0].startsWith(k.replace("_", " ") + " row"));
+      return h("tr", { "data-field": k }, h("th", { text: k.replace(/_/g, " ") }),
+        h("td", { text: since ? "unchanged since you opened" : "changed since you opened" }),
+        cell(b[k]), cell(cur[k]),
+        h("td", {}, sent ? h("div", { class: "prose", text: bpfShow(sent[k]) }) : "—", sent ? h("div", { class: "small", text: lab(bpfEq(k, sent[k], cur)) }) : null),
+        h("td", {}, h("div", { class: "prose", text: bpfShow(dbody[k]) }), h("div", { class: "small", text: (incomplete ? "incomplete row(s); " : "") + lab(bpfEq(k, dbody[k], cur)) })));
+    });
+    cmpOut.replaceChildren(h("p", { class: "small", text: `You opened version ${base}; the current recorded version is ${cur.version}. This does not say who made any version. Nothing was changed or sent.` }),
+      h("table", { class: "compare" }, h("tr", {}, h("th", { text: "Field" }), h("th", { text: "Since you opened" }), h("th", { text: `Opened (v${base})` }),
+        h("th", { text: `Current (v${cur.version})` }), h("th", { text: "Your attempted save" }), h("th", { text: "Your unsent draft" })), rows),
+      h("p", { class: "small", text: "To continue from the current version, copy what you need from your draft, then open the brand page and edit again. Leaving asks before discarding this draft." }));
+  }
+  const cmpBtn = () => id ? h("button", { type: "button", class: "secondary", "data-testid": "brand-compare-btn", text: "Compare with current version", onclick: compare }) : "";
+  function reveal() {  // BC8: a reply received while not owner is shown only now, after an explicit click with this page owner again
+    const a = A.attempt;
+    if (!a || !a.late || !owner()) return;
+    a.late = false; freeze(false);
+    status.replaceChildren(errorBox(new Error(`A reply arrived while you were away from this page and was not checked: this ${id ? "save" : "create"} may or may not have been recorded. Your draft is kept; saving again from this form is blocked.`)),
+      cmpBtn(), id ? "" : h("a", { class: "button secondary", href: "#/brands", text: "Workspace list" }));
+  }
+  async function send(e) {
+    if (e) e.preventDefault();
+    if (!owner() || A.createBlocked || A.attempt) return;  // BP6/BC1/BC2: one attempt; unknown, conflict and done all refuse
+    const { body, problems } = collect(true);
+    if (problems.length) {
+      say(errorBox(new Error(`Not saved. Complete or remove: ${problems.map(p => `${p[0]} (${p[2]})`).join("; ")}. Nothing was sent.`)));
+      return;
+    }
+    const payload = JSON.parse(JSON.stringify(body));
+    const att = { seq: ++A.seq, payload, state: "pending", late: false };
+    A.attempt = att; A.cmpSeq++; cmpOut.replaceChildren();
+    freeze(true);
+    say(h("p", { class: "small muted", text: (id ? `Saving on version ${base}…` : "Creating…") + " If this does not change, click this line." }));
+    let res, err = null;
+    if (!owner()) { A.attempt = null; freeze(false); return; }  // nothing was sent
+    try { res = id ? await api("PUT", `/api/brands/${id}`, Object.assign({ version: base }, payload)) : await api("POST", "/api/brands", payload); }
+    catch (x) { err = x; }
+    if (A.attempt !== att) return;
+    if (!id) A.createBlocked = true;  // BC1: cleared below only for a definite refusal before the transaction
+    if (!owner()) { att.state = "unknown"; att.late = mounted(); return; }  // BC8: no DOM change, no navigation
+    if (!err) {
+      if (id) { const msg = putDefinite(payload, res); if (msg) return finishSaved(`#/brand/${id}`, msg); }
+      else if (bpfRowOk(res, null) && res.version === 1 && allMatch(payload, res)) { A.createBlocked = false; return finishSaved(`#/brand/${res.id}`, `Created ${res.name}.`); }
+      att.state = "unknown"; freeze(false);
+      const shown = id && res && typeof res === "object" && bpfRowOk(res.brand, id) ? res.brand.version : null;
+      return say(errorBox(new Error(`The reply could not be confirmed as this ${id ? "save" : "create"}: it may or may not have been recorded. Your draft is kept and still unsaved; saving again from this form is blocked.`)),
+        shown !== null ? h("p", { class: "small", "data-testid": "brand-reply-version", text: `The reply showed version ${shown}; this page cannot confirm it contains your save, and does not say who made it.` }) : "",
+        cmpBtn(), id ? "" : h("a", { class: "button secondary", href: "#/brands", text: "Workspace list" }));
+    }
+    if (err instanceof StaleNavigation) { att.state = "unknown"; return; }
+    const st = err instanceof ApiError ? err.status : 0;
+    freeze(false);
+    if (st === 400 || st === 404 || (st === 409 && !id)) {  // BP9: refused before the transaction
+      A.attempt = null; A.createBlocked = false; freeze(false);
+      return say(errorBox(new Error(st === 404 ? "Not saved: this brand is not in the active workspace." : st === 409 ? `Not created: ${err.message}.` : `Not saved — the server refused it: ${err.message}. Nothing was written; your draft is unchanged.`)));
+    }
+    if (st === 409) {
+      att.state = "conflict"; freeze(false);
+      return say(errorBox(new Error(`This save was rejected: the brand has changed since version ${base}, so this attempt wrote nothing. Other saves may have been made. Your draft is kept; saving from this form is blocked so nothing newer is overwritten.`)), cmpBtn());
+    }
+    att.state = "unknown"; freeze(false);
+    if (st === 401) return say(errorBox(new Error("Your session ended. It is unknown whether this was recorded; your draft is kept.")));
+    if (!id) return say(errorBox(new Error("The reply was lost or unreadable: the brand may or may not have been created. Creating again from this form is blocked. Check the workspace list; a matching name does not prove it is yours. Your draft is kept.")),
+      h("a", { class: "button secondary", href: "#/brands", text: "Workspace list" }));
+    return say(errorBox(new Error(`The reply was lost or unreadable: this save may or may not have been recorded. Your draft and the version you opened (${base}) are kept; saving again from this form is blocked.`)), cmpBtn());
+  }
+  const stale = () => { A.cmpSeq++; if (cmpOut.firstChild) cmpOut.replaceChildren(); };  // BC7: any draft change invalidates a comparison
+  const form = h("form", { id: "brand-form", onsubmit: send, oninput: stale },
     h("fieldset", {}, h("legend", { text: "Identity" }), ...text.slice(0, 3)),
     h("fieldset", {}, h("legend", { text: "Mission and values" }), text[3], h("span", { class: "label", text: "Values" }), values.el),
     h("fieldset", {}, h("legend", { text: "Audience and positioning" }), text[4], text[5]),
@@ -647,11 +848,25 @@ async function brandEditPage(id) {
     h("fieldset", {}, h("legend", { text: "Typography preferences" }), typo.el),
     h("fieldset", {}, h("legend", { text: "Voice and preferences" }), text[6], text[7]),
     h("fieldset", {}, h("legend", { text: "Content pillars" }), pillars.el),
-    status,
-    h("div", { class: "actions" }, h("button", { type: "submit", text: id ? "Save changes" : "Create brand" }),
+    status, cmpOut,
+    h("div", { class: "actions" }, submit,
       h("a", { class: "button secondary", href: id ? `#/brand/${id}` : "#/brands", text: "Cancel" }),
       id ? h("span", { class: "small muted", text: `Editing version ${b.version}. Previous values are kept in the revision history. Approved decisions are managed on the brand page.` }) : null));
+  form.addEventListener("click", e => { if (e.target.closest && e.target.closest("fieldset button")) stale(); }, true);  // BC7: capture, before Remove detaches the row
+  status.addEventListener("click", reveal);
+  if (!live()) return;  // a newer route owns the page
   render(pageHead("Brand knowledge", id ? `Edit ${b.name}` : "New brand", id ? null : "Record what you know now; everything can be edited later."), form);
+  drawn = snap();
+  if (!owner()) return;
+  guard = () => dirty();
+  state.guards.push(guard);  // BP4: workspace switch; other guards are kept
+  const prevLeave = state.leave;  // BC9: compose with any earlier same-workspace handler
+  state.leave = () => {
+    if (dirty()) return `the brand profile “${b.name || inputs.name.value || "new brand"}”`;
+    try { return prevLeave ? prevLeave() : null; } catch (_) { return null; }
+  };
+  bpfUnload = unload;
+  window.addEventListener("beforeunload", unload);
 }
 
 // ---------- Projects ----------
