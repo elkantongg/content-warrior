@@ -47,3 +47,61 @@ request. Execution is not authorised in this task: 0 runs.
   switch, not every navigation; filter has no keyboard shortcut and is not remembered across visits by design (no persistent state).
 - Project detail no longer throws when a brief history is unreadable (non-401 errors are shown as unverified), which changes the previous
   behaviour of showing the shared error page for that case.
+
+## Amendment 1 — CW-PARALLEL-PROJECT-ENTRY-CONTINUITY-02 (preregistered before any source change)
+Task: `docs/AGENT_HANDOVER.md` § CW-PARALLEL-PROJECT-ENTRY-CONTINUITY-02 (instruction `8ec762f`), starting source #118
+`222063f`. One bounded correction; then park. Original PE1–PE8 / E1–E10 and their (untested) results above are kept unchanged
+except where explicitly superseded here.
+
+### Additional audited facts (read, not executed)
+- `api()` returns `null` for a 2xx reply whose body is empty or not JSON (`res.json()` failure is swallowed); `data.error` on `null` throws.
+- Project row columns are all `NOT NULL`: `summary`, `creative_direction` may be `''` (genuine blank); `created_at`/`updated_at` are
+  `now()` ISO-8601 UTC strings with milliseconds and `+00:00`; `version` integer ≥ 1. Brand row: `id` `br_`+16 hex, `name` 1–120.
+- Brief rows: seven text fields `NOT NULL DEFAULT ''`, `source = 'founder'`, `created_at` as above, `version` integer.
+- The existing `route()` calls `rememberRoute(hash)` after every successful page, which may issue `PUT /api/workspace-state`
+  (deduplicated by `lastSaved`). This is existing route persistence, not a product mutation by these pages.
+
+### Rules (PE9–PE15)
+- PE9 Response checks are total and null-safe: no property is read from a reply before it is proven a non-array object.
+  `null`/broken JSON/non-object on any of the three detail requests or the list request is a distinct unreadable state.
+- PE10 A project row is valid only with the full producer shape: exact `id` pattern, `brand_id` = scope, `name` non-blank string
+  ≤ 160, `status` recognised, `summary` and `creative_direction` strings (blank allowed), `created_at`/`updated_at` parseable
+  ISO-8601 strings with `created_at` ≤ `updated_at`, `version` integer ≥ 1; list rows also need `brief_version` integer ≥ 1 or explicit
+  `null`. Invalid detail → "could not be verified", no `noteProject`, no actionable project links. Blank text is shown as genuinely
+  blank only after the type is proven; dates render only when valid.
+- PE11 Brand metadata used (`id` exact, `name` non-blank string ≤ 120) is validated; invalid brand → unverifiable page, no `noteProject`.
+- PE12 Each brief row requires exact scope, integer version, all seven fields strings, `source === 'founder'`, valid `created_at`;
+  sequence strictly descending, unique, gapless to 1. The page states "Latest returned: version n (n versions returned)", never
+  "of n" as an absolute total, and discloses that the returned history is what this reply contained, not a freshness guarantee.
+- PE13 List states are distinct: unreadable (wrapper), all-invalid ("none of the n returned entries could be verified", zero links),
+  partial ("showing k verified of n returned; m not shown"), empty (valid `[]`), no matches (filter). The count label always says
+  "verified" when partial; no total is claimed beyond what was returned.
+- PE14 Ownership: owner captured before the first await; every local await is followed by an owner check that throws
+  `StaleNavigation` when lost, including on error paths (errors of a lost owner become `StaleNavigation`, never the shared error page).
+  No render or `noteProject` without a current owner.
+- PE15 No shared lifecycle changes (`route`, `api`, `noteProject`, `rememberRoute`, guards unchanged).
+
+### E10 clarification (supersedes E10 wording; original kept above)
+E10′ The pages add no product mutation. Recorded request log for a project-list or project-detail visit equals exactly the expected
+route behaviour: list = `GET /api/brands` + `GET /api/brands/{bid}/projects` (+ at most one existing `PUT /api/workspace-state`);
+detail = `GET /api/brands/{bid}`, `GET …/projects/{pid}`, `GET …/projects/{pid}/briefs` (+ at most one existing
+`PUT /api/workspace-state`). Any other method/endpoint fails. Filtering/search/clear issue zero requests.
+
+### Criteria (F1–F12, fixed before code)
+| ID | Criterion |
+|----|-----------|
+| F1 | List reply `null` (empty 200 body), broken JSON, HTTP 500 → `pe-unreadable`, zero project links, no shared error page. |
+| F2 | Detail project reply `null`/broken JSON → `pe-project-invalid`; `state.proj` unchanged; no edit/partner links. |
+| F3 | Project rows missing or wrong-typed `summary`, `creative_direction`, `created_at`, `updated_at`, `version`, or unparseable date → excluded from list (partial) and detail invalid. |
+| F4 | Genuine blank `summary`/`creative_direction` from the real producer → valid; shown as "No direction recorded." without fabricating data. |
+| F5 | Brief rows missing a field, wrong-typed field, wrong `source`, bad `created_at` → `pe-brief-unverified`; incomplete/gapped/foreign as E7. |
+| F6 | Valid real history shows "Latest returned: version 2" and "2 versions returned", never "of 2". |
+| F7 | All-invalid list → `pe-allinvalid` with returned count, no links, no "No projects" claim. |
+| F8 | Partial list count reads "k verified of n returned"; filter count reads "x of k verified shown"; clear restores k. |
+| F9 | Brand reply with wrong id or missing/blank name → `pe-project-invalid`, no `noteProject`. |
+| F10 | Delayed real success on detail after same-workspace navigation (old route still connected until reply) → no render, `state.proj` unchanged; new route mounted exactly. |
+| F11 | Delayed simulated 500 on detail after same-workspace navigation and after workspace switch → no shared error page, no render, `state.proj` unchanged. |
+| F12 | E10′ exact request log for list and detail visits; zero requests while filtering. |
+
+Evidence plan: `tests/test_pec02_browser.py` (authored, fictional data, separate fixture dir, Fetch interception disabled in
+`finally`). Real producer: F4, F6, F8 (counts with real rows), F10, F12. Simulated: F1–F3, F5, F7, F9, F11. Execution not authorised: 0 runs.
