@@ -94,3 +94,67 @@ Commits: criteria `bebfee9` → source `61d8fe2` → tests `5b13252` → this re
 - Previews are informational during flight only; no new confirmation step (C5 compatibility). The rendered baseline is trusted.
 - Gates unchanged: Q12, F4-B.1 and historical regression 1,071/1,072 FAILED; second Mac regression, cloud supplement and admission
   BLOCKED; F4-E not authorised; no merge or release.
+
+## Amendment 1 — CW-PARALLEL-PREMISE-RESOLUTION-CONTINUITY-02 (fixed before corrective code)
+Task: `docs/AGENT_HANDOVER.md` § CW-PARALLEL-PREMISE-RESOLUTION-CONTINUITY-02 (instruction `49d16bb`, review of `059d2b5`).
+Source baseline `059d2b5` (PR #90); branch `claude/epic-carson-fsvp7t`. Same scope as above (holdBox, `pr*` helpers, this file,
+the existing focused test file, PROGRESS, Claude handover). PR2–PR5, PR9, PR15–PR18 stand. The criteria below **replace**
+PR1, PR6, PR7, PR8, PR10, PR11, PR12, PR13 and PR14. The results above are kept as the record of -01; they are not edited.
+
+Server facts added (read at baseline): every server refusal is JSON `{"error": text}` with 400/404/409/422 and is raised before
+or inside a rolled-back transaction; a fact id is `wf_` + 16 hex (`store.new_id`); timestamps are ISO-8601 UTC
+(`store.now`); fact subject/statement are stored `strip()`ped (`validation._str`); a 200 confirm means this request confirmed
+the root (an already-confirmed root is a 409), so a valid receipt attributes the confirmation to this click; the conversation
+read is `SELECT *` (always carries `project_id`, string or null).
+
+- **PR1′ owner and coordinator.** One view coordinator per rendered conversation object *and* identity
+  (nav, workspace epoch, hash, workspace); a different identity on the same object starts a new coordinator. Every operation
+  (mutation, read-only check, refresh) checks before it starts and after every await: same nav/epoch/hash/workspace, the
+  coordinator is still current for that object, the box is connected, the actual control is attached (and visible before
+  start), it still sits inside this box and, for root controls, inside the `li` of its root, and the coordinator generation is
+  the one captured at start. Otherwise nothing is sent, drawn or routed.
+- **PR6′ one operation at a time.** Mutations, read-only checks and refreshes share one in-flight slot per coordinator. A click
+  while busy sends nothing and writes only to the clicked box's separate notice line (`hold-note`, data-testid `hold-busy`); the
+  durable status area (`hold-result`: preview, unknown, refusal, verified, check, refresh) is never erased by a busy or locked click.
+- **PR7′ resolve receipt.** Validated by a total function (never throws): object; `id` = requested root and canonical
+  `ph_`+16 hex; `root_id` null; `brand_id`, `conversation_id` equal the owner; `message_id` = rendered `from_message`; `phrase` =
+  rendered phrase. Confirm: `resolution` confirmed, `fact_id` `wf_`+16 hex, `confirmed_at` ISO timestamp, `state` clear; the
+  rendered prior state was held or placeholder. Placeholder: `resolution` placeholder, `placeholder_at` ISO timestamp, `fact_id`
+  and `confirmed_at` null, `state` placeholder or clear; prior state held. A placeholder whose effective state is clear is labelled
+  "cleared by an existing workspace fact, not a new confirmation". Confirmation is never labelled approval.
+- **PR8′ discard receipt.** Total function: object with `id`, `brand_id`, `project_id` strictly equal to the rendered conversation
+  (`project_id` own property, string or null); `messages` an array of objects with canonical unique `ms_`+16 hex ids; the same
+  message ids, in the same order, with the same roles, as rendered; the target is discarded with an ISO `discarded_at` and was not
+  discarded before; every other message keeps hold presence and discarded status; every message keeps its premises with identical
+  `hold_id`, `from_message`, `phrase`, `inherited` and `state`. Anything else (null, foreign, duplicate, extra or missing rows,
+  malformed records) is "unknown".
+- **PR10′ refusal.** A 4xx carrying a JSON `error` string with status 400/404/409/422 is shown verbatim as the server's
+  refusal, with the caveat that a proxy or late error cannot be fully ruled out. Input is kept and re-enabled, and every hold
+  mutation in the conversation is locked (no blind unlock, no retransmit). The explicit read-only check may unlock only if it
+  observes the target exactly as rendered (root: same state and resolution; discard: same hold state). Any other 4xx (no
+  documented body) is treated as PR11′.
+- **PR11′ unknown.** Network loss, 5xx, an undocumented 4xx, a malformed or failing receipt, or any exception during
+  validation: input kept and re-enabled; *every* hold mutation of the mounted conversation is locked until a deliberate refresh;
+  no route, no automatic retry. The status shows "Check what was recorded" and "Refresh conversation" (naming unsaved text that
+  would be lost); both stay usable after a blocked click.
+- **PR12′ read-only check.** Uses the shared slot; one scoped conversation GET validated for `id`, `brand_id` and `project_id`;
+  for a root: every rendered message that showed the root still exists and still shows it, and every appearance of the root
+  agrees on `phrase`, `from_message`, `state` and `resolution`, equal to the rendered phrase/origin; for a discard: the target
+  exists once with a hold and the same root ids. Otherwise "unknown" (never "not committed"). Only for an observed
+  "confirmed and recorded" with a canonical fact id: one facts GET, matching exactly one fact by id, `brand_id`, `status`
+  active, `provenance` founder_stated, `source_note` `confirmed from premise hold <root>`, category and stripped subject/statement
+  equal to the frozen submission; only the result line is shown, no other facts. A failed read re-enables the check. An
+  observation never routes and never claims it came from this click.
+- **PR13′ drafts.** The submitted form's controls are disabled during flight and the exact raw values are frozen at click.
+  Dirty identity uses raw values (no trim). After a verified success, the automatic route runs only if the owner is current, no
+  other hold form in the conversation is dirty and the submitted form still equals the frozen values; otherwise the verified
+  receipt is kept on screen, every hold mutation is locked, and an explicit refresh button names exactly which unsaved text
+  would be lost.
+- **PR14′ stale controls.** Hidden-form reveal (`hold-confirm`), refresh and check buttons obey PR1′; a refresh or check button
+  works only while its own lock is the current one and nothing is in flight; a stale or detached control never POSTs, reads,
+  draws or routes.
+- **PR17′ tests.** Add or revise focused fictional fixture tests for: a lost response, then a blocked click, leaves check and
+  refresh usable; another root cannot mutate or route while unknown or verified-deferred; failed read and read overlap; stale
+  refresh and reveal; proxy 422 without a documented body and a documented 409 refusal; normal C5-compatible actions unchanged;
+  same submitted form edited / other form dirty; null, foreign, duplicate and malformed discard receipts lock; forged fact id,
+  foreign origin/project and an inconsistent inherited root read stay unknown. Request counts asserted, no model call.
