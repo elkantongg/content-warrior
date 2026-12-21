@@ -106,3 +106,20 @@ rules below tighten them and are fixed before code.
 - **SB10 Verification honesty.** S1 compares the displayed disk figures with the same response the browser received (CDP
   `Network.getResponseBody` for the observed `/api/storage` request) and never with a second, separately read GET; if the body cannot be
   captured the test fails rather than falling back to a volatile comparison.
+
+## Correction results (source only, UNTESTED)
+- Branch `claude/epic-carson-10a9ia`, linear on parent `0c9ef6a`; compare `0c9ef6a...` this branch head. Criteria SB1–SB10 `adcbef77ae68bd26e60fafec3367e447ef9d9f2e` before
+  source `1188bafa5037ed8bafa34cf7308c4841623ab75a` and `51b50a66fb141ef1a416ce7bcb4abfeec81fae95` (`cw/web/app.js` only: `stUnique` replaced by `stRows` with raw-id ambiguity and list states; new
+  `stUnchecked`; `stWorkspaces`, `stProjects`, `stScan` rewritten; notice reworded); tests `a083015fd2d7c9850dff2d5011a18da06ef4ac7c`; report = branch head.
+  Handover taken from instruction main `591adb8` with only the Claude section changed.
+- Second source commit, made before tests were written: overflow beyond 200 entries is itself a contradiction (`mismatch`, per SB5
+  "flagged"), and an incomplete readable list without contradiction is `unchecked`, not `consistent` (SB7 wording "labelled").
+- 10 test methods authored (`Real` S1–S3; `Synthetic` S4–S10; S1/S2/S3/S7 strengthened, S9–S10 new), **0 executed**: no syntax check,
+  discovery, browser or test run (default 0 runtime; no admission evidence in this cloud routine). Old accepted tests and pin 1,012 unchanged.
+- Limits: (1) S1 now reads the body through CDP `Network.getResponseBody`; whether the harness's Chrome retains the body at that moment is
+  unverified — the test fails, it does not fall back. (2) Request attribution unchanged from -01 (tolerates existing `PUT
+  /api/workspace-state` and other navigation GETs). (3) The workspace, project and reference comparisons still use figures read in separate DB
+  connections; a "differ" can be legitimate concurrency and is worded so. (4) The scan treats >200 supplied entries as a contradiction; the
+  server never sends more than 200, so this only guards malformed input. (5) `test_w1c_browser` asserts only "Nothing is deleted automatically",
+  which the reworded notice keeps. (6) Visual appearance of new warning lines unverified. Not accepted; no further correction on these findings
+  without founder decision.

@@ -24,6 +24,9 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   issue #41): Storage page shows originals, analysis and moodboard picture files with validated reconciliation, disk vs quota, scoped detail
   and startup scan states (SA1–SA12, `docs/PARALLEL_STORAGE_ACCOUNTING.md`). Criteria `6052475` before code `d311feb`, tests `bfb64c0`;
   8 authored, 0 executed. UNTESTED, not accepted.
+- **Parallel (branch only):** CW-PARALLEL-STORAGE-ACCOUNTING-02 (issue #43, branch `claude/epic-carson-10a9ia` on `0c9ef6a`): one bounded
+  correction (SB1–SB10): list states, raw-id ambiguity, cross-project reference ids, active-workspace subtotal, strict scan cap and
+  contradictions, notice without manual cleanup advice, S1 disk from the captured response. 10 authored, 0 executed. UNTESTED, not accepted.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final
