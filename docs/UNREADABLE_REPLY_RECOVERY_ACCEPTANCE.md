@@ -70,5 +70,31 @@ PROGRESS and the Claude handover section. Untouched: `messageItem` and its call 
 `tests/test_unreadable_reply_recovery_browser.py`, real server with the TEST FIXTURE runtime (not AI), fictional data. Each test is marked
 REAL (real fixture route and record) or INJECTED (the page's `fetch`/`crypto.subtle` replaced in the browser). Mapping in Results.
 
-## Results
-To be filled after code. No test, syntax check or browser run is authorised in this package.
+## Results (SOURCE ONLY / UNTESTED)
+Commits: criteria `8797e24` → source `4cb8b42` → test source `04870f9`. Nothing was executed: no syntax check, discovery, test, browser or CI.
+Every criterion is **unverified**; pass/fail awaits a separately authorised run.
+
+| Test (authored) | Kind | Criteria |
+|---|---|---|
+| ur1 raw on request, bound, hash matched | REAL | UR2, UR3, UR4 match, UR5 |
+| ur2 bridge unreadable: no retry, raw transport bridge | REAL | UR3, UR7, UR16 |
+| ur3 foreign/tampered raw not drawn; altered text labelled mismatch; read again | INJECTED | UR3, UR4, UR6 |
+| ur4 digest unavailable | INJECTED | UR4 |
+| ur5 delayed read: close and navigate discard; duplicates | INJECTED | UR1, UR2 |
+| ur6 retry linked, no extra user row, no auto route, explicit show | REAL | UR7–UR10, UR14 |
+| ur7 lost response after real commit: locked, read-only check | REAL + INJECTED | UR11, UR13 |
+| ur8 malformed and unchanged 201 locked | INJECTED | UR9–UR11, UR13 |
+| ur9 known 409 refusal before any call | REAL | UR12 |
+| ur10 retained detached controls send nothing | INJECTED | UR15 |
+
+**Known conflict (not resolved, out of scope):** existing `tests/test_f3c_browser.py` C5 (lines 64–69) clicks Retry and waits for one more
+`li.msg`; UR14 removes the automatic route, so that wait is expected to time out until a test-only change adds a click on
+`[data-testid=retry-show]`. Existing tests may not be modified in this package; this needs a separate authorised correction.
+
+**Limits / gaps.** Consult-choice retention (R2.1) is enforced by the server; the page only checks that the frozen user row and its
+`grounding.consult_only` are unchanged, and no test asserts the payload's consult flag. ur2 assumes the bridge reply route stores an
+unbound unreadable paste as an assistant row (not re-read). Truncated-original (> 65,536 characters) mismatch is covered only by injection,
+not a real oversized fixture. 401 and other statuses are treated as unknown (locked), which may over-lock a pre-call session failure.
+The original-user row is the latest user row before the reply in rendered order (server uses rowid); equal for normal histories, not
+proven. A "refused" message relies on the server body; a proxy-generated 4xx JSON would be misread as a refusal. Toggle-event coalescing
+(close then reopen before the event fires) lets an in-flight read draw for the reopened panel; same owner, judged acceptable, untested.
