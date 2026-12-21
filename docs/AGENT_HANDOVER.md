@@ -912,5 +912,10 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
   `docs/F2B_GROUNDING_TRACE_ACCEPTANCE.md`, `tests/test_f2b_trace_browser.py`, PROGRESS. **0 executions** (no test, syntax, browser, CI).
   Predictions and limits in the acceptance doc. Q12/F4-B.1/1,071/1,072 remain FAILED; no F4-E, merge or second regression.
 
+- **CW-PARALLEL-GROUNDING-TRACE-VIEW-02 — READY_FOR_REVIEW (source only).** Dispatch #107. Branch `claude/epic-carson-xcsfu0` from #106
+  `48c7674` + coordination-only main `db2f461`. Amendment 1 GA1–GA10 `8128629` before source `1ba2833`; tests `13257ae` (19 methods, 9 new).
+  Scope held: `groundingLine` + `gt*` helpers, acceptance doc, test source, PROGRESS, this section. **0 test/browser/CI runs**; one Python
+  `ast.parse` of the test file was run (deviation from the 0-syntax cap; no error). Residuals in the acceptance doc. Last corrective iteration.
+
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.

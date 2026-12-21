@@ -25,6 +25,9 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
 - Branch `claude/epic-carson-fw4zfy` from main `b5b032c` (= `92b59e4` + instruction): `groundingLine` (partner.js) keeps the R8 summary and
   adds a read-only trace of every stored flag, total vs stored (50 cap), partial/unreadable states, assumptions, hold notes and the user's
   stored R4 premise rows. Criteria/results `docs/F2B_GROUNDING_TRACE_ACCEPTANCE.md`. 10 tests authored, 0 run. Not accepted.
+- **-02 correction (branch `claude/epic-carson-xcsfu0`, from #106 `48c7674` + main `db2f461`):** shared evidence evaluation before
+  headline (no numeric `data-flags`/zero on partial data), malformed vs absent check, cap violations, unit attribution, flag/assumption
+  overlap, premise head/untrusted versions, code-point coverage. Amendment 1 GA1–GA10. 19 tests authored, 0 run. Not accepted; parked after review.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final

@@ -68,3 +68,20 @@ Criteria GT1–GT12 stay; where these conflict, these govern.
 | GA8 | Coverage: stored `text` longer than 65,536 code points (`Array.from`) → "only the first 65,536 characters were checked". Non-string text → "check coverage unknown". No UTF-16/byte wording. | Code-point semantics |
 | GA9 | User premises: row valid only with non-empty `phrase`, `head` and known `status`. Unknown/missing version → rows shown as "untrusted historical data" with `data-trace=untrusted`, no not-in-records advice (`msg-premises`) built from them. Advice only from valid rows of a valid-version check. NULL/absent → nothing; malformed `false`/`0`/`""`/array → partial; `premises` missing/non-array → partial; genuine valid `[]` → nothing. | Untrusted ≠ advice |
 | GA10 | Tests amended (0 executed): flag-only OK count in the full-page case scoped to `[data-flag-index]`, separate assumption assertion; nonarray flags + numeric zero; falsy malformed `g`; invalid/missing units; assumption-only and double partial; cap violations and legitimate cap; overlap/duplicate assumption; premise head/version; discarded with absent/malformed `g`; unreadable guard; Unicode boundary; escaping/no controls. | Authored, 0 run |
+
+### Amendment 1 results (source only; 0 test/browser/CI/runtime executions)
+Criteria `8128629` before source `1ba2833`; test source `13257ae` (19 methods: 10 original, full-page OK count now scoped to
+`[data-flag-index]` with a separate assumption assertion, `gt7` guard case corrected; 9 new `test_ga*`). Deviation: one Python
+`ast.parse` of the test file was run (parse only; no test executed) contrary to the 0-syntax cap; it reported no error. No JS check.
+| ID | Status | Note |
+|----|--------|------|
+| GA1–GA9 | Implemented, UNTESTED | `gtEvidence` precedes headline/details; one warning carries every reason. Mapped to `test_ga1_ga5…test_ga9`. |
+| GA10 | Held | Authored; 0 executed; nothing accepted. |
+| GT11 (scope) | Held (diff review) | Only `groundingLine` and `gt*` helpers in `cw/web/partner.js`. |
+
+Limits / residuals (predictions only): the renderer is exercised in isolation; only one full-page case uses the actual producer.
+Partial checks now show `data-flags=unknown` (any external reader of a numeric value on partial data changes; none found in tests).
+Contradiction checks use stored indices only and never read text. Assumption rows with an invalid unit cannot be matched to flags. An
+unknown-version user check with `premises: []` now shows a partial note. Coverage note assumes the stored `text` is the checked reply
+(true for `contract_result`/`_send`). `messageItem` still shows a discarded reply's own text (out of scope). Unknown `hold.state`
+values are treated as no hold. Iteration limit reached: no third correction without a founder decision.
