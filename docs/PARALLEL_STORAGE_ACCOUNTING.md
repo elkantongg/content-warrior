@@ -68,3 +68,35 @@ gives a real startup scan. Synthetic malformed responses are built in the test a
   subtotal checks compare figures read in separate DB connections; a "differ" label can be legitimate concurrency and is worded so. (5) The
   existing no-delete notice is kept verbatim, including its existing "remove folders yourself only after a backup" sentence; no new cleanup
   advice was added. Whether to reword it is a founder/reviewer decision. (6) `stTime` accepts only the store's `+00:00` millisecond shape.
+
+## CW-PARALLEL-STORAGE-ACCOUNTING-02 — correction criteria (fixed before code)
+Instruction main `591adb8` (review of `0c9ef6a`, issue #43). Continues exact parent `0c9ef6a5582a9e961af0cd6edb67ee1c198479c7` (PR #42) on
+`claude/epic-carson-c699cn`; no other unmerged package, no merge. Scope: `storagePage`/adjacent `st*` helpers, this doc, the existing parallel
+test module, PROGRESS and Claude handover. SA1–SA12 stay binding except where SC tightens them.
+- **SC1 Identity before payload.** Duplicate ids are counted over every object row carrying a string id, *before* name/field filtering. A row
+  is shown only if it is an object, its id is valid and occurs exactly once, and its own fields are readable; every row sharing an id with
+  another row (valid or malformed) is excluded and counted. Applies to workspaces, projects and references.
+- **SC2 References unique across the active workspace.** A reference id is counted across all reference rows of all project rows of the
+  active workspace; an id appearing in two projects (or twice) is excluded everywhere and counted, never linked.
+- **SC3 Missing ≠ empty.** A missing or non-array `brands`, `projects` (active workspace only) or `assets` list is "could not be read", never
+  `[]`: no "No references", no matched zero, no subtotal check. A valid empty list is complete. An array with only unreadable rows says how
+  many could not be read, never "No references stored".
+- **SC4 Workspace reconciliation.** When `brands` is an array and every row is readable (including a valid empty array), the sum of
+  workspace subtotals is compared with global originals and analysis separately (a valid empty list against nonzero globals is "differ").
+  Otherwise "not checked", with the reason. Other workspaces (no detail by design) are not reconciled internally.
+- **SC5 Active project subtotal.** When the active workspace's `projects` is an array with every row readable, the sum of project
+  subtotals is compared with that workspace's own returned originals and analysis (`st-ws-projects-*`); otherwise "not checked". Each
+  project's reference check runs only when its `assets` is a fully readable array; otherwise "not checked". No board-image attribution.
+- **SC6 Scan cap.** At most the first 200 entries of `unaccounted` are considered or displayed; any extra entries are flagged
+  (`data-scan-overflow`) and counted as excluded, not trusted.
+- **SC7 Scan states.** `empty` only with a valid timestamp, count 0, bytes 0 and a valid empty list. Invalid/missing timestamp, list or
+  count/bytes is `partial` (never "None found"). With all valid: listed valid count > reported count, listed bytes > reported bytes, a
+  complete listing (reported count ≤ 200, every entry readable, none excluded) whose count or bytes differ from the reported values, or
+  count 0 with bytes ≠ 0 (or vice versa) is `mismatch`, stated plainly with both figures; listed sum of an empty valid list is 0, of an
+  unreadable list unknown. No new paths or links; names stay literal text with the existing bounds.
+- **SC8 Notice.** `data-testid=no-delete` keeps "Nothing is deleted automatically" and "Deleting references is not built yet"; the legacy
+  manual folder-removal sentence is removed and no other cleanup action, instruction or permission is added.
+- **SC9 S1 disk assertion.** Free disk is volatile; the test compares the displayed free bytes with the body of the page's own
+  `/api/storage` response captured via CDP (`Network.getResponseBody`) if the harness exposes it, else only checks the displayed values
+  are exact integers and that the stated reserve margin/deficit equals displayed free − displayed reserve. No equality claimed across two
+  independent requests.
