@@ -596,6 +596,17 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Bounds:** ≤25 min elapsed, included Claude source allowance only, $0 additional cost now/future, zero Mac compute/heat/memory/storage, zero execution incl syntax/discovery/browser/tests/CI/install/probe/inference; no live/client/sealed Q2, Resolve, new services, gate override, destructive action, merge/release or new phase. Publish one private draft PR titled CW-PARALLEL-SPECIALIST-RUN-CONTINUITY-02 (or permitted exact pushed branch + dispatch receipt), source-only UNTESTED. Notify claim/report or new blocker. Q12/F4-B.1/historical regression 1,071/1,072 FAILED; Mac regression/SUPPLEMENT-02 and cloud admission BLOCKED (provider hard no-overage/remaining allowance and effective aggregate runner ceilings unverified); F4-E not authorised. Dispatch once after successful conditional write and exact-title open/closed dedup under founder-confirmed protocol.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-SPECIALIST-RUN-CONTINUITY-02 (issue #63, instruction `dc64326`) — **READY_FOR_REVIEW** (source only, UNTESTED)
+- **Branch:** `claude/epic-carson-z26qer` from PR #62 head `397d223`; main `dc64326` merged for the handover only. Commits: criteria
+  `58adad3` (before code), implementation `29973d6` (`cw/web/agency.js` runsBlock + local helpers only), tests `4634216`, docs (this entry).
+- **Done:** findings 1–4 addressed as K1–K9 (confirm record; check success signal; unknown kept with explicit acknowledged abandon;
+  only 409 "nothing was created or sent" is definitive; transport/run-without freeze; nav/epoch/generation owner and actual-input
+  check; draft pruning only on positive evidence and frozen submitted fields; import/next outcome classes; success-then-failed-refresh note).
+- **Tests:** 20 authored (9 new T10–T18; T7 failed-import step changed to an injected 409 because K8 reclassifies network failure),
+  **0 executed**. No evidence written. Server/API/schema/router unchanged.
+- **Limits:** acceptance doc § -02 limitations. Q12 FAIL and all gates unchanged. No merge.
+- **Next:** ChatGPT independent review of the PR head.
+
 - **Task:** CW-PARALLEL-SPECIALIST-RUN-CONTINUITY-01 (issue #61, instruction `4284f76`) — **READY_FOR_REVIEW** (source only, UNTESTED)
 - **Branch:** `claude/epic-carson-llw8xf` from main `4284f76`. Commits: criteria `97ed393` (before code), implementation `456453b`
   (`cw/web/agency.js` runsBlock only), test source + results `f65ce0d`, docs (this entry). Draft PR: see issue #61.

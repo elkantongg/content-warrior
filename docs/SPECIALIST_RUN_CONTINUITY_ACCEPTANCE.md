@@ -147,3 +147,30 @@ PROGRESS and Claude's handover section. No server/API/AI/schema/router/global-gu
   2xx are unknown, "nothing was created or sent" 409 is definitive; T14 transport default frozen during confirm; T15 pending
   run-without blocks confirm and a second run-without; T16 detached before first response renders nothing; T17 draft kept when the
   run is absent from the list and frozen while import is pending; T18 confirmed success with failed refresh shows accurate note.
+
+## -02 results (21 Dec 2026; source only, UNTESTED)
+- Criteria `58adad3` (before code). Implementation `29973d6` (`cw/web/agency.js` only: `runsBlock`, `runUnknown`, local helpers
+  `runShape`, `RUN_PRECOMMIT`, `RUNS_GEN`). Test source `4634216`. Handover base merged from main `dc64326` (handover only).
+- **Executed: 0.** No test, syntax check, browser or CI run. Every K item is *implemented, not verified*.
+- K1 confirm record `{body (frozen), key, phase, tok}`; settlement checks record and token. K2 `load()` resolves true only for a
+  successful latest GET with owner live; failed/superseded check keeps unknown with "Check again"; retry appears only after a successful
+  check; capped-list/no-key disclosure shown. K3 status lives outside the preview; `invalidate()` refuses while unresolved; ticks,
+  transport, preview, confirm and run-without frozen and reverted if forced; Abandon needs the acknowledgment checkbox. K4 definitive
+  only for 409 containing "nothing was created or sent"; other 4xx, network, 5xx and malformed 2xx → unknown. K5 transport default
+  frozen while confirm unresolved or run-without pending; run-without single-flight; confirm guard checks `frozen()`. K6 owner =
+  `state.nav` + `state.wsEpoch` at creation + connected or (never shown and no newer block by generation); preview `mine()` also
+  compares actual order/transport. K7 drafts pruned only for runs listed without a package; submitted fields read-only while import
+  pending/unknown. K8 import success/stored-invalid/refusal/unknown, `next` success/refusal/unknown, success-then-failed-refresh note
+  with read-only refresh; no automatic replay. K9 rendering paths unchanged.
+- Authored: **20** methods total (11 from -01, **9 new**: T10–T18). **Changed test:** T7's failed-import step used a network failure
+  (now unknown under K8); it now injects a 409 refusal (labelled INJECTED) to keep the C4b intent. CTL gained `fake` and `map` modes.
+
+## -02 limitations
+- Nothing executed; syntax errors, wrong selectors or timing assumptions are possible until an admitted run.
+- The definitive-refusal rule depends on server error text ("nothing was created or sent"); a wording change in `cw/runs.py` would make
+  refusals show as unknown (fail-safe direction). Import/next 4xx are treated as refusals from the current source reading only.
+- The check cannot identify the batch for a key (no key in GET, latest 20 only); this is disclosed, not solved (needs a server change).
+- Unknown import/next resolve only when a successful load lists the run/batch; if capped out of the list it stays unknown in this
+  block (memory only). Leaving the view drops all in-memory state, including an unresolved confirm; no persistence was added.
+- T13 and T7 use injected responses; T14 assumes the fixture runtime gate allows integrated (asserted as a precondition); T17 assumes
+  storyboard is eligible in bridge after a recorded run-without.
