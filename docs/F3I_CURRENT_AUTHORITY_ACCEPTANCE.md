@@ -57,5 +57,26 @@ fictional test source `tests/test_f3i_authority_browser.py`; PROGRESS; Claude ha
 
 All results below are predictions until a founder-approved run; source-only task: 0 test, syntax, browser or CI executions.
 
-## Results
-(Recorded after implementation.)
+## Results (source only; 0 executions)
+Criteria `04b62a6` before source `e7a5523`; test source `9c4a4de` (11 methods: 2 full-page fixture, 1 full-page stub, 8 isolated
+renderer). No test, syntax check, browser, CI or runtime execution; every V1–V12 outcome is a **prediction**, not a measurement.
+
+| Criterion | Prediction | Basis |
+|---|---|---|
+| V1 | pass | `runtime-eligibility` keeps `data-state`/`data-qualification`, "Status: …", "Discussion: off (…)", combined phrase when proposal and specialist_run match; `records-now` keeps first `data-plan-status` and the producer note. Existing `test_f3i_browser` I15 and `test_w1f_browser` assertions read only these. Compatibility not run. |
+| V2–V3 | pass | `authRoute` requires boolean `allowed` and string `reason`/`code`; each route decided alone; combined phrase only via `authSame`. |
+| V4 | pass | Separate qualification and availability lines; `answered` worded as an observation; development_only labelled "not qualified, not live". |
+| V5–V6 | pass | Unknown enums → `unknown`/`partial`; nonobject `E`/`routes` → `unavailable`; limits/cost/data guarded; `record` and `config_fingerprint` never rendered. |
+| V7–V10 | pass | Snapshot note; per-row validation; duplicate number / multiple drafts marked contradictory; genuine empties distinct from missing. |
+| V11 | pass | Text only via `h()` text/text nodes; no new control, fetch or mutation. |
+| V12 | authored | Full-page fixtures use actual producers; isolated cases are synthetic producer-shaped records. |
+
+## Limits
+- Not run anywhere; JS and Python syntax unverified. Isolated renderer checks do not prove the full page; full-page cases cover only test
+  fixture, configured_unqualified and rejected states.
+- `runtime-eligibility` is now inside a new `runtime-authority` wrapper with a closed `<details>`; `conv-runtime` innerText gains the
+  summary line (existing assertions use `assertIn`, predicted unaffected).
+- Display reflects the decision returned when the page loaded; `retry`/`more_context` appear in the summary line only when they differ
+  from discussion. Plan duplicate detection is by plan number and draft count only; it does not validate `id` or project scope.
+- Workspace conversations (no `records_now`) show no panel, as before; the view cannot distinguish an intentionally absent record from a
+  producer that omitted it without changing `conversationPanel`/producer (out of scope).
