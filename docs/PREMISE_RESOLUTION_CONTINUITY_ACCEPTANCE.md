@@ -74,5 +74,23 @@ No new resolution type, discard or deletion feature. The server alone decides pe
   controls and navigation; duplicate and overlapping operations; normal route and no route on failure.
 - **PR18 honesty.** Tests authored count recorded; executed 0; runtime, Mac and spend 0. No claim of passing.
 
-## Results
-_Not yet recorded._
+## Results (21 Dec 2026, scheduled cloud run; SOURCE ONLY / UNTESTED)
+Commits: criteria `bebfee9` → source `61d8fe2` → tests `5b13252` → this results/docs commit (branch head = report SHA).
+- PR1–PR15: implemented in `holdBox` and `pr*` helpers (`prViews`, `prView`, `prVisible`, `prShownOn`, `prDirty`, `prStr`,
+  `prCheckResolve`, `prRootStates`, `prCheckDiscard`). Not executed: no syntax check, browser, test, CI or install.
+- PR16: C5 is **predicted** compatible (controls stay on the first box in DOM order, labels and test ids unchanged, verified success
+  still routes); not executed. C4 (server) untouched.
+- PR17: 9 tests authored in `tests/test_premise_resolution_continuity_browser.py`; **0 executed**. PR18: runtime 0, Mac 0, spend $0.
+
+## Limits (known, not hidden)
+- Single flight, ownership and locks are per rendered conversation object: another tab, another view or any later route starts clean.
+  A lock is released by any route (including sending a message), not only by the Refresh button.
+- `state.guards` protects only workspace switches; in-workspace navigation is governed by `state.leave`, which is not touched.
+- Discard validation fails closed: a concurrent change elsewhere (e.g. a new fact clearing a root) makes a real discard "unknown".
+  A discard uncertainty locks every root shown on that reply, including roots shared with other replies.
+- The placeholder "cleared by an existing fact" wording is visible only when the automatic refresh is withheld (PR13); after a normal
+  refresh the existing resolution line ("workspace fact") carries that distinction.
+- The facts comparison uses trimmed text; server text cleaning may make an honest match read as "differs".
+- Previews are informational during flight only; no new confirmation step (C5 compatibility). The rendered baseline is trusted.
+- Gates unchanged: Q12, F4-B.1 and historical regression 1,071/1,072 FAILED; second Mac regression, cloud supplement and admission
+  BLOCKED; F4-E not authorised; no merge or release.
