@@ -37,5 +37,13 @@ Evidence plan: `tests/test_pec01_browser.py` (authored, fictional data). E1, E2 
 E4, E5, E7, E8 use simulated responses via CDP `Fetch.fulfillRequest` and are labelled simulated; E9 pauses the real
 request. Execution is not authorised in this task: 0 runs.
 
-## Results
-See bottom section (filled after source).
+## Results (SOURCE ONLY / UNTESTED)
+- Source: `cw/web/app.js` `projectsPage`, `projectPage` and `pe*` helpers only. Tests: `tests/test_pec01_browser.py`, 9 methods
+  (E1+E10, E2+E3, E2 empty, E4, E5, E6, E7 with 5 subtests, E8, E9). Executed: 0 (no syntax/parse, browser, CI). No criterion is claimed met.
+- Real-producer vs simulated: E1/E2/E3/E6/E9/E10 real local server; E4/E5/E7/E8 simulated by `Fetch.fulfillRequest`.
+- Residual limits (PE8, shared code not edited): `route()` sets `state.shownHash` before the page loads, so an owner match on the same hash
+  re-entered (same-hash redraw) is indistinguishable; `api()` 404 on project/brand still goes to the shared error page; a failed brands refresh
+  still uses the shared error path; `noteProject` and the overview/partner pages do their own (unchanged) validation; E9 only covers a workspace
+  switch, not every navigation; filter has no keyboard shortcut and is not remembered across visits by design (no persistent state).
+- Project detail no longer throws when a brief history is unreadable (non-401 errors are shown as unverified), which changes the previous
+  behaviour of showing the shared error page for that case.
