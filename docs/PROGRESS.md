@@ -23,6 +23,8 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
 - **Parallel (branch only, not main status):** CW-PARALLEL-BRAND-KNOWLEDGE-LINEAGE-01 (branch `claude/epic-carson-sogpu5` from main `701c2f6`;
   issue #37): read-only decision and fact lineage on the Brand knowledge page (BL1–BL11, `docs/PARALLEL_BRAND_KNOWLEDGE_LINEAGE.md`).
   Criteria `f32b569` before code `36ede6a`, tests `9d3b8c8`; 7 authored, 0 executed. UNTESTED, not accepted.
+  LIN-02 correction (issue #39, branch `claude/epic-carson-x99e7c` from `5b30de5`): LC1–LC8 `38f9341` before code `5ca5fd3`;
+  8 authored, 0 executed. UNTESTED, not accepted.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final

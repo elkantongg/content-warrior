@@ -115,3 +115,17 @@ Audit fact: `store.create_fact` / `create_decision` write the successor's `creat
   claimants (duplicate, invalid id, wrong brand) against an independent row and a reciprocal chain, unrelated foreign row, bad page brand,
   array row, thrown fallback without raw ids, strict dates and offsets, disagreeing chronology, missing approval time, fact compare
   unknown fields and source-note change. L6 static guard updated. Existing tests and pin 1,012 unchanged.
+
+### LIN-02 results (source only, UNTESTED)
+- Branch `claude/epic-carson-x99e7c` from exact `5b30de5491558185c023213a0684ac518b9e930b` (PR #38); no merge, rebase or other branch.
+  Criteria LC1–LC8 `38f9341` before source `5ca5fd3` (`cw/web/app.js` LIN block only: `linTime` strict/calendar, `linObj`,
+  `LIN_BRAND`, typed `LIN_DIFF` incl. source note, excluded-claimant taint, `safe` flag, LC3 fallback, `linChrono`; call sites
+  unchanged), tests `b269017` + `c3409a4`; this report is the branch head.
+- Authored 8 methods (L1, L2, L3, L4, L5, L5b, L5c, L6); L1/L2 now keyed and compared with the actual returned rows, exact recorded
+  strings and chronology; L4 waits (bounded 5 s) for the route's own `PUT /api/workspace-state` completion before the toggle window.
+  **0 executed**: no syntax check, discovery, browser or test run. Existing tests and pin 1,012 unchanged.
+- Limits: all behaviour unverified. L4 attribution is a CDP event window, not exhaustive; if the PUT is deduplicated or slower than 5 s,
+  the window may still contain it (would fail, not pass falsely). LC2 taints only targets of excluded rows' typed pointers; an excluded
+  row with a malformed pointer is ignored. LC6 compares instants (equal by store contract); a mismatch is labelled, not explained.
+  Legacy fact meta line ("Stated by you" for unknown provenance) and malformed whole-page handling remain out of scope.
+  Verification needs an independently admitted run of this module plus `test_w1a`, `test_f2b` and brand-page browser modules.

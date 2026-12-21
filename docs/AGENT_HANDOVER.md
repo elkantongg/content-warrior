@@ -410,6 +410,10 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-BRAND-KNOWLEDGE-LINEAGE-02 (issue #39, instruction main `ccd6ca0`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Branch `claude/epic-carson-x99e7c` from exact `5b30de5` (PR #38). Criteria LC1–LC8 `38f9341` before source `5ca5fd3`;
+  tests `b269017` and the following tidy commit; report = branch head. 8 methods authored, **0 executed**; pin 1,012 unchanged. Limits:
+  `docs/PARALLEL_BRAND_KNOWLEDGE_LINEAGE.md` LIN-02 results. Q12/F4-B.1/`c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED; F4-E not authorised.
 - **Task:** CW-PARALLEL-BRAND-KNOWLEDGE-LINEAGE-01 (issue #37, instruction `701c2f6`) — **State: READY_FOR_REVIEW (source only,
   UNTESTED)**. Fresh branch `claude/epic-carson-sogpu5` from `701c2f6`; no other branch integrated. Criteria BL1–BL11
   `f32b569c852b94e76f130f2c152dfca8cca48267` before code `36ede6a82a1166e7797507163c904dedbed04a77`; tests
