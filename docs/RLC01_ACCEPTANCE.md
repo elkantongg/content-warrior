@@ -63,3 +63,47 @@ router, `api`, state, formatters, backend, schema, AI/context contracts, CSS, ea
   Rejecting every copy of a duplicated id is conservative. Thumbnail image errors give no cause (404 and withdrawal look alike).
   `projectPage` summary still reads `r.assets` unchecked (outside scope). The stale test relies on the shared epoch/nav discard
   in `api`. Tests use simulated list replies for all rows; no real uploaded row is exercised.
+
+## Amendment 1 — CW-PARALLEL-REFERENCE-LIBRARY-CONTINUITY-02 (criteria fixed before source; source only, 0 executions)
+Task: `docs/AGENT_HANDOVER.md` § CW-PARALLEL-REFERENCE-LIBRARY-CONTINUITY-02 (instruction `12b374d`), base #130 `04f82e2` + main `12b374d`.
+Same scope as above. One correction; then park. Supersedes L1, L5, L6, L7, L9 and L11 where they conflict.
+
+Producer transitions (read statically: `store.create_job/start_job/job_stage_done/request_cancel/finish_job/complete_job`,
+`store` restart recovery, `media.Runner._process`, `analysis.STAGES`, `server.h_assets_list`, `analysis` frame names):
+queued = `stages_done []`, `stage null`. `start_job` → processing, `stage "starting"`, `[]`. Each `stage_done` appends the
+next `STAGES` item in order (runner admits only known stages, in sequence) and sets `stage` to the next stage, or `"storing"`
+after the seventh. completed → `stage null` (the runner may not have recorded every stage line). failed/cancelled come from
+processing (stage kept) or, for cancelled before start, from queued (`stage null`). Pre-start quota/disk failures come after
+`start_job`. Thumbnail names are `analysis` `f%06d.jpg` of the integer frame `k`; the frame route admits `png|jpg`.
+`list_assets` and the thumbnail lookup are separate reads (not atomic).
+
+- **A1 Envelope.** Only an object with an `assets` Array is a library. A bare Array (including `[]`), any other value, or a
+  failed read (not stale/401) is unavailable, with a fixed generic message (no producer text).
+- **A2 Job admission.** `latest_job` must be null (Not analysed) or an object with a `jb_` id, a string known `state`,
+  `stages_done` an Array of strings that is an exact ordered prefix of `STAGES` (so unique, ≤ 7), `stage` string or null
+  and `error` string or null, and consistent: queued ⇔ `[]` + null; processing ⇒ stage = expected(n) (`starting` for 0,
+  `STAGES[n]` for n < 7, `storing` for 7); completed ⇒ null; failed/cancelled ⇒ null or expected(n). Missing or anything else
+  → Status unavailable: no progress, no measured claim, no wait. Checks use `typeof` first; nothing is coerced.
+- **A3 Text bounds.** Progress text only for admitted processing jobs, with known stage labels. A failed job's error shows
+  only on an admitted row, cut to 300 characters. Rejected rows and envelopes show no producer text.
+- **A4 Thumbnail.** Admitted only if `job_id` is `jb_`, `frame` is an integer 0–999999 and `name` equals
+  `f` + six-digit frame + `.jpg|.png`. Supplied but not admitted → "Frame reference unreadable" (`data-thumb=invalid`),
+  absent → existing placeholder (`data-thumb=none`). Relation to the admitted latest job:
+  same id and latest completed → current (`data-thumb=current`, no label); distinct id and latest admitted but not completed →
+  earlier completed analysis according to this listing (`data-thumb=prior`); latest unavailable → frame from a completed
+  analysis whose recency is unknown (`data-thumb=unknown`); same id with non-completed latest, distinct id with completed
+  latest, or latest null with a thumbnail → contradictory (`data-thumb=conflict`), no image, no frame request. Image only
+  for current/prior/unknown. No claim of file presence or current authority; image error → "Frame image unavailable", no
+  retry, no cause, only while owned.
+- **A5 Ownership.** Owner (nav, wsEpoch, ws, shownHash, location hash) captured on entry, before `contextFor`. Re-checked after
+  `contextFor`, after the list/uploads/limits read, immediately before render and before the initial wait; a superseded view
+  throws `StaleNavigation` (the router's silent path) and draws or waits on nothing. Handlers (search, filter, image error)
+  act only while the owner is current, the node is connected and `main` was drawn by the owner's nav.
+- **A6 Wait.** At most one initial `waitForJob`, for the first admitted queued/processing row, only after the A5 re-check.
+  Filtering never starts, restarts or cancels it. `waitForJob` itself is unchanged (its shared re-route resets filters).
+- **A7 Network.** Filtering issues no JSON, list, job or mutation request and no re-render. Lazy images that were hidden may
+  load when first shown; that is not claimed as zero network.
+- **A8 Tests (authored only).** Rewritten module, per-method fresh page navigation and interception; held waits are released
+  only after the page has moved to a different settled route, with Fetch disabled first; unrelated paused requests continued.
+  Search cleared by select-all + Backspace key events. Workspace switch uses an explicit B deep link. Positive rows remain
+  simulated (no safe synthetic producer row without upload/analysis); genuine empty comes from the real producer.
