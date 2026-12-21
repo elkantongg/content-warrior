@@ -2,6 +2,9 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel package CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-01 (21 Dec 2026): SOURCE ONLY / UNTESTED, READY_FOR_REVIEW
+- Guarded manual bridge export/import and verified reopen of prepared turns in `cw/web/partner.js` bridgeBox; criteria/limits `docs/MANUAL_BRIDGE_CONTINUITY_ACCEPTANCE.md`. 12 tests authored, 0 executed. Branch `claude/epic-carson-sws27t` from main `2d1a4d8`. Gates unchanged: Q12, F4-B.1 and historical regression FAILED; Mac regression/cloud admission blocked; no F4-E.
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint

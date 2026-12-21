@@ -56,5 +56,19 @@ PROGRESS and the Claude handover section. Untouched: `offersBlock`, `conversatio
 - **MB14 labels.** Manual development/reference route, declared tool unverified, fictional/non-confidential reminder kept; package prepared
   is distinguished from any AI action; navigation away loses this local notice (stated).
 
-## Results
-_Filled after implementation. Nothing executed._
+## Results (SOURCE ONLY / UNTESTED)
+- Commits: criteria `f7ecca2` before source `8ba7649`; tests `2be9259`; this report is the branch head. Branch `claude/epic-carson-sws27t`
+  from main `2d1a4d8`. Paths: `cw/web/partner.js` (bridgeBox + `mb*` helpers only), this file, the new test file, PROGRESS, Claude handover.
+- Tests: **12 authored, 0 executed.** No syntax check, discovery, browser, CI or install. No criterion MB1–MB14 is evaluated: all **not run**.
+- Real server observations in the tests: stored turns, imports, statuses, refusal receipts. INJECTED (page fetch wrappers): lost responses
+  after a real commit, held requests, foreign or tampered bodies, clipboard stub.
+- MB14 / MB12 have no dedicated test case; MB2 is covered only inside the MB3 case.
+
+## Limits
+- A matching receipt or row is observed history, not proof of the click that produced it; the UI says so. No request keys exist.
+- The package hash check needs `crypto.subtle` (secure context; localhost qualifies). Without it the package is not shown at all.
+- The turn list comes from the rendered conversation; a turn prepared after render appears only after an explicit refresh or check.
+- The 409 classification of export (rolled back) and import (refused receipt stored) follows the current server code; a different 409
+  source in future would be misread. Statuses other than 400/404/409 are treated as unknown.
+- After any later action the earlier package's Copy button is disabled (attempt guard); reopen the turn to copy again.
+- Local notice only: navigating away discards it (stated in the panel). No server, schema, router or shared-helper change was needed.
