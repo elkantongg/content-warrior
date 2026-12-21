@@ -262,24 +262,162 @@ function holdBox(b, conv, m) {
   return box;
 }
 
+// CW-PARALLEL-UNREADABLE-REPLY-RECOVERY-01 (docs/UNREADABLE_REPLY_RECOVERY_ACCEPTANCE.md UR1–UR16): raw evidence only on request,
+// bound to this message and its recorded hash; the one counted retry is never repeated automatically and an uncertain outcome stays locked.
+const UR_HEX = /^[0-9a-f]{64}$/;
+const UR_MID = /^ms_[0-9a-f]{16}$/;
+const UR_REFUSED = [400, 404, 409, 429];  // every one is raised before the model call (conversations.retry / send)
+function urOwner(b, conv, m) {
+  return Object.freeze({ nav: state.nav, epoch: state.wsEpoch, hash: location.hash, b, cid: conv.id, pid: conv.project_id || null, mid: m.id });
+}
+function urLive(o, node) {  // UR1/UR15: attached and still the same page, workspace and route
+  return !!node && node.isConnected && o.nav === state.nav && o.epoch === state.wsEpoch && o.hash === location.hash;
+}
+function urBytes(s) { return new TextEncoder().encode(s).length; }
+async function urDigest(s) {  // UR4: null when the browser offers no digest; never a false verification
+  try {
+    if (!(window.crypto && crypto.subtle)) return null;
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, "0")).join("");
+  } catch (e) { return null; }
+}
+function urTransport(m) { return m.runtime && m.runtime.provider === "manual_bridge" ? "bridge" : "integrated"; }
+function urRawCheck(r, m) {  // UR3
+  if (!r || typeof r !== "object") return "the response is not a raw record";
+  if (r.message_id !== m.id) return "it belongs to another message";
+  if (r.reply_state !== m.reply_state) return "its reply state differs from this message";
+  if (r.transport !== urTransport(m)) return "its transport differs from this message";
+  if (typeof r.raw !== "string") return "it has no raw text";
+  if (!Number.isInteger(r.stored_bytes) || r.stored_bytes !== urBytes(r.raw)) return "its stated size does not match the text received";
+  if (typeof r.raw_sha256 !== "string" || !UR_HEX.test(r.raw_sha256)) return "it has no valid recorded hash";
+  return null;
+}
+function urConsult(x) { return !!(x && x.grounding && x.grounding.consult_only === true); }
+function urSnapshot(conv, m) {  // UR8: frozen at the click, from the rendered conversation
+  const msgs = conv.messages || [];
+  const i = msgs.findIndex(x => x.id === m.id);
+  const u = msgs.slice(0, Math.max(i, 0)).reverse().find(x => x.role === "user") || null;
+  return Object.freeze({ ids: Object.freeze(msgs.map(x => x.id)), old: Object.freeze({ id: m.id, status: m.status, reply_state: m.reply_state }),
+    user: u ? Object.freeze({ id: u.id, text: u.text, consult: urConsult(u) }) : null });
+}
+function urConvCheck(d, o, snap) {  // UR9/UR13: same scope, frozen rows unchanged, no new user row; linked rows only
+  if (!d || typeof d !== "object" || d.id !== o.cid || d.brand_id !== o.b || !Array.isArray(d.messages)) return { error: "the response is not this conversation" };
+  const ids = d.messages.map(x => x && x.id);
+  if (ids.some(x => typeof x !== "string" || !UR_MID.test(x)) || new Set(ids).size !== ids.length) return { error: "message identities are missing, malformed or repeated" };
+  const by = new Map(d.messages.map(x => [x.id, x]));
+  if (snap.ids.some(x => !by.has(x))) return { error: "earlier messages are missing" };
+  const old = by.get(snap.old.id);
+  if (old.role !== "assistant" || old.status !== snap.old.status || old.reply_state !== snap.old.reply_state) return { error: "the original unreadable reply changed" };
+  if (snap.user) {
+    const u = by.get(snap.user.id);
+    if (u.role !== "user" || u.text !== snap.user.text || urConsult(u) !== snap.user.consult) return { error: "your original message changed" };
+  }
+  const fresh = d.messages.filter(x => !snap.ids.includes(x.id));
+  if (fresh.some(x => x.role !== "assistant")) return { error: "a new message of yours appeared; a retry adds none" };
+  const linked = fresh.filter(x => x.usage && x.usage.retry_of === snap.old.id && !(x.runtime && x.runtime.provider === "manual_bridge"));
+  return { fresh, linked };
+}
+function urClass(x) {  // UR10: what the stored record says, nothing more
+  if (x.status === "not_sent") return "saved, not sent: no call was made for it";
+  if (x.status === "failed") return `no reply: ${x.error || "failed"}. Whether a call was counted is decided by the server's ledger`;
+  if (x.status !== "ok") return `a reply with status “${x.status}” (not interpreted here)`;
+  if (x.hold && x.hold.state === "held") return "a reply was stored and is held until you act on its details; not approved";
+  if (UNREADABLE.includes(x.reply_state)) return "the new reply also did not match the agreed format; nothing was applied";
+  if (x.reply_state === "not_json") return "an unchecked reply was stored (format not followed); not approved";
+  return "a reply was stored for you to review; nothing is approved";
+}
+
 function unreadableBox(b, conv, m) {
+  const o = urOwner(b, conv, m);
   const box = h("div", { class: "notice warn", "data-testid": "msg-unreadable", "data-state": m.reply_state }, h("p", { class: "small", text: m.text }));
+  // ----- raw evidence (UR2–UR6): opened by you, read once per opening, bound and hash-labelled; text only
   const pre = h("pre", { class: "small raw", "data-testid": "raw-text" });
-  const det = h("details", { "data-testid": "raw-details" }, h("summary", { class: "small", text: "View raw (exactly as received; not conversation, nothing applied)" }), pre);
-  det.addEventListener("toggle", async () => {
-    if (!det.open || pre.dataset.loaded) return;
-    try { const r = await api("GET", `/api/brands/${b}/conversations/${conv.id}/messages/${m.id}/raw`); pre.textContent = r.raw; pre.dataset.loaded = "1"; }
-    catch (e) { if (!(e instanceof StaleNavigation)) det.append(errorBox(e)); }
-  });
+  const rstat = h("p", { class: "small muted", "data-testid": "raw-status" });
+  const again = h("button", { type: "button", class: "link", hidden: true, "data-testid": "raw-again", text: "Read again (read only)" });
+  const det = h("details", { "data-testid": "raw-details" }, h("summary", { class: "small", text: "View raw (exactly as received; not conversation, nothing applied)" }),
+    rstat, again, pre);
+  let rgen = 0, rbusy = false;
+  const read = async () => {
+    if (rbusy || !det.open || pre.dataset.loaded || !urLive(o, det)) return;
+    rbusy = true;
+    const g = ++rgen;
+    again.hidden = true;
+    rstat.textContent = "Reading the stored raw reply…";
+    let r = null, err = null, bad = null, digest = null;
+    try { r = await api("GET", `/api/brands/${o.b}/conversations/${o.cid}/messages/${o.mid}/raw`); } catch (e) { err = e; }
+    if (!err) { bad = urRawCheck(r, m); if (!bad) digest = await urDigest(r.raw); }
+    rbusy = false;
+    if (err instanceof StaleNavigation || !urLive(o, det)) return;
+    if (g !== rgen || !det.open) {  // closed (or closed and reopened) meanwhile: the result is discarded, never drawn
+      rstat.textContent = "The earlier read was discarded because the panel was closed meanwhile.";
+      again.hidden = !det.open;
+      return;
+    }
+    if (err) { rstat.textContent = `Could not read the raw reply: ${err.message || err}. Nothing is shown.`; again.hidden = false; return; }
+    if (bad) { rstat.textContent = `Raw evidence unconfirmed: ${bad}. Nothing of it is shown.`; again.hidden = false; return; }
+    pre.textContent = r.raw;
+    pre.dataset.loaded = "1";
+    pre.dataset.verified = digest === null ? "unavailable" : digest === r.raw_sha256 ? "match" : "mismatch";
+    rstat.textContent = `${r.stored_bytes} bytes stored · ` + (digest === null
+      ? "not verified: this browser could not compute the hash."
+      : digest === r.raw_sha256 ? "the stored text matches the recorded hash of the full original."
+      : "does not match the recorded hash: possibly truncated at the stored limit of 65,536 characters, or altered. Not verified as the full original.");
+  };
+  det.addEventListener("toggle", () => { if (!det.open) { rgen++; return; } read(); });
+  again.addEventListener("click", () => { if (urLive(o, again)) read(); });
   box.append(det);
-  const res = h("div", {});
+  const res = h("div", { "data-testid": "retry-status" });
   if (m.runtime && m.runtime.provider === "manual_bridge") box.append(h("p", { class: "small muted", text: "Bridge: this turn stays open. Paste the reply again in the bridge box." }));
   else if (conv.messages[conv.messages.length - 1].id === m.id) {
+    // ----- the one counted retry (UR7–UR14)
     const btn = h("button", { type: "button", class: "secondary", "data-testid": "msg-retry", text: "Retry (1 AI call, counted)" });
+    let busy = false, used = false, checking = false, shown = false, snap = null;
+    const say = (text, ...controls) => { if (urLive(o, res)) res.replaceChildren(h("p", { class: "small", text }), ...controls); };
+    const showBtn = () => {
+      const s = h("button", { type: "button", class: "link", "data-testid": "retry-show", text: "Show in conversation" });
+      s.addEventListener("click", () => { if (shown || !urLive(o, s)) return; shown = true; s.disabled = true; route(); });
+      return s;
+    };
+    const checkBtn = () => {
+      const c = h("button", { type: "button", class: "secondary", "data-testid": "retry-check", text: "Check this conversation (read only)" });
+      c.addEventListener("click", async () => {
+        if (checking || !urLive(o, c)) return;
+        checking = true; c.disabled = true;
+        let d = null, err = null;
+        try { d = await api("GET", `/api/brands/${o.b}/conversations/${o.cid}`); } catch (e) { err = e; }
+        checking = false;
+        if (err instanceof StaleNavigation || !urLive(o, c)) return;
+        c.disabled = false;
+        if (err) { say(`The check failed: ${err.message || err}. Nothing changed; Retry stays locked in this view.`, c); return; }
+        const v = urConvCheck(d, o, snap);
+        if (v.error) { say(`The check could not be confirmed: ${v.error}. Retry stays locked in this view.`, c); return; }
+        if (!v.linked.length) say("Checked: no linked retry reply observed. This does not prove that no call was made. Retry stays locked in this view.", c, showBtn());
+        else if (v.linked.length === 1) say(`Checked: one linked retry reply observed — ${urClass(v.linked[0])}.`, showBtn());
+        else say(`Checked: ${v.linked.length} linked retry replies observed (more than one). Open the conversation to see them.`, showBtn());
+      });
+      return c;
+    };
+    const uncertain = why => say(`${why}. One counted call may have been used. Retry stays locked in this view and nothing is sent again automatically.`, checkBtn());
     btn.addEventListener("click", async () => {
-      btn.disabled = true;
-      try { await api("POST", `/api/brands/${b}/conversations/${conv.id}/messages/${m.id}/retry`, {}); route(); }
-      catch (e) { if (!(e instanceof StaleNavigation)) { res.replaceChildren(errorBox(e)); btn.disabled = false; } }
+      if (busy || used || !urLive(o, btn)) return;
+      busy = true; used = true; btn.disabled = true;
+      snap = urSnapshot(conv, m);
+      say("Sending one counted retry…");
+      let d = null, err = null;
+      try { d = await api("POST", `/api/brands/${o.b}/conversations/${o.cid}/messages/${o.mid}/retry`, {}); } catch (e) { err = e; }
+      busy = false;
+      if (err instanceof StaleNavigation || !urLive(o, btn)) return;
+      if (err) {
+        if (err instanceof ApiError && UR_REFUSED.includes(err.status) && err.data && typeof err.data.error === "string")
+          say(`Refused before any call (per the server's contract): ${err.message}. Retry stays off in this view.`, showBtn());
+        else uncertain(`The outcome is unknown (${err.message || err})`);
+        return;
+      }
+      const v = urConvCheck(d, o, snap);
+      if (v.error) uncertain(`The response could not be confirmed: ${v.error}`);
+      else if (!v.fresh.length) uncertain("No new reply was recorded in the response; the call may or may not have been made");
+      else if (v.fresh.length !== 1 || v.linked.length !== 1) uncertain("The response does not show exactly one reply linked to this retry");
+      else say(`Retry recorded: ${urClass(v.linked[0])}.`, showBtn());
     });
     box.append(h("div", { class: "actions" }, btn));
   }
