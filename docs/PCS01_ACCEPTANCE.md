@@ -134,3 +134,23 @@ The worker can miss a stage line (unparsed output, or exit before the last lines
   code-point boundaries, optional structure, malformed timestamps/versions, all-invalid list. Invalid selected project: no assets
   GET and no asset links. Late brand and late reference replies across distinct project/workspace routes with exact mounted nav;
   a late reply is only claimed when the held request reached interception.
+
+### Amendment 1 results (source only; 0 executions)
+Commits: criteria `d9cbf5b` → source `a57fc2d` → tests `7b3ec4f`. Every Q criterion is **UNTESTED**; nothing was run
+(no test, syntax check, parse, browser or CI). 16 authored methods (a–n incl. i2, i3), 6 with subTests.
+- Built: owner with actual `location.hash` captured at partner entry, checked after both awaits, in both helpers before/after
+  the scoped GET and before render (Q1); one verified selected project for both panels, no URI/GET/link when invalid (Q2);
+  code-point/Unicode/control text states with exact `""` empty (Q3); canonical palette/typography/pillar items, all-invalid
+  list Unreadable (Q4); exact `store.now()` timestamp and safe-integer version (Q5); local wording without claims (Q6);
+  producer-shaped `latest_job` with ordered stage subsequence and stage consistency (Q7); shown/readable/omitted counts (Q8);
+  255-code-point filename (Q9); no new requests (Q10).
+- Limits: `pickProject`/`noteProject`, the project selector, brief, bridge, conversation, direction and state-of-play panels still
+  use the unverified selected row (unchanged, outside scope); a full-page malformed-project test asserts only the sidebar.
+  A hash change whose `hashchange` route has not yet run makes the current partner render throw StaleNavigation and leave the
+  previous page until the router renders the new route; if a confirm-discard dialog is then cancelled (`replaceState` back)
+  the partner page is not redrawn (edge case, not addressed). Leading/trailing whitespace is not rejected. Typography notes and
+  pillar descriptions are not validated (not displayed). Job status ignores `error`, timestamps and thumbnails; the stage
+  consistency rules follow `media.py`/`store.py` as read statically. Positive asset rows and job projections are simulated
+  only. Test a expects exactly one route-memory PUT (assumes the previous remembered key differs); test n skips if the
+  browser cancels the held request; test n adds a second fictional project to workspace A (runs after a–m alphabetically).
+- Not claimed: runtime behaviour, acceptance, merge, full partner isolation, model-input semantics.

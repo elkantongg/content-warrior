@@ -2,9 +2,10 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
-## Parallel package CW-PARALLEL-PARTNER-CONTEXT-SNAPSHOT-01 (22 Dec 2026, source only, READY_FOR_REVIEW)
-Partner sidebar context snapshot and references list validated per exact workspace/project (`docs/PCS01_ACCEPTANCE.md` P1–P13).
-Branch `claude/epic-carson-5pc5cs`; 0 executions, tests authored only (`tests/test_pcs01_browser.py`, 10 methods). Not merged.
+## Parallel package CW-PARALLEL-PARTNER-CONTEXT-SNAPSHOT-01/-02 (22 Dec 2026, source only, READY_FOR_REVIEW)
+Partner sidebar context snapshot and references list validated per exact workspace/project (`docs/PCS01_ACCEPTANCE.md` P1–P13,
+amendment Q1–Q11). PCS02 correction on branch `claude/epic-carson-z20fjz` (from #134 `af6506e`); 0 executions, tests authored
+only (`tests/test_pcs01_browser.py`, 16 methods). Not merged. Correction used; park after review.
 Q12/F4-B.1/historical regression FAILED and admission BLOCKED stay unchanged.
 
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)

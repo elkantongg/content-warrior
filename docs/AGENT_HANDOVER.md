@@ -1116,6 +1116,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-PARTNER-CONTEXT-SNAPSHOT-02 on exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in dispatch issue AND NEW top-level comment on existing draft PR #134 with marker CW-REVIEW-READY/current ID/head, no other carrier changes. Report claim/completion/failed wake-up; both unavailable → explicitly delayed handoff, hourly fallback remains. Only winning conditional writer dispatches once after exact-title open/closed dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+### CW-PARALLEL-PARTNER-CONTEXT-SNAPSHOT-02 — READY_FOR_REVIEW (22 Dec 2026)
+- Dispatch #135 claimed. Branch `claude/epic-carson-z20fjz` from #134 `af6506e` + instruction `28e20ab` (main `4bd55ab` ancestry). Criteria Q1–Q11 `d9cbf5b` before source `a57fc2d`, tests `7b3ec4f`; scope `cw/web/app.js` sidebar helpers/partnerPage checks, PCS01 amendment, test file, PROGRESS, this section.
+- 0 executions (no test/syntax/parse/browser/CI); 16 authored methods. All Q criteria UNTESTED. Limits: other partner consumers still use unverified selected row; hashchange-pending/confirm-cancel edge; simulated positive asset/job rows; details in `docs/PCS01_ACCEPTANCE.md` amendment 1 results.
+- Q12/F4-B.1/historical 1071/1072 FAILED and admission BLOCKED unchanged. No merge. Correction used; park after review.
+
 - **CW-PARALLEL-PARTNER-CONTEXT-SNAPSHOT-01 (22 Dec 2026):** READY_FOR_REVIEW, source only. Branch `claude/epic-carson-5pc5cs` from main
   `4bd55ab` (= `12b374d` + instruction). Criteria `1b6dcdd` before source `2a5d6ee`; tests authored (10 methods, fictional, simulated faults
   labelled). 0 executions of any kind; all criteria UNTESTED. Scope: `brandContext`, `referencesPanel`, their partnerPage call sites, `pcs*`
