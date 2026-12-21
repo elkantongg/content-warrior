@@ -44,3 +44,10 @@ Owner: Claude. Source: #126 `e5abbd2` merged onto coordination main `9b1c5c7`. S
 - **H7 Producer-shaped refusal.** Only a 400 whose body is exactly `{"error": <string>}` is a definite refusal (every 400 on this route is raised before the write). Any other status or body is unknown.
 - **H8 Newlines.** Textareas report LF only. Dirty, no-op and adoption comparisons use the stored value with CR/CRLF mapped to LF; a stored CR is disclosed, and saving writes LF.
 - **H9 Tests (source only, supersede GNC01 test assertions where stated in the file).** CDP Fetch routing that continues unrelated requests while waiting for the targeted method; B real no-op vs deliberate clear; D two distinct synthetic workspaces; frozen pre-refusal row; pending GET/PUT then leave Stay vs Discard; pending reload confirm locking; conflict and failed pre-save; unknown with restored raw and older snapshot; invalid receipt; exact request counts. 0 executed.
+
+### GNC02 results (source only)
+Criteria `17c29a8` before source `6a03e1b`, tests `bf02221`. 0 executions of any kind (no run, syntax check, parse, browser or CI); nothing is verified.
+Remaining limits: no CAS (race between pre-save GET and PUT); same-hash re-route, tab close and the workspace-switch prompt wording are shared code
+and not changed (a same-hash re-route discards a draft without a prompt); a held outcome waits for a pointer or focus inside the notes section after
+Stay; a committed PUT whose reply arrives after Discard is not shown anywhere (the stored row is visible on the next open); the package test's
+producer preconditions (`test_t`) are unverified; timestamp order relies on the producer's fixed UTC format and is never treated as a version or attribution.

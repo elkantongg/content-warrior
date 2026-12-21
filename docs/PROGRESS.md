@@ -2,6 +2,12 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel source-only correction: CW-PARALLEL-GLOBAL-NOTES-CONTINUITY-02 (22 Dec 2026, cloud): READY_FOR_REVIEW, 0 executed
+Amendment H1–H9 in `docs/GNC01_ACCEPTANCE.md` (committed before source). Live/owned/suspended owner states; held outcomes shown only after Stay
+and deliberate interaction; no PUT after losing ownership; composed guards covering in-flight/unknown; guarded discard; terminal conflict block;
+contradictory/older snapshots rejected; producer-shaped 400 only; CR disclosure. GNC01 intercept fixed; 4 GNC01 methods skipped as superseded;
+13 new methods authored, not run. Not accepted. One correction; parked after review.
+
 ## Parallel source-only package: CW-PARALLEL-GLOBAL-NOTES-CONTINUITY-01 (22 Dec 2026, cloud): READY_FOR_REVIEW, 0 executed
 Criteria/results `docs/GNC01_ACCEPTANCE.md` (G1–G12). Global founder notes: strict read validation with unavailable panel, conservative server
 normalisation with disclosure, raw dirty guard, owner checks, frozen single attempt, pre-save read (no PUT on change), verified receipt,
