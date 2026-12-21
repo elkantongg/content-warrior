@@ -63,3 +63,32 @@ deferred/failing/malformed stub (SYNTHETIC responses; recorded call counts and p
   rejection and 5xx as uncertain; this rests on server behaviour not re-verified here. (4) Cancel stays clickable while pending (the request
   is not cancelled; documented on screen). (5) C1's Enter key and click-on-disabled steps depend on Chrome focus behaviour; unverified.
   (6) Visual appearance and screen-reader output unverified. (7) R6 relies on the edit form loading the version before the external PUT.
+
+## CW-PARALLEL-PROJECT-EDIT-GUARD-02 — single bounded correction (criteria fixed before code)
+Dispatch issue #52; instruction main `f63cad7` (task based on `7876560`). Branch `claude/epic-carson-g0te31`, isolated descendant of
+PR #51 head `8b2802251f3496638c57d93fc7aa0a6bc5983e40`; no other branch merged or rebased. Same scope (projectEditPage and local helpers,
+this doc, the same test file, PROGRESS, Claude handover). Source only, **UNTESTED** unless stated otherwise below.
+
+Server audit (main `f63cad7`, `cw/server.py` `_dispatch`, `h_project_create/update`, `cw/store.py`): the project POST/PUT paths reject
+before any commit with JSON `{"error": str}` and status 400 (validation, malformed JSON), 401 (no session), 403 (Origin/CSRF), 404
+(brand/project scope), 409 (stale `version`, PUT only; `Conflict` inside `BEGIN IMMEDIATE`, rolled back), 411, 413, 415, 421. Create
+commits the INSERT before `get_project`, so a 5xx after create is genuinely ambiguous. Success returns the full row incl. `brand_id`.
+
+- **PG11** Exact dirty: this form's own `input`/`change` events do not reach the shared `#main` listener (stopped at the form), and the
+  page never writes `state.formDirty`; both the same-workspace `state.leave` and the cross-workspace guard read only the snapshot. Reverting
+  every field (incl. status) is clean for both prompts; Stay retains values and route; confirmed discard sends no write. Other guard
+  registrations and unrelated state are not cleared by this page.
+- **PG12** Uncertain outcome (network failure, 5xx, unexpected status, error body without a string `error`, malformed/foreign success):
+  the form is frozen (text fields `readOnly` so values stay copyable, status select and submit disabled, plus a read-only copy of the
+  submitted values); no further POST/PUT from this form by click, Enter, `requestSubmit()` or `dispatchEvent(submit)`; the text says the
+  save may or may not be recorded, nothing is retried, leaving neither cancels the request nor establishes the result, and to open the
+  scoped check link (and come back for a fresh form) before saving again; no "nothing saved" prompt is raised (leave guard reports clean).
+  No automatic GET, retry, overwrite or idempotency mechanism.
+- **PG13** Definitive rejection only for the audited pre-commit statuses with a string `error` body: 400/401/403/404/411/413/415/421, and
+  409 on PUT. The form stays editable, keeps the original `version` (409: no reload, rebase or retry advice), and dirty is the snapshot.
+  Any other 4xx (incl. 409 on POST) is uncertain (PG12).
+- **PG14** Validated success: a non-array object whose `id` is `pr_`+16 hex, whose `brand_id` equals the route's brand, and (edit) whose
+  `id` equals `pid`. Anything else is uncertain and never redirects.
+- **PG15** Ownership: nav/epoch/hash captured at function entry before any request. A stale page is never rendered and never registers a
+  guard; submit on a stale form returns before any request or state change; a settlement (success or error) after nav/epoch changed or the
+  form was detached changes nothing. If only the hash differs (a prompt is open), a success is shown in place with a link, without redirect.
