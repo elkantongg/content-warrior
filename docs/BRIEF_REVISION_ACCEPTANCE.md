@@ -180,7 +180,7 @@ design). RA2 BA3 deferred draw needs a founder pointer/focus in the form. RA3 Py
 ### Amendment 1 results (static only; 0 executions)
 Commits: amendment `9b39dd9` (before code) → source `56ec029` (`cw/web/app.js` brief region only: `briefForm`, `briefHistory`, `brfVerdict`,
 `brfFailure`, `brfCompare`, `brfGuard` kept, new `brfGen`, `brfScope`, `brfPyStrip`, `brfRowOk`, `brfHistory`, `brfSavedHash`; the
-`partnerPage` call site is unchanged) → tests `f704ecd`, `2a…` (see PR head) (`tests/test_brief_revision_browser.py`: 2 producer methods,
+`partnerPage` call site is unchanged) → tests `f704ecd`, `ac98441` (`tests/test_brief_revision_browser.py`: 2 producer methods,
 28 page methods; per-method fresh projects and validated teardown; interception kept alive with tracked held requests; `wait_route` /
 bounded served waits; isolated helper and stand-in methods labelled). Nothing run, parsed or syntax-checked. Every BC row is **PREDICTED**.
 
