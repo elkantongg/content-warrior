@@ -438,6 +438,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-STORAGE-ACCOUNTING-02 (issue #43, instruction main `591adb8`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Branch `claude/epic-carson-c699cn` from exact `0c9ef6a` (PR #42); nothing else integrated. Criteria SC1–SC9 `e50a6cdcad1f7fb6b5d00c0bd41e8ffdfd175870`
+  and SC7a `277444957084dedb5458f9516448359670b83cf8` before source `eb2b88db2192c77295d489ee76b2b7bd04bd429a`; tests `799856fe02ffd771cb031698ac393d97bc22168f`; report = branch head. 12 methods authored (4 new), **0 executed**; pin 1,012
+  unchanged. Limits: `docs/PARALLEL_STORAGE_ACCOUNTING.md` -02 results. Q12/F4-B.1/`c751c2b` FAILED; Mac regression/SUPPLEMENT-02 BLOCKED;
+  F4-E not authorised.
 - **Task:** CW-PARALLEL-STORAGE-ACCOUNTING-01 (issue #41, instruction main `e8bdddc`) — **State: READY_FOR_REVIEW (source only,
   UNTESTED)**. Fresh branch `claude/epic-carson-1mnxe0` from `e8bdddc`; no other branch integrated. Criteria SA1–SA12 `6052475149df95b5b8faa2217bb155ef1e9fb7c8` before
   source `d311feb39acb96f8dfdaea6b0fc84a86316852ce`; tests `bfb64c0dd625f1f00385b421d7daf77528b9f832`; report = branch head. 8 methods authored, **0 executed**; pin 1,012 unchanged. Limits:

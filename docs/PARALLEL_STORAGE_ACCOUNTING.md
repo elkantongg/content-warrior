@@ -102,3 +102,21 @@ test module, PROGRESS and Claude handover. SA1–SA12 stay binding except where 
   independent requests.
 - **SC7a (amendment, before code, nothing run).** "or vice versa" in SC7 is withdrawn: a nonzero count with 0 bytes is legitimate (empty
   files are counted by `measure_storage`). Only count 0 with bytes > 0 is impossible on its own.
+
+## CW-PARALLEL-STORAGE-ACCOUNTING-02 — results (source only, UNTESTED)
+- Branch `claude/epic-carson-c699cn` descends from exact `0c9ef6a` (PR #42); instruction main `591adb8` read, not merged in. Criteria
+  SC1–SC9 `e50a6cdcad1f7fb6b5d00c0bd41e8ffdfd175870`, amendment SC7a `277444957084dedb5458f9516448359670b83cf8` (both before code), source `eb2b88db2192c77295d489ee76b2b7bd04bd429a` (`cw/web/app.js`
+  `st*` helpers and the no-delete text only), tests `799856fe02ffd771cb031698ac393d97bc22168f`; report = branch head.
+- Source: `stIds`/`stUnique` count ids over every object row before filtering; `stWorkspaces`, `stProjects` separate missing/non-array
+  from valid empty and from all-unreadable, reconcile valid empty lists, add the active-workspace project check (`st-ws-projects-*`),
+  and count reference ids across all active-workspace projects; `stScan` caps at 200 (`data-scan-overflow`), adds `partial`/`mismatch`
+  states; the notice drops the manual folder-removal sentence.
+- Tests: 4 new methods (S9–S12; S9–S11 contain 14 subtests); S1 disk compares the page's own CDP-captured response, else internal margin
+  arithmetic only; S1 notice and SC5 real check; S7 bad entries moved inside the 200 cap and expects `partial` for its invalid date.
+  12 methods authored in the module, **0 executed**: no syntax check, discovery, browser or test run (default zero runtime; no admission
+  evidence in this cloud routine). Old accepted tests and inventory pin 1,012 unchanged. Not accepted.
+- Limits: (1) If Chrome has evicted the response body, S1 falls back to internal arithmetic without saying so in the result; the fallback
+  can mask a capture failure. (2) A reference row excluded for an id clash also hides its legitimate twin; this is the intended
+  conservative behaviour, not a correction. (3) Project subtotal checks still compare figures from one DB read only; workspace vs global
+  remains two reads. (4) A listed-unreadable scan entry with otherwise consistent totals is `found` with the unreadable count stated.
+  (5) Third bar segment styling and all browser behaviour unverified.
