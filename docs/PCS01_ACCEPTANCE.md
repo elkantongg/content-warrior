@@ -61,5 +61,17 @@ reference library/assetCard/upload/measurement/wait, backend, schema, AI package
 `tests/test_pcs01_browser.py`. Real producer facts for brands/projects/genuine empty assets; malformed replies SIMULATED via
 CDP Fetch at Request stage and labelled. No upload, analysis, inference or real customer content.
 
-## Results
-Pending (see below after source).
+## Results (source only; 0 executions)
+Commits: criteria `1b6dcdd` → source `2a5d6ee` → tests (authored) next commit. Every criterion is **UNTESTED**; nothing was run
+(no test, syntax check, parse, browser or CI). 10 authored test methods (a–j), 4 with subTests.
+- Built: `pcsOwner/pcsCheck` (P1), `pcsRead` local failure, 401/stale propagate (P2/P10), brand identity (P3), field
+  states value/empty/unreadable (P4), named palette + omitted count (P5), typography/pillars (P6), version line (P7), exact
+  unique scoped project section or none/unavailable (P8), disclosure (P9), references envelope/row admission/status/counts
+  (P10–P11), same three GETs, no new request (P12), text-only DOM (P13).
+- Limits: owner check compares nav/epoch/workspace/shownHash; render ownership of the whole partner page stays with the
+  existing router/`api()` mechanism (no shared change). A mismatch where nav is unchanged leaves the previous page in place
+  (router discards StaleNavigation). Project list failure still fails the page (unchanged flow). Selected-project choice
+  (`pickProject`/`noteProject`) unchanged; a foreign/duplicate row is only withheld from the sidebar. Asset statuses ignore
+  thumbnails and stages; filename length bound 1024 is a display bound, not a producer rule. Positive asset rows are
+  simulated only. Test f (401) leaves the browser on the session page until the next navigation (setUp settles away).
+- Not claimed: runtime behaviour, acceptance, merge, model-input semantics.
