@@ -39,11 +39,44 @@ function verLines(x, at = "", out = []) {
   return out;
 }
 
+// CW-PARALLEL-VERSIONS-COMPARE-02 VC9: the comparison answer must have the shape the server builds for its kind (cw/versions.py plan_diff,
+// direction_diff, brand_diff; cw/moodboards.py compare without "kind"). Returns null when valid, otherwise a short reason. Extra keys are tolerated.
+function verCmpProblem(kind, d, want) {
+  const obj = x => !!x && typeof x === "object" && !Array.isArray(x), strs = x => Array.isArray(x) && x.every(y => typeof y === "string");
+  const ft = x => obj(x) && "from" in x && "to" in x, addRem = x => obj(x) && strs(x.added) && strs(x.removed);
+  const words = x => obj(x) && (x.words === null ? typeof x.note === "string" : Array.isArray(x.words) && x.words.every(w => obj(w)
+    && (w.op === "=" ? Number.isInteger(w.n) : (w.op === "+" || w.op === "-") && strs(w.words))));
+  const items = x => obj(x) && strs(x.added) && strs(x.removed) && strs(x.moved)
+    && Array.isArray(x.changed) && x.changed.every(c => obj(c) && typeof c.id === "string" && strs(c.fields));
+  const marks = x => Array.isArray(x) && x.every(m => obj(m) && typeof m.id === "string"
+    && Object.keys(m).every(k => k === "id" || (["locked", "origin", "provenance"].includes(k) && ft(m[k]))));
+  const shape = {
+    plan: D => obj(D.sections) && ["scenes", "cards", "shots", "tasks"].every(k => items(D.sections[k]) && marks(D.sections[k].marks))
+      && obj(D.treatment) && Object.values(D.treatment).every(t => obj(t)
+        && Object.entries(t).every(([k, x]) => k === "text" ? words(x) : ["source", "locked", "origin", "provenance"].includes(k) && ft(x)))
+      && addRem(D.references) && (D.deliverables === null || ft(D.deliverables)) && strs(D.sources),
+    direction: D => strs(D.choices) && (D.note === null || words(D.note)) && addRem(D.evidence_links),
+    board: D => strs(D.parts) && obj(D.colours) && strs(D.colours.everywhere) && Array.isArray(D.colours.only) && D.colours.only.every(strs) && items(D.items),
+    brand: D => obj(D.fields) && Object.values(D.fields).every(x => words(x) || ft(x)),
+  }[kind];
+  if (!obj(d)) return "empty answer";
+  if (d.kind !== kind) return "it is for a different kind of record";
+  if (want && (d.a !== want.a || d.b !== want.b)) return "it is for a different pair";
+  if (!shape || !obj(d.differences)) return "no differences record";
+  if (!shape(d.differences)) return "the differences record is incomplete or malformed";
+  const pn = d.permissions_now;
+  if (!obj(pn) || !obj(pn.pictures) || !obj(pn.references)) return "no availability";
+  if (!Object.values(pn.pictures).every(u => obj(u) && typeof u.id === "string" && typeof u.available === "boolean")) return "malformed picture availability";
+  if (!Object.values(pn.references).every(u => obj(u) && typeof u.key === "string" && typeof u.available === "boolean")) return "malformed reference availability";
+  return null;
+}
+
 async function versionsDialog(kind, b, p, id, title) {
   // D.1R: requests are guarded. Each kind of request (page, view, comparison) has its own sequence; only the latest answer of a kind is
   // drawn, and its error only while it is the latest. One older-page request at a time. Nothing is drawn after the dialog closed.
   const base = verBase(kind, b, p, id), entries = [], seen = new Set();
-  let alive = true, next = null, paging = false, vseq = 0, cseq = 0, onPaint = null;
+  let alive = true, next = null, paging = false, vseq = 0, cseq = 0, onPaint = null, cmpSync = null;
+  const ownNav = state.nav, ownEpoch = state.wsEpoch;  // VC2: the page that opened this dialog
   const listMsg = h("div", { "aria-live": "polite" }), viewMsg = h("div", { "aria-live": "polite" }), cmpMsg = h("div", { "aria-live": "polite" });
   const list = h("ol", { class: "list", "data-testid": "ver-list" }), viewBody = h("div", {}), view = h("section", { "data-testid": "ver-view" }, viewMsg, viewBody);
   const selA = h("select", { id: "ver-a", "aria-label": "Compare from" }), selB = h("select", { id: "ver-b", "aria-label": "Compare to" });
@@ -99,6 +132,7 @@ async function versionsDialog(kind, b, p, id, title) {
       s.replaceChildren(...entries.filter(e => e.available !== false && !e.inconsistent).map(e => h("option", { value: e.address, text: verLabel(e) })));
       if (keep) s.value = keep;
     }
+    if (cmpSync) cmpSync();  // VC1: a repaint that replaced or removed a selected option invalidates the comparison
     more.hidden = next === null;
     if (onPaint) onPaint(entries);
   };
@@ -118,17 +152,82 @@ async function versionsDialog(kind, b, p, id, title) {
     finally { paging = false; more.disabled = false; }
   };
   more.addEventListener("click", load);
-  const result = h("div", {}), diff = h("section", { "data-testid": "ver-diff" }, cmpMsg, result);
-  const cmp = h("button", { type: "button", id: "ver-compare", text: "Compare", onclick: async () => {
-    const my = ++cseq;
+  // CW-PARALLEL-VERSIONS-COMPARE-01 (docs/PARALLEL_VERSIONS_COMPARE.md VC1-VC3): the comparison names its exact pair, has one visible state,
+  // is invalidated by any selection change, is drawn only for the latest request of a still-selected pair in a live dialog of the page that
+  // opened it, is validated before drawing and shows today's source availability apart from the recorded content differences.
+  const result = h("div", {}), cmpStatus = h("p", { class: "small", "data-testid": "ver-cmp-status", "aria-live": "polite" });
+  const diff = h("section", { "data-testid": "ver-diff" }, cmpStatus, cmpMsg, result);
+  let cmpPair = null;  // the pair the shown result or the pending request belongs to
+  const owned = () => alive && state.nav === ownNav && state.wsEpoch === ownEpoch;
+  const live = () => owned() && dlg.open && dlg.isConnected;
+  const pairNow = () => ({ a: selA.value, b: selB.value });
+  const cmpState = (st, text) => { cmpStatus.dataset.state = st; cmpStatus.textContent = text; };
+  cmpState("idle", "Choose two versions and press Compare.");
+  const cmpEnable = () => { cmp.disabled = !owned() || !selA.value || !selB.value; };
+  const cmpDrop = (st, text) => { cseq++; cmpPair = null; cmpMsg.replaceChildren(); result.replaceChildren(); cmpState(st, text); cmpEnable(); };
+  const staleOwner = () => cmpDrop("stale-owner", "The page behind this dialog changed (navigation, restore or workspace). Any comparison shown here was removed; close and reopen Versions to compare.");
+  cmpSync = () => {
+    if (!alive) return;
+    if (!owned()) { if (cmpStatus.dataset.state !== "stale-owner") staleOwner(); return; }
+    const p = pairNow();
+    if (cmpPair && (cmpPair.a !== p.a || cmpPair.b !== p.b)) cmpDrop("idle", "Selection changed. Press Compare to compare the selected versions.");
+    else cmpEnable();
+  };
+  const bad = why => { throw new Error(`The comparison answer could not be read (${why}); nothing is shown as compared.`); };
+  const checkAnswer = (d, want) => {
+    const why = verCmpProblem(kind, d, want);
+    if (why) bad(why);
+    return { pics: Object.values(d.permissions_now.pictures), refs: Object.values(d.permissions_now.references) };
+  };
+  const why = u => (typeof u.unavailable_reason === "string" && u.unavailable_reason) || "reason not recorded";
+  const cmpNodes = (d, pics, refs) => {
+    const lines = verLines(d.differences).filter(l => !l.endsWith(": (none)") && !l.endsWith(": null"));
+    return [h("h4", { text: `Differences from ${d.a} to ${d.b} (read only)` }),
+      h("p", { class: "small muted", text: "Recorded content differences between the two selected versions." }),
+      h("pre", { class: "small", text: lines.length ? lines.join("\n") : "No recorded differences." }),
+      h("p", { class: "small muted", text: pics.length || refs.length
+        ? "Pictures and references these versions use, with their availability as read by this comparison (when it answered). It is not updated live, and it is not the permission or approval at the time of either version."
+        : "These versions use no pictures or references." }),
+      pics.length || refs.length ? h("ul", { class: "small", "data-testid": "ver-cmp-permissions" },
+        pics.map(u => h("li", { "data-cmp-picture": u.id, "data-available": u.available ? "yes" : "no",
+          text: u.available ? `Picture ${u.id}: available when compared (${typeof u.label === "string" && u.label ? u.label : "no label"})` : `Picture ${u.id}: not available when compared, ${why(u)}` })),
+        refs.map(u => h("li", { "data-cmp-reference": u.key, "data-available": u.available ? "yes" : "no",
+          text: u.available ? `Reference ${u.key}: available when compared` : `Reference ${u.key}: not available when compared, ${why(u)}` }))) : null];
+  };
+  const current = (my, want) => live() && my === cseq && cmpPair === want && selA.value === want.a && selB.value === want.b;
+  const cmp = h("button", { type: "button", id: "ver-compare", text: "Compare", disabled: true, onclick: async () => {
+    if (!live()) { if (alive) staleOwner(); return; }
+    const want = pairNow();
+    if (!want.a || !want.b) { cmpEnable(); return; }
+    cmpDrop("loading", `Comparing ${want.a} with ${want.b}…`);
+    const my = cseq;
+    cmpPair = want;
+    let d;
     try {
-      const d = await api("GET", `${base}/compare?a=${encodeURIComponent(selA.value)}&b=${encodeURIComponent(selB.value)}`);
-      if (!alive || my !== cseq) return;
+      d = await api("GET", `${base}/compare?a=${encodeURIComponent(want.a)}&b=${encodeURIComponent(want.b)}`);
+    } catch (e) {
+      if (!alive) return;
+      if (!owned()) { staleOwner(); return; }
+      if (!current(my, want)) return;
+      cmpState("failed", `Comparison of ${want.a} with ${want.b} failed; nothing is shown as compared.`);
+      shown(cmpMsg, e);
+      return;
+    }
+    if (!alive) return;
+    if (!owned()) { staleOwner(); return; }
+    if (!current(my, want)) return;
+    try {
+      const { pics, refs } = checkAnswer(d, want), nodes = cmpNodes(d, pics, refs);
       cmpMsg.replaceChildren();
-      const lines = verLines(d.differences).filter(l => !l.endsWith(": (none)") && !l.endsWith(": null"));
-      result.replaceChildren(h("h4", { text: `Differences from ${d.a} to ${d.b}` }), h("pre", { class: "small", text: lines.length ? lines.join("\n") : "No differences." }));
-    } catch (e) { if (alive && my === cseq) shown(cmpMsg, e); }
+      result.replaceChildren(...nodes.filter(Boolean));
+      cmpState("ready", `Compared ${d.a} with ${d.b} (read only).`);
+    } catch (e) {
+      result.replaceChildren();  // VC6: cmpPair stays the attempted pair, so a selection change turns this failure into idle
+      cmpState("failed", `Comparison of ${want.a} with ${want.b} failed; nothing is shown as compared.`);
+      cmpMsg.replaceChildren(errorBox(e));
+    }
   } });
+  for (const s of [selA, selB]) s.addEventListener("change", () => cmpSync());
   const rs = (kind === "plan" || kind === "direction") && p ? restorePanel(kind, b, p, base, () => alive, () => entries) : null;
   if (rs) onPaint = rs.refresh;
   const dlg = h("dialog", { class: "cw-dialog wide", "data-testid": "versions" }, h("h3", { text: `Versions: ${title}` }),
@@ -136,10 +235,17 @@ async function versionsDialog(kind, b, p, id, title) {
     head, listMsg, list, more, h("div", { class: "actions" }, selA, selB, cmp), diff, view, rs ? rs.root : null,
     h("form", { method: "dialog" }, h("button", { type: "submit", text: "Close" })));
   if (rs) rs.reloadList = async () => { entries.length = 0; seen.clear(); expanded.clear(); next = null; return load(); };
-  dlg.addEventListener("close", () => { alive = false; dlg.remove(); });
+  // VC7: an actual ownership change (app.js ownerChanged at the nav/epoch increments) invalidates a ready or pending comparison at once.
+  const onOwner = () => {
+    if (!alive || !dlg.isConnected) { ownerWatchers.delete(onOwner); return; }
+    if (!owned() && cmpStatus.dataset.state !== "stale-owner") staleOwner();
+  };
+  ownerWatchers.add(onOwner);
+  dlg.addEventListener("close", () => { alive = false; cseq++; cmpPair = null; ownerWatchers.delete(onOwner); dlg.remove(); });
   document.body.append(dlg); dlg.showModal();
   await load();
   if (alive && entries.length > 1) { selA.value = entries[1].address; selB.value = entries[0].address; }
+  if (alive) cmpSync();
   return dlg;
 }
 

@@ -250,7 +250,7 @@ class Consult {
     const links = this.links;  // F4-C.3: moodboards that inform this direction, read before the page is drawn
     const before = this.draft && this.approved && this.approved.id !== this.draft.id ? this.approved : null;
     this.boards = links.links.length || links.boards.length ? h("section", { class: "ml-block", "data-testid": "direction-moodboards" }, h("span", { class: "label", text: "Moodboards for this direction" }), before ? links.carry(before, this.draft) : null, links.box("direction", this.dir.id)) : null;
-    this.root.replaceChildren(this.status, this.boards || "", h("div", { class: "cs-grid" }, left, h("div", { class: "cs-right" }, this.tabs, this.panel)));
+    this.root.replaceChildren(this.status, this.boards || "", mlDirHistory(this.b, this.p, this.dir), h("div", { class: "cs-grid" }, left, h("div", { class: "cs-right" }, this.tabs, this.panel)));
     this.paintStatus();
     this.stage.paint();
     await this.showTab(this.mem.tab);
