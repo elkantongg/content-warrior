@@ -891,5 +891,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Limits:** the 72.6 MB binary patch is local only. The worktree `../cw-regression-c751c2b` is kept. No second full regression. F4-B.1 remains FAILED.
 - **Next:** review; founder decides on Q12, the binary patch, worktree removal and any second full regression.
 
+- **CW-PARALLEL-GROUNDING-TRACE-VIEW-01 — READY_FOR_REVIEW (source only).** Dispatch #105 (claimed 2026-12-21 UTC). Branch
+  `claude/epic-carson-fw4zfy` from main `b5b032c` (= `92b59e4` + instruction); excludes #96–#104. Criteria GT1–GT12 `225ac31` before source
+  `ee2307c`; tests `b0e2098` (10 methods); results/PROGRESS `0c78aeb`. Scope: `groundingLine` + new `gt*` helpers in partner.js, new
+  `docs/F2B_GROUNDING_TRACE_ACCEPTANCE.md`, `tests/test_f2b_trace_browser.py`, PROGRESS. **0 executions** (no test, syntax, browser, CI).
+  Predictions and limits in the acceptance doc. Q12/F4-B.1/1,071/1,072 remain FAILED; no F4-E, merge or second regression.
+
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.
