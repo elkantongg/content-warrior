@@ -107,3 +107,18 @@ processing (stage kept) or, for cancelled before start, from queued (`stage null
   only after the page has moved to a different settled route, with Fetch disabled first; unrelated paused requests continued.
   Search cleared by select-all + Backspace key events. Workspace switch uses an explicit B deep link. Positive rows remain
   simulated (no safe synthetic producer row without upload/analysis); genuine empty comes from the real producer.
+
+### Amendment 1 results (source only; 0 executions)
+- Commits: criteria `1b4ef71` before source `0433840` (`cw/web/app.js` referencesPage owner checks, `rl*` helpers, `rlLibrary`,
+  `assetCard` only), tests `ddb40cf` (`tests/test_rlc01_browser.py` rewritten: 12 authored methods, one with a 7-case subTest loop;
+  0 executed; no syntax/parse/CI/browser run). No criterion is claimed as passed. Not accepted; not merged.
+- Request expectations authored: real empty = 1 assets GET, 0 waits; rejected/malformed rows = 0 waits, 0 frame requests;
+  legitimate active = exactly 1 wait for the first admitted active row; filtering = 0 non-frame requests, same `main` nav;
+  frame image = exactly 1 request per admitted visible image, 0 for invalid/conflict rows; late replies = no render, nav unchanged.
+- Limits: positive rows are simulated only (no synthetic producer row without upload/analysis). List and thumbnail reads are not
+  atomic: "earlier" is per this listing, and a race can show a newer completed frame as prior or a valid row as conflict. A valid
+  frame reference proves neither file presence nor current authority. `completed` with fewer than 7 recorded stages is admitted
+  (runner may miss trailing stage lines). Lazy images hidden by a filter may load when shown. Shared rerender (waitForJob,
+  workspace switch) still resets search/filter; `waitForJob`, `uploadHistory`, `projectPage`/`referencesPanel` (unchecked
+  `r.assets`) are unchanged and out of scope. Backspace via CDP `rawKeyDown` and lazy-image timing in tests are unverified.
+  One corrective iteration used; park after review.
