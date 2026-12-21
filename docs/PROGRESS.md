@@ -2,6 +2,11 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel package CW-PARALLEL-CONVERSATION-COMPOSER-02 (2026-12-21, source only, UNTESTED)
+Single correction of PR #74 (`63e8289`) after ChatGPT review: amendment 1 CC4a/CC7a/CC9a/CC11a/CC12a/CC13 `8e0a69f` before
+source `615d221`; tests `b1e3dab` (20 authored, 10 new, 0 executed). Details and limits: `docs/CONVERSATION_COMPOSER_ACCEPTANCE.md`.
+Not merged; parked after this correction pending review. Q12 FAIL and all blockers unchanged.
+
 ## Parallel package CW-PARALLEL-CONVERSATION-COMPOSER-01 (2026-12-21, source only, UNTESTED)
 Composer continuity in `cw/web/partner.js` `conversationPanel` (CC1–CC12): criteria `382dd74`, source `935d5bf`, tests `02bd0f5`
 (10 authored, 0 executed). Details and limits: `docs/CONVERSATION_COMPOSER_ACCEPTANCE.md`. Not merged; awaits review.

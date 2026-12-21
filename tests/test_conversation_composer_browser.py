@@ -1,4 +1,5 @@
-"""CW-PARALLEL-CONVERSATION-COMPOSER-01 (docs/CONVERSATION_COMPOSER_ACCEPTANCE.md CC1-CC12) in headless Chrome.
+"""CW-PARALLEL-CONVERSATION-COMPOSER-01/-02 (docs/CONVERSATION_COMPOSER_ACCEPTANCE.md CC1-CC12, amendment 1 CC4a/CC7a/
+CC9a/CC11a/CC12a/CC13) in headless Chrome.
 
 AUTHORED, NOT EXECUTED (task bounds: zero execution). Workspaces are FICTIONAL; replies come from the TEST FIXTURE runtime.
 Held / lost / injected responses come from a page-level fetch wrapper (HOLD below). Every injected outcome is labelled
@@ -31,13 +32,14 @@ SCENES = [{"id": "sc_cc000001", "title": "Clay", "voiceover": "Wet clay.", "on_s
 #   inject -> no request; the given status/body is returned (INJECTED response)
 HOLD = r"""
 (() => { if (window.__cc) return; const real = window.fetch.bind(window);
-  window.__cc = { rules: [], q: [], sent: [] };
+  window.__cc = { rules: [], q: [], sent: [], done: 0 };
   window.fetch = (u, o) => { const m = (o && o.method) || 'GET', p = String(u);
     window.__cc.sent.push({ m, p, body: o && o.body ? JSON.parse(o.body) : null });
     if (!window.__cc.rules.some(r => r.m === m && p.includes(r.p))) return real(u, o);
     return new Promise((res, rej) => window.__cc.q.push({ m, p, settle: (how, st, body) => {
       if (how === 'inject') return res(new Response(JSON.stringify(body), { status: st, headers: { 'Content-Type': 'application/json' } }));
-      real(u, o).then(r => how === 'lose' ? rej(new TypeError('injected: response lost after the real request')) : res(r), rej); } })); }; })()
+      real(u, o).then(r => { window.__cc.done++; return how === 'lose' ? rej(new TypeError('injected: response lost after the real request')) : res(r); },
+        e => { window.__cc.done++; rej(e); }); } })); }; })()
 """
 
 
@@ -86,7 +88,7 @@ class ConversationComposer(unittest.TestCase):
         self.br.wait("document.querySelector('[data-testid=conv-messages]') && !document.querySelector('#conv-mode-propose').disabled")
         self.cid = self.js("document.querySelector('[data-testid=conv-messages]').dataset.conv")
         self.js(HOLD)
-        self.js("window.__cc.rules = []; window.__cc.q = []; window.__cc.sent = []")
+        self.js("window.__cc.rules = []; window.__cc.q = []; window.__cc.sent = []; window.__cc.done = 0")
 
     def hold(self, method, part):
         self.js(f"window.__cc.rules.push({{ m: {json.dumps(method)}, p: {json.dumps(part)} }})")
@@ -271,3 +273,257 @@ class ConversationComposer(unittest.TestCase):
         self.br.wait(f"window.__cc.sent.length >= 1 && location.hash === {json.dumps(hash_before)}")
         self.assertEqual(self.js("location.hash"), hash_before)
         self.assertIsNone(self.js("document.querySelector('[data-testid=conv-messages]')"))
+
+    # ===== CW-PARALLEL-CONVERSATION-COMPOSER-02 (amendment 1). Authored, NOT executed.
+    def real_conv(self):  # server fact via the API (not page state)
+        st, conv = self.c.call("GET", f"/api/brands/{self.A}/conversations/{self.cid}")
+        self.assertEqual(st, 200)
+        return conv
+
+    def user_row(self, words, **kw):  # a FORGED row, used only inside injected responses
+        row = {"id": "ms_" + "a" * 16, "conversation_id": self.cid, "brand_id": self.A, "role": "user", "assistance": "discuss",
+               "task": None, "text": words, "status": "stored", "grounding": {}}
+        row.update(kw)
+        return row
+
+    def unknown_then_unlock(self):
+        self.br.wait("document.querySelector('[data-testid=cc-unknown]')")
+        self.br.click("[data-testid=cc-unlock-ack]")
+        self.br.click("[data-testid=cc-unlock]")
+        self.br.wait("document.querySelector('[data-testid=cc-unlocked]')")
+
+    # ----- CC13: leading/trailing whitespace is stripped by the server (Python str.strip); a real stored turn is still found
+    def test_11_whitespace_normalised_success(self):
+        self.open_conv()
+        self.set_text("  Padded opening question \n")
+        self.br.click("#conv-send")
+        self.br.wait("document.querySelector('#conv-text') && document.querySelector('#conv-text').value === ''")
+        self.assertIsNone(self.js("document.querySelector('[data-testid=cc-unknown]')"))
+        self.assertEqual([m["text"] for m in self.server_user_msgs()], ["Padded opening question"])  # server fact
+        sent = self.js("window.__cc.sent.filter(x => x.m === 'POST' && x.p.includes('/messages'))[0].body.text")
+        self.assertEqual(sent, "  Padded opening question \n")  # the raw draft was sent unchanged
+
+    # ----- CC7a: a real stored row (real readback) versus a not_sent row (INJECTED: status altered in a real readback)
+    def test_12_stored_vs_not_sent_readback(self):
+        self.open_conv()
+        self.hold("POST", "/messages")
+        self.set_text("Status question")
+        self.br.click("#conv-send")
+        self.held(1)
+        self.settle(0, "lose")  # real commit, injected loss
+        self.br.wait("document.querySelector('[data-testid=cc-unknown]')")
+        self.br.click("[data-testid=cc-check]")
+        self.br.wait("document.querySelector('[data-testid=cc-check-result]')")
+        self.assertEqual(self.js("document.querySelector('[data-testid=cc-check-result]').dataset.status"), "stored")
+        real = self.real_conv()
+        self.assertEqual([m["status"] for m in real["messages"] if m["role"] == "user"], ["stored"])  # server fact
+        for m in real["messages"]:
+            if m["role"] == "user":
+                m["status"] = "not_sent"  # INJECTED alteration; no real not_sent runtime is used here
+        self.hold("GET", f"/conversations/{self.cid}")
+        self.br.click("[data-testid=cc-check]")
+        self.held(2)
+        self.settle(1, "inject", 200, real)
+        self.br.wait("document.querySelector('[data-testid=cc-check-result]') && "
+                     "document.querySelector('[data-testid=cc-check-result]').dataset.status === 'not_sent'")
+        self.assertIn("not sent for an AI reply", self.js("document.querySelector('[data-testid=cc-check-result]').textContent"))
+        self.assertEqual(self.posts("/messages"), 1)
+
+    # ----- CC7a: mismatched, duplicate, cross-scope or contradictory rows stay unknown (all INJECTED success bodies)
+    def test_13_mismatched_rows_stay_unknown(self):
+        words = "Row check question"
+        variants = [
+            ("duplicate match", lambda b: b["messages"].extend([self.user_row(words), self.user_row(words, id="ms_" + "b" * 16)])),
+            ("duplicate id", lambda b: b["messages"].extend([self.user_row(words), self.user_row("other", role="assistant")])),
+            ("other conversation", lambda b: b["messages"].append(self.user_row(words, conversation_id="cv_" + "0" * 16))),
+            ("task on discuss", lambda b: b["messages"].append(self.user_row(words, task="script"))),
+            ("consult flag", lambda b: b["messages"].append(self.user_row(words, grounding={"consult_only": True}))),
+            ("invalid status", lambda b: b["messages"].append(self.user_row(words, status="ok"))),
+            ("bad id", lambda b: b["messages"].append(self.user_row(words, id="ms_bad"))),
+            ("no project", lambda b: (b["messages"].append(self.user_row(words)), b.update(project_id=None))),
+        ]
+        for label, forge in variants:
+            with self.subTest(label):
+                self.open_conv()
+                body = self.real_conv()
+                forge(body)
+                self.hold("POST", "/messages")
+                self.set_text(words)
+                self.br.click("#conv-send")
+                self.held(1)
+                self.settle(0, "inject", 201, body)
+                self.br.wait("document.querySelector('[data-testid=cc-unknown]')")
+                self.assertEqual(self.js("document.querySelector('#conv-text').value"), words)
+        self.open_conv()  # positive control: one valid forged row (INJECTED) is accepted as a matching record
+        body = self.real_conv()
+        body["messages"].append(self.user_row(words))
+        self.hold("POST", "/messages")
+        self.set_text(words)
+        self.br.click("#conv-send")
+        self.held(1)
+        self.settle(0, "inject", 201, body)
+        self.br.wait("document.querySelector('#conv-text') && document.querySelector('#conv-text').value === ''")
+
+    # ----- CC4a: contradictory or task-invalid readings never offer confirm or widen (INJECTED previews)
+    def test_14_contradictory_previews_unreadable(self):
+        ok_target = {"section": "scenes", "id": "sc_cc000002", "fields": ["duration_s"]}
+        good = {"scope": {"targets": [ok_target]}, "description": "scene 2: duration", "ambiguous": [], "narrowing": True, "mentions": ["scene 2"]}
+        bad = [
+            {**good, "narrowing": False},
+            {**good, "scope": None, "description": "", "ambiguous": ["x"], "narrowing": False},
+            {**good, "ambiguous": ["also unclear"]},
+            {**good, "description": " "},
+            {**good, "scope": {"targets": [{"section": "cards", "id": "sb_cc000001", "fields": ["caption"]}]}},  # outside 'script'
+            {**good, "scope": {"targets": [{**ok_target, "id": "SC-2"}]}},
+            {**good, "scope": {"targets": [{**ok_target, "fields": ["duration_s", "duration_s"]}]}},
+            {**good, "scope": {"targets": [ok_target, ok_target]}},
+            {**good, "scope": {"targets": []}},
+            {**good, "scope": [ok_target]},
+            {**good, "extra": 1},
+            {k: v for k, v in good.items() if k != "mentions"},
+            {**good, "scope": None, "description": "", "ambiguous": [""]},
+        ]
+        self.open_conv()
+        self.propose("script")
+        self.hold("POST", "/scope-preview")
+        for i, pv in enumerate(bad):
+            with self.subTest(i):
+                self.js("window.__cc.q = []")
+                self.set_text("Only change scene 2's duration to 4 seconds")
+                self.br.click("#conv-send")
+                self.held(1)
+                self.settle(0, "inject", 200, pv)
+                self.br.wait("document.querySelector('[data-testid=cc-preview-unreadable]')")
+                self.assertIsNone(self.js("document.querySelector('[data-testid=scope-send]')"))
+                self.assertIsNone(self.js("document.querySelector('[data-testid=scope-send-unscoped]')"))
+        self.assertEqual(self.posts("/messages"), 0)
+
+    # ----- CC4/CC4a positive: a real narrow reading confirmed sends exactly that scope once
+    def test_15_real_narrow_confirmation(self):
+        self.open_conv()
+        self.propose("script")
+        self.set_text("Only change scene 2's duration to 4 seconds")
+        self.br.click("#conv-send")
+        self.br.wait("document.querySelector('[data-testid=scope-send]')")
+        self.br.click("[data-testid=scope-send]")
+        self.br.wait("window.__cc.sent.some(x => x.m === 'POST' && x.p.includes('/messages'))")
+        body = self.js("window.__cc.sent.filter(x => x.m === 'POST' && x.p.includes('/messages'))[0].body")
+        self.assertEqual(body["scope"], {"targets": [{"section": "scenes", "id": "sc_cc000002", "fields": ["duration_s"]}]})
+        self.assertNotIn("widen", body)
+        self.br.wait("!document.querySelector('[data-testid=cc-sending]')")
+        self.assertEqual(self.posts("/messages"), 1)
+        rows = self.server_user_msgs()  # server fact; the reply / proposal outcome is not asserted here
+        self.assertEqual([(m["assistance"], m["task"]) for m in rows], [("propose", "script")])
+
+    # ----- widening keeps the explicit acknowledgement for the exact current snapshot
+    def test_16_acknowledged_widen(self):
+        self.open_conv()
+        self.propose("script")
+        self.set_text("Only make it punchier")
+        self.br.click("#conv-send")
+        self.br.wait("document.querySelector('[data-testid=scope-ambiguous]')")
+        self.assertTrue(self.js("document.querySelector('[data-testid=scope-send-unscoped]').disabled"))
+        self.js("document.querySelector('[data-testid=scope-send-unscoped]').click()")
+        self.assertEqual(self.posts("/messages"), 0)
+        self.br.click("[data-testid=scope-widen-ack]")
+        self.br.click("[data-testid=scope-send-unscoped]")
+        self.br.wait("window.__cc.sent.some(x => x.m === 'POST' && x.p.includes('/messages'))")
+        body = self.js("window.__cc.sent.filter(x => x.m === 'POST' && x.p.includes('/messages'))[0].body")
+        self.assertEqual(body.get("widen"), {"confirmed": True})
+        self.assertNotIn("scope", body)
+        self.assertEqual(self.posts("/messages"), 1)
+
+    # ----- CC3: a kept confirm control after a mode or consultation change posts nothing
+    def test_17_stale_confirm_after_mode_and_consult_change(self):
+        for change in ("document.querySelector('#conv-mode-discuss').click()", "document.querySelector('#conv-consult').click()"):
+            with self.subTest(change):
+                self.open_conv()
+                self.propose("script")
+                self.set_text("Only change scene 2's duration to 4 seconds")
+                self.br.click("#conv-send")
+                self.br.wait("document.querySelector('[data-testid=scope-send]')")
+                self.js("window.__old = document.querySelector('[data-testid=scope-send]')")
+                self.js(change)
+                self.br.wait("document.querySelector('[data-testid=cc-superseded]')")
+                self.js("window.__old.click()")
+                self.assertEqual(self.posts("/messages"), 0)
+                self.assertEqual(self.server_user_msgs(), [])
+
+    # ----- CC9a: unlock / check / show controls of an earlier attempt or read change nothing
+    def test_18_stale_unknown_controls(self):
+        self.open_conv()
+        self.hold("POST", "/messages")
+        self.set_text("Attempt question")
+        self.br.click("#conv-send")
+        self.held(1)
+        self.settle(0, "inject", 500, {"error": "injected failure 1"})
+        self.br.wait("document.querySelector('[data-testid=cc-unknown]')")
+        self.js("window.__a1 = { ack: document.querySelector('[data-testid=cc-unlock-ack]'), unlock: document.querySelector('[data-testid=cc-unlock]'),"
+                " check: document.querySelector('[data-testid=cc-check]') }")
+        self.unknown_then_unlock()
+        self.br.click("#conv-send")  # attempt 2 (explicit, after acknowledgement)
+        self.held(2)
+        self.settle(1, "inject", 500, {"error": "injected failure 2"})
+        self.br.wait("document.querySelector('[data-testid=cc-unknown]') && document.querySelector('[data-testid=cc-unknown]').dataset.attempt === '2'")
+        self.js("window.__a1.ack.checked = true; window.__a1.ack.dispatchEvent(new Event('change')); window.__a1.unlock.click(); window.__a1.check.click()")
+        self.assertTrue(self.js("document.querySelector('#conv-text').readOnly"))  # attempt 2 still unknown
+        self.assertIsNone(self.js("document.querySelector('[data-testid=cc-unlocked]')"))
+        self.assertEqual(self.posts("/messages"), 2)
+        # show from an older read: a real committed attempt, then a second (held) read
+        self.open_conv()
+        self.hold("POST", "/messages")
+        self.set_text("Show question")
+        self.br.click("#conv-send")
+        self.held(1)
+        self.settle(0, "lose")
+        self.br.wait("document.querySelector('[data-testid=cc-unknown]')")
+        self.br.click("[data-testid=cc-check]")
+        self.br.wait("document.querySelector('[data-testid=cc-show]')")
+        self.js("window.__show1 = document.querySelector('[data-testid=cc-show]')")
+        self.hold("GET", f"/conversations/{self.cid}")
+        self.br.click("[data-testid=cc-check]")
+        self.held(2)
+        h0 = self.js("location.hash")
+        self.js("window.__show1.click()")  # during the newer read
+        self.settle(1, "pass")
+        self.br.wait("document.querySelector('[data-testid=cc-show]') && document.querySelector('[data-testid=cc-show]') !== window.__show1")
+        self.js("window.__show1.click()")  # after the newer read
+        self.assertEqual(self.js("location.hash"), h0)
+        self.assertEqual(self.js("document.querySelector('#conv-text').value"), "Show question")
+
+    # ----- CC1/CC10: a late settlement after a real route change waits for the actual request and keeps the draft
+    def test_19_late_settlement_after_route_change_keeps_draft(self):
+        self.open_conv()
+        cid = self.cid
+        self.hold("POST", "/messages")
+        self.set_text("Late question")
+        self.br.click("#conv-send")
+        self.held(1)
+        self.js(f"location.hash = '#/partner?brand={self.A}'")
+        self.br.wait_route(f"#/partner?brand={self.A}")
+        h0 = self.js("location.hash")
+        self.settle(0, "pass")
+        self.br.wait("window.__cc.done >= 1")  # the actual request resolved (the server really stored it)
+        self.br.wait("(window.__t1 = window.__t1 || Date.now()) && Date.now() - window.__t1 > 500")  # let the detached settlement run
+        self.assertEqual(self.js("location.hash"), h0)
+        self.assertEqual(self.js(f"state.drafts[{json.dumps(cid)}]"), "Late question")  # in-memory draft untouched
+        self.assertEqual([m["text"] for m in self.server_user_msgs()], ["Late question"])  # server fact
+
+    # ----- CC11a/CC12a: one-way local interlock; no misleading "nothing has been saved" guard while sending or unknown
+    def test_20_bridge_interlock_and_leave_honesty(self):
+        self.open_conv()
+        self.set_text("Guard question")
+        self.assertTrue(self.js("isDirty()"))  # unsent words before a send are still guarded
+        self.hold("POST", "/messages")
+        self.br.click("#conv-send")
+        self.held(1)
+        self.assertTrue(self.js("document.querySelector('[data-testid=bridge-export]').disabled"))
+        self.assertIn("does not cancel", self.js("document.querySelector('[data-testid=cc-sending]').textContent"))
+        self.assertFalse(self.js("isDirty()"))  # CC12a: not registered while sending
+        self.settle(0, "inject", 500, {"error": "injected"})
+        self.br.wait("document.querySelector('[data-testid=cc-leave-note]')")
+        self.assertFalse(self.js("isDirty()"))
+        self.assertTrue(self.js("document.querySelector('[data-testid=bridge-export]').disabled"))
+        self.unknown_then_unlock()
+        self.assertFalse(self.js("document.querySelector('[data-testid=bridge-export]').disabled"))
+        self.assertTrue(self.js("isDirty()"))
