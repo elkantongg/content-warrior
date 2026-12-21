@@ -169,6 +169,16 @@ class BriefPage(unittest.TestCase):
             e["_done"] = True
             self.br.send("Fetch.continueRequest", {"requestId": rid})
 
+    def wait_served(self, hash_, timeout=30):
+        """Bounded wait for `hash_` to be drawn while interception is on, continuing the new page's reads as they pause."""
+        h = json.dumps(hash_)
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            self.serve_others(0.1)
+            if self.js(f"location.hash === {h} && state.shownHash === {h} && document.querySelector('main').dataset.nav === String(state.nav)"):
+                return
+        self.fail(f"route {hash_} not drawn within {timeout}s")
+
     def release(self, ev):
         self.held.pop(ev["params"]["requestId"], None)
         self.br.send("Fetch.continueRequest", {"requestId": ev["params"]["requestId"]})
@@ -205,8 +215,7 @@ class BriefPage(unittest.TestCase):
         self.release(ev)
         dest = h0 + "&saved=1"
         self.br.wait(f"location.hash === {json.dumps(dest)}", timeout=10)
-        self.serve_others(0.3)
-        self.br.wait_route(dest, timeout=30)
+        self.wait_served(dest)
         self.br.wait("document.querySelector('#brief-form .ok')", timeout=10)
         self.assertIn("Brief version 1 saved.", self.status_text())
         self.assertEqual(len(self.rows()), 1)  # real producer row, counted separately from the reply
@@ -237,10 +246,7 @@ class BriefPage(unittest.TestCase):
         self.br.wait("document.querySelector('dialog[open] [data-testid=unsaved-warning]')", timeout=10)
         self.assertIn("leaving does not cancel it", self.js("document.querySelector('[data-testid=unsaved-warning]').textContent"))
         self.br.click("#dialog-confirm")
-        t0 = time.time()
-        while time.time() - t0 < 30 and not self.js(f"state.shownHash === {json.dumps(self.hash_of(self.p2))} && document.querySelector('main').dataset.nav === String(state.nav)"):
-            self.serve_others(0.1)
-        self.br.wait_route(self.hash_of(self.p2), timeout=5)
+        self.wait_served(self.hash_of(self.p2))
         self.br.type_into("#brief-notes", "Newer draft on project two (fictional).")
         hash2 = self.js("location.hash")
         self.release(ev)
@@ -298,8 +304,7 @@ class BriefPage(unittest.TestCase):
         self.js("document.querySelector('#brief-notes').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); true")
         dest = h0 + "&saved=1"
         self.br.wait(f"location.hash === {json.dumps(dest)}", timeout=10)
-        self.serve_others(0.3)
-        self.br.wait_route(dest, timeout=30)
+        self.wait_served(dest)
         self.assertIn("Brief version 1 saved.", self.status_text())
 
     # ---------- BC5 ----------
