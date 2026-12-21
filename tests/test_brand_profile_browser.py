@@ -1,4 +1,4 @@
-"""CW-PARALLEL-BRAND-PROFILE-CONTINUITY-01 (criteria: docs/BRAND_PROFILE_ACCEPTANCE.md BP1–BP12, plan T1–T14).
+"""CW-PARALLEL-BRAND-PROFILE-CONTINUITY-01/-02 (criteria: docs/BRAND_PROFILE_ACCEPTANCE.md BP1–BP12, amendment BC1–BC9, plan T1–T14, U1–U8).
 
 AUTHORED ONLY, NEVER EXECUTED in this task (no run, syntax check or parse was authorised). Every brand is FICTIONAL.
 `BrandProducer` exercises the real server/store (A2/A3) with no browser. `BrandEditPage` drives the real brand edit page;
@@ -311,8 +311,8 @@ class BrandEditPage(unittest.TestCase):
         self.assertTrue(self.js("state.guards.some(g => g())"))  # unresolved attempt stays dirty
         self.assertEqual(self.js("document.querySelector('#f-description').value"), "Hand-built city bikes (fictional)")
 
-    # ---------- T12 ----------
-    def test_t12_ambiguous_create_no_second_post(self):
+    # ---------- T12 / U5 (amendment BC1, BC2) ----------
+    def test_t12_ambiguous_create_blocks_every_post(self):
         self.js("location.hash = '#/brands/new'")
         self.br.wait_route("#/brands/new", timeout=30)
         self.set_val("#f-name", f"Quillon Paper Co {time.time_ns()} (fictional)")
@@ -322,12 +322,148 @@ class BrandEditPage(unittest.TestCase):
         self.fetch_on = True
         self.js("document.querySelector('#brand-form').requestSubmit(); true")
         ev = self.hold("POST")
-        self.fulfil(ev, 200, {"unexpected": True})  # SIMULATED malformed reply after a real create
-        self.br.wait("document.querySelector('[data-testid=brand-create-again]')", timeout=10)
-        self.js("document.querySelector('#brand-form').requestSubmit(); true")
+        self.fulfil(ev, 200, {"unexpected": True})  # SIMULATED malformed reply after a REAL create
+        self.br.wait("document.querySelector('[data-testid=brand-status] [role=alert]')", timeout=10)
+        self.assertIn("Creating again from this form is blocked", self.status())
+        self.assertFalse(self.js("!!document.querySelector('[data-testid=brand-create-again]')"))  # BC1: control removed
+        self.assertNotIn("br_", self.status())  # no invented or unverified id
+        self.js("const f = document.querySelector('#brand-form'); f.requestSubmit(); "
+                "f.dispatchEvent(new Event('submit', {cancelable: true})); document.querySelector('#brand-form button[type=submit]').click(); true")
         self.serve_others(0.5)
         self.assertEqual(self.count("POST"), 1)
         self.assertEqual(len(self.c.call("GET", "/api/brands")[1]["brands"]), n0 + 1)
+        self.assertTrue(self.js("state.guards.some(g => g())"))
+
+    def test_u5_conflict_refuses_resend_and_has_no_rebase(self):
+        self.open_edit()
+        self.c.call("PUT", self.url(), {"version": 1, "mission": "Fix first (fictional)"})
+        self.set_val("#f-mission", "Sell first (fictional)")
+        self.intercept("PUT")
+        self.js("document.querySelector('#brand-form').requestSubmit(); true")
+        self.release(self.hold("PUT"))  # REAL 409
+        self.br.wait("document.querySelector('[data-testid=brand-compare-btn]')", timeout=10)
+        n = self.count("GET")
+        self.br.click("[data-testid=brand-compare-btn]")
+        self.release(self.hold("GET", n + 1))
+        self.br.wait("document.querySelector('[data-testid=brand-compare] tr[data-field=mission]')", timeout=10)
+        self.assertFalse(self.js("!!document.querySelector('[data-testid=brand-rebase]')"))
+        self.js("document.querySelector('#brand-form').requestSubmit(); true")
+        self.serve_others(0.5)
+        self.assertEqual(self.count("PUT"), 1)
+        self.assertEqual(self.row()["mission"], "Fix first (fictional)")
+        cells = self.js("[...document.querySelectorAll('[data-testid=brand-compare] tr[data-field=mission] td')].map(t => t.textContent)")
+        self.assertEqual(len(cells), 5)  # since-opened, opened, current, attempted, unsent draft
+        self.assertIn("Fix first (fictional)", cells[2])
+        self.assertIn("Sell first (fictional)", cells[3])
+
+    # ---------- U1 (BC3) ----------
+    def test_u1_incomplete_producer_shape_refuses_form(self):
+        bid = self.b["id"]
+        good = self.row()
+        for bad in ({**good, "story": None}, {**good, "palette": [None]}, {**good, "palette": [{"name": "Chain", "hex": "#1c1b18", "role": ""}]},
+                    {**good, "typography": [{"role": "headline", "family": "Serif"}]}, {**good, "version": "1"}):
+            self.js("location.hash = '#/brands'")
+            self.br.wait_route("#/brands", timeout=30)
+            self.intercept("GET")
+            self.js(f"location.hash = '#/brand/{bid}/edit'")
+            g = None
+            t0 = time.time()
+            while g is None and time.time() - t0 < 10:
+                self.br.pump(0.1)
+                g = next((e for e in self.events() if e["params"]["request"]["url"].endswith(f"/api/brands/{bid}") and not e.get("_done")), None)
+                self.serve_others(0) if g is None else None
+            self.assertIsNotNone(g)
+            g["_done"] = True
+            self.fulfil(g, 200, bad)  # SIMULATED incomplete producer row
+            self.br.wait("document.querySelector('#main [role=alert]')", timeout=10)
+            self.assertFalse(self.js("!!document.querySelector('#brand-form')"))
+            self.serve_others(0.3)
+            self.br.send("Fetch.disable"); self.fetch_on = False
+
+    # ---------- U2 (BC5) ----------
+    def put_reply(self, reply):
+        self.open_edit()
+        self.set_val("#f-tone_of_voice", f"Direct {time.time_ns()} (fictional)")
+        self.br.events.clear()
+        self.br.send("Fetch.enable", {"patterns": [{"urlPattern": "*/api/brands*", "requestStage": "Response"}]})
+        self.fetch_on = True
+        self.js("document.querySelector('#brand-form').requestSubmit(); true")
+        ev = self.hold("PUT")  # the REAL producer committed; the reply below is SIMULATED
+        real = self.row()
+        self.fulfil(ev, 200, reply(real))
+        self.br.wait("document.querySelector('[data-testid=brand-status] [role=alert]')", timeout=10)
+        self.assertIn("could not be confirmed", self.status())
+        self.assertNotIn("Saved as version", self.status())
+        self.assertTrue(self.js("state.guards.some(g => g())"))
+        self.assertTrue(self.js("location.hash.endsWith('/edit')"))
+        return real
+
+    def test_u2_duplicate_changed_fields(self):
+        self.put_reply(lambda r: {"brand": r, "changed_fields": ["tone_of_voice", "tone_of_voice"]})
+
+    def test_u2_unrelated_changed_fields(self):
+        self.put_reply(lambda r: {"brand": r, "changed_fields": ["story"]})
+
+    def test_u2_noop_claimed_with_changed_version(self):
+        self.put_reply(lambda r: {"brand": r, "changed_fields": []})
+
+    def test_u2_newer_version_not_claimed(self):
+        self.put_reply(lambda r: {"brand": {**r, "version": r["version"] + 3}, "changed_fields": ["tone_of_voice"]})
+        self.assertIn("cannot confirm it contains your save", self.js("document.querySelector('[data-testid=brand-reply-version]').textContent"))
+
+    def test_u2_nested_null_item(self):
+        self.put_reply(lambda r: {"brand": {**r, "values": [None]}, "changed_fields": ["tone_of_voice"]})
+
+    # ---------- U4 (BC8) ----------
+    def test_u4_reply_while_hash_differs_changes_nothing(self):
+        h = self.open_edit()
+        self.set_val("#f-audience", "Late riders (fictional)")
+        self.intercept("PUT")
+        self.js("document.querySelector('#brand-form').requestSubmit(); true")
+        ev = self.hold("PUT")
+        before = self.status()
+        self.js(f"location.hash = '#/brand/{self.b['id']}'")  # leave dialog opens; the form stays mounted, hash differs
+        self.br.wait("!!document.querySelector('dialog[open] [data-testid=unsaved-warning]')", timeout=10)
+        self.release(ev)  # REAL reply while not owner
+        self.serve_others(1.0)
+        self.assertEqual(self.status(), before)
+        self.assertTrue(self.js("[...document.querySelectorAll('#brand-form fieldset')].every(f => f.disabled)"))
+        self.br.click("#dialog-cancel")  # stay: route() restores the hash with replaceState
+        self.br.wait(f"location.hash === {json.dumps(h)}", timeout=10)
+        self.js("document.querySelector('[data-testid=brand-status]').click(); true")  # explicit interaction
+        self.br.wait("document.querySelector('[data-testid=brand-status] [role=alert]')", timeout=10)
+        self.assertIn("may or may not have been recorded", self.status())
+        self.assertEqual(self.count("PUT"), 1)
+
+    # ---------- U6 (BC7) ----------
+    def test_u6_remove_invalidates_pending_compare(self):
+        self.open_edit()
+        self.c.call("PUT", self.url(), {"version": 1, "audience": "Couriers (fictional)"})
+        self.set_val("#f-audience", "Students (fictional)")
+        self.intercept("PUT")
+        self.js("document.querySelector('#brand-form').requestSubmit(); true")
+        self.release(self.hold("PUT"))  # REAL 409
+        self.br.wait("document.querySelector('[data-testid=brand-compare-btn]')", timeout=10)
+        n = self.count("GET")
+        self.br.click("[data-testid=brand-compare-btn]")
+        g = self.hold("GET", n + 1)
+        self.js("document.querySelector('[data-list=palette] .row button').click(); true")  # Remove while the GET is held
+        self.release(g)
+        self.serve_others(1.0)
+        self.assertFalse(self.js("!!document.querySelector('[data-testid=brand-compare] table')"))
+
+    # ---------- U8 (BC9) ----------
+    def test_u8_leave_guard_composes(self):
+        self.js("location.hash = '#/brands'")
+        self.br.wait_route("#/brands", timeout=30)
+        self.js("window.__bpfPrev = () => 'a fictional earlier editor'; true")
+        self.open_edit()
+        self.js("const mine = state.leave; state.leave = window.__bpfPrev; true")  # test-only: install a prior handler, then remount
+        h = f"#/brand/{self.b['id']}/edit"
+        self.js("brandEditPage(" + json.dumps(self.b["id"]) + "); true")
+        self.br.wait("document.querySelector('#brand-form') && document.querySelector('#brand-form').isConnected", timeout=10)
+        self.assertEqual(self.js("state.leave()"), "a fictional earlier editor")  # clean form defers to the earlier handler
+        self.assertEqual(self.js("location.hash"), h)
 
 
 if __name__ == "__main__":
