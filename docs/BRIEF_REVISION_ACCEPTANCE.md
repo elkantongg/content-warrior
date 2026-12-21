@@ -116,3 +116,63 @@ Additional residuals found while writing code (not in the predicted list):
 - Browser tests share one server and run in method-name order; earlier methods add brief versions that later ones read relative to
   `len(rows)`. Existing tests that use the brief form (`test_w1_5_browser` pending-switch, `test_w1c_browser` save notice) are
   predicted compatible: the success notice still appears via the receipt and the cross-workspace prompt is unchanged.
+
+## Amendment 1 — CW-PARALLEL-BRIEF-REVISION-CONTINUITY-02 (fixed before any code change)
+Owner Claude; authority standing delegation 042fd97 / 4284f76 via ChatGPT review of #110 (`docs/AGENT_HANDOVER.md`). Base: #110 head
+`4294b938c173fc3acf2ec89b0722b373154de91c` + main `6e763e5` (coordination only). One correction; then park. 0 executions (no test,
+syntax check, parse, browser, CI, runtime). BR1–BR12, BV1–BV13 and R1–R8 are kept as written; the rules below tighten them.
+
+Producer facts re-read (unchanged): `brief_create` → `_str` = Python `str.strip()` then `_clean_text` (lone surrogates, C0 controls except
+tab/LF/CR, and DEL → 400); `add_brief` validates before `BEGIN IMMEDIATE`, 404/409 raised inside the transaction before `INSERT` (rolled
+back), versions are `max+1` with `UNIQUE (project_id, version)` and immutable/no-delete triggers, so a valid history is exactly versions
+N…1, each once. `api()` returns only the parsed body: the client cannot see the 201 status itself (only "a 2xx with this body").
+
+Rules (amending):
+- BA1 Mount owner: at construction the form records a generation (module counter), `state.nav`, `state.wsEpoch`, `state.shownHash`, brand
+  and project. `owner()` = same generation is the newest brief form, same nav/epoch/ws, `state.shownHash` and `location.hash` both equal the
+  recorded hash, the form is connected and `main().dataset.nav` equals the recorded nav. Checked immediately before every POST and GET and
+  again before every settlement draw or navigation. A redraw of the same hash makes the old form non-owner.
+- BA2 Attempt state: each submit creates a frozen attempt `{gen, snap, state}` with state `pending` → `saved` | `unknown` | `conflict` |
+  `invalid` | `missing`. No POST when pending, done (saved), not owner, or history unreadable (BA5). No automatic retry, rebase or advance.
+- BA3 A reply that arrives while the form is not owner is recorded in the attempt but not drawn. If the form becomes owner again (refused
+  navigation restored the hash), the recorded outcome is drawn on the founder's next pointer or focus inside the form (no timer, no poll).
+  A detached or superseded form never draws or navigates.
+- BA4 Dirty = pending, or the last attempt is `unknown` (outcome not known), or any field differs from the loaded latest version — so an
+  unchanged or restored draft with an unresolved attempt is not clean. `saved` makes the form clean. Names: pending / unknown wording.
+- BA5 History validity (form, check and history display): a list is readable only if it is an array of objects in this exact scope, each
+  with positive integer `id`, integer `version`, string fields and string `created_at`, versions strictly descending and contiguous N…1
+  with no duplicates. Empty array = genuinely no brief (base 0). Anything else is "partial/unreadable": Save disabled with an explicit
+  notice (no invented base), the check never says "nothing has been saved" or "matches" for unreadable rows, missing fields are
+  "unreadable", not "different".
+- BA6 Definite success requires the complete expected row: valid row (BA5 row rules) in captured scope, `version === base+1`, each field
+  equal to the snapshot normalised with Python `str.strip()` whitespace (explicit character set). A normalisation mismatch can only yield
+  "uncertain", never success. Status code wording claims only "the reply" (api exposes the body only).
+- BA7 Success flow: the original `saved=N` navigation is kept only when no other editor holds unsaved state (`inlineDirtyNames()` empty
+  and no open board). The destination keeps the recorded hash's existing parameters (e.g. `conv`) and sets brand/project/saved. The
+  receipt binds generation, brand, project, version, destination hash and the nav it must be drawn at (`nav+1`); it is consumed once and
+  shown only when that exact hash is drawn at that nav and the latest version equals it. Otherwise success is shown in place ("Brief
+  version N saved.") with the form frozen; the shared guards, `state.formDirty` and other editors are not touched.
+- BA8 Check: one GET per click, only when owner; latest click wins; a result is discarded if a field changed, a new attempt started or the
+  form stopped being owner while it was in flight. Any field edit clears a displayed check. The result names what it compared: "the words
+  of your last save attempt" (only when the fields still equal that snapshot) or "your current unsent edits"; never who saved.
+- BA9 400/404/409 wording: "rejected before anything was written" only for those statuses (producer raises them before INSERT / rolls
+  back); 409 also says it does not prove the words were never saved. Everything else (transport, 5xx, other) → uncertain.
+
+Criteria (pass/fail, predicted only):
+| ID | Pass | Fail |
+|----|------|------|
+| BC1 | A still-attached old form after a same-hash redraw or route change neither POSTs nor draws | POST or draw from the old form |
+| BC2 | `requestSubmit()` after a definite save sends nothing | a second POST |
+| BC3 | Unresolved (`unknown`) attempt with fields equal to loaded version → navigation prompts | silent navigation |
+| BC4 | Reply during a refused navigation is drawn only after the founder returns to the form; nothing drawn on the new page if accepted | early draw / lost outcome on Stay |
+| BC5 | Malformed/duplicate/gapped/foreign/out-of-order loaded history → Save disabled, notice, no POST | POST with invented base |
+| BC6 | Check: missing fields → unreadable; partial list never says "nothing has been saved"; edit after check clears it; label names the compared snapshot | wrong label, stale check shown, "different" for missing |
+| BC7 | Success with a dirty inline editor (or `conv` in hash) does not drop the conversation: in place, or navigation keeps `conv` | conv/editor state lost |
+| BC8 | Receipt not consumed by an unrelated hash, an older generation or a canceled navigation | notice on unrelated page |
+| BC9 | Real validation 400 (true request, not response substitution) → "wrote nothing" and row count unchanged; response-stage substitution used only for after-commit uncertainty | conflation |
+| BC10 | Test harness: `wait_route` + exact mounted project/form, fixture state reset per method, Fetch interception kept alive until the paused request is resolved, all waits bounded | hash+old element waits, Fetch disabled with a paused request |
+
+Predicted residuals (before code): R1, R2 (same-hash redraw still rebuilds the form; the old attempt can no longer draw), R4, R5, R6, R7
+kept. New: RA1 the shared `state.formDirty` set by brief typing stays true after an in-place success (shared flag, not cleared by
+design). RA2 BA3 deferred draw needs a founder pointer/focus in the form. RA3 Python whitespace set is hand-listed; any error yields only
+"uncertain". RA4 the client cannot distinguish 201 from other 2xx.
