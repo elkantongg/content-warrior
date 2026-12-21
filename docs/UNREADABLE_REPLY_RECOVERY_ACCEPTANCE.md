@@ -158,3 +158,34 @@ original user's existence; generic 4xx were reported as definite pre-call refusa
   raw+hash is refused against the rendered hash, and that a legitimate match and an explicit read-again recovery draw the body. Each test
   stays labelled REAL or INJECTED; none is executed.
 - **UR20 no widening.** No change to eligibility, holds, consult, usage, routes, server, schema or any other function.
+
+## Amendment 1 results (SOURCE ONLY / UNTESTED)
+Commits on `claude/epic-carson-dugn2c`: criteria `91855c2` → source `a319db3` → test source `813f55c`. Nothing executed (no syntax check,
+discovery, test, browser, CI, install, probe or inference). Every criterion **unverified**.
+
+| Test (authored) | Kind | Criteria |
+|---|---|---|
+| ur1 raw on request, bound, hash matched (status text amended) | REAL | UR2, UR3′, UR4′ match, UR5 |
+| ur2 bridge unreadable: no retry, raw matched | REAL | UR3′, UR7, UR16 |
+| ur3 foreign/tampered/**forged self-consistent** raw not drawn; altered body with real hash: metadata only; read again recovers | INJECTED | UR3′, UR4′, UR6′ |
+| ur4 digest unavailable: nothing drawn; explicit read again with the browser digest recovers | INJECTED | UR4′, UR6′ |
+| ur5 delayed read: close, close-and-reopen discard; one local flight blocks Retry; hidden retained read again inert; navigate | INJECTED | UR1, UR2, UR6′, UR17 |
+| ur6 retry linked, no auto route, local-notice disclosure, explicit show | REAL | UR7, UR8′, UR9′, UR10, UR14′ |
+| ur6b consult choice stored on the user row unchanged after a real retry | REAL | UR8′, UR9′ |
+| ur7 lost response after real commit: locked, read-only check | REAL + INJECTED | UR11, UR13′ |
+| ur8 malformed and unchanged 201 locked | INJECTED | UR9′–UR11, UR13′ |
+| ur9 real 409 (not latest): status + proxy caveat, locked, check offered, no show | REAL | UR12′ |
+| ur11 201 bindings: changed project, foreign row brand/conversation, altered original hash/transport/user text, user removed, new reply without runtime / from bridge / not last | INJECTED | UR9′ |
+| ur12 rendered conversation without the original user: nothing sent | INJECTED | UR8′ |
+| ur13 lost response then real intervening message: one linked observed, other rows disclosed | REAL + INJECTED | UR11, UR13′ |
+| ur10 retained detached controls send nothing | INJECTED | UR15 |
+
+**UR18 compatibility hold (predicted, not executed).** `tests/test_f3c_browser.py` C5 (lines 64–69) clicks Retry and waits for one more
+`li.msg`; with no automatic route it is expected to time out. Left unchanged, not passed, not waived. Described accommodation only (not
+implemented, needs separate scope): C5 clicks `[data-testid=retry-show]` after `Retry recorded` before its existing wait.
+
+**Limits.** A truncated original (> 65,536 code points) now never shows its retained body in the page (fail closed by design); the raw route
+remains the only way to inspect it. Original user = latest user row before the reply in rendered order (server uses rowid). Rendered rows
+are trusted as the baseline; a forged render is out of scope. The payload's consult flag is server behaviour (R2.1), not asserted. The local
+snapshot refusal and the busy-flight Retry click give no request; a Retry click during a raw read is silently ignored (button stays enabled).
+Pre-call 4xx and generic proxy errors remain indistinguishable, hence locked. `urClass` and outcome classes unchanged from -01.

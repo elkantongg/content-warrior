@@ -2,6 +2,9 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel package CW-PARALLEL-UNREADABLE-REPLY-RECOVERY-02 (21 Dec 2026): SOURCE ONLY / UNTESTED, READY_FOR_REVIEW
+- Correction of -01 (`5a412ac`) on `claude/epic-carson-dugn2c`: raw body drawn only when browser digest = rendered recorded hash = response hash (fail closed, metadata + read again otherwise); one local flight per box; strict pre-POST snapshot and 201/read-only validation (project, row scope, original row/user/transport/hash, integrated linked reply, position); refusals stay locked with proxy caveat. Amendment 1 (UR3′–UR20) and results in `docs/UNREADABLE_REPLY_RECOVERY_ACCEPTANCE.md`. 14 tests authored, 0 executed. C5 compatibility hold unchanged. Gates unchanged.
+
 ## Parallel package CW-PARALLEL-UNREADABLE-REPLY-RECOVERY-01 (21 Dec 2026): SOURCE ONLY / UNTESTED, READY_FOR_REVIEW
 - `cw/web/partner.js` unreadableBox: owner/attachment guards, single-flight raw read bound to message/state/transport/size with browser hash label (no false full-original claim), one counted retry with frozen identities, validated 201, uncertainty lock, read-only check and explicit show (no auto route). Criteria UR1–UR16 and limits `docs/UNREADABLE_REPLY_RECOVERY_ACCEPTANCE.md`. 10 tests authored, 0 executed; conflicts with existing C5 auto-route wait (recorded). Branch `claude/epic-carson-qrg29w`. Gates unchanged: Q12, F4-B.1 and historical regression FAILED; Mac regression/cloud admission blocked; no F4-E.
 
