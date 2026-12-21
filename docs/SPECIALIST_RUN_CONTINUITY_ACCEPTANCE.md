@@ -65,5 +65,30 @@ These criteria are committed **before** any code change. They are not relaxed af
   - T8 double import and double `next` send one POST each.
   - T9 navigation to another project mid-preview: the late response does not render into the new page; no draft carried.
 
-## Results
-(Recorded after implementation. Executed: 0.)
+## Results (21 Dec 2026; source only, UNTESTED)
+- Criteria commit `97ed393` (before code). Implementation `456453b` (`cw/web/agency.js` only; `runsBlock` plus local helper
+  `runUnknown`; nothing else in the file changed). Test source in the following commit.
+- **Executed: 0.** No test, syntax check, CI or browser run (not authorised). Every criterion below is *implemented, not verified*.
+- C1: per-preview sequence and snapshot; response discarded unless latest, inputs unchanged and block shown; confirm body built
+  once from the snapshot and that preview (order, transport, digest, calls, key); transport/order mismatch shown, not confirmable;
+  ticks, explicit transport change and a programmatic change by `load()` clear the preview.
+- C2: `send()` is the only batch POST; inputs locked while in flight; 4xx says nothing was created and requires a fresh preview;
+  network/5xx shows an unknown-outcome notice, a GET-only "Check results", then an explicit "Retry with the same request key"
+  that resends the identical body. No automatic retry or refresh.
+- C3: `load()` sequence plus detached-block check (a block never yet shown is still allowed, so the first render is not lost);
+  memory-only `drafts` map per block, restored on re-render, dropped on successful import or when the run no longer offers a
+  package. No storage added.
+- C4: `importing` / `nexting` sets; failure re-enables the control as currently rendered and replaces one error slot per run;
+  run-without re-previews only while its preview is current. Preview rows, refusals, dependencies, placeholders, missing
+  information, call counts, proposal links and advice labels render as before.
+- C5 authored: **11** cases in `tests/test_runs_continuity_browser.py` (T1, T2, T3, T4, T5, T5b known refusal, T6, T7, T8, T9,
+  T9b workspace switch). The file writes no evidence or screenshots.
+
+## Limitations
+- Nothing is executed or verified; syntax errors or wrong selectors are possible until an admitted run.
+- Draft removal after import is checked only through the next render (no paste field), not by inspecting the in-memory map.
+- Returning to the same project after leaving it starts with no draft (memory per block, by design: no persistence).
+- A late POST response after leaving the view is ignored by the UI; the server may still have applied it (server stays authoritative).
+- "Unknown" is classified as no HTTP status or status >= 500; a 4xx is treated as a known refusal per the existing contract.
+- Existing browser tests (`tests/test_f3e_browser.py`, `tests/test_w4c_browser.py`) were not re-run; they set transport without a
+  change event, which this change keeps compatible by reading the value at preview time.
