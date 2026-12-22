@@ -169,6 +169,17 @@ class Select(unittest.TestCase):
         self.assertEqual(sum(O.shards(["tests/test_x.py"], self.M), []), ["tests.test_w1a", "tests.test_x"])
 
 
+class Runner(unittest.TestCase):
+    def test_outcome(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "ci"))
+        import run as R
+        text = "FAIL: test_a (tests.test_x.C.test_a) (n=1)\nERROR: setUpClass (tests.test_x.D)\nRan 5 tests in 1s\n\nFAILED (failures=1, errors=1, skipped=2)\n"
+        self.assertEqual(R.outcome("tests.test_x", text), (5, 2, ["tests.test_x.C.test_a", "tests.test_x.D"]))
+        self.assertEqual(R.outcome("tests.test_x", "Ran 5 tests in 1s\n\nOK (skipped=1)\n"), (5, 1, []))
+        self.assertEqual(R.outcome("tests.test_x", "Traceback"), (0, 0, ["tests.test_x"]))
+        self.assertEqual(R.outcome("tests.test_x", "Ran 0 tests in 0s\n\nFAILED\n"), (0, 0, ["tests.test_x"]))
+
+
 class Guard(unittest.TestCase):
     def ask(self, tool, remote="true", **i):
         r = subprocess.run([sys.executable, str(Path(O.__file__).parent.parent / ".claude/hooks/cloud_guard.py")], input=json.dumps({"tool_name": tool, "tool_input": i}),
@@ -177,7 +188,7 @@ class Guard(unittest.TestCase):
 
     def test_cloud_only(self):
         for c in ["git push origin HEAD:main", "git push origin main", "git push --force origin claude/x", "git push -f", "git push origin +claude/x", "gh pr merge 3 --squash",
-                  "gh api -X PUT repos/a/b/pulls/3/merge", "gh api repos/a/b/rulesets", "gh variable set CW_AUTOMERGE", "gh repo edit --visibility private", "echo CW-APPROVE abc", "git push origin :claude/x"]:
+                  "gh api -X PUT repos/a/b/pulls/3/merge", "gh api repos/a/b/rulesets", "gh variable set CW_AUTOMERGE", "gh repo edit --visibility private", "echo CW-APPROVE abc", "git commit -m x -m 'Co-Authored-By: Claude <a@b>'", "git push origin :claude/x"]:
             with self.subTest(c):
                 self.assertEqual(self.ask("Bash", command=c), 2)
                 self.assertEqual(self.ask("Bash", remote="", command=c), 0)

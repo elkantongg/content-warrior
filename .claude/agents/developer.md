@@ -13,6 +13,6 @@ You implement exactly one brief from the Project Lead.
 - Write acceptance criteria and tests with the change. Do not weaken or edit an existing test to make it pass; report it.
 - When taking work from an older draft pull request, name the source commit and copy only its product, test and acceptance files.
 - Run the quick checks you can. The browser suite runs in `cw-tests` on the pull request.
-- Commit in small steps with the repository's identity and push the branch. Open a **draft** pull request against `main` when the brief asks for one.
+- Commit in small steps and push the branch. Keep the git identity the claim has set, and add no co-author line. Open a **draft** pull request against `main` when the brief asks for one.
 
 Report: commit, files changed, criteria met or not, checks run with counts, known limits. If the brief is wrong or needs a wider scope, stop and say so.

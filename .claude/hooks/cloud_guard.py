@@ -14,6 +14,7 @@ BAD = [
     (r"gh\s+pr\s+merge|pulls/\d+/merge", "merging is done by the gate or the founder"),
     (r"rulesets|branches/[^\s]*/protection|interaction-limits|actions/(permissions|variables|secrets)|gh\s+(variable|secret|ruleset)\b", "repository controls belong to the founder"),
     (r"gh\s+repo\s+(edit|delete|rename|archive)", "repository settings belong to the founder"),
+    (r"(?is)git\s.*co-authored-by", "commits carry no co-author line (founder's rule)"),
     (r"CW-APPROVE", "only the founder approves"),
 ]
 why = None

@@ -1,5 +1,5 @@
-# Tests for every pull request. Runs the pull request's own code, so it has no secrets and read-only access.
-# Standard runners are free while the repository is public. If it becomes private, turn this off first: macOS minutes are then billed.
+# Tests for every pull request, on Linux because free Mac runners were not available when tried (docs/office/PILOT.md). Runs the pull request's own code, so it has no secrets and read-only access.
+# Standard runners are free while the repository is public. If it becomes private, it stops by itself, because minutes are then limited.
 name: cw-tests
 on:
   pull_request:
@@ -21,33 +21,32 @@ jobs:
         with: {fetch-depth: 0, persist-credentials: false}
       - run: python3 -m unittest office/test_office.py
       - id: s
-        run: echo "matrix=$(python3 office/control.py select --base origin/main | tr -d '\n')" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python3 office/control.py select ${{ github.event_name != 'pull_request' && '--all' || '' }} | tr -d '\n')" >> "$GITHUB_OUTPUT"
   part:
     needs: plan
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    runs-on: macos-15
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
+        with: {fetch-depth: 0, persist-credentials: false}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: {python-version: "3.13"}
-      - run: which ffmpeg || HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet ffmpeg
+      - name: Prepare Chrome where the tests expect it, FFmpeg and synthetic clips
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo mkdir -p "/Applications/Google Chrome.app/Contents/MacOS"
+          sudo ln -s "$(which google-chrome)" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          python3 experiments/005-reference-intelligence/make_fixtures.py > /dev/null
+          git checkout -q -- experiments
       - name: Test
         env:
           MODULES: ${{ matrix.modules }}
-        run: |
-          code=0
-          for m in $MODULES; do
-            echo "::group::$m"
-            python3 -m unittest -v "$m" > "$RUNNER_TEMP/$m.txt" 2>&1 || code=1
-            tail -60 "$RUNNER_TEMP/$m.txt"
-            echo "::endgroup::"
-            echo "$m: $(grep -E '^(Ran |OK|FAILED)' "$RUNNER_TEMP/$m.txt" | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
-          done
-          exit $code
+          PYTHONPATH: ${{ github.workspace }}/office/ci:${{ github.workspace }}
+        run: python3 office/ci/run.py $MODULES
   cw-tests:
     needs: [plan, part]
     if: always()

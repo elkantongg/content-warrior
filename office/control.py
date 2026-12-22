@@ -7,7 +7,7 @@
   python3 office/control.py finish --run R --result review|done|blocked --note N    release, then start the next task
   python3 office/control.py watch [--dry]                                    recovery, run by GitHub Actions
   python3 office/control.py gate PR [--dry]                                  merge gate, run by GitHub Actions
-  python3 office/control.py select --base REF                                test modules for the changed files, run by GitHub Actions
+  python3 office/control.py select [--base REF | --all]                      test modules for the changed files, run by GitHub Actions
 
 The claim is a branch whose commits only ever move forward. A push that is not a fast-forward is refused by GitHub, so of two runs that try to
 claim at once exactly one succeeds. Nothing is force-pushed.
@@ -137,7 +137,7 @@ def risk(files):
     return why
 
 
-def shards(files, modules, count=5):
+def shards(files, modules, count=10):
     """Test modules per parallel job. Product code runs every module; anything else runs a small smoke set."""
     if any(f.split("/")[0] in ("cw", "autoeval") for f in files):
         pick = sorted(modules, key=lambda m: ("browser" not in m, m))
@@ -235,9 +235,9 @@ def comment(n, text):
     api("issues/%d/comments" % n, "POST", {"body": text})
 
 
-def start_next():
+def start_next(done=None):
     tip, s = read_lock()
-    todo = issues()
+    todo = [i for i in issues() if i["number"] != done]  # GitHub's list can lag a few seconds behind a label change
     if s["state"] == "held" or tasks(todo, "cw:go") or tasks(todo, "cw:active"):
         return {"next": None, "why": "a task is already under way"}
     action, n, why = plan_watch(s, todo, utcnow())
@@ -276,6 +276,8 @@ def cmd_claim(a):
     s["kicks"].pop(n, None)
     write_lock(tip, s)
     move(i["number"], "cw:active")
+    for k_, v in (("user.name", FOUNDER), ("user.email", "%s@users.noreply.github.com" % FOUNDER)):  # founder's rule: commits carry the founder's identity
+        run("git", "config", k_, v)
     return {"claimed": True, "issue": i["number"], "run": r, "attempt": k, "title": i["title"], "body": i["body"], "branch": "claude/cw-task-%s" % n}
 
 
@@ -302,7 +304,7 @@ def cmd_finish(a):
     s["attempts"].pop(str(n), None)
     write_lock(tip, {k: s[k] for k in ("claims", "attempts", "kicks")} | {"state": "free", "note": "#%d %s" % (n, a.result)})
     try:
-        return {"finished": n, **start_next()}
+        return {"finished": n, **start_next(n)}
     except Lost as e:
         return {"finished": n, "next": None, "why": str(e)}
 
@@ -341,13 +343,13 @@ def cmd_gate(a):
         return g
     api("statuses/" + g["sha"], "POST", {"state": g["state"], "context": "cw-gate", "description": ("%s risk. %s" % (g["risk"], "; ".join(g["open"]) or "ready"))[:140]})
     if g["auto_merge"] and os.environ.get("CW_AUTOMERGE") == "on":
-        api("pulls/%d/merge" % a.pr, "PUT", {"merge_method": "squash", "sha": g["sha"]})
+        api("pulls/%d/merge" % a.pr, "PUT", {"merge_method": "squash", "sha": g["sha"], "commit_title": "%s (#%d)" % (pr["title"], a.pr), "commit_message": ""})
         g["merged"] = True
     return g
 
 
 def cmd_select(a):
-    files = run("git", "diff", "--name-only", a.base + "...HEAD").stdout.split("\n")
+    files = ["cw/"] if a.all else run("git", "diff", "--name-only", a.base + "...HEAD").stdout.split("\n")
     root = Path(__file__).resolve().parent.parent
     mods = sorted("%s.%s" % (d, f.stem) for d in ("tests", "autoeval") for f in (root / d).glob("test_*.py"))
     return {"include": [{"n": i + 1, "modules": " ".join(x)} for i, x in enumerate(shards([f for f in files if f], mods))]}
@@ -366,7 +368,8 @@ def main():
     x = q.add_parser("finish")
     x.add_argument("--run", required=True), x.add_argument("--result", choices=RESULTS, required=True), x.add_argument("--note", required=True)
     q.add_parser("watch").add_argument("--dry", action="store_true")
-    q.add_parser("select").add_argument("--base", required=True)
+    x = q.add_parser("select")
+    x.add_argument("--base", default="origin/main"), x.add_argument("--all", action="store_true")
     x = q.add_parser("gate")
     x.add_argument("pr", type=int), x.add_argument("--dry", action="store_true")
     a = p.parse_args()
