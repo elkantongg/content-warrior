@@ -2,6 +2,13 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel branch work (PROPOSED / UNTESTED, not a release)
+- CW-PARALLEL-STUDIO-OPERATION-LINEAGE-02 (same branch line, continuing `71fe471`; issue #27): truthful refusal/cap wording, neutral
+  unknown status/source, guarded diff/times (OL11–OL18). Criteria `3c3e655` before code `7f2eec6`, tests `a50e55d`; 6 authored, 0 executed.
+- CW-PARALLEL-STUDIO-OPERATION-LINEAGE-01 (branch `claude/epic-carson-092xxk`, from main `5cbe4a8` only): read-only operation lineage
+  and bounded history wording in the Editing studio (OL1–OL10). Criteria `9ae10f6` before code `58baad7`, tests `5e3540f`; 4 authored,
+  0 executed. `docs/PARALLEL_STUDIO_OPERATION_LINEAGE.md`. Awaiting review; Q12, F4-B.1, `c751c2b` remain FAILED.
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint

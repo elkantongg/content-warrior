@@ -1129,6 +1129,16 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-STUDIO-OPERATION-LINEAGE-02 (issue #27, instruction `3a63246`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Continues exact `71fe471cef82eb98812d1509d0b40e5190725ba5` on `claude/epic-carson-7vu1e7` (no merge/rebase/other branch).
+  Criteria OL11–OL18 `3c3e655dd0cd7d43581400331dc79e3e6da255ba` before code `7f2eec6074725912bb19a165833c24b9be170332`; tests
+  `a50e55dfae569b1d27c7d9760b9f99509c6db384`; report = branch head. 6 methods authored (L1–L4 real, L5 synthetic, L6 static), **0 executed**;
+  pin 1,012 unchanged. Limits/untested expectations: `docs/PARALLEL_STUDIO_OPERATION_LINEAGE.md` Results LINEAGE-02. Q12/F4-B.1/`c751c2b` FAILED.
+- **Task:** CW-PARALLEL-STUDIO-OPERATION-LINEAGE-01 (issue #25) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch
+  `claude/epic-carson-092xxk` from main `5cbe4a8effb8d1a655fae1205dba5e8c6f2d65b8` only (no other parallel branch). Criteria OL1–OL10
+  `9ae10f6da930a6a6bca2927b7351f4fc8eecb2ec` before code `58baad7ae2e5db172d759e48e165065a948ff217`; tests
+  `5e3540f34a6a91e3089284b9693946d802b75e79`; report = branch head. `cw/web/studio.js` historyPanels only; 4 methods authored (pin 1,012
+  unchanged), **0 executed**. Limits: `docs/PARALLEL_STUDIO_OPERATION_LINEAGE.md` Results. Q12/F4-B.1/`c751c2b` remain FAILED.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
