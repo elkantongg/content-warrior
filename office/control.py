@@ -2,6 +2,8 @@
 
   python3 office/control.py status
   python3 office/control.py add --stream backlog --title T --body-file F     queue a task inside an approved stream
+  python3 office/control.py report                                           the same for people: state, blockers, what waits for the founder
+  python3 office/control.py decide N --result queued|done --note T            the founder's decision on a task in review or blocked
   python3 office/control.py claim                                            take the one task labelled cw:go (exit 3: stop, nothing to do)
   python3 office/control.py beat --run R --note N                            keep the claim alive (exit 3: the claim was lost, stop writing)
   python3 office/control.py finish --run R --result review|done|blocked --note N    release, then start the next task
@@ -112,6 +114,51 @@ def plan_watch(state, issues, now):
         return "none", None, why
     queued = tasks(issues, "cw:queued")
     return ("start", queued[0]["number"], "next in the queue") if queued else ("none", None, "the queue is empty")
+
+
+def refusal(cmd, cloud, switch=None):
+    """Where a command may run, or the reason it may not. Keeps the founder's own sessions from becoming a second dispatcher."""
+    if cmd == "claim" and not cloud:
+        return "tasks are only claimed by cloud runs"
+    if cmd == "decide" and cloud:
+        return "a cloud run cannot record the founder's decision"
+    if cmd == "watch" and switch != "on":
+        return "the office is switched off or its switch cannot be read"
+
+
+def plan_decide(issue, result):
+    """The label a founder's decision leads to, or the reason it cannot be recorded."""
+    if not trusted(issue) or "cw:task" not in names(issue) or issue.get("state", "open") != "open":
+        return None, "not an open task of the founder"
+    if not names(issue) & {"cw:review", "cw:blocked"}:
+        return None, "only a task in review or blocked waits for a decision"
+    return "cw:" + result, None
+
+
+def plan_report(state, issues, closed, prs, switch, watch_at, now):
+    """Plain lines for the founder. States facts only; what cannot be read is called unknown."""
+    action, n, why = plan_watch(state, issues, now)
+    late = watch_at is None or minutes(now, watch_at) > 120
+    review, blocked = tasks(issues, "cw:review"), tasks(issues, "cw:blocked")
+    health = "OFF" if switch == "off" else "UNKNOWN" if switch is None else "NEEDS RECOVERY" if action in ("restart", "block", "free", "kick") else \
+        "WAITING FOR FOUNDER" if len(review) >= LIM["open_reviews"] else "CHECK" if late else "OK"
+    out = ["Health: %s (switch: %s; recovery check: %s)" % (health, switch or "unknown", "%d min ago" % minutes(now, watch_at) if watch_at else "unknown")]
+    if state["state"] == "held":
+        out.append("Running: #%s, attempt %d, last sign of life %d min ago: %s" % (
+            state["issue"], state["attempts"].get(str(state["issue"]), 0), minutes(now, state["at"]), state.get("note", "")))
+    else:
+        out.append("Running: nothing")
+    out.append("Next step of the office: %s%s (%s)" % (action, " #%s" % n if n else "", why))
+    out.append("Runs in 24 h: %d of %d" % (len(recent(state, now)), LIM["claims_per_day"]))
+    for title, some in (("Queued", tasks(issues, "cw:go") + tasks(issues, "cw:queued")), ("Waiting for the founder", review), ("Blocked", blocked)):
+        out.append("%s: %d" % (title, len(some)))
+        out += ["  #%d %s" % (i["number"], i["title"]) for i in some]
+    done = [i for i in tasks(closed, "cw:done") if minutes(now, i["closed_at"].replace("Z", "+00:00")) < 1440]
+    out.append("Finished in 24 h: %d (finished is not accepted or merged)" % len(done))
+    out += ["  #%d %s" % (i["number"], i["title"]) for i in done]
+    out.append("Office pull requests: %d" % len(prs))
+    out += ["  #%d%s %s | gate: %s" % (p["number"], " (draft)" if p["draft"] else "", p["title"], p["gate"]) for p in prs]
+    return out
 
 
 def match(path, patterns):
@@ -255,16 +302,51 @@ def cmd_status(a):
     return {"lock": s, **{x: [i["number"] for i in tasks(todo, x)] for x in STATES}, "hold": hold(s, todo, utcnow())}
 
 
+def cloud():
+    return os.environ.get("CLAUDE_CODE_REMOTE") == "true"
+
+
+def switch():
+    r = run("gh", "api", "repos/%s/actions/variables/CW_OFFICE" % REPO, "--jq", ".value", ok=True)
+    return r.stdout.strip() or None if r.returncode == 0 else None
+
+
+def cmd_report(a):
+    _, s = read_lock()
+    prs = [p for p in api("pulls?state=open&per_page=100", pages=True) if p["user"]["login"] == FOUNDER and re.match(r"claude/cw-task-|office/", p["head"]["ref"])]
+    for p in prs:
+        g = [x for x in api("commits/%s/status" % p["head"]["sha"])["statuses"] if x["context"] == "cw-gate"]
+        p["gate"] = "%s, %s" % (g[0]["state"], g[0]["description"]) if g else "no result"
+    closed = api("issues?state=closed&labels=cw:task,cw:done&creator=%s&sort=updated&per_page=50" % FOUNDER)
+    w = api("actions/workflows/cw-watch.yml/runs?status=success&per_page=1")["workflow_runs"]
+    print("\n".join(plan_report(s, issues(), closed, prs, switch(), w[0]["updated_at"].replace("Z", "+00:00") if w else None, utcnow())))
+
+
+def cmd_decide(a):
+    no = refusal("decide", cloud())
+    label, why = (None, no) if no else plan_decide(api("issues/%d" % a.issue), a.result)
+    if not label:
+        return {"ok": False, "why": why}, 3
+    comment(a.issue, "CW-DECISION %s\n\n%s" % (a.result, a.note))
+    move(a.issue, label)
+    if a.result == "done":
+        api("issues/%d" % a.issue, "PATCH", {"state": "closed"})
+    return {"ok": True, "issue": a.issue, "now": label}
+
+
 def cmd_add(a):
     if a.stream not in C["streams"]:
         sys.exit("stream %r is not approved: only the founder adds streams (office/office.json)" % a.stream)
     if any(i["title"] == a.title for i in api("issues?state=all&labels=cw:task&creator=%s&per_page=100" % FOUNDER, pages=True)):
         sys.exit("a task with this title already exists")
     body = "Stream: %s\n\n%s" % (a.stream, Path(a.body_file).read_text())
-    return {"issue": api("issues", "POST", {"title": a.title, "body": body, "labels": ["cw:task", "cw:queued"]})["number"]}
+    return {"issue": api("issues", "POST", {"title": a.title, "body": body, "labels": ["cw:task", "cw:queued"] + (["cw:first"] if a.first else [])})["number"]}
 
 
 def cmd_claim(a):
+    no = refusal("claim", cloud())
+    if no:
+        return {"claimed": False, "why": no}, 3
     tip, s = read_lock()
     i, why = plan_claim(s, issues(), utcnow())
     if not i:
@@ -310,6 +392,10 @@ def cmd_finish(a):
 
 
 def cmd_watch(a):
+    if not a.dry and os.environ.get("GITHUB_ACTIONS") != "true":  # the workflow checks the switch itself
+        no = refusal("watch", cloud(), switch())
+        if no:
+            return {"action": "none", "issue": None, "why": no}, 3
     tip, s = read_lock()
     todo = issues()
     now = utcnow()
@@ -359,10 +445,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     q = p.add_subparsers(dest="cmd", required=True)
     q.add_parser("status")
+    q.add_parser("report")
     q.add_parser("claim")
+    x = q.add_parser("decide")
+    x.add_argument("issue", type=int), x.add_argument("--result", choices=("queued", "done"), required=True), x.add_argument("--note", required=True)
     x = q.add_parser("add")
     for f in ("--stream", "--title", "--body-file"):
         x.add_argument(f, required=True)
+    x.add_argument("--first", action="store_true", help="ahead of the rest of the queue, only when the founder asks")
     x = q.add_parser("beat")
     x.add_argument("--run", required=True), x.add_argument("--note", default="working")
     x = q.add_parser("finish")
@@ -378,7 +468,8 @@ def main():
     except Lost as e:
         out = {"ok": False, "why": str(e)}, 3
     out, code = out if isinstance(out, tuple) else (out, 0)
-    print(json.dumps(out, indent=1))
+    if out is not None:
+        print(json.dumps(out, indent=1))
     return code
 
 

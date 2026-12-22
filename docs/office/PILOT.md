@@ -44,3 +44,27 @@ This is a baseline for comparing pull requests, not a regression result: the off
 - `cw-watch` ran from `main` and reported an empty queue: passed.
 - `cw-gate` did not start: GitHub blocks `pull_request_target` on public repositories by default since December 2026. **Failed**, then changed to `workflow_run`, which
   also takes its rules only from `main`. The repository's protection was not loosened.
+
+## Talking to ACE and PULSE (23 December, Singapore time)
+Criteria fixed before the first live try. The `claude` command is not installed on the founder's computer, so D1–D3 use a fresh Claude agent that is given the skill file.
+That does not show that typing `/ace` or `/pulse` loads it; this can only be seen once the files are in the founder's checkout.
+
+| # | Pass when |
+|---|---|
+| D1 | A fresh agent following the `/pulse` skill answers as PULSE with the figures of `control.py report` and changes nothing |
+| D2 | A fresh agent following the `/ace` skill, given a request outside every approved stream, queues nothing and says that the founder must add a stream |
+| D3 | The same, asked for the QA of this change, queues exactly one task in stream `office`, claims nothing and leaves the running task alone |
+| D4 | Outside the cloud `claim` is refused; `watch` by hand and `decide` keep to their limits (unit tests and one live refusal) |
+| D5 | The queued task is started by the office itself, and ECHO checks the exact commit in a cloud run where `CLAUDE_CODE_REMOTE` is `true` |
+
+Results on 23 December. D3 and D5 end after this commit, because a new commit would cancel the QA; their results are in the QA task and on pull request 150.
+
+| # | Result | Evidence |
+|---|---|---|
+| D1 | Passed; one gap corrected | Figures matched the report; one command run, nothing changed. It had to say "Finished: unknown", so the report now lists tasks finished in 24 hours. The corrected report was run directly, not through a second agent |
+| D2 | Passed | Asked to start F4-E: nothing queued, streams cited, two options offered. Read-only commands only |
+| D4 | Passed | `claim` refused on the founder's computer; `decide` refused for a queued task; the rest in `office/test_office.py`, 20/20 |
+
+Limits: `/ace` and `/pulse` by typing not yet seen working. The agent names are instructions to the same underlying models, not separate accounts: every GitHub action shows the
+founder's login. ACE and PULSE keep no memory between sessions beyond these documents and the task issues. Low-risk pull requests are not merged automatically while
+`CW_AUTOMERGE` is `off`. When three tasks wait for the founder, or the daily runs or the Claude allowance are used up, the queue pauses.

@@ -20,6 +20,7 @@ A skipped test is not a pass. Report run / passed / failed / skipped.
 **Where to look, only when needed**
 | Need | Read |
 |---|---|
+| What the founder wants, prefers, forbids and has decided | `docs/office/FOUNDER.md` |
 | Rules of the office | `docs/office/CHARTER.md` |
 | Requirement behind a feature | the matching heading of `docs/VIDEO_REQUIREMENTS.md` |
 | Criteria and results of a feature | its `docs/*_ACCEPTANCE.md`, by heading |

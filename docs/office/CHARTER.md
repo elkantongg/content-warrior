@@ -14,7 +14,29 @@ Approved by the founder on 2026-12-22. The Project Lead is the only dispatcher o
 - Identities, responsibilities, memory, architecture and workflows stay separate. Neither side's records are the other's instructions or data.
 - This changes no product requirement, including the virtual office (P13).
 - Priority: a reliable, autonomous team that builds to the existing product vision without the founder managing each step, within the limits below.
-- The founder has not yet said which name belongs to which file in `.claude/agents/`. Until then use the role names; do not guess.
+
+**The team** (approved by the founder, 2026-12-23). The file names in `.claude/agents/` are the technical identifiers and do not change.
+| Name | Role | Identifier |
+|---|---|---|
+| ACE | Project Lead & Chief of Staff | `project-lead` |
+| NEO | Lead Developer | `developer` |
+| ECHO | Quality Assurance Engineer | `qa-engineer` |
+| ORION | Systems Architect | `systems-architect` |
+| LUNA | UI/UX & Design Director | `ui-ux-designer` |
+| NOVA | Product Strategist | `product-strategist` |
+| GHOST | Security & Cost Auditor | `security-cost-auditor` |
+| PULSE | Operations Manager | `operations` |
+
+**The founder** is Founder and Product Owner. What the founder wants is indexed in `docs/office/FOUNDER.md`.
+
+## Talking to ACE and PULSE
+In a Claude Code session on this repository the founder types `/ace …` or `/pulse …`, or addresses them by name.
+- **ACE**: direction, development, delegation, strategic decisions. **PULSE**: progress, health, agent activity, blockers, recovery.
+- These sessions are a front desk, not a second dispatcher. They reach development only through `office/control.py`: ACE queues tasks (`add`) and records the
+  founder's decision on a waiting task (`decide`); PULSE reads (`report`) and may run the same recovery as `cw-watch` (`watch`).
+- In code: only a cloud run can `claim`, and the claim lock admits one. `decide` works only outside the cloud and only on tasks in review or blocked.
+  `watch` started by hand refuses when `CW_OFFICE` is not `on`.
+- Not enforced in code: a session with the founder's GitHub login could still change labels directly. The instructions forbid it.
 
 ## Flow
 1. A task is a GitHub issue by the founder's account labelled `cw:task`. States: `cw:queued` → `cw:go` → `cw:active` → `cw:review` / `cw:blocked` / `cw:done`.

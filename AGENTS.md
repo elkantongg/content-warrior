@@ -3,6 +3,9 @@
 Founder: Elkan. In force from 2026-12-22. The previous protocol is in `docs/archive/AGENTS_2026-12-19.md`. Office rules: `docs/office/CHARTER.md`.
 
 ## Roles
+ACE is `project-lead`, NEO `developer`, ECHO `qa-engineer`, ORION `systems-architect`, LUNA `ui-ux-designer`, NOVA `product-strategist`, GHOST `security-cost-auditor`,
+PULSE `operations`. The founder reaches ACE with `/ace` and PULSE with `/pulse`.
+
 | Agent | Runs | Does |
 |---|---|---|
 | `project-lead` | Active, only dispatcher | Picks approved tasks, briefs, checks deliverables, records results |

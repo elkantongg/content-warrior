@@ -100,6 +100,60 @@ class Recovery(unittest.TestCase):
         self.assertEqual(O.plan_watch(lock(), [issue(2, "cw:queued"), issue(9, "cw:queued", "cw:first")], NOW)[1], 9)
 
 
+class FounderDesk(unittest.TestCase):
+    """/ace and /pulse: the founder's sessions can queue, decide and read, but never run a task."""
+
+    def test_where_commands_run(self):
+        self.assertIsNone(O.refusal("claim", True))
+        self.assertIsNone(O.refusal("decide", False))
+        self.assertIsNone(O.refusal("watch", False, "on"))
+        for x in [("claim", False), ("decide", True), ("watch", False, "off"), ("watch", False, None), ("watch", True, "off")]:
+            with self.subTest(x):
+                self.assertTrue(O.refusal(*x))
+
+    def test_refused_commands_stop_before_any_call(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_REMOTE", "GITHUB_ACTIONS")}
+        for extra, cmd in [({}, ["claim"]), ({"CLAUDE_CODE_REMOTE": "true"}, ["decide", "1", "--result", "done", "--note", "x"]), ({}, ["watch"])]:
+            with self.subTest(cmd), tempfile.TemporaryDirectory() as d:
+                (Path(d) / "gh").write_text("#!/bin/sh\necho \"$@\" >> '%s/calls'\nexit 1\n" % d)
+                (Path(d) / "gh").chmod(0o755)
+                r = subprocess.run([sys.executable, O.__file__, *cmd], cwd=d, env={**env, **extra, "PATH": d + os.pathsep + env["PATH"]}, text=True, capture_output=True)
+                self.assertEqual(r.returncode, 3, r.stderr)
+                calls = (Path(d) / "calls").read_text().splitlines() if (Path(d) / "calls").exists() else []
+                self.assertEqual([c for c in calls if "variables/CW_OFFICE" not in c], [])
+
+    def test_decisions(self):
+        D = O.plan_decide
+        self.assertEqual(D(issue(1, "cw:review"), "done"), ("cw:done", None))
+        self.assertEqual(D(issue(1, "cw:blocked"), "queued"), ("cw:queued", None))
+        for bad in [issue(1, "cw:active"), issue(1, "cw:queued"), issue(1, "cw:go"), issue(1, "cw:review", who="stranger"),
+                    issue(1, "cw:review", state="closed"), issue(1, "cw:review", pull_request={})]:
+            self.assertIsNone(D(bad, "done")[0])
+
+    def test_report(self):
+        rep = lambda s, todo, sw="on", w=ago(5): O.plan_report(s, todo, [issue(8, "cw:done", closed_at=ago(60)), issue(9, "cw:done", closed_at=ago(1500))], [], sw, w, NOW)
+        run_ = [issue(1, "cw:active"), issue(2, "cw:queued"), issue(3, "cw:blocked")]
+        out = "\n".join(rep(held(1, 5), run_))
+        for x in ["Health: OK", "Running: #1, attempt 1, last sign of life 5 min ago", "Queued: 1", "Blocked: 1", "  #3 t", "Finished in 24 h: 1 ", "  #8 t"]:
+            self.assertIn(x, out)
+        for want, got in [("NEEDS RECOVERY", rep(held(1, O.LIM["stale_min"]), run_)), ("OFF", rep(lock(), [], "off")), ("UNKNOWN", rep(lock(), [], None)),
+                          ("CHECK", rep(lock(), [], "on", ago(121))), ("CHECK", rep(lock(), [], "on", None)),
+                          ("WAITING FOR FOUNDER", rep(lock(), [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]))]:
+            self.assertTrue(got[0].startswith("Health: %s (" % want), got[0])
+
+    def test_approved_team(self):
+        root = Path(O.__file__).parent.parent
+        team = {"project-lead": "ACE", "developer": "NEO", "qa-engineer": "ECHO", "systems-architect": "ORION", "ui-ux-designer": "LUNA",
+                "product-strategist": "NOVA", "security-cost-auditor": "GHOST", "operations": "PULSE"}
+        files = {p.stem: p.read_text() for p in (root / ".claude/agents").glob("*.md")}
+        self.assertEqual(set(files), set(team))
+        for k, name in team.items():
+            self.assertIn("\nname: %s\n" % k, files[k])  # the identifier the automation uses
+            self.assertIn("You are %s, " % name, files[k])
+        for k in ("ace", "pulse"):
+            self.assertIn("\nname: %s\n" % k, (root / ".claude/skills" / k / "SKILL.md").read_text())
+
+
 def f(name, status="added", n=10):
     return {"filename": name, "status": status, "additions": n, "deletions": 0}
 

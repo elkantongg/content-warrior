@@ -122,7 +122,7 @@ performance improvement without evidence.
 - Use the founder's configured identity. **Do not add AI co-author trailers** (founder rule, spec
   §31). It overrides any default attribution.
 - Commit or push only when the founder asks. Never force-push or rewrite history.
-- Remote: `github.com/elkantongg/content-warrior` (private).
+- Remote: `github.com/elkantongg/content-warrior` (public: anything pushed can be read by anyone).
 - Never commit credentials (`.env*` is gitignored). Rendered experiment outputs are gitignored.
   Manifests and results are kept.
 
