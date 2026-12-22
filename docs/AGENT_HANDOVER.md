@@ -1138,5 +1138,17 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Limits:** the 72.6 MB binary patch is local only. The worktree `../cw-regression-c751c2b` is kept. No second full regression. F4-B.1 remains FAILED.
 - **Next:** review; founder decides on Q12, the binary patch, worktree removal and any second full regression.
 
+- **CW-PARALLEL-CURRENT-AUTHORITY-VIEW-01 — READY_FOR_REVIEW (source only).** Dispatch #101 (claimed 2026-12-21 UTC). Branch
+  `claude/epic-carson-bezwyl` from exact main `c3db471`; excludes #98/#100. Criteria V1–V12 `04b62a6` before source `e7a5523`; tests
+  `9c4a4de` (11 methods). Scope: `runtimeBox`/`eligibilityLine`/`recordsPanel` + adjacent `auth*` helpers in partner.js, new
+  `docs/F3I_CURRENT_AUTHORITY_ACCEPTANCE.md`, `tests/test_f3i_authority_browser.py`, PROGRESS. **0 executions** (no test, syntax,
+  browser, CI). Results are predictions; limits in the acceptance doc. Q12/F4-B.1/1,071/1,072 remain FAILED; no F4-E, merge or second regression.
+
+- **CW-PARALLEL-CURRENT-AUTHORITY-VIEW-02 — READY_FOR_REVIEW (source only; one corrective iteration).** Dispatch #103. Branch
+  `claude/epic-carson-2tg49e` from #102 head `1580828` merged with instruction `92b59e4`. Amendment 1 (V2a, V2b, V5a–c, V6a, V8a, V12a)
+  `fef4ade` before source `2abed7d`; tests `caa71b8` (14 methods; 3 new); results `40f020b`. Same scope; no other file. **0 executions**
+  (no test, syntax, browser, CI). Predictions and limits in `docs/F3I_CURRENT_AUTHORITY_ACCEPTANCE.md`. No third iteration without founder
+  decision. Q12/F4-B.1/1,071/1,072 remain FAILED; no F4-E, merge or second regression.
+
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.
