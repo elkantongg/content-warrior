@@ -1138,5 +1138,16 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Limits:** the 72.6 MB binary patch is local only. The worktree `../cw-regression-c751c2b` is kept. No second full regression. F4-B.1 remains FAILED.
 - **Next:** review; founder decides on Q12, the binary patch, worktree removal and any second full regression.
 
+- **CW-PARALLEL-CONTRACT-DECISION-INSPECTION-01 — READY_FOR_REVIEW (source only).** Branch `claude/epic-carson-20tgvh` from main `31ddff6`.
+  Criteria `e933f15` before source `e757832`; tests/results `633fb7e`. Scope: `contractBlock`/`CLAIM_KIND` plus new adjacent read-only
+  helpers in `cw/web/partner.js`, `docs/F2C_CONTRACT_DECISION_ACCEPTANCE.md`, `tests/test_f2c_contract_decision_browser.py` (8 methods),
+  PROGRESS. 0 executions (no test, syntax, browser, CI). C1–C10 are predictions. Q12/F4-B.1/1,071/1,072 remain FAILED; no F4-E.
+- **CW-PARALLEL-CONTRACT-DECISION-INSPECTION-02 — READY_FOR_REVIEW (source only, one corrective iteration).** Dispatch #99 (claimed
+  14:35 UTC). Branch `claude/epic-carson-tszc5c` from exact #98 head `5d9985b`. Amendment A1–A9 `1ef9204` before source/tests `05c4477`.
+  Same scope; `offersBlock`, `messageItem`, backend untouched. 15 test methods (7 new), **0 executions**. Shared flag state drives
+  headline and panel (no clean zero for missing/invalid/mismatched count), per-status producer-shape checks, notices in every
+  unavailable/unknown-version case, typed claim kind, unreadable claims/needs/notes kept visible. Limits in acceptance doc.
+  Q12/F4-B.1/1,071/1,072 remain FAILED; no F4-E, merge or second regression.
+
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.

@@ -21,6 +21,12 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
+## Parallel package (unmerged, source only): CW-PARALLEL-CONTRACT-DECISION-INSPECTION-01
+- Branch `claude/epic-carson-20tgvh`: read-only contract flag and f3-1 capability decision inspection in `contractBlock` (partner.js),
+  f2c-1 specialists shown separately. Criteria/results `docs/F2C_CONTRACT_DECISION_ACCEPTANCE.md`. 8 tests authored, 0 run. Not accepted.
+- -02 correction (one iteration) on `claude/epic-carson-tszc5c` from `5d9985b`: amendment A1–A9 `1ef9204` before source `05c4477`;
+  15 test methods authored (7 new), 0 run. Not accepted; no third iteration without founder decision.
+
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final
   `test_f4d3r_browser` run was stopped by the supervisor (memory pressure) and is kept INCOMPLETE.
