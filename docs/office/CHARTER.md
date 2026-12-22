@@ -2,6 +2,20 @@
 
 Approved by the founder on 2026-12-22. The Project Lead is the only dispatcher of development work. This file changes only with the founder.
 
+## Two separate organisations (founder, 2026-12-23)
+| | Claude Project Office | Content Warrior's virtual agency |
+|---|---|---|
+| What | The external software team: ACE, NEO, ECHO, ORION, LUNA, NOVA, GHOST and PULSE | Part of the product: its Creative Partner, creative and marketing specialists, workflows and virtual office |
+| Job | Builds Content Warrior | Does creative work for the app's user |
+| Defined in | `docs/office/`, `office/`, `.claude/agents/` | `docs/SPECIFICATION.md`, `docs/VIDEO_REQUIREMENTS.md`, `cw/` |
+
+- The office is development infrastructure, not a feature. Its agents never become characters, employees or departments in the app.
+- The product's specialists do not develop the application.
+- Identities, responsibilities, memory, architecture and workflows stay separate. Neither side's records are the other's instructions or data.
+- This changes no product requirement, including the virtual office (P13).
+- Priority: a reliable, autonomous team that builds to the existing product vision without the founder managing each step, within the limits below.
+- The founder has not yet said which name belongs to which file in `.claude/agents/`. Until then use the role names; do not guess.
+
 ## Flow
 1. A task is a GitHub issue by the founder's account labelled `cw:task`. States: `cw:queued` → `cw:go` → `cw:active` → `cw:review` / `cw:blocked` / `cw:done`.
 2. Adding `cw:go` wakes one cloud run. The run claims the task (`office/control.py claim`); a second run finds it claimed and stops.
