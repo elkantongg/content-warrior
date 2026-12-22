@@ -1106,32 +1106,156 @@ function limitationsPanel(A) {
 }
 
 // ---------- Storage (W1c R6): visibility only; nothing is deleted ----------
+// CW-PARALLEL-STORAGE-ACCOUNTING-01 (docs/PARALLEL_STORAGE_ACCOUNTING.md SA1-SA12): read-only accounting of the one response already
+// fetched. Every figure is validated; unknown is never drawn as 0; no request, timer, storage, scan or action is added.
+const ST_ID = { br: /^br_[0-9a-f]{16}$/, pr: /^pr_[0-9a-f]{16}$/, as: /^as_[0-9a-f]{16}$/ };
+const ST_AREAS = ["boards", "media", "analysis"];
+const ST_TS = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\.\d{3}\+00:00$/;
+const stObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const stN = v => Number.isSafeInteger(v) && v >= 0 ? v : null;  // SA2: a byte or count field, else unknown
+const stOwn = (o, k) => stObj(o) && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
+function stBytes(n) { return n === null ? "unknown (no valid recorded value)" : `${bytesText(n)} (${n} bytes)`; }
+function stSum(ns) {  // null when any part is unknown or the sum leaves the exact integer range
+  if (ns.some(n => n === null)) return null;
+  const t = ns.reduce((a, n) => a + n, 0);
+  return Number.isSafeInteger(t) ? t : null;
+}
+function stTime(v) {  // SA9: the exact recorded instant (store.now() shape) or null
+  const m = typeof v === "string" ? ST_TS.exec(v) : null;
+  if (!m) return null;
+  const [y, mo, d, hh, mi, ss] = m.slice(1).map(Number);
+  const t = new Date(Date.UTC(y, mo - 1, d, hh, mi, ss));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d && t.getUTCHours() === hh && t.getUTCMinutes() === mi && t.getUTCSeconds() === ss ? v : null;
+}
+function stUnique(rows, ok) {  // valid rows whose id occurs exactly once; the rest are counted, never shown
+  const valid = Array.isArray(rows) ? rows.filter(ok) : [];
+  const seen = new Map();
+  valid.forEach(r => seen.set(r.__id, (seen.get(r.__id) || 0) + 1));
+  const good = valid.filter(r => seen.get(r.__id) === 1);
+  return { good, bad: (Array.isArray(rows) ? rows.length : 0) - good.length };
+}
+function stAccount(s) {  // SA3-SA6: the global figures, exactly as recorded, with their reconciliation
+  const u = stOwn(s, "usage");
+  const parts = [["originals", "Original videos", "q-orig"], ["analysis", "Analysis outputs (frames, data)", "q-ana"],
+    ["board_images", "Moodboard picture files (originals and copies)", "q-img"]].map(([k, label, cls]) => ({ k, label, cls, n: stN(stOwn(u, k)) }));
+  const total = stN(stOwn(u, "total")), quota = stN(stOwn(s, "quota_bytes")), sum = stSum(parts.map(p => p.n));
+  const usage = total === null || sum === null ? "unknown" : sum === total ? "reconciled" : "inconsistent";
+  const free = stN(stOwn(s, "disk_free_bytes")), reserve = stN(stOwn(s, "disk_reserve_bytes")), cap = stN(stOwn(s, "max_job_output_bytes"));
+  return { parts, total, quota, sum, usage, free, reserve, cap,
+    over: total !== null && quota !== null ? total > quota : null,
+    bar: usage === "reconciled" && quota !== null && quota > 0 };
+}
+function stQuotaText(A) {
+  if (A.total === null) return "Usage is unknown: the response holds no valid total.";
+  if (A.quota === null) return `${stBytes(A.total)} used. The quota is unknown: the response holds no valid quota.`;
+  if (A.over) return `${stBytes(A.total)} used of a ${stBytes(A.quota)} quota: over the quota by ${stBytes(A.total - A.quota)}.`;
+  return `${stBytes(A.total)} used of a ${stBytes(A.quota)} quota: ${stBytes(A.quota - A.total)} remaining.`;
+}
+function stBar(A) {  // SA4: only a reconciled usage against a positive quota is drawn
+  if (!A.bar) {
+    const why = A.usage === "unknown" ? "a part or the total is unknown" : A.usage === "inconsistent" ? "the parts do not add up to the total"
+      : A.quota === null ? "the quota is unknown" : "the recorded quota is 0 bytes";
+    return h("p", { class: "hint", "data-testid": "st-no-bar", "data-reason": A.usage !== "reconciled" ? A.usage : A.quota === null ? "no-quota" : "zero-quota", text: `No bar is drawn: ${why}.` });
+  }
+  const scale = Math.max(A.quota, A.total), pct = n => `${((n / A.quota) * 100).toFixed(1)} %`;
+  const bar = h("div", { class: "quota", role: "img", "data-testid": "st-bar", "data-scale": A.over ? "usage" : "quota",
+    "aria-label": `${A.parts.map(p => `${p.label}: ${stBytes(p.n)}, ${pct(p.n)} of the quota`).join("; ")}; quota ${stBytes(A.quota)}${A.over ? "; over the quota, the bar is scaled to usage" : ""}` },
+    A.parts.map(p => h("span", { class: p.cls, "data-st-part": p.k, title: `${p.label}: ${stBytes(p.n)}` })));
+  [...bar.children].forEach((seg, i) => { seg.style.width = `${(A.parts[i].n / scale) * 100}%`; });
+  bar.children[2].style.background = "repeating-linear-gradient(45deg, var(--ink) 0 2px, var(--surface) 2px 5px)";  // q-img has no stylesheet rule
+  return bar;
+}
+function stDisk(A) {  // SA6: disk is not the quota and not an admission guarantee
+  const margin = A.free === null || A.reserve === null ? "The margin above the reserve is unknown."
+    : A.free >= A.reserve ? `${stBytes(A.free - A.reserve)} above the reserve.` : `${stBytes(A.reserve - A.free)} below the reserve (deficit).`;
+  return h("div", { "data-testid": "st-disk" },
+    h("p", { "data-st-disk": "free", text: `Free disk when this page loaded: ${stBytes(A.free)}. Reserve kept free: ${stBytes(A.reserve)}. ${margin}` }),
+    h("p", { "data-st-disk": "cap", text: `Recorded limit per analysis output: ${stBytes(A.cap)}.` }),
+    h("p", { class: "hint", text: "These disk figures are separate from the quota. They are not a guarantee that an upload or analysis will be admitted, and not permission to run or delete anything: admission is checked when a job starts and also counts held and temporary space." }));
+}
+function stMatch(testid, what, parts, total) {  // a returned subtotal checked against its own parts; a difference is labelled, never corrected
+  const sum = stSum(parts);
+  const st = sum === null || total === null ? "unknown" : sum === total ? "match" : "differ";
+  return h("p", { class: st === "match" ? "hint" : "hint warn", "data-testid": testid, "data-match": st,
+    text: st === "match" ? `${what}: the listed rows add up to ${stBytes(total)}.` : st === "unknown" ? `${what}: cannot be checked (a value is unknown).`
+      : `${what}: the listed rows add up to ${stBytes(sum)}, the response says ${stBytes(total)}. They were read separately and may come from different moments; no correction is assumed.` });
+}
+function stWorkspaces(s, A, kb) {  // SA7, SA8
+  const ws = typeof state.ws === "string" && ST_ID.br.test(state.ws) ? state.ws : null;
+  const rows = stOwn(s, "brands");
+  if (!Array.isArray(rows)) return [h("p", { class: "empty", "data-testid": "st-ws-unknown", text: "The workspace breakdown could not be read from this response." })];
+  const { good, bad } = stUnique(rows.map(b => stObj(b) ? Object.assign(Object.create(null), { __id: stOwn(b, "id"), b }) : null),
+    r => r && typeof r.__id === "string" && ST_ID.br.test(r.__id) && typeof stOwn(r.b, "name") === "string");
+  const sub = good.map(r => ({ id: r.__id, b: r.b, o: stN(stOwn(r.b, "original_bytes")), a: stN(stOwn(r.b, "analysis_bytes")) }));
+  const out = [h("p", { class: "hint", text: "Original videos + analysis only. Moodboard picture files are not broken down by workspace in this response, and this is not a per-workspace quota. Project and reference detail is shown for the active workspace only; other workspaces show totals." })];
+  if (bad) out.push(h("p", { class: "hint warn", "data-testid": "st-ws-bad", text: `${bad} workspace row(s) could not be read and are not shown.` }));
+  out.push(sub.length ? sub.map(w => h("div", { class: "st-brand", "data-storage-ws": w.id },
+    h("h3", {}, w.b.name, h("span", { class: "meta", text: `  ${stBytes(stSum([w.o, w.a]))} (${kb(w.o)} originals · ${kb(w.a)} analysis)${w.id === ws ? " · active workspace" : ""}` })),
+    w.id === ws ? stProjects(w, kb) : null)) : h("p", { class: "empty", text: "No references stored." }));
+  if (!bad && sub.length) {
+    out.push(stMatch("st-ws-originals", "Workspace originals against the global figure", sub.map(w => w.o), A.parts[0].n));
+    out.push(stMatch("st-ws-analysis", "Workspace analysis against the global figure", sub.map(w => w.a), A.parts[1].n));
+  } else if (bad) out.push(h("p", { class: "hint", "data-testid": "st-ws-unchecked", text: "Workspace subtotals are not compared with the global figures because some rows could not be read." }));
+  return out;
+}
+function stProjects(w, kb) {  // SA8: only the validated active workspace's own detail
+  const { good, bad } = stUnique((Array.isArray(stOwn(w.b, "projects")) ? w.b.projects : []).map(p => stObj(p) ? Object.assign(Object.create(null), { __id: stOwn(p, "id"), p }) : null),
+    r => r && typeof r.__id === "string" && ST_ID.pr.test(r.__id) && typeof stOwn(r.p, "name") === "string");
+  return [bad ? h("p", { class: "hint warn", "data-testid": "st-project-bad", text: `${bad} project row(s) could not be read and are not shown.` }) : null,
+    good.map(({ __id: pid, p }) => {
+      const as = stUnique((Array.isArray(stOwn(p, "assets")) ? p.assets : []).map(a => stObj(a) ? Object.assign(Object.create(null), { __id: stOwn(a, "asset_id"), a }) : null),
+        r => r && typeof r.__id === "string" && ST_ID.as.test(r.__id) && typeof stOwn(r.a, "original_filename") === "string");
+      const po = stN(stOwn(p, "original_bytes")), pa = stN(stOwn(p, "analysis_bytes"));
+      const ao = as.good.map(r => stN(stOwn(r.a, "original_bytes"))), aa = as.good.map(r => stN(stOwn(r.a, "analysis_bytes")));
+      return h("div", { class: "st-project", "data-st-project": pid }, h("p", { class: "label", text: `${p.name} · ${kb(po)} originals · ${kb(pa)} analysis` }),
+        h("ul", { class: "list" }, as.good.map(({ __id: aid, a }, i) => h("li", { "data-storage-asset": aid }, h("a", { href: `#/brand/${w.id}/project/${pid}/asset/${aid}`, text: a.original_filename }),
+          h("span", { class: "meta", text: `${kb(ao[i])} original · ${kb(aa[i])} analysis · ${stN(stOwn(a, "completed_jobs")) ?? "unknown"} completed of ${stN(stOwn(a, "jobs")) ?? "unknown"} job(s)` })))),
+        as.bad ? h("p", { class: "hint warn", "data-testid": "st-asset-bad", text: `${as.bad} reference row(s) could not be read and are not shown.` }) : null,
+        as.bad ? null : stMatch("st-project-originals", "Project originals", ao, po), as.bad ? null : stMatch("st-project-analysis", "Project analysis", aa, pa));
+    })];
+}
+function stScan(s, kb) {  // SA9: the startup measurement, never a live scan and never part of the quota
+  if (!stObj(s) || !Object.prototype.hasOwnProperty.call(s, "scan") || s.scan === null)
+    return [h("p", { class: "empty", "data-scan": "missing", text: "No startup measurement in this response: unknown, not zero." })];
+  const sc = s.scan;
+  if (!stObj(sc)) return [h("p", { class: "empty", "data-scan": "malformed", text: "The startup measurement could not be read: unknown, not zero." })];
+  const at = stTime(stOwn(sc, "scanned_at")), count = stN(stOwn(sc, "unaccounted_count")), bytes = stN(stOwn(sc, "unaccounted_bytes"));
+  const list = Array.isArray(stOwn(sc, "unaccounted")) ? sc.unaccounted : null;
+  const ok = list ? list.filter(o => stObj(o) && ST_AREAS.includes(stOwn(o, "area")) && typeof stOwn(o, "name") === "string" && o.name.length > 0 && o.name.length <= 300
+    && !/[\u0000-\u001f\u007f]/.test(o.name) && stN(stOwn(o, "bytes")) !== null) : [];
+  const when = at ? `${at} (${fmtDate(at)} local)` : "an unknown time (no valid recorded timestamp)";
+  const head = h("p", { class: "hint", "data-scan-at": at || "unknown", text: `Measured once when the app started, at ${when}, over the boards, media and analysis folders. Not a live scan and not part of the quota above. These items are left untouched.` });
+  if (count === 0 && bytes === 0 && list && list.length === 0) return [head, h("p", { class: "empty", "data-scan": "empty", text: `None found at startup (${when}).` })];
+  const listed = stSum(ok.map(o => o.bytes));
+  return [head, h("p", { "data-scan": count === null || bytes === null || !list ? "partial" : "found",
+      text: `${count === null ? "An unknown number of" : count} item(s), ${stBytes(bytes)}, found at startup. They are left untouched.` }),
+    h("p", { class: "hint", "data-testid": "scan-listed", text: `${ok.length} listed${list && ok.length !== list.length ? ` (${list.length - ok.length} entry(ies) could not be read and are not shown)` : ""}${count !== null ? ` of ${count} reported (the list holds at most 200)` : ""}; listed items total ${stBytes(listed)}${bytes !== null ? ` of ${stBytes(bytes)} reported` : ""}.` }),
+    h("ul", { class: "list small" }, ok.map(o => h("li", {}, h("span", { class: "mono", text: `${o.area}/${o.name}` }), h("span", { class: "meta", text: kb(o.bytes) }))))];
+}
+function storageView(s) {  // SA12: an unreadable response is an error, not a page of zeros
+  if (!stObj(s)) return [pageHead("Workspace", "Storage", ""), h("div", { class: "error", role: "alert", "data-testid": "st-unreadable", text: "The storage response could not be read. No figures are shown." })];
+  const A = stAccount(s), kb = n => n === null ? "unknown" : bytesText(n);
+  return [pageHead("Workspace", "Storage", "What the reference library and moodboard pictures use on this Mac. Counted from the database; the folders were measured once when the app started."),
+    h("section", { class: "block", "data-testid": "storage", "data-usage": A.usage },
+      h("div", { class: "stats" },
+        h("div", { class: "stat" }, h("span", { class: "label", text: "Used of quota" }), h("span", { class: "stat-v", "data-testid": "storage-total", text: `${kb(A.total)} of ${kb(A.quota)}` })),
+        A.parts.map(p => h("div", { class: "stat", "data-st-stat": p.k }, h("span", { class: "label", text: p.label }), h("span", { class: "stat-v", text: kb(p.n) }))),
+        h("div", { class: "stat" }, h("span", { class: "label", text: "Free disk (reserve)" }), h("span", { class: "stat-v", text: `${kb(A.free)} (${kb(A.reserve)})` }))),
+      h("p", { "data-testid": "st-quota", "data-over": A.over === null ? "unknown" : String(A.over), text: stQuotaText(A) }),
+      stBar(A),
+      h("ul", { class: "list small", "data-testid": "st-legend" }, A.parts.map(p => h("li", { "data-st-legend": p.k }, `${p.label}: ${stBytes(p.n)}`)),
+        h("li", { "data-testid": "st-reconcile", "data-usage": A.usage, text: A.usage === "reconciled" ? `The three parts add up to the reported total, ${stBytes(A.total)}.`
+          : A.usage === "inconsistent" ? `The three parts add up to ${stBytes(A.sum)} but the reported total is ${stBytes(A.total)}. No part or other category is assumed.`
+          : "The parts cannot be added up: a value is unknown." })),
+      h("p", { class: "hint", text: "Bar, left to right: original videos (dark), analysis outputs (light), moodboard picture files (striped). An upload or analysis that could exceed the quota or the free-disk reserve is refused before it starts." }),
+      stDisk(A),
+      h("p", { class: "notice small", "data-testid": "no-delete", text: "Nothing is deleted automatically. Deleting references is not built yet; to free space, stop the app and remove folders yourself only after a backup." })),
+    h("section", { class: "block" }, h("h2", { text: "By workspace" }), stWorkspaces(s, A, kb)),
+    h("section", { class: "block", "data-testid": "unaccounted" }, h("h2", { text: "On disk without a record" }), stScan(s, kb))];
+}
 async function storagePage() {
   const s = await api("GET", `/api/storage${state.ws ? "?workspace=" + state.ws : ""}`);
-  const pct = s.quota_bytes ? Math.min(100, (s.usage.total / s.quota_bytes) * 100) : 0;
-  const bar = h("div", { class: "quota", role: "img", "aria-label": `${pct.toFixed(1)} % of the quota used` }, h("span", { class: "q-orig" }), h("span", { class: "q-ana" }));
-  bar.children[0].style.width = `${(s.usage.originals / s.quota_bytes) * 100}%`;
-  bar.children[1].style.width = `${(s.usage.analysis / s.quota_bytes) * 100}%`;
-  const kb = n => bytesText(n);
-  render(pageHead("Workspace", "Storage", "What the reference library uses on this Mac. Counted from the database; the folders were measured once when the app started."),
-    h("section", { class: "block", "data-testid": "storage" },
-      h("div", { class: "stats" },
-        h("div", { class: "stat" }, h("span", { class: "label", text: "Used of quota" }), h("span", { class: "stat-v", "data-testid": "storage-total", text: `${kb(s.usage.total)} of ${kb(s.quota_bytes)}` })),
-        h("div", { class: "stat" }, h("span", { class: "label", text: "Original videos" }), h("span", { class: "stat-v", text: kb(s.usage.originals) })),
-        h("div", { class: "stat" }, h("span", { class: "label", text: "Analysis outputs (frames, data)" }), h("span", { class: "stat-v", text: kb(s.usage.analysis) })),
-        h("div", { class: "stat" }, h("span", { class: "label", text: "Free disk (reserve)" }), h("span", { class: "stat-v", text: `${kb(s.disk_free_bytes)} (${kb(s.disk_reserve_bytes)})` }))),
-      bar, h("p", { class: "hint", text: `Dark: originals · light: analysis outputs. An upload or analysis that could exceed the quota or the free-disk reserve is refused before it starts (each analysis may write up to ${kb(s.max_job_output_bytes)}).` }),
-      h("p", { class: "notice small", "data-testid": "no-delete", text: "Nothing is deleted automatically. Deleting references is not built yet; to free space, stop the app and remove folders yourself only after a backup." })),
-    h("section", { class: "block" }, h("h2", { text: "By workspace" }),
-      h("p", { class: "hint", text: "Project and reference detail is shown for the active workspace only; other workspaces show totals." }),
-      s.brands.length ? s.brands.map(b => h("div", { class: "st-brand", "data-storage-ws": b.id }, h("h3", {}, b.name, h("span", { class: "meta", text: `  ${kb(b.original_bytes + b.analysis_bytes)}${b.id === state.ws ? " · active workspace" : ""}` })),
-        b.projects.map(p => h("div", { class: "st-project" }, h("p", { class: "label", text: `${p.name} · ${kb(p.original_bytes)} originals · ${kb(p.analysis_bytes)} analysis` }),
-          h("ul", { class: "list" }, p.assets.map(a => h("li", { "data-storage-asset": a.asset_id }, h("a", { href: `#/brand/${b.id}/project/${p.id}/asset/${a.asset_id}`, text: a.original_filename }),
-            h("span", { class: "meta", text: `${kb(a.original_bytes)} original · ${kb(a.analysis_bytes)} analysis · ${a.completed_jobs} completed of ${a.jobs} job(s)` })))))))) : h("p", { class: "empty", text: "No references stored." })),
-    h("section", { class: "block", "data-testid": "unaccounted" }, h("h2", { text: "On disk without a record" }),
-      s.scan && s.scan.unaccounted_count ? [h("p", { text: `${s.scan.unaccounted_count} item(s), ${kb(s.scan.unaccounted_bytes)}, found at startup (${fmtDate(s.scan.scanned_at)}). They are left untouched.` }),
-        h("ul", { class: "list small" }, s.scan.unaccounted.map(o => h("li", {}, h("span", { class: "mono", text: `${o.area}/${o.name}` }), h("span", { class: "meta", text: kb(o.bytes) }))))]
-        : h("p", { class: "empty", text: `None found at startup${s.scan ? " (" + fmtDate(s.scan.scanned_at) + ")" : ""}.` })));
+  render(...storageView(s));
 }
 // W1c R4: an image that fails to load says so instead of showing a broken icon.
 document.addEventListener("error", e => {

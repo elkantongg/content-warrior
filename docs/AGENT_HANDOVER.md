@@ -1129,6 +1129,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-STORAGE-ACCOUNTING-01 (issue #41, instruction main `e8bdddc`) — **State: READY_FOR_REVIEW (source only,
+  UNTESTED)**. Fresh branch `claude/epic-carson-1mnxe0` from `e8bdddc`; no other branch integrated. Criteria SA1–SA12 `6052475149df95b5b8faa2217bb155ef1e9fb7c8` before
+  source `d311feb39acb96f8dfdaea6b0fc84a86316852ce`; tests `bfb64c0dd625f1f00385b421d7daf77528b9f832`; report = branch head. 8 methods authored, **0 executed**; pin 1,012 unchanged. Limits:
+  `docs/PARALLEL_STORAGE_ACCOUNTING.md` Results (incl. founder/reviewer question on the existing no-delete wording). Q12/F4-B.1/`c751c2b`
+  FAILED; Mac regression/SUPPLEMENT-02 BLOCKED; F4-E not authorised.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
