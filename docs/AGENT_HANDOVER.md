@@ -1129,6 +1129,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+### CW-REGRESSION-EVIDENCE-MAP-01 (cloud Claude, 2026-12-20 UTC, dispatched by issue #2)
+- **State: READY_FOR_REVIEW (static only; zero execution, zero tests).** Starting main `da58a31`; `cw/ tests/ autoeval/` unchanged since `a9b7f0e` and identical to `0dbfb8f`; inventory 1,012 + 66 (`run_regression.py:25`). Report: `docs/REGRESSION_EVIDENCE_MAP.md` (11 KiB).
+- **Root cause (Q12):** every test writes to `Path(__file__)/../evidence/…`; `run_targeted.py:21–31` and `run_regression.py:17,70,105` use their own checkout as cwd/discovery root, so isolation depends only on which checkout's runner is invoked.
+- **New hazards:** D1 `eval_f2c.py:76` names its output after `sys.argv[1]` (`discover`/`child`/`-c`), explaining the untracked `evidence/f2c/child`; D2 `test_f4c3_browser.py:26` mutates `test_f4c2_browser.OUT` (launcher-dependent); runner summary omits `expectedFailures` (none used today).
+- **Limits:** Q12 lost bytes unrecoverable; Mac-local state unverifiable; write-site completeness only provable by post-run whole-tree comparison. Q12, `c751c2b`, F4-B.1 FAILED; no F4-E; no regression run.
+- **Next:** ChatGPT review.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
