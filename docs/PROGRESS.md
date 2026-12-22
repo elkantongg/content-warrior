@@ -20,6 +20,13 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   runs 60/60, latest per file. Q1 needed a criterion correction (3a: the marker count is 9, not 1). Q11 passes (evidence recoverable without
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
+- **Parallel (branch only, not main status):** CW-PARALLEL-STORAGE-ACCOUNTING-01 (branch `claude/epic-carson-1mnxe0` from main `e8bdddc`;
+  issue #41): Storage page shows originals, analysis and moodboard picture files with validated reconciliation, disk vs quota, scoped detail
+  and startup scan states (SA1–SA12, `docs/PARALLEL_STORAGE_ACCOUNTING.md`). Criteria `6052475` before code `d311feb`, tests `bfb64c0`;
+  8 authored, 0 executed. UNTESTED, not accepted.
+- **Parallel (branch only):** CW-PARALLEL-STORAGE-ACCOUNTING-02 (branch `claude/epic-carson-c699cn` from `0c9ef6a`; issue #43): id-first
+  uniqueness, missing vs empty lists, reconciliation of empty and active-project subtotals, scan cap 200 and mismatch states, notice without
+  cleanup advice (SC1–SC9). Criteria `e50a6cd`/`2774449` before code `eb2b88d`, tests `799856f`; 12 authored, 0 executed. UNTESTED.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final
