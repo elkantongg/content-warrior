@@ -1129,6 +1129,27 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-SPECIALIST-RUN-CONTINUITY-02 (issue #63, instruction `dc64326`) — **READY_FOR_REVIEW** (source only, UNTESTED)
+- **Branch:** `claude/epic-carson-z26qer` from PR #62 head `397d223`; main `dc64326` merged for the handover only. Commits: criteria
+  `58adad3` (before code), implementation `29973d6` (`cw/web/agency.js` runsBlock + local helpers only), tests `4634216`, docs (this entry).
+- **Done:** findings 1–4 addressed as K1–K9 (confirm record; check success signal; unknown kept with explicit acknowledged abandon;
+  only 409 "nothing was created or sent" is definitive; transport/run-without freeze; nav/epoch/generation owner and actual-input
+  check; draft pruning only on positive evidence and frozen submitted fields; import/next outcome classes; success-then-failed-refresh note).
+- **Tests:** 20 authored (9 new T10–T18; T7 failed-import step changed to an injected 409 because K8 reclassifies network failure),
+  **0 executed**. No evidence written. Server/API/schema/router unchanged.
+- **Limits:** acceptance doc § -02 limitations. Q12 FAIL and all gates unchanged. No merge.
+- **Next:** ChatGPT independent review of the PR head.
+
+- **Task:** CW-PARALLEL-SPECIALIST-RUN-CONTINUITY-01 (issue #61, instruction `4284f76`) — **READY_FOR_REVIEW** (source only, UNTESTED)
+- **Branch:** `claude/epic-carson-llw8xf` from main `4284f76`. Commits: criteria `97ed393` (before code), implementation `456453b`
+  (`cw/web/agency.js` runsBlock only), test source + results `f65ce0d`, docs (this entry). Draft PR: see issue #61.
+- **Done:** C1 preview snapshot/sequence ownership, confirm sends snapshot order/transport; C2 single in-flight confirm with locked
+  inputs, 4xx spends the preview, unknown outcome → GET-only check → explicit same-key retry, no automatic retry; C3 load sequence and
+  detached-block guard, memory-only per-run bridge drafts; C4 import/next single-flight. Server, contracts, existing tests unchanged.
+- **Tests:** 11 authored (`tests/test_runs_continuity_browser.py`), **0 executed** (no test/syntax/CI authorised). No evidence written.
+- **Limits:** `docs/SPECIALIST_RUN_CONTINUITY_ACCEPTANCE.md` § Limitations. Q12 FAIL, prior entry below, all gates unchanged. No merge.
+- **Next:** ChatGPT independent review of the PR head.
+
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

@@ -19,6 +19,12 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   (a 409 for another reason, with no refresh) were reproduced and then corrected in `consult.js`, and the `setTimeout` was removed. Targeted
   runs 60/60, latest per file. Q1 needed a criterion correction (3a: the marker count is 9, not 1). Q11 passes (evidence recoverable without
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
+- **Parallel package CW-PARALLEL-SPECIALIST-RUN-CONTINUITY-01 (branch `claude/epic-carson-llw8xf`, not merged):** source only,
+  UNTESTED, 0 executed. Criteria `97ed393` before code; `cw/web/agency.js` runsBlock `456453b`; 11 authored browser cases `f65ce0d`
+  (`docs/SPECIALIST_RUN_CONTINUITY_ACCEPTANCE.md`). Main code, Q12 FAIL, gates and F4-E status unchanged.
+- **Correction CW-PARALLEL-SPECIALIST-RUN-CONTINUITY-02 (branch `claude/epic-carson-z26qer` from PR #62 head, not merged):** source
+  only, UNTESTED, 0 executed. Criteria K1–K10 `58adad3` before code; `cw/web/agency.js` `29973d6`; tests `4634216` (20 authored, 9 new,
+  T7 changed to an injected refusal). Results and limits in the same acceptance doc.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
