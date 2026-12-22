@@ -1,0 +1,6 @@
+run1_unit exit 0 wall 0.4 s
+run2_supervised_a exit 0 wall 6.6 s
+run3_supervised_b exit 0 wall 10.9 s
+run4_smoke_unit exit 1 wall 0.6 s
+run5_smoke_unit exit 0 wall 1.9 s
+run6_final_all exit 0 wall 19.5 s

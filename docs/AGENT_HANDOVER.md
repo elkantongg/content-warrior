@@ -1129,6 +1129,26 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+### CW-STATIC-CLOSEOUT-01 (cloud Claude, 2026-12-20 16:13 UTC run)
+- **State: READY_FOR_REVIEW (static deliverable only; zero tests).** Branch `claude/epic-carson-ujuyt0` = `8a2c256` + main `1d5cccd`; report in `docs/CLOUD_SUPPLEMENT_ACCEPTANCE.md` §8. No product drift (`a9b7f0e..1d5cccd` on cw/tests/autoeval empty; cloudreg unchanged since `69bd2b3`).
+- **A:** line-anchored fixes A1–A6 for every review finding (finite/range metric validation, all-write-root accounting + detective outside-root check, `/proc` tick identity + pidfd signalling, watchdog `done-ack`, strict count/exit/run_id summary with inventory from the tested commit, git-checked fresh-checkout provenance), each with an adversarial oracle. New finding N1: `cloudreg/run_linux.py:90` rebinds `RR.problem`, which `tests/test_f4c_final.py:284–287` calls.
+- **B:** a Linux supplement cannot be strictly complete: `tests/test_f4b0.py:59–60` asserts real macOS readings (fails on Linux); the `test_f4c_final` MONITOR subprocess and the 25 Chrome-gated files need fidelity decisions; fixtures need regeneration authority. Queue Q1–Q8 in §8C; Q1–Q4 platform-neutral.
+- **Limits:** nothing executed or accepted; sampled stops are not hard ceilings; execution admission (§7) still missing. Q12, `c751c2b`, F4-B.1 FAILED; CW-F4D-REGRESSION-02 Mac-only; no F4-E.
+- **Next:** ChatGPT review; founder decisions on the §8B options and §8C alternative.
+
+### CW-CLOUD-SUPPLEMENT-02 (cloud Claude, 2026-12-20 04:13 UTC run)
+- **State: BLOCKED at admission (reported once).** Branch `claude/epic-carson-b9zons`, from `69bd2b3` merged with main `9370434`. No criteria, code, tests, discovery, fixtures or browser. Original cw/tests/autoeval unchanged since `a9b7f0e`.
+- **Missing proof:** (1) $0 incremental cost: billing/overage not observable in the container. (2) Job-wide ceilings: CPU cgroup read-only and unlimited; existing memory cgroup 13.35 GiB; disk allowance unreadable. A child memory cgroup and private tmpfs could enforce 1 GiB / 64 MiB but are unadmitted configuration changes. One probe child cgroup was created and removed immediately (empty, verified absent).
+- **Evidence:** `docs/CLOUD_SUPPLEMENT_ACCEPTANCE.md` §7.
+- **Next:** founder/ChatGPT decide on (1)–(3) in §7. Q12, `c751c2b`, F4-B.1 stay FAILED; no F4-E.
+
+### CW-CLOUD-SUPPLEMENT-01 (cloud Claude, 2026-12-20 03:13 UTC run)
+- **State: READY_FOR_REVIEW.** Branch `claude/epic-carson-swobef`. The baseline is main `b1f942c`, and product and test code are unchanged from `a9b7f0e`. Criteria L1–L12 and S0–S14 were committed before code at `7830c68`. The implementation and evidence are at `46b5308`. Results are in `docs/CLOUD_SUPPLEMENT_ACCEPTANCE.md` §6 and `evidence/cloud_supplement/`.
+- **Built (in `cloudreg/` only, outside discovery):** Linux readings (PSI, own cgroup v1/v2, meminfo, statvfs, output-folder bytes, thermal "unavailable") with fail-closed L4/L5 limits. An adapter that runs the unchanged `tests/supervise.py` on Linux, using /proc facts, no shared places and the browser only from `CW_LINUX_CHROME` (an ELF binary). A strict runner in which any skip, expected failure or count difference fails. Original blobs are unchanged (S1).
+- **Tests (targeted only):** final run 20/20 (S1–S14 plus 2 runner stand-in cases). Over 6 invocations the total was 39.9 s, and no invocation took more than 19.5 s. Failed runs are kept: run0 (no `/usr/bin/time`, no test ran) and run4 11/13 (a runner emptiness-check defect, fixed). No full regression, discovery of the 1,078, browser or fixtures.
+- **Limits:** the per-session disk allowance is not readable (the 256 MiB output cap is the enforced bound). There is no CPU quota. Browser ownership was not exercised. `test_f4c_final` and the `cw.resources` tests need classification before any real run (§4).
+- **Next:** ChatGPT review. Q12, `c751c2b` and F4-B.1 stay FAILED. CW-F4D-REGRESSION-02 is Mac-only. No F4-E.
+
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

@@ -1,0 +1,13 @@
+test_late_reading_refuses_start (__main__.S6Late.test_late_reading_refuses_start) ...  [test_late_reading_refuses_start 0.5 s]
+ok
+test_late_reading_stops_run (__main__.S6Late.test_late_reading_stops_run) ...  [test_late_reading_stops_run 3.5 s]
+ok
+test_time_limit (__main__.S7Timeout.test_time_limit) ...  [test_time_limit 1.4 s]
+ok
+test_stop_limit_crossed (__main__.S8Crossing.test_stop_limit_crossed) ...  [test_stop_limit_crossed 1.2 s]
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 6.533s
+
+OK
