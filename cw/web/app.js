@@ -803,7 +803,7 @@ async function referencesPage(m) {
     h("section", { class: "block" }, h("h2", { text: "Library" }),
       assets.length ? h("div", { class: "ref-grid", "data-testid": "ref-library" }, assets.map(a => assetCard(brandId, projectId, a)))
         : h("p", { class: "empty", text: "No reference videos in this project yet." })),
-    uploadHistory(uploads));
+    uploadHistory(uploads, assets, brandId, projectId));
   const active = assets.find(a => a.latest_job && ["queued", "processing"].includes(a.latest_job.state));
   if (active) waitForJob(brandId, projectId, active.latest_job);
 }
@@ -827,14 +827,70 @@ function assetCard(b, p, a) {
     j && j.state === "failed" ? h("p", { class: "small error-text", text: j.error }) : null);
 }
 
-function uploadHistory(uploads) {
-  const failed = uploads.filter(u => u.state !== "completed");
-  if (!failed.length) return null;
-  return h("section", { class: "block", "data-testid": "upload-history" }, h("h3", { text: "Uploads that did not complete" }),
-    h("p", { class: "hint", text: "These never became assets. Nothing partial is kept; upload the file again if you still need it." }),
-    h("ul", { class: "list" }, failed.map(u => h("li", { "data-upload-state": u.state },
-      h("div", {}, h("strong", { text: u.original_filename }), h("div", { class: "small muted", text: u.state === "receiving" ? "Receiving now" : `Failed: ${u.error}` })),
-      h("span", { class: "meta", text: `${bytesText(u.received_bytes)} of ${bytesText(u.declared_bytes)} · ${fmtDate(u.created_at)}` })))));
+// CW-PARALLEL-UPLOAD-RECEIPTS-01 (docs/PARALLEL_UPLOAD_RECEIPTS.md UR1–UR10): read-only receipts from the two lists already fetched.
+const UR_CAP = 20, UR_UP = /^up_[0-9a-f]{16}$/, UR_AS = /^as_[0-9a-f]{16}$/;
+const UR_TS = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\.(\d{3})\+00:00$/;
+const urObj = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const urInt = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
+function urTime(s) {
+  const m = typeof s === "string" && UR_TS.exec(s);
+  if (!m) return null;
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6], +m[7]), d = new Date(t);
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] && +m[4] < 24 && +m[5] < 60 && +m[6] < 60 ? t : null;
+}
+const urBytes = n => n === null ? "unknown" : `${bytesText(n)} (${n} bytes)`;
+const urCount = (rows, key) => { const c = new Map(); for (const r of rows) { const k = urObj(r) && typeof r[key] === "string" ? r[key] : null; if (k !== null) c.set(k, (c.get(k) || 0) + 1); } return c; };
+function urLink(u, ctx) {
+  // UR8: one exact scoped link only for a consistent reciprocal completed upload + asset pair in the returned snapshots.
+  if (!UR_AS.test(u.asset_id || "")) return { why: "no valid asset id is recorded" };
+  if (ctx.upAsset.get(u.asset_id) !== 1) return { why: "more than one upload record claims this asset" };
+  if (!ctx.assetsOk) return { why: "the library list could not be read" };
+  if (ctx.asIds.get(u.asset_id) !== 1) return { why: ctx.asIds.has(u.asset_id) ? "the asset id appears more than once in the library" : "this asset is not in the library list returned with this page" };
+  const a = ctx.assets.find(x => urObj(x) && x.id === u.asset_id);
+  if (a.brand_id !== ctx.b || a.project_id !== ctx.p) return { why: "the asset is recorded in a different scope" };
+  if (a.upload_id !== u.id || ctx.asUpload.get(u.id) !== 1) return { why: "the asset and upload records do not point at each other" };
+  const rb = urInt(u.received_bytes), ab = urInt(a.bytes);
+  if (rb === null || ab === null || rb !== ab) return { why: `recorded bytes differ (upload ${urBytes(rb)}, asset ${urBytes(ab)})` };
+  return { href: `#/brand/${ctx.b}/project/${ctx.p}/asset/${u.asset_id}` };
+}
+function urRow(u, ctx) {
+  const dec = urInt(u.declared_bytes), rec = urInt(u.received_bytes), t0 = urTime(u.created_at), t1 = urTime(u.finished_at);
+  const flags = [];
+  if (dec !== null && rec !== null && rec > dec) flags.push("received is more than declared");
+  if (u.state === "completed" && dec !== null && rec !== null && rec !== dec) flags.push("completed with received different from declared");
+  if (u.state === "receiving" && u.finished_at != null) flags.push("a finish time is recorded on a receiving upload");
+  if (u.state !== "completed" && u.asset_id != null) flags.push("an asset id is recorded on an upload that is not completed; not linked");
+  if (t0 !== null && t1 !== null && t1 < t0) flags.push("finished before it started");
+  if (u.state !== "receiving" && t1 === null) flags.push("finish time unknown");
+  const err = typeof u.error === "string" && u.error ? u.error.slice(0, 500) : null;
+  const status = u.state === "receiving" ? "Recorded as receiving: not finished when this page loaded. Not a promise of completion; the byte figure is not live progress."
+    : u.state === "failed" ? `Recorded as failed: ${err === null ? "no reason recorded" : err}`
+    : "Ingest receipt: the file was stored as a reference asset. Not analysis and not approval.";
+  const link = u.state === "completed" ? urLink(u, ctx) : null;
+  return h("li", { "data-upload-state": u.state, "data-upload-id": u.id },
+    h("div", {}, h("strong", { text: u.original_filename }), h("div", { class: u.state === "failed" ? "small error-text" : "small muted", "data-ur-status": u.state, text: status }),
+      h("div", { class: "small muted", "data-ur-bytes": "", text: `Declared ${urBytes(dec)} · received ${urBytes(rec)}${u.state === "receiving" ? " (as last recorded, not progress)" : ""}` }),
+      h("div", { class: "small muted", "data-ur-time": "", text: `Started ${t0 === null ? "unknown" : `${fmtDate(u.created_at)} (${u.created_at})`} · finished ${t1 === null ? (u.state === "receiving" ? "not recorded" : "unknown") : `${fmtDate(u.finished_at)} (${u.finished_at})`} · record ${u.id}` }),
+      flags.length ? h("div", { class: "small error-text", "data-ur-flags": String(flags.length), text: `Inconsistent record: ${flags.join("; ")}.` }) : null,
+      link && link.href ? h("a", { href: link.href, "data-ur-asset": u.asset_id, text: `Open the reference asset ${u.asset_id}` }) : null,
+      link && link.why ? h("div", { class: "small muted", "data-ur-nolink": "", text: `No asset link: ${link.why}. The library and upload lists are separate snapshots; nothing is corrected here.` }) : null));
+}
+function uploadHistory(uploads, assets, b, p) {
+  const head = [h("h3", { text: "Recent upload receipts" }),
+    h("p", { class: "hint", text: `At most the ${UR_CAP} most recent upload records for this project, as returned when this page loaded, newest first. Not all history, not live upload progress and not an analysis result.` })];
+  const box = (...c) => h("section", { class: "block", "data-testid": "upload-history" }, ...head, ...c);
+  if (!Array.isArray(uploads)) return box(h("p", { class: "error-text", "data-ur-list": "unreadable", text: "The upload records could not be read; this is not the same as having none." }));
+  if (!uploads.length) return box(h("p", { class: "empty", "data-ur-list": "empty", text: "No upload records for this project." }));
+  const ids = urCount(uploads, "id");
+  const ok = uploads.filter(u => urObj(u) && UR_UP.test(u.id) && ids.get(u.id) === 1 && u.brand_id === b && u.project_id === p
+    && ["receiving", "completed", "failed"].includes(u.state) && typeof u.original_filename === "string" && u.original_filename !== "");
+  const shown = ok.slice(0, UR_CAP), assetsOk = Array.isArray(assets);
+  const ctx = { b, p, assets: assetsOk ? assets : [], assetsOk, asIds: urCount(assetsOk ? assets : [], "id"), asUpload: urCount(assetsOk ? assets : [], "upload_id"),
+    upAsset: urCount(uploads, "asset_id") };
+  const bad = uploads.length - ok.length, over = ok.length - shown.length;
+  return box(h("p", { class: "small muted", "data-ur-list": "read", "data-ur-returned": String(uploads.length), "data-ur-shown": String(shown.length), "data-ur-excluded": String(bad),
+      text: `${uploads.length} returned · ${shown.length} shown${bad ? ` · ${bad} could not be read (malformed, duplicate id, unknown state or another scope) and are not shown` : ""}${uploads.length > UR_CAP ? ` · more than the ${UR_CAP} the server returns; ${over} readable record(s) beyond ${UR_CAP} not shown` : ""}.` }),
+    shown.length ? h("ul", { class: "list" }, shown.map(u => urRow(u, ctx))) : h("p", { class: "empty", text: "No readable upload records to show." }));
 }
 
 function uploadZone(brandId, projectId, brandName, projName, lim) {
