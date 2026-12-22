@@ -21,6 +21,17 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
+## Parallel branch (source only, UNTESTED): CW-PARALLEL-OFFICE-TASK-CONTINUITY-01 (21 Dec 2026)
+Branch `claude/epic-carson-7ch8x3` from main `1e5d60e`. Criteria OT1–OT10 `4a4cfd6` before code `26c49f2`, tests `36fe4d8`: Office add
+single flight with frozen body/key, refusal vs sticky unknown, same-key retry/check/acknowledged abandon; card single flight, verified
+success by event at version+1, needs-check after 409/loss/malformed; ownership and section coordination (`docs/OFFICE_TASK_CONTINUITY_ACCEPTANCE.md`).
+12 authored browser methods, 0 executed. Not merged; awaits independent review. Gates unchanged.
+
+## Parallel branch (source only, UNTESTED): CW-PARALLEL-OFFICE-TASK-CONTINUITY-02 (21 Dec 2026)
+Branch `claude/epic-carson-15vneh` from PR #70 head `6c3f952`. Criteria OT11–OT18 `f3703fc` before code `b1e9427`, tests `5ad3d19`:
+section-level view ownership, attempt identity, creation/action events verified against what was sent, conservative refusal,
+scope-checked reads and coordinated redraws. 23 authored browser methods (11 new), 0 executed. Not merged; awaits review. Gates unchanged.
+
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final
   `test_f4d3r_browser` run was stopped by the supervisor (memory pressure) and is kept INCOMPLETE.
