@@ -1129,6 +1129,15 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-REFERENCE-LIBRARY-CONTINUITY-02 — **READY_FOR_REVIEW** (source only). Dispatch #131; branch
+  `claude/epic-carson-lryxdf` = #130 `04f82e2` + main `12b374d`. Criteria `1b4ef71` → source `0433840` → tests `ddb40cf`.
+  Scope as instructed (app.js referencesPage/assetCard/rl*; RLC01 Amendment 1 A1–A8 + results/limits; test module, 12 authored
+  methods, 0 executed, no syntax/parse). Positive rows simulated only. Not accepted; one correction used, park after review.
+- **Task:** CW-PARALLEL-REFERENCE-LIBRARY-CONTINUITY-01 — **READY_FOR_REVIEW** (source only). Dispatch #129; branch
+  `claude/epic-carson-l1jdc5` from main `659fed8` (= `9b1c5c7` + instruction). Criteria `bc5983c` → source `3fdac7f` → tests `39b01e6`.
+  Scope: `cw/web/app.js` referencesPage/assetCard/rl* only; `docs/RLC01_ACCEPTANCE.md` (L1–L11, results, limits); `tests/test_rlc01_browser.py`
+  (10 authored methods, 0 executed, no syntax/parse check). Not accepted. Exact head in dispatch receipt and draft PR.
+  Prior entry below unchanged (CW-F4D-CLOSURE-01; Q12 FAIL, F4-B.1 FAILED, second regression BLOCKED).
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

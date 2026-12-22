@@ -2,6 +2,17 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel source-only package: CW-PARALLEL-REFERENCE-LIBRARY-CONTINUITY-01 (22 Dec 2026, READY_FOR_REVIEW)
+Criteria `bc5983c` before source `3fdac7f`; tests `39b01e6` (10 authored methods, 0 executed). `docs/RLC01_ACCEPTANCE.md`.
+Reference library validates envelope and rows (scope, unique id, filename), states unavailable vs empty, counts omitted rows, honest
+unknown metadata, latest status vs earlier-frame provenance, thumbnail failure placeholder, one wait only for a valid active job,
+local filename search and status filter. Not accepted, not merged; Q12 and F4-B.1 failures and all gates unchanged.
+
+## Parallel source-only package: CW-PARALLEL-REFERENCE-LIBRARY-CONTINUITY-02 (22 Dec 2026, READY_FOR_REVIEW)
+One correction of RLC01 (#130 `04f82e2`): amendment criteria A1–A8 `1b4ef71` before source `0433840`; tests `ddb40cf` (12 authored
+methods, 0 executed). Strict producer envelope, producer-consistent job/stage admission, thumbnail relation (current/prior/unknown/
+conflict/invalid), owner re-checks after every await. `docs/RLC01_ACCEPTANCE.md` Amendment 1. Not accepted, not merged; park after review.
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
