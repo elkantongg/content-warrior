@@ -1129,14 +1129,12 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
-- **Task:** CW-F4D-CLOSURE-01
-- **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
-- **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
-- **Tests:** targeted 60/60 latest per file (`test_f4d4c_browser` 6/6, `test_w1a` 15/15, `test_f4d4_browser` 6/6, `test_f4d4_flow_browser` 1/1, `test_f4c3_browser` 13/13, `test_w1c_browser` 5/5, `test_w1d_browser` 1/1, `test_f4c2_browser` 11/11). Failed runs kept: `test_f4d4c_browser` 5/6 on a wrong Q1 figure in my criterion (marker count 9, not 1; amendment 3a). Not a full regression; last full result stays 1,071/1,072 at `c751c2b`.
-- **Q11:** pass (148/148 hashes recovered from the binary patch without the worktree). **Q12:** FAIL. Targeted runs in the main checkout lost the prior uncommitted versions of `evidence/f4c2/m18_sixty.json` and `evidence/f4c3/x6_sixty_demanding.json` (volatile-only); the other three rewritten files were restored exactly.
-- **Evidence:** `docs/F4D4_ACCEPTANCE.md` amendment 3 results; `evidence/f4d4/runs/s86_repro/`, `runs/s86_final/`, `s86_*.json`, `s86_rewrites/`, `full_regression/worktree/q11_recovery.txt`.
-- **Limits:** the 72.6 MB binary patch is local only. The worktree `../cw-regression-c751c2b` is kept. No second full regression. F4-B.1 remains FAILED.
-- **Next:** review; founder decides on Q12, the binary patch, worktree removal and any second full regression.
+- **Task:** CW-PARALLEL-PACKAGE-FRESHNESS-01 (dispatch issue #6; instruction main `042fd97`)
+- **State:** READY_FOR_REVIEW (source review only, UNTESTED). Branch `claude/epic-carson-mubcze`: criteria `aaa2cbe`, code `99cdc8e`.
+- **Work done:** criteria PF1–PF11 in `docs/PARALLEL_PACKAGE_FRESHNESS.md` committed before code. `cw/web/office.js` `workPackageView`: one GET per explicit open/Refresh, no `dataset.loaded` cache; loading/refreshing/fresh/failed states; earlier read marked stale, never current; per-view sequence + `StaleNavigation` + detached guards; changes vs previously shown package (changed/added/removed/unknown) from identities the response already carries; approved snapshot vs `moved_since_approval` shown without adoption; download note. New `tests/test_package_freshness.py` (9 tests).
+- **Tests:** 0 executed (runtime admission not established in cloud). Remaining checks listed in the doc.
+- **Limits:** inventory pin 1,012 in `tests/run_regression.py` not updated (new file adds 9). No server/schema/package-byte change. Prior F4-D.4 status unchanged: Q12, F4-B.1, `c751c2b` 1,071/1,072 FAILED; no F4-E.
+- **Previous task:** CW-F4D-CLOSURE-01 READY_FOR_REVIEW (`a9b7f0e`/`0d7e6dc`), unchanged.
 
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.

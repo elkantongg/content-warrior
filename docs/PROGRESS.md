@@ -2,6 +2,10 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel branch (PROPOSED/UNTESTED, not a release): CW-PARALLEL-PACKAGE-FRESHNESS-01
+Work-package view freshness in `cw/web/office.js` on `claude/epic-carson-mubcze` (criteria `aaa2cbe`, code `99cdc8e`). 0 tests executed.
+Details, limits and remaining runtime checks: `docs/PARALLEL_PACKAGE_FRESHNESS.md`. Does not change the milestone below.
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
