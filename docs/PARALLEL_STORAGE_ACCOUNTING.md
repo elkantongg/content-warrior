@@ -123,3 +123,29 @@ rules below tighten them and are fixed before code.
   server never sends more than 200, so this only guards malformed input. (5) `test_w1c_browser` asserts only "Nothing is deleted automatically",
   which the reworded notice keeps. (6) Visual appearance of new warning lines unverified. Not accepted; no further correction on these findings
   without founder decision.
+
+# Issue #146 — carried onto current main, one item from PR 45 (NOT ACCEPTED: S9 fails)
+
+The "UNTESTED" and "0 executed" statements above describe the source branches as they were written. Branch `claude/cw-task-146` from main
+`6868a34`: product, test and this acceptance file from draft PR 44 (`e6d0c35934c6ed2f7565c414b60068f84a820f63`, diff from `e8bdddc`).
+From draft PR 45 (`32d79a021da6ec296c7ce2d5634144cf7ae9a4b7`) only one item (`docs/backlog/PR_44_45.md`, difference 1): reference ids are
+counted over **all** project rows of the active workspace, including rows that are not shown, as SB3 states. New test S11 (hidden by
+unreadable name, invalid id, duplicated project id). No other test was added, and no test taken from PR 44 was changed.
+
+## Run results (cloud Linux, Chrome for Testing 159, Python 3.13, fixtures from `make_fixtures.py`)
+Local runner: the harness Chrome path pointed at the installed Chrome, `PYTHONPATH=office/ci` (substitute Mac resource readings).
+- S11 without the carried-over line: FAILED, 3 of 3 cases (the shared id was linked). With it: passed.
+- `tests.test_parallel_storage_accounting_browser`: 11 run, 10 passed, **S9 FAILED** (4 subtests). Cause: the PR 44 assertion
+  `assertNotIn("add up to 0 KB", ...)` also matches the legitimate 500-byte figure, which `bytesText` shows as "0 KB (500 bytes)". This is
+  a test defect, not changed here. A scratch copy with the text `add up to 0 KB (0 bytes)` passed all of S9; that copy is not committed.
+- `tests.test_w1_5` 7/7, `tests.test_w1d` 7/7. `tests.test_w1c` 11 run, 1 failure; `tests.test_w1c_browser` 5 run, 1 failure and 1 error;
+  all three are listed in `office/ci/known_linux.json`.
+
+## Known limits
+- Not run on a Mac. No visual check of the page, the striped bar segment or the warning lines.
+- The full suite was not run locally.
+- Malformed responses are synthetic and passed to the page helper; the real server does not produce them.
+- A reference in a hidden project row is not listed; the page reports the hidden project row and the excluded reference, not which ids.
+- S11 does not cover an id shared with a project row that is not an object (such a row has no readable `assets`).
+- PR 45's other differences (contradiction headline, "No projects listed" line) were not carried over.
+- The -01 limits (3), (4), (6) and -02 limits (2), (3), (4), (6) still apply.
