@@ -1,0 +1,74 @@
+# CW-PARALLEL-DIRECTION-LINK-HISTORY-01 — moodboard link history of the displayed direction (parallel, UNTESTED)
+
+Parallel package under founder delegation `042fd97`; instruction main `291d780` (base `3a63246`), issue #29.
+Source only, **UNTESTED**. Not a release, not an acceptance, not merged. Q12, F4-B.1 and historical regression `c751c2b` 1,071/1,072
+remain FAILED; Mac regression and SUPPLEMENT-02 BLOCKED; F4-E not authorised. Synthetic/fictional data only. No backend, schema, API,
+frozen-contract, AI, Resolve or media change. Plan-part withdrawn history stays an explicit limitation (out of scope); conversations
+already show their history (F4-C.3 Y1) and are not touched.
+
+## Audit (main `291d780`, before code)
+- Route `GET …/projects/{p}/moodboard-links` → `ml_list` → `MoodLinks.list(b, p, target)`: `_scope(b, p)`, then
+  `brand_id=? AND project_id IS ?`; with `target` it adds `target_id=?` and **includes withdrawn rows**, ordered `created_at, rowid`.
+  No cap. Without `target` only active rows.
+- `_view` row: `id` (`ml_`+16 hex), `project_id`, `states`/`state_labels` (fixed server vocabulary), `note`, `created_at`, `withdrawn_at`,
+  `withdraw_reason` (`renewed at revision N` on renewal, else founder reason or `withdrawn`), `sources_withdrawn` (count of blocked
+  sources), `board` {id `mb_`…, project_id (null = workspace), title, pinned `revision`, current/approved revision, state, state_label},
+  `target` {kind, id, item, label, label_now}, `production` {revision, approved, standing, label, latest_approved}.
+- `cw/web/consult.js` `consultPage` loads `new MoodLinks(b, p, {}).load()` (active-only list of the whole project) and `Consult.mount`
+  omits the `direction-moodboards` section when there are no active links and no eligible boards. `this.dir` = draft or approved
+  direction; a save keeps its id. `api()` throws `StaleNavigation` for a GET answered after a route change or workspace switch.
+
+## Criteria (fixed before code)
+- **DH1** A separate native `<details data-testid=direction-link-history data-direction=<dir id>>` is placed by `Consult.mount` after the
+  existing section, present even when that section is omitted (no active links, no eligible boards). It is closed initially and makes
+  no request until opened. It is not stored or kept globally; a remount builds a new instance.
+- **DH2** Opening it issues exactly one `GET {mbBase(b,p)}/moodboard-links?target=<dir id>` (the existing scoped route, no plan, no other
+  request, no media). Closing issues nothing. A `Refresh` button inside issues exactly one such GET. No polling, timers or prefetch.
+- **DH3** States, each labelled: `loading` ("Reading link history…", earlier rows cleared), `ok` ("As read at <time>"; not a live view),
+  `empty` (valid response with zero rows: "No moodboard has ever been linked to this direction." – only for a valid empty list),
+  `failed` (request error: "Link history could not be read" + message; not an empty claim), `unavailable` (response fails validation:
+  "The link history returned could not be verified, so none is shown." – not an empty claim). `data-state` carries the state.
+- **DH4** Validation, whole response: object with array `links`; every row: own `id` matching `^ml_[0-9a-f]{16}$`; `target.kind ===
+  "direction"` and `target.id ===` the displayed direction id exactly; `project_id ===` the page project; `board.id` matching
+  `^mb_[0-9a-f]{16}$`, `board.project_id` null or the page project; `board.revision` positive integer; `created_at` ISO string that
+  parses; `withdrawn_at` null or ISO+parse; `withdraw_reason`, `note`, `board.title` null or string; `states`/`state_labels` arrays of
+  strings of equal length. Any failure → `unavailable` (no partial list, no false empty). Other values are read only when typed
+  correctly, otherwise shown as "not recorded".
+- **DH5** Rows are split: "Linked now" (no `withdrawn_at`) and "Formerly linked" (withdrawn), each in server order. A row shows the
+  board title as literal text (quoted), board id, pinned revision, "linked <created>", note, link-state labels as returned, the pinned
+  revision's production standing label, and the board's current standing (current/approved revision, set-aside) labelled separately as
+  "board now: …". A withdrawn row also shows "withdrawn <time>" and the literal reason (renewal reason as returned). `sources_withdrawn`
+  > 0 shows "permission withdrawn for N source(s)". All text via text nodes; no HTML from data.
+- **DH6** The only link per row opens the pinned revision through the existing `mlBoardHref(b, row, row.board.revision)` (board's own page
+  enforces permission). No image, thumbnail, media fetch, relink, renew, adopt/take, carry or withdraw control inside the history.
+- **DH7** Staleness: each read has a turn number; close, refresh and a new open advance it. A success or error from an older turn, or
+  arriving after the element left the document, after a route change (`state.nav`) or workspace switch (`state.wsEpoch`), is
+  discarded silently. `StaleNavigation` is never shown as an error.
+- **DH8** Scope: rows of a predecessor/other direction, other project or workspace are never shown (server scope plus DH4). A new
+  direction does not show the old direction's rows.
+- **DH9** Existing behaviour unchanged: `MoodLinks`, `mlReadOnly`, active filtering, chooser, take, carry, approval, draft, dirty
+  handling, navigation and `C.dir` construction are untouched; existing selectors keep their meaning. Code: one local helper
+  `mlDirHistory` in `cw/web/moodlink.js` and one placement line in `Consult.mount`.
+- **DH10** Authored tests (`tests/test_parallel_direction_link_history_browser.py`, on the F4-C.3 browser harness, fictional data):
+  H1 real route: link, renew (explicit), withdraw; history shows old pinned row with reason/time and the active row; direction row
+  unchanged before/after; exact one GET per open/refresh, none on close. H2 available with no active links and no eligible boards;
+  genuine empty. H3 a new direction does not inherit history; same-workspace other project and other workspace show none of these rows.
+  H4 controlled synthetic responses (labelled) for failed/unavailable/malformed identity/hostile text; stale success and stale error
+  after close/reopen and refresh overlap discarded. H5 no history controls, exact pinned href, no media requests, active controls
+  intact. H6 static guard on scope of change. Existing tests and pin 1,012 preserved. Not executed in this package.
+
+## Results (source only, UNTESTED)
+- Commits on `claude/epic-carson-2uen9r` from instruction main `291d780`: criteria `95b902ed21f9695a02a3061d6400ff5b798a871e` before source
+  `f970dbc7add781cb2c5169e10dc590911b0a4167` (`cw/web/moodlink.js` +61: `mlDirHistory` and local `dh*` helpers; `cw/web/consult.js` one
+  placement in `Consult.mount`), tests `295a8dbdadea2245d98e367b96244dae3295cc3f`; this report is the branch head.
+- Authored 7 methods: H1 (real route: link, explicit renewal, withdrawal; exact GET counts on open/refresh/close; pinned href; literal
+  text; direction row unchanged), H2 (own App: no boards, section omitted, genuine empty), H3 (own App: new direction, other project,
+  other workspace), H4 ×3 (SYNTHETIC in-page stub: failed vs unavailable incl. wrong identity/project/time/id/states/board; literal
+  hostile text, permission/set-aside labels, only Refresh, no media; stale success/error after close/reopen, refresh overlap,
+  navigation), H6 static. **0 executed**: no syntax check, discovery, browser or test run (bounds: 0 runtime without admission).
+  Existing tests unchanged; pin 1,012 unchanged.
+- Limits / untested expectations: behaviour, CSS appearance and harness compatibility (B2/B3 `Base`, `br.events`, CDP microtask timing
+  of the stub's plain response object) are unverified. A reopened history re-reads (earlier rows cleared on close) rather than showing
+  the previous read. H1 creates links by API (fixture), not by GUI. DH9 non-interference of active controls rests on unchanged code and
+  the static guard, not on an executed check. Plan-part withdrawn history remains out of scope. Later evidence needs an independently
+  admitted run of this module plus the F4-C.3/final browser modules, with outputs preserved.

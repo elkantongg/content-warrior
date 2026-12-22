@@ -111,6 +111,67 @@ function mlOverview(b, p, d) {
     d.links.length ? [h("h3", { text: "What they inform" }), mlReadOnly(b, d.links, true)] : null);
 }
 
+// ---------- link history of one displayed direction (CW-PARALLEL-DIRECTION-LINK-HISTORY-01, docs/PARALLEL_DIRECTION_LINK_HISTORY.md) ----------
+// Read-only provenance: one scoped GET when opened or refreshed, nothing kept beyond this element, no controls but Refresh.
+const DH_ML = /^ml_[0-9a-f]{16}$/, DH_MB = /^mb_[0-9a-f]{16}$/, DH_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+const dhIso = s => typeof s === "string" && DH_ISO.test(s) && !Number.isNaN(Date.parse(s));
+const dhStr = s => s === null || s === undefined || typeof s === "string";
+const dhObj = o => !!o && typeof o === "object" && !Array.isArray(o);
+const dhOwn = (o, k) => dhObj(o) && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
+const dhInt = n => Number.isInteger(n) && n > 0;
+function dhValid(d, dirId, p) {
+  const L = dhOwn(d, "links");
+  if (!Array.isArray(L)) return null;
+  for (const x of L) {
+    const B = dhOwn(x, "board"), T = dhOwn(x, "target"), S = dhOwn(x, "states"), SL = dhOwn(x, "state_labels");
+    if (!dhObj(x) || typeof x.id !== "string" || !DH_ML.test(x.id) || !dhObj(T) || dhOwn(T, "kind") !== "direction" || dhOwn(T, "id") !== dirId
+      || dhOwn(x, "project_id") !== p || !dhObj(B) || typeof B.id !== "string" || !DH_MB.test(B.id) || !(dhOwn(B, "project_id") === null || dhOwn(B, "project_id") === p)
+      || !dhInt(dhOwn(B, "revision")) || !dhIso(dhOwn(x, "created_at")) || !(dhOwn(x, "withdrawn_at") === null || dhOwn(x, "withdrawn_at") === undefined || dhIso(x.withdrawn_at))
+      || !dhStr(dhOwn(x, "withdraw_reason")) || !dhStr(dhOwn(x, "note")) || !dhStr(dhOwn(B, "title"))
+      || !Array.isArray(S) || !Array.isArray(SL) || S.length !== SL.length || !S.every(s => typeof s === "string") || !SL.every(s => typeof s === "string")) return null;
+  }
+  return L;
+}
+function dhRow(b, x) {
+  const B = x.board, P = dhOwn(x, "production"), cur = dhOwn(B, "current_revision"), apr = dhOwn(B, "approved_revision"), off = dhOwn(x, "sources_withdrawn");
+  const now = [dhInt(cur) ? `at revision ${cur}` : "current revision not recorded", dhInt(apr) ? `revision ${apr} approved` : apr === null ? "none approved" : "approval not recorded",
+    dhOwn(B, "state") === "set_aside" ? "set aside" : null].filter(Boolean).join(", ");
+  return h("li", { "data-history-link": x.id, "data-withdrawn": x.withdrawn_at ? "yes" : "no", "data-pinned": String(B.revision) },
+    h("a", { href: mlBoardHref(b, x, B.revision), "data-history-open": B.revision, text: `${mlQuote(B.title || "untitled")}, revision ${B.revision}` }),
+    h("span", { class: "muted", text: ` · board ${B.id} · linked ${fmtDate(x.created_at)}` }),
+    x.note ? h("span", { class: "pre", text: ` · note: ${x.note}` }) : null, " ",
+    x.state_labels.map((t, i) => h("span", { class: "tag", "data-history-state": x.states[i], text: t })),
+    typeof dhOwn(P, "label") === "string" ? h("span", { "data-history-standing": "", text: ` · linked revision: ${P.label}` }) : null,
+    h("span", { class: "muted", "data-history-board-now": "", text: ` · board now: ${now}` }),
+    Number.isInteger(off) && off > 0 ? h("span", { "data-history-permission": off, text: ` · permission withdrawn for ${off} source${off === 1 ? "" : "s"}` }) : null,
+    x.withdrawn_at ? h("span", { "data-history-withdrawn": x.withdrawn_at, text: ` · withdrawn ${fmtDate(x.withdrawn_at)}: ${typeof x.withdraw_reason === "string" ? x.withdraw_reason : "reason not recorded"}` }) : null);
+}
+function mlDirHistory(b, p, dir) {
+  const body = h("div", { "aria-live": "polite", "data-testid": "dh-body" });
+  const el = h("details", { class: "ml-history", "data-testid": "direction-link-history", "data-direction": dir.id, "data-state": "closed" },
+    h("summary", { class: "small", text: `Moodboard link history of direction ${dir.number} (read only)` }), body);
+  let turn = 0;
+  const set = (st, ...kids) => { el.dataset.state = st; mbPut(body, ...kids); };
+  const read = async () => {
+    const n = ++turn, nav = state.nav, epoch = state.wsEpoch, live = () => n === turn && el.isConnected && el.open && nav === state.nav && epoch === state.wsEpoch;
+    set("loading", h("p", { class: "small muted", text: "Reading link history…" }));
+    let d;
+    try { d = await api("GET", `${mbBase(b, p)}/moodboard-links?target=${encodeURIComponent(dir.id)}`); }
+    catch (e) { if (e instanceof StaleNavigation || !live()) return; return set("failed", h("p", { class: "small", text: "Link history could not be read." }), errorBox(e), refresh()); }
+    if (!live()) return;
+    const L = dhValid(d, dir.id, p);
+    if (!L) return set("unavailable", h("p", { class: "small", text: "The link history returned could not be verified, so none is shown." }), refresh());
+    const at = h("p", { class: "small muted", "data-testid": "dh-as-of", text: `As read at ${fmtDate(new Date().toISOString())}; it does not update by itself.` });
+    if (!L.length) return set("empty", at, h("p", { class: "empty", text: "No moodboard has ever been linked to this direction." }), refresh());
+    const on = L.filter(x => !x.withdrawn_at), off = L.filter(x => x.withdrawn_at);
+    set("ok", at, h("h4", { text: "Linked now" }), on.length ? h("ul", { class: "small", "data-testid": "dh-now" }, on.map(x => dhRow(b, x))) : h("p", { class: "small muted", text: "None linked now." }),
+      h("h4", { text: "Formerly linked" }), off.length ? h("ul", { class: "small", "data-testid": "dh-former" }, off.map(x => dhRow(b, x))) : h("p", { class: "small muted", text: "None withdrawn or renewed." }), refresh());
+  };
+  const refresh = () => h("button", { type: "button", class: "link small", "data-testid": "dh-refresh", text: "Refresh", onclick: () => { read().catch(() => {}); } });
+  el.addEventListener("toggle", () => { if (el.open) read().catch(() => {}); else { turn++; set("closed"); } });
+  return el;
+}
+
 // ---------- a reference frame onto a board (Y7): opened there, unsaved ----------
 async function mlFrameToBoard(b, p, asset, job, frame, file) {
   const boards = (await api("GET", `${mbBase(b, p)}/moodboards`)).boards.filter(x => x.state !== "set_aside");
