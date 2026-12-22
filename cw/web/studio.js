@@ -481,8 +481,53 @@ function reconcilePanel(base, blocked, reload) {
     } }), out);
 }
 
+// CW-PARALLEL-STUDIO-OPERATION-LINEAGE-01 (docs/PARALLEL_STUDIO_OPERATION_LINEAGE.md OL1–OL10): read-only lineage of returned
+// records. Nothing here sends a request, replays, reverts or claims a live reading; values are validated and shown as text only.
+const LIN_OP_RX = /^eo_[0-9a-f]{16}$/, LIN_REV_RX = /^[0-9a-f]{64}$/;
+const LIN_NO_EXPECTED = { import_assets: true, build_timeline: true };
+const LIN_SRC = { cw_op: "studio operation", external: "changed in Resolve", initial: "first reading" };
+const LIN_CMP = { equal: "expected and resulting revisions are equal (no recorded revision change; not proof of no side effect or of an undo)",
+  different: "expected and resulting revisions differ (the recorded timeline revision changed)",
+  unknown: "cannot be compared (a revision is not recorded or not recognised)" };
+function linOwn(map, k) { return typeof k === "string" && Object.prototype.hasOwnProperty.call(map, k) ? map[k] : null; }
+function linOpId(x) { return typeof x === "string" && LIN_OP_RX.test(x); }
+function linRev(x) { return typeof x === "string" && LIN_REV_RX.test(x); }
+function linRevText(x, none) { return linRev(x) ? x : x === null || x === undefined ? none : "unrecognised value"; }
+function linTime(x, none) { return typeof x === "string" && x.length <= 64 && !isNaN(Date.parse(x)) ? `${fmtDate(x)} (${x})` : none; }
+function linDiff(x) { return x && typeof x === "object" && !Array.isArray(x) ? diffSummary(x) : "no diff recorded"; }
+function linKv(label, value, attrs) { return h("li", attrs || {}, h("strong", { text: `${label}: ` }), h("code", { text: value })); }
+function linRecOp(r) {
+  if (linOpId(r.op_id)) return r.op_id;
+  if (r.op_id === null || r.op_id === undefined) return r.source === "cw_op" ? "not recorded" : "no studio operation";
+  return "unrecognised identifier";
+}
+function opLineage(o, revisions, cur) {
+  const id = linOpId(o.id) ? o.id : null, exp = o.expected_revision, res = o.result_revision;
+  const expText = linRev(exp) ? exp : exp === null || exp === undefined
+    ? (linOwn(LIN_NO_EXPECTED, o.op) ? "not recorded (none sent with this operation)" : "not recorded") : "unrecognised value";
+  const cmp = linRev(exp) && linRev(res) ? (exp === res ? "equal" : "different") : "unknown";
+  const linked = id ? revisions.filter(r => r && typeof r === "object" && linOpId(r.op_id) && r.op_id === id) : [];
+  return h("details", { "data-testid": "op-lineage", "data-compare": cmp, "data-linked": String(linked.length) },
+    h("summary", { text: "Lineage" }),
+    h("ul", { class: "st-plain" },
+      linKv("Operation id", id || "unrecognised identifier", { "data-k": "op-id" }),
+      linKv("Timeline", typeof o.timeline === "string" && o.timeline.length <= 200 ? o.timeline : "not recorded", { "data-k": "timeline" }),
+      linKv("Expected revision", expText, { "data-k": "expected" }),
+      linKv("Resulting revision", linRevText(res, "not recorded"), { "data-k": "result" }),
+      linKv("Finished", linTime(o.finished_at, "not finished or not recorded"), { "data-k": "finished" }),
+      h("li", { "data-k": "compare", text: LIN_CMP[cmp] }),
+      linRev(res) && linRev(cur) && res === cur
+        ? h("li", { "data-k": "snapshot", text: "The resulting revision equals the stored snapshot CW last read; this is not a live reading, not a revert and not a replay authorisation." }) : null),
+    linked.length
+      ? h("ul", { class: "st-plain", "data-testid": "op-linked" }, linked.map(r => h("li", { "data-rev-op": r.op_id },
+          h("span", { text: `${linOwn(LIN_SRC, r.source) || String(r.source)} · ` }), h("code", { text: linRevText(r.prev_revision, "none") }), " → ",
+          h("code", { text: linRevText(r.revision, "none") }), h("span", { text: ` · ${linDiff(r.diff)}` }))))
+      : h("p", { "data-testid": "op-linked-none", text: "No linked revision record among the returned revisions (the list is capped; this does not mean no change happened)." }));
+}
+
 function historyPanels(d, base, connected, handle, after) {
   const cur = d.snapshot.revision;
+  const revList = Array.isArray(d.revisions) ? d.revisions : [];
   const ops = h("table", { class: "ops-table small", "data-testid": "op-history" }, h("tr", {}, ["When", "Operation", "Status", "Detail", "Recovery"].map(t => h("th", { text: t }))),
     d.ops.map(o => {
       const pending = o.status === "pending";
@@ -493,7 +538,7 @@ function historyPanels(d, base, connected, handle, after) {
         o.result && o.result.view_text || "",
         o.task_id ? `task ${o.task_id}` : ""].filter(Boolean).join(" · ");
       return h("tr", { "data-op": o.id, "data-status": o.status }, h("td", { text: fmtDate(o.created_at) }), h("td", { text: OP_TEXT[o.op] || o.op }),
-        h("td", {}, h("span", { class: `tag op-${o.status}`, text: o.status.replace("_", " ") })), h("td", { text: detail }),
+        h("td", {}, h("span", { class: `tag op-${o.status}`, text: o.status.replace("_", " ") })), h("td", {}, h("span", { text: detail }), opLineage(o, revList, cur)),
         h("td", {}, h("span", { class: "muted", text: o.recovery }),
           o.op === "place_clip" && o.status === "done" && o.result_revision === cur && connected ? h("button", { type: "button", class: "secondary st-btn", "data-testid": "revert", text: "Revert placement",
             onclick: () => handle(async () => after(await api("POST", `${base}/ops`, { request_id: newRid(), op: "revert_placement", args: { op_id: o.id }, expected_revision: cur }))) }) : null,
@@ -506,7 +551,10 @@ function historyPanels(d, base, connected, handle, after) {
   const revs = h("ul", { class: "st-plain st-revs small", "data-testid": "revision-history" }, d.revisions.map(r => h("li", { "data-source": r.source },
     h("span", { class: `tag src-${r.source}`, text: r.source === "cw_op" ? "studio operation" : r.source === "external" ? "changed in Resolve" : "first reading" }),
     ` ${fmtDate(r.created_at)} · ${r.timeline} · ${short(r.prev_revision)} → ${short(r.revision)} · ${diffSummary(r.source === "initial" ? null : r.diff)}`,
-    r.source === "external" ? h("details", {}, h("summary", { text: "What changed" }), diffDetail(r.diff)) : null)));
+    r.source === "external" ? h("details", {}, h("summary", { text: "What changed" }), diffDetail(r.diff)) : null,
+    h("details", { "data-testid": "rev-lineage" }, h("summary", { text: "Revision record" }), h("ul", { class: "st-plain" },
+      linKv("From", linRevText(r.prev_revision, "none"), { "data-k": "from" }), linKv("To", linRevText(r.revision, "none"), { "data-k": "to" }),
+      linKv("Operation", linRecOp(r), { "data-k": "op" }))))));
   const dels = h("div", { "data-testid": "deliverables" }, d.deliverables.length ? d.deliverables.map(x => h("article", { class: "st-deliv", "data-deliverable": x.id },
     h("h3", { text: x.file_name }), h("p", { class: "small muted", text: `${fmtDate(x.created_at)} · revision ${short(x.revision)} · ${(x.bytes / 1e6).toFixed(2)} MB · sha256 ${x.sha256.slice(0, 16)}…${x.task_id ? ` · task ${x.task_id}` : ""}` }),
     h("p", { class: "small", text: `Verified: ${x.verification.width}×${x.verification.height}, ${x.verification.fps} fps, ${x.verification.frames} frames (expected ${x.verification.expected.frames}), ${x.verification.codec}, audio streams ${x.verification.audio_streams}, clean decode ${x.verification.checks.decode_clean}` }),
@@ -515,8 +563,8 @@ function historyPanels(d, base, connected, handle, after) {
     : h("p", { class: "empty small", text: "No verified deliverables yet. Failed or cancelled renders never appear here." }));
   const evs = h("ul", { class: "st-plain small", "data-testid": "events" }, d.events.map(e => h("li", { text: `${fmtDate(e.created_at)} · ${e.kind.replace("_", " ")} · ${e.actor} · ${JSON.stringify(e.detail).slice(0, 160)}` })));
   return h("div", { class: "studio-history" },
-    h("section", { class: "block" }, h("h2", { text: "Operations" }), h("p", { class: "small muted", text: "Every request sent to Resolve, as recorded. Outcomes are never rewritten; an uncertain one is reconciled, not erased." }), ops),
+    h("section", { class: "block" }, h("h2", { text: "Operations" }), h("p", { class: "small muted", "data-testid": "op-history-note", text: `${d.ops.length} operation record(s) returned, newest first (at most 100 are returned; older ones are not shown and no total is given). Refused requests were never sent to Resolve. Outcomes are never rewritten; an uncertain one is reconciled, not erased.` }), ops),
     h("section", { class: "block" }, h("h2", { text: "Deliverables" }), dels),
-    h("section", { class: "block" }, h("h2", { text: "Revision history" }), revs),
-    h("section", { class: "block" }, h("h2", { text: "Studio events" }), evs));
+    h("section", { class: "block" }, h("h2", { text: "Revision history" }), h("p", { class: "small muted", "data-testid": "revision-history-note", text: `${revList.length} revision record(s) returned, newest first (at most 100; older ones are not shown and no total is given).` }), revs),
+    h("section", { class: "block" }, h("h2", { text: "Studio events" }), h("p", { class: "small muted", "data-testid": "events-note", text: `${d.events.length} event(s) returned, newest first (at most 50; no total is given).` }), evs));
 }
