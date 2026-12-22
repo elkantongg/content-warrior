@@ -127,10 +127,15 @@ function applyWorkspace() {
     : [h("p", { class: "ws-kicker", text: "No workspace yet" })]));
   renderRail();
 }
+// CW-PARALLEL-VERSIONS-COMPARE-02 VC7: read-only notice that the page owner changed (route nav or workspace epoch incremented). Used only to
+// invalidate an open versions comparison. A listener never navigates, mutates or affects routing; one that throws is ignored.
+const ownerWatchers = new Set();
+function ownerChanged() { for (const f of [...ownerWatchers]) { try { f(); } catch (_) { /* ignored by design */ } } }
 function setWorkspace(id) {
   if (id === state.ws) return;
   if (state.ws) state.wsPrev = state.ws;
   state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = []; state.leave = null;
+  ownerChanged();  // CW-PARALLEL-VERSIONS-COMPARE-02 VC7: read-only notice, nothing else changes here
   state.inline = null; state.editors = []; state.drafts = {};  // F4-C.3; F4-D.3: record editors too: the board in a conversation and half-written messages belong to one workspace
   applyWorkspace();
 }
@@ -317,6 +322,7 @@ async function route() {
   }
   state.leave = null;
   const nav = ++state.nav;
+  ownerChanged();  // CW-PARALLEL-VERSIONS-COMPARE-02 VC7: read-only notice at the existing increment
   if (hash !== state.shownHash) { state.inline = null; state.editors = []; }
   state.shownHash = hash;
   state.formDirty = false; state.guards = [];
@@ -512,7 +518,196 @@ async function brandPage(id) {
       h("div", { class: "actions" }, versionsButton("brand", b.id, null, null, b.name))));
 }
 
+// CW-PARALLEL-BRAND-KNOWLEDGE-LINEAGE-01/-02 (docs/PARALLEL_BRAND_KNOWLEDGE_LINEAGE.md BL1-BL10, LC1-LC7, UNTESTED): read-only lineage of
+// decisions and facts, from the list the page already loaded. No request, storage, navigation or mutation. Fails closed: a group with any
+// broken link claims nothing (no titles, no current or independent claim); an unverified row is never shown.
+const LIN = {
+  decision: { rx: /^dc_[0-9a-f]{16}$/, statuses: { proposed: "proposed", approved: "approved", superseded: "superseded", withdrawn: "withdrawn" },
+    pred: ["superseded"], succ: ["approved", "superseded"], name: "title", noun: "decision", when: "updated_at" },
+  fact: { rx: /^wf_[0-9a-f]{16}$/, statuses: { active: "active", retired: "retired" },
+    pred: ["retired"], succ: ["active", "retired"], name: "subject", noun: "fact", when: "retired_at" },
+};
+const LIN_BRAND = /^br_[0-9a-f]{16}$/;
+const LIN_PROV = { founder_stated: "stated by you", client_supplied: "supplied by the client" };
+const linOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const linStr = v => typeof v === "string";
+const LIN_DIFF = [["category", "category", v => linStr(v) && FACT_CATS.includes(v)], ["subject", "subject", linStr], ["statement", "statement", linStr],
+  ["provenance", "source", v => linStr(v) && linOwn(LIN_PROV, v)], ["source_note", "source note", linStr]];
+// LC5: strict ISO date-time with zone, calendar-checked. Returns {s: "missing"|"invalid"|"ok", v, ms}.
+const LIN_TS = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,6})?(Z|([+-])(\d{2}):(\d{2}))$/;
+function linTime(v) {
+  if (v === undefined || v === null) return { s: "missing" };
+  const m = linStr(v) && v.length <= 40 ? LIN_TS.exec(v) : null;
+  if (!m) return { s: "invalid" };
+  const [y, mo, d, hh, mi, ss] = m.slice(1, 7).map(Number), dim = [31, (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (mo < 1 || mo > 12 || d < 1 || d > dim[mo - 1] || hh > 23 || mi > 59 || ss > 59) return { s: "invalid" };
+  if (m[9] && (Number(m[10]) > 14 || Number(m[11]) > 59)) return { s: "invalid" };
+  const ms = Date.parse(v);
+  return Number.isNaN(ms) ? { s: "invalid" } : { s: "ok", v, ms };
+}
+const linName = v => linStr(v) && v.trim() ? (v.length > 200 ? v.slice(0, 200) + "…" : v) : null;
+const linStatus = (K, s) => linStr(s) && linOwn(K.statuses, s) ? K.statuses[s] : null;
+const linObj = r => !!r && typeof r === "object" && !Array.isArray(r);
+
+function brandLineage(kind, list, brandId) {
+  const K = LIN[kind], out = new Map();  // record object -> lineage info
+  const recs = Array.isArray(list) ? list : [];
+  const safe = new Set();  // LC1 identity-safe rows
+  try {
+    const okBrand = linStr(brandId) && LIN_BRAND.test(brandId);
+    const count = new Map();
+    for (const r of recs) if (linObj(r) && linOwn(r, "id") && linStr(r.id)) count.set(r.id, (count.get(r.id) || 0) + 1);
+    const byId = new Map(), ok = [], excluded = [];
+    for (const r of recs) {
+      if (okBrand && linObj(r) && linOwn(r, "id") && linStr(r.id) && K.rx.test(r.id) && linOwn(r, "brand_id") && r.brand_id === brandId
+          && count.get(r.id) === 1) { byId.set(r.id, r); ok.push(r); safe.add(r); }
+      else { if (linObj(r)) excluded.push(r); out.set(r, { state: "unverifiable" }); }
+    }
+    const ptr = (r, k) => !linOwn(r, k) || r[k] === undefined ? { s: "missing" } : r[k] === null ? { s: "null" }
+      : linStr(r[k]) && K.rx.test(r[k]) ? { s: "id", v: r[k] } : { s: "bad" };
+    const parent = new Map(ok.map(r => [r.id, r.id]));
+    const find = x => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+    const join = (a, c) => { const ra = find(a), rc = find(c); if (ra !== rc) parent.set(ra, rc); };
+    const P = new Map(), bad = new Map(), gap = new Map(), claims = new Map();
+    for (const r of excluded) for (const k of ["supersedes", "superseded_by"]) {  // LC2: unverified claimants taint their target
+      const p = ptr(r, k);
+      if (p.s === "id" && byId.has(p.v)) bad.set(p.v, "a record that could not be verified links to this record");
+    }
+    for (const r of ok) {
+      const sup = ptr(r, "supersedes"), by = ptr(r, "superseded_by");
+      P.set(r.id, { sup, by });
+      for (const p of [sup, by]) {
+        if (p.s === "bad") bad.set(r.id, "a link value is malformed");
+        else if (p.s === "missing") gap.set(r.id, "a link of this record is not recorded");
+        else if (p.s === "id") {
+          if (p.v === r.id) bad.set(r.id, "a record links to itself");
+          else if (!byId.has(p.v)) bad.set(r.id, "a linked record is not in this workspace's verified list");
+          else join(r.id, p.v);
+        }
+      }
+      if (sup.s === "id") claims.set(sup.v, (claims.get(sup.v) || 0) + 1);
+    }
+    for (const r of ok) {
+      const { sup, by } = P.get(r.id), st = linStatus(K, r.status);
+      if (!st) bad.set(r.id, "a status is not recognised");
+      if ((claims.get(r.id) || 0) > 1) bad.set(r.id, "two records claim to replace the same record");
+      if (sup.s === "id" && byId.has(sup.v)) {
+        const pb = P.get(sup.v).by;
+        if (!(pb.s === "id" && pb.v === r.id)) bad.set(r.id, "a link is not reciprocal");
+        else if (!K.pred.includes(byId.get(sup.v).status) || !K.succ.includes(r.status)) bad.set(r.id, "a status does not match its link");
+      }
+      if (by.s === "id" && byId.has(by.v)) {
+        const ss = P.get(by.v).sup;
+        if (!(ss.s === "id" && ss.v === r.id)) bad.set(r.id, "a link is not reciprocal");
+      }
+      if (by.s === "null" && r.status === "superseded") bad.set(r.id, "marked superseded but names no successor");
+      if (by.s === "id" && !K.pred.includes(r.status)) bad.set(r.id, "a status does not match its link");
+    }
+    const groups = new Map();
+    for (const r of ok) { const g = find(r.id); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }
+    for (const members of groups.values()) {
+      const why = members.map(r => bad.get(r.id)).find(Boolean);
+      if (why) { for (const r of members) out.set(r, { state: "inconsistent", reason: why, safe: true }); continue; }
+      const roots = members.filter(r => P.get(r.id).sup.s !== "id");
+      const chain = [];
+      if (roots.length === 1) {
+        const seen = new Set();
+        for (let cur = roots[0]; cur && !seen.has(cur.id) && chain.length < members.length;) {
+          seen.add(cur.id); chain.push(cur);
+          const nb = P.get(cur.id).by; cur = nb.s === "id" ? byId.get(nb.v) : null;
+        }
+      }
+      if (chain.length !== members.length) { for (const r of members) out.set(r, { state: "inconsistent", reason: "the links form a cycle or a branch", safe: true }); continue; }
+      const hole = members.map(r => gap.get(r.id)).find(Boolean);
+      if (hole) { for (const r of members) out.set(r, { state: "incomplete", reason: hole, safe: true }); continue; }
+      const tip = chain[chain.length - 1];
+      chain.forEach((r, i) => out.set(r, members.length === 1 ? { state: "independent", tip, safe: true }
+        : { state: "linked", index: i + 1, n: chain.length, pred: chain[i - 1] || null, succ: chain[i + 1] || null, tip, safe: true }));
+    }
+  } catch (_) {  // LC3: never claims identity for a row that was not identity-safe
+    for (const r of recs) if (r && typeof r === "object") out.set(r, safe.has(r) ? { state: "inconsistent", reason: "the lineage could not be read", safe: true } : { state: "unverifiable" });
+  }
+  return out;
+}
+
+function linChrono(kind, pred, succ) {  // LC6: atomic store contract, so both usable times must be the same instant
+  const a = linTime(pred[LIN[kind].when]), b = linTime(succ.created_at);
+  if (a.s !== "ok" || b.s !== "ok") return ["unverifiable", " · chronology not verifiable"];
+  return a.ms === b.ms ? ["same", " · recorded at the same moment as the successor was created"]
+    : ["disagree", " · recorded times disagree; chronology not verified"];
+}
+
+function lineageView(kind, info, rec) {
+  const K = LIN[kind], safe = !!info && info.safe === true;
+  const st = safe ? info.state : "unverifiable";
+  const t = v => { const x = linTime(v); return x.s === "ok" ? h("time", { datetime: x.v, text: `${x.v} (${fmtDate(x.v)})` }) : x.s === "missing" ? "not recorded" : "invalid value (not shown)"; };
+  const who = r => { const n = linName(r[K.name]); return [h("code", { text: r.id }), " ", n ? `“${n}”` : `(${K.name} not recorded)`, ` · recorded status: ${linStatus(K, r.status) || "status not recognised"}`]; };
+  const line = (key, ...c) => h("li", { "data-lin": key }, ...c);
+  const lines = [];
+  let chrono = null;
+  if (safe) {
+    lines.push(line("self", "This record ", h("code", { text: rec.id }), ` · status: ${linStatus(K, rec.status) || "status not recognised"}`,
+      kind === "fact" ? ` · source: ${linStr(rec.provenance) && linOwn(LIN_PROV, rec.provenance) ? LIN_PROV[rec.provenance] : "source not recorded"}` : "",
+      " · recorded ", t(rec.created_at)));
+  }
+  let summary;
+  if (st === "unverifiable") { summary = "Lineage: not verifiable"; lines.push(line("why", "This record's identity could not be verified; no lineage is shown.")); }
+  else if (st === "inconsistent") { summary = "Lineage: could not be verified"; lines.push(line("why", `Lineage could not be verified: ${info.reason}. No predecessor, successor or current record is claimed.`)); }
+  else if (st === "incomplete") { summary = "Lineage: incomplete"; lines.push(line("why", `Lineage is incomplete: ${info.reason}. Whether it was replaced is not recorded.`)); }
+  else {
+    if (st === "independent") {
+      summary = "Lineage: independent record";
+      lines.push(line("independent", `Independent record: not part of any correction or supersession.`));
+    } else {
+      summary = info.succ ? (kind === "fact" ? "Lineage: corrected by a later fact" : "Lineage: superseded by a later decision")
+        : (kind === "fact" ? "Lineage: corrects an earlier fact" : "Lineage: supersedes an earlier decision");
+      lines.push(line("position", `Record ${info.index} of ${info.n} in this lineage`));
+      if (info.pred) {
+        const p = info.pred, c = linChrono(kind, p, rec);
+        let diff = "";
+        if (kind === "fact") {  // LC4: labels only, known typed values only
+          const same = [], changed = [], unknown = [];
+          for (const [k, l, okv] of LIN_DIFF) {
+            if (!linOwn(p, k) || !linOwn(rec, k) || !okv(p[k]) || !okv(rec[k])) unknown.push(l);
+            else (p[k] === rec[k] ? same : changed).push(l);
+          }
+          diff = (changed.length ? ` · changed from it: ${changed.join(", ")}` : unknown.length ? "" : " · no compared field changed")
+            + (unknown.length ? ` · could not compare: ${unknown.join(", ")}` : "");
+        }
+        lines.push(line("pred", kind === "fact" ? "Corrects " : "Supersedes ", ...who(p), " · replaced ", t(p[K.when]), c[1], diff));
+        chrono = c[0];
+      }
+      if (info.succ) {
+        const c = linChrono(kind, rec, info.succ);
+        lines.push(line("succ", kind === "fact" ? "Corrected by " : "Superseded by ", ...who(info.succ), " · at ", t(rec[K.when]), c[1]));
+        chrono = chrono === "disagree" ? chrono : c[0];
+      }
+    }
+    const tip = info.tip === rec;
+    if (kind === "decision") {
+      if (tip && rec.status === "approved") lines.push(line("current", "Current approved decision of this lineage."));
+      if (rec.status === "superseded") {
+        const a = linTime(rec.approved_at);
+        lines.push(line("replaced", "Replaced — not currently approved or locked. ",
+          a.s === "ok" ? h("span", {}, "Approval recorded ", t(rec.approved_at), " (historical).")
+            : a.s === "missing" ? "Approval time not recorded (historical)." : "Approval time invalid (not shown)."));
+      }
+      if (rec.status === "withdrawn") lines.push(line("end", "Withdrawn, not replaced ", t(rec.updated_at)));
+    } else {
+      if (tip && rec.status === "active") lines.push(line("current", "Current fact of this lineage."));
+      if (!tip) lines.push(line("replaced", "Replaced — no longer current."));
+      if (tip && rec.status === "retired") lines.push(line("end", "Retired without replacement ", t(rec.retired_at)));
+    }
+  }
+  return h("details", { class: "lineage small", "data-testid": "lineage", "data-kind": kind, "data-link-state": st,
+    "data-lineage": safe ? rec.id : null, "data-pred": st === "linked" && info.pred ? info.pred.id : null,
+    "data-succ": st === "linked" && info.succ ? info.succ.id : null, "data-chronology": chrono,
+    "data-current": (st === "linked" || st === "independent") && info.tip === rec && (rec.status === "approved" || rec.status === "active") ? "yes" : null },
+    h("summary", { text: summary }), h("ul", { class: "list" }, lines));
+}
+
 function decisionsSection(b, decisions) {
+  const lin = brandLineage("decision", decisions, b.id);
   const status = h("div", { "aria-live": "polite" });
   const refresh = () => route();
   const act = async (fn) => { try { await fn(); refresh(); } catch (e) { status.replaceChildren(errorBox(e)); } };
@@ -523,7 +718,8 @@ function decisionsSection(b, decisions) {
     d.status === "proposed" ? h("div", { class: "actions" },
       h("button", { type: "button", onclick: () => act(() => api("POST", `/api/brands/${b.id}/decisions/${d.id}/transition`, { action: "approve" })), text: "Approve" }),
       h("button", { type: "button", class: "secondary", onclick: () => act(() => api("POST", `/api/brands/${b.id}/decisions/${d.id}/transition`, { action: "withdraw" })), text: "Withdraw" })) : null,
-    d.status === "approved" ? h("div", { class: "actions" }, h("button", { type: "button", class: "link", onclick: () => { supersedes.value = d.id; formTitle.textContent = `Supersede “${d.title}”`; approveBox.checked = true; approveBox.disabled = true; title.focus(); }, text: "Supersede with a new decision" })) : null))
+    d.status === "approved" ? h("div", { class: "actions" }, h("button", { type: "button", class: "link", onclick: () => { supersedes.value = d.id; formTitle.textContent = `Supersede “${d.title}”`; approveBox.checked = true; approveBox.disabled = true; title.focus(); }, text: "Supersede with a new decision" })) : null,
+    lineageView("decision", lin.get(d), d)))
     : [h("p", { class: "empty", text: "No decisions recorded." })];
   const title = h("input", { type: "text", id: "dec-title", maxlength: 200 });
   const text = h("textarea", { id: "dec-text", maxlength: 4000 });
@@ -546,6 +742,7 @@ function decisionsSection(b, decisions) {
 // F2-B R1/R8: workspace facts entered by the founder (user-supplied provenance only). Text is immutable: correct = supersede.
 const FACT_CATS = ["offering", "service", "location", "people", "pricing", "schedule", "policy", "other"];
 function factsSection(b, facts) {
+  const lin = brandLineage("fact", facts, b.id);
   const status = h("div", { "aria-live": "polite" });
   const act = async (fn) => { try { await fn(); route(); } catch (e) { status.replaceChildren(errorBox(e)); } };
   const active = facts.filter(f => f.status === "active"), retired = facts.filter(f => f.status !== "active");
@@ -561,7 +758,8 @@ function factsSection(b, facts) {
       h("div", { class: "meta", text: `${f.provenance === "client_supplied" ? "Supplied by the client" : "Stated by you"}${f.source_note ? ` · ${f.source_note}` : ""} · ${fmtDate(f.created_at)}${f.status !== "active" ? ` · retired ${fmtDate(f.retired_at)}` : ""}` })),
     f.status === "active" ? h("div", { class: "actions" },
       h("button", { type: "button", class: "link", text: "Correct", onclick: () => { corrects.value = f.id; formTitle.textContent = `Correct “${f.subject}”`; cat.value = f.category; subject.value = f.subject; statement.value = f.statement; subject.focus(); } }),
-      h("button", { type: "button", class: "link", text: "Retire", onclick: () => act(() => api("POST", `/api/brands/${b.id}/facts/${f.id}/retire`, {})) })) : null);
+      h("button", { type: "button", class: "link", text: "Retire", onclick: () => act(() => api("POST", `/api/brands/${b.id}/facts/${f.id}/retire`, {})) })) : null,
+    lineageView("fact", lin.get(f), f));
   const form = h("form", { id: "fact-form", onsubmit: e => { e.preventDefault(); act(() => api("POST", `/api/brands/${b.id}/facts`, {
     category: cat.value, subject: subject.value, statement: statement.value, provenance: prov.value, source_note: note.value,
     ...(corrects.value ? { supersedes: corrects.value } : {}) })); } },
@@ -687,31 +885,83 @@ async function projectPage(bid, pid) {
 }
 
 async function projectEditPage(bid, pid) {
+  // CW-PARALLEL-PROJECT-EDIT-GUARD-01/02 (docs/PARALLEL_PROJECT_EDIT_GUARD.md PG1–PG15): page-local leave guard and single-flight save.
+  const nav0 = state.nav, ep0 = state.wsEpoch, hash0 = location.hash;  // PG15: owner captured before any request
+  const owner = () => state.nav === nav0 && state.wsEpoch === ep0;
   const b = await api("GET", `/api/brands/${bid}`);
   const p = pid ? await api("GET", `/api/brands/${bid}/projects/${pid}`) : { name: "", summary: "", status: "draft", creative_direction: "" };
+  if (!owner() || location.hash !== hash0) return;  // PG15: a stale page is never drawn
   const name = h("input", { type: "text", id: "p-name", maxlength: 160, value: p.name, required: true });
   const summary = h("textarea", { id: "p-summary", maxlength: 2000, value: p.summary });
   const dir = h("textarea", { id: "p-direction", maxlength: 6000, value: p.creative_direction });
   const st = h("select", { id: "p-status" }, ["draft", "active", "on_hold", "complete", "archived"].map(s => h("option", { value: s, selected: s === p.status, text: s.replace("_", " ") })));
   const status = h("div", { "aria-live": "polite" });
+  const snap = () => JSON.stringify([name.value, summary.value, dir.value, st.value]), base = snap();
+  let phase = "idle";  // idle | pending | unsure (no definitive reply; frozen) | done
+  const dirty = () => phase === "idle" && form.isConnected && snap() !== base;  // PG2/PG11: the only dirty signal of this form
+  const current = () => owner() && location.hash === hash0 && form.isConnected;
+  const submitBtn = h("button", { type: "submit", text: pid ? "Save project" : "Create project" });
+  const lock = on => { [name, summary, dir, st, submitBtn].forEach(x => { x.disabled = on; }); form.setAttribute("aria-busy", on ? "true" : "false"); };
+  const checkLink = () => h("a", { href: pid ? `#/brand/${bid}/project/${pid}` : `#/brand/${bid}`, "data-testid": "project-check",
+    text: pid ? "Open the recorded project" : "Open this brand's projects" });
+  const unsure = (why, body) => {  // PG12: frozen, copyable, never "nothing was saved", never retried
+    phase = "unsure";
+    [name, summary, dir].forEach(x => { x.disabled = false; x.readOnly = true; });
+    st.disabled = true; submitBtn.disabled = true; form.setAttribute("aria-busy", "false");
+    const sent = `Name: ${body.name}\nSummary: ${body.summary}\nStatus: ${body.status}\nCreative direction: ${body.creative_direction}`;
+    status.replaceChildren(h("div", { class: "error", role: "alert", "data-testid": "project-unsure" },
+      h("p", { text: `${why} The save may or may not have been recorded. Nothing is retried automatically, and this form will not send it again. Leaving this page does not cancel the request and does not tell you the result. Open the project to check, then come back for a fresh form before saving again${pid ? "" : "; saving again without checking may create a duplicate project"}. ` }),
+      checkLink(),
+      h("label", { class: "label", for: "project-sent", text: "What was sent (copy it if you need it)" }),
+      h("textarea", { id: "project-sent", "data-testid": "project-sent", readonly: "readonly", rows: 6, value: sent })));
+  };
+  const REJECTED = new Set([400, 401, 403, 404, 411, 413, 415, 421]);  // PG13: audited pre-commit rejections (server.py _dispatch)
+  const definitive = err => err instanceof ApiError && !!err.data && typeof err.data.error === "string"
+    && (REJECTED.has(err.status) || (pid && err.status === 409));
   const form = h("form", { id: "project-form", onsubmit: async e => {
     e.preventDefault();
-    const body = { name: name.value, summary: summary.value, creative_direction: dir.value, status: st.value };
+    if (phase !== "idle" || !current()) return;  // PG5/PG12/PG15: one request; never from a frozen or stale form
+    const body = Object.freeze({ name: name.value, summary: summary.value, creative_direction: dir.value, status: st.value });
+    phase = "pending"; lock(true);
+    status.replaceChildren(h("p", { role: "status", "data-testid": "project-saving", text: "Saving… The request has been sent. Leaving this page does not cancel it; if you leave, check the project afterwards." }));
+    let saved;
     try {
-      const saved = pid ? await api("PUT", `/api/brands/${bid}/projects/${pid}`, { ...body, version: p.version }) : await api("POST", `/api/brands/${bid}/projects`, body);
-      location.hash = `#/brand/${bid}/project/${saved.id}`;
+      saved = pid ? await api("PUT", `/api/brands/${bid}/projects/${pid}`, { ...body, version: p.version }) : await api("POST", `/api/brands/${bid}/projects`, body);
     } catch (err) {
-      status.replaceChildren(errorBox(err.status === 409 ? new Error("This project was changed elsewhere since you opened it. Nothing was overwritten. Copy anything you need, then reload.") : err));
+      if (err instanceof StaleNavigation || !owner() || !form.isConnected) return;  // PG9/PG15: a newer page or workspace owns the screen
+      if (definitive(err)) {  // PG13: known pre-commit rejection; still editable, original version kept
+        phase = "idle"; lock(false);
+        status.replaceChildren(h("div", { "data-testid": "project-rejected" }, errorBox(err.status === 409
+          ? new Error("This project was changed elsewhere since you opened it. Nothing was overwritten, and your edits are still in this form. Copy anything you need before opening the project again; saving from this form will be refused because it holds the older version.")
+          : new Error(`Not saved: ${err.message}`))));
+        return;
+      }
+      return unsure(err instanceof ApiError ? `The server replied with an unexpected result (${err.status}).` : "No reply was received from the server.", body);
     }
+    if (!owner() || !form.isConnected) return;  // PG9/PG15
+    const ok = saved && typeof saved === "object" && !Array.isArray(saved) && typeof saved.id === "string"
+      && /^pr_[0-9a-f]{16}$/.test(saved.id) && saved.brand_id === bid && (!pid || saved.id === pid);
+    if (!ok) return unsure("The server's reply did not name this project in this workspace.", body);  // PG14
+    phase = "done"; form.setAttribute("aria-busy", "false");
+    const dest = `#/brand/${bid}/project/${saved.id}`;
+    if (location.hash !== hash0) {  // PG15: a prompt is open over this page; report in place, do not redirect
+      status.replaceChildren(h("p", { role: "status", "data-testid": "project-saved", text: "Saved. " }, h("a", { href: dest, text: "Open the project" })));
+      return;
+    }
+    location.hash = dest;  // PG10
   } },
     h("div", { class: "field" }, h("label", { class: "label", for: "p-name", text: "Project name" }), name),
     h("div", { class: "field" }, h("label", { class: "label", for: "p-summary", text: "Summary" }), summary),
     h("div", { class: "field" }, h("label", { class: "label", for: "p-status", text: "Status" }), st),
     h("div", { class: "field" }, h("label", { class: "label", for: "p-direction", text: "Project creative direction" }), dir,
       h("div", { class: "hint", text: "Direction for this project only. Brand-wide preferences belong on the brand record." })),
-    status, h("div", { class: "actions" }, h("button", { type: "submit", text: pid ? "Save project" : "Create project" }),
+    status, h("div", { class: "actions" }, submitBtn,
       h("a", { class: "button secondary", href: pid ? `#/brand/${bid}/project/${pid}` : `#/brand/${bid}`, text: "Cancel" })));
+  const own = e => { if (e.target !== form) e.stopPropagation(); };  // PG11: this form's edits never set the broad shared flag
+  form.addEventListener("input", own); form.addEventListener("change", own);
   render(pageHead(`Project · ${b.name}`, pid ? `Edit ${p.name}` : "New project"), form);
+  state.leave = () => dirty() ? (pid ? `the project “${p.name}”` : "the new project form") : null;  // PG3 (existing same-workspace prompt)
+  state.guards.push(dirty);  // PG4/PG11: the existing cross-workspace prompt sees only the snapshot
 }
 
 // ---------- Honest unavailable sections ----------
@@ -803,7 +1053,7 @@ async function referencesPage(m) {
     h("section", { class: "block" }, h("h2", { text: "Library" }),
       assets.length ? h("div", { class: "ref-grid", "data-testid": "ref-library" }, assets.map(a => assetCard(brandId, projectId, a)))
         : h("p", { class: "empty", text: "No reference videos in this project yet." })),
-    uploadHistory(uploads));
+    uploadHistory(uploads, assets, brandId, projectId));
   const active = assets.find(a => a.latest_job && ["queued", "processing"].includes(a.latest_job.state));
   if (active) waitForJob(brandId, projectId, active.latest_job);
 }
@@ -827,14 +1077,88 @@ function assetCard(b, p, a) {
     j && j.state === "failed" ? h("p", { class: "small error-text", text: j.error }) : null);
 }
 
-function uploadHistory(uploads) {
-  const failed = uploads.filter(u => u.state !== "completed");
-  if (!failed.length) return null;
-  return h("section", { class: "block", "data-testid": "upload-history" }, h("h3", { text: "Uploads that did not complete" }),
-    h("p", { class: "hint", text: "These never became assets. Nothing partial is kept; upload the file again if you still need it." }),
-    h("ul", { class: "list" }, failed.map(u => h("li", { "data-upload-state": u.state },
-      h("div", {}, h("strong", { text: u.original_filename }), h("div", { class: "small muted", text: u.state === "receiving" ? "Receiving now" : `Failed: ${u.error}` })),
-      h("span", { class: "meta", text: `${bytesText(u.received_bytes)} of ${bytesText(u.declared_bytes)} · ${fmtDate(u.created_at)}` })))));
+// CW-PARALLEL-UPLOAD-RECEIPTS-01/02 (docs/PARALLEL_UPLOAD_RECEIPTS.md UR1–UR10, RC1–RC7): read-only receipts from the two lists already fetched.
+const UR_CAP = 20, UR_UP = /^up_[0-9a-f]{16}$/, UR_AS = /^as_[0-9a-f]{16}$/, UR_BR = /^br_[0-9a-f]{16}$/, UR_PR = /^pr_[0-9a-f]{16}$/;
+const UR_TS = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\.(\d{3})\+00:00$/;
+const urObj = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const urId = (re, v) => typeof v === "string" && re.test(v);
+const urInt = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
+const urText = (s, n) => s.replace(/[\u0000-\u001f\u007f-\u009f]/g, "\ufffd").slice(0, n);
+function urTime(s) {
+  const m = typeof s === "string" && UR_TS.exec(s);
+  if (!m) return null;
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6], +m[7]), d = new Date(t);
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] && +m[4] < 24 && +m[5] < 60 && +m[6] < 60 ? t : null;
+}
+const urBytes = n => n === null ? "unknown" : `${bytesText(n)} (${n} bytes)`;
+// Counts string values of `key` over every object row of the whole supplied array (malformed and over-cap rows included; RC5).
+const urCount = (rows, key) => { const c = new Map(); for (const r of rows) { const k = urObj(r) && typeof r[key] === "string" ? r[key] : null; if (k !== null) c.set(k, (c.get(k) || 0) + 1); } return c; };
+function urLink(u, ctx) {
+  // RC3: one exact scoped link only when every condition holds; otherwise every failing condition is named and nothing is linked.
+  if (!urId(UR_AS, u.asset_id)) return { why: ["no valid asset id is recorded"] };
+  const why = [];
+  if (ctx.upAsset.get(u.asset_id) !== 1) why.push("more than one upload record claims this asset");
+  if (!ctx.assetsOk) return { why: [...why, "the library list could not be read"] };
+  const n = ctx.asIds.get(u.asset_id) || 0;
+  if (n !== 1) return { why: [...why, n ? "the asset id appears more than once in the library" : "this asset is not in the library list returned with this page"] };
+  const a = ctx.assets.find(x => urObj(x) && x.id === u.asset_id);
+  if (a.brand_id !== ctx.b || a.project_id !== ctx.p) why.push("the asset is recorded in a different scope");
+  if (a.upload_id !== u.id || ctx.asUpload.get(u.id) !== 1) why.push("the asset and upload records do not point at each other");
+  const dec = urInt(u.declared_bytes), rec = urInt(u.received_bytes), ab = urInt(a.bytes);
+  for (const [k, v] of [["declared", dec], ["received", rec], ["asset", ab]]) {
+    if (v === null) why.push(`${k} bytes unknown`); else if (v === 0) why.push(`${k} bytes recorded as zero`);
+  }
+  if (dec && rec && ab && !(dec === rec && rec === ab)) why.push(`recorded bytes differ (declared ${urBytes(dec)}, received ${urBytes(rec)}, asset ${urBytes(ab)})`);
+  const t0 = urTime(u.created_at), t1 = urTime(u.finished_at);
+  if (t0 === null) why.push("start time unknown or invalid");
+  if (t1 === null) why.push("finish time unknown or invalid");
+  if (t0 !== null && t1 !== null && t1 < t0) why.push("finished before it started");
+  if (u.error != null) why.push("a failure reason is recorded on a completed upload");
+  return why.length ? { why } : { href: `#/brand/${ctx.b}/project/${ctx.p}/asset/${u.asset_id}` };
+}
+function urRow(u, ctx) {
+  const dec = urInt(u.declared_bytes), rec = urInt(u.received_bytes), t0 = urTime(u.created_at), t1 = urTime(u.finished_at);
+  const done = u.state === "completed", flags = [];
+  if (dec !== null && rec !== null && rec > dec) flags.push("received is more than declared");
+  if (done && dec !== null && rec !== null && rec !== dec) flags.push("completed with received different from declared");
+  if (done && (dec === null || rec === null)) flags.push("completed with unknown declared or received bytes");
+  if (done && (dec === 0 || rec === 0)) flags.push("completed with zero bytes recorded");
+  if (done && u.error != null) flags.push("a failure reason is recorded on a completed upload");
+  if (u.state === "receiving" && u.finished_at != null) flags.push("a finish time is recorded on a receiving upload");
+  if (!done && u.asset_id != null) flags.push("an asset id is recorded on an upload that is not completed; not linked");
+  if (t0 !== null && t1 !== null && t1 < t0) flags.push("finished before it started");
+  if (u.state !== "receiving" && t1 === null) flags.push("finish time unknown");
+  const err = typeof u.error === "string" && u.error ? urText(u.error, 500) : null;
+  const link = done ? urLink(u, ctx) : null;
+  const status = u.state === "receiving" ? "Recorded as receiving: not finished when this page loaded. Not a promise of completion; the byte figure is not live progress."
+    : u.state === "failed" ? `Recorded as failed: ${err === null ? "no reason recorded" : err}`
+    : link.href ? "Ingest receipt: recorded completed and matched to the reference asset below. Not analysis and not approval."
+    : "Recorded as completed, but the receipt could not be matched to a reference asset in this page's snapshots. Not analysis and not approval.";
+  return h("li", { "data-upload-state": u.state, "data-upload-id": u.id },
+    h("div", {}, h("strong", { text: urText(u.original_filename, 200) }), h("div", { class: u.state === "failed" ? "small error-text" : "small muted", "data-ur-status": u.state, "data-ur-matched": done ? String(!!link.href) : null, text: status }),
+      h("div", { class: "small muted", "data-ur-bytes": "", text: `Declared ${urBytes(dec)} · received ${urBytes(rec)}${u.state === "receiving" ? " (as last recorded, not progress)" : ""}` }),
+      h("div", { class: "small muted", "data-ur-time": "", text: `Started ${t0 === null ? "unknown" : `${fmtDate(u.created_at)} (${u.created_at})`} · finished ${t1 === null ? (u.state === "receiving" ? "not recorded" : "unknown") : `${fmtDate(u.finished_at)} (${u.finished_at})`} · record ${u.id}` }),
+      flags.length ? h("div", { class: "small error-text", "data-ur-flags": String(flags.length), text: `Inconsistent record: ${flags.join("; ")}.` }) : null,
+      link && link.href ? h("a", { href: link.href, "data-ur-asset": u.asset_id, text: `Open the reference asset ${u.asset_id}` }) : null,
+      link && link.why ? h("div", { class: "small muted", "data-ur-nolink": "", text: `No asset link: ${link.why.join("; ")}. The library and upload lists are separate snapshots; nothing is corrected here.` }) : null));
+}
+function uploadHistory(uploads, assets, b, p) {
+  const head = [h("h3", { text: "Recent upload receipts" }),
+    h("p", { class: "hint", text: `At most the first ${UR_CAP} upload records for this project, as returned when this page loaded, in returned order (newest first). Not all history, not live upload progress and not an analysis result.` })];
+  const box = (...c) => h("section", { class: "block", "data-testid": "upload-history" }, ...head, ...c);
+  if (!urId(UR_BR, b) || !urId(UR_PR, p)) return box(h("p", { class: "error-text", "data-ur-list": "scope", text: "The project scope could not be confirmed; no upload records are shown." }));
+  if (!Array.isArray(uploads)) return box(h("p", { class: "error-text", "data-ur-list": "unreadable", text: "The upload records could not be read; this is not the same as having none." }));
+  const ids = urCount(uploads, "id"), slots = uploads.slice(0, UR_CAP);
+  const shown = slots.filter(u => urObj(u) && urId(UR_UP, u.id) && ids.get(u.id) === 1 && u.brand_id === b && u.project_id === p
+    && ["receiving", "completed", "failed"].includes(u.state) && typeof u.original_filename === "string" && u.original_filename !== "");
+  const assetsOk = Array.isArray(assets), as = assetsOk ? assets : [];
+  const ctx = { b, p, assets: as, assetsOk, asIds: urCount(as, "id"), asUpload: urCount(as, "upload_id"), upAsset: urCount(uploads, "asset_id") };
+  const bad = slots.length - shown.length, over = uploads.length - slots.length;
+  const counts = h("p", { class: "small muted", "data-ur-list": uploads.length ? "read" : "empty", "data-ur-returned": String(uploads.length), "data-ur-considered": String(slots.length),
+      "data-ur-shown": String(shown.length), "data-ur-excluded": String(bad), "data-ur-over": String(over),
+      text: `${uploads.length} returned · ${slots.length} in the first ${UR_CAP} · ${shown.length} shown · ${bad} in the first ${UR_CAP} could not be read (malformed, duplicate id, unknown state or another scope) and are not shown · ${over} beyond the first ${UR_CAP} not shown${over ? " (more than the server's limit)" : ""}.` });
+  if (!uploads.length) return box(counts, h("p", { class: "empty", text: "No upload records for this project." }));
+  return box(counts, shown.length ? h("ul", { class: "list" }, shown.map(u => urRow(u, ctx))) : h("p", { class: "empty", text: "No readable upload records to show." }));
 }
 
 function uploadZone(brandId, projectId, brandName, projName, lim) {
@@ -896,8 +1220,9 @@ async function assetPage(b, p, a) {
   const guard = playbackGuard(video, md);  // W1c R4: an unsupported codec is disclosed, never a silent black box
   const jobBox = jobPanel(b, p, a, view.jobs);
   const metaBox = metadataPanel(asset, view.analysis, view.integrity);
+  const provBox = measurementProvenance(view, b, p, a);  // CW-PARALLEL-REFERENCE-MEASUREMENT-PROVENANCE-01
   if (!view.analysis) {
-    render(head, h("div", { class: "asset-top" }, h("div", { class: "player" }, video, guard), h("div", {}, jobBox, metaBox)), limitationsPanel(null));
+    render(head, h("div", { class: "asset-top" }, h("div", { class: "player" }, video, guard), h("div", {}, jobBox, metaBox)), provBox, limitationsPanel(null));
     if (latest && ["queued", "processing"].includes(latest.state)) waitForJob(b, p, latest);
     return;
   }
@@ -928,6 +1253,7 @@ async function assetPage(b, p, a) {
   grid.querySelectorAll(".shot-swatch").forEach(el => { el.style.backgroundColor = el.dataset.hex; });
   render(head,
     h("div", { class: "asset-top" }, h("div", { class: "player" }, video, guard, timeline), h("div", {}, jobBox, metaBox)),
+    provBox,
     h("section", { class: "block" }, h("div", { class: "section-head" }, h("h2", { text: "Shots" }),
       h("span", { class: "small muted", text: `${shots.length} detected · click a shot to seek the video to its first frame` })), grid),
     h("div", { class: "grid-2 wide-left" }, detail, colourPanel(shots)),
@@ -956,6 +1282,157 @@ function jobPanel(b, p, a, jobs) {
       active ? h("button", { type: "button", class: "secondary", id: "job-cancel", onclick: () => act("POST", `/api/brands/${b}/projects/${p}/jobs/${j.id}/cancel`), text: "Cancel analysis" })
         : h("button", { type: "button", class: "secondary", id: "job-rerun", onclick: () => act("POST", `${assetBase(b, p, a)}/analyse`), text: j.state === "completed" ? "Measure again" : "Start a new analysis" })),
     status);
+}
+
+// CW-PARALLEL-REFERENCE-MEASUREMENT-PROVENANCE-01 (source only, UNTESTED): which exact job supplies the displayed
+// evidence, and the returned job history. Read-only, built from the already-fetched asset view: no request, timer,
+// storage or control. Raw worker errors and PIDs are never shown here (RM5/RM6).
+const MP_ID = /^jb_[0-9a-f]{16}$/;
+// -02 RC1/RC2: the exact seven-stage analysis contract (cw/analysis.py STAGES); labels equal STAGE_TEXT, kept local.
+const MP_STAGE = Object.freeze({ probe: "Read metadata", frame_timestamps: "Frame timestamps", decode_measure: "Decode and measure frames",
+  detect_shots: "Detect shot boundaries", extract_frames: "Extract representative frames", audio: "Measure audio", evidence: "Write evidence" });
+const MP_STAGES = 7;
+// -02 RC3: contract-shaped engine version only (actual: "cw-analysis/1 (from 005-analyze/1)").
+const MP_VERSION = /^cw-analysis\/\d{1,4}( \(from [0-9A-Za-z._-]{1,40}\/\d{1,4}\))?$/;
+// -02 RC4: server ISO shape (store.now(): YYYY-MM-DDTHH:MM:SS.mmm+00:00).
+const MP_ISO = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
+const MP_RES = [["wall_s", "Total wall time", "s"], ["analysis_wall_s", "Analysis wall time", "s"],
+  ["worker_cpu_user_s", "Worker CPU, user", "s"], ["worker_cpu_sys_s", "Worker CPU, system", "s"],
+  ["worker_peak_rss_mb_os", "Worker peak memory (operating-system figure)", "MB as recorded"],
+  ["worker_peak_rss_self_mb", "Analysis process peak memory", "MB as recorded"],
+  ["largest_child_peak_rss_mb", "Largest child process peak memory", "MB as recorded"], ["bytes_written", "Output written", "bytes"]];
+const MP_FIXED = new Set(["cancelled by the founder before it started", "cancelled by the founder during processing",
+  "cancel requested before restart", "application stopping", "exceeded the analysis output limit",
+  "interrupted: the application stopped during processing; partial output was discarded. Start a new analysis."]);
+const mpOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function mpReason(e) {
+  if (e === null || e === undefined || e === "") return null;
+  if (typeof e !== "string") return "reason recorded (not shown here)";
+  if (MP_FIXED.has(e) || /^exceeded the processing time limit of \d+ s$/.test(e)) return e;
+  const m = /^analysis worker exited (-?\d+):/.exec(e);
+  if (m) return `analysis worker exited ${m[1]} (details not shown here)`;
+  if (e.startsWith("result could not be stored:")) return "result could not be stored (details not shown here)";
+  return "reason recorded (not shown here)";
+}
+// -02 RC4: {kind: "ok"|"missing"|"invalid", text}; ok keeps the exact recorded string (with its zone) plus a local reading.
+function mpTime(t) {
+  if (t === null || t === undefined || t === "") return { kind: "missing", text: "not recorded" };
+  const m = typeof t === "string" && t.length <= 40 ? MP_ISO.exec(t) : null;
+  if (!m) return { kind: "invalid", text: "invalid record" };
+  const [Y, Mo, D, hh, mm, ss] = m.slice(1, 7).map(Number), ms = Date.parse(t);
+  const cal = new Date(Date.UTC(Y, Mo - 1, D));
+  if (isNaN(ms) || hh > 23 || mm > 59 || ss > 59 || cal.getUTCFullYear() !== Y || cal.getUTCMonth() !== Mo - 1 || cal.getUTCDate() !== D)
+    return { kind: "invalid", text: "invalid record" };
+  return { kind: "ok", text: `${t} (${fmtDate(t)} local)` };
+}
+function mpWhen(t) { return mpTime(t).text; }
+// -02 RC3: {kind, text}; never echoes an unrecognised value.
+function mpVer(j) {
+  const v = j.analysis_version;
+  if (v === null || v === undefined || v === "") return { kind: "missing", text: "engine version not recorded" };
+  if (typeof v === "string" && v.length <= 80 && MP_VERSION.test(v)) return { kind: "ok", text: `engine ${v}` };
+  return { kind: "invalid", text: "engine version not usable (not shown)" };
+}
+// -02 RC1: {kind: "ok"|"missing"|"invalid", n}.
+function mpStagesDone(x) {
+  if (x === null || x === undefined) return { kind: "missing" };
+  if (!Array.isArray(x) || x.length > MP_STAGES) return { kind: "invalid" };
+  const seen = new Set();
+  for (const s of x) {
+    if (typeof s !== "string" || !mpOwn(MP_STAGE, s) || seen.has(s)) return { kind: "invalid" };
+    seen.add(s);
+  }
+  return { kind: "ok", n: seen.size };
+}
+function mpStagesText(x) {
+  const r = mpStagesDone(x);
+  return r.kind === "ok" ? `${r.n} of ${MP_STAGES} stages done` : r.kind === "missing" ? "stages not recorded" : "stage record not usable";
+}
+// -02 RC2: current stage label via own key only; the raw value is never shown.
+function mpStageNow(s) {
+  if (s === null || s === undefined || s === "") return "current stage not recorded";
+  return typeof s === "string" && mpOwn(MP_STAGE, s) ? `now: ${MP_STAGE[s]}` : "current stage not usable";
+}
+function mpStateText(j) { return typeof j.state === "string" && mpOwn(JOB_TEXT, j.state) ? JOB_TEXT[j.state] : "Unknown state"; }
+// RM1/RM3/RM7: validate only the provenance facts; legacy fields stay as they are.
+function mpModel(view, b, p, a) {
+  const jobs = view && typeof view === "object" ? view.jobs : undefined;
+  const okJob = j => j !== null && typeof j === "object" && !Array.isArray(j) && typeof j.id === "string" && MP_ID.test(j.id)
+    && j.brand_id === b && j.project_id === p && j.asset_id === a;
+  const valid = Array.isArray(jobs) && jobs.every(okJob) && new Set(jobs.map(j => j.id)).size === jobs.length;
+  const out = { valid, jobs: valid ? jobs : [], latest: valid && jobs.length ? jobs[0] : null, shown: null, assoc: "unavailable" };
+  if (!valid) return out;
+  const A = mpOwn(view, "analysis") ? view.analysis : undefined;
+  const firstDone = jobs.find(j => j.state === "completed") || null;
+  if (A === null) { out.assoc = !jobs.length ? "no-jobs" : firstDone ? "inconsistent" : "none-completed"; return out; }
+  if (!A || typeof A !== "object" || typeof A.job_id !== "string" || !MP_ID.test(A.job_id)) { out.assoc = "inconsistent"; return out; }
+  const match = jobs.filter(j => j.id === A.job_id);
+  if (match.length === 1 && match[0].state === "completed" && match[0] === firstDone) { out.shown = match[0]; out.assoc = "verified"; }
+  else out.assoc = "inconsistent";
+  return out;
+}
+function mpResources(r) {
+  if (r === null || r === undefined) return h("p", { class: "small muted", "data-mp-res": "none", text: "Resources: not recorded." });
+  if (typeof r !== "object" || Array.isArray(r)) return h("p", { class: "small muted", "data-mp-res": "unusable", text: "Resources: not usable (record not as expected)." });
+  return h("div", { "data-mp-res": "recorded" },
+    h("p", { class: "small muted", text: "Resources as recorded at the time; not a limit, bound, benchmark, performance or admission reading. "
+      + "Memory figures are ru_maxrss divided by 2^20 as recorded; their meaning is platform-dependent." }),
+    h("dl", { class: "kv small" }, MP_RES.map(([k, label, unit]) => {
+      const v = r[k];
+      const txt = !mpOwn(r, k) || v === null || v === undefined ? "not recorded"
+        : typeof v === "number" && Number.isFinite(v) && v >= 0 ? `${v} ${unit}` : "not usable";
+      return [h("dt", { text: label }), h("dd", { "data-mp-key": k, text: txt })];
+    })));
+}
+function mpRow(j, M) {
+  const shown = M.shown === j, latest = M.latest === j;
+  const stages = mpStagesText(j.stages_done);
+  const ver = mpVer(j);
+  const when = k => { const r = mpTime(j[k]); return h("span", { "data-mp-time": k, "data-mp-kind": r.kind, text: r.text }); };
+  const reason = mpReason(j.error);
+  return h("li", { "data-mp-job": j.id, "data-mp-state": typeof j.state === "string" && mpOwn(JOB_TEXT, j.state) ? j.state : "unknown" },
+    h("div", {}, h("span", { class: "mono", text: j.id }), " · ", h("strong", { text: mpStateText(j) }),
+      shown ? h("span", { class: "tag", "data-mp-mark": "shown", text: "evidence shown above" }) : null,
+      latest ? h("span", { class: "tag", "data-mp-mark": "latest", text: "latest attempt" }) : null),
+    h("p", { class: "small muted" }, "Created ", when("created_at"), " · started ", when("started_at"), " · finished ", when("finished_at")),
+    h("p", { class: "small muted", "data-mp-stages": mpStagesDone(j.stages_done).kind, text: stages + (j.state === "processing" ? ` · ${mpStageNow(j.stage)}` : "") }),
+    j.cancel_requested === 1 || j.cancel_requested === true
+      ? h("p", { class: "small", "data-mp-cancel": "requested", text: j.state === "cancelled" ? "Cancel was requested; the job is cancelled." : "Cancel was requested; the job is not recorded as cancelled." }) : null,
+    reason ? h("p", { class: "small", "data-mp-reason": "", text: `Reason: ${reason}` }) : null,
+    h("p", { class: "small muted", "data-mp-version": ver.kind, text: ver.text.charAt(0).toUpperCase() + ver.text.slice(1) }),
+    mpResources(j.resources));
+}
+function measurementProvenance(view, b, p, a) {
+  const M = mpModel(view, b, p, a), S = M.shown, L = M.latest;
+  const idSpan = j => h("span", { class: "mono", text: j.id });
+  let source;
+  if (M.assoc === "verified") {
+    source = h("p", { "data-testid": "mp-shown", "data-mp-assoc": "verified", "data-job-id": S.id },
+      "Evidence below comes from measurement job ", idSpan(S), " · Measured · finished ",
+      h("span", { "data-mp-time": "finished_at", "data-mp-kind": mpTime(S.finished_at).kind, text: mpWhen(S.finished_at) }),
+      " · ", h("span", { "data-mp-version": mpVer(S).kind, text: mpVer(S).text }));
+  } else if (M.assoc === "no-jobs") {
+    source = h("p", { "data-testid": "mp-shown", "data-mp-assoc": "no-jobs", text: "No measurement has been made for this reference." });
+  } else if (M.assoc === "none-completed") {
+    source = h("p", { "data-testid": "mp-shown", "data-mp-assoc": "none-completed", text: "No completed measurement is displayed." });
+  } else {
+    source = h("p", { class: "error-text", "data-testid": "mp-shown", "data-mp-assoc": M.assoc,
+      text: M.valid ? "The link between the displayed evidence and its measurement job could not be verified."
+        : "Measurement provenance is unavailable (the response was not as expected)." });
+  }
+  const latestLine = L ? h("p", { class: "small", "data-testid": "mp-latest", "data-job-id": L.id }, "Latest attempt: job ", idSpan(L), ` · ${mpStateText(L)}`) : null;
+  // -02 RC5: any latest job other than the shown one is identified; an unknown state makes no success/failure claim.
+  const known = L && typeof L.state === "string" && ["queued", "processing", "failed", "cancelled"].includes(L.state);
+  const behind = S && L && L !== S
+    ? h("p", { class: "small", "data-testid": "mp-earlier", "data-mp-latest-known": known ? "yes" : "no", text: known
+      ? "The stored earlier measurement is still shown. The latest attempt has not produced the evidence on this page; it is not a live or newer result."
+      : "The evidence on this page comes from an earlier job than the latest attempt. The latest attempt's state is unknown; this page does not say whether it succeeded or failed." }) : null;
+  const hist = M.valid
+    ? h("details", { "data-testid": "mp-history" }, h("summary", { text: `Measurement job history · ${M.jobs.length} returned by the server` }),
+      M.jobs.length ? h("ol", { class: "list" }, M.jobs.map(j => mpRow(j, M))) : h("p", { class: "small muted", text: "No jobs returned." }))
+    : h("p", { class: "small muted", "data-testid": "mp-history-unavailable", text: "Job history unavailable (response not as expected)." });
+  return h("section", { class: "block", "data-testid": "measurement-provenance" }, h("p", { class: "kicker", text: "Measurement provenance · read-only" }),
+    source, latestLine, behind, hist);
 }
 
 function metadataPanel(asset, A, integ) {
