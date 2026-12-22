@@ -5,7 +5,7 @@
   python3 office/control.py report                                           the same for people: state, blockers, what waits for the founder
   python3 office/control.py decide N --result queued|done --note T            the founder's decision on a task in review or blocked
   python3 office/control.py claim                                            take the one task labelled cw:go (exit 3: stop, nothing to do)
-  python3 office/control.py beat --run R --note N                            keep the claim alive (exit 3: the claim was lost, stop writing)
+  python3 office/control.py beat --run R --agent A --note N                  keep the claim alive and record who works (exit 3: the claim was lost, stop writing)
   python3 office/control.py finish --run R --result review|done|blocked --note N    release, then start the next task
   python3 office/control.py watch [--dry]                                    recovery, run by GitHub Actions
   python3 office/control.py gate PR [--dry]                                  merge gate, run by GitHub Actions
@@ -28,6 +28,8 @@ from pathlib import Path
 C = json.loads((Path(__file__).parent / "office.json").read_text())
 LIM, REPO, FOUNDER = C["limits"], C["repo"], C["founder"]
 STATES = ("cw:queued", "cw:go", "cw:active", "cw:review", "cw:blocked", "cw:done")
+TEAM = {"project-lead": "ACE", "developer": "NEO", "qa-engineer": "ECHO", "systems-architect": "ORION", "ui-ux-designer": "LUNA",
+        "product-strategist": "NOVA", "security-cost-auditor": "GHOST", "operations": "PULSE"}
 RESULTS = {"review": "cw:review", "done": "cw:done", "blocked": "cw:blocked"}
 EMPTY = {"state": "free", "claims": [], "attempts": {}, "kicks": {}}
 
@@ -135,6 +137,20 @@ def plan_decide(issue, result):
     return "cw:" + result, None
 
 
+def plan_team(history, now):
+    """One line per department from the claim's history, newest state first. It shows what the Lead recorded, not proof of the work itself."""
+    out = []
+    for k, name in TEAM.items():
+        s = next((s for s in history if s.get("agent") == k), None)
+        if not s:
+            out.append("  %s (%s): no recorded activity" % (name, k))
+            continue
+        busy = s is history[0] and s["state"] == "held" and minutes(now, s["at"]) < LIM["stale_min"]
+        out.append("  %s (%s): %s, %d min ago%s: %s" % (name, k, "working" if busy else "last recorded", minutes(now, s["at"]),
+                                                        ", #%s" % s["issue"] if s.get("issue") else "", s.get("note", "")))
+    return out
+
+
 def plan_report(state, issues, closed, prs, switch, watch_at, now):
     """Plain lines for the founder. States facts only; what cannot be read is called unknown."""
     action, n, why = plan_watch(state, issues, now)
@@ -159,6 +175,12 @@ def plan_report(state, issues, closed, prs, switch, watch_at, now):
     out.append("Office pull requests: %d" % len(prs))
     out += ["  #%d%s %s | gate: %s" % (p["number"], " (draft)" if p["draft"] else "", p["title"], p["gate"]) for p in prs]
     return out
+
+
+def needs_notice(comments):
+    """True when the latest result asks for the founder and GitHub's own account has not yet said so. A mention from the founder's own login sends no message."""
+    last = max((i for i, c in enumerate(comments) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")), default=None)
+    return last is not None and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-NOTICE") for c in comments[last:])
 
 
 def match(path, patterns):
@@ -258,6 +280,11 @@ def read_lock():
     return line[0], json.loads(run("git", "log", "-1", "--format=%B", line[0]).stdout)
 
 
+def lock_history(tip, n=200):
+    """Past states of the claim, newest first. Each is a commit that GitHub accepted in order."""
+    return [json.loads(x) for x in run("git", "log", "-%d" % n, "--format=%B%x00", tip).stdout.split("\0") if x.strip()] if tip else []
+
+
 def write_lock(tip, state):
     state["at"] = utcnow().isoformat()
     state["claims"] = recent(state, utcnow())
@@ -312,14 +339,15 @@ def switch():
 
 
 def cmd_report(a):
-    _, s = read_lock()
+    tip, s = read_lock()
     prs = [p for p in api("pulls?state=open&per_page=100", pages=True) if p["user"]["login"] == FOUNDER and re.match(r"claude/cw-task-|office/", p["head"]["ref"])]
     for p in prs:
         g = [x for x in api("commits/%s/status" % p["head"]["sha"])["statuses"] if x["context"] == "cw-gate"]
         p["gate"] = "%s, %s" % (g[0]["state"], g[0]["description"]) if g else "no result"
     closed = api("issues?state=closed&labels=cw:task,cw:done&creator=%s&sort=updated&per_page=50" % FOUNDER)
     w = api("actions/workflows/cw-watch.yml/runs?status=success&per_page=1")["workflow_runs"]
-    print("\n".join(plan_report(s, issues(), closed, prs, switch(), w[0]["updated_at"].replace("Z", "+00:00") if w else None, utcnow())))
+    print("\n".join(plan_report(s, issues(), closed, prs, switch(), w[0]["updated_at"].replace("Z", "+00:00") if w else None, utcnow())
+                    + ["Departments:"] + plan_team(lock_history(tip), utcnow())))
 
 
 def cmd_decide(a):
@@ -354,7 +382,7 @@ def cmd_claim(a):
     n = str(i["number"])
     r = uuid.uuid4().hex[:12]
     k = s["attempts"].get(n, 0) + 1
-    s.update(state="held", issue=i["number"], run=r, note="claimed", claims=s["claims"] + [utcnow().isoformat()], attempts={**s["attempts"], n: k})
+    s.update(state="held", issue=i["number"], run=r, agent="project-lead", note="claimed", claims=s["claims"] + [utcnow().isoformat()], attempts={**s["attempts"], n: k})
     s["kicks"].pop(n, None)
     write_lock(tip, s)
     move(i["number"], "cw:active")
@@ -372,7 +400,7 @@ def mine(r):
 
 def cmd_beat(a):
     tip, s = mine(a.run)
-    write_lock(tip, {**s, "note": a.note})
+    write_lock(tip, {**s, "agent": a.agent, "note": a.note})
     return {"ok": True}
 
 
@@ -384,14 +412,22 @@ def cmd_finish(a):
     if a.result == "done":
         api("issues/%d" % n, "PATCH", {"state": "closed"})
     s["attempts"].pop(str(n), None)
-    write_lock(tip, {k: s[k] for k in ("claims", "attempts", "kicks")} | {"state": "free", "note": "#%d %s" % (n, a.result)})
+    write_lock(tip, {k: s[k] for k in ("claims", "attempts", "kicks")} | {"state": "free", "agent": "project-lead", "note": "#%d %s" % (n, a.result)})
     try:
         return {"finished": n, **start_next(n)}
     except Lost as e:
         return {"finished": n, "next": None, "why": str(e)}
 
 
+def notify():
+    for i in tasks(issues(), "cw:review"):
+        if needs_notice(api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
+            comment(i["number"], "CW-NOTICE @%s this task waits for your decision. The result is in the comment above." % FOUNDER)
+
+
 def cmd_watch(a):
+    if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
+        notify()
     if not a.dry and os.environ.get("GITHUB_ACTIONS") != "true":  # the workflow checks the switch itself
         no = refusal("watch", cloud(), switch())
         if no:
@@ -454,7 +490,7 @@ def main():
         x.add_argument(f, required=True)
     x.add_argument("--first", action="store_true", help="ahead of the rest of the queue, only when the founder asks")
     x = q.add_parser("beat")
-    x.add_argument("--run", required=True), x.add_argument("--note", default="working")
+    x.add_argument("--run", required=True), x.add_argument("--note", default="working"), x.add_argument("--agent", choices=TEAM, default="project-lead")
     x = q.add_parser("finish")
     x.add_argument("--run", required=True), x.add_argument("--result", choices=RESULTS, required=True), x.add_argument("--note", required=True)
     q.add_parser("watch").add_argument("--dry", action="store_true")

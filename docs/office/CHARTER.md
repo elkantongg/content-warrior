@@ -32,6 +32,8 @@ Approved by the founder on 2026-12-22. The Project Lead is the only dispatcher o
 ## Talking to ACE and PULSE
 In a Claude Code session on this repository the founder types `/ace …` or `/pulse …`, or addresses them by name.
 - **ACE**: direction, development, delegation, strategic decisions. **PULSE**: progress, health, agent activity, blockers, recovery.
+- **All eight departments**: `/office` shows them with their recorded activity; `/office luna …` (or any name) puts a question to one. Advisers answer directly;
+  NEO and ECHO report on their work, and new work still goes through ACE's queue.
 - These sessions are a front desk, not a second dispatcher. They reach development only through `office/control.py`: ACE queues tasks (`add`) and records the
   founder's decision on a waiting task (`decide`); PULSE reads (`report`) and may run the same recovery as `cw-watch` (`watch`).
 - In code: only a cloud run can `claim`, and the claim lock admits one. `decide` works only outside the cloud and only on tasks in review or blocked.
@@ -77,5 +79,5 @@ Sonnet for Lead, Developer and QA. Haiku for Operations checks. Opus only for th
 Switch off the scheduled task "Content Warrior Office" in Claude, and set the repository variable `CW_OFFICE` to `off`.
 
 ## Reports
-The founder gets a push message when a run ends, and a GitHub mention when a task is blocked or recovered. `python3 office/control.py status` shows the queue.
+The founder gets a push message when a run ends, and a GitHub mention when a task waits for a decision, is blocked or is recovered. `python3 office/control.py status` shows the queue.
 ChatGPT may keep a read-only daily brief from the issues labelled `cw:task`. It writes nothing to the repository and creates no tasks.

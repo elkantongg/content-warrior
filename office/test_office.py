@@ -141,6 +141,41 @@ class FounderDesk(unittest.TestCase):
                           ("WAITING FOR FOUNDER", rep(lock(), [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]))]:
             self.assertTrue(got[0].startswith("Health: %s (" % want), got[0])
 
+    def test_departments_show_only_what_was_recorded(self):
+        h = [held(4, 5) | {"agent": "qa-engineer", "note": "checking"}, held(4, 30) | {"agent": "developer", "note": "building"},
+             held(4, 40) | {"agent": "qa-engineer", "note": "older"}, lock(note="kick #4")]
+        out = O.plan_team(h, NOW)
+        self.assertEqual(len(out), 8)
+        self.assertIn("  ECHO (qa-engineer): working, 5 min ago, #4: checking", out)
+        self.assertIn("  NEO (developer): last recorded, 30 min ago, #4: building", out)
+        self.assertIn("  LUNA (ui-ux-designer): no recorded activity", out)
+        self.assertIn("  ECHO (qa-engineer): last recorded, 60 min ago, #4: checking", O.plan_team([held(4, O.LIM["stale_min"]) | {"agent": "qa-engineer", "note": "checking"}], NOW))
+        self.assertEqual([x for x in O.plan_team([], NOW) if "no recorded" not in x], [])
+
+    def test_history_is_read_from_the_claim_branch(self):
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(["git", "init", "-q", "--bare", d + "/o"], check=True)
+            subprocess.run(["git", "clone", "-q", d + "/o", d + "/a"], check=True, capture_output=True)
+            here = os.getcwd()
+            try:
+                os.chdir(d + "/a")
+                tip = None
+                for k in ("project-lead", "developer"):
+                    tip = O.write_lock(tip, lock(agent=k))
+                self.assertEqual([s["agent"] for s in O.lock_history(tip)], ["developer", "project-lead"])
+                self.assertEqual(O.lock_history(None), [])
+            finally:
+                os.chdir(here)
+
+    def test_founder_is_told_once_per_result(self):
+        c = lambda who, body: {"user": {"login": who}, "body": body}
+        res, note = c(O.FOUNDER, "CW-RESULT review\n\nx"), c("github-actions[bot]", "CW-NOTICE @x")
+        self.assertTrue(O.needs_notice([res]))
+        self.assertTrue(O.needs_notice([res, note, res]))
+        self.assertTrue(O.needs_notice([res, c(O.FOUNDER, "CW-NOTICE @x")]))
+        for quiet in [[], [res, note], [c("stranger", "CW-RESULT review")], [c(O.FOUNDER, "CW-RESULT done")]]:
+            self.assertFalse(O.needs_notice(quiet))
+
     def test_approved_team(self):
         root = Path(O.__file__).parent.parent
         team = {"project-lead": "ACE", "developer": "NEO", "qa-engineer": "ECHO", "systems-architect": "ORION", "ui-ux-designer": "LUNA",
@@ -150,7 +185,8 @@ class FounderDesk(unittest.TestCase):
         for k, name in team.items():
             self.assertIn("\nname: %s\n" % k, files[k])  # the identifier the automation uses
             self.assertIn("You are %s, " % name, files[k])
-        for k in ("ace", "pulse"):
+        self.assertEqual(team, O.TEAM)
+        for k in ("ace", "pulse", "office"):
             self.assertIn("\nname: %s\n" % k, (root / ".claude/skills" / k / "SKILL.md").read_text())
 
 
