@@ -1129,6 +1129,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-OFFER-CONTINUITY-01 (issue #77) — **READY_FOR_REVIEW, SOURCE ONLY / UNTESTED.** Branch `claude/epic-carson-hrp9t9` from main `c9ee641`.
+  Criteria OC1–OC13 `cbeff61` before source `a5874f4`; tests `6d01031` (11 authored, 0 executed); report = branch head. Scope: offersBlock + adjacent `oc*` helpers only.
+  Limits in `docs/OFFER_CONTINUITY_ACCEPTANCE.md`. No syntax/test/browser/CI run, no spend, no Mac. Gates unchanged.
+
+Earlier entry (historical):
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

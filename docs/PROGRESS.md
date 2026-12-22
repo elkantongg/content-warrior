@@ -2,6 +2,9 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel package CW-PARALLEL-OFFER-CONTINUITY-01 (21 Dec 2026): SOURCE ONLY / UNTESTED, READY_FOR_REVIEW
+- Guarded offers and founder-selected context in `cw/web/partner.js` offersBlock; criteria/limits `docs/OFFER_CONTINUITY_ACCEPTANCE.md`. 11 tests authored, 0 executed. Branch `claude/epic-carson-hrp9t9`. No gate changed: Q12, F4-B.1 and historical regression stay FAILED; Mac regression blocked; no F4-E.
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
