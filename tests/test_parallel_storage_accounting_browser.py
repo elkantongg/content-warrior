@@ -444,6 +444,11 @@ class Synthetic(Base):
                 self.assertEqual(self.links(), [OTHER], "the shared id is neither listed nor linked; the unshared one stays")
                 self.assertIn("1 reference row(s) could not be read or had an ambiguous id", t)
 
+    def test_s12_nonzero_under_1_kb_is_not_shown_as_zero(self):  # issue #146
+        self.show(good(self.a.A, usage={"originals": 1, "analysis": 0, "board_images": 511, "total": 512}))
+        for k, want in (("originals", "under 1 KB (1 bytes)"), ("analysis", "0 KB (0 bytes)"), ("board_images", "under 1 KB (511 bytes)")):
+            self.assertTrue(self.text(f"[data-st-legend={k}]").endswith(f": {want}"), self.text(f"[data-st-legend={k}]"))
+
     def test_s8_unreadable_response(self):
         for resp in (None, [], "x", 3):
             with self.subTest(resp=resp):

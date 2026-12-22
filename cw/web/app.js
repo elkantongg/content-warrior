@@ -1114,7 +1114,7 @@ const ST_TS = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\.\d{3}\+00:00$/;
 const stObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const stN = v => Number.isSafeInteger(v) && v >= 0 ? v : null;  // SA2: a byte or count field, else unknown
 const stOwn = (o, k) => stObj(o) && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined;
-function stBytes(n) { return n === null ? "unknown (no valid recorded value)" : `${bytesText(n)} (${n} bytes)`; }
+function stBytes(n) { return n === null ? "unknown (no valid recorded value)" : `${n > 0 && n < 1024 ? "under 1 KB" : bytesText(n)} (${n} bytes)`; }  // a nonzero figure never reads "0 KB"
 function stSum(ns) {  // null when any part is unknown or the sum leaves the exact integer range
   if (ns.some(n => n === null)) return null;
   const t = ns.reduce((a, n) => a + n, 0);

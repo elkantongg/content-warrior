@@ -124,24 +124,28 @@ rules below tighten them and are fixed before code.
   which the reworded notice keeps. (6) Visual appearance of new warning lines unverified. Not accepted; no further correction on these findings
   without founder decision.
 
-# Issue #146 — carried onto current main, one item from PR 45 (NOT ACCEPTED: S9 fails)
+# Issue #146 — carried onto current main, one item from PR 45 (not accepted)
 
 The "UNTESTED" and "0 executed" statements above describe the source branches as they were written. Branch `claude/cw-task-146` from main
 `6868a34`: product, test and this acceptance file from draft PR 44 (`e6d0c35934c6ed2f7565c414b60068f84a820f63`, diff from `e8bdddc`).
 From draft PR 45 (`32d79a021da6ec296c7ce2d5634144cf7ae9a4b7`) only one item (`docs/backlog/PR_44_45.md`, difference 1): reference ids are
 counted over **all** project rows of the active workspace, including rows that are not shown, as SB3 states. New test S11 (hidden by
-unreadable name, invalid id, duplicated project id). No other test was added, and no test taken from PR 44 was changed.
+unreadable name, invalid id, duplicated project id). No test taken from PR 44 was changed.
+
+One further product line, from neither PR: PR 44's S9 failed here and in `cw-tests` at `24ac196` because a matched 500-byte figure read
+"0 KB (500 bytes)", which its "never a matched zero" assertion rejects. The local helper `stBytes` now writes "under 1 KB" for 1-1023
+bytes, so a nonzero exact figure never reads as zero there. `bytesText` is unchanged. New test S12.
 
 ## Run results (cloud Linux, Chrome for Testing 159, Python 3.13, fixtures from `make_fixtures.py`)
 Local runner: the harness Chrome path pointed at the installed Chrome, `PYTHONPATH=office/ci` (substitute Mac resource readings).
 - S11 without the carried-over line: FAILED, 3 of 3 cases (the shared id was linked). With it: passed.
-- `tests.test_parallel_storage_accounting_browser`: 11 run, 10 passed, **S9 FAILED** (4 subtests). Cause: the PR 44 assertion
-  `assertNotIn("add up to 0 KB", ...)` also matches the legitimate 500-byte figure, which `bytesText` shows as "0 KB (500 bytes)". This is
-  a test defect, not changed here. A scratch copy with the text `add up to 0 KB (0 bytes)` passed all of S9; that copy is not committed.
+- At `24ac196` (before the `stBytes` line): new module 11 run, S9 FAILED (4 subtests locally); `cw-tests` part 3 failed on it.
+- With the line: new module 12/12. S12 without it: FAILED.
 - `tests.test_w1_5` 7/7, `tests.test_w1d` 7/7. `tests.test_w1c` 11 run, 1 failure; `tests.test_w1c_browser` 5 run, 1 failure and 1 error;
   all three are listed in `office/ci/known_linux.json`.
 
 ## Known limits
+- The stat tiles and the workspace, project and reference rows still use `kb`/`bytesText` as before and can read "0 KB" for 1-511 bytes.
 - Not run on a Mac. No visual check of the page, the striped bar segment or the warning lines.
 - The full suite was not run locally.
 - Malformed responses are synthetic and passed to the page helper; the real server does not produce them.
