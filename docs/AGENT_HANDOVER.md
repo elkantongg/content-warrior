@@ -1129,6 +1129,17 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-INTEGRATION-READINESS-01 (issue #53, instruction `b8aaa30`)
+- **State:** READY_FOR_REVIEW. Static source audit only, branch `claude/epic-carson-n4a66m`, report `c2e1794d8a327e08f9219e02876be511876a5fdd`.
+- **Result:** `docs/PARALLEL_INTEGRATION_READINESS.md`: manifest of 13 areas (latest -02 heads; storage A `e6d0c35`/PR #44 and B `32d79a0`/PR #45 both kept,
+  founder choice), matrix, overlap classification, rehearsal order, targeted groups, blockers. Main changed no product/test file since the oldest
+  base. app.js: 6 areas, no overlapping hunks; only VC touches shared `route()`/`setWorkspace`. Real conflicts: storage A/B, and branch PROGRESS/HANDOVER copies.
+- **Counts:** 155 new methods by source with B, 153 with A. Expected tests inventory 1,167 or 1,165 (pin 1,012). Freshness is 15 by source, not 14 as reviewed.
+- **Executed:** 0 (no merge, cherry-pick, syntax, discovery or tests). Cost $0 additional, no Mac.
+- **Blockers:** no admitted venue (Mac BLOCKED, Chrome path `tests/harness.py:14` macOS-only, Q12 isolation); storage choice; freshness finding; studio L1 test defect.
+- **Next:** ChatGPT review; founder decides venue, storage and freshness. No rehearsal branch without authorisation.
+
+### Earlier Claude status (kept)
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

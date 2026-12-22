@@ -20,6 +20,10 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   runs 60/60, latest per file. Q1 needed a criterion correction (3a: the marker count is 9, not 1). Q11 passes (evidence recoverable without
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
+- **Parallel (branch only, not main status):** CW-PARALLEL-INTEGRATION-READINESS-01 (branch `claude/epic-carson-n4a66m` from main `b8aaa30`;
+  issue #53): static inventory of the 13 parallel candidates, `docs/PARALLEL_INTEGRATION_READINESS.md` (report `c2e1794`). No merge, no
+  execution. Storage A/B (PR #44/#45) needs a founder choice; freshness held; expected inventory 1,165 (A) or 1,167 (B). Gating blocker:
+  no admitted execution venue (Mac BLOCKED, macOS-only Chrome path, Q12 isolation).
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final
