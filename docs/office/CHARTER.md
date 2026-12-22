@@ -40,9 +40,15 @@ In a Claude Code session on this repository the founder types `/ace …` or `/pu
   `watch` started by hand refuses when `CW_OFFICE` is not `on`.
 - Not enforced in code: a session with the founder's GitHub login could still change labels directly. The instructions forbid it.
 
+## Founder's instructions (2026-12-23)
+- Execution and testing are cloud-first: no additional cost, no paid overage, no intensive work on the founder's laptop. The monitored regression on the Mac stays the
+  official one and runs only when the founder approves it.
+- Implement and verify rather than only document recommendations. The founder does not manage each step.
+- Independent QA and GitHub checks come before every merge.
+
 ## Flow
 1. A task is a GitHub issue by the founder's account labelled `cw:task`. States: `cw:queued` → `cw:go` → `cw:active` → `cw:review` / `cw:blocked` / `cw:done`.
-2. Adding `cw:go` wakes one cloud run. The run claims the task (`office/control.py claim`); a second run finds it claimed and stops.
+2. Adding `cw:go` wakes one cloud run. The daily run also takes the next queued task if the queue stands still. The run claims the task (`office/control.py claim`); a second run finds it claimed and stops.
 3. Lead briefs the Developer, then QA. QA may send work back **once**. If it fails again the task is `blocked`.
 4. `control.py finish` records the result, releases the claim and marks the next queued task `cw:go`.
 5. `cw-watch` (GitHub Actions, plain code, no Claude allowance) runs on queue changes and about every 30 minutes. It restarts a run silent for 60 minutes, once;

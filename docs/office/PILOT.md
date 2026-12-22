@@ -68,3 +68,14 @@ Results on 23 December. D3 and D5 end after this commit, because a new commit wo
 Limits: `/ace` and `/pulse` by typing not yet seen working. The agent names are instructions to the same underlying models, not separate accounts: every GitHub action shows the
 founder's login. ACE and PULSE keep no memory between sessions beyond these documents and the task issues. Low-risk pull requests are not merged automatically while
 `CW_AUTOMERGE` is `off`. When three tasks wait for the founder, or the daily runs or the Claude allowance are used up, the queue pauses.
+
+First QA (issue 151, commit `1d59d70`): **failed**, 6 of 7 criteria. Kept as recorded on pull request 150.
+| # | Result |
+|---|---|
+| D3 | Passed: one task queued in stream `office`, nothing claimed, task 146 went on undisturbed |
+| D5 | Passed: the office started task 151 by itself after 146; `CLAUDE_CODE_REMOTE` was `true`; ECHO checked the exact commit |
+
+Corrected afterwards: two lines of `FOUNDER.md` named a source that did not say so, and its runtime line missed later decisions; the report showed "UNKNOWN" in the cloud, where the
+switch cannot be read; three test gaps. Added: `/office` for all eight departments, a GitHub mention when a task waits for the founder, and the queue fallback in `claim`.
+**Open:** by 18:54 UTC on 22 December GitHub had not run `cw-watch` on its schedule once since it reached `main`, only on events. Until it does, recovery and the restart after the
+daily limit are not proven to work without help.

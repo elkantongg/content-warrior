@@ -21,15 +21,15 @@ An index, so that no agent has to ask twice. The document named in the right col
 | Milestones and results | `docs/PROGRESS.md` (search it), `docs/*_ACCEPTANCE.md` |
 
 ## Preferences
-Source: `CLAUDE.md`.
+Source: `CLAUDE.md`, unless a line names another.
 - Working functions before looks. The simplest modular design. Build only what is in scope now.
 - Challenge weak assumptions, the founder's too.
 - Silent work, one short final report of at most 100 words. Details go into the repository.
-- Implement and verify rather than recommend. Do not make the founder manage each step.
+- Implement and verify rather than only recommend; the founder does not manage each step. (`docs/office/CHARTER.md`, Founder's instructions)
 - Commits carry the founder's identity and no AI co-author line.
 
 ## Constraints
-- No extra cost: no paid API, overage or paid runner. Development and testing run in the cloud; no heavy work on the founder's laptop. (founder, 2026-12-23)
+- No extra cost: no paid API, overage or paid runner. Development and testing run in the cloud; no heavy work on the founder's laptop. (`docs/office/CHARTER.md`, Founder's instructions)
 - Never invent evidence. Criteria before runs. Failed results stay on record. (`CLAUDE.md`, Non-negotiables)
 - Founder approval first for spending, installs, publishing, client commitments, sensitive data, irreversible or architectural changes. (`CLAUDE.md`)
 - Live AI, Resolve, founder data and new product phases have no approved stream. (`docs/office/CHARTER.md`)
@@ -39,7 +39,8 @@ Source: `CLAUDE.md`.
 |---|---|
 | Video first; the founder films, the product edits | `docs/VIDEO_REQUIREMENTS.md`, Priority |
 | Resolve is the authoritative timeline and renderer; no competing timeline | same, Source-of-truth contract |
-| No model runs until the founder authorises runtime and data; the first is Groq Free with zero data retention, fictional data only | `docs/RUNTIME_CONTRACT.md` §10 |
+| No further live inference, paid API or real client data in AI requests. No runtime is qualified; the design stays independent of any provider | `docs/RUNTIME_CONTRACT.md` §13–§14 |
+| Groq Free stays configured for fictional data only and is no longer a qualification target; the manual bridge is kept for supervised creative help | same, §10, §12–§13 |
 | Schema v28 is code only; the founder's data stays on v22 | `docs/PROGRESS.md` |
 | F4-B.1 and Q12 stay FAILED; F4-E is not started | `docs/PROGRESS.md` |
 | The development office and the product's virtual agency are separate; the eight names and roles | `docs/office/CHARTER.md` (2026-12-23) |

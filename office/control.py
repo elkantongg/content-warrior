@@ -151,6 +151,12 @@ def plan_team(history, now):
     return out
 
 
+def seen_switch(runs):
+    """The switch as GitHub last acted on it, where the setting itself cannot be read (cloud sessions). Only the switch can skip these two kinds of run."""
+    r = next((r for r in runs if r["event"] in ("schedule", "workflow_dispatch") and r["conclusion"] in ("success", "skipped")), None)
+    return {"success": "on", "skipped": "off"}[r["conclusion"]] if r else None
+
+
 def plan_report(state, issues, closed, prs, switch, watch_at, now):
     """Plain lines for the founder. States facts only; what cannot be read is called unknown."""
     action, n, why = plan_watch(state, issues, now)
@@ -346,7 +352,12 @@ def cmd_report(a):
         p["gate"] = "%s, %s" % (g[0]["state"], g[0]["description"]) if g else "no result"
     closed = api("issues?state=closed&labels=cw:task,cw:done&creator=%s&sort=updated&per_page=50" % FOUNDER)
     w = api("actions/workflows/cw-watch.yml/runs?status=success&per_page=1")["workflow_runs"]
-    print("\n".join(plan_report(s, issues(), closed, prs, switch(), w[0]["updated_at"].replace("Z", "+00:00") if w else None, utcnow())
+    sw = switch()
+    if not sw:
+        old = [r for e in ("schedule", "workflow_dispatch") for r in api("actions/workflows/cw-watch.yml/runs?event=%s&per_page=5" % e)["workflow_runs"]]
+        sw = seen_switch(sorted(old, key=lambda r: r["created_at"], reverse=True))
+        print("The switch cannot be read here; its value is taken from the last recovery run.")
+    print("\n".join(plan_report(s, issues(), closed, prs, sw, w[0]["updated_at"].replace("Z", "+00:00") if w else None, utcnow())
                     + ["Departments:"] + plan_team(lock_history(tip), utcnow())))
 
 
@@ -376,7 +387,10 @@ def cmd_claim(a):
     if no:
         return {"claimed": False, "why": no}, 3
     tip, s = read_lock()
-    i, why = plan_claim(s, issues(), utcnow())
+    todo = issues()
+    i, why = plan_claim(s, todo, utcnow())
+    if not i and plan_watch(s, todo, utcnow())[0] == "start":  # the queue stopped and no recovery run came: this run takes the next task itself
+        i = tasks(todo, "cw:queued")[0]
     if not i:
         return {"claimed": False, "why": why}, 3
     n = str(i["number"])

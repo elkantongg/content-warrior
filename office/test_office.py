@@ -1,4 +1,5 @@
 """python3 -m unittest office/test_office.py  — decisions only; no network. The claim race uses two real clones of a local repository."""
+import argparse
 import datetime as dt
 import json
 import os
@@ -7,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import control as O  # noqa: E402
@@ -175,6 +177,46 @@ class FounderDesk(unittest.TestCase):
         self.assertTrue(O.needs_notice([res, c(O.FOUNDER, "CW-NOTICE @x")]))
         for quiet in [[], [res, note], [c("stranger", "CW-RESULT review")], [c(O.FOUNDER, "CW-RESULT done")]]:
             self.assertFalse(O.needs_notice(quiet))
+
+    def test_switch_as_last_seen(self):
+        r = lambda event, conclusion: {"event": event, "conclusion": conclusion}
+        self.assertEqual(O.seen_switch([r("issues", "skipped"), r("schedule", "success")]), "on")
+        self.assertEqual(O.seen_switch([r("schedule", "failure"), r("workflow_dispatch", "skipped"), r("schedule", "success")]), "off")
+        self.assertIsNone(O.seen_switch([r("issues", "success")]))
+
+    def test_recovery_on_github_does_not_ask_for_the_switch(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "gh").write_text("#!/bin/sh\necho \"$@\" >> '%s/calls'\nexit 1\n" % d)
+            (Path(d) / "gh").chmod(0o755)
+            r = subprocess.run([sys.executable, O.__file__, "watch"], cwd=d, text=True, capture_output=True,
+                               env={**os.environ, "GITHUB_ACTIONS": "true", "PATH": d + os.pathsep + os.environ["PATH"]})
+            self.assertNotEqual(r.returncode, 3)  # it goes on to the real work, where this fake gh stops it
+            self.assertNotIn("CW_OFFICE", (Path(d) / "calls").read_text())
+
+    def test_decision_is_written_down_and_priority_is_a_label(self):
+        A = mock.patch.object
+        with A(O, "cloud", return_value=False), A(O, "api", return_value=issue(4, "cw:review")) as api, A(O, "comment") as said_, A(O, "move") as move:
+            O.cmd_decide(argparse.Namespace(issue=4, result="queued", note="once more"))
+            said_.assert_called_once_with(4, "CW-DECISION queued\n\nonce more")
+            move.assert_called_once_with(4, "cw:queued")
+        for first in (True, False):
+            with tempfile.NamedTemporaryFile("w") as t, A(O, "api", side_effect=[[], {"number": 5}]) as api:
+                O.cmd_add(argparse.Namespace(stream="office", title="t", body_file=t.name, first=first))
+                self.assertEqual("cw:first" in api.call_args.args[2]["labels"], first)
+
+    def test_a_run_takes_the_next_queued_task_only_when_the_queue_stands_still(self):
+        def claim(state, todo):
+            A = mock.patch.object
+            with A(O, "cloud", return_value=True), A(O, "read_lock", return_value=("x", state)), A(O, "issues", return_value=todo), A(O, "utcnow", return_value=NOW), \
+                    A(O, "write_lock"), A(O, "move"), A(O, "run"):
+                r = O.cmd_claim(None)
+            return r.get("issue") if isinstance(r, dict) else None
+        q = [issue(2, "cw:queued"), issue(9, "cw:queued", "cw:first")]
+        self.assertEqual(claim(lock(), q), 9)
+        self.assertEqual(claim(lock(), q + [issue(3, "cw:go")]), 3)
+        for state, todo in [(held(1, 5), q), (lock(), q + [issue(1, "cw:active")]), (lock(claims=[ago(9)] * O.LIM["claims_per_day"]), q),
+                            (lock(), q + [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]), (lock(), [issue(2, "cw:queued", who="stranger")])]:
+            self.assertIsNone(claim(state, todo))
 
     def test_approved_team(self):
         root = Path(O.__file__).parent.parent
