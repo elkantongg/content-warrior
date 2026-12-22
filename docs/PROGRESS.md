@@ -19,6 +19,14 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   (a 409 for another reason, with no refresh) were reproduced and then corrected in `consult.js`, and the `setTimeout` was removed. Targeted
   runs 60/60, latest per file. Q1 needed a criterion correction (3a: the marker count is 9, not 1). Q11 passes (evidence recoverable without
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
+- **Parallel source-only package CW-PARALLEL-BRIEF-REVISION-CONTINUITY-01 (2026-12-21, cloud, unmerged, branch `claude/epic-carson-y2302o`):**
+  brief save sends one frozen snapshot on a frozen base, only an exact receipt counts as saved, 409/400/lost replies keep the draft with
+  accurate wording, explicit read-only Check, composed navigation guard. Criteria/results `docs/BRIEF_REVISION_ACCEPTANCE.md`. **0 tests
+  executed** (none authorised); not accepted. Does not change Q12, F4-B.1 or the regression gates.
+- **Correction CW-PARALLEL-BRIEF-REVISION-CONTINUITY-02 (2026-12-21, cloud, unmerged, branch `claude/epic-carson-uzyt84`, descendant of
+  #110):** mount owner (generation/nav/epoch/hash) checked before every POST/GET/draw, attempt states incl. unknown-is-dirty, complete-row
+  receipt with Python-strip normalisation, unreadable histories disable Save, context-keeping success (in place beside other editors).
+  Amendment 1 (BA1–BA9, BC1–BC10). **0 tests executed**; not accepted. Parked after this one correction if uncertainty persists.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass

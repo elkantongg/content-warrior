@@ -1138,5 +1138,24 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Limits:** the 72.6 MB binary patch is local only. The worktree `../cw-regression-c751c2b` is kept. No second full regression. F4-B.1 remains FAILED.
 - **Next:** review; founder decides on Q12, the binary patch, worktree removal and any second full regression.
 
+### Claude — CW-PARALLEL-BRIEF-REVISION-CONTINUITY-01 (2026-12-21 UTC, cloud)
+- **State:** READY_FOR_REVIEW (source only). Branch `claude/epic-carson-y2302o` from main `7dd15c3a293fc063a51ae1601fef831053137799`;
+  claim on issue #109. Commits: criteria `f691b6f` → source `54eef0a` → tests `f4b7127` → docs (this entry; exact head in the PR/issue).
+- **Changed:** `cw/web/app.js` `briefForm`/`briefHistory` + `brf*` helpers only; new `docs/BRIEF_REVISION_ACCEPTANCE.md` (BR1–BR12,
+  BV1–BV13, residuals R1–R8); new `tests/test_brief_revision_browser.py` (14 methods, fictional); PROGRESS bullet.
+- **Tests:** 0 executed, 0 syntax/parse checks (none authorised). All results predicted only.
+- **Limits:** R1 `mlHold` replaces `state.leave` (re-wrapped on next brief input only); same-hash redraws, reload and other actors
+  unguarded; shared dialog wording (R7). No merge. Q12/F4-B.1/historical regression unchanged.
+
+### Claude — CW-PARALLEL-BRIEF-REVISION-CONTINUITY-02 (2026-12-21 UTC, cloud)
+- **State:** READY_FOR_REVIEW (source only). Branch `claude/epic-carson-uzyt84` from #110 head `4294b938c173fc3acf2ec89b0722b373154de91c`
+  + main `6e763e5` (coordination only); claim on issue #111. Commits: amendment `9b39dd9` → source `56ec029` → tests `f704ecd` + bounded
+  waits → docs (exact head in the PR/issue).
+- **Changed:** `cw/web/app.js` brief region only (`partnerPage` call site unchanged); amendment 1 BA1–BA9/BC1–BC10 + results in
+  `docs/BRIEF_REVISION_ACCEPTANCE.md`; `tests/test_brief_revision_browser.py` amended (30 methods, fictional); PROGRESS bullet.
+- **Tests:** 0 executed, 0 syntax/parse checks. All predicted only.
+- **Limits:** R1/R2/R4–R7 shared router/mlHold/dialog unchanged; RA1–RA8 (shared formDirty after in-place success, deferred draw needs
+  pointer/focus, hand-listed Python whitespace, 2xx not distinguishable, stand-ins not real editors). No merge. Q12/F4-B.1/regression unchanged.
+
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.
