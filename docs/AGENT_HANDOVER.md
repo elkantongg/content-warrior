@@ -1129,6 +1129,17 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+### CW-PARALLEL-DELIVERABLE-EVIDENCE-VIEW-01 — READY_FOR_REVIEW (source only, UNTESTED)
+- Took over the 10:50Z claim on issue #93 (no branch/PR after 3h20m). Branch `claude/epic-carson-774mf9` from main `9d834d5`.
+  Criteria `7a80ee8` (before code), source `c94189f`, tests `25bbed6`, this report in the head commit.
+- Source: `deliverablesBlock` gains per-card `deliverable-evidence` (exact `d1`–`d5` single-id grouping, origin counts with server labels,
+  unrecognised origins separate, unavailable/partial/ambiguous), `deliverable-check` + `deliverable-flags-all` (every stored flag,
+  uncapped `flag_count` disclosed), `deliverable-hold` (held/placeholder only, exact id), `deliverable-unassigned` (reply vs unmatched).
+  Existing `deliverable-flags`, `msg-statements`, `msg-deliverables` unchanged. No fetch, route, control, server or contract change.
+- Tests: `tests/test_f3i_deliverable_evidence_browser.py`, 9 methods authored, 0 executed. No syntax check, browser or CI run.
+- Limits: truncation (200 units) cannot be located per card, so all cards show partial; page trusts server `labels` for known origins.
+- Preserved: Q12/F4-B.1/1,071/1,072 FAILED; regression, cloud supplement and admission BLOCKED; F4-E not started.
+
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
