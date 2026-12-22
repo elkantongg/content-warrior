@@ -1129,6 +1129,21 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-02 (issue #67) — **READY_FOR_REVIEW, source only, UNTESTED.** Branch
+  `claude/epic-carson-t8p9b3` from PR #66 head `7997fce` (instruction main `2ed2608`). Criteria RC6–RC11 `a0c5a75` (before code),
+  source `5976f81` (`cw/web/agency.js` route helpers/routePanel/entries only), tests `312ef90` (6 new, 17 authored, 0 executed; no
+  syntax/CI run). Findings 1–4 addressed: replay refusal stays unknown; suggestion/success identity and nested shapes validated;
+  stale words never re-created on refusal/abandon; send/retry/check/abandon guarded by phase, attempt and generation. Limits:
+  `docs/AGENCY_ROUTING_CONTINUITY_ACCEPTANCE.md` (Results/Limits -02). Q12/F4-B.1 FAILED, Mac regression and cloud admission BLOCKED,
+  F4-E not authorised. Parked after this single correction.
+- *Earlier entry (kept):*
+- **Task:** CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-01 (issue #65) — **READY_FOR_REVIEW, source only, UNTESTED.** Branch `claude/epic-carson-htoyfn`,
+  base main `062578e`; PR #64 and earlier candidates excluded. Criteria `ae379d7` (before code), source `7a5a6a4` (`cw/web/agency.js`
+  routePanel/messageRouting/free-text entry + local `route*` helpers; runsBlock, app.js, server, API, schema unchanged), tests `b8e27bb`
+  (`tests/test_agency_routing_continuity_browser.py`, 11 authored, 0 executed; no syntax/CI run). Contract basis: 409/422 raised before
+  commit or rolled back = definitive refusal; 404/5xx/lost/malformed = unknown; same key + same digest replays. Limits and results:
+  `docs/AGENCY_ROUTING_CONTINUITY_ACCEPTANCE.md`. Q12/F4-B.1 FAILED, Mac regression and cloud admission BLOCKED, F4-E not authorised.
+- *Earlier entry (kept):*
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

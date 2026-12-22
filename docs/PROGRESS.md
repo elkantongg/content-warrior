@@ -21,6 +21,16 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
+## Parallel branch (source only, UNTESTED): CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-02 (21 Dec 2026)
+Branch `claude/epic-carson-t8p9b3` from PR #66 head `7997fce`. Criteria RC6–RC11 `a0c5a75` before code `5976f81`, tests `312ef90`:
+replay 409/422 stays unknown, strict suggestion/success validation, stale words on refusal/abandon, generation guards.
+6 new / 17 authored browser methods, 0 executed. One correction only; not merged; awaits independent review. Gates unchanged.
+
+## Parallel branch (source only, UNTESTED): CW-PARALLEL-AGENCY-ROUTING-CONTINUITY-01 (21 Dec 2026)
+Branch `claude/epic-carson-htoyfn` from main `062578e`. Criteria `ae379d7` before code `7a5a6a4`, tests `b8e27bb`: routing panel ownership,
+frozen create body/key, 409/422 refusal vs unknown, explicit same-key retry/check/abandon (`docs/AGENCY_ROUTING_CONTINUITY_ACCEPTANCE.md`).
+11 authored browser methods, 0 executed. Not merged; awaits independent review. Gates above unchanged (Q12 FAILED, F4-E not authorised).
+
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
 - Results in `docs/F4D3R_ACCEPTANCE.md`. Last complete targeted runs 261/261 in 20 files (not a final-commit or full regression); the final
   `test_f4d3r_browser` run was stopped by the supervisor (memory pressure) and is kept INCOMPLETE.
