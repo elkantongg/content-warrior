@@ -2,6 +2,11 @@
 
 _Last updated 2026-12-19 (session 86: full regression 1,071/1,072 at `c751c2b`; amendment 3 corrective closure, targeted 60/60, Q12 failed)._
 
+## Parallel branch work (PROPOSED / UNTESTED, not a release)
+- CW-PARALLEL-PRODUCTION-COVERAGE-TRACE-01 (branch `claude/epic-carson-wksxi4`, from main `4b3b42f`): Production coverage filter/search,
+  exact reference plan, five server totals, read-only orphaned/withdrawn declaration history. Criteria PT1–PT12 `7752778` before code
+  `47ee276`, tests `c41daba`; 5 tests authored, 0 executed. `docs/PARALLEL_PRODUCTION_COVERAGE_TRACE.md`. Awaiting review; Q12/F4-B.1 unchanged.
+
 ## Current milestone: F4-D.4 consolidated functional acceptance (sessions 81–85): built, targeted and focused tests pass, full regression 1,071/1,072 (one failure)
 Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE.md`.
 - **Built:** v28 `edit_receipts` (synthetic only); inline save receipts and Check; approval previews with dependency impact and fingerprint
