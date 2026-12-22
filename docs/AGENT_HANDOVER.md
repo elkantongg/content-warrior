@@ -1138,5 +1138,10 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - **Limits:** the 72.6 MB binary patch is local only. The worktree `../cw-regression-c751c2b` is kept. No second full regression. F4-B.1 remains FAILED.
 - **Next:** review; founder decides on Q12, the binary patch, worktree removal and any second full regression.
 
+- **CW-PARALLEL-CONTRACT-DECISION-INSPECTION-01 — READY_FOR_REVIEW (source only).** Branch `claude/epic-carson-20tgvh` from main `31ddff6`.
+  Criteria `e933f15` before source `e757832`; tests/results `633fb7e`. Scope: `contractBlock`/`CLAIM_KIND` plus new adjacent read-only
+  helpers in `cw/web/partner.js`, `docs/F2C_CONTRACT_DECISION_ACCEPTANCE.md`, `tests/test_f2c_contract_decision_browser.py` (8 methods),
+  PROGRESS. 0 executions (no test, syntax, browser, CI). C1–C10 are predictions. Q12/F4-B.1/1,071/1,072 remain FAILED; no F4-E.
+
 ## Founder decisions
 No additional implementation approval is inferred here. Existing authorised Amendment 3 remains the only active development task; all gates, restrictions and previous findings remain as recorded in the acceptance documents. The shared-agent workflow itself is separate from product scope.
