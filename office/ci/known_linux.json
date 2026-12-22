@@ -1,0 +1,9 @@
+{
+  "tests.test_f4c_final": "Mac only: tests/supervise.py uses macOS process calls (proc_pidpath)",
+  "autoeval.test_f3h2a.B2Durable.test_b2": "Mac only: uses fcntl.F_GETPATH",
+  "tests.test_w1c_browser.ConsultationClickThrough.test_a_complete_consultation_workflow": "the machine has no Times New Roman, so a font change is not visible",
+  "tests.test_w1c_browser.ConsultationClickThrough.test_b_promotion_dialog_needs_explicit_approval": "fails in every run after test_a stops early; dependence on test_a is likely, not proven",
+  "tests.test_w1c.W1cReliability.test_r3_tail_corruption_rejected_at_ingest": "the older FFmpeg on the machine probably accepts the damaged clip; not proven",
+  "tests.test_w1_5_browser.WorkspaceClickThrough.test_b_switching_updates_whole_context": "unstable: 567 ms against a 500 ms limit once, missing text once",
+  "tests.test_f4c3_browser.Closeout.test_x2_newer_revision_in_between_unlock_and_words_during_a_save": "failed twice the same way, cause NOT known; check on the Mac"
+}

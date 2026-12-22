@@ -1,0 +1,56 @@
+# Tests for every pull request, on Linux because free Mac runners were not available when tried (docs/office/PILOT.md). Runs the pull request's own code, so it has no secrets and read-only access.
+# Standard runners are free while the repository is public. If it becomes private, it stops by itself, because minutes are then limited.
+name: cw-tests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cw-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    if: github.event.repository.private == false && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.s.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {fetch-depth: 0, persist-credentials: false}
+      - run: python3 -m unittest office/test_office.py
+      - id: s
+        run: echo "matrix=$(python3 office/control.py select ${{ github.event_name != 'pull_request' && '--all' || '' }} | tr -d '\n')" >> "$GITHUB_OUTPUT"
+  part:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.13"}
+      - name: Prepare Chrome where the tests expect it, FFmpeg and synthetic clips
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo mkdir -p "/Applications/Google Chrome.app/Contents/MacOS"
+          sudo ln -s "$(which google-chrome)" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          python3 experiments/005-reference-intelligence/make_fixtures.py > /dev/null
+          git checkout -q -- experiments
+      - name: Test
+        env:
+          MODULES: ${{ matrix.modules }}
+          PYTHONPATH: ${{ github.workspace }}/office/ci
+        run: python3 office/ci/run.py $MODULES
+  cw-tests:
+    needs: [plan, part]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.plan.result }}/${{ needs.part.result }}" = "success/success"

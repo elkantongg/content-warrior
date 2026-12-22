@@ -1,0 +1,45 @@
+# Development office charter
+
+Approved by the founder on 2026-12-22. The Project Lead is the only dispatcher of development work. This file changes only with the founder.
+
+## Flow
+1. A task is a GitHub issue by the founder's account labelled `cw:task`. States: `cw:queued` → `cw:go` → `cw:active` → `cw:review` / `cw:blocked` / `cw:done`.
+2. Adding `cw:go` wakes one cloud run. The run claims the task (`office/control.py claim`); a second run finds it claimed and stops.
+3. Lead briefs the Developer, then QA. QA may send work back **once**. If it fails again the task is `blocked`.
+4. `control.py finish` records the result, releases the claim and marks the next queued task `cw:go`.
+5. `cw-watch` (GitHub Actions, plain code, no Claude allowance) runs on queue changes and about every 30 minutes. It restarts a run silent for 60 minutes, once;
+   repeats a wake-up nobody took after 20, 40, 80… minutes, up to every 6 hours, so work resumes when the allowance returns; and starts the queue if it stopped.
+
+## Limits (enforced in `office/control.py`)
+One task at a time · 2 attempts per task · 8 runs per day · no new task while 3 wait for the founder. Values: `office/office.json`.
+
+## Approved streams
+| Stream | Scope |
+|---|---|
+| `backlog` | Audit, test, deduplicate and reconcile the 67 draft PRs open on 2026-12-22. Preserve useful work. Never blindly merge, close or delete. |
+| `office` | Pilot and upkeep of this office. |
+
+New product features, F4-E, live AI, Resolve and founder data have no stream. Only the founder adds one.
+
+## Merging
+| | Low risk | Consequential |
+|---|---|---|
+| What | New docs and tests; `cw/web` changes; at most 6 files and 150 lines | Everything else: server code, stored data, approval, inline and versions pages, existing tests or acceptance records, office rules, workflows |
+| Needs | `cw-tests` green, `CW-QA PASS <sha>` | The same, plus an unedited comment `CW-APPROVE <sha>` by the founder on github.com |
+| Merged by | The gate, when `CW_AUTOMERGE` is `on` | The founder |
+
+**Cloud tests.** `cw-tests` runs on free Linux machines: every module for product code, a smoke set otherwise. Heat readings are substituted there and a few tests cannot run;
+they are listed with reasons in `office/ci/known_linux.json` and are not covered. It never replaces the monitored regression on the Mac.
+
+A new commit cancels earlier QA and approval. Approval comments written through an app do not count, which is how agents are told apart from the founder.
+A merge is not acceptance: executed → technically validated → accepted → released stay separate. Gates recorded as FAILED stay failed.
+
+## Models
+Sonnet for Lead, Developer and QA. Haiku for Operations checks. Opus only for the Architect, or when the Lead records why a task needs it.
+
+## Stopping everything
+Switch off the scheduled task "Content Warrior Office" in Claude, and set the repository variable `CW_OFFICE` to `off`.
+
+## Reports
+The founder gets a push message when a run ends, and a GitHub mention when a task is blocked or recovered. `python3 office/control.py status` shows the queue.
+ChatGPT may keep a read-only daily brief from the issues labelled `cw:task`. It writes nothing to the repository and creates no tasks.

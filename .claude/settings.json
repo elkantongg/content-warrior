@@ -1,0 +1,11 @@
+{
+  "attribution": {"commit": "", "pr": ""},
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit",
+        "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/cloud_guard.py\"", "timeout": 10}]
+      }
+    ]
+  }
+}

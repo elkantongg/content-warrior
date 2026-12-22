@@ -1,0 +1,34 @@
+# Merge gate. Always runs the rules from main and never checks out a pull request's code.
+name: cw-gate
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
+  issue_comment:
+    types: [created]
+  workflow_run:
+    workflows: [cw-tests]
+    types: [completed]
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+  checks: read
+  statuses: write
+concurrency:
+  group: cw-gate
+jobs:
+  gate:
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, 'CW-')) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0])
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: main, persist-credentials: false, sparse-checkout: office}
+      - run: python3 office/control.py gate "$PR"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
+          CW_AUTOMERGE: ${{ vars.CW_AUTOMERGE }}
