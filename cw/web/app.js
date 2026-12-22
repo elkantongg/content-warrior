@@ -512,7 +512,152 @@ async function brandPage(id) {
       h("div", { class: "actions" }, versionsButton("brand", b.id, null, null, b.name))));
 }
 
+// CW-PARALLEL-BRAND-KNOWLEDGE-LINEAGE-01 (docs/PARALLEL_BRAND_KNOWLEDGE_LINEAGE.md BL1-BL10, UNTESTED): read-only lineage of decisions
+// and facts, from the list the page already loaded. No request, storage, navigation or mutation. Fails closed: a group with any broken
+// link claims nothing (no titles, no current or independent claim).
+const LIN = {
+  decision: { rx: /^dc_[0-9a-f]{16}$/, statuses: { proposed: "proposed", approved: "approved", superseded: "superseded", withdrawn: "withdrawn" },
+    pred: ["superseded"], succ: ["approved", "superseded"], name: "title", noun: "decision" },
+  fact: { rx: /^wf_[0-9a-f]{16}$/, statuses: { active: "active", retired: "retired" },
+    pred: ["retired"], succ: ["active", "retired"], name: "subject", noun: "fact" },
+};
+const LIN_PROV = { founder_stated: "stated by you", client_supplied: "supplied by the client" };
+const LIN_DIFF = [["category", "category"], ["subject", "subject"], ["statement", "statement"], ["provenance", "source"]];
+const linOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const linTime = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null;
+const linName = v => typeof v === "string" && v.trim() ? (v.length > 200 ? v.slice(0, 200) + "…" : v) : null;
+const linStatus = (K, s) => typeof s === "string" && linOwn(K.statuses, s) ? K.statuses[s] : null;
+
+function brandLineage(kind, list, brandId) {
+  const K = LIN[kind], out = new Map();  // record object -> lineage info
+  const recs = Array.isArray(list) ? list : [];
+  try {
+    const count = new Map();
+    for (const r of recs) if (r && typeof r === "object" && typeof r.id === "string") count.set(r.id, (count.get(r.id) || 0) + 1);
+    const byId = new Map(), ok = [];
+    for (const r of recs) {
+      if (!r || typeof r !== "object") continue;
+      if (linOwn(r, "id") && typeof r.id === "string" && K.rx.test(r.id) && r.brand_id === brandId && count.get(r.id) === 1) { byId.set(r.id, r); ok.push(r); }
+      else out.set(r, { state: "unverifiable" });
+    }
+    const ptr = (r, k) => !linOwn(r, k) || r[k] === undefined ? { s: "missing" } : r[k] === null ? { s: "null" }
+      : typeof r[k] === "string" && K.rx.test(r[k]) ? { s: "id", v: r[k] } : { s: "bad" };
+    const parent = new Map(ok.map(r => [r.id, r.id]));
+    const find = x => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+    const join = (a, c) => { const ra = find(a), rc = find(c); if (ra !== rc) parent.set(ra, rc); };
+    const P = new Map(), bad = new Map(), gap = new Map(), claims = new Map();
+    for (const r of ok) {
+      const sup = ptr(r, "supersedes"), by = ptr(r, "superseded_by");
+      P.set(r.id, { sup, by });
+      for (const p of [sup, by]) {
+        if (p.s === "bad") bad.set(r.id, "a link value is malformed");
+        else if (p.s === "missing") gap.set(r.id, "a link of this record is not recorded");
+        else if (p.s === "id") {
+          if (p.v === r.id) bad.set(r.id, "a record links to itself");
+          else if (!byId.has(p.v)) bad.set(r.id, "a linked record is not in this workspace's list");
+          else join(r.id, p.v);
+        }
+      }
+      if (sup.s === "id") claims.set(sup.v, (claims.get(sup.v) || 0) + 1);
+    }
+    for (const r of ok) {
+      const { sup, by } = P.get(r.id), st = linStatus(K, r.status);
+      if (!st) bad.set(r.id, "a status is not recognised");
+      if ((claims.get(r.id) || 0) > 1) bad.set(r.id, "two records claim to replace the same record");
+      if (sup.s === "id" && byId.has(sup.v)) {
+        const pb = P.get(sup.v).by;
+        if (!(pb.s === "id" && pb.v === r.id)) bad.set(r.id, "a link is not reciprocal");
+        else if (!K.pred.includes(byId.get(sup.v).status) || !K.succ.includes(r.status)) bad.set(r.id, "a status does not match its link");
+      }
+      if (by.s === "id" && byId.has(by.v)) {
+        const ss = P.get(by.v).sup;
+        if (!(ss.s === "id" && ss.v === r.id)) bad.set(r.id, "a link is not reciprocal");
+      }
+      if (by.s === "null" && (r.status === "superseded")) bad.set(r.id, "marked superseded but names no successor");
+      if (by.s === "id" && (r.status === "active" || r.status === "approved" || r.status === "proposed" || r.status === "withdrawn")) bad.set(r.id, "a status does not match its link");
+    }
+    const groups = new Map();
+    for (const r of ok) { const g = find(r.id); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }
+    for (const members of groups.values()) {
+      const why = members.map(r => bad.get(r.id)).find(Boolean);
+      if (why) { for (const r of members) out.set(r, { state: "inconsistent", reason: why }); continue; }
+      const roots = members.filter(r => P.get(r.id).sup.s !== "id");
+      const chain = [];
+      if (roots.length === 1) {
+        const seen = new Set();
+        for (let cur = roots[0]; cur && !seen.has(cur.id) && chain.length < members.length;) {
+          seen.add(cur.id); chain.push(cur);
+          const nb = P.get(cur.id).by; cur = nb.s === "id" ? byId.get(nb.v) : null;
+        }
+      }
+      if (chain.length !== members.length) { for (const r of members) out.set(r, { state: "inconsistent", reason: "the links form a cycle or a branch" }); continue; }
+      const hole = members.map(r => gap.get(r.id)).find(Boolean);
+      if (hole) { for (const r of members) out.set(r, { state: "incomplete", reason: hole }); continue; }
+      const tip = chain[chain.length - 1];
+      chain.forEach((r, i) => out.set(r, members.length === 1 ? { state: "independent", tip }
+        : { state: "linked", index: i + 1, n: chain.length, pred: chain[i - 1] || null, succ: chain[i + 1] || null, tip }));
+    }
+  } catch (_) {
+    for (const r of recs) if (r && typeof r === "object") out.set(r, { state: "inconsistent", reason: "the lineage could not be read" });
+  }
+  return out;
+}
+
+function lineageView(kind, info, rec) {
+  const K = LIN[kind], st = (info && info.state) || "unverifiable", ok = st !== "unverifiable";
+  const t = v => { const x = linTime(v); return x ? h("time", { datetime: x, text: fmtDate(x) }) : "not recorded"; };
+  const who = r => { const n = linName(r[K.name]); return [h("code", { text: r.id }), " ", n ? `“${n}”` : `(${K.name} not recorded)`, ` · recorded status: ${linStatus(K, r.status) || "status not recognised"}`]; };
+  const line = (key, ...c) => h("li", { "data-lin": key }, ...c);
+  const lines = [];
+  if (ok) {
+    lines.push(line("self", "This record ", h("code", { text: rec.id }), ` · status: ${linStatus(K, rec.status) || "status not recognised"}`,
+      kind === "fact" ? ` · source: ${typeof rec.provenance === "string" && linOwn(LIN_PROV, rec.provenance) ? LIN_PROV[rec.provenance] : "source not recorded"}` : "",
+      " · recorded ", t(rec.created_at)));
+  }
+  let summary;
+  if (st === "unverifiable") { summary = "Lineage: not verifiable"; lines.push(line("why", "This record's identity could not be verified; no lineage is shown.")); }
+  else if (st === "inconsistent") { summary = "Lineage: could not be verified"; lines.push(line("why", `Lineage could not be verified: ${info.reason}. No predecessor, successor or current record is claimed.`)); }
+  else if (st === "incomplete") { summary = "Lineage: incomplete"; lines.push(line("why", `Lineage is incomplete: ${info.reason}. Whether it was replaced is not recorded.`)); }
+  else {
+    if (st === "independent") {
+      summary = "Lineage: independent record";
+      lines.push(line("independent", `Independent record: not part of any correction or supersession.`));
+    } else {
+      summary = info.succ ? (kind === "fact" ? "Lineage: corrected by a later fact" : "Lineage: superseded by a later decision")
+        : (kind === "fact" ? "Lineage: corrects an earlier fact" : "Lineage: supersedes an earlier decision");
+      lines.push(line("position", `Record ${info.index} of ${info.n} in this lineage`));
+      if (info.pred) {
+        const p = info.pred, when = kind === "fact" ? p.retired_at : p.updated_at;
+        const changed = kind === "fact" ? LIN_DIFF.filter(([k]) => p[k] !== rec[k]).map(([, l]) => l) : [];
+        lines.push(line("pred", kind === "fact" ? "Corrects " : "Supersedes ", ...who(p), " · replaced ", t(when),
+          kind === "fact" ? ` · changed from it: ${changed.length ? changed.join(", ") : "nothing"}` : ""));
+      }
+      if (info.succ) {
+        const when = kind === "fact" ? rec.retired_at : rec.updated_at;
+        lines.push(line("succ", kind === "fact" ? "Corrected by " : "Superseded by ", ...who(info.succ), " · at ", t(when)));
+      }
+    }
+    const tip = info.tip === rec;
+    if (kind === "decision") {
+      if (tip && rec.status === "approved") lines.push(line("current", "Current approved decision of this lineage."));
+      if (rec.status === "superseded") lines.push(line("replaced", "Replaced — not currently approved or locked.",
+        linTime(rec.approved_at) ? h("span", {}, " Approval recorded ", t(rec.approved_at), " (historical).") : ""));
+      if (rec.status === "withdrawn") lines.push(line("end", "Withdrawn, not replaced ", t(rec.updated_at)));
+    } else {
+      if (tip && rec.status === "active") lines.push(line("current", "Current fact of this lineage."));
+      if (!tip) lines.push(line("replaced", "Replaced — no longer current."));
+      if (tip && rec.status === "retired") lines.push(line("end", "Retired without replacement ", t(rec.retired_at)));
+    }
+  }
+  return h("details", { class: "lineage small", "data-testid": "lineage", "data-kind": kind, "data-link-state": st,
+    "data-lineage": ok ? rec.id : null, "data-pred": st === "linked" && info.pred ? info.pred.id : null,
+    "data-succ": st === "linked" && info.succ ? info.succ.id : null,
+    "data-current": ok && (st === "linked" || st === "independent") && info.tip === rec && (rec.status === "approved" || rec.status === "active") ? "yes" : null },
+    h("summary", { text: summary }), h("ul", { class: "list" }, lines));
+}
+
 function decisionsSection(b, decisions) {
+  const lin = brandLineage("decision", decisions, b.id);
   const status = h("div", { "aria-live": "polite" });
   const refresh = () => route();
   const act = async (fn) => { try { await fn(); refresh(); } catch (e) { status.replaceChildren(errorBox(e)); } };
@@ -523,7 +668,8 @@ function decisionsSection(b, decisions) {
     d.status === "proposed" ? h("div", { class: "actions" },
       h("button", { type: "button", onclick: () => act(() => api("POST", `/api/brands/${b.id}/decisions/${d.id}/transition`, { action: "approve" })), text: "Approve" }),
       h("button", { type: "button", class: "secondary", onclick: () => act(() => api("POST", `/api/brands/${b.id}/decisions/${d.id}/transition`, { action: "withdraw" })), text: "Withdraw" })) : null,
-    d.status === "approved" ? h("div", { class: "actions" }, h("button", { type: "button", class: "link", onclick: () => { supersedes.value = d.id; formTitle.textContent = `Supersede “${d.title}”`; approveBox.checked = true; approveBox.disabled = true; title.focus(); }, text: "Supersede with a new decision" })) : null))
+    d.status === "approved" ? h("div", { class: "actions" }, h("button", { type: "button", class: "link", onclick: () => { supersedes.value = d.id; formTitle.textContent = `Supersede “${d.title}”`; approveBox.checked = true; approveBox.disabled = true; title.focus(); }, text: "Supersede with a new decision" })) : null,
+    lineageView("decision", lin.get(d), d)))
     : [h("p", { class: "empty", text: "No decisions recorded." })];
   const title = h("input", { type: "text", id: "dec-title", maxlength: 200 });
   const text = h("textarea", { id: "dec-text", maxlength: 4000 });
@@ -546,6 +692,7 @@ function decisionsSection(b, decisions) {
 // F2-B R1/R8: workspace facts entered by the founder (user-supplied provenance only). Text is immutable: correct = supersede.
 const FACT_CATS = ["offering", "service", "location", "people", "pricing", "schedule", "policy", "other"];
 function factsSection(b, facts) {
+  const lin = brandLineage("fact", facts, b.id);
   const status = h("div", { "aria-live": "polite" });
   const act = async (fn) => { try { await fn(); route(); } catch (e) { status.replaceChildren(errorBox(e)); } };
   const active = facts.filter(f => f.status === "active"), retired = facts.filter(f => f.status !== "active");
@@ -561,7 +708,8 @@ function factsSection(b, facts) {
       h("div", { class: "meta", text: `${f.provenance === "client_supplied" ? "Supplied by the client" : "Stated by you"}${f.source_note ? ` · ${f.source_note}` : ""} · ${fmtDate(f.created_at)}${f.status !== "active" ? ` · retired ${fmtDate(f.retired_at)}` : ""}` })),
     f.status === "active" ? h("div", { class: "actions" },
       h("button", { type: "button", class: "link", text: "Correct", onclick: () => { corrects.value = f.id; formTitle.textContent = `Correct “${f.subject}”`; cat.value = f.category; subject.value = f.subject; statement.value = f.statement; subject.focus(); } }),
-      h("button", { type: "button", class: "link", text: "Retire", onclick: () => act(() => api("POST", `/api/brands/${b.id}/facts/${f.id}/retire`, {})) })) : null);
+      h("button", { type: "button", class: "link", text: "Retire", onclick: () => act(() => api("POST", `/api/brands/${b.id}/facts/${f.id}/retire`, {})) })) : null,
+    lineageView("fact", lin.get(f), f));
   const form = h("form", { id: "fact-form", onsubmit: e => { e.preventDefault(); act(() => api("POST", `/api/brands/${b.id}/facts`, {
     category: cat.value, subject: subject.value, statement: statement.value, provenance: prov.value, source_note: note.value,
     ...(corrects.value ? { supersedes: corrects.value } : {}) })); } },
