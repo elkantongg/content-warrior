@@ -453,26 +453,211 @@ async function brandsPage() {  // W1.5: brand knowledge of the active workspace 
   return brandPage(state.ws);
 }
 async function settingsPage() {  // W1.5: genuinely global settings, apart from every workspace
-  const prefs = await api("GET", "/api/founder-preferences");
+  const nav = state.nav, hash = state.shownHash, epoch = state.wsEpoch;
+  let prefs = null, failure = null;
+  try { prefs = gnRow(await api("GET", "/api/founder-preferences")); if (!prefs) failure = "The server reply did not have the expected shape."; }
+  catch (e) { if (e instanceof StaleNavigation || e.status === 401) throw e; failure = e.message || String(e); }  // GNC01 G1: failure is not an empty note
+  if (nav !== state.nav || hash !== state.shownHash || location.hash !== hash || epoch !== state.wsEpoch) return;  // GNC02 H1: a newer route or a pending leave owns the page
   render(pageHead("Application", "Global settings", "Settings that belong to the application, not to a workspace. Nothing here is applied to any workspace's creative work or AI context."),
-    founderPrefs(prefs),
+    prefs ? founderPrefs(prefs, { nav, hash, epoch }) : gnUnavailable(failure),
     h("section", { class: "block" }, h("h2", { text: "Storage" }), h("p", {}, h("a", { href: "#/storage", text: "Open the storage view" }))),
     h("section", { class: "block" }, h("h2", { text: "Scope of this app" }),
       h("p", { class: "muted small", text: "One founder, many independent workspaces. There are no user accounts: workspace isolation separates creative contexts; it is not security between people." })));
 }
-function founderPrefs(prefs) {
-  const fields = [["working_style", "Working style"], ["taste_notes", "Taste notes"], ["review_preferences", "Review preferences"]];
-  const inputs = {}; const status = h("div", { "aria-live": "polite" });
-  const form = h("form", { onsubmit: async e => {
-    e.preventDefault(); const body = {}; for (const k in inputs) body[k] = inputs[k].value;
-    try { await api("PUT", "/api/founder-preferences", body); status.replaceChildren(h("div", { class: "ok", text: "Founder preferences saved." })); }
-    catch (err) { status.replaceChildren(errorBox(err)); }
-  } }, h("div", { class: "cols" }, fields.map(([k, label]) => {
-    inputs[k] = h("textarea", { id: `pref-${k}`, value: prefs[k] || "" });
-    return h("div", { class: "field" }, h("label", { class: "label", for: `pref-${k}`, text: label }), inputs[k]);
-  })), status, h("div", { class: "actions" }, h("button", { type: "submit", class: "secondary", text: "Save founder preferences" })));
-  return h("section", { class: "block", style: null, "data-testid": "global-notes" }, h("p", { class: "kicker", text: "Global · not applied to any workspace" }), h("h2", { text: "Founder notes" }),
-    h("p", { class: "muted small", text: "Personal notes on how you work. Stored apart from every workspace; they never override a workspace's creative preferences and are never sent in an AI context package." }), form);
+
+// ---------- Global founder notes continuity (CW-PARALLEL-GLOBAL-NOTES-CONTINUITY-01, docs/GNC01_ACCEPTANCE.md) ----------
+// Producer: GET/PUT /api/founder-preferences (cw/server.py h_prefs_*, cw/store.py *_founder_prefs, cw/validation.py founder_prefs).
+// PUT has no compare-and-swap or version; the pre-save read below narrows, but cannot close, the race with another writer.
+const GN_FIELDS = [["working_style", "Working style", 4000], ["taste_notes", "Taste notes", 6000], ["review_preferences", "Review preferences", 4000]];
+const GN_KEYS = GN_FIELDS.map(f => f[0]);
+const GN_WS = "[\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]";  // Python str.strip() whitespace
+const GN_TRIM = new RegExp(`^${GN_WS}+|${GN_WS}+$`, "g");
+const GN_LONE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+const GN_CTRL = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/;
+const GN_TS = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\.(\d{3})\+00:00$/;  // store.now(): isoformat(timespec="milliseconds"), UTC
+function gnTs(s) {
+  const m = typeof s === "string" && s.match(GN_TS);
+  if (!m) return false;
+  const [y, mo, d, hh, mi, ss, ms] = m.slice(1).map(Number), t = new Date(Date.UTC(y, mo - 1, d, hh, mi, ss, ms));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d && t.getUTCHours() === hh && t.getUTCMinutes() === mi && t.getUTCSeconds() === ss;
+}
+function gnNorm(k, raw, max) {  // conservative mirror of validation._str: returns { value } or { error }; never changes the raw text
+  if (typeof raw !== "string") return { error: "must be text" };
+  if (GN_LONE.test(raw)) return { error: "contains invalid Unicode" };
+  const value = raw.replace(GN_TRIM, "");
+  if (GN_CTRL.test(value)) return { error: "contains control characters that cannot be stored" };
+  const n = [...value].length;
+  if (n > max) return { error: `is ${n} characters; the limit is ${max}` };
+  return { value };
+}
+function gnRow(d) {  // exact producer shape: three canonical strings + updated_at (null only for the never-written empty row)
+  if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+  const keys = Object.keys(d).sort(), want = [...GN_KEYS, "updated_at"].sort();
+  if (keys.length !== want.length || keys.some((k, i) => k !== want[i])) return null;
+  for (const [k, , max] of GN_FIELDS) { const r = gnNorm(k, d[k], max); if (r.error || r.value !== d[k]) return null; }
+  if (d.updated_at === null) { if (GN_KEYS.some(k => d[k] !== "")) return null; }
+  else if (!gnTs(d.updated_at)) return null;
+  return Object.freeze(Object.fromEntries([...GN_KEYS, "updated_at"].map(k => [k, d[k]])));
+}
+function gnSame(a, b) { return GN_KEYS.every(k => a[k] === b[k]); }
+function gnUnavailable(why) {
+  return h("section", { class: "block", "data-testid": "global-notes" }, h("p", { class: "kicker", text: "Global · not applied to any workspace" }), h("h2", { text: "Founder notes" }),
+    h("div", { class: "error", role: "alert", "data-testid": "gn-unavailable", text: `Founder notes are unavailable: ${why} Nothing is shown or editable, so an empty form cannot overwrite your notes. Reload the page to try again.` }));
+}
+function gnCompare(rows) {  // read-only side-by-side; labels say what each column is, never who wrote it
+  return h("div", { "data-testid": "gn-compare" }, h("table", { class: "small" },
+    h("thead", {}, h("tr", {}, h("th", { text: "Field" }), rows.map(([label]) => h("th", { text: label })))),
+    h("tbody", {}, GN_FIELDS.map(([k, label]) => h("tr", {}, h("th", { text: label }),
+      rows.map(([, row]) => h("td", { "data-field": k }, row ? h("pre", { class: "prose", text: row[k] === "" ? "(empty)" : row[k] }) : "(unavailable)")))))));
+}
+// GNC02 H8: a textarea reports LF only, so stored CR/CRLF is compared as LF.
+function gnTa(s) { return s.replace(/\r\n?/g, "\n"); }
+// GNC02 H6: producer timestamps share one fixed UTC format, so string order is time order. null = never written.
+function gnLater(a, b) { return a !== null && (b === null || a > b); }
+function gnBefore(a, b) { return b !== null && (a === null || a < b); }
+function gnErrBody(d) { return !!d && typeof d === "object" && !Array.isArray(d) && Object.keys(d).length === 1 && typeof d.error === "string"; }  // GNC02 H7
+function founderPrefs(prefs, owner) {
+  const G = { loaded: prefs, seen: prefs.updated_at, busy: false, attempt: null, unknown: null, conflict: null, held: null, inputs: {}, errs: {},
+    owner: owner || { nav: state.nav, hash: state.shownHash, epoch: state.wsEpoch } };
+  const status = h("div", { "aria-live": "polite", "data-testid": "gn-status" });
+  const save = h("button", { type: "submit", class: "secondary", text: "Save founder preferences" });
+  const check = h("button", { type: "button", class: "secondary", "data-testid": "gn-check", hidden: "hidden", onclick: () => gnCheck(G) });
+  check.textContent = "Check stored notes";
+  const reload = h("button", { type: "button", class: "secondary", "data-testid": "gn-reload", hidden: "hidden", onclick: () => gnReload(G) });
+  reload.textContent = "Discard draft and load stored notes";
+  const form = h("form", { onsubmit: e => { e.preventDefault(); gnSave(G); } }, h("div", { class: "cols" }, GN_FIELDS.map(([k, label]) => {
+    G.inputs[k] = h("textarea", { id: `pref-${k}`, value: gnTa(prefs[k]), oninput: () => gnField(G, k) });
+    G.errs[k] = h("p", { class: "small", "data-testid": `gn-field-${k}`, "aria-live": "polite" });
+    return h("div", { class: "field" }, h("label", { class: "label", for: `pref-${k}`, text: label }), G.inputs[k], G.errs[k]);
+  })), status, h("div", { class: "actions" }, save, check, reload));
+  Object.assign(G, { form, status, save, check, reload });
+  if (gnRoute(G)) {  // GNC02 H3: composed with any earlier guard; never replaces or clears another
+    const prev = state.leave;
+    state.leave = () => gnLeave(G) || (typeof prev === "function" ? prev() : null);
+    state.guards.push(() => !!gnLeave(G));
+  }
+  const cr = GN_KEYS.some(k => prefs[k] !== gnTa(prefs[k]));
+  return h("section", { class: "block", style: null, "data-testid": "global-notes", onpointerdown: () => gnResume(G), onfocusin: () => gnResume(G) },
+    h("p", { class: "kicker", text: "Global · not applied to any workspace" }), h("h2", { text: "Founder notes" }),
+    h("p", { class: "muted small", text: "Personal notes on how you work. Stored apart from every workspace; they never override a workspace's creative preferences and are never sent in an AI context package." }),
+    h("p", { class: "muted small", "data-testid": "gn-caveat", text: "Saving first re-reads the stored notes and stops if they changed since this page loaded. The server has no version check, so a write from another tab between that read and the save cannot be excluded." }),
+    cr ? h("p", { class: "muted small", "data-testid": "gn-cr", text: "Some stored notes use carriage-return line breaks. The editor shows them as plain line breaks, and saving stores plain line breaks." }) : null, form);
+}
+// GNC02 H1: route = nav/shownHash/epoch unchanged; live = route + exact form mounted; owned = live + location.hash unchanged.
+// Live but not owned = suspended while the shared leave confirmation is open.
+function gnRoute(G) { const o = G.owner; return state.nav === o.nav && state.shownHash === o.hash && state.wsEpoch === o.epoch; }
+function gnLive(G) { return gnRoute(G) && !!G.form && G.form.isConnected && main().contains(G.form); }
+function gnOwns(G) { return gnLive(G) && location.hash === G.owner.hash; }
+function gnRaw(G) { return Object.freeze(Object.fromEntries(GN_KEYS.map(k => [k, G.inputs[k].value]))); }
+function gnDirty(G) { return GN_KEYS.some(k => G.inputs[k].value !== gnTa(G.loaded[k])); }
+function gnLeave(G) {  // GNC02 H3: read-only; nothing once the form is stale
+  if (!gnLive(G)) return null;
+  if (G.attempt || G.unknown) return "the global founder notes (a save was already sent and this page has not confirmed its outcome; leaving neither undoes nor confirms it)";
+  return G.busy || G.held || gnDirty(G) ? "the global founder notes" : null;
+}
+function gnSettle(G, fn) {  // GNC02 H2: show now if owned, hold while suspended, drop if stale; no timer or polling
+  if (!gnLive(G)) return;
+  if (gnOwns(G)) { G.held = null; fn(); } else G.held = fn;
+}
+function gnResume(G) { if (G.held && gnOwns(G)) { const fn = G.held; G.held = null; fn(); } }  // deliberate interaction after Stay
+function gnField(G, k) {  // bounded feedback; the raw text is never altered
+  if (!gnOwns(G)) return;
+  const max = GN_FIELDS.find(f => f[0] === k)[2], r = gnNorm(k, G.inputs[k].value, max);
+  G.errs[k].className = r.error ? "small error" : "small muted";
+  G.errs[k].textContent = r.error ? `Cannot be saved: this field ${r.error}.` : (r.value !== G.inputs[k].value ? "Leading and trailing spaces and blank lines will be removed when saved." : "");
+}
+function gnFreeze(G, on) {
+  G.busy = on;
+  for (const k of GN_KEYS) G.inputs[k].readOnly = on;
+  G.save.disabled = on || !!G.unknown || !!G.conflict; G.check.disabled = on; G.reload.disabled = on;
+  G.check.hidden = !(G.unknown || G.conflict); G.reload.hidden = !(G.unknown || G.conflict);
+}
+function gnSay(G, cls, text, ...extra) { if (gnOwns(G)) G.status.replaceChildren(h("div", { class: cls, role: cls === "error" ? "alert" : null, text }), ...extra); }
+function gnSee(G, row) { if (row && gnLater(row.updated_at, G.seen)) G.seen = row.updated_at; }
+async function gnRead() {  // one GET; { row } or { why }; StaleNavigation propagates
+  try { const row = gnRow(await api("GET", "/api/founder-preferences")); return row ? { row } : { why: "unexpected reply" }; }
+  catch (e) { if (e instanceof StaleNavigation) throw e; return { why: e.message || String(e) }; }
+}
+async function gnSave(G) {
+  if (G.busy || !gnOwns(G)) return;  // one attempt at a time; programmatic submits included
+  if (G.unknown) return gnSay(G, "error", "The previous save has an unknown outcome and is not sent again. Use “Check stored notes” first.");
+  if (G.conflict) return gnSay(G, "error", "Save is blocked: the stored notes changed or could not be verified. Use “Check stored notes” or “Discard draft and load stored notes”.");
+  const raw = gnRaw(G), expected = {}, bad = [];
+  for (const [k, label, max] of GN_FIELDS) { const r = gnNorm(k, raw[k], max); gnField(G, k); if (r.error) bad.push(label); else expected[k] = r.value; }
+  if (bad.length) return gnSay(G, "error", `Nothing was sent. Fix: ${bad.join(", ")}.`);
+  Object.freeze(expected);
+  if (GN_KEYS.every(k => expected[k] === gnTa(G.loaded[k]))) return gnSay(G, "muted small", "Nothing was sent: there is no change from the notes this page loaded (after the server's whitespace trimming). This does not show whether the stored notes changed since.");
+  const base = G.loaded;
+  gnFreeze(G, true); gnSay(G, "muted small", "Checking the stored notes before saving…");
+  let pre;
+  try { pre = await gnRead(); } catch (_) { return; }  // stale: a newer route owns the page
+  if (!gnOwns(G)) {  // GNC02 H2: never PUT after losing ownership during the pre-save read
+    return gnSettle(G, () => { gnFreeze(G, false); gnSay(G, "muted small", "No PUT was sent: you started leaving this page while the stored notes were being checked. Your draft is kept; save again if you still want to."); });
+  }
+  const cur = pre.row || null; gnSee(G, cur);
+  if (!cur || cur.updated_at !== base.updated_at || !gnSame(cur, base)) {  // GNC02 H5: terminal block, no PUT, nothing adopted
+    G.conflict = { base, cur, expected, raw }; gnFreeze(G, false);
+    return gnSay(G, "error", `${cur ? "No PUT was sent: the stored notes changed after this page loaded." : `No PUT was sent: the stored notes could not be checked (${pre.why}).`} Save stays blocked. Your draft is kept and nothing was merged or overwritten.`,
+      gnCompare([["Opened", base], ["Stored now", cur], ["Attempted save", expected], ["Draft when you pressed Save", raw]]));
+  }
+  G.attempt = { raw, expected, base };
+  gnSay(G, "muted small", "Saving…");
+  let reply = null, err = null;
+  try { reply = await api("PUT", "/api/founder-preferences", raw); } catch (e) { err = e; }
+  G.attempt = null;
+  if (err instanceof ApiError && err.status === 400 && gnErrBody(err.data)) {  // GNC02 H7: every 400 on this route is raised before the write
+    return gnSettle(G, () => { gnFreeze(G, false); gnSay(G, "error", `Not saved: the server refused the notes (${err.message}). Your draft is kept.`); });
+  }
+  const got = err ? null : gnRow(reply);
+  if (err || !got || !gnLater(got.updated_at, base.updated_at) || gnBefore(got.updated_at, G.seen) || !gnSame(got, expected)) {
+    G.unknown = { raw, expected, base }; gnSee(G, got);
+    return gnSettle(G, () => { gnFreeze(G, false);
+      gnSay(G, "error", err ? `Outcome unknown: the save may or may not have been stored (${err.message || err}). It will not be sent again automatically. Use “Check stored notes”.`
+        : "Outcome unknown: the server's reply does not confirm this save (unexpected, older or different notes). It will not be sent again automatically. Use “Check stored notes”.",
+        got ? gnCompare([["Attempted save", expected], ["Server reply", got]]) : null); });
+  }
+  gnSee(G, got);
+  gnSettle(G, () => { gnAdopt(G, got, raw);
+    gnSay(G, "ok", `Founder preferences saved. Stored at ${fmtDate(got.updated_at)}.${GN_KEYS.some(k => raw[k] !== got[k]) ? " Surrounding whitespace was removed by the server." : ""}`); });
+}
+function gnAdopt(G, row, raw) {  // a verified row becomes the new base; the textarea shows it only where the draft is unchanged since the attempt
+  G.loaded = row; G.unknown = null; G.conflict = null;
+  for (const k of GN_KEYS) { if (G.inputs[k].value === raw[k]) G.inputs[k].value = gnTa(row[k]); gnField(G, k); }
+  gnFreeze(G, false);
+}
+async function gnCheck(G) {  // explicit, read-only, one GET per click; equality is reported, never attribution
+  if (G.busy || !(G.unknown || G.conflict) || !gnOwns(G)) return;
+  const u = G.unknown, c = G.conflict;
+  gnFreeze(G, true); gnSay(G, "muted small", "Reading the stored notes…");
+  let r;
+  try { r = await gnRead(); } catch (_) { return; }
+  const cur = r.row || null, older = !!cur && gnBefore(cur.updated_at, G.seen);  // GNC02 H6: earlier than notes already seen here
+  if (!older) gnSee(G, cur);
+  const why = !cur ? `the stored notes could not be read (${r.why})` : older ? "the reply is older than notes already seen on this page and is not trusted" : null;
+  if (c) {  // GNC02 H5: only an exact match with the opened base lifts the block; nothing is adopted
+    if (cur && !older && cur.updated_at === c.base.updated_at && gnSame(cur, c.base)) {
+      G.conflict = null;
+      return gnSettle(G, () => { gnFreeze(G, false); gnSay(G, "muted small", "The stored notes match the version this page opened, so Save is available again. Nothing was adopted or sent; saving checks again first."); });
+    }
+    return gnSettle(G, () => { gnFreeze(G, false);
+      gnSay(G, "error", `Save stays blocked: ${why || "the stored notes still differ from the version this page opened"}. Nothing was sent or adopted. “Discard draft and load stored notes” continues from the stored notes.`,
+        gnCompare([["Opened", c.base], ["Stored now", older ? null : cur], ["Attempted save", c.expected], ["Draft when you pressed Save", c.raw]])); });
+  }
+  if (cur && !older && gnLater(cur.updated_at, u.base.updated_at) && gnSame(cur, u.expected)) {
+    return gnSettle(G, () => { gnAdopt(G, cur, u.raw); gnSay(G, "ok", "The stored notes now equal your attempted save. This shows equality only, not which write stored them."); });
+  }
+  gnSettle(G, () => { gnFreeze(G, false);
+    gnSay(G, "error", `${why ? why[0].toUpperCase() + why.slice(1) : "The stored notes differ from your attempted save or are not later than the version this page opened"}. The outcome of that attempt is still unknown and it is not sent again. Your text is kept.`,
+      cur && !older ? gnCompare([["Opened", u.base], ["Stored now", cur], ["Attempted save", u.expected], ["Your text at this check", gnRaw(G)]]) : null); });
+}
+async function gnReload(G) {  // GNC02 H4: one guarded action; the raw draft never becomes the base
+  if (G.busy || !gnOwns(G)) return;
+  const raw = gnRaw(G), u = G.unknown, c = G.conflict, what = gnLeave(G);
+  gnFreeze(G, true);
+  const ok = !what || await confirmDiscard(what);
+  if (!gnLive(G)) return;
+  if (!ok || !gnOwns(G) || G.unknown !== u || G.conflict !== c || GN_KEYS.some(k => G.inputs[k].value !== raw[k])) return gnSettle(G, () => gnFreeze(G, false));
+  route();  // same hash: the existing route draws the page again with one GET
 }
 
 async function brandPage(id) {
