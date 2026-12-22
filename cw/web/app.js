@@ -165,51 +165,184 @@ function rememberRoute(hash) {  // last route per workspace, stored server-side 
   fetch("/api/workspace-state", { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-CW-CSRF": state.csrf || "" },
     body: JSON.stringify(Object.assign({ active: ws, route: clean }, pr ? { project: pr } : {})) }).catch(() => { lastSaved = ""; });
 }
+// CW-PARALLEL-WORKSPACE-IDENTITY-CONTINUITY-01 (docs/WIC01_ACCEPTANCE.md WI1-WI14): workspace identity dialogs.
+const WI_ID = /^br_[0-9a-f]{16}$/;
+const WI_FIELDS = ["name", "ws_color", "ws_icon"];
+const WI_DEFINITE = new Set([400, 409, 413, 422]);  // the producer refused; nothing was written
+class WiHold extends Error {}  // a truthful outcome shown in the dialog status (not a crash)
+const WI_LONE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+function wiName(raw) {
+  if (typeof raw !== "string") return { error: "Name is missing." };
+  const v = raw.trim();
+  if (!v) return { error: "Name must not be empty." };
+  if (WI_LONE.test(v) || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(v)) return { error: "Name contains characters that cannot be stored." };
+  if (Array.from(v).length > 120) return { error: "Name exceeds 120 characters." };
+  return { value: v };
+}
+function wiIdentityOk(x) {  // an identity as the producer stores it (canonical)
+  return !!x && typeof x === "object" && !wiName(x.name).error && x.name === x.name.trim() && typeof x.ws_color === "string"
+    && HEX.test(x.ws_color) && x.ws_color === x.ws_color.toUpperCase() && Object.prototype.hasOwnProperty.call(WS_ICONS, x.ws_icon);
+}
+function wiBrandOk(x, id) {
+  return wiIdentityOk(x) && WI_ID.test(x.id) && (id === undefined || x.id === id) && Number.isInteger(x.version) && x.version >= 1
+    && typeof x.created_at === "string" && typeof x.updated_at === "string";
+}
+function wiOwner() { return { nav: state.nav, hash: location.hash, epoch: state.wsEpoch, ws: state.ws }; }
+function wiOwned(o) { return o.nav === state.nav && o.hash === location.hash && o.epoch === state.wsEpoch && o.ws === state.ws; }
+// The mutation is sent without api()'s epoch discard so that a committed reply is always read and reported truthfully.
+async function wiSend(method, path, body) {
+  let res;
+  try {
+    res = await fetch(path, { method, credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-CW-CSRF": state.csrf || "" }, body: JSON.stringify(body) });
+  } catch (_) { return { kind: "unknown", why: "the connection failed before a reply arrived" }; }
+  let data = null, parsed = true;
+  try { data = await res.json(); } catch (_) { parsed = false; }
+  if (res.ok) return parsed ? { kind: "ok", data } : { kind: "unknown", why: "the reply could not be read" };
+  if (WI_DEFINITE.has(res.status) && parsed && data && typeof data.error === "string")
+    return { kind: "refused", status: res.status, message: data.error };
+  return { kind: "unknown", why: `the server answered ${res.status}` };
+}
+function wiFreeze(d, root, on) {
+  root.querySelectorAll("input, button").forEach(el => { el.disabled = on; });
+  d.ok.disabled = on;
+  const c = d.dlg.querySelector("#dialog-cancel"); if (c) c.disabled = on;
+  d.dlg.dataset.wiPending = on ? "1" : "";
+}
+function wiDialog(title, body, confirmText, S, onConfirm) {
+  const d = dialog(title, body, confirmText, async () => {
+    if (S.pending || !S.can) throw new WiHold(S.pending ? "A request is already in progress." : "This dialog can no longer send; close it and check the rail.");
+    return onConfirm();
+  }, () => S.can && !S.pending);
+  d.dlg.addEventListener("cancel", e => { if (S.pending) e.preventDefault(); });  // Escape cannot abandon a pending request
+  d.dlg.dataset.testid = "ws-dialog";
+  return d;
+}
+function wiCompare(rows) {
+  return h("table", { class: "small", "data-testid": "wi-compare" }, h("tr", {}, h("th", { text: "" }), h("th", { text: "Opened" }), h("th", { text: "Now" }), h("th", { text: "Yours (not saved)" })),
+    WI_FIELDS.map(k => h("tr", { "data-field": k }, h("th", { text: k === "name" ? "Name" : k === "ws_color" ? "Colour" : "Icon" }),
+      rows.map(r => h("td", { class: "mono", text: r && typeof r[k] === "string" ? r[k] : "unavailable" })))));
+}
 function wsForm(ws) {
-  let color = ws.ws_color, icon = ws.ws_icon;
+  let icon = ws.ws_icon;
   const name = h("input", { type: "text", id: "ws-name-input", maxlength: 120, required: true, value: ws.name, placeholder: "e.g. a client, a channel or a content line" });
-  const hex = h("input", { type: "text", id: "ws-color-input", maxlength: 7, value: color, class: "mono", "aria-label": "Colour (hex)" });
+  const hex = h("input", { type: "text", id: "ws-color-input", maxlength: 7, value: ws.ws_color, class: "mono", "aria-label": "Colour (hex)", "aria-describedby": "ws-color-error" });
+  const note = h("p", { class: "small error-text", id: "ws-color-error", "aria-live": "polite", "data-testid": "wi-form-error" });
   const preview = h("div", { class: "ws-preview" });
+  const colour = () => HEX.test(hex.value) ? hex.value.toUpperCase() : null;  // WI2: only the typed value, never the previous swatch
   const paint = () => {
-    preview.replaceChildren(wsTile({ name: name.value || "?", ws_color: color, ws_icon: icon }, { tabindex: "-1", "aria-hidden": "true" }));
-    sw.forEach(b => b.setAttribute("aria-pressed", b.dataset.color === color ? "true" : "false"));
+    const c = colour();
+    hex.setAttribute("aria-invalid", c ? "false" : "true");
+    note.textContent = c ? "" : "Colour must be #RRGGBB. Nothing will be saved until it is.";
+    preview.replaceChildren(wsTile({ name: name.value || "?", ws_color: c || "", ws_icon: icon }, { tabindex: "-1", "aria-hidden": "true" }));
+    sw.forEach(b => b.setAttribute("aria-pressed", b.dataset.color === c ? "true" : "false"));
     ic.forEach(b => b.setAttribute("aria-pressed", b.dataset.icon === icon ? "true" : "false"));
   };
-  const sw = WS_COLORS.map(c => { const b = h("button", { type: "button", class: "swatch", "data-color": c, "aria-label": `Colour ${c}`, onclick: () => { color = c; hex.value = c; paint(); } }); b.style.backgroundColor = c; return b; });
+  const sw = WS_COLORS.map(c => { const b = h("button", { type: "button", class: "swatch", "data-color": c, "aria-label": `Colour ${c}`, onclick: () => { hex.value = c; paint(); } }); b.style.backgroundColor = c; return b; });
   const ic = Object.keys(WS_ICONS).map(k => h("button", { type: "button", class: "icon-opt", "data-icon": k, "aria-label": `Icon ${k}`, title: k,
     onclick: () => { icon = k; paint(); } }, wsGlyph(k, name.value || "Aa")));
-  hex.addEventListener("input", () => { if (HEX.test(hex.value)) { color = hex.value.toUpperCase(); paint(); } });
+  hex.addEventListener("input", paint);
   name.addEventListener("input", paint);
   paint();
   const el = h("div", { class: "ws-form" },
     h("label", { class: "label", for: "ws-name-input", text: "Name" }), name,
-    h("span", { class: "label", text: "Colour" }), h("div", { class: "swatches" }, sw, hex),
+    h("span", { class: "label", text: "Colour" }), h("div", { class: "swatches" }, sw, hex), note,
     h("span", { class: "label", text: "Icon" }), h("div", { class: "icons" }, ic),
     h("span", { class: "label", text: "Preview" }), preview);
-  return { el, read: () => ({ name: name.value, ws_color: HEX.test(hex.value) ? hex.value.toUpperCase() : color, ws_icon: icon }) };
+  return { el, read: () => {  // WI2: total; any invalid field means no request
+    const n = wiName(name.value), c = colour(), errors = [];
+    if (n.error) errors.push(n.error);
+    if (!c) errors.push("Colour must be #RRGGBB.");
+    if (!Object.prototype.hasOwnProperty.call(WS_ICONS, icon)) errors.push("Choose an icon.");
+    return errors.length ? { errors } : { value: { name: n.value, ws_color: c, ws_icon: icon } };
+  } };
 }
 async function createWorkspaceDialog() {
-  if (isDirty() && !(await confirmDiscard())) return;
+  const owner = wiOwner(), S = { pending: false, can: true };
   const f = wsForm({ name: "", ws_color: WS_COLORS[(state.brands || []).length % WS_COLORS.length], ws_icon: "monogram" });
-  const d = dialog("New workspace", h("div", {}, h("p", { class: "small muted", text: "An independent workspace: its own brand knowledge, projects, references, consultation and plans. Nothing is shared with other workspaces." }), f.el),
-    "Create workspace", async () => {
-      const created = await api("POST", "/api/brands", f.read());
-      await brands(true);
-      state.formDirty = false; state.guards = [];
-      switchWorkspace(created.id, "#/partner");
+  const receipt = h("div", { "data-testid": "wi-receipt" });
+  const d = wiDialog("New workspace", h("div", {}, h("p", { class: "small muted", text: "An independent workspace: its own brand knowledge, projects, references, consultation and plans. Nothing is shared with other workspaces." }), f.el, receipt),
+    "Create workspace", S, async () => {
+      const r = f.read();
+      if (r.errors) throw new WiHold(r.errors.join(" ") + " Nothing was sent.");
+      const before = new Set((state.brands || []).map(b => b.id));
+      S.pending = true; wiFreeze(d, f.el, true);
+      let out;
+      try { out = await wiSend("POST", "/api/brands", r.value); } finally { S.pending = false; wiFreeze(d, f.el, false); }
+      if (out.kind === "refused") throw new WiHold(`Not created: ${out.message}. Your entries are kept.`);
+      const x = out.kind === "ok" ? out.data : null;
+      if (!x || !wiBrandOk(x) || before.has(x.id) || x.version !== 1 || WI_FIELDS.some(k => x[k] !== r.value[k])) {
+        S.can = false; d.dlg.dataset.wiOutcome = "unknown";  // WI7: no retry, no guessed identity
+        throw new WiHold(`Outcome unknown: ${out.kind === "ok" ? "the reply does not match this request" : out.why}. A workspace may or may not have been created; nothing will be sent again from this dialog. Close it and check the rail before trying again.`);
+      }
+      S.can = false; d.dlg.dataset.wiOutcome = "created"; d.dlg.dataset.wiCreated = x.id;
+      let listed = false;
+      try { listed = (await brands(true)).some(b => b.id === x.id); } catch (_) { listed = false; }
+      if (listed && wiOwned(owner) && !isDirty()) {
+        d.dlg.addEventListener("close", () => switchWorkspace(x.id, "#/partner"));  // existing guard; nothing is cleared here
+        return;  // the shared dialog closes on success
+      }
+      renderRail();
+      const why = !listed ? "the workspace list could not be confirmed" : !wiOwned(owner) ? "the page changed while it was being created" : "you have unsaved work open";
+      receipt.replaceChildren(h("p", { text: `Created “${x.name}” (${x.id}). Not opened because ${why}.` }),
+        listed ? h("button", { type: "button", id: "wi-open-created", onclick: () => { d.dlg.close(); switchWorkspace(x.id, "#/partner"); }, text: `Open ${x.name}` }) : null);
+      throw new WiHold(`Created “${x.name}”; nothing else was changed.`);
     });
-  d.dlg.dataset.testid = "ws-dialog";
   d.dlg.querySelector("#ws-name-input").focus();
 }
 async function editWorkspaceDialog(id) {
-  const ws = await api("GET", `/api/brands/${id}`);
+  const owner = wiOwner();
+  if (id !== state.ws) return;
+  let ws;
+  try { ws = await api("GET", `/api/brands/${id}`); }
+  catch (e) { if (e instanceof StaleNavigation || !wiOwned(owner)) return; throw e; }
+  if (!wiOwned(owner) || id !== state.ws) return;  // WI4: never open over another page or workspace
+  const S = { pending: false, can: true };
+  if (!wiBrandOk(ws, id)) {  // WI3: a malformed reply is not an editable identity
+    S.can = false;
+    const d = wiDialog("Workspace identity", h("p", { "data-testid": "wi-unreadable", text: "This workspace's identity could not be read reliably, so it cannot be edited here. Nothing was changed." }), "Save", S, async () => {});
+    d.ok.disabled = true; return;
+  }
+  const base = { version: ws.version, name: ws.name, ws_color: ws.ws_color, ws_icon: ws.ws_icon };
   const f = wsForm(ws);
-  dialog("Workspace identity", h("div", {}, h("p", { class: "small muted", text: "Renaming records a brand revision. Colour and icon only identify the workspace." }), f.el),
-    "Save", async () => {
-      try { await api("PUT", `/api/brands/${id}`, { version: ws.version, ...f.read() }); }
-      catch (e) { if (e.status === 409) throw new Error("This workspace changed elsewhere since you opened it; nothing was overwritten. Close and try again."); throw e; }
-      await brands(true); applyWorkspace(); route();
-    }).dlg.dataset.testid = "ws-dialog";
+  const extra = h("div", { "data-testid": "wi-receipt" });
+  const d = wiDialog("Workspace identity", h("div", {}, h("p", { class: "small muted", text: "Renaming records a brand revision. Colour and icon only identify the workspace." }), f.el, extra),
+    "Save", S, async () => {
+      const r = f.read();
+      if (r.errors) throw new WiHold(r.errors.join(" ") + " Nothing was sent.");
+      const expect = WI_FIELDS.filter(k => r.value[k] !== base[k]);
+      if (!expect.length) throw new WiHold("Nothing changed, so nothing was saved.");
+      S.pending = true; wiFreeze(d, f.el, true);
+      let out;
+      try { out = await wiSend("PUT", `/api/brands/${id}`, { version: base.version, ...r.value }); } finally { S.pending = false; wiFreeze(d, f.el, false); }
+      const compare = () => h("button", { type: "button", id: "wi-compare", onclick: async ev => {
+        ev.currentTarget.disabled = true;
+        let now = null;
+        try { if (wiOwned(owner)) { const g = await api("GET", `/api/brands/${id}`); now = wiBrandOk(g, id) ? g : null; } } catch (_) { now = null; }
+        if (!wiOwned(owner) || !d.dlg.isConnected) return;
+        extra.append(wiCompare([base, now, r.value]));
+      }, text: "Compare with current" });
+      if (out.kind === "refused" && out.status === 409) {  // WI11: no rebase, adopt or overwrite
+        S.can = false; d.dlg.dataset.wiOutcome = "conflict";
+        extra.replaceChildren(compare());
+        throw new WiHold("This workspace changed elsewhere since you opened it; nothing was overwritten. Your entries are kept. Compare, then close and reopen to edit the current version.");
+      }
+      if (out.kind === "refused") throw new WiHold(`Not saved: ${out.message}. Your entries are kept.`);
+      const x = out.kind === "ok" ? out.data : null, b = x && x.brand, cf = x && x.changed_fields;
+      const okCf = Array.isArray(cf) && cf.length === expect.length && new Set(cf).size === cf.length && cf.every(k => expect.includes(k));
+      if (!b || !wiBrandOk(b, id) || !okCf || b.version !== base.version + 1 || WI_FIELDS.some(k => b[k] !== r.value[k])) {
+        S.can = false; d.dlg.dataset.wiOutcome = "unknown";  // WI10: never claim a save the reply does not prove
+        extra.replaceChildren(compare());
+        throw new WiHold(`Saved state uncertain: ${out.kind === "ok" ? "the reply does not match this save" : out.why}. Nothing will be sent again from this dialog. Compare with the current identity before editing again.`);
+      }
+      d.dlg.dataset.wiOutcome = "saved";
+      if (!wiOwned(owner)) { S.can = false; throw new WiHold(`Saved (version ${b.version}). The page changed meanwhile, so nothing else was refreshed.`); }
+      try { await brands(true); } catch (_) { /* the rail refreshes on the next list load */ }
+      if (!wiOwned(owner)) { S.can = false; throw new WiHold(`Saved (version ${b.version}). The page changed meanwhile, so nothing else was refreshed.`); }
+      applyWorkspace();
+      if (isDirty()) { S.can = false; throw new WiHold(`Saved (version ${b.version}). The page was not redrawn because you have unsaved work open.`); }
+      route();
+    });
 }
 function wsChip() {
   const ws = curWs();
