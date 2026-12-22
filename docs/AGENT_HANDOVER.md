@@ -1129,6 +1129,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+- **Task:** CW-PARALLEL-TIMELINE-CHECK-TRACE-01 (issue #21) — **State: READY_FOR_REVIEW (source only, UNTESTED)**. Branch
+  `claude/epic-carson-lspbjc` from main `1857f48b1a58c5038c5659018f6111fce7948816` only. Criteria TC1–TC10
+  `e30371039acea763a1238ce5e97d349d4ed1a989` before code `bc0e1defd39701a8d4648da4c65edf2fe4c24019`; tests
+  `8bc55ce98e8fa122094e119c22f3d81aa2996824`; report = branch head. `cw/web/footage.js` timeline check only; 6 methods authored (+6, pin
+  1,012 unchanged), **0 executed**. Limits: `docs/PARALLEL_TIMELINE_CHECK_TRACE.md` Results. Q12/F4-B.1/`c751c2b` remain FAILED.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.
