@@ -39,3 +39,8 @@ not in the count), 14 minutes in ten parallel jobs. Ten entries came from the te
 given the wrong app version by the setup itself. After correction the affected modules were run again (run 51112404735) and those ten passed.
 Seven entries remain, listed with reasons in `office/ci/known_linux.json`; one has no known cause. The corrected setup has not yet run all modules in one go.
 This is a baseline for comparing pull requests, not a regression result: the official one stays 1,071/1,072 at `c751c2b`, FAILED.
+
+## After merging (23 December, Singapore time)
+- `cw-watch` ran from `main` and reported an empty queue: passed.
+- `cw-gate` did not start: GitHub blocks `pull_request_target` on public repositories by default since December 2026. **Failed**, then changed to `workflow_run`, which
+  also takes its rules only from `main`. The repository's protection was not loosened.
