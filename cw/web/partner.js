@@ -393,33 +393,235 @@ const RESTRICT_TEXT = { consultation_only: "consultation only", restricted_exclu
   reason_not_user_words: "not in your words", unknown_key: "not a Content Warrior capability", unknown_target: "unknown record",
   duplicate: "already offered", unknown_deliverable: "unknown deliverable", held_deliverable: "it cites a held deliverable" };
 
+// ---------- CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-01 (docs/MANUAL_BRIDGE_CONTINUITY_ACCEPTANCE.md MB1–MB14) ----------
+// Local helpers for bridgeBox only. They read existing scoped routes; the server stays the authority for binding,
+// freshness, replay, holds and refusal. Nothing here retries, sends to another service or copies without a click.
+const MB_BT = /^bt_[0-9a-f]{16}$/, MB_MS = /^ms_[0-9a-f]{16}$/, MB_SHA = /^[0-9a-f]{64}$/;
+const MB_PRECOMMIT = [400, 404];  // export also 409 (refs gone, rolled back); import 409 stores a refused receipt
+function mbBytes(s) { return new TextEncoder().encode(s).length; }
+async function mbSha(s) {  // null when this browser cannot compute it: then nothing is shown as checked
+  if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return null;
+  try { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  catch (_) { return null; }
+}
+function mbOwner(b, conv) { return Object.freeze({ nav: state.nav, epoch: state.wsEpoch, b, cid: conv.id, project: conv.project_id || null, hash: location.hash }); }
+function mbLive(own, node) { return node.isConnected && state.nav === own.nav && state.wsEpoch === own.epoch && location.hash === own.hash; }
+// MB4/MB7: a turn row is accepted only with this exact scope and a package that matches its stored bytes and SHA-256.
+async function mbTurnCheck(t, own, want) {
+  if (!t || typeof t !== "object") return "no turn in the response";
+  if (!MB_BT.test(t.id || "") || (want.id && t.id !== want.id)) return "the turn id is not the one asked for";
+  if (t.brand_id !== own.b || t.conversation_id !== own.cid) return "the turn belongs to another workspace or conversation";
+  if (!MB_MS.test(t.user_message_id || "") || (want.user && t.user_message_id !== want.user)) return "the turn is not bound to the expected message";
+  if (want.newUser && want.known.has(t.user_message_id)) return "the bound message was already in this conversation";
+  if (!["open", "answered"].includes(t.status) || (want.open && t.status !== "open")) return "unexpected turn status";
+  if (t.status === "answered" ? !MB_MS.test(t.reply_message_id || "") : t.reply_message_id != null) return "turn status and reply id disagree";
+  if (typeof t.revision !== "string" || t.revision.length !== 16 || typeof t.created_at !== "string") return "the turn record is incomplete";
+  if (!Array.isArray(t.imports)) return "the turn has no receipt list";
+  if (typeof t.package !== "string" || !t.package || mbBytes(t.package) !== t.package_bytes) return "the package size does not match";
+  if (!MB_SHA.test(t.package_sha256 || "")) return "the package has no stored hash";
+  const got = await mbSha(t.package);
+  if (got === null) return "this browser cannot check the package hash, so it is not shown";
+  if (got !== t.package_sha256) return "the package does not match its stored hash";
+  return null;
+}
+function mbConvCheck(c, own) {  // MB9: the conversation shape returned by an import
+  if (!c || c.id !== own.cid || c.brand_id !== own.b || (c.project_id || null) !== own.project || !Array.isArray(c.messages)) return false;
+  const ids = c.messages.map(m => m && m.id);
+  return ids.every(i => MB_MS.test(i || "")) && new Set(ids).size === ids.length
+    && c.messages.every(m => ["user", "assistant"].includes(m.role) && m.conversation_id === own.cid && m.brand_id === own.b);
+}
+function mbTurns(conv) {  // MB6: the rendered conversation only; newest first; at most 10 distinct canonical ids
+  const seen = new Set(), out = [];
+  for (const m of [...(conv.messages || [])].reverse()) {
+    const g = m && m.role === "user" && m.grounding, tid = g && g.bridge_turn;
+    if (!g || typeof tid !== "string" || !MB_BT.test(tid) || !MB_MS.test(m.id || "") || seen.has(tid)) continue;
+    seen.add(tid); out.push({ tid, user: m.id, text: String(m.text || ""), at: m.created_at, consult: g.consult_only === true,
+      refs: Array.isArray(g.more_context_refs) ? g.more_context_refs.filter(r => typeof r === "string").slice(0, 10) : [] });
+    if (out.length === 10) break;
+  }
+  return out;
+}
+function mbReceipts(t) {
+  if (!t.imports.length) return h("p", { class: "small muted", "data-testid": "bridge-receipts", text: "No reply has been added to this turn yet." });
+  return h("ul", { class: "small", "data-testid": "bridge-receipts" }, t.imports.slice(-10).map(r => h("li", { "data-outcome": r.outcome,
+    text: `${fmtDate(r.created_at)} · ${r.outcome === "refused" ? "refused" : "accepted"}${r.reason ? `: ${r.reason}` : ""} · ${r.raw_bytes} bytes · tool (declared): ${r.declared_runtime}` })));
+}
+function mbState(t) {
+  if (t.status === "answered") return `Answered: reply ${t.reply_message_id} was added. This turn takes no further replies.`;
+  const note = t.imports.some(r => r.outcome === "accepted");
+  return `Open${note ? " — a reply was recorded as a note or unreadable notice, so the turn is still unanswered" : ""}. Open does not mean fresh: a newer message, changed records or 24 hours make it stale, and the server checks that when you add a reply.`;
+}
+
 function bridgeBox(b, conv, text, done) {  // F2-C K10: package out to your own AI chat, JSON reply back in (no model is called here)
-  const out = h("div", { class: "notice", "data-testid": "bridge-box" });
+  const own = mbOwner(b, conv);  // MB1: fixed at construction; never adopts a newer route
+  const known = new Set((conv.messages || []).map(m => m && m.id));
+  const out = h("div", { class: "notice", "data-testid": "bridge-box", "data-phase": "idle" });
+  const panel = h("div", { "data-testid": "bridge-panel" });
+  const status = h("div", { role: "status", "data-testid": "bridge-status" });
   const start = h("button", { type: "button", class: "secondary", "data-testid": "bridge-export", text: "Use my own AI chat (bridge)…" });
-  const role = h("p", { class: "small muted", "data-testid": "bridge-role", text: "Development and reference route: the AI tool you use is declared by you, not verified, and not qualified." });
-  start.addEventListener("click", async () => {
-    if (!text.value.trim()) return out.replaceChildren(h("p", { class: "small error", text: "Write your message first." }));
-    let t;
-    const co = document.getElementById("conv-consult");
-    try { t = await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge`, { text: text.value, ...(co && co.checked ? { consult_only: true } : {}) }); }
-    catch (e) { if (!(e instanceof StaleNavigation)) out.replaceChildren(errorBox(e)); return; }
-    text.value = ""; delete state.drafts[conv.id];
+  const role = h("p", { class: "small muted", "data-testid": "bridge-role", text: "Development and reference route: the AI tool you use is declared by you, not verified, and not qualified. Use fictional or non-confidential data unless authorised." });
+  const nav = h("p", { class: "small muted", text: "This panel is local to this page: leaving the page discards it. Prepared turns stay recorded and can be reopened below." });
+  let busy = false, attempt = 0;
+  const live = () => mbLive(own, out);
+  const phase = p => { out.dataset.phase = p; };
+  const begin = () => { if (busy || !live()) return 0; busy = true; return ++attempt; };  // MB2
+  const end = a => { if (a === attempt) busy = false; };
+  const ok = a => a === attempt && live();
+  const say = (a, ...n) => { if (ok(a)) status.replaceChildren(...n); };
+  const showMsg = h("button", { type: "button", class: "secondary", "data-testid": "bridge-refresh", text: "Show it in the conversation",
+    onclick: () => { if (!busy && live()) done(); } });  // MB12
+
+  // MB7/MB8–MB11: one verified turn, its receipts and (if open) the reply form
+  function showTurn(a, t, how) {
     const pkg = h("textarea", { rows: 8, readonly: true, "data-testid": "bridge-package" }); pkg.value = t.package;
+    const copied = h("span", { class: "small muted", "data-testid": "bridge-copied" });
+    const copy = h("button", { type: "button", class: "secondary", "data-testid": "bridge-copy", text: "Copy package", onclick: () => {  // MB13
+      if (!ok(a) || busy || !(navigator.clipboard && navigator.clipboard.writeText)) return;
+      navigator.clipboard.writeText(t.package).then(() => { if (ok(a)) copied.textContent = " Copied (by your click only)."; }, () => { if (ok(a)) copied.textContent = " Copy failed; select the text instead."; });
+    } });
+    const head = h("p", { class: "small muted", "data-testid": "bridge-turn-head", "data-turn": t.id, "data-status": t.status,
+      text: `${how} · Turn ${t.id} · ${t.package_bytes} bytes · size and SHA-256 checked in this browser against the stored record. A package is prepared text, not an AI action: nothing was sent anywhere. Your chat service's own data settings apply.` });
+    const parts = [head, h("p", { class: "small", "data-testid": "bridge-turn-state", text: mbState(t) }), mbReceipts(t),
+      pkg, h("div", { class: "actions" }, copy, copied)];
+    if (t.status === "open") parts.push(importForm(t));
+    panel.replaceChildren(...parts);
+  }
+
+  function importForm(t) {
     const reply = h("textarea", { rows: 6, "data-testid": "bridge-reply", placeholder: "Paste the AI chat's JSON reply here." });
     const tool = h("input", { type: "text", maxlength: 200, "data-testid": "bridge-tool", placeholder: "AI tool or model you used (recorded as declared)" });
-    const res = h("div", {});
     const ack = h("input", { type: "checkbox", "data-testid": "bridge-ack" });  // F2-D Y7: plain text is a note unless acknowledged
     const ackLabel = h("label", { class: "small" }, ack, " If the reply is plain text (not the JSON format): I confirm it answers this package. Without this it is kept as an unverified note.");
     const imp = h("button", { type: "button", "data-testid": "bridge-import", text: "Add the reply" });
+    const res = h("div", { "data-testid": "bridge-import-result" });
+    let frozen = null, locked = false, readGen = 0;
+    const lock = on => { locked = on; imp.disabled = on; reply.readOnly = on; tool.readOnly = on; ack.disabled = on; };
+    const check = async (a0, why) => {  // MB10/MB11: explicit read of the known turn only
+      const a = begin(); if (!a) return;
+      const g = ++readGen; res.replaceChildren(h("p", { class: "small muted", role: "status", text: "Reading this turn (read only)…" })); phase("reading");
+      let tr, bad, sha = frozen ? await mbSha(frozen.raw) : null;
+      try { tr = await api("GET", `/api/brands/${own.b}/conversations/${own.cid}/bridge/${t.id}`); bad = await mbTurnCheck(tr, own, { id: t.id, user: t.user_message_id }); }
+      catch (e) { end(a); if (!(e instanceof StaleNavigation) && ok(a) && g === readGen) { phase("uncertain"); res.replaceChildren(errorBox(e), h("p", { class: "small", text: "The read failed; the outcome is still unknown. Nothing was retried." }), again(g)); } return; }
+      end(a); if (!ok(a) || g !== readGen) return;
+      if (bad) { phase("uncertain"); return res.replaceChildren(h("p", { class: "small error", "data-testid": "bridge-check-bad", text: `The turn could not be confirmed (${bad}). Outcome unknown.` }), again(g)); }
+      const match = frozen && sha ? tr.imports.filter(r => r.raw_sha256 === sha && r.raw_bytes === mbBytes(frozen.raw) && r.declared_runtime === frozen.tool.trim()) : [];
+      phase(tr.status === "answered" ? "answered" : "checked");
+      res.replaceChildren(h("p", { class: "small", "data-testid": "bridge-check", "data-status": tr.status, "data-matches": String(match.length),
+        text: `${why} Observed now: ${mbState(tr)} ${match.length} receipt${match.length === 1 ? "" : "s"} match the reply you pasted (same SHA-256, size and declared tool)${sha ? "" : " — not checked, this browser cannot compute SHA-256"}. A matching receipt is observed history, not proof that it came from your click.` }),
+        mbReceipts(tr), tr.status === "answered" ? showMsg : again(g));
+    };
+    const again = g => {  // MB11: a fresh attempt needs acknowledgement bound to this read
+      if (!locked) return h("span");
+      const c = h("input", { type: "checkbox", "data-testid": "bridge-repeat-ack" });
+      const btn = h("button", { type: "button", class: "secondary", "data-testid": "bridge-repeat", disabled: true, text: "Unlock for a new attempt",
+        onclick: () => { if (c.checked && g === readGen && !busy && live()) { lock(false); frozen = null; res.replaceChildren(h("p", { class: "small muted", text: "Unlocked. Adding again may record another receipt or another reply." })); } } });
+      c.addEventListener("change", () => { btn.disabled = !(c.checked && g === readGen); });
+      return h("div", { class: "small", "data-testid": "bridge-repeat-box" }, h("label", {}, c, " I understand the earlier attempt may already be recorded and another attempt may add a duplicate receipt or reply."), h("div", { class: "actions" }, btn));
+    };
     imp.addEventListener("click", async () => {
-      try { await api("POST", `/api/brands/${b}/conversations/${conv.id}/bridge/${t.turn.id}/reply`, { raw: reply.value, declared_runtime: tool.value, ...(ack.checked ? { acknowledge_unbound: true } : {}) }); done(); }
-      catch (e) { if (!(e instanceof StaleNavigation)) res.replaceChildren(errorBox(e)); }
+      if (locked) return;
+      const a = begin(); if (!a) return;
+      frozen = Object.freeze({ raw: reply.value, tool: tool.value, ack: ack.checked });  // MB8
+      readGen++; lock(true); phase("importing");
+      res.replaceChildren(h("p", { class: "small muted", role: "status", text: "Adding the reply… (no model is called)" }));
+      let c;
+      try { c = await api("POST", `/api/brands/${own.b}/conversations/${own.cid}/bridge/${t.id}/reply`, { raw: frozen.raw, declared_runtime: frozen.tool, ...(frozen.ack ? { acknowledge_unbound: true } : {}) }); }
+      catch (e) {
+        end(a); if (e instanceof StaleNavigation || !ok(a)) return;
+        if (e instanceof ApiError && MB_PRECOMMIT.includes(e.status)) { lock(false); phase("open"); return res.replaceChildren(errorBox(e), h("p", { class: "small muted", text: "Nothing was recorded. Your reply is kept here." })); }
+        if (e instanceof ApiError && e.status === 409) {  // the server stored a refused receipt; nothing entered the conversation
+          lock(false); phase("refused");
+          return res.replaceChildren(h("p", { class: "small error", "data-testid": "bridge-refused", text: `Refused: ${e.message}` }),
+            h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", "data-testid": "bridge-check-btn", text: "Show the stored receipt (read only)", onclick: () => check(a, "Refused attempt.") })));
+        }
+        phase("uncertain");
+        return res.replaceChildren(errorBox(e), h("p", { class: "small", "data-testid": "bridge-import-unknown", text: "The outcome is unknown: the reply may or may not be recorded. Nothing was retried; your reply is kept." }),
+          h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", "data-testid": "bridge-check-btn", text: "Check this turn (read only)", onclick: () => check(a, "After an unknown outcome.") })));
+      }
+      end(a); if (!ok(a)) return;
+      const fresh = mbConvCheck(c, own) ? c.messages.filter(m => !known.has(m.id) && m.role === "assistant" && m.runtime && m.runtime.provider === "manual_bridge" && m.runtime.turn === t.id) : null;
+      if (!fresh || fresh.length !== 1) {
+        phase("uncertain");
+        return res.replaceChildren(h("p", { class: "small", "data-testid": "bridge-import-unknown", text: `The server answered, but ${fresh ? `${fresh.length} new replies for this turn were found (expected one)` : "the response is not this conversation"}. Outcome unknown; nothing was retried.` }),
+          h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", "data-testid": "bridge-check-btn", text: "Check this turn (read only)", onclick: () => check(a, "After an unclear response.") })));
+      }
+      fresh.forEach(m => known.add(m.id));
+      res.replaceChildren(h("p", { class: "small", "data-testid": "bridge-import-added", "data-reply": fresh[0].id, text: `Recorded as message ${fresh[0].id}. Reading the turn to see whether it answered it or was kept as a note…` }));
+      await check(a, "Reply recorded.");
     });
-    out.replaceChildren(h("p", { class: "small muted", text: `Turn ${t.turn.id} · ${t.turn.package_bytes} bytes. Copy the package into an AI chat you already use. Its reply is bound to this message and these records: a newer message, changed records or 24 hours make it stale. Your chat service's own data settings apply; use fictional or non-confidential data unless authorised.` }),
-      pkg, h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", text: "Copy package", onclick: () => navigator.clipboard && navigator.clipboard.writeText(t.package) })),
-      reply, tool, ackLabel, h("div", { class: "actions" }, imp), res);
+    return h("div", { "data-testid": "bridge-import-form" }, reply, tool, ackLabel, h("div", { class: "actions" }, imp), res);
+  }
+
+  async function reopen(item) {  // MB7: explicit, read only, the selected known turn
+    const a = begin(); if (!a) return;
+    phase("reading"); panel.replaceChildren(h("p", { class: "small muted", role: "status", text: `Reading turn ${item.tid} (read only)…` }));
+    let t, bad;
+    try { t = await api("GET", `/api/brands/${own.b}/conversations/${own.cid}/bridge/${item.tid}`); bad = await mbTurnCheck(t, own, { id: item.tid, user: item.user }); }
+    catch (e) { end(a); if (!(e instanceof StaleNavigation) && ok(a)) { phase("idle"); panel.replaceChildren(errorBox(e)); } return; }
+    end(a); if (!ok(a)) return;
+    if (bad) { phase("idle"); return panel.replaceChildren(h("p", { class: "small error", "data-testid": "bridge-reopen-bad", text: `Not shown: ${bad}.` })); }
+    phase(t.status); showTurn(a, t, "Reopened");
+  }
+
+  // MB3–MB5: prepare a new package
+  let exportLocked = false, exportFrozen = null, exportRead = 0;
+  start.addEventListener("click", async () => {
+    if (exportLocked) return;
+    if (!text.value.trim()) { if (live()) status.replaceChildren(h("p", { class: "small error", text: "Write your message first." })); return; }
+    const a = begin(); if (!a) return;
+    const co = document.getElementById("conv-consult");
+    exportFrozen = Object.freeze({ text: text.value, consult: !!(co && co.checked) });
+    start.disabled = true; exportRead++; phase("exporting");
+    say(a, h("p", { class: "small muted", role: "status", text: "Preparing the package… (no model is called)" }));
+    let t, bad;
+    try { t = await api("POST", `/api/brands/${own.b}/conversations/${own.cid}/bridge`, { text: exportFrozen.text, ...(exportFrozen.consult ? { consult_only: true } : {}) });
+      bad = await mbTurnCheck(t && t.turn, own, { open: true, newUser: true, known }); if (!bad && t.package !== t.turn.package) bad = "the package fields disagree"; }
+    catch (e) {
+      end(a); if (e instanceof StaleNavigation || !ok(a)) return;
+      if (e instanceof ApiError && [...MB_PRECOMMIT, 409].includes(e.status)) { start.disabled = false; phase("idle"); return say(a, errorBox(e), h("p", { class: "small muted", text: "Nothing was prepared. Your words are kept." })); }
+      exportLocked = true; phase("uncertain");
+      return say(a, errorBox(e), exportUnknown(a));
+    }
+    end(a); if (!ok(a)) return;
+    if (bad) { exportLocked = true; phase("uncertain"); return say(a, h("p", { class: "small error", "data-testid": "bridge-export-bad", text: `The response could not be confirmed (${bad}).` }), exportUnknown(a)); }
+    known.add(t.turn.user_message_id);
+    if (text.value === exportFrozen.text) { text.value = ""; if (state.drafts[own.cid] === exportFrozen.text) delete state.drafts[own.cid]; }  // MB3
+    start.disabled = false; phase("open");
+    say(a, h("p", { class: "small muted", text: "Package prepared and recorded with your message. To see it in the thread, use the button below." }), showMsg);
+    showTurn(a, t.turn, "Prepared now");
   });
-  out.append(start, role);
+  function exportUnknown(a0) {  // MB5: explicit read-only check, then deliberate repeat only
+    const res = h("div", { "data-testid": "bridge-export-check" });
+    const check = h("button", { type: "button", class: "secondary", "data-testid": "bridge-export-check-btn", text: "Check this conversation (read only)", onclick: async () => {
+      const a = begin(); if (!a) return;
+      const g = ++exportRead; res.replaceChildren(h("p", { class: "small muted", role: "status", text: "Reading this conversation…" }));
+      let c;
+      try { c = await api("GET", `/api/brands/${own.b}/conversations/${own.cid}`); }
+      catch (e) { end(a); if (!(e instanceof StaleNavigation) && ok(a) && g === exportRead) res.replaceChildren(errorBox(e), repeat(g)); return; }
+      end(a); if (!ok(a) || g !== exportRead) return;
+      if (!mbConvCheck(c, own)) return res.replaceChildren(h("p", { class: "small error", text: "The conversation could not be confirmed. Outcome unknown." }), repeat(g));
+      const seen = mbTurns(c).filter(x => !known.has(x.user) && x.text === exportFrozen.text && x.consult === exportFrozen.consult);
+      res.replaceChildren(h("p", { class: "small", "data-testid": "bridge-export-observed", "data-count": String(seen.length),
+        text: seen.length ? `Observed ${seen.length} new prepared turn${seen.length === 1 ? "" : "s"} with your exact words. Observed, not proof it came from this click. Reopen one to check its package.` : "No new prepared turn with your exact words is in this conversation now. That does not prove nothing was stored." }),
+        ...seen.map(x => h("button", { type: "button", class: "link", "data-testid": "bridge-export-observed-turn", "data-turn": x.tid, text: `Reopen ${x.tid}`, onclick: () => reopen(x) })), repeat(g));
+    } });
+    const repeat = g => {
+      const c = h("input", { type: "checkbox", "data-testid": "bridge-export-repeat-ack" });
+      const btn = h("button", { type: "button", class: "secondary", "data-testid": "bridge-export-repeat", disabled: true, text: "Allow preparing again",
+        onclick: () => { if (c.checked && g === exportRead && !busy && live()) { exportLocked = false; start.disabled = false; res.replaceChildren(h("p", { class: "small muted", text: "Unlocked. Preparing again records another message and turn if the first one was stored." })); } } });
+      c.addEventListener("change", () => { btn.disabled = !(c.checked && g === exportRead); });
+      return h("div", { class: "small" }, h("label", {}, c, " I understand the first attempt may already be recorded; preparing again may add a duplicate message and turn."), h("div", { class: "actions" }, btn));
+    };
+    return h("div", {}, h("p", { class: "small", "data-testid": "bridge-export-unknown", text: "Outcome unknown: a message and package may have been recorded. Your words are kept; nothing was retried." }), h("div", { class: "actions" }, check), res);
+  }
+
+  const turns = mbTurns(conv);
+  const list = turns.length ? h("details", { "data-testid": "bridge-turns" }, h("summary", { class: "small", text: `Reopen a prepared package (${turns.length} most recent)` }),
+    h("ul", { class: "small" }, turns.map(x => h("li", { "data-turn": x.tid },
+      h("button", { type: "button", class: "link", "data-testid": "bridge-reopen", "data-turn": x.tid, text: `“${x.text.slice(0, 60)}${x.text.length > 60 ? "…" : ""}”`, onclick: () => reopen(x) }),
+      h("span", { class: "muted", text: ` · ${fmtDate(x.at)}${x.consult ? " · consultation only" : ""}${x.refs.length ? ` · records asked for: ${x.refs.join(", ")}` : ""}` })))),
+    h("p", { class: "small muted", text: "Reading a turn does not change it. Whether a reply is still accepted is decided when you add it." })) : null;
+  out.append(start, role, nav, status, list, panel);
   return out;
 }
 
