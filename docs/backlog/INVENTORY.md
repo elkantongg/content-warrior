@@ -60,3 +60,10 @@ older PR holds nothing the newer one lacks in its history. Nothing has been clos
 - 44 and 45 are two attempts at the same storage correction. One must be chosen.
 - 56 combined ten candidates; 58 and 60 build on it and add a cloud test harness. The harness was never run and `cw-tests` now covers that need.
 - Every head merges into main of 2026-12-22 without a text conflict, except 44 and 116 (handover document only). Heads were checked one at a time, not together.
+
+## Audited by reading (nothing here has been tested)
+| PR | Recommendation | Report |
+|---|---|---|
+| 44, 45 | Keep 44, carry over 45's reference count over all project rows | `PR_44_45.md` |
+| 138 | Correct, then test | `PR_138.md` |
+| 7 | Correct, then test: reopening loses typed bridge work | `PR_7.md` |
