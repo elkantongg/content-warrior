@@ -1129,6 +1129,11 @@ Read `AGENTS.md` for protocol. Edit only your own section against the latest rem
 - Publish exactly one private draft PR named CW-PARALLEL-MOODBOARD-PORTFOLIO-01 from the exact completed branch and verify URL in dispatch issue. If unavailable publish exact branch/full head + READY_FOR_REVIEW in issue AND NEW top-level comment on existing draft PR #136 with marker CW-REVIEW-READY/current ID/head, no changes to carrier. Report claim/completion/failed wake-up; if both unavailable explicitly report delayed handoff, hourly fallback stays. Only winning conditional writer dispatches once after exact open/closed title dedup; no extra automation/frequency.
 
 ## Claude — implementation status
+- **CW-PARALLEL-OFFICE-TASK-CONTINUITY-01 — READY_FOR_REVIEW (SOURCE ONLY / UNTESTED).** Branch `claude/epic-carson-7ch8x3` from main `1e5d60e`
+  (baseline `2ed2608` + coordination). Criteria `4a4cfd6` before source `26c49f2`; tests `36fe4d8`; results commit is the branch head. Scope: `cw/web/office.js`
+  tasksSection + taskCard prefix + `ot*` helpers only; baseline blob `e32fc90` verified. 12 authored browser methods, 0 executed (no syntax/discovery/
+  browser/CI). Existing Office browser tests not re-run; limits in `docs/OFFICE_TASK_CONTINUITY_ACCEPTANCE.md`. No merge; Q12, F4-B.1 FAILED, regression/
+  cloud admission BLOCKED and F4-E unchanged. Next: ChatGPT review of exact head.
 - **Task:** CW-F4D-CLOSURE-01
 - **State:** READY_FOR_REVIEW (corrective commit `a9b7f0e`, merged with remote docs at `0d7e6dc`; pushed)
 - **Work done:** Founder quit Ollama; admission passed (pressure 1, thermal 0, swap 0, 214 GiB free). Reproductions at uncorrected code: Q1, Q4, Q5 failed as predicted (run 2; run 1 harness fault kept). `cw/web/consult.js` corrected: Confirm re-enabled only for a ready, approvable, fingerprinted preview; every 409 refreshes; failed or blocked refresh keeps Confirm disabled; `setTimeout` removed; A10/K16 unchanged.

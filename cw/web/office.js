@@ -271,11 +271,61 @@ function delegationsSection(b, p, d, reload) {
 }
 
 // ---------- production tasks ----------
+// CW-PARALLEL-OFFICE-TASK-CONTINUITY-01 (docs/OFFICE_TASK_CONTINUITY_ACCEPTANCE.md OT1–OT10): one in-flight change per form or
+// card, frozen intent, verified success only, unknown outcomes kept until the founder checks, and settlements only for the
+// view that started them.
+const OT_EVENT = { start: "started", handoff: "handed_off", approve: "approved", request_changes: "changes_requested",
+  complete: "completed", cancel: "cancelled" };
+function otOwner(el) {  // OT7: the element, route and workspace this operation started under
+  const nav = state.nav, hash = state.shownHash, epoch = state.wsEpoch;
+  return () => el.isConnected && nav === state.nav && hash === state.shownHash && epoch === state.wsEpoch;
+}
+function otFailure(e) {  // OT2/OT6: only a server 4xx answer is a refusal; loss, 5xx and anything else are unknown
+  if (e instanceof ApiError && e.status >= 400 && e.status < 500) return e.status === 409 ? "conflict" : "refused";
+  return "unknown";
+}
+function otKey() { return "rk-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join(""); }
+function otSameList(x, y) { return Array.isArray(x) && Array.isArray(y) && x.length === y.length && x.every((v, i) => v === y[i]); }
+function otCreated(t, b, p, body) {  // OT2: a task of this project carrying exactly what was sent
+  return !!t && typeof t === "object" && /^ot_[0-9a-f]{16}$/.test(String(t.id || "")) && t.brand_id === b && t.project_id === p
+    && t.responsibility === body.responsibility && t.title === body.title.trim() && t.description === body.description
+    && Array.isArray(t.depends_on) && otSameList([...t.depends_on].sort(), [...body.depends_on].sort())
+    && otSameList(t.deliverables, body.deliverables);
+}
+function otApplied(r, b, p, t, sent) {  // OT5: this task, a newer version, and the expected event exactly at rendered + 1
+  if (!r || typeof r !== "object" || r.id !== t.id || r.brand_id !== b || r.project_id !== p || !Number.isInteger(r.version)
+    || r.version <= t.version || !Array.isArray(r.events)) return false;
+  const ev = r.events.find(e => e && e.version === t.version + 1);
+  if (!ev) return false;
+  if (sent.kind === "input") return ev.action === "input_provided" && ev.detail === `${sent.label}: ${String(sent.body.value).trim() ? "provided" : "cleared"}`;
+  return ev.action === OT_EVENT[sent.action];
+}
+function otIntent(s) {
+  const v = s.kind === "input" ? String(s.body.value).trim() : "";
+  return (s.kind === "input" ? `Information “${s.label}” ${v ? `set to “${v}”` : "cleared"}` : `${s.action.replace("_", " ")}`) + ` at version ${s.body.version}`;
+}
+function otCoordinator(reload) {  // OT8: one section, many possible operations; a success never silently discards another
+  const busy = new Set(), drafts = new Map();
+  return {
+    hold: tok => busy.add(tok), release: tok => busy.delete(tok), addDraft: (tok, f) => drafts.set(tok, f),
+    settle(tok, sent, box, text) {
+      busy.delete(tok);
+      const draft = [...drafts].some(([k, f]) => f(k === tok ? sent : null));
+      if (!busy.size && !draft) { reload(); return; }
+      box.replaceChildren(h("div", { class: "notice", role: "status", "data-testid": "ot-done" },
+        h("p", { text: `${text} The list was not redrawn: another change or an unsent note or draft on this page would be discarded.` }),
+        h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", "data-testid": "ot-show-updated",
+          text: "Show updated tasks (discards unsent notes and drafts here)", onclick: () => reload() }))));
+    },
+  };
+}
+
 function tasksSection(b, p, d, reload) {
   const opt = d.options, sec = h("section", { class: "block", "data-testid": "office-tasks" });
   const base = `/api/brands/${b}/projects/${p}/office/tasks`;
   const msg = h("div", {});
-  const cards = d.tasks.map(t => taskCard(b, p, base, t, d.records, msg, reload, d));
+  const co = otCoordinator(reload);
+  const cards = d.tasks.map(t => taskCard(b, p, base, t, d.records, msg, reload, d, co));
   // new task
   const resp = h("select", { id: "ot-resp" }, opt.responsibilities.map(r => h("option", { value: r.key, text: r.label })));
   const title = h("input", { type: "text", id: "ot-title", maxlength: 160, placeholder: "What needs doing" });
@@ -285,20 +335,85 @@ function tasksSection(b, p, d, reload) {
   const info = h("input", { type: "text", id: "ot-info", maxlength: 400, placeholder: "Information needed from you, separated by ; (e.g. Shoot date; Location)" });
   const deliv = h("input", { type: "text", id: "ot-deliv", maxlength: 600, placeholder: "Expected deliverables, separated by ;" });
   const add = h("button", { type: "button", id: "ot-add", text: "Add task" });
-  // W4-C.1 F1: one retry key per form, so a double click or a retried request creates one task
-  const rk = "rk-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join("");
-  add.addEventListener("click", async () => {
-    if (add.disabled) return;
+  const addBox = h("div", { "data-testid": "ot-add-state" });
+  const fields = [resp, title, desc, info, deliv, ...std.map(([, c]) => c), ...deps.map(([, c]) => c)];
+  const freeze = on => { fields.forEach(x => { x.disabled = on; }); add.disabled = on; };
+  // W4-C.1 F1: one retry key per attempt, so a double click or a retried request creates one task. OT1: the body is
+  // captured once with the key; a retry resends exactly that body.
+  let rk = otKey(), att = null;
+  const addTok = {};
+  co.addDraft(addTok, sent => !sent && !!(title.value.trim() || desc.value.trim() || info.value.trim() || deliv.value.trim()
+    || fields.some(x => x.type === "checkbox" && x.checked)));
+  const capture = () => {
     const inputs = std.filter(([, c]) => c.checked).map(([k]) => ({ kind: k }))
       .concat(info.value.split(";").map(x => x.trim()).filter(Boolean).map(label => ({ kind: "info", label })))
       .concat(deps.filter(([, c]) => c.checked).map(([id]) => ({ kind: "task", id })));
-    add.disabled = true;
-    try {
-      await api("POST", base, { responsibility: resp.value, title: title.value, description: desc.value, inputs, request_key: rk,
-        depends_on: deps.filter(([, c]) => c.checked).map(([id]) => id), deliverables: deliv.value.split(";").map(x => x.trim()).filter(Boolean) });
-      reload();
-    } catch (e) { add.disabled = false; msg.replaceChildren(errorBox(e)); }
-  });
+    return { responsibility: resp.value, title: title.value, description: desc.value, inputs, request_key: rk,
+      depends_on: deps.filter(([, c]) => c.checked).map(([id]) => id), deliverables: deliv.value.split(";").map(x => x.trim()).filter(Boolean) };
+  };
+  const checkAdd = async box => {  // OT3: read-only; a title match is not proof of this attempt
+    if (!att || att.sending || att.checking) return;
+    att.checking = true;
+    const alive = otOwner(box), want = att.body.title.trim();
+    box.replaceChildren(h("p", { class: "small muted", text: "Reading the current tasks…" }));
+    let cur = null, err = null;
+    try { cur = await api("GET", `/api/brands/${b}/projects/${p}/office`); } catch (e) { err = e; }
+    if (!alive() || !att) return;
+    att.checking = false;
+    if (err || !cur || !Array.isArray(cur.tasks)) { box.replaceChildren(errorBox(err || new Error("The reply was not this project's tasks; still unknown."))); return; }
+    const same = cur.tasks.filter(x => x && x.title === want);
+    box.replaceChildren(h("div", { class: "small", "data-testid": "ot-add-check-result", "data-matches": String(same.length) },
+      h("p", { text: same.length ? `${same.length} current task(s) titled “${want}”. A matching title does not show that this attempt created it: request keys are not viewable.`
+        : `No current task is titled “${want}”. That does not prove the attempt was not stored.` }),
+      same.length ? h("ul", {}, same.map(x => h("li", { text: `${x.title} · ${TASK_STATUS_TEXT[x.status] || x.status} · created ${fmtDate(x.created_at)}` }))) : null,
+      h("p", { class: "muted", text: "Retrying the same request is safe: if this key already created a task, the server returns that task instead of creating another." })));
+  };
+  const unknown = err => {
+    const ack = h("input", { type: "checkbox", "data-testid": "ot-add-ack" });
+    const abandon = h("button", { type: "button", class: "link", "data-testid": "ot-add-abandon", disabled: true, text: "Abandon this attempt",
+      onclick: () => {
+        if (!ack.checked || !att || att.sending) return;
+        att = null; rk = otKey(); freeze(false); co.release(addTok); add.dataset.state = "abandoned";
+        addBox.replaceChildren(h("p", { class: "small muted", "data-testid": "ot-add-abandoned",
+          text: "Attempt abandoned; the form is yours again. If it was stored, sending again may create a duplicate task." }));
+      } });
+    ack.addEventListener("change", () => { abandon.disabled = !ack.checked; });
+    const res = h("div", { "data-testid": "ot-add-check" });
+    addBox.replaceChildren(h("div", { class: "notice warn", role: "alert", "data-testid": "ot-add-unknown", "data-tries": String(att.tries) },
+      h("p", {}, h("strong", { text: "Outcome unknown. " }), "The task may or may not have been created",
+        err ? ` (${att.tries > 1 ? "latest retry: " : ""}${err.message || err})` : " (the reply was not this task of this project)",
+        att.tries > 1 ? ". An earlier attempt is still unknown, so a refused retry does not settle it." : ".",
+        " Nothing is retried automatically; the form stays exactly as sent."),
+      h("div", { class: "actions" }, h("button", { type: "button", "data-testid": "ot-add-retry", text: "Retry the same request", onclick: () => sendAdd() }),
+        h("button", { type: "button", class: "secondary", "data-testid": "ot-add-check-btn", text: "Check current tasks", onclick: () => checkAdd(res) })),
+      res, h("label", { class: "inline small" }, ack, " I understand that abandoning may leave this task created and a new send may duplicate it"),
+      h("div", { class: "actions" }, abandon)));
+  };
+  const sendAdd = async () => {
+    if (!att) att = { body: capture(), tries: 0, uncertain: false };
+    if (att.sending || att.checking) return;
+    att.sending = true; att.tries++; freeze(true); co.hold(addTok); add.dataset.state = "sending";
+    addBox.replaceChildren(h("p", { class: "small muted", text: "Creating the task…" }));
+    const alive = otOwner(add);
+    let out = null, err = null;
+    try { out = await api("POST", base, att.body); } catch (e) { err = e; }
+    if (!alive()) return;
+    att.sending = false;
+    if (!err && otCreated(out, b, p, att.body)) {
+      const sent = att.body; att = null; add.dataset.state = "created";
+      co.settle(addTok, sent, addBox, `Task “${out.title}” ${out.replayed ? "had already been created by this request" : "created"}.`);
+      return;
+    }
+    const kind = err ? otFailure(err) : "unknown";
+    if (kind !== "unknown" && !att.uncertain) {  // a definitive refusal: nothing was stored; the drafts stay
+      att = null; rk = otKey(); freeze(false); co.release(addTok); add.dataset.state = "refused";
+      addBox.replaceChildren(errorBox(err));
+      return;
+    }
+    att.uncertain = true; add.dataset.state = "unknown";
+    unknown(err);
+  };
+  add.addEventListener("click", () => { if (!add.disabled && !att) sendAdd(); });
   const STD_LABEL = { brief: "Brief", direction: "Approved creative direction", plan: "Production plan" };
   sec.append(h("h2", { text: "Production tasks" }),
     h("p", { class: "small muted", text: "Coordination records for this project. The holder comes from Responsibilities. Nothing starts, moves or completes unless you do it." }),
@@ -311,42 +426,113 @@ function tasksSection(b, p, d, reload) {
         h("div", {}, h("span", { class: "label", text: "Depends on (approved first)" }), h("div", { class: "chk-row" },
           deps.length ? deps.map(([, c, t]) => h("label", { class: "inline" }, c, ` ${t}`)) : h("span", { class: "small muted", text: "No other tasks" }))),
         h("label", {}, h("span", { class: "label", text: "Information needed" }), info), h("label", {}, h("span", { class: "label", text: "Deliverables" }), deliv)),
-      h("div", { class: "actions" }, add)));
+      h("div", { class: "actions" }, add), addBox));
   return sec;
 }
 
-function taskCard(b, p, base, t, records, msg, reload, d) {
+function taskCard(b, p, base, t, records, msg, reload, d, co) {
   const sh = t.since_handoff;
-  const act = async (action, extra) => {
-    try { await api("POST", `${base}/${t.id}/action`, { action, version: t.version, ...extra }); reload(); } catch (e) { msg.replaceChildren(errorBox(e)); }
+  co = co || otCoordinator(reload);
+  // OT4: every mutation control of this card, frozen together while one change is sending or unresolved
+  const tok = {}, ctl = [], picksAll = [], boxes = [];
+  const reg = el => { el.dataset.otOff = el.disabled ? "1" : "0"; ctl.push(el); return el; };
+  const lock = on => ctl.forEach(x => { x.disabled = on || x.dataset.otOff === "1"; });
+  const opBox = h("div", { "data-testid": "ot-op", "data-task-op": t.id });
+  let op = null;
+  const check = async res => {  // OT6: explicit and read-only; never attributes later events to this click
+    if (!op || op.sending || op.checking) return;
+    op.checking = true;
+    const alive = otOwner(res);
+    res.replaceChildren(h("p", { class: "small muted", text: "Reading the current task…" }));
+    let cur = null, err = null;
+    try { cur = await api("GET", `${base}/${t.id}`); } catch (e) { err = e; }
+    if (!alive()) return;
+    op.checking = false;
+    if (err || !cur || cur.id !== t.id || !Number.isInteger(cur.version) || !Array.isArray(cur.events)) {
+      res.replaceChildren(errorBox(err || new Error("The reply was not this task; the outcome is still unresolved.")));
+      return;
+    }
+    const after = cur.events.filter(e => e && Number.isInteger(e.version) && e.version > t.version);
+    res.replaceChildren(h("div", { class: "small", "data-testid": "ot-current", "data-version": String(cur.version), "data-status": String(cur.status) },
+      h("p", { text: `Now ${TASK_STATUS_TEXT[cur.status] || cur.status}, version ${cur.version} (this card showed version ${t.version}).` }),
+      after.length ? h("ul", {}, after.map(e => h("li", { "data-event-version": String(e.version),
+        text: `v${e.version} · ${String(e.action).replace("_", " ")}${e.detail ? " · " + e.detail : ""} · ${fmtDate(e.created_at)}` })))
+        : h("p", { text: "No change is recorded after this card's version yet." }),
+      after.length ? h("p", { class: "muted", text: "This page cannot tell which request made these changes; they are not attributed to your click." }) : null,
+      h("div", { class: "actions" }, h("button", { type: "button", "data-testid": "ot-show-current", text: "Show the current task",
+        onclick: () => { co.release(tok); reload(); } })),
+      h("p", { class: "muted", text: "Showing it redraws the tasks: unsent notes, picks and drafts on this page are discarded (copy them first)." })));
   };
-  const note = h("input", { type: "text", maxlength: 2000, placeholder: "Note (needed to request changes)", "data-note": t.id });
+  const needsCheck = err => {
+    const s = op.sent, res = h("div", { "data-testid": "ot-check-result" });
+    opBox.replaceChildren(h("div", { class: "notice warn", role: "alert", "data-testid": "ot-needs-check" },
+      h("p", {}, h("strong", { text: err && err.status === 409 ? "Not applied as shown: this task changed or refused it. " : "Outcome unknown. " }),
+        `${otIntent(s)}${err ? ` · ${err.message || err}` : " · the reply was not this task's matching record"}. Nothing is retried; check the task before anything else.`),
+      s.body.note ? h("p", { class: "small", "data-testid": "ot-sent-note" }, h("span", { class: "label", text: "Your note " }), s.body.note) : null,
+      s.refs && s.refs.length ? h("p", { class: "small", "data-testid": "ot-sent-refs" }, h("span", { class: "label", text: "Your deliverables " }), s.refs.join(" · ")) : null,
+      h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", "data-testid": "ot-check", text: "Check this task", onclick: () => check(res) })),
+      res));
+  };
+  const mutate = async sent => {  // sent: the intent frozen at the click
+    if (op) return;
+    op = { sent, sending: true }; lock(true); co.hold(tok); opBox.dataset.state = "sending";
+    opBox.replaceChildren(h("p", { class: "small muted", text: `${otIntent(sent)}: recording…` }));
+    const alive = otOwner(opBox);
+    let r = null, err = null;
+    try { r = await api("POST", `${base}/${t.id}/${sent.kind === "input" ? "input" : "action"}`, sent.body); } catch (e) { err = e; }
+    if (!alive()) return;
+    op.sending = false;
+    if (!err && otApplied(r, b, p, t, sent)) {
+      opBox.dataset.state = "done";
+      co.settle(tok, sent, opBox, `${otIntent(sent)}: recorded as version ${r.version} (now ${TASK_STATUS_TEXT[r.status] || r.status}).`);
+      return;
+    }
+    if (err && otFailure(err) === "refused") {  // 400/404: refused before anything was stored; notes and picks stay
+      op = null; lock(false); co.release(tok); opBox.dataset.state = "refused";
+      opBox.replaceChildren(errorBox(err));
+      return;
+    }
+    opBox.dataset.state = "check";
+    needsCheck(err);
+  };
+  const act = (action, extra) => mutate({ kind: "action", action, refs: extra && extra.refs,
+    body: { action, version: t.version, ...(extra ? extra.body : {}) } });
+  const note = reg(h("input", { type: "text", maxlength: 2000, placeholder: "Note (needed to request changes)", "data-note": t.id }));
   const acts = h("div", { class: "actions" });
   const founder = t.holder.assignee_kind === "founder";
   if (["open", "changes_requested"].includes(t.status))
-    acts.append(h("button", { type: "button", "data-act": "start", disabled: t.blocked, text: "Start", onclick: () => act("start") }));
-  if (t.status === "in_progress" && founder) acts.append(h("button", { type: "button", "data-act": "complete", text: "Mark complete", onclick: () => act("complete") }));
+    acts.append(reg(h("button", { type: "button", "data-act": "start", disabled: t.blocked, text: "Start", onclick: () => act("start") })));
+  if (t.status === "in_progress" && founder) acts.append(reg(h("button", { type: "button", "data-act": "complete", text: "Mark complete", onclick: () => act("complete") })));
   let handoff = null;
   if (t.status === "in_progress" || t.status === "handed_off") {  // handed_off: a refreshed handoff of changed deliverables
-    const picks = records.map(r => [r, h("input", { type: "checkbox", "data-ref": `${r.kind}:${r.id}` })]);
+    const picks = records.map(r => [r, reg(h("input", { type: "checkbox", "data-ref": `${r.kind}:${r.id}` }))]);
+    picksAll.push(...picks.map(([, c]) => c));
     handoff = h("details", { "data-testid": "ot-handoff", open: !!(sh && sh.blocking) }, h("summary", { class: "small", text: t.status === "handed_off" ? "Record a refreshed handoff (current revisions)" : founder ? "Or hand off with deliverables" : "Hand off for your review" }),
       picks.length ? h("div", { class: "chk-row" }, picks.map(([r, c]) => h("label", { class: "inline" }, c, ` ${r.label}`))) :
         h("p", { class: "small muted", text: "This project has no records to hand off yet." }),
-      h("div", { class: "actions" }, h("button", { type: "button", "data-act": "handoff", text: "Record handoff",
-        onclick: () => act("handoff", { deliverables: picks.filter(([, c]) => c.checked).map(([r]) => ({ kind: r.kind, id: r.id })), note: note.value }) })));
+      h("div", { class: "actions" }, reg(h("button", { type: "button", "data-act": "handoff", text: "Record handoff",
+        onclick: () => {
+          const chosen = picks.filter(([, c]) => c.checked).map(([r]) => r);
+          act("handoff", { refs: chosen.map(r => r.label), body: { deliverables: chosen.map(r => ({ kind: r.kind, id: r.id })), note: note.value } });
+        } }))));
   }
   if (t.status === "handed_off") acts.append(
-    h("button", { type: "button", "data-act": "approve", text: "Approve", disabled: !!(sh && sh.blocking),
-      title: sh && sh.blocking ? "Changed since the handoff: record a refreshed handoff first" : null, onclick: () => act("approve", { note: note.value }) }),
-    h("button", { type: "button", class: "secondary", "data-act": "request_changes", text: "Request changes", onclick: () => act("request_changes", { note: note.value }) }));
+    reg(h("button", { type: "button", "data-act": "approve", text: "Approve", disabled: !!(sh && sh.blocking),
+      title: sh && sh.blocking ? "Changed since the handoff: record a refreshed handoff first" : null, onclick: () => act("approve", { body: { note: note.value } }) })),
+    reg(h("button", { type: "button", class: "secondary", "data-act": "request_changes", text: "Request changes", onclick: () => act("request_changes", { body: { note: note.value } }) })));
   if (!["approved", "cancelled"].includes(t.status))
-    acts.append(h("button", { type: "button", class: "link", "data-act": "cancel", text: "Cancel task", onclick: () => act("cancel") }));
+    acts.append(reg(h("button", { type: "button", class: "link", "data-act": "cancel", text: "Cancel task", onclick: () => act("cancel") })));
+  acts.append(opBox);
+  co.addDraft(tok, sent => (note.value.trim() !== "" && !(sent && sent.body.note === note.value))
+    || (picksAll.some(c => c.checked) && !(sent && sent.action === "handoff"))
+    || boxes.some(([box, it]) => box.value.trim() !== (it.value || "") && !(sent && sent.kind === "input" && sent.label === it.label)));
   const inputs = t.inputs_status.length ? h("ul", { class: "small ot-inputs" }, t.inputs_status.map(it => {
     let provide = null;
     if (it.kind === "info" && !["approved", "cancelled"].includes(t.status)) {
-      const box = h("input", { type: "text", maxlength: 500, value: it.value || "", "data-info": it.label, "aria-label": it.label });
-      provide = h("span", {}, " ", box, h("button", { type: "button", class: "secondary", "data-provide": it.label, text: "Save", onclick: async () => {
-        try { await api("POST", `${base}/${t.id}/input`, { version: t.version, label: it.label, value: box.value }); reload(); } catch (e) { msg.replaceChildren(errorBox(e)); } } }));
+      const box = reg(h("input", { type: "text", maxlength: 500, value: it.value || "", "data-info": it.label, "aria-label": it.label }));
+      boxes.push([box, it]);
+      provide = h("span", {}, " ", box, reg(h("button", { type: "button", class: "secondary", "data-provide": it.label, text: "Save",
+        onclick: () => mutate({ kind: "input", label: it.label, body: { version: t.version, label: it.label, value: box.value } }) })));
     }
     return h("li", { "data-input-ok": String(it.available) }, h("span", { class: `tag ${it.available ? "approved" : "warn"}`, text: it.available ? "available" : "missing" }),
       ` ${it.label} · ${it.kind === "info" && it.value ? `“${it.value}” (yours)` : it.detail}`, provide);
