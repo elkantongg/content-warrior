@@ -11,7 +11,7 @@ authoritative timeline.
 **Backlog.** 67 draft PRs from 20–21 December, none merged, most never executed. Table and dependencies: `docs/backlog/INVENTORY.md`. All of them edit
 `docs/PROGRESS.md` and `docs/AGENT_HANDOVER.md`: take only their product, test and acceptance files.
 
-**Tests.** `cw-tests` in GitHub Actions on macOS, with synthetic data. It is not the official full regression and does not replace it.
+**Tests.** `cw-tests` in GitHub Actions on Linux, with synthetic data and substituted heat readings. It is not the official full regression and does not replace it.
 A skipped test is not a pass. Report run / passed / failed / skipped.
 
 **Where to look, only when needed**

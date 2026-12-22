@@ -13,4 +13,29 @@ Synthetic data only. Cloud only. No additional charge. Criteria fixed before any
 | P7 | Developer and QA run as separate agents in at least one task |
 | P8 | Usage credits stay off and only standard runners are used |
 
-Results: below, added after the runs. Failures are kept.
+## Results (22 December 2026, times UTC)
+
+| # | Result | Evidence |
+|---|---|---|
+| P1 | **Failed as written**, then replaced | No free Mac runner took the job in 15 minutes (run 51030205771). A second try waited over 14 minutes and was cancelled. Tests moved to Linux, see "Cloud tests" |
+| P2 | Passed | Issue 140 claimed 10:29:07, finished 10:31:54 and marked 141 `cw:go`; run 2 woke at 10:32:05 and finished 10:36:22. No human action between them. Only the first task was started by hand |
+| P3 | Passed | Issue 142: `cw:go` added by `github-actions[bot]` 16:12:21, claimed by a cloud run 16:12:44 |
+| P4 | Passed | A second run started while 142 was held stopped after 10 seconds: "task #142 is already running" |
+| P5 | Passed, with a 2-minute stall limit for the pilot (60 in use) | Claim abandoned on purpose 16:09:47, restarted 16:12:21, finished as attempt 2 |
+| P6 | Passed for the stored settings; **not tried from a real outside account** | Trigger filter: author `elkantongg` and label `cw:go`. Repository limited to collaborators for issues and comments until 2027-06-22. Outsider's issue refused in unit tests |
+| P7 | Passed | Developer and QA ran as separate Sonnet agents in both logs read. In 141 QA failed the first version, one correction followed, then it passed |
+| P8 | Passed | Usage credits off. Only standard runners. Weekly allowance read 2% after the first two tasks |
+
+Found and corrected: commits were authored "Claude", and one carried an AI co-author line, both against the founder's rule. The claim now sets the
+identity, the attribution setting is empty and the cloud guard refuses such commits. That one commit stays on its pilot branch and is not in this pull request.
+GitHub's issue list lags a few seconds behind changes; the hand-off now allows for it and `cw-watch` catches the rest.
+
+Not verified until this is on `main`: `cw-gate` and the scheduled `cw-watch` on GitHub (both run only from `main`), and named agent types loading in a cloud run (the
+pilot started general agents with the same instructions). First steps after merging check these.
+
+## Cloud tests: baseline of `main` on Linux
+Product code identical to `main` at `7d3eda3`. Run 51108624194: 107 modules, 1,065 tests run, 0 skipped, 17 failing entries (`test_f4c_final` could not load, so its tests are
+not in the count), 14 minutes in ten parallel jobs. Ten entries came from the test setup: process memory could not be read, and two migration tests were
+given the wrong app version by the setup itself. After correction the affected modules were run again (run 51112404735) and those ten passed.
+Seven entries remain, listed with reasons in `office/ci/known_linux.json`; one has no known cause. The corrected setup has not yet run all modules in one go.
+This is a baseline for comparing pull requests, not a regression result: the official one stays 1,071/1,072 at `c751c2b`, FAILED.

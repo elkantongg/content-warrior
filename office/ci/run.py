@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 KNOWN = json.loads((Path(__file__).parent / "known_linux.json").read_text())
-LIMIT_S = 900
+LIMIT_S = 1500
 
 
 def outcome(module, text):

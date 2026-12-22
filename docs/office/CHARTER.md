@@ -28,6 +28,9 @@ New product features, F4-E, live AI, Resolve and founder data have no stream. On
 | Needs | `cw-tests` green, `CW-QA PASS <sha>` | The same, plus an unedited comment `CW-APPROVE <sha>` by the founder on github.com |
 | Merged by | The gate, when `CW_AUTOMERGE` is `on` | The founder |
 
+**Cloud tests.** `cw-tests` runs on free Linux machines: every module for product code, a smoke set otherwise. Heat readings are substituted there and a few tests cannot run;
+they are listed with reasons in `office/ci/known_linux.json` and are not covered. It never replaces the monitored regression on the Mac.
+
 A new commit cancels earlier QA and approval. Approval comments written through an app do not count, which is how agents are told apart from the founder.
 A merge is not acceptance: executed → technically validated → accepted → released stay separate. Gates recorded as FAILED stay failed.
 
@@ -36,3 +39,7 @@ Sonnet for Lead, Developer and QA. Haiku for Operations checks. Opus only for th
 
 ## Stopping everything
 Switch off the scheduled task "Content Warrior Office" in Claude, and set the repository variable `CW_OFFICE` to `off`.
+
+## Reports
+The founder gets a push message when a run ends, and a GitHub mention when a task is blocked or recovered. `python3 office/control.py status` shows the queue.
+ChatGPT may keep a read-only daily brief from the issues labelled `cw:task`. It writes nothing to the repository and creates no tasks.
