@@ -19,6 +19,7 @@ Criteria, amendments 1–2, results, limits and inventory: `docs/F4D4_ACCEPTANCE
   (a 409 for another reason, with no refresh) were reproduced and then corrected in `consult.js`, and the `setTimeout` was removed. Targeted
   runs 60/60, latest per file. Q1 needed a criterion correction (3a: the marker count is 9, not 1). Q11 passes (evidence recoverable without
   the worktree). **Q12 fails:** the targeted runs in the main checkout lost the prior uncommitted versions of two volatile-only JSON files. Inventory 1,012 + 66.
+- **CW-REGRESSION-EVIDENCE-MAP-02 (static, cloud):** historical coverage correction: E1 135 vs worktree 147+1 reconciled (150 distinct), all paths mapped to writers, hazards H1–H6, corrected Mac checklist: `docs/REGRESSION_EVIDENCE_MAP_02.md`. Nothing executed.
 - **Next:** independent review. Founder decisions: Q12 loss, the local-only 72.6 MB binary patch, worktree removal and any second full regression.
 
 ## Previous: F4-D.3R conversational editing and reference integrity closeout (session 80): corrections made, targeted tests pass
