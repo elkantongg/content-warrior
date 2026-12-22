@@ -1,0 +1,24 @@
+# Project context for agents (keep under 4 KB)
+
+**Product.** Local-first creative agency app for one founder. Python standard library server (`cw/`), plain JavaScript pages (`cw/web/`), SQLite (schema v28 in
+code; founder data stays on v22). Conversation-first Creative Partner; user authority and provenance on every record. No model is connected. Resolve is the
+authoritative timeline.
+
+**Status, 2026-12-22.** `main` holds product code at `a9b7f0e`; later commits on main are documents only.
+- F4-D.4 built. Last full regression 1,071/1,072 at `c751c2b` (FAILED); corrected afterwards, targeted 60/60. No full rerun yet.
+- Stay FAILED: F4-B.1, Q12. Open: S1, S5, live validation, AI qualification. F4-E not started, not approved.
+
+**Backlog.** 67 draft PRs from 20–21 December, none merged, most never executed. Table and dependencies: `docs/backlog/INVENTORY.md`. All of them edit
+`docs/PROGRESS.md` and `docs/AGENT_HANDOVER.md`: take only their product, test and acceptance files.
+
+**Tests.** `cw-tests` in GitHub Actions on macOS, with synthetic data. It is not the official full regression and does not replace it.
+A skipped test is not a pass. Report run / passed / failed / skipped.
+
+**Where to look, only when needed**
+| Need | Read |
+|---|---|
+| Rules of the office | `docs/office/CHARTER.md` |
+| Requirement behind a feature | the matching heading of `docs/VIDEO_REQUIREMENTS.md` |
+| Criteria and results of a feature | its `docs/*_ACCEPTANCE.md`, by heading |
+| Which document holds what | `docs/DOCS_MAP.md` |
+| Older decisions | search `docs/PROGRESS.md` and `docs/archive/`; never load them whole |

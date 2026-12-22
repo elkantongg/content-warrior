@@ -1,0 +1,26 @@
+{
+  "repo": "elkantongg/content-warrior",
+  "founder": "elkantongg",
+  "lock_branch": "claude/cw-lock",
+  "streams": {
+    "backlog": "Audit, test, deduplicate and reconcile the draft PRs open on 2026-12-22 (founder, 2026-12-22)",
+    "office": "Pilot and upkeep of this office within docs/office/CHARTER.md (founder, 2026-12-22)"
+  },
+  "limits": {
+    "attempts": 2,
+    "stale_min": 60,
+    "unclaimed_min": 20,
+    "max_wait_min": 360,
+    "open_reviews": 3,
+    "claims_per_day": 8
+  },
+  "merge": {
+    "max_lines": 150,
+    "max_files": 6,
+    "tests_check": "cw-tests",
+    "low_risk": ["docs/*.md", "docs/backlog/*", "tests/test_*.py", "cw/web/*.js", "cw/web/*.css"],
+    "never_low": ["docs/office/*", "docs/archive/*", "docs/SPECIFICATION.md", "docs/PROGRESS.md", "docs/VIDEO_REQUIREMENTS.md", "docs/RUNTIME_CONTRACT.md",
+                  "cw/web/consult.js", "cw/web/inline.js", "cw/web/versions.js"],
+    "add_only": ["tests/*", "docs/*_ACCEPTANCE.md", "docs/*_RESULTS.md"]
+  }
+}

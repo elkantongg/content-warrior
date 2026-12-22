@@ -1,0 +1,383 @@
+"""Deterministic controls of the development office: task claims, hand-offs, recovery and the merge gate. No model is called here.
+
+  python3 office/control.py status
+  python3 office/control.py add --stream backlog --title T --body-file F     queue a task inside an approved stream
+  python3 office/control.py claim                                            take the one task labelled cw:go (exit 3: stop, nothing to do)
+  python3 office/control.py beat --run R --note N                            keep the claim alive (exit 3: the claim was lost, stop writing)
+  python3 office/control.py finish --run R --result review|done|blocked --note N    release, then start the next task
+  python3 office/control.py watch [--dry]                                    recovery, run by GitHub Actions
+  python3 office/control.py gate PR [--dry]                                  merge gate, run by GitHub Actions
+  python3 office/control.py select --base REF                                test modules for the changed files, run by GitHub Actions
+
+The claim is a branch whose commits only ever move forward. A push that is not a fast-forward is refused by GitHub, so of two runs that try to
+claim at once exactly one succeeds. Nothing is force-pushed.
+"""
+import argparse
+import datetime as dt
+import fnmatch
+import json
+import os
+import re
+import subprocess
+import sys
+import uuid
+from pathlib import Path
+
+C = json.loads((Path(__file__).parent / "office.json").read_text())
+LIM, REPO, FOUNDER = C["limits"], C["repo"], C["founder"]
+STATES = ("cw:queued", "cw:go", "cw:active", "cw:review", "cw:blocked", "cw:done")
+RESULTS = {"review": "cw:review", "done": "cw:done", "blocked": "cw:blocked"}
+EMPTY = {"state": "free", "claims": [], "attempts": {}, "kicks": {}}
+
+
+class Lost(Exception):
+    """Another run changed the claim first."""
+
+
+# ---------- decisions (pure, tested in test_office.py) ----------
+def minutes(now, t):
+    return (now - dt.datetime.fromisoformat(t)).total_seconds() / 60
+
+
+def trusted(issue):
+    """Only the founder's own issues are tasks. GitHub sets the author; a title, body or label cannot change it."""
+    return issue["user"]["login"] == FOUNDER and "pull_request" not in issue
+
+
+def names(issue):
+    return {x["name"] for x in issue["labels"]}
+
+
+def tasks(issues, label):
+    return sorted((i for i in issues if trusted(i) and "cw:task" in names(i) and label in names(i)),
+                  key=lambda i: ("cw:first" not in names(i), i["number"]))
+
+
+def recent(state, now):
+    return [t for t in state["claims"] if minutes(now, t) < 1440]
+
+
+def hold(state, issues, now):
+    """Why no new task may start, or None."""
+    if len(recent(state, now)) >= LIM["claims_per_day"]:
+        return "daily limit of %d runs reached" % LIM["claims_per_day"]
+    if len(tasks(issues, "cw:review")) >= LIM["open_reviews"]:
+        return "%d tasks wait for the founder" % LIM["open_reviews"]
+
+
+def plan_claim(state, issues, now):
+    if state["state"] == "held":
+        return None, "task #%s is already running" % state["issue"]
+    ready = tasks(issues, "cw:go")
+    if not ready:
+        return None, "no task is marked cw:go"
+    n = ready[0]["number"]
+    if len(recent(state, now)) >= LIM["claims_per_day"]:
+        return None, "daily limit of %d runs reached" % LIM["claims_per_day"]
+    if state["attempts"].get(str(n), 0) >= LIM["attempts"]:
+        return None, "task #%d used its %d attempts" % (n, LIM["attempts"])
+    return ready[0], None
+
+
+def plan_watch(state, issues, now):
+    """One recovery action: (action, issue number or None, reason)."""
+    used = lambda n: state["attempts"].get(str(n), 0) >= LIM["attempts"]
+    if state["state"] == "held":
+        n, idle = state["issue"], minutes(now, state["at"])
+        if idle < LIM["stale_min"]:
+            return "none", n, "running, last sign of life %d min ago" % idle
+        if n not in [i["number"] for i in tasks(issues, "cw:active")]:
+            return "free", n, "the claim outlived its task"  # stopped between two steps of claim or finish
+        return ("block" if used(n) else "restart"), n, "no sign of life for %d min" % idle
+    lost = tasks(issues, "cw:active")
+    if lost:
+        n = lost[0]["number"]
+        return ("block" if used(n) else "restart"), n, "marked active but no run holds it"
+    go = tasks(issues, "cw:go")
+    if go:
+        n = go[0]["number"]
+        if used(n):
+            return "block", n, "attempts used"
+        if len(recent(state, now)) >= LIM["claims_per_day"]:
+            return "none", n, hold(state, issues, now)
+        k = state["kicks"].get(str(n))
+        if not k:
+            return "note", n, "first seen"
+        wait = min(LIM["unclaimed_min"] * 2 ** k["n"], LIM["max_wait_min"])
+        if minutes(now, k["at"]) >= wait:
+            return "kick", n, "not picked up after %d min" % minutes(now, k["at"])
+        return "none", n, "waiting to be picked up"
+    why = hold(state, issues, now)
+    if why:
+        return "none", None, why
+    queued = tasks(issues, "cw:queued")
+    return ("start", queued[0]["number"], "next in the queue") if queued else ("none", None, "the queue is empty")
+
+
+def match(path, patterns):
+    return any(fnmatch.fnmatchcase(path, p) and path.count("/") == p.count("/") for p in patterns)
+
+
+def risk(files):
+    """Reasons why a change is consequential. An empty list means low risk. Anything not listed as low risk is consequential."""
+    M, why = C["merge"], []
+    for f in files:
+        p = f["filename"]
+        if f["status"] not in ("added", "modified"):
+            why.append("%s is %s" % (p, f["status"]))
+        if not match(p, M["low_risk"]) or match(p, M["never_low"]):
+            why.append("%s is outside the low-risk area" % p)
+        elif match(p, M["add_only"]) and f["status"] != "added":
+            why.append("%s changes an existing test or acceptance record" % p)
+    if not files or len(files) > M["max_files"]:
+        why.append("%d files (limit %d)" % (len(files), M["max_files"]))
+    lines = sum(f["additions"] + f["deletions"] for f in files)
+    if lines > M["max_lines"]:
+        why.append("%d changed lines (limit %d)" % (lines, M["max_lines"]))
+    return why
+
+
+def shards(files, modules, count=5):
+    """Test modules per parallel job. Product code runs every module; anything else runs a small smoke set."""
+    if any(f.split("/")[0] in ("cw", "autoeval") for f in files):
+        pick = sorted(modules, key=lambda m: ("browser" not in m, m))
+    else:
+        pick = [m for m in modules if m == "tests.test_w1a" or m.replace(".", "/") + ".py" in files]
+    return [x for x in (pick[i::count] for i in range(count)) if x]
+
+
+def said(comments, word, sha, by_hand=False):
+    """An unedited comment by the founder's account naming the exact commit. by_hand: not written through any GitHub App, so not by an agent."""
+    for c in comments:
+        m = re.match(r"%s ([0-9a-f]{10,40})\b" % word, c["body"])
+        if m and sha.startswith(m[1]) and c["user"]["login"] == FOUNDER and c["created_at"] == c["updated_at"]:
+            if not by_hand or c.get("performed_via_github_app") is None:
+                return True
+    return False
+
+
+def plan_gate(pr, files, comments, checks):
+    sha, wait, no = pr["head"]["sha"], [], []
+    if (pr["head"]["repo"] or {}).get("full_name") != REPO or pr["user"]["login"] != FOUNDER:
+        no.append("not from the founder's repository and account")
+    t = [c for c in checks if c["name"] == C["merge"]["tests_check"] and c["app"]["slug"] == "github-actions"]
+    t = max(t, key=lambda c: c["id"]) if t else None
+    if not t or t["status"] != "completed":
+        wait.append("tests not finished")
+    elif t["conclusion"] != "success":
+        no.append("tests: %s" % t["conclusion"])
+    if said(comments, "CW-QA FAIL", sha):
+        no.append("QA failed this commit")
+    elif not said(comments, "CW-QA PASS", sha):
+        wait.append("QA has not passed this commit")
+    why = risk(files)
+    if why and not said(comments, "CW-APPROVE", sha, by_hand=True):
+        wait.append("needs the founder: comment CW-APPROVE %s" % sha[:12])
+    if pr["draft"]:
+        wait.append("still a draft")
+    return {"state": "failure" if no else "pending" if wait else "success", "risk": "consequential" if why else "low", "risk_reasons": why,
+            "open": no + wait, "sha": sha, "auto_merge": not (no or wait or why)}
+
+
+# ---------- GitHub and git ----------
+def run(*a, data=None, ok=False):
+    r = subprocess.run(a, capture_output=True, text=True, input=data)
+    if r.returncode and not ok:
+        raise RuntimeError("%s: %s" % (" ".join(a[:4]), r.stderr.strip()[:400]))
+    return r
+
+
+def api(path, method="GET", body=None, pages=False):
+    a = ["gh", "api", "repos/%s/%s" % (REPO, path), "--method", method] + (["--paginate", "--slurp"] if pages else [])
+    out = run(*a, *(["--input", "-"] if body is not None else []), data=json.dumps(body) if body is not None else None).stdout
+    d = json.loads(out) if out.strip() else None
+    return [x for page in d for x in page] if pages else d
+
+
+def issues():
+    return api("issues?state=open&labels=cw:task&creator=%s&per_page=100" % FOUNDER, pages=True)
+
+
+def utcnow():
+    return dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+
+
+def read_lock():
+    ref = "refs/heads/" + C["lock_branch"]
+    line = run("git", "ls-remote", "origin", ref).stdout.split()
+    if not line:
+        return None, json.loads(json.dumps(EMPTY))
+    run("git", "fetch", "-q", "--no-tags", "origin", ref)
+    return line[0], json.loads(run("git", "log", "-1", "--format=%B", line[0]).stdout)
+
+
+def write_lock(tip, state):
+    state["at"] = utcnow().isoformat()
+    state["claims"] = recent(state, utcnow())
+    tree = run("git", "mktree", data="").stdout.strip()
+    who = ["-c", "user.name=" + FOUNDER, "-c", "user.email=%s@users.noreply.github.com" % FOUNDER]
+    sha = run("git", *who, "commit-tree", tree, *(["-p", tip] if tip else []), data=json.dumps(state, sort_keys=True)).stdout.strip()
+    if run("git", "push", "-q", "origin", "%s:refs/heads/%s" % (sha, C["lock_branch"]), ok=True).returncode:
+        raise Lost("another run changed the claim first")
+    return sha
+
+
+def move(n, label):
+    """Set exactly one state label. cw:go is added last, on its own, because adding it is what wakes the next run."""
+    now = names(api("issues/%d" % n))
+    for x in STATES:
+        if x in now and (x != label or label == "cw:go"):
+            run("gh", "api", "--method", "DELETE", "repos/%s/issues/%d/labels/%s" % (REPO, n, x), ok=True)
+    api("issues/%d/labels" % n, "POST", {"labels": [label]})
+
+
+def comment(n, text):
+    api("issues/%d/comments" % n, "POST", {"body": text})
+
+
+def start_next():
+    tip, s = read_lock()
+    todo = issues()
+    if s["state"] == "held" or tasks(todo, "cw:go") or tasks(todo, "cw:active"):
+        return {"next": None, "why": "a task is already under way"}
+    action, n, why = plan_watch(s, todo, utcnow())
+    if action != "start":
+        return {"next": None, "why": why}
+    s["kicks"] = {str(n): {"n": 0, "at": utcnow().isoformat()}}
+    write_lock(tip, s)
+    move(n, "cw:go")
+    return {"next": n, "why": why}
+
+
+def cmd_status(a):
+    _, s = read_lock()
+    todo = issues()
+    return {"lock": s, **{x: [i["number"] for i in tasks(todo, x)] for x in STATES}, "hold": hold(s, todo, utcnow())}
+
+
+def cmd_add(a):
+    if a.stream not in C["streams"]:
+        sys.exit("stream %r is not approved: only the founder adds streams (office/office.json)" % a.stream)
+    if any(i["title"] == a.title for i in api("issues?state=all&labels=cw:task&creator=%s&per_page=100" % FOUNDER, pages=True)):
+        sys.exit("a task with this title already exists")
+    body = "Stream: %s\n\n%s" % (a.stream, Path(a.body_file).read_text())
+    return {"issue": api("issues", "POST", {"title": a.title, "body": body, "labels": ["cw:task", "cw:queued"]})["number"]}
+
+
+def cmd_claim(a):
+    tip, s = read_lock()
+    i, why = plan_claim(s, issues(), utcnow())
+    if not i:
+        return {"claimed": False, "why": why}, 3
+    n = str(i["number"])
+    r = uuid.uuid4().hex[:12]
+    k = s["attempts"].get(n, 0) + 1
+    s.update(state="held", issue=i["number"], run=r, note="claimed", claims=s["claims"] + [utcnow().isoformat()], attempts={**s["attempts"], n: k})
+    s["kicks"].pop(n, None)
+    write_lock(tip, s)
+    move(i["number"], "cw:active")
+    return {"claimed": True, "issue": i["number"], "run": r, "attempt": k, "title": i["title"], "body": i["body"], "branch": "claude/cw-task-%s" % n}
+
+
+def mine(r):
+    tip, s = read_lock()
+    if s["state"] != "held" or s["run"] != r:
+        raise Lost("this run no longer holds the claim")
+    return tip, s
+
+
+def cmd_beat(a):
+    tip, s = mine(a.run)
+    write_lock(tip, {**s, "note": a.note})
+    return {"ok": True}
+
+
+def cmd_finish(a):
+    tip, s = mine(a.run)
+    n = s["issue"]
+    comment(n, "CW-RESULT %s\n\n%s" % (a.result, a.note))
+    move(n, RESULTS[a.result])
+    if a.result == "done":
+        api("issues/%d" % n, "PATCH", {"state": "closed"})
+    s["attempts"].pop(str(n), None)
+    write_lock(tip, {k: s[k] for k in ("claims", "attempts", "kicks")} | {"state": "free", "note": "#%d %s" % (n, a.result)})
+    try:
+        return {"finished": n, **start_next()}
+    except Lost as e:
+        return {"finished": n, "next": None, "why": str(e)}
+
+
+def cmd_watch(a):
+    tip, s = read_lock()
+    todo = issues()
+    now = utcnow()
+    action, n, why = plan_watch(s, todo, now)
+    out = {"action": action, "issue": n, "why": why}
+    if a.dry or action == "none":
+        return out
+    free = {k: s[k] for k in ("claims", "attempts", "kicks")} | {"state": "free", "note": "%s #%d: %s" % (action, n, why)}
+    old = s["kicks"].get(str(n), {"n": -1})["n"]
+    free["kicks"] = {str(n): {"n": old + 1 if action == "kick" else 0, "at": now.isoformat()}}
+    if action in ("block", "free"):
+        free["kicks"] = {}
+    if action == "block":
+        free["attempts"].pop(str(n), None)
+    write_lock(tip, free)
+    if action == "block":
+        move(n, "cw:blocked")
+        comment(n, "@%s this task is blocked: %s. It will not be retried. Remove `cw:blocked` and add `cw:queued` to try again." % (FOUNDER, why))
+    elif action not in ("note", "free"):
+        move(n, "cw:go")
+        if action == "restart" or old + 1 == 3:
+            comment(n, "@%s recovery: %s. The task was started again." % (FOUNDER, why))
+    return out
+
+
+def cmd_gate(a):
+    pr = api("pulls/%d" % a.pr)
+    g = plan_gate(pr, api("pulls/%d/files?per_page=100" % a.pr, pages=True), api("issues/%d/comments?per_page=100" % a.pr, pages=True),
+                  api("commits/%s/check-runs?per_page=100" % pr["head"]["sha"])["check_runs"])
+    if a.dry:
+        return g
+    api("statuses/" + g["sha"], "POST", {"state": g["state"], "context": "cw-gate", "description": ("%s risk. %s" % (g["risk"], "; ".join(g["open"]) or "ready"))[:140]})
+    if g["auto_merge"] and os.environ.get("CW_AUTOMERGE") == "on":
+        api("pulls/%d/merge" % a.pr, "PUT", {"merge_method": "squash", "sha": g["sha"]})
+        g["merged"] = True
+    return g
+
+
+def cmd_select(a):
+    files = run("git", "diff", "--name-only", a.base + "...HEAD").stdout.split("\n")
+    root = Path(__file__).resolve().parent.parent
+    mods = sorted("%s.%s" % (d, f.stem) for d in ("tests", "autoeval") for f in (root / d).glob("test_*.py"))
+    return {"include": [{"n": i + 1, "modules": " ".join(x)} for i, x in enumerate(shards([f for f in files if f], mods))]}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    q = p.add_subparsers(dest="cmd", required=True)
+    q.add_parser("status")
+    q.add_parser("claim")
+    x = q.add_parser("add")
+    for f in ("--stream", "--title", "--body-file"):
+        x.add_argument(f, required=True)
+    x = q.add_parser("beat")
+    x.add_argument("--run", required=True), x.add_argument("--note", default="working")
+    x = q.add_parser("finish")
+    x.add_argument("--run", required=True), x.add_argument("--result", choices=RESULTS, required=True), x.add_argument("--note", required=True)
+    q.add_parser("watch").add_argument("--dry", action="store_true")
+    q.add_parser("select").add_argument("--base", required=True)
+    x = q.add_parser("gate")
+    x.add_argument("pr", type=int), x.add_argument("--dry", action="store_true")
+    a = p.parse_args()
+    try:
+        out = globals()["cmd_" + a.cmd](a)
+    except Lost as e:
+        out = {"ok": False, "why": str(e)}, 3
+    out, code = out if isinstance(out, tuple) else (out, 0)
+    print(json.dumps(out, indent=1))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

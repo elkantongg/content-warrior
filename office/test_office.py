@@ -1,0 +1,195 @@
+"""python3 -m unittest office/test_office.py  — decisions only; no network. The claim race uses two real clones of a local repository."""
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import control as O  # noqa: E402
+
+NOW = dt.datetime(2026, 12, 22, 12, 0, tzinfo=dt.timezone.utc)
+SHA = "a" * 40
+
+
+def ago(m):
+    return (NOW - dt.timedelta(minutes=m)).isoformat()
+
+
+def issue(n, *labels, who=O.FOUNDER, **k):
+    return {"number": n, "user": {"login": who}, "labels": [{"name": x} for x in ("cw:task",) + labels], "title": "t", "body": "", **k}
+
+
+def lock(**k):
+    return {**json.loads(json.dumps(O.EMPTY)), "at": ago(0), **k}
+
+
+def held(n, idle, used=1):
+    return lock(state="held", issue=n, run="r", at=ago(idle), attempts={str(n): used})
+
+
+class Claims(unittest.TestCase):
+    def test_outsider_issue_is_never_a_task_whatever_its_labels(self):
+        self.assertIsNone(O.plan_claim(lock(), [issue(1, "cw:go", who="stranger")], NOW)[0])
+        self.assertEqual(O.plan_watch(lock(), [issue(1, "cw:queued", who="stranger")], NOW)[0], "none")
+
+    def test_pull_request_is_not_a_task(self):
+        self.assertIsNone(O.plan_claim(lock(), [issue(1, "cw:go", pull_request={})], NOW)[0])
+
+    def test_one_task_at_a_time(self):
+        self.assertIsNone(O.plan_claim(held(1, 5), [issue(2, "cw:go")], NOW)[0])
+
+    def test_limits(self):
+        go = [issue(2, "cw:go")]
+        self.assertEqual(O.plan_claim(lock(), go, NOW)[0]["number"], 2)
+        self.assertIsNone(O.plan_claim(lock(claims=[ago(9)] * O.LIM["claims_per_day"]), go, NOW)[0])
+        self.assertIsNotNone(O.plan_claim(lock(claims=[ago(1500)] * O.LIM["claims_per_day"]), go, NOW)[0])
+        self.assertIsNone(O.plan_claim(lock(attempts={"2": O.LIM["attempts"]}), go, NOW)[0])
+
+    def test_race_has_one_winner_and_a_lost_claim_cannot_write(self):
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(["git", "init", "-q", "--bare", d + "/o"], check=True)
+            for x in "ab":
+                subprocess.run(["git", "clone", "-q", d + "/o", d + "/" + x], check=True, capture_output=True)
+            here = os.getcwd()
+            try:
+                os.chdir(d + "/a")
+                tip, s = O.read_lock()
+                first = O.write_lock(tip, {**s, "state": "held", "run": "a"})
+                os.chdir(d + "/b")
+                with self.assertRaises(O.Lost):
+                    O.write_lock(tip, {**s, "state": "held", "run": "b"})  # both read an empty lock
+                t2, s2 = O.read_lock()
+                self.assertEqual((t2, s2["run"]), (first, "a"))
+                O.write_lock(t2, {**s2, "state": "free", "run": None})
+                os.chdir(d + "/a")
+                with self.assertRaises(O.Lost):
+                    O.write_lock(first, {**s, "run": "a"})  # stale holder
+                with self.assertRaises(O.Lost):
+                    O.mine("a")
+            finally:
+                os.chdir(here)
+
+
+class Recovery(unittest.TestCase):
+    def test_table(self):
+        L, a, q, g = O.LIM, issue(1, "cw:active"), issue(2, "cw:queued"), issue(1, "cw:go")
+        kick = lambda n, m: lock(kicks={"1": {"n": n, "at": ago(m)}})
+        for name, state, todo, want in [
+            ("running", held(1, L["stale_min"] - 1), [a, q], "none"),
+            ("stalled", held(1, L["stale_min"]), [a, q], "restart"),
+            ("stalled twice", held(1, L["stale_min"], L["attempts"]), [a, q], "block"),
+            ("finished but claim kept", held(1, L["stale_min"]), [issue(1, "cw:review"), q], "free"),
+            ("active without a run", lock(), [a, q], "restart"),
+            ("go, never seen", lock(), [g], "note"),
+            ("go, fresh", kick(0, L["unclaimed_min"] - 1), [g], "none"),
+            ("go, not picked up", kick(0, L["unclaimed_min"]), [g], "kick"),
+            ("go, backs off", kick(2, L["unclaimed_min"]), [g], "none"),
+            ("go, wait is capped", kick(9, L["max_wait_min"]), [g], "kick"),
+            ("queue waits, nothing runs", lock(), [q], "start"),
+            ("reviews full", lock(), [q] + [issue(n, "cw:review") for n in range(5, 5 + L["open_reviews"])], "none"),
+            ("empty", lock(), [], "none"),
+        ]:
+            with self.subTest(name):
+                self.assertEqual(O.plan_watch(state, todo, NOW)[0], want)
+
+    def test_founder_priority_label_goes_first(self):
+        self.assertEqual(O.plan_watch(lock(), [issue(2, "cw:queued"), issue(9, "cw:queued", "cw:first")], NOW)[1], 9)
+
+
+def f(name, status="added", n=10):
+    return {"filename": name, "status": status, "additions": n, "deletions": 0}
+
+
+def pr(**k):
+    return {"head": {"sha": SHA, "repo": {"full_name": O.REPO}}, "user": {"login": O.FOUNDER}, "draft": False, **k}
+
+
+def said(text, who=O.FOUNDER, app={"slug": "claude"}, edited=False):
+    return {"body": text, "user": {"login": who}, "performed_via_github_app": app, "created_at": "1", "updated_at": "2" if edited else "1"}
+
+
+def check(conclusion="success", slug="github-actions", i=1):
+    return {"id": i, "name": "cw-tests", "status": "completed", "conclusion": conclusion, "app": {"slug": slug}}
+
+
+QA, LOW = said("CW-QA PASS " + SHA), [f("docs/NEW_ACCEPTANCE.md"), f("cw/web/office.js", "modified")]
+
+
+class Gate(unittest.TestCase):
+    def gate(self, files=LOW, comments=(QA,), checks=(check(),), p=None):
+        return O.plan_gate(p or pr(), files, list(comments), list(checks))
+
+    def test_low_risk_passes(self):
+        g = self.gate()
+        self.assertEqual((g["state"], g["risk"], g["auto_merge"]), ("success", "low", True))
+
+    def test_consequential_changes(self):
+        for x in [f("cw/store.py", "modified"), f(".github/workflows/x.yml"), f(".claude/settings.json"), f("CLAUDE.md", "modified"), f("office/office.json", "modified"),
+                  f("tests/test_w1a.py", "modified"), f("docs/W1A_ACCEPTANCE.md", "modified"), f("docs/PROGRESS.md", "modified"), f("evidence/f2c/a.json"),
+                  f("cw/web/office.js", "removed"), f("cw/web/office.js", "renamed"), f("cw/web/office.js", "modified", 151), f("cw/web/sub/x.js"),
+                  f("cw/web/consult.js", "modified"), f("docs/office/CHARTER.md", "modified"), f("tests/harness.py")]:
+            with self.subTest(x["filename"], s=x["status"]):
+                g = self.gate([x])
+                self.assertEqual((g["risk"], g["state"], g["auto_merge"]), ("consequential", "pending", False))
+        self.assertEqual(self.gate([f("docs/a%d.md" % i) for i in range(7)])["risk"], "consequential")
+        self.assertEqual(self.gate([])["risk"], "consequential")
+
+    def test_founder_approval_opens_the_gate_but_never_auto_merges(self):
+        big = [f("cw/store.py", "modified")]
+        g = self.gate(big, [QA, said("CW-APPROVE " + SHA[:12], app=None)])
+        self.assertEqual((g["state"], g["auto_merge"]), ("success", False))
+        for bad in [said("CW-APPROVE " + SHA[:12]), said("CW-APPROVE " + SHA[:12], who="stranger", app=None),
+                    said("CW-APPROVE " + SHA[:12], app=None, edited=True), said("CW-APPROVE " + "b" * 12, app=None)]:
+            self.assertEqual(self.gate(big, [QA, bad])["state"], "pending")
+
+    def test_evidence_is_required_for_the_exact_commit(self):
+        for c in [[], [said("CW-QA PASS " + "b" * 40)], [said("CW-QA PASS " + SHA, who="stranger")]]:
+            self.assertEqual(self.gate(comments=c)["state"], "pending")
+        self.assertEqual(self.gate(comments=[QA, said("CW-QA FAIL " + SHA)])["state"], "failure")
+        self.assertEqual(self.gate(checks=[])["state"], "pending")
+        self.assertEqual(self.gate(checks=[check(slug="other")])["state"], "pending")
+        self.assertEqual(self.gate(checks=[check(), check("failure", i=2)])["state"], "failure")
+        self.assertEqual(self.gate(p=pr(draft=True))["state"], "pending")
+        self.assertEqual(self.gate(p=pr(user={"login": "stranger"}))["state"], "failure")
+        self.assertEqual(self.gate(p=pr(head={"sha": SHA, "repo": {"full_name": "stranger/fork"}}))["state"], "failure")
+        self.assertEqual(self.gate(p=pr(head={"sha": SHA, "repo": None}))["state"], "failure")
+
+
+class Select(unittest.TestCase):
+    M = ["tests.test_w1a", "tests.test_x", "tests.test_x_browser", "autoeval.test_y"]
+
+    def test_code_runs_everything_once_and_docs_run_smoke(self):
+        s = O.shards(["cw/web/app.js"], self.M, 3)
+        self.assertEqual(sorted(sum(s, [])), sorted(self.M))
+        self.assertEqual(O.shards(["docs/a.md"], self.M), [["tests.test_w1a"]])
+        self.assertEqual(sum(O.shards(["tests/test_x.py"], self.M), []), ["tests.test_w1a", "tests.test_x"])
+
+
+class Guard(unittest.TestCase):
+    def ask(self, tool, remote="true", **i):
+        r = subprocess.run([sys.executable, str(Path(O.__file__).parent.parent / ".claude/hooks/cloud_guard.py")], input=json.dumps({"tool_name": tool, "tool_input": i}),
+                           text=True, capture_output=True, env={**os.environ, "CLAUDE_CODE_REMOTE": remote})
+        return r.returncode
+
+    def test_cloud_only(self):
+        for c in ["git push origin HEAD:main", "git push origin main", "git push --force origin claude/x", "git push -f", "git push origin +claude/x", "gh pr merge 3 --squash",
+                  "gh api -X PUT repos/a/b/pulls/3/merge", "gh api repos/a/b/rulesets", "gh variable set CW_AUTOMERGE", "gh repo edit --visibility private", "echo CW-APPROVE abc", "git push origin :claude/x"]:
+            with self.subTest(c):
+                self.assertEqual(self.ask("Bash", command=c), 2)
+                self.assertEqual(self.ask("Bash", remote="", command=c), 0)
+        for c in ["git push -u origin claude/cw-task-4", "git push origin HEAD:claude/cw-task-4", "gh pr create --draft --base main --title x", "gh pr view 3", "python3 office/control.py claim", "git merge-base main HEAD"]:
+            with self.subTest(c):
+                self.assertEqual(self.ask("Bash", command=c), 0)
+
+    def test_protected_files(self):
+        for p in [".github/workflows/a.yml", "/home/user/content-warrior/office/office.json", "/x/.claude/settings.json", "/x/CLAUDE.md", "/x/docs/archive/a.md"]:
+            self.assertEqual(self.ask("Edit", file_path=p), 2, p)
+        self.assertEqual(self.ask("Write", file_path="/home/user/content-warrior/cw/web/office.js"), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

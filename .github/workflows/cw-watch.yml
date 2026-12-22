@@ -1,0 +1,26 @@
+# Recovery. Plain code, no model and no Claude allowance. Off until the repository variable CW_OFFICE is "on".
+name: cw-watch
+on:
+  schedule:
+    - cron: "8,38 * * * *"
+  issues:
+    types: [closed, labeled]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: cw-watch
+jobs:
+  watch:
+    if: >-
+      vars.CW_OFFICE == 'on' &&
+      (github.event_name != 'issues' || github.event.action == 'closed' || github.event.label.name == 'cw:queued')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: main, sparse-checkout: office}
+      - run: python3 office/control.py watch
+        env:
+          GH_TOKEN: ${{ github.token }}
