@@ -221,9 +221,108 @@ function messageItem(m, b, conv) {
 // ---------- F3-C: premise holds (founder resolution only) and unreadable replies (never shown as conversation) ----------
 const UNREADABLE = ["invalid_schema", "envelope_broken"];
 const HOLD_TEXT = { held: "Held", placeholder: "Placeholder", discarded: "Discarded", clear: "Confirmed" };
+// CW-PARALLEL-PREMISE-RESOLUTION-CONTINUITY-01/-02 (PR1–PR18 and amendment 1, docs/PREMISE_RESOLUTION_CONTINUITY_ACCEPTANCE.md): hold
+// actions are bound to the box that drew them, one operation at a time per rendered conversation, and a reply is believed only after
+// it is checked. Unknown, refused or deferred outcomes lock every hold mutation of the mounted conversation until a deliberate step.
+const prViews = new WeakMap();  // PR1′/PR6′: rendered conversation object -> coordinator (view-local, never persisted, no global keys)
+function prView(conv, id) {
+  let v = prViews.get(conv);
+  if (!v || v.id !== id) { v = { id, owners: new Map(), busy: null, lock: null, gen: 0, forms: new Set(), labels: new Set() }; prViews.set(conv, v); }
+  return v;
+}
+function prVisible(el) {
+  if (!el || !el.isConnected) return false;
+  for (let x = el; x; x = x.parentElement) if (x.hidden) return false;
+  return el.getClientRects().length > 0;
+}
+function prShownOn(conv, root) { return conv.messages.filter(x => x.hold && x.hold.premises.some(p => p.hold_id === root)).map(x => x.id); }
+const prStr = x => typeof x === "string" && x.length > 0;
+const prObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+const prId = (x, pre) => typeof x === "string" && new RegExp(`^${pre}_[0-9a-f]{16}$`).test(x);
+const prTs = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(x);
+const prSig = p => JSON.stringify([p.hold_id, p.from_message, p.phrase, p.inherited === true, p.state]);
+const prScope = (c, k) => prObj(c) && c.id === k.conv && c.brand_id === k.b && Object.prototype.hasOwnProperty.call(c, "project_id")
+  && c.project_id === k.project && Array.isArray(c.messages);
+function prRelabel(v) { for (const f of v.labels) f(); }
+function prCheckResolve(r, k, p, act) {  // PR7′: total; null only for the exact transition asked for
+  try {
+    if (!prObj(r)) return "the reply was not a hold record";
+    if (!prId(r.id, "ph") || r.id !== p.hold_id || r.root_id !== null) return "the reply names a different detail";
+    if (r.brand_id !== k.b || r.conversation_id !== k.conv || r.message_id !== p.from_message || r.phrase !== p.phrase)
+      return "the reply belongs to another workspace, conversation, origin reply or wording";
+    if (act === "confirm") {
+      if (!["held", "placeholder"].includes(p.state)) return "this detail was not open for confirmation";
+      if (r.resolution !== "confirmed" || !prId(r.fact_id, "wf") || !prTs(r.confirmed_at) || r.state !== "clear")
+        return "the reply does not show a recorded confirmation";
+    } else {
+      if (p.state !== "held") return "this detail was not open for a placeholder";
+      if (r.resolution !== "placeholder" || !prTs(r.placeholder_at) || r.fact_id !== null || r.confirmed_at !== null
+        || !["placeholder", "clear"].includes(r.state)) return "the reply does not show a placeholder";
+    }
+    return null;
+  } catch (_) { return "the reply could not be checked"; }
+}
+function prCheckDiscard(r, k, conv, mid) {  // PR8′: total; only the exact reply changed and nothing was resolved by it
+  try {
+    if (!prObj(r) || !Array.isArray(r.messages)) return "the reply was not a conversation";
+    if (!prScope(r, k)) return "the reply belongs to another workspace, conversation or project";
+    if (r.messages.length !== conv.messages.length) return "the conversation's replies changed";
+    const seen = new Set();
+    let target = false;
+    for (let i = 0; i < conv.messages.length; i++) {
+      const x = conv.messages[i], y = r.messages[i];
+      if (!prObj(y) || !prId(y.id, "ms") || seen.has(y.id)) return "the reply lists a malformed or repeated message";
+      seen.add(y.id);
+      if (y.id !== x.id || y.role !== x.role) return "the conversation's replies changed";
+      const xh = prObj(x.hold) ? x.hold : null, yh = y.hold == null ? null : y.hold;
+      if (!xh !== !yh) return "a reply's hold appeared or disappeared";
+      if (!xh) continue;
+      if (!prObj(yh) || !Array.isArray(yh.premises) || !Array.isArray(xh.premises)) return "a reply's hold is malformed";
+      const was = xh.state === "discarded", now = yh.state === "discarded";
+      if (x.id === mid) { target = true; if (was || !now || !prTs(yh.discarded_at)) return "the reply is not shown as discarded"; }
+      else if (was !== now) return "another reply changed";
+      if (yh.premises.length !== xh.premises.length || xh.premises.some((p, j) => !prObj(yh.premises[j]) || prSig(p) !== prSig(yh.premises[j])))
+        return "a held detail changed";
+    }
+    return target ? null : "the discarded reply is missing from the response";
+  } catch (_) { return "the reply could not be checked"; }
+}
+function prReadRoot(c, conv, root, p) {  // PR12′: every appearance agrees with the rendered binding, or nothing is claimed
+  try {
+    const at = [];
+    for (const y of c.messages) {
+      if (!prObj(y)) return null;
+      const ps = prObj(y.hold) && Array.isArray(y.hold.premises) ? y.hold.premises : [];
+      for (const q of ps) if (prObj(q) && q.hold_id === root) at.push([y.id, q]);
+    }
+    if (!at.length || prShownOn(conv, root).some(id => !at.some(([mid]) => mid === id))) return null;
+    const sig = q => JSON.stringify([q.phrase, q.from_message, q.state, q.resolution === undefined ? null : q.resolution]);
+    const s0 = sig(at[0][1]);
+    if (at.some(([, q]) => sig(q) !== s0) || at[0][1].phrase !== p.phrase || at[0][1].from_message !== p.from_message) return null;
+    return at[0][1];
+  } catch (_) { return null; }
+}
+function prFactMatch(fs, k, root, fz, fid) {  // PR12′: the one observed fact against the frozen submission; nothing else is shown
+  try {
+    if (!prObj(fs) || !Array.isArray(fs.facts)) return "The facts read was malformed; the fact stays unverified.";
+    const f = fs.facts.filter(x => prObj(x) && x.id === fid);
+    if (f.length !== 1) return "That fact was not found exactly once in the workspace facts read.";
+    const x = f[0];
+    return x.brand_id === k.b && x.status === "active" && x.provenance === "founder_stated" && x.source_note === `confirmed from premise hold ${root}`
+      && x.category === fz.category && x.subject === fz.subject.trim() && x.statement === fz.statement.trim()
+      ? "That fact's category, wording, founder-stated provenance and source note match what you submitted."
+      : "That fact differs from what you submitted or is not an active founder-stated record for this detail.";
+  } catch (_) { return "The facts read could not be checked; the fact stays unverified."; }
+}
+const PR_LOCK = { unknown: "Hold actions here are locked: an earlier action's outcome is unknown",
+  refused: "Hold actions here are locked after a refusal until it is checked",
+  deferred: "Hold actions here are locked: a verified change is waiting for a deliberate refresh" };
+
 function holdBox(b, conv, m) {
   const hv = m.hold;
-  const box = h("div", { class: `notice${hv.state === "held" ? " warn" : ""}`, "data-testid": "msg-hold", "data-hold": hv.state });
+  const k = Object.freeze({ nav: state.nav, epoch: state.wsEpoch, hash: location.hash, b, conv: conv.id, project: conv.project_id, message: m.id });
+  const v = prView(conv, `${k.nav}|${k.epoch}|${k.hash}|${k.b}`);  // PR1′: fixed at construction
+  const box = h("div", { class: `notice${hv.state === "held" ? " warn" : ""}`, "data-testid": "msg-hold", "data-hold": hv.state, "data-message": m.id });
   const open = hv.premises.filter(p => p.state !== "clear");
   box.append(h("p", { class: "small" }, h("strong", { text: `${HOLD_TEXT[hv.state]}: ` }),
     hv.state === "held" ? `this reply depends on details your records do not describe (${open.map(p => `“${p.phrase}”`).join(", ")}). It is not approved and cannot be used for proposals, routing, editing requests or work packages until you act.`
@@ -232,33 +331,200 @@ function holdBox(b, conv, m) {
   if (!hv.whole_reply && hv.deliverables.length) box.append(h("p", { class: "small muted", "data-testid": "hold-deliverables",
     text: `Held deliverables: ${hv.deliverables.map(d => `${d.id} ${d.title}${d.depends_on.length ? ` (declares ${d.depends_on.join(", ")})` : ""}`).join("; ")}` }));
   if ((hv.flags || []).length) box.append(h("p", { class: "small muted", text: "Flags: " + hv.flags.map(f => `${f.type.replace(/_/g, " ")} ${f.deliverable}/${f.premise}`).join("; ") }));
-  const res = h("div", {});
-  const act = async (method, url, body) => {
-    try { await api(method, url, body); route(); } catch (e) { if (!(e instanceof StaleNavigation)) res.replaceChildren(errorBox(e)); }
+  const res = h("div", { "data-testid": "hold-result" });  // PR6′: durable status (preview, unknown, refusal, verified, check, refresh)
+  const note = h("div", { "data-testid": "hold-note" });    // PR6′: transient busy/locked notices only; never erases res
+  const owner = () => state.nav === k.nav && state.wsEpoch === k.epoch && location.hash === k.hash && state.ws === k.b
+    && prViews.get(conv) === v && box.isConnected;
+  const inBox = (ctl, root) => {
+    if (!ctl || !ctl.isConnected || !box.contains(ctl)) return false;
+    if (!root) return true;
+    const li = ctl.closest("[data-premise]");
+    return !!li && li.dataset.premise === root;
   };
+  const canStart = (ctl, root) => owner() && inBox(ctl, root) && prVisible(ctl);  // PR1′/PR14′ before start
+  const still = (ctl, root, g) => owner() && inBox(ctl, root) && g === v.gen;      // PR1′/PR14′ after every await
+  const tell = (text, testid) => note.replaceChildren(h("p", { class: "small notice warn", role: "status", "data-testid": testid, text }));
+  const busyText = () => `Another hold operation in this conversation (${v.busy.kind}, reply ${v.busy.message}) is still in progress; nothing was sent.`;
+  const gate = () => {
+    if (v.busy) { tell(busyText(), "hold-busy"); return false; }
+    if (v.lock) { tell(`${PR_LOCK[v.lock.kind]} (reply ${v.lock.message}); use Check or Refresh there. Nothing was sent.`, "hold-locked"); return false; }
+    return true;
+  };
+  const unsaved = except => [...v.forms].filter(f => f !== except && f.form.isConnected && f.unsaved()).map(f => `“${f.phrase}”`);
+  const refreshBtn = token => {  // PR11′/PR13′/PR14′: deliberate, names the loss, only for its own lock and when idle
+    const btn = h("button", { type: "button", class: "secondary", "data-testid": "hold-refresh" });
+    const label = () => { const ds = unsaved(null); btn.textContent = ds.length ? `Refresh conversation (unsaved text for ${ds.join(", ")} will be lost)` : "Refresh conversation"; };
+    label(); v.labels.add(label);
+    btn.addEventListener("click", () => {
+      if (!canStart(btn) || v.lock !== token) return;
+      if (v.busy) return tell(busyText(), "hold-busy");
+      v.busy = { kind: "refresh", message: m.id }; ++v.gen;
+      route();
+    });
+    return btn;
+  };
+  // One founder action: preview, shared single flight, checked reply, route only after a verified success with nothing to lose.
+  const act = async o => {  // o: {kind, ctl, root, p, rec, frozen, inputs, url, body, check, preview, done}
+    if (!canStart(o.ctl, o.root) || !gate()) return;
+    note.replaceChildren();
+    v.busy = { kind: o.kind, message: m.id };
+    const g = ++v.gen;
+    for (const i of o.inputs) i.disabled = true;  // PR13′: the submitted form cannot change during flight
+    res.replaceChildren(h("p", { class: "small muted", "data-testid": "hold-preview", text: o.preview }));  // PR4
+    let out;
+    try {
+      const r = await api("POST", o.url, o.body);
+      const bad = o.check(r);
+      out = bad ? { unknown: bad } : { ok: r };
+    } catch (e) {
+      if (e instanceof StaleNavigation) out = { stale: true };
+      else if (e instanceof ApiError && [400, 404, 409, 422].includes(e.status) && prObj(e.data) && prStr(e.data.error)) out = { refused: e };
+      else out = { unknown: e instanceof ApiError ? `the server or a proxy answered ${e.status} without a documented refusal` : "the response was lost" };
+    } finally {
+      if (g === v.gen) v.busy = null;
+      for (const i of o.inputs) i.disabled = false;
+    }
+    if (out.stale || !owner() || g !== v.gen) return;  // superseded: nothing drawn or routed
+    const changed = o.rec ? JSON.stringify(o.rec.raw()) !== JSON.stringify(o.frozen) : false;
+    if (out.ok && o.rec) o.rec.saved = o.frozen;
+    const lose = unsaved(o.rec);
+    if (out.ok && !changed && !lose.length && inBox(o.ctl, o.root)) { v.busy = { kind: "refresh", message: m.id }; ++v.gen; return route(); }  // PR9/PR16
+    const token = { kind: out.ok ? "deferred" : out.refused ? "refused" : "unknown", message: m.id };
+    v.lock = token;  // PR10′/PR11′/PR13′: every hold mutation of this mounted conversation
+    box.dataset.locked = "1";
+    prRelabel(v);
+    if (!inBox(o.ctl, o.root)) return;
+    const chkOut = h("div", { "data-testid": "hold-check-result" });
+    const chk = h("button", { type: "button", class: "secondary", "data-testid": "hold-check", text: "Check what was recorded" });
+    chk.addEventListener("click", () => observe(o, token, chk, chkOut));
+    if (out.ok) {
+      const why = [changed ? "this form changed after you sent it" : null, lose.length ? `other hold forms have unsaved text (${lose.join(", ")})` : null].filter(Boolean).join("; ");
+      res.replaceChildren(h("p", { class: "small notice", "data-testid": "hold-verified",
+        text: `${o.done(out.ok)} The conversation was not refreshed because ${why}. Other hold actions here are locked until you refresh.` }),
+        h("div", { class: "actions" }, refreshBtn(token)));
+    } else if (out.refused) {
+      res.replaceChildren(errorBox(out.refused), h("p", { class: "small notice warn", "data-testid": "hold-refused",
+        text: `The server answered ${out.refused.status} with the refusal above; documented refusals save nothing, but a proxy or late error cannot be fully ruled out. Your input is kept. Hold actions here stay locked until a check shows nothing changed, or you refresh.` }),
+        h("div", { class: "actions" }, chk, refreshBtn(token)), chkOut);
+    } else {
+      res.replaceChildren(h("p", { class: "small notice warn", role: "alert", "data-testid": "hold-unknown",
+        text: `Outcome unknown (${out.unknown}). It may or may not have been saved. Your input is kept; hold actions here stay locked and nothing is retried.` }),
+        h("div", { class: "actions" }, chk, refreshBtn(token)), chkOut);
+    }
+  };
+  const observe = async (o, token, chk, out) => {  // PR12′: read-only, shared slot; an observation is not proof of this click
+    if (!canStart(chk) || v.lock !== token) return;
+    if (v.busy) return tell(busyText(), "hold-busy");
+    note.replaceChildren();
+    v.busy = { kind: "check", message: m.id };
+    const g = ++v.gen;
+    chk.disabled = true;
+    const lines = [];
+    let unchanged = false;
+    try {
+      const c = await api("GET", `/api/brands/${k.b}/conversations/${k.conv}`);
+      if (!still(chk, null, g) || v.lock !== token) return;
+      if (!prScope(c, k)) throw new Error("the conversation read did not match this workspace, conversation and project");
+      if (o.kind === "discard") {
+        const ids = q => prObj(q) && prObj(q.hold) && Array.isArray(q.hold.premises) ? q.hold.premises.map(p => prObj(p) ? p.hold_id : "?").join() : null;
+        const x = c.messages.filter(y => prObj(y) && y.id === k.message);
+        if (x.length !== 1 || ids(x[0]) === null || ids(x[0]) !== ids(m)) lines.push("This reply's hold was missing or changed in the current read; the outcome stays unknown.");
+        else if (x[0].hold.state === "discarded") lines.push(`Observed now: this reply is discarded (${fmtDate(x[0].hold.discarded_at)}).`);
+        else {
+          unchanged = x[0].hold.state === hv.state;
+          lines.push(`Observed now: this reply is not discarded (state: ${x[0].hold.state}). This does not prove the earlier request was not saved.`);
+        }
+      } else {
+        const q = prReadRoot(c, conv, o.root, o.p);
+        if (!q) lines.push("The detail was missing, moved or shown inconsistently in the current read; the outcome stays unknown.");
+        else {
+          const how = prObj(q.resolution) ? q.resolution : {};
+          unchanged = q.state === o.p.state && JSON.stringify(q.resolution ?? null) === JSON.stringify(o.p.resolution ?? null);
+          lines.push(q.state === "held" ? "Observed now: not resolved. This does not prove the earlier request was not saved."
+            : how.how === "confirmed and recorded" ? `Observed now: confirmed and recorded as fact ${how.fact_id} (${fmtDate(how.at)}). Not approval.`
+            : how.how === "workspace fact" ? `Observed now: clear because an existing workspace fact (${how.fact_id}, ${how.provenance}) matches. That is not a confirmation recorded for this detail.`
+            : q.state === "placeholder" ? `Observed now: kept as a placeholder (${fmtDate(how.at)}). Not approved.` : `Observed now: ${q.state}.`);
+          if (o.kind === "confirm" && how.how === "confirmed and recorded" && !unchanged) {
+            if (!prId(how.fact_id, "wf")) lines.push("The observed fact id is not in the expected form; the fact stays unverified.");
+            else {
+              const fs = await api("GET", `/api/brands/${k.b}/facts`);
+              if (!still(chk, null, g) || v.lock !== token) return;
+              lines.push(prFactMatch(fs, k, o.root, o.frozen, how.fact_id));
+            }
+          }
+        }
+      }
+      if (token.kind === "refused" && unchanged) {  // PR10′: the only unlock without a refresh
+        v.lock = null;
+        delete box.dataset.locked;
+        lines.push("Observed unchanged after the server's refusal, so hold actions here are unlocked. Your input is kept; correct it and send again if you wish. This is an observation, not proof.");
+      } else lines.push("Observed now; this cannot prove it came from this click. Hold actions here stay locked until you refresh.");
+      out.replaceChildren(...lines.map(t => h("p", { class: "small muted", "data-testid": "hold-observed", text: t })));
+      chk.disabled = v.lock !== token;
+    } catch (e) {
+      if (e instanceof StaleNavigation || !still(chk, null, g)) return;
+      out.replaceChildren(errorBox(e));
+      chk.disabled = false;  // a failed read may be repeated
+    } finally {
+      if (g === v.gen) v.busy = null;
+    }
+  };
+  const where = root => { const ids = prShownOn(conv, root); return `${ids.length} repl${ids.length === 1 ? "y" : "ies"} shown here (${ids.join(", ")})`; };
   const ul = h("ul", { class: "small", "data-testid": "hold-premises" });
   for (const p of hv.premises) {
-    const li = h("li", { "data-premise": p.hold_id, "data-state": p.state }, `“${p.phrase}” · ${p.state}${p.inherited ? " (from an earlier reply)" : ""}`,
-      p.resolution ? h("span", { class: "muted", text: ` · ${p.resolution.how}, ${fmtDate(p.resolution.at)}${p.resolution.fact_id ? ` (fact ${p.resolution.fact_id})` : ""}` }) : null);
+    const li = h("li", { "data-premise": p.hold_id, "data-state": p.state, "data-inherited": p.inherited ? "1" : "0" }, `“${p.phrase}” · ${p.state}${p.inherited ? " (from an earlier reply)" : ""}`,
+      p.resolution ? h("span", { class: "muted", text: ` · ${p.resolution.how}, ${fmtDate(p.resolution.at)}${p.resolution.fact_id ? ` (fact ${p.resolution.fact_id})` : ""}` }) : null,
+      h("span", { class: "muted", "data-testid": "hold-origin", "data-from": p.from_message || "",
+        text: p.inherited ? ` · first held on reply ${p.from_message}` : " · this reply's own detail" }));  // PR2
     if (hv.state !== "discarded" && p.state !== "clear") {
+      if (!v.owners.has(p.hold_id)) v.owners.set(p.hold_id, m.id);  // PR3: first eligible box in render order
+      const ctlOwner = v.owners.get(p.hold_id);
+      if (ctlOwner !== m.id) { li.append(h("span", { class: "muted", "data-testid": "hold-controls-elsewhere", text: ` · actions for this detail are on reply ${ctlOwner}` })); ul.append(li); continue; }
       const form = h("form", { class: "ctx", hidden: true, "data-testid": "confirm-form" });
-      const cat = h("select", { name: "category" }, ["offering", "service", "location", "people", "pricing", "schedule", "policy", "other"].map(k => h("option", { value: k, text: k })));
+      const cat = h("select", { name: "category" }, ["offering", "service", "location", "people", "pricing", "schedule", "policy", "other"].map(x => h("option", { value: x, text: x })));
       const subj = h("input", { type: "text", name: "subject", maxlength: 120, value: p.phrase, "aria-label": "Subject" });
       const stmt = h("input", { type: "text", name: "statement", maxlength: 1000, placeholder: `What is true about “${p.phrase}”?`, "aria-label": "Statement" });
-      form.append(cat, subj, stmt, h("button", { type: "submit", "data-testid": "confirm-save", text: "Record as a workspace fact" }));
+      const save = h("button", { type: "submit", "data-testid": "confirm-save", text: "Record as a workspace fact" });
+      form.append(cat, subj, stmt, save);
+      const cat0 = cat.value;
+      const rec = { form, phrase: p.phrase, saved: null, raw: () => ({ category: cat.value, subject: subj.value, statement: stmt.value }) };
+      rec.dirty = () => stmt.value !== "" || subj.value !== p.phrase || cat.value !== cat0;  // PR13′: raw values, no trim
+      rec.unsaved = () => rec.dirty() && !(rec.saved && JSON.stringify(rec.raw()) === JSON.stringify(rec.saved));
+      const onEdit = () => { form.dataset.dirty = rec.unsaved() ? "1" : "0"; prRelabel(v); };
+      form.addEventListener("input", onEdit);
+      form.addEventListener("change", onEdit);
+      v.forms.add(rec);
+      state.guards.push(() => form.isConnected && rec.unsaved());  // PR13: existing guard list, router unchanged
       form.addEventListener("submit", ev => { ev.preventDefault();
-        act("POST", `/api/brands/${b}/premise-holds/${p.hold_id}/resolve`, { action: "confirm", category: cat.value, subject: subj.value, statement: stmt.value }); });
-      li.append(" ", h("button", { type: "button", class: "link", "data-testid": "hold-confirm", text: "Confirm and record…", onclick: () => { form.hidden = false; stmt.focus(); } }));
-      if (p.state === "held") li.append(" ", h("button", { type: "button", class: "link", "data-testid": "hold-placeholder", text: "Use as placeholder",
-        onclick: () => act("POST", `/api/brands/${b}/premise-holds/${p.hold_id}/resolve`, { action: "placeholder" }) }));
+        const frozen = Object.freeze(rec.raw());  // PR5/PR13′: exact raw values at click
+        act({ kind: "confirm", ctl: save, root: p.hold_id, p, rec, frozen, inputs: [cat, subj, stmt, save],
+          url: `/api/brands/${b}/premise-holds/${p.hold_id}/resolve`, body: Object.freeze({ action: "confirm", ...frozen }),
+          check: r => prCheckResolve(r, k, p, "confirm"),
+          preview: `Recording “${frozen.subject}” as a founder-stated workspace fact and confirming “${p.phrase}” on ${where(p.hold_id)}. Observed in this view, not complete downstream impact. Confirming is not approval.`,
+          done: r => `Confirmed and recorded as fact ${r.fact_id}; the reply was checked against this detail. Not approval.` }); });
+      const reveal = h("button", { type: "button", class: "link", "data-testid": "hold-confirm", text: "Confirm and record…" });
+      reveal.addEventListener("click", () => { if (!canStart(reveal, p.hold_id)) return; form.hidden = false; stmt.focus(); });  // PR14′
+      li.append(" ", reveal);
+      if (p.state === "held") { const ph = h("button", { type: "button", class: "link", "data-testid": "hold-placeholder", text: "Use as placeholder" });
+        ph.addEventListener("click", () => act({ kind: "placeholder", ctl: ph, root: p.hold_id, p, rec: null, frozen: null, inputs: [ph],
+          url: `/api/brands/${b}/premise-holds/${p.hold_id}/resolve`, body: { action: "placeholder" }, check: r => prCheckResolve(r, k, p, "placeholder"),
+          preview: `Keeping “${p.phrase}” as a placeholder on ${where(p.hold_id)}. Observed in this view, not complete downstream impact. A placeholder is not approval.`,
+          done: r => r.state === "clear" ? `Kept as a placeholder; an existing workspace fact already clears “${p.phrase}” (not a new confirmation).` : "Kept as a placeholder; checked. Not approval." }));
+        li.append(" ", ph); }
       li.append(form);
     }
     ul.append(li);
   }
   box.append(ul);
-  if (hv.state === "held" || hv.state === "placeholder") box.append(h("div", { class: "actions" }, h("button", { type: "button", class: "secondary", "data-testid": "hold-discard",
-    text: "Discard this reply", onclick: () => act("POST", `/api/brands/${b}/conversations/${conv.id}/messages/${m.id}/discard`, {}) })));
-  box.append(h("p", { class: "small muted", text: hv.note }), res);
+  if (hv.state === "held" || hv.state === "placeholder") {
+    const dis = h("button", { type: "button", class: "secondary", "data-testid": "hold-discard", text: "Discard this reply" });
+    dis.addEventListener("click", () => act({ kind: "discard", ctl: dis, root: null, p: null, rec: null, frozen: null, inputs: [dis],
+      url: `/api/brands/${b}/conversations/${conv.id}/messages/${m.id}/discard`, body: {}, check: r => prCheckDiscard(r, k, conv, m.id),
+      preview: `Discarding reply ${m.id} only. Its details stay unresolved on any other reply that shows them. Observed in this view, not complete downstream impact.`,
+      done: () => "Discarded; checked that only this reply changed." }));
+    box.append(h("div", { class: "actions" }, dis));
+  }
+  box.append(h("p", { class: "small muted", text: hv.note }), note, res);
   return box;
 }
 
