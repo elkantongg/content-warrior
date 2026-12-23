@@ -153,8 +153,8 @@ The results above are those of `59d5a5e`'s code, which QA failed. E1 did not hol
 - F2: a box that is on screen stays there until the new page is drawn, then moves into it.
 - F3: the two messages now say the page was drawn again or you moved away.
 - F4: the case now waits until the late response has been taken in off screen (a new test of this branch, so it was edited).
-- 5 cases added (38 in the file). Before the correction all five failed for F1 (2), F2 (1) and F3 (1) except the guard that unchanged
-  sent words are still cleared (1 passed, 4 failed). After: 38 run, 38 passed, 0 skipped, three times.
+- 5 cases added (38 in the file). Before the correction 4 failed (F1 two, F2 one, F3 one) and 1 passed
+  (the guard that unchanged sent words are still cleared). After: 38 run, 38 passed, 0 skipped, three times.
 - Related set (the same 76 modules), full-history clone with synthetic media, at `950861b`: 680 run, 678 passed, 2 failed, 0 skipped.
   Both failures are listed in `office/ci/known_linux.json`: `test_w1_5_browser…test_b_switching_updates_whole_context` and
   `test_f4c3_browser…test_x2_newer_revision_in_between_unlock_and_words_during_a_save`.
