@@ -148,20 +148,26 @@ jobs:
             self.assertIn("ref: main", text)
 
     def test_guarded_files_are_as_approved(self):
-        """Permissions, the machines (paid ones exist), the code that runs, the stop for a private repository, the guard of cloud runs. A change here is a
-        decision: read the difference for those points, then record the new value in the same pull request, which the founder approves."""
+        """Permissions, the machines (paid ones exist), the code that runs, the stop for a private repository, the guard of cloud runs, the founder's account, what may
+        merge, what counts as a failed test. A change here is a decision: read the difference for those points, then record the new value (the first 16 characters
+        of `shasum -a 256 FILE`) in the same pull request, which the founder approves."""
         approved = {
-            ".github/workflows/cw-gate.yml": "e5c1d9e5cd05db25",
-            ".github/workflows/cw-notice.yml": "807fef58e60d770c",
-            ".github/workflows/cw-tests.yml": "9a76807fbe0a79da",
-            ".github/workflows/cw-watch.yml": "bd38ec6154f263e4",
-            ".claude/settings.json": "353edbd156c19e62",
-            ".claude/hooks/cloud_guard.py": "f073583240b72f98",
+            ".github/workflows/cw-gate.yml": "e7c895a2d417b6f7",
+            ".github/workflows/cw-notice.yml": "b4519664641168a5",
+            ".github/workflows/cw-tests.yml": "eb89cb0b451a857c",
+            ".github/workflows/cw-watch.yml": "bf8caf463193115a",
+            ".claude/settings.json": "83e30b56103c9ed5",
+            ".claude/hooks/cloud_guard.py": "491d89090546bdbc",
+            "office/office.json": "fa0b7a4267f9ae56",
+            "office/ruleset.json": "72dd2d3b844b9e9e",
+            "office/ci/run.py": "ea6f6dd424365e44",
+            "office/ci/known_linux.json": "c45abd109c750319",
+            "office/ci/sitecustomize.py": "fe2b70311d164dab",
         }
         self.assertEqual({p.name for p in (self.ROOT / ".github/workflows").iterdir()}, {Path(f).name for f in approved if f.startswith(".github")})
         for f, want in approved.items():
-            code = "\n".join(x for x in (self.ROOT / f).read_text().splitlines() if not x.startswith("#"))
-            self.assertEqual(hashlib.sha256(code.encode()).hexdigest()[:16], want, f)
+            self.assertEqual(hashlib.sha256((self.ROOT / f).read_bytes()).hexdigest()[:16], want, f)
+        self.assertEqual((O.FOUNDER, O.REPO, O.C["lock_branch"]), ("elkantongg", "elkantongg/content-warrior", "claude/cw-lock"))
 
     def test_pulse_reports_the_real_allowance_where_it_can(self):
         text = (self.ROOT / ".claude/skills/pulse/SKILL.md").read_text()
@@ -414,6 +420,7 @@ class GitHub:
     def __init__(self, *found):
         self.issues = {i["number"]: {"state": "open", **i} for i in found}
         self.comments, self.statuses, self.merges, self.pr, self.files, self.checks = {}, [], [], None, [], []
+        self.switch, self.runs = "on", []  # switch None: the setting cannot be read
         self.real = O.run
 
     def labels(self, n):
@@ -423,6 +430,8 @@ class GitHub:
         if a[0] != "gh":
             return self.real(*a, data=data, ok=ok)
         path = next(x for x in a if x.startswith("repos/"))[len("repos/" + O.REPO) + 1:]
+        if path == "actions/variables/CW_OFFICE":
+            return subprocess.CompletedProcess(a, 0 if self.switch else 1, (self.switch or '{"message": "Resource not accessible"}') + "\n", "")
         r = self.call(a[a.index("--method") + 1] if "--method" in a else "GET", path, json.loads(data) if data else None)
         return subprocess.CompletedProcess(a, 0, json.dumps([r] if "--slurp" in a else r), "")
 
@@ -436,6 +445,9 @@ class GitHub:
                 return self.comments.get(n, [])
             if m and not m[2]:
                 return self.issues[n]
+            for e in ("schedule", "workflow_dispatch"):
+                if path == "actions/workflows/cw-watch.yml/runs?event=%s&per_page=5" % e:
+                    return {"workflow_runs": [r for r in self.runs if r["event"] == e]}
             if path == "pulls/7":
                 return self.pr
             if path == "pulls/7/files?per_page=100":
@@ -470,9 +482,9 @@ class Commands(unittest.TestCase):
         self.addCleanup(os.chdir, os.getcwd())
         os.chdir(d.name + "/a")
         self.now = NOW
-        for p in (mock.patch.object(O, "utcnow", lambda: self.now), mock.patch.object(O, "office_switch", lambda: ("on", True))):
-            p.start()
-            self.addCleanup(p.stop)
+        p = mock.patch.object(O, "utcnow", lambda: self.now)
+        p.start()
+        self.addCleanup(p.stop)
 
     def world(self, *found):
         self.hub = GitHub(*found)
@@ -533,11 +545,72 @@ class Commands(unittest.TestCase):
         for n in range(1, most + 1):
             code, a = self.do("claim")
             self.assertEqual((code, a["issue"]), (0, n))
+            before = O.read_lock()[1]
+            self.assertEqual(self.do("beat", "--run", a["run"], "--agent", "developer", "--note", "x")[0], 0)
+            self.assertEqual(O.read_lock()[1], {**before, "agent": "developer", "note": "x"})  # a sign of life changes nothing else
             self.assertEqual(self.finish(a["run"])[1]["next"], n + 1 if n < most else None)
         self.assertEqual((self.do("claim")[0], self.do("watch")[1]["action"], self.hub.labels(most + 1)), (3, "none", ["cw:queued"]))
         self.later(hours=hours)
         self.assertEqual(self.do("watch")[1]["action"], "start")
         self.assertEqual(self.do("claim")[1]["issue"], most + 1)
+
+    def test_the_office_switch_decides(self):
+        seen = lambda event, conclusion, at: {"event": event, "conclusion": conclusion, "created_at": at}
+        on, off = seen("schedule", "success", "1"), seen("workflow_dispatch", "skipped", "2")
+        for switch, runs, starts in [("on", [], True), ("on", [off], True), ("off", [on], False), ("paused", [on], False), (None, [on], True), (None, [on, off], False),
+                                     (None, [off, {**on, "created_at": "3"}], True), (None, [seen("schedule", "failure", "1")], False), (None, [], False)]:
+            with self.subTest(switch=switch, runs=runs):
+                self.world(issue(1, "cw:queued"))
+                self.hub.switch, self.hub.runs = switch, runs
+                code, r = self.do("claim")
+                if starts:
+                    self.assertEqual((code, r["issue"], self.hub.labels(1)), (0, 1, ["cw:active"]))
+                    O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"])
+                else:
+                    self.assertEqual((code, self.hub.labels(1), O.read_lock()[0]), (3, ["cw:queued"], None))
+                    self.assertIn("switched off", r["why"])
+                self.world(issue(1, "cw:queued"))
+                self.hub.switch, self.hub.runs = switch, runs
+                code, r = self.do("watch", GITHUB_ACTIONS="")  # by hand, only the setting itself counts
+                self.assertEqual((code, r["action"], self.hub.labels(1)), (0, "start", ["cw:go"]) if switch == "on" else (3, "none", ["cw:queued"]))
+                O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"], ok=True)
+
+    def test_a_command_that_is_overtaken_changes_nothing(self):
+        """Another run takes the claim after this command has read it and before it writes."""
+        def overtaken(*command):
+            real, done = O.issues, []
+
+            def late():
+                found = real()
+                if not done:
+                    done.append(1)
+                    tip, s = O.read_lock()
+                    O.write_lock(tip, {**s, "state": "held", "issue": 1, "run": "other"})
+                return found
+            with mock.patch.object(O, "issues", late):
+                return self.do(*command)
+        for command, label in (("claim", "cw:go"), ("claim", "cw:queued"), ("watch", "cw:queued")):
+            with self.subTest(command, label=label):
+                self.world(issue(1, label))
+                self.assertEqual(overtaken(command)[0], 3)
+                self.assertEqual((O.read_lock()[1]["run"], self.hub.labels(1)), ("other", [label]))
+                O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"])
+        self.world(issue(1, "cw:go"), issue(2, "cw:queued"))
+        r = self.do("claim")[1]["run"]
+        self.assertIsNone(overtaken("finish", "--run", r, "--result", "done", "--note", "n")[1]["next"])
+        self.assertEqual((O.read_lock()[1]["run"], self.hub.labels(2)), ("other", ["cw:queued"]))
+
+    def test_other_tasks_keep_their_attempts(self):
+        self.world(issue(1, "cw:go"))
+        O.write_lock(None, {**json.loads(json.dumps(O.EMPTY)), "attempts": {"9": 1}})
+        tries = lambda: O.read_lock()[1]["attempts"]
+        r = self.do("claim")[1]["run"]
+        self.do("beat", "--run", r)
+        self.assertEqual(tries(), {"1": 1, "9": 1})
+        self.later(minutes=O.LIM["stale_min"])
+        self.assertEqual((self.do("watch")[1]["action"], tries()), ("restart", {"1": 1, "9": 1}))
+        self.finish(self.do("claim")[1]["run"], "blocked")
+        self.assertEqual((tries(), self.hub.labels(1), self.hub.issues[1]["state"]), ({"9": 1}, ["cw:blocked"], "open"))
 
     def test_recovery_does_not_forget_the_runs(self):
         most = O.LIM["runs"][0][1]
@@ -631,7 +704,10 @@ class Gate(unittest.TestCase):
         for x in [f("cw/store.py", "modified"), f(".github/workflows/x.yml"), f(".claude/settings.json"), f("CLAUDE.md", "modified"), f("office/office.json", "modified"),
                   f("tests/test_w1a.py", "modified"), f("docs/W1A_ACCEPTANCE.md", "modified"), f("docs/PROGRESS.md", "modified"), f("evidence/f2c/a.json"),
                   f("cw/web/office.js", "removed"), f("cw/web/office.js", "renamed"), f("cw/web/office.js", "modified", 151), f("cw/web/sub/x.js"),
-                  f("cw/web/consult.js", "modified"), f("docs/office/CHARTER.md", "modified"), f("tests/harness.py")]:
+                  f("cw/web/consult.js", "modified"), f("docs/office/CHARTER.md", "modified"), f("tests/harness.py"),
+                  f("cw/web/inline.js", "modified"), f("cw/web/versions.js", "modified"), f("docs/SPECIFICATION.md", "modified"), f("docs/RUNTIME_CONTRACT.md", "modified"),
+                  f("docs/VIDEO_REQUIREMENTS.md", "modified"), f("docs/archive/a.md"), f("docs/X_RESULTS.md", "modified"), f(".claude/hooks/cloud_guard.py", "modified"),
+                  f(".claude/agents/developer.md", "modified"), f("office/ci/run.py", "modified"), {**f("cw/web/office.js", "modified", 0), "deletions": 151}]:
             with self.subTest(x["filename"], s=x["status"]):
                 g = self.gate([x])
                 self.assertEqual((g["risk"], g["state"], g["auto_merge"]), ("consequential", "pending", False))
@@ -643,7 +719,8 @@ class Gate(unittest.TestCase):
         g = self.gate(big, [QA, said("CW-APPROVE " + SHA[:12], app=None)])
         self.assertEqual((g["state"], g["auto_merge"]), ("success", False))
         for bad in [said("CW-APPROVE " + SHA[:12]), said("CW-APPROVE " + SHA[:12], who="stranger", app=None),
-                    said("CW-APPROVE " + SHA[:12], app=None, edited=True), said("CW-APPROVE " + "b" * 12, app=None)]:
+                    said("CW-APPROVE " + SHA[:12], app=None, edited=True), said("CW-APPROVE " + "b" * 12, app=None),
+                    said("CW-APPROVE " + SHA[:9], app=None), said("Not yet: CW-APPROVE " + SHA[:12], app=None)]:
             self.assertEqual(self.gate(big, [QA, bad])["state"], "pending")
 
     def test_evidence_is_required_for_the_exact_commit(self):
@@ -653,6 +730,10 @@ class Gate(unittest.TestCase):
         self.assertEqual(self.gate(checks=[])["state"], "pending")
         self.assertEqual(self.gate(checks=[check(slug="other")])["state"], "pending")
         self.assertEqual(self.gate(checks=[check(), check("failure", i=2)])["state"], "failure")
+        self.assertEqual(self.gate(checks=[{**check(), "name": "plan"}])["state"], "pending")  # another check proves nothing about the tests
+        self.assertEqual(self.gate(checks=[check(), {**check(None, i=2), "status": "in_progress"}])["state"], "pending")
+        for ended in ("cancelled", "timed_out", "skipped", "neutral", "action_required", "stale", None):
+            self.assertEqual(self.gate(checks=[check(ended)])["state"], "failure", ended)
         self.assertEqual(self.gate(p=pr(draft=True))["state"], "pending")
         self.assertEqual(self.gate(p=pr(user={"login": "stranger"}))["state"], "failure")
         self.assertEqual(self.gate(p=pr(head={"sha": SHA, "repo": {"full_name": "stranger/fork"}}))["state"], "failure")
@@ -678,6 +759,21 @@ class Runner(unittest.TestCase):
         self.assertEqual(R.outcome("tests.test_x", "Ran 5 tests in 1s\n\nOK (skipped=1)\n"), (5, 1, []))
         self.assertEqual(R.outcome("tests.test_x", "Traceback"), (0, 0, ["tests.test_x"]))
         self.assertEqual(R.outcome("tests.test_x", "Ran 0 tests in 0s\n\nFAILED\n"), (0, 0, ["tests.test_x"]))
+
+    def test_a_failing_module_fails_the_check(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "ci"))
+        import run as R
+        ok, bad = "Ran 1 test in 1s\n\nOK\n", "FAIL: %s (tests.test_x.C.%s)\nRan 1 test in 1s\n\nFAILED (failures=1)\n"
+        for name, texts, code in [("passes", [ok], 0), ("known", [bad % ("k", "k")], 0), ("new", [bad % ("n", "n")], 1), ("new, then passes", [bad % ("n", "n"), ok], 1),
+                                  ("known and new", [bad % ("k", "k"), bad % ("n", "n")], 1), ("does not load", ["Traceback"], 1), ("too slow", [None], 1)]:
+            def module(*a, **k):
+                text = left.pop(0)
+                if text is None:
+                    raise subprocess.TimeoutExpired(a, 1)
+                return subprocess.CompletedProcess(a, 0, "", text)
+            left = list(texts)
+            with self.subTest(name), mock.patch.object(R, "KNOWN", {"tests.test_x.C.k": "why"}), mock.patch.object(R.subprocess, "run", module), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual((R.main(["tests.test_x"] * len(texts)), left), (code, []))
 
 
 class Guard(unittest.TestCase):

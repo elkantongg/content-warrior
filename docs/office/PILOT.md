@@ -117,5 +117,14 @@ Fifth QA (`6d2f0db`): **failed**, criterion 7 (d). The founder had bounded that 
 attempts, the merge step of the gate, and the permissions of three workflows could be broken without a failing test; `main` has the same gaps. The commands now run one after another in
 tests against a stand-in for GitHub and a real claim branch, and the workflows and the cloud guard are pinned. Those tests found **a real fault, also on `main`**: finishing the third task that
 waits for the founder still started one more. Corrected.
+Sixth QA (`63bda51`): **failed**, criterion 7 (d), same bounded criterion; no wrong behaviour found. The reading of the office switch, a sign of life that forgets the runs, an overtaken `claim`
+and parts of the merge gate (approval pages, founder documents, cancelled tests, the test runner itself) could be broken without a failing test. All are tested now through the real
+commands, and the settings, the test runner and its list of known failures are pinned whole.
+
+E3: **passed** on `main` (`396369e`), 2026-12-23, times in UTC. The limit of 8 runs was full; its oldest run left the 24-hour window at 10:29. The scheduled `cw-watch` run 51312951329 (event
+`schedule`, 10:46:12) wrote "start #154" on the claim branch at 10:46:25 and `github-actions[bot]` set `cw:go` at 10:46:28; a cloud run claimed task 154 at 10:46:44. No person and no other
+session took part; the task had been queued at 08:34. Task 154 ended in review at 15:47:53 (pull request 157); its own `finish` started task 155 at 15:47:58, claimed at 15:48:16. Limits of this
+evidence: one restart; it came 17 minutes after the slot was free, because GitHub runs the schedule late (after 10:46 it had not run again by 17:14).
+Before this change the founder got no mention for task 154: `cw-watch` alone sends them, and it did not run after 15:47. `cw-notice` is meant to close that gap (E4).
 
 Results are added to the pull request that carries this change, because a new commit would cancel its QA.
