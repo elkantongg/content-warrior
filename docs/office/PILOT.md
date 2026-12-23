@@ -113,5 +113,9 @@ Third QA (`06b2b2d`): **failed**, criterion 7: that correction had deleted, by m
 and the counts in the report are tested with real claims. The code was right each time; the tests were not.
 Fourth QA (`57e4b41`): **failed**, criterion 7: no test noticed a notice sent to the wrong task, and one case of the stated next free time was missing. The stand-in for GitHub now keeps
 tasks apart and refuses unknown calls.
+Fifth QA (`6d2f0db`): **failed**, criterion 7 (d). The founder had bounded that criterion beforehand (recorded on pull request 153). The commands that write down the claim, the runs and the
+attempts, the merge step of the gate, and the permissions of three workflows could be broken without a failing test; `main` has the same gaps. The commands now run one after another in
+tests against a stand-in for GitHub and a real claim branch, and the workflows and the cloud guard are pinned. Those tests found **a real fault, also on `main`**: finishing the third task that
+waits for the founder still started one more. Corrected.
 
 Results are added to the pull request that carries this change, because a new commit would cancel its QA.

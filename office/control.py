@@ -325,9 +325,10 @@ def comment(n, text):
     api("issues/%d/comments" % n, "POST", {"body": text})
 
 
-def start_next(done=None):
+def start_next(done, label):
     tip, s = read_lock()
-    todo = [i for i in issues() if i["number"] != done]  # GitHub's list can lag a few seconds behind a label change
+    # GitHub's list can lag a few seconds behind a label change: the task just finished counts by its new label, so a third review stops the queue
+    todo = [{**i, "labels": [{"name": "cw:task"}, {"name": label}]} if i["number"] == done else i for i in issues()]
     if s["state"] == "held" or tasks(todo, "cw:go") or tasks(todo, "cw:active"):
         return {"next": None, "why": "a task is already under way"}
     action, n, why = plan_watch(s, todo, utcnow())
@@ -448,7 +449,7 @@ def cmd_finish(a):
     s["attempts"].pop(str(n), None)
     write_lock(tip, {k: s[k] for k in ("claims", "attempts", "kicks")} | {"state": "free", "agent": "project-lead", "note": "#%d %s" % (n, a.result)})
     try:
-        return {"finished": n, **start_next(n)}
+        return {"finished": n, **start_next(n, RESULTS[a.result])}
     except Lost as e:
         return {"finished": n, "next": None, "why": str(e)}
 

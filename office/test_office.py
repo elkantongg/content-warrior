@@ -1,8 +1,12 @@
 """python3 -m unittest office/test_office.py  — decisions only; no network. The claim race uses two real clones of a local repository."""
 import argparse
+import contextlib
 import datetime as dt
+import hashlib
+import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -142,6 +146,22 @@ jobs:
             self.assertNotIn("\nconcurrency", text)  # for the whole workflow, a skipped event would cancel a waiting run
             self.assertIn("vars.CW_OFFICE == 'on' &&", text)
             self.assertIn("ref: main", text)
+
+    def test_guarded_files_are_as_approved(self):
+        """Permissions, the machines (paid ones exist), the code that runs, the stop for a private repository, the guard of cloud runs. A change here is a
+        decision: read the difference for those points, then record the new value in the same pull request, which the founder approves."""
+        approved = {
+            ".github/workflows/cw-gate.yml": "e5c1d9e5cd05db25",
+            ".github/workflows/cw-notice.yml": "807fef58e60d770c",
+            ".github/workflows/cw-tests.yml": "9a76807fbe0a79da",
+            ".github/workflows/cw-watch.yml": "bd38ec6154f263e4",
+            ".claude/settings.json": "353edbd156c19e62",
+            ".claude/hooks/cloud_guard.py": "f073583240b72f98",
+        }
+        self.assertEqual({p.name for p in (self.ROOT / ".github/workflows").iterdir()}, {Path(f).name for f in approved if f.startswith(".github")})
+        for f, want in approved.items():
+            code = "\n".join(x for x in (self.ROOT / f).read_text().splitlines() if not x.startswith("#"))
+            self.assertEqual(hashlib.sha256(code.encode()).hexdigest()[:16], want, f)
 
     def test_pulse_reports_the_real_allowance_where_it_can(self):
         text = (self.ROOT / ".claude/skills/pulse/SKILL.md").read_text()
@@ -386,6 +406,198 @@ print(json.dumps([t["comments"]] if m[2] else t["issue"]))
             self.assertRegex(text, r"reply answers the .*use none of it.*once more")
         for k in ("ace", "pulse", "office"):
             self.assertIn("\nname: %s\n" % k, (root / ".claude/skills" / k / "SKILL.md").read_text())
+
+
+class GitHub:
+    """Stands in for GitHub behind the `gh` command. It answers only the calls listed here. Git itself is real, with a local remote."""
+
+    def __init__(self, *found):
+        self.issues = {i["number"]: {"state": "open", **i} for i in found}
+        self.comments, self.statuses, self.merges, self.pr, self.files, self.checks = {}, [], [], None, [], []
+        self.real = O.run
+
+    def labels(self, n):
+        return sorted(x["name"] for x in self.issues[n]["labels"] if x["name"] != "cw:task")
+
+    def run(self, *a, data=None, ok=False):
+        if a[0] != "gh":
+            return self.real(*a, data=data, ok=ok)
+        path = next(x for x in a if x.startswith("repos/"))[len("repos/" + O.REPO) + 1:]
+        r = self.call(a[a.index("--method") + 1] if "--method" in a else "GET", path, json.loads(data) if data else None)
+        return subprocess.CompletedProcess(a, 0, json.dumps([r] if "--slurp" in a else r), "")
+
+    def call(self, method, path, body):
+        m = re.fullmatch(r"issues/(\d+)(?:/(labels|comments))?(?:/([\w:]+))?(\?per_page=100)?", path)
+        n = int(m[1]) if m else None
+        if method == "GET":
+            if path.startswith("issues?state=open&labels=cw:task&creator=%s&" % O.FOUNDER):
+                return [i for i in self.issues.values() if i["state"] == "open"]  # an outsider's too: the code must not rely on the query
+            if m and m[2] == "comments":
+                return self.comments.get(n, [])
+            if m and not m[2]:
+                return self.issues[n]
+            if path == "pulls/7":
+                return self.pr
+            if path == "pulls/7/files?per_page=100":
+                return self.files
+            if path == "commits/%s/check-runs?per_page=100" % SHA:
+                return {"check_runs": self.checks}
+        if method == "DELETE" and m and m[2] == "labels":
+            self.issues[n]["labels"] = [x for x in self.issues[n]["labels"] if x["name"] != m[3]]
+            return []
+        if method == "POST" and m and m[2] == "labels":
+            self.issues[n]["labels"] += [{"name": x} for x in body["labels"]]
+            return []
+        if method == "POST" and m and m[2] == "comments":
+            return self.comments.setdefault(n, []).append({"user": {"login": O.FOUNDER}, **body})
+        if method == "PATCH" and m and not m[2]:
+            return self.issues[n].update(body)
+        if method == "POST" and path == "statuses/" + SHA:
+            return self.statuses.append(body)
+        if method == "PUT" and path == "pulls/7/merge":
+            return self.merges.append(body)
+        raise AssertionError("GitHub was asked for %s %s" % (method, path))
+
+
+class Commands(unittest.TestCase):
+    """The real commands, one after another, with a real claim branch: what one command writes down is what the next one decides by."""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        subprocess.run(["git", "init", "-q", "--bare", d.name + "/o"], check=True)
+        subprocess.run(["git", "clone", "-q", d.name + "/o", d.name + "/a"], check=True, capture_output=True)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(d.name + "/a")
+        self.now = NOW
+        for p in (mock.patch.object(O, "utcnow", lambda: self.now), mock.patch.object(O, "office_switch", lambda: ("on", True))):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def world(self, *found):
+        self.hub = GitHub(*found)
+        p = mock.patch.object(O, "run", self.hub.run)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def do(self, *a, **env):
+        """(exit code, answer). claim, beat and finish run in the cloud, watch and gate in GitHub Actions."""
+        env = {**({"GITHUB_ACTIONS": "true"} if a[0] in ("watch", "gate") else {"CLAUDE_CODE_REMOTE": "true"}), **env}
+        clean = {k: v for k, v in os.environ.items() if k not in ("GITHUB_ACTIONS", "CLAUDE_CODE_REMOTE", "CW_AUTOMERGE")}
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {**clean, **env}, clear=True), mock.patch.object(sys, "argv", ["control.py", *map(str, a)]), contextlib.redirect_stdout(out):
+            code = O.main()
+        return code, json.loads(out.getvalue())
+
+    def later(self, **k):
+        self.now += dt.timedelta(**k)
+
+    def finish(self, run_, result="done"):
+        return self.do("finish", "--run", run_, "--result", result, "--note", "n")
+
+    def test_only_the_run_that_holds_the_claim_can_write(self):
+        self.world(issue(1, "cw:go"), issue(2, "cw:queued"), issue(3, "cw:go", who="stranger"))
+        code, a = self.do("claim")
+        self.assertEqual((code, a["issue"], a["attempt"], self.hub.labels(1)), (0, 1, 1, ["cw:active"]))
+        self.assertEqual(self.do("claim")[0], 3)
+        self.assertEqual(self.do("beat", "--run", a["run"], "--agent", "developer")[0], 0)
+        self.assertEqual((O.read_lock()[1]["state"], O.read_lock()[1]["agent"], O.read_lock()[1]["run"]), ("held", "developer", a["run"]))
+        self.later(minutes=O.LIM["stale_min"])  # it falls silent; recovery starts the task again and another run takes it
+        self.assertEqual(self.do("watch")[1]["action"], "restart")
+        self.assertEqual((self.hub.labels(1), O.read_lock()[1]["state"]), (["cw:go"], "free"))
+        code, b = self.do("claim")
+        self.assertEqual((code, b["issue"], b["attempt"]), (0, 1, 2))
+        before = O.read_lock(), json.dumps(self.hub.issues), json.dumps(self.hub.comments)
+        self.assertEqual(self.finish(a["run"])[0], 3)
+        self.assertEqual(self.do("beat", "--run", a["run"])[0], 3)
+        self.assertEqual((O.read_lock(), json.dumps(self.hub.issues), json.dumps(self.hub.comments)), before)
+        self.assertEqual(self.finish(b["run"]), (0, {"finished": 1, "next": 2, "why": "next in the queue"}))
+        self.assertEqual((self.hub.issues[1]["state"], self.hub.labels(1), self.hub.labels(2), O.read_lock()[1]["state"]), ("closed", ["cw:done"], ["cw:go"], "free"))
+        self.assertEqual(self.hub.comments[1][-1]["body"], "CW-RESULT done\n\nn")
+        self.assertEqual(self.finish(b["run"])[0], 3)  # nothing is held any more
+
+    def test_a_silent_task_is_tried_twice_then_blocked(self):
+        self.world(issue(1, "cw:go"))
+        for k in range(1, O.LIM["attempts"] + 1):
+            self.assertEqual(self.do("claim")[1].get("attempt"), k)
+            self.later(minutes=O.LIM["stale_min"])
+            self.assertEqual(self.do("watch")[1]["action"], "restart" if k < O.LIM["attempts"] else "block")
+        self.assertEqual((self.hub.labels(1), self.do("claim")[0]), (["cw:blocked"], 3))
+        self.assertIn("@%s this task is blocked" % O.FOUNDER, self.hub.comments[1][-2]["body"] if self.hub.comments[1][-1]["body"].startswith("CW-NOTICE") else self.hub.comments[1][-1]["body"])
+        self.hub.issues[1]["labels"][1]["name"] = "cw:go"  # the founder tries again: the count starts anew
+        self.assertEqual(self.do("claim")[1]["attempt"], 1)
+
+    def test_no_run_starts_beyond_the_window(self):
+        hours, most = O.LIM["runs"][0]
+        self.world(issue(1, "cw:go"), *[issue(n, "cw:queued") for n in range(2, most + 4)])
+        for n in range(1, most + 1):
+            code, a = self.do("claim")
+            self.assertEqual((code, a["issue"]), (0, n))
+            self.assertEqual(self.finish(a["run"])[1]["next"], n + 1 if n < most else None)
+        self.assertEqual((self.do("claim")[0], self.do("watch")[1]["action"], self.hub.labels(most + 1)), (3, "none", ["cw:queued"]))
+        self.later(hours=hours)
+        self.assertEqual(self.do("watch")[1]["action"], "start")
+        self.assertEqual(self.do("claim")[1]["issue"], most + 1)
+
+    def test_recovery_does_not_forget_the_runs(self):
+        most = O.LIM["runs"][0][1]
+        self.world(issue(1, "cw:go"))
+        O.write_lock(None, {**json.loads(json.dumps(O.EMPTY)), "claims": [NOW.isoformat()] * (most - 1)})
+        self.assertEqual(self.do("claim")[0], 0)
+        self.later(minutes=O.LIM["stale_min"])
+        self.assertEqual(self.do("watch")[1]["action"], "restart")
+        self.assertEqual((self.do("claim")[0], len(O.read_lock()[1]["claims"])), (3, most))
+
+    def test_a_wake_up_nobody_took_is_repeated_ever_later(self):
+        self.world(issue(1, "cw:go"))
+        self.assertEqual(self.do("watch", "--dry")[1]["action"], "note")
+        self.assertIsNone(O.read_lock()[0])  # --dry writes nothing
+        self.assertEqual(self.do("watch")[1]["action"], "note")
+        for wait in (20, 40, 80, 120, 120):
+            self.later(minutes=wait - 1)
+            self.assertEqual(self.do("watch")[1]["action"], "none")
+            self.later(minutes=1)
+            self.assertEqual((self.do("watch")[1]["action"], self.hub.labels(1)), ("kick", ["cw:go"]))
+        self.assertEqual(len([c for c in self.hub.comments[1] if "recovery: not picked up" in c["body"]]), 1)
+
+    def test_waiting_reviews_stop_the_queue(self):
+        most = O.LIM["open_reviews"]
+        self.world(issue(1, "cw:go"), *[issue(n, "cw:queued") for n in range(2, most + 2)])
+        for n in range(1, most + 1):
+            r = self.finish(self.do("claim")[1]["run"], "review")
+            self.assertEqual(r[1]["next"], n + 1 if n < most else None)
+        self.assertEqual((r[1]["next"], self.do("claim")[0], self.hub.labels(most + 1), self.hub.issues[1]["state"]), (None, 3, ["cw:queued"], "open"))
+
+    def test_a_late_list_from_github_does_not_mislead_finish(self):
+        for result, reviews, starts in [("done", 0, True), ("review", O.LIM["open_reviews"] - 2, True), ("review", O.LIM["open_reviews"] - 1, False)]:
+            with self.subTest(result, reviews=reviews):
+                self.world(issue(1, "cw:go"), issue(2, "cw:queued"), *[issue(n, "cw:review") for n in range(5, 5 + reviews)])
+                run_ = self.do("claim")[1]["run"]
+                late = json.loads(json.dumps(list(self.hub.issues.values())))
+                with mock.patch.object(O, "issues", lambda: late):
+                    self.assertEqual(self.finish(run_, result)[1]["next"], 2 if starts else None)
+
+    def test_the_gate_merges_only_low_risk_and_only_when_switched_on(self):
+        big, small, yes = [f("cw/store.py", "modified")], [f("docs/NEW_ACCEPTANCE.md")], said("CW-APPROVE " + SHA[:12], app=None)
+        for name, files, comments, switch, state, merged in [
+            ("low, on", small, [QA], "on", "success", 1), ("low, off", small, [QA], "off", "success", 0), ("low, not set", small, [QA], None, "success", 0),
+            ("low, no QA", small, [], "on", "pending", 0), ("big, no approval", big, [QA], "on", "pending", 0), ("big, approved", big, [QA, yes], "on", "success", 0),
+            ("QA failed", small, [QA, said("CW-QA FAIL " + SHA)], "on", "failure", 0),
+        ]:
+            with self.subTest(name):
+                self.world()
+                self.hub.pr, self.hub.files, self.hub.comments, self.hub.checks = pr(title="T"), files, {7: comments}, [check()]
+                env = {"CW_AUTOMERGE": switch} if switch else {}
+                self.do("gate", 7, "--dry", **env)
+                self.assertEqual((self.hub.statuses, self.hub.merges), ([], []))
+                self.do("gate", 7, **env)
+                self.assertEqual([(x["context"], x["state"]) for x in self.hub.statuses], [("cw-gate", state)])
+                self.assertEqual([(x["sha"], x["merge_method"]) for x in self.hub.merges], [(SHA, "squash")] * merged)
+
+    def test_only_approved_streams_are_queued(self):
+        with self.assertRaises(SystemExit) as e:
+            self.do("add", "--stream", "f4-e", "--title", "t", "--body-file", "none")
+        self.assertIn("not approved", str(e.exception))
 
 
 def f(name, status="added", n=10):
