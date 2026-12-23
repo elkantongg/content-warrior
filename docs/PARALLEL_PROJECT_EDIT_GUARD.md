@@ -21,3 +21,35 @@ Corrections (each needs a browser test that fails on the draft):
 - **E5** A save whose answer is lost is called uncertain and is not repeated by itself. An explicit read shows what is recorded. An
   edit can then continue as in E4; a create only lists projects with that name and stays frozen.
 - **E6** A save that succeeds while a prompt is open is reported in place and does not redirect under the prompt.
+
+## What the draft's second version dropped from PR #51 (`8b2802251f3496638c57d93fc7aa0a6bc5983e40`)
+- An editable form after an uncertain reply, with a manual second save from it (the second version froze the form).
+- Every 4xx treated as a definitive rejection (narrowed to audited statuses; 409 only on PUT).
+- Success accepted without a matching `brand_id`; a second ownership check after drawing (moved before drawing).
+- A settlement ignored whenever the address differed (now reported in place).
+- Tests: no case was removed without a successor. `r2`'s "project count rose by one" became "exactly one new id", and `c4`'s
+  "typed name still shown" became the frozen-form and sent-copy checks.
+
+## What was run (Linux cloud container, Chromium as `google-chrome`, `office/ci` resource substitutes, synthetic data)
+1. Draft as written (`4eb78d1`, its 17 tests): 14 passed, 3 errors. All three were defects of the never-run test script
+   (`const` redeclared across page evaluations; an evaluation waiting on the prompt it had just opened).
+2. Final test file (24 tests) against the draft page: 11 failures and 8 errors (subtests counted), covering E1-E5. `n1` (leave
+   and return) passes on the draft, which already asked while idle. `n6` (E6) was checked by removing only the dialog condition: it fails.
+3. Changed page: 24 of 24 pass.
+4. All `tests/*_browser.py`, `tests.test_f3c_studio` and `tests.test_w1a`: 177 run, 174 passed, 0 skipped, 3 failures, all listed in
+   `office/ci/known_linux.json` (two in `test_w1c_browser`, `test_w1_5_browser` `test_b_switching_updates_whole_context`).
+- An earlier full run failed `test_w1b_browser.test_z_reload_and_restart`: a permanently registered `beforeunload` listener delayed
+  reload. It is now registered only while the project form is open (5 of 5 repeat runs passed).
+- `test_w1_5_browser` has a start-up race: in some runs the first test reads "Loading…" and six later tests then error. Seen on
+  unchanged `origin/main` too (2 of 3 runs). Not changed here.
+
+Not run: the other non-browser modules (no Python changed), macOS, real Google Chrome, a human click-through, screen readers, and a
+real browser reload prompt (`n2` dispatches a synthetic `beforeunload`).
+
+## Limits
+- A change made elsewhere is noticed only when saving (no polling).
+- A create whose answer is lost cannot be continued; saving again means leaving (which asks) and may create a duplicate.
+- A save that never answers stays "Saving…"; there is no time limit.
+- No stored draft: a crash, forced quit or confirmed discard loses the text.
+- A kept form (E3) can show the old workspace name in its heading until the next navigation.
+- Only the project form is covered. The brand form and other pages are unchanged.
