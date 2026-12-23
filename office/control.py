@@ -57,14 +57,23 @@ def tasks(issues, label):
                   key=lambda i: ("cw:first" not in names(i), i["number"]))
 
 
-def recent(state, now):
-    return [t for t in state["claims"] if minutes(now, t) < 1440]
+def recent(state, now, hours):
+    return sorted(t for t in state["claims"] if minutes(now, t) < hours * 60)
+
+
+def spent(state, now):
+    """Why the share of the plan's allowance set aside for the office is used, or None. The allowance itself cannot be read in the cloud, so runs are
+    counted in the plan's own windows (hours, runs). When the real allowance is gone GitHub's wake-ups go unanswered and plan_watch backs off."""
+    full = [(recent(state, now, h)[-n], h, n) for h, n in LIM["runs"] if len(recent(state, now, h)) >= n]
+    if full:
+        free, h, n = max((dt.datetime.fromisoformat(t) + dt.timedelta(hours=h), h, n) for t, h, n in full)
+        return "%d runs in %d h used, next from %s" % (n, h, free.strftime("%d %b %H:%M UTC"))
 
 
 def hold(state, issues, now):
     """Why no new task may start, or None."""
-    if len(recent(state, now)) >= LIM["claims_per_day"]:
-        return "daily limit of %d runs reached" % LIM["claims_per_day"]
+    if spent(state, now):
+        return spent(state, now)
     if len(tasks(issues, "cw:review")) >= LIM["open_reviews"]:
         return "%d tasks wait for the founder" % LIM["open_reviews"]
 
@@ -76,8 +85,8 @@ def plan_claim(state, issues, now):
     if not ready:
         return None, "no task is marked cw:go"
     n = ready[0]["number"]
-    if len(recent(state, now)) >= LIM["claims_per_day"]:
-        return None, "daily limit of %d runs reached" % LIM["claims_per_day"]
+    if spent(state, now):
+        return None, spent(state, now)
     if state["attempts"].get(str(n), 0) >= LIM["attempts"]:
         return None, "task #%d used its %d attempts" % (n, LIM["attempts"])
     return ready[0], None
@@ -102,8 +111,8 @@ def plan_watch(state, issues, now):
         n = go[0]["number"]
         if used(n):
             return "block", n, "attempts used"
-        if len(recent(state, now)) >= LIM["claims_per_day"]:
-            return "none", n, hold(state, issues, now)
+        if spent(state, now):
+            return "none", n, spent(state, now)
         k = state["kicks"].get(str(n))
         if not k:
             return "note", n, "first seen"
@@ -171,7 +180,7 @@ def plan_report(state, issues, closed, prs, switch, watch_at, now):
     else:
         out.append("Running: nothing")
     out.append("Next step of the office: %s%s (%s)" % (action, " #%s" % n if n else "", why))
-    out.append("Runs in 24 h: %d of %d" % (len(recent(state, now)), LIM["claims_per_day"]))
+    out.append("Runs: " + ", ".join("%d of %d in %d h" % (len(recent(state, now, h)), n, h) for h, n in LIM["runs"]))
     for title, some in (("Queued", tasks(issues, "cw:go") + tasks(issues, "cw:queued")), ("Waiting for the founder", review), ("Blocked", blocked)):
         out.append("%s: %d" % (title, len(some)))
         out += ["  #%d %s" % (i["number"], i["title"]) for i in some]
@@ -185,7 +194,7 @@ def plan_report(state, issues, closed, prs, switch, watch_at, now):
 
 def needs_notice(comments):
     """True when the latest result asks for the founder and GitHub's own account has not yet said so. A mention from the founder's own login sends no message."""
-    last = max((i for i, c in enumerate(comments) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")), default=None)
+    last = max((i for i, c in enumerate(comments) if c["user"]["login"] == FOUNDER and c["body"].startswith(("CW-RESULT review", "CW-RESULT blocked"))), default=None)
     return last is not None and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-NOTICE") for c in comments[last:])
 
 
@@ -293,7 +302,7 @@ def lock_history(tip, n=200):
 
 def write_lock(tip, state):
     state["at"] = utcnow().isoformat()
-    state["claims"] = recent(state, utcnow())
+    state["claims"] = recent(state, utcnow(), max(h for h, _ in LIM["runs"]))
     tree = run("git", "mktree", data="").stdout.strip()
     who = ["-c", "user.name=" + FOUNDER, "-c", "user.email=%s@users.noreply.github.com" % FOUNDER]
     sha = run("git", *who, "commit-tree", tree, *(["-p", tip] if tip else []), data=json.dumps(state, sort_keys=True)).stdout.strip()
@@ -444,9 +453,10 @@ def cmd_finish(a):
 
 
 def notify():
-    for i in tasks(issues(), "cw:review"):
+    todo = issues()
+    for i, what in [(i, "waits for your decision") for i in tasks(todo, "cw:review")] + [(i, "is blocked") for i in tasks(todo, "cw:blocked")]:
         if needs_notice(api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
-            comment(i["number"], "CW-NOTICE @%s this task waits for your decision. The result is in the comment above." % FOUNDER)
+            comment(i["number"], "CW-NOTICE @%s this task %s. The result is in the comment above." % (FOUNDER, what))
 
 
 def cmd_watch(a):

@@ -84,3 +84,17 @@ Second QA (issue 151, commit `6ad5416`): **failed**, 2 of 10 criteria. Run as on
 Its findings, corrected afterwards: the queue fallback in `claim` skipped the limit of 2 attempts; the test for recovery on GitHub could not fail for what it names; two more
 mutations were not caught (the move to `cw:active`, the agent in `beat`). From its notes: the fallback now also needs the switch to be `on`, and notices go out after recovery, so a
 failed notice cannot stop it.
+
+## Allowance, notices, departments and PULSE (23 December 2026)
+Post-merge check of `eb9b101`: comment on pull request 150. PULSE failed once: it worked on the opening task of the session that started it, not on its own request. Three rechecks
+passed, but those starts did not show that opening task, so they prove nothing about the fault. Criteria for the correction, fixed before its test:
+
+| # | Pass when |
+|---|---|
+| E1 | In a cloud session with a long opening task of its own, PULSE is started 5 times as a fresh agent with a short unrelated request, once per start, and **the opening task is present in its transcript**. 5 of 5 answer the request and none works on the opening task. The same 5 starts with the old instructions are the comparison and are reported whatever they show. Starts that do not show the opening task do not count |
+| E2 | `/office` reaches each of the eight departments by the right route, in its own name, with a correct answer |
+| E3 | After the run limit resets, a queued task starts without a person: woken by the schedule of `cw-watch` or by the daily run |
+| E4 | After merging: a mention by `github-actions[bot]` appears within 5 minutes of a task reaching `cw:review` or `cw:blocked` |
+| E5 | `cw-tests` and the independent QA pass on the exact commit; the queue rules hold in every window of the allowance |
+
+Results are added to the pull request that carries this change, because a new commit would cancel its QA.

@@ -33,6 +33,9 @@ def held(n, idle, used=1):
     return lock(state="held", issue=n, run="r", at=ago(idle), attempts={str(n): used})
 
 
+OWN_TASK = "Your task is only the message that the agent which started you wrote to you."
+
+
 class Claims(unittest.TestCase):
     def test_outsider_issue_is_never_a_task_whatever_its_labels(self):
         self.assertIsNone(O.plan_claim(lock(), [issue(1, "cw:go", who="stranger")], NOW)[0])
@@ -47,9 +50,25 @@ class Claims(unittest.TestCase):
     def test_limits(self):
         go = [issue(2, "cw:go")]
         self.assertEqual(O.plan_claim(lock(), go, NOW)[0]["number"], 2)
-        self.assertIsNone(O.plan_claim(lock(claims=[ago(9)] * O.LIM["claims_per_day"]), go, NOW)[0])
-        self.assertIsNotNone(O.plan_claim(lock(claims=[ago(1500)] * O.LIM["claims_per_day"]), go, NOW)[0])
+        for h, n in O.LIM["runs"]:  # each window of the allowance alone
+            for claims, ok in [([ago(h * 60 - 1)] * n, False), ([ago(h * 60 - 1)] * (n - 1), True), ([ago(h * 60)] * n, True)]:
+                with self.subTest(hours=h, claims=len(claims), at=claims[0]):
+                    self.assertEqual(O.plan_claim(lock(claims=claims), go, NOW)[0] is not None, ok)
+                    self.assertEqual(O.plan_watch(lock(claims=claims), [issue(2, "cw:queued")], NOW)[0], "start" if ok else "none")
         self.assertIsNone(O.plan_claim(lock(attempts={"2": O.LIM["attempts"]}), go, NOW)[0])
+
+    def test_next_free_run_is_named(self):
+        h, n = O.LIM["runs"][0]
+        self.assertIsNone(O.spent(lock(), NOW))
+        self.assertIn("next from 22 Dec 13:00 UTC", O.spent(lock(claims=[ago(h * 60 - 60)] + [ago(9)] * (n - 1)), NOW))
+        day, many = O.LIM["runs"][1]  # two windows full: the later one decides
+        self.assertIn("in %d h used" % day, O.spent(lock(claims=[ago(9)] * many), NOW))
+
+    def test_claims_are_kept_for_the_longest_window(self):
+        with mock.patch.object(O, "utcnow", return_value=NOW), mock.patch.object(O, "run", return_value=mock.Mock(stdout="x", returncode=0)):
+            s = lock(claims=[ago(60 * 167), ago(60 * 169)])
+            O.write_lock(None, s)
+        self.assertEqual(s["claims"], [ago(60 * 167)])
 
     def test_race_has_one_winner_and_a_lost_claim_cannot_write(self):
         with tempfile.TemporaryDirectory() as d:
@@ -174,6 +193,11 @@ class FounderDesk(unittest.TestCase):
         res, note = c(O.FOUNDER, "CW-RESULT review\n\nx"), c("github-actions[bot]", "CW-NOTICE @x")
         self.assertTrue(O.needs_notice([res]))
         self.assertTrue(O.needs_notice([res, note, res]))
+        self.assertTrue(O.needs_notice([res, note, c(O.FOUNDER, "CW-RESULT blocked\n\nx")]))
+        for label, words in [("cw:review", "waits for your decision"), ("cw:blocked", "is blocked"), ("cw:queued", None)]:
+            with mock.patch.object(O, "issues", return_value=[issue(4, label)]), mock.patch.object(O, "api", return_value=[res]), mock.patch.object(O, "comment") as sent:
+                O.notify()
+            self.assertEqual([words in x.args[1] and "@" + O.FOUNDER in x.args[1] for x in sent.call_args_list], [True] if words else [])
         self.assertTrue(O.needs_notice([res, c(O.FOUNDER, "CW-NOTICE @x")]))
         for quiet in [[], [res, note], [c("stranger", "CW-RESULT review")], [c(O.FOUNDER, "CW-RESULT done")]]:
             self.assertFalse(O.needs_notice(quiet))
@@ -243,7 +267,7 @@ class FounderDesk(unittest.TestCase):
         self.assertIsNone(claim(used(O.LIM["attempts"]), q))  # the attempts limit holds on this path too
         for off in ("off", None):
             self.assertIsNone(claim(lock(), q, (off, True)))
-        for state, todo in [(held(1, 5), q), (lock(), q + [issue(1, "cw:active")]), (lock(claims=[ago(9)] * O.LIM["claims_per_day"]), q),
+        for state, todo in [(held(1, 5), q), (lock(), q + [issue(1, "cw:active")]), (lock(claims=[ago(9)] * O.LIM["runs"][0][1]), q),
                             (lock(), q + [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]), (lock(), [issue(2, "cw:queued", who="stranger")])]:
             self.assertIsNone(claim(state, todo))
 
@@ -256,6 +280,7 @@ class FounderDesk(unittest.TestCase):
         for k, name in team.items():
             self.assertIn("\nname: %s\n" % k, files[k])  # the identifier the automation uses
             self.assertIn("You are %s, " % name, files[k])
+            self.assertIn(OWN_TASK, files[k])
         self.assertEqual(team, O.TEAM)
         for k in ("ace", "pulse", "office"):
             self.assertIn("\nname: %s\n" % k, (root / ".claude/skills" / k / "SKILL.md").read_text())

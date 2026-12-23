@@ -4,15 +4,16 @@
   "lock_branch": "claude/cw-lock",
   "streams": {
     "backlog": "Audit, test, deduplicate and reconcile the draft PRs open on 2026-12-22 (founder, 2026-12-22)",
+    "product": "Missing or partial functions of docs/FUNCTIONAL_GAP_AUDIT.md that need no live AI, Resolve run, founder data, stored-data change or F4-E (founder, 2026-12-23)",
     "office": "Pilot and upkeep of this office within docs/office/CHARTER.md (founder, 2026-12-22)"
   },
   "limits": {
     "attempts": 2,
     "stale_min": 60,
     "unclaimed_min": 20,
-    "max_wait_min": 360,
+    "max_wait_min": 120,
     "open_reviews": 3,
-    "claims_per_day": 8
+    "runs": [[5, 6], [24, 16], [168, 66]]
   },
   "merge": {
     "max_lines": 150,

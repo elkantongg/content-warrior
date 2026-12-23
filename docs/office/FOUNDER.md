@@ -23,6 +23,7 @@ An index, so that no agent has to ask twice. The document named in the right col
 ## Preferences
 Source: `CLAUDE.md`, unless a line names another.
 - Working functions before looks. The simplest modular design. Build only what is in scope now.
+- Substantive product development comes before further office refinements. (`docs/office/CHARTER.md`, Approved streams)
 - Challenge weak assumptions, the founder's too.
 - Silent work, one short final report of at most 100 words. Details go into the repository.
 - Implement and verify rather than only recommend; the founder does not manage each step. (`docs/office/CHARTER.md`, Founder's instructions)
@@ -32,7 +33,7 @@ Source: `CLAUDE.md`, unless a line names another.
 - No extra cost: no paid API, overage or paid runner. Development and testing run in the cloud; no heavy work on the founder's laptop. (`docs/office/CHARTER.md`, Founder's instructions)
 - Never invent evidence. Criteria before runs. Failed results stay on record. (`CLAUDE.md`, Non-negotiables)
 - Founder approval first for spending, installs, publishing, client commitments, sensitive data, irreversible or architectural changes. (`CLAUDE.md`)
-- Live AI, Resolve, founder data and new product phases have no approved stream. (`docs/office/CHARTER.md`)
+- Live AI, Resolve runs, founder data and F4-E have no approved stream. (`docs/office/CHARTER.md`)
 
 ## Standing decisions
 | Decision | Source |

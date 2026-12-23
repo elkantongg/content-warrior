@@ -15,7 +15,7 @@ jobs:
   watch:
     if: >-
       vars.CW_OFFICE == 'on' &&
-      (github.event_name != 'issues' || github.event.action == 'closed' || github.event.label.name == 'cw:queued')
+      (github.event_name != 'issues' || github.event.action == 'closed' || contains(fromJSON('["cw:queued", "cw:review", "cw:blocked"]'), github.event.label.name))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
