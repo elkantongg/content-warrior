@@ -210,6 +210,7 @@ class FounderDesk(unittest.TestCase):
         out = "\n".join(rep(held(1, 5), run_))
         for x in ["Health: OK", "Running: #1, attempt 1, last sign of life 5 min ago", "Runs: 0 of 6 in 5 h, 0 of 16 in 24 h, 0 of 66 in 168 h", "Queued: 1", "Blocked: 1", "  #3 t", "Finished in 24 h: 1 ", "  #8 t"]:
             self.assertIn(x, out)
+        self.assertIn("Runs: 1 of 6 in 5 h, 3 of 16 in 24 h, 4 of 66 in 168 h", rep(lock(claims=[ago(60 * 100), ago(60 * 20), ago(60 * 10), ago(9)]), []))
         for want, got in [("NEEDS RECOVERY", rep(held(1, O.LIM["stale_min"]), run_)), ("OFF", rep(lock(), [], "off")), ("UNKNOWN", rep(lock(), [], None)),
                           ("CHECK", rep(lock(), [], "on", ago(121))), ("CHECK", rep(lock(), [], "on", None)),
                           ("WAITING FOR FOUNDER", rep(lock(), [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]))]:
@@ -247,6 +248,10 @@ class FounderDesk(unittest.TestCase):
         self.assertTrue(O.needs_notice([res]))
         self.assertTrue(O.needs_notice([res, note, res]))
         self.assertTrue(O.needs_notice([res, note, c(O.FOUNDER, "CW-RESULT blocked\n\nx")]))
+        for quiet in [[], [res, note], [c("stranger", "CW-RESULT review")], [c(O.FOUNDER, "CW-RESULT done")]]:
+            self.assertFalse(O.needs_notice(quiet))
+        self.assertTrue(O.needs_notice([res, c(O.FOUNDER, "CW-NOTICE @x")]))
+        self.assertTrue(O.needs_notice([res, c("stranger", "CW-NOTICE @x")]))
         for label, words in [("cw:review", "waits for your decision"), ("cw:blocked", "is blocked"), ("cw:queued", None)]:
             with mock.patch.object(O, "issues", return_value=[issue(4, label)]), mock.patch.object(O, "api", return_value=[res]), mock.patch.object(O, "comment") as sent:
                 O.notify()
