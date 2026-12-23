@@ -123,6 +123,8 @@ commands, and the settings, the test runner and its list of known failures are p
 Seventh QA (`c400b62`): **failed**, criterion 7 (a) and (d). **A real fault, also on `main`**: a product file moved out of `cw/`, or a new one with an accent in its name, was tested as if it were
 documentation (1 module instead of 107). Corrected. Signs of life and the choice of tests had no test of the real command; they have now. From its remarks: the test runner now also fails a
 module that runs no test or ends badly after its summary, and long discussions are tested to be read to the end.
+Eighth QA (`dc6f71e`): **failed**, criterion 7 (a), one defect: that new rule did not apply to a module with a known failure, so a crash there stayed hidden. Corrected: a crash or a time-out now
+always fails the module. Every earlier defect was caught and no named protection could be removed with the tests green.
 
 E3: **passed** on `main` (`396369e`), 2026-12-23, times in UTC. The limit of 8 runs was full; its oldest run left the 24-hour window at 10:29. The scheduled `cw-watch` run 51312951329 (event
 `schedule`, 10:46:12) wrote "start #154" on the claim branch at 10:46:25 and `github-actions[bot]` set `cw:go` at 10:46:28; a cloud run claimed task 154 at 10:46:44. No person and no other
