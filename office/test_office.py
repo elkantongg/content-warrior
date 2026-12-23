@@ -1,4 +1,5 @@
 """python3 -m unittest office/test_office.py  — decisions only; no network. The claim race uses two real clones of a local repository."""
+import argparse
 import datetime as dt
 import json
 import os
@@ -7,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import control as O  # noqa: E402
@@ -98,6 +100,165 @@ class Recovery(unittest.TestCase):
 
     def test_founder_priority_label_goes_first(self):
         self.assertEqual(O.plan_watch(lock(), [issue(2, "cw:queued"), issue(9, "cw:queued", "cw:first")], NOW)[1], 9)
+
+
+class FounderDesk(unittest.TestCase):
+    """/ace and /pulse: the founder's sessions can queue, decide and read, but never run a task."""
+
+    def test_where_commands_run(self):
+        self.assertIsNone(O.refusal("claim", True))
+        self.assertIsNone(O.refusal("decide", False))
+        self.assertIsNone(O.refusal("watch", False, "on"))
+        for x in [("claim", False), ("decide", True), ("watch", False, "off"), ("watch", False, None), ("watch", True, "off")]:
+            with self.subTest(x):
+                self.assertTrue(O.refusal(*x))
+
+    def test_refused_commands_stop_before_any_call(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_REMOTE", "GITHUB_ACTIONS")}
+        for extra, cmd in [({}, ["claim"]), ({"CLAUDE_CODE_REMOTE": "true"}, ["decide", "1", "--result", "done", "--note", "x"]), ({}, ["watch"])]:
+            with self.subTest(cmd), tempfile.TemporaryDirectory() as d:
+                (Path(d) / "gh").write_text("#!/bin/sh\necho \"$@\" >> '%s/calls'\nexit 1\n" % d)
+                (Path(d) / "gh").chmod(0o755)
+                r = subprocess.run([sys.executable, O.__file__, *cmd], cwd=d, env={**env, **extra, "PATH": d + os.pathsep + env["PATH"]}, text=True, capture_output=True)
+                self.assertEqual(r.returncode, 3, r.stderr)
+                calls = (Path(d) / "calls").read_text().splitlines() if (Path(d) / "calls").exists() else []
+                self.assertEqual([c for c in calls if "variables/CW_OFFICE" not in c], [])
+
+    def test_decisions(self):
+        D = O.plan_decide
+        self.assertEqual(D(issue(1, "cw:review"), "done"), ("cw:done", None))
+        self.assertEqual(D(issue(1, "cw:blocked"), "queued"), ("cw:queued", None))
+        for bad in [issue(1, "cw:active"), issue(1, "cw:queued"), issue(1, "cw:go"), issue(1, "cw:review", who="stranger"),
+                    issue(1, "cw:review", state="closed"), issue(1, "cw:review", pull_request={})]:
+            self.assertIsNone(D(bad, "done")[0])
+
+    def test_report(self):
+        rep = lambda s, todo, sw="on", w=ago(5): O.plan_report(s, todo, [issue(8, "cw:done", closed_at=ago(60)), issue(9, "cw:done", closed_at=ago(1500))], [], sw, w, NOW)
+        run_ = [issue(1, "cw:active"), issue(2, "cw:queued"), issue(3, "cw:blocked")]
+        out = "\n".join(rep(held(1, 5), run_))
+        for x in ["Health: OK", "Running: #1, attempt 1, last sign of life 5 min ago", "Queued: 1", "Blocked: 1", "  #3 t", "Finished in 24 h: 1 ", "  #8 t"]:
+            self.assertIn(x, out)
+        for want, got in [("NEEDS RECOVERY", rep(held(1, O.LIM["stale_min"]), run_)), ("OFF", rep(lock(), [], "off")), ("UNKNOWN", rep(lock(), [], None)),
+                          ("CHECK", rep(lock(), [], "on", ago(121))), ("CHECK", rep(lock(), [], "on", None)),
+                          ("WAITING FOR FOUNDER", rep(lock(), [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]))]:
+            self.assertTrue(got[0].startswith("Health: %s (" % want), got[0])
+
+    def test_departments_show_only_what_was_recorded(self):
+        h = [held(4, 5) | {"agent": "qa-engineer", "note": "checking"}, held(4, 30) | {"agent": "developer", "note": "building"},
+             held(4, 40) | {"agent": "qa-engineer", "note": "older"}, lock(note="kick #4")]
+        out = O.plan_team(h, NOW)
+        self.assertEqual(len(out), 8)
+        self.assertIn("  ECHO (qa-engineer): working, 5 min ago, #4: checking", out)
+        self.assertIn("  NEO (developer): last recorded, 30 min ago, #4: building", out)
+        self.assertIn("  LUNA (ui-ux-designer): no recorded activity", out)
+        self.assertIn("  ECHO (qa-engineer): last recorded, 60 min ago, #4: checking", O.plan_team([held(4, O.LIM["stale_min"]) | {"agent": "qa-engineer", "note": "checking"}], NOW))
+        self.assertEqual([x for x in O.plan_team([], NOW) if "no recorded" not in x], [])
+
+    def test_history_is_read_from_the_claim_branch(self):
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(["git", "init", "-q", "--bare", d + "/o"], check=True)
+            subprocess.run(["git", "clone", "-q", d + "/o", d + "/a"], check=True, capture_output=True)
+            here = os.getcwd()
+            try:
+                os.chdir(d + "/a")
+                tip = None
+                for k in ("project-lead", "developer"):
+                    tip = O.write_lock(tip, lock(agent=k))
+                self.assertEqual([s["agent"] for s in O.lock_history(tip)], ["developer", "project-lead"])
+                self.assertEqual(O.lock_history(None), [])
+            finally:
+                os.chdir(here)
+
+    def test_founder_is_told_once_per_result(self):
+        c = lambda who, body: {"user": {"login": who}, "body": body}
+        res, note = c(O.FOUNDER, "CW-RESULT review\n\nx"), c("github-actions[bot]", "CW-NOTICE @x")
+        self.assertTrue(O.needs_notice([res]))
+        self.assertTrue(O.needs_notice([res, note, res]))
+        self.assertTrue(O.needs_notice([res, c(O.FOUNDER, "CW-NOTICE @x")]))
+        for quiet in [[], [res, note], [c("stranger", "CW-RESULT review")], [c(O.FOUNDER, "CW-RESULT done")]]:
+            self.assertFalse(O.needs_notice(quiet))
+
+    def test_switch_as_last_seen(self):
+        r = lambda event, conclusion: {"event": event, "conclusion": conclusion}
+        self.assertEqual(O.seen_switch([r("issues", "skipped"), r("schedule", "success")]), "on")
+        self.assertEqual(O.seen_switch([r("schedule", "failure"), r("workflow_dispatch", "skipped"), r("schedule", "success")]), "off")
+        self.assertIsNone(O.seen_switch([r("issues", "success")]))
+
+    def watch(self, github, todo, dry=False, **more):
+        """cmd_watch with a switch that cannot be read, as with the workflow's own token. Returns its result and the calls in order."""
+        A, calls = mock.patch.object, []
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": github}), A(O, "switch", return_value=None), A(O, "read_lock", return_value=("x", lock())), A(O, "issues", return_value=todo), \
+                A(O, "utcnow", return_value=NOW), A(O, "write_lock"), A(O, "move", side_effect=lambda n, x: calls.append((n, x))), \
+                A(O, "notify", side_effect=more.get("notify", lambda: calls.append("notice"))):
+            try:
+                return O.cmd_watch(argparse.Namespace(dry=dry)), calls
+            except RuntimeError:
+                return None, calls
+
+    def test_recovery_on_github_does_not_ask_for_the_switch(self):
+        q = [issue(2, "cw:queued")]
+        out, calls = self.watch("true", q)
+        self.assertEqual((out["action"], out["issue"]), ("start", 2))
+        self.assertEqual(calls, [(2, "cw:go"), "notice"])
+        out, calls = self.watch("", q)  # by hand the switch must read "on"
+        self.assertEqual((out[1], calls), (3, []))
+        self.assertEqual(self.watch("true", q, dry=True)[1], [])
+
+    def test_a_failed_notice_does_not_stop_recovery(self):
+        def fail():
+            raise RuntimeError
+        self.assertEqual(self.watch("true", [issue(2, "cw:queued")], notify=fail), (None, [(2, "cw:go")]))
+
+    def test_beat_records_the_agent(self):
+        with mock.patch.object(O, "mine", return_value=("x", held(4, 5))), mock.patch.object(O, "write_lock") as w:
+            O.cmd_beat(argparse.Namespace(run="r", agent="qa-engineer", note="checking"))
+        self.assertEqual((w.call_args.args[1]["agent"], w.call_args.args[1]["note"], w.call_args.args[1]["issue"]), ("qa-engineer", "checking", 4))
+
+    def test_decision_is_written_down_and_priority_is_a_label(self):
+        A = mock.patch.object
+        with A(O, "cloud", return_value=False), A(O, "api", return_value=issue(4, "cw:review")) as api, A(O, "comment") as said_, A(O, "move") as move:
+            O.cmd_decide(argparse.Namespace(issue=4, result="queued", note="once more"))
+            said_.assert_called_once_with(4, "CW-DECISION queued\n\nonce more")
+            move.assert_called_once_with(4, "cw:queued")
+        for first in (True, False):
+            with tempfile.NamedTemporaryFile("w") as t, A(O, "api", side_effect=[[], {"number": 5}]) as api:
+                O.cmd_add(argparse.Namespace(stream="office", title="t", body_file=t.name, first=first))
+                self.assertEqual("cw:first" in api.call_args.args[2]["labels"], first)
+
+    def test_a_run_takes_the_next_queued_task_only_when_the_queue_stands_still(self):
+        def claim(state, todo, sw=("on", True)):
+            A = mock.patch.object
+            with A(O, "cloud", return_value=True), A(O, "read_lock", return_value=("x", state)), A(O, "issues", return_value=todo), A(O, "utcnow", return_value=NOW), \
+                    A(O, "office_switch", return_value=sw), A(O, "write_lock") as write, A(O, "move") as move, A(O, "run"):
+                r = O.cmd_claim(None)
+            if isinstance(r, dict):
+                move.assert_called_once_with(r["issue"], "cw:active")
+                return r["issue"]
+            self.assertEqual((r[1], write.called, move.called), (3, False, False))
+        q = [issue(2, "cw:queued"), issue(9, "cw:queued", "cw:first")]
+        self.assertEqual(claim(lock(), q), 9)
+        self.assertEqual(claim(lock(), q + [issue(3, "cw:go")]), 3)
+        used = lambda k: lock(attempts={"9": k})
+        self.assertEqual(claim(used(O.LIM["attempts"] - 1), q), 9)
+        self.assertIsNone(claim(used(O.LIM["attempts"]), q))  # the attempts limit holds on this path too
+        for off in ("off", None):
+            self.assertIsNone(claim(lock(), q, (off, True)))
+        for state, todo in [(held(1, 5), q), (lock(), q + [issue(1, "cw:active")]), (lock(claims=[ago(9)] * O.LIM["claims_per_day"]), q),
+                            (lock(), q + [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]), (lock(), [issue(2, "cw:queued", who="stranger")])]:
+            self.assertIsNone(claim(state, todo))
+
+    def test_approved_team(self):
+        root = Path(O.__file__).parent.parent
+        team = {"project-lead": "ACE", "developer": "NEO", "qa-engineer": "ECHO", "systems-architect": "ORION", "ui-ux-designer": "LUNA",
+                "product-strategist": "NOVA", "security-cost-auditor": "GHOST", "operations": "PULSE"}
+        files = {p.stem: p.read_text() for p in (root / ".claude/agents").glob("*.md")}
+        self.assertEqual(set(files), set(team))
+        for k, name in team.items():
+            self.assertIn("\nname: %s\n" % k, files[k])  # the identifier the automation uses
+            self.assertIn("You are %s, " % name, files[k])
+        self.assertEqual(team, O.TEAM)
+        for k in ("ace", "pulse", "office"):
+            self.assertIn("\nname: %s\n" % k, (root / ".claude/skills" / k / "SKILL.md").read_text())
 
 
 def f(name, status="added", n=10):

@@ -1,5 +1,8 @@
 # Project context for agents (keep under 4 KB)
 
+**Who we are.** The Claude Project Office (ACE, NEO, ECHO, ORION, LUNA, NOVA, GHOST, PULSE) is the external team that builds Content Warrior. The app's own
+virtual agency, specialists and Creative Partner are product features. Never merge the two: `docs/office/CHARTER.md`, "Two separate organisations".
+
 **Product.** Local-first creative agency app for one founder. Python standard library server (`cw/`), plain JavaScript pages (`cw/web/`), SQLite (schema v28 in
 code; founder data stays on v22). Conversation-first Creative Partner; user authority and provenance on every record. No model is connected. Resolve is the
 authoritative timeline.
@@ -17,6 +20,7 @@ A skipped test is not a pass. Report run / passed / failed / skipped.
 **Where to look, only when needed**
 | Need | Read |
 |---|---|
+| What the founder wants, prefers, forbids and has decided | `docs/office/FOUNDER.md` |
 | Rules of the office | `docs/office/CHARTER.md` |
 | Requirement behind a feature | the matching heading of `docs/VIDEO_REQUIREMENTS.md` |
 | Criteria and results of a feature | its `docs/*_ACCEPTANCE.md`, by heading |

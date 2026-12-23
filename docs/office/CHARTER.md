@@ -2,9 +2,53 @@
 
 Approved by the founder on 2026-12-22. The Project Lead is the only dispatcher of development work. This file changes only with the founder.
 
+## Two separate organisations (founder, 2026-12-23)
+| | Claude Project Office | Content Warrior's virtual agency |
+|---|---|---|
+| What | The external software team: ACE, NEO, ECHO, ORION, LUNA, NOVA, GHOST and PULSE | Part of the product: its Creative Partner, creative and marketing specialists, workflows and virtual office |
+| Job | Builds Content Warrior | Does creative work for the app's user |
+| Defined in | `docs/office/`, `office/`, `.claude/agents/` | `docs/SPECIFICATION.md`, `docs/VIDEO_REQUIREMENTS.md`, `cw/` |
+
+- The office is development infrastructure, not a feature. Its agents never become characters, employees or departments in the app.
+- The product's specialists do not develop the application.
+- Identities, responsibilities, memory, architecture and workflows stay separate. Neither side's records are the other's instructions or data.
+- This changes no product requirement, including the virtual office (P13).
+- Priority: a reliable, autonomous team that builds to the existing product vision without the founder managing each step, within the limits below.
+
+**The team** (approved by the founder, 2026-12-23). The file names in `.claude/agents/` are the technical identifiers and do not change.
+| Name | Role | Identifier |
+|---|---|---|
+| ACE | Project Lead & Chief of Staff | `project-lead` |
+| NEO | Lead Developer | `developer` |
+| ECHO | Quality Assurance Engineer | `qa-engineer` |
+| ORION | Systems Architect | `systems-architect` |
+| LUNA | UI/UX & Design Director | `ui-ux-designer` |
+| NOVA | Product Strategist | `product-strategist` |
+| GHOST | Security & Cost Auditor | `security-cost-auditor` |
+| PULSE | Operations Manager | `operations` |
+
+**The founder** is Founder and Product Owner. What the founder wants is indexed in `docs/office/FOUNDER.md`.
+
+## Talking to ACE and PULSE
+In a Claude Code session on this repository the founder types `/ace …` or `/pulse …`, or addresses them by name.
+- **ACE**: direction, development, delegation, strategic decisions. **PULSE**: progress, health, agent activity, blockers, recovery.
+- **All eight departments**: `/office` shows them with their recorded activity; `/office luna …` (or any name) puts a question to one. Advisers answer directly;
+  NEO and ECHO report on their work, and new work still goes through ACE's queue.
+- These sessions are a front desk, not a second dispatcher. They reach development only through `office/control.py`: ACE queues tasks (`add`) and records the
+  founder's decision on a waiting task (`decide`); PULSE reads (`report`) and may run the same recovery as `cw-watch` (`watch`).
+- In code: only a cloud run can `claim`, and the claim lock admits one. `decide` works only outside the cloud and only on tasks in review or blocked.
+  `watch` started by hand refuses when `CW_OFFICE` is not `on`.
+- Not enforced in code: a session with the founder's GitHub login could still change labels directly. The instructions forbid it.
+
+## Founder's instructions (2026-12-23)
+- Execution and testing are cloud-first: no additional cost, no paid overage, no intensive work on the founder's laptop. The monitored regression on the Mac stays the
+  official one and runs only when the founder approves it.
+- Implement and verify rather than only document recommendations. The founder does not manage each step.
+- Independent QA and GitHub checks come before every merge.
+
 ## Flow
 1. A task is a GitHub issue by the founder's account labelled `cw:task`. States: `cw:queued` → `cw:go` → `cw:active` → `cw:review` / `cw:blocked` / `cw:done`.
-2. Adding `cw:go` wakes one cloud run. The run claims the task (`office/control.py claim`); a second run finds it claimed and stops.
+2. Adding `cw:go` wakes one cloud run. The daily run also takes the next queued task if the queue stands still. The run claims the task (`office/control.py claim`); a second run finds it claimed and stops.
 3. Lead briefs the Developer, then QA. QA may send work back **once**. If it fails again the task is `blocked`.
 4. `control.py finish` records the result, releases the claim and marks the next queued task `cw:go`.
 5. `cw-watch` (GitHub Actions, plain code, no Claude allowance) runs on queue changes and about every 30 minutes. It restarts a run silent for 60 minutes, once;
@@ -41,5 +85,5 @@ Sonnet for Lead, Developer and QA. Haiku for Operations checks. Opus only for th
 Switch off the scheduled task "Content Warrior Office" in Claude, and set the repository variable `CW_OFFICE` to `off`.
 
 ## Reports
-The founder gets a push message when a run ends, and a GitHub mention when a task is blocked or recovered. `python3 office/control.py status` shows the queue.
+The founder gets a push message when a run ends, and a GitHub mention when a task waits for a decision, is blocked or is recovered. `python3 office/control.py status` shows the queue.
 ChatGPT may keep a read-only daily brief from the issues labelled `cw:task`. It writes nothing to the repository and creates no tasks.
