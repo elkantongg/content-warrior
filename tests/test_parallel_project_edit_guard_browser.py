@@ -1,9 +1,8 @@
-"""CW-PARALLEL-PROJECT-EDIT-GUARD-01/02 (docs/PARALLEL_PROJECT_EDIT_GUARD.md PG1-PG15) in headless Chrome on the F4-C.1 harness
-pattern (real server subprocess, fictional workspaces A and B). `Real` cases use actual scoped HTTP against the fixture server.
-`Controlled` cases replace window.fetch in the page for project POST/PUT only with a deferred / failing / malformed stub: those
-responses are SYNTHETIC, the stub records call count and payload, and nothing reaches the server. Each stubbed reply exposes a
-completion barrier (`__pg.settled`): it resolves one macrotask after the app has read the body, so assertions run after the app's
-continuation instead of after an arbitrary sleep. AUTHORED, NOT EXECUTED."""
+"""Issue #156 (docs/PARALLEL_PROJECT_EDIT_GUARD.md, criteria PG and E1-E6) in headless Chrome on the F4-C.1 harness: real server
+subprocess, fictional workspaces A and B. `Real` cases use actual scoped HTTP against the fixture server. `Controlled` cases replace
+window.fetch in the page for project POST/PUT only with a deferred / failing / malformed stub: those responses are SYNTHETIC, the
+stub records call count and payload, and nothing reaches the server. Each stubbed reply exposes a completion barrier
+(`__pg.settled`): it resolves one macrotask after the app has read the body."""
 import json
 import sys
 import unittest
@@ -103,7 +102,7 @@ class Base(unittest.TestCase):
             self.js("document.querySelector('dialog[open] #dialog-cancel').click()")
         self.js("window.__pg && Object.assign(window.__pg, {mode: 'defer', calls: [], pending: [], settled: []})")
         if self.js("document.body.dataset.workspace") != self.a.A:
-            self.js(f"switchWorkspace({json.dumps(self.a.A)}, '#/projects')")
+            self.js(f"switchWorkspace({json.dumps(self.a.A)}, '#/projects'); 0")
             if self.js("!!document.querySelector('dialog[open]')"):
                 self.js("document.querySelector('dialog[open] #dialog-confirm').click()")
             self.br.wait_route("#/projects")
@@ -179,9 +178,9 @@ class Real(Base):
         orig = self.js("document.querySelector('#p-status').value")
         other = "on_hold" if orig != "on_hold" else "active"
         for ev in ("input", "change"):
-            self.js(f"const s = document.querySelector('#p-status'); s.value = {json.dumps(other)}; s.dispatchEvent(new Event('{ev}', {{bubbles: true}}))")
+            self.js(f"{{ const s = document.querySelector('#p-status'); s.value = {json.dumps(other)}; s.dispatchEvent(new Event('{ev}', {{bubbles: true}})) }}")
             self.assertTrue(self.js("!!state.leave() && isDirty()"))
-            self.js(f"const s = document.querySelector('#p-status'); s.value = {json.dumps(orig)}; s.dispatchEvent(new Event('{ev}', {{bubbles: true}}))")
+            self.js(f"{{ const s = document.querySelector('#p-status'); s.value = {json.dumps(orig)}; s.dispatchEvent(new Event('{ev}', {{bubbles: true}})) }}")
             self.assertIsNone(self.js("state.leave()"))
             self.assertFalse(self.js("isDirty()"))  # PG11: the broad flag was never set by this form
         self.leave_to("#/projects")  # clean: no prompt
@@ -195,7 +194,7 @@ class Real(Base):
         orig = self.js("document.querySelector('#p-name').value")
         self.br.type_into("#p-name", "Spring edited")
         n0 = len(self.br.events)
-        self.js(f"switchWorkspace({json.dumps(a.B)})")
+        self.js(f"switchWorkspace({json.dumps(a.B)}); 0")
         self.assertIn("Switching discards", self.dialog_text())
         self.br.click("#dialog-cancel")  # Stay
         self.br.wait(f"location.hash === {json.dumps(h)} && document.body.dataset.workspace === {json.dumps(a.A)} && !document.querySelector('dialog[open]')")
@@ -203,7 +202,7 @@ class Real(Base):
         self.br.type_into("#p-name", orig)  # exact revert: clean for the cross-workspace prompt too
         self.assertFalse(self.js("isDirty()"))
         self.br.type_into("#p-name", "Spring edited again")
-        self.js(f"switchWorkspace({json.dumps(a.B)}, '#/projects')")
+        self.js(f"switchWorkspace({json.dumps(a.B)}, '#/projects'); 0")
         self.dialog_text()
         self.br.click("#dialog-confirm")  # explicit discard
         self.br.wait(f"document.body.dataset.workspace === {json.dumps(a.B)}")
@@ -217,7 +216,7 @@ class Real(Base):
         orig = self.js("document.querySelector('#p-summary').value")
         self.br.type_into("#p-summary", "temporary")
         self.br.type_into("#p-summary", orig)
-        self.js(f"switchWorkspace({json.dumps(a.B)}, '#/projects')")
+        self.js(f"switchWorkspace({json.dumps(a.B)}, '#/projects'); 0")
         self.br.wait_route("#/projects")
         self.assertEqual(self.js("document.body.dataset.workspace"), a.B)
         self.assertFalse(self.js("!!document.querySelector('dialog[open]')"))
@@ -272,7 +271,7 @@ class Controlled(Base):
         a = self.a
         self.open_edit(a.A, a.pA)
         self.br.type_into("#p-name", "Pending name")
-        self.js("const f = document.querySelector('#project-form'); f.requestSubmit(); f.requestSubmit()")
+        self.js("{ const f = document.querySelector('#project-form'); f.requestSubmit(); f.requestSubmit() }")
         self.br.click("#p-summary")  # disabled: no focus, no input
         self.br.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
         calls = self.calls()
@@ -283,8 +282,7 @@ class Controlled(Base):
                                 ".every(s => document.querySelector(s).disabled)"))
         self.assertEqual(self.js("document.querySelector('#project-form').getAttribute('aria-busy')"), "true")
         self.assertIn("does not cancel", self.js("document.querySelector('[data-testid=project-saving]').innerText"))
-        self.assertIsNone(self.js("state.leave()"))  # PG8: no "nothing has been saved" prompt while pending
-        self.assertFalse(self.js("isDirty()"))
+        self.assertTrue(self.js("!!state.leave() && isDirty()"))  # E1: typed text is still at risk while pending
         self.js(f"window.__pg.pending[0]({{id: {json.dumps(a.pA)}, brand_id: {json.dumps(a.A)}, version: 99}})")  # valid scope: redirects
         self.settle()
         self.br.wait_route(f"#/brand/{a.A}/project/{a.pA}")
@@ -298,6 +296,8 @@ class Controlled(Base):
                 self.br.type_into("#p-name", "Late reply")
                 self.js("document.querySelector('#project-form').requestSubmit()")
                 self.leave_to(f"#/brand/{a.A}/project/{a.pA2}/edit")  # newer form, same workspace
+                self.assertIn("has been sent", self.dialog_text())
+                self.br.click("#dialog-confirm")
                 self.br.wait_route(f"#/brand/{a.A}/project/{a.pA2}/edit")
                 self.assertFalse(self.js("!!document.querySelector('dialog[open]')"))
                 self.br.type_into("#p-summary", "newer unsaved text")
@@ -320,9 +320,10 @@ class Controlled(Base):
         self.open_edit(a.A, a.pA)
         self.br.type_into("#p-name", "Switch while pending")
         self.js("document.querySelector('#project-form').requestSubmit()")
-        self.js(f"switchWorkspace({json.dumps(a.B)}, '#/projects')")
+        self.js(f"switchWorkspace({json.dumps(a.B)}, '#/projects'); 0")
+        self.assertIn("has been sent", self.dialog_text())
+        self.br.click("#dialog-confirm")
         self.br.wait_route("#/projects")
-        self.assertFalse(self.js("!!document.querySelector('dialog[open]')"))
         self.js(f"window.__pg.pending[0]({{id: {json.dumps(a.pA)}, brand_id: {json.dumps(a.A)}, version: 99}})")
         self.settle()
         self.assertEqual(self.js("document.body.dataset.workspace"), a.B)
@@ -345,7 +346,7 @@ class Controlled(Base):
         self.assertIn("Maybe created", self.js("document.querySelector('[data-testid=project-sent]').value"))
         self.assertTrue(self.frozen())
         # explicit repeat attempts inside the uncertain form: none sends anything
-        self.js("const f = document.querySelector('#project-form'); f.requestSubmit(); f.dispatchEvent(new Event('submit', {cancelable: true}))")
+        self.js("{ const f = document.querySelector('#project-form'); f.requestSubmit(); f.dispatchEvent(new Event('submit', {cancelable: true})) }")
         self.br.click("#p-name")
         self.br.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
         self.br.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
@@ -353,11 +354,12 @@ class Controlled(Base):
         self.assertEqual(self.js("document.querySelector('#p-name').value"), "Maybe created")
         self.assertEqual(len(self.calls()), 1)  # no automatic or repeated submission
         self.assertEqual(self.js("location.hash"), h)
-        self.assertIsNone(self.js("state.leave()"))  # no misleading "nothing has been saved" prompt
-        self.assertFalse(self.js("isDirty()"))
-        self.br.click("[data-testid=project-check]")  # user-directed check route
+        self.br.click("[data-testid=project-check]")  # leaving for the check route asks, without claiming nothing was saved
+        prompt = self.dialog_text()
+        self.assertIn("may or may not have been recorded", prompt)
+        self.assertNotIn("nothing has been saved", prompt)
+        self.br.click("#dialog-confirm")
         self.br.wait_route(f"#/brand/{a.A}")
-        self.assertFalse(self.js("!!document.querySelector('dialog[open]')"))
 
     def test_c5_unexpected_or_malformed_replies_are_uncertain(self):
         a = self.a
@@ -379,7 +381,7 @@ class Controlled(Base):
                 self.assertTrue(self.frozen())
                 self.js("document.querySelector('#project-form').requestSubmit()")
                 self.assertEqual(len(self.calls()), 1)
-                self.assertIsNone(self.js("state.leave()"))
+                self.assertTrue(self.js("!!state.leave()"))
                 self.go("#/projects")
 
     def test_c5b_conflict_on_create_is_uncertain(self):
@@ -422,6 +424,132 @@ class Controlled(Base):
         self.assertFalse(self.js("!!document.querySelector('[data-testid=project-saving]')"))
         self.assertTrue(self.js("!!state.leave()"))
         self.js("delete window.__oldForm")
+
+
+class NoSilentLoss(Base):
+    """Issue #156 E1-E6. SYNTHETIC save replies only where the test says so (`STUB`)."""
+
+    def value(self, sel):
+        return self.js(f"document.querySelector({json.dumps(sel)}).value")
+
+    def change_elsewhere(self, **changes):
+        a = self.a
+        cur = self.project(a.A, a.pA)
+        body = {k: cur[k] for k in ("name", "summary", "creative_direction", "status", "version")}
+        status, _ = self.c.call("PUT", f"/api/brands/{a.A}/projects/{a.pA}", {**body, **changes})
+        self.assertEqual(status, 200)
+        return self.project(a.A, a.pA)
+
+    def test_n1_navigate_away_and_back_keeps_text_or_asked(self):
+        a = self.a
+        recorded = self.project(a.A, a.pA)["summary"]
+        h = self.open_edit(a.A, a.pA)
+        self.br.type_into("#p-summary", "Typed, not saved")
+        self.leave_to("#/projects")
+        self.dialog_text()
+        self.br.click("#dialog-cancel")  # Stay
+        self.br.wait(f"location.hash === {json.dumps(h)} && !document.querySelector('dialog[open]')")
+        self.assertEqual(self.value("#p-summary"), "Typed, not saved")
+        self.leave_to("#/projects")
+        self.assertIn("discards", self.dialog_text())  # the loss is asked for
+        self.br.click("#dialog-confirm")
+        self.br.wait_route("#/projects")
+        self.open_edit(a.A, a.pA)
+        self.assertEqual(self.value("#p-summary"), recorded)
+
+    def test_n2_reload_or_close_asks_only_when_text_is_at_risk(self):
+        a = self.a
+        asks = "(() => { const e = new Event('beforeunload', {cancelable: true}); window.dispatchEvent(e); return e.defaultPrevented; })()"
+        self.open_edit(a.A, a.pA)
+        self.assertFalse(self.js(asks))
+        self.br.type_into("#p-name", "Typed before reload")
+        self.assertTrue(self.js(asks))
+        self.go("#/projects")
+        self.assertFalse(self.js(asks))
+
+    def test_n3_redraw_of_the_same_page_keeps_typed_text(self):
+        a = self.a
+        self.open_edit(a.A, a.pA)
+        self.br.type_into("#p-direction", "Typed before the workspace dialog")
+        self.br.click("#ws-edit")  # real control: rename dialog; Save redraws the current page
+        self.br.wait("document.querySelector('[data-testid=ws-dialog] #dialog-confirm')")
+        nav = self.js("state.nav")
+        self.br.click("[data-testid=ws-dialog] #dialog-confirm")
+        self.br.wait("!document.querySelector('dialog[open]')")
+        self.br.pump(0.5)  # the redraw, if any, follows the dialog closing
+        self.assertEqual(self.value("#p-direction"), "Typed before the workspace dialog")
+        self.assertEqual(self.js("state.nav"), nav)
+        self.assertTrue(self.js("!!state.leave()"))
+
+    def test_n4_change_elsewhere_is_shown_and_recoverable(self):
+        a = self.a
+        self.open_edit(a.A, a.pA)
+        other = self.change_elsewhere(name="Renamed elsewhere (fictional)", summary="Summary from elsewhere (fictional)")
+        self.br.type_into("#p-summary", "My summary")
+        n0 = len(self.br.events)
+        self.br.click("#project-form button[type=submit]")
+        self.br.wait("document.querySelector('[data-testid=project-continue]')")
+        self.assertEqual(self.value("#rec-summary"), "Summary from elsewhere (fictional)")
+        self.assertEqual(self.value("#p-summary"), "My summary")
+        self.br.click("[data-testid=project-continue]")
+        self.br.wait("document.querySelector('[data-testid=project-continued]')")
+        self.assertEqual(self.value("#p-name"), "Renamed elsewhere (fictional)")  # untouched: takes the recorded value
+        self.assertEqual(self.value("#p-summary"), "My summary")  # typed: kept
+        self.assertEqual(len(self.mutations(n0)), 1)  # continuing sends nothing
+        self.assertEqual(self.project(a.A, a.pA), other)
+        self.br.click("#project-form button[type=submit]")
+        self.br.wait_route(f"#/brand/{a.A}/project/{a.pA}")
+        after = self.project(a.A, a.pA)
+        self.assertEqual((after["name"], after["summary"]), ("Renamed elsewhere (fictional)", "My summary"))
+
+    def test_n5_lost_answer_is_uncertain_not_repeated_and_can_be_checked(self):
+        a = self.a
+        self.open_edit(a.A, a.pA)
+        self.js(STUB)
+        self.js("window.__pg.mode = 'network'")
+        self.br.type_into("#p-summary", "Answer lost")
+        self.br.click("#project-form button[type=submit]")
+        self.br.wait("document.querySelector('[data-testid=project-unsure]')")
+        self.br.pump(1.5)
+        self.assertEqual(len(self.js("window.__pg.calls")), 1)  # not repeated by itself
+        self.br.click("[data-testid=project-recheck]")
+        self.br.wait("document.querySelector('[data-testid=project-continue]')")
+        self.assertEqual(len(self.js("window.__pg.calls")), 1)
+        self.assertEqual(self.value("#p-summary"), "Answer lost")
+        self.br.click("[data-testid=project-continue]")
+        self.br.wait("!document.querySelector('[data-testid=project-unsure]')")
+        self.assertFalse(self.js("document.querySelector('#p-summary').readOnly || document.querySelector('#project-form button[type=submit]').disabled"))
+        self.assertTrue(self.js("!!state.leave()"))
+        self.assertEqual(len(self.js("window.__pg.calls")), 1)
+
+    def test_n5b_lost_create_answer_check_lists_and_stays_frozen(self):
+        a = self.a
+        self.open_edit(a.A)
+        self.js(STUB)
+        self.js("window.__pg.mode = 'network'")
+        name = self.project(a.A, a.pA)["name"]
+        self.br.type_into("#p-name", name)
+        self.br.click("#project-form button[type=submit]")
+        self.br.wait("document.querySelector('[data-testid=project-recheck]')")
+        self.br.click("[data-testid=project-recheck]")
+        self.br.wait("(document.querySelector('[data-testid=project-recorded]') || {}).innerText.includes('with this name')")
+        self.assertTrue(self.js("document.querySelector('#project-form button[type=submit]').disabled"))
+        self.assertFalse(self.js("!!document.querySelector('[data-testid=project-continue]')"))
+        self.assertEqual(len(self.js("window.__pg.calls")), 1)
+
+    def test_n6_success_under_an_open_prompt_reports_in_place(self):
+        a = self.a
+        h = self.open_edit(a.A, a.pA)
+        self.js(STUB)
+        self.br.type_into("#p-name", "Saved under a prompt")
+        self.js("document.querySelector('#project-form').requestSubmit()")
+        self.js(f"switchWorkspace({json.dumps(a.B)}); 0")
+        self.assertIn("has been sent", self.dialog_text())
+        self.js(f"window.__pg.pending[0]({{id: {json.dumps(a.pA)}, brand_id: {json.dumps(a.A)}, version: 99}})")
+        self.settle()
+        self.br.wait("document.querySelector('[data-testid=project-saved]')")
+        self.assertEqual(self.js("location.hash"), h)
+        self.br.click("#dialog-cancel")
 
 
 if __name__ == "__main__":

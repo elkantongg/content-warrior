@@ -8,7 +8,8 @@ const state = { csrf: null, caps: [], brands: null, nav: 0,
   // epoch is discarded, so a slow reply can never render or navigate into another workspace.
   ws: null, wsPrev: null, wsEpoch: 0, routes: {}, maxWs: 200, formDirty: false, guards: [],
   // W4-A U1: the active project of each workspace (ws -> {id, name}); never applied to another workspace.
-  proj: {}, inline: null, drafts: {} };
+  proj: {}, inline: null, drafts: {},
+  page: null };  // #156: {atRisk, hold, note} of a page that holds typed text (project form)
 // W1b C2: every route change increments state.nav. A GET response that arrives after the route
 // changed is discarded (StaleNavigation) instead of rendering over the newer page.
 class StaleNavigation extends Error {}
@@ -130,7 +131,7 @@ function applyWorkspace() {
 function setWorkspace(id) {
   if (id === state.ws) return;
   if (state.ws) state.wsPrev = state.ws;
-  state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = []; state.leave = null;
+  state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = []; state.leave = null; state.page = null;
   state.inline = null; state.editors = []; state.drafts = {};  // F4-C.3; F4-D.3: record editors too: the board in a conversation and half-written messages belong to one workspace
   applyWorkspace();
 }
@@ -139,7 +140,8 @@ function confirmDiscard(leaving) {
   return new Promise(res => {
     let ok = false;
     const ws = curWs(), names = !leaving && typeof inlineDirtyNames === "function" ? inlineDirtyNames() : [];  // F4-D.3: name each dirty editor
-    const d = dialog("Unsaved changes", h("p", { "data-testid": "unsaved-warning", text: `You have unsaved edits in ${leaving || (names.length ? names.join("; ") : (ws ? ws.name : "this workspace"))}. ${leaving ? "Leaving" : "Switching"} discards them; nothing has been saved. Stay to save them first.` }),
+    const note = state.page && state.page.note();  // #156 E1: a sent or uncertain save is never described as "nothing has been saved"
+    const d = dialog("Unsaved changes", h("p", { "data-testid": "unsaved-warning", text: note || `You have unsaved edits in ${leaving || (names.length ? names.join("; ") : (ws ? ws.name : "this workspace"))}. ${leaving ? "Leaving" : "Switching"} discards them; nothing has been saved. Stay to save them first.` }),
       leaving ? "Discard and leave" : "Discard and switch", async () => { ok = true; });
     d.dlg.querySelector("#dialog-cancel").textContent = "Stay";
     d.dlg.addEventListener("close", () => res(ok));
@@ -303,6 +305,8 @@ const routes = [
 ];
 async function route() {
   const hash = location.hash || "#/partner";
+  // #156 E3: a redraw of the same page keeps a form that holds typed text or a save outcome
+  if (state.page && hash === state.shownHash && state.page.hold()) { applyWorkspace(); return; }
   // W1f R1: a deep link into ANOTHER workspace asks before discarding unsaved edits (W1.5 skipped this prompt).
   const named = (hash.match(/br_[0-9a-f]{16}/) || [])[0];
   if (named && named !== state.ws && wsOf(named) && isDirty()) {
@@ -315,7 +319,7 @@ async function route() {
     const what = state.leave(), back = state.shownHash;
     if (what && !(await confirmDiscard(what))) { history.replaceState(null, "", back); return; }
   }
-  state.leave = null;
+  state.leave = null; state.page = null;
   const nav = ++state.nav;
   if (hash !== state.shownHash) { state.inline = null; state.editors = []; }
   state.shownHash = hash;
@@ -687,7 +691,7 @@ async function projectPage(bid, pid) {
 }
 
 async function projectEditPage(bid, pid) {
-  // CW-PARALLEL-PROJECT-EDIT-GUARD-01/02 (docs/PARALLEL_PROJECT_EDIT_GUARD.md PG1–PG15): page-local leave guard and single-flight save.
+  // docs/PARALLEL_PROJECT_EDIT_GUARD.md (#156): typed text is never dropped without asking; one request per explicit save.
   const nav0 = state.nav, ep0 = state.wsEpoch, hash0 = location.hash;  // PG15: owner captured before any request
   const owner = () => state.nav === nav0 && state.wsEpoch === ep0;
   const b = await api("GET", `/api/brands/${bid}`);
@@ -698,21 +702,64 @@ async function projectEditPage(bid, pid) {
   const dir = h("textarea", { id: "p-direction", maxlength: 6000, value: p.creative_direction });
   const st = h("select", { id: "p-status" }, ["draft", "active", "on_hold", "complete", "archived"].map(s => h("option", { value: s, selected: s === p.status, text: s.replace("_", " ") })));
   const status = h("div", { "aria-live": "polite" });
-  const snap = () => JSON.stringify([name.value, summary.value, dir.value, st.value]), base = snap();
+  const fields = [["name", "name", name], ["summary", "summary", summary], ["creative_direction", "creative direction", dir], ["status", "status", st]];
+  const snap = () => JSON.stringify(fields.map(f => f[2].value));
+  let base = fields.map(f => f[2].value), version = p.version;  // what the record held when this form last read it
   let phase = "idle";  // idle | pending | unsure (no definitive reply; frozen) | done
-  const dirty = () => phase === "idle" && form.isConnected && snap() !== base;  // PG2/PG11: the only dirty signal of this form
+  const dirty = () => phase !== "done" && form.isConnected && snap() !== JSON.stringify(base);  // PG2, E1: typed text that would be lost
+  const what = pid ? `the project “${p.name}”` : "the new project form";
+  const note = () => !dirty() || phase === "idle" ? null : phase === "pending"
+    ? `A save of ${what} has been sent and is not answered yet. Leaving does not cancel it, you will not be told the result, and what you typed here is discarded.`
+    : `The save of ${what} may or may not have been recorded. Leaving discards what you typed here. Stay to copy it or to check what is recorded.`;
   const current = () => owner() && location.hash === hash0 && form.isConnected;
   const submitBtn = h("button", { type: "submit", text: pid ? "Save project" : "Create project" });
   const lock = on => { [name, summary, dir, st, submitBtn].forEach(x => { x.disabled = on; }); form.setAttribute("aria-busy", on ? "true" : "false"); };
   const checkLink = () => h("a", { href: pid ? `#/brand/${bid}/project/${pid}` : `#/brand/${bid}`, "data-testid": "project-check",
     text: pid ? "Open the recorded project" : "Open this brand's projects" });
+  const readRecorded = async () => {  // E4, E5: a read only; the founder decides what happens next
+    const box = h("div", { "data-testid": "project-recorded", role: "status" });
+    status.querySelector('[data-testid="project-recorded"]')?.remove();
+    status.append(box);
+    let r;
+    try {
+      r = await api("GET", pid ? `/api/brands/${bid}/projects/${pid}` : `/api/brands/${bid}/projects`);
+      if (pid ? !(r && r.id === pid && r.brand_id === bid && Number.isInteger(r.version) && fields.every(f => typeof r[f[0]] === "string"))
+        : !(r && Array.isArray(r.projects))) throw new Error("unexpected reply");
+    } catch (err) {
+      if (!(err instanceof StaleNavigation)) box.replaceChildren(h("p", { text: "What is recorded could not be read. Your text is still in this form." }));
+      return;
+    }
+    if (!owner() || !box.isConnected) return;
+    if (!pid) {  // a create has no id to look up: names only, and the form stays frozen
+      const same = r.projects.filter(x => x.name === name.value.trim());
+      box.replaceChildren(h("p", { text: same.length ? `Recorded now with this name: ${same.length}.`
+        : "No project with this name is recorded at this moment. The request that was sent may still arrive." }),
+        ...same.map(x => h("p", {}, h("a", { href: `#/brand/${bid}/project/${x.id}`, text: `Open “${x.name}”` }))));
+      return;
+    }
+    const rec = fields.map(f => r[f[0]].replace(/\r\n?/g, "\n"));  // as the form's own controls hold text
+    const differ = fields.map((f, i) => [f, i]).filter(([f, i]) => f[2].value !== rec[i]);
+    const go = h("button", { type: "button", class: "secondary", "data-testid": "project-continue", text: "Continue editing from the recorded version", onclick: () => {
+      if (!owner() || !form.isConnected || phase === "pending" || phase === "done") return;
+      fields.forEach((f, i) => { if (f[2].value === base[i]) f[2].value = rec[i]; });
+      base = rec; version = r.version; phase = "idle";
+      [name, summary, dir].forEach(x => { x.readOnly = false; }); lock(false);
+      go.replaceWith(h("p", { "data-testid": "project-continued", text: "Nothing has been sent. Fields you had not changed now show the recorded value. Your own changes are kept, and saving will replace the recorded value of those fields." }));
+      status.querySelector('[data-testid="project-unsure"], [data-testid="project-rejected"]')?.remove();
+    } });
+    box.replaceChildren(h("p", { text: differ.length ? "Recorded now, where it differs from this form:" : "The recorded project holds the same values as this form." }),
+      ...differ.map(([f, i]) => h("div", { class: "field" }, h("label", { class: "label", for: `rec-${f[0]}`, text: `Recorded ${f[1]}` }),
+        h("textarea", { id: `rec-${f[0]}`, readonly: "readonly", rows: 2, value: rec[i] }))),
+      go);
+  };
   const unsure = (why, body) => {  // PG12: frozen, copyable, never "nothing was saved", never retried
     phase = "unsure";
     [name, summary, dir].forEach(x => { x.disabled = false; x.readOnly = true; });
     st.disabled = true; submitBtn.disabled = true; form.setAttribute("aria-busy", "false");
     const sent = `Name: ${body.name}\nSummary: ${body.summary}\nStatus: ${body.status}\nCreative direction: ${body.creative_direction}`;
     status.replaceChildren(h("div", { class: "error", role: "alert", "data-testid": "project-unsure" },
-      h("p", { text: `${why} The save may or may not have been recorded. Nothing is retried automatically, and this form will not send it again. Leaving this page does not cancel the request and does not tell you the result. Open the project to check, then come back for a fresh form before saving again${pid ? "" : "; saving again without checking may create a duplicate project"}. ` }),
+      h("p", { text: `${why} The save may or may not have been recorded. Nothing is retried automatically, and this form does not send it again by itself. Leaving this page does not cancel the request and does not tell you the result. Check what is recorded before saving again${pid ? "" : "; saving again without checking may create a duplicate project"}. ` }),
+      h("button", { type: "button", class: "secondary", "data-testid": "project-recheck", onclick: readRecorded, text: "Check what is recorded now" }), " ",
       checkLink(),
       h("label", { class: "label", for: "project-sent", text: "What was sent (copy it if you need it)" }),
       h("textarea", { id: "project-sent", "data-testid": "project-sent", readonly: "readonly", rows: 6, value: sent })));
@@ -728,14 +775,15 @@ async function projectEditPage(bid, pid) {
     status.replaceChildren(h("p", { role: "status", "data-testid": "project-saving", text: "Saving… The request has been sent. Leaving this page does not cancel it; if you leave, check the project afterwards." }));
     let saved;
     try {
-      saved = pid ? await api("PUT", `/api/brands/${bid}/projects/${pid}`, { ...body, version: p.version }) : await api("POST", `/api/brands/${bid}/projects`, body);
+      saved = pid ? await api("PUT", `/api/brands/${bid}/projects/${pid}`, { ...body, version }) : await api("POST", `/api/brands/${bid}/projects`, body);
     } catch (err) {
       if (err instanceof StaleNavigation || !owner() || !form.isConnected) return;  // PG9/PG15: a newer page or workspace owns the screen
       if (definitive(err)) {  // PG13: known pre-commit rejection; still editable, original version kept
         phase = "idle"; lock(false);
         status.replaceChildren(h("div", { "data-testid": "project-rejected" }, errorBox(err.status === 409
-          ? new Error("This project was changed elsewhere since you opened it. Nothing was overwritten, and your edits are still in this form. Copy anything you need before opening the project again; saving from this form will be refused because it holds the older version.")
+          ? new Error("This project was changed elsewhere since you opened it. Nothing was overwritten, and your edits are still in this form. Saving is refused until you continue from the recorded version, shown below.")
           : new Error(`Not saved: ${err.message}`))));
+        if (err.status === 409) readRecorded();
         return;
       }
       return unsure(err instanceof ApiError ? `The server replied with an unexpected result (${err.status}).` : "No reply was received from the server.", body);
@@ -746,7 +794,7 @@ async function projectEditPage(bid, pid) {
     if (!ok) return unsure("The server's reply did not name this project in this workspace.", body);  // PG14
     phase = "done"; form.setAttribute("aria-busy", "false");
     const dest = `#/brand/${bid}/project/${saved.id}`;
-    if (location.hash !== hash0) {  // PG15: a prompt is open over this page; report in place, do not redirect
+    if (location.hash !== hash0 || document.querySelector("dialog[open]")) {  // PG15, E6: a prompt is open; report in place, do not redirect
       status.replaceChildren(h("p", { role: "status", "data-testid": "project-saved", text: "Saved. " }, h("a", { href: dest, text: "Open the project" })));
       return;
     }
@@ -762,7 +810,8 @@ async function projectEditPage(bid, pid) {
   const own = e => { if (e.target !== form) e.stopPropagation(); };  // PG11: this form's edits never set the broad shared flag
   form.addEventListener("input", own); form.addEventListener("change", own);
   render(pageHead(`Project · ${b.name}`, pid ? `Edit ${p.name}` : "New project"), form);
-  state.leave = () => dirty() ? (pid ? `the project “${p.name}”` : "the new project form") : null;  // PG3 (existing same-workspace prompt)
+  state.leave = () => dirty() ? what : null;  // PG3 (existing same-workspace prompt)
+  state.page = { atRisk: dirty, note, hold: () => form.isConnected && (phase === "pending" || phase === "unsure" || dirty()) };
   state.guards.push(dirty);  // PG4/PG11: the existing cross-workspace prompt sees only the snapshot
 }
 
@@ -1377,6 +1426,7 @@ async function boot() {
     return render(errorBox(e));
   }
   window.addEventListener("hashchange", route);
+  window.addEventListener("beforeunload", e => { if (state.page && state.page.atRisk()) { e.preventDefault(); e.returnValue = ""; } });  // #156 E2
   // W1.5: an edit inside a form marks unsaved work; a workspace switch then asks first.
   document.getElementById("main").addEventListener("input", e => { if (e.target.closest("form")) state.formDirty = true; });
   route();
