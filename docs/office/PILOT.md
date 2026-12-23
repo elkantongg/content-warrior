@@ -97,4 +97,12 @@ passed, but those starts did not show that opening task, so they prove nothing a
 | E4 | After merging: a mention by `github-actions[bot]` appears within 5 minutes of a task reaching `cw:review` or `cw:blocked` |
 | E5 | `cw-tests` and the independent QA pass on the exact commit; the queue rules hold in every window of the allowance |
 
+E1, first try (commit `80e1855`): **not passed; the new instructions were not tested.** A running session does not reload changed agent files, so all ten starts had the old ones. With the
+old instructions and the opening task in view, 10 of 10 answered their own request. Together with the check of `eb9b101`, the fault was seen once in 11 such starts: rare, and
+five clean starts cannot prove a correction. Therefore the caller checks as well: ACE and `/office` discard a reply that deals with other work and ask once more. E1 stays open and
+is run as written after merging, when cloud sessions load the new files.
+
+E2, on `eb9b101`: all eight departments were reached by the right route and answered in their own name. **Not passed as written: 7 of 8 answers were correct.** LUNA said that no
+documented defect blocks work and missed the launch link that can be used up early (`docs/W4B_ACCEPTANCE.md`, still open there). Access works; an adviser's answer is an opinion to check, not a search result.
+
 Results are added to the pull request that carries this change, because a new commit would cancel its QA.

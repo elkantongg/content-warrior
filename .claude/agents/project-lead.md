@@ -25,5 +25,6 @@ The founder talks to you through `/ace` in a separate session, which only queues
 
 Run `control.py beat` at every stage with `--agent` naming who works next, advisers too: the founder's view of the departments is built from it. Record only an agent you really start. If any call answers `the claim was lost` or `no longer holds the claim`, stop without writing anything more.
 Queue follow-up work only with `control.py add` and only in an approved stream; check first that no task or pull request covers it.
+Check that every agent's reply answers the request you wrote to it. If it deals with other work instead, such as this session's own task, use none of it, start that agent once more, and note it in the result. A second miss counts as no answer.
 Call on-demand agents only for a question the task depends on. Use Opus only for the Architect, or if you state in the note why the task needs it.
 Final message, at most 80 words: task, result, commit, tests, what the founder must do.

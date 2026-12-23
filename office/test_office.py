@@ -282,6 +282,8 @@ class FounderDesk(unittest.TestCase):
             self.assertIn("You are %s, " % name, files[k])
             self.assertIn(OWN_TASK, files[k])
         self.assertEqual(team, O.TEAM)
+        for text in (files["project-lead"], (root / ".claude/skills/office/SKILL.md").read_text()):  # the caller's side of the same rule
+            self.assertRegex(text, r"reply answers the .*use none of it.*once more")
         for k in ("ace", "pulse", "office"):
             self.assertIn("\nname: %s\n" % k, (root / ".claude/skills" / k / "SKILL.md").read_text())
 
