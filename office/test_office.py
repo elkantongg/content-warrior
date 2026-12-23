@@ -160,7 +160,7 @@ jobs:
             ".claude/hooks/cloud_guard.py": "491d89090546bdbc",
             "office/office.json": "fa0b7a4267f9ae56",
             "office/ruleset.json": "72dd2d3b844b9e9e",
-            "office/ci/run.py": "ea6f6dd424365e44",
+            "office/ci/run.py": "9f8bec91c74344d9",
             "office/ci/known_linux.json": "c45abd109c750319",
             "office/ci/sitecustomize.py": "fe2b70311d164dab",
         }
@@ -433,7 +433,9 @@ class GitHub:
         if path == "actions/variables/CW_OFFICE":
             return subprocess.CompletedProcess(a, 0 if self.switch else 1, (self.switch or '{"message": "Resource not accessible"}') + "\n", "")
         r = self.call(a[a.index("--method") + 1] if "--method" in a else "GET", path, json.loads(data) if data else None)
-        return subprocess.CompletedProcess(a, 0, json.dumps([r] if "--slurp" in a else r), "")
+        if isinstance(r, list):  # GitHub gives a list in pages of 100
+            r = [r[i:i + 100] for i in range(0, len(r) or 1, 100)] if "--slurp" in a else r[:100]
+        return subprocess.CompletedProcess(a, 0, json.dumps(r), "")
 
     def call(self, method, path, body):
         m = re.fullmatch(r"issues/(\d+)(?:/(labels|comments))?(?:/([\w:]+))?(\?per_page=100)?", path)
@@ -554,6 +556,27 @@ class Commands(unittest.TestCase):
         self.assertEqual(self.do("watch")[1]["action"], "start")
         self.assertEqual(self.do("claim")[1]["issue"], most + 1)
 
+    def test_signs_of_life_keep_the_claim(self):
+        self.world(issue(1, "cw:go"))
+        r = self.do("claim")[1]["run"]
+        for _ in range(5):
+            self.later(minutes=O.LIM["stale_min"] - 1)
+            self.assertEqual((self.do("watch")[1]["action"], self.do("claim")[0]), ("none", 3))
+            self.assertEqual(self.do("beat", "--run", r)[0], 0)
+        self.later(minutes=O.LIM["stale_min"])
+        self.assertEqual(self.do("watch")[1]["action"], "restart")
+
+    def test_long_discussions_are_read_to_the_end(self):
+        talk = [{**said("x"), "id": n} for n in range(100)]
+        self.world(issue(1, "cw:review"))
+        self.hub.comments = {1: [said("CW-RESULT review")] + talk + [said("CW-NOTICE @x", who="github-actions[bot]")]}
+        self.do("notify", 1)
+        self.assertEqual(len(self.hub.comments[1]), 102)
+        self.world()
+        self.hub.pr, self.hub.files, self.hub.checks = pr(title="T"), [f("docs/NEW_ACCEPTANCE.md")], [check()]
+        self.hub.comments = {7: [QA] + talk + [said("CW-QA FAIL " + SHA)]}
+        self.assertEqual(self.do("gate", 7, "--dry")[1]["state"], "failure")
+
     def test_the_office_switch_decides(self):
         seen = lambda event, conclusion, at: {"event": event, "conclusion": conclusion, "created_at": at}
         on, off = seen("schedule", "success", "1"), seen("workflow_dispatch", "skipped", "2")
@@ -601,7 +624,7 @@ class Commands(unittest.TestCase):
         self.assertEqual((O.read_lock()[1]["run"], self.hub.labels(2)), ("other", ["cw:queued"]))
 
     def test_other_tasks_keep_their_attempts(self):
-        self.world(issue(1, "cw:go"))
+        self.world(issue(1, "cw:go"), issue(2, "cw:queued"))
         O.write_lock(None, {**json.loads(json.dumps(O.EMPTY)), "attempts": {"9": 1}})
         tries = lambda: O.read_lock()[1]["attempts"]
         r = self.do("claim")[1]["run"]
@@ -609,7 +632,7 @@ class Commands(unittest.TestCase):
         self.assertEqual(tries(), {"1": 1, "9": 1})
         self.later(minutes=O.LIM["stale_min"])
         self.assertEqual((self.do("watch")[1]["action"], tries()), ("restart", {"1": 1, "9": 1}))
-        self.finish(self.do("claim")[1]["run"], "blocked")
+        self.assertEqual(self.finish(self.do("claim")[1]["run"], "blocked")[1]["next"], 2)
         self.assertEqual((tries(), self.hub.labels(1), self.hub.issues[1]["state"]), ({"9": 1}, ["cw:blocked"], "open"))
 
     def test_recovery_does_not_forget_the_runs(self):
@@ -642,7 +665,7 @@ class Commands(unittest.TestCase):
         self.assertEqual((r[1]["next"], self.do("claim")[0], self.hub.labels(most + 1), self.hub.issues[1]["state"]), (None, 3, ["cw:queued"], "open"))
 
     def test_a_late_list_from_github_does_not_mislead_finish(self):
-        for result, reviews, starts in [("done", 0, True), ("review", O.LIM["open_reviews"] - 2, True), ("review", O.LIM["open_reviews"] - 1, False)]:
+        for result, reviews, starts in [("done", 0, True), ("done", O.LIM["open_reviews"] - 1, True), ("blocked", O.LIM["open_reviews"] - 1, True), ("review", O.LIM["open_reviews"] - 2, True), ("review", O.LIM["open_reviews"] - 1, False)]:
             with self.subTest(result, reviews=reviews):
                 self.world(issue(1, "cw:go"), issue(2, "cw:queued"), *[issue(n, "cw:review") for n in range(5, 5 + reviews)])
                 run_ = self.do("claim")[1]["run"]
@@ -720,6 +743,7 @@ class Gate(unittest.TestCase):
         self.assertEqual((g["state"], g["auto_merge"]), ("success", False))
         for bad in [said("CW-APPROVE " + SHA[:12]), said("CW-APPROVE " + SHA[:12], who="stranger", app=None),
                     said("CW-APPROVE " + SHA[:12], app=None, edited=True), said("CW-APPROVE " + "b" * 12, app=None),
+                    said("CW-APPROVE " + SHA[:12], who=O.FOUNDER + "x", app=None), said("CW-APPROVE " + SHA + "a", app=None),
                     said("CW-APPROVE " + SHA[:9], app=None), said("Not yet: CW-APPROVE " + SHA[:12], app=None)]:
             self.assertEqual(self.gate(big, [QA, bad])["state"], "pending")
 
@@ -749,6 +773,39 @@ class Select(unittest.TestCase):
         self.assertEqual(O.shards(["docs/a.md"], self.M), [["tests.test_w1a"]])
         self.assertEqual(sum(O.shards(["tests/test_x.py"], self.M), []), ["tests.test_w1a", "tests.test_x"])
 
+    def test_the_real_command_sees_every_kind_of_change(self):
+        root = Path(O.__file__).parent.parent
+        every = sorted("%s.%s" % (d, p.stem) for d in ("tests", "autoeval") for p in (root / d).glob("test_*.py"))
+        self.assertGreater(len([m for m in every if "browser" in m]), 10)
+        self.assertGreater(len([m for m in every if m.startswith("autoeval.")]), 0)
+        smoke, here = ["tests.test_w1a"], os.getcwd()
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=d, check=True, capture_output=True)
+            git("init", "-q")
+            for p in ("cw/a.py", "cw/web/inline.js", "autoeval/a.py", "docs/a.md", "tests/test_x.py"):
+                (Path(d) / p).parent.mkdir(parents=True, exist_ok=True)
+                (Path(d) / p).write_text("one\ntwo\nthree\n" + p)
+            git("add", "-A"), git("commit", "-qm", "base"), git("branch", "base")
+            try:
+                os.chdir(d)
+                for name, change, want in [
+                    ("edited", lambda: Path("cw/a.py").write_text("x"), every), ("deleted", lambda: Path("cw/a.py").unlink(), every),
+                    ("moved out", lambda: Path("cw/web/inline.js").rename("docs/inline.js"), every), ("moved in", lambda: Path("docs/a.md").rename("cw/a.md"), every),
+                    ("accent", lambda: Path("cw/web/\u00e9.js").write_text("x"), every), ("space", lambda: Path("cw/web/a b.js").write_text("x"), every),
+                    ("autoeval", lambda: Path("autoeval/a.py").write_text("x"), every), ("docs", lambda: Path("docs/a.md").write_text("x"), smoke),
+                    ("a test", lambda: Path("tests/test_w1b.py").write_text("x"), smoke + ["tests.test_w1b"]), ("nothing", lambda: None, smoke),
+                ]:
+                    with self.subTest(name):
+                        git("checkout", "-q", "--detach", "base")
+                        change()
+                        git("add", "-A"), git("commit", "-q", "--allow-empty", "-m", name)
+                        for all_, expect in ((False, want), (True, every)):
+                            jobs = O.cmd_select(argparse.Namespace(base="base", all=all_))["include"]
+                            self.assertEqual(sorted(m for j in jobs for m in j["modules"].split()), expect)
+                            self.assertEqual([j["n"] for j in jobs], list(range(1, len(jobs) + 1)))
+            finally:
+                os.chdir(here)
+
 
 class Runner(unittest.TestCase):
     def test_outcome(self):
@@ -765,12 +822,14 @@ class Runner(unittest.TestCase):
         import run as R
         ok, bad = "Ran 1 test in 1s\n\nOK\n", "FAIL: %s (tests.test_x.C.%s)\nRan 1 test in 1s\n\nFAILED (failures=1)\n"
         for name, texts, code in [("passes", [ok], 0), ("known", [bad % ("k", "k")], 0), ("new", [bad % ("n", "n")], 1), ("new, then passes", [bad % ("n", "n"), ok], 1),
-                                  ("known and new", [bad % ("k", "k"), bad % ("n", "n")], 1), ("does not load", ["Traceback"], 1), ("too slow", [None], 1)]:
+                                  ("known and new", [bad % ("k", "k"), bad % ("n", "n")], 1), ("does not load", ["Traceback"], 1), ("too slow", [None], 1),
+                                  ("no tests", ["Ran 0 tests in 0s\n\nOK\n"], 1), ("crashes after its summary", [(ok, 134)], 1)]:
             def module(*a, **k):
                 text = left.pop(0)
                 if text is None:
                     raise subprocess.TimeoutExpired(a, 1)
-                return subprocess.CompletedProcess(a, 0, "", text)
+                text, ended = text if isinstance(text, tuple) else (text, int("FAILED" in text))
+                return subprocess.CompletedProcess(a, ended, "", text)
             left = list(texts)
             with self.subTest(name), mock.patch.object(R, "KNOWN", {"tests.test_x.C.k": "why"}), mock.patch.object(R.subprocess, "run", module), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual((R.main(["tests.test_x"] * len(texts)), left), (code, []))

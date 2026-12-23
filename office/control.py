@@ -517,7 +517,7 @@ def cmd_gate(a):
 
 
 def cmd_select(a):
-    files = ["cw/"] if a.all else run("git", "diff", "--name-only", a.base + "...HEAD").stdout.split("\n")
+    files = ["cw/"] if a.all else run("git", "diff", "--name-only", "--no-renames", "-z", a.base + "...HEAD").stdout.split("\0")  # a moved file counts at both places
     root = Path(__file__).resolve().parent.parent
     mods = sorted("%s.%s" % (d, f.stem) for d in ("tests", "autoeval") for f in (root / d).glob("test_*.py"))
     return {"include": [{"n": i + 1, "modules": " ".join(x)} for i, x in enumerate(shards([f for f in files if f], mods))]}
