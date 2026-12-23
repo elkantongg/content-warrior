@@ -1,4 +1,4 @@
-"""CW-PARALLEL-PACKAGE-FRESHNESS-02 (docs/PARALLEL_PACKAGE_FRESHNESS.md PF12-PF20, plus PF1-PF11): behaviour of the work-package
+"""CW-PARALLEL-PACKAGE-FRESHNESS-02 (docs/PARALLEL_PACKAGE_FRESHNESS.md PF12-PF26, plus PF1-PF11): behaviour of the work-package
 view in the real app, in the existing Chrome/CDP harness (skips only when Chrome is absent, like every existing browser test).
 
 The package GET (and the bridge POST) are routed through an in-page controllable `fetch` so each response can be held, released
@@ -134,10 +134,13 @@ class PackageFreshnessBrowser(unittest.TestCase):
         else:
             self.br.pump(0.4)
 
+    def wait_fresh(self):
+        self.br.wait(f"document.querySelector(\"{self.sel('[data-pkg-state]')}\").dataset.pkgState === 'fresh'")
+
     def open_fresh(self):
         self.office()
         self.toggle()
-        self.br.wait(f"document.querySelector(\"{self.sel('[data-pkg-state]')}\").dataset.pkgState === 'fresh'")
+        self.wait_fresh()
 
     def changes(self):
         return self.q("[data-pkg-changes]", "dataset.pkgChanges")
@@ -163,8 +166,8 @@ class PackageFreshnessBrowser(unittest.TestCase):
         self.assertEqual(self.js("window.__pk.gets"), 2)
         self.assertEqual(self.changes(), "none")
         txt = self.q("[data-pkg-changes]", "textContent")
-        self.assertIn("No change in the compared recorded identities", txt)
-        self.assertIn("other content was not compared", txt)
+        self.assertIn("No change: the package read now is the same as the previous read", txt)
+        self.assertIn("not all compared", txt)
         self.assertEqual(self.stale(), "")
         self.no_errors()
 
@@ -265,50 +268,43 @@ class PackageFreshnessBrowser(unittest.TestCase):
         self.assertEqual(self.js("window.__pk.posts"), 1)
         self.no_errors()
 
-    # ---- PF16/PF17: pure comparison helpers, in the page that runs them
-    def test_f_identity_rules(self):
+    # ---- PF22/PF24-PF26: pure comparison helpers, in the page that runs them (TEST FIXTURE packages)
+    def test_f_comparison_rules(self):
         self.office()
-        base = {"brand": {"version": 3}, "brief": {"version": 2},
-                "decisions": {"approved_direction": {"number": 1, "revision": 4}},
-                "plan": {"number": 1, "revision": 7, "status": "draft"},
+        base = {"brand": {"name": "n", "version": 3}, "brief": {"version": 2},
+                "decisions": {"approved_direction": None, "brand_decisions": []}, "plan": None,
+                "founder_instructions": {"change_requests": []}, "delivery_record": {"identity": "a"},
                 "inputs": [{"kind": "brief", "label": "Brief", "available": True, "identity": {"version": 2}},
-                           {"kind": "asset", "label": "Clip", "available": True, "identity": {"job": None}},
+                           {"kind": "asset", "label": "Clip", "available": False, "identity": {"job": None}},
                            {"kind": "info", "label": "Narrator", "available": True, "identity": {"value": "x"}}],
-                "upstream": [{"task": "Grade", "status": "approved", "version": 5,
-                              "deliverables": [{"kind": "plan", "id": "p1", "revision": 7}], "moved_since_approval": []},
-                             {"task": "Music", "status": "approved", "version": 2, "deliverables": [], "note": "completed by you directly"}]}
+                "upstream": [{"task": "Grade", "status": "approved", "version": 5, "deliverables": [], "moved_since_approval": []},
+                             {"task": "Music", "status": "approved", "version": 2, "deliverables": []}]}
 
         def cmp(prev, nxt):
-            return self.js(f"(() => {{ const c = packageChanges(packageIdentity({json.dumps(prev)}), packageIdentity({json.dumps(nxt)}));"
-                           " for (const k in c) c[k].sort(); return c; })()")
+            return self.js(f"packageChanges(packageSnapshot({json.dumps(prev)}), packageSnapshot({json.dumps(nxt)}))")
 
         def mod(fn):
             k = json.loads(json.dumps(base))
             fn(k)
             return k
-        same = cmp(base, base)
-        self.assertEqual(same["changed"] + same["added"] + same["removed"] + same["ambiguous"], [])
-        self.assertEqual(same["unknown"], ["Input Clip"])  # {job: null} is unknown, never "unchanged"
-        r = cmp(base, mod(lambda k: k["inputs"].reverse() or k["upstream"].reverse()))  # pure reorder: no change
-        self.assertEqual(r["changed"] + r["added"] + r["removed"], [])
-        r = cmp(base, mod(lambda k: k["inputs"][1].update(available=False)))  # availability is known even with unknown identity
-        self.assertEqual(r["changed"], ["Input Clip (now missing)"])
-        r = cmp(base, mod(lambda k: k["upstream"][0].update(version=6)))  # upstream task version compared
-        self.assertEqual(r["changed"], ["Upstream “Grade”"])
-        r = cmp(base, mod(lambda k: k["upstream"][0].update(moved_since_approval=["Plan 1"])))
-        self.assertEqual(r["changed"], ["Upstream “Grade”"])
-        r = cmp(base, mod(lambda k: k["decisions"]["approved_direction"].pop("revision")))  # direction without revision: unknown
-        self.assertIn("Approved direction", r["unknown"])
-        r = cmp(base, mod(lambda k: k["brief"].update(version=None)))
-        self.assertIn("Brief version", r["unknown"])
-        r = cmp(base, mod(lambda k: k["upstream"][0]["deliverables"][0].pop("id")))  # deliverable without id: unknown
-        self.assertIn("Upstream “Grade”", r["unknown"])
-        r = cmp(base, mod(lambda k: k["inputs"].append(dict(k["inputs"][2]))))  # duplicate key: ambiguous, never compared
-        self.assertIn("Input Narrator", r["ambiguous"])
-        self.assertNotIn("Input Narrator", r["changed"] + r["unknown"])
-        r = cmp(mod(lambda k: k["upstream"].append(dict(k["upstream"][0]))), base)
-        self.assertIn("Upstream “Grade”", r["ambiguous"])
-        self.assertNotIn("Upstream “Grade”", r["removed"])
+
+        def only(changed=(), added=(), removed=()):
+            return {"changed": list(changed), "added": list(added), "removed": list(removed)}
+        self.assertEqual(cmp(base, base), only())  # absent direction, plan and job are values, not "unknown"
+        self.assertEqual(cmp(base, mod(lambda k: k["inputs"].reverse() or k["upstream"].reverse())), only())
+        self.assertEqual(cmp(base, mod(lambda k: k["delivery_record"].update(identity="b"))), only())
+        self.assertEqual(cmp(base, mod(lambda k: k["inputs"].pop(0))), only(removed=["Input Brief"]))  # no shifted rows
+        self.assertEqual(cmp(mod(lambda k: k["upstream"].pop(0)), base), only(added=["Upstream “Grade”"]))
+        self.assertEqual(cmp(base, mod(lambda k: k["inputs"][1].update(available=True))), only(["Input Clip (now available)"]))
+        self.assertEqual(cmp(base, mod(lambda k: k.update(plan={"number": 1}))), only(["Plan context (now recorded)"]))
+        self.assertEqual(cmp(mod(lambda k: k.update(plan={"number": 1})), base), only(["Plan context (no longer recorded)"]))
+        self.assertEqual(cmp(base, mod(lambda k: k["founder_instructions"]["change_requests"].append("Calmer."))),
+                         only(["Your instructions and requested changes"]))
+        self.assertEqual(cmp(base, mod(lambda k: k["decisions"]["brand_decisions"].append({"title": "t"}))), only(["Brand decisions"]))
+        self.assertEqual(cmp(base, mod(lambda k: k.update(a_new_part=1))), only(added=["a_new_part"]))  # nothing is skipped
+        twice = mod(lambda k: k["upstream"].append(dict(k["upstream"][0], version=9)))
+        self.assertEqual(cmp(twice, mod(lambda k: k["upstream"].insert(0, dict(k["upstream"][0], version=9)))), only())
+        self.assertEqual(cmp(base, twice), only(["Upstream “Grade” (more than one item has this name)"]))
 
     # ---- PF9/PF19: labels and escaped text in a crafted (fixture) response
     def test_g_labels_and_escaping(self):
@@ -318,7 +314,7 @@ class PackageFreshnessBrowser(unittest.TestCase):
         k["inputs"] = k["inputs"] + [{"kind": "info", "label": evil, "available": False, "detail": evil, "identity": None}]
         k["upstream"] = [
             {"task": "Grade " + evil, "responsibility": "Colour", "status": "approved", "version": 3,
-             "deliverables": [{"kind": "plan", "id": "x1", "label": "Plan 1", "revision": 4}],
+             "deliverables": [{"kind": "plan", "id": "x1", "label": "Plan 1 (draft, revision 4)", "revision": 4}],
              "moved_since_approval": ["Plan 1", "Clip A (no longer available)"]},
             {"task": "Music (fictional)", "responsibility": "Music", "status": "approved", "version": 1,
              "deliverables": [], "note": "completed by you directly (no handoff records)"}]
@@ -333,10 +329,118 @@ class PackageFreshnessBrowser(unittest.TestCase):
                          ["revised", "unavailable"])
         self.assertEqual(self.js(f"[...document.querySelectorAll(\"{self.sel('[data-upstream-snapshot]')}\")].map(e => e.dataset.upstreamSnapshot)"),
                          ["handoff", "none"])
+        shown = self.q("[data-upstream-snapshot=handoff]", "textContent")
+        self.assertIn("Plan 1 (draft, revision 4)", shown)
+        self.assertNotIn("rev 4", shown)
         self.assertIn("completed directly, no handoff records: no snapshot", self.q("[data-package]", "textContent"))
         self.assertIn("read from the current records", self.q("[data-testid=package-snapshot-note]", "textContent"))
         kinds = [x[0] for x in self.change_items()]
         self.assertIn("added", kinds)  # the new upstream rows and the input
+        self.no_errors()
+
+    # ---- PF21: typed request, pasted reply and proposal under review survive reopen and Refresh (real requests, FIXTURE reply)
+    def test_h_bridge_reply_and_proposal_survive(self):
+        self.open_fresh()
+        req = self.sel("textarea[data-task-request]")
+        self.br.wait(f"document.querySelector(\"{req}\")")
+
+        def value(css):
+            return self.q(css, "value")
+
+        def again():
+            self.toggle()
+            self.toggle()
+            self.wait_fresh()
+            self.refresh()
+            self.wait_fresh()
+
+        self.br.type_into(req, "Make the whole script feel calmer (fictional).")
+        typed = value("textarea[data-task-request]")
+        again()
+        self.assertEqual(value("textarea[data-task-request]"), typed)
+        self.br.click(self.sel("[data-bridge-prepare]"))
+        self.br.wait(f"document.querySelector(\"{self.sel('#bridge-reply')}\")")
+        rid = self.q("[data-testid=bridge-package-view]", "dataset.request")
+        reply = json.dumps({"request_id": rid, "summary": "TEST FIXTURE (not AI): one voiceover line.",
+                            "ops": [{"id": "op1", "op": "update", "section": "scenes", "target": "sc_w2b00002",
+                                     "changes": {"voiceover": "Clay turns (fictional)."}}]})
+        self.br.type_into(self.sel("#bridge-reply"), reply)
+        self.br.type_into(self.sel("#bridge-declared"), "test fixture, not AI")
+        again()
+        self.assertEqual(value("#bridge-reply"), reply)
+        self.assertEqual(value("#bridge-declared"), "test fixture, not AI")
+        self.br.click(self.sel("#bridge-import"))
+        self.br.wait(f"document.querySelector(\"{self.sel('[data-testid=proposal]')}\")")
+        edit = self.sel("textarea[data-edit='op1:voiceover']")
+        self.js(f"document.querySelector(\"{edit}\").value = 'My unsaved edit (fictional).'")
+        again()
+        self.assertEqual(self.q("[data-testid=proposal]", "dataset.status"), "proposed")
+        self.assertEqual(value("textarea[data-edit='op1:voiceover']"), "My unsaved edit (fictional).")
+        self.assertEqual(self.js("window.__pk.posts"), 1)
+        self.no_errors()
+
+    # ---- PF22/PF24: no direction and no plan is a known state; a later approval is a change (real records, no fixtures in the page)
+    def test_i_no_direction_no_plan_then_elsewhere_changes(self):
+        base = f"/api/brands/{self.A}"
+        p = self.c.call("POST", f"{base}/projects", {"name": "No direction yet (fictional)"})[1]["id"]
+        self.c.call("POST", f"{base}/projects/{p}/briefs", {**HALDEN_BRIEF, "base_version": 0})
+        st, t = self.c.call("POST", f"{base}/projects/{p}/office/tasks", {
+            "responsibility": "script", "title": "Early script (fictional)", "inputs": [{"kind": "brief"}]})
+        self.assertEqual(st, 201, t)
+        self.p, self.tid = p, t["id"]  # instance attributes: this test only
+        self.open_fresh()
+        self.refresh()
+        self.wait_fresh()
+        self.assertEqual(self.changes(), "none", self.change_items())
+        cb = f"{base}/projects/{p}/consultation/directions"
+        d = self.c.call("POST", cb, {"from": "brand_records"})[1]
+        approve_via_preview(self.c.call, f"{cb}/{d['id']}/approve", {"revision": d["revision"]})
+        self.refresh()
+        self.wait_fresh()
+        self.assertIn(["changed", "Approved direction (now recorded): changed since the previous read"], self.change_items())
+        self.no_errors()
+
+    # ---- PF24: a change no version or revision shows (a brand decision approved elsewhere) is never "No change"
+    def test_j_brand_decision_elsewhere_is_a_change(self):
+        self.open_fresh()
+        base = f"/api/brands/{self.A}"
+        st, dec = self.c.call("POST", f"{base}/decisions", {"title": "Calm voice (fictional)", "decision": "Keep every line quiet."})
+        self.assertIn(st, (200, 201), dec)
+        st, ok = self.c.call("POST", f"{base}/decisions/{dec['id']}/transition", {"action": "approve"})
+        self.assertEqual(st, 200, ok)
+        self.refresh()
+        self.wait_fresh()
+        self.assertEqual(self.changes(), "some")
+        self.assertIn(["changed", "Brand decisions: changed since the previous read"], self.change_items())
+        self.no_errors()
+
+    # ---- PF25: one removed input shifts no other row (TEST FIXTURE body in the real view)
+    def test_k_removed_input_shifts_nothing(self):
+        self.open_fresh()
+        k = self.real()
+        gone = k["inputs"].pop(0)
+        self.hold()
+        self.refresh()
+        self.queued(1)
+        self.release(0, "body", k, wait_state="fresh")
+        self.assertEqual(self.change_items(), [["removed", f"Input {gone['label']}: no longer in the package"]])
+        self.no_errors()
+
+    # ---- PF26: missing to available is reported even where no identity is recorded (TEST FIXTURE bodies in the real view)
+    def test_l_availability_without_identity(self):
+        self.office()
+        k = self.real()
+        k["inputs"][-1] = {**k["inputs"][-1], "available": False, "identity": None}
+        self.hold()
+        self.toggle()
+        self.queued(1)
+        self.release(0, "body", k, wait_state="fresh")
+        k["inputs"][-1]["available"] = True
+        self.js("window.__pk.q = []")
+        self.refresh()
+        self.queued(1)
+        self.release(0, "body", k, wait_state="fresh")
+        self.assertEqual(self.change_items(), [["changed", f"Input {k['inputs'][-1]['label']} (now available): changed since the previous read"]])
         self.no_errors()
 
     # ---- PF7/PF15: route change and workspace switch mid-read render nothing and raise nothing

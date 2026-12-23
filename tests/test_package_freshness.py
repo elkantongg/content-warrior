@@ -1,4 +1,4 @@
-"""CW-PARALLEL-PACKAGE-FRESHNESS-01/-02 (docs/PARALLEL_PACKAGE_FRESHNESS.md PF1-PF20): supplementary static checks of the
+"""CW-PARALLEL-PACKAGE-FRESHNESS-01/-02 (docs/PARALLEL_PACKAGE_FRESHNESS.md PF1-PF26): supplementary static checks of the
 work-package view. Behaviour is tested in tests/test_package_freshness_browser.py (existing Chrome/CDP harness). No server,
 browser, Node, media or network here.
 """
@@ -12,7 +12,7 @@ OFFICE = REPO / "cw/web/office.js"
 
 def view_source():
     s = OFFICE.read_text()
-    return s, s[s.index("function knownIdentity("):s.index("function bridgeFromTask(")]
+    return s, s[s.index("function canonicalJson("):s.index("function bridgeFromTask(")]
 
 
 class PackageFreshnessStatic(unittest.TestCase):
@@ -40,7 +40,7 @@ class PackageFreshnessStatic(unittest.TestCase):
         a, z = v.index("if (!packageShapeOk(k))"), v.index("box.replaceChildren(...nodes);")
         self.assertLess(a, z)
         self.assertLess(v.index("nodes = packageNodes("), z)
-        self.assertLess(z, v.index("shownIdn = idn; shownAt ="))
+        self.assertLess(z, v.index("shownSnap = snap; shownAt ="))
         self.assertNotIn("box.replaceChildren(", v[v.index("const packageNodes"):])
 
     def test_pf2_states_and_stale_marking(self):
@@ -59,7 +59,7 @@ class PackageFreshnessStatic(unittest.TestCase):
     def test_pf10_pf18_pf19_wording(self):
         _, v = view_source()
         self.assertIn("generated again from the current records", v)
-        self.assertIn("No change in the compared recorded identities", v)
+        self.assertIn("No change: the package read now is the same as the previous read", v)
         self.assertNotIn("No change in sources or inputs", v)
         self.assertNotIn("keeps the approved revision", v)
         self.assertTrue(re.search(r"completed directly, no handoff records: no snapshot", v))

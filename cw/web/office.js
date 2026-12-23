@@ -396,60 +396,68 @@ function taskCard(b, p, base, t, records, msg, reload, d) {
 }
 
 // ---------- W2-B: the specialist work package, and a bridge request prepared from it ----------
-// CW-PARALLEL-PACKAGE-FRESHNESS-01/-02 (docs/PARALLEL_PACKAGE_FRESHNESS.md PF1-PF20): every explicit open or Refresh reads the package
+// CW-PARALLEL-PACKAGE-FRESHNESS-01/-02 and issue #155 (docs/PARALLEL_PACKAGE_FRESHNESS.md PF1-PF26): every explicit open or Refresh reads the package
 // again (one GET, no timers); a late, superseded or closed-view response is discarded; an earlier read is never shown as current; a
 // response is validated and rendered off-document before it replaces anything; the bridge is mounted once and never rebuilt.
-function knownIdentity(v) {  // pure (PF16): JSON of a fully recorded identity, or null when any part is missing
-  if (v === undefined || v === null) return null;
-  if (typeof v !== "object") return JSON.stringify(v);
-  if (Object.values(v).some(x => x === undefined || x === null)) return null;
-  return JSON.stringify(v);
+// Comparison (PF22/PF24-PF26, docs/PARALLEL_PACKAGE_FRESHNESS.md): the response IS what the package is made of, so every part of it
+// is compared except `delivery_record` (internal bookkeeping, never shown or downloaded). Inputs and upstream rows are matched by name,
+// never by position. A recorded absence (null) is a value like any other.
+const PACKAGE_PARTS = { capability: "Capability note", project: "Project", brand: "Brand context", task: "Task", holder: "Who holds it",
+  founder_instructions: "Your instructions and requested changes", "decisions.approved_direction": "Approved direction",
+  "decisions.brand_decisions": "Brand decisions", brief: "Brief", missing: "Missing", authority: "May change and approval",
+  omitted: "What was left out to keep it short", selected: "Related workspace records", plan: "Plan context",
+  premise_marks: "Unconfirmed details" };
+function canonicalJson(v) {  // pure: JSON with sorted keys
+  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(",")}]`;
+  if (v && typeof v === "object") return `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${canonicalJson(v[k])}`).join(",")}}`;
+  return JSON.stringify(v === undefined ? null : v);
 }
-function packageIdentity(k) {  // pure (PF16/PF17): stable-keyed identities a package response itself carries
-  const out = new Map(), dup = new Set();
-  const put = (key, label, val, extra) => {
-    if (out.has(key)) dup.add(key);
-    out.set(key, { label, val, ...(extra || {}) });
-  };
-  const pick = (o, ks) => o ? Object.fromEntries(ks.map(x => [x, o[x]])) : null;
-  const dir = k.decisions && k.decisions.approved_direction;
-  put("brand", "Brand version", knownIdentity(k.brand ? k.brand.version : null));
-  put("brief", "Brief version", knownIdentity(k.brief ? k.brief.version : null));
-  put("direction", "Approved direction", knownIdentity(pick(dir, ["number", "revision"])));
-  put("plan", "Plan", knownIdentity(pick(k.plan, ["number", "revision", "status"])));
-  for (const x of k.inputs || []) put(`input:${x.kind}:${x.label}`, `Input ${x.label}`, knownIdentity(x.identity),
-    { avail: typeof x.available === "boolean" ? x.available : null });
-  for (const u of k.upstream || []) {
-    const dl = (u.deliverables || []).map(r => r.kind && r.id ? [r.kind, r.id, r.revision === undefined ? "-" : r.revision] : null);
-    const val = dl.includes(null) ? null : knownIdentity({ status: u.status, version: u.version, deliverables: JSON.stringify(dl),
-      moved: JSON.stringify(u.moved_since_approval || []) });
-    put(`upstream:${u.task}`, `Upstream “${u.task}”`, val);
+function packageSnapshot(k) {  // pure: name of a part -> { label, items (sorted canonical JSON), absent, avail }
+  const out = new Map();
+  const part = (key, v) => out.set(key, { label: PACKAGE_PARTS[key] || key, items: [canonicalJson(v)], absent: v === null });
+  for (const [key, v] of Object.entries(k)) {
+    if (["delivery_record", "inputs", "upstream"].includes(key)) continue;
+    if (key === "decisions") for (const [sub, x] of Object.entries(v)) part(`decisions.${sub}`, x);
+    else part(key, v);
   }
-  for (const key of dup) out.get(key).ambiguous = true;
+  const rows = (key, label, x) => {
+    if (!out.has(key)) out.set(key, { label, items: [], avails: [] });
+    out.get(key).items.push(canonicalJson(x));
+    out.get(key).avails.push(x.available);
+  };
+  for (const x of k.inputs) rows(`input:${canonicalJson([x.kind, x.label])}`, `Input ${x.label}`, x);
+  for (const u of k.upstream) rows(`upstream:${u.task}`, `Upstream “${u.task}”`, u);
+  for (const x of out.values()) {
+    x.items.sort();
+    if (x.avails && x.avails.length === 1) x.avail = x.avails[0];
+  }
   return out;
 }
-function packageChanges(prev, next) {  // pure (PF16/PF17): compare two packageIdentity maps; null prev = no earlier read in this view
+function packageChanges(prev, next) {  // pure: compare two packageSnapshot maps; null prev = no earlier read in this view
   if (!prev) return null;
-  const r = { changed: [], added: [], removed: [], unknown: [], ambiguous: [] };
+  const r = { changed: [], added: [], removed: [] };
   for (const [key, n] of next) {
     const o = prev.get(key);
-    if (n.ambiguous || (o && o.ambiguous)) r.ambiguous.push(n.label);
-    else if (!o) r.added.push(n.label);
-    else if (o.avail !== undefined && o.avail !== null && n.avail !== null && n.avail !== undefined && o.avail !== n.avail)
-      r.changed.push(`${n.label} (now ${n.avail ? "available" : "missing"})`);
-    else if (o.val === null || n.val === null) r.unknown.push(n.label);
-    else if (o.val !== n.val) r.changed.push(n.label);
+    if (!o) r.added.push(n.label);
+    else if (canonicalJson(o.items) !== canonicalJson(n.items)) {
+      let note = "";
+      if (o.items.length > 1 || n.items.length > 1) note = " (more than one item has this name)";
+      else if (o.avail !== n.avail) note = ` (now ${n.avail ? "available" : "missing"})`;
+      else if (o.absent) note = " (now recorded)";
+      else if (n.absent) note = " (no longer recorded)";
+      r.changed.push(n.label + note);
+    }
   }
-  for (const [key, o] of prev) if (!next.has(key)) (o.ambiguous ? r.ambiguous : r.removed).push(o.label);
+  for (const [key, o] of prev) if (!next.has(key)) r.removed.push(o.label);
   return r;
 }
 function packageChangeNote(ch) {
   if (!ch) return h("p", { class: "small muted", "data-pkg-changes": "first", text: "First read in this view: no earlier read to compare with." });
-  const rows = [["changed", ch.changed, "recorded identity changed since the previous read"], ["added", ch.added, "new since the previous read"],
-    ["removed", ch.removed, "no longer in the package"], ["unknown", ch.unknown, "change unknown (identity not fully recorded)"],
-    ["ambiguous", ch.ambiguous, "change unknown (more than one item with this name)"]];
-  const caveat = "Only recorded identities (versions, revisions, availability, handed-off records) are compared; other content was not compared.";
-  if (!rows.some(([, xs]) => xs.length)) return h("p", { class: "small", "data-pkg-changes": "none", text: `No change in the compared recorded identities since the previous read. ${caveat}` });
+  const rows = [["changed", ch.changed, "changed since the previous read"], ["added", ch.added, "new since the previous read"],
+    ["removed", ch.removed, "no longer in the package"]];
+  const caveat = "Text left out or shortened to fit the package is not all compared.";
+  if (!rows.some(([, xs]) => xs.length)) return h("p", { class: "small", "data-pkg-changes": "none",
+    text: `No change: the package read now is the same as the previous read. ${caveat}` });
   return h("div", { class: "notice warn small", "data-pkg-changes": "some" }, h("p", { text: "Compared with the package shown before this read:" }),
     h("ul", {}, rows.flatMap(([kind, xs, txt]) => xs.map(x => h("li", { "data-pkg-change": kind, text: `${x}: ${txt}` })))),
     h("p", { class: "muted", text: caveat }));
@@ -464,7 +472,7 @@ function packageShapeOk(k) {  // pure (PF13): the fields the renderer reads
 }
 function upstreamItem(u) {  // PF19
   const moved = u.moved_since_approval || [], snap = (u.deliverables || []).length > 0;
-  const recs = (u.deliverables || []).map(r => r.revision !== undefined ? `${r.label} rev ${r.revision}` : r.label).join(" · ");
+  const recs = (u.deliverables || []).map(r => r.label).join(" · ");  // PF23: the server's label already names the revision
   return h("li", { "data-upstream-moved": String(!!moved.length), "data-upstream-snapshot": snap ? "handoff" : "none" },
     snap ? `“${u.task}” — approved handoff snapshot (revisions handed off): ${recs}`
       : `“${u.task}” — completed directly, no handoff records: no snapshot${u.note ? ` (${u.note})` : ""}`,
@@ -476,7 +484,7 @@ function workPackageView(b, p, base, t, d, msg, reload) {
   const box = h("div", { "data-package": t.id });
   const bridgeSlot = h("div", { "data-pkg-bridge": t.id });  // PF12: outside the re-rendered box, filled once
   const status = h("div", { class: "small", role: "status", "data-pkg-state": "idle" });
-  let seq = 0, shownIdn = null, shownAt = null, bridgeMounted = false;
+  let seq = 0, shownSnap = null, shownAt = null, bridgeMounted = false;
   const setState = (st, ...kids) => { status.dataset.pkgState = st; box.dataset.pkgState = st; status.replaceChildren(...kids); };
   const earlier = () => shownAt ? ` The package below is an earlier read (${fmtDate(shownAt)}) and may be out of date.` : "";
   const markStale = () => { if (shownAt) box.dataset.stale = "1"; };
@@ -494,11 +502,11 @@ function workPackageView(b, p, base, t, d, msg, reload) {
     catch (e) { if (current() && !(e instanceof StaleNavigation)) fail("Could not read the current package.", e); return; }
     if (!current()) return;
     if (!packageShapeOk(k)) { fail("Could not read the current package: the response was empty or incomplete."); return; }
-    let nodes, idn;
-    try { idn = packageIdentity(k); nodes = packageNodes(k, packageChanges(shownIdn, idn)); }
+    let nodes, snap;
+    try { snap = packageSnapshot(k); nodes = packageNodes(k, packageChanges(shownSnap, snap)); }
     catch (e) { fail("Could not show the current package.", e); return; }  // PF14: nothing replaced, baseline kept
     box.replaceChildren(...nodes);
-    shownIdn = idn; shownAt = new Date().toISOString();
+    shownSnap = snap; shownAt = new Date().toISOString();
     delete box.dataset.stale;
     setState("fresh", `Current package, read ${fmtDate(shownAt)}.`);
     if (!bridgeMounted) {
