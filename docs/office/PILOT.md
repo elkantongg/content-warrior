@@ -107,5 +107,7 @@ documented defect blocks work and missed the launch link that can be used up ear
 
 First QA of this change (`63ea439`): **failed**, criterion 7 of 7: 12 of 37 mutations were not caught, among them the trigger for notices and two of the three windows. Its second
 finding, a notice that a busy recovery run could cancel, is corrected too: notices have their own workflow.
+Second QA (`bf2acf1`): **failed**, criterion 7 again: the new notice path itself could be broken with the tests still green. Now the real command is run against a stand-in for
+GitHub, and every line this change adds to the code, the settings and the workflows was removed in turn: a test failed each time, except for one line of help text.
 
 Results are added to the pull request that carries this change, because a new commit would cancel its QA.

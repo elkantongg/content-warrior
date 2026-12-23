@@ -454,7 +454,7 @@ def cmd_finish(a):
 
 
 def notify(only=None):
-    todo = [i for i in issues() if only in (None, i["number"])]
+    todo = [i for i in ([api("issues/%d" % only)] if only else issues()) if i.get("state", "open") == "open"]  # one task is read directly: GitHub's list can lag
     for i, what in [(i, "waits for your decision") for i in tasks(todo, "cw:review")] + [(i, "is blocked") for i in tasks(todo, "cw:blocked")]:
         if needs_notice(api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
             comment(i["number"], "CW-NOTICE @%s this task %s. The result is in the comment above." % (FOUNDER, what))

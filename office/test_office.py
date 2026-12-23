@@ -61,6 +61,8 @@ class Claims(unittest.TestCase):
         h, n = O.LIM["runs"][0]
         self.assertIsNone(O.spent(lock(), NOW))
         self.assertIn("next from 22 Dec 13:00 UTC", O.spent(lock(claims=[ago(h * 60 - 60)] + [ago(9)] * (n - 1)), NOW))
+        mixed = [ago(9)] * (n - 2) + [ago(h * 60 - 60), ago(h * 60 - 30), ago(9)]  # one claim too many, and not in order
+        self.assertIn("next from 22 Dec 13:00 UTC", O.spent(lock(claims=mixed), NOW))
         day, many = O.LIM["runs"][1]  # two windows full: the later one decides
         self.assertIn("in %d h used" % day, O.spent(lock(claims=[ago(9)] * many), NOW))
 
@@ -108,8 +110,30 @@ class Settings(unittest.TestCase):
     def test_workflows(self):
         watch, notice = ((self.ROOT / ".github/workflows" / f).read_text() for f in ("cw-watch.yml", "cw-notice.yml"))
         self.assertIn("contains(fromJSON('[\"cw:review\", \"cw:blocked\"]'), github.event.label.name)", notice)
-        self.assertIn("types: [labeled]", notice)
-        self.assertIn('control.py notify "$ISSUE"', notice)
+        code = "\n".join(x for x in notice.splitlines() if not x.startswith("#"))
+        self.assertEqual(code, """name: cw-notice
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  notice:
+    if: vars.CW_OFFICE == 'on' && contains(fromJSON('["cw:review", "cw:blocked"]'), github.event.label.name)
+    concurrency: {group: "cw-notice-${{ github.event.issue.number }}"}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: main, persist-credentials: false, sparse-checkout: office}
+      - run: python3 office/control.py notify "$ISSUE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}""")
+        for part in ['    - cron: "', "types: [closed, labeled]", "  workflow_dispatch:", "permissions:\n  contents: write\n  issues: write\njobs:", "github.event.action == 'closed'",
+                     "github.event.label.name == 'cw:queued'", "run: python3 office/control.py watch\n        env:\n          GH_TOKEN: ${{ github.token }}"]:
+            self.assertIn(part, watch)
         self.assertIn("    concurrency: {group: \"cw-notice-${{ github.event.issue.number }}\"}", notice)
         self.assertIn("\n    concurrency: {group: cw-watch}", watch)
         for text in (watch, notice):
@@ -227,14 +251,38 @@ class FounderDesk(unittest.TestCase):
             with mock.patch.object(O, "issues", return_value=[issue(4, label)]), mock.patch.object(O, "api", return_value=[res]), mock.patch.object(O, "comment") as sent:
                 O.notify()
             self.assertEqual([words in x.args[1] and "@" + O.FOUNDER in x.args[1] for x in sent.call_args_list], [True] if words else [])
-        with mock.patch.object(O, "issues", return_value=[issue(4, "cw:review"), issue(5, "cw:review"), issue(6, "cw:review", who="stranger")]), \
-                mock.patch.object(O, "api", return_value=[res]), mock.patch.object(O, "comment") as sent:
-            O.cmd_notify(argparse.Namespace(issue=5))
-            O.cmd_notify(argparse.Namespace(issue=6))
-        self.assertEqual([x.args[0] for x in sent.call_args_list], [5])
-        self.assertTrue(O.needs_notice([res, c(O.FOUNDER, "CW-NOTICE @x")]))
-        for quiet in [[], [res, note], [c("stranger", "CW-RESULT review")], [c(O.FOUNDER, "CW-RESULT done")]]:
-            self.assertFalse(O.needs_notice(quiet))
+
+    def test_notify_command_mentions_once_per_result(self):
+        """The real command line against a gh that keeps the comments it is sent."""
+        gh = """#!%s
+import json, sys
+from pathlib import Path
+d, a = Path(__file__).parent, sys.argv[1:]
+c = json.loads((d / "comments").read_text())
+if "POST" in a:
+    c.append({"user": {"login": "github-actions[bot]"}, "body": json.load(sys.stdin)["body"]})
+    (d / "comments").write_text(json.dumps(c))
+print(json.dumps([c]) if "/comments" in a[1] else (d / "issue").read_text())
+""" % sys.executable
+        said_ = lambda body: {"user": {"login": O.FOUNDER}, "body": body}
+        for label, words, extra in [("cw:review", "waits for your decision", {}), ("cw:blocked", "is blocked", {}), ("cw:queued", None, {}),
+                                    ("cw:review", None, {"who": "stranger"}), ("cw:review", None, {"state": "closed"})]:
+            with self.subTest(label, **extra), tempfile.TemporaryDirectory() as d:
+                (Path(d) / "gh").write_text(gh)
+                (Path(d) / "gh").chmod(0o755)
+                (Path(d) / "issue").write_text(json.dumps(issue(4, label, **extra)))
+                (Path(d) / "comments").write_text(json.dumps([said_("CW-RESULT %s\n\nx" % label[3:])]))
+                sent = []
+                for later in (False, False, True):  # twice for one result, then after a new result
+                    if later:
+                        c = json.loads((Path(d) / "comments").read_text())
+                        (Path(d) / "comments").write_text(json.dumps(c + [said_("CW-RESULT %s\n\ny" % label[3:])]))
+                    r = subprocess.run([sys.executable, O.__file__, "notify", "4"], check=True, capture_output=True, text=True, env={**os.environ, "PATH": d + os.pathsep + os.environ["PATH"]})
+                    self.assertIn('"ok": true', r.stdout)
+                    sent.append([x["body"] for x in json.loads((Path(d) / "comments").read_text()) if x["user"]["login"] != O.FOUNDER])
+                self.assertEqual([len(x) for x in sent], [1, 1, 2] if words else [0, 0, 0])
+                for body in sent[-1]:
+                    self.assertIn("@%s this task %s" % (O.FOUNDER, words), body)
 
     def test_switch_as_last_seen(self):
         r = lambda event, conclusion: {"event": event, "conclusion": conclusion}
