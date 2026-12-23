@@ -1,13 +1,13 @@
-# CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-01 — criteria (fixed before code) and results
+# Manual bridge continuity: criteria and results (issue #154)
 
-Task: `docs/AGENT_HANDOVER.md` § CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-01 (dispatch issue #81). Baseline main `2d1a4d8` (instruction
+Historical task: source dispatch issue #81. Baseline main `2d1a4d8` (instruction
 commit on `680c19b`). Authority: founder delegation `042fd97`, agency priority `4284f76`. Aligns F2-C K10/H7, F2-D Y7/Z11, F3-C P6,
-F3-D S4/S10/S12, F3-D.1 R2.1. **SOURCE ONLY / UNTESTED**: no syntax check, discovery, browser, test, CI, install, probe or inference.
+F3-D S4/S10/S12, F3-D.1 R2.1. The port's results are at the end.
 
 ## Scope
-`bridgeBox` and new adjacent `mb*` helpers in `cw/web/partner.js`; this document; new `tests/test_manual_bridge_continuity_browser.py`;
-PROGRESS and the Claude handover section. Untouched: `offersBlock`, `conversationPanel` and its call to `bridgeBox(b, conv, text, done)`,
-`scopeChoice`, `api`/router/`StaleNavigation`, clipboard and shared helpers, server, schema, AI contracts, holds, existing tests and evidence.
+`bridgeBox`, `mbBox` and the `mb*` helpers in `cw/web/partner.js`; this document; `tests/test_manual_bridge_continuity_browser.py`.
+Untouched: `offersBlock`, `conversationPanel`, `scopeChoice`, `app.js` (`api`, router, `StaleNavigation`), shared helpers, server, schema,
+AI contracts, holds, existing tests and evidence.
 
 ## Server contract read (actual, `cw/conversations.py`, `cw/server.py`, `cw/store.py`)
 - `POST …/bridge` (export, 201): `{turn, package}`; `turn` = full `bridge_turns` row (`id` bt_+16 hex, `brand_id`, `conversation_id`,
@@ -24,7 +24,7 @@ PROGRESS and the Claude handover section. Untouched: `offersBlock`, `conversatio
   Freshness, binding, replay, superseded, expired, stale, holds and authority are decided by the server only.
 - No model is called on any bridge route. Conversation history (`GET …/conversations/{cid}`) carries each user row's `grounding.bridge_turn`.
 
-## Criteria MB1–MB14 (pass/fail defined now; evaluated only by a later authorised run)
+## Criteria MB1–MB14 (fixed by the source draft before its code)
 - **MB1 owner.** `bridgeBox` captures at construction an immutable owner (nav, workspace epoch, brand, conversation, project, hash). No
   POST, read, redraw, textarea/draft change, copy or `done()` happens unless the box is attached and the owner still matches.
 - **MB2 single flight.** At most one export, read or import per box at a time; duplicate clicks during flight start nothing.
@@ -56,26 +56,9 @@ PROGRESS and the Claude handover section. Untouched: `offersBlock`, `conversatio
 - **MB14 labels.** Manual development/reference route, declared tool unverified, fictional/non-confidential reminder kept; package prepared
   is distinguished from any AI action; navigation away loses this local notice (stated).
 
-## Results (SOURCE ONLY / UNTESTED)
-- Commits: criteria `f7ecca2` before source `8ba7649`; tests `2be9259`; this report is the branch head. Branch `claude/epic-carson-sws27t`
-  from main `2d1a4d8`. Paths: `cw/web/partner.js` (bridgeBox + `mb*` helpers only), this file, the new test file, PROGRESS, Claude handover.
-- Tests: **12 authored, 0 executed.** No syntax check, discovery, browser, CI or install. No criterion MB1–MB14 is evaluated: all **not run**.
-- Real server observations in the tests: stored turns, imports, statuses, refusal receipts. INJECTED (page fetch wrappers): lost responses
-  after a real commit, held requests, foreign or tampered bodies, clipboard stub.
-- MB14 / MB12 have no dedicated test case; MB2 is covered only inside the MB3 case.
-
-## Limits
-- A matching receipt or row is observed history, not proof of the click that produced it; the UI says so. No request keys exist.
-- The package hash check needs `crypto.subtle` (secure context; localhost qualifies). Without it the package is not shown at all.
-- The turn list comes from the rendered conversation; a turn prepared after render appears only after an explicit refresh or check.
-- The 409 classification of export (rolled back) and import (refused receipt stored) follows the current server code; a different 409
-  source in future would be misread. Statuses other than 400/404/409 are treated as unknown.
-- After any later action the earlier package's Copy button is disabled (attempt guard); reopen the turn to copy again.
-- Local notice only: navigating away discards it (stated in the panel). No server, schema, router or shared-helper change was needed.
-
 ## Amendment 1 — CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-02 (criteria fixed before code)
 Task: handover § CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-02 (dispatch issue #83), one bounded correction of review findings MB1/5/7/8/9/10/11/12/13
-on source head `991611e`. Branch `claude/epic-carson-wmii2x`. Same scope as above; **SOURCE ONLY / UNTESTED**. MB1–MB14 stand, tightened:
+on source head `991611e`. Branch `claude/epic-carson-wmii2x`. Same scope as above. MB1–MB14 stand, tightened:
 - **MB1a view guard.** Every rendered turn view carries a view generation. Its form, Add, check, recheck, unlock and copy controls act only
   while that view is current (no newer reopen/prepare replaced it), their node is attached and the owner is live. A retained control from a
   replaced view cannot POST, GET, mutate, draw or route even though the same outer box stays mounted.
@@ -102,29 +85,9 @@ on source head `991611e`. Branch `claude/epic-carson-wmii2x`. Same scope as abov
 - **MB13a copy.** Copy works by click on the current view's verified package (positive case) and does nothing from a replaced or detached view.
 - No new persistence, idempotency, freshness guarantee or server change. Server stays the authority.
 
-### Amendment 1 results (SOURCE ONLY / UNTESTED)
-- Commits on `claude/epic-carson-wmii2x` from `991611e`: criteria `4645f4f` before source `8b7a123`; tests `3904b9e`; this report is the
-  branch head. Paths: `cw/web/partner.js` (bridgeBox + `mb*` helpers only), this file, the existing test file, PROGRESS, Claude handover.
-- Source: view generation retires every control of a replaced view (MB1a); attempt/view/read generation and owner rechecked after the digest
-  and every response (MB1b); receipts validated field by field (MB7a); 201 candidate bound to the original user row, turn and package hash
-  (MB9a) and classified only through a verified read: answered-this / note-this / mismatch / unknown, the candidate kept visible (MB9b);
-  409 stays locked until a verified open read plus acknowledgement (MB10a); failed or unconfirmed reads give a recheck only, unlock only on
-  the latest verified open read (MB11a); export check bound to its attempt, scans all rows, lists ≤10 with remainder, no unlock on a failed
-  read, earlier package labelled (MB5a); copy guarded by the view, positive case authored (MB13a). Review fix: the original MB9 test's
-  `bridge-import-added` assertion is now reachable (candidate drawn beside the read). Tests open the collapsed turn list before clicking.
-- Tests: **21 authored (12 original, 6 of them edited; 9 new), 0 executed.** No syntax check, discovery, browser, CI or install. All MB
-  criteria remain **not run**. INJECTED: 409/500/503 and tampered 201/turn bodies, lost responses, held digest, clipboard stubs. Real: stored
-  turns, receipts, statuses, a real answering import made outside the page.
-- Not covered by a dedicated case: MB14 labels; MB1b during the import POST (only during a read); export check generation after navigation.
-  `test_mb1b` settles with a single `wait("true")` and could pass vacuously if the GET is late.
-- Limits added: "note-this" means an accepted receipt matching the frozen raw/bytes/tool was observed with the turn open; it cannot prove it
-  is the receipt of this click. A 201 with no browser digest support is classified unknown. After a 409 a new attempt always needs a read
-  and acknowledgement (one more click than before). An earlier package stays usable during an uncertain export; the server refuses it as
-  superseded if the uncertain attempt was stored.
-
 ## Port to main (issue #154), criteria fixed before any run
-Source: pull request 84, commit `8cae535`, merge base `2d1a4d8`; ported onto main `396369e`. The sections above are the source draft's own
-record: it was never executed, so nothing in it is evidence. MB1–MB14 (with amendment 1) stand. Added criteria, pass/fail fixed now:
+Source: pull request 84, commit `8cae535`, merge base `2d1a4d8`; ported onto main `396369e`. The sections above are the source draft's
+criteria; it was never executed, its own results and limits sections are removed here, and none of its claims is evidence. MB1–MB14 (with amendment 1) stand. Added criteria, pass/fail fixed now:
 - **E1 nothing typed is lost.** For one conversation in one loaded app page: the typed request, the pasted reply, the declared tool and the
   plain-text confirmation are still there after every redraw and every return (same route drawn again, the thread's own refresh, another
   conversation and back, another page and back, another workspace and back, reopening another turn and back), and after a slow, lost or
@@ -133,3 +96,50 @@ record: it was never executed, so nothing in it is evidence. MB1–MB14 (with am
 - **E2 no crossing.** Nothing held for one conversation, turn or workspace is shown under, or sent to, another.
 - **E3 uncertainty is named.** An outcome that is not confirmed is called unknown, never saved and never failed, including after the panel
   is drawn again while or after the call was in flight; the page does not then offer a plain unguarded repeat.
+
+### Where E1–E3 replace the source draft's wording
+- MB14 "navigation away loses this local notice" and MB1 "no redraw unless attached": the box is now kept in page memory per workspace and
+  conversation. A settled call is recorded in that box even while it is off screen. It is only ever shown on its own conversation, and no
+  request or copy starts unless the box is attached and its owner matches.
+- MB12 "only an explicit button calls `done()`" is withdrawn for one case. After Add, when the reply is confirmed for this turn
+  (answered by it, or recorded as its note), the thread is redrawn at once, as on main. The source draft removed that redraw, which made
+  the existing `test_f2c_browser` K11 journey fail. That test is unchanged. An unconfirmed outcome still redraws nothing.
+- No server, schema, stored-data, approval or `app.js` change was needed.
+
+## Results of the port (run on Linux, Google Chrome for Testing 159, Python 3.13; fictional data; no model called)
+Chrome was started through a local wrapper at the macOS path the tests expect, adding `--no-sandbox` (root container).
+- Source tests as written, at `8cae535`: 21 run, 17 passed, 4 failed (MB9 bound, MB10a, MB11, MB11a). Cause: the test's `bound()` sent
+  `understanding.deliverable: null`, which the f2c-1 contract rejects, so the server kept the turn open. That fixture line now sends
+  `"reply"`. No assertion changed. After the port to main: 21 run, 21 passed.
+- 12 port cases added. On the ported source before correction: 11 failed, 1 passed (the guard that a removed request stays removed).
+- After correction: 33 run, 33 passed, 0 skipped. MB1–MB13 (with the MB1 replacement above) and E1–E3 hold in these cases, within the
+  limits; MB14 (labels) has no dedicated case and is not claimed as verified.
+
+### Defects corrected
+| Defect in the source draft | Case that fails without the correction |
+|---|---|
+| Pasted reply, tool and confirmation lost on redraw or return | `test_e1_pasted_reply_survives_redraw_and_return`, `test_e1_slow_import_finishes_after_navigation` |
+| Lost on reopening another turn or preparing a new package | `test_e1_pasted_reply_survives_other_turn_and_new_package` |
+| A failed reopen wiped the reply on screen | `test_e1_failed_reopen_keeps_pasted_reply` |
+| Turn answered elsewhere: the unadded text was not shown | `test_e1_answered_elsewhere_keeps_unrecorded_reply` |
+| Uncertain import forgotten: Add unlocked without acknowledgement | `test_e3_lost_import_stays_locked_after_redraw_and_reopen` |
+| Uncertain export forgotten: plain repeat allowed | `test_e3_lost_export_stays_locked_after_redraw_and_return` |
+| Export in flight during a redraw: second POST allowed, result never shown | `test_e1_slow_export_finishes_after_navigation` |
+| Workspace switch during export: nothing said the outcome was unknown | `test_e3_export_across_workspace_switch_is_unknown` |
+| Typed request emptied by a workspace switch | `test_e1_typed_request_survives_workspace_switch` |
+
+`test_e1_read_abandoned_by_navigation_can_be_repeated` and `test_mb9_unbound_note_then_acknowledged` cover two faults the kept box would
+otherwise introduce (a read left "Reading…"; an earlier note counted as a new reply).
+
+## Limits
+- Kept in page memory only: reloading or closing the page loses anything not recorded, with no browser warning.
+- The workspace-switch dialog (`app.js`, unchanged) still says switching discards unsaved edits, although the unsent request now returns.
+- A normal Send still in flight at a workspace switch can bring its words back although the server stored them; check the thread.
+- The "Consultation only" box is not kept across a redraw.
+- A kept reply for a turn that has dropped out of the 10 most recent cannot be reached from the list unless that turn is the one shown.
+- A kept turn view is as it was last read; it is not re-read by itself, and the server decides when a reply is added.
+- "Bridge package prepared … reload to copy it" (records offer, unchanged): a reload loses kept text; any in-app redraw is enough.
+- A matching receipt or row is observed history, not proof of the click that produced it. No request keys exist.
+- Without `crypto.subtle` no package is shown. Statuses other than 400/404/409 are treated as unknown.
+- No dedicated case for MB14 labels. Lost, slow, failed, tampered responses and the clipboard are injected in the page.
+- Not run: macOS, real Chrome on the founder's machine, the full suite (`cw-tests` on the pull request), any live model.

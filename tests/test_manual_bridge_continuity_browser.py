@@ -1,7 +1,7 @@
 """CW-PARALLEL-MANUAL-BRIDGE-CONTINUITY-01 (docs/MANUAL_BRIDGE_CONTINUITY_ACCEPTANCE.md MB1–MB14) in headless Chrome (tests/cdp.py).
 
 Real server with the TEST FIXTURE runtime; fictional data only; no model is called (the bridge never calls one). Outcomes marked
-INJECTED replace or wrap window.fetch in the page; every other observation is the real server's. AUTHORED ONLY: not executed.
+INJECTED replace or wrap window.fetch in the page; every other observation is the real server's. Results: the acceptance document.
 """
 import json
 import sys
