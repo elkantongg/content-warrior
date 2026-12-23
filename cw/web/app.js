@@ -131,10 +131,13 @@ function applyWorkspace() {
 function setWorkspace(id) {
   if (id === state.ws) return;
   if (state.ws) state.wsPrev = state.ws;
-  state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = []; state.leave = null; state.page = null;
+  state.ws = id; state.wsEpoch++; state.formDirty = false; state.guards = []; state.leave = null; holdPage(null);
   state.inline = null; state.editors = []; state.drafts = {};  // F4-C.3; F4-D.3: record editors too: the board in a conversation and half-written messages belong to one workspace
   applyWorkspace();
 }
+// #156 E2: listened for only while a page holds typed text; a registered beforeunload listener delays every reload
+const askUnload = e => { if (state.page && state.page.atRisk()) { e.preventDefault(); e.returnValue = ""; } };
+function holdPage(page) { state.page = page; window[page ? "addEventListener" : "removeEventListener"]("beforeunload", askUnload); }
 function isDirty() { return state.formDirty || state.guards.some(g => { try { return g(); } catch (_) { return false; } }); }
 function confirmDiscard(leaving) {
   return new Promise(res => {
@@ -319,7 +322,7 @@ async function route() {
     const what = state.leave(), back = state.shownHash;
     if (what && !(await confirmDiscard(what))) { history.replaceState(null, "", back); return; }
   }
-  state.leave = null; state.page = null;
+  state.leave = null; holdPage(null);
   const nav = ++state.nav;
   if (hash !== state.shownHash) { state.inline = null; state.editors = []; }
   state.shownHash = hash;
@@ -811,7 +814,7 @@ async function projectEditPage(bid, pid) {
   form.addEventListener("input", own); form.addEventListener("change", own);
   render(pageHead(`Project · ${b.name}`, pid ? `Edit ${p.name}` : "New project"), form);
   state.leave = () => dirty() ? what : null;  // PG3 (existing same-workspace prompt)
-  state.page = { atRisk: dirty, note, hold: () => form.isConnected && (phase === "pending" || phase === "unsure" || dirty()) };
+  holdPage({ atRisk: dirty, note, hold: () => form.isConnected && (phase === "pending" || phase === "unsure" || dirty()) });
   state.guards.push(dirty);  // PG4/PG11: the existing cross-workspace prompt sees only the snapshot
 }
 
@@ -1426,7 +1429,6 @@ async function boot() {
     return render(errorBox(e));
   }
   window.addEventListener("hashchange", route);
-  window.addEventListener("beforeunload", e => { if (state.page && state.page.atRisk()) { e.preventDefault(); e.returnValue = ""; } });  // #156 E2
   // W1.5: an edit inside a form marks unsaved work; a workspace switch then asks first.
   document.getElementById("main").addEventListener("input", e => { if (e.target.closest("form")) state.formDirty = true; });
   route();
