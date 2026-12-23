@@ -65,6 +65,8 @@ class Claims(unittest.TestCase):
         self.assertIn("next from 22 Dec 13:00 UTC", O.spent(lock(claims=mixed), NOW))
         day, many = O.LIM["runs"][1]  # two windows full: the later one decides
         self.assertIn("in %d h used" % day, O.spent(lock(claims=[ago(9)] * many), NOW))
+        both = [ago(60 * 23)] * (many - n) + [ago(5)] * n  # the longer window frees up first
+        self.assertEqual("%d runs in %d h used, next from 22 Dec 16:55 UTC" % (n, h), O.spent(lock(claims=both), NOW))
 
     def test_claims_are_kept_for_the_longest_window(self):
         with mock.patch.object(O, "utcnow", return_value=NOW), mock.patch.object(O, "run", return_value=mock.Mock(stdout="x", returncode=0)):
@@ -255,39 +257,50 @@ class FounderDesk(unittest.TestCase):
         for label, words in [("cw:review", "waits for your decision"), ("cw:blocked", "is blocked"), ("cw:queued", None)]:
             with mock.patch.object(O, "issues", return_value=[issue(4, label)]), mock.patch.object(O, "api", return_value=[res]), mock.patch.object(O, "comment") as sent:
                 O.notify()
+            self.assertEqual([x.args[0] for x in sent.call_args_list], [4] if words else [])
             self.assertEqual([words in x.args[1] and "@" + O.FOUNDER in x.args[1] for x in sent.call_args_list], [True] if words else [])
 
     def test_notify_command_mentions_once_per_result(self):
-        """The real command line against a gh that keeps the comments it is sent."""
+        """The real command line against a gh that keeps each task's comments apart and answers only the calls that GitHub has."""
         gh = """#!%s
-import json, sys
+import json, re, sys
 from pathlib import Path
-d, a = Path(__file__).parent, sys.argv[1:]
-c = json.loads((d / "comments").read_text())
+f, a = Path(__file__).parent / "tasks", sys.argv[1:]
+tasks = json.loads(f.read_text())
+m = re.fullmatch(r"repos/%s/issues/(\\d+)(/comments)?(\\?per_page=100)?", a[1])
+if a[0] != "api" or not m or m[1] not in tasks:
+    sys.exit("404 " + a[1])
+t = tasks[m[1]]
 if "POST" in a:
-    c.append({"user": {"login": "github-actions[bot]"}, "body": json.load(sys.stdin)["body"]})
-    (d / "comments").write_text(json.dumps(c))
-print(json.dumps([c]) if "/comments" in a[1] else (d / "issue").read_text())
-""" % sys.executable
-        said_ = lambda body: {"user": {"login": O.FOUNDER}, "body": body}
+    t["comments"].append({"user": {"login": "github-actions[bot]"}, "body": json.load(sys.stdin)["body"]})
+    f.write_text(json.dumps(tasks))
+print(json.dumps([t["comments"]] if m[2] else t["issue"]))
+""" % (sys.executable, O.REPO)
+        by = lambda who, body: {"user": {"login": who}, "body": body}
         for label, words, extra in [("cw:review", "waits for your decision", {}), ("cw:blocked", "is blocked", {}), ("cw:queued", None, {}),
                                     ("cw:review", None, {"who": "stranger"}), ("cw:review", None, {"state": "closed"})]:
             with self.subTest(label, **extra), tempfile.TemporaryDirectory() as d:
-                (Path(d) / "gh").write_text(gh)
-                (Path(d) / "gh").chmod(0o755)
-                (Path(d) / "issue").write_text(json.dumps(issue(4, label, **extra)))
-                (Path(d) / "comments").write_text(json.dumps([said_("CW-RESULT %s\n\nx" % label[3:])]))
+                d = Path(d)
+                (d / "gh").write_text(gh)
+                (d / "gh").chmod(0o755)
+                result = by(O.FOUNDER, "CW-RESULT %s\n\nx" % label[3:])
+                # the neighbours wait too: 1 and 5 have not been noticed, 3 has. None of them may be touched
+                every = {str(n): {"issue": issue(n, "cw:review"), "comments": [result] + ([by("github-actions[bot]", "CW-NOTICE @x")] if n == 3 else [])} for n in (1, 3, 5)}
+                every["4"] = {"issue": issue(4, label, **extra), "comments": [result]}
                 sent = []
-                for later in (False, False, True):  # twice for one result, then after a new result
+                for later in (False, False, True):  # twice for one result, then after a new result and an unrelated comment by the same account
                     if later:
-                        c = json.loads((Path(d) / "comments").read_text())
-                        (Path(d) / "comments").write_text(json.dumps(c + [said_("CW-RESULT %s\n\ny" % label[3:])]))
-                    r = subprocess.run([sys.executable, O.__file__, "notify", "4"], check=True, capture_output=True, text=True, env={**os.environ, "PATH": d + os.pathsep + os.environ["PATH"]})
-                    self.assertIn('"ok": true', r.stdout)
-                    sent.append([x["body"] for x in json.loads((Path(d) / "comments").read_text()) if x["user"]["login"] != O.FOUNDER])
+                        every["4"]["comments"] += [result, by("github-actions[bot]", "something else")]
+                    (d / "tasks").write_text(json.dumps(every))
+                    r = subprocess.run([sys.executable, O.__file__, "notify", "4"], capture_output=True, text=True, env={**os.environ, "PATH": str(d) + os.pathsep + os.environ["PATH"]})
+                    self.assertEqual((r.returncode, json.loads(r.stdout or "null")), (0, {"ok": True}), r.stderr)
+                    after = json.loads((d / "tasks").read_text())
+                    self.assertEqual({n: x for n, x in after.items() if n != "4"}, {n: x for n, x in every.items() if n != "4"})
+                    every = after
+                    sent.append([x["body"] for x in every["4"]["comments"] if x["body"].startswith("CW-NOTICE")])
                 self.assertEqual([len(x) for x in sent], [1, 1, 2] if words else [0, 0, 0])
                 for body in sent[-1]:
-                    self.assertIn("@%s this task %s" % (O.FOUNDER, words), body)
+                    self.assertEqual(body, "CW-NOTICE @%s this task %s. The result is in the comment above." % (O.FOUNDER, words))
 
     def test_switch_as_last_seen(self):
         r = lambda event, conclusion: {"event": event, "conclusion": conclusion}

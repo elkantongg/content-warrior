@@ -111,5 +111,7 @@ Second QA (`bf2acf1`): **failed**, criterion 7 again: the new notice path itself
 GitHub, and every line this change adds to the code, the settings and the workflows was removed in turn: a test failed each time, except for one line of help text.
 Third QA (`06b2b2d`): **failed**, criterion 7: that correction had deleted, by mistake, the checks that an outsider's comment neither causes nor suppresses a notice. They are back,
 and the counts in the report are tested with real claims. The code was right each time; the tests were not.
+Fourth QA (`57e4b41`): **failed**, criterion 7: no test noticed a notice sent to the wrong task, and one case of the stated next free time was missing. The stand-in for GitHub now keeps
+tasks apart and refuses unknown calls.
 
 Results are added to the pull request that carries this change, because a new commit would cancel its QA.
