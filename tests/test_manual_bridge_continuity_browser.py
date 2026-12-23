@@ -275,11 +275,14 @@ class ManualBridgeContinuity(StructuredEnv, unittest.TestCase):
         self.br.type_into("#conv-text", "Fictional: late words")
         self.br.click("[data-testid=bridge-export]")
         self.br.wait("window.__mbHeld === 1")
+        self.js(f"window.__mbBox = {Q}('[data-testid=bridge-box]')")
         h = f"#/partner?brand={self.A}&conv={other}"
         self.js(f"location.hash = {json.dumps(h)}")
         self.br.wait_route(h)
-        self.js("window.__mbGo()")
         self.br.wait(f"{Q}('[data-testid=conv-messages]').dataset.conv === {json.dumps(other)}")
+        self.assertEqual(self.js("window.__mbBox.dataset.phase"), "exporting")
+        self.js("window.__mbGo()")
+        self.br.wait("window.__mbBox.dataset.phase === 'open'")  # the late response has been taken in, off screen
         self.assertIsNone(self.js(f"{Q}('[data-testid=bridge-package]')"))
         self.assertEqual(self.js(f"{Q}('[data-testid=bridge-box]').dataset.phase"), "idle")
 
@@ -683,6 +686,85 @@ class ManualBridgeContinuity(StructuredEnv, unittest.TestCase):
         self.talk(cid)
         self.br.click("[data-testid=bridge-check-btn]")
         self.br.wait(f"{Q}('[data-testid=bridge-check]')")
+
+    # ---------- QA correction of 59d5a5e (F1-F3) ----------
+    def send_held(self, words):
+        self.js(HOLD_NEXT % (json.dumps("/messages"),))
+        self.br.type_into("#conv-text", words)
+        self.br.click("#conv-send")
+        self.br.wait("window.__mbHeld === 1")
+
+    def sent(self, words):  # the held Send has been released and the thread drawn again with it
+        self.js("window.__mbGo()")
+        self.br.wait(f"[...document.querySelectorAll('li[data-role=user]')].some(x => x.textContent.includes({json.dumps(words)}))")
+
+    def test_e1_newer_words_survive_a_send_finishing_after_redraw(self):
+        cid = self.conv()
+        self.open(cid)
+        self.send_held("Fictional: the sent words")
+        self.redraw()
+        self.br.type_into("#conv-text", "Fictional: newer words")
+        self.sent("Fictional: the sent words")
+        self.assertEqual(self.words(), "Fictional: newer words")
+
+    def test_e1_newer_words_survive_a_send_finishing_after_return(self):
+        cid = self.conv()
+        self.open(cid)
+        self.send_held("Fictional: sent before leaving")
+        self.goto("#/projects")
+        self.talk(cid)
+        self.br.type_into("#conv-text", "Fictional: typed after returning")
+        self.sent("Fictional: sent before leaving")
+        self.assertEqual(self.words(), "Fictional: typed after returning")
+
+    def test_e1_sent_words_are_cleared_after_a_redraw(self):
+        cid = self.conv()
+        self.open(cid)
+        self.send_held("Fictional: sent and unchanged")
+        self.redraw()
+        self.sent("Fictional: sent and unchanged")
+        self.assertEqual(self.words(), "")
+
+    def test_e1_bridge_box_stays_on_screen_during_a_slow_redraw(self):
+        cid = self.conv(project=self.pA)
+        d = self.export_api(cid, "Fictional: slow redraw")
+        self.open(cid, p=self.pA)
+        self.reopen(d["turn"]["id"])
+        self.br.wait(f"{Q}('[data-testid=bridge-reply]')")
+        self.paste("Fictional reply on screen.")
+        self.js(HOLD_NEXT % (json.dumps("/assets"),))  # a later part of the partner page: the conversation part is already built
+        self.js("window.__mbOld = document.querySelector('#conv-text'); route(); true")  # not awaited: the redraw is held
+        self.br.wait("window.__mbHeld === 1")
+        self.br.pump(0.5)
+        self.assertTrue(self.js("document.querySelector('#conv-text') === window.__mbOld"))  # still the old page
+        self.assertEqual(self.val("bridge-reply"), "Fictional reply on screen.")
+        self.js("window.__mbGo()")
+        self.br.wait("document.querySelector('#conv-text') !== window.__mbOld")
+        self.assertEqual(self.val("bridge-reply"), "Fictional reply on screen.")
+        self.assertEqual(self.js("document.querySelectorAll('[data-testid=bridge-box]').length"), 1)
+
+    def test_e3_read_cut_by_a_redraw_does_not_say_you_left(self):
+        cid = self.conv()
+        d, d2 = self.export_api(cid, "Fictional: redraw during read"), self.export_api(cid, "Fictional: second")
+        self._to_form(cid, d2)
+        self.paste(self.bound(d2))
+        self.js(LOSE_NEXT % (json.dumps("/reply"),))
+        self.br.click("[data-testid=bridge-import]")
+        self.br.wait(f"{Q}('[data-testid=bridge-import-unknown]')")
+
+        def cut(click, turn, done):
+            self.js(HOLD_NEXT % (json.dumps(turn),))
+            click()
+            self.br.wait("window.__mbHeld === 1")
+            self.redraw()
+            self.js("window.__mbGo()")
+            self.br.wait(done)
+            text = self.js(f"{Q}('[data-testid=bridge-box]').textContent")
+            self.assertNotIn("you left", text)
+            self.assertIn("drawn again", text)
+        cut(lambda: self.br.click("[data-testid=bridge-check-btn]"), d2["turn"]["id"], f"{Q}('[data-testid=bridge-read-failed]')")
+        cut(lambda: self.reopen(d["turn"]["id"]), d["turn"]["id"],
+            f"{Q}('[data-testid=bridge-box]').dataset.phase === 'idle'")
 
     # MB13a: positive copy of the current verified package by click
     def test_mb13a_copy_positive(self):

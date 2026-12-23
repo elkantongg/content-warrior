@@ -491,8 +491,14 @@ function bridgeBox(b, conv, text, done) {  // F2-C K10: package out to your own 
   const key = `${b}/${conv.id}`;
   let kept = MB_KEPT.get(key);
   if (!kept) MB_KEPT.set(key, kept = mbBox(b, conv, done));
-  kept.attach(conv, text);
-  return kept.node;
+  if (!kept.node.isConnected) { kept.attach(conv, text); return kept.node; }
+  // This conversation is on screen and being redrawn: its box stays there until the new page is drawn, then moves into it.
+  const slot = h("div", {}), nav = state.nav;
+  new MutationObserver((_, o) => {
+    if (slot.isConnected) { o.disconnect(); kept.attach(conv, text); slot.replaceWith(kept.node); }
+    else if (state.nav !== nav) o.disconnect();  // a newer draw owns the page
+  }).observe(main(), { childList: true });
+  return slot;
 }
 function mbBox(b, conv, done) {
   let own, text, drafts = null;  // MB1: the owner is rebound only by attach, always to this workspace and conversation
@@ -563,7 +569,7 @@ function mbBox(b, conv, done) {
       const a = fbegin(); if (!a) return;
       const g = ++readGen; phase("reading");
       readOut.replaceChildren(h("p", { class: "small muted", role: "status", text: "Reading this turn (read only)…" }));
-      const abandoned = () => { phase("uncertain"); readOut.replaceChildren(h("p", { class: "small", "data-testid": "bridge-read-failed", text: "The read was not completed because you left this conversation; the outcome is still unknown. Adding stays locked." }), checkBtn("Check again (read only)", why)); };
+      const abandoned = () => { phase("uncertain"); readOut.replaceChildren(h("p", { class: "small", "data-testid": "bridge-read-failed", text: "The read was not completed because the page was drawn again or you moved away while it ran; the outcome is still unknown. Adding stays locked." }), checkBtn("Check again (read only)", why)); };
       const sha = frozen ? await mbSha(frozen.raw) : null;
       if (!fok(a, g) || !here()) { end(a); if (fok(a, g)) abandoned(); return; }  // MB1b: nothing requested after the owner changed during the digest
       let tr, bad;
@@ -642,7 +648,7 @@ function mbBox(b, conv, done) {
     phase("reading"); notice.replaceChildren(h("p", { class: "small muted", role: "status", text: `Reading turn ${item.tid} (read only)…` }));  // E1: what is shown stays
     let t, bad;
     try { t = await api("GET", `/api/brands/${own.b}/conversations/${own.cid}/bridge/${item.tid}`); bad = await mbTurnCheck(t, own, { id: item.tid, user: item.user }); }
-    catch (e) { end(a); if (mine(a)) { phase("idle"); notice.replaceChildren(e instanceof StaleNavigation ? h("p", { class: "small", text: "The turn was not read because you left this conversation." }) : errorBox(e)); } return; }
+    catch (e) { end(a); if (mine(a)) { phase("idle"); notice.replaceChildren(e instanceof StaleNavigation ? h("p", { class: "small", text: "The turn was not read: the page was drawn again or you moved away while it was being read. Choose it again." }) : errorBox(e)); } return; }
     end(a); if (!mine(a)) return;
     if (bad) { phase("idle"); return notice.replaceChildren(h("p", { class: "small error", "data-testid": "bridge-reopen-bad", text: `Not shown: ${bad}.` })); }
     phase(t.status); showTurn(t, "Reopened");
@@ -762,7 +768,13 @@ async function conversationPanel(b, project, convId) {
   state.guards.push(() => text.value.trim() !== "");  // an unsent message counts as unsaved work
   const post = async body => {
     send.disabled = true; result.replaceChildren(h("p", { class: "small muted", role: "status", text: list.runtime.integrated ? "Waiting for the reply…" : "Saving…" }));
-    try { await api("POST", `${base}/${conv.id}/messages`, body); if (text.value === body.text) text.value = ""; state.drafts[conv.id] = text.value; route(); }
+    try {
+      await api("POST", `${base}/${conv.id}/messages`, body);
+      // E1: this box may have been replaced while the call ran; clear only words that are still exactly the ones sent
+      if (state.drafts[conv.id] === body.text) state.drafts[conv.id] = "";
+      if (text.value === body.text) text.value = "";
+      route();
+    }
     catch (e) { if (!(e instanceof StaleNavigation)) { result.replaceChildren(errorBox(e)); send.disabled = false; } }
   };
   // W1f-C (C4): a narrowing request ("only scene 2's duration") is read deterministically and SHOWN for confirmation.
