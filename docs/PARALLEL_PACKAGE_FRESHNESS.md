@@ -137,3 +137,39 @@ stored data or approval change.
 - **PF25 rows by name, not position.** Reordering, inserting or removing one input or upstream task reports only that item.
   Items sharing a name are compared as a set, and a difference says that the name is shared.
 - **PF26 availability.** A change between missing and available is reported and named.
+
+## The six defects of the first version (`docs/backlog/PR_7.md`), checked against -02
+| Defect | In -02 as imported | Now | Test that fails without the correction |
+|---|---|---|---|
+| 1 Reopen or Refresh wipes bridge work | Corrected by -02 | Kept | `test_h` (and `test_e`) fail on -01 `99cdc8e` |
+| 2 False "change unknown" for no record | **Still present** (no direction or no plan) | Corrected | `test_i` fails on -02 |
+| 3 Revision printed twice | **Still present** (`… revision 4) rev 4`) | Corrected | `test_g` fails on -02 |
+| 4 "No change" can be false | **Partly**: wording narrowed, brand decisions and requests still not compared | Whole package compared | `test_j` fails on -02 |
+| 5 Index keys | Corrected by -02 | Kept, by name | `test_k` fails on -01 |
+| 6 Availability dropped | Corrected by -02 | Kept | `test_l` fails on -01 |
+
+## Results, issue #155 (2026-12-23, Linux cloud session)
+- **The source as imported:** its first execution, 15/15 passed. Its tests did not cover the remaining defects 2-4.
+- **Change:** `knownIdentity`, `packageIdentity` replaced by `canonicalJson`, `packageSnapshot`; `packageChanges` and
+  `packageChangeNote` rewritten; `upstreamItem` prints the server's label only.
+- **Tests changed (all from the source draft, none from main):** `test_f` rewritten for the new comparison; two wording
+  strings and one function name updated; `test_g`'s fixture label now carries the revision as the server's does; added
+  `test_h` to `test_l`.
+- **Run:** the two freshness files, 20 run, 20 passed, 0 failed, 0 skipped (7 static, 13 in the real page).
+- **Related, run:** `test_w1a` 15, `test_w1e` 12, `test_w1e_browser` 1, `test_w2a` 15, `test_w2a_browser` 3, `test_w2b` 9,
+  `test_w2b_browser` 1, `test_f3f` 19, `test_f4d3r` 16, `test_f4d3r_repro` 6, `test_f4d4_repro` 3: 100 run, 100 passed.
+- **Skipped, not passes:** `test_f4c_final_browser` and `test_parallel_storage_accounting_browser` (class setup: 3 skips).
+- **How:** Chrome for Testing 159; `harness.CHROME` pointed at `/usr/bin/google-chrome` by a temporary runner outside the
+  repository; `office/ci` substitute resource readings; FFmpeg synthetic clips for the W1e files. Fictional data only.
+- **Not run:** the full regression, `cw-tests` (needs the pull request), any Mac run.
+- **Inventory pin not changed.** `tests/run_regression.py` pins 1,012; main already discovers 12 more (issue #146 tests,
+  by count; `test_f4c_final` cannot load on Linux, so the total is not measured). This branch adds 20. The pin needs a
+  reviewed update before an official regression.
+
+## Limits, issue #155
+- Only reopening and Refresh of "What this needs" are covered. A task action (Start, Save, handoff, approve), leaving the
+  page or a browser reload still redraws the card and discards unsent bridge work, as on main.
+- The bridge keeps the task and plan revision loaded with the page (labelled); it appears after the first successful read.
+- The comparison is with the previous read of this page view. Text cut or shortened to fit the package is compared only as
+  far as the package records it. A change is named by part, not shown line by line.
+- Inputs and upstream rows are matched by name: a rename shows as one removed and one new.
