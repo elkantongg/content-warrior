@@ -8,6 +8,7 @@
   python3 office/control.py beat --run R --agent A --note N                  keep the claim alive and record who works (exit 3: the claim was lost, stop writing)
   python3 office/control.py finish --run R --result review|done|blocked --note N    release, then start the next task
   python3 office/control.py watch [--dry]                                    recovery, run by GitHub Actions
+  python3 office/control.py notify N                                         mention the founder if task N waits or is blocked, run by GitHub Actions
   python3 office/control.py gate PR [--dry]                                  merge gate, run by GitHub Actions
   python3 office/control.py select [--base REF | --all]                      test modules for the changed files, run by GitHub Actions
 
@@ -452,11 +453,16 @@ def cmd_finish(a):
         return {"finished": n, "next": None, "why": str(e)}
 
 
-def notify():
-    todo = issues()
+def notify(only=None):
+    todo = [i for i in issues() if only in (None, i["number"])]
     for i, what in [(i, "waits for your decision") for i in tasks(todo, "cw:review")] + [(i, "is blocked") for i in tasks(todo, "cw:blocked")]:
         if needs_notice(api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
             comment(i["number"], "CW-NOTICE @%s this task %s. The result is in the comment above." % (FOUNDER, what))
+
+
+def cmd_notify(a):
+    notify(a.issue)
+    return {"ok": True}
 
 
 def cmd_watch(a):
@@ -532,6 +538,7 @@ def main():
     x.add_argument("--run", required=True), x.add_argument("--note", default="working"), x.add_argument("--agent", choices=TEAM, default="project-lead")
     x = q.add_parser("finish")
     x.add_argument("--run", required=True), x.add_argument("--result", choices=RESULTS, required=True), x.add_argument("--note", required=True)
+    q.add_parser("notify").add_argument("issue", type=int)
     q.add_parser("watch").add_argument("--dry", action="store_true")
     x = q.add_parser("select")
     x.add_argument("--base", default="origin/main"), x.add_argument("--all", action="store_true")

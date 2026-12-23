@@ -105,4 +105,7 @@ is run as written after merging, when cloud sessions load the new files.
 E2, on `eb9b101`: all eight departments were reached by the right route and answered in their own name. **Not passed as written: 7 of 8 answers were correct.** LUNA said that no
 documented defect blocks work and missed the launch link that can be used up early (`docs/W4B_ACCEPTANCE.md`, still open there). Access works; an adviser's answer is an opinion to check, not a search result.
 
+First QA of this change (`63ea439`): **failed**, criterion 7 of 7: 12 of 37 mutations were not caught, among them the trigger for notices and two of the three windows. Its second
+finding, a notice that a busy recovery run could cancel, is corrected too: notices have their own workflow.
+
 Results are added to the pull request that carries this change, because a new commit would cancel its QA.

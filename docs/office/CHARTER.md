@@ -59,7 +59,7 @@ One task at a time · 2 attempts per task · no new task while 3 wait for the fo
 
 **Allowance** (replaces the fixed 8 runs per day). Runs are counted in the plan's own rolling windows: at most 6 in 5 hours, 16 in 24 hours, 66 in 7 days, so slots return
 one by one instead of once a day. A cloud run cannot read the real allowance, so the count stands in for it. Basis: on 23 December 7% of the weekly allowance was used in total,
-by 8 office runs and everything else on the account, so one run costs at most about 0.9%; 66 runs are at most about 60% and leave the rest for the founder. Review the numbers
+by 8 office runs and everything else on the account, so one run costs at most about 0.9%; 66 runs are at most about 60% and leave the rest for the founder. That is an average of 8 runs; a heavy product run can cost more. The 6 and 16 are chosen, not measured: room for work in a row without using up a window at once. Review the numbers
 when `/pulse` shows a weekly use that does not fit. If the real allowance is used up, wake-ups are refused, not billed: `cw-watch` tries again after 20, 40, 80 and then every 120 minutes.
 **No cost** rests on usage credits staying off in the founder's Claude settings, not on the counts. The office cannot switch them on or see them in the cloud.
 
@@ -92,6 +92,6 @@ Sonnet for Lead, Developer and QA. Haiku for Operations checks. Opus only for th
 Switch off the scheduled task "Content Warrior Office" in Claude, and set the repository variable `CW_OFFICE` to `off`.
 
 ## Reports
-The founder gets a push message when a run ends, and a GitHub mention within minutes when a task waits for a decision or is blocked, and when one is recovered. Whether GitHub also
+The founder gets a push message when a run ends, and a GitHub mention when a task waits for a decision or is blocked (`cw-notice`, normally within minutes; `cw-watch` repeats a missed one), and when one is recovered. Whether GitHub also
 sends that mention by e-mail or to the phone is set in the founder's own GitHub notification settings. `python3 office/control.py status` shows the queue.
 ChatGPT may keep a read-only daily brief from the issues labelled `cw:task`. It writes nothing to the repository and creates no tasks.

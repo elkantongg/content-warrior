@@ -95,6 +95,34 @@ class Claims(unittest.TestCase):
                 os.chdir(here)
 
 
+class Settings(unittest.TestCase):
+    """The approved values themselves. The other tests follow whatever is configured, so they cannot notice a value that changed."""
+    ROOT = Path(O.__file__).parent.parent
+
+    def test_approved_limits_and_streams(self):
+        self.assertEqual(O.LIM, {"attempts": 2, "stale_min": 60, "unclaimed_min": 20, "max_wait_min": 120, "open_reviews": 3, "runs": [[5, 6], [24, 16], [168, 66]]})
+        self.assertEqual(set(O.C["streams"]), {"backlog", "product", "office"})
+        for x in ("live AI", "Resolve run", "founder data", "stored-data change", "F4-E"):
+            self.assertIn(x, O.C["streams"]["product"])
+
+    def test_workflows(self):
+        watch, notice = ((self.ROOT / ".github/workflows" / f).read_text() for f in ("cw-watch.yml", "cw-notice.yml"))
+        self.assertIn("contains(fromJSON('[\"cw:review\", \"cw:blocked\"]'), github.event.label.name)", notice)
+        self.assertIn("types: [labeled]", notice)
+        self.assertIn('control.py notify "$ISSUE"', notice)
+        self.assertIn("    concurrency: {group: \"cw-notice-${{ github.event.issue.number }}\"}", notice)
+        self.assertIn("\n    concurrency: {group: cw-watch}", watch)
+        for text in (watch, notice):
+            self.assertNotIn("\nconcurrency", text)  # for the whole workflow, a skipped event would cancel a waiting run
+            self.assertIn("vars.CW_OFFICE == 'on' &&", text)
+            self.assertIn("ref: main", text)
+
+    def test_pulse_reports_the_real_allowance_where_it_can(self):
+        text = (self.ROOT / ".claude/skills/pulse/SKILL.md").read_text()
+        self.assertIn("`get_usage`", text)
+        self.assertIn("Credits on means the office could cost money", text)
+
+
 class Recovery(unittest.TestCase):
     def test_table(self):
         L, a, q, g = O.LIM, issue(1, "cw:active"), issue(2, "cw:queued"), issue(1, "cw:go")
@@ -110,6 +138,7 @@ class Recovery(unittest.TestCase):
             ("go, not picked up", kick(0, L["unclaimed_min"]), [g], "kick"),
             ("go, backs off", kick(2, L["unclaimed_min"]), [g], "none"),
             ("go, wait is capped", kick(9, L["max_wait_min"]), [g], "kick"),
+            ("go, not picked up, no run left", {**kick(0, L["unclaimed_min"]), "claims": [ago(9)] * L["runs"][0][1]}, [g], "none"),
             ("queue waits, nothing runs", lock(), [q], "start"),
             ("reviews full", lock(), [q] + [issue(n, "cw:review") for n in range(5, 5 + L["open_reviews"])], "none"),
             ("empty", lock(), [], "none"),
@@ -155,7 +184,7 @@ class FounderDesk(unittest.TestCase):
         rep = lambda s, todo, sw="on", w=ago(5): O.plan_report(s, todo, [issue(8, "cw:done", closed_at=ago(60)), issue(9, "cw:done", closed_at=ago(1500))], [], sw, w, NOW)
         run_ = [issue(1, "cw:active"), issue(2, "cw:queued"), issue(3, "cw:blocked")]
         out = "\n".join(rep(held(1, 5), run_))
-        for x in ["Health: OK", "Running: #1, attempt 1, last sign of life 5 min ago", "Queued: 1", "Blocked: 1", "  #3 t", "Finished in 24 h: 1 ", "  #8 t"]:
+        for x in ["Health: OK", "Running: #1, attempt 1, last sign of life 5 min ago", "Runs: 0 of 6 in 5 h, 0 of 16 in 24 h, 0 of 66 in 168 h", "Queued: 1", "Blocked: 1", "  #3 t", "Finished in 24 h: 1 ", "  #8 t"]:
             self.assertIn(x, out)
         for want, got in [("NEEDS RECOVERY", rep(held(1, O.LIM["stale_min"]), run_)), ("OFF", rep(lock(), [], "off")), ("UNKNOWN", rep(lock(), [], None)),
                           ("CHECK", rep(lock(), [], "on", ago(121))), ("CHECK", rep(lock(), [], "on", None)),
@@ -198,6 +227,11 @@ class FounderDesk(unittest.TestCase):
             with mock.patch.object(O, "issues", return_value=[issue(4, label)]), mock.patch.object(O, "api", return_value=[res]), mock.patch.object(O, "comment") as sent:
                 O.notify()
             self.assertEqual([words in x.args[1] and "@" + O.FOUNDER in x.args[1] for x in sent.call_args_list], [True] if words else [])
+        with mock.patch.object(O, "issues", return_value=[issue(4, "cw:review"), issue(5, "cw:review"), issue(6, "cw:review", who="stranger")]), \
+                mock.patch.object(O, "api", return_value=[res]), mock.patch.object(O, "comment") as sent:
+            O.cmd_notify(argparse.Namespace(issue=5))
+            O.cmd_notify(argparse.Namespace(issue=6))
+        self.assertEqual([x.args[0] for x in sent.call_args_list], [5])
         self.assertTrue(O.needs_notice([res, c(O.FOUNDER, "CW-NOTICE @x")]))
         for quiet in [[], [res, note], [c("stranger", "CW-RESULT review")], [c(O.FOUNDER, "CW-RESULT done")]]:
             self.assertFalse(O.needs_notice(quiet))

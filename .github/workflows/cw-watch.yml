@@ -9,13 +9,12 @@ on:
 permissions:
   contents: write
   issues: write
-concurrency:
-  group: cw-watch
 jobs:
   watch:
+    concurrency: {group: cw-watch}  # on the job: an event that is skipped must not cancel a waiting run
     if: >-
       vars.CW_OFFICE == 'on' &&
-      (github.event_name != 'issues' || github.event.action == 'closed' || contains(fromJSON('["cw:queued", "cw:review", "cw:blocked"]'), github.event.label.name))
+      (github.event_name != 'issues' || github.event.action == 'closed' || github.event.label.name == 'cw:queued')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
