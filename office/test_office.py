@@ -160,7 +160,7 @@ jobs:
             ".claude/hooks/cloud_guard.py": "491d89090546bdbc",
             "office/office.json": "fa0b7a4267f9ae56",
             "office/ruleset.json": "72dd2d3b844b9e9e",
-            "office/ci/run.py": "9f8bec91c74344d9",
+            "office/ci/run.py": "9f5b666ea3d8327c",
             "office/ci/known_linux.json": "c45abd109c750319",
             "office/ci/sitecustomize.py": "fe2b70311d164dab",
         }
@@ -823,7 +823,7 @@ class Runner(unittest.TestCase):
         ok, bad = "Ran 1 test in 1s\n\nOK\n", "FAIL: %s (tests.test_x.C.%s)\nRan 1 test in 1s\n\nFAILED (failures=1)\n"
         for name, texts, code in [("passes", [ok], 0), ("known", [bad % ("k", "k")], 0), ("new", [bad % ("n", "n")], 1), ("new, then passes", [bad % ("n", "n"), ok], 1),
                                   ("known and new", [bad % ("k", "k"), bad % ("n", "n")], 1), ("does not load", ["Traceback"], 1), ("too slow", [None], 1),
-                                  ("no tests", ["Ran 0 tests in 0s\n\nOK\n"], 1), ("crashes after its summary", [(ok, 134)], 1)]:
+                                  ("no tests", ["Ran 0 tests in 0s\n\nOK\n"], 1), ("all skipped", ["Ran 0 tests in 0s\n\nOK (skipped=2)\n"], 0), ("crashes after its summary", [(ok, 134)], 1)]:
             def module(*a, **k):
                 text = left.pop(0)
                 if text is None:
