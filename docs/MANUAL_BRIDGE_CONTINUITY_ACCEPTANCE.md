@@ -103,8 +103,8 @@ criteria; it was never executed, its own results and limits sections are removed
   request or copy starts unless the box is attached and its owner matches.
 - MB12 "only an explicit button calls `done()`" is withdrawn for one case. After Add, when the reply is confirmed for this turn
   as this turn's answer, the thread is redrawn at once, as on main. A reply kept as a note leaves the form in use, so the thread is
-  redrawn only from the button. The source draft removed that redraw, which made
-  the existing `test_f2c_browser` K11 journey fail. That test is unchanged. An unconfirmed outcome still redraws nothing.
+  redrawn only from the button. The source draft removed the redraw, which made the existing `test_f2c_browser` K11 journey fail.
+  That test is unchanged. An unconfirmed outcome redraws nothing.
 - No server, schema, stored-data, approval or `app.js` change was needed.
 
 ## Results of the port (run on Linux, Google Chrome for Testing 159, Python 3.13; fictional data; no model called)
@@ -115,6 +115,13 @@ Chrome was started through a local wrapper at the macOS path the tests expect, a
 - 12 port cases added. On the ported source before correction: 11 failed, 1 passed (the guard that a removed request stays removed).
 - After correction: 33 run, 33 passed, 0 skipped. MB1–MB13 (with the MB1 replacement above) and E1–E3 hold in these cases, within the
   limits; MB14 (labels) has no dedicated case and is not claimed as verified.
+
+- Related existing modules with the new one (76 modules: F2, F3, F4 browser, F4C, W1.5, W1e, W1f, W2, W3, W4), full-history clone with
+  synthetic media, source at `3855863`: 675 run, 0 skipped, 2 failing. `test_w1_5_browser…test_b_switching_updates_whole_context` is listed
+  in `office/ci/known_linux.json`. `test_f4c2_browser…test_m18_previews_only` failed once (93 picture requests against 60); its page has
+  no bridge control; it passed in the earlier run of the set and 2 of 2 times alone. Cause not established.
+- An earlier run of the set at `c20277e`: one failure, `test_mb9_unbound_note_then_acknowledged` (an automatic redraw after a note moved
+  the page under the next click); corrected in `3855863`, then 33 of 33 three times.
 
 ### Defects corrected
 | Defect in the source draft | Case that fails without the correction |
