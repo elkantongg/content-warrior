@@ -5,8 +5,9 @@ commit on `680c19b`). Authority: founder delegation `042fd97`, agency priority `
 F3-D S4/S10/S12, F3-D.1 R2.1. The port's results are at the end.
 
 ## Scope
-`bridgeBox`, `mbBox` and the `mb*` helpers in `cw/web/partner.js`; this document; `tests/test_manual_bridge_continuity_browser.py`.
-Untouched: `offersBlock`, `conversationPanel`, `scopeChoice`, `app.js` (`api`, router, `StaleNavigation`), shared helpers, server, schema,
+In `cw/web/partner.js`: `bridgeBox`, `mbBox`, the `mb*` helpers and, after QA, the Send function `post()` inside `conversationPanel`.
+This document; `tests/test_manual_bridge_continuity_browser.py`.
+Untouched: `offersBlock`, the rest of `conversationPanel`, `scopeChoice`, `app.js` (`api`, router, `StaleNavigation`), shared helpers, server, schema,
 AI contracts, holds, existing tests and evidence.
 
 ## Server contract read (actual, `cw/conversations.py`, `cw/server.py`, `cw/store.py`)
@@ -139,7 +140,29 @@ Chrome was started through a local wrapper at the macOS path the tests expect, a
 `test_e1_read_abandoned_by_navigation_can_be_repeated` and `test_mb9_unbound_note_then_acknowledged` cover two faults the kept box would
 otherwise introduce (a read left "Reading…"; an earlier note counted as a new reply).
 
+## QA result for `59d5a5e`: FAIL (one correction round)
+The results above are those of `59d5a5e`'s code, which QA failed. E1 did not hold.
+- **F1 (blocking).** Send held, redraw or return, newer words typed, call released: the box ended up empty. `post()` wrote the replaced
+  textarea's value back over the newer draft. Main behaves the same; the cases above did not cover the normal Send.
+- **F2.** While a project conversation was redrawn slowly, the kept box moved into the page not yet shown.
+- **F3.** "Because you left this conversation" was said after a redraw of the same conversation.
+- **F4.** `test_mb1_late_export_after_navigation` waited on a condition that was already true.
+
+### Correction (`950861b`)
+- F1: a finished Send clears the request only where it is still exactly the words sent. E1 is unchanged.
+- F2: a box that is on screen stays there until the new page is drawn, then moves into it.
+- F3: the two messages now say the page was drawn again or you moved away.
+- F4: the case now waits until the late response has been taken in off screen (a new test of this branch, so it was edited).
+- 5 cases added (38 in the file). Before the correction all five failed for F1 (2), F2 (1) and F3 (1) except the guard that unchanged
+  sent words are still cleared (1 passed, 4 failed). After: 38 run, 38 passed, 0 skipped, three times.
+- Related set (the same 76 modules), full-history clone with synthetic media, at `950861b`: 680 run, 678 passed, 2 failed, 0 skipped.
+  Both failures are listed in `office/ci/known_linux.json`: `test_w1_5_browser…test_b_switching_updates_whole_context` and
+  `test_f4c3_browser…test_x2_newer_revision_in_between_unlock_and_words_during_a_save`.
+
 ## Limits
+- A normal Send's waiting or failed state is not carried over a redraw: its error is not shown again and Send is enabled, so check the
+  thread before sending again (as on main).
+- While a redraw of the same conversation is still loading, the box on the old page ignores Add, Prepare, Reopen and Copy.
 - Kept in page memory only: reloading or closing the page loses anything not recorded, with no browser warning.
 - The workspace-switch dialog (`app.js`, unchanged) still says switching discards unsaved edits, although the unsent request now returns.
 - A normal Send still in flight at a workspace switch can bring its words back although the server stored them; check the thread.
