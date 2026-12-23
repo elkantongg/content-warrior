@@ -102,7 +102,8 @@ criteria; it was never executed, its own results and limits sections are removed
   conversation. A settled call is recorded in that box even while it is off screen. It is only ever shown on its own conversation, and no
   request or copy starts unless the box is attached and its owner matches.
 - MB12 "only an explicit button calls `done()`" is withdrawn for one case. After Add, when the reply is confirmed for this turn
-  (answered by it, or recorded as its note), the thread is redrawn at once, as on main. The source draft removed that redraw, which made
+  as this turn's answer, the thread is redrawn at once, as on main. A reply kept as a note leaves the form in use, so the thread is
+  redrawn only from the button. The source draft removed that redraw, which made
   the existing `test_f2c_browser` K11 journey fail. That test is unchanged. An unconfirmed outcome still redraws nothing.
 - No server, schema, stored-data, approval or `app.js` change was needed.
 

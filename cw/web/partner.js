@@ -588,8 +588,9 @@ function mbBox(b, conv, done) {
       readOut.replaceChildren(h("p", { class: "small", "data-testid": "bridge-check", "data-status": tr.status, "data-matches": String(match.length), "data-verdict": verdict,
         text: `${why} Observed now: ${mbState(tr)} ${match.length} receipt${match.length === 1 ? "" : "s"} match the reply you pasted (same SHA-256, size and declared tool)${sha || !frozen ? "" : " — not checked, this browser cannot compute SHA-256"}.${say2} A matching receipt is observed history, not proof that it came from your click.` }),
         mbReceipts(tr), tr.status === "answered" ? refresh(here) : unlockable ? again(g) : checkBtn("Check again (read only)", why));
-      // the thread shows a confirmed reply at once, as before; this kept box is drawn again with it
-      if (why === MB_ADDED && (verdict === "answered-this" || verdict === "note-this") && here()) done();
+      if (verdict === "note-this") readOut.append(refresh(here));  // the form is still in use: redraw only on request
+      // a reply confirmed as the answer shows in the thread at once, as before; this kept box is drawn again with it
+      if (why === MB_ADDED && verdict === "answered-this" && here()) done();
     };
     const again = g => {  // MB11a: only for the latest successful verified read of this view showing the turn open
       const c = h("input", { type: "checkbox", "data-testid": "bridge-repeat-ack" });
