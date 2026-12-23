@@ -184,14 +184,35 @@ class FounderDesk(unittest.TestCase):
         self.assertEqual(O.seen_switch([r("schedule", "failure"), r("workflow_dispatch", "skipped"), r("schedule", "success")]), "off")
         self.assertIsNone(O.seen_switch([r("issues", "success")]))
 
+    def watch(self, github, todo, dry=False, **more):
+        """cmd_watch with a switch that cannot be read, as with the workflow's own token. Returns its result and the calls in order."""
+        A, calls = mock.patch.object, []
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": github}), A(O, "switch", return_value=None), A(O, "read_lock", return_value=("x", lock())), A(O, "issues", return_value=todo), \
+                A(O, "utcnow", return_value=NOW), A(O, "write_lock"), A(O, "move", side_effect=lambda n, x: calls.append((n, x))), \
+                A(O, "notify", side_effect=more.get("notify", lambda: calls.append("notice"))):
+            try:
+                return O.cmd_watch(argparse.Namespace(dry=dry)), calls
+            except RuntimeError:
+                return None, calls
+
     def test_recovery_on_github_does_not_ask_for_the_switch(self):
-        with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "gh").write_text("#!/bin/sh\necho \"$@\" >> '%s/calls'\nexit 1\n" % d)
-            (Path(d) / "gh").chmod(0o755)
-            r = subprocess.run([sys.executable, O.__file__, "watch"], cwd=d, text=True, capture_output=True,
-                               env={**os.environ, "GITHUB_ACTIONS": "true", "PATH": d + os.pathsep + os.environ["PATH"]})
-            self.assertNotEqual(r.returncode, 3)  # it goes on to the real work, where this fake gh stops it
-            self.assertNotIn("CW_OFFICE", (Path(d) / "calls").read_text())
+        q = [issue(2, "cw:queued")]
+        out, calls = self.watch("true", q)
+        self.assertEqual((out["action"], out["issue"]), ("start", 2))
+        self.assertEqual(calls, [(2, "cw:go"), "notice"])
+        out, calls = self.watch("", q)  # by hand the switch must read "on"
+        self.assertEqual((out[1], calls), (3, []))
+        self.assertEqual(self.watch("true", q, dry=True)[1], [])
+
+    def test_a_failed_notice_does_not_stop_recovery(self):
+        def fail():
+            raise RuntimeError
+        self.assertEqual(self.watch("true", [issue(2, "cw:queued")], notify=fail), (None, [(2, "cw:go")]))
+
+    def test_beat_records_the_agent(self):
+        with mock.patch.object(O, "mine", return_value=("x", held(4, 5))), mock.patch.object(O, "write_lock") as w:
+            O.cmd_beat(argparse.Namespace(run="r", agent="qa-engineer", note="checking"))
+        self.assertEqual((w.call_args.args[1]["agent"], w.call_args.args[1]["note"], w.call_args.args[1]["issue"]), ("qa-engineer", "checking", 4))
 
     def test_decision_is_written_down_and_priority_is_a_label(self):
         A = mock.patch.object
@@ -205,15 +226,23 @@ class FounderDesk(unittest.TestCase):
                 self.assertEqual("cw:first" in api.call_args.args[2]["labels"], first)
 
     def test_a_run_takes_the_next_queued_task_only_when_the_queue_stands_still(self):
-        def claim(state, todo):
+        def claim(state, todo, sw=("on", True)):
             A = mock.patch.object
             with A(O, "cloud", return_value=True), A(O, "read_lock", return_value=("x", state)), A(O, "issues", return_value=todo), A(O, "utcnow", return_value=NOW), \
-                    A(O, "write_lock"), A(O, "move"), A(O, "run"):
+                    A(O, "office_switch", return_value=sw), A(O, "write_lock") as write, A(O, "move") as move, A(O, "run"):
                 r = O.cmd_claim(None)
-            return r.get("issue") if isinstance(r, dict) else None
+            if isinstance(r, dict):
+                move.assert_called_once_with(r["issue"], "cw:active")
+                return r["issue"]
+            self.assertEqual((r[1], write.called, move.called), (3, False, False))
         q = [issue(2, "cw:queued"), issue(9, "cw:queued", "cw:first")]
         self.assertEqual(claim(lock(), q), 9)
         self.assertEqual(claim(lock(), q + [issue(3, "cw:go")]), 3)
+        used = lambda k: lock(attempts={"9": k})
+        self.assertEqual(claim(used(O.LIM["attempts"] - 1), q), 9)
+        self.assertIsNone(claim(used(O.LIM["attempts"]), q))  # the attempts limit holds on this path too
+        for off in ("off", None):
+            self.assertIsNone(claim(lock(), q, (off, True)))
         for state, todo in [(held(1, 5), q), (lock(), q + [issue(1, "cw:active")]), (lock(claims=[ago(9)] * O.LIM["claims_per_day"]), q),
                             (lock(), q + [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]), (lock(), [issue(2, "cw:queued", who="stranger")])]:
             self.assertIsNone(claim(state, todo))

@@ -77,5 +77,10 @@ First QA (issue 151, commit `1d59d70`): **failed**, 6 of 7 criteria. Kept as rec
 
 Corrected afterwards: two lines of `FOUNDER.md` named a source that did not say so, and its runtime line missed later decisions; the report showed "UNKNOWN" in the cloud, where the
 switch cannot be read; three test gaps. Added: `/office` for all eight departments, a GitHub mention when a task waits for the founder, and the queue fallback in `claim`.
-**Open:** by 18:54 UTC on 22 December GitHub had not run `cw-watch` on its schedule once since it reached `main`, only on events. Until it does, recovery and the restart after the
-daily limit are not proven to work without help.
+By 18:54 UTC on 22 December GitHub had not run `cw-watch` on its schedule. It has since: 22 December 22:55 and 23 December 03:15 UTC, both successful. The runs are hours apart, not
+every 30 minutes as set, so recovery can take hours. A restart by the schedule after the daily limit has not been seen yet.
+
+Second QA (issue 151, commit `6ad5416`): **failed**, 2 of 10 criteria. Run as one cloud session outside the queue, on the founder's instruction, because the 8 daily runs were used.
+Its findings, corrected afterwards: the queue fallback in `claim` skipped the limit of 2 attempts; the test for recovery on GitHub could not fail for what it names; two more
+mutations were not caught (the move to `cw:active`, the agent in `beat`). From its notes: the fallback now also needs the switch to be `on`, and notices go out after recovery, so a
+failed notice cannot stop it.

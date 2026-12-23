@@ -344,6 +344,15 @@ def switch():
     return r.stdout.strip() or None if r.returncode == 0 else None
 
 
+def office_switch():
+    """The switch, or its value at the last recovery run where it cannot be read: (value, taken from a run)."""
+    sw = switch()
+    if sw:
+        return sw, False
+    old = [r for e in ("schedule", "workflow_dispatch") for r in api("actions/workflows/cw-watch.yml/runs?event=%s&per_page=5" % e)["workflow_runs"]]
+    return seen_switch(sorted(old, key=lambda r: r["created_at"], reverse=True)), True
+
+
 def cmd_report(a):
     tip, s = read_lock()
     prs = [p for p in api("pulls?state=open&per_page=100", pages=True) if p["user"]["login"] == FOUNDER and re.match(r"claude/cw-task-|office/", p["head"]["ref"])]
@@ -352,10 +361,8 @@ def cmd_report(a):
         p["gate"] = "%s, %s" % (g[0]["state"], g[0]["description"]) if g else "no result"
     closed = api("issues?state=closed&labels=cw:task,cw:done&creator=%s&sort=updated&per_page=50" % FOUNDER)
     w = api("actions/workflows/cw-watch.yml/runs?status=success&per_page=1")["workflow_runs"]
-    sw = switch()
-    if not sw:
-        old = [r for e in ("schedule", "workflow_dispatch") for r in api("actions/workflows/cw-watch.yml/runs?event=%s&per_page=5" % e)["workflow_runs"]]
-        sw = seen_switch(sorted(old, key=lambda r: r["created_at"], reverse=True))
+    sw, inferred = office_switch()
+    if inferred:
         print("The switch cannot be read here; its value is taken from the last recovery run.")
     print("\n".join(plan_report(s, issues(), closed, prs, sw, w[0]["updated_at"].replace("Z", "+00:00") if w else None, utcnow())
                     + ["Departments:"] + plan_team(lock_history(tip), utcnow())))
@@ -390,7 +397,10 @@ def cmd_claim(a):
     todo = issues()
     i, why = plan_claim(s, todo, utcnow())
     if not i and plan_watch(s, todo, utcnow())[0] == "start":  # the queue stopped and no recovery run came: this run takes the next task itself
-        i = tasks(todo, "cw:queued")[0]
+        if office_switch()[0] != "on":
+            return {"claimed": False, "why": "the office is switched off or its switch cannot be read"}, 3
+        q = tasks(todo, "cw:queued")[0]
+        i, why = plan_claim(s, [{**q, "labels": q["labels"] + [{"name": "cw:go"}]}], utcnow())  # every claim rule applies, the attempts limit included
     if not i:
         return {"claimed": False, "why": why}, 3
     n = str(i["number"])
@@ -440,8 +450,13 @@ def notify():
 
 
 def cmd_watch(a):
+    out = recover(a)
     if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
-        notify()
+        notify()  # last: a failed notice must not stop recovery
+    return out
+
+
+def recover(a):
     if not a.dry and os.environ.get("GITHUB_ACTIONS") != "true":  # the workflow checks the switch itself
         no = refusal("watch", cloud(), switch())
         if no:
