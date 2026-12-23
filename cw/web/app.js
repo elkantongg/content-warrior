@@ -687,31 +687,83 @@ async function projectPage(bid, pid) {
 }
 
 async function projectEditPage(bid, pid) {
+  // CW-PARALLEL-PROJECT-EDIT-GUARD-01/02 (docs/PARALLEL_PROJECT_EDIT_GUARD.md PG1–PG15): page-local leave guard and single-flight save.
+  const nav0 = state.nav, ep0 = state.wsEpoch, hash0 = location.hash;  // PG15: owner captured before any request
+  const owner = () => state.nav === nav0 && state.wsEpoch === ep0;
   const b = await api("GET", `/api/brands/${bid}`);
   const p = pid ? await api("GET", `/api/brands/${bid}/projects/${pid}`) : { name: "", summary: "", status: "draft", creative_direction: "" };
+  if (!owner() || location.hash !== hash0) return;  // PG15: a stale page is never drawn
   const name = h("input", { type: "text", id: "p-name", maxlength: 160, value: p.name, required: true });
   const summary = h("textarea", { id: "p-summary", maxlength: 2000, value: p.summary });
   const dir = h("textarea", { id: "p-direction", maxlength: 6000, value: p.creative_direction });
   const st = h("select", { id: "p-status" }, ["draft", "active", "on_hold", "complete", "archived"].map(s => h("option", { value: s, selected: s === p.status, text: s.replace("_", " ") })));
   const status = h("div", { "aria-live": "polite" });
+  const snap = () => JSON.stringify([name.value, summary.value, dir.value, st.value]), base = snap();
+  let phase = "idle";  // idle | pending | unsure (no definitive reply; frozen) | done
+  const dirty = () => phase === "idle" && form.isConnected && snap() !== base;  // PG2/PG11: the only dirty signal of this form
+  const current = () => owner() && location.hash === hash0 && form.isConnected;
+  const submitBtn = h("button", { type: "submit", text: pid ? "Save project" : "Create project" });
+  const lock = on => { [name, summary, dir, st, submitBtn].forEach(x => { x.disabled = on; }); form.setAttribute("aria-busy", on ? "true" : "false"); };
+  const checkLink = () => h("a", { href: pid ? `#/brand/${bid}/project/${pid}` : `#/brand/${bid}`, "data-testid": "project-check",
+    text: pid ? "Open the recorded project" : "Open this brand's projects" });
+  const unsure = (why, body) => {  // PG12: frozen, copyable, never "nothing was saved", never retried
+    phase = "unsure";
+    [name, summary, dir].forEach(x => { x.disabled = false; x.readOnly = true; });
+    st.disabled = true; submitBtn.disabled = true; form.setAttribute("aria-busy", "false");
+    const sent = `Name: ${body.name}\nSummary: ${body.summary}\nStatus: ${body.status}\nCreative direction: ${body.creative_direction}`;
+    status.replaceChildren(h("div", { class: "error", role: "alert", "data-testid": "project-unsure" },
+      h("p", { text: `${why} The save may or may not have been recorded. Nothing is retried automatically, and this form will not send it again. Leaving this page does not cancel the request and does not tell you the result. Open the project to check, then come back for a fresh form before saving again${pid ? "" : "; saving again without checking may create a duplicate project"}. ` }),
+      checkLink(),
+      h("label", { class: "label", for: "project-sent", text: "What was sent (copy it if you need it)" }),
+      h("textarea", { id: "project-sent", "data-testid": "project-sent", readonly: "readonly", rows: 6, value: sent })));
+  };
+  const REJECTED = new Set([400, 401, 403, 404, 411, 413, 415, 421]);  // PG13: audited pre-commit rejections (server.py _dispatch)
+  const definitive = err => err instanceof ApiError && !!err.data && typeof err.data.error === "string"
+    && (REJECTED.has(err.status) || (pid && err.status === 409));
   const form = h("form", { id: "project-form", onsubmit: async e => {
     e.preventDefault();
-    const body = { name: name.value, summary: summary.value, creative_direction: dir.value, status: st.value };
+    if (phase !== "idle" || !current()) return;  // PG5/PG12/PG15: one request; never from a frozen or stale form
+    const body = Object.freeze({ name: name.value, summary: summary.value, creative_direction: dir.value, status: st.value });
+    phase = "pending"; lock(true);
+    status.replaceChildren(h("p", { role: "status", "data-testid": "project-saving", text: "Saving… The request has been sent. Leaving this page does not cancel it; if you leave, check the project afterwards." }));
+    let saved;
     try {
-      const saved = pid ? await api("PUT", `/api/brands/${bid}/projects/${pid}`, { ...body, version: p.version }) : await api("POST", `/api/brands/${bid}/projects`, body);
-      location.hash = `#/brand/${bid}/project/${saved.id}`;
+      saved = pid ? await api("PUT", `/api/brands/${bid}/projects/${pid}`, { ...body, version: p.version }) : await api("POST", `/api/brands/${bid}/projects`, body);
     } catch (err) {
-      status.replaceChildren(errorBox(err.status === 409 ? new Error("This project was changed elsewhere since you opened it. Nothing was overwritten. Copy anything you need, then reload.") : err));
+      if (err instanceof StaleNavigation || !owner() || !form.isConnected) return;  // PG9/PG15: a newer page or workspace owns the screen
+      if (definitive(err)) {  // PG13: known pre-commit rejection; still editable, original version kept
+        phase = "idle"; lock(false);
+        status.replaceChildren(h("div", { "data-testid": "project-rejected" }, errorBox(err.status === 409
+          ? new Error("This project was changed elsewhere since you opened it. Nothing was overwritten, and your edits are still in this form. Copy anything you need before opening the project again; saving from this form will be refused because it holds the older version.")
+          : new Error(`Not saved: ${err.message}`))));
+        return;
+      }
+      return unsure(err instanceof ApiError ? `The server replied with an unexpected result (${err.status}).` : "No reply was received from the server.", body);
     }
+    if (!owner() || !form.isConnected) return;  // PG9/PG15
+    const ok = saved && typeof saved === "object" && !Array.isArray(saved) && typeof saved.id === "string"
+      && /^pr_[0-9a-f]{16}$/.test(saved.id) && saved.brand_id === bid && (!pid || saved.id === pid);
+    if (!ok) return unsure("The server's reply did not name this project in this workspace.", body);  // PG14
+    phase = "done"; form.setAttribute("aria-busy", "false");
+    const dest = `#/brand/${bid}/project/${saved.id}`;
+    if (location.hash !== hash0) {  // PG15: a prompt is open over this page; report in place, do not redirect
+      status.replaceChildren(h("p", { role: "status", "data-testid": "project-saved", text: "Saved. " }, h("a", { href: dest, text: "Open the project" })));
+      return;
+    }
+    location.hash = dest;  // PG10
   } },
     h("div", { class: "field" }, h("label", { class: "label", for: "p-name", text: "Project name" }), name),
     h("div", { class: "field" }, h("label", { class: "label", for: "p-summary", text: "Summary" }), summary),
     h("div", { class: "field" }, h("label", { class: "label", for: "p-status", text: "Status" }), st),
     h("div", { class: "field" }, h("label", { class: "label", for: "p-direction", text: "Project creative direction" }), dir,
       h("div", { class: "hint", text: "Direction for this project only. Brand-wide preferences belong on the brand record." })),
-    status, h("div", { class: "actions" }, h("button", { type: "submit", text: pid ? "Save project" : "Create project" }),
+    status, h("div", { class: "actions" }, submitBtn,
       h("a", { class: "button secondary", href: pid ? `#/brand/${bid}/project/${pid}` : `#/brand/${bid}`, text: "Cancel" })));
+  const own = e => { if (e.target !== form) e.stopPropagation(); };  // PG11: this form's edits never set the broad shared flag
+  form.addEventListener("input", own); form.addEventListener("change", own);
   render(pageHead(`Project · ${b.name}`, pid ? `Edit ${p.name}` : "New project"), form);
+  state.leave = () => dirty() ? (pid ? `the project “${p.name}”` : "the new project form") : null;  // PG3 (existing same-workspace prompt)
+  state.guards.push(dirty);  // PG4/PG11: the existing cross-workspace prompt sees only the snapshot
 }
 
 // ---------- Honest unavailable sections ----------
