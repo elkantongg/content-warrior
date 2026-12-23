@@ -119,3 +119,21 @@ where PF12–PF20 below supersede PF3/PF4 wording and PF5 labelling.
   task snapshot (by design, labelled). The browser tests' in-page `fetch` hook and route/workspace steps are unexecuted and may need
   selector fixes on first run.
 - **Remaining runtime checks (need admission):** both new files, `tests/test_w2b_browser.py`, `tests/test_w1a.py` forbidden-pattern scan.
+
+# Issue #155 (CW-TASK-155): first execution and correction of -02
+
+Branch `claude/cw-task-155` from main `396369e`; source `526e4e46acda463a0fe4d47133e0bf26cd7f76a9`, imported unchanged.
+Serves `docs/VIDEO_REQUIREMENTS.md` D3 (one record, no disconnected copies). Presentation only: no server, schema, API,
+stored data or approval change.
+
+## Criteria (fixed before the correction; replace PF16-PF18 and the revision wording of PF19)
+- **PF21 bridge work survives.** In the real page, a typed request, a pasted reply, the declared tool and a proposal under
+  review (with an unsaved edit) are still there, in the same elements, after closing, reopening and Refresh.
+- **PF22 absence is a value.** A re-read with no approved direction and no plan reports no change, never "change unknown".
+  Something newly recorded or no longer recorded is reported as a change.
+- **PF23 revision once.** A handed-off record shows its revision once.
+- **PF24 "No change" covers the whole package.** Every part of the response except the internal `delivery_record` is
+  compared. "No change" appears only when all of them are identical; any difference is named by part.
+- **PF25 rows by name, not position.** Reordering, inserting or removing one input or upstream task reports only that item.
+  Items sharing a name are compared as a set, and a difference says that the name is shared.
+- **PF26 availability.** A change between missing and available is reported and named.
