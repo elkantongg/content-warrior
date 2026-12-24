@@ -32,6 +32,8 @@ dl { margin: 8px 0 0; font-size: .88rem; } dt { color: var(--quiet); } dd { marg
 #done { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: .86rem; } th, td { text-align: left; padding: 6px 10px 6px 0; border-top: 1px solid var(--line); vertical-align: top; } #done th, #done td + td { overflow-wrap: normal; } #done td:nth-child(2) { white-space: nowrap; }
 #replay { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 10px; align-items: center; padding: 6px 2px; } #replay p { grid-column: 1 / -1; font-size: .88rem; min-height: 1.5em; } #replay [aria-pressed=true] { background: var(--good); color: var(--paper); border-color: var(--good); } #moment { accent-color: var(--ink); width: 100%; }
 .past #stage { outline: 2px dashed var(--seal); outline-offset: -2px; } .past #moment-text { color: var(--seal); font-weight: 600; }
+/* While looking back, everything outside the room says that it is live */
+.live-note { display: none; color: var(--seal); font-weight: 600; font-size: .88rem; } .past .live-note { display: block; } header .live-note { grid-column: 2; }
 /* Name plates: real buttons over the drawing */
 .tag { position: absolute; transform: translate(-50%, -100%); padding: 1px 7px 2px; font-size: .74rem; line-height: 1.25; background: var(--paper); border: 1px solid var(--quiet); border-radius: 3px; display: flex; gap: 5px; white-space: nowrap; } .tag:hover, .tag:focus-visible { z-index: 2; border-color: var(--ink); }
 .tag.idle span { color: var(--quiet); } .tag.unverified, .tag.stalled { border-style: dashed; } .tag.you.waits { background: var(--seal); color: var(--paper); border-color: var(--seal); }

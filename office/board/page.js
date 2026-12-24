@@ -10,7 +10,7 @@ const store = {
   get(k, d) { if (k in memory) return memory[k] ?? d; try { return JSON.parse(localStorage.getItem("office." + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); delete memory[k]; } catch { memory[k] = v; } } };
 const EVERY = 6 * 60000, GIVE_UP = 40000, HOUR = 3600000;
-let shown = 0, drawn = 0, picked = "project-lead", seen = store.get("seen", 0), scene = null, back = null;  // seen: newest handover already walked; back: looking back at the records
+let shown = 0, drawn = 0, picked = "project-lead", seen = store.get("seen", 0), scene = null, back = null, returning = false;  // seen: newest handover already walked; back: looking back at the records
 
 const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  // a time ahead of the clock is worth nothing
 // The last reading that can be shown, the last attempt, and when the next one is due.
@@ -110,8 +110,9 @@ function place(m, snap) {
   $("moment").max = snap.data.lock.length;
   if (back) return;
   $("moment").value = snap.data.lock.length;
-  const fresh = last && Date.now() - Date.parse(last.at) < 15 * 60000;
-  scene.show(m, { handover: fresh ? [last.from, last.to] : null });
+  const s = snap.data.lock[0], id = JSON.stringify([s ? [s.at, s.url] : null, snap.data.issues.map(i => [i.n, i.open, i.labels])]);  // everything that may move somebody
+  scene.show(m, { id, move: !returning, handovers: passed.filter(h => Date.now() - Date.parse(h.at) < 15 * 60000).map(h => [h.from, h.to]) });
+  returning = false;
   if (last) { seen = Date.parse(last.at); store.set("seen", seen); }
   $("moment-text").textContent = "Live. Newest record " + (snap.data.lock[0] ? Board.ago(Date.now(), snap.data.lock[0].at) : "unknown") + ".";
 }
@@ -124,12 +125,12 @@ function look(n, move) {
   if (n >= all) return live();
   const p = Board.past(snap.data, all - 1 - n, snap.cfg);
   back = { n, timer: back && back.timer };
-  $("floor").className = "past"; $("live").setAttribute("aria-pressed", "false"); $("moment").value = n;
-  scene.show(p, { handover: p.handover, move, when: new Date(p.at) });
+  $("floor").className = document.body.className = "past"; $("live").setAttribute("aria-pressed", "false"); $("moment").value = n;
+  scene.show(p, { handovers: p.handover ? [p.handover] : [], move, when: new Date(p.at) });
   $("moment-text").textContent = "Replay, not live. " + new Date(p.at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + ": " + p.text;
 }
 function stop() { if (back && back.timer) clearTimeout(back.timer); if (back) back.timer = 0; $("play").textContent = "Replay the records"; }
-function live() { stop(); back = null; $("floor").className = ""; $("live").setAttribute("aria-pressed", "true"); if (scene) scene.settle(); show(); }
+function live() { stop(); returning = !!back; back = null; $("floor").className = document.body.className = ""; $("live").setAttribute("aria-pressed", "true"); if (scene) scene.settle(); show(); }
 function play() {
   if (back && back.timer) return stop();
   const snap = known().snap;

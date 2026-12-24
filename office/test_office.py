@@ -1420,12 +1420,44 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
                            ("old", "hub.lock=()=>[claim(z(16),{agent:echo}),claim(z(25))];const p=open(d.now,github);await p.settle();return [p.frames.length,0]")]:
             self.assertEqual(self.page(self.ROOM + code), [0, 0], name)
 
+    def test_time_alone_moves_nobody(self):
+        """ECHO's five cases of 24 December: each once walked people without a new record."""
+        blocked = "hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 blocked'}),claim(z(20))];"
+        three = "hub.issues=[5,6,7].map(n=>({...task,number:n,labels:[{name:'cw:task'},{name:'cw:review'}]}));hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 review'}),claim(z(20))];"
+        for name, code, minutes, plate in [("GitHub not readable", three + "const later=()=>{hub.fail=()=>'down';};", 25, "ACEunverified"), ("the same with a blocked task", blocked + "const later=()=>{hub.fail=()=>'down';};", 25, "ACEunverified"),
+                                           ("newest record unreadable", three + "const later=()=>{const old=hub.lock();hub.lock=()=>[{sha:'x',html_url:'x',commit:{message:'?'}},...old];};", 13, "ACEunverified"),
+                                           ("record grows old", "hub.lock=()=>[claim(z(3)),claim(z(5),{agent:ace})];const later=()=>{};", 40, "ACEunverified"), ("a day passes", three + "const later=()=>{};", 1500, None)]:
+            with self.subTest(name):
+                r = self.page(self.ROOM + code + """const p=open(d.now,github);await p.settle();await p.seconds(20);const at=()=>JSON.stringify(Object.values(p.where()).map(w=>w.slice(0,2)));const a=at(),spots=spot(ace,p);later();let moved=0;
+                  await p.pass(%d,()=>{if(at()!==a||p.frames.length||Object.values(p.where()).some(w=>w[2].includes('walk')))moved++;});return [moved,spot(ace,p)[3],spots[2]]""" % minutes)
+                self.assertEqual(r[0], 0)
+                if plate:
+                    self.assertEqual(r[1], plate)
+        # the next record after a day: the others are in the lounge at once, without a walk
+        r = self.page(self.ROOM + """hub.issues=[];hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 done'}),claim(z(20)),claim(z(30),{agent:echo})];const p=open(d.now,github);await p.settle();const a=spot(echo,p);await p.pass(1500);
+          hub.lock=now=>[claim(new Date(now-1000).toISOString(),{state:'free',agent:ace,note:'start #5'}),claim(z(3),{state:'free',agent:ace,note:'#4 done'}),claim(z(20)),claim(z(30),{agent:echo})];await p.pass(7);const b=spot(echo,p);return [a[1]<8,b[1]>8,b[2].includes('walk')]""")
+        self.assertEqual(r, [True, True, False])
+
+    def test_several_handovers_are_walked_in_turn(self):
+        r = self.page(self.ROOM + """hub.lock=()=>[claim(z(5),{agent:ace})];const p=open(d.now,github);await p.settle();const t=(now,s,more)=>claim(new Date(now-s*1000).toISOString(),more);
+          hub.lock=now=>[t(now,20,{agent:echo}),t(now,60),claim(z(5),{agent:ace})];await p.pass(6);const first=[];for(let i=0;i<60;i++){await p.seconds(1);for(const k of [ace,neo])if(spot(k,p)[2].includes('stand')&&!first.includes(k)&&k===neo||spot(k,p)[2].includes('walk')&&!first.includes(k))first.push(k);}
+          return [first,p.frames.length]""")
+        self.assertEqual(r, [["project-lead", "developer"], 0])
+        for lock_ in ("[claim(z(1),{agent:'constructor'}),claim(z(5))]", "[claim(z(1),{agent:echo,run:'other'}),claim(z(5))]"):  # not a department; two different runs
+            r = self.page(self.ROOM + "hub.lock=()=>%s;const p=open(d.now,github);await p.settle();return [p.frames.length,p.text('timeline').length>0]" % lock_)
+            self.assertEqual(r, [0, True])
+
     def test_movement_stops_when_nobody_looks(self):
         turn = self.ROOM + "hub.lock=()=>[claim(z(1),{agent:echo}),claim(z(5))];"
         r = self.page(turn + """const p=open(d.now,github);await p.settle();await p.seconds(1);const a=[p.frames.length,spot(neo,p)[2].includes('walk')];
           p.document.visibilityState='hidden';p.listeners.visibilitychange();await p.seconds(1);return [...a,p.frames.length,spot(neo,p)[2]]""")
         self.assertEqual(r, [1, True, 0, "person sit sure"])
         self.assertEqual(self.page(turn + "const p=open(d.now,github,{calm:true});await p.settle();return [p.frames.length,spot(neo,p)[2]]"), [0, "person sit sure"])  # less motion wished
+        r = self.page(self.ROOM + "const p=open(d.now,github);await p.settle();const see=x=>{p.watched[0]([{isIntersecting:x}]);return p.ids.stage.className;};return [see(false),see(true)]")
+        self.assertEqual(r, ["hushed", ""])
+        r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3)),claim(z(5),{agent:ace}),claim(z(9),{agent:echo})];const p=open(d.now,github);await p.settle();p.ids.moment.value='0';p.ids.moment.oninput();p.ids.play.onclick();
+          p.document.visibilityState='hidden';p.listeners.visibilitychange();const a=p.text('moment-text');await p.seconds(9);return [p.waits.length,p.text('moment-text')===a]""")
+        self.assertEqual(r, [0, True])
         css = (self.ROOT / "board.css").read_text()
         self.assertIn("prefers-reduced-motion: reduce) { .person * { animation: none !important; }", css)
         self.assertIn(".hushed * { animation-play-state: paused !important; }", css)
@@ -1443,6 +1475,15 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual(r[6], [""])  # at the end the page is live again
         self.assertEqual((r[7][0], r[7][1][:5], *r[7][4:]), ("", "Live.", "Pause", 1, 0))
         self.assertEqual(r[8], ["You1 decision waits", "Younot on record"])
+
+    def test_a_reading_during_a_replay_leaves_the_room_in_the_past(self):
+        r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3)),claim(z(40),{agent:echo,stage:'checking'})];hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:active'}]},{...task,number:5,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];
+          const p=open(d.now,github);await p.settle();await p.seconds(20);p.ids.moment.value='0';p.ids.moment.oninput();const see=()=>[spot(neo,p)[3],spot(echo,p)[3],p.document.body.className];const a=see();await p.pass(7);const b=see();
+          p.ids.live.onclick();return [a,b,p.frames.length,see()]""")
+        self.assertEqual(r, [["NEOidle", "ECHOtesting", "past"]] * 2 + [0, ["NEOworking", "ECHOidle", ""]])
+        html, css = ((self.ROOT / x).read_text() for x in ("index.html", "board.css"))
+        self.assertEqual(html.count('class="live-note"'), 3)
+        self.assertIn(".past .live-note { display: block; }", css)
 
     def test_every_person_can_be_reached(self):
         r = self.page(self.ROOM + """const p=open(d.now,github);await p.settle();const out=[];

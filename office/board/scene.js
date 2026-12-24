@@ -34,6 +34,14 @@ const Scene = (() => {
     });
   }
 
+  // Time alone moves nobody. With the same records as before, or when it is unsure, a person stays where seen last; only outline, screen and plate change.
+  // walk is false where the clock, not a record, explains the new place (a day without work: desk to lounge).
+  function keep(s, home, same) {
+    if (!home) return { ...s, walk: false };
+    if (same || s.mark === "unsure") return { ...s, x: home.x, y: home.y, spot: home.spot, pose: home.spot === "desk" && s.spot === "desk" ? s.pose : home.pose === "type" || home.pose === "check" ? "sit" : home.pose, walk: false };
+    return { ...s, walk: !(s.state === "idle" && home.state === "idle") };
+  }
+
   // From one spot to another along the aisles, never through furniture.
   function route(a, b) {
     if (a.x === b.x && a.y === b.y) return [[a.x, a.y]];
@@ -166,7 +174,7 @@ const Scene = (() => {
     }
     const pose = (p, name) => { p.pose = name; p.node.setAttribute("class", "person " + name + " " + p.mark); };
 
-    let frame = 0, last = 0;
+    let frame = 0, last = 0, record = null;
     function step(t) {
       frame = 0;
       if (document.visibilityState === "hidden") return settle();
@@ -184,7 +192,7 @@ const Scene = (() => {
       if (going || Object.values(person).some(p => p.walk)) frame = requestAnimationFrame(step);
     }
     const run = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); } };
-    function settle() { for (const p of Object.values(person)) if (p.walk || p.then) { p.walk = null; p.then = null; pose(p, p.home.pose); p.goal = p.home; stand(p, p.home.x, p.home.y); } }
+    function settle() { for (const p of Object.values(person)) clearTimeout(p.wait); for (const p of Object.values(person)) if (p.walk || p.then) { p.walk = null; p.then = null; pose(p, p.home.pose); p.goal = p.home; stand(p, p.home.x, p.home.y); } }
     function go(p, goal, then = null) {
       const from = { ...(p.goal || goal), x: p.x, y: p.y };
       p.goal = goal; p.then = then;
@@ -193,22 +201,26 @@ const Scene = (() => {
       pose(p, "stand"); p.node.setAttribute("class", "person walk " + p.mark); run();
     }
 
-    // Shows a state. handover: [from, to] when a new record passed the work on; that person walks over and back. move: false puts everybody in place at once.
-    function show(m, { handover = null, move = true, when = null } = {}) {
-      const spots = plan(m), walks = move && !still() && document.visibilityState !== "hidden";
+    // Shows a state. id: names the records behind it. handovers: [from, to] for each new record that passed the work on; those people walk over and back, one after another.
+    // move: false puts everybody in place at once.
+    function show(m, { handovers = [], move = true, when = null, id = null } = {}) {
+      const same = id !== null && id === record, spots = plan(m).map(s => keep(s, person[s.key].home, same)), walks = move && !still() && document.visibilityState !== "hidden";
       for (const s of spots) {
-        const p = person[s.key], word = s.state === "quota" ? "quota-limited" : s.state, same = p.home && p.home.x === s.x && p.home.y === s.y;
+        const p = person[s.key], word = s.state === "quota" ? "quota-limited" : s.state, here = p.home && p.home.x === s.x && p.home.y === s.y;
         p.mark = s.mark; p.tag.className = "tag " + s.state; p.state.textContent = word; p.tag.setAttribute("aria-label", p.tag.title + ", " + s.key + ": " + word);
         light[s.key].setAttribute("class", "mark " + (s.screen ? "on" : "")); lamp[s.key].setAttribute("class", "lamp " + (s.screen ? "on" : ""));
         p.home = s;
-        if (!p.placed || !walks) { p.walk = null; p.then = null; p.goal = s; p.x = s.x; p.y = s.y; pose(p, s.pose); stand(p, s.x, s.y); }
-        else if (same && !p.walk) { p.goal = s; pose(p, s.pose); }
-        else if (!same) go(p, s);
+        if (!p.placed || !walks || (!here && !s.walk)) { clearTimeout(p.wait); p.walk = null; p.then = null; p.goal = s; p.x = s.x; p.y = s.y; pose(p, s.pose); stand(p, s.x, s.y); }
+        else if (here && !p.walk) { p.goal = s; pose(p, s.pose); }
+        else if (!here) go(p, s);
       }
-      if (handover && walks) {
-        const p = person[handover[0]], [x, y] = DESKS[handover[1]];
-        if (p) go(p, { ...p.home, x: x + 0.35, y: y + 1.05, pose: "stand", spot: "aisle" }, () => go(p, p.home));
-      }
+      record = id;
+      const relay = ([first, ...rest]) => {
+        if (!first) return;
+        const p = person[first[0]], [x, y] = DESKS[first[1]];
+        go(p, { ...p.home, x: x + 0.35, y: y + 1.05, pose: "stand", spot: "aisle" }, () => go(p, p.home, () => relay(rest)));
+      };
+      if (walks) relay(handovers.filter(h => h.every(k => Object.hasOwn(DESKS, k))));
       const n = m.attention ? m.attention.length : 0;  // null: a replay, for which it is not on record
       yours.replaceChildren(Object.assign(document.createElement("b"), { textContent: "You" }), Object.assign(document.createElement("span"), { textContent: n ? n + (n === 1 ? " decision waits" : " things wait") : m.attention ? "nothing waits" : "not on record" }));
       yours.className = "tag you" + (n ? " waits" : "");
@@ -223,6 +235,6 @@ const Scene = (() => {
     }
     return { show, settle, chosen: key => { for (const p of Object.values(person)) p.node.setAttribute("data-chosen", p.key === key ? "yes" : "no"); }, moving: () => !!frame, person };
   }
-  return { DESKS, YOU, LOUNGE, ROOM, plan, route, mount };
+  return { DESKS, YOU, LOUNGE, ROOM, plan, keep, route, mount };
 })();
 if (typeof module !== "undefined") module.exports = Scene;
