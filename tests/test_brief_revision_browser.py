@@ -1,8 +1,8 @@
-"""CW-PARALLEL-BRIEF-REVISION-CONTINUITY-01/-02 (criteria: docs/BRIEF_REVISION_ACCEPTANCE.md BV1–BV13, amendment 1 BC1–BC10).
+"""Brief revisions (#161; criteria: docs/BRIEF_REVISION_ACCEPTANCE.md BV1–BV13, amendment 1 BC1–BC10, correction CB1–CB8).
 
-AUTHORED ONLY, NEVER EXECUTED in this task (no run, syntax check or parse was authorised). All brands, projects and brief
-text are FICTIONAL. Replies are intercepted with the Chrome DevTools Fetch domain; nothing leaves the local test server.
-`BriefProducer` exercises the real store/route (C3); `BriefPage` drives the full partner page fixture, not an isolated helper.
+Taken from commit 784c970, where it had never been run, and corrected under #161. All brands, projects and brief text are FICTIONAL.
+Replies are intercepted with the Chrome DevTools Fetch domain; nothing leaves the local test server. `BriefProducer` exercises the real
+store/route; `BriefPage` and `BriefKept` drive the full partner page, not an isolated helper.
 """
 import base64
 import json
@@ -47,7 +47,8 @@ class BriefProducer(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def test_bv1_same_base_once(self):
-        url = f"/api/brands/{self.A}/projects/{self.pA}/briefs"
+        p = self.c.call("POST", f"/api/brands/{self.A}/projects", {"name": "Spring tasting film (fictional)"})[1]["id"]
+        url = f"/api/brands/{self.A}/projects/{p}/briefs"
         s1, r1 = self.c.call("POST", url, body(0, objective="First (fictional)"))
         s2, _ = self.c.call("POST", url, body(0, objective="Second on stale base (fictional)"))
         self.assertEqual((s1, r1["version"], s2), (201, 1, 409))
@@ -98,6 +99,7 @@ class BriefPage(unittest.TestCase):
         self.p1 = self.c.call("POST", f"/api/brands/{self.A}/projects", {"name": f"Autumn tasting film {n} (fictional)"})[1]["id"]
         self.p2 = self.c.call("POST", f"/api/brands/{self.A}/projects", {"name": f"Winter gift guide {n} (fictional)"})[1]["id"]
         self.held = {}  # requestId -> paused event, resolved before teardown
+        self.resolved = set()  # requestIds already continued, fulfilled or failed
         self.fetch_on = False
 
     def tearDown(self):
@@ -112,7 +114,7 @@ class BriefPage(unittest.TestCase):
             self.br.click("#dialog-cancel")
             self.br.pump(0.3)
         # Test-only reset so the next method starts from a clean, unguarded page (documented; not product behaviour).
-        self.js("state.leave = null; state.guards = []; state.formDirty = false; state.inline = null; state.editors = []; true")
+        self.js("state.leave = null; state.guards = []; state.formDirty = false; state.inline = null; state.editors = []; state.brief = null; holdPage(null); true")
         self.assertFalse(self.js("!!document.querySelector('dialog[open]')"))
         self.assertEqual(self.held, {})
 
@@ -164,7 +166,7 @@ class BriefPage(unittest.TestCase):
             self.br.pump(seconds)
         for e in self.events():
             rid = e["params"]["requestId"]
-            if rid in self.held or e.get("_done") or e["params"]["request"]["method"] == "POST":
+            if rid in self.held or rid in self.resolved or e.get("_done") or e["params"]["request"]["method"] == "POST":
                 continue
             e["_done"] = True
             self.br.send("Fetch.continueRequest", {"requestId": rid})
@@ -181,10 +183,12 @@ class BriefPage(unittest.TestCase):
 
     def release(self, ev):
         self.held.pop(ev["params"]["requestId"], None)
+        self.resolved.add(ev["params"]["requestId"])
         self.br.send("Fetch.continueRequest", {"requestId": ev["params"]["requestId"]})
 
     def fulfil(self, ev, status, obj):
         self.held.pop(ev["params"]["requestId"], None)
+        self.resolved.add(ev["params"]["requestId"])
         raw = base64.b64encode(json.dumps(obj).encode()).decode() if obj is not None else ""
         self.br.send("Fetch.fulfillRequest", {"requestId": ev["params"]["requestId"], "responseCode": status,
                                               "responseHeaders": [{"name": "Content-Type", "value": "application/json"}], "body": raw})
@@ -259,7 +263,8 @@ class BriefPage(unittest.TestCase):
     def test_bc1_old_attached_form_after_same_hash_redraw(self):
         self.open_brief()
         self.js("window.__oldBrief = document.querySelector('#brief-form'); true")
-        self.js("route(); true")  # same-hash redraw: a newer brief form owns the page
+        self.c.call("POST", self.url(), body(0, objective="Recorded elsewhere (fictional)."))
+        self.js("route(); true")  # same-hash redraw with something newer to show: a newer brief form owns the page
         self.br.wait("document.querySelector('#brief-form') !== window.__oldBrief && document.querySelector('main').dataset.nav === String(state.nav)", timeout=30)
         self.intercept("Request")
         # Stand-in: keep the superseded form attached (e.g. a stale reference re-inserted) and submit it programmatically.
@@ -267,7 +272,7 @@ class BriefPage(unittest.TestCase):
         self.serve_others(0.8)
         self.assertEqual(len(self.posts()), 0)
         self.js("window.__oldBrief.remove(); delete window.__oldBrief; true")
-        self.assertEqual(len(self.rows()), 0)
+        self.assertEqual(len(self.rows()), 1)  # only the version recorded elsewhere
 
     # ---------- BC3 ----------
     def test_bc3_unknown_outcome_with_unchanged_fields_is_dirty(self):
@@ -277,6 +282,7 @@ class BriefPage(unittest.TestCase):
         self.br.click("#brief-save")
         ev = self.hold("POST")
         self.held.pop(ev["params"]["requestId"], None)
+        self.resolved.add(ev["params"]["requestId"])
         self.br.send("Fetch.failRequest", {"requestId": ev["params"]["requestId"], "errorReason": "ConnectionReset"})
         self.br.wait("document.querySelector('#brief-form .error')", timeout=10)
         self.assertIn("not known whether this save was recorded", self.status_text())
@@ -311,7 +317,8 @@ class BriefPage(unittest.TestCase):
     def _loaded_history(self, rows):
         self.intercept("Response")
         h = self.hash_of()
-        self.br.eval(f"location.hash = {json.dumps(h)}")
+        j = json.dumps(h)  # a second load in one method is the same address, which fires no hashchange: draw it again
+        self.br.eval(f"location.hash === {j} ? void route() : void (location.hash = {j})")
         ev = self.hold("GET")
         self.fulfil(ev, 200, {"briefs": rows})
         t0 = time.time()
@@ -532,6 +539,135 @@ class BriefPage(unittest.TestCase):
         self.assertIn("The current version is 2", self.js("document.querySelector('#main').textContent"))
         self.assertTrue(self.js("!!document.querySelector('details.version[data-version=\"1\"]')"))
         self.assertEqual(self.js("document.querySelector('#brief-objective').value"), "Current (fictional)")
+
+
+class BriefKept(BriefPage):
+    """#161 corrections (CB1–CB8). Only the methods defined here run in this class."""
+
+    def warned(self):
+        return self.br.wait("(document.querySelector('[data-testid=unsaved-warning]') || {}).textContent", timeout=10)
+
+    def value(self, k="objective"):
+        return self.js(f"document.querySelector('#brief-{k}').value")
+
+    def redraw(self):
+        self.js("window.__nav = state.nav; route(); true")
+        self.br.wait("state.nav > window.__nav && document.querySelector('main').dataset.nav === String(state.nav)", timeout=30)
+
+    def test_cb1_sending_a_message_keeps_the_typed_brief(self):
+        conv = self.c.call("POST", f"/api/brands/{self.A}/conversations", {"project_id": self.p1})[1]["id"]
+        self.open_brief(extra=f"&conv={conv}")
+        self.br.type_into("#brief-objective", "Typed, not yet saved (fictional).")
+        self.br.type_into("#conv-text", "A message about the film (fictional).")
+        self.js("window.__nav = state.nav; true")
+        self.br.click("#conv-send")
+        self.br.wait("state.nav > window.__nav && document.querySelector('main').dataset.nav === String(state.nav)"
+                     " && document.querySelector('[data-testid=conv-messages] li')", timeout=30)
+        self.assertEqual(self.value(), "Typed, not yet saved (fictional).")
+        self.assertEqual(len(self.rows()), 0)
+
+    def test_cb2_leave_and_return(self):
+        h0 = self.open_brief()
+        self.br.type_into("#brief-audience", "Weekend regulars (fictional).")
+        self.br.eval("location.hash = '#/office'")
+        self.assertIn("the project brief", self.warned())
+        self.br.click("#dialog-cancel")  # Stay
+        self.br.wait_route(h0)
+        self.assertEqual(self.value("audience"), "Weekend regulars (fictional).")
+        self.br.eval("location.hash = '#/office'")
+        self.warned()
+        self.br.click("#dialog-confirm")  # the loss is asked for
+        self.br.wait_route("#/office")
+        self.open_brief()
+        self.assertIsNone(self.js("document.querySelector('dialog[open]')"))
+        self.assertEqual(self.value("audience"), "")
+
+    def test_cb3_reload_is_asked_only_while_something_is_typed(self):
+        ask = "(() => { const e = new Event('beforeunload', {cancelable: true}); window.dispatchEvent(e); return e.defaultPrevented; })()"
+        self.open_brief()
+        self.assertFalse(self.js(ask))
+        self.br.type_into("#brief-notes", "Unsaved note (fictional).")
+        self.assertTrue(self.js(ask))
+        self.redraw()
+        self.assertTrue(self.js(ask))
+
+    def test_cb4_switch_dialog_never_says_nothing_saved_for_a_sent_save(self):
+        self.open_brief()
+        self.br.type_into("#brief-objective", "Sent, not answered (fictional).")
+        self.intercept("Request")
+        self.br.click("#brief-save")
+        ev = self.hold("POST")
+        self.br.click(f"[data-ws='{self.B}']")
+        t = self.warned()
+        self.assertNotIn("nothing has been saved", t)
+        self.assertIn("has been sent", t)
+        self.br.click("#dialog-cancel")
+        self.release(ev)
+        self.br.wait("location.hash.endsWith('&saved=1')", timeout=10)
+        self.wait_served(self.hash_of(extra="&saved=1"))
+
+    def test_cb5_board_guard_installed_later_does_not_drop_the_brief(self):
+        h0 = self.open_brief()
+        self.br.type_into("#brief-objective", "Typed before a board was opened (fictional).")
+        self.js("mlHold(); true")  # what opening a board in the conversation does: it replaces state.leave
+        self.br.eval("location.hash = '#/office'")
+        self.assertIn("the project brief", self.warned())
+        self.br.click("#dialog-cancel")
+        self.br.wait_route(h0)
+
+    def test_cb6_newer_version_by_someone_else(self):
+        self.open_brief()
+        self.br.type_into("#brief-objective", "My unsaved words (fictional).")
+        self.c.call("POST", self.url(), body(0, objective="Saved by someone else (fictional)."))
+        self.redraw()
+        self.assertEqual(self.value(), "My unsaved words (fictional).")
+        self.assertIn("Version 1 is now recorded", self.js("document.querySelector('[data-testid=brief-newer]').textContent"))
+        self.br.click("#brief-save")
+        self.br.wait("document.querySelector('#brief-form .error') && document.querySelector('#brief-form').textContent.includes('rejected before anything')", timeout=10)
+        self.assertEqual(self.value(), "My unsaved words (fictional).")
+        self.assertEqual([r["objective"] for r in self.rows()], ["Saved by someone else (fictional)."])
+        self.assertNotIn("saved.", self.status_text())
+
+    def test_cb7_reply_after_a_redraw_reaches_the_form(self):
+        h0 = self.open_brief()
+        self.br.type_into("#brief-objective", "Saved across a redraw (fictional).")
+        self.intercept("Request")
+        self.br.click("#brief-save")
+        ev = self.hold("POST")
+        self.js("window.__nav = state.nav; route(); true")
+        self.serve_others(1.0)
+        self.wait_served(h0)
+        self.assertTrue(self.js("document.querySelector('#brief-save').disabled"))  # still the one sent request
+        self.release(ev)
+        dest = h0 + "&saved=1"
+        self.br.wait(f"location.hash === {json.dumps(dest)}", timeout=10)
+        self.wait_served(dest)
+        self.assertIn("Brief version 1 saved.", self.status_text())
+
+    def test_cb8_lost_answer_stays_uncertain_and_is_not_repeated(self):
+        h0 = self.open_brief()
+        self.br.type_into("#brief-objective", "Answer lost (fictional).")
+        self.intercept("Response")  # the real server has committed; the answer never arrives
+        self.br.click("#brief-save")
+        ev = self.hold("POST")
+        self.held.pop(ev["params"]["requestId"], None)
+        self.resolved.add(ev["params"]["requestId"])
+        self.br.send("Fetch.failRequest", {"requestId": ev["params"]["requestId"], "errorReason": "ConnectionReset"})
+        self.br.wait("document.querySelector('#brief-form .error')", timeout=10)
+        self.js("window.__nav = state.nav; route(); true")
+        self.serve_others(1.0)
+        self.wait_served(h0)
+        self.serve_others(1.0)
+        self.assertIn("not known whether this save was recorded", self.status_text())
+        self.assertEqual(self.value(), "Answer lost (fictional).")
+        self.assertIsNone(self.js("document.querySelector('#brief-form .ok')"))
+        self.assertEqual(len(self.posts()), 1)
+        self.assertEqual(len(self.rows()), 1)
+
+
+# BriefKept reuses BriefPage's fixture and helpers, not its tests.
+for _name in [n for n in vars(BriefPage) if n.startswith("test_")]:
+    setattr(BriefKept, _name, None)
 
 
 if __name__ == "__main__":
