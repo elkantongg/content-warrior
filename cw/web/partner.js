@@ -780,7 +780,7 @@ async function conversationPanel(b, project, convId) {
   // mounted view; one preview or send at a time; the exact words are frozen at the explicit send; an unclear outcome is
   // shown as unknown (the message may already be stored and an AI call made) and is never retransmitted automatically.
   const ccOwner = { epoch: state.wsEpoch, nav: state.nav, brand: b, conv: conv.id, hash: location.hash };
-  const ccPrior = new Set((conv.messages || []).map(m => m.id));
+  let ccPrior = new Set((conv.messages || []).map(m => m.id));  // renewed by a read at each unlock (CC7a)
   const cc = { phase: "idle", gen: 0, snap: null, read: 0 };  // CC9a: read generations; attempts are counted per conversation
   const bridge = bridgeBox(b, conv, text, () => route());  // the box is kept across draws, so this must not be bound to this one
   const ccCurrent = () => ccOwner.epoch === state.wsEpoch && ccOwner.nav === state.nav && location.hash === ccOwner.hash;
@@ -872,7 +872,20 @@ async function conversationPanel(b, project, convId) {
     const out = h("div", {});
     const ack = h("input", { type: "checkbox", "data-testid": "cc-unlock-ack" });
     const unlock = h("button", { type: "button", class: "secondary", "data-testid": "cc-unlock", disabled: true, text: "Unlock the message to edit or send again",
-      onclick: () => { if (!cur() || cc.phase !== "unknown" || !ack.checked) return; CC_TURNS.delete(ccKey); cc.phase = "idle"; cc.snap = null; cc.read++; ccFreeze(false);
+      onclick: async () => { if (!cur() || cc.phase !== "unknown" || !ack.checked) return;
+        // CC7a: the lost message may be stored by now, so the next send is judged against the history as it is now
+        const rg = ++cc.read; cc.phase = "checking"; unlock.disabled = true;
+        let r = null;
+        try { r = await api("GET", `${base}/${conv.id}`); }
+        catch (e) { if (e instanceof StaleNavigation) return; }
+        if (!cur() || cc.read !== rg || cc.phase !== "checking") return;
+        if (!ccNew(r, rec.prior)) {
+          cc.phase = "unknown"; unlock.disabled = !ack.checked;
+          return out.replaceChildren(h("p", { class: "small error", "data-testid": "cc-unlock-failed",
+            text: "The conversation could not be read, so the message stays locked and nothing was sent. Try unlocking again." }));
+        }
+        ccPrior = new Set(r.messages.map(m => m.id));
+        CC_TURNS.delete(ccKey); cc.phase = "idle"; cc.snap = null; ccFreeze(false);
         result.replaceChildren(h("p", { class: "small muted", "data-testid": "cc-unlocked",
           text: "Unlocked. Nothing was sent again. Sending now is a new message: it goes through the scope check again and may duplicate the earlier one." })); } });
     ack.addEventListener("change", () => { if (cur()) unlock.disabled = !ack.checked; });
