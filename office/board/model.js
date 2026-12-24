@@ -16,7 +16,7 @@ const Board = (() => {
     stalled: "Silent for so long that recovery will restart or block the task."};
   const FRESH = 30, OLD_PAGE = 15, BOT = "github-actions[bot]";
   const name = k => (TEAM.find(t => t[0] === k) || [])[1] || "Unknown agent";
-  const mins = (now, t) => (now - Date.parse(t)) / 60000;
+  const mins = (now, t) => (now - new Date(t).getTime()) / 60000;
   const span = m => { m = Math.max(0, Math.floor(m)); return m < 60 ? m + " min" : m < 2880 ? Math.floor(m / 60) + " h " + m % 60 + " min" : Math.floor(m / 1440) + " days"; };
   const line = (s, n = 180) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
 
