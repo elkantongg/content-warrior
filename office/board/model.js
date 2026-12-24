@@ -14,7 +14,12 @@ const Board = (() => {
     quota: "Quota-limited: the office has used its own share of runs. The real allowance of your plan cannot be read here.",
     unverified: "There is a claim of work but no recent proof: silent for over 30 minutes, a start that nobody took up, or GitHub could not be read.",
     stalled: "Silent for so long that recovery will restart or block the task."};
-  const FRESH = 30, OLD_PAGE = 15, SKEW = 2, LONGEST = 4000, BOT = "github-actions[bot]";
+  const DUTY = {
+    "project-lead": "Takes up each task, briefs the others, checks what they deliver and hands over the result. The only one who gives out work.", "developer": "Writes one task's change with its tests and opens the pull request.",
+    "qa-engineer": "Checks each change independently against criteria fixed beforehand. Never repairs, only passes or fails.", "systems-architect": "Rules on architecture, scale and the order in which parts fit together, when a task depends on it.",
+    "ui-ux-designer": "Owns the look and interaction of this office and checks how usable the product's pages are.", "product-strategist": "Keeps the work in line with your vision and requirements, and says what comes first.",
+    "security-cost-auditor": "Watches security, exposure, spending and use of resources.", "operations": "Watches queue, runs, recovery and notices, and reports the facts."};
+  const FRESH = 30, RECENT = 24 * 60, OLD_PAGE = 15, SKEW = 2, LONGEST = 4000, BOT = "github-actions[bot]";
   const name = k => (TEAM.find(t => t[0] === k) || [])[1] || "Unknown agent";
   const mins = (now, t) => (now - new Date(t).getTime()) / 60000;
   const parsed = t => typeof t === "string" && Number.isFinite(Date.parse(t));
@@ -54,7 +59,7 @@ const Board = (() => {
     const go = of("cw:go"), active = of("cw:active"), queued = of("cw:queued"), review = of("cw:review"), blocked = of("cw:blocked");
     const seen = d.runs.find(r => ["schedule", "workflow_dispatch"].includes(r.event) && ["success", "skipped"].includes(r.conclusion));
     const off = !!seen && seen.conclusion === "skipped";
-    const say = (state, title, text) => ({ state, title, text, go, active, queued, review, blocked, off });
+    const say = (state, title, text) => ({ now, state, title, text, go, active, queued, review, blocked, off });
     if (mins(now, readAt) > OLD_PAGE) return say("unverified", "Not up to date", "GitHub was last read " + span(mins(now, readAt)) + " ago. What is shown below may have changed.");
     if (d.broken) return say("unverified", "Unreadable record", "The newest entry of the office's record cannot be read. What is shown below is older.");
     if (!s) return say("unverified", "No record", "The office's record could not be found.");
@@ -112,7 +117,7 @@ const Board = (() => {
       }
       if (o.title === "Not up to date") state = "unverified";
       const tasks = [...new Set(d.lock.filter(x => x.agent === key && x.issue).map(x => x.issue))].filter(n => !(held && n === s.issue)).map(n => d.issues.find(i => i.n === n)).filter(i => i && result(i, d) !== "unfinished");
-      return { key, call, role, state, doing, stage, last: last ? { at: last.at, url: last.url, text: line(last.note || "") } : null, proof: proof[key] || null, tasks };
+      return { key, call, role, duty: DUTY[key], recent: !!last && mins(o.now, last.at) < RECENT, state, doing, stage, last: last ? { at: last.at, url: last.url, text: line(last.note || "") } : null, proof: proof[key] || null, tasks };
     });
   }
 
@@ -155,6 +160,21 @@ const Board = (() => {
       done: d.issues.filter(i => !["unfinished", "blocked"].includes(result(i, d))).sort((a, b) => b.n - a.n).slice(0, 25).map(i => ({ ...i, result: result(i, d), pull: pull(i, d) })) };
   }
 
+  // Who passed work on to whom: two records in a row of one run that name different agents. Oldest first; `since` leaves out what was already shown.
+  function handovers(d, since = 0) {
+    return d.lock.map((s, k) => [d.lock[k + 1], s]).filter(([a, b]) => a && a.state === "held" && b.state === "held" && a.run === b.run && a.agent !== b.agent && Date.parse(b.at) > since)
+      .map(([a, b]) => ({ from: a.agent, to: b.agent, issue: b.issue, at: b.at, url: b.url })).reverse();
+  }
+
+  // The office at an earlier record, for looking back. Labels of that time are not known, so tasks and decisions stay out and only the records of the claim speak.
+  function past(d, k, cfg) {
+    const s = d.lock[k], now = Date.parse(s.at), then = { ...d, lock: d.lock.slice(k), broken: false, issues: [], pulls: [], comments: [], runs: [] }, o = office(then, cfg, now, now, false);
+    if (s.state !== "held") Object.assign(o, { state: "idle", title: "Between tasks" });
+    const own = timeline({ lock: d.lock.slice(k, k + 2), comments: [], pulls: [] }).filter(t => t.at === s.at)[0], before = d.lock[k + 1];
+    const pass = before && before.state === "held" && s.state === "held" && before.run === s.run && before.agent !== s.agent ? [before.agent, s.agent] : null;
+    return { office: o, team: team(then, o), attention: [], queue: [], at: s.at, text: own ? own.text : s.state === "held" ? "Task #" + s.issue : "Between tasks", handover: pass };
+  }
+
   function chat(key, words, repo) {
     const call = name(key), text = String(words || "").trim() || "How is the work going, and what do you need from me?";
     if (text.length > LONGEST) return null;  // never cut silently
@@ -162,6 +182,6 @@ const Board = (() => {
     return "https://claude.ai/code?prompt=" + encodeURIComponent(p) + "&repositories=" + encodeURIComponent(repo);
   }
   const kept = u => { try { const x = new URL(u); return x.origin === "https://claude.ai" && /^\/(code|chat)\/[\w-]+$/.test(x.pathname) ? x.origin + x.pathname : null; } catch { return null; } };
-  return { TEAM, STATES, LONGEST, slim, misfit, model, chat, kept, ago };
+  return { TEAM, STATES, LONGEST, slim, misfit, model, handovers, past, chat, kept, ago };
 })();
 if (typeof module !== "undefined") module.exports = Board;

@@ -1172,12 +1172,17 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(self.js("return ['https://claude.ai/code/session_1?x=1','https://claude.ai.evil.com/code/a','javascript:alert(1)','http://claude.ai/code/a','',null].map(B.kept)"), ["https://claude.ai/code/session_1"] + [None] * 5)
 
     def test_the_page_can_only_read(self):
-        page, html, model = ((self.ROOT / f).read_text() for f in ("page.js", "index.html", "model.js"))
-        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "page.js"})
+        page, html, model, scene, css = ((self.ROOT / f).read_text() for f in ("page.js", "index.html", "model.js", "scene.js", "board.css"))
+        self.assertLess(sum(len(x.encode()) for x in (page, html, model, scene, css)), 150_000)
+        for f, text in (("page.js", page), ("scene.js", scene), ("board.css", css)):
+            self.assertNotRegex(text.replace("http://www.w3.org/2000/svg", ""), r"http://|@import|url\(", f)
+        self.assertNotIn("setInterval", scene)
+        self.assertNotIn("fetch", scene + model)
+        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "scene.js", "page.js"})
         self.assertIn("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">\n""", html)
         self.assertLess(html.index("Content-Security-Policy"), html.index("<link"))
         for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Authorization", "method:"):
-            self.assertNotIn(bad, page + model)
+            self.assertNotIn(bad, page + model + scene)
         self.assertEqual(page.count("fetch("), 1)
         ids = set(re.findall(r'\$\("([\w-]+)"\)', page))
         self.assertEqual({x for x in ids if 'id="%s"' % x not in html}, set())
@@ -1207,7 +1212,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual(r[0], ["working", "unverified", "working", True])  # the old sign of life ages on screen without a new one
         self.assertEqual(r[1:3], [["GETomit0"], ["api.github.com", "raw.githubusercontent.com"]])
         self.assertRegex(r[3], r"^GitHub read at .*\. Next reading by itself at .*, then every 6 minutes\.$")
-        r = self.page("""const p=open(d.now,github);await p.settle();const b=()=>p.ids.team.all('button').find(x=>x.value==='talk-developer');b().focus();const old=b();await p.pass(3);
+        r = self.page("""const p=open(d.now,github);await p.settle();const b=()=>p.ids.team.all('button').find(x=>x.value==='card-developer');b().focus();const old=b();await p.pass(3);
           return [p.calls.every(c=>c.ends),b()!==old&&p.focus()===b()]""")
         self.assertEqual(r, [True, True])  # no request can hang for ever, and the keyboard keeps its place
 
@@ -1307,6 +1312,65 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertTrue(r[4].startswith("GitHub read at "), r[4])
         # after hours asleep the old state is gone as soon as the page is looked at again
         self.assertEqual(self.page(fresh + "await p.sleep(300);hub.fail=()=>'down';p.listeners.visibilitychange();return p.state()"), "unverified")
+
+    ROOM = """const spot=(k,p)=>p.where()[k],ace='project-lead',neo='developer',echo='qa-engineer';"""
+
+    def test_everybody_has_a_place_that_says_the_state(self):
+        r = subprocess.run(["node", "-e", """const S=require(process.argv[1]),keys=Object.keys(S.DESKS);
+          const all=(state,more={},title='x')=>S.plan({office:{title},team:keys.map(key=>({key,state,recent:true,...more}))});
+          console.log(JSON.stringify([keys,...['working','testing','idle','unverified','stalled','blocked','quota'].map(s=>all(s).map(p=>[p.spot,p.pose,p.mark,p.screen])),
+            all('waiting').map(p=>p.spot),all('waiting',{},'Waiting for you').map(p=>p.spot),all('idle',{recent:false}).map(p=>[p.spot,p.x,p.y])]))""", str(self.ROOT / "scene.js")], text=True, capture_output=True)
+        keys, working, testing, idle, unverified, stalled, blocked, quota, waiting, for_you, lounge = json.loads(r.stdout)
+        self.assertEqual(sorted(keys), sorted(O.TEAM))
+        for found, want in [(working, ["desk", "type", "sure", True]), (testing, ["desk", "check", "sure", True]), (idle, ["desk", "sit", "sure", False]), (unverified, ["desk", "sit", "unsure", False]),
+                            (stalled, ["desk", "sit", "unsure", False]), (blocked, ["you", "stand", "sure", False]), (quota, ["clock", "stand", "sure", False]), (waiting, "meeting"), (for_you, "you")]:
+            self.assertEqual(found, [want] * 8)
+        self.assertEqual({x[0] for x in lounge}, {"lounge"})
+        self.assertEqual(len({(x[1], x[2]) for x in lounge}), 8)
+
+    def test_only_a_fresh_record_makes_somebody_walk(self):
+        start = self.ROOM + "hub.lock=()=>[claim(z(5))];const p=open(d.now,github);await p.settle();const home=p.where();"
+        # nothing new: nobody moves and no frame is drawn, however long the page is open
+        r = self.page(start + "await p.pass(13);return [JSON.stringify(home.developer.slice(0,2))===JSON.stringify(spot(neo,p).slice(0,2)),p.frames.length,home[neo][2],home[neo][3]]")
+        self.assertEqual(r, [True, 0, "person type sure", "NEOworking"])
+        # NEO hands over to ECHO: NEO leaves the desk, stops at ECHO's and comes back; then the drawing stops
+        r = self.page(start + """hub.lock=now=>[claim(new Date(now-60000).toISOString(),{agent:echo,stage:'checking'}),claim(z(5))];await p.pass(6);let far=0,close=99,walked=false;const [x,y]=home[neo];
+          for(let i=0;i<40;i++){await p.seconds(1);const w=spot(neo,p);far=Math.max(far,Math.hypot(w[0]-x,w[1]-y));close=Math.min(close,Math.hypot(w[0]-5.45,w[1]-7.35));walked=walked||w[2].includes('walk');}
+          return [far>2,close<0.05,walked,JSON.stringify(spot(neo,p).slice(0,2))===JSON.stringify([x,y]),spot(neo,p)[2],spot(echo,p)[2],p.frames.length]""")
+        self.assertEqual(r, [True, True, True, True, "person sit sure", "person check sure", 0])
+        # the same record never walks twice, an old one never does, and a page opened anew does not repeat it
+        for name, code in [("again", "hub.lock=()=>[claim(z(1),{agent:echo}),claim(z(5))];const p=open(d.now,github);await p.settle();await p.seconds(40);const n=p.frames.length;const q=open(p.now(),github,p.store);await q.settle();return [n,q.frames.length]"),
+                           ("old", "hub.lock=()=>[claim(z(16),{agent:echo}),claim(z(25))];const p=open(d.now,github);await p.settle();return [p.frames.length,0]")]:
+            self.assertEqual(self.page(self.ROOM + code), [0, 0], name)
+
+    def test_movement_stops_when_nobody_looks(self):
+        turn = self.ROOM + "hub.lock=()=>[claim(z(1),{agent:echo}),claim(z(5))];"
+        r = self.page(turn + """const p=open(d.now,github);await p.settle();await p.seconds(1);const a=[p.frames.length,spot(neo,p)[2].includes('walk')];
+          p.document.visibilityState='hidden';p.listeners.visibilitychange();await p.seconds(1);return [...a,p.frames.length,spot(neo,p)[2]]""")
+        self.assertEqual(r, [1, True, 0, "person sit sure"])
+        self.assertEqual(self.page(turn + "const p=open(d.now,github,{calm:true});await p.settle();return [p.frames.length,spot(neo,p)[2]]"), [0, "person sit sure"])  # less motion wished
+        css = (self.ROOT / "board.css").read_text()
+        self.assertIn("prefers-reduced-motion: reduce) { .person * { animation: none !important; }", css)
+        self.assertIn(".hushed * { animation-play-state: paused !important; }", css)
+
+    def test_replay_shows_the_records_and_never_as_live(self):
+        r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 review'}),claim(z(20),{agent:echo,stage:'checking',note:'tests'}),claim(z(40),{note:'code'}),claim(z(60),{agent:ace,note:'claimed'})];
+          hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:review'}]}];const p=open(d.now,github);await p.settle();const see=()=>[p.ids.floor.className,p.text('moment-text'),spot(neo,p)[3],spot(echo,p)[3]];
+          const out=[see()];for(const n of [0,1,2,3]){p.ids.moment.value=String(n);p.ids.moment.oninput();out.push(see());}
+          p.ids.moment.value='0';p.ids.moment.oninput();p.ids.play.onclick();const n1=p.text('play');await p.seconds(4);out.push(see());await p.seconds(5);out.push([p.ids.floor.className]);p.ids.play.onclick();const w=p.waits.length;p.ids.live.onclick();out.push([...see(),n1,w,p.waits.length]);return out""")
+        self.assertEqual((r[0][0], r[0][1][:5]), ("", "Live."))
+        for k, words, neo, echo in [(1, "ACE took up task #4", "NEOidle", "ECHOidle"), (2, "NEO on #4: code", "NEOworking", "ECHOidle"), (3, "ECHO on #4 (checking): tests", "NEOidle", "ECHOtesting"), (4, "ACE handed over #4 review", "NEOidle", "ECHOidle")]:
+            self.assertEqual((r[k][0], r[k][2], r[k][3]), ("past", neo, echo), words)
+            self.assertTrue(r[k][1].startswith("Replay, not live. ") and r[k][1].endswith(words), r[k][1])
+        self.assertEqual((r[5][0], r[5][2:]), ("past", ["NEOidle", "ECHOtesting"]))
+        self.assertEqual(r[6], [""])  # at the end the page is live again
+        self.assertEqual((r[7][0], r[7][1][:5], *r[7][4:]), ("", "Live.", "Pause", 1, 0))
+
+    def test_every_person_can_be_reached(self):
+        r = self.page(self.ROOM + """const p=open(d.now,github);await p.settle();const out=[];
+          for(const b of p.ids.tags.kids){if(b.value==='see-you')continue;b.onclick();p.ids.words.value='';p.ids.talk.onclick();out.push([b.kids[0].textContent,p.ids.person.kids[0].textContent,p.ids.who.value===b.value.slice(4),new URL(p.opened.at(-1)[0]).searchParams.get('prompt').split(',')[0],p.text('person').length>150]);}
+          return [out,p.ids.tags.kids.every(b=>b.tag==='button'),p.text('team').includes('Lead Developer')]""")
+        self.assertEqual(r, [[[n, n, True, n, True] for n in O.TEAM.values()], True, True])
 
     def test_hostile_text_stays_text(self):
         r = self.page("""const bad='<img src=x onerror=alert(1)>';hub.issues=[{...task,title:bad,html_url:'javascript:alert(1)',labels:[{name:'cw:task'},{name:'cw:review'}]},{...task,number:5,title:bad,html_url:'https://github.com.evil.com/x',labels:[{name:'cw:task'},{name:'cw:queued'}]}];

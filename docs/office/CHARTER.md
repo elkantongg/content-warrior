@@ -31,7 +31,7 @@ Approved by the founder on 2026-12-22. The Project Lead is the only dispatcher o
 
 ## Talking to ACE and PULSE
 In any Claude Code session on this repository the founder writes to a department by name, in ordinary words. Commands (`/ace`, `/pulse`, `/office`) work too but are never needed.
-The dashboard opens such a chat in the browser with the message filled in, and can keep one chat per department.
+The office page opens such a chat in the browser with the message filled in when a person is clicked, and can keep one permanent chat per person. Chatting inside the page would need a paid API (`docs/office/ACCEPTANCE.md`).
 - **ACE**: direction, development, delegation, strategic decisions. **PULSE**: progress, health, agent activity, blockers, recovery.
 - **All eight departments**: `/office` shows them with their recorded activity; `/office luna …` (or any name) puts a question to one. Advisers answer directly;
   NEO and ECHO report on their work, and new work still goes through ACE's queue.
@@ -113,7 +113,7 @@ Sonnet for Lead, Developer and QA. Haiku for Operations checks. Opus only for th
 Switch off the scheduled task "Content Warrior Office" in Claude, and set the repository variable `CW_OFFICE` to `off`.
 
 ## Founder's view (founder, 2026-12-24)
-The founder never has to ask whether the agents work. `office/board` is a public web page (GitHub Pages, free) that reads GitHub in the browser: no AI, no server, no login, no second dispatcher. It can only read.
+The founder never has to ask whether the agents work. `office/board` is a public web page (GitHub Pages, free) that reads GitHub in the browser: no AI, no server, no login, no second dispatcher. It can only read. Since 24 December 2026 it shows the office as an isometric room; look and rules of movement: `docs/office/DESIGN.md`.
 - **Record.** Every stage is written with `beat --agent --stage --note`: planning, building, testing, checking or recording. Agents run it themselves at least every 20 minutes. This stays mandatory in silent work.
 - **Honest states.** Working and testing need a record younger than 30 minutes. Older is `unverified`; from 60 minutes `stalled`. A department without a record says so. `quota-limited` is the office's own share of runs;
   the real allowance cannot be read, so an unanswered start is `unverified` with that possible cause named.
