@@ -286,3 +286,21 @@ Criteria for the fix (from the QA report, fixed before the fix):
 | CB12 | "New workspace" with a typed brief asks once, and the new workspace is shown |
 | CB13 | After a redraw the cursor is back in the brief field it was in |
 
+
+### The fix and what was run
+- A saved form is replaced only after its reply has been shown and the new read includes that version. Saving updates the footer and
+  removes the history beside the form until the page is read again. The "New workspace" discard drops the brief with the other unsaved
+  work. The focused brief field gets focus back after a redraw.
+- `tests.test_brief_revision_browser`: 43 run, 43 passed, 0 failed, 0 skipped. The same file against `b2fed04`'s `app.js`: 43 run,
+  38 passed, 2 failed, 3 errors (exactly CB9–CB13).
+- Modules whose name contains "browser", or that drive a browser or name `app.js` (43 modules, full history): 270 run, 0 skipped, 10
+  failed: 4 listed in `known_linux.json`, and 6 are the `tests.test_w1_5_browser` race below. That module, run once more alone, failed
+  only the listed `test_b`. The other modules selected for this change were last run on `b2fed04`, not on this commit.
+- `tests.test_w1_5_browser` `test_a`, `c`, `d`, `e`, `f` and `z` fail intermittently on unchanged `main` too (QA: 9 of 15 `main` runs,
+  10 of 16 branch runs). The test is not changed.
+
+### Limits added
+- If a redraw's read fails, the error page replaces the form. The typed text is held and returns at the next successful redraw.
+- Browser Back and Forward while the leave question is open can stack a second question (observed with QA's probe; the router's
+  handling of this is not changed here).
+- Focus is restored only to a field of the brief. Keys pressed while the page is being redrawn are lost.
