@@ -36,4 +36,11 @@ and an existing chat keeps its own address. So each employee has one button: it 
 ## Evidence
 | # | State | Evidence |
 |---|---|---|
-| A1–A12 | open | – |
+| A1 | met in the run | #175, 2026-12-24 12:35–12:58 UTC: a record in the claim history and a result for each of the eight; ECHO found two sampled points per report true |
+| A5 | met in the run | #175 went from the queue through all eight to its hand-off with no message from the founder; change #176, merged by the founder |
+| A9 | met in the run | NOVA in #175, from the repository alone: deferred work, FAILED gates and who approves, each with its file; correct |
+| A2, A3, A10, A11 | partly | Page live and equal to `main`; it showed #175 with ACE waiting and NEO testing, as in the records. Open: the founder's own look, one live end of a task, usage credits setting |
+| A4, A6, A7, A8, A12 | open | – |
+
+**Failed or weak in the live run.** The page's first reading of GitHub failed once (cause not found; the next succeeded). #168 was reported as tested with the present `main` while GitHub had handed the test run a merge with
+an older one (`8ac034c`), and one test machine hung for an hour during an installation. Since then the test run merges the present `main` itself. GHOST: strangers could start or displace office runs; closed in the same change.

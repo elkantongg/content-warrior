@@ -12,7 +12,7 @@ permissions:
   checks: read
 jobs:
   notice:
-    if: vars.CW_OFFICE == 'on' && contains(fromJSON('["cw:review", "cw:blocked", "cw:active"]'), github.event.label.name)
+    if: vars.CW_OFFICE == 'on' && github.event.repository.private != true && contains(fromJSON('["cw:review", "cw:blocked", "cw:active"]'), github.event.label.name)
     concurrency: {group: "cw-notice-${{ github.event.issue.number }}"}
     runs-on: ubuntu-latest
     timeout-minutes: 5

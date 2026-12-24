@@ -20,9 +20,17 @@ jobs:
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.s.outputs.matrix }}
+      main: ${{ steps.m.outputs.main }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {fetch-depth: 0, persist-credentials: false, ref: "${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}"}
+        with: {fetch-depth: 0, persist-credentials: false, ref: "${{ github.event.pull_request.head.sha || github.sha }}"}
+      - id: m  # GitHub's own merge of a pull request can be hours old (#168, 2026-12-24), so the present main is merged here, the same one for every part
+        if: github.event_name == 'pull_request' || inputs.pr
+        run: |
+          main=$(git rev-parse origin/main)
+          git -c user.name=cw-tests -c user.email=cw-tests@localhost merge -q --no-edit "$main"
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+          echo "Tested together with main $main"
       - run: python3 -m unittest office/test_office.py
       - id: s
         run: echo "matrix=$(python3 office/control.py select ${{ github.event_name != 'pull_request' && !inputs.pr && '--all' || '' }} | tr -d '\n')" >> "$GITHUB_OUTPUT"
@@ -35,10 +43,15 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {fetch-depth: 0, persist-credentials: false, ref: "${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}"}
+        with: {fetch-depth: 0, persist-credentials: false, ref: "${{ github.event.pull_request.head.sha || github.sha }}"}
+      - name: The same main as in the plan
+        if: github.event_name == 'pull_request' || inputs.pr
+        env: {MAIN: "${{ needs.plan.outputs.main }}"}
+        run: git -c user.name=cw-tests -c user.email=cw-tests@localhost merge -q --no-edit "$MAIN"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: {python-version: "3.13"}
       - name: Prepare Chrome where the tests expect it, FFmpeg and synthetic clips
+        timeout-minutes: 10  # the installation once hung for the whole hour
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           sudo mkdir -p "/Applications/Google Chrome.app/Contents/MacOS"
