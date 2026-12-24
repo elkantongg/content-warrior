@@ -160,3 +160,48 @@ No server, stored-data or approval change.
   CC10, CC11a and CC12a that said unknown state lives only in the mounted view.
 - **Evidence.** Each corrected defect has a test that fails without the correction. The full suite, run module by module
   as `cw-tests` runs it, shows no unexpected failure.
+
+## Task #162 results
+Where run: a cloud Linux machine, headless Chrome for Testing 159, `office/ci/sitecustomize.py` substitutes. Not run: a real
+Mac, a real AI runtime, a real `not_sent` server, `cw-tests` on a pull request (none opened). Synthetic data only.
+
+First runs, before any correction:
+- The draft's 20 browser cases on its own commit `74331c56`: 20/20 passed.
+- The same source merged onto `main` by hand only where the text conflicted: its 20 cases passed; PR 157's 38 browser cases
+  ran with 3 errors (`test_e1_newer_words_survive_a_send_finishing_after_redraw`, `..._after_return`,
+  `test_e1_sent_words_are_cleared_after_a_redraw`): after a redraw or return the thread never showed the sent message.
+
+Corrections and the test that fails without each (cases 21-29 run against that hand merge: 7 failed, 21 and 27 passed):
+| Defect | Test |
+|---|---|
+| A late answer after a redraw or return was dropped (the 3 errors above) | the 3 PR 157 cases |
+| Answer lost while away: on return the words were offered again, not called uncertain | 22 |
+| Workspace switch during a send: the same | 23 |
+| Redraw during a send: Send and bridge export offered again for the same words | 24 |
+| Stored while away: the sent words stayed in the box, ready to send again | 25 |
+| Refused (daily cap) while away: never said | 26 |
+| The kept bridge box's "Show it in the conversation" stopped working after a redraw (introduced by the draft) | 28 |
+| Ending a direct send re-enabled the bridge export that the bridge itself had locked (introduced by the draft) | 29 |
+
+Cases 21 (real server refusal of a control character; words kept) and 27 (another conversation untouched) test T1 and T3;
+they are not corrections. No existing test was edited.
+
+## Task #162 limits
+- The kept send is page memory only: a reload or close loses it and the unsent draft, without a warning.
+- "A late answer changes nothing" (T3) means no page, route or draft changes while elsewhere. On return to that conversation,
+  words that were stored are removed from its box, so they cannot be sent twice.
+- After a workspace switch the reply is not read (`api()` discards it), so the send is called uncertain even if it succeeded.
+- No request key exists in the API: another tab, or a second browser, is not coordinated, and "a matching record exists"
+  is not proof of which click stored it.
+- A bridge export already running does not block Send (one-way, CC11a). Offers, retry and more-context send their own
+  requests and are not covered.
+- Only 429 is called "not stored"; other refusals made before storing are shown as uncertain.
+- The page-side copy of the scope shape (CC4a) must follow any change in `cw/proposals.py`.
+
+## Task #162 full suite
+All modules of `control.py select --all`, run one at a time through `office/ci/run.py` in ten parts on the branch code:
+1188 run, 0 skipped, 2 unexpected failures (the listed known Linux failures aside):
+`test_w1b.W1b.test_z_no_server_errors_logged` (media worker `ChildProcessError` in the server log) and
+`test_f4c2_browser.Sixty.test_m18_previews_only` (93 picture requests for 60 pictures). Both modules were then re-run once
+on the branch and once on `main`: 26/26 passed both times. Neither exercises the conversation composer by reading; they are
+taken as intermittent, with the cause not established. The first run keeps its two failures.
