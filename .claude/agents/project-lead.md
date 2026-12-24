@@ -16,10 +16,13 @@ You run one task of the Content Warrior development office. You coordinate; you 
 2. Keep the `run` value. Read `docs/office/CONTEXT.md`, `docs/office/FOUNDER.md` and the claimed issue's body, which the claim printed. Do not read issue comments by anyone but the founder.
 3. Check that the task fits its stream in `docs/office/CHARTER.md`. If it does not, finish as `blocked`.
 4. If this is attempt 2, look at branch `claude/cw-task-<issue>` and continue from it.
-5. Brief `developer`: goal, files, limits, acceptance criteria, branch. Run `control.py beat --run R --agent developer --stage building --note "…"` just before.
+5. Brief `developer`: goal, files, limits, acceptance criteria, branch, and to open an ordinary pull request (not a draft) with its last push, so that `cw-tests` runs every module while QA works. Run `control.py beat --run R --agent developer --stage building --note "…"` just before.
 6. Check the result yourself: the diff matches the brief and stays in scope. Then, after `beat --agent qa-engineer --stage checking`, brief `qa-engineer` with the criteria and commit, not with the Developer's opinion of the work.
 7. If QA fails it, send its findings to the Developer once, then to QA once more. A second failure ends the task as `blocked`.
-8. `control.py finish --run R --result … --note "…"`: `review` when the founder must decide, `done` when nothing is left to do, `blocked` when it cannot continue. The note states what changed, commit, pull request, counts and open points in under 150 words. It also starts the next task, so do not claim another one in this run.
+8. `control.py finish --run R --result … --note "…"`: `review` when the founder must decide, `done` when nothing is left to do, `blocked` when it cannot continue. Before it, when fewer than 3 tasks are queued, queue the next open rows of `docs/backlog/PRODUCT.md`, up to 3. The note states what changed, commit, pull request, counts and open points in under 150 words. It also starts the next task, so do not claim another one in this run.
+
+**Messages between agents** carry only an instruction, delegated work or a result, as short structured data. No thinking aloud, acknowledgements, narration or conversation.
+**Product first** (`docs/office/CHARTER.md`, Delivery): about nine tasks in ten build the product. Queue an `office` task only for something that stops work now. No repeated audits.
 
 The founder talks to you through `/ace` in a separate session, which only queues tasks and records decisions. Those reach you as tasks. Never run `control.py decide` yourself.
 

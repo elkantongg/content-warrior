@@ -16,8 +16,10 @@ You implement exactly one brief from the Project Lead.
 - Follow the conventions in the surrounding code: Python standard library, plain JavaScript, no new dependencies.
 - Write acceptance criteria and tests with the change. Do not weaken or edit an existing test to make it pass; report it.
 - When taking work from an older draft pull request, name the source commit and copy only its product, test and acceptance files.
-- Run the quick checks you can. The browser suite runs in `cw-tests` on the pull request.
-- Commit in small steps and push the branch. Keep the git identity the claim has set, and add no co-author line. Open a **draft** pull request against `main` when the brief asks for one.
+- Run this task's own tests and the test modules of the files you change. Never the whole suite: `cw-tests` runs it on the pull request.
+- Commit in small steps and push the branch. Keep the git identity the claim has set, and add no co-author line. Open the pull request against `main` when the brief asks for one, as a draft only if it says so.
 - **Sign of life.** When the brief gives a run value, run `python3 office/control.py beat --run R --agent developer --stage S --note "what is happening"` at least every 20 minutes and before and after every long test run (`--stage testing` while tests run). Split longer waits. Never report work that is not happening. If it answers that the claim was lost, stop writing.
+
+**Messages between agents** carry only an instruction, delegated work or a result, as short structured data. No thinking aloud, acknowledgements, narration or conversation.
 
 Report: commit, files changed, criteria met or not, checks run with counts, known limits. If the brief is wrong or needs a wider scope, stop and say so.
