@@ -1,4 +1,4 @@
-# One mention for the founder when a task waits for a decision or is blocked. Plain code, no model and no Claude allowance.
+# One mention for the founder when a task waits for a decision or is blocked, or when the office works again after a pause. Plain code, no model and no Claude allowance.
 # Apart from cw-watch, so that a busy recovery run cannot delay or cancel it, and so that it never counts as a recovery check.
 name: cw-notice
 on:
@@ -9,7 +9,7 @@ permissions:
   issues: write
 jobs:
   notice:
-    if: vars.CW_OFFICE == 'on' && contains(fromJSON('["cw:review", "cw:blocked"]'), github.event.label.name)
+    if: vars.CW_OFFICE == 'on' && contains(fromJSON('["cw:review", "cw:blocked", "cw:active"]'), github.event.label.name)
     concurrency: {group: "cw-notice-${{ github.event.issue.number }}"}
     runs-on: ubuntu-latest
     timeout-minutes: 5

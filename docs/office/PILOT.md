@@ -133,3 +133,41 @@ evidence: one restart; it came 17 minutes after the slot was free, because GitHu
 Before this change the founder got no mention for task 154: `cw-watch` alone sends them, and it did not run after 15:47. `cw-notice` is meant to close that gap (E4).
 
 Results are added to the pull request that carries this change, because a new commit would cancel its QA.
+
+## Dashboard and activity record (founder, 2026-12-24)
+Why: on 24 December task 161 gave no sign of life for 83 minutes while its Developer ran tests. The report said `NEEDS RECOVERY` for a healthy run, and the founder had to ask.
+
+Feasibility, checked before building:
+| Question | Finding |
+|---|---|
+| Free page without a server | GitHub Pages is free for public repositories. It needs one setting by the founder |
+| Reading without a token | The API answers a browser without login (`access-control-allow-origin: *`), 60 calls an hour for each connection. The page uses 50 |
+| Real activity | Each `beat` is a commit on `claude/cw-lock`; 100 of them come with one call |
+| Natural-language chats | Documented: `claude.ai/code?prompt=…&repositories=…` opens a new cloud session with the message filled in (Claude Code documentation, "Pre-fill sessions"). The founder presses send. A chat inside the page itself would need a paid API key or a server: not built |
+| Timely checks | GitHub ran the 30-minute schedule 4 to 7 hours apart on 23 and 24 December. The wait time of an environment is free for public repositories and occupies no machine (GitHub documentation, "Wait timer") |
+
+Criteria, fixed before QA:
+| | Pass when |
+|---|---|
+| V1 | The page shows all eight departments with role, state, assignment, stage, last record, proof and past tasks, and the values match GitHub at that moment |
+| V2 | No state is shown as working or testing without a record younger than 30 minutes; old, missing or unreadable data never looks healthy |
+| V3 | The page refreshes by itself, uses no AI, sends only GET requests to GitHub, stays under 60 calls an hour and says so when GitHub refuses |
+| V4 | Text from GitHub cannot run as code, and records of other accounts are not shown |
+| V5 | One mention for each: waiting, blocked, stalled and restarted, working again. No mention when one task simply follows another |
+| V6 | The timer cannot loop quickly, multiply or run while the office is idle or switched off, costs nothing and starts only `cw-watch` |
+| V7 | Lock, attempts, run windows, open reviews, trust, switch and merge gate are as before; no second dispatcher |
+| V8 | A chat link opens with the right department and message; no command is needed |
+After merging and the two settings: V1, V5, V6 and V8 are checked once more on the live page. Until then they are not verified there.
+
+First QA (`ef1e91e`): **failed** on V2, V3 and V8, and on tests for V4 and V5. A record dated ahead or with a broken date showed as "Working"; an answer the page could not process left the old state with a fresh read time;
+an unreadable newest record was skipped; a busy claim branch led to 100 calls an hour; a used-up limit was not named; long or multi-line messages were changed. All corrected. The tests now also run the real page code against a
+made-up GitHub (`office/page_stub.js`). From the remarks: a page woken from sleep checks at once, a request ends after 20 seconds, keyboard focus stays, a claim that contradicts the task's label is unverified, and one repeated
+call is no longer reported as a stall. Left as it is: if `cw-notice` and `cw-watch` read the comments within the same seconds, both may mention.
+Second QA (`cb8cf82`): **failed** on V1. When the page had used its own share of calls, it judged a new claim by old task labels and raised false alarms ("Contradictory record", "Interrupted") for up to an hour; the first could also
+appear in the seconds between a claim and its label. The correction judged by two reading times.
+Third QA (`9a3e288`): **failed** on V1 and on a test for V4. Two reading times were one too many: with a second tab or a reload an old claim met new labels ("Interrupted"), a real contradiction was hidden by every sign of life, and
+the check of the author could be lost unnoticed in the copy kept by the browser. Now the page makes one reading of everything every 6 minutes and keeps only that, already filtered; tabs and reloads share it, the button to refresh is
+gone, and a misfit between claim and label is reported when two readings in a row show the same one. This is simpler and at most 6 minutes behind instead of 3. Tests replay normal days with several tabs and reloads.
+The agents' sign of life is now due every 20 minutes instead of 25: with a reading up to 6 minutes old, 25 could pass the page's 30-minute limit in a healthy run.
+Fourth QA (`d191f80`): **failed** on one missing test for V2; no wrong behaviour in ordinary use. Nothing would have caught the loss of the rule that a kept reading dated ahead of the clock is worth nothing. Test added, with others for its
+remarks; a kept waiting time that is not a number no longer stops the page. Known limits: devices on one connection share GitHub's 60 calls an hour, tabs opened in the same instant each read once, and a browser that stores nothing cannot share.

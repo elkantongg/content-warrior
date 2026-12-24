@@ -5,10 +5,10 @@
   python3 office/control.py report                                           the same for people: state, blockers, what waits for the founder
   python3 office/control.py decide N --result queued|done --note T            the founder's decision on a task in review or blocked
   python3 office/control.py claim                                            take the one task labelled cw:go (exit 3: stop, nothing to do)
-  python3 office/control.py beat --run R --agent A --note N                  keep the claim alive and record who works (exit 3: the claim was lost, stop writing)
+  python3 office/control.py beat --run R --agent A --stage S --note N        keep the claim alive and record who works on what (exit 3: the claim was lost, stop writing)
   python3 office/control.py finish --run R --result review|done|blocked --note N    release, then start the next task
   python3 office/control.py watch [--dry]                                    recovery, run by GitHub Actions
-  python3 office/control.py notify N                                         mention the founder if task N waits or is blocked, run by GitHub Actions
+  python3 office/control.py notify N                                         mention the founder if task N waits, is blocked or ends a pause, run by GitHub Actions
   python3 office/control.py gate PR [--dry]                                  merge gate, run by GitHub Actions
   python3 office/control.py select [--base REF | --all]                      test modules for the changed files, run by GitHub Actions
 
@@ -31,6 +31,8 @@ LIM, REPO, FOUNDER = C["limits"], C["repo"], C["founder"]
 STATES = ("cw:queued", "cw:go", "cw:active", "cw:review", "cw:blocked", "cw:done")
 TEAM = {"project-lead": "ACE", "developer": "NEO", "qa-engineer": "ECHO", "systems-architect": "ORION", "ui-ux-designer": "LUNA",
         "product-strategist": "NOVA", "security-cost-auditor": "GHOST", "operations": "PULSE"}
+STAGES = ("planning", "building", "testing", "checking", "recording")  # what the holder of the claim says it does; shown on the dashboard (office/board)
+PAUSE_MIN = 30  # the office "works again" after at least this long without a run
 RESULTS = {"review": "cw:review", "done": "cw:done", "blocked": "cw:blocked"}
 EMPTY = {"state": "free", "claims": [], "attempts": {}, "kicks": {}}
 
@@ -197,6 +199,28 @@ def needs_notice(comments):
     """True when the latest result asks for the founder and GitHub's own account has not yet said so. A mention from the founder's own login sends no message."""
     last = max((i for i, c in enumerate(comments) if c["user"]["login"] == FOUNDER and c["body"].startswith(("CW-RESULT review", "CW-RESULT blocked"))), default=None)
     return last is not None and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-NOTICE") for c in comments[last:])
+
+
+def resumed(history):
+    """(why, since when) if the run that now holds the claim ended a pause or a stall, else None. history: states of the claim, newest first."""
+    if not history or history[0]["state"] != "held":
+        return None
+    mine_ = [s for s in history if s.get("run") == history[0]["run"]]
+    before = history[history.index(mine_[-1]) + 1:]
+    idle = before[:next((k for k, s in enumerate(before) if s["state"] == "held"), len(before))]
+    if not idle:
+        return None
+    start = mine_[-1]["at"]
+    if any(s.get("note", "").startswith("restart ") for s in idle):
+        return "after recovery", start
+    gap = minutes(dt.datetime.fromisoformat(start), idle[-1]["at"])
+    return ("after a pause of %d h %d min" % divmod(gap, 60), start) if gap >= PAUSE_MIN else None
+
+
+def goes_on(state, issues):
+    """True while time alone can call for recovery or a start, so that the next check must not wait for GitHub's irregular schedule."""
+    return state["state"] == "held" or any(tasks(issues, x) for x in ("cw:go", "cw:active")) or (
+        bool(tasks(issues, "cw:queued")) and len(tasks(issues, "cw:review")) < LIM["open_reviews"])
 
 
 def match(path, patterns):
@@ -435,7 +459,8 @@ def mine(r):
 
 def cmd_beat(a):
     tip, s = mine(a.run)
-    write_lock(tip, {**s, "agent": a.agent, "note": a.note})
+    s.pop("stage", None)  # a stage that is not reported again is not known
+    write_lock(tip, {**s, "agent": a.agent, "note": a.note, **({"stage": a.stage} if a.stage else {})})
     return {"ok": True}
 
 
@@ -459,6 +484,12 @@ def notify(only=None):
     for i, what in [(i, "waits for your decision") for i in tasks(todo, "cw:review")] + [(i, "is blocked") for i in tasks(todo, "cw:blocked")]:
         if needs_notice(api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
             comment(i["number"], "CW-NOTICE @%s this task %s. The result is in the comment above." % (FOUNDER, what))
+    for i in tasks(todo, "cw:active"):
+        tip, s = read_lock()
+        again = resumed(lock_history(tip)) if s["state"] == "held" and s["issue"] == i["number"] else None
+        if again and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-RESUME") and minutes(dt.datetime.fromisoformat(c["created_at"].replace("Z", "+00:00")), again[1]) >= 0
+                             for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
+            comment(i["number"], "CW-RESUME @%s the office works again, %s. It took up this task." % (FOUNDER, again[0]))
 
 
 def cmd_notify(a):
@@ -469,8 +500,17 @@ def cmd_notify(a):
 def cmd_watch(a):
     out = recover(a)
     if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
-        notify()  # last: a failed notice must not stop recovery
+        try:
+            notify()  # after recovery: a failed notice must not stop it
+        finally:
+            next_check()
     return out
+
+
+def next_check():
+    """While work is under way, start the timer that calls the next recovery check (cw-timer.yml), unless one is already waiting."""
+    if goes_on(read_lock()[1], issues()) and not api("actions/workflows/cw-timer.yml/runs?status=waiting&per_page=1")["workflow_runs"]:
+        api("actions/workflows/cw-timer.yml/dispatches", "POST", {"ref": "main"})
 
 
 def recover(a):
@@ -536,7 +576,7 @@ def main():
         x.add_argument(f, required=True)
     x.add_argument("--first", action="store_true", help="ahead of the rest of the queue, only when the founder asks")
     x = q.add_parser("beat")
-    x.add_argument("--run", required=True), x.add_argument("--note", default="working"), x.add_argument("--agent", choices=TEAM, default="project-lead")
+    x.add_argument("--run", required=True), x.add_argument("--note", default="working"), x.add_argument("--agent", choices=TEAM, default="project-lead"), x.add_argument("--stage", choices=STAGES)
     x = q.add_parser("finish")
     x.add_argument("--run", required=True), x.add_argument("--result", choices=RESULTS, required=True), x.add_argument("--note", required=True)
     q.add_parser("notify").add_argument("issue", type=int)

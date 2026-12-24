@@ -1,0 +1,25 @@
+# Publishes the founder's dashboard (office/board: static files, no build) on GitHub Pages, free for public repositories. It holds no data; the browser reads GitHub.
+name: cw-board
+on:
+  push:
+    branches: [main]
+    paths: ["office/board/**", ".github/workflows/cw-board.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    concurrency: {group: cw-board}
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {ref: main, persist-credentials: false, sparse-checkout: office/board}
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: {path: office/board}
+      - id: d
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Claude Project Office</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header>
+  <h1>Claude Project Office</h1>
+  <p class="quiet">The team that builds Content Warrior. This page only shows what GitHub has on record; it uses no AI and changes nothing.</p>
+</header>
+<main>
+  <section id="banner" aria-live="polite"><p>Reading GitHub…</p></section>
+  <p id="source" class="quiet"></p>
+  <p class="bar"><button id="alerts">Turn on alerts in this browser</button> <span id="alertnote" class="quiet"></span></p>
+  <section><h2>Needs you</h2><ul id="attention"></ul></section>
+  <section><h2>Departments</h2><div id="team"></div></section>
+  <section>
+    <h2>Talk to the office</h2>
+    <p class="quiet">Write as you would to a colleague. This opens a Claude chat with your message filled in; you press send there. Chats use your Claude plan's allowance, never extra money while usage credits are off.</p>
+    <p class="bar"><label>To <select id="who"></select></label></p>
+    <p><label for="words">Message</label><textarea id="words" rows="3" placeholder="How is the work going?"></textarea></p>
+    <p class="bar"><button id="talk">Open a new chat</button> <span id="long" class="quiet" aria-live="polite"></span> <a id="resume" target="_blank" rel="noopener noreferrer" hidden>Continue the kept chat</a></p>
+    <p class="bar"><label>Keep a chat for this department: paste its address <input id="keep" type="url" placeholder="https://claude.ai/code/…"></label> <button id="save">Keep</button> <span id="keepnote" class="quiet"></span></p>
+  </section>
+  <section><h2>Queue</h2><ul id="queue"></ul></section>
+  <section><h2>Finished tasks</h2><p class="quiet">Finished is not the same as accepted: the last column says whether the change was merged.</p><div id="done"></div></section>
+  <section><h2>Timeline</h2><p class="quiet"><b>Recorded</b> entries were written by the agents themselves. <b>GitHub</b> entries are results, reviews and pull requests.</p><ol id="timeline"></ol></section>
+  <section><h2>What the words mean</h2><dl id="words-mean"></dl></section>
+</main>
+<noscript>This page needs JavaScript to read GitHub.</noscript>
+<script src="model.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
