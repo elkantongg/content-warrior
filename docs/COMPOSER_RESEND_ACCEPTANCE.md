@@ -14,6 +14,8 @@ Repair: unlocking first reads the conversation (read only) and judges the next s
 - R2. One lost answer alone shows "Outcome unknown", offers the read-only check, and nothing is sent again by itself.
 - R3. When the second answer is lost too, the second send is "Outcome unknown".
 - R4. If the read at unlock fails, the message stays locked, nothing is sent, and unlocking can be tried again.
+- R6 (added after QA, before its run). Unticking the acknowledgement while the unlock read is in flight keeps the
+  message locked; ticking it again allows unlocking.
 - R5. `tests/test_conversation_composer_browser.py` passes unchanged.
 
 ## Limits

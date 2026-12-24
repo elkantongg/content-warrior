@@ -879,6 +879,7 @@ async function conversationPanel(b, project, convId) {
         try { r = await api("GET", `${base}/${conv.id}`); }
         catch (e) { if (e instanceof StaleNavigation) return; }
         if (!cur() || cc.read !== rg || cc.phase !== "checking") return;
+        if (!ack.checked) { cc.phase = "unknown"; return; }  // withdrawn while reading: stay locked
         if (!ccNew(r, rec.prior)) {
           cc.phase = "unknown"; unlock.disabled = !ack.checked;
           return out.replaceChildren(h("p", { class: "small error", "data-testid": "cc-unlock-failed",
