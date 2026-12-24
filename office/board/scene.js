@@ -192,7 +192,7 @@ const Scene = (() => {
       if (going || Object.values(person).some(p => p.walk)) frame = requestAnimationFrame(step);
     }
     const run = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); } };
-    function settle() { for (const p of Object.values(person)) clearTimeout(p.wait); for (const p of Object.values(person)) if (p.walk || p.then) { p.walk = null; p.then = null; pose(p, p.home.pose); p.goal = p.home; stand(p, p.home.x, p.home.y); } }
+    function settle() { for (const p of Object.values(person)) clearTimeout(p.wait); for (const p of Object.values(person)) if (p.home && (p.walk || p.then || p.goal !== p.home)) { p.walk = null; p.then = null; pose(p, p.home.pose); p.goal = p.home; stand(p, p.home.x, p.home.y); } }
     function go(p, goal, then = null) {
       const from = { ...(p.goal || goal), x: p.x, y: p.y };
       p.goal = goal; p.then = then;
@@ -202,9 +202,9 @@ const Scene = (() => {
     }
 
     // Shows a state. id: names the records behind it. handovers: [from, to] for each new record that passed the work on; those people walk over and back, one after another.
-    // move: false puts everybody in place at once.
+    // move: false puts everybody in place at once. id null: a replay. Its places are never taken for where somebody was seen last (p.seen).
     function show(m, { handovers = [], move = true, when = null, id = null } = {}) {
-      const same = id !== null && id === record, spots = plan(m).map(s => keep(s, person[s.key].home, same)), walks = move && !still() && document.visibilityState !== "hidden";
+      const spots = plan(m).map(s => id === null ? keep(s, person[s.key].home, false) : (person[s.key].seen = keep(s, person[s.key].seen, id === record))), walks = move && !still() && document.visibilityState !== "hidden";
       for (const s of spots) {
         const p = person[s.key], word = s.state === "quota" ? "quota-limited" : s.state, here = p.home && p.home.x === s.x && p.home.y === s.y;
         p.mark = s.mark; p.tag.className = "tag " + s.state; p.state.textContent = word; p.tag.setAttribute("aria-label", p.tag.title + ", " + s.key + ": " + word);
@@ -214,7 +214,7 @@ const Scene = (() => {
         else if (here && !p.walk) { p.goal = s; pose(p, s.pose); }
         else if (!here) go(p, s);
       }
-      record = id;
+      if (id !== null) record = id;
       const relay = ([first, ...rest]) => {
         if (!first) return;
         const p = person[first[0]], [x, y] = DESKS[first[1]];

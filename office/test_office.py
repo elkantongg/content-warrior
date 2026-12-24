@@ -1461,6 +1461,23 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
           hub.lock=now=>[claim(new Date(now-1000).toISOString(),{state:'free',agent:ace,note:'start #5'}),claim(z(3),{state:'free',agent:ace,note:'#4 done'}),claim(z(20)),claim(z(30),{agent:echo})];await p.pass(7);const b=spot(echo,p);return [a[1]<8,b[1]>8,b[2].includes('walk')]""")
         self.assertEqual(r, [True, True, False])
 
+    def test_a_replay_does_not_change_where_somebody_was_seen_last(self):
+        r = self.page(self.ROOM + """hub.issues=[5,6,7].map(n=>({...task,number:n,labels:[{name:'cw:task'},{name:'cw:review'}]}));hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 review'}),claim(z(20)),claim(z(30),{agent:ace,note:'claimed'})];
+          const p=open(d.now,github);await p.settle();const at=()=>JSON.stringify(Object.values(p.where()));hub.fail=()=>'down';await p.pass(20);const a=at();p.ids.moment.value='1';p.ids.moment.oninput();const b=at();p.ids.live.onclick();
+          const c=at();hub.fail=null;await p.pass(7);return [spot(ace,p)[3],a===b,a===c,JSON.parse(a)[0][3],p.frames.length]""")
+        self.assertEqual(r, ["ACEwaiting", False, True, "ACEunverified", 0])
+
+    def test_keeping_a_place(self):
+        r = subprocess.run(["node", "-e", """const S=require(process.argv[1]),s=(state,mark,spot,pose,x)=>({state,mark,spot,pose,x,y:1}),v=k=>[k.x,k.spot,k.pose,k.walk],desk=s('unverified','unsure','desk','sit',1);
+          console.log(JSON.stringify([S.keep(desk,s('waiting','sure','meeting','stand',8),false),S.keep(desk,s('working','sure','you','type',9),false),S.keep(desk,null,false),S.keep(s('working','sure','desk','type',1),s('idle','sure','lounge','lounge',9),false),
+            S.keep(s('idle','sure','lounge','lounge',9),s('idle','sure','desk','sit',1),false),S.keep(s('idle','sure','desk','sit',1),s('working','sure','desk','type',1),true)].map(v)))""", str(self.ROOT / "scene.js")], text=True, capture_output=True)
+        self.assertEqual(json.loads(r.stdout), [[8, "meeting", "stand", False], [9, "you", "sit", False], [1, "desk", "sit", False], [1, "desk", "type", True], [9, "lounge", "lounge", False], [1, "desk", "sit", False]])
+
+    def test_the_past_knows_nothing_of_todays_labels(self):
+        r = self.page(self.ROOM + """hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 blocked'}),claim(z(20),{agent:echo}),claim(z(30))];
+          const p=open(d.now,github);await p.settle();const a=spot(neo,p)[3];p.ids.moment.value='1';p.ids.moment.oninput();return [a,spot(neo,p)[3]]""")
+        self.assertEqual(r, ["NEOblocked", "NEOidle"])
+
     def test_several_handovers_are_walked_in_turn(self):
         r = self.page(self.ROOM + """hub.lock=()=>[claim(z(5),{agent:ace})];const p=open(d.now,github);await p.settle();const t=(now,s,more)=>claim(new Date(now-s*1000).toISOString(),more);
           hub.lock=now=>[t(now,20,{agent:echo}),t(now,60),claim(z(5),{agent:ace})];await p.pass(6);const first=[];for(let i=0;i<60;i++){await p.seconds(1);for(const k of [ace,neo])if(spot(k,p)[2].includes('stand')&&!first.includes(k)&&k===neo||spot(k,p)[2].includes('walk')&&!first.includes(k))first.push(k);}
@@ -1476,6 +1493,9 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
           p.document.visibilityState='hidden';p.listeners.visibilitychange();await p.seconds(1);return [...a,p.frames.length,spot(neo,p)[2]]""")
         self.assertEqual(r, [1, True, 0, "person sit sure"])
         self.assertEqual(self.page(turn + "const p=open(d.now,github,{calm:true});await p.settle();return [p.frames.length,spot(neo,p)[2]]"), [0, "person sit sure"])  # less motion wished
+        r = self.page(turn + """const p=open(d.now,github);await p.settle();for(let i=0;i<400&&!p.waits.length;i++)await p.seconds(0.05);const n=p.waits.length;
+          p.document.visibilityState='hidden';p.listeners.visibilitychange();const m=p.waits.length;p.document.visibilityState='visible';await p.seconds(5);return [n,m,p.frames.length,spot(neo,p)[2]]""")
+        self.assertEqual(r, [1, 0, 0, "person sit sure"])
         r = self.page(self.ROOM + "const p=open(d.now,github);await p.settle();const see=x=>{p.watched[0]([{isIntersecting:x}]);return p.ids.stage.className;};return [see(false),see(true)]")
         self.assertEqual(r, ["hushed", ""])
         r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3)),claim(z(5),{agent:ace}),claim(z(9),{agent:echo})];const p=open(d.now,github);await p.settle();p.ids.moment.value='0';p.ids.moment.oninput();p.ids.play.onclick();
