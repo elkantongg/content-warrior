@@ -1355,9 +1355,9 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
 
     def test_replay_shows_the_records_and_never_as_live(self):
         r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 review'}),claim(z(20),{agent:echo,stage:'checking',note:'tests'}),claim(z(40),{note:'code'}),claim(z(60),{agent:ace,note:'claimed'})];
-          hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:review'}]}];const p=open(d.now,github);await p.settle();const see=()=>[p.ids.floor.className,p.text('moment-text'),spot(neo,p)[3],spot(echo,p)[3]];
-          const out=[see()];for(const n of [0,1,2,3]){p.ids.moment.value=String(n);p.ids.moment.oninput();out.push(see());}
-          p.ids.moment.value='0';p.ids.moment.oninput();p.ids.play.onclick();const n1=p.text('play');await p.seconds(4);out.push(see());await p.seconds(5);out.push([p.ids.floor.className]);p.ids.play.onclick();const w=p.waits.length;p.ids.live.onclick();out.push([...see(),n1,w,p.waits.length]);return out""")
+          hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:review'}]}];const p=open(d.now,github);await p.settle();const see=()=>[p.ids.floor.className,p.text('moment-text'),spot(neo,p)[3],spot(echo,p)[3]],you=()=>p.ids.tags.kids.at(-1).textContent;
+          const out=[see()];const y=you();for(const n of [0,1,2,3]){p.ids.moment.value=String(n);p.ids.moment.oninput();out.push(see());}
+          p.ids.moment.value='0';p.ids.moment.oninput();p.ids.play.onclick();const n1=p.text('play');await p.seconds(4);out.push(see());await p.seconds(5);out.push([p.ids.floor.className]);p.ids.play.onclick();const w=p.waits.length;p.ids.live.onclick();out.push([...see(),n1,w,p.waits.length]);p.ids.moment.value='1';p.ids.moment.oninput();out.push([y,you()]);return out""")
         self.assertEqual((r[0][0], r[0][1][:5]), ("", "Live."))
         for k, words, neo, echo in [(1, "ACE took up task #4", "NEOidle", "ECHOidle"), (2, "NEO on #4: code", "NEOworking", "ECHOidle"), (3, "ECHO on #4 (checking): tests", "NEOidle", "ECHOtesting"), (4, "ACE handed over #4 review", "NEOidle", "ECHOidle")]:
             self.assertEqual((r[k][0], r[k][2], r[k][3]), ("past", neo, echo), words)
@@ -1365,6 +1365,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual((r[5][0], r[5][2:]), ("past", ["NEOidle", "ECHOtesting"]))
         self.assertEqual(r[6], [""])  # at the end the page is live again
         self.assertEqual((r[7][0], r[7][1][:5], *r[7][4:]), ("", "Live.", "Pause", 1, 0))
+        self.assertEqual(r[8], ["You1 decision waits", "Younot on record"])
 
     def test_every_person_can_be_reached(self):
         r = self.page(self.ROOM + """const p=open(d.now,github);await p.settle();const out=[];

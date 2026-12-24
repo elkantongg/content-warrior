@@ -172,7 +172,7 @@ const Board = (() => {
     if (s.state !== "held") Object.assign(o, { state: "idle", title: "Between tasks" });
     const own = timeline({ lock: d.lock.slice(k, k + 2), comments: [], pulls: [] }).filter(t => t.at === s.at)[0], before = d.lock[k + 1];
     const pass = before && before.state === "held" && s.state === "held" && before.run === s.run && before.agent !== s.agent ? [before.agent, s.agent] : null;
-    return { office: o, team: team(then, o), attention: [], queue: [], at: s.at, text: own ? own.text : s.state === "held" ? "Task #" + s.issue : "Between tasks", handover: pass };
+    return { office: o, team: team(then, o), attention: null, queue: [], at: s.at, text: own ? own.text : s.state === "held" ? "Task #" + s.issue : "Between tasks", handover: pass };
   }
 
   function chat(key, words, repo) {

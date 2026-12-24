@@ -209,8 +209,8 @@ const Scene = (() => {
         const p = person[handover[0]], [x, y] = DESKS[handover[1]];
         if (p) go(p, { ...p.home, x: x + 0.35, y: y + 1.05, pose: "stand", spot: "aisle" }, () => go(p, p.home));
       }
-      const n = m.attention.length;
-      yours.replaceChildren(Object.assign(document.createElement("b"), { textContent: "You" }), Object.assign(document.createElement("span"), { textContent: n ? n + (n === 1 ? " decision waits" : " things wait") : "nothing waits" }));
+      const n = m.attention ? m.attention.length : 0;  // null: a replay, for which it is not on record
+      yours.replaceChildren(Object.assign(document.createElement("b"), { textContent: "You" }), Object.assign(document.createElement("span"), { textContent: n ? n + (n === 1 ? " decision waits" : " things wait") : m.attention ? "nothing waits" : "not on record" }));
       yours.className = "tag you" + (n ? " waits" : "");
       tray.replaceChildren(...Array.from({ length: Math.min(n, 6) }, (_, k) => box("paper", YOU[0] - 0.8, YOU[1] - 0.2, 0.78 + k * 0.06, 0.55, 0.42, 0.04)));
       const cols = [m.queue.length, m.office.active.length, m.office.review.length, m.office.blocked.length], paint = ["amber-t", "green-t", "teal-t", "red-t"];
