@@ -29,8 +29,8 @@ async function get(url) {
 }
 
 async function read() {
-  const at = Date.now(), before = known().snap;
-  store.set("attempt", { at });
+  const at = Date.now(), { snap: before, attempt: last } = known();
+  store.set("attempt", { at, trouble: last && last.trouble });  // a failure stays on show until a reading succeeds
   try {
     const cfg = (await get(CFG)).body;
     if (!cfg || !cfg.lock_branch || !cfg.founder || !cfg.limits) throw new Error("The office's settings could not be understood");
@@ -60,20 +60,22 @@ function show() {
   const { now, snap, attempt, next } = known(), clock = t => new Date(t).toLocaleTimeString(), focus = document.activeElement && (document.activeElement.id || document.activeElement.href || document.activeElement.value);
   const trouble = (attempt && attempt.trouble) || (attempt && attempt.until > now && next > now ? "GitHub's hourly limit for this connection is reached" : "");
   let m = null;
-  if (snap) try { m = Board.model(snap.data, snap.cfg, now, snap.at, snap.sure); } catch { store.set("snap", null); }
+  if (snap) try { m = Board.model(snap.data, snap.cfg, now, snap.at, snap.sure, attempt && attempt.trouble); } catch { store.set("snap", null); }
   drawn = now; shown = m ? snap.at : 0;
   $("source").textContent = (trouble ? trouble + ". " : "") + (m ? "GitHub read at " + clock(snap.at) + ". " : "") + "Next reading by itself at " + clock(Math.max(next, now)) + ", then every 6 minutes.";
-  if (!m) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…")); return; }
-  const ago = t => Board.ago(now, t);
+  if (!m) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…"));
+    for (const [tag, ids] of [["li", ["attention", "queue", "timeline"]], ["p", ["team", "person", "done"]]]) for (const id of ids) $(id).replaceChildren(el(tag, {}, "Unknown"));
+    return; }
+  const ago = t => Board.ago(now, t), none = text => el("li", {}, attempt && attempt.trouble ? "Unknown" : text);  // an empty list proves nothing after a failed reading
   $("banner").className = m.office.state;
   $("banner").replaceChildren(el("strong", {}, m.office.title), el("p", {}, m.office.text));
   document.title = (m.attention.length ? "(" + m.attention.length + ") " : "") + "Claude Project Office: " + m.office.title;
-  $("attention").replaceChildren(...(m.attention.length ? m.attention.map(a => el("li", {}, link(a.url, a.text))) : [el("li", {}, "Nothing.")]));
+  $("attention").replaceChildren(...(m.attention.length ? m.attention.map(a => el("li", {}, link(a.url, a.text))) : [none("Nothing.")]));
   $("team").replaceChildren(...m.team.map(a => el("button", { className: "card " + a.state + (a.key === picked ? " picked" : ""), value: "card-" + a.key, onclick: () => pick(a.key) }, el("b", {}, a.call), el("span", { className: "state " + a.state }, word(a.state)),
     el("span", { className: "quiet" }, a.role), el("span", { className: "now" }, a.doing === "No assignment" ? (a.last ? "Last record " + ago(a.last.at) : "No record in the last 100") : a.doing + ": " + a.stage))));
   person(m, ago);
   place(m, snap);
-  $("queue").replaceChildren(...(m.queue.length ? m.queue.map(i => el("li", {}, link(i.url, "#" + i.n + " " + i.title))) : [el("li", {}, "Empty.")]));
+  $("queue").replaceChildren(...(m.queue.length ? m.queue.map(i => el("li", {}, link(i.url, "#" + i.n + " " + i.title))) : [none("Empty.")]));
   $("done").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["Task", "Change", "Result"].map(x => el("th", { scope: "col" }, x)))),
     el("tbody", {}, ...m.done.map(i => el("tr", {}, el("td", {}, link(i.url, "#" + i.n + " " + i.title)), el("td", {}, i.pull ? link(i.pull.url, "#" + i.pull.n) : "–"), el("td", {}, i.result))))));
   $("timeline").replaceChildren(...m.timeline.map(t => el("li", {}, when(t.at), el("span", { className: "quiet" }, t.kind), link(t.url, t.text))));

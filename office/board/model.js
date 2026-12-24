@@ -115,7 +115,7 @@ const Board = (() => {
       } else if (last && last.issue && o.blocked.some(i => i.n === last.issue)) {
         state = "blocked"; doing = "Task #" + last.issue;
       }
-      if (o.title === "Not up to date") state = "unverified";
+      if (o.title === "Not up to date" || o.title === "Reading failed") state = "unverified";
       const tasks = [...new Set(d.lock.filter(x => x.agent === key && x.issue).map(x => x.issue))].filter(n => !(held && n === s.issue)).map(n => d.issues.find(i => i.n === n)).filter(i => i && result(i, d) !== "unfinished");
       return { key, call, role, duty: DUTY[key], recent: !!last && mins(o.now, last.at) < RECENT, state, doing, stage, last: last ? { at: last.at, url: last.url, text: line(last.note || "") } : null, proof: proof[key] || null, tasks };
     });
@@ -152,10 +152,16 @@ const Board = (() => {
       ...(o.off ? [item("off", "The office is switched off.", null)] : [])];
   }
 
-  // readAt: when GitHub was read; sure: the reading before showed the same misfit.
-  function model(d, cfg, now, readAt, sure = false) {
-    const o = office(d, cfg, now, readAt, sure);
-    return { office: o, team: team(d, o), attention: attention(d, o), queue: [...o.go, ...o.queued], timeline: timeline(d).slice(0, 80),
+  // After a failed reading the older one may still be read, but it proves nothing about now.
+  function failed(o, readAt, trouble) {
+    const old = o.title === "Not up to date";
+    return { ...o, state: "unverified", title: old ? o.title : "Reading failed", text: "The last reading failed: " + trouble + ". " + (old ? o.text : "What is shown below was read " + span(mins(o.now, readAt)) + " ago and may have changed.") };
+  }
+
+  // readAt: when GitHub was read; sure: the reading before showed the same misfit; trouble: why the last reading failed.
+  function model(d, cfg, now, readAt, sure = false, trouble = "") {
+    const read = office(d, cfg, now, readAt, sure), o = trouble ? failed(read, readAt, trouble) : read;
+    return { office: o, team: team(d, o), attention: attention(d, read), queue: [...o.go, ...o.queued], timeline: timeline(d).slice(0, 80),
       resumed: d.comments.filter(c => c.bot && /^CW-RESUME/.test(c.body)).map(c => ({ key: "resume:" + c.url, text: "The office works again on task #" + c.n + ".", url: c.url })),
       done: d.issues.filter(i => !["unfinished", "blocked"].includes(result(i, d))).sort((a, b) => b.n - a.n).slice(0, 25).map(i => ({ ...i, result: result(i, d), pull: pull(i, d) })) };
   }

@@ -1350,6 +1350,20 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
           let k=0;const g=hub.fail=u=>{if(u.includes('/issues?'))hub.issues=k++%2?good:odd;return null};await p.pass(60,async()=>{seen[p.ids.banner.kids[0].textContent]=1});return Object.keys(seen)""")
         self.assertEqual(r, ["Working"])
 
+    def test_a_failed_reading_is_on_the_banner_and_unread_lists_say_unknown(self):
+        r = self.page("""const lists=p=>['attention','team','person','queue','done','timeline'].map(i=>p.text(i));
+          hub.fail=()=>'down';const q=open(d.now,github);await q.settle();const never=lists(q);
+          hub.fail=null;hub.lock=now=>[claim(new Date(now).toISOString())];const p=open(d.now,github);await p.settle();const see=()=>[p.state(),p.text('banner'),p.text('team').includes('working'),p.text('attention'),p.text('queue')];
+          const good=see();hub.fail=()=>'down';await p.pass(6);const bad=see();let green=0;hub.fail=()=>{if(p.state()!=='unverified')green++;return 'down'};await p.pass(6);
+          hub.fail=null;await p.pass(6);return [never,good,bad,green,see()]""")
+        never, good, bad, green, after = r
+        self.assertEqual(never, ["Unknown"] * 6)
+        self.assertEqual((good[0], good[2:]), ("working", [True, "Nothing.", "Empty."]))
+        self.assertEqual((bad[0], bad[2:]), ("unverified", [False, "Unknown", "Unknown"]))
+        self.assertIn("The last reading failed: GitHub could not be reached.", bad[1])
+        self.assertEqual(green, 0)  # also while the next reading is under way
+        self.assertEqual((after[0], after[2:]), ("working", good[2:]))
+
     def test_the_page_stays_within_githubs_hour(self):
         r = self.page("""const s={},ps=[];for(let i=0;i<3;i++){ps.push(open(d.now,github,s));await ps[i].settle();}await together(ps,130,async()=>{ps.forEach(p=>p.listeners.visibilitychange())});
           const all=ps.flatMap(api),worst=Math.max(...all.map(c=>all.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length));return [worst,new Set(ps.map(p=>p.text('source'))).size]""")
