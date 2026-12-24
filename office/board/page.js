@@ -1,36 +1,42 @@
-// Reads GitHub's public interface without a login and shows Board.model. GitHub allows 60 such calls an hour, so the record is read every 3 minutes (1 call)
-// and the rest every 12 minutes, or at once when the record changed (4 calls). Everything is written as text, never as HTML.
+// Reads GitHub's public interface without a login and shows Board.model. The claim is read every 3 minutes, the rest every 12 or when the claim changed,
+// within Board.budget. An answer counts as read only when it could be understood. Everything is written as text, never as HTML.
 "use strict";
 const REPO = "elkantongg/content-warrior", API = "https://api.github.com/repos/" + REPO + "/", CFG = "https://raw.githubusercontent.com/" + REPO + "/main/office/office.json";
 const $ = id => document.getElementById(id);
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
 const link = (url, text) => /^https:\/\/github\.com\//.test(url || "") ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : el("span", {}, text);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("office." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); } catch { /* a full or closed store only loses convenience */ } } };
-let raw = null, cfg = null, readAt = 0, fullAt = 0, trouble = "", waitUntil = 0, left = 60, busy = false;
+const EVERY = 3 * 60000, REST = 12 * 60000;
+let raw = null, view = null, cfg = null, readAt = 0, fullAt = 0, trouble = "", waitUntil = 0, busy = false;
 
-async function get(url) {
-  const r = await fetch(url, { cache: "no-cache", credentials: "omit" });
-  if (url.startsWith(API)) {
-    left = +(r.headers.get("x-ratelimit-remaining") ?? left);
-    if (left === 0 || r.status === 429) waitUntil = Math.max(1000 * +(r.headers.get("x-ratelimit-reset") || 0), Date.now() + 60000);
-  }
-  if (!r.ok) throw new Error(r.status === 403 || r.status === 429 ? "GitHub's hourly limit for this connection is reached" : "GitHub answered " + r.status);
-  return r.json();
+async function get(url, kind) {
+  if (kind) { const b = Board.budget(store.get("calls", {}), Date.now()); store.set("calls", { claim: b.claim.calls, rest: b.rest.calls, [kind]: [...b[kind].calls, Date.now()] }); }
+  let r;
+  try { r = await fetch(url, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(20000) }); } catch { throw new Error("GitHub could not be reached"); }
+  if (kind && (r.headers.get("x-ratelimit-remaining") === "0" || r.status === 429)) waitUntil = Math.max(1000 * +(r.headers.get("x-ratelimit-reset") || 0), Date.now() + 60000);
+  if (!r.ok) throw new Error(waitUntil > Date.now() ? "GitHub's hourly limit for this connection is reached" : "GitHub refused or failed (" + r.status + ")");
+  try { return await r.json(); } catch { throw new Error("GitHub's answer could not be understood"); }
 }
 
 async function read(all) {
+  const spare = Board.budget(store.get("calls", {}), Date.now());
   if (busy || Date.now() < waitUntil) return show();
+  if (!spare.claim.ok) { trouble = "This page's own hourly limit is reached"; waitUntil = spare.claim.next; return show(); }
   busy = true; $("refresh").disabled = true;
   try {
-    cfg = cfg && !all ? cfg : await get(CFG);
-    const lock = await get(API + "commits?sha=" + encodeURIComponent(cfg.lock_branch) + "&per_page=100");
-    const changed = !raw || !raw.lock[0] || !lock[0] || lock[0].sha !== raw.lock[0].sha;
-    if (all || changed || Date.now() - fullAt > 12 * 60000) {
-      const [issues, pulls, comments, runs] = await Promise.all(["issues?state=all&labels=cw:task&creator=" + cfg.founder + "&sort=updated&per_page=100", "pulls?state=all&sort=updated&direction=desc&per_page=50",
-        "issues/comments?sort=created&direction=desc&per_page=100", "actions/workflows/cw-watch.yml/runs?per_page=30"].map(x => get(API + x)));
-      raw = { lock, issues, pulls, comments, runs: runs.workflow_runs }; fullAt = Date.now();
-    } else raw = { ...raw, lock };
-    readAt = Date.now(); trouble = "";
+    const c = cfg && !all ? cfg : await get(CFG);
+    const lock = await get(API + "commits?sha=" + encodeURIComponent(c.lock_branch) + "&per_page=100", "claim");
+    let next = raw && { ...raw, lock }, full = false;
+    const changed = !raw || JSON.stringify(lock[0]) !== JSON.stringify(raw.lock[0]) || (view && view.office.title === "Contradictory record");
+    if ((!raw || all || changed || Date.now() - fullAt > REST) && Board.budget(store.get("calls", {}), Date.now()).rest.ok && !(Date.now() < waitUntil)) {
+      const [issues, pulls, comments, runs] = await Promise.all(["issues?state=all&labels=cw:task&creator=" + c.founder + "&sort=updated&per_page=100", "pulls?state=all&sort=updated&direction=desc&per_page=50",
+        "issues/comments?sort=created&direction=desc&per_page=100", "actions/workflows/cw-watch.yml/runs?per_page=30"].map(x => get(API + x, "rest")));
+      next = { lock, issues, pulls, comments, runs: runs.workflow_runs }; full = true;
+    }
+    if (!next) throw new Error("This page's own hourly limit is reached");
+    try { Board.model(Board.slim(next, c), c, Date.now(), Date.now()); } catch { throw new Error("GitHub's answer could not be understood"); }
+    raw = next; cfg = c; readAt = Date.now(); if (full) fullAt = readAt;
+    trouble = "";
   } catch (e) { trouble = e.message; } finally { busy = false; setTimeout(() => { $("refresh").disabled = false; }, 20000); }
   show();
 }
@@ -39,10 +45,11 @@ function when(t) { return el("time", { dateTime: t, title: new Date(t).toString(
 function fact(term, ...value) { return [el("dt", {}, term), el("dd", {}, ...value)]; }
 
 function show() {
-  const next = waitUntil > Date.now() ? " Next try at " + new Date(waitUntil).toLocaleTimeString() + "." : "";
-  $("source").textContent = (trouble ? trouble + "." + next + " " : "") + (readAt ? "GitHub read at " + new Date(readAt).toLocaleTimeString() + ". Refreshes by itself every 3 minutes." : "");
-  if (!raw) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: GitHub could not be read." : "Reading GitHub…")); return; }
-  const now = Date.now(), m = Board.model(Board.slim(raw, cfg), cfg, now, readAt), ago = t => Board.span(Board.mins(now, t)) + " ago";
+  const clock = t => new Date(t).toLocaleTimeString(), resting = waitUntil > Date.now(), focus = document.activeElement && (document.activeElement.id || document.activeElement.href || document.activeElement.value);
+  $("source").textContent = (resting ? (trouble || "GitHub's hourly limit for this connection is reached") + ". Next try at " + clock(waitUntil) + ". " : trouble ? trouble + ". " : "")
+    + (readAt ? "Activity read at " + clock(readAt) + ", the rest at " + clock(fullAt) + "." : "") + (resting ? "" : " Refreshes by itself every 3 minutes.");
+  if (!raw) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…")); return; }
+  const now = Date.now(), m = view = Board.model(Board.slim(raw, cfg), cfg, now, readAt), ago = t => Board.ago(now, t);
   $("banner").className = m.office.state;
   $("banner").replaceChildren(el("strong", {}, m.office.title), el("p", {}, m.office.text));
   document.title = (m.attention.length ? "(" + m.attention.length + ") " : "") + "Claude Project Office: " + m.office.title;
@@ -52,11 +59,12 @@ function show() {
       ...fact("Last recorded activity", ...(a.last ? [link(a.last.url, ago(a.last.at)), a.last.text ? ": " + a.last.text : ""] : ["none in the last 100 records"])),
       ...fact("Last proof on GitHub", ...(a.proof ? [link(a.proof.url, a.proof.text), ", " + ago(a.proof.at)] : ["none kept for this department"])),
       ...fact("Worked on", ...(a.tasks.length ? a.tasks.slice(0, 5).flatMap((i, k) => [k ? ", " : "", link(i.url, "#" + i.n)]) : ["–"]))),
-    el("button", { onclick: () => { $("who").value = a.key; chosen(); $("words").focus(); } }, "Talk to " + a.call))));
+    el("button", { value: "talk-" + a.key, onclick: () => { $("who").value = a.key; chosen(); $("words").focus(); } }, "Talk to " + a.call))));
   $("queue").replaceChildren(...(m.queue.length ? m.queue.map(i => el("li", {}, link(i.url, "#" + i.n + " " + i.title))) : [el("li", {}, "Empty.")]));
   $("done").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["Task", "Change", "Result"].map(x => el("th", { scope: "col" }, x)))),
     el("tbody", {}, ...m.done.map(i => el("tr", {}, el("td", {}, link(i.url, "#" + i.n + " " + i.title)), el("td", {}, i.pull ? link(i.pull.url, "#" + i.pull.n) : "–"), el("td", {}, i.result))))));
   $("timeline").replaceChildren(...m.timeline.map(t => el("li", {}, when(t.at), el("span", { className: "quiet" }, t.kind), link(t.url, t.text))));
+  if (focus && document.activeElement === document.body) { const e = [...document.querySelectorAll("main a, main button")].find(x => (x.id || x.href || x.value) === focus); if (e) e.focus(); }
   tell([...m.attention, ...m.resumed]);
 }
 
@@ -77,10 +85,12 @@ function chosen() { const u = Board.kept(store.get("chat." + $("who").value, "")
 
 $("who").append(...Board.TEAM.map(([key, call, role]) => el("option", { value: key }, call + ", " + role)));
 $("who").onchange = chosen;
-$("talk").onclick = () => window.open(Board.chat($("who").value, $("words").value, REPO), "_blank", "noopener,noreferrer");
+$("talk").onclick = () => { const u = Board.chat($("who").value, $("words").value, REPO); if (u) window.open(u, "_blank", "noopener,noreferrer"); };
+$("words").oninput = () => { const over = $("words").value.trim().length - Board.LONGEST; $("talk").disabled = over > 0; $("long").textContent = over > 0 ? "Too long by " + over + " characters. Open the chat with a short message and paste the rest there." : ""; };
 $("save").onclick = () => { const u = Board.kept($("keep").value.trim()); if (u || !$("keep").value.trim()) { store.set("chat." + $("who").value, u || ""); chosen(); $("keepnote").textContent = u ? "Kept in this browser." : "Removed."; } else $("keepnote").textContent = "This is not the address of a Claude chat."; };
 $("alerts").onclick = async () => { await Notification.requestPermission(); alerts(); };
 $("refresh").onclick = () => read(true);
 $("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => fact(k === "quota" ? "quota-limited" : k, v)));
 chosen(); alerts(); read(true);
-setInterval(() => read(false), 3 * 60000);
+setInterval(() => read(false), EVERY);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { show(); if (Date.now() - readAt > EVERY) read(false); } });

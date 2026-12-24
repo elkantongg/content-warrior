@@ -211,7 +211,7 @@ def resumed(history):
     if not idle:
         return None
     start = mine_[-1]["at"]
-    if any(s.get("note", "").startswith(("restart ", "kick ")) for s in idle):
+    if any(s.get("note", "").startswith("restart ") for s in idle):
         return "after recovery", start
     gap = minutes(dt.datetime.fromisoformat(start), idle[-1]["at"])
     return ("after a pause of %d h %d min" % divmod(gap, 60), start) if gap >= PAUSE_MIN else None

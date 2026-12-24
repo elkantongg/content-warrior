@@ -158,3 +158,8 @@ Criteria, fixed before QA:
 | V7 | Lock, attempts, run windows, open reviews, trust, switch and merge gate are as before; no second dispatcher |
 | V8 | A chat link opens with the right department and message; no command is needed |
 After merging and the two settings: V1, V5, V6 and V8 are checked once more on the live page. Until then they are not verified there.
+
+First QA (`ef1e91e`): **failed** on V2, V3 and V8, and on tests for V4 and V5. A record dated ahead or with a broken date showed as "Working"; an answer the page could not process left the old state with a fresh read time;
+an unreadable newest record was skipped; a busy claim branch led to 100 calls an hour; a used-up limit was not named; long or multi-line messages were changed. All corrected. The tests now also run the real page code against a
+made-up GitHub (`office/page_stub.js`). From the remarks: a page woken from sleep checks at once, a request ends after 20 seconds, keyboard focus stays, a claim that contradicts the task's label is unverified, and one repeated
+call is no longer reported as a stall. Left as it is: if `cw-notice` and `cw-watch` read the comments within the same seconds, both may mention.

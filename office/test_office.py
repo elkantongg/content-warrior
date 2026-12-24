@@ -614,6 +614,26 @@ class Commands(unittest.TestCase):
         self.do("notify", 3), self.do("notify", 2), self.do("watch")
         self.assertEqual(told(2)[1:], ["CW-RESUME @%s the office works again, after a pause of 2 h 10 min. It took up this task." % O.FOUNDER])
         self.assertEqual((told(3), told(1)), ([], []))
+        self.finish(r, "blocked")  # another active task does not hold the claim, and words of others do not silence the mention
+        self.later(minutes=40)
+        self.hub.issues.update({n: {"state": "open", **issue(n, "cw:active" if n == 7 else "cw:go")} for n in (6, 7)})
+        self.do("claim")
+        for who in ("stranger", O.FOUNDER):
+            self.hub.comments.setdefault(6, []).append({"user": {"login": who}, "body": "CW-RESUME @x", "created_at": self.now.isoformat()})
+        self.do("notify", 7), self.do("notify", 6), self.do("notify", 6)
+        self.assertEqual((told(7), len(told(6))), ([], 3))
+
+    def test_what_counts_as_working_again(self):
+        mine_ = lambda m, **k: held(4, m) | {"run": "new", **k}
+        old = held(3, 200) | {"run": "old"}
+        for name, history, want in [("next in line", [mine_(5), mine_(20), lock(at=ago(21), note="#3 review"), old], None), ("29 minutes", [mine_(5), mine_(20), lock(at=ago(49), note="#3 review"), old], None),
+                                    ("30 minutes", [mine_(5), mine_(20), lock(at=ago(50), note="#3 review"), old], "after a pause of 0 h 30 min"), ("one repeated call", [mine_(20), lock(at=ago(22), note="kick #4: x"), lock(at=ago(43), note="#3 done"), old], None),
+                                    ("calls for an hour", [mine_(20), lock(at=ago(22), note="kick #4: x"), lock(at=ago(82), note="#3 done"), old], "after a pause of 1 h 2 min"),
+                                    ("stalled", [mine_(20), lock(at=ago(21), note="restart #4: x"), old], "after recovery"), ("nothing runs", [lock(), old], None), ("no history", [], None), ("first run", [mine_(5)], None)]:
+            with self.subTest(name):
+                got = O.resumed(history)
+                self.assertEqual(got and got[0], want)
+                self.assertTrue(got is None or got[1] == ago(20))
 
     def test_the_next_check_is_called_only_while_time_matters(self):
         most = O.LIM["open_reviews"]
@@ -912,8 +932,16 @@ class Dashboard(unittest.TestCase):
                 self.assertEqual(bool([x for x in m["attention"] if "stalled" in x["text"]]), office == "stalled")
         m = self.show([neo(5)], [a], read=16)  # the page itself is out of date
         self.assertEqual({*self.states(m).values(), m["office"]["state"]}, {"unverified"})
-        self.assertEqual(self.show([])["office"]["state"], "unverified")
-        self.assertEqual(self.show(["not a record"])["office"]["state"], "unverified")
+        good = neo(5)
+        for name, states, todo in [("none", [], []), ("dated ahead", [neo(-3)], [a]), ("dated a year ahead", [neo(-525600)], [a]), ("free, dated ahead", [lock(at=ago(-9))], []), ("task is in review", [good], [issue(4, "cw:review")]),
+                                   ("task is closed", [good], [issue(4, "cw:active", state="closed")])] + [
+                ("unreadable: %s" % str(bad)[:40], [bad, good], [a]) for bad in ("not a record", "null", "7", "{}", {**good, "at": "garbage"}, {**good, "at": 5}, {**good, "note": 7}, {**good, "note": None}, {**good, "issue": "4"},
+                                                                       {**good, "agent": None}, {**good, "state": "busy"}, {**good, "claims": "x"}, {**good, "claims": ["x"]}, {**good, "stage": {}})]:
+            with self.subTest(name):
+                m = self.show(states, todo)
+                self.assertEqual((m["office"]["state"], {"working", "testing"} & set(self.states(m).values())), ("unverified", set()))
+        self.assertEqual(self.show([neo(-1)], [a])["office"]["state"], "working")  # two clocks may differ a little
+        self.assertEqual(self.show([good, "broken", lock()], [a])["office"]["state"], "working")  # an old unreadable entry changes nothing
 
     def test_what_the_office_waits_for(self):
         full = {"claims": [ago(9)] * O.LIM["runs"][0][1]}
@@ -951,24 +979,97 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(at, sorted(at, reverse=True))
 
     def test_chats(self):
-        url = self.js("return B.chat('operations','Is it & <b> done?\\nReally?',d.cfg.repo)")
+        url = self.js("return B.chat('operations',' Is it & <b> done?\\n\\n- Really?  é😀 ',d.cfg.repo)")
         parts = urllib.parse.urlsplit(url)
         q = urllib.parse.parse_qs(parts.query)
         self.assertEqual((parts.netloc, parts.path, q["repositories"]), ("claude.ai", "/code", [O.REPO]))
-        self.assertTrue(q["prompt"][0].startswith("PULSE, Is it & <b> done? Really?\n\n(The founder is speaking to PULSE"))
+        self.assertTrue(q["prompt"][0].startswith("PULSE, Is it & <b> done?\n\n- Really?  é😀\n\n(The founder is speaking to PULSE"))
         self.assertIn("do not claim", q["prompt"][0])
+        self.assertEqual(self.js("return [B.chat('developer','x'.repeat(B.LONGEST),'r').includes('x'.repeat(B.LONGEST)),B.chat('developer','x'.repeat(B.LONGEST+1),'r')]"), [True, None])
         self.assertEqual(self.js("return ['https://claude.ai/code/session_1?x=1','https://claude.ai.evil.com/code/a','javascript:alert(1)','http://claude.ai/code/a','',null].map(B.kept)"), ["https://claude.ai/code/session_1"] + [None] * 5)
 
     def test_the_page_can_only_read(self):
         page, html, model = ((self.ROOT / f).read_text() for f in ("page.js", "index.html", "model.js"))
         self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "page.js"})
-        self.assertIn("default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'", html)
+        self.assertIn("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">\n""", html)
+        self.assertLess(html.index("Content-Security-Policy"), html.index("<link"))
         for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Authorization", "method:"):
             self.assertNotIn(bad, page + model)
         self.assertEqual(page.count("fetch("), 1)
         ids = set(re.findall(r'\$\("([\w-]+)"\)', page))
         self.assertEqual({x for x in ids if 'id="%s"' % x not in html}, set())
         self.assertIn('const REPO = "%s"' % O.REPO, page)
+
+    def page(self, code):
+        """The real page.js against a made-up GitHub. `hub` holds its answers; z(m) is the time m minutes before the start."""
+        setup = """
+const open=require(process.argv[1]),d=JSON.parse(require('fs').readFileSync(0)),z=m=>new Date(d.now-m*60000).toISOString();
+const by={login:d.cfg.founder};
+const claim=(at,more)=>({sha:String(at),html_url:'https://github.com/lock/'+at,commit:{message:JSON.stringify({state:'held',issue:4,run:'r',agent:'developer',note:'building',claims:[],attempts:{},kicks:{},at,...more})}});
+const task={number:4,title:'t',user:by,state:'open',html_url:'https://github.com/i/4',closed_at:null,labels:[{name:'cw:task'},{name:'cw:active'}]};
+const hub={lock:()=>[claim(z(5))],issues:[task],pulls:[],comments:[],fail:null};
+const github=(url,now)=>{ if(hub.fail){const f=hub.fail(url,now);if(f)return f;}
+  if(url.startsWith('https://raw.'))return{body:d.cfg}; if(url.includes('/commits?'))return{body:hub.lock(now)}; if(url.includes('/issues/comments?'))return{body:hub.comments};
+  if(url.includes('/issues?'))return{body:hub.issues}; if(url.includes('/pulls?'))return{body:hub.pulls}; if(url.includes('/runs?'))return{body:{workflow_runs:[]}}; throw new Error(url); };
+const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), busiest=p=>Math.max(...api(p).map(c=>api(p).filter(x=>x.at>c.at-3600000&&x.at<=c.at).length));
+(async()=>{%s})().then(r=>console.log(JSON.stringify(r)),e=>{console.error(e);process.exit(1)});"""
+        r = subprocess.run(["node", "-e", setup % code, str(self.ROOT.parent / "page_stub.js")], input=json.dumps({"now": NOW.timestamp() * 1000, "cfg": O.C}), text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_the_page_refreshes_by_itself_and_only_reads(self):
+        r = self.page("""const p=open(d.now,github);await p.settle();const out=[p.state()];await p.pass(27);out.push(p.state());
+          hub.lock=now=>[claim(new Date(now).toISOString(),{agent:'qa-engineer',stage:'testing'})];await p.pass(3);out.push(p.state(),p.text('team').includes('testing: building'));
+          return [out,[...new Set(p.calls.map(c=>c.method+c.credentials+c.headers.length))],p.calls.map(c=>new URL(c.url).host).filter((x,i,a)=>a.indexOf(x)===i).sort(),api(p).length]""")
+        self.assertEqual(r[0], ["working", "unverified", "working", True])  # the old sign of life ages on screen without a new one
+        self.assertEqual(r[1:3], [["GETomit0"], ["api.github.com", "raw.githubusercontent.com"]])
+        self.assertLess(r[3], 40)
+
+    def test_the_page_stays_within_githubs_hour(self):
+        for name, change, click in [("quiet", 999, 0), ("changes every 3 minutes", 3, 0), ("changes and clicks every minute", 1, 1), ("two pages in one browser", 3, 2)]:
+            with self.subTest(name):
+                r = self.page("""hub.lock=now=>[claim(new Date(now-(now%%(%d*60000))).toISOString())];const p=open(d.now,github);await p.settle();const q=%d===2?open(d.now,github,p.store):null;
+                  await p.pass(200,async m=>{if(%d===1)p.ids.refresh.onclick();});return [busiest(p),p.text('source'),p.state()]""" % (change, click, click))
+                self.assertLessEqual(r[0], 56)
+                self.assertGreaterEqual(r[0], 20)
+        r = self.page("""const p=open(d.now,github);await p.settle();await p.pass(30,async()=>p.ids.refresh.onclick());const q=open(p.now(),github,p.store);await q.settle();return [p.text('source'),q.calls.length,q.state(),q.text('banner')]""")
+        self.assertIn("This page's own hourly limit is reached. Next try at", r[0])  # and a reload does not forget the count
+        self.assertNotIn("every 3 minutes", r[0])
+        self.assertEqual(r[1:], [0, "unverified", "Nothing can be shown: This page's own hourly limit is reached."])
+
+    def test_trouble_is_named_and_never_looks_healthy(self):
+        fresh = "hub.lock=now=>[claim(new Date(now).toISOString())];const p=open(d.now,github);await p.settle();"
+        look = "const see=()=>[p.state(),p.text('source')];await p.pass(3);const a=see();await p.pass(15);const b=see();hub.fail=null;hub.lock=now=>[claim(new Date(now).toISOString())];hub.issues=[task];await p.pass(70);return [a,b,see()]"
+        for name, what, words in [("no network", "hub.fail=()=>'down';", "GitHub could not be reached"), ("500", "hub.fail=()=>({status:500});", "GitHub refused or failed (500)"), ("403", "hub.fail=()=>({status:403});", "GitHub refused or failed (403)"),
+                                  ("429", "hub.fail=()=>({status:429});", "hourly limit for this connection is reached. Next try at"), ("not JSON", "hub.fail=()=>({text:true});", "could not be understood"),
+                                  ("limit used up", "hub.fail=(u,n)=>({status:403,headers:{'x-ratelimit-remaining':'0','x-ratelimit-reset':String((d.now+3600000)/1000)}});", "hourly limit for this connection is reached. Next try at"),
+                                  ("an object for the claim", "hub.lock=()=>({message:'x'});", "could not be understood"), ("an object for the tasks", "hub.issues={};hub.lock=now=>[claim(new Date(now).toISOString())];", "could not be understood")]:
+            with self.subTest(name):
+                soon, late, after = self.page(fresh + what + look)
+                self.assertIn(words, soon[1])
+                self.assertEqual(late[0], "unverified")
+                self.assertEqual((after[0], "Refreshes by itself every 3 minutes." in after[1], words in after[1]), ("working", True, False))
+                state, banner = self.page(what + "const p=open(d.now,github);await p.settle();return [p.state(),p.text('banner')]")
+                self.assertEqual((state, "Nothing can be shown: " in banner), ("unverified", True))
+        # the last permitted call succeeds: the page says why it stops, and when it goes on
+        r = self.page("""const real=hub.fail;hub.fail=u=>u.includes('/commits?')?{body:hub.lock(),headers:{'x-ratelimit-remaining':'0','x-ratelimit-reset':String((d.now+1800000)/1000)}}:null;
+          const p=open(d.now-3600000,github,{});await p.settle();const n=p.calls.length;await p.pass(80);return [n,p.calls.length,p.text('source')]""")
+        self.assertLess(r[1] - r[0], 3)
+        self.assertIn("hourly limit for this connection is reached. Next try at", r[2])
+        # after hours asleep the old state is gone as soon as the page is looked at again
+        self.assertEqual(self.page(fresh + "await p.sleep(300);hub.fail=()=>'down';p.listeners.visibilitychange();return p.state()"), "unverified")
+
+    def test_hostile_text_stays_text(self):
+        r = self.page("""const bad='<img src=x onerror=alert(1)>';hub.issues=[{...task,title:bad,html_url:'javascript:alert(1)',labels:[{name:'cw:task'},{name:'cw:review'}]},{...task,number:5,title:bad,html_url:'https://github.com.evil.com/x',labels:[{name:'cw:task'},{name:'cw:queued'}]}];
+          hub.lock=()=>[{...claim(z(5),{state:'free',note:bad}),html_url:'https://evil.com'}];const p=open(d.now,github);await p.settle();
+          return [Object.values(p.ids).flatMap(n=>n.all('a')).map(a=>a.href).filter(h=>h&&!h.startsWith('https://github.com/')),Object.values(p.ids).flatMap(n=>[...n.all('img'),...n.all('script')]).length,p.text('attention').includes(bad),p.text('timeline').includes(bad)]""")
+        self.assertEqual(r, [[], 0, True, True])
+
+    def test_talking_from_the_page(self):
+        r = self.page("""const p=open(d.now,github);await p.settle();p.ids.who.value='operations';p.ids.words.value='one\\ntwo';p.ids.talk.onclick();p.ids.words.value='x'.repeat(4001);p.ids.words.oninput();p.ids.talk.onclick();
+          return [p.opened.map(o=>new URL(o[0]).searchParams.get('prompt').split('\\n\\n')[0]),p.opened[0].slice(1),p.ids.talk.disabled,p.text('long')]""")
+        self.assertEqual(r[:3], [["PULSE, one\ntwo"], ["_blank", "noopener,noreferrer"], True])
+        self.assertIn("Too long by 1 characters", r[3])
 
 
 class Runner(unittest.TestCase):

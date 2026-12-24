@@ -14,17 +14,30 @@ const Board = (() => {
     quota: "Quota-limited: the office has used its own share of runs. The real allowance of your plan cannot be read here.",
     unverified: "There is a claim of work but no recent proof: silent for over 30 minutes, a start that nobody took up, or GitHub could not be read.",
     stalled: "Silent for so long that recovery will restart or block the task."};
-  const FRESH = 30, OLD_PAGE = 15, BOT = "github-actions[bot]";
+  const FRESH = 30, OLD_PAGE = 15, SKEW = 2, LONGEST = 4000, BOT = "github-actions[bot]";
   const name = k => (TEAM.find(t => t[0] === k) || [])[1] || "Unknown agent";
   const mins = (now, t) => (now - new Date(t).getTime()) / 60000;
+  const parsed = t => typeof t === "string" && Number.isFinite(Date.parse(t));
   const span = m => { m = Math.max(0, Math.floor(m)); return m < 60 ? m + " min" : m < 2880 ? Math.floor(m / 60) + " h " + m % 60 + " min" : Math.floor(m / 1440) + " days"; };
+  const ago = (now, t) => { const m = mins(now, t); return !Number.isFinite(m) ? "at an unknown time" : m < -SKEW ? "dated in the future" : span(m) + " ago"; };
   const line = (s, n = 180) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+
+  // One state of the claim, or null when it does not have the shape that office/control.py writes.
+  function record(c) {
+    try {
+      const s = JSON.parse(c.commit.message), list = x => x === undefined || (Array.isArray(x) && x.every(parsed));
+      const ok = parsed(s.at) && list(s.claims) && (s.note === undefined || typeof s.note === "string") && (s.stage === undefined || typeof s.stage === "string")
+        && (s.state === "free" || (s.state === "held" && Number.isInteger(s.issue) && typeof s.agent === "string"));
+      return ok ? { ...s, url: c.html_url } : null;
+    } catch { return null; }
+  }
 
   // Only what the page needs, and only from accounts that count: the founder's account (agents write through it) and GitHub's own.
   function slim(raw, cfg) {
     const mine = x => x.user && x.user.login === cfg.founder;
+    const lock = raw.lock.map(record);
     return {
-      lock: raw.lock.map(c => { try { return { ...JSON.parse(c.commit.message), url: c.html_url }; } catch { return null; } }).filter(s => s && s.at && s.state),
+      lock: lock.filter(Boolean), broken: lock.length > 0 && !lock[0],
       issues: raw.issues.filter(i => mine(i) && !i.pull_request).map(i => ({ n: i.number, title: i.title, url: i.html_url, open: i.state === "open", closed: i.closed_at, labels: i.labels.map(l => l.name) }))
         .filter(i => i.labels.includes("cw:task")),
       pulls: raw.pulls.filter(p => mine(p) && /^(claude\/cw-task-|office\/)/.test(p.head.ref)).map(p => ({ n: p.number, title: p.title, url: p.html_url, ref: p.head.ref, open: p.state === "open", draft: p.draft, at: p.created_at, merged: p.merged_at })),
@@ -43,8 +56,12 @@ const Board = (() => {
     const off = !!seen && seen.conclusion === "skipped";
     const say = (state, title, text) => ({ state, title, text, go, active, queued, review, blocked, off });
     if (mins(now, readAt) > OLD_PAGE) return say("unverified", "Not up to date", "GitHub was last read " + span(mins(now, readAt)) + " ago. What is shown below may have changed.");
+    if (d.broken) return say("unverified", "Unreadable record", "The newest entry of the office's record cannot be read. What is shown below is older.");
     if (!s) return say("unverified", "No record", "The office's record could not be found.");
+    if (mins(now, s.at) < -SKEW) return say("unverified", "Wrong date", "The newest record is dated in the future, so it proves nothing. Check the clock of this device.");
     if (s.state === "held") {
+      const task = d.issues.find(i => i.n === s.issue);
+      if (task && !has(task, "cw:active")) return say("unverified", "Contradictory record", "A run holds task #" + s.issue + ", but GitHub does not list that task as active.");
       const idle = mins(now, s.at), t = "Task #" + s.issue + ". Last sign of life " + span(idle) + " ago.";
       if (idle >= L.stale_min) return say("stalled", "Stalled", t + " Recovery restarts it once, then blocks it.");
       if (idle >= FRESH) return say("unverified", "Working, not confirmed lately", t + " This happens during long tests.");
@@ -131,11 +148,23 @@ const Board = (() => {
   }
 
   function chat(key, words, repo) {
-    const call = name(key), text = line(words, 3000) || "How is the work going, and what do you need from me?";
+    const call = name(key), text = String(words || "").trim() || "How is the work going, and what do you need from me?";
+    if (text.length > LONGEST) return null;  // never cut silently
     const p = call + ", " + text + "\n\n(The founder is speaking to " + call + " of the Claude Project Office. Follow .claude/skills/office/SKILL.md and answer as " + call + ". This chat is the front desk: do not claim or carry out office tasks here.)";
     return "https://claude.ai/code?prompt=" + encodeURIComponent(p) + "&repositories=" + encodeURIComponent(repo);
   }
   const kept = u => { try { const x = new URL(u); return x.origin === "https://claude.ai" && /^\/(code|chat)\/[\w-]+$/.test(x.pathname) ? x.origin + x.pathname : null; } catch { return null; } };
-  return { TEAM, STATES, slim, model, chat, kept, span, mins };
+  // GitHub answers 60 calls an hour without a login. Claim: 1 call, every 3 minutes. The rest: 4 calls. Each has its own share, so that a busy office or an
+  // impatient click never uses up the hour. spent: {claim: [times], rest: [times]} of single calls, kept across reloads and tabs.
+  const SHARE = { claim: 24, rest: 32 };
+  function budget(spent, now) {
+    const out = {};
+    for (const [k, cost] of [["claim", 1], ["rest", 4]]) {
+      const c = ((spent && Array.isArray(spent[k]) && spent[k]) || []).filter(t => Number.isFinite(t) && t <= now && now - t < 3600000).sort((x, y) => x - y);
+      out[k] = { calls: c, ok: c.length + cost <= SHARE[k], next: c.length + cost <= SHARE[k] ? now : c[c.length + cost - SHARE[k] - 1] + 3600000 };
+    }
+    return out;
+  }
+  return { TEAM, STATES, LONGEST, slim, model, chat, kept, budget, ago };
 })();
 if (typeof module !== "undefined") module.exports = Board;
