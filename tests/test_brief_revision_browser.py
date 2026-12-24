@@ -664,6 +664,101 @@ class BriefKept(BriefPage):
         self.assertEqual(len(self.posts()), 1)
         self.assertEqual(len(self.rows()), 1)
 
+    def _save_during_redraw(self, read_before_commit):
+        """Save is sent, the page is drawn again, the save is answered, and only then does the redraw receive the saved versions."""
+        self.br.events.clear()
+        url = f"*/api/brands/{self.A}/projects/*/briefs"
+        self.br.send("Fetch.enable", {"patterns": [{"urlPattern": url, "requestStage": x} for x in ("Request", "Response")]})
+        self.fetch_on = True
+
+        def paused(method, answered):
+            end = time.time() + 10
+            while time.time() < end:
+                self.br.pump(0.1)
+                for e in self.events():
+                    q = e["params"]
+                    if q["request"]["method"] == method and ("responseStatusCode" in q) == answered and not e.get("_done"):
+                        e["_done"] = True
+                        return e
+            self.fail(f"{method} (answered={answered}) not intercepted")
+
+        def go(e):
+            self.br.send("Fetch.continueRequest", {"requestId": e["params"]["requestId"]})
+            self.br.pump(0.3)
+
+        self.br.click("#brief-save")
+        post = paused("POST", False)
+        self.js("window.__nav = state.nav; route(); true")
+        read = paused("GET", False)
+        if read_before_commit:
+            go(read)
+            history = paused("GET", True)  # read, not yet delivered
+        go(post)
+        go(paused("POST", True))
+        if not read_before_commit:
+            go(read)
+            history = paused("GET", True)
+        go(history)
+        self.br.send("Fetch.disable")
+        self.fetch_on = False
+
+    def footer(self):
+        return self.js("document.querySelector('#brief-form .actions .muted').textContent")
+
+    def _saved_across_redraw(self, read_before_commit):
+        h0 = self.open_brief()
+        self.br.type_into("#brief-objective", "Saved while the page reads (fictional).")
+        self._save_during_redraw(read_before_commit)
+        dest = h0 + "&saved=1"
+        self.br.wait(f"location.hash === {json.dumps(dest)}", timeout=10)
+        self.br.wait_route(dest)
+        self.assertEqual(self.value(), "Saved while the page reads (fictional).")
+        self.assertIn("Brief version 1 saved.", self.status_text())
+        self.assertIn("Current: version 1", self.footer())
+        self.assertEqual(len(self.rows()), 1)
+
+    def test_cb9_history_read_before_the_commit_is_not_shown_as_current(self):
+        self._saved_across_redraw(True)
+
+    def test_cb10_reply_during_redraw_is_still_announced(self):
+        self._saved_across_redraw(False)
+
+    def test_cb11_saved_in_place_with_an_older_history(self):
+        for n, text in enumerate(("One (fictional)", "Two (fictional)")):
+            self.c.call("POST", self.url(), body(n, objective=text))
+        self.open_brief()
+        self.js("state.inline = {b: null, conv: null, E: {dirty: false, work: {}}}; true")  # stand-in for an open board: no navigation
+        self.js("window.mlHold = () => {}; true")  # the stand-in is not a real board to guard
+        self.br.type_into("#brief-objective", "Three (fictional).")
+        self._save_during_redraw(True)
+        self.br.wait("(document.querySelector('#brief-form .ok') || {}).textContent", timeout=10)
+        self.assertEqual(self.value(), "Three (fictional).")
+        self.assertIn("Current: version 3", self.footer())
+        self.assertNotIn("The current version is 2", self.js("document.querySelector('#main').textContent"))
+
+    def test_cb12_new_workspace_asks_once(self):
+        self.open_brief()
+        self.br.type_into("#brief-objective", "Typed before a new workspace (fictional).")
+        self.br.click("#ws-create")
+        self.warned()
+        self.br.click("#dialog-confirm")
+        self.br.wait("document.querySelector('[data-testid=ws-dialog]')", timeout=10)
+        self.br.type_into("#ws-name-input", "Third workspace (fictional)")
+        self.br.click("[data-testid=ws-dialog] #dialog-confirm")
+        self.br.wait(f"(state.ws !== {json.dumps(self.A)} && !document.querySelector('dialog[open]'))"
+                     " || !!document.querySelector('[data-testid=unsaved-warning]')", timeout=15)
+        self.assertIsNone(self.js("document.querySelector('[data-testid=unsaved-warning]')"))
+        self.assertNotEqual(self.js("state.ws"), self.A)
+
+    def test_cb13_redraw_keeps_the_cursor(self):
+        self.open_brief()
+        self.br.type_into("#brief-objective", "Cursor stays here (fictional).")
+        self.js("document.querySelector('#brief-objective').setSelectionRange(6, 6); true")
+        self.redraw()
+        self.assertEqual(self.js("document.activeElement.id"), "brief-objective")
+        self.br.send("Input.insertText", {"text": "X"})
+        self.assertEqual(self.value(), "CursorX stays here (fictional).")
+
 
 # BriefKept reuses BriefPage's fixture and helpers, not its tests.
 for _name in [n for n in vars(BriefPage) if n.startswith("test_")]:
