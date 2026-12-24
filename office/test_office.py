@@ -178,6 +178,7 @@ jobs:
         self.assertEqual(text.count("if: github.event_name == 'pull_request' || inputs.pr\n"), 2)
         self.assertIn("main: ${{ steps.m.outputs.main }}", text)
         self.assertIn('MAIN: "${{ needs.plan.outputs.main }}"', text)
+        self.assertIn('env: {PR: "${{ inputs.pr }}"}', text)  # without it a run by hand is not compared with its pull request
         plan = re.search(r"- id: m .*?run: \|\n(.*?)\n      - ", text, re.S)[1]
         part = re.search(r"- name: The same main as in the plan.*?run: (.*?)\n", text, re.S)[1]
         with tempfile.TemporaryDirectory() as d:
