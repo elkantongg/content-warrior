@@ -552,14 +552,28 @@ def may_merge(n):
     return g["risk"] == "low" and g["state"] != "failure" and bool(result) and (utcnow() - stamp(result[-1]["created_at"])).total_seconds() < 60 * C["merge"]["wait_min"]
 
 
+def each(items, do):
+    """do(item) for every item. One that fails does not stop the others; the error is raised at the end."""
+    out, trouble = [], None
+    for x in items:
+        try:
+            out.append(do(x))
+        except RuntimeError as e:
+            trouble = e
+    if trouble:
+        raise trouble
+    return out
+
+
 def settle():
     """A task in review whose pull request is on main is done. Nobody has to say so again."""
-    for i in tasks(issues(), "cw:review"):
+    def one(i):
         p = task_pull(i["number"])
         if p and p["merged_at"]:
             comment(i["number"], "CW-MERGED #%d as %s" % (p["number"], p["merge_commit_sha"][:12]))
             move(i["number"], "cw:done")
             api("issues/%d" % i["number"], "PATCH", {"state": "closed"})
+    each(tasks(issues(), "cw:review"), one)
 
 
 def cmd_finish(a):
@@ -580,15 +594,25 @@ def cmd_finish(a):
 
 def notify(only=None):
     todo = [i for i in ([api("issues/%d" % only)] if only else issues()) if i.get("state", "open") == "open"]  # one task is read directly: GitHub's list can lag
-    for i, what in [(i, "waits for your decision") for i in tasks(todo, "cw:review")] + [(i, "is blocked") for i in tasks(todo, "cw:blocked")]:
-        if needs_notice(api("issues/%d/comments?per_page=100" % i["number"], pages=True)) and not (what.startswith("waits") and merges_itself(i["number"])):
-            comment(i["number"], "CW-NOTICE @%s this task %s. The result is in the comment above." % (FOUNDER, what))
-    for i in tasks(todo, "cw:active"):
+
+    def waits(x):
+        i, what = x
+        if needs_notice(api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
+            try:
+                itself = what.startswith("waits") and merges_itself(i["number"])
+            except RuntimeError:
+                itself = False  # unknown: the founder is told
+            if not itself:
+                comment(i["number"], "CW-NOTICE @%s this task %s. The result is in the comment above." % (FOUNDER, what))
+
+    def works(i):
         tip, s = read_lock()
         again = resumed(lock_history(tip)) if s["state"] == "held" and s["issue"] == i["number"] else None
         if again and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-RESUME") and minutes(dt.datetime.fromisoformat(c["created_at"].replace("Z", "+00:00")), again[1]) >= 0
                              for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
             comment(i["number"], "CW-RESUME @%s the office works again, %s. It took up this task." % (FOUNDER, again[0]))
+
+    each([(waits, (i, "is blocked")) for i in tasks(todo, "cw:blocked")] + [(waits, (i, "waits for your decision")) for i in tasks(todo, "cw:review")] + [(works, i) for i in tasks(todo, "cw:active")], lambda t: t[0](t[1]))
 
 
 def cmd_notify(a):
@@ -681,16 +705,7 @@ def gate(n):
 def cmd_gate(a):
     if a.pr is None:  # every finished task that waits
         some = [task_pull(i["number"]) for i in tasks(issues(), "cw:review")]
-        out, trouble = [], None
-        for p in some:
-            if p and p["state"] == "open":
-                try:
-                    out.append(look(p["number"], a.dry))
-                except RuntimeError as e:  # one pull request in trouble must not stop the others
-                    trouble = e
-        if trouble:
-            raise trouble
-        return out
+        return each([p["number"] for p in some if p and p["state"] == "open"], lambda n: look(n, a.dry))  # one in trouble must not stop the others
     g = look(a.pr, a.dry)
     if g.get("tell"):  # only after an event of this pull request, so that gate and cw-watch cannot call each other in turn
         api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})

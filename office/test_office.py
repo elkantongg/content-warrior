@@ -446,7 +446,8 @@ class GitHub:
     def __init__(self, *found):
         self.issues = {i["number"]: {"state": "open", **i} for i in found}
         self.comments, self.statuses, self.merges, self.pr, self.files, self.checks = {}, [], [], None, [], []
-        self.tests, self.changed, self.fails = [{}], "cw", None  # fails: the start of a path that GitHub answers with an error
+        self.tests, self.changed, self.fails = [{}], "cw", None  # fails: the start of a path that GitHub answers with an error, `left` times
+        self.left = 10**6
         self.pulls, self.calls, self.main, self.tested = [], [], "2026-12-20T09:00:00Z", "2026-12-20T10:05:00Z"
         self.switch, self.runs, self.timers = "on", [], []  # switch None: the setting cannot be read
         self.real = O.run
@@ -460,7 +461,8 @@ class GitHub:
         path = next(x for x in a if x.startswith("repos/"))[len("repos/" + O.REPO) + 1:]
         if path == "actions/variables/CW_OFFICE":
             return subprocess.CompletedProcess(a, 0 if self.switch else 1, (self.switch or '{"message": "Resource not accessible"}') + "\n", "")
-        if self.fails and path.startswith(self.fails):
+        if self.fails and path.startswith(self.fails) and self.left:
+            self.left -= 1
             raise RuntimeError("HTTP 502")
         missing = re.fullmatch(r"issues/(\d+)", path)
         if missing and int(missing[1]) not in self.issues:
@@ -894,6 +896,27 @@ class Commands(unittest.TestCase):
         with self.assertRaises(RuntimeError):  # visible as a failed run, after the work
             self.do("watch", CW_AUTOMERGE="on")
         self.assertEqual((self.hub.labels(1), self.hub.timers), (["cw:go"], [{"ref": "main"}]))
+
+    def test_a_failure_only_in_closing_merged_tasks_is_visible_and_costs_nothing(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        self.hub.issues[8] = {"state": "open", **issue(8, "cw:review")}
+        self.merged()
+        self.hub.fails, self.hub.left = "pulls?state=all&head=%s:claude/cw-task-8" % O.FOUNDER, 1
+        with self.assertRaises(RuntimeError):
+            self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.labels(9), self.hub.labels(10)), (["cw:done"], ["cw:go"]))  # the task beside it is closed and the next one starts
+
+    def test_notices_do_not_depend_on_the_gate(self):
+        for fails in ("pulls/7", "pulls?", "commits/", "commits?", "actions/workflows/cw-tests.yml", "issues/9/comments"):
+            with self.subTest(fails):
+                self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+                self.hub.issues[12] = {"state": "open", **issue(12, "cw:blocked")}
+                self.hub.comments[12] = [said("CW-RESULT blocked\n\nn")]
+                self.hub.fails = fails
+                with contextlib.suppress(RuntimeError):
+                    self.do("watch", CW_AUTOMERGE="on")
+                told = lambda n: sum(c["body"].startswith("CW-NOTICE") for c in self.hub.comments[n])
+                self.assertEqual((told(12), told(9)), (1, 0 if "issues" in fails else 1))
 
     def test_an_unknown_merge_keeps_the_timer(self):
         self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
