@@ -1,11 +1,13 @@
 // Runs the real office/board/page.js without a browser, for test_office.py: a small document, a clock that the test moves, and a GitHub that answers what the test says.
 "use strict";
 const fs = require("fs"), vm = require("vm"), path = require("path");
-const BOARD = path.join(__dirname, "board");
+const BOARD = path.join(__dirname, "board"), HTML = fs.readFileSync(path.join(BOARD, "index.html"), "utf8");
+const CODE = ["model.js", "scene.js", "page.js"].map(f => new vm.Script(fs.readFileSync(path.join(BOARD, f), "utf8"), { filename: f }));
+const NEVER = new AbortController().signal;  // a real one would keep each closed page in memory until its 20 seconds are over
 
 module.exports = function open(start, github, kept = {}) {
   let now = start, active = null;
-  const ids = {}, timers = [], calls = [], opened = [], listeners = {};
+  const ids = {}, waits = [], frames = [], watched = [], timers = [], calls = [], opened = [], listeners = {};
   class Node {
     constructor(tag) { this.tag = tag; this.kids = []; this.hidden = this.disabled = false; this.value = this.className = this.title = ""; }
     append(...k) { this.kids.push(...k); }
@@ -14,14 +16,21 @@ module.exports = function open(start, github, kept = {}) {
     get textContent() { return this.kids.map(k => k instanceof Node ? k.textContent : String(k)).join(""); }
     all(tag) { return this.kids.filter(k => k instanceof Node).flatMap(k => [...(k.tag === tag ? [k] : []), ...k.all(tag)]); }
     focus() { active = this; }
+    setAttribute(k, v) { (this.attrs ||= {})[k] = String(v); if (k === "class") this.className = String(v); }
+    getAttribute(k) { return (this.attrs || {})[k] ?? null; }
+    insertBefore(k, next) { this.kids = this.kids.filter(x => x !== k); const i = this.kids.indexOf(next); this.kids.splice(i < 0 ? this.kids.length : i, 0, k); }
+    addEventListener(k, f) { this["on" + k] = f; }
+    querySelector(tag) { return this.all(tag)[0] || null; }
+    scrollIntoView() {}
+    get style() { return this.look ||= {}; }
   }
-  for (const m of fs.readFileSync(path.join(BOARD, "index.html"), "utf8").matchAll(/<(\w+)[^>]* id="([\w-]+)"/g)) ids[m[2]] = new Node(m[1]);
+  for (const m of HTML.matchAll(/<(\w+)[^>]* id="([\w-]+)"/g)) ids[m[2]] = new Node(m[1]);
   const body = new Node("body"), store = kept;
   class Clock extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } }
   const context = vm.createContext({
-    Date: Clock, JSON, URL, AbortSignal, console, encodeURIComponent, setTimeout: f => { f(); }, setInterval: (f, every) => { timers.push({ f, every, at: now + every }); },
-    window: { open: (...a) => opened.push(a) }, localStorage: kept.blocked ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } } : { getItem: k => store[k] ?? null, setItem: (k, v) => { if (store.full) throw new Error("full"); store[k] = String(v); } },
-    document: { title: "", body, visibilityState: "visible", get activeElement() { return active || body; }, getElementById: i => { if (!ids[i]) throw new Error("no element " + i); return ids[i]; }, createElement: t => new Node(t),
+    Date: Clock, JSON, URL, AbortSignal: { timeout: () => NEVER }, console, encodeURIComponent, setTimeout: (f, ms) => { waits.push({ f, at: now + (ms || 0) }); return waits[waits.length - 1]; }, clearTimeout: w => { const i = waits.indexOf(w); if (i >= 0) waits.splice(i, 1); }, performance: { now: () => now }, requestAnimationFrame: f => { frames.push(f); return frames.length; }, setInterval: (f, every) => { timers.push({ f, every, at: now + every }); },
+    window: { open: (...a) => opened.push(a), matchMedia: () => ({ matches: !!kept.calm }), IntersectionObserver: 1 }, IntersectionObserver: class { constructor(f) { watched.push(f); } observe() {} }, localStorage: kept.blocked ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } } : { getItem: k => store[k] ?? null, setItem: (k, v) => { if (store.full) throw new Error("full"); store[k] = String(v); } },
+    document: { title: "", body, visibilityState: "visible", get activeElement() { return active || body; }, getElementById: i => { if (!ids[i]) throw new Error("no element " + i); return ids[i]; }, createElement: t => new Node(t), createElementNS: (_, t) => new Node(t),
       querySelectorAll: () => Object.values(ids).flatMap(n => [...n.all("a"), ...n.all("button")]), addEventListener: (k, f) => { listeners[k] = f; } },
     fetch: async (url, options = {}) => {
       calls.push({ at: now, url, method: options.method || "GET", headers: Object.keys(options.headers || {}), credentials: options.credentials, ends: options.signal instanceof AbortSignal });
@@ -30,9 +39,11 @@ module.exports = function open(start, github, kept = {}) {
       return { ok: a.status === undefined || a.status < 300, status: a.status || 200, headers: { get: k => (a.headers || {})[k] ?? null }, json: async () => { if (a.text) throw new SyntaxError("not JSON"); return JSON.parse(JSON.stringify(a.body)); } };
     } });
   vm.runInContext("Math.random = () => 0", context);
-  for (const f of ["model.js", "page.js"]) vm.runInContext(fs.readFileSync(path.join(BOARD, f), "utf8"), context);
+  for (const c of CODE) c.runInContext(context);
   const settle = async () => { for (let i = 0; i < 60; i++) await null; };
-  return { focus: () => active, ids, calls, opened, store, settle, listeners, text: i => ids[i].textContent, state: () => ids.banner.className, now: () => now,
+  return { frames, waits, watched, document: context.document, scene: () => vm.runInContext("scene", context), where: () => Object.fromEntries(Object.values(vm.runInContext("scene", context).person).map(p => [p.key, [+p.x.toFixed(2), +p.y.toFixed(2), p.node.className, p.tag.textContent]])),
+    async seconds(n) { for (let t = 0; t < n * 20; t++) { now += 50; for (const f of frames.splice(0)) f(now); for (const w of waits.filter(w => w.at <= now)) { waits.splice(waits.indexOf(w), 1); w.f(); } await settle(); } },
+    focus: () => active, ids, calls, opened, store, settle, listeners, text: i => ids[i].textContent, state: () => ids.banner.className, now: () => now,
     due: end => Math.min(...timers.map(x => x.at).filter(at => at <= end)), set: t => { now = t; },
     async run() { for (const x of timers.filter(x => x.at <= now)) { x.at = now + x.every; x.f(); await settle(); } },
     async pass(minutes, each) { await module.exports.together([this], minutes, each); },

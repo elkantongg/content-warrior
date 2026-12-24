@@ -124,8 +124,11 @@ on:
   issues:
     types: [labeled]
 permissions:
+  actions: read
   contents: read
   issues: write
+  pull-requests: read
+  checks: read
 jobs:
   notice:
     if: vars.CW_OFFICE == 'on' && contains(fromJSON('["cw:review", "cw:blocked", "cw:active"]'), github.event.label.name)
@@ -138,8 +141,9 @@ jobs:
       - run: python3 office/control.py notify "$ISSUE"
         env:
           GH_TOKEN: ${{ github.token }}
+          CW_AUTOMERGE: ${{ vars.CW_AUTOMERGE }}
           ISSUE: ${{ github.event.issue.number }}""")
-        for part in ['    - cron: "', "types: [closed, labeled]", "  workflow_dispatch:", "permissions:\n  actions: write  # only to start cw-timer, which calls the next check\n  contents: write\n  issues: write\njobs:", "github.event.action == 'closed'",
+        for part in ['    - cron: "', "types: [closed, labeled]", "  workflow_dispatch:", "permissions:\n  actions: write  # only to start cw-timer, which calls the next check\n  contents: write\n  issues: write\n  pull-requests: read\n  checks: read\njobs:", "github.event.action == 'closed'",
                      "github.event.label.name == 'cw:queued'", "run: python3 office/control.py watch\n        env:\n          GH_TOKEN: ${{ github.token }}"]:
             self.assertIn(part, watch)
         self.assertIn("    concurrency: {group: \"cw-notice-${{ github.event.issue.number }}\"}", notice)
@@ -156,13 +160,13 @@ jobs:
         approved = {
             ".github/workflows/cw-board.yml": "87fcda1461b34855",
             ".github/workflows/cw-timer.yml": "b9cfee6f45fe8608",
-            ".github/workflows/cw-gate.yml": "e7c895a2d417b6f7",
-            ".github/workflows/cw-notice.yml": "4ddd7214d2789ea9",
-            ".github/workflows/cw-tests.yml": "eb89cb0b451a857c",
-            ".github/workflows/cw-watch.yml": "61b17f2ea63ac8b1",
+            ".github/workflows/cw-gate.yml": "3ed125957d08e57a",
+            ".github/workflows/cw-notice.yml": "6aeb22727d98901b",
+            ".github/workflows/cw-tests.yml": "c2152f44a0ca23eb",
+            ".github/workflows/cw-watch.yml": "6584421a71243dda",
             ".claude/settings.json": "83e30b56103c9ed5",
             ".claude/hooks/cloud_guard.py": "491d89090546bdbc",
-            "office/office.json": "fa0b7a4267f9ae56",
+            "office/office.json": "04727ef4aea8aab4",
             "office/ruleset.json": "72dd2d3b844b9e9e",
             "office/ci/run.py": "de079663b50052be",
             "office/ci/known_linux.json": "c45abd109c750319",
@@ -172,6 +176,12 @@ jobs:
         for f, want in approved.items():
             self.assertEqual(hashlib.sha256((self.ROOT / f).read_bytes()).hexdigest()[:16], want, f)
         self.assertEqual((O.FOUNDER, O.REPO, O.C["lock_branch"]), ("elkantongg", "elkantongg/content-warrior", "claude/cw-lock"))
+
+    def test_silent_work_is_in_every_agent(self):
+        found = sorted((self.ROOT / ".claude/agents").glob("*.md"))
+        self.assertEqual({p.stem for p in found}, set(O.TEAM))
+        for p in found:
+            self.assertEqual(p.read_text().count("**Silent work (founder, permanent).** Message another agent only to instruct or delegate."), 1, p.name)
 
     def test_pulse_reports_the_real_allowance_where_it_can(self):
         text = (self.ROOT / ".claude/skills/pulse/SKILL.md").read_text()
@@ -227,6 +237,17 @@ class FounderDesk(unittest.TestCase):
                 self.assertEqual(r.returncode, 3, r.stderr)
                 calls = (Path(d) / "calls").read_text().splitlines() if (Path(d) / "calls").exists() else []
                 self.assertEqual([c for c in calls if "variables/CW_OFFICE" not in c], [])
+
+    def test_deferred_tasks_never_start_by_themselves(self):
+        held_ = issue(1, "cw:held")
+        self.assertEqual(O.plan_watch(lock(), [held_], NOW)[0], "none")
+        self.assertIsNone(O.plan_claim(lock(), [held_], NOW)[0])
+        self.assertFalse(O.goes_on(lock(), [held_]))
+        for other in ("cw:queued", "cw:go"):  # deferred wins over any other label
+            both = issue(1, "cw:held", other)
+            self.assertEqual((O.plan_watch(lock(), [both], NOW)[0], O.plan_claim(lock(), [both], NOW)[0]), ("none", None))
+        self.assertEqual(O.plan_decide(held_, "queued"), ("cw:queued", None))
+        self.assertIn("Deferred by the founder: 1", O.plan_report(lock(), [held_], [], [], "on", None, NOW))
 
     def test_decisions(self):
         D = O.plan_decide
@@ -425,6 +446,9 @@ class GitHub:
     def __init__(self, *found):
         self.issues = {i["number"]: {"state": "open", **i} for i in found}
         self.comments, self.statuses, self.merges, self.pr, self.files, self.checks = {}, [], [], None, [], []
+        self.tests, self.changed, self.fails = [{}], "cw", None  # fails: the start of a path that GitHub answers with an error, `left` times
+        self.left = 10**6
+        self.pulls, self.calls, self.main, self.tested = [], [], "2026-12-20T09:00:00Z", "2026-12-20T10:05:00Z"
         self.switch, self.runs, self.timers = "on", [], []  # switch None: the setting cannot be read
         self.real = O.run
 
@@ -437,6 +461,14 @@ class GitHub:
         path = next(x for x in a if x.startswith("repos/"))[len("repos/" + O.REPO) + 1:]
         if path == "actions/variables/CW_OFFICE":
             return subprocess.CompletedProcess(a, 0 if self.switch else 1, (self.switch or '{"message": "Resource not accessible"}') + "\n", "")
+        if self.fails and path.startswith(self.fails) and self.left:
+            self.left -= 1
+            raise RuntimeError("HTTP 502")
+        missing = re.fullmatch(r"issues/(\d+)", path)
+        if missing and int(missing[1]) not in self.issues:
+            if not ok:
+                raise RuntimeError("Not Found (HTTP 404)")
+            return subprocess.CompletedProcess(a, 1, '{"message": "Not Found"}', "")
         r = self.call(a[a.index("--method") + 1] if "--method" in a else "GET", path, json.loads(data) if data else None)
         if isinstance(r, list):  # GitHub gives a list in pages of 100
             r = [r[i:i + 100] for i in range(0, len(r) or 1, 100)] if "--slurp" in a else r[:100]
@@ -457,6 +489,15 @@ class GitHub:
                     return {"workflow_runs": [r for r in self.runs if r["event"] == e]}
             if path == "actions/workflows/cw-timer.yml/runs?status=waiting&per_page=1":
                 return {"workflow_runs": self.timers[-1:]}
+            p = re.fullmatch(r"pulls\?state=all&head=%s:claude/cw-task-(\d+)&per_page=20" % O.FOUNDER, path)
+            if p:
+                return [x for x in self.pulls if x["head"]["ref"] == "claude/cw-task-" + p[1]]
+            if re.fullmatch(r"commits\?sha=main&path=(cw|tests|autoeval|office/ci)&per_page=1", path):
+                return [{"commit": {"committer": {"date": self.main if "=%s&" % self.changed in path else "2026-12-01T00:00:00Z"}}}]
+            if path == "commits/" + SHA:
+                return {"commit": {"committer": {"date": "2026-12-20T10:00:00Z"}}}
+            if path == "actions/workflows/cw-tests.yml/runs?head_sha=%s&per_page=20" % SHA:
+                return {"workflow_runs": [{"id": 55, "event": "pull_request", "display_title": "T", "status": "completed", "created_at": self.tested, **x} for x in self.tests]}
             if path == "pulls/7":
                 return self.pr
             if path == "pulls/7/files?per_page=100":
@@ -470,11 +511,14 @@ class GitHub:
             self.issues[n]["labels"] += [{"name": x} for x in body["labels"]]
             return []
         if method == "POST" and m and m[2] == "comments":
-            return self.comments.setdefault(n, []).append({"user": {"login": O.FOUNDER}, **body})
+            return self.comments.setdefault(n, []).append({"user": {"login": O.FOUNDER}, "created_at": O.utcnow().isoformat(), "updated_at": O.utcnow().isoformat(), **body})
         if method == "PATCH" and m and not m[2]:
             return self.issues[n].update(body)
         if method == "POST" and path == "actions/workflows/cw-timer.yml/dispatches":
             return self.timers.append(body)
+        for w in ("gate", "tests", "watch"):
+            if method == "POST" and path == "actions/workflows/cw-%s.yml/dispatches" % w:
+                return self.calls.append((w, body))
         if method == "POST" and path == "statuses/" + SHA:
             return self.statuses.append(body)
         if method == "PUT" and path == "pulls/7/merge":
@@ -538,6 +582,19 @@ class Commands(unittest.TestCase):
         self.assertEqual((self.hub.issues[1]["state"], self.hub.labels(1), self.hub.labels(2), O.read_lock()[1]["state"]), ("closed", ["cw:done"], ["cw:go"], "free"))
         self.assertEqual(self.hub.comments[1][-1]["body"], "CW-RESULT done\n\nn")
         self.assertEqual(self.finish(b["run"])[0], 3)  # nothing is held any more
+
+    def test_records_are_short(self):
+        self.world(issue(1, "cw:go"))
+        run_ = self.do("claim")[1]["run"]
+        self.do("beat", "--run", run_, "--note", " ".join(["w"] * 25))
+        self.do("beat", "--run", run_, "--note", "two\nlines")
+        self.assertEqual(O.read_lock()[1]["note"], "two lines")
+        for a in (("beat", "--note", " ".join(["w"] * 26)), ("beat", "--note", " "), ("finish", "--result", "done", "--note", " ".join(["w"] * 151))):
+            with self.assertRaises(SystemExit) as e:
+                self.do(a[0], "--run", run_, *a[1:])
+            self.assertIn("facts only", str(e.exception))
+        self.assertEqual((O.read_lock()[1]["state"], self.hub.labels(1)), ("held", ["cw:active"]))
+        self.finish(run_)
 
     def test_a_silent_task_is_tried_twice_then_blocked(self):
         self.world(issue(1, "cw:go"))
@@ -686,11 +743,12 @@ class Commands(unittest.TestCase):
         """Another run takes the claim after this command has read it and before it writes."""
         def overtaken(*command):
             real, done = O.issues, []
+            earlier = 1 if command[0] == "watch" else 0  # watch first looks for merged work, which writes no claim
 
             def late():
                 found = real()
-                if not done:
-                    done.append(1)
+                done.append(1)
+                if len(done) == earlier + 1:
                     tip, s = O.read_lock()
                     O.write_lock(tip, {**s, "state": "held", "issue": 1, "run": "other"})
                 return found
@@ -757,6 +815,164 @@ class Commands(unittest.TestCase):
                 with mock.patch.object(O, "issues", lambda: late):
                     self.assertEqual(self.finish(run_, result)[1]["next"], 2 if starts else None)
 
+    def checked(self, files, comments, **k):
+        """Task 9 with pull request 7, looked at by ECHO at 10:20 and passed at 10:30."""
+        O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"], ok=True)
+        self.world(task_issue(**k), issue(10, "cw:queued"))
+        self.now = dt.datetime(2026, 12, 20, 10, 20, tzinfo=dt.timezone.utc)
+        O.write_lock(None, lock(state="free", agent="qa-engineer", issue=9))
+        self.now += dt.timedelta(minutes=15)
+        at = lambda c: {**c, "created_at": "2026-12-20T10:30:00Z", "updated_at": "2026-12-20T10:30:00Z" if c["created_at"] == c["updated_at"] else "2026-12-20T10:31:00Z"}
+        self.hub.pr = pr(title="T", number=7, state="open", merged_at=None, base={"ref": "main"})
+        self.hub.pulls, self.hub.files, self.hub.checks = [self.hub.pr], files, [check()]
+        self.hub.comments = {7: [at(c) for c in comments], 9: [at(said("CW-RESULT review\n\nn"))]}
+
+    def merged(self):
+        self.hub.pr.update(state="closed", merged_at="2026-12-20T10:36:00Z", merge_commit_sha="c" * 40)
+
+    def test_after_a_merge_the_task_closes_and_the_next_one_starts(self):
+        small = [f("docs/NEW_ACCEPTANCE.md")]
+        self.checked(small, [QA])
+        self.do("gate", 7, CW_AUTOMERGE="on")
+        self.assertEqual(self.hub.calls, [("watch", {"ref": "main"})])
+        self.merged()
+        self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.labels(9), self.hub.issues[9]["state"], self.hub.labels(10)), (["cw:done"], "closed", ["cw:go"]))
+        self.assertEqual([c["body"] for c in self.hub.comments[9][1:]], ["CW-MERGED #7 as cccccccccccc"])
+        self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual(len(self.hub.comments[9]), 2)
+        self.checked(small, [QA])  # a stranger's pull request or one closed without a merge settles nothing
+        self.merged()
+        for k in ({"user": {"login": "stranger"}}, {"merged_at": None}, {"base": {"ref": "other"}}):
+            self.hub.pulls = [{**self.hub.pr, **k}]
+            self.do("watch")
+            self.assertEqual(self.hub.labels(9), ["cw:review"])
+
+    def test_the_founder_is_asked_only_when_the_office_cannot_merge(self):
+        small, big = [f("docs/NEW_ACCEPTANCE.md")], [f("cw/store.py", "modified")]
+        for name, files, comments, switch, late, asked in [("merges itself", small, [QA], "on", 0, 0), ("checks still open", small, [], "on", 0, 0), ("open for too long", small, [], "on", 61, 1),
+                                                           ("consequential", big, [QA], "on", 0, 1), ("QA failed", small, [said("CW-QA FAIL " + SHA)], "on", 0, 1), ("switched off", small, [QA], "off", 0, 1)]:
+            with self.subTest(name):
+                self.checked(files, comments)
+                self.later(minutes=late)
+                self.do("notify", 9, GITHUB_ACTIONS="true", CW_AUTOMERGE=switch)
+                self.assertEqual(sum(c["body"].startswith("CW-NOTICE") for c in self.hub.comments[9]), asked)
+        self.checked(small, [QA])
+        self.hub.pulls = []
+        self.do("notify", 9, GITHUB_ACTIONS="true", CW_AUTOMERGE="on")
+        self.assertEqual(sum(c["body"].startswith("CW-NOTICE") for c in self.hub.comments[9]), 1)
+
+    def test_a_newer_main_is_tested_again_before_the_merge(self):
+        for switch, wanted in (("on", [("tests", {"ref": "claude/cw-task-9", "inputs": {"pr": "7"}})]), ("off", [])):
+            self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+            self.hub.main = "2026-12-20T10:06:00Z"
+            self.assertEqual(self.do("gate", 7, CW_AUTOMERGE=switch)[1]["state"], "pending")
+            self.assertEqual((self.hub.calls, self.hub.merges), (wanted, []))
+        for path in ("tests", "autoeval", "office/ci"):
+            self.hub.changed = path
+            self.assertEqual(self.do("gate", 7, CW_AUTOMERGE="off")[1]["test_again"], True, path)
+        self.hub.changed = "cw"
+        new = {"id": 56, "event": "workflow_dispatch", "display_title": "cw-tests with main: 7", "created_at": "2026-12-20T10:07:00Z"}
+        self.hub.tests = [{**new, "status": "in_progress"}, {}]
+        for _ in range(3):
+            self.do("gate", 7, CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.calls, self.hub.merges), ([], []))  # one is under way: not started again
+        self.hub.checks.append({**check(i=2), "details_url": "https://github.com/x/actions/runs/56/job/9"})
+        for title in ("cw-tests with main: 8", "cw-tests"):  # a run by hand tested the branch alone
+            self.hub.tests = [{**new, "display_title": title}, {}]
+            self.do("gate", 7, CW_AUTOMERGE="on")
+            self.assertEqual(self.hub.merges, [])
+        self.hub.tests = [new, {}]
+        self.do("gate", 7, CW_AUTOMERGE="on")
+        self.assertEqual(len(self.hub.merges), 1)
+
+    def test_recovery_does_not_depend_on_pull_requests(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        self.hub.issues[1] = {"state": "open", **issue(1, "cw:active")}
+        tip, s = O.read_lock()
+        O.write_lock(tip, {**s, "state": "held", "issue": 1, "run": "r", "agent": "developer", "attempts": {"1": 1}})
+        self.later(minutes=95)
+        self.hub.fails = "pulls?"
+        with self.assertRaises(RuntimeError):  # visible as a failed run, after the work
+            self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.labels(1), self.hub.timers), (["cw:go"], [{"ref": "main"}]))
+
+    def test_a_failure_only_in_closing_merged_tasks_is_visible_and_costs_nothing(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        self.hub.issues[8] = {"state": "open", **issue(8, "cw:review")}
+        self.merged()
+        self.hub.fails, self.hub.left = "pulls?state=all&head=%s:claude/cw-task-8" % O.FOUNDER, 1
+        with self.assertRaises(RuntimeError):
+            self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.labels(9), self.hub.labels(10)), (["cw:done"], ["cw:go"]))  # the task beside it is closed and the next one starts
+
+    def test_notices_do_not_depend_on_the_gate(self):
+        for fails in ("pulls/7", "pulls?", "commits/", "commits?", "actions/workflows/cw-tests.yml", "issues/9/comments"):
+            with self.subTest(fails):
+                self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+                self.hub.issues[12] = {"state": "open", **issue(12, "cw:blocked")}
+                self.hub.comments[12] = [said("CW-RESULT blocked\n\nn")]
+                self.hub.fails = fails
+                with contextlib.suppress(RuntimeError):
+                    self.do("watch", CW_AUTOMERGE="on")
+                told = lambda n: sum(c["body"].startswith("CW-NOTICE") for c in self.hub.comments[n])
+                self.assertEqual((told(12), told(9)), (1, 0 if "issues" in fails else 1))
+
+    def test_an_unknown_merge_keeps_the_timer(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        del self.hub.issues[10]
+        self.hub.fails = "commits/"
+        with self.assertRaises(RuntimeError):
+            self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual(self.hub.timers, [{"ref": "main"}])
+
+    def test_one_pull_request_in_trouble_does_not_stop_the_others(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        self.hub.issues[8] = {"state": "open", **issue(8, "cw:review")}
+        self.hub.pulls.append({**self.hub.pr, "number": 6, "head": {**self.hub.pr["head"], "ref": "claude/cw-task-8"}})  # pulls/6 has no answer
+        self.hub.fails = "pulls/6"
+        with self.assertRaises(RuntimeError):
+            self.do("gate", CW_AUTOMERGE="on")
+        self.assertEqual(len(self.hub.merges), 1)
+
+    def test_a_late_failure_is_told_and_nothing_calls_itself_in_circles(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        del self.hub.issues[10]
+        self.hub.checks = []
+        self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.calls, len(self.hub.timers)), ([("gate", {"ref": "main"})], 1))  # the next look is sure while the merge is open
+        self.hub.calls, self.hub.timers, self.hub.checks = [], [], [check("failure")]
+        self.do("gate", 7, CW_AUTOMERGE="on")
+        self.assertEqual(self.hub.calls, [("watch", {"ref": "main"})])
+        self.hub.calls = []
+        self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((sum(c["body"].startswith("CW-NOTICE") for c in self.hub.comments[9]), self.hub.calls, self.hub.timers), (1, [], []))
+        self.do("gate", CW_AUTOMERGE="on")
+        self.assertEqual(self.hub.calls, [])
+
+    def test_a_second_pull_request_is_not_settled_by_the_first(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        self.hub.pulls = [{**self.hub.pr, "number": 6, "state": "closed", "merged_at": "2026-12-19T10:36:00Z", "merge_commit_sha": "d" * 40}, self.hub.pr]
+        self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.labels(9), self.hub.issues[9]["state"]), (["cw:review"], "open"))
+
+    def test_a_missed_event_is_made_up_for(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        self.do("watch", CW_AUTOMERGE="off")
+        self.assertEqual(self.hub.calls, [])
+        self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual(self.hub.calls, [("gate", {"ref": "main"})])
+        self.do("gate", CW_AUTOMERGE="on")  # without a number: every finished task that waits
+        self.assertEqual(len(self.hub.merges), 1)
+
+    def test_the_gate_waits_for_github_to_compare_with_main(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        self.hub.pr["mergeable"] = None
+        naps = []
+        with mock.patch.object(O.time, "sleep", naps.append):
+            self.assertEqual(self.do("gate", 7, CW_AUTOMERGE="on")[1]["state"], "pending")
+        self.assertEqual((naps, self.hub.merges), ([3, 3], []))
+
     def test_the_gate_merges_only_low_risk_and_only_when_switched_on(self):
         big, small, yes = [f("cw/store.py", "modified")], [f("docs/NEW_ACCEPTANCE.md")], said("CW-APPROVE " + SHA[:12], app=None)
         for name, files, comments, switch, state, merged in [
@@ -765,8 +981,7 @@ class Commands(unittest.TestCase):
             ("QA failed", small, [QA, said("CW-QA FAIL " + SHA)], "on", "failure", 0),
         ]:
             with self.subTest(name):
-                self.world()
-                self.hub.pr, self.hub.files, self.hub.comments, self.hub.checks = pr(title="T"), files, {7: comments}, [check()]
+                self.checked(files, comments)
                 env = {"CW_AUTOMERGE": switch} if switch else {}
                 self.do("gate", 7, "--dry", **env)
                 self.assertEqual((self.hub.statuses, self.hub.merges), ([], []))
@@ -781,11 +996,11 @@ class Commands(unittest.TestCase):
 
 
 def f(name, status="added", n=10):
-    return {"filename": name, "status": status, "additions": n, "deletions": 0}
+    return {"filename": name, "status": status, "additions": n, "deletions": 0, "patch": "@@ -1 +1 @@\n+const a = 1;"}
 
 
 def pr(**k):
-    return {"head": {"sha": SHA, "repo": {"full_name": O.REPO}}, "user": {"login": O.FOUNDER}, "draft": False, **k}
+    return {"head": {"sha": SHA, "ref": "claude/cw-task-9", "repo": {"full_name": O.REPO}}, "mergeable": True, "user": {"login": O.FOUNDER}, "draft": False, **k}
 
 
 def said(text, who=O.FOUNDER, app={"slug": "claude"}, edited=False):
@@ -793,15 +1008,78 @@ def said(text, who=O.FOUNDER, app={"slug": "claude"}, edited=False):
 
 
 def check(conclusion="success", slug="github-actions", i=1):
-    return {"id": i, "name": "cw-tests", "status": "completed", "conclusion": conclusion, "app": {"slug": slug}}
+    return {"id": i, "name": "cw-tests", "status": "completed", "conclusion": conclusion, "app": {"slug": slug}, "details_url": "https://github.com/x/actions/runs/55/job/1"}
 
 
-QA, LOW = said("CW-QA PASS " + SHA), [f("docs/NEW_ACCEPTANCE.md"), f("cw/web/office.js", "modified")]
+def task_issue(files="cw/web/office.js, cw/web/app.js", stream="product", n=9, label="cw:review", **k):
+    return {"state": "open", **issue(n, label, **k), "body": "Stream: %s\n\nGoal.\nFiles: %s\n" % (stream, files)}
+
+
+def context(**k):
+    """Everything a merge without the founder needs, in order: commit 10:00, ECHO's check 10:20, verdict 10:30; main changed 09:00, tests created 10:05."""
+    day = "2026-12-24T%s:00Z"
+    return {"task": task_issue(), "history": [{"agent": "qa-engineer", "issue": 9, "state": "held", "at": day % "10:20"}], "pushed": day % "10:00", "main": day % "09:00",
+            "tested": day % "10:05", **k}
+
+
+QA, LOW = {**said("CW-QA PASS " + SHA), "created_at": "2026-12-24T10:30:00Z", "updated_at": "2026-12-24T10:30:00Z"}, [f("docs/NEW_ACCEPTANCE.md"), f("cw/web/office.js", "modified")]
 
 
 class Gate(unittest.TestCase):
-    def gate(self, files=LOW, comments=(QA,), checks=(check(),), p=None):
-        return O.plan_gate(p or pr(), files, list(comments), list(checks))
+    def gate(self, files=LOW, comments=(QA,), checks=(check(),), p=None, **k):
+        return O.plan_gate(p or pr(), files, list(comments), list(checks), context(**k))
+
+    def test_size_counts_the_product_apart_from_new_tests(self):
+        for files, risk in [([f("cw/web/app.js", "modified", 400), f("tests/test_new.py", n=1500), f("docs/NEW_ACCEPTANCE.md", n=500)], "low"),
+                            ([f("cw/web/app.js", "modified", 401)], "consequential"), ([f("cw/web/app.js", "modified", 200), f("cw/web/office.js", "modified", 201)], "consequential"),
+                            ([f("tests/test_new.py", n=2001)], "consequential"), ([f("docs/PLAN.md", n=401)], "consequential")]:
+            self.assertEqual(self.gate(files)["risk"], risk, files)
+
+    def test_lines_that_reach_further_than_the_page_need_the_founder(self):
+        for line in ["fetch('https://x.example')", 'fetch("//x.example")', "fetch(u)", "new EventSource(u)", "new Image()", "a.src = b", "navigator.serviceWorker.register('/x.js')", "api('POST', url)", "api(`PUT`, url)", "method: `DELETE`",
+                     "send({ op: 'render' })", "{ action: 'approve' }", "{ verdict: \"approved\" }", "url + '/transition'", "url + '/lock'", "frame.srcdoc = x", "setTimeout('a()')", "Function('a')()", "el.setAttribute('onclick', x)", "import x from './a.js'", "location.assign(u)", "window.open(u)", "form.submit()", "background: url(//x.example/a)", "api(method, u)",
+                     "eval('1')", "new Function('a')", "a.innerHTML = b", "a.outerHTML = b", "a.insertAdjacentHTML('x', b)", "document.write(a)",
+                     "document.cookie = a", "localStorage.setItem('a', 1)", "sessionStorage.a = 1", "indexedDB.open('a')", "import('./a.js')", "new XMLHttpRequest()",
+                     "new WebSocket(a)", "navigator.sendBeacon(a)", "'<script>'", "method: 'DELETE'", 'method: "DELETE"', "post(`/api/jobs/${id}/approve`)", "post('/api/x/deliver')"]:
+            for sign in "+-":  # a removed guard matters as much as an added call
+                g = self.gate([{**f("cw/web/app.js", "modified"), "patch": "@@ -1 +1 @@\n %s\n%s  %s" % ("same", sign, line)}])
+                self.assertEqual((g["risk"], g["auto_merge"]), ("consequential", False), sign + line)
+        self.assertEqual(self.gate([{**f("cw/web/app.js", "modified"), "patch": "@@ -1 +1 @@\n fetch('https://x')\n+const a = 1;"}])["risk"], "low")  # an unchanged line beside it
+        for line in ["el.setAttribute('aria-label', name)", "text('Import a reply')", "text('Delivered, waiting for approval')", "const locked = item.locked", "setTimeout(show, 50)"]:
+            self.assertEqual(self.gate([{**f("cw/web/app.js", "modified"), "patch": "@@ -1 +1 @@\n+" + line}])["risk"], "low", line)
+        for p in ("docs/FUNCTIONAL_GAP_AUDIT.md", "docs/backlog/PRODUCT.md", "docs/backlog/ORDER.md", "docs/backlog/x.sh"):
+            self.assertEqual(self.gate([f(p, "modified")])["risk"], "consequential", p)
+        unread = f("cw/web/app.js", "modified")
+        del unread["patch"]
+        self.assertEqual(self.gate([unread])["risk"], "consequential")
+
+    def test_only_what_the_task_names(self):
+        for name, task in [("no task", None), ("another task", task_issue(n=8)), ("a stranger's", task_issue(who="stranger")), ("another file", task_issue("cw/web/app.js")),
+                           ("part of a name", task_issue("cw/web/office.jsx")), ("names no files", {**task_issue(), "body": "Stream: product\n\nGoal."}), ("no body", {**task_issue(), "body": None}),
+                           ("office stream", task_issue(stream="office")), ("unknown stream", task_issue(stream="other"))]:
+            g = self.gate(task=task)
+            self.assertEqual((g["risk"], g["state"], g["auto_merge"]), ("consequential", "pending", False), name)
+        for label, state in [("cw:active", "open"), ("cw:blocked", "open"), ("cw:held", "open"), ("cw:queued", "open"), ("cw:review", "closed")]:
+            self.assertFalse(self.gate(task=task_issue(label=label, state=state))["auto_merge"], label + state)
+        for ref in ("office/x", "claude/cw-task-9-x", "claude/cw-task-", None):
+            self.assertFalse(self.gate(p=pr(head={"sha": SHA, "ref": ref, "repo": {"full_name": O.REPO}}))["auto_merge"], ref)
+        self.assertTrue(self.gate(task=task_issue("`cw/web/office.js`, cw/web/app.js\r"))["auto_merge"])
+
+    def test_proof_beside_the_verdict(self):
+        day, echo = "2026-12-24T%s:00Z", {"agent": "qa-engineer", "issue": 9, "state": "held", "at": "2026-12-24T10:20:00Z"}
+        for name, k in [("no record", {"history": []}), ("another agent", {"history": [{**echo, "agent": "developer"}]}), ("another task", {"history": [{**echo, "issue": 8}]}),
+                        ("before the commit", {"pushed": day % "10:25"}), ("after the verdict", {"history": [{**echo, "at": day % "10:31"}]})]:
+            g = self.gate(**k)
+            self.assertEqual((g["state"], g["auto_merge"], g["test_again"]), ("pending", False, False), name)
+        for fits in (None, False):
+            self.assertEqual(self.gate(p=pr(mergeable=fits))["state"], "pending")
+        for k in ({"main": day % "10:06"}, {"tested": None}):  # main moved on: the old result proves nothing about the two together
+            g = self.gate(**k)
+            self.assertEqual((g["state"], g["auto_merge"], g["test_again"]), ("pending", False, True))
+        self.assertFalse(self.gate(checks=[check("failure")], main=day % "10:06")["test_again"])
+        self.assertFalse(self.gate(checks=[{**check(None), "status": "in_progress"}], main=day % "10:06")["test_again"])  # never two at once
+        g = self.gate(comments=[QA, said("CW-APPROVE " + SHA, app=None)], history=[])
+        self.assertEqual((g["state"], g["auto_merge"]), ("success", False))  # the founder may take the place of the proof, and then merges
 
     def test_low_risk_passes(self):
         g = self.gate()
@@ -810,11 +1088,11 @@ class Gate(unittest.TestCase):
     def test_consequential_changes(self):
         for x in [f("cw/store.py", "modified"), f(".github/workflows/x.yml"), f(".claude/settings.json"), f("CLAUDE.md", "modified"), f("office/office.json", "modified"),
                   f("tests/test_w1a.py", "modified"), f("docs/W1A_ACCEPTANCE.md", "modified"), f("docs/PROGRESS.md", "modified"), f("evidence/f2c/a.json"),
-                  f("cw/web/office.js", "removed"), f("cw/web/office.js", "renamed"), f("cw/web/office.js", "modified", 151), f("cw/web/sub/x.js"),
+                  f("cw/web/office.js", "removed"), f("cw/web/office.js", "renamed"), f("cw/web/office.js", "modified", 401), f("cw/web/sub/x.js"),
                   f("cw/web/consult.js", "modified"), f("docs/office/CHARTER.md", "modified"), f("tests/harness.py"),
                   f("cw/web/inline.js", "modified"), f("cw/web/versions.js", "modified"), f("docs/SPECIFICATION.md", "modified"), f("docs/RUNTIME_CONTRACT.md", "modified"),
                   f("docs/VIDEO_REQUIREMENTS.md", "modified"), f("docs/archive/a.md"), f("docs/X_RESULTS.md", "modified"), f(".claude/hooks/cloud_guard.py", "modified"),
-                  f(".claude/agents/developer.md", "modified"), f("office/ci/run.py", "modified"), {**f("cw/web/office.js", "modified", 0), "deletions": 151}]:
+                  f(".claude/agents/developer.md", "modified"), f("office/ci/run.py", "modified"), {**f("cw/web/office.js", "modified", 0), "deletions": 401}]:
             with self.subTest(x["filename"], s=x["status"]):
                 g = self.gate([x])
                 self.assertEqual((g["risk"], g["state"], g["auto_merge"]), ("consequential", "pending", False))
@@ -994,12 +1272,17 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(self.js("return ['https://claude.ai/code/session_1?x=1','https://claude.ai.evil.com/code/a','javascript:alert(1)','http://claude.ai/code/a','',null].map(B.kept)"), ["https://claude.ai/code/session_1"] + [None] * 5)
 
     def test_the_page_can_only_read(self):
-        page, html, model = ((self.ROOT / f).read_text() for f in ("page.js", "index.html", "model.js"))
-        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "page.js"})
+        page, html, model, scene, css = ((self.ROOT / f).read_text() for f in ("page.js", "index.html", "model.js", "scene.js", "board.css"))
+        self.assertLess(sum(len(x.encode()) for x in (page, html, model, scene, css)), 150_000)
+        for f, text in (("page.js", page), ("scene.js", scene), ("board.css", css)):
+            self.assertNotRegex(text.replace("http://www.w3.org/2000/svg", ""), r"http://|@import|url\(", f)
+        self.assertNotIn("setInterval", scene)
+        self.assertNotIn("fetch", scene + model)
+        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "scene.js", "page.js"})
         self.assertIn("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">\n""", html)
         self.assertLess(html.index("Content-Security-Policy"), html.index("<link"))
         for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Authorization", "method:"):
-            self.assertNotIn(bad, page + model)
+            self.assertNotIn(bad, page + model + scene)
         self.assertEqual(page.count("fetch("), 1)
         ids = set(re.findall(r'\$\("([\w-]+)"\)', page))
         self.assertEqual({x for x in ids if 'id="%s"' % x not in html}, set())
@@ -1029,7 +1312,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual(r[0], ["working", "unverified", "working", True])  # the old sign of life ages on screen without a new one
         self.assertEqual(r[1:3], [["GETomit0"], ["api.github.com", "raw.githubusercontent.com"]])
         self.assertRegex(r[3], r"^GitHub read at .*\. Next reading by itself at .*, then every 6 minutes\.$")
-        r = self.page("""const p=open(d.now,github);await p.settle();const b=()=>p.ids.team.all('button').find(x=>x.value==='talk-developer');b().focus();const old=b();await p.pass(3);
+        r = self.page("""const p=open(d.now,github);await p.settle();const b=()=>p.ids.team.all('button').find(x=>x.value==='card-developer');b().focus();const old=b();await p.pass(3);
           return [p.calls.every(c=>c.ends),b()!==old&&p.focus()===b()]""")
         self.assertEqual(r, [True, True])  # no request can hang for ever, and the keyboard keeps its place
 
@@ -1129,6 +1412,127 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertTrue(r[4].startswith("GitHub read at "), r[4])
         # after hours asleep the old state is gone as soon as the page is looked at again
         self.assertEqual(self.page(fresh + "await p.sleep(300);hub.fail=()=>'down';p.listeners.visibilitychange();return p.state()"), "unverified")
+
+    ROOM = """const spot=(k,p)=>p.where()[k],ace='project-lead',neo='developer',echo='qa-engineer';"""
+
+    def test_everybody_has_a_place_that_says_the_state(self):
+        r = subprocess.run(["node", "-e", """const S=require(process.argv[1]),keys=Object.keys(S.DESKS);
+          const all=(state,more={},title='x')=>S.plan({office:{title},team:keys.map(key=>({key,state,recent:true,...more}))});
+          console.log(JSON.stringify([keys,...['working','testing','idle','unverified','stalled','blocked','quota'].map(s=>all(s).map(p=>[p.spot,p.pose,p.mark,p.screen])),
+            all('waiting').map(p=>p.spot),all('waiting',{},'Waiting for you').map(p=>p.spot),all('idle',{recent:false}).map(p=>[p.spot,p.x,p.y])]))""", str(self.ROOT / "scene.js")], text=True, capture_output=True)
+        keys, working, testing, idle, unverified, stalled, blocked, quota, waiting, for_you, lounge = json.loads(r.stdout)
+        self.assertEqual(sorted(keys), sorted(O.TEAM))
+        for found, want in [(working, ["desk", "type", "sure", True]), (testing, ["desk", "check", "sure", True]), (idle, ["desk", "sit", "sure", False]), (unverified, ["desk", "sit", "unsure", False]),
+                            (stalled, ["desk", "sit", "unsure", False]), (blocked, ["you", "stand", "sure", False]), (quota, ["clock", "stand", "sure", False]), (waiting, "meeting"), (for_you, "you")]:
+            self.assertEqual(found, [want] * 8)
+        self.assertEqual({x[0] for x in lounge}, {"lounge"})
+        self.assertEqual(len({(x[1], x[2]) for x in lounge}), 8)
+
+    def test_only_a_fresh_record_makes_somebody_walk(self):
+        start = self.ROOM + "hub.lock=()=>[claim(z(5))];const p=open(d.now,github);await p.settle();const home=p.where();"
+        # nothing new: nobody moves and no frame is drawn, however long the page is open
+        r = self.page(start + "await p.pass(13);return [JSON.stringify(home.developer.slice(0,2))===JSON.stringify(spot(neo,p).slice(0,2)),p.frames.length,home[neo][2],home[neo][3]]")
+        self.assertEqual(r, [True, 0, "person type sure", "NEOworking"])
+        # NEO hands over to ECHO: NEO leaves the desk, stops at ECHO's and comes back; then the drawing stops
+        r = self.page(start + """hub.lock=now=>[claim(new Date(now-60000).toISOString(),{agent:echo,stage:'checking'}),claim(z(5))];await p.pass(6);let far=0,close=99,walked=false;const [x,y]=home[neo];
+          for(let i=0;i<40;i++){await p.seconds(1);const w=spot(neo,p);far=Math.max(far,Math.hypot(w[0]-x,w[1]-y));close=Math.min(close,Math.hypot(w[0]-5.45,w[1]-7.35));walked=walked||w[2].includes('walk');}
+          return [far>2,close<0.05,walked,JSON.stringify(spot(neo,p).slice(0,2))===JSON.stringify([x,y]),spot(neo,p)[2],spot(echo,p)[2],p.frames.length]""")
+        self.assertEqual(r, [True, True, True, True, "person sit sure", "person check sure", 0])
+        # the same record never walks twice, an old one never does, and a page opened anew does not repeat it
+        for name, code in [("again", "hub.lock=()=>[claim(z(1),{agent:echo}),claim(z(5))];const p=open(d.now,github);await p.settle();await p.seconds(40);const n=p.frames.length;const q=open(p.now(),github,p.store);await q.settle();return [n,q.frames.length]"),
+                           ("old", "hub.lock=()=>[claim(z(16),{agent:echo}),claim(z(25))];const p=open(d.now,github);await p.settle();return [p.frames.length,0]")]:
+            self.assertEqual(self.page(self.ROOM + code), [0, 0], name)
+
+    def test_time_alone_moves_nobody(self):
+        """ECHO's five cases of 24 December: each once walked people without a new record."""
+        blocked = "hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 blocked'}),claim(z(20))];"
+        three = "hub.issues=[5,6,7].map(n=>({...task,number:n,labels:[{name:'cw:task'},{name:'cw:review'}]}));hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 review'}),claim(z(20))];"
+        for name, code, minutes, plate in [("GitHub not readable", three + "const later=()=>{hub.fail=()=>'down';};", 25, "ACEunverified"), ("the same with a blocked task", blocked + "const later=()=>{hub.fail=()=>'down';};", 25, "ACEunverified"),
+                                           ("newest record unreadable", three + "const later=()=>{const old=hub.lock();hub.lock=()=>[{sha:'x',html_url:'x',commit:{message:'?'}},...old];};", 13, "ACEunverified"),
+                                           ("record grows old", "hub.lock=()=>[claim(z(3)),claim(z(5),{agent:ace})];const later=()=>{};", 40, "ACEunverified"), ("a day passes", three + "const later=()=>{};", 1500, None)]:
+            with self.subTest(name):
+                r = self.page(self.ROOM + code + """const p=open(d.now,github);await p.settle();await p.seconds(20);const at=()=>JSON.stringify(Object.values(p.where()).map(w=>w.slice(0,2)));const a=at(),spots=spot(ace,p);later();let moved=0;
+                  await p.pass(%d,()=>{if(at()!==a||p.frames.length||Object.values(p.where()).some(w=>w[2].includes('walk')))moved++;});return [moved,spot(ace,p)[3],spots[2]]""" % minutes)
+                self.assertEqual(r[0], 0)
+                if plate:
+                    self.assertEqual(r[1], plate)
+        # the next record after a day: the others are in the lounge at once, without a walk
+        r = self.page(self.ROOM + """hub.issues=[];hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 done'}),claim(z(20)),claim(z(30),{agent:echo})];const p=open(d.now,github);await p.settle();const a=spot(echo,p);await p.pass(1500);
+          hub.lock=now=>[claim(new Date(now-1000).toISOString(),{state:'free',agent:ace,note:'start #5'}),claim(z(3),{state:'free',agent:ace,note:'#4 done'}),claim(z(20)),claim(z(30),{agent:echo})];await p.pass(7);const b=spot(echo,p);return [a[1]<8,b[1]>8,b[2].includes('walk')]""")
+        self.assertEqual(r, [True, True, False])
+
+    def test_a_replay_does_not_change_where_somebody_was_seen_last(self):
+        r = self.page(self.ROOM + """hub.issues=[5,6,7].map(n=>({...task,number:n,labels:[{name:'cw:task'},{name:'cw:review'}]}));hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 review'}),claim(z(20)),claim(z(30),{agent:ace,note:'claimed'})];
+          const p=open(d.now,github);await p.settle();const at=()=>JSON.stringify(Object.values(p.where()));hub.fail=()=>'down';await p.pass(20);const a=at();p.ids.moment.value='1';p.ids.moment.oninput();const b=at();p.ids.live.onclick();
+          const c=at();hub.fail=null;await p.pass(7);return [spot(ace,p)[3],a===b,a===c,JSON.parse(a)[0][3],p.frames.length]""")
+        self.assertEqual(r, ["ACEwaiting", False, True, "ACEunverified", 0])
+
+    def test_keeping_a_place(self):
+        r = subprocess.run(["node", "-e", """const S=require(process.argv[1]),s=(state,mark,spot,pose,x)=>({state,mark,spot,pose,x,y:1}),v=k=>[k.x,k.spot,k.pose,k.walk],desk=s('unverified','unsure','desk','sit',1);
+          console.log(JSON.stringify([S.keep(desk,s('waiting','sure','meeting','stand',8),false),S.keep(desk,s('working','sure','you','type',9),false),S.keep(desk,null,false),S.keep(s('working','sure','desk','type',1),s('idle','sure','lounge','lounge',9),false),
+            S.keep(s('idle','sure','lounge','lounge',9),s('idle','sure','desk','sit',1),false),S.keep(s('idle','sure','desk','sit',1),s('working','sure','desk','type',1),true)].map(v)))""", str(self.ROOT / "scene.js")], text=True, capture_output=True)
+        self.assertEqual(json.loads(r.stdout), [[8, "meeting", "stand", False], [9, "you", "sit", False], [1, "desk", "sit", False], [1, "desk", "type", True], [9, "lounge", "lounge", False], [1, "desk", "sit", False]])
+
+    def test_the_past_knows_nothing_of_todays_labels(self):
+        r = self.page(self.ROOM + """hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 blocked'}),claim(z(20),{agent:echo}),claim(z(30))];
+          const p=open(d.now,github);await p.settle();const a=spot(neo,p)[3];p.ids.moment.value='1';p.ids.moment.oninput();return [a,spot(neo,p)[3]]""")
+        self.assertEqual(r, ["NEOblocked", "NEOidle"])
+
+    def test_several_handovers_are_walked_in_turn(self):
+        r = self.page(self.ROOM + """hub.lock=()=>[claim(z(5),{agent:ace})];const p=open(d.now,github);await p.settle();const t=(now,s,more)=>claim(new Date(now-s*1000).toISOString(),more);
+          hub.lock=now=>[t(now,20,{agent:echo}),t(now,60),claim(z(5),{agent:ace})];await p.pass(6);const first=[];for(let i=0;i<60;i++){await p.seconds(1);for(const k of [ace,neo])if(spot(k,p)[2].includes('stand')&&!first.includes(k)&&k===neo||spot(k,p)[2].includes('walk')&&!first.includes(k))first.push(k);}
+          return [first,p.frames.length]""")
+        self.assertEqual(r, [["project-lead", "developer"], 0])
+        for lock_ in ("[claim(z(1),{agent:'constructor'}),claim(z(5))]", "[claim(z(1),{agent:echo,run:'other'}),claim(z(5))]"):  # not a department; two different runs
+            r = self.page(self.ROOM + "hub.lock=()=>%s;const p=open(d.now,github);await p.settle();return [p.frames.length,p.text('timeline').length>0]" % lock_)
+            self.assertEqual(r, [0, True])
+
+    def test_movement_stops_when_nobody_looks(self):
+        turn = self.ROOM + "hub.lock=()=>[claim(z(1),{agent:echo}),claim(z(5))];"
+        r = self.page(turn + """const p=open(d.now,github);await p.settle();await p.seconds(1);const a=[p.frames.length,spot(neo,p)[2].includes('walk')];
+          p.document.visibilityState='hidden';p.listeners.visibilitychange();await p.seconds(1);return [...a,p.frames.length,spot(neo,p)[2]]""")
+        self.assertEqual(r, [1, True, 0, "person sit sure"])
+        self.assertEqual(self.page(turn + "const p=open(d.now,github,{calm:true});await p.settle();return [p.frames.length,spot(neo,p)[2]]"), [0, "person sit sure"])  # less motion wished
+        r = self.page(turn + """const p=open(d.now,github);await p.settle();for(let i=0;i<400&&!p.waits.length;i++)await p.seconds(0.05);const n=p.waits.length;
+          p.document.visibilityState='hidden';p.listeners.visibilitychange();const m=p.waits.length;p.document.visibilityState='visible';await p.seconds(5);return [n,m,p.frames.length,spot(neo,p)[2]]""")
+        self.assertEqual(r, [1, 0, 0, "person sit sure"])
+        r = self.page(self.ROOM + "const p=open(d.now,github);await p.settle();const see=x=>{p.watched[0]([{isIntersecting:x}]);return p.ids.stage.className;};return [see(false),see(true)]")
+        self.assertEqual(r, ["hushed", ""])
+        r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3)),claim(z(5),{agent:ace}),claim(z(9),{agent:echo})];const p=open(d.now,github);await p.settle();p.ids.moment.value='0';p.ids.moment.oninput();p.ids.play.onclick();
+          p.document.visibilityState='hidden';p.listeners.visibilitychange();const a=p.text('moment-text');await p.seconds(9);return [p.waits.length,p.text('moment-text')===a]""")
+        self.assertEqual(r, [0, True])
+        css = (self.ROOT / "board.css").read_text()
+        self.assertIn("prefers-reduced-motion: reduce) { .person * { animation: none !important; }", css)
+        self.assertIn(".hushed * { animation-play-state: paused !important; }", css)
+
+    def test_replay_shows_the_records_and_never_as_live(self):
+        r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 review'}),claim(z(20),{agent:echo,stage:'checking',note:'tests'}),claim(z(40),{note:'code'}),claim(z(60),{agent:ace,note:'claimed'})];
+          hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:review'}]}];const p=open(d.now,github);await p.settle();const see=()=>[p.ids.floor.className,p.text('moment-text'),spot(neo,p)[3],spot(echo,p)[3]],you=()=>p.ids.tags.kids.at(-1).textContent;
+          const out=[see()];const y=you();for(const n of [0,1,2,3]){p.ids.moment.value=String(n);p.ids.moment.oninput();out.push(see());}
+          p.ids.moment.value='0';p.ids.moment.oninput();p.ids.play.onclick();const n1=p.text('play');await p.seconds(4);out.push(see());await p.seconds(5);out.push([p.ids.floor.className]);p.ids.play.onclick();const w=p.waits.length;p.ids.live.onclick();out.push([...see(),n1,w,p.waits.length]);p.ids.moment.value='1';p.ids.moment.oninput();out.push([y,you()]);return out""")
+        self.assertEqual((r[0][0], r[0][1][:5]), ("", "Live."))
+        for k, words, neo, echo in [(1, "ACE took up task #4", "NEOidle", "ECHOidle"), (2, "NEO on #4: code", "NEOworking", "ECHOidle"), (3, "ECHO on #4 (checking): tests", "NEOidle", "ECHOtesting"), (4, "ACE handed over #4 review", "NEOidle", "ECHOidle")]:
+            self.assertEqual((r[k][0], r[k][2], r[k][3]), ("past", neo, echo), words)
+            self.assertTrue(r[k][1].startswith("Replay, not live. ") and r[k][1].endswith(words), r[k][1])
+        self.assertEqual((r[5][0], r[5][2:]), ("past", ["NEOidle", "ECHOtesting"]))
+        self.assertEqual(r[6], [""])  # at the end the page is live again
+        self.assertEqual((r[7][0], r[7][1][:5], *r[7][4:]), ("", "Live.", "Pause", 1, 0))
+        self.assertEqual(r[8], ["You1 decision waits", "Younot on record"])
+
+    def test_a_reading_during_a_replay_leaves_the_room_in_the_past(self):
+        r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3)),claim(z(40),{agent:echo,stage:'checking'})];hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:active'}]},{...task,number:5,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];
+          const p=open(d.now,github);await p.settle();await p.seconds(20);p.ids.moment.value='0';p.ids.moment.oninput();const see=()=>[spot(neo,p)[3],spot(echo,p)[3],p.document.body.className];const a=see();await p.pass(7);const b=see();
+          p.ids.live.onclick();return [a,b,p.frames.length,see()]""")
+        self.assertEqual(r, [["NEOidle", "ECHOtesting", "past"]] * 2 + [0, ["NEOworking", "ECHOidle", ""]])
+        html, css = ((self.ROOT / x).read_text() for x in ("index.html", "board.css"))
+        self.assertEqual(html.count('class="live-note"'), 3)
+        self.assertIn(".past .live-note { display: block; }", css)
+
+    def test_every_person_can_be_reached(self):
+        r = self.page(self.ROOM + """const p=open(d.now,github);await p.settle();const out=[];
+          for(const b of p.ids.tags.kids){if(b.value==='see-you')continue;b.onclick();p.ids.words.value='';p.ids.talk.onclick();out.push([b.kids[0].textContent,p.ids.person.kids[0].textContent,p.ids.who.value===b.value.slice(4),new URL(p.opened.at(-1)[0]).searchParams.get('prompt').split(',')[0],p.text('person').length>150]);}
+          return [out,p.ids.tags.kids.every(b=>b.tag==='button'),p.text('team').includes('Lead Developer')]""")
+        self.assertEqual(r, [[[n, n, True, n, True] for n in O.TEAM.values()], True, True])
 
     def test_hostile_text_stays_text(self):
         r = self.page("""const bad='<img src=x onerror=alert(1)>';hub.issues=[{...task,title:bad,html_url:'javascript:alert(1)',labels:[{name:'cw:task'},{name:'cw:review'}]},{...task,number:5,title:bad,html_url:'https://github.com.evil.com/x',labels:[{name:'cw:task'},{name:'cw:queued'}]}];

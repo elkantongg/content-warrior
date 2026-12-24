@@ -45,3 +45,5 @@ Source: `CLAUDE.md`, unless a line names another.
 | Schema v28 is code only; the founder's data stays on v22 | `docs/PROGRESS.md` |
 | F4-B.1 and Q12 stay FAILED; F4-E is not started | `docs/PROGRESS.md` |
 | The development office and the product's virtual agency are separate; the eight names and roles | `docs/office/CHARTER.md` (2026-12-23) |
+| Team first: no new product tasks until the founder accepts the office; the page is an isometric room fed only by real records | `docs/office/ACCEPTANCE.md`, `docs/office/DESIGN.md` (2026-12-24) |
+| Silent work: agents message each other only to instruct or delegate; low-risk changes merge by themselves after ECHO and the tests | `docs/office/CHARTER.md`, Silent work and Merging (2026-12-24) |

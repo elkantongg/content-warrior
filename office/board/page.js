@@ -10,7 +10,7 @@ const store = {
   get(k, d) { if (k in memory) return memory[k] ?? d; try { return JSON.parse(localStorage.getItem("office." + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); delete memory[k]; } catch { memory[k] = v; } } };
 const EVERY = 6 * 60000, GIVE_UP = 40000, HOUR = 3600000;
-let shown = 0, drawn = 0;
+let shown = 0, drawn = 0, picked = "project-lead", seen = store.get("seen", 0), scene = null, back = null, returning = false;  // seen: newest handover already walked; back: looking back at the records
 
 const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  // a time ahead of the clock is worth nothing
 // The last reading that can be shown, the last attempt, and when the next one is due.
@@ -69,18 +69,74 @@ function show() {
   $("banner").replaceChildren(el("strong", {}, m.office.title), el("p", {}, m.office.text));
   document.title = (m.attention.length ? "(" + m.attention.length + ") " : "") + "Claude Project Office: " + m.office.title;
   $("attention").replaceChildren(...(m.attention.length ? m.attention.map(a => el("li", {}, link(a.url, a.text))) : [el("li", {}, "Nothing.")]));
-  $("team").replaceChildren(...m.team.map(a => el("article", { className: "agent" }, el("h3", {}, a.call), el("p", { className: "quiet" }, a.role), el("span", { className: "state " + a.state }, a.state === "quota" ? "quota-limited" : a.state),
-    el("dl", {}, ...fact("Assignment", a.doing), ...fact("Stage", a.stage),
-      ...fact("Last recorded activity", ...(a.last ? [link(a.last.url, ago(a.last.at)), a.last.text ? ": " + a.last.text : ""] : ["none in the last 100 records"])),
-      ...fact("Last proof on GitHub", ...(a.proof ? [link(a.proof.url, a.proof.text), ", " + ago(a.proof.at)] : ["none kept for this department"])),
-      ...fact("Worked on", ...(a.tasks.length ? a.tasks.slice(0, 5).flatMap((i, k) => [k ? ", " : "", link(i.url, "#" + i.n)]) : ["–"]))),
-    el("button", { value: "talk-" + a.key, onclick: () => { $("who").value = a.key; chosen(); $("words").focus(); } }, "Talk to " + a.call))));
+  $("team").replaceChildren(...m.team.map(a => el("button", { className: "card " + a.state + (a.key === picked ? " picked" : ""), value: "card-" + a.key, onclick: () => pick(a.key) }, el("b", {}, a.call), el("span", { className: "state " + a.state }, word(a.state)),
+    el("span", { className: "quiet" }, a.role), el("span", { className: "now" }, a.doing === "No assignment" ? (a.last ? "Last record " + ago(a.last.at) : "No record in the last 100") : a.doing + ": " + a.stage))));
+  person(m, ago);
+  place(m, snap);
   $("queue").replaceChildren(...(m.queue.length ? m.queue.map(i => el("li", {}, link(i.url, "#" + i.n + " " + i.title))) : [el("li", {}, "Empty.")]));
   $("done").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...["Task", "Change", "Result"].map(x => el("th", { scope: "col" }, x)))),
     el("tbody", {}, ...m.done.map(i => el("tr", {}, el("td", {}, link(i.url, "#" + i.n + " " + i.title)), el("td", {}, i.pull ? link(i.pull.url, "#" + i.pull.n) : "–"), el("td", {}, i.result))))));
   $("timeline").replaceChildren(...m.timeline.map(t => el("li", {}, when(t.at), el("span", { className: "quiet" }, t.kind), link(t.url, t.text))));
   if (focus && document.activeElement === document.body) { const e = [...document.querySelectorAll("main a, main button")].find(x => (x.id || x.href || x.value) === focus); if (e) e.focus(); }
   tell([...m.attention, ...m.resumed]);
+}
+
+const word = s => s === "quota" ? "quota-limited" : s;
+
+// The chosen person: duty, assignment, progress and proof.
+function person(m, ago) {
+  const a = m.team.find(x => x.key === picked);
+  $("person").replaceChildren(el("h2", {}, a.call), el("p", { className: "quiet" }, a.role), el("span", { className: "state " + a.state }, word(a.state)), el("p", {}, a.duty), el("dl", {},
+    ...fact("Assignment", a.doing), ...fact("Progress", a.stage),
+    ...fact("Last recorded activity", ...(a.last ? [link(a.last.url, ago(a.last.at)), a.last.text ? ": " + a.last.text : ""] : ["none in the last 100 records"])),
+    ...fact("Last proof on GitHub", ...(a.proof ? [link(a.proof.url, a.proof.text), ", " + ago(a.proof.at)] : ["none kept for this person"])),
+    ...fact("Worked on", ...(a.tasks.length ? a.tasks.slice(0, 5).flatMap((i, k) => [k ? ", " : "", link(i.url, "#" + i.n)]) : ["–"]))));
+}
+
+function pick(key) {
+  if (key === "you") { $("needs").scrollIntoView({ block: "nearest" }); const a = $("attention").querySelector("a"); if (a) a.focus(); return; }
+  picked = key; $("who").value = key; chosen(); show();
+  if (scene) scene.chosen(key);
+}
+
+// The room. A handover is walked once, when its record is first read; opening the page later does not repeat old ones.
+function place(m, snap) {
+  if (!scene) {
+    scene = Scene.mount($("scene"), $("tags"), Board.TEAM, pick);
+    scene.chosen(picked);
+    if ("IntersectionObserver" in window) new IntersectionObserver(e => { $("stage").className = e[e.length - 1].isIntersecting ? "" : "hushed"; }).observe($("stage"));  // out of sight, nothing is drawn
+  }
+  const passed = Board.handovers(snap.data, seen), last = passed[passed.length - 1];
+  $("moment").max = snap.data.lock.length;
+  if (back) return;
+  $("moment").value = snap.data.lock.length;
+  const s = snap.data.lock[0], id = JSON.stringify([s ? [s.at, s.url] : null, snap.data.issues.map(i => [i.n, i.open, i.labels])]);  // everything that may move somebody
+  scene.show(m, { id, move: !returning, handovers: passed.filter(h => Date.now() - Date.parse(h.at) < 15 * 60000).map(h => [h.from, h.to]) });
+  returning = false;
+  if (last) { seen = Date.parse(last.at); store.set("seen", seen); }
+  $("moment-text").textContent = "Live. Newest record " + (snap.data.lock[0] ? Board.ago(Date.now(), snap.data.lock[0].at) : "unknown") + ".";
+}
+
+// Looking back: the same records once more, one after another. Never shown as live.
+function look(n, move) {
+  const snap = known().snap;
+  if (!snap || !scene) return;
+  const all = snap.data.lock.length;
+  if (n >= all) return live();
+  const p = Board.past(snap.data, all - 1 - n, snap.cfg);
+  back = { n, timer: back && back.timer };
+  $("floor").className = document.body.className = "past"; $("live").setAttribute("aria-pressed", "false"); $("moment").value = n;
+  scene.show(p, { handovers: p.handover ? [p.handover] : [], move, when: new Date(p.at) });
+  $("moment-text").textContent = "Replay, not live. " + new Date(p.at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + ": " + p.text;
+}
+function stop() { if (back && back.timer) clearTimeout(back.timer); if (back) back.timer = 0; $("play").textContent = "Replay the records"; }
+function live() { stop(); returning = !!back; back = null; $("floor").className = document.body.className = ""; $("live").setAttribute("aria-pressed", "true"); if (scene) scene.settle(); show(); }
+function play() {
+  if (back && back.timer) return stop();
+  const snap = known().snap;
+  if (!snap || !snap.data.lock.length) return;
+  const from = back ? back.n + 1 : Math.max(0, snap.data.lock.length - 40), next = n => { look(n, true); if (back) { back.timer = setTimeout(() => next(n + 1), 2600); $("play").textContent = "Pause"; } };
+  next(from);
 }
 
 function tell(items) {
@@ -99,12 +155,16 @@ function alerts() {
 function chosen() { const u = Board.kept(store.get("chat." + $("who").value, "")); $("resume").hidden = !u; $("resume").href = u || ""; $("keep").value = u || ""; $("keepnote").textContent = ""; }
 
 $("who").append(...Board.TEAM.map(([key, call, role]) => el("option", { value: key }, call + ", " + role)));
-$("who").onchange = chosen;
+$("who").onchange = () => pick($("who").value);
+$("live").onclick = live; $("play").onclick = play; $("moment").oninput = () => { stop(); look(+$("moment").value, false); };
 $("talk").onclick = () => { const u = Board.chat($("who").value, $("words").value, REPO); if (u) window.open(u, "_blank", "noopener,noreferrer"); };
 $("words").oninput = () => { const over = $("words").value.trim().length - Board.LONGEST; $("talk").disabled = over > 0; $("long").textContent = over > 0 ? "Too long by " + over + " characters. Open the chat with a short message and paste the rest there." : ""; };
 $("save").onclick = () => { const u = Board.kept($("keep").value.trim()); if (u || !$("keep").value.trim()) { store.set("chat." + $("who").value, u || ""); chosen(); $("keepnote").textContent = u ? "Kept in this browser." : "Removed."; } else $("keepnote").textContent = "This is not the address of a Claude chat."; };
 $("alerts").onclick = async () => { await Notification.requestPermission(); alerts(); };
-$("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => fact(k === "quota" ? "quota-limited" : k, v)));
+$("places").append(...[["At the desk, screen on", "Working or testing, with a record from the last 30 minutes."], ["At the desk, screen off", "No assignment now; at work in the last day."], ["At the round table", "Waits for a colleague or for a run to start."],
+  ["At your desk", "Needs your decision. The papers on it are the things that wait."], ["Under the clock", "The office's share of runs is used up for now."], ["In the lounge", "No record in the last day."], ["Drawn in outline", "Nobody can say: the record is old or could not be read."],
+  ["Walking across", "Passed the work to a colleague. Seen once per record, or in a replay."], ["Board on the wall", "Tasks queued, running, waiting for you and blocked."]].flatMap(([k, v]) => fact(k, v)));
+$("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => fact(word(k), v)));
 chosen(); alerts(); show(); tick();
 setInterval(tick, 15000 + Math.floor(Math.random() * 5000));  // looks whether a reading is due; two tabs opened together do not stay in step
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { show(); tick(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { show(); tick(); } else { stop(); if (scene) scene.settle(); } });

@@ -5,8 +5,11 @@ on:
   issues:
     types: [labeled]
 permissions:
+  actions: read
   contents: read
   issues: write
+  pull-requests: read
+  checks: read
 jobs:
   notice:
     if: vars.CW_OFFICE == 'on' && contains(fromJSON('["cw:review", "cw:blocked", "cw:active"]'), github.event.label.name)
@@ -19,4 +22,5 @@ jobs:
       - run: python3 office/control.py notify "$ISSUE"
         env:
           GH_TOKEN: ${{ github.token }}
+          CW_AUTOMERGE: ${{ vars.CW_AUTOMERGE }}
           ISSUE: ${{ github.event.issue.number }}

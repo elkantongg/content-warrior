@@ -1,10 +1,13 @@
 # Tests for every pull request, on Linux because free Mac runners were not available when tried (docs/office/PILOT.md). Runs the pull request's own code, so it has no secrets and read-only access.
 # Standard runners are free while the repository is public. If it becomes private, it stops by itself, because minutes are then limited.
 name: cw-tests
+run-name: "${{ inputs.pr && format('cw-tests with main: {0}', inputs.pr) || '' }}"
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
   workflow_dispatch:
+    inputs:
+      pr: {description: 'pull request to test merged into the present main', required: false, type: string}
 permissions:
   contents: read
 concurrency:
@@ -12,17 +15,17 @@ concurrency:
   cancel-in-progress: true
 jobs:
   plan:
-    if: github.event.repository.private == false && github.actor == github.repository_owner
+    if: github.event.repository.private == false && (github.actor == github.repository_owner || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.s.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {fetch-depth: 0, persist-credentials: false}
+        with: {fetch-depth: 0, persist-credentials: false, ref: "${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}"}
       - run: python3 -m unittest office/test_office.py
       - id: s
-        run: echo "matrix=$(python3 office/control.py select ${{ github.event_name != 'pull_request' && '--all' || '' }} | tr -d '\n')" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python3 office/control.py select ${{ github.event_name != 'pull_request' && !inputs.pr && '--all' || '' }} | tr -d '\n')" >> "$GITHUB_OUTPUT"
   part:
     needs: plan
     strategy:
@@ -32,7 +35,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {fetch-depth: 0, persist-credentials: false}
+        with: {fetch-depth: 0, persist-credentials: false, ref: "${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}"}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: {python-version: "3.13"}
       - name: Prepare Chrome where the tests expect it, FFmpeg and synthetic clips

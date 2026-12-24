@@ -2,12 +2,14 @@
 # GitHub blocks pull_request_target on public repositories by default; this uses workflow_run instead and needs no exception.
 name: cw-gate
 on:
+  workflow_dispatch:  # from cw-watch: looks again at every finished task that waits
   issue_comment:
     types: [created]
   workflow_run:
     workflows: [cw-tests]
     types: [requested, completed]
 permissions:
+  actions: write  # only to start cw-tests again on a newer main, and cw-watch after a merge
   contents: write
   pull-requests: write
   issues: read
@@ -18,6 +20,7 @@ concurrency:
 jobs:
   gate:
     if: >-
+      github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, 'CW-')) ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0])
     runs-on: ubuntu-latest
@@ -25,8 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {ref: main, persist-credentials: false, sparse-checkout: office}
-      - run: python3 office/control.py gate "$PR"
+      - run: python3 office/control.py gate $PR
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number }}
+          PR: ${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number || '' }}  # a number from GitHub, or nothing
           CW_AUTOMERGE: ${{ vars.CW_AUTOMERGE }}

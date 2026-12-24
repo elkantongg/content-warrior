@@ -31,13 +31,13 @@ Approved by the founder on 2026-12-22. The Project Lead is the only dispatcher o
 
 ## Talking to ACE and PULSE
 In any Claude Code session on this repository the founder writes to a department by name, in ordinary words. Commands (`/ace`, `/pulse`, `/office`) work too but are never needed.
-The dashboard opens such a chat in the browser with the message filled in, and can keep one chat per department.
+The office page opens such a chat in the browser with the message filled in when a person is clicked, and can keep one permanent chat per person. Chatting inside the page would need a paid API (`docs/office/ACCEPTANCE.md`).
 - **ACE**: direction, development, delegation, strategic decisions. **PULSE**: progress, health, agent activity, blockers, recovery.
 - **All eight departments**: `/office` shows them with their recorded activity; `/office luna …` (or any name) puts a question to one. Advisers answer directly;
   NEO and ECHO report on their work, and new work still goes through ACE's queue.
 - These sessions are a front desk, not a second dispatcher. They reach development only through `office/control.py`: ACE queues tasks (`add`) and records the
   founder's decision on a waiting task (`decide`); PULSE reads (`report`) and may run the same recovery as `cw-watch` (`watch`).
-- In code: only a cloud run can `claim`, and the claim lock admits one. `decide` works only outside the cloud and only on tasks in review or blocked.
+- In code: only a cloud run can `claim`, and the claim lock admits one. `decide` works only outside the cloud and only on tasks in review, blocked or deferred.
   `watch` started by hand refuses when `CW_OFFICE` is not `on`.
 - Not enforced in code: a session with the founder's GitHub login could still change labels directly. The instructions forbid it.
 
@@ -48,14 +48,21 @@ The dashboard opens such a chat in the browser with the message filled in, and c
 - Independent QA and GitHub checks come before every merge.
 
 ## Delivery (founder, 2026-12-24)
-The office exists to build Content Warrior, not to rebuild itself. Success is working product functionality, independently verified and merged; not the number of runs or office improvements.
-- About 90% of the effort goes to the product, 10% to office upkeep that is needed. No office enhancements, repeated audits or redundant test runs. Essential QA and the merge gate are never weakened.
+**Team first.** Until the founder accepts the office (`docs/office/ACCEPTANCE.md`), no new product task starts. Deferred tasks carry `cw:held`; nothing starts them by itself. `control.py decide <issue> --result queued` puts one back.
+After acceptance the earlier rule returns: about 90% of the effort goes to the product, 10% to office upkeep that is needed. Success is working product functionality, independently verified and merged.
+- Essential QA and the merge gate are never weakened.
 - ACE keeps `docs/backlog/PRODUCT.md`: prioritised, with dependencies, aligned with the product requirements, and keeps the queue filled from it.
 - One task at a time until a second lane is independently verified. The assessment is in the same file.
-- Agents message one another only to instruct, delegate or hand over a result, as short structured data. Stages and times are recorded with `beat`.
+
+## Silent work (founder, 2026-12-24, permanent, not negotiable)
+For every present and future agent, subagent, routine and workflow.
+- Messages between agents only instruct or delegate. No thinking aloud, plans, acknowledgements, comments on oneself, explanations, conversation or repeated summaries. No text between tool calls.
+- Results, verdicts, handovers, times and blockers are short structured records (`beat`, `finish`, the `CW-` comments). The founder's page reads them without any AI.
+- In code: `beat` refuses notes over 25 words and `finish` over 150. A test checks that every agent file carries the rule. What an agent writes inside its own cloud session cannot be checked in code.
+- The founder is interrupted only for material risks, genuine blockers and decisions that are the founder's.
 
 ## Flow
-1. A task is a GitHub issue by the founder's account labelled `cw:task`. States: `cw:queued` → `cw:go` → `cw:active` → `cw:review` / `cw:blocked` / `cw:done`.
+1. A task is a GitHub issue by the founder's account labelled `cw:task`. States: `cw:queued` → `cw:go` → `cw:active` → `cw:review` / `cw:blocked` / `cw:done`; `cw:held` is deferred by the founder.
 2. Adding `cw:go` wakes one cloud run. The daily run also takes the next queued task if the queue stands still. The run claims the task (`office/control.py claim`); a second run finds it claimed and stops.
 3. Lead briefs the Developer, then QA. QA may send work back **once**. If it fails again the task is `blocked`.
 4. `control.py finish` records the result, releases the claim and marks the next queued task `cw:go`.
@@ -83,9 +90,15 @@ Product work comes first (founder, 2026-12-23): `office` tasks only repair what 
 ## Merging
 | | Low risk | Consequential |
 |---|---|---|
-| What | New docs and tests; `cw/web` changes; at most 6 files and 150 lines | Everything else: server code, stored data, approval, inline and versions pages, existing tests or acceptance records, office rules, workflows |
-| Needs | `cw-tests` green, `CW-QA PASS <sha>` | The same, plus an unedited comment `CW-APPROVE <sha>` by the founder on github.com |
+| What | A `backlog` or `product` task's own branch: `cw/web` pages named in the task's `Files:` line, new tests, new documents. At most 6 files, 400 changed lines, 2,000 lines of new tests and records | Everything else: server code, stored data, approval, inline and versions pages, existing tests or acceptance records, office rules, workflows; the founder's backlog order and gap audit; and any product line, added or removed, that names a writing request, the network, browser storage, raw HTML, code from text, an approval, a lock or a restore (`merge.risky` in `office/office.json`) |
+| Needs | `cw-tests` green for this commit together with the present `main`; `CW-QA PASS <sha>`; a record that ECHO was at work on it after the commit and before the verdict; GitHub's word that it fits `main` | `cw-tests` green, `CW-QA PASS <sha>`, and an unedited comment `CW-APPROVE <sha>` by the founder on github.com |
 | Merged by | The gate, when `CW_AUTOMERGE` is `on` | The founder |
+
+**Why routine changes needed the founder until 24 December 2026.** Automatic merging was off, and all 6 product changes were over the limit of 150 lines (733 to 1,309), mostly new tests and records; the page change itself was 122 to 351 lines (PRs 149, 157, 158, 159, 168, 171).
+**Order.** The gate runs one at a time. If `main` moved on, it runs the tests again on the two together before it merges. After a merge `cw-watch` closes the task and starts the next one. `cw-watch` also calls the gate again when an event was missed. The founder
+is told only when a finished task cannot merge by itself: consequential, failed, or still open 60 minutes after its result.
+**Known limits.** All agents write through the founder's account, so GitHub cannot tell ECHO's comment from NEO's; the record in the claim's history is the only separate trace, and it is the office's own statement. A commit's time is the one its author gave it. GitHub cannot rule out a change of `main` in the seconds between the check and the merge. The list of risky words catches the plain cases, not a hidden one, and cannot judge meaning: that is ECHO's job.
+Switching `CW_AUTOMERGE` to `off` stops automatic merging at once.
 
 **Cloud tests.** `cw-tests` runs on free Linux machines: every module for product code, a smoke set otherwise. Heat readings are substituted there and a few tests cannot run;
 they are listed with reasons in `office/ci/known_linux.json` and are not covered. It never replaces the monitored regression on the Mac.
@@ -100,7 +113,7 @@ Sonnet for Lead, Developer and QA. Haiku for Operations checks. Opus only for th
 Switch off the scheduled task "Content Warrior Office" in Claude, and set the repository variable `CW_OFFICE` to `off`.
 
 ## Founder's view (founder, 2026-12-24)
-The founder never has to ask whether the agents work. `office/board` is a public web page (GitHub Pages, free) that reads GitHub in the browser: no AI, no server, no login, no second dispatcher. It can only read.
+The founder never has to ask whether the agents work. `office/board` is a public web page (GitHub Pages, free) that reads GitHub in the browser: no AI, no server, no login, no second dispatcher. It can only read. Since 24 December 2026 it shows the office as an isometric room; look and rules of movement: `docs/office/DESIGN.md`.
 - **Record.** Every stage is written with `beat --agent --stage --note`: planning, building, testing, checking or recording. Agents run it themselves at least every 20 minutes. This stays mandatory in silent work.
 - **Honest states.** Working and testing need a record younger than 30 minutes. Older is `unverified`; from 60 minutes `stalled`. A department without a record says so. `quota-limited` is the office's own share of runs;
   the real allowance cannot be read, so an unanswered start is `unverified` with that possible cause named.
