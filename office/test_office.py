@@ -162,11 +162,11 @@ jobs:
             ".github/workflows/cw-timer.yml": "b9cfee6f45fe8608",
             ".github/workflows/cw-gate.yml": "3ed125957d08e57a",
             ".github/workflows/cw-notice.yml": "6aeb22727d98901b",
-            ".github/workflows/cw-tests.yml": "de659a18c14b17bb",
+            ".github/workflows/cw-tests.yml": "c4f89c9809d1e872",
             ".github/workflows/cw-watch.yml": "6584421a71243dda",
             ".claude/settings.json": "83e30b56103c9ed5",
             ".claude/hooks/cloud_guard.py": "491d89090546bdbc",
-            "office/office.json": "ac6d210dc3bcb003",
+            "office/office.json": "936577aaada86b19",
             "office/ruleset.json": "72dd2d3b844b9e9e",
             "office/ci/run.py": "de079663b50052be",
             "office/ci/known_linux.json": "c45abd109c750319",
@@ -243,6 +243,9 @@ class FounderDesk(unittest.TestCase):
         self.assertEqual(O.plan_watch(lock(), [held_], NOW)[0], "none")
         self.assertIsNone(O.plan_claim(lock(), [held_], NOW)[0])
         self.assertFalse(O.goes_on(lock(), [held_]))
+        for other in ("cw:queued", "cw:go"):  # deferred wins over any other label
+            both = issue(1, "cw:held", other)
+            self.assertEqual((O.plan_watch(lock(), [both], NOW)[0], O.plan_claim(lock(), [both], NOW)[0]), ("none", None))
         self.assertEqual(O.plan_decide(held_, "queued"), ("cw:queued", None))
         self.assertIn("Deferred by the founder: 1", O.plan_report(lock(), [held_], [], [], "on", None, NOW))
 
@@ -443,6 +446,7 @@ class GitHub:
     def __init__(self, *found):
         self.issues = {i["number"]: {"state": "open", **i} for i in found}
         self.comments, self.statuses, self.merges, self.pr, self.files, self.checks = {}, [], [], None, [], []
+        self.tests = [{}]
         self.pulls, self.calls, self.main, self.tested = [], [], "2026-12-20T09:00:00Z", "2026-12-20T10:05:00Z"
         self.switch, self.runs, self.timers = "on", [], []  # switch None: the setting cannot be read
         self.real = O.run
@@ -488,8 +492,8 @@ class GitHub:
                 return [{"commit": {"committer": {"date": self.main if "=cw&" in path else "2026-12-01T00:00:00Z"}}}]
             if path == "commits/" + SHA:
                 return {"commit": {"committer": {"date": "2026-12-20T10:00:00Z"}}}
-            if path == "actions/runs/55":
-                return {"created_at": self.tested}
+            if path == "actions/workflows/cw-tests.yml/runs?head_sha=%s&per_page=20" % SHA:
+                return {"workflow_runs": [{"id": 55, "event": "pull_request", "display_title": "T", "status": "completed", "created_at": self.tested, **x} for x in self.tests]}
             if path == "pulls/7":
                 return self.pr
             if path == "pulls/7/files?per_page=100":
@@ -860,9 +864,40 @@ class Commands(unittest.TestCase):
             self.hub.main = "2026-12-20T10:06:00Z"
             self.assertEqual(self.do("gate", 7, CW_AUTOMERGE=switch)[1]["state"], "pending")
             self.assertEqual((self.hub.calls, self.hub.merges), (wanted, []))
-        self.hub.tested = "2026-12-20T10:07:00Z"
+        new = {"id": 56, "event": "workflow_dispatch", "display_title": "cw-tests with main: 7", "created_at": "2026-12-20T10:07:00Z"}
+        self.hub.tests = [{**new, "status": "in_progress"}, {}]
+        for _ in range(3):
+            self.do("gate", 7, CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.calls, self.hub.merges), ([], []))  # one is under way: not started again
+        self.hub.checks.append({**check(i=2), "details_url": "https://github.com/x/actions/runs/56/job/9"})
+        for title in ("cw-tests with main: 8", "cw-tests"):  # a run by hand tested the branch alone
+            self.hub.tests = [{**new, "display_title": title}, {}]
+            self.do("gate", 7, CW_AUTOMERGE="on")
+            self.assertEqual(self.hub.merges, [])
+        self.hub.tests = [new, {}]
         self.do("gate", 7, CW_AUTOMERGE="on")
         self.assertEqual(len(self.hub.merges), 1)
+
+    def test_a_late_failure_is_told_and_nothing_calls_itself_in_circles(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        del self.hub.issues[10]
+        self.hub.checks = []
+        self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.calls, len(self.hub.timers)), ([("gate", {"ref": "main"})], 1))  # the next look is sure while the merge is open
+        self.hub.calls, self.hub.timers, self.hub.checks = [], [], [check("failure")]
+        self.do("gate", 7, CW_AUTOMERGE="on")
+        self.assertEqual(self.hub.calls, [("watch", {"ref": "main"})])
+        self.hub.calls = []
+        self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((sum(c["body"].startswith("CW-NOTICE") for c in self.hub.comments[9]), self.hub.calls, self.hub.timers), (1, [], []))
+        self.do("gate", CW_AUTOMERGE="on")
+        self.assertEqual(self.hub.calls, [])
+
+    def test_a_second_pull_request_is_not_settled_by_the_first(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        self.hub.pulls = [{**self.hub.pr, "number": 6, "state": "closed", "merged_at": "2026-12-19T10:36:00Z", "merge_commit_sha": "d" * 40}, self.hub.pr]
+        self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.labels(9), self.hub.issues[9]["state"]), (["cw:review"], "open"))
 
     def test_a_missed_event_is_made_up_for(self):
         self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
@@ -920,7 +955,7 @@ def check(conclusion="success", slug="github-actions", i=1):
 
 
 def task_issue(files="cw/web/office.js, cw/web/app.js", stream="product", n=9, label="cw:review", **k):
-    return {**issue(n, label, **k), "body": "Stream: %s\n\nGoal.\nFiles: %s\n" % (stream, files)}
+    return {"state": "open", **issue(n, label, **k), "body": "Stream: %s\n\nGoal.\nFiles: %s\n" % (stream, files)}
 
 
 def context(**k):
@@ -944,13 +979,19 @@ class Gate(unittest.TestCase):
             self.assertEqual(self.gate(files)["risk"], risk, files)
 
     def test_lines_that_reach_further_than_the_page_need_the_founder(self):
-        for line in ["fetch('https://x.example')", "eval('1')", "new Function('a')", "a.innerHTML = b", "a.outerHTML = b", "a.insertAdjacentHTML('x', b)", "document.write(a)",
+        for line in ["fetch('https://x.example')", 'fetch("//x.example")', "fetch(u)", "new EventSource(u)", "new Image()", "a.src = b", "navigator.serviceWorker.register('/x.js')", "api('POST', url)", "api(`PUT`, url)", "method: `DELETE`",
+                     "send({ op: 'render' })", "{ action: 'approve' }", "{ verdict: \"approved\" }", "url + '/transition'", "url + '/lock'", "frame.srcdoc = x", "setTimeout('a()')", "Function('a')()", "el.setAttribute('onclick', x)", "import x from './a.js'",
+                     "eval('1')", "new Function('a')", "a.innerHTML = b", "a.outerHTML = b", "a.insertAdjacentHTML('x', b)", "document.write(a)",
                      "document.cookie = a", "localStorage.setItem('a', 1)", "sessionStorage.a = 1", "indexedDB.open('a')", "import('./a.js')", "new XMLHttpRequest()",
                      "new WebSocket(a)", "navigator.sendBeacon(a)", "'<script>'", "method: 'DELETE'", 'method: "DELETE"', "post(`/api/jobs/${id}/approve`)", "post('/api/x/deliver')"]:
             for sign in "+-":  # a removed guard matters as much as an added call
                 g = self.gate([{**f("cw/web/app.js", "modified"), "patch": "@@ -1 +1 @@\n %s\n%s  %s" % ("same", sign, line)}])
                 self.assertEqual((g["risk"], g["auto_merge"]), ("consequential", False), sign + line)
         self.assertEqual(self.gate([{**f("cw/web/app.js", "modified"), "patch": "@@ -1 +1 @@\n fetch('https://x')\n+const a = 1;"}])["risk"], "low")  # an unchanged line beside it
+        for line in ["el.setAttribute('aria-label', name)", "text('Import a reply')", "text('Delivered, waiting for approval')", "const locked = item.locked", "setTimeout(show, 50)"]:
+            self.assertEqual(self.gate([{**f("cw/web/app.js", "modified"), "patch": "@@ -1 +1 @@\n+" + line}])["risk"], "low", line)
+        for p in ("docs/FUNCTIONAL_GAP_AUDIT.md", "docs/backlog/PRODUCT.md", "docs/backlog/ORDER.md", "docs/backlog/x.sh"):
+            self.assertEqual(self.gate([f(p, "modified")])["risk"], "consequential", p)
         unread = f("cw/web/app.js", "modified")
         del unread["patch"]
         self.assertEqual(self.gate([unread])["risk"], "consequential")
@@ -961,6 +1002,8 @@ class Gate(unittest.TestCase):
                            ("office stream", task_issue(stream="office")), ("unknown stream", task_issue(stream="other"))]:
             g = self.gate(task=task)
             self.assertEqual((g["risk"], g["state"], g["auto_merge"]), ("consequential", "pending", False), name)
+        for label, state in [("cw:active", "open"), ("cw:blocked", "open"), ("cw:held", "open"), ("cw:queued", "open"), ("cw:review", "closed")]:
+            self.assertFalse(self.gate(task=task_issue(label=label, state=state))["auto_merge"], label + state)
         for ref in ("office/x", "claude/cw-task-9-x", "claude/cw-task-", None):
             self.assertFalse(self.gate(p=pr(head={"sha": SHA, "ref": ref, "repo": {"full_name": O.REPO}}))["auto_merge"], ref)
         self.assertTrue(self.gate(task=task_issue("`cw/web/office.js`, cw/web/app.js\r"))["auto_merge"])
