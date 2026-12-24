@@ -1045,6 +1045,18 @@ class Commands(unittest.TestCase):
                 self.assertEqual([(x["context"], x["state"]) for x in self.hub.statuses], [("cw-gate", state)])
                 self.assertEqual([(x["sha"], x["merge_method"]) for x in self.hub.merges], [(SHA, "squash")] * merged)
 
+    def test_the_switch_for_one_task_ends_by_itself(self):
+        at = lambda h: (dt.datetime(2026, 12, 20, 10, 35) + dt.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%MZ")
+        for value, merged in [("#9 until " + at(2), 1), ("#9 until " + at(23), 1), ("#9 until " + at(-1), 0), ("#9 until " + at(25), 0), ("#10 until " + at(2), 0), ("#90 until " + at(2), 0),
+                              ("#9", 0), ("#9 until 2026-13-45T99:99Z", 0), ("#9 until " + at(2) + " ", 0), ("x #9 until " + at(2), 0), ("#9 until %s\n" % at(2), 0), ("ON", 0), ("true", 0), ("", 0)]:
+            with self.subTest(value):
+                self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+                self.do("gate", 7, CW_AUTOMERGE=value)
+                self.assertEqual(len(self.hub.merges), merged)
+        self.checked([f("cw/store.py", "modified")], [QA])  # the switch never replaces the founder
+        self.do("gate", 7, CW_AUTOMERGE="#9 until " + at(2))
+        self.assertEqual(self.hub.merges, [])
+
     def test_only_approved_streams_are_queued(self):
         with self.assertRaises(SystemExit) as e:
             self.do("add", "--stream", "f4-e", "--title", "t", "--body-file", "none")

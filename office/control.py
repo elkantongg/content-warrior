@@ -538,6 +538,20 @@ def task_pull(n):
 LOOKED = {}  # answers of merges_itself within one command, so that the gate is worked out once per task
 
 
+def automerge(n):
+    """May the pull request of task n merge by itself? CW_AUTOMERGE is "on" for every task, or "#184 until 2026-12-25T06:00Z" for one
+    task, at most 24 hours ahead. The second form ends by itself: nobody, and no computer, has to switch it off. Anything else is off."""
+    v = os.environ.get("CW_AUTOMERGE") or ""
+    m = re.fullmatch(r"#([1-9]\d*) until (\d{4}-\d\d-\d\dT\d\d:\d\dZ)", v)
+    if not m:
+        return v == "on"
+    try:
+        left = (stamp(m[2]) - utcnow()).total_seconds()
+    except ValueError:  # no such date
+        return False
+    return n == int(m[1]) and 0 < left <= 86400
+
+
 def merges_itself(n):
     """True while the open pull request of a task in review may still merge without the founder."""
     if n not in LOOKED:
@@ -546,7 +560,7 @@ def merges_itself(n):
 
 
 def may_merge(n):
-    if os.environ.get("CW_AUTOMERGE") != "on":
+    if not automerge(n):
         return False
     p = task_pull(n)
     if not p or p["merged_at"]:
@@ -721,8 +735,9 @@ def look(n, dry):
     if dry:
         return g
     api("statuses/" + g["sha"], "POST", {"state": g["state"], "context": "cw-gate", "description": ("%s risk. %s" % (g["risk"], "; ".join(g["open"]) or "ready"))[:140]})
-    on = os.environ.get("CW_AUTOMERGE") == "on"
-    if on and g["state"] == "failure" and re.match(r"claude/cw-task-\d+$", g["branch"]):
+    own = re.fullmatch(r"claude/cw-task-(\d+)", g["branch"])
+    on = automerge(int(own[1]) if own else None)
+    if on and g["state"] == "failure" and own:
         g["tell"] = True
     if g["test_again"] and on and not g["testing"]:
         api("actions/workflows/cw-tests.yml/dispatches", "POST", {"ref": g["branch"], "inputs": {"pr": str(n)}})
