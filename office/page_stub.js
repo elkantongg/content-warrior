@@ -7,7 +7,7 @@ const NEVER = new AbortController().signal;  // a real one would keep each close
 
 module.exports = function open(start, github, kept = {}) {
   let now = start, active = null;
-  const ids = {}, waits = [], frames = [], watched = [], timers = [], calls = [], opened = [], listeners = {};
+  const ids = {}, waits = [], frames = [], watched = [], timers = [], calls = [], opened = [], scrolled = [], listeners = {};
   class Node {
     constructor(tag) { this.tag = tag; this.kids = []; this.hidden = this.disabled = false; this.value = this.className = this.title = ""; }
     append(...k) { this.kids.push(...k); }
@@ -21,7 +21,7 @@ module.exports = function open(start, github, kept = {}) {
     insertBefore(k, next) { this.kids = this.kids.filter(x => x !== k); const i = this.kids.indexOf(next); this.kids.splice(i < 0 ? this.kids.length : i, 0, k); }
     addEventListener(k, f) { this["on" + k] = f; }
     querySelector(tag) { return this.all(tag)[0] || null; }
-    scrollIntoView() {}
+    scrollIntoView() { scrolled.push(this); }
     get style() { return this.look ||= {}; }
   }
   for (const m of HTML.matchAll(/<(\w+)[^>]* id="([\w-]+)"/g)) ids[m[2]] = new Node(m[1]);
@@ -29,7 +29,7 @@ module.exports = function open(start, github, kept = {}) {
   class Clock extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } }
   const context = vm.createContext({
     Date: Clock, JSON, URL, AbortSignal: { timeout: () => NEVER }, console, encodeURIComponent, setTimeout: (f, ms) => { waits.push({ f, at: now + (ms || 0) }); return waits[waits.length - 1]; }, clearTimeout: w => { const i = waits.indexOf(w); if (i >= 0) waits.splice(i, 1); }, performance: { now: () => now }, requestAnimationFrame: f => { frames.push(f); return frames.length; }, setInterval: (f, every) => { timers.push({ f, every, at: now + every }); },
-    window: { open: (...a) => opened.push(a), matchMedia: () => ({ matches: !!kept.calm }), IntersectionObserver: 1 }, IntersectionObserver: class { constructor(f) { watched.push(f); } observe() {} }, localStorage: kept.blocked ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } } : { getItem: k => store[k] ?? null, setItem: (k, v) => { if (store.full) throw new Error("full"); store[k] = String(v); } },
+    window: { open: (...a) => opened.push(a), matchMedia: q => ({ matches: q.includes("max-width") ? !!kept.narrow : !!kept.calm }), IntersectionObserver: 1 }, IntersectionObserver: class { constructor(f) { watched.push(f); } observe() {} }, localStorage: kept.blocked ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } } : { getItem: k => store[k] ?? null, setItem: (k, v) => { if (store.full) throw new Error("full"); store[k] = String(v); } },
     document: { title: "", body, visibilityState: "visible", get activeElement() { return active || body; }, getElementById: i => { if (!ids[i]) throw new Error("no element " + i); return ids[i]; }, createElement: t => new Node(t), createElementNS: (_, t) => new Node(t),
       querySelectorAll: () => Object.values(ids).flatMap(n => [...n.all("a"), ...n.all("button")]), addEventListener: (k, f) => { listeners[k] = f; } },
     fetch: async (url, options = {}) => {
@@ -43,7 +43,7 @@ module.exports = function open(start, github, kept = {}) {
   const settle = async () => { for (let i = 0; i < 60; i++) await null; };
   return { frames, waits, watched, document: context.document, scene: () => vm.runInContext("scene", context), where: () => Object.fromEntries(Object.values(vm.runInContext("scene", context).person).map(p => [p.key, [+p.x.toFixed(2), +p.y.toFixed(2), p.node.className, p.tag.textContent]])),
     async seconds(n) { for (let t = 0; t < n * 20; t++) { now += 50; for (const f of frames.splice(0)) f(now); for (const w of waits.filter(w => w.at <= now)) { waits.splice(waits.indexOf(w), 1); w.f(); } await settle(); } },
-    focus: () => active, ids, calls, opened, store, settle, listeners, text: i => ids[i].textContent, state: () => ids.banner.className, now: () => now,
+    focus: () => active, ids, calls, opened, scrolled, store, settle, listeners, text: i => ids[i].textContent, state: () => ids.banner.className, now: () => now,
     due: end => Math.min(...timers.map(x => x.at).filter(at => at <= end)), set: t => { now = t; },
     async run() { for (const x of timers.filter(x => x.at <= now)) { x.at = now + x.every; x.f(); await settle(); } },
     async pass(minutes, each) { await module.exports.together([this], minutes, each); },

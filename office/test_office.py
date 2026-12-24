@@ -1603,6 +1603,52 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
           return [out,p.ids.tags.kids.every(b=>b.tag==='button'),p.text('team').includes('Lead Developer')]""")
         self.assertEqual(r, [[[n, n, True, n, True] for n in O.TEAM.values()], True, True])
 
+    def test_a_picked_person_comes_into_view_on_a_narrow_screen(self):
+        r = self.page("""const p=open(d.now,github,{narrow:true});await p.settle();const P=p.ids.person,seen=()=>[p.scrolled.filter(x=>x===P).length,p.focus()===P];
+          const out=[seen()];await p.pass(13);out.push(seen());p.ids.who.value='operations';p.ids.who.onchange();out.push(seen());
+          p.ids.tags.kids.find(x=>x.value==='see-qa-engineer').onclick();out.push(seen(),P.kids[0].textContent);await p.pass(13);out.push(seen());
+          p.ids.team.all('button').find(x=>x.value==='card-developer').onclick();out.push(seen());
+          const w=open(d.now,github,{});await w.settle();w.ids.tags.kids[0].onclick();return [...out,w.scrolled.length,w.focus()===w.ids.person]""")
+        self.assertEqual(r, [[0, False], [0, False], [0, False], [1, True], "ECHO", [1, True], [2, True], 0, False])
+        self.assertRegex((self.ROOT / "index.html").read_text(), r'<section id="person"[^>]* tabindex="-1"')
+
+    def test_only_a_changed_state_is_read_out(self):
+        live = re.findall(r'id="([\w-]+)"[^>]* aria-live="(?:polite|assertive)"', (self.ROOT / "index.html").read_text())
+        r = self.page("""hub.lock=()=>[claim(z(1))];const p=open(d.now,github);await p.settle();const ids=d.cfg.live,was=()=>ids.map(i=>p.ids[i].kids);
+          let last=was(),banner=p.text('banner');const said=[],note=()=>{was().forEach((k,n)=>{if(k!==last[n])said.push(p.text(ids[n]))});last=was()};
+          await p.pass(13,note);const quiet=said.length,aged=p.text('banner')!==banner;await p.pass(30,note);return [quiet,aged,said]""".replace("d.cfg.live", json.dumps([i for i in live if i != "long"])))
+        self.assertEqual(r, [0, True, ["Working, not confirmed lately"]])
+
+    def test_a_persons_label_starts_with_the_name(self):
+        r = self.page("""const p=open(d.now,github);await p.settle();return p.ids.tags.kids.filter(b=>b.value!=='see-you').map(b=>b.getAttribute('aria-label'))""")
+        roles = {key: role for key, _, role in self.js("return B.TEAM")}
+        self.assertEqual([x.rsplit(": ", 1)[0] for x in r], ["%s, %s" % (call, roles[key]) for key, call in O.TEAM.items()])
+
+    def test_after_a_failed_reading_nothing_is_taken_for_known(self):
+        r = self.page("""hub.issues=[];hub.lock=now=>[claim(new Date(now).toISOString(),{state:'free',issue:undefined,run:undefined})];const p=open(d.now,github);await p.settle();
+          const you=()=>p.ids.tags.kids.at(-1).textContent,out=[you()];hub.fail=()=>'down';await p.pass(7);out.push(you());await p.pass(20);out.push(you());hub.fail=null;await p.pass(7);return [...out,you()]""")
+        self.assertEqual(r, ["Younothing waits", "Youunknown", "Youunknown", "Younothing waits"])
+        # while the next reading is under way the failure stays on show
+        r = self.page("""const p=open(d.now,github);await p.settle();hub.fail=()=>'down';await p.pass(7);const during=[];
+          hub.fail=u=>{if(u.startsWith('https://raw.')){p.listeners.visibilitychange();during.push(p.state())}return null};await p.pass(7);return [during,p.state()]""")
+        self.assertEqual(r, [["unverified"], "working"])
+        # nobody keeps a state that reads as known, and what waited before the failure is still listed
+        r = self.page("""hub.issues=[{...task,number:9,labels:[{name:'cw:task'},{name:'cw:blocked'}]},task];hub.lock=()=>[claim(z(61)),claim(z(70),{agent:'qa-engineer',issue:9,run:'q'})];const p=open(d.now,github);await p.settle();
+          const states=()=>p.ids.tags.kids.filter(b=>b.value!=='see-you').map(b=>b.className.split(' ')[1]),a=states(),n=p.text('attention');hub.fail=()=>'down';await p.pass(7);
+          return [a.includes('idle')&&a.includes('blocked'),[...new Set(states())],n.includes('has stalled'),p.text('attention')===n]""")
+        self.assertEqual(r, [True, ["unverified"], True, True])
+
+    def test_back_to_live_nobody_walks(self):
+        r = self.page("""hub.lock=()=>[claim(z(5))];const p=open(d.now,github);await p.settle();p.ids.moment.value='0';p.ids.moment.oninput();
+          hub.lock=now=>[claim(new Date(now-60000).toISOString(),{agent:'qa-engineer',stage:'checking'}),claim(z(5))];await p.pass(7);p.ids.live.onclick();
+          return [Object.values(p.where()).filter(w=>w[2].includes('walk')).length,p.frames.length,p.where()['qa-engineer'][3]]""")
+        self.assertEqual(r, [0, 0, "ECHOtesting"])
+        # a day passes with a replay in between: the records are the same, so everybody is where they were
+        r = self.page("""hub.issues=[5,6,7].map(n=>({...task,number:n,labels:[{name:'cw:task'},{name:'cw:review'}]}));hub.lock=()=>[claim(z(3),{state:'free',agent:'project-lead',note:'#4 review'}),claim(z(20))];
+          const p=open(d.now,github);await p.settle();await p.seconds(20);const at=()=>JSON.stringify(Object.values(p.where()).map(w=>w.slice(0,2))),a=at();
+          await p.pass(1500);p.ids.moment.value='0';p.ids.moment.oninput();const moved=at()!==a;p.ids.live.onclick();const back=[at()===a,Object.values(p.where()).filter(w=>w[2].includes('walk')).length];await p.pass(7);return [moved,...back,at()===a,p.frames.length]""")
+        self.assertEqual(r, [True, True, 0, True, 0])
+
     def test_hostile_text_stays_text(self):
         r = self.page("""const bad='<img src=x onerror=alert(1)>';hub.issues=[{...task,title:bad,html_url:'javascript:alert(1)',labels:[{name:'cw:task'},{name:'cw:review'}]},{...task,number:5,title:bad,html_url:'https://github.com.evil.com/x',labels:[{name:'cw:task'},{name:'cw:queued'}]}];
           hub.lock=()=>[{...claim(z(5),{state:'free',note:bad}),html_url:'https://evil.com'}];const p=open(d.now,github);await p.settle();
