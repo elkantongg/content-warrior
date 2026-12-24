@@ -162,7 +162,7 @@ jobs:
             ".github/workflows/cw-timer.yml": "b9cfee6f45fe8608",
             ".github/workflows/cw-gate.yml": "3ed125957d08e57a",
             ".github/workflows/cw-notice.yml": "6aeb22727d98901b",
-            ".github/workflows/cw-tests.yml": "c4f89c9809d1e872",
+            ".github/workflows/cw-tests.yml": "c2152f44a0ca23eb",
             ".github/workflows/cw-watch.yml": "6584421a71243dda",
             ".claude/settings.json": "83e30b56103c9ed5",
             ".claude/hooks/cloud_guard.py": "491d89090546bdbc",
