@@ -7,7 +7,7 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
   workflow_dispatch:
     inputs:
-      pr: {description: 'pull request to test merged into the present main', required: false, type: string}
+      pr: {description: 'pull request to test merged into the present main; start the run on its branch', required: false, type: string}
 permissions:
   contents: read
 concurrency:
@@ -26,7 +26,9 @@ jobs:
         with: {fetch-depth: 0, persist-credentials: false, ref: "${{ github.event.pull_request.head.sha || github.sha }}"}
       - id: m  # GitHub's own merge of a pull request can be hours old (#168, 2026-12-24), so the present main is merged here, the same one for every part
         if: github.event_name == 'pull_request' || inputs.pr
+        env: {PR: "${{ inputs.pr }}"}
         run: |
+          [ -z "$PR" ] || [ "$(git ls-remote origin "refs/pull/$PR/head" | cut -f1)" = "$(git rev-parse HEAD)" ] || { echo "Start this run on the branch of pull request $PR"; exit 1; }
           main=$(git rev-parse origin/main)
           git -c user.name=cw-tests -c user.email=cw-tests@localhost merge -q --no-edit "$main"
           echo "main=$main" >> "$GITHUB_OUTPUT"
@@ -66,7 +68,7 @@ jobs:
         run: python3 office/ci/run.py $MODULES
   cw-tests:
     needs: [plan, part]
-    if: always()
+    if: always() && github.event.repository.private == false && (github.actor == github.repository_owner || github.event_name == 'workflow_dispatch')  # as in plan: a stranger's pull request starts no machine
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

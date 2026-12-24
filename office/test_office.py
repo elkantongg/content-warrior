@@ -154,18 +154,26 @@ jobs:
             self.assertIn("ref: main", text)
 
     def test_strangers_and_private_repositories_start_nothing(self):
-        gate, watch, notice, tests = ((self.ROOT / ".github/workflows" / ("cw-%s.yml" % f)).read_text() for f in ("gate", "watch", "notice", "tests"))
+        gate, watch, notice, tests, timer = ((self.ROOT / ".github/workflows" / ("cw-%s.yml" % f)).read_text() for f in ("gate", "watch", "notice", "tests", "timer"))
         self.assertIn("(github.event.action == 'closed' && github.event.sender.login == github.repository_owner)", watch)
         self.assertIn("\n    concurrency: {group: cw-gate}", gate)
         self.assertNotIn("\nconcurrency", gate)
-        for text in (gate, watch, notice):
+        for text in (gate, watch, notice, timer):
             self.assertIn("github.event.repository.private != true &&", text)
-        self.assertIn("github.event.repository.private == false &&", tests)
+        own = "github.event.repository.private == false && (github.actor == github.repository_owner || github.event_name == 'workflow_dispatch')"
+        self.assertEqual(re.findall(r"^    if: (.*)$", tests, re.M), [own, "always() && " + own + "  # as in plan: a stranger's pull request starts no machine"])
+        self.assertTrue(tests.endswith('      - run: test "${{ needs.plan.result }}/${{ needs.part.result }}" = "success/success"\n'))  # a red, skipped or cancelled part is no pass
+        self.assertEqual(tests.count("fetch-depth: 0"), 2)
+        self.assertIn("timeout-minutes: 10 ", tests)
+        self.assertIn("select ${{ github.event_name != 'pull_request' && !inputs.pr && '--all' || '' }}", tests)
+        for rule in ("github.event.issue.pull_request && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, 'CW-')",
+                     "(github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0]))\n"):  # a fork's run names no pull request
+            self.assertIn(rule, gate)
 
     def test_a_pull_request_is_tested_with_the_present_main(self):
         """Runs the workflow's own merge lines in a repository where main moved on after the pull request was made."""
         text = (self.ROOT / ".github/workflows/cw-tests.yml").read_text()
-        self.assertNotIn("refs/pull", text)  # GitHub's own merge may be old
+        self.assertNotRegex(text, r"refs/pull/[^ ]*/merge")  # GitHub's own merge may be old
         self.assertEqual(text.count('ref: "${{ github.event.pull_request.head.sha || github.sha }}"'), 2)
         self.assertEqual(text.count("if: github.event_name == 'pull_request' || inputs.pr\n"), 2)
         self.assertIn("main: ${{ steps.m.outputs.main }}", text)
@@ -178,12 +186,18 @@ jobs:
             me = "git -c user.name=t -c user.email=t@localhost commit -qm x"
             self.assertEqual(sh("git init -q -b main o && cd o && echo 1 > a && echo 1 > same && git add . && %s && git switch -qc pr && echo 1 > b && git add . && %s"
                                 " && git switch -q main && echo 2 > a && git add . && %s && git switch -qc clash pr && echo 3 > a && git add . && %s && git switch -q main" % (me, me, me, me), d).returncode, 0)
+            for n, branch in ((7, "pr"), (8, "clash")):
+                sh("git update-ref refs/pull/%d/head %s" % (n, branch), d + "/o")
+            self.assertEqual(sh("git clone -q o hand && cd hand && git checkout -q origin/pr", d).returncode, 0)
+            for pr, ok in (("7", True), ("8", False), ("9", False)):  # by hand on another branch: nothing of that pull request would be in it
+                self.assertEqual(sh(plan, d + "/hand", PR=pr, GITHUB_OUTPUT=d + "/hand.out").returncode == 0, ok, pr)
+                sh("git checkout -q origin/pr", d + "/hand")
             for branch, fits in (("pr", True), ("clash", False)):
                 self.assertEqual(sh("git clone -q o %s-1 && git clone -q o %s-2" % (branch, branch), d).returncode, 0)
                 one, two, out = d + "/%s-1" % branch, d + "/%s-2" % branch, d + "/%s.out" % branch
                 for c in (one, two):
                     sh("git checkout -q origin/" + branch, c)
-                self.assertEqual(sh(plan, one, GITHUB_OUTPUT=out).returncode == 0, fits)
+                self.assertEqual(sh(plan, one, PR="", GITHUB_OUTPUT=out).returncode == 0, fits)
                 if not fits:  # a pull request that does not fit main is not tested, and never reported as tested
                     self.assertFalse(Path(out).exists())
                     continue
@@ -200,10 +214,10 @@ jobs:
         of `shasum -a 256 FILE`) in the same pull request, which the founder approves."""
         approved = {
             ".github/workflows/cw-board.yml": "87fcda1461b34855",
-            ".github/workflows/cw-timer.yml": "b9cfee6f45fe8608",
+            ".github/workflows/cw-timer.yml": "5055ede77f3ae6b1",
             ".github/workflows/cw-gate.yml": "55811261e467d5e8",
             ".github/workflows/cw-notice.yml": "e2bf2103705750fe",
-            ".github/workflows/cw-tests.yml": "7a250d230dcb9f36",
+            ".github/workflows/cw-tests.yml": "629bab75ef6c2bcf",
             ".github/workflows/cw-watch.yml": "bea019d4b016e54d",
             ".claude/settings.json": "83e30b56103c9ed5",
             ".claude/hooks/cloud_guard.py": "491d89090546bdbc",
