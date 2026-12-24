@@ -1,13 +1,14 @@
-// Reads GitHub's public interface without a login and shows Board.model. The claim is read every 3 minutes, the rest every 12 or when the claim changed,
+// Reads GitHub's public interface without a login and shows Board.model. The claim is read every 3 minutes, the rest every 12 or when a task begins or ends,
 // within Board.budget. An answer counts as read only when it could be understood. Everything is written as text, never as HTML.
 "use strict";
 const REPO = "elkantongg/content-warrior", API = "https://api.github.com/repos/" + REPO + "/", CFG = "https://raw.githubusercontent.com/" + REPO + "/main/office/office.json";
 const $ = id => document.getElementById(id);
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
 const link = (url, text) => /^https:\/\/github\.com\//.test(url || "") ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : el("span", {}, text);
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("office." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); } catch { /* a full or closed store only loses convenience */ } } };
+const memory = {};  // when the browser keeps nothing, the count of calls must still hold while the page is open
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("office." + k)) ?? memory[k] ?? d; } catch { return memory[k] ?? d; } }, set(k, v) { memory[k] = v; try { localStorage.setItem("office." + k, JSON.stringify(v)); } catch { /* memory has it */ } } };
 const EVERY = 3 * 60000, REST = 12 * 60000;
-let raw = null, view = null, cfg = null, readAt = 0, fullAt = 0, trouble = "", waitUntil = 0, busy = false;
+let raw = null, rest = null, cfg = null, readAt = 0, trouble = "", waitUntil = 0, busy = false;
 
 async function get(url, kind) {
   if (kind) { const b = Board.budget(store.get("calls", {}), Date.now()); store.set("calls", { claim: b.claim.calls, rest: b.rest.calls, [kind]: [...b[kind].calls, Date.now()] }); }
@@ -26,16 +27,19 @@ async function read(all) {
   try {
     const c = cfg && !all ? cfg : await get(CFG);
     const lock = await get(API + "commits?sha=" + encodeURIComponent(c.lock_branch) + "&per_page=100", "claim");
-    let next = raw && { ...raw, lock }, full = false;
-    const changed = !raw || JSON.stringify(lock[0]) !== JSON.stringify(raw.lock[0]) || (view && view.office.title === "Contradictory record");
-    if ((!raw || all || changed || Date.now() - fullAt > REST) && Board.budget(store.get("calls", {}), Date.now()).rest.ok && !(Date.now() < waitUntil)) {
+    if (!rest) { const old = store.get("rest", null); if (old && old.at <= Date.now() && Date.now() - old.at < REST) try { Board.slim({ lock: [], ...old.data }, c); rest = old; } catch { /* not usable: read anew */ } }
+    const now = Date.now(), share = Board.budget(store.get("calls", {}), now).rest, turned = !rest || (raw && Board.turn(lock[0]) !== Board.turn(raw.lock[0])) || Board.tooOld({ lock }, rest.at);
+    let next = rest;
+    if (now >= waitUntil && (turned ? share.ok : share.spare && now - rest.at > (all ? EVERY : REST))) {
       const [issues, pulls, comments, runs] = await Promise.all(["issues?state=all&labels=cw:task&creator=" + c.founder + "&sort=updated&per_page=100", "pulls?state=all&sort=updated&direction=desc&per_page=50",
         "issues/comments?sort=created&direction=desc&per_page=100", "actions/workflows/cw-watch.yml/runs?per_page=30"].map(x => get(API + x, "rest")));
-      next = { lock, issues, pulls, comments, runs: runs.workflow_runs }; full = true;
+      try { next = { at: Date.now(), data: Board.trim({ issues, pulls, comments, runs: runs.workflow_runs }) }; } catch { throw new Error("GitHub's answer could not be understood"); }
     }
     if (!next) throw new Error(Date.now() < waitUntil ? "GitHub's hourly limit for this connection is reached" : "This page's own hourly limit is reached");
-    try { Board.model(Board.slim(next, c), c, Date.now(), Date.now()); } catch { throw new Error("GitHub's answer could not be understood"); }
-    raw = next; cfg = c; readAt = Date.now(); if (full) fullAt = readAt;
+    const whole = { lock, ...next.data };
+    try { Board.model(Board.slim(whole, c), c, Date.now(), Date.now(), next.at); } catch { throw new Error("GitHub's answer could not be understood"); }
+    if (next !== rest) store.set("rest", next);
+    raw = whole; rest = next; cfg = c; readAt = Date.now();
     trouble = "";
   } catch (e) { trouble = e.message; } finally { busy = false; setTimeout(() => { $("refresh").disabled = false; }, 20000); }
   show();
@@ -47,9 +51,9 @@ function fact(term, ...value) { return [el("dt", {}, term), el("dd", {}, ...valu
 function show() {
   const clock = t => new Date(t).toLocaleTimeString(), resting = waitUntil > Date.now(), focus = document.activeElement && (document.activeElement.id || document.activeElement.href || document.activeElement.value);
   $("source").textContent = (resting ? (trouble || "GitHub's hourly limit for this connection is reached") + ". Next try at " + clock(waitUntil) + ". " : trouble ? trouble + ". " : "")
-    + (readAt ? "Activity read at " + clock(readAt) + ", the rest at " + clock(fullAt) + "." : "") + (resting ? "" : " Refreshes by itself every 3 minutes.");
+    + (readAt ? "Activity read at " + clock(readAt) + ", the rest at " + clock(rest.at) + "." : "") + (resting ? "" : " Refreshes by itself every 3 minutes.");
   if (!raw) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…")); return; }
-  const now = Date.now(), m = view = Board.model(Board.slim(raw, cfg), cfg, now, readAt), ago = t => Board.ago(now, t);
+  const now = Date.now(), m = Board.model(Board.slim(raw, cfg), cfg, now, readAt, rest.at), ago = t => Board.ago(now, t);
   $("banner").className = m.office.state;
   $("banner").replaceChildren(el("strong", {}, m.office.title), el("p", {}, m.office.text));
   document.title = (m.attention.length ? "(" + m.attention.length + ") " : "") + "Claude Project Office: " + m.office.title;
@@ -92,5 +96,5 @@ $("alerts").onclick = async () => { await Notification.requestPermission(); aler
 $("refresh").onclick = () => read(true);
 $("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => fact(k === "quota" ? "quota-limited" : k, v)));
 chosen(); alerts(); read(true);
-setInterval(() => read(false), EVERY);
+setInterval(() => read(false), EVERY + Math.floor(Math.random() * 15000));  // so that two pages opened together do not stay in step
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { show(); if (Date.now() - readAt > EVERY) read(false); } });

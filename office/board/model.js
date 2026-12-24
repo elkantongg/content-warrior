@@ -32,6 +32,14 @@ const Board = (() => {
     } catch { return null; }
   }
 
+  // The parts of GitHub's answers that are kept in the browser, so that a reload does not ask again. Same shape, less of it.
+  const who = x => ({ user: { login: x.user && x.user.login } });
+  const trim = r => ({
+    issues: r.issues.map(i => ({ ...who(i), number: i.number, title: i.title, html_url: i.html_url, state: i.state, closed_at: i.closed_at, labels: i.labels.map(l => ({ name: l.name })), pull_request: i.pull_request ? {} : undefined })),
+    pulls: r.pulls.map(p => ({ ...who(p), number: p.number, title: p.title, html_url: p.html_url, state: p.state, draft: p.draft, created_at: p.created_at, merged_at: p.merged_at, head: { ref: p.head.ref } })),
+    comments: r.comments.map(c => ({ ...who(c), created_at: c.created_at, html_url: c.html_url, issue_url: c.issue_url, body: String(c.body).slice(0, 600) })),
+    runs: r.runs.map(x => ({ event: x.event, conclusion: x.conclusion, updated_at: x.updated_at }))});
+
   // Only what the page needs, and only from accounts that count: the founder's account (agents write through it) and GitHub's own.
   function slim(raw, cfg) {
     const mine = x => x.user && x.user.login === cfg.founder;
@@ -49,7 +57,7 @@ const Board = (() => {
   const has = (i, label) => i.open && i.labels.includes(label);
   const order = (a, b) => b.labels.includes("cw:first") - a.labels.includes("cw:first") || a.n - b.n;
 
-  function office(d, cfg, now, readAt) {
+  function office(d, cfg, now, readAt, restAt) {
     const L = cfg.limits, s = d.lock[0], of = x => d.issues.filter(i => has(i, x)).sort(order);
     const go = of("cw:go"), active = of("cw:active"), queued = of("cw:queued"), review = of("cw:review"), blocked = of("cw:blocked");
     const seen = d.runs.find(r => ["schedule", "workflow_dispatch"].includes(r.event) && ["success", "skipped"].includes(r.conclusion));
@@ -61,13 +69,15 @@ const Board = (() => {
     if (mins(now, s.at) < -SKEW) return say("unverified", "Wrong date", "The newest record is dated in the future, so it proves nothing. Check the clock of this device.");
     if (s.state === "held") {
       const task = d.issues.find(i => i.n === s.issue);
-      if (task && !has(task, "cw:active")) return say("unverified", "Contradictory record", "A run holds task #" + s.issue + ", but GitHub does not list that task as active.");
+      // A label follows the claim by seconds, and leaves shortly before it. Only labels read well after the claim, while the claim then stayed, prove a contradiction.
+      if (task && !has(task, "cw:active") && mins(restAt, s.at) >= 1 && mins(readAt, restAt) >= 2) return say("unverified", "Contradictory record", "A run holds task #" + s.issue + ", but GitHub does not list that task as active.");
       const idle = mins(now, s.at), t = "Task #" + s.issue + ". Last sign of life " + span(idle) + " ago.";
       if (idle >= L.stale_min) return say("stalled", "Stalled", t + " Recovery restarts it once, then blocks it.");
       if (idle >= FRESH) return say("unverified", "Working, not confirmed lately", t + " This happens during long tests.");
       return say("working", "Working", t);
     }
     if (off) return say("idle", "Switched off", "The office's switch was off at the last recovery check.");
+    if (tooOld(s, restAt)) return say("waiting", "Between two tasks", "A run has ended. The list of tasks was read before that and is read again as soon as possible.");
     if (active.length) return say("unverified", "Interrupted", "Task #" + active[0].n + " is marked as active but no run holds it. Recovery restarts it.");
     const full = L.runs.map(([h, n]) => [h, n, (s.claims || []).filter(t => mins(now, t) < h * 60).sort()]).filter(([, n, c]) => c.length >= n)
       .map(([h, n, c]) => [Date.parse(c[c.length - n]) + h * 3600000, h, n]).sort((a, b) => b[0] - a[0])[0];
@@ -82,6 +92,11 @@ const Board = (() => {
     if (blocked.length) return say("blocked", "Blocked", "Nothing is queued and " + blocked.length + " task(s) need a decision.");
     return say("idle", "Idle", review.length ? "Nothing is queued. " + review.length + " task(s) wait for your decision." : "Nothing is queued.");
   }
+
+  // After a run has ended, tasks read before (or within seconds of) that moment say nothing about what comes next.
+  const tooOld = (s, restAt) => !!s && s.state === "free" && mins(restAt, s.at) < 0.25;
+  // What must differ in the claim before the tasks are worth reading again. A mere sign of life changes nothing else.
+  const turn = c => { const s = record(c || {}); return s ? [s.state, s.issue, s.run, s.state === "free" ? s.at : ""].join() : "?"; };
 
   function team(d, o) {
     const s = d.lock[0], held = s && s.state === "held", evidence = (find, text) => { const x = find[0]; return x ? { at: x.at, url: x.url, text: text(x) } : null; };
@@ -140,8 +155,9 @@ const Board = (() => {
       ...(o.off ? [item("off", "The office is switched off.", null)] : [])];
   }
 
-  function model(d, cfg, now, readAt) {
-    const o = office(d, cfg, now, readAt);
+  // readAt: when the claim was read; restAt: when tasks, pull requests and comments were.
+  function model(d, cfg, now, readAt, restAt = readAt) {
+    const o = office(d, cfg, now, readAt, restAt);
     return { office: o, team: team(d, o), attention: attention(d, o), queue: [...o.go, ...o.queued], timeline: timeline(d).slice(0, 80),
       resumed: d.comments.filter(c => c.bot && /^CW-RESUME/.test(c.body)).map(c => ({ key: "resume:" + c.url, text: "The office works again on task #" + c.n + ".", url: c.url })),
       done: d.issues.filter(i => !["unfinished", "blocked"].includes(result(i, d))).sort((a, b) => b.n - a.n).slice(0, 25).map(i => ({ ...i, result: result(i, d), pull: pull(i, d) })) };
@@ -155,16 +171,16 @@ const Board = (() => {
   }
   const kept = u => { try { const x = new URL(u); return x.origin === "https://claude.ai" && /^\/(code|chat)\/[\w-]+$/.test(x.pathname) ? x.origin + x.pathname : null; } catch { return null; } };
   // GitHub answers 60 calls an hour without a login. Claim: 1 call, every 3 minutes. The rest: 4 calls. Each has its own share, so that a busy office or an
-  // impatient click never uses up the hour. spent: {claim: [times], rest: [times]} of single calls, kept across reloads and tabs.
+  // impatient click never uses up the hour; `spare` keeps two readings back for the moment when a task ends or begins. spent: {claim: [times], rest: [times]} of single calls, kept across reloads and tabs.
   const SHARE = { claim: 24, rest: 32 };
   function budget(spent, now) {
     const out = {};
     for (const [k, cost] of [["claim", 1], ["rest", 4]]) {
       const c = ((spent && Array.isArray(spent[k]) && spent[k]) || []).filter(t => Number.isFinite(t) && t <= now && now - t < 3600000).sort((x, y) => x - y);
-      out[k] = { calls: c, ok: c.length + cost <= SHARE[k], next: c.length + cost <= SHARE[k] ? now : c[c.length + cost - SHARE[k] - 1] + 3600000 };
+      out[k] = { calls: c, ok: c.length + cost <= SHARE[k], spare: c.length + 3 * cost <= SHARE[k], next: c.length + cost <= SHARE[k] ? now : c[c.length + cost - SHARE[k] - 1] + 3600000 };
     }
     return out;
   }
-  return { TEAM, STATES, LONGEST, slim, model, chat, kept, budget, ago };
+  return { TEAM, STATES, LONGEST, trim, turn, tooOld: (raw, restAt) => tooOld(record(raw.lock[0] || {}), restAt), slim, model, chat, kept, budget, ago };
 })();
 if (typeof module !== "undefined") module.exports = Board;

@@ -163,3 +163,6 @@ First QA (`ef1e91e`): **failed** on V2, V3 and V8, and on tests for V4 and V5. A
 an unreadable newest record was skipped; a busy claim branch led to 100 calls an hour; a used-up limit was not named; long or multi-line messages were changed. All corrected. The tests now also run the real page code against a
 made-up GitHub (`office/page_stub.js`). From the remarks: a page woken from sleep checks at once, a request ends after 20 seconds, keyboard focus stays, a claim that contradicts the task's label is unverified, and one repeated
 call is no longer reported as a stall. Left as it is: if `cw-notice` and `cw-watch` read the comments within the same seconds, both may mention.
+Second QA (`cb8cf82`): **failed** on V1. When the page had used its own share of calls, it judged a new claim by old task labels and raised false alarms ("Contradictory record", "Interrupted") for up to an hour; the first could also
+appear in the seconds between a claim and its label. Corrected: labels older than the claim prove nothing, a sign of life alone no longer reads everything again, two readings are kept back for the start and end of a task, and a
+reload uses what the browser already has. A test now replays whole days of normal work at different paces and allows no alarm.
