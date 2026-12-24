@@ -256,13 +256,17 @@ def risk(files):
     return why
 
 
+LATER = "its task is not handed over yet: the gate decides again after the hand-off"
+
+
 def scope(pr, files, task):
     """Reasons why the change is not verifiably what a task asked for. The task names its product files in a line `Files: a, b`."""
     m = re.fullmatch(r"claude/cw-task-(\d+)", pr["head"].get("ref") or "")
     if not m or not task or str(task["number"]) != m[1] or not trusted(task) or "cw:task" not in names(task):
         return ["no task of the founder belongs to this branch"]
     if task.get("state") != "open" or not tasks([task], "cw:review"):
-        return ["its task is not handed over for review"]
+        running = task.get("state") == "open" and any(tasks([task], x) for x in ("cw:queued", "cw:go", "cw:active"))
+        return [LATER if running else "its task does not wait for a review"]
     body = task.get("body") or ""
     stream, named = re.match(r"Stream: (\S+)", body), re.search(r"^Files: (.+)$", body, re.M)
     if not stream or stream[1] not in C["merge"]["streams"]:
@@ -334,7 +338,7 @@ def plan_gate(pr, files, comments, checks, ctx=None):
     if more and not approved:  # the founder's own approval takes the place of this proof, and then the founder merges
         wait += more
     if why and not approved:
-        wait.append("needs the founder: comment CW-APPROVE %s" % sha[:12])
+        wait.append(LATER if why == [LATER] else "needs the founder: comment CW-APPROVE %s" % sha[:12])
     if pr["draft"]:
         wait.append("still a draft")
     return {"state": "failure" if no else "pending" if wait else "success", "risk": "consequential" if why else "low", "risk_reasons": why,
@@ -534,6 +538,21 @@ def task_pull(n):
 LOOKED = {}  # answers of merges_itself within one command, so that the gate is worked out once per task
 
 
+def automerge(n):
+    """May the pull request of task n merge by itself? CW_AUTOMERGE is "on" for every task, or "#184 until 2026-12-25T06:00Z" for one
+    task, at most 24 hours ahead. The second form ends by itself: nobody, and no computer, has to switch it off. A time further
+    ahead counts from 24 hours before it. Anything else is off."""
+    v = os.environ.get("CW_AUTOMERGE") or ""
+    m = re.fullmatch(r"#([1-9][0-9]{0,8}) until ([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z)", v)
+    if not m:
+        return v == "on"
+    try:
+        left = (stamp(m[2]) - utcnow()).total_seconds()
+    except ValueError:  # no such date
+        return False
+    return n == int(m[1]) and 0 < left <= 86400
+
+
 def merges_itself(n):
     """True while the open pull request of a task in review may still merge without the founder."""
     if n not in LOOKED:
@@ -542,7 +561,7 @@ def merges_itself(n):
 
 
 def may_merge(n):
-    if os.environ.get("CW_AUTOMERGE") != "on":
+    if not automerge(n):
         return False
     p = task_pull(n)
     if not p or p["merged_at"]:
@@ -717,8 +736,9 @@ def look(n, dry):
     if dry:
         return g
     api("statuses/" + g["sha"], "POST", {"state": g["state"], "context": "cw-gate", "description": ("%s risk. %s" % (g["risk"], "; ".join(g["open"]) or "ready"))[:140]})
-    on = os.environ.get("CW_AUTOMERGE") == "on"
-    if on and g["state"] == "failure" and re.match(r"claude/cw-task-\d+$", g["branch"]):
+    own = re.fullmatch(r"claude/cw-task-(\d+)", g["branch"])
+    on = automerge(int(own[1]) if own else None)
+    if on and g["state"] == "failure" and own:
         g["tell"] = True
     if g["test_again"] and on and not g["testing"]:
         api("actions/workflows/cw-tests.yml/dispatches", "POST", {"ref": g["branch"], "inputs": {"pr": str(n)}})

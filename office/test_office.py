@@ -178,6 +178,7 @@ jobs:
         self.assertEqual(text.count("if: github.event_name == 'pull_request' || inputs.pr\n"), 2)
         self.assertIn("main: ${{ steps.m.outputs.main }}", text)
         self.assertIn('MAIN: "${{ needs.plan.outputs.main }}"', text)
+        self.assertIn('env: {PR: "${{ inputs.pr }}"}', text)  # without it a run by hand is not compared with its pull request
         plan = re.search(r"- id: m .*?run: \|\n(.*?)\n      - ", text, re.S)[1]
         part = re.search(r"- name: The same main as in the plan.*?run: (.*?)\n", text, re.S)[1]
         with tempfile.TemporaryDirectory() as d:
@@ -906,7 +907,9 @@ class Commands(unittest.TestCase):
     def test_the_founder_is_asked_only_when_the_office_cannot_merge(self):
         small, big = [f("docs/NEW_ACCEPTANCE.md")], [f("cw/store.py", "modified")]
         for name, files, comments, switch, late, asked in [("merges itself", small, [QA], "on", 0, 0), ("checks still open", small, [], "on", 0, 0), ("open for too long", small, [], "on", 61, 1),
-                                                           ("consequential", big, [QA], "on", 0, 1), ("QA failed", small, [said("CW-QA FAIL " + SHA)], "on", 0, 1), ("switched off", small, [QA], "off", 0, 1)]:
+                                                           ("consequential", big, [QA], "on", 0, 1), ("QA failed", small, [said("CW-QA FAIL " + SHA)], "on", 0, 1), ("switched off", small, [QA], "off", 0, 1),
+                                                           ("on for this task", small, [QA], "#9 until 2026-12-20T12:00Z", 0, 0), ("on for another task", small, [QA], "#10 until 2026-12-20T12:00Z", 0, 1),
+                                                           ("its time is over", small, [QA], "#9 until 2026-12-20T10:30Z", 0, 1), ("too far ahead", small, [QA], "#9 until 2027-12-20T12:00Z", 0, 1)]:
             with self.subTest(name):
                 self.checked(files, comments)
                 self.later(minutes=late)
@@ -1013,10 +1016,13 @@ class Commands(unittest.TestCase):
 
     def test_a_missed_event_is_made_up_for(self):
         self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
-        self.do("watch", CW_AUTOMERGE="off")
-        self.assertEqual(self.hub.calls, [])
-        self.do("watch", CW_AUTOMERGE="on")
-        self.assertEqual(self.hub.calls, [("gate", {"ref": "main"})])
+        for switch in ("off", "#10 until 2026-12-20T12:00Z", "#9 until 2026-12-20T10:30Z"):
+            self.do("watch", CW_AUTOMERGE=switch)
+            self.assertEqual(self.hub.calls, [], switch)
+        for switch in ("#9 until 2026-12-20T12:00Z", "on"):
+            self.hub.calls.clear()
+            self.do("watch", CW_AUTOMERGE=switch)
+            self.assertEqual(self.hub.calls, [("gate", {"ref": "main"})], switch)
         self.do("gate", CW_AUTOMERGE="on")  # without a number: every finished task that waits
         self.assertEqual(len(self.hub.merges), 1)
 
@@ -1043,6 +1049,18 @@ class Commands(unittest.TestCase):
                 self.do("gate", 7, **env)
                 self.assertEqual([(x["context"], x["state"]) for x in self.hub.statuses], [("cw-gate", state)])
                 self.assertEqual([(x["sha"], x["merge_method"]) for x in self.hub.merges], [(SHA, "squash")] * merged)
+
+    def test_the_switch_for_one_task_ends_by_itself(self):
+        at = lambda h: (dt.datetime(2026, 12, 20, 10, 35) + dt.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%MZ")
+        for value, merged in [("#9 until " + at(2), 1), ("#9 until " + at(23), 1), ("#9 until " + at(-1), 0), ("#9 until " + at(25), 0), ("#10 until " + at(2), 0), ("#90 until " + at(2), 0),
+                              ("#9", 0), ("#9 until 2026-13-45T99:99Z", 0), ("#9 until " + at(2) + " ", 0), ("x #9 until " + at(2), 0), ("#9 until %s\n" % at(2), 0), ("ON", 0), ("true", 0), ("", 0)]:
+            with self.subTest(value):
+                self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+                self.do("gate", 7, CW_AUTOMERGE=value)
+                self.assertEqual(len(self.hub.merges), merged)
+        self.checked([f("cw/store.py", "modified")], [QA])  # the switch never replaces the founder
+        self.do("gate", 7, CW_AUTOMERGE="#9 until " + at(2))
+        self.assertEqual(self.hub.merges, [])
 
     def test_only_approved_streams_are_queued(self):
         with self.assertRaises(SystemExit) as e:
@@ -1083,6 +1101,13 @@ QA, LOW = {**said("CW-QA PASS " + SHA), "created_at": "2026-12-24T10:30:00Z", "u
 class Gate(unittest.TestCase):
     def gate(self, files=LOW, comments=(QA,), checks=(check(),), p=None, **k):
         return O.plan_gate(p or pr(), files, list(comments), list(checks), context(**k))
+
+    def test_before_the_hand_off_nobody_is_told_to_approve(self):
+        for label, state, later in [("cw:active", "open", True), ("cw:go", "open", True), ("cw:queued", "open", True), ("cw:blocked", "open", False), ("cw:held", "open", False), ("cw:active", "closed", False)]:
+            g = self.gate(task=task_issue(label=label, state=state))
+            self.assertEqual((g["state"], g["auto_merge"], O.LATER in g["open"], "needs the founder" in "; ".join(g["open"])), ("pending", False, later, not later), (label, state))
+        g = self.gate(files=[f("cw/store.py", "modified")], task=task_issue(label="cw:active"))  # another reason as well: that one is the founder's
+        self.assertIn("needs the founder", "; ".join(g["open"]))
 
     def test_size_counts_the_product_apart_from_new_tests(self):
         for files, risk in [([f("cw/web/app.js", "modified", 400), f("tests/test_new.py", n=1500), f("docs/NEW_ACCEPTANCE.md", n=500)], "low"),

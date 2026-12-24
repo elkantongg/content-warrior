@@ -38,6 +38,7 @@ The office page opens such a chat in the browser with the message filled in when
 - These sessions are a front desk, not a second dispatcher. They reach development only through `office/control.py`: ACE queues tasks (`add`) and records the
   founder's decision on a waiting task (`decide`); PULSE reads (`report`) and may run the same recovery as `cw-watch` (`watch`).
 - In code: only a cloud run can `claim`, and the claim lock admits one. `decide` works only outside the cloud and only on tasks in review, blocked or deferred.
+  Without that computer the founder decides by label on github.com: take off `cw:review`, `cw:blocked` or `cw:held` and add `cw:queued`, or close the issue to end the task.
   `watch` started by hand refuses when `CW_OFFICE` is not `on`.
 - Not enforced in code: a session with the founder's GitHub login could still change labels directly. The instructions forbid it.
 
@@ -47,8 +48,11 @@ The office page opens such a chat in the browser with the message filled in when
 - Implement and verify rather than only document recommendations. The founder does not manage each step.
 - Independent QA and GitHub checks come before every merge.
 
+- The office never needs the founder's computer (founder, 2026-12-25). Dispatch, work, tests, checks, merging, recovery and notices run in GitHub and in the cloud routine. No step may wait for a session, script or timer on that computer: a switch set for a while must end by itself,
+  and the office's own changes are queued as `office` tasks. Sessions there are a front desk that can be closed at any moment. The founder decides on github.com or by phone.
+
 ## Delivery (founder, 2026-12-24)
-**Team first.** Until the founder accepts the office (`docs/office/ACCEPTANCE.md`), no new product task starts. Deferred tasks carry `cw:held`; nothing starts them by itself. `control.py decide <issue> --result queued` puts one back.
+**Team first.** Until the founder accepts the office (`docs/office/ACCEPTANCE.md`), no new product task starts. Deferred tasks carry `cw:held`; nothing starts them by itself. `control.py decide <issue> --result queued` puts one back, or on github.com `cw:queued` in place of `cw:held`.
 After acceptance the earlier rule returns: about 90% of the effort goes to the product, 10% to office upkeep that is needed. Success is working product functionality, independently verified and merged.
 - Essential QA and the merge gate are never weakened.
 - ACE keeps `docs/backlog/PRODUCT.md`: prioritised, with dependencies, aligned with the product requirements, and keeps the queue filled from it.
@@ -98,7 +102,7 @@ Product work comes first (founder, 2026-12-23): `office` tasks only repair what 
 **Order.** The gate runs one at a time. If `main` moved on, it runs the tests again on the two together before it merges. After a merge `cw-watch` closes the task and starts the next one. `cw-watch` also calls the gate again when an event was missed. The founder
 is told only when a finished task cannot merge by itself: consequential, failed, or still open 60 minutes after its result.
 **Known limits.** All agents write through the founder's account, so GitHub cannot tell ECHO's comment from NEO's; the record in the claim's history is the only separate trace, and it is the office's own statement. A commit's time is the one its author gave it. GitHub cannot rule out a change of `main` in the seconds between the check and the merge. The list of risky words catches the plain cases, not a hidden one, and cannot judge meaning: that is ECHO's job.
-Switching `CW_AUTOMERGE` to `off` stops automatic merging at once.
+Switching `CW_AUTOMERGE` to `off` stops automatic merging at once. For one task only its value is `#184 until 2026-12-25T06:00Z` (UTC): no other task can merge by it, and it ends by itself. A time more than 24 hours ahead is off for now and counts from 24 hours before it, so check the date.
 
 **Cloud tests.** `cw-tests` merges the present `main` into a pull request itself, never GitHub's prepared merge, which can be old. It runs on free Linux machines: every module for product code, a smoke set otherwise. Heat readings are substituted there and a few tests cannot run;
 they are listed with reasons in `office/ci/known_linux.json` and are not covered. It never replaces the monitored regression on the Mac.
