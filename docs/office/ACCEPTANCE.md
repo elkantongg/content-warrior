@@ -42,10 +42,10 @@ and an existing chat keeps its own address. So each employee has one button: it 
 | A2, A3, A10, A11 | partly | Page live and equal to `main`; it showed #175 with ACE waiting and NEO testing, as in the records. Open: the founder's own look, one live end of a task, usage credits setting |
 | A4, A6, A7, A8, A12 | open | – |
 
-**Trial of the automatic merge (founder, 2026-12-24: this one trial only, then off again).** Conditions fixed beforehand: `CW_AUTOMERGE` goes on only after ECHO's pass for the exact commit of #181, all required checks
+**Trial of the automatic merge (the founder in chat, 2026-12-24: this one trial only, then off again).** Conditions fixed beforehand: `CW_AUTOMERGE` goes on only after ECHO's pass for the exact commit of #181, all required checks
 green together with the present `main`, and the gate's own word that it is low risk; no other pull request can merge; #181 merges by itself; the switch goes off; a consequential pull request that lacks only the founder's word stays open while the switch is on.
-- Before the trial: all 68 open pull requests read by the gate without writing. #181 is the only one from a task branch; the other 67 are consequential, none may merge itself. GitHub's own auto-merge is off for the repository.
-- #181, first commit `1e4075c`: failed. Its new test could not be loaded the way the cloud loads it (missing module path), so none of its four cases ran there. The gate refused, ECHO failed it and the team repaired it without the founder.
+- Before the trial: all 68 open pull requests read by the gate without writing. All 68, #181 included, were consequential at that point; #181 only because its task #180 was not handed over yet. None could merge itself. GitHub's own auto-merge is off for the repository.
+- #181, first commit `1e4075c`: failed. Its new test could not be loaded the way the cloud loads it (missing module path), so none of its four cases ran there. The gate refused, ECHO failed it and the team repaired the loading fault in `8f617a9`; second verdict open.
 
 **Failed or weak in the live run.** The page's first reading of GitHub failed once (cause not found; the next succeeded). #168 was reported as tested with the present `main` while GitHub had handed the test run a merge with
 an older one (`8ac034c`), and one test machine hung for an hour during an installation. Since then the test run merges the present `main` itself. GHOST: strangers could start or displace office runs; closed in the same change.
