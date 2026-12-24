@@ -256,13 +256,17 @@ def risk(files):
     return why
 
 
+LATER = "its task is not handed over yet: the gate decides again after the hand-off"
+
+
 def scope(pr, files, task):
     """Reasons why the change is not verifiably what a task asked for. The task names its product files in a line `Files: a, b`."""
     m = re.fullmatch(r"claude/cw-task-(\d+)", pr["head"].get("ref") or "")
     if not m or not task or str(task["number"]) != m[1] or not trusted(task) or "cw:task" not in names(task):
         return ["no task of the founder belongs to this branch"]
     if task.get("state") != "open" or not tasks([task], "cw:review"):
-        return ["its task is not handed over yet: the gate decides again after the hand-off"]
+        running = task.get("state") == "open" and any(tasks([task], x) for x in ("cw:queued", "cw:go", "cw:active"))
+        return [LATER if running else "its task does not wait for a review"]
     body = task.get("body") or ""
     stream, named = re.match(r"Stream: (\S+)", body), re.search(r"^Files: (.+)$", body, re.M)
     if not stream or stream[1] not in C["merge"]["streams"]:
@@ -334,7 +338,7 @@ def plan_gate(pr, files, comments, checks, ctx=None):
     if more and not approved:  # the founder's own approval takes the place of this proof, and then the founder merges
         wait += more
     if why and not approved:
-        wait.append("needs the founder: comment CW-APPROVE %s" % sha[:12])
+        wait.append(LATER if why == [LATER] else "needs the founder: comment CW-APPROVE %s" % sha[:12])
     if pr["draft"]:
         wait.append("still a draft")
     return {"state": "failure" if no else "pending" if wait else "success", "risk": "consequential" if why else "low", "risk_reasons": why,

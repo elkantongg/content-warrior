@@ -1085,6 +1085,13 @@ class Gate(unittest.TestCase):
     def gate(self, files=LOW, comments=(QA,), checks=(check(),), p=None, **k):
         return O.plan_gate(p or pr(), files, list(comments), list(checks), context(**k))
 
+    def test_before_the_hand_off_nobody_is_told_to_approve(self):
+        for label, state, later in [("cw:active", "open", True), ("cw:go", "open", True), ("cw:queued", "open", True), ("cw:blocked", "open", False), ("cw:held", "open", False), ("cw:active", "closed", False)]:
+            g = self.gate(task=task_issue(label=label, state=state))
+            self.assertEqual((g["state"], g["auto_merge"], O.LATER in g["open"], "needs the founder" in "; ".join(g["open"])), ("pending", False, later, not later), (label, state))
+        g = self.gate(files=[f("cw/store.py", "modified")], task=task_issue(label="cw:active"))  # another reason as well: that one is the founder's
+        self.assertIn("needs the founder", "; ".join(g["open"]))
+
     def test_size_counts_the_product_apart_from_new_tests(self):
         for files, risk in [([f("cw/web/app.js", "modified", 400), f("tests/test_new.py", n=1500), f("docs/NEW_ACCEPTANCE.md", n=500)], "low"),
                             ([f("cw/web/app.js", "modified", 401)], "consequential"), ([f("cw/web/app.js", "modified", 200), f("cw/web/office.js", "modified", 201)], "consequential"),
