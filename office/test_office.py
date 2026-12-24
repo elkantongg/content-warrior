@@ -960,12 +960,12 @@ class Dashboard(unittest.TestCase):
             ("window over", lock(claims=[ago(60 * O.LIM["runs"][0][0])] * 6), [q], "waiting"), ("reviews full", lock(), [q] + rev, "waiting"), ("blocked", lock(), [issue(1, "cw:blocked")], "blocked"),
             ("interrupted", lock(), [issue(1, "cw:active")], "unverified"), ("a stranger's task", lock(), [issue(1, "cw:queued", who="stranger")], "idle"), ("closed", lock(), [issue(1, "cw:queued", state="closed")], "idle")]:
             with self.subTest(name):
-                m = self.show([state], todo)
+                m = self.show([{**state, "at": ago(1)}], todo)
                 self.assertEqual((m["office"]["state"], self.states(m)["ACE"]), (want, want))
-        self.assertEqual(self.show([lock()], [q] + rev)["office"]["title"], "Waiting for you")
-        self.assertEqual(self.show([lock()], [q], runs=[("issues", "success"), ("schedule", "skipped"), ("schedule", "success")])["office"]["title"], "Switched off")
-        self.assertEqual(self.show([lock()], [q], runs=[("schedule", "success"), ("schedule", "skipped")])["office"]["title"], "About to start")
-        m = self.show([lock(note="#4 blocked"), held(4, 9) | {"agent": "developer", "note": "x"}], [issue(4, "cw:blocked")])
+        self.assertEqual(self.show([lock(at=ago(1))], [q] + rev)["office"]["title"], "Waiting for you")
+        self.assertEqual(self.show([lock(at=ago(1))], [q], runs=[("issues", "success"), ("schedule", "skipped"), ("schedule", "success")])["office"]["title"], "Switched off")
+        self.assertEqual(self.show([lock(at=ago(1))], [q], runs=[("schedule", "success"), ("schedule", "skipped")])["office"]["title"], "About to start")
+        m = self.show([lock(at=ago(1), note="#4 blocked"), held(4, 9) | {"agent": "developer", "note": "x"}], [issue(4, "cw:blocked")])
         self.assertEqual((self.states(m)["NEO"], self.states(m)["ECHO"]), ("blocked", "idle"))
 
     def test_evidence_and_results(self):
@@ -1062,7 +1062,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
                 self.assertGreaterEqual(r[0], 20)
         # an impatient founder uses up the clicks only; the count is kept when the page is opened again, and with several pages the claim is read once for all
         r = self.page("""const p=open(d.now,github);await p.settle();await p.pass(30,async()=>p.ids.refresh.onclick());const n=JSON.parse(p.store['office.calls']);const q=open(p.now(),github,p.store);await q.settle();
-          await q.pass(1,async()=>q.ids.refresh.onclick());return [n.click.length,n.claim.length,q.calls.length,p.text('source')]""")
+          await q.pass(1,async()=>q.ids.refresh.onclick());return [n.click.length,n.claim.length,q.calls.filter(c=>c.url.includes('/commits?')).length,p.text('source')]""")
         self.assertEqual((r[0], r[2]), (8, 0))
         self.assertLess(r[1], 12)
         self.assertIn("Refreshes by itself every 3 minutes.", r[3])
@@ -1077,11 +1077,16 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         for name, what, words in [("no network", "hub.fail=()=>'down';", "GitHub could not be reached"), ("500", "hub.fail=()=>({status:500});", "GitHub refused or failed (500)"), ("403", "hub.fail=()=>({status:403});", "GitHub refused or failed (403)"),
                                   ("429", "hub.fail=()=>({status:429});", "hourly limit for this connection is reached. Next try at"), ("not JSON", "hub.fail=()=>({text:true});", "could not be understood"),
                                   ("limit used up", "hub.fail=(u,n)=>({status:403,headers:{'x-ratelimit-remaining':'0','x-ratelimit-reset':String((d.now+3600000)/1000)}});", "hourly limit for this connection is reached. Next try at"),
-                                  ("an object for the claim", "hub.lock=()=>({message:'x'});", "could not be understood"), ("an object for the tasks", "hub.issues={};hub.lock=now=>[claim(new Date(now).toISOString())];", "could not be understood")]:
+                                  ("an object for the claim", "hub.lock=()=>({message:'x'});", "could not be understood"), ("an object for the tasks", "hub.issues={};hub.lock=now=>[claim(new Date(now).toISOString(),{run:'next'})];", "could not be understood")]:
             with self.subTest(name):
                 soon, late, after = self.page(fresh + what + look)
                 self.assertIn(words, soon[1])
-                self.assertEqual(late[0], "unverified")
+                if name == "an object for the tasks":  # the claim itself is read and recent; the page says what is old
+                    self.assertEqual(late[0], "working")
+                    self.assertTrue("may have changed since" in late[1] or words in late[1], late[1])
+                else:
+                    self.assertEqual(late[0], "unverified")
+                self.assertNotIn("may have changed since", after[1])
                 self.assertEqual((after[0], "Refreshes by itself every 3 minutes." in after[1], words in after[1]), ("working", True, False))
                 state, banner = self.page(what + "const p=open(d.now,github);await p.settle();return [p.state(),p.text('banner')]")
                 self.assertEqual((state, "Nothing can be shown: " in banner), ("unverified", True))

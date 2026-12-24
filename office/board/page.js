@@ -53,7 +53,7 @@ function fact(term, ...value) { return [el("dt", {}, term), el("dd", {}, ...valu
 function show() {
   const clock = t => new Date(t).toLocaleTimeString(), resting = waitUntil > Date.now(), focus = document.activeElement && (document.activeElement.id || document.activeElement.href || document.activeElement.value);
   $("source").textContent = (resting ? (trouble || "GitHub's hourly limit for this connection is reached") + ". Next try at " + clock(waitUntil) + ". " : trouble ? trouble + ". " : "")
-    + (readAt ? "Activity read at " + clock(readAt) + ", the rest at " + clock(rest.at) + "." : "") + (resting ? "" : " Refreshes by itself every 3 minutes.");
+    + (readAt ? "Activity read at " + clock(readAt) + ", the rest at " + clock(rest.at) + "." + (Date.now() - rest.at > REST + 4 * 60000 ? " Tasks, results and timeline may have changed since." : "") : "") + (resting ? "" : " Refreshes by itself every 3 minutes.");
   if (!raw) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…")); return; }
   const now = Date.now(), m = Board.model(Board.slim(raw, cfg), cfg, now, readAt, rest.at), ago = t => Board.ago(now, t);
   $("banner").className = m.office.state;
