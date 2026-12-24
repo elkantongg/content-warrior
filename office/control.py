@@ -540,9 +540,10 @@ LOOKED = {}  # answers of merges_itself within one command, so that the gate is 
 
 def automerge(n):
     """May the pull request of task n merge by itself? CW_AUTOMERGE is "on" for every task, or "#184 until 2026-12-25T06:00Z" for one
-    task, at most 24 hours ahead. The second form ends by itself: nobody, and no computer, has to switch it off. Anything else is off."""
+    task, at most 24 hours ahead. The second form ends by itself: nobody, and no computer, has to switch it off. A time further
+    ahead counts from 24 hours before it. Anything else is off."""
     v = os.environ.get("CW_AUTOMERGE") or ""
-    m = re.fullmatch(r"#([1-9]\d*) until (\d{4}-\d\d-\d\dT\d\d:\d\dZ)", v)
+    m = re.fullmatch(r"#([1-9][0-9]{0,8}) until ([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z)", v)
     if not m:
         return v == "on"
     try:

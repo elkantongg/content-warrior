@@ -907,7 +907,9 @@ class Commands(unittest.TestCase):
     def test_the_founder_is_asked_only_when_the_office_cannot_merge(self):
         small, big = [f("docs/NEW_ACCEPTANCE.md")], [f("cw/store.py", "modified")]
         for name, files, comments, switch, late, asked in [("merges itself", small, [QA], "on", 0, 0), ("checks still open", small, [], "on", 0, 0), ("open for too long", small, [], "on", 61, 1),
-                                                           ("consequential", big, [QA], "on", 0, 1), ("QA failed", small, [said("CW-QA FAIL " + SHA)], "on", 0, 1), ("switched off", small, [QA], "off", 0, 1)]:
+                                                           ("consequential", big, [QA], "on", 0, 1), ("QA failed", small, [said("CW-QA FAIL " + SHA)], "on", 0, 1), ("switched off", small, [QA], "off", 0, 1),
+                                                           ("on for this task", small, [QA], "#9 until 2026-12-20T12:00Z", 0, 0), ("on for another task", small, [QA], "#10 until 2026-12-20T12:00Z", 0, 1),
+                                                           ("its time is over", small, [QA], "#9 until 2026-12-20T10:30Z", 0, 1), ("too far ahead", small, [QA], "#9 until 2027-12-20T12:00Z", 0, 1)]:
             with self.subTest(name):
                 self.checked(files, comments)
                 self.later(minutes=late)
@@ -1014,10 +1016,13 @@ class Commands(unittest.TestCase):
 
     def test_a_missed_event_is_made_up_for(self):
         self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
-        self.do("watch", CW_AUTOMERGE="off")
-        self.assertEqual(self.hub.calls, [])
-        self.do("watch", CW_AUTOMERGE="on")
-        self.assertEqual(self.hub.calls, [("gate", {"ref": "main"})])
+        for switch in ("off", "#10 until 2026-12-20T12:00Z", "#9 until 2026-12-20T10:30Z"):
+            self.do("watch", CW_AUTOMERGE=switch)
+            self.assertEqual(self.hub.calls, [], switch)
+        for switch in ("#9 until 2026-12-20T12:00Z", "on"):
+            self.hub.calls.clear()
+            self.do("watch", CW_AUTOMERGE=switch)
+            self.assertEqual(self.hub.calls, [("gate", {"ref": "main"})], switch)
         self.do("gate", CW_AUTOMERGE="on")  # without a number: every finished task that waits
         self.assertEqual(len(self.hub.merges), 1)
 
