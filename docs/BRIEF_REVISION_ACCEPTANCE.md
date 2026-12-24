@@ -269,3 +269,20 @@ with nothing new now keeps the same form); `_loaded_history` redraws when the ad
 - CB5 calls the board's guard function (`mlHold`) directly; no real board was opened by the test.
 - Other typed fields on this page (for example the manual bridge's paste box) are outside this task and were not changed.
 - R5, R8 and RA1–RA4 stand as written; RA2 now also applies after a redraw, where the page draws the outcome itself.
+
+## QA of `b2fed04` (issue #161): FAILED
+QA failed the correction above. Its results stand as recorded; they did not cover these cases.
+1. A save answered while a redraw was reading could leave empty fields and "No brief saved yet." although the version was stored.
+2. "New workspace" with a typed brief asked twice, and Stay created the workspace without switching to it. A regression against `main`.
+3. A redraw kept the typed text but moved keyboard focus to the page.
+
+Criteria for the fix (from the QA report, fixed before the fix):
+
+| ID | Pass |
+|----|------|
+| CB9 | Save sent, redraw reads before the commit, reply arrives, read delivered: the words stay, "Brief version N saved.", no older version shown as current |
+| CB10 | Same, with the read after the commit: the save is still announced |
+| CB11 | As CB9 while another editor keeps the page from navigating: words, footer and history do not show the older version |
+| CB12 | "New workspace" with a typed brief asks once, and the new workspace is shown |
+| CB13 | After a redraw the cursor is back in the brief field it was in |
+
