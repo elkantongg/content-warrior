@@ -10,7 +10,7 @@ const store = {
   get(k, d) { if (k in memory) return memory[k] ?? d; try { return JSON.parse(localStorage.getItem("office." + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); delete memory[k]; } catch { memory[k] = v; } } };
 const EVERY = 6 * 60000, GIVE_UP = 40000, HOUR = 3600000;
-let shown = 0, drawn = 0, picked = "project-lead", seen = store.get("seen", 0), scene = null, back = null, returning = false;  // seen: newest handover already walked; back: looking back at the records
+let shown = 0, drawn = 0, picked = "project-lead", seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "";  // seen: newest handover already walked; back: looking back at the records; said: the state a screen reader has heard
 
 const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  // a time ahead of the clock is worth nothing
 // The last reading that can be shown, the last attempt, and when the next one is due.
@@ -62,6 +62,8 @@ function show() {
   let m = null;
   if (snap) try { m = Board.model(snap.data, snap.cfg, now, snap.at, snap.sure, attempt && attempt.trouble); } catch { store.set("snap", null); }
   drawn = now; shown = m ? snap.at : 0;
+  const state = m ? m.office.title : trouble ? "Nothing can be shown: " + trouble + "." : "";
+  if (state !== said) $("say").textContent = said = state;  // the banner's ages change every minute; only a new state is read out
   $("source").textContent = (trouble ? trouble + ". " : "") + (m ? "GitHub read at " + clock(snap.at) + ". " : "") + "Next reading by itself at " + clock(Math.max(next, now)) + ", then every 6 minutes.";
   if (!m) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…"));
     for (const [tag, ids] of [["li", ["attention", "queue", "timeline"]], ["p", ["team", "person", "done"]]]) for (const id of ids) $(id).replaceChildren(el(tag, {}, "Unknown"));
@@ -95,10 +97,11 @@ function person(m, ago) {
     ...fact("Worked on", ...(a.tasks.length ? a.tasks.slice(0, 5).flatMap((i, k) => [k ? ", " : "", link(i.url, "#" + i.n)]) : ["–"]))));
 }
 
-function pick(key) {
+function pick(key, reveal = true) {
   if (key === "you") { $("needs").scrollIntoView({ block: "nearest" }); const a = $("attention").querySelector("a"); if (a) a.focus(); return; }
   picked = key; $("who").value = key; chosen(); show();
   if (scene) scene.chosen(key);
+  if (reveal && window.matchMedia && window.matchMedia("(max-width: 1100px)").matches) { $("person").scrollIntoView({ block: "start" }); $("person").focus({ preventScroll: true }); }  // there the panel lies below the room
 }
 
 // The room. A handover is walked once, when its record is first read; opening the page later does not repeat old ones.
@@ -157,7 +160,7 @@ function alerts() {
 function chosen() { const u = Board.kept(store.get("chat." + $("who").value, "")); $("resume").hidden = !u; $("resume").href = u || ""; $("keep").value = u || ""; $("keepnote").textContent = ""; }
 
 $("who").append(...Board.TEAM.map(([key, call, role]) => el("option", { value: key }, call + ", " + role)));
-$("who").onchange = () => pick($("who").value);
+$("who").onchange = () => pick($("who").value, false);  // chosen to talk to: the focus stays in the list
 $("live").onclick = live; $("play").onclick = play; $("moment").oninput = () => { stop(); look(+$("moment").value, false); };
 $("talk").onclick = () => { const u = Board.chat($("who").value, $("words").value, REPO); if (u) window.open(u, "_blank", "noopener,noreferrer"); };
 $("words").oninput = () => { const over = $("words").value.trim().length - Board.LONGEST; $("talk").disabled = over > 0; $("long").textContent = over > 0 ? "Too long by " + over + " characters. Open the chat with a short message and paste the rest there." : ""; };

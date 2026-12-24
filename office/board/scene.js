@@ -155,7 +155,7 @@ const Scene = (() => {
       const name = document.createElement("b"), state = document.createElement("span");
       name.append(call); tag.append(name, state); tag.title = role;
       tags.append(tag);
-      person[key] = { key, node, tag, state, spot: null, depth: 0, walk: null };
+      person[key] = { key, node, tag, state, name: call + ", " + role, spot: null, depth: 0, walk: null };
       sorted.push(person[key]);
     });
     const yours = document.createElement("button");
@@ -165,6 +165,18 @@ const Scene = (() => {
     const fixed = sorted.filter(s => !s.key).sort((a, b) => a.depth - b.depth);
     const label = (tag, x, y, z) => { const [sx, sy] = at(x, y, z); tag.style.left = (sx / W * 100).toFixed(2) + "%"; tag.style.top = (sy / H * 100).toFixed(2) + "%"; };
     label(yours, YOU[0], YOU[1], 1.55);
+    function apart() {  // people may stand close or in one place; their plates are moved down until each can be read
+      if (!yours.getBoundingClientRect) return;  // nothing is laid out, as in the tests
+      const plates = [yours, ...Object.values(person).map(p => p.tag)], done = [];
+      for (const t of plates) t.style.marginTop = "";
+      for (const [t, r] of plates.map(t => [t, t.getBoundingClientRect()]).sort((a, b) => a[1].top - b[1].top)) {
+        let top = r.top, hit;
+        while ((hit = done.find(d => r.left < d.right && d.left < r.right && top < d.bottom && d.top < top + r.height))) top = hit.bottom + 1;
+        if (top !== r.top) t.style.marginTop = top - r.top + "px";
+        done.push({ left: r.left, right: r.right, top, bottom: top + r.height });
+      }
+    }
+    if (window.addEventListener) window.addEventListener("resize", apart);
 
     function stand(p, x, y) {  // the drawing order follows the depth, so that people pass behind and before furniture
       const lift = p.pose === "lounge" ? 0.3 : p.pose === "stand" ? 0 : 0.12, [sx, sy] = at(x, y, lift), depth = x + y + (p.pose === "lounge" ? 0.4 : 0), next = fixed.find(f => f.depth > depth) || null;
@@ -189,10 +201,11 @@ const Scene = (() => {
         }
         going = going || !!p.walk;
       }
+      apart();
       if (going || Object.values(person).some(p => p.walk)) frame = requestAnimationFrame(step);
     }
     const run = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); } };
-    function settle() { for (const p of Object.values(person)) clearTimeout(p.wait); for (const p of Object.values(person)) if (p.home && (p.walk || p.then || p.goal !== p.home)) { p.walk = null; p.then = null; pose(p, p.home.pose); p.goal = p.home; stand(p, p.home.x, p.home.y); } }
+    function settle() { for (const p of Object.values(person)) clearTimeout(p.wait); for (const p of Object.values(person)) if (p.home && (p.walk || p.then || p.goal !== p.home)) { p.walk = null; p.then = null; pose(p, p.home.pose); p.goal = p.home; stand(p, p.home.x, p.home.y); } apart(); }
     function go(p, goal, then = null) {
       const from = { ...(p.goal || goal), x: p.x, y: p.y };
       p.goal = goal; p.then = then;
@@ -207,7 +220,7 @@ const Scene = (() => {
       const spots = plan(m).map(s => id === null ? keep(s, person[s.key].home, false) : (person[s.key].seen = keep(s, person[s.key].seen, id === record))), walks = move && !still() && document.visibilityState !== "hidden";
       for (const s of spots) {
         const p = person[s.key], word = s.state === "quota" ? "quota-limited" : s.state, here = p.home && p.home.x === s.x && p.home.y === s.y;
-        p.mark = s.mark; p.tag.className = "tag " + s.state; p.state.textContent = word; p.tag.setAttribute("aria-label", p.tag.title + ", " + s.key + ": " + word);
+        p.mark = s.mark; p.tag.className = "tag " + s.state; p.state.textContent = word; p.tag.setAttribute("aria-label", p.name + ": " + word);
         light[s.key].setAttribute("class", "mark " + (s.screen ? "on" : "")); lamp[s.key].setAttribute("class", "lamp " + (s.screen ? "on" : ""));
         p.home = s;
         if (!p.placed || !walks || (!here && !s.walk)) { clearTimeout(p.wait); p.walk = null; p.then = null; p.goal = s; p.x = s.x; p.y = s.y; pose(p, s.pose); stand(p, s.x, s.y); }
@@ -222,7 +235,7 @@ const Scene = (() => {
       };
       if (walks) relay(handovers.filter(h => h.every(k => Object.hasOwn(DESKS, k))));
       const n = m.attention ? m.attention.length : 0;  // null: a replay, for which it is not on record
-      yours.replaceChildren(Object.assign(document.createElement("b"), { textContent: "You" }), Object.assign(document.createElement("span"), { textContent: n ? n + (n === 1 ? " decision waits" : " things wait") : m.attention ? "nothing waits" : "not on record" }));
+      yours.replaceChildren(Object.assign(document.createElement("b"), { textContent: "You" }), Object.assign(document.createElement("span"), { textContent: n ? n + (n === 1 ? " decision waits" : " things wait") : !m.attention ? "not on record" : ["Reading failed", "Not up to date"].includes(m.office.title) ? "unknown" : "nothing waits" }));
       yours.className = "tag you" + (n ? " waits" : "");
       tray.replaceChildren(...Array.from({ length: Math.min(n, 6) }, (_, k) => box("paper", YOU[0] - 0.8, YOU[1] - 0.2, 0.78 + k * 0.06, 0.55, 0.42, 0.04)));
       const cols = [m.queue.length, m.office.active.length, m.office.review.length, m.office.blocked.length], paint = ["amber-t", "green-t", "teal-t", "red-t"];
@@ -232,6 +245,7 @@ const Scene = (() => {
       clock.replaceChildren(face("dial", ...round), hand(d.getHours() * Math.PI / 6 + d.getMinutes() * Math.PI / 360, 9), hand(d.getMinutes() * Math.PI / 30, 14));
       const tone = { working: "good", testing: "good", waiting: "info", idle: "", blocked: "bad", stalled: "bad" }[m.office.state] ?? "warn";
       pulse.forEach(c => c.setAttribute("class", "led " + tone));
+      apart();
     }
     return { show, settle, chosen: key => { for (const p of Object.values(person)) p.node.setAttribute("data-chosen", p.key === key ? "yes" : "no"); }, moving: () => !!frame, person };
   }
