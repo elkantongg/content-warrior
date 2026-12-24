@@ -1,5 +1,9 @@
 # CW-PARALLEL-BRIEF-REVISION-CONTINUITY-01 — brief revision continuity (acceptance)
 
+**Status (#161, 2026-12-24).** Taken from commit `784c970` (PR 112), then run and corrected: see "Correction under #161" at the end. The
+text between here and that section is the record of the source as authored, when nothing had been run; its "PREDICTED" and "zero
+executions" statements describe that time, not now.
+
 Source-only package. Baseline main `7dd15c3a293fc063a51ae1601fef831053137799` (instruction commit; product code identical to
 `db2f461`). Owner: Claude. Authority: standing founder delegation 042fd97 / 4284f76 as recorded by ChatGPT in
 `docs/AGENT_HANDOVER.md`. Criteria below are fixed **before** any code change. Zero executions of any kind (no tests, syntax
@@ -201,3 +205,67 @@ Residuals after this correction: R1, R2, R4–R7, RA1–RA4 as predicted. Furthe
 in flight) records the attempt as unknown but nothing is drawn (the form is gone). RA6 an unreadable loaded history shows empty fields
 (no partial words are presented as the current brief). RA7 a success navigation still closes non-dirty inline editors through the shared
 router (existing behaviour on any route change). RA8 the BC1/BC2/BC7/BC8 page methods use labelled stand-ins, not a real F4-D.3 editor.
+
+## Correction under #161 (2026-12-24)
+Goal: a new version of a brief never loses typed words silently, and "saved" is said only for the version this save created.
+
+### Source as written, applied to `main` at `8ac034c`
+- Source test file unchanged: 30 run, 6 passed, 0 failed, 24 errors. The errors came mostly from the test harness: it continued a
+  request it had already released (`Invalid InterceptionId`), and the failures that followed cascaded. Run one at a time, 7 of the 24
+  still errored: five `test_bc5_*`, `test_bc6_…` and `test_bv9_…`. `test_bv1_…` passed alone and failed in the file (it relied on
+  running before the other producer test).
+- Harness corrected, source code unchanged: the 31 test results of source origin all pass (30 source methods; `BriefProducer` and
+  `BriefPage` as before). The source's own claims about its brief form held in these cases.
+
+### Defects found in the source, and the correction
+Criteria CB1–CB3 and CB6, CB8 restate the task's criteria; the others were written from reading the source before the correction was
+run against them.
+
+| ID | Pass | Source | Corrected |
+|----|------|--------|-----------|
+| CB1 | Sending a conversation message (which redraws the page) keeps the typed brief | FAIL: field emptied, no question | pass |
+| CB2 | Leaving asks; Stay keeps the text; only a confirmed leave drops it; return shows the record | pass | pass |
+| CB3 | Reload or close is asked while text is typed, also after a redraw, and not on a clean page | FAIL | pass |
+| CB4 | The workspace-switch dialog never says "nothing has been saved" for a sent, unanswered save | FAIL | pass |
+| CB5 | A moodboard guard installed after typing does not remove the brief from the question (was R1) | FAIL: silent loss | pass |
+| CB6 | Someone else saved a newer version: typed text stays, the page says so, Save is refused, nothing overwritten | FAIL: replaced by theirs | pass |
+| CB7 | A reply that arrives after a redraw reaches the form on screen | FAIL | pass |
+| CB8 | A lost answer is still called uncertain after a redraw, and nothing is sent again | FAIL | pass |
+
+Changes to the source's rules:
+- BR10 replaced. No second guard: the brief uses #156's `state.page` (`atRisk`, `note`, reload listener) and `route()` names it beside
+  `state.leave`, so a later board guard cannot replace it. `brfGuard` is removed.
+- #156's `hold()` does not fit here and is off for the brief: it skips the whole redraw, so the conversation on the same page would
+  not show a sent message. Instead the form itself is kept and placed into the redrawn page (`state.brief`), with its starting version,
+  attempt state and outcome. It is rebuilt when nothing is typed and a newer version exists, after a definite save, and after leaving.
+- BR12 widened: `state`, `setWorkspace`, `isDirty`, `confirmDiscard` (passes what is being left to `note`), `route` and `partnerPage`
+  changed in `cw/web/app.js`. No server, stored-data, API or approval change.
+- R1, R2, R4 and R7 are closed by the above.
+
+Test file changes against the source: the harness corrections above; `test_bc1_…` records a newer version before redrawing (a redraw
+with nothing new now keeps the same form); `_loaded_history` redraws when the address is unchanged; per-test reset also clears
+`state.brief`; class `BriefKept` added (CB1–CB8).
+
+### Results
+- `tests.test_brief_revision_browser`, corrected, Linux, headless Chromium: 38 run, 38 passed, 0 failed, 0 skipped.
+- The same file against the source `app.js`: 38 run, 31 passed, 6 failed, 1 error (exactly CB1 and CB3–CB8).
+- Existing tests (all 113 modules `office/control.py select --base origin/main` chose, through `office/ci/run.py`): first pass 1,197
+  run, 0 skipped, 20 failed. Of these:
+  - 7 are listed in `office/ci/known_linux.json`.
+  - 7 failed because the local checkout was shallow and lacked the old commits those tests read. With full history the seven modules
+    concerned ran 105/105.
+  - 6 are `tests.test_w1_5_browser` `test_a` and the five methods that depend on it. `test_a` reads the page as soon as the menu
+    appears, sometimes before the page is drawn ("Loading…"). The same six fail on `main` at `8ac034c` (5 of 7 local runs); with this
+    change the module failed in that way in 6 of 11 local runs and otherwise failed only the listed `test_b`. A probe of 16 first
+    loads each showed the same split between drawn and not yet drawn on both. The test is not changed here.
+
+### Not run, and limits
+- Nothing ran on a Mac, in Google Chrome proper, or on the founder's data; the official full regression was not run. All data synthetic.
+- After "someone else saved", the founder can compare, but there is no button to continue from the newer version: copy the text, leave,
+  reopen, paste. #156's project form has such a button; the brief does not.
+- Choosing another project or conversation with typed brief text now asks first. On Stay the project selector keeps the other choice
+  (R6). "New conversation" creates the conversation before the question appears, so Stay leaves an empty one in the list.
+- The typed text lives only in the open page. A confirmed discard, a confirmed reload or a crash loses it.
+- CB5 calls the board's guard function (`mlHold`) directly; no real board was opened by the test.
+- Other typed fields on this page (for example the manual bridge's paste box) are outside this task and were not changed.
+- R5, R8 and RA1–RA4 stand as written; RA2 now also applies after a redraw, where the page draws the outcome itself.
