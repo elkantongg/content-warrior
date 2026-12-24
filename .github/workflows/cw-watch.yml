@@ -5,11 +5,15 @@ on:
     - cron: "8,38 * * * *"
   issues:
     types: [closed, labeled]
+  push:
+    branches: [main]  # the founder merged: the task is closed and the next one starts
   workflow_dispatch:
 permissions:
   actions: write  # only to start cw-timer, which calls the next check
   contents: write
   issues: write
+  pull-requests: read
+  checks: read
 jobs:
   watch:
     concurrency: {group: cw-watch}  # on the job: an event that is skipped must not cancel a waiting run
@@ -24,3 +28,4 @@ jobs:
       - run: python3 office/control.py watch
         env:
           GH_TOKEN: ${{ github.token }}
+          CW_AUTOMERGE: ${{ vars.CW_AUTOMERGE }}

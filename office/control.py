@@ -23,12 +23,13 @@ import os
 import re
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
 
 C = json.loads((Path(__file__).parent / "office.json").read_text())
 LIM, REPO, FOUNDER = C["limits"], C["repo"], C["founder"]
-STATES = ("cw:queued", "cw:go", "cw:active", "cw:review", "cw:blocked", "cw:done")
+STATES = ("cw:queued", "cw:go", "cw:active", "cw:review", "cw:blocked", "cw:done", "cw:held")  # held: deferred by the founder, never started by itself
 TEAM = {"project-lead": "ACE", "developer": "NEO", "qa-engineer": "ECHO", "systems-architect": "ORION", "ui-ux-designer": "LUNA",
         "product-strategist": "NOVA", "security-cost-auditor": "GHOST", "operations": "PULSE"}
 STAGES = ("planning", "building", "testing", "checking", "recording")  # what the holder of the claim says it does; shown on the dashboard (office/board)
@@ -144,8 +145,8 @@ def plan_decide(issue, result):
     """The label a founder's decision leads to, or the reason it cannot be recorded."""
     if not trusted(issue) or "cw:task" not in names(issue) or issue.get("state", "open") != "open":
         return None, "not an open task of the founder"
-    if not names(issue) & {"cw:review", "cw:blocked"}:
-        return None, "only a task in review or blocked waits for a decision"
+    if not names(issue) & {"cw:review", "cw:blocked", "cw:held"}:
+        return None, "only a task in review, blocked or held waits for a decision"
     return "cw:" + result, None
 
 
@@ -184,7 +185,7 @@ def plan_report(state, issues, closed, prs, switch, watch_at, now):
         out.append("Running: nothing")
     out.append("Next step of the office: %s%s (%s)" % (action, " #%s" % n if n else "", why))
     out.append("Runs: " + ", ".join("%d of %d in %d h" % (len(recent(state, now, h)), n, h) for h, n in LIM["runs"]))
-    for title, some in (("Queued", tasks(issues, "cw:go") + tasks(issues, "cw:queued")), ("Waiting for the founder", review), ("Blocked", blocked)):
+    for title, some in (("Queued", tasks(issues, "cw:go") + tasks(issues, "cw:queued")), ("Waiting for the founder", review), ("Blocked", blocked), ("Deferred by the founder", tasks(issues, "cw:held"))):
         out.append("%s: %d" % (title, len(some)))
         out += ["  #%d %s" % (i["number"], i["title"]) for i in some]
     done = [i for i in tasks(closed, "cw:done") if minutes(now, i["closed_at"].replace("Z", "+00:00")) < 1440]
@@ -240,10 +241,34 @@ def risk(files):
             why.append("%s changes an existing test or acceptance record" % p)
     if not files or len(files) > M["max_files"]:
         why.append("%d files (limit %d)" % (len(files), M["max_files"]))
-    lines = sum(f["additions"] + f["deletions"] for f in files)
-    if lines > M["max_lines"]:
-        why.append("%d changed lines (limit %d)" % (lines, M["max_lines"]))
+    own = [f for f in files if not match(f["filename"], M["add_only"]) or f["status"] != "added"]  # new tests and new acceptance records are counted apart
+    for some, limit, what in ((own, M["max_lines"], "changed lines"), ([f for f in files if f not in own], M["max_added"], "lines of new tests and records")):
+        lines = sum(f["additions"] + f["deletions"] for f in some)
+        if lines > limit:
+            why.append("%d %s (limit %d)" % (lines, what, limit))
+    for f in files:
+        if f["filename"].startswith("cw/"):
+            if f.get("patch") is None:
+                why.append("%s cannot be read line by line" % f["filename"])
+            hit = next((m[0] for x in (f.get("patch") or "").split("\n") if x.startswith(("+", "-")) for r in M["risky"] for m in [re.search(r, x)] if m), None)
+            if hit:
+                why.append("%s touches %s" % (f["filename"], hit))
     return why
+
+
+def scope(pr, files, task):
+    """Reasons why the change is not verifiably what a task asked for. The task names its product files in a line `Files: a, b`."""
+    m = re.fullmatch(r"claude/cw-task-(\d+)", pr["head"].get("ref") or "")
+    if not m or not task or str(task["number"]) != m[1] or not trusted(task) or "cw:task" not in names(task):
+        return ["no task of the founder belongs to this branch"]
+    body = task.get("body") or ""
+    stream, named = re.match(r"Stream: (\S+)", body), re.search(r"^Files: (.+)$", body, re.M)
+    if not stream or stream[1] not in C["merge"]["streams"]:
+        return ["the task's stream always needs the founder"]
+    if not named:
+        return ["the task names no files"]
+    allowed = {x.strip(" `\r") for x in named[1].split(",")}
+    return ["%s is not named in the task" % f["filename"] for f in files if f["filename"].startswith("cw/") and f["filename"] not in allowed]
 
 
 def shards(files, modules, count=10):
@@ -253,6 +278,25 @@ def shards(files, modules, count=10):
     else:
         pick = [m for m in modules if m == "tests.test_w1a" or m.replace(".", "/") + ".py" in files]
     return [x for x in (pick[i::count] for i in range(count)) if x]
+
+
+def stamp(t):
+    return dt.datetime.fromisoformat(t.replace("Z", "+00:00"))
+
+
+def proof(pr, comments, check, ctx):
+    """What a merge without the founder needs beyond green tests and a QA pass: (open points, tests must run again)."""
+    sha, out = pr["head"]["sha"], []
+    if pr.get("mergeable") is not True:
+        out.append("GitHub has not confirmed that it fits main")
+    passed = [stamp(c["created_at"]) for c in comments if said([c], "CW-QA PASS", sha)]
+    checked = [stamp(s["at"]) for s in ctx["history"] if s.get("agent") == "qa-engineer" and s.get("issue") == ctx["task"]["number"]]
+    if not any(stamp(ctx["pushed"]) <= t <= p for t in checked for p in passed):
+        out.append("no record that ECHO checked this commit before the verdict")
+    old = bool(check) and check["status"] == "completed" and (not ctx["tested"] or stamp(ctx["tested"]) < stamp(ctx["main"]))
+    if old:
+        out.append("tests are older than main")
+    return out, old
 
 
 def said(comments, word, sha, by_hand=False):
@@ -265,7 +309,9 @@ def said(comments, word, sha, by_hand=False):
     return False
 
 
-def plan_gate(pr, files, comments, checks):
+def plan_gate(pr, files, comments, checks, ctx=None):
+    """ctx: task (issue or None), history (states of the claim), pushed (time of the commit), main (time of main's last product or test change), tested (when the
+    test run was created: a repeated run tests the same code again, so its own start proves nothing)."""
     sha, wait, no = pr["head"]["sha"], [], []
     if (pr["head"]["repo"] or {}).get("full_name") != REPO or pr["user"]["login"] != FOUNDER:
         no.append("not from the founder's repository and account")
@@ -279,13 +325,18 @@ def plan_gate(pr, files, comments, checks):
         no.append("QA failed this commit")
     elif not said(comments, "CW-QA PASS", sha):
         wait.append("QA has not passed this commit")
-    why = risk(files)
-    if why and not said(comments, "CW-APPROVE", sha, by_hand=True):
+    why, more, again = risk(files) + scope(pr, files, (ctx or {}).get("task")), [], False
+    approved = said(comments, "CW-APPROVE", sha, by_hand=True)
+    if not why:
+        more, again = proof(pr, comments, t, ctx)
+    if more and not approved:  # the founder's own approval takes the place of this proof, and then the founder merges
+        wait += more
+    if why and not approved:
         wait.append("needs the founder: comment CW-APPROVE %s" % sha[:12])
     if pr["draft"]:
         wait.append("still a draft")
     return {"state": "failure" if no else "pending" if wait else "success", "risk": "consequential" if why else "low", "risk_reasons": why,
-            "open": no + wait, "sha": sha, "auto_merge": not (no or wait or why)}
+            "open": no + wait, "sha": sha, "auto_merge": not (no or wait or why or more), "test_again": again and not no and not approved}
 
 
 # ---------- GitHub and git ----------
@@ -457,14 +508,51 @@ def mine(r):
     return tip, s
 
 
+def terse(note, words):
+    """The note as one short record, or a refusal: records are data, not conversation (charter, Silent work)."""
+    if not note.strip() or len(note.split()) > words:
+        sys.exit("a note has 1 to %d words: write the facts only" % words)
+    return note
+
+
 def cmd_beat(a):
+    a.note = " ".join(terse(a.note, C["silent"]["beat_words"]).split())
     tip, s = mine(a.run)
     s.pop("stage", None)  # a stage that is not reported again is not known
     write_lock(tip, {**s, "agent": a.agent, "note": a.note, **({"stage": a.stage} if a.stage else {})})
     return {"ok": True}
 
 
+def task_pull(n):
+    """The pull request of a task's branch, the merged one first."""
+    some = [p for p in api("pulls?state=all&head=%s:claude/cw-task-%d&per_page=20" % (FOUNDER, n)) if p["user"]["login"] == FOUNDER and p["base"]["ref"] == "main"]
+    return next((p for p in some if p["merged_at"]), None) or next((p for p in some if p["state"] == "open"), None)
+
+
+def merges_itself(n):
+    """True while the open pull request of a task in review may still merge without the founder."""
+    if os.environ.get("CW_AUTOMERGE") != "on":
+        return False
+    p = task_pull(n)
+    if not p or p["merged_at"]:
+        return bool(p)
+    result = [c for c in api("issues/%d/comments?per_page=100" % n, pages=True) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")]
+    g = gate(p["number"])
+    return g["risk"] == "low" and g["state"] != "failure" and bool(result) and (utcnow() - stamp(result[-1]["created_at"])).total_seconds() < 60 * C["merge"]["wait_min"]
+
+
+def settle():
+    """A task in review whose pull request is on main is done. Nobody has to say so again."""
+    for i in tasks(issues(), "cw:review"):
+        p = task_pull(i["number"])
+        if p and p["merged_at"]:
+            comment(i["number"], "CW-MERGED #%d as %s" % (p["number"], p["merge_commit_sha"][:12]))
+            move(i["number"], "cw:done")
+            api("issues/%d" % i["number"], "PATCH", {"state": "closed"})
+
+
 def cmd_finish(a):
+    terse(a.note, C["silent"]["result_words"])
     tip, s = mine(a.run)
     n = s["issue"]
     comment(n, "CW-RESULT %s\n\n%s" % (a.result, a.note))
@@ -482,7 +570,7 @@ def cmd_finish(a):
 def notify(only=None):
     todo = [i for i in ([api("issues/%d" % only)] if only else issues()) if i.get("state", "open") == "open"]  # one task is read directly: GitHub's list can lag
     for i, what in [(i, "waits for your decision") for i in tasks(todo, "cw:review")] + [(i, "is blocked") for i in tasks(todo, "cw:blocked")]:
-        if needs_notice(api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
+        if needs_notice(api("issues/%d/comments?per_page=100" % i["number"], pages=True)) and not (what.startswith("waits") and merges_itself(i["number"])):
             comment(i["number"], "CW-NOTICE @%s this task %s. The result is in the comment above." % (FOUNDER, what))
     for i in tasks(todo, "cw:active"):
         tip, s = read_lock()
@@ -498,12 +586,16 @@ def cmd_notify(a):
 
 
 def cmd_watch(a):
+    if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
+        settle()
     out = recover(a)
     if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
         try:
             notify()  # after recovery: a failed notice must not stop it
         finally:
             next_check()
+        if os.environ.get("CW_AUTOMERGE") == "on" and tasks(issues(), "cw:review"):
+            api("actions/workflows/cw-gate.yml/dispatches", "POST", {"ref": "main"})  # a missed event must not leave a finished change lying
     return out
 
 
@@ -543,16 +635,40 @@ def recover(a):
     return out
 
 
+def gate(n):
+    for wait in (3, 3, 0):  # GitHub works out in the background whether a pull request fits main
+        pr = api("pulls/%d" % n)
+        if pr.get("mergeable") is not None or not wait:
+            break
+        time.sleep(wait)
+    checks = api("commits/%s/check-runs?per_page=100" % pr["head"]["sha"])["check_runs"]
+    last = max((c for c in checks if c["name"] == C["merge"]["tests_check"] and c["app"]["slug"] == "github-actions"), key=lambda c: c["id"], default={})
+    ran = re.search(r"/actions/runs/(\d+)/", last.get("details_url") or "")
+    m = re.fullmatch(r"claude/cw-task-(\d+)", pr["head"]["ref"])
+    r = run("gh", "api", "repos/%s/issues/%s" % (REPO, m[1]), ok=True) if m else None
+    newest = [c["commit"]["committer"]["date"] for p in ("cw", "tests", "autoeval", "office/ci") for c in api("commits?sha=main&path=%s&per_page=1" % p)]
+    ctx = {"task": json.loads(r.stdout) if r and r.returncode == 0 else None, "history": lock_history(read_lock()[0]),
+           "pushed": api("commits/%s" % pr["head"]["sha"])["commit"]["committer"]["date"], "main": max(newest),
+           "tested": api("actions/runs/%s" % ran[1])["created_at"] if ran else None}
+    return {**plan_gate(pr, api("pulls/%d/files?per_page=100" % n, pages=True), api("issues/%d/comments?per_page=100" % n, pages=True),
+                        checks, ctx), "title": pr["title"], "branch": pr["head"]["ref"]}
+
+
 def cmd_gate(a):
-    pr = api("pulls/%d" % a.pr)
-    g = plan_gate(pr, api("pulls/%d/files?per_page=100" % a.pr, pages=True), api("issues/%d/comments?per_page=100" % a.pr, pages=True),
-                  api("commits/%s/check-runs?per_page=100" % pr["head"]["sha"])["check_runs"])
+    if a.pr is None:  # every finished task that waits
+        some = [task_pull(i["number"]) for i in tasks(issues(), "cw:review")]
+        return [cmd_gate(argparse.Namespace(pr=p["number"], dry=a.dry)) for p in some if p and p["state"] == "open"]
+    g = gate(a.pr)
     if a.dry:
         return g
     api("statuses/" + g["sha"], "POST", {"state": g["state"], "context": "cw-gate", "description": ("%s risk. %s" % (g["risk"], "; ".join(g["open"]) or "ready"))[:140]})
-    if g["auto_merge"] and os.environ.get("CW_AUTOMERGE") == "on":
-        api("pulls/%d/merge" % a.pr, "PUT", {"merge_method": "squash", "sha": g["sha"], "commit_title": "%s (#%d)" % (pr["title"], a.pr), "commit_message": ""})
+    on = os.environ.get("CW_AUTOMERGE") == "on"
+    if g["test_again"] and on:
+        api("actions/workflows/cw-tests.yml/dispatches", "POST", {"ref": g["branch"], "inputs": {"pr": str(a.pr)}})
+    if g["auto_merge"] and on:
+        api("pulls/%d/merge" % a.pr, "PUT", {"merge_method": "squash", "sha": g["sha"], "commit_title": "%s (#%d)" % (g["title"], a.pr), "commit_message": ""})
         g["merged"] = True
+        api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})  # it closes the task and starts the next one
     return g
 
 
@@ -584,7 +700,7 @@ def main():
     x = q.add_parser("select")
     x.add_argument("--base", default="origin/main"), x.add_argument("--all", action="store_true")
     x = q.add_parser("gate")
-    x.add_argument("pr", type=int), x.add_argument("--dry", action="store_true")
+    x.add_argument("pr", type=int, nargs="?"), x.add_argument("--dry", action="store_true")
     a = p.parse_args()
     try:
         out = globals()["cmd_" + a.cmd](a)

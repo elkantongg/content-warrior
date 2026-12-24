@@ -3,6 +3,8 @@
 What the office builds next for Content Warrior, in order. Made on 2026-12-24 against `main` `c13e975`. States are not copied here: a row is open until an issue labelled `cw:task` names it, and done when its pull request is merged.
 Sources: `ORDER.md` (heads, functions, overlaps), `docs/FUNCTIONAL_GAP_AUDIT.md`, `docs/VIDEO_REQUIREMENTS.md`.
 
+**Deferred (founder, 2026-12-24).** Rows 3 to 6 are queued as #163 to #166 and carry `cw:held` until the founder accepts the office (`docs/office/ACCEPTANCE.md`). Before one returns, its issue gets a `Files:` line (charter, Merging).
+
 **Upkeep.** At the end of a task, when fewer than 3 are queued, ACE queues the next open rows whose dependencies are merged (`control.py add`), up to 3. A finding that changes this order is edited here in the task's own pull request; no separate audits.
 
 **Order rule.** 1. What blocks delivery. 2. Loss, staleness or wrong target of the founder's work. 3. Missing functions of the vision. 4. Inspection. 5. Convenience.

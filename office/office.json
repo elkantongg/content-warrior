@@ -15,9 +15,14 @@
     "open_reviews": 3,
     "runs": [[5, 6], [24, 16], [168, 66]]
   },
+  "silent": {"beat_words": 25, "result_words": 150},
   "merge": {
-    "max_lines": 150,
+    "max_lines": 400,
+    "max_added": 2000,
     "max_files": 6,
+    "wait_min": 60,
+    "streams": ["backlog", "product"],
+    "risky": ["https?://", "\\beval\\(", "new Function", "(inner|outer)HTML", "insertAdjacentHTML", "document\\.write", "document\\.cookie", "(local|session)Storage", "indexedDB", "\\bimport\\(", "XMLHttpRequest", "WebSocket", "sendBeacon", "<script", "[\"']DELETE[\"']", "/(approve|accept|deliver|restore|migrate|render|grant)"],
     "tests_check": "cw-tests",
     "low_risk": ["docs/*.md", "docs/backlog/*", "tests/test_*.py", "cw/web/*.js", "cw/web/*.css"],
     "never_low": ["docs/office/*", "docs/archive/*", "docs/SPECIFICATION.md", "docs/PROGRESS.md", "docs/VIDEO_REQUIREMENTS.md", "docs/RUNTIME_CONTRACT.md",
