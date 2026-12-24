@@ -452,6 +452,8 @@ function brfSavedHash(hash, brandId, projectId, version) {  // BA7: keep the pag
 }
 const brfSavedWords = hs => !hs.ok ? "Saved versions could not be read."  // #184: only what was just read
   : hs.rows.length ? `Current: version ${hs.rows[0].version}, saved ${fmtDate(hs.rows[0].created_at)}` : "No brief saved yet.";
+const brfAddressWords = hs => !hs.ok ? ""  // #186: the ?saved=N sentence; after a failed read the line below says so alone
+  : hs.rows.length ? `The current saved version is ${hs.rows[0].version}.` : "No brief saved yet.";
 function briefForm(brandId, project, briefs) {
   const scope = { brand: brandId, project: project.id };
   brfScope = scope;
@@ -472,6 +474,12 @@ function briefForm(brandId, project, briefs) {
     return h("div", { class: "field" }, h("label", { class: "label", for: `brief-${k}`, text: label }), inputs[k], h("div", { class: "hint", text: hint }));
   });
   let att = null, attGen = 0, checkSeq = 0, editGen = 0, deferred = null, focused = null;  // W1b C3 + BA2: one attempt at a time
+  let newest = hist.ok ? hist.base : 0, addressLine = null;  // #186: the newest version this form has read
+  const read = hs => {  // #186: every read of the saved versions reaches both sentences about them
+    if (hs.ok) newest = Math.max(newest, hs.base);
+    foot.textContent = brfSavedWords(hs);
+    if (addressLine) addressLine.textContent = brfAddressWords(hs);
+  };
   const owner = () => own.gen === brfGen && own.nav === state.nav && own.epoch === state.wsEpoch && state.ws === brandId
     && state.shownHash === own.hash && (location.hash || "#/partner") === own.hash && form.isConnected && main().dataset.nav === String(own.nav);
   const current = () => { const o = {}; for (const k in inputs) o[k] = inputs[k].value; return o; };
@@ -501,11 +509,11 @@ function briefForm(brandId, project, briefs) {
     let rows;
     try { rows = (await api("GET", `/api/brands/${brandId}/projects/${project.id}/briefs`)).briefs; } catch (err) {
       if (seq !== checkSeq || eg !== editGen || ag !== attGen || err instanceof StaleNavigation || !owner()) return;
-      foot.textContent = brfSavedWords({ ok: false });
+      read({ ok: false });
       return checkOut.replaceChildren(errorBox(new Error(`Could not read the saved versions: ${err.message}. Nothing was changed.`)));
     }
     if (seq !== checkSeq || eg !== editGen || ag !== attGen || !owner()) return;  // the latest click for these exact words wins
-    foot.textContent = brfSavedWords(brfHistory(rows, scope));
+    read(brfHistory(rows, scope));
     checkOut.replaceChildren(brfCompare(rows, scope, base, compared));
   } });
   const draw = (o) => {  // settle one recorded outcome on the owning form (BA3)
@@ -513,7 +521,8 @@ function briefForm(brandId, project, briefs) {
     if (o.kind === "fail") { freeze(false); return status.replaceChildren(errorBox(new Error(o.text))); }
     if (o.kind === "uncertain") { freeze(false); return status.replaceChildren(errorBox(new Error(`This save may have been recorded, but it cannot be confirmed: ${o.why}. Your edits and their starting version (${base}) are kept; use “Check saved versions” to compare.`))); }
     freeze(true); newer.replaceChildren();  // saved: this form now shows a recorded version
-    foot.textContent = `Current: version ${o.version}`; save.textContent = `Saved as version ${o.version}`;
+    if (newest <= o.version) foot.textContent = `Current: version ${o.version}`;  // #186: a later version already read stays
+    save.textContent = `Saved as version ${o.version}`;
     if (el.nextElementSibling) el.nextElementSibling.remove();  // the history beside it was read before this save
     const others = !!state.inline || (typeof inlineDirtyNames === "function" && inlineDirtyNames().length > 0);
     if (others) return status.replaceChildren(h("div", { class: "ok", text: `Brief version ${o.version} saved. The page was not redrawn so your other open edits stay as they are; reopen the brief to continue from it.` }));
@@ -538,7 +547,8 @@ function briefForm(brandId, project, briefs) {
     if (err) { const f = brfFailure(err, base); a.state = f.state; o = { kind: "fail", text: f.text }; }
     else { const v = brfVerdict(res, scope, base, a.snap); a.state = v.ok ? "saved" : "unknown"; a.version = v.version; o = v.ok ? { kind: "saved", version: v.version } : { kind: "uncertain", why: v.why }; }
     if (a.gen !== attGen || own.gen !== brfGen) return;  // BR3/BA1: superseded: record only
-    if (a.state === "unknown" || a.state === "conflict") foot.textContent = "Saved versions have not been read since this save attempt.";  // #184
+    // #184; #186: a version newer than this save's base, once read, stays on the line
+    if ((a.state === "unknown" || a.state === "conflict") && newest <= base) foot.textContent = "Saved versions have not been read since this save attempt.";
     if (owner()) draw(o); else deferred = o;  // BA3: a refused navigation or a redraw may bring this form back
   } }, ...fields, status, newer,
     h("div", { class: "actions" }, save, check,
@@ -552,7 +562,7 @@ function briefForm(brandId, project, briefs) {
   if (hist.ok && said) {  // BR9: the address alone is never proof
     if (r && r.gen < own.gen && r.nav === own.nav && r.hash === own.hash && r.brand === brandId && r.project === project.id
       && String(r.version) === said && latest && latest.version === r.version) status.replaceChildren(h("div", { class: "ok", text: `Brief version ${latest.version} saved.` }));
-    else status.replaceChildren(h("p", { class: "small muted", text: latest ? `The current saved version is ${latest.version}.` : "No brief saved yet." }));
+    else status.replaceChildren(addressLine = h("p", { class: "small muted", text: brfAddressWords(hist) }));
   }
   form.addEventListener("input", () => { editGen++; checkSeq++; checkOut.replaceChildren(); });  // BA8
   const el = h("section", { class: "block" }, h("p", { class: "kicker", text: "Project brief" }), h("h2", { text: project.name }), form);
@@ -564,7 +574,7 @@ function briefForm(brandId, project, briefs) {
     if (moved && !dirty()) return false;  // nothing typed: show what is recorded now
     focused = el.contains(document.activeElement) ? document.activeElement : null;  // read before the form is moved
     own.nav = state.nav; own.epoch = state.wsEpoch; own.hash = state.shownHash;
-    if (!done()) foot.textContent = brfSavedWords(now);  // #184: a saved form keeps the version its reply confirmed
+    if (!done() || deferred) read(now);  // #184: a saved form whose reply was shown keeps the version that reply confirmed
     newer.replaceChildren(...(moved && now.ok && !pending() ? [h("p", { class: "error", role: "alert",
       text: `Version ${now.base} is now recorded, but your text started from version ${base}. Your text is kept here and nothing was overwritten. Use “Check saved versions” to compare.` })] : []));
     return true;
