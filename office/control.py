@@ -57,7 +57,7 @@ def names(issue):
 
 
 def tasks(issues, label):
-    return sorted((i for i in issues if trusted(i) and "cw:task" in names(i) and label in names(i)),
+    return sorted((i for i in issues if trusted(i) and "cw:task" in names(i) and label in names(i) and (label == "cw:held" or "cw:held" not in names(i))),
                   key=lambda i: ("cw:first" not in names(i), i["number"]))
 
 
@@ -261,6 +261,8 @@ def scope(pr, files, task):
     m = re.fullmatch(r"claude/cw-task-(\d+)", pr["head"].get("ref") or "")
     if not m or not task or str(task["number"]) != m[1] or not trusted(task) or "cw:task" not in names(task):
         return ["no task of the founder belongs to this branch"]
+    if task.get("state") != "open" or not tasks([task], "cw:review"):
+        return ["its task is not handed over for review"]
     body = task.get("body") or ""
     stream, named = re.match(r"Stream: (\S+)", body), re.search(r"^Files: (.+)$", body, re.M)
     if not stream or stream[1] not in C["merge"]["streams"]:
@@ -293,7 +295,7 @@ def proof(pr, comments, check, ctx):
     checked = [stamp(s["at"]) for s in ctx["history"] if s.get("agent") == "qa-engineer" and s.get("issue") == ctx["task"]["number"]]
     if not any(stamp(ctx["pushed"]) <= t <= p for t in checked for p in passed):
         out.append("no record that ECHO checked this commit before the verdict")
-    old = bool(check) and check["status"] == "completed" and (not ctx["tested"] or stamp(ctx["tested"]) < stamp(ctx["main"]))
+    old = bool(check) and check["status"] == "completed" and (not ctx["tested"] or stamp(ctx["tested"]) < stamp(ctx["main"]))  # also when the run did not test the pull request together with main
     if old:
         out.append("tests are older than main")
     return out, old
@@ -524,9 +526,9 @@ def cmd_beat(a):
 
 
 def task_pull(n):
-    """The pull request of a task's branch, the merged one first."""
+    """The pull request of a task's branch: the open one, else the last merged one."""
     some = [p for p in api("pulls?state=all&head=%s:claude/cw-task-%d&per_page=20" % (FOUNDER, n)) if p["user"]["login"] == FOUNDER and p["base"]["ref"] == "main"]
-    return next((p for p in some if p["merged_at"]), None) or next((p for p in some if p["state"] == "open"), None)
+    return next((p for p in some if p["state"] == "open"), None) or max((p for p in some if p["merged_at"]), key=lambda p: p["merged_at"], default=None)
 
 
 def merges_itself(n):
@@ -594,14 +596,14 @@ def cmd_watch(a):
             notify()  # after recovery: a failed notice must not stop it
         finally:
             next_check()
-        if os.environ.get("CW_AUTOMERGE") == "on" and tasks(issues(), "cw:review"):
+        if any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review")):
             api("actions/workflows/cw-gate.yml/dispatches", "POST", {"ref": "main"})  # a missed event must not leave a finished change lying
     return out
 
 
 def next_check():
     """While work is under way, start the timer that calls the next recovery check (cw-timer.yml), unless one is already waiting."""
-    if goes_on(read_lock()[1], issues()) and not api("actions/workflows/cw-timer.yml/runs?status=waiting&per_page=1")["workflow_runs"]:
+    if (goes_on(read_lock()[1], issues()) or any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review"))) and not api("actions/workflows/cw-timer.yml/runs?status=waiting&per_page=1")["workflow_runs"]:
         api("actions/workflows/cw-timer.yml/dispatches", "POST", {"ref": "main"})
 
 
@@ -642,6 +644,7 @@ def gate(n):
             break
         time.sleep(wait)
     checks = api("commits/%s/check-runs?per_page=100" % pr["head"]["sha"])["check_runs"]
+    runs = api("actions/workflows/cw-tests.yml/runs?head_sha=%s&per_page=20" % pr["head"]["sha"])["workflow_runs"]
     last = max((c for c in checks if c["name"] == C["merge"]["tests_check"] and c["app"]["slug"] == "github-actions"), key=lambda c: c["id"], default={})
     ran = re.search(r"/actions/runs/(\d+)/", last.get("details_url") or "")
     m = re.fullmatch(r"claude/cw-task-(\d+)", pr["head"]["ref"])
@@ -649,24 +652,33 @@ def gate(n):
     newest = [c["commit"]["committer"]["date"] for p in ("cw", "tests", "autoeval", "office/ci") for c in api("commits?sha=main&path=%s&per_page=1" % p)]
     ctx = {"task": json.loads(r.stdout) if r and r.returncode == 0 else None, "history": lock_history(read_lock()[0]),
            "pushed": api("commits/%s" % pr["head"]["sha"])["commit"]["committer"]["date"], "main": max(newest),
-           "tested": api("actions/runs/%s" % ran[1])["created_at"] if ran else None}
+           "tested": next((r["created_at"] for r in runs if ran and str(r["id"]) == ran[1] and (r["event"] == "pull_request" or r["display_title"] == "cw-tests with main: %d" % n)), None)}
     return {**plan_gate(pr, api("pulls/%d/files?per_page=100" % n, pages=True), api("issues/%d/comments?per_page=100" % n, pages=True),
-                        checks, ctx), "title": pr["title"], "branch": pr["head"]["ref"]}
+                        checks, ctx), "title": pr["title"], "branch": pr["head"]["ref"], "testing": any(r["status"] != "completed" for r in runs)}
 
 
 def cmd_gate(a):
     if a.pr is None:  # every finished task that waits
         some = [task_pull(i["number"]) for i in tasks(issues(), "cw:review")]
-        return [cmd_gate(argparse.Namespace(pr=p["number"], dry=a.dry)) for p in some if p and p["state"] == "open"]
-    g = gate(a.pr)
-    if a.dry:
+        return [look(p["number"], a.dry) for p in some if p and p["state"] == "open"]
+    g = look(a.pr, a.dry)
+    if g.get("tell"):  # only after an event of this pull request, so that gate and cw-watch cannot call each other in turn
+        api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})
+    return g
+
+
+def look(n, dry):
+    g = gate(n)
+    if dry:
         return g
     api("statuses/" + g["sha"], "POST", {"state": g["state"], "context": "cw-gate", "description": ("%s risk. %s" % (g["risk"], "; ".join(g["open"]) or "ready"))[:140]})
     on = os.environ.get("CW_AUTOMERGE") == "on"
-    if g["test_again"] and on:
-        api("actions/workflows/cw-tests.yml/dispatches", "POST", {"ref": g["branch"], "inputs": {"pr": str(a.pr)}})
+    if on and g["state"] == "failure" and re.match(r"claude/cw-task-\d+$", g["branch"]):
+        g["tell"] = True
+    if g["test_again"] and on and not g["testing"]:
+        api("actions/workflows/cw-tests.yml/dispatches", "POST", {"ref": g["branch"], "inputs": {"pr": str(n)}})
     if g["auto_merge"] and on:
-        api("pulls/%d/merge" % a.pr, "PUT", {"merge_method": "squash", "sha": g["sha"], "commit_title": "%s (#%d)" % (g["title"], a.pr), "commit_message": ""})
+        api("pulls/%d/merge" % n, "PUT", {"merge_method": "squash", "sha": g["sha"], "commit_title": "%s (#%d)" % (g["title"], n), "commit_message": ""})
         g["merged"] = True
         api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})  # it closes the task and starts the next one
     return g

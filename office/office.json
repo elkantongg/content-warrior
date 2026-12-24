@@ -22,10 +22,11 @@
     "max_files": 6,
     "wait_min": 60,
     "streams": ["backlog", "product"],
-    "risky": ["https?://", "\\beval\\(", "new Function", "(inner|outer)HTML", "insertAdjacentHTML", "document\\.write", "document\\.cookie", "(local|session)Storage", "indexedDB", "\\bimport\\(", "XMLHttpRequest", "WebSocket", "sendBeacon", "<script", "[\"']DELETE[\"']", "/(approve|accept|deliver|restore|migrate|render|grant)"],
+    "risky": ["\\bfetch\\b", "https?:", "[\"'`]\\s*//", "\\beval\\b", "\\bFunction\\(", "set(Timeout|Interval)\\(\\s*[\"'`]", "(inner|outer)HTML", "insertAdjacentHTML", "srcdoc", "document\\.write", "\\.cookie\\b", "(local|session)Storage", "indexedDB", "\\bcaches\\b", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "serviceWorker", "\\bWorker\\(", "postMessage", "new Image", "\\.(src|action|href)\\s*=", "<script", "\\b(POST|PUT|PATCH|DELETE)\\b", "\\bimport\\s*[(\"'{*]", "^.\\s*import\\s", "setAttribute\\(\\s*[\"'`](on|src|href|action|formaction)", "\\bop\\s*:", "/(approve|accept|deliver|restore|migrate|render|grant|transition|review|lock|verdict|decisions)\\b", "\\b(action|verdict|state|status|decision)\\s*:\\s*[\"'`](approv|accept|lock|reject|deliver|releas)"],
     "tests_check": "cw-tests",
-    "low_risk": ["docs/*.md", "docs/backlog/*", "tests/test_*.py", "cw/web/*.js", "cw/web/*.css"],
+    "low_risk": ["docs/*.md", "docs/backlog/*.md", "tests/test_*.py", "cw/web/*.js", "cw/web/*.css"],
     "never_low": ["docs/office/*", "docs/archive/*", "docs/SPECIFICATION.md", "docs/PROGRESS.md", "docs/VIDEO_REQUIREMENTS.md", "docs/RUNTIME_CONTRACT.md",
+                  "docs/FUNCTIONAL_GAP_AUDIT.md", "docs/backlog/PRODUCT.md", "docs/backlog/ORDER.md",
                   "cw/web/consult.js", "cw/web/inline.js", "cw/web/versions.js"],
     "add_only": ["tests/*", "docs/*_ACCEPTANCE.md", "docs/*_RESULTS.md"]
   }

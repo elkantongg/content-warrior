@@ -90,14 +90,14 @@ Product work comes first (founder, 2026-12-23): `office` tasks only repair what 
 ## Merging
 | | Low risk | Consequential |
 |---|---|---|
-| What | A `backlog` or `product` task's own branch: `cw/web` pages named in the task's `Files:` line, new tests, new documents. At most 6 files, 400 changed lines, 2,000 lines of new tests and records | Everything else: server code, stored data, approval, inline and versions pages, existing tests or acceptance records, office rules, workflows; and any changed line that reaches the network, browser storage, raw HTML, deletion or an approval address (`merge.risky` in `office/office.json`) |
+| What | A `backlog` or `product` task's own branch: `cw/web` pages named in the task's `Files:` line, new tests, new documents. At most 6 files, 400 changed lines, 2,000 lines of new tests and records | Everything else: server code, stored data, approval, inline and versions pages, existing tests or acceptance records, office rules, workflows; the founder's backlog order and gap audit; and any product line, added or removed, that names a writing request, the network, browser storage, raw HTML, code from text, an approval, a lock or a restore (`merge.risky` in `office/office.json`) |
 | Needs | `cw-tests` green for this commit together with the present `main`; `CW-QA PASS <sha>`; a record that ECHO was at work on it after the commit and before the verdict; GitHub's word that it fits `main` | `cw-tests` green, `CW-QA PASS <sha>`, and an unedited comment `CW-APPROVE <sha>` by the founder on github.com |
 | Merged by | The gate, when `CW_AUTOMERGE` is `on` | The founder |
 
 **Why routine changes needed the founder until 24 December 2026.** Automatic merging was off, and all 6 product changes were over the limit of 150 lines (733 to 1,309), mostly new tests and records; the page change itself was 122 to 351 lines (PRs 149, 157, 158, 159, 168, 171).
 **Order.** The gate runs one at a time. If `main` moved on, it runs the tests again on the two together before it merges. After a merge `cw-watch` closes the task and starts the next one. `cw-watch` also calls the gate again when an event was missed. The founder
 is told only when a finished task cannot merge by itself: consequential, failed, or still open 60 minutes after its result.
-**Known limits.** All agents write through the founder's account, so GitHub cannot tell ECHO's comment from NEO's; the record in the claim's history is the only separate trace, and it is the office's own statement. The gate cannot judge meaning: that is ECHO's job.
+**Known limits.** All agents write through the founder's account, so GitHub cannot tell ECHO's comment from NEO's; the record in the claim's history is the only separate trace, and it is the office's own statement. The list of risky words catches the plain cases, not a hidden one, and cannot judge meaning: that is ECHO's job.
 Switching `CW_AUTOMERGE` to `off` stops automatic merging at once.
 
 **Cloud tests.** `cw-tests` runs on free Linux machines: every module for product code, a smoke set otherwise. Heat readings are substituted there and a few tests cannot run;
