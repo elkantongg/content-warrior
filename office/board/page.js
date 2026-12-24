@@ -1,61 +1,70 @@
-// Reads GitHub's public interface without a login and shows Board.model. The claim is read every 3 minutes, the rest every 12 or when a task begins or ends,
-// within Board.budget. An answer counts as read only when it could be understood. Everything is written as text, never as HTML.
+// Reads GitHub's public interface without a login and shows Board.model. GitHub allows 60 calls an hour, so one reading of everything (5 calls) is made every 6 minutes.
+// Reading and attempt are kept in the browser: reloads and further tabs use them and do not ask again. Everything is written as text, never as HTML.
 "use strict";
 const REPO = "elkantongg/content-warrior", API = "https://api.github.com/repos/" + REPO + "/", CFG = "https://raw.githubusercontent.com/" + REPO + "/main/office/office.json";
 const $ = id => document.getElementById(id);
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
 const link = (url, text) => /^https:\/\/github\.com\//.test(url || "") ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : el("span", {}, text);
-const memory = {};  // when the browser keeps nothing, the count of calls must still hold while the page is open
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("office." + k)) ?? memory[k] ?? d; } catch { return memory[k] ?? d; } }, set(k, v) { memory[k] = v; try { localStorage.setItem("office." + k, JSON.stringify(v)); } catch { /* memory has it */ } } };
-const EVERY = 3 * 60000, REST = 12 * 60000;
-let raw = null, rest = null, cfg = null, readAt = 0, trouble = "", waitUntil = 0, busy = false;
+const memory = {};  // what the browser refused to keep; it still holds while the page is open
+const store = {
+  get(k, d) { if (k in memory) return memory[k] ?? d; try { return JSON.parse(localStorage.getItem("office." + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); delete memory[k]; } catch { memory[k] = v; } } };
+const EVERY = 6 * 60000, GIVE_UP = 40000, HOUR = 3600000;
+let shown = 0, drawn = 0;
 
-async function get(url, kind) {
-  if (kind) { const b = Board.budget(store.get("calls", {}), Date.now()); store.set("calls", { claim: b.claim.calls, click: b.click.calls, rest: b.rest.calls, [kind]: [...b[kind].calls, Date.now()] }); }
-  let r;
-  try { r = await fetch(url, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(20000) }); } catch { throw new Error("GitHub could not be reached"); }
-  if (kind && (r.headers.get("x-ratelimit-remaining") === "0" || r.status === 429)) waitUntil = Math.max(1000 * +(r.headers.get("x-ratelimit-reset") || 0), Date.now() + 60000);
-  if (!r.ok) throw new Error(waitUntil > Date.now() ? "GitHub's hourly limit for this connection is reached" : "GitHub refused or failed (" + r.status + ")");
-  try { return await r.json(); } catch { throw new Error("GitHub's answer could not be understood"); }
+const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  // a time ahead of the clock is worth nothing
+// The last reading that can be shown, the last attempt, and when the next one is due.
+function known() {
+  const now = Date.now(), attempt = past(store.get("attempt", null), now), snap = past(store.get("snap", null), now);
+  const lost = attempt && !attempt.done && now - attempt.at > GIVE_UP;  // the page that began it was closed
+  return { now, snap, attempt: lost ? { ...attempt, trouble: "The last reading did not finish" } : attempt, next: !attempt ? now : lost ? attempt.at + GIVE_UP : Math.max(attempt.at + EVERY, Math.min(attempt.until || 0, attempt.at + HOUR)) };
 }
 
-async function read(all) {
-  const spare = Board.budget(store.get("calls", {}), Date.now()), have = store.get("claim", null);
-  // another tab, or this page before a reload, may have read the claim just now
-  const recent = have && have.at <= Date.now() && Date.now() - have.at < (all ? 20000 : EVERY - 20000) ? have : null;
-  if (busy || Date.now() < waitUntil || (all && !recent && !spare.click.ok)) return show();
-  if (!all && !recent && !spare.claim.ok) { trouble = "This page's own hourly limit is reached"; waitUntil = spare.claim.next; return show(); }
-  busy = true; $("refresh").disabled = true;
+async function get(url) {
+  let r;
+  try { r = await fetch(url, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(20000) }); } catch { throw new Error("GitHub could not be reached"); }
+  const until = r.headers.get("x-ratelimit-remaining") === "0" || r.status === 429 ? Math.max(1000 * +(r.headers.get("x-ratelimit-reset") || 0), Date.now() + 60000) : 0;
+  if (!r.ok) throw Object.assign(new Error(until ? "GitHub's hourly limit for this connection is reached" : "GitHub refused or failed (" + r.status + ")"), { until });
+  try { return { until, body: await r.json() }; } catch { throw new Error("GitHub's answer could not be understood"); }
+}
+
+async function read() {
+  const at = Date.now(), before = known().snap;
+  store.set("attempt", { at });
   try {
-    const c = cfg && !all ? cfg : await get(CFG);
-    const claim = recent || { at: Date.now(), data: await get(API + "commits?sha=" + encodeURIComponent(c.lock_branch) + "&per_page=100", all ? "click" : "claim") }, lock = claim.data;
-    if (!rest) { const old = store.get("rest", null); if (old && old.at <= Date.now() && Date.now() - old.at < REST) try { Board.slim({ lock: [], ...old.data }, c); rest = old; } catch { /* not usable: read anew */ } }
-    const now = Date.now(), share = Board.budget(store.get("calls", {}), now).rest, turned = !rest || (raw && Board.turn(lock[0]) !== Board.turn(raw.lock[0])) || Board.tooOld({ lock }, rest.at);
-    let next = rest;
-    if (now >= waitUntil && (turned ? share.ok : share.spare && now - rest.at > (all ? EVERY : REST))) {
-      const [issues, pulls, comments, runs] = await Promise.all(["issues?state=all&labels=cw:task&creator=" + c.founder + "&sort=updated&per_page=100", "pulls?state=all&sort=updated&direction=desc&per_page=50",
-        "issues/comments?sort=created&direction=desc&per_page=100", "actions/workflows/cw-watch.yml/runs?per_page=30"].map(x => get(API + x, "rest")));
-      try { next = { at: Date.now(), data: Board.trim({ issues, pulls, comments, runs: runs.workflow_runs }) }; } catch { throw new Error("GitHub's answer could not be understood"); }
-    }
-    if (!next) throw new Error(Date.now() < waitUntil ? "GitHub's hourly limit for this connection is reached" : "This page's own hourly limit is reached");
-    const whole = { lock, ...next.data };
-    try { Board.model(Board.slim(whole, c), c, Date.now(), claim.at, next.at); if (!recent) store.set("claim", { at: claim.at, data: Board.slight(lock) }); } catch { store.set("claim", null); throw new Error("GitHub's answer could not be understood"); }
-    if (next !== rest) store.set("rest", next);
-    raw = whole; rest = next; cfg = c; readAt = claim.at;
-    trouble = "";
-  } catch (e) { trouble = e.message; } finally { busy = false; setTimeout(() => { $("refresh").disabled = false; }, 20000); }
+    const cfg = (await get(CFG)).body;
+    if (!cfg || !cfg.lock_branch || !cfg.founder || !cfg.limits) throw new Error("The office's settings could not be understood");
+    const all = await Promise.all(["commits?sha=" + encodeURIComponent(cfg.lock_branch) + "&per_page=100", "issues?state=all&labels=cw:task&creator=" + cfg.founder + "&sort=updated&per_page=100",
+      "pulls?state=all&sort=updated&direction=desc&per_page=50", "issues/comments?sort=created&direction=desc&per_page=100", "actions/workflows/cw-watch.yml/runs?per_page=30"].map(x => get(API + x)));
+    const [lock, issues, pulls, comments, runs] = all.map(x => x.body);
+    try {
+      const data = Board.slim({ lock, issues, pulls, comments, runs: runs.workflow_runs }, cfg), misfit = Board.misfit(data);
+      Board.model(data, cfg, at, at);
+      store.set("snap", { at, cfg: { limits: cfg.limits, founder: cfg.founder }, data, misfit, sure: !!misfit && !!before && before.misfit === misfit });
+    } catch { throw new Error("GitHub's answer could not be understood"); }
+    store.set("attempt", { at, done: true, until: Math.max(...all.map(x => x.until)) });
+  } catch (e) { store.set("attempt", { at, done: true, trouble: e.message, until: e.until || 0 }); }
   show();
+}
+
+function tick() {
+  const k = known();
+  if (k.now >= k.next) return read();
+  if (k.now - drawn >= 60000 || (k.snap && k.snap.at !== shown)) show();
 }
 
 function when(t) { return el("time", { dateTime: t, title: new Date(t).toString() }, new Date(t).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })); }
 function fact(term, ...value) { return [el("dt", {}, term), el("dd", {}, ...value)]; }
 
 function show() {
-  const clock = t => new Date(t).toLocaleTimeString(), resting = waitUntil > Date.now(), focus = document.activeElement && (document.activeElement.id || document.activeElement.href || document.activeElement.value);
-  $("source").textContent = (resting ? (trouble || "GitHub's hourly limit for this connection is reached") + ". Next try at " + clock(waitUntil) + ". " : trouble ? trouble + ". " : "")
-    + (readAt ? "Activity read at " + clock(readAt) + ", the rest at " + clock(rest.at) + "." + (Date.now() - rest.at > REST + 4 * 60000 ? " Tasks, results and timeline may have changed since." : "") : "") + (resting ? "" : " Refreshes by itself every 3 minutes.");
-  if (!raw) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…")); return; }
-  const now = Date.now(), m = Board.model(Board.slim(raw, cfg), cfg, now, readAt, rest.at), ago = t => Board.ago(now, t);
+  const { now, snap, attempt, next } = known(), clock = t => new Date(t).toLocaleTimeString(), focus = document.activeElement && (document.activeElement.id || document.activeElement.href || document.activeElement.value);
+  const trouble = (attempt && attempt.trouble) || (attempt && attempt.until > now && next > now ? "GitHub's hourly limit for this connection is reached" : "");
+  let m = null;
+  if (snap) try { m = Board.model(snap.data, snap.cfg, now, snap.at, snap.sure); } catch { store.set("snap", null); }
+  drawn = now; shown = m ? snap.at : 0;
+  $("source").textContent = (trouble ? trouble + ". " : "") + (m ? "GitHub read at " + clock(snap.at) + ". " : "") + "Next reading by itself at " + clock(Math.max(next, now)) + ", then every 6 minutes.";
+  if (!m) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…")); return; }
+  const ago = t => Board.ago(now, t);
   $("banner").className = m.office.state;
   $("banner").replaceChildren(el("strong", {}, m.office.title), el("p", {}, m.office.text));
   document.title = (m.attention.length ? "(" + m.attention.length + ") " : "") + "Claude Project Office: " + m.office.title;
@@ -95,8 +104,7 @@ $("talk").onclick = () => { const u = Board.chat($("who").value, $("words").valu
 $("words").oninput = () => { const over = $("words").value.trim().length - Board.LONGEST; $("talk").disabled = over > 0; $("long").textContent = over > 0 ? "Too long by " + over + " characters. Open the chat with a short message and paste the rest there." : ""; };
 $("save").onclick = () => { const u = Board.kept($("keep").value.trim()); if (u || !$("keep").value.trim()) { store.set("chat." + $("who").value, u || ""); chosen(); $("keepnote").textContent = u ? "Kept in this browser." : "Removed."; } else $("keepnote").textContent = "This is not the address of a Claude chat."; };
 $("alerts").onclick = async () => { await Notification.requestPermission(); alerts(); };
-$("refresh").onclick = () => read(true);
 $("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => fact(k === "quota" ? "quota-limited" : k, v)));
-chosen(); alerts(); read(false);
-setInterval(() => read(false), EVERY + Math.floor(Math.random() * 15000));  // so that two pages opened together do not stay in step
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { show(); if (Date.now() - readAt > EVERY) read(false); } });
+chosen(); alerts(); show(); tick();
+setInterval(tick, 15000 + Math.floor(Math.random() * 5000));  // looks whether a reading is due; two tabs opened together do not stay in step
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { show(); tick(); } });

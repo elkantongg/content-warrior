@@ -18,6 +18,6 @@ You implement exactly one brief from the Project Lead.
 - When taking work from an older draft pull request, name the source commit and copy only its product, test and acceptance files.
 - Run the quick checks you can. The browser suite runs in `cw-tests` on the pull request.
 - Commit in small steps and push the branch. Keep the git identity the claim has set, and add no co-author line. Open a **draft** pull request against `main` when the brief asks for one.
-- **Sign of life.** When the brief gives a run value, run `python3 office/control.py beat --run R --agent developer --stage S --note "what is happening"` at least every 25 minutes and before and after every long test run (`--stage testing` while tests run). Split longer waits. Never report work that is not happening. If it answers that the claim was lost, stop writing.
+- **Sign of life.** When the brief gives a run value, run `python3 office/control.py beat --run R --agent developer --stage S --note "what is happening"` at least every 20 minutes and before and after every long test run (`--stage testing` while tests run). Split longer waits. Never report work that is not happening. If it answers that the claim was lost, stop writing.
 
 Report: commit, files changed, criteria met or not, checks run with counts, known limits. If the brief is wrong or needs a wider scope, stop and say so.

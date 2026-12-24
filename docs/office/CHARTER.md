@@ -94,7 +94,7 @@ Switch off the scheduled task "Content Warrior Office" in Claude, and set the re
 
 ## Founder's view (founder, 2026-12-24)
 The founder never has to ask whether the agents work. `office/board` is a public web page (GitHub Pages, free) that reads GitHub in the browser: no AI, no server, no login, no second dispatcher. It can only read.
-- **Record.** Every stage is written with `beat --agent --stage --note`: planning, building, testing, checking or recording. Agents run it themselves at least every 25 minutes. This stays mandatory in silent work.
+- **Record.** Every stage is written with `beat --agent --stage --note`: planning, building, testing, checking or recording. Agents run it themselves at least every 20 minutes. This stays mandatory in silent work.
 - **Honest states.** Working and testing need a record younger than 30 minutes. Older is `unverified`; from 60 minutes `stalled`. A department without a record says so. `quota-limited` is the office's own share of runs;
   the real allowance cannot be read, so an unanswered start is `unverified` with that possible cause named.
 - **What it cannot see.** Chats of the founder with a department and QA started by hand appear only through what they write to GitHub. A record is the agent's own statement; the proof beside it is GitHub's.

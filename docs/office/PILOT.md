@@ -141,7 +141,7 @@ Feasibility, checked before building:
 | Question | Finding |
 |---|---|
 | Free page without a server | GitHub Pages is free for public repositories. It needs one setting by the founder |
-| Reading without a token | The API answers a browser without login (`access-control-allow-origin: *`), 60 calls an hour for each connection. The page uses about 40 |
+| Reading without a token | The API answers a browser without login (`access-control-allow-origin: *`), 60 calls an hour for each connection. The page uses 50 |
 | Real activity | Each `beat` is a commit on `claude/cw-lock`; 100 of them come with one call |
 | Natural-language chats | Documented: `claude.ai/code?prompt=…&repositories=…` opens a new cloud session with the message filled in (Claude Code documentation, "Pre-fill sessions"). The founder presses send. A chat inside the page itself would need a paid API key or a server: not built |
 | Timely checks | GitHub ran the 30-minute schedule 4 to 7 hours apart on 23 and 24 December. The wait time of an environment is free for public repositories and occupies no machine (GitHub documentation, "Wait timer") |
@@ -164,5 +164,8 @@ an unreadable newest record was skipped; a busy claim branch led to 100 calls an
 made-up GitHub (`office/page_stub.js`). From the remarks: a page woken from sleep checks at once, a request ends after 20 seconds, keyboard focus stays, a claim that contradicts the task's label is unverified, and one repeated
 call is no longer reported as a stall. Left as it is: if `cw-notice` and `cw-watch` read the comments within the same seconds, both may mention.
 Second QA (`cb8cf82`): **failed** on V1. When the page had used its own share of calls, it judged a new claim by old task labels and raised false alarms ("Contradictory record", "Interrupted") for up to an hour; the first could also
-appear in the seconds between a claim and its label. Corrected: labels older than the claim prove nothing, a sign of life alone no longer reads everything again, two readings are kept back for the start and end of a task,
-clicks have a share of their own, and reloads and further tabs use what the browser already has. A test now replays whole days of normal work at different paces and allows no alarm.
+appear in the seconds between a claim and its label. The correction judged by two reading times.
+Third QA (`9a3e288`): **failed** on V1 and on a test for V4. Two reading times were one too many: with a second tab or a reload an old claim met new labels ("Interrupted"), a real contradiction was hidden by every sign of life, and
+the check of the author could be lost unnoticed in the copy kept by the browser. Now the page makes one reading of everything every 6 minutes and keeps only that, already filtered; tabs and reloads share it, the button to refresh is
+gone, and a misfit between claim and label is reported when two readings in a row show the same one. This is simpler and at most 6 minutes behind instead of 3. Tests replay normal days with several tabs and reloads.
+The agents' sign of life is now due every 20 minutes instead of 25: with a reading up to 6 minutes old, 25 could pass the page's 30-minute limit in a healthy run.

@@ -16,11 +16,11 @@ module.exports = function open(start, github, kept = {}) {
     focus() { active = this; }
   }
   for (const m of fs.readFileSync(path.join(BOARD, "index.html"), "utf8").matchAll(/<(\w+)[^>]* id="([\w-]+)"/g)) ids[m[2]] = new Node(m[1]);
-  const body = new Node("body"), store = { ...kept };
+  const body = new Node("body"), store = kept;
   class Clock extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } }
   const context = vm.createContext({
     Date: Clock, JSON, URL, AbortSignal, console, encodeURIComponent, setTimeout: f => { f(); }, setInterval: (f, every) => { timers.push({ f, every, at: now + every }); },
-    window: { open: (...a) => opened.push(a) }, localStorage: kept.blocked ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } } : { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } },
+    window: { open: (...a) => opened.push(a) }, localStorage: kept.blocked ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } } : { getItem: k => store[k] ?? null, setItem: (k, v) => { if (store.full) throw new Error("full"); store[k] = String(v); } },
     document: { title: "", body, visibilityState: "visible", get activeElement() { return active || body; }, getElementById: i => { if (!ids[i]) throw new Error("no element " + i); return ids[i]; }, createElement: t => new Node(t),
       querySelectorAll: () => Object.values(ids).flatMap(n => [...n.all("a"), ...n.all("button")]), addEventListener: (k, f) => { listeners[k] = f; } },
     fetch: async (url, options = {}) => {
@@ -33,6 +33,18 @@ module.exports = function open(start, github, kept = {}) {
   for (const f of ["model.js", "page.js"]) vm.runInContext(fs.readFileSync(path.join(BOARD, f), "utf8"), context);
   const settle = async () => { for (let i = 0; i < 60; i++) await null; };
   return { focus: () => active, ids, calls, opened, store, settle, listeners, text: i => ids[i].textContent, state: () => ids.banner.className, now: () => now,
-    async pass(minutes, each) { for (let m = 0; m < minutes; m++) { now += 60000; for (const t of timers) while (t.at <= now) { t.at += t.every; t.f(); await settle(); } if (each) { await each(m); await settle(); } } },
+    due: end => Math.min(...timers.map(x => x.at).filter(at => at <= end)), set: t => { now = t; },
+    async run() { for (const x of timers.filter(x => x.at <= now)) { x.at = now + x.every; x.f(); await settle(); } },
+    async pass(minutes, each) { await module.exports.together([this], minutes, each); },
     async sleep(minutes) { now += minutes * 60000; for (const t of timers) t.at = now + t.every; } };
+};
+
+// Several pages of one browser, with one clock. `each` is called every minute.
+module.exports.together = async (pages, minutes, each) => {
+  for (let m = 0; m < minutes; m++) {
+    const end = pages[0].now() + 60000;
+    for (let t; Number.isFinite(t = Math.min(...pages.map(p => p.due(end))));) { pages.forEach(p => p.set(t)); for (const p of pages) await p.run(); }
+    pages.forEach(p => p.set(end));
+    if (each) await each(m);
+  }
 };
