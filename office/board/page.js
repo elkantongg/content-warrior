@@ -17,7 +17,7 @@ const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  
 function known() {
   const now = Date.now(), attempt = past(store.get("attempt", null), now), snap = past(store.get("snap", null), now);
   const lost = attempt && !attempt.done && now - attempt.at > GIVE_UP;  // the page that began it was closed
-  return { now, snap, attempt: lost ? { ...attempt, trouble: "The last reading did not finish" } : attempt, next: !attempt ? now : lost ? attempt.at + GIVE_UP : Math.max(attempt.at + EVERY, Math.min(attempt.until || 0, attempt.at + HOUR)) };
+  return { now, snap, attempt: lost ? { ...attempt, trouble: "The last reading did not finish" } : attempt, next: !attempt ? now : lost ? attempt.at + GIVE_UP : Math.max(attempt.at + EVERY, Math.min(Number.isFinite(attempt.until) ? attempt.until : 0, attempt.at + HOUR)) };
 }
 
 async function get(url) {

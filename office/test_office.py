@@ -1057,6 +1057,11 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
                     self.assertEqual({t for minute in r[13:] for t in minute}, {"Contradictory record"})
         r = self.page("""const p=open(d.now,github);await p.settle();hub.lock=()=>[claim(z(0),{state:'free',issue:undefined,run:undefined})];const seen=[];await p.pass(30,async()=>{seen.push([p.ids.banner.kids[0].textContent,p.text('attention')!=='Nothing.'])});return seen""")
         self.assertEqual({tuple(x) for x in r[13:]}, {("Interrupted", True)})
+        # two readings in a row that do not fit, but each in its own way (another run, another task): nothing is reported
+        for other in ("run:'r'+k", "issue:4+k%2"):
+            r = self.page("""const p=open(d.now,github),seen={};await p.settle();const L=[{name:'cw:task'},{name:'cw:review'}];hub.issues=[{...task,labels:L},{...task,number:5,labels:L}];let k=0;hub.lock=now=>{k++;return[claim(new Date(now).toISOString(),{%s})]};
+              await p.pass(60,async()=>{seen[p.ids.banner.kids[0].textContent]=1});return [Object.keys(seen),k>8]""" % other)
+            self.assertEqual(r, [["Working"], True])
         # one odd reading alone, then a fitting one, then another odd one: nothing is reported
         r = self.page("""const p=open(d.now,github),seen={};await p.settle();const odd=[{...task,labels:[{name:'cw:task'},{name:'cw:review'}]}],good=hub.issues;hub.lock=now=>[claim(new Date(now).toISOString())];
           let k=0;const g=hub.fail=u=>{if(u.includes('/issues?'))hub.issues=k++%2?good:odd;return null};await p.pass(60,async()=>{seen[p.ids.banner.kids[0].textContent]=1});return Object.keys(seen)""")
@@ -1074,13 +1079,18 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         j = json.dumps
         now = NOW.timestamp() * 1000
         for name, kept in [("junk", {"snap": "7", "attempt": "\"x\""}), ("not JSON", {"snap": "{", "attempt": "{"}), ("ahead of the clock", {"snap": j({"at": now + 9e5}), "attempt": j({"at": now + 9e5, "done": True, "until": now + 9e9})}),
-                           ("no time", {"snap": j({"data": {}}), "attempt": j({"done": True})}), ("broken reading", {"snap": j({"at": now - 1000, "data": {"lock": 5}, "cfg": {}}), "attempt": j({"at": now - 4e5, "done": True})})]:
+                           ("a wait that is no time", {"attempt": j({"at": now - 4e5, "done": True, "until": "x"})}), ("no time", {"snap": j({"data": {}}), "attempt": j({"done": True})}), ("broken reading", {"snap": j({"at": now - 1000, "data": {"lock": 5}, "cfg": {}}), "attempt": j({"at": now - 4e5, "done": True})})]:
             with self.subTest(name):
                 r = self.page("const s=%s,p=open(d.now,github,s);await p.settle();return [p.state(),api(p).length]" % j({"office." + k: v for k, v in kept.items()}))
                 self.assertEqual(r, ["working", 5])
         # a stop of any length ends within GitHub's hour
         r = self.page("const s={'office.attempt':JSON.stringify({at:d.now,done:true,until:d.now+9e9})},p=open(d.now,github,s);await p.settle();const a=p.calls.length;await p.pass(61);return [a,p.state()]")
         self.assertEqual(r, [0, "stalled"])  # read again: the claim of 5 minutes ago is 66 minutes old by now
+        # a complete reading dated ahead (the clock was put right since) says nothing about now, for a free and a held claim
+        for free in ("{}", "{state:'free',issue:undefined,run:undefined}"):
+            r = self.page("""hub.issues=%s;hub.lock=now=>[claim(new Date(now-60000).toISOString(),%s)];const p=open(d.now+2*3600000,github,{});await p.settle();const was=p.state(),q=open(d.now,()=>'down',p.store),seen={};await q.settle();
+              await q.pass(60,async()=>{seen[q.state()+q.text('banner')]=1});return [was,Object.keys(seen)]""" % ("[]" if "free" in free else "[task]", free))
+            self.assertEqual(r, ["idle" if "free" in free else "working", ["unverifiedNothing can be shown: GitHub could not be reached."]])
         # an old reading keeps its age: never healthy, whatever the page does
         r = self.page("""const p=open(d.now,github);await p.settle();const q=open(d.now+20*60000,()=>'down',p.store);const first=[q.state(),q.ids.banner.kids[0].textContent];await q.settle();return [...first,q.state(),q.ids.banner.kids[0].textContent]""")
         self.assertEqual(r, ["unverified", "Not up to date"] * 2)
