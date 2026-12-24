@@ -15,14 +15,13 @@ permissions:
   issues: read
   checks: read
   statuses: write
-concurrency:
-  group: cw-gate
 jobs:
   gate:
+    concurrency: {group: cw-gate}  # on the job: a stranger's comment, which is skipped, must not displace a waiting run
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      github.event.repository.private != true && (github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, 'CW-')) ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0])
+      (github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0]))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

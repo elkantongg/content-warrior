@@ -11,7 +11,7 @@ jobs:
   wait:
     concurrency: {group: cw-timer, cancel-in-progress: true}  # on the job: an event that is skipped must not cancel the waiting timer
     if: >-
-      vars.CW_OFFICE == 'on' &&
+      vars.CW_OFFICE == 'on' && github.event.repository.private != true &&
       (github.event_name == 'workflow_dispatch' || contains(fromJSON('["cw:go", "cw:active"]'), github.event.label.name))
     environment: cw-timer
     runs-on: ubuntu-latest

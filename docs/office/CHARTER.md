@@ -100,7 +100,7 @@ is told only when a finished task cannot merge by itself: consequential, failed,
 **Known limits.** All agents write through the founder's account, so GitHub cannot tell ECHO's comment from NEO's; the record in the claim's history is the only separate trace, and it is the office's own statement. A commit's time is the one its author gave it. GitHub cannot rule out a change of `main` in the seconds between the check and the merge. The list of risky words catches the plain cases, not a hidden one, and cannot judge meaning: that is ECHO's job.
 Switching `CW_AUTOMERGE` to `off` stops automatic merging at once.
 
-**Cloud tests.** `cw-tests` runs on free Linux machines: every module for product code, a smoke set otherwise. Heat readings are substituted there and a few tests cannot run;
+**Cloud tests.** `cw-tests` merges the present `main` into a pull request itself, never GitHub's prepared merge, which can be old. It runs on free Linux machines: every module for product code, a smoke set otherwise. Heat readings are substituted there and a few tests cannot run;
 they are listed with reasons in `office/ci/known_linux.json` and are not covered. It never replaces the monitored regression on the Mac.
 
 A new commit cancels earlier QA and approval. Approval comments written through an app do not count, which is how agents are told apart from the founder.
