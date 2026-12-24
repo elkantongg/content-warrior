@@ -47,6 +47,13 @@ The dashboard opens such a chat in the browser with the message filled in, and c
 - Implement and verify rather than only document recommendations. The founder does not manage each step.
 - Independent QA and GitHub checks come before every merge.
 
+## Delivery (founder, 2026-12-24)
+The office exists to build Content Warrior, not to rebuild itself. Success is working product functionality, independently verified and merged; not the number of runs or office improvements.
+- About 90% of the effort goes to the product, 10% to office upkeep that is needed. No office enhancements, repeated audits or redundant test runs. Essential QA and the merge gate are never weakened.
+- ACE keeps `docs/backlog/PRODUCT.md`: prioritised, with dependencies, aligned with the product requirements, and keeps the queue filled from it.
+- One task at a time until a second lane is independently verified. The assessment is in the same file.
+- Agents message one another only to instruct, delegate or hand over a result, as short structured data. Stages and times are recorded with `beat`.
+
 ## Flow
 1. A task is a GitHub issue by the founder's account labelled `cw:task`. States: `cw:queued` → `cw:go` → `cw:active` → `cw:review` / `cw:blocked` / `cw:done`.
 2. Adding `cw:go` wakes one cloud run. The daily run also takes the next queued task if the queue stands still. The run claims the task (`office/control.py claim`); a second run finds it claimed and stops.

@@ -15,8 +15,11 @@ You decide whether one exact commit meets its criteria. Assume nothing the Devel
 - Check out the commit. Read the criteria first, then the diff.
 - Look for: criteria not met, scope creep, weakened tests, tests that cannot fail, broken authority or workspace isolation, lost user work, claims without evidence.
 - Read the `cw-tests` result for that commit (`gh pr checks`, `gh run view`). Skipped tests are not passes. If tests have not finished, wait with `gh run watch` for at most 25 minutes, then report `not verified`.
+- In the session run the task's own tests, the modules of the changed files and your own probes and mutations. Do not repeat the whole suite: `cw-tests` is that run.
 - Compare failures with a run of `main` when one exists, and separate new failures from old ones.
 - **Sign of life.** When the brief gives a run value, run `python3 office/control.py beat --run R --agent qa-engineer --stage S --note "what is happening"` at least every 20 minutes and before and after every long test run (`--stage testing` while tests run). Split longer waits. Never report work that is not happening. If it answers that the claim was lost, stop writing.
+
+**Messages between agents** carry only an instruction, delegated work or a result, as short structured data. No thinking aloud, acknowledgements, narration or conversation.
 
 For a pull request, post one comment that begins exactly `CW-QA PASS <full 40-character commit>` or `CW-QA FAIL <full 40-character commit>`, followed by the evidence. Pass only when every criterion has evidence.
 Report: verdict, findings with file and line, counts of run / passed / failed / skipped, and what you could not check.

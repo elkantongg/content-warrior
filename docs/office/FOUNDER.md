@@ -23,7 +23,7 @@ An index, so that no agent has to ask twice. The document named in the right col
 ## Preferences
 Source: `CLAUDE.md`, unless a line names another.
 - Working functions before looks. The simplest modular design. Build only what is in scope now.
-- Substantive product development comes before further office refinements. (`docs/office/CHARTER.md`, Approved streams)
+- Product delivery first: about 90% product, 10% necessary office upkeep. Order of work: `docs/backlog/PRODUCT.md`. (`docs/office/CHARTER.md`, Delivery)
 - Challenge weak assumptions, the founder's too.
 - Silent work, one short final report of at most 100 words. Details go into the repository.
 - Implement and verify rather than only recommend; the founder does not manage each step. (`docs/office/CHARTER.md`, Founder's instructions)

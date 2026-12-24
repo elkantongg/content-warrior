@@ -171,3 +171,12 @@ gone, and a misfit between claim and label is reported when two readings in a ro
 The agents' sign of life is now due every 20 minutes instead of 25: with a reading up to 6 minutes old, 25 could pass the page's 30-minute limit in a healthy run.
 Fourth QA (`d191f80`): **failed** on one missing test for V2; no wrong behaviour in ordinary use. Nothing would have caught the loss of the rule that a kept reading dated ahead of the clock is worth nothing. Test added, with others for its
 remarks; a kept waiting time that is not a number no longer stops the page. Known limits: devices on one connection share GitHub's 60 calls an hour, tabs opened in the same instant each read once, and a browser that stores nothing cannot share.
+
+Fifth QA (`77d0b3f`): **passed**; merged by the founder as `c13e975`, 2026-12-24. Live checks (UTC):
+| | Result |
+|---|---|
+| V1 | **Verified** once: the public page showed task 162, its stage, queue, results and timeline as `control.py report` did (07:59). No credentials, addresses or chat links in its files or data |
+| V5 | **Partly**: `cw:review` on 161 at 07:43:46, mention at 07:43:56; GitHub's e-mail arrived within about a minute, confirmed by the founder (E4 passed). The mention for "working again" has not occurred yet. Phone: not known |
+| V6 | **Verified** for one round: timer started 08:00:16, waited, called `cw-watch` at 08:30:29, which started the next timer at 08:30:42. The end when the queue is empty was not seen live |
+| V8 | Not verified: the chat form needs the founder's login |
+The first publishing run (51540736197) failed because the page was not switched on yet; the second (51540843798) passed.

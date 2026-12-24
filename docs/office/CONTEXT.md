@@ -7,11 +7,11 @@ virtual agency, specialists and Creative Partner are product features. Never mer
 code; founder data stays on v22). Conversation-first Creative Partner; user authority and provenance on every record. No model is connected. Resolve is the
 authoritative timeline.
 
-**Status, 2026-12-22.** `main` holds product code at `a9b7f0e`; later commits on main are documents only.
+**Status, 2026-12-24.** `main` holds the product code of `a9b7f0e` plus the merged backlog work (storage accounting, manual bridge, work package, project editing).
 - F4-D.4 built. Last full regression 1,071/1,072 at `c751c2b` (FAILED); corrected afterwards, targeted 60/60. No full rerun yet.
 - Stay FAILED: F4-B.1, Q12. Open: S1, S5, live validation, AI qualification. F4-E not started, not approved.
 
-**Backlog.** 67 draft PRs from 20–21 December, none merged, most never executed. Table and dependencies: `docs/backlog/INVENTORY.md`. All of them edit
+**Backlog.** What comes next: `docs/backlog/PRODUCT.md`. Its sources are 67 draft PRs from 20–21 December, most never executed; they are ported one by one, not merged. Table and dependencies: `docs/backlog/INVENTORY.md`. All of them edit
 `docs/PROGRESS.md` and `docs/AGENT_HANDOVER.md`: take only their product, test and acceptance files.
 
 **Tests.** `cw-tests` in GitHub Actions on Linux, with synthetic data and substituted heat readings. It is not the official full regression and does not replace it.
