@@ -456,6 +456,11 @@ class GitHub:
         path = next(x for x in a if x.startswith("repos/"))[len("repos/" + O.REPO) + 1:]
         if path == "actions/variables/CW_OFFICE":
             return subprocess.CompletedProcess(a, 0 if self.switch else 1, (self.switch or '{"message": "Resource not accessible"}') + "\n", "")
+        missing = re.fullmatch(r"issues/(\d+)", path)
+        if missing and int(missing[1]) not in self.issues:
+            if not ok:
+                raise RuntimeError("Not Found (HTTP 404)")
+            return subprocess.CompletedProcess(a, 1, '{"message": "Not Found"}', "")
         r = self.call(a[a.index("--method") + 1] if "--method" in a else "GET", path, json.loads(data) if data else None)
         if isinstance(r, list):  # GitHub gives a list in pages of 100
             r = [r[i:i + 100] for i in range(0, len(r) or 1, 100)] if "--slurp" in a else r[:100]
@@ -730,11 +735,12 @@ class Commands(unittest.TestCase):
         """Another run takes the claim after this command has read it and before it writes."""
         def overtaken(*command):
             real, done = O.issues, []
+            earlier = 1 if command[0] == "watch" else 0  # watch first looks for merged work, which writes no claim
 
             def late():
                 found = real()
-                if not done:
-                    done.append(1)
+                done.append(1)
+                if len(done) == earlier + 1:
                     tip, s = O.read_lock()
                     O.write_lock(tip, {**s, "state": "held", "issue": 1, "run": "other"})
                 return found
