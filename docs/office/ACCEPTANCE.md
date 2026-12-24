@@ -37,15 +37,22 @@ and an existing chat keeps its own address. So each employee has one button: it 
 | # | State | Evidence |
 |---|---|---|
 | A1 | met in the run | #175, 2026-12-24 12:35–12:58 UTC: a record in the claim history and a result for each of the eight; ECHO found two sampled points per report true |
-| A5 | met in the run | #175 went from the queue through all eight to its hand-off with no message from the founder; change #176, merged by the founder |
+| A5 | met in the run | #175 went from the queue through all eight to its hand-off with no message from the founder; change #176, merged by the founder. #180: queue to `main` with no message or merge by the founder |
+| A6 | met in the trial | ECHO passed the rule (#173, #174, #177). Live: #181 merged itself, #182 stayed open; see below |
 | A9 | met in the run | NOVA in #175, from the repository alone: deferred work, FAILED gates and who approves, each with its file; correct |
+| A12 | met in the trial | #180: queued 14:10, taken up 14:14, handed over 15:00, merged by GitHub's own account at 15:03:32 as `74ab755`, task closed at 15:03:50. The founder allowed the switch for this trial only; it is off again |
 | A2, A3, A10, A11 | partly | Page live and equal to `main`; it showed #175 with ACE waiting and NEO testing, as in the records. Open: the founder's own look, one live end of a task, usage credits setting |
-| A4, A6, A7, A8, A12 | open | – |
+| A7, A8 | drill running | #183: an interruption made on purpose, recovery with the real limit of 60 minutes |
+| A4 | open | – |
 
 **Trial of the automatic merge (the founder in chat, 2026-12-24: this one trial only, then off again).** Conditions fixed beforehand: `CW_AUTOMERGE` goes on only after ECHO's pass for the exact commit of #181, all required checks
 green together with the present `main`, and the gate's own word that it is low risk; no other pull request can merge; #181 merges by itself; the switch goes off; a consequential pull request that lacks only the founder's word stays open while the switch is on.
 - Before the trial: all 68 open pull requests read by the gate without writing. All 68, #181 included, were consequential at that point; #181 only because its task #180 was not handed over yet. None could merge itself. GitHub's own auto-merge is off for the repository.
-- #181, first commit `1e4075c`: failed. Its new test could not be loaded the way the cloud loads it (missing module path), so none of its four cases ran there. The gate refused, ECHO failed it and the team repaired the loading fault in `8f617a9`; second verdict open.
+- #181, first commit `1e4075c`: failed. Its new test could not be loaded the way the cloud loads it (missing module path), so none of its four cases ran there. The gate refused, ECHO failed it and the team repaired the loading fault in `8f617a9`.
+- Conditions met at 15:02 UTC, switch still off: ECHO's pass for `8f617a9` (15:00:16); 1,236 tests run, 0 unexpected, together with `6579474`, which was `main` at that moment; the cloud gate's own status "low risk. ready". #181 stayed open.
+- Switch on at 15:02:45. The gate looked at #182 (run 51608988785, second attempt, `CW_AUTOMERGE: on`), which had green tests and ECHO's pass and lacked only the founder: consequential, not merged. Then at #181 (run 51610587061): merged at 15:03:32.
+- Switch off at 15:03:39. Nothing else merged; the other 68 pull requests are open.
+- Weak: before the hand-off the gate says "consequential" because the task is not handed over, and ACE reported that to the founder as the verdict on #180, with a needless notice. The gate's words and ACE's instructions now say that it decides after the hand-off.
 
 **Failed or weak in the live run.** The page's first reading of GitHub failed once (cause not found; the next succeeded). #168 was reported as tested with the present `main` while GitHub had handed the test run a merge with
 an older one (`8ac034c`), and one test machine hung for an hour during an installation. Since then the test run merges the present `main` itself. GHOST: strangers could start or displace office runs; closed in the same change.

@@ -262,7 +262,7 @@ def scope(pr, files, task):
     if not m or not task or str(task["number"]) != m[1] or not trusted(task) or "cw:task" not in names(task):
         return ["no task of the founder belongs to this branch"]
     if task.get("state") != "open" or not tasks([task], "cw:review"):
-        return ["its task is not handed over for review"]
+        return ["its task is not handed over yet: the gate decides again after the hand-off"]
     body = task.get("body") or ""
     stream, named = re.match(r"Stream: (\S+)", body), re.search(r"^Files: (.+)$", body, re.M)
     if not stream or stream[1] not in C["merge"]["streams"]:
