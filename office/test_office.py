@@ -942,7 +942,7 @@ class Dashboard(unittest.TestCase):
         # the claim of 5 minutes ago against the task's label: (claim read, tasks read) in minutes ago
         for todo in (issue(4, "cw:review"), issue(4, "cw:active", state="closed")):
             for read, rest, want in [(0, 3, "Contradictory record"), (0, 2, "Contradictory record"), (0, 1, "Working"), (0, 0, "Working"), (0, 4.5, "Working"), (0, 30, "Working")]:
-                with self.subTest(todo["state"], read=read, rest=rest):
+                with self.subTest(todo.get("state"), read=read, rest=rest):
                     self.assertEqual(self.show([good], [todo], read=read, rest=rest)["office"]["title"], want)
         for rest, want in [(0, "Interrupted"), (4.7, "Interrupted"), (4.9, "Between two tasks"), (40, "Between two tasks")]:
             with self.subTest("a run ended 5 minutes ago", rest=rest):
@@ -1045,13 +1045,13 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
                       hub.lock=now=>{const k=Math.floor((now-t0)/T),in_=now-t0-k*T,b=t0+k*T;return in_>T-20000?[claim(iso(b+T-20000),{state:'free',issue:undefined,run:undefined,note:'#'+(100+k)+' done'})]:[claim(iso(b+Math.floor(in_/(%d*60000))*%d*60000),{issue:100+k,run:'r'+k})]};
                       const g=(u,now)=>{const k=Math.floor((now-t0)/T),in_=now-t0-k*T;hub.issues=[0,1,2,3,4,5,6].map(j=>({...task,number:100+j,state:j<k||(j===k&&in_>T-24000)?'closed':'open',labels:[{name:'cw:task'},{name:j<k||(j===k&&in_>T-24000)?'cw:done':j===k&&in_>4000?'cw:active':'cw:queued'}]}));return github(u,now)};
                       const p=open(d.now,g,%d?{blocked:1}:{}),seen={};await p.settle();await p.pass(200,async()=>{if(%d)p.ids.refresh.onclick();await p.settle();seen[p.ids.banner.kids[0].textContent]=1});return [Object.keys(seen),busiest(p)]""" % (shift, beat, beat, blocked, click))
-                    self.assertLessEqual(set(r[0]), {"Working", "Between two tasks", "About to start", "Idle"} | ({"Not up to date"} if click else set()))
+                    self.assertLessEqual(set(r[0]), {"Working", "Between two tasks", "About to start", "Idle"})
                     self.assertLessEqual(r[1], 56)
 
     def test_a_reload_does_not_ask_again(self):
-        r = self.page("""const p=open(d.now,github);await p.settle();const n=[];let q=p;for(let i=0;i<10;i++){q=open(q.now()+60000,github,q.store);await q.settle();n.push(api(q).length,q.state());}
-          q.store['office.rest']=JSON.stringify({at:q.now(),data:{issues:7}});const x=open(q.now(),github,q.store);await x.settle();return [api(p).length,n,x.state(),api(x).length]""")
-        self.assertEqual(r, [5, [1, "working"] * 10, "working", 5])
+        r = self.page("""const p=open(d.now,github);await p.settle();const n=[];let q=p;for(let i=0;i<10;i++){q=open(q.now()+60000,github,q.store);await q.settle();n.push(q.state());}const all=q.store['office.calls'];
+          q.store['office.rest']=JSON.stringify({at:q.now(),data:{issues:7}});const x=open(q.now(),github,q.store);await x.settle();return [api(p).length,n,JSON.parse(all).rest.length,JSON.parse(all).claim.length<6,x.state(),api(x).length>=4]""")
+        self.assertEqual(r, [5, ["working"] * 10, 4, True, "working", True])
 
     def test_the_page_stays_within_githubs_hour(self):
         for name, change, click in [("quiet", 999, 0), ("changes every 3 minutes", 3, 0), ("changes and clicks every minute", 1, 1), ("two pages in one browser", 3, 2)]:
@@ -1060,10 +1060,16 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
                   await p.pass(200,async m=>{if(%d===1)p.ids.refresh.onclick();});return [busiest(p),p.text('source'),p.state()]""" % (change, click, click))
                 self.assertLessEqual(r[0], 56)
                 self.assertGreaterEqual(r[0], 20)
-        r = self.page("""const p=open(d.now,github);await p.settle();await p.pass(30,async()=>p.ids.refresh.onclick());const q=open(p.now(),github,p.store);await q.settle();return [p.text('source'),q.calls.length,q.state(),q.text('banner')]""")
-        self.assertIn("This page's own hourly limit is reached. Next try at", r[0])  # and a reload does not forget the count
-        self.assertNotIn("every 3 minutes", r[0])
-        self.assertEqual(r[1:], [0, "unverified", "Nothing can be shown: This page's own hourly limit is reached."])
+        # an impatient founder uses up the clicks only; the count is kept when the page is opened again, and with several pages the claim is read once for all
+        r = self.page("""const p=open(d.now,github);await p.settle();await p.pass(30,async()=>p.ids.refresh.onclick());const n=JSON.parse(p.store['office.calls']);const q=open(p.now(),github,p.store);await q.settle();
+          await q.pass(1,async()=>q.ids.refresh.onclick());return [n.click.length,n.claim.length,q.calls.length,p.text('source')]""")
+        self.assertEqual((r[0], r[2]), (8, 0))
+        self.assertLess(r[1], 12)
+        self.assertIn("Refreshes by itself every 3 minutes.", r[3])
+        r = self.page("""const s={'office.calls':JSON.stringify({claim:Array(22).fill(d.now-600000)})},p=open(d.now,github,s);await p.settle();const a=[p.calls.length,p.state(),p.text('banner'),p.text('source')];await p.pass(55);return [...a,p.state()!=='',p.text('source')]""")
+        self.assertEqual(r[:3], [0, "unverified", "Nothing can be shown: This page's own hourly limit is reached."])
+        self.assertIn("This page's own hourly limit is reached. Next try at", r[3])
+        self.assertIn("Refreshes by itself every 3 minutes.", r[5])
 
     def test_trouble_is_named_and_never_looks_healthy(self):
         fresh = "hub.lock=now=>[claim(new Date(now).toISOString())];const p=open(d.now,github);await p.settle();"

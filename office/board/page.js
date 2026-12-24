@@ -11,7 +11,7 @@ const EVERY = 3 * 60000, REST = 12 * 60000;
 let raw = null, rest = null, cfg = null, readAt = 0, trouble = "", waitUntil = 0, busy = false;
 
 async function get(url, kind) {
-  if (kind) { const b = Board.budget(store.get("calls", {}), Date.now()); store.set("calls", { claim: b.claim.calls, rest: b.rest.calls, [kind]: [...b[kind].calls, Date.now()] }); }
+  if (kind) { const b = Board.budget(store.get("calls", {}), Date.now()); store.set("calls", { claim: b.claim.calls, click: b.click.calls, rest: b.rest.calls, [kind]: [...b[kind].calls, Date.now()] }); }
   let r;
   try { r = await fetch(url, { cache: "no-cache", credentials: "omit", signal: AbortSignal.timeout(20000) }); } catch { throw new Error("GitHub could not be reached"); }
   if (kind && (r.headers.get("x-ratelimit-remaining") === "0" || r.status === 429)) waitUntil = Math.max(1000 * +(r.headers.get("x-ratelimit-reset") || 0), Date.now() + 60000);
@@ -20,13 +20,15 @@ async function get(url, kind) {
 }
 
 async function read(all) {
-  const spare = Board.budget(store.get("calls", {}), Date.now());
-  if (busy || Date.now() < waitUntil) return show();
-  if (!spare.claim.ok) { trouble = "This page's own hourly limit is reached"; waitUntil = spare.claim.next; return show(); }
+  const spare = Board.budget(store.get("calls", {}), Date.now()), have = store.get("claim", null);
+  // another tab, or this page before a reload, may have read the claim just now
+  const recent = have && have.at <= Date.now() && Date.now() - have.at < (all ? 20000 : EVERY - 20000) ? have : null;
+  if (busy || Date.now() < waitUntil || (all && !recent && !spare.click.ok)) return show();
+  if (!all && !recent && !spare.claim.ok) { trouble = "This page's own hourly limit is reached"; waitUntil = spare.claim.next; return show(); }
   busy = true; $("refresh").disabled = true;
   try {
     const c = cfg && !all ? cfg : await get(CFG);
-    const lock = await get(API + "commits?sha=" + encodeURIComponent(c.lock_branch) + "&per_page=100", "claim");
+    const claim = recent || { at: Date.now(), data: await get(API + "commits?sha=" + encodeURIComponent(c.lock_branch) + "&per_page=100", all ? "click" : "claim") }, lock = claim.data;
     if (!rest) { const old = store.get("rest", null); if (old && old.at <= Date.now() && Date.now() - old.at < REST) try { Board.slim({ lock: [], ...old.data }, c); rest = old; } catch { /* not usable: read anew */ } }
     const now = Date.now(), share = Board.budget(store.get("calls", {}), now).rest, turned = !rest || (raw && Board.turn(lock[0]) !== Board.turn(raw.lock[0])) || Board.tooOld({ lock }, rest.at);
     let next = rest;
@@ -37,9 +39,9 @@ async function read(all) {
     }
     if (!next) throw new Error(Date.now() < waitUntil ? "GitHub's hourly limit for this connection is reached" : "This page's own hourly limit is reached");
     const whole = { lock, ...next.data };
-    try { Board.model(Board.slim(whole, c), c, Date.now(), Date.now(), next.at); } catch { throw new Error("GitHub's answer could not be understood"); }
+    try { Board.model(Board.slim(whole, c), c, Date.now(), claim.at, next.at); if (!recent) store.set("claim", { at: claim.at, data: Board.slight(lock) }); } catch { store.set("claim", null); throw new Error("GitHub's answer could not be understood"); }
     if (next !== rest) store.set("rest", next);
-    raw = whole; rest = next; cfg = c; readAt = Date.now();
+    raw = whole; rest = next; cfg = c; readAt = claim.at;
     trouble = "";
   } catch (e) { trouble = e.message; } finally { busy = false; setTimeout(() => { $("refresh").disabled = false; }, 20000); }
   show();
@@ -95,6 +97,6 @@ $("save").onclick = () => { const u = Board.kept($("keep").value.trim()); if (u 
 $("alerts").onclick = async () => { await Notification.requestPermission(); alerts(); };
 $("refresh").onclick = () => read(true);
 $("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => fact(k === "quota" ? "quota-limited" : k, v)));
-chosen(); alerts(); read(true);
+chosen(); alerts(); read(false);
 setInterval(() => read(false), EVERY + Math.floor(Math.random() * 15000));  // so that two pages opened together do not stay in step
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { show(); if (Date.now() - readAt > EVERY) read(false); } });

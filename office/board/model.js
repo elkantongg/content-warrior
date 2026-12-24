@@ -34,6 +34,7 @@ const Board = (() => {
 
   // The parts of GitHub's answers that are kept in the browser, so that a reload does not ask again. Same shape, less of it.
   const who = x => ({ user: { login: x.user && x.user.login } });
+  const slight = lock => lock.map(c => ({ html_url: c.html_url, commit: { message: c.commit.message } }));
   const trim = r => ({
     issues: r.issues.map(i => ({ ...who(i), number: i.number, title: i.title, html_url: i.html_url, state: i.state, closed_at: i.closed_at, labels: i.labels.map(l => ({ name: l.name })), pull_request: i.pull_request ? {} : undefined })),
     pulls: r.pulls.map(p => ({ ...who(p), number: p.number, title: p.title, html_url: p.html_url, state: p.state, draft: p.draft, created_at: p.created_at, merged_at: p.merged_at, head: { ref: p.head.ref } })),
@@ -170,17 +171,17 @@ const Board = (() => {
     return "https://claude.ai/code?prompt=" + encodeURIComponent(p) + "&repositories=" + encodeURIComponent(repo);
   }
   const kept = u => { try { const x = new URL(u); return x.origin === "https://claude.ai" && /^\/(code|chat)\/[\w-]+$/.test(x.pathname) ? x.origin + x.pathname : null; } catch { return null; } };
-  // GitHub answers 60 calls an hour without a login. Claim: 1 call, every 3 minutes. The rest: 4 calls. Each has its own share, so that a busy office or an
-  // impatient click never uses up the hour; `spare` keeps two readings back for the moment when a task ends or begins. spent: {claim: [times], rest: [times]} of single calls, kept across reloads and tabs.
-  const SHARE = { claim: 24, rest: 32 };
+  // GitHub answers 60 calls an hour without a login. Claim: 1 call, every 3 minutes. The rest: 4 calls. The claim, the rest and clicks have shares of their own, so that a busy office or an
+  // impatient click never uses up the hour; `spare` keeps two readings back for the moment when a task ends or begins. spent: {claim: [times], click: [times], rest: [times]} of single calls, kept across reloads and tabs.
+  const SHARE = { claim: 22, click: 8, rest: 24 };
   function budget(spent, now) {
     const out = {};
-    for (const [k, cost] of [["claim", 1], ["rest", 4]]) {
+    for (const [k, cost] of [["claim", 1], ["click", 1], ["rest", 4]]) {
       const c = ((spent && Array.isArray(spent[k]) && spent[k]) || []).filter(t => Number.isFinite(t) && t <= now && now - t < 3600000).sort((x, y) => x - y);
       out[k] = { calls: c, ok: c.length + cost <= SHARE[k], spare: c.length + 3 * cost <= SHARE[k], next: c.length + cost <= SHARE[k] ? now : c[c.length + cost - SHARE[k] - 1] + 3600000 };
     }
     return out;
   }
-  return { TEAM, STATES, LONGEST, trim, turn, tooOld: (raw, restAt) => tooOld(record(raw.lock[0] || {}), restAt), slim, model, chat, kept, budget, ago };
+  return { TEAM, STATES, LONGEST, slight, trim, turn, tooOld: (raw, restAt) => tooOld(record(raw.lock[0] || {}), restAt), slim, model, chat, kept, budget, ago };
 })();
 if (typeof module !== "undefined") module.exports = Board;
