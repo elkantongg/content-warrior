@@ -1,7 +1,7 @@
 # Tests for every pull request, on Linux because free Mac runners were not available when tried (docs/office/PILOT.md). Runs the pull request's own code, so it has no secrets and read-only access.
 # Standard runners are free while the repository is public. If it becomes private, it stops by itself, because minutes are then limited.
 name: cw-tests
-run-name: ${{ inputs.pr && format('cw-tests with main: {0}', inputs.pr) || '' }}
+run-name: "${{ inputs.pr && format('cw-tests with main: {0}', inputs.pr) || '' }}"
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
