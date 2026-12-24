@@ -30,7 +30,8 @@ Approved by the founder on 2026-12-22. The Project Lead is the only dispatcher o
 **The founder** is Founder and Product Owner. What the founder wants is indexed in `docs/office/FOUNDER.md`.
 
 ## Talking to ACE and PULSE
-In a Claude Code session on this repository the founder types `/ace …` or `/pulse …`, or addresses them by name.
+In any Claude Code session on this repository the founder writes to a department by name, in ordinary words. Commands (`/ace`, `/pulse`, `/office`) work too but are never needed.
+The dashboard opens such a chat in the browser with the message filled in, and can keep one chat per department.
 - **ACE**: direction, development, delegation, strategic decisions. **PULSE**: progress, health, agent activity, blockers, recovery.
 - **All eight departments**: `/office` shows them with their recorded activity; `/office luna …` (or any name) puts a question to one. Advisers answer directly;
   NEO and ECHO report on their work, and new work still goes through ACE's queue.
@@ -51,7 +52,7 @@ In a Claude Code session on this repository the founder types `/ace …` or `/pu
 2. Adding `cw:go` wakes one cloud run. The daily run also takes the next queued task if the queue stands still. The run claims the task (`office/control.py claim`); a second run finds it claimed and stops.
 3. Lead briefs the Developer, then QA. QA may send work back **once**. If it fails again the task is `blocked`.
 4. `control.py finish` records the result, releases the claim and marks the next queued task `cw:go`.
-5. `cw-watch` (GitHub Actions, plain code, no Claude allowance) runs on queue changes and on a schedule: set to 30 minutes, in practice hours apart. It restarts a run silent for 60 minutes, once;
+5. `cw-watch` (GitHub Actions, plain code, no Claude allowance) runs on queue changes and on a schedule: set to 30 minutes, in practice hours apart. While work is under way `cw-timer` calls it about every 30 minutes as well (free wait time of the environment `cw-timer`). It restarts a run silent for 60 minutes, once;
    repeats a wake-up nobody took after 20, 40, 80… minutes, up to every 2 hours, so work resumes when the allowance returns; and starts the queue if it stopped.
 
 ## Limits (enforced in `office/control.py`)
@@ -91,7 +92,15 @@ Sonnet for Lead, Developer and QA. Haiku for Operations checks. Opus only for th
 ## Stopping everything
 Switch off the scheduled task "Content Warrior Office" in Claude, and set the repository variable `CW_OFFICE` to `off`.
 
+## Founder's view (founder, 2026-12-24)
+The founder never has to ask whether the agents work. `office/board` is a public web page (GitHub Pages, free) that reads GitHub in the browser: no AI, no server, no login, no second dispatcher. It can only read.
+- **Record.** Every stage is written with `beat --agent --stage --note`: planning, building, testing, checking or recording. Agents run it themselves at least every 25 minutes. This stays mandatory in silent work.
+- **Honest states.** Working and testing need a record younger than 30 minutes. Older is `unverified`; from 60 minutes `stalled`. A department without a record says so. `quota-limited` is the office's own share of runs;
+  the real allowance cannot be read, so an unanswered start is `unverified` with that possible cause named.
+- **What it cannot see.** Chats of the founder with a department and QA started by hand appear only through what they write to GitHub. A record is the agent's own statement; the proof beside it is GitHub's.
+- **Public.** It shows only what this public repository already shows. The chats are private to the founder's Claude account.
+
 ## Reports
-The founder gets a push message when a run ends, and a GitHub mention when a task waits for a decision or is blocked (`cw-notice`, normally within minutes; `cw-watch` repeats a missed one), and when one is recovered. Whether GitHub also
+The founder gets a push message when a run ends, and a GitHub mention when a task waits for a decision or is blocked, or when the office works again after 30 minutes without a run or after a stall (`cw-notice`, normally within minutes; `cw-watch` repeats a missed one), and when one is recovered. Whether GitHub also
 sends that mention by e-mail or to the phone is set in the founder's own GitHub notification settings. `python3 office/control.py status` shows the queue.
 ChatGPT may keep a read-only daily brief from the issues labelled `cw:task`. It writes nothing to the repository and creates no tasks.

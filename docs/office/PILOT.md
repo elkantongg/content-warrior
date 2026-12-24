@@ -133,3 +133,28 @@ evidence: one restart; it came 17 minutes after the slot was free, because GitHu
 Before this change the founder got no mention for task 154: `cw-watch` alone sends them, and it did not run after 15:47. `cw-notice` is meant to close that gap (E4).
 
 Results are added to the pull request that carries this change, because a new commit would cancel its QA.
+
+## Dashboard and activity record (founder, 2026-12-24)
+Why: on 24 December task 161 gave no sign of life for 83 minutes while its Developer ran tests. The report said `NEEDS RECOVERY` for a healthy run, and the founder had to ask.
+
+Feasibility, checked before building:
+| Question | Finding |
+|---|---|
+| Free page without a server | GitHub Pages is free for public repositories. It needs one setting by the founder |
+| Reading without a token | The API answers a browser without login (`access-control-allow-origin: *`), 60 calls an hour for each connection. The page uses about 40 |
+| Real activity | Each `beat` is a commit on `claude/cw-lock`; 100 of them come with one call |
+| Natural-language chats | Documented: `claude.ai/code?prompt=…&repositories=…` opens a new cloud session with the message filled in (Claude Code documentation, "Pre-fill sessions"). The founder presses send. A chat inside the page itself would need a paid API key or a server: not built |
+| Timely checks | GitHub ran the 30-minute schedule 4 to 7 hours apart on 23 and 24 December. The wait time of an environment is free for public repositories and occupies no machine (GitHub documentation, "Wait timer") |
+
+Criteria, fixed before QA:
+| | Pass when |
+|---|---|
+| V1 | The page shows all eight departments with role, state, assignment, stage, last record, proof and past tasks, and the values match GitHub at that moment |
+| V2 | No state is shown as working or testing without a record younger than 30 minutes; old, missing or unreadable data never looks healthy |
+| V3 | The page refreshes by itself, uses no AI, sends only GET requests to GitHub, stays under 60 calls an hour and says so when GitHub refuses |
+| V4 | Text from GitHub cannot run as code, and records of other accounts are not shown |
+| V5 | One mention for each: waiting, blocked, stalled and restarted, working again. No mention when one task simply follows another |
+| V6 | The timer cannot loop quickly, multiply or run while the office is idle or switched off, costs nothing and starts only `cw-watch` |
+| V7 | Lock, attempts, run windows, open reviews, trust, switch and merge gate are as before; no second dispatcher |
+| V8 | A chat link opens with the right department and message; no command is needed |
+After merging and the two settings: V1, V5, V6 and V8 are checked once more on the live page. Until then they are not verified there.

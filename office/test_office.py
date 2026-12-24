@@ -7,10 +7,12 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.parse
 from pathlib import Path
 from unittest import mock
 
@@ -115,7 +117,7 @@ class Settings(unittest.TestCase):
 
     def test_workflows(self):
         watch, notice = ((self.ROOT / ".github/workflows" / f).read_text() for f in ("cw-watch.yml", "cw-notice.yml"))
-        self.assertIn("contains(fromJSON('[\"cw:review\", \"cw:blocked\"]'), github.event.label.name)", notice)
+        self.assertIn("contains(fromJSON('[\"cw:review\", \"cw:blocked\", \"cw:active\"]'), github.event.label.name)", notice)
         code = "\n".join(x for x in notice.splitlines() if not x.startswith("#"))
         self.assertEqual(code, """name: cw-notice
 on:
@@ -126,7 +128,7 @@ permissions:
   issues: write
 jobs:
   notice:
-    if: vars.CW_OFFICE == 'on' && contains(fromJSON('["cw:review", "cw:blocked"]'), github.event.label.name)
+    if: vars.CW_OFFICE == 'on' && contains(fromJSON('["cw:review", "cw:blocked", "cw:active"]'), github.event.label.name)
     concurrency: {group: "cw-notice-${{ github.event.issue.number }}"}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -137,7 +139,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ github.event.issue.number }}""")
-        for part in ['    - cron: "', "types: [closed, labeled]", "  workflow_dispatch:", "permissions:\n  contents: write\n  issues: write\njobs:", "github.event.action == 'closed'",
+        for part in ['    - cron: "', "types: [closed, labeled]", "  workflow_dispatch:", "permissions:\n  actions: write  # only to start cw-timer, which calls the next check\n  contents: write\n  issues: write\njobs:", "github.event.action == 'closed'",
                      "github.event.label.name == 'cw:queued'", "run: python3 office/control.py watch\n        env:\n          GH_TOKEN: ${{ github.token }}"]:
             self.assertIn(part, watch)
         self.assertIn("    concurrency: {group: \"cw-notice-${{ github.event.issue.number }}\"}", notice)
@@ -152,10 +154,12 @@ jobs:
         merge, what counts as a failed test. A change here is a decision: read the difference for those points, then record the new value (the first 16 characters
         of `shasum -a 256 FILE`) in the same pull request, which the founder approves."""
         approved = {
+            ".github/workflows/cw-board.yml": "87fcda1461b34855",
+            ".github/workflows/cw-timer.yml": "b9cfee6f45fe8608",
             ".github/workflows/cw-gate.yml": "e7c895a2d417b6f7",
-            ".github/workflows/cw-notice.yml": "b4519664641168a5",
+            ".github/workflows/cw-notice.yml": "4ddd7214d2789ea9",
             ".github/workflows/cw-tests.yml": "eb89cb0b451a857c",
-            ".github/workflows/cw-watch.yml": "bf8caf463193115a",
+            ".github/workflows/cw-watch.yml": "61b17f2ea63ac8b1",
             ".claude/settings.json": "83e30b56103c9ed5",
             ".claude/hooks/cloud_guard.py": "491d89090546bdbc",
             "office/office.json": "fa0b7a4267f9ae56",
@@ -339,6 +343,7 @@ print(json.dumps([t["comments"]] if m[2] else t["issue"]))
         A, calls = mock.patch.object, []
         with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": github}), A(O, "switch", return_value=None), A(O, "read_lock", return_value=("x", lock())), A(O, "issues", return_value=todo), \
                 A(O, "utcnow", return_value=NOW), A(O, "write_lock"), A(O, "move", side_effect=lambda n, x: calls.append((n, x))), \
+                A(O, "next_check", side_effect=lambda: calls.append("timer")), \
                 A(O, "notify", side_effect=more.get("notify", lambda: calls.append("notice"))):
             try:
                 return O.cmd_watch(argparse.Namespace(dry=dry)), calls
@@ -349,7 +354,7 @@ print(json.dumps([t["comments"]] if m[2] else t["issue"]))
         q = [issue(2, "cw:queued")]
         out, calls = self.watch("true", q)
         self.assertEqual((out["action"], out["issue"]), ("start", 2))
-        self.assertEqual(calls, [(2, "cw:go"), "notice"])
+        self.assertEqual(calls, [(2, "cw:go"), "notice", "timer"])
         out, calls = self.watch("", q)  # by hand the switch must read "on"
         self.assertEqual((out[1], calls), (3, []))
         self.assertEqual(self.watch("true", q, dry=True)[1], [])
@@ -357,11 +362,11 @@ print(json.dumps([t["comments"]] if m[2] else t["issue"]))
     def test_a_failed_notice_does_not_stop_recovery(self):
         def fail():
             raise RuntimeError
-        self.assertEqual(self.watch("true", [issue(2, "cw:queued")], notify=fail), (None, [(2, "cw:go")]))
+        self.assertEqual(self.watch("true", [issue(2, "cw:queued")], notify=fail), (None, [(2, "cw:go"), "timer"]))  # and the next check is still called
 
     def test_beat_records_the_agent(self):
         with mock.patch.object(O, "mine", return_value=("x", held(4, 5))), mock.patch.object(O, "write_lock") as w:
-            O.cmd_beat(argparse.Namespace(run="r", agent="qa-engineer", note="checking"))
+            O.cmd_beat(argparse.Namespace(run="r", agent="qa-engineer", note="checking", stage=None))
         self.assertEqual((w.call_args.args[1]["agent"], w.call_args.args[1]["note"], w.call_args.args[1]["issue"]), ("qa-engineer", "checking", 4))
 
     def test_decision_is_written_down_and_priority_is_a_label(self):
@@ -420,7 +425,7 @@ class GitHub:
     def __init__(self, *found):
         self.issues = {i["number"]: {"state": "open", **i} for i in found}
         self.comments, self.statuses, self.merges, self.pr, self.files, self.checks = {}, [], [], None, [], []
-        self.switch, self.runs = "on", []  # switch None: the setting cannot be read
+        self.switch, self.runs, self.timers = "on", [], []  # switch None: the setting cannot be read
         self.real = O.run
 
     def labels(self, n):
@@ -450,6 +455,8 @@ class GitHub:
             for e in ("schedule", "workflow_dispatch"):
                 if path == "actions/workflows/cw-watch.yml/runs?event=%s&per_page=5" % e:
                     return {"workflow_runs": [r for r in self.runs if r["event"] == e]}
+            if path == "actions/workflows/cw-timer.yml/runs?status=waiting&per_page=1":
+                return {"workflow_runs": self.timers[-1:]}
             if path == "pulls/7":
                 return self.pr
             if path == "pulls/7/files?per_page=100":
@@ -466,6 +473,8 @@ class GitHub:
             return self.comments.setdefault(n, []).append({"user": {"login": O.FOUNDER}, **body})
         if method == "PATCH" and m and not m[2]:
             return self.issues[n].update(body)
+        if method == "POST" and path == "actions/workflows/cw-timer.yml/dispatches":
+            return self.timers.append(body)
         if method == "POST" and path == "statuses/" + SHA:
             return self.statuses.append(body)
         if method == "PUT" and path == "pulls/7/merge":
@@ -565,6 +574,61 @@ class Commands(unittest.TestCase):
             self.assertEqual(self.do("beat", "--run", r)[0], 0)
         self.later(minutes=O.LIM["stale_min"])
         self.assertEqual(self.do("watch")[1]["action"], "restart")
+
+    def test_a_stage_is_recorded_and_never_carried_over(self):
+        self.world(issue(1, "cw:go"))
+        r = self.do("claim")[1]["run"]
+        self.do("beat", "--run", r, "--agent", "developer", "--stage", "testing", "--note", "x")
+        self.assertEqual(O.read_lock()[1]["stage"], "testing")
+        self.do("beat", "--run", r, "--agent", "developer", "--note", "y")
+        self.assertNotIn("stage", O.read_lock()[1])
+        self.do("beat", "--run", r, "--stage", "recording")
+        self.finish(r)
+        self.assertNotIn("stage", O.read_lock()[1])
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            self.do("beat", "--run", r, "--stage", "pretending")
+
+    def test_the_founder_hears_once_when_the_office_works_again(self):
+        """After a pause and after a stall, not when one task follows the other."""
+        self.world(issue(1, "cw:go"), issue(2, "cw:queued"), issue(3, "cw:go", who="stranger"))
+        bot = lambda n, body: self.hub.comments.setdefault(n, []).append({"user": {"login": "github-actions[bot]"}, "body": body, "created_at": self.now.isoformat().replace("+00:00", "Z")})
+        mock.patch.object(O, "comment", bot).start()
+        self.addCleanup(mock.patch.stopall)
+        told = lambda n: [c["body"] for c in self.hub.comments.get(n, []) if c["body"].startswith("CW-RESUME")]
+        self.do("claim"), self.do("notify", 1)
+        self.assertEqual(told(1), [])  # the first run ever ends no pause
+        self.finish(O.read_lock()[1]["run"], "blocked")
+        self.later(minutes=O.PAUSE_MIN - 1)
+        r = self.do("claim")[1]["run"]
+        self.do("notify", 2)
+        self.assertEqual(told(2), [])
+        self.later(minutes=O.LIM["stale_min"])
+        self.do("watch"), self.do("claim"), self.do("notify", 2), self.do("notify", 2), self.do("watch")
+        self.assertEqual(told(2), ["CW-RESUME @%s the office works again, after recovery. It took up this task." % O.FOUNDER])
+        self.finish(O.read_lock()[1]["run"], "blocked")
+        self.later(minutes=130)
+        self.hub.issues[2]["labels"] = [{"name": "cw:task"}, {"name": "cw:go"}]
+        r = self.do("claim")[1]["run"]
+        self.later(minutes=5)
+        self.do("beat", "--run", r)
+        self.do("notify", 3), self.do("notify", 2), self.do("watch")
+        self.assertEqual(told(2)[1:], ["CW-RESUME @%s the office works again, after a pause of 2 h 10 min. It took up this task." % O.FOUNDER])
+        self.assertEqual((told(3), told(1)), ([], []))
+
+    def test_the_next_check_is_called_only_while_time_matters(self):
+        most = O.LIM["open_reviews"]
+        for name, todo, wanted in [("nothing", [], 0), ("starts the queue", [issue(1, "cw:queued")], 1), ("waits for a run", [issue(1, "cw:go")], 1), ("blocked", [issue(1, "cw:blocked")], 0),
+                                   ("reviews full", [issue(1, "cw:queued")] + [issue(n, "cw:review") for n in range(5, 5 + most)], 0), ("stranger", [issue(1, "cw:go", who="stranger")], 0)]:
+            with self.subTest(name):
+                self.world(*todo)
+                self.do("watch", "--dry")
+                self.assertEqual(self.hub.timers, [])
+                self.do("watch"), self.do("watch")
+                self.assertEqual(self.hub.timers, [{"ref": "main"}] * wanted)  # one timer at a time
+                O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"], ok=True)
+        self.assertTrue(O.goes_on(held(1, 5), []))
+        full = lock(claims=[ago(1)] * O.LIM["runs"][0][1])
+        self.assertTrue(O.goes_on(full, [issue(1, "cw:queued")]))  # the window frees up by itself
 
     def test_long_discussions_are_read_to_the_end(self):
         talk = [{**said("x"), "id": n} for n in range(100)]
@@ -805,6 +869,106 @@ class Select(unittest.TestCase):
                             self.assertEqual([j["n"] for j in jobs], list(range(1, len(jobs) + 1)))
             finally:
                 os.chdir(here)
+
+
+@unittest.skipUnless(shutil.which("node") or os.environ.get("GITHUB_ACTIONS"), "node is not installed")
+class Dashboard(unittest.TestCase):
+    """office/board/model.js with GitHub's own shapes: every state comes from a record, and nothing is shown as active without a recent one."""
+    ROOT = Path(O.__file__).parent / "board"
+
+    def js(self, code, **data):
+        r = subprocess.run(["node", "-e", "const B=require(process.argv[1]),d=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify((()=>{%s})()))" % code, str(self.ROOT / "model.js")],
+                           input=json.dumps({"now": NOW.timestamp() * 1000, "cfg": O.C, **data}), text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def show(self, states, issues=(), pulls=(), comments=(), runs=(), read=0):
+        z = lambda t: t.replace("+00:00", "Z")
+        raw = {"lock": [{"sha": str(k), "html_url": "https://github.com/lock/%d" % k, "commit": {"message": s if isinstance(s, str) else json.dumps(s)}} for k, s in enumerate(states)],
+               "issues": [{"state": "open", "html_url": "https://github.com/i/%d" % i["number"], "closed_at": None, **i} for i in issues],
+               "pulls": [{"number": n, "title": "p", "html_url": "https://github.com/p/%d" % n, "head": {"ref": ref}, "state": "open", "draft": False, "created_at": z(ago(50)), "merged_at": None, "user": {"login": O.FOUNDER}, **k} for n, ref, k in pulls],
+               "comments": [{"created_at": z(ago(m)), "html_url": "https://github.com/c/%d" % n, "issue_url": "https://api.github.com/x/issues/%d" % n, "user": {"login": who}, "body": body} for n, m, who, body in comments],
+               "runs": [{"event": e, "conclusion": c, "updated_at": z(ago(5))} for e, c in runs]}
+        return self.js("return B.model(B.slim(d.raw,d.cfg),d.cfg,d.now,d.now-d.read*60000)", raw=raw, read=read)
+
+    def states(self, m):
+        return {a["call"]: a["state"] for a in m["team"]}
+
+    def test_departments_are_the_offices_own(self):
+        self.assertEqual([t[:2] for t in self.js("return B.TEAM")], [list(x) for x in O.TEAM.items()])
+        charter = (Path(O.__file__).parent.parent / "docs/office/CHARTER.md").read_text()
+        for key, call, role in self.js("return B.TEAM"):
+            self.assertIn("| %s | %s | `%s` |" % (call, role, key), charter)
+
+    def test_activity_needs_a_recent_record(self):
+        a = issue(4, "cw:active")
+        neo = lambda idle, **k: held(4, idle) | {"agent": "developer", "note": "building it", **k}
+        quiet = {x: "idle" for x in ("ORION", "LUNA", "NOVA", "GHOST", "PULSE")}
+        for idle, stage, office, person, lead in [(5, None, "working", "working", "waiting"), (5, "building", "working", "working", "waiting"), (29, "testing", "working", "testing", "waiting"), (5, "checking", "working", "testing", "waiting"),
+                                                  (31, "testing", "unverified", "unverified", "unverified"), (59, None, "unverified", "unverified", "unverified"), (60, "building", "stalled", "stalled", "unverified")]:
+            with self.subTest(idle=idle, stage=stage):
+                m = self.show([neo(idle, **({"stage": stage} if stage else {}))], [a])
+                self.assertEqual((m["office"]["state"], self.states(m)), (office, {**quiet, "ACE": lead, "NEO": person, "ECHO": "idle"}))
+                self.assertEqual(bool([x for x in m["attention"] if "stalled" in x["text"]]), office == "stalled")
+        m = self.show([neo(5)], [a], read=16)  # the page itself is out of date
+        self.assertEqual({*self.states(m).values(), m["office"]["state"]}, {"unverified"})
+        self.assertEqual(self.show([])["office"]["state"], "unverified")
+        self.assertEqual(self.show(["not a record"])["office"]["state"], "unverified")
+
+    def test_what_the_office_waits_for(self):
+        full = {"claims": [ago(9)] * O.LIM["runs"][0][1]}
+        q, go, rev = issue(1, "cw:queued"), issue(1, "cw:go"), [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]
+        for name, state, todo, want in [
+            ("empty", lock(), [], "idle"), ("queued", lock(), [q], "waiting"), ("starting", lock(kicks={"1": {"n": 0, "at": ago(3)}}), [go], "waiting"), ("no answer", lock(kicks={"1": {"n": 2, "at": ago(3)}}), [go], "unverified"),
+            ("runs used", lock(**full), [q], "quota"), ("runs used, nothing to do", lock(**full), [], "idle"), ("one run left", lock(claims=full["claims"][1:]), [q], "waiting"),
+            ("window over", lock(claims=[ago(60 * O.LIM["runs"][0][0])] * 6), [q], "waiting"), ("reviews full", lock(), [q] + rev, "waiting"), ("blocked", lock(), [issue(1, "cw:blocked")], "blocked"),
+            ("interrupted", lock(), [issue(1, "cw:active")], "unverified"), ("a stranger's task", lock(), [issue(1, "cw:queued", who="stranger")], "idle"), ("closed", lock(), [issue(1, "cw:queued", state="closed")], "idle")]:
+            with self.subTest(name):
+                m = self.show([state], todo)
+                self.assertEqual((m["office"]["state"], self.states(m)["ACE"]), (want, want))
+        self.assertEqual(self.show([lock()], [q] + rev)["office"]["title"], "Waiting for you")
+        self.assertEqual(self.show([lock()], [q], runs=[("issues", "success"), ("schedule", "skipped"), ("schedule", "success")])["office"]["title"], "Switched off")
+        self.assertEqual(self.show([lock()], [q], runs=[("schedule", "success"), ("schedule", "skipped")])["office"]["title"], "About to start")
+        m = self.show([lock(note="#4 blocked"), held(4, 9) | {"agent": "developer", "note": "x"}], [issue(4, "cw:blocked")])
+        self.assertEqual((self.states(m)["NEO"], self.states(m)["ECHO"]), ("blocked", "idle"))
+
+    def test_evidence_and_results(self):
+        states = [lock(note="#4 review"), held(4, 20) | {"agent": "qa-engineer", "note": "checking"}, held(4, 40) | {"agent": "developer", "note": "building"}, held(4, 60) | {"agent": "project-lead", "note": "claimed"}]
+        comments = [(4, 5, O.FOUNDER, "CW-RESULT review\n\nfine"), (9, 15, O.FOUNDER, "CW-QA PASS " + SHA), (9, 14, "stranger", "CW-QA FAIL " + SHA), (4, 4, "github-actions[bot]", "CW-NOTICE @x"), (4, 3, O.FOUNDER, "just talk")]
+        pulls = [(9, "claude/cw-task-4", {}), (8, "claude/cw-task-3", {"state": "closed", "merged_at": ago(90)}), (7, "claude/cw-task-2", {"user": {"login": "stranger"}, "merged_at": ago(9)}), (6, "other", {})]
+        m = self.show(states, [issue(4, "cw:review"), issue(3, "cw:review", state="closed"), issue(2, "cw:done", state="closed")], pulls, comments)
+        t = {a["call"]: a for a in m["team"]}
+        self.assertEqual([t[x]["proof"]["text"] for x in ("ACE", "NEO", "ECHO")], ["Result on #4: review", "Pull request #9", "Verdict on #9: PASS"])
+        self.assertEqual((t["LUNA"]["proof"], t["LUNA"]["last"], t["NEO"]["last"]["text"]), (None, None, "building"))
+        self.assertEqual({i["number"] if "number" in i else i["n"]: i["result"] for i in m["done"]}, {4: "waits for you", 3: "merged", 2: "closed, no merged pull request found"})
+        self.assertEqual([(a["url"]) for a in m["attention"]], ["https://github.com/p/9"])
+        text = " | ".join(x["text"] for x in m["timeline"])
+        for x in ("ACE took up task #4", "NEO on #4: building", "ACE handed over #4 review", "#9: CW-QA PASS", "Pull request #8 merged"):
+            self.assertIn(x, text)
+        for x in ("CW-QA FAIL", "just talk", "#7", "#6"):
+            self.assertNotIn(x, text)
+        at = [dt.datetime.fromisoformat(x["at"].replace("Z", "+00:00")) for x in m["timeline"]]
+        self.assertEqual(at, sorted(at, reverse=True))
+
+    def test_chats(self):
+        url = self.js("return B.chat('operations','Is it & <b> done?\\nReally?',d.cfg.repo)")
+        parts = urllib.parse.urlsplit(url)
+        q = urllib.parse.parse_qs(parts.query)
+        self.assertEqual((parts.netloc, parts.path, q["repositories"]), ("claude.ai", "/code", [O.REPO]))
+        self.assertTrue(q["prompt"][0].startswith("PULSE, Is it & <b> done? Really?\n\n(The founder is speaking to PULSE"))
+        self.assertIn("do not claim", q["prompt"][0])
+        self.assertEqual(self.js("return ['https://claude.ai/code/session_1?x=1','https://claude.ai.evil.com/code/a','javascript:alert(1)','http://claude.ai/code/a','',null].map(B.kept)"), ["https://claude.ai/code/session_1"] + [None] * 5)
+
+    def test_the_page_can_only_read(self):
+        page, html, model = ((self.ROOT / f).read_text() for f in ("page.js", "index.html", "model.js"))
+        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "page.js"})
+        self.assertIn("default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'", html)
+        for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Authorization", "method:"):
+            self.assertNotIn(bad, page + model)
+        self.assertEqual(page.count("fetch("), 1)
+        ids = set(re.findall(r'\$\("([\w-]+)"\)', page))
+        self.assertEqual({x for x in ids if 'id="%s"' % x not in html}, set())
+        self.assertIn('const REPO = "%s"' % O.REPO, page)
 
 
 class Runner(unittest.TestCase):

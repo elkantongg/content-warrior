@@ -1,0 +1,28 @@
+# Calls the next recovery check while work is under way, because GitHub starts scheduled runs hours late. Plain code, no model and no Claude allowance.
+# The wait is the wait time of the environment "cw-timer" (30 minutes): no machine runs meanwhile, and waiting is free. Without that setting this does nothing.
+name: cw-timer
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  wait:
+    concurrency: {group: cw-timer, cancel-in-progress: true}  # on the job: an event that is skipped must not cancel the waiting timer
+    if: >-
+      vars.CW_OFFICE == 'on' &&
+      (github.event_name == 'workflow_dispatch' || contains(fromJSON('["cw:go", "cw:active"]'), github.event.label.name))
+    environment: cw-timer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          began=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          if [ $(( $(date +%s) - $(date -d "$began" +%s) )) -lt 1200 ]; then
+            echo "Less than 20 minutes have passed: the environment cw-timer has no wait time. Stopped, so that no quick loop can start."
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/cw-watch.yml/dispatches" -f ref=main
+        env:
+          GH_TOKEN: ${{ github.token }}
