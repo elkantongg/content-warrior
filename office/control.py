@@ -531,8 +531,17 @@ def task_pull(n):
     return next((p for p in some if p["state"] == "open"), None) or max((p for p in some if p["merged_at"]), key=lambda p: p["merged_at"], default=None)
 
 
+LOOKED = {}  # answers of merges_itself within one command, so that the gate is worked out once per task
+
+
 def merges_itself(n):
     """True while the open pull request of a task in review may still merge without the founder."""
+    if n not in LOOKED:
+        LOOKED[n] = may_merge(n)
+    return LOOKED[n]
+
+
+def may_merge(n):
     if os.environ.get("CW_AUTOMERGE") != "on":
         return False
     p = task_pull(n)
@@ -583,13 +592,19 @@ def notify(only=None):
 
 
 def cmd_notify(a):
+    LOOKED.clear()
     notify(a.issue)
     return {"ok": True}
 
 
 def cmd_watch(a):
+    LOOKED.clear()
+    trouble = None
     if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
-        settle()
+        try:
+            settle()
+        except Exception as e:  # recovery must not depend on it: everything below still runs, then the run fails visibly
+            trouble = e
     out = recover(a)
     if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
         try:
@@ -598,12 +613,18 @@ def cmd_watch(a):
             next_check()
         if any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review")):
             api("actions/workflows/cw-gate.yml/dispatches", "POST", {"ref": "main"})  # a missed event must not leave a finished change lying
+    if trouble:
+        raise trouble
     return out
 
 
 def next_check():
     """While work is under way, start the timer that calls the next recovery check (cw-timer.yml), unless one is already waiting."""
-    if (goes_on(read_lock()[1], issues()) or any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review"))) and not api("actions/workflows/cw-timer.yml/runs?status=waiting&per_page=1")["workflow_runs"]:
+    try:
+        on = goes_on(read_lock()[1], issues()) or any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review"))
+    except RuntimeError:
+        on = True  # unknown: better one check too many
+    if on and not api("actions/workflows/cw-timer.yml/runs?status=waiting&per_page=1")["workflow_runs"]:
         api("actions/workflows/cw-timer.yml/dispatches", "POST", {"ref": "main"})
 
 
@@ -660,7 +681,16 @@ def gate(n):
 def cmd_gate(a):
     if a.pr is None:  # every finished task that waits
         some = [task_pull(i["number"]) for i in tasks(issues(), "cw:review")]
-        return [look(p["number"], a.dry) for p in some if p and p["state"] == "open"]
+        out, trouble = [], None
+        for p in some:
+            if p and p["state"] == "open":
+                try:
+                    out.append(look(p["number"], a.dry))
+                except RuntimeError as e:  # one pull request in trouble must not stop the others
+                    trouble = e
+        if trouble:
+            raise trouble
+        return out
     g = look(a.pr, a.dry)
     if g.get("tell"):  # only after an event of this pull request, so that gate and cw-watch cannot call each other in turn
         api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})
