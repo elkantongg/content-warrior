@@ -33,7 +33,7 @@ async function read(all) {
         "issues/comments?sort=created&direction=desc&per_page=100", "actions/workflows/cw-watch.yml/runs?per_page=30"].map(x => get(API + x, "rest")));
       next = { lock, issues, pulls, comments, runs: runs.workflow_runs }; full = true;
     }
-    if (!next) throw new Error("This page's own hourly limit is reached");
+    if (!next) throw new Error(Date.now() < waitUntil ? "GitHub's hourly limit for this connection is reached" : "This page's own hourly limit is reached");
     try { Board.model(Board.slim(next, c), c, Date.now(), Date.now()); } catch { throw new Error("GitHub's answer could not be understood"); }
     raw = next; cfg = c; readAt = Date.now(); if (full) fullAt = readAt;
     trouble = "";
