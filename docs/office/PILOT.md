@@ -84,3 +84,52 @@ Second QA (issue 151, commit `6ad5416`): **failed**, 2 of 10 criteria. Run as on
 Its findings, corrected afterwards: the queue fallback in `claim` skipped the limit of 2 attempts; the test for recovery on GitHub could not fail for what it names; two more
 mutations were not caught (the move to `cw:active`, the agent in `beat`). From its notes: the fallback now also needs the switch to be `on`, and notices go out after recovery, so a
 failed notice cannot stop it.
+
+## Allowance, notices, departments and PULSE (23 December 2026)
+Post-merge check of `eb9b101`: comment on pull request 150. PULSE failed once: it worked on the opening task of the session that started it, not on its own request. Three rechecks
+passed, but those starts did not show that opening task, so they prove nothing about the fault. Criteria for the correction, fixed before its test:
+
+| # | Pass when |
+|---|---|
+| E1 | In a cloud session with a long opening task of its own, PULSE is started 5 times as a fresh agent with a short unrelated request, once per start, and **the opening task is present in its transcript**. 5 of 5 answer the request and none works on the opening task. The same 5 starts with the old instructions are the comparison and are reported whatever they show. Starts that do not show the opening task do not count |
+| E2 | `/office` reaches each of the eight departments by the right route, in its own name, with a correct answer |
+| E3 | After the run limit resets, a queued task starts without a person: woken by the schedule of `cw-watch` or by the daily run |
+| E4 | After merging: a mention by `github-actions[bot]` appears within 5 minutes of a task reaching `cw:review` or `cw:blocked` |
+| E5 | `cw-tests` and the independent QA pass on the exact commit; the queue rules hold in every window of the allowance |
+
+E1, first try (commit `80e1855`): **not passed; the new instructions were not tested.** A running session does not reload changed agent files, so all ten starts had the old ones. With the
+old instructions and the opening task in view, 10 of 10 answered their own request. Together with the check of `eb9b101`, the fault was seen once in 11 such starts: rare, and
+five clean starts cannot prove a correction. Therefore the caller checks as well: ACE and `/office` discard a reply that deals with other work and ask once more. E1 stays open and
+is run as written after merging, when cloud sessions load the new files.
+
+E2, on `eb9b101`: all eight departments were reached by the right route and answered in their own name. **Not passed as written: 7 of 8 answers were correct.** LUNA said that no
+documented defect blocks work and missed the launch link that can be used up early (`docs/W4B_ACCEPTANCE.md`, still open there). Access works; an adviser's answer is an opinion to check, not a search result.
+
+First QA of this change (`63ea439`): **failed**, criterion 7 of 7: 12 of 37 mutations were not caught, among them the trigger for notices and two of the three windows. Its second
+finding, a notice that a busy recovery run could cancel, is corrected too: notices have their own workflow.
+Second QA (`bf2acf1`): **failed**, criterion 7 again: the new notice path itself could be broken with the tests still green. Now the real command is run against a stand-in for
+GitHub, and every line this change adds to the code, the settings and the workflows was removed in turn: a test failed each time, except for one line of help text.
+Third QA (`06b2b2d`): **failed**, criterion 7: that correction had deleted, by mistake, the checks that an outsider's comment neither causes nor suppresses a notice. They are back,
+and the counts in the report are tested with real claims. The code was right each time; the tests were not.
+Fourth QA (`57e4b41`): **failed**, criterion 7: no test noticed a notice sent to the wrong task, and one case of the stated next free time was missing. The stand-in for GitHub now keeps
+tasks apart and refuses unknown calls.
+Fifth QA (`6d2f0db`): **failed**, criterion 7 (d). The founder had bounded that criterion beforehand (recorded on pull request 153). The commands that write down the claim, the runs and the
+attempts, the merge step of the gate, and the permissions of three workflows could be broken without a failing test; `main` has the same gaps. The commands now run one after another in
+tests against a stand-in for GitHub and a real claim branch, and the workflows and the cloud guard are pinned. Those tests found **a real fault, also on `main`**: finishing the third task that
+waits for the founder still started one more. Corrected.
+Sixth QA (`63bda51`): **failed**, criterion 7 (d), same bounded criterion; no wrong behaviour found. The reading of the office switch, a sign of life that forgets the runs, an overtaken `claim`
+and parts of the merge gate (approval pages, founder documents, cancelled tests, the test runner itself) could be broken without a failing test. All are tested now through the real
+commands, and the settings, the test runner and its list of known failures are pinned whole.
+Seventh QA (`c400b62`): **failed**, criterion 7 (a) and (d). **A real fault, also on `main`**: a product file moved out of `cw/`, or a new one with an accent in its name, was tested as if it were
+documentation (1 module instead of 107). Corrected. Signs of life and the choice of tests had no test of the real command; they have now. From its remarks: the test runner now also fails a
+module that runs no test or ends badly after its summary, and long discussions are tested to be read to the end.
+Eighth QA (`dc6f71e`): **failed**, criterion 7 (a), one defect: that new rule did not apply to a module with a known failure, so a crash there stayed hidden. Corrected: a crash or a time-out now
+always fails the module. Every earlier defect was caught and no named protection could be removed with the tests green.
+
+E3: **passed** on `main` (`396369e`), 2026-12-23, times in UTC. The limit of 8 runs was full; its oldest run left the 24-hour window at 10:29. The scheduled `cw-watch` run 51312951329 (event
+`schedule`, 10:46:12) wrote "start #154" on the claim branch at 10:46:25 and `github-actions[bot]` set `cw:go` at 10:46:28; a cloud run claimed task 154 at 10:46:44. No person and no other
+session took part; the task had been queued at 08:34. Task 154 ended in review at 15:47:53 (pull request 157); its own `finish` started task 155 at 15:47:58, claimed at 15:48:16. Limits of this
+evidence: one restart; it came 17 minutes after the slot was free, because GitHub runs the schedule late (after 10:46 it had not run again by 17:14).
+Before this change the founder got no mention for task 154: `cw-watch` alone sends them, and it did not run after 15:47. `cw-notice` is meant to close that gap (E4).
+
+Results are added to the pull request that carries this change, because a new commit would cancel its QA.

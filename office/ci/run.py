@@ -30,10 +30,12 @@ def main(modules):
     for m in modules:
         try:
             r = subprocess.run([sys.executable, "-m", "unittest", "-v", m], capture_output=True, text=True, timeout=LIMIT_S)
-            text = r.stdout + r.stderr
+            text, code = r.stdout + r.stderr, r.returncode
         except subprocess.TimeoutExpired:
-            text = "timed out after %d s" % LIMIT_S
+            text, code = "timed out after %d s" % LIMIT_S, "timeout"
         n, skipped, bad = outcome(m, text)
+        if code not in (0, 1) or not bad and (code or not n + skipped):  # crashed, whatever else failed; or ended badly after a good summary; or had no test at all
+            bad = bad + ["%s ended with %s after %d tests" % (m, code, n)]  # never the name of a known failure
         total = [total[0] + n, total[1] + skipped]
         fresh = [b for b in bad if b not in KNOWN]
         new += fresh

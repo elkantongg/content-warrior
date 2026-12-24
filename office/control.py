@@ -8,6 +8,7 @@
   python3 office/control.py beat --run R --agent A --note N                  keep the claim alive and record who works (exit 3: the claim was lost, stop writing)
   python3 office/control.py finish --run R --result review|done|blocked --note N    release, then start the next task
   python3 office/control.py watch [--dry]                                    recovery, run by GitHub Actions
+  python3 office/control.py notify N                                         mention the founder if task N waits or is blocked, run by GitHub Actions
   python3 office/control.py gate PR [--dry]                                  merge gate, run by GitHub Actions
   python3 office/control.py select [--base REF | --all]                      test modules for the changed files, run by GitHub Actions
 
@@ -57,14 +58,23 @@ def tasks(issues, label):
                   key=lambda i: ("cw:first" not in names(i), i["number"]))
 
 
-def recent(state, now):
-    return [t for t in state["claims"] if minutes(now, t) < 1440]
+def recent(state, now, hours):
+    return sorted(t for t in state["claims"] if minutes(now, t) < hours * 60)
+
+
+def spent(state, now):
+    """Why the share of the plan's allowance set aside for the office is used, or None. The allowance itself cannot be read in the cloud, so runs are
+    counted in the plan's own windows (hours, runs). When the real allowance is gone GitHub's wake-ups go unanswered and plan_watch backs off."""
+    full = [(recent(state, now, h)[-n], h, n) for h, n in LIM["runs"] if len(recent(state, now, h)) >= n]
+    if full:
+        free, h, n = max((dt.datetime.fromisoformat(t) + dt.timedelta(hours=h), h, n) for t, h, n in full)
+        return "%d runs in %d h used, next from %s" % (n, h, free.strftime("%d %b %H:%M UTC"))
 
 
 def hold(state, issues, now):
     """Why no new task may start, or None."""
-    if len(recent(state, now)) >= LIM["claims_per_day"]:
-        return "daily limit of %d runs reached" % LIM["claims_per_day"]
+    if spent(state, now):
+        return spent(state, now)
     if len(tasks(issues, "cw:review")) >= LIM["open_reviews"]:
         return "%d tasks wait for the founder" % LIM["open_reviews"]
 
@@ -76,8 +86,8 @@ def plan_claim(state, issues, now):
     if not ready:
         return None, "no task is marked cw:go"
     n = ready[0]["number"]
-    if len(recent(state, now)) >= LIM["claims_per_day"]:
-        return None, "daily limit of %d runs reached" % LIM["claims_per_day"]
+    if spent(state, now):
+        return None, spent(state, now)
     if state["attempts"].get(str(n), 0) >= LIM["attempts"]:
         return None, "task #%d used its %d attempts" % (n, LIM["attempts"])
     return ready[0], None
@@ -102,8 +112,8 @@ def plan_watch(state, issues, now):
         n = go[0]["number"]
         if used(n):
             return "block", n, "attempts used"
-        if len(recent(state, now)) >= LIM["claims_per_day"]:
-            return "none", n, hold(state, issues, now)
+        if spent(state, now):
+            return "none", n, spent(state, now)
         k = state["kicks"].get(str(n))
         if not k:
             return "note", n, "first seen"
@@ -171,7 +181,7 @@ def plan_report(state, issues, closed, prs, switch, watch_at, now):
     else:
         out.append("Running: nothing")
     out.append("Next step of the office: %s%s (%s)" % (action, " #%s" % n if n else "", why))
-    out.append("Runs in 24 h: %d of %d" % (len(recent(state, now)), LIM["claims_per_day"]))
+    out.append("Runs: " + ", ".join("%d of %d in %d h" % (len(recent(state, now, h)), n, h) for h, n in LIM["runs"]))
     for title, some in (("Queued", tasks(issues, "cw:go") + tasks(issues, "cw:queued")), ("Waiting for the founder", review), ("Blocked", blocked)):
         out.append("%s: %d" % (title, len(some)))
         out += ["  #%d %s" % (i["number"], i["title"]) for i in some]
@@ -185,7 +195,7 @@ def plan_report(state, issues, closed, prs, switch, watch_at, now):
 
 def needs_notice(comments):
     """True when the latest result asks for the founder and GitHub's own account has not yet said so. A mention from the founder's own login sends no message."""
-    last = max((i for i, c in enumerate(comments) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")), default=None)
+    last = max((i for i, c in enumerate(comments) if c["user"]["login"] == FOUNDER and c["body"].startswith(("CW-RESULT review", "CW-RESULT blocked"))), default=None)
     return last is not None and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-NOTICE") for c in comments[last:])
 
 
@@ -293,7 +303,7 @@ def lock_history(tip, n=200):
 
 def write_lock(tip, state):
     state["at"] = utcnow().isoformat()
-    state["claims"] = recent(state, utcnow())
+    state["claims"] = recent(state, utcnow(), max(h for h, _ in LIM["runs"]))
     tree = run("git", "mktree", data="").stdout.strip()
     who = ["-c", "user.name=" + FOUNDER, "-c", "user.email=%s@users.noreply.github.com" % FOUNDER]
     sha = run("git", *who, "commit-tree", tree, *(["-p", tip] if tip else []), data=json.dumps(state, sort_keys=True)).stdout.strip()
@@ -315,9 +325,10 @@ def comment(n, text):
     api("issues/%d/comments" % n, "POST", {"body": text})
 
 
-def start_next(done=None):
+def start_next(done, label):
     tip, s = read_lock()
-    todo = [i for i in issues() if i["number"] != done]  # GitHub's list can lag a few seconds behind a label change
+    # GitHub's list can lag a few seconds behind a label change: the task just finished counts by its new label, so a third review stops the queue
+    todo = [{**i, "labels": [{"name": "cw:task"}, {"name": label}]} if i["number"] == done else i for i in issues()]
     if s["state"] == "held" or tasks(todo, "cw:go") or tasks(todo, "cw:active"):
         return {"next": None, "why": "a task is already under way"}
     action, n, why = plan_watch(s, todo, utcnow())
@@ -438,15 +449,21 @@ def cmd_finish(a):
     s["attempts"].pop(str(n), None)
     write_lock(tip, {k: s[k] for k in ("claims", "attempts", "kicks")} | {"state": "free", "agent": "project-lead", "note": "#%d %s" % (n, a.result)})
     try:
-        return {"finished": n, **start_next(n)}
+        return {"finished": n, **start_next(n, RESULTS[a.result])}
     except Lost as e:
         return {"finished": n, "next": None, "why": str(e)}
 
 
-def notify():
-    for i in tasks(issues(), "cw:review"):
+def notify(only=None):
+    todo = [i for i in ([api("issues/%d" % only)] if only else issues()) if i.get("state", "open") == "open"]  # one task is read directly: GitHub's list can lag
+    for i, what in [(i, "waits for your decision") for i in tasks(todo, "cw:review")] + [(i, "is blocked") for i in tasks(todo, "cw:blocked")]:
         if needs_notice(api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
-            comment(i["number"], "CW-NOTICE @%s this task waits for your decision. The result is in the comment above." % FOUNDER)
+            comment(i["number"], "CW-NOTICE @%s this task %s. The result is in the comment above." % (FOUNDER, what))
+
+
+def cmd_notify(a):
+    notify(a.issue)
+    return {"ok": True}
 
 
 def cmd_watch(a):
@@ -500,7 +517,7 @@ def cmd_gate(a):
 
 
 def cmd_select(a):
-    files = ["cw/"] if a.all else run("git", "diff", "--name-only", a.base + "...HEAD").stdout.split("\n")
+    files = ["cw/"] if a.all else run("git", "diff", "--name-only", "--no-renames", "-z", a.base + "...HEAD").stdout.split("\0")  # a moved file counts at both places
     root = Path(__file__).resolve().parent.parent
     mods = sorted("%s.%s" % (d, f.stem) for d in ("tests", "autoeval") for f in (root / d).glob("test_*.py"))
     return {"include": [{"n": i + 1, "modules": " ".join(x)} for i, x in enumerate(shards([f for f in files if f], mods))]}
@@ -522,6 +539,7 @@ def main():
     x.add_argument("--run", required=True), x.add_argument("--note", default="working"), x.add_argument("--agent", choices=TEAM, default="project-lead")
     x = q.add_parser("finish")
     x.add_argument("--run", required=True), x.add_argument("--result", choices=RESULTS, required=True), x.add_argument("--note", required=True)
+    q.add_parser("notify").add_argument("issue", type=int)
     q.add_parser("watch").add_argument("--dry", action="store_true")
     x = q.add_parser("select")
     x.add_argument("--base", default="origin/main"), x.add_argument("--all", action="store_true")
