@@ -35,6 +35,10 @@ KNOW = {  # setup: distinct brand knowledge per workspace (fictional)
     2: {"positioning": "Quiet encouragement for long projects (fictional I).", "tone_of_voice": "Warm, short sentences (fictional I)."},
     3: {"positioning": "Product truth over lifestyle gloss (fictional A).", "tone_of_voice": "Direct, tactile (fictional A)."},
 }
+# #169: true once the CURRENT route has drawn #main. Nav, rail and workspace name change before that, and the page
+# still on screen until then ("Loading…" or the previous route's) also has a heading. Same test as Browser.wait_route.
+DRAWN = ("state.shownHash === (location.hash || '#/partner') && document.querySelector('main').dataset.nav === String(state.nav)"
+         " && document.querySelector('#main .page-head h1')")
 
 
 @unittest.skipUnless(Path(CHROME).exists(), "Google Chrome not installed")
@@ -47,7 +51,7 @@ class WorkspaceClickThrough(unittest.TestCase):
         cls.c.login()
         cls.br = Browser()
         cls.br.navigate(new_link(cls.tmp))
-        cls.br.wait("document.querySelector('#nav a') && document.querySelector('#ws-create')")
+        cls.br.wait("document.querySelector('#nav a') && document.querySelector('#ws-create') && " + DRAWN)
         cls.ids, cls.projects, cls.shots, cls.timing = [], {}, [], {}
         (OUT / "screenshots").mkdir(parents=True, exist_ok=True)
 
@@ -75,7 +79,7 @@ class WorkspaceClickThrough(unittest.TestCase):
     def switch(self, i):
         t0 = time.perf_counter()
         self.br.click(f"[data-ws='{self.ids[i]}']")
-        self.br.wait(f"document.body.dataset.workspace === '{self.ids[i]}' && document.querySelector('#main .page-head h1')"
+        self.br.wait(f"document.body.dataset.workspace === '{self.ids[i]}' && {DRAWN}"
                      f" && (!document.querySelector('[data-testid=ctx-workspace]') || document.querySelector('[data-testid=ctx-workspace]').dataset.ws === '{self.ids[i]}')")
         return (time.perf_counter() - t0) * 1000
 
@@ -110,7 +114,7 @@ class WorkspaceClickThrough(unittest.TestCase):
                 self.capture("create_workspace_dialog")
             br.click("#dialog-confirm")
             br.wait(f"document.querySelectorAll('.ws-tile[data-ws]').length === {n + 1} && document.querySelector('[data-testid=ws-name]')"
-                    f" && document.querySelector('[data-testid=ws-name]').textContent === {json.dumps(name)}")
+                    f" && document.querySelector('[data-testid=ws-name]').textContent === {json.dumps(name)} && {DRAWN}")
             type(self).ids.append(self.active())
         api = {b["id"]: b for b in self.c.call("GET", "/api/brands")[1]["brands"]}
         for wid, (name, colour, icon) in zip(self.ids, WS):
@@ -139,7 +143,7 @@ class WorkspaceClickThrough(unittest.TestCase):
         for key in ("brands", "projects", "references", "consultation", "deliverables", "marketing"):
             br.click(f"a[data-cap={key}]")
             br.wait(f"document.querySelector('#nav a.active') && document.querySelector('#nav a.active').dataset.cap === '{key}'"
-                    " && document.querySelector('#main .page-head h1')")
+                    f" && {DRAWN}")
             br.pump(0.3)
             html = self.main_html()
             for j in (1, 2, 3):
@@ -159,10 +163,10 @@ class WorkspaceClickThrough(unittest.TestCase):
 
     def switch_to_section(self, i, key):
         self.br.click(f"[data-ws='{self.ids[i]}']")
-        self.br.wait(f"document.body.dataset.workspace === '{self.ids[i]}' && document.querySelector('#main .page-head h1')")
+        self.br.wait(f"document.body.dataset.workspace === '{self.ids[i]}' && {DRAWN}")
         if self.js("document.querySelector('#nav a.active') && document.querySelector('#nav a.active').dataset.cap") != key:
             self.br.click(f"a[data-cap={key}]")
-            self.br.wait(f"document.querySelector('#nav a.active').dataset.cap === '{key}' && document.querySelector('#main .page-head h1')")
+            self.br.wait(f"document.querySelector('#nav a.active').dataset.cap === '{key}' && {DRAWN}")
         self.br.pump(0.3)
 
     # ---------------------------------------------------------------- W2/W12 rename, colour, icon
@@ -176,7 +180,7 @@ class WorkspaceClickThrough(unittest.TestCase):
         br.click("dialog[open] .icon-opt[data-icon='leaf']")
         self.capture("rename_workspace_dialog")
         br.click("#dialog-confirm")
-        br.wait("document.querySelector('[data-testid=ws-name]').textContent === 'Inspirational Shorts (fictional)'")
+        br.wait("document.querySelector('[data-testid=ws-name]').textContent === 'Inspirational Shorts (fictional)' && " + DRAWN)
         got = self.c.call("GET", f"/api/brands/{self.ids[2]}")[1]
         self.assertEqual((got["name"], got["ws_color"], got["ws_icon"]), ("Inspirational Shorts (fictional)", "#2E7D5B", "leaf"))
         self.assertEqual(self.js(f"document.querySelector(\"[data-ws='{self.ids[2]}']\").title"), "Inspirational Shorts (fictional)")
@@ -200,7 +204,7 @@ class WorkspaceClickThrough(unittest.TestCase):
         br.click(f"[data-ws='{self.ids[3]}']")
         br.wait("document.querySelector('dialog[open] [data-testid=unsaved-warning]')")
         br.click("#dialog-confirm")  # discard and switch
-        br.wait(f"document.body.dataset.workspace === '{self.ids[3]}' && document.querySelector('#main .page-head h1')")
+        br.wait(f"document.body.dataset.workspace === '{self.ids[3]}' && {DRAWN}")
         self.assertEqual(self.c.call("GET", f"/api/brands/{self.ids[0]}/projects/{self.projects[self.ids[0]][0]}/briefs")[1]["briefs"], [])
         # return to the previous workspace and its saved route
         br.wait("document.querySelector('#ws-previous')")
@@ -242,7 +246,7 @@ class WorkspaceClickThrough(unittest.TestCase):
         br.click(f"[data-ws='{B}']")
         br.wait("document.querySelector('dialog[open] [data-testid=unsaved-warning]')")
         br.click("#dialog-confirm")
-        br.wait(f"document.body.dataset.workspace === '{B}' && document.querySelector('#main .page-head h1')")
+        br.wait(f"document.body.dataset.workspace === '{B}' && {DRAWN}")
         hash_b = self.js("location.hash")
         self.release_all(paused)
         br.pump(1.5)
@@ -283,7 +287,7 @@ class WorkspaceClickThrough(unittest.TestCase):
         br = self.br
         self.switch(1)
         br.click("a[data-cap=consultation]")
-        br.wait("location.hash.startsWith('#/consult') && document.querySelector('#main .page-head h1')")
+        br.wait("location.hash.startsWith('#/consult') && " + DRAWN)
         br.pump(0.5)
         expect_ws, expect_hash = self.ids[1], self.js("location.hash")
         prev = self.js("document.querySelector('#ws-previous') && document.querySelector('#ws-previous').title")
@@ -297,7 +301,7 @@ class WorkspaceClickThrough(unittest.TestCase):
         self.c.login()
         type(self).br = Browser()  # fresh browser profile and a new session
         self.br.navigate(new_link(self.tmp))
-        self.br.wait(f"document.body.dataset.workspace === '{expect_ws}' && document.querySelector('#main .page-head h1')")
+        self.br.wait(f"document.body.dataset.workspace === '{expect_ws}' && {DRAWN}")
         self.assertEqual(self.js("location.hash"), expect_hash)
         self.assertEqual(self.js("document.querySelector('#ws-previous') && document.querySelector('#ws-previous').title"), prev)
         self.assertEqual(self.js("document.querySelectorAll('.ws-tile[data-ws]').length"), 4)
