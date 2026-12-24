@@ -13,7 +13,7 @@ Sources: `ORDER.md` (heads, functions, overlaps), `docs/FUNCTIONAL_GAP_AUDIT.md`
 | 1 | Brief revisions | #161, PR 168 | P7, D2 | `app` | 0 |
 | 2 | Conversation composer | #162 | CP1, CP2, CP9 | `partner` | – |
 | 3 | Agency routing | #163 | P3, D5 | `agency` | – |
-| 4 | Brand profile | #164 | P2 | `app` | – |
+| 4 | Brand profile | #164 | P2 | `app` | 1 |
 | 5 | Creative Partner offers | #165 | CP3, CP5 | `partner` | 2 |
 | 6 | Specialist runs | #166 | P3, P13 | `agency` | 3 |
 | 7 | Office task cards | PR 72 | P13 | `office` | – |
@@ -44,7 +44,7 @@ One task at a time stays. Nothing about the claim, attempts or limits changed.
 | Question | Finding |
 |---|---|
 | Which tasks could run beside each other | Rows on different files: one each of `app`, `partner`, `agency`, `office`. Never two rows on one file |
-| What takes the time today | Not waiting, but repeated tests. #161 took 260 minutes; its QA alone ran all 113 modules one after another in the session for over an hour, after the Developer. `cw-tests` runs all of them on ten machines at once in about 12 minutes |
+| What takes the time today | Not waiting, but repeated tests. #161 took 270 minutes; its QA alone ran all 113 modules one after another in the session for over an hour, after the Developer. `cw-tests` runs all of them on ten machines at once in about 12 minutes |
 | What limits delivery next | Three open reviews stop the queue, and every merge is the founder's. A second lane would fill that sooner |
 | Cost | Two lanes use the plan's allowance about twice as fast. No extra money, but less for the founder |
 | What a second lane needs | A claim, recovery, attempts and merge check for each lane, and independent proof of them: office work, not product work |
