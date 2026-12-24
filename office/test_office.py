@@ -166,7 +166,7 @@ jobs:
             ".github/workflows/cw-watch.yml": "6584421a71243dda",
             ".claude/settings.json": "83e30b56103c9ed5",
             ".claude/hooks/cloud_guard.py": "491d89090546bdbc",
-            "office/office.json": "936577aaada86b19",
+            "office/office.json": "04727ef4aea8aab4",
             "office/ruleset.json": "72dd2d3b844b9e9e",
             "office/ci/run.py": "de079663b50052be",
             "office/ci/known_linux.json": "c45abd109c750319",
@@ -446,7 +446,7 @@ class GitHub:
     def __init__(self, *found):
         self.issues = {i["number"]: {"state": "open", **i} for i in found}
         self.comments, self.statuses, self.merges, self.pr, self.files, self.checks = {}, [], [], None, [], []
-        self.tests = [{}]
+        self.tests, self.changed, self.fails = [{}], "cw", None  # fails: the start of a path that GitHub answers with an error
         self.pulls, self.calls, self.main, self.tested = [], [], "2026-12-20T09:00:00Z", "2026-12-20T10:05:00Z"
         self.switch, self.runs, self.timers = "on", [], []  # switch None: the setting cannot be read
         self.real = O.run
@@ -460,6 +460,8 @@ class GitHub:
         path = next(x for x in a if x.startswith("repos/"))[len("repos/" + O.REPO) + 1:]
         if path == "actions/variables/CW_OFFICE":
             return subprocess.CompletedProcess(a, 0 if self.switch else 1, (self.switch or '{"message": "Resource not accessible"}') + "\n", "")
+        if self.fails and path.startswith(self.fails):
+            raise RuntimeError("HTTP 502")
         missing = re.fullmatch(r"issues/(\d+)", path)
         if missing and int(missing[1]) not in self.issues:
             if not ok:
@@ -489,7 +491,7 @@ class GitHub:
             if p:
                 return [x for x in self.pulls if x["head"]["ref"] == "claude/cw-task-" + p[1]]
             if re.fullmatch(r"commits\?sha=main&path=(cw|tests|autoeval|office/ci)&per_page=1", path):
-                return [{"commit": {"committer": {"date": self.main if "=cw&" in path else "2026-12-01T00:00:00Z"}}}]
+                return [{"commit": {"committer": {"date": self.main if "=%s&" % self.changed in path else "2026-12-01T00:00:00Z"}}}]
             if path == "commits/" + SHA:
                 return {"commit": {"committer": {"date": "2026-12-20T10:00:00Z"}}}
             if path == "actions/workflows/cw-tests.yml/runs?head_sha=%s&per_page=20" % SHA:
@@ -864,6 +866,10 @@ class Commands(unittest.TestCase):
             self.hub.main = "2026-12-20T10:06:00Z"
             self.assertEqual(self.do("gate", 7, CW_AUTOMERGE=switch)[1]["state"], "pending")
             self.assertEqual((self.hub.calls, self.hub.merges), (wanted, []))
+        for path in ("tests", "autoeval", "office/ci"):
+            self.hub.changed = path
+            self.assertEqual(self.do("gate", 7, CW_AUTOMERGE="off")[1]["test_again"], True, path)
+        self.hub.changed = "cw"
         new = {"id": 56, "event": "workflow_dispatch", "display_title": "cw-tests with main: 7", "created_at": "2026-12-20T10:07:00Z"}
         self.hub.tests = [{**new, "status": "in_progress"}, {}]
         for _ in range(3):
@@ -876,6 +882,34 @@ class Commands(unittest.TestCase):
             self.assertEqual(self.hub.merges, [])
         self.hub.tests = [new, {}]
         self.do("gate", 7, CW_AUTOMERGE="on")
+        self.assertEqual(len(self.hub.merges), 1)
+
+    def test_recovery_does_not_depend_on_pull_requests(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        self.hub.issues[1] = {"state": "open", **issue(1, "cw:active")}
+        tip, s = O.read_lock()
+        O.write_lock(tip, {**s, "state": "held", "issue": 1, "run": "r", "agent": "developer", "attempts": {"1": 1}})
+        self.later(minutes=95)
+        self.hub.fails = "pulls?"
+        with self.assertRaises(RuntimeError):  # visible as a failed run, after the work
+            self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual((self.hub.labels(1), self.hub.timers), (["cw:go"], [{"ref": "main"}]))
+
+    def test_an_unknown_merge_keeps_the_timer(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        del self.hub.issues[10]
+        self.hub.fails = "commits/"
+        with self.assertRaises(RuntimeError):
+            self.do("watch", CW_AUTOMERGE="on")
+        self.assertEqual(self.hub.timers, [{"ref": "main"}])
+
+    def test_one_pull_request_in_trouble_does_not_stop_the_others(self):
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+        self.hub.issues[8] = {"state": "open", **issue(8, "cw:review")}
+        self.hub.pulls.append({**self.hub.pr, "number": 6, "head": {**self.hub.pr["head"], "ref": "claude/cw-task-8"}})  # pulls/6 has no answer
+        self.hub.fails = "pulls/6"
+        with self.assertRaises(RuntimeError):
+            self.do("gate", CW_AUTOMERGE="on")
         self.assertEqual(len(self.hub.merges), 1)
 
     def test_a_late_failure_is_told_and_nothing_calls_itself_in_circles(self):
@@ -980,7 +1014,7 @@ class Gate(unittest.TestCase):
 
     def test_lines_that_reach_further_than_the_page_need_the_founder(self):
         for line in ["fetch('https://x.example')", 'fetch("//x.example")', "fetch(u)", "new EventSource(u)", "new Image()", "a.src = b", "navigator.serviceWorker.register('/x.js')", "api('POST', url)", "api(`PUT`, url)", "method: `DELETE`",
-                     "send({ op: 'render' })", "{ action: 'approve' }", "{ verdict: \"approved\" }", "url + '/transition'", "url + '/lock'", "frame.srcdoc = x", "setTimeout('a()')", "Function('a')()", "el.setAttribute('onclick', x)", "import x from './a.js'",
+                     "send({ op: 'render' })", "{ action: 'approve' }", "{ verdict: \"approved\" }", "url + '/transition'", "url + '/lock'", "frame.srcdoc = x", "setTimeout('a()')", "Function('a')()", "el.setAttribute('onclick', x)", "import x from './a.js'", "location.assign(u)", "window.open(u)", "form.submit()", "background: url(//x.example/a)", "api(method, u)",
                      "eval('1')", "new Function('a')", "a.innerHTML = b", "a.outerHTML = b", "a.insertAdjacentHTML('x', b)", "document.write(a)",
                      "document.cookie = a", "localStorage.setItem('a', 1)", "sessionStorage.a = 1", "indexedDB.open('a')", "import('./a.js')", "new XMLHttpRequest()",
                      "new WebSocket(a)", "navigator.sendBeacon(a)", "'<script>'", "method: 'DELETE'", 'method: "DELETE"', "post(`/api/jobs/${id}/approve`)", "post('/api/x/deliver')"]:
