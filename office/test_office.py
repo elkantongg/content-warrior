@@ -1439,8 +1439,8 @@ class Commands(unittest.TestCase):
                     self.hub.fails, self.hub.left = "issues/9/labels", 1  # not moved the first time round: still told once only
                     with self.assertRaises(RuntimeError):
                         self.do("watch", CW_AUTOMERGE=self.ONE)
-                for _ in range(2):
-                    self.do("watch", CW_AUTOMERGE=self.ONE)
+                for later in ("off", self.ONE):  # switched off right after the merge: the founder is told all the same
+                    self.do("watch", CW_AUTOMERGE=later)
                 self.assertEqual([c["body"] for c in self.hub.comments[9][1:]], want)
                 self.assertEqual((self.hub.labels(9), self.hub.issues[9]["state"]), ([label], "closed"))
 

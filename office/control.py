@@ -773,7 +773,9 @@ def settle():
         move(i["number"], "cw:done")
         if not closed:
             api("issues/%d" % i["number"], "PATCH", {"state": "closed"})
-    shut = api("issues?state=closed&labels=cw:task,cw:review&creator=%s&per_page=100" % FOUNDER, pages=True)
+    shut = []
+    if os.environ.get("CW_AUTOMERGE"):  # the gate has merged nothing where the variable was never set; "off" or a past time is still looked at
+        shut = api("issues?state=closed&labels=cw:task,cw:review&creator=%s&per_page=100" % FOUNDER, pages=True)
     shut = [i for i in tasks(shut, "cw:review") if i.get("closed_at") and (utcnow() - stamp(i["closed_at"])).days < CLOSED_DAYS]
     waiting = tasks(issues(), "cw:review")
     each(waiting + [i for i in shut if i["number"] not in [x["number"] for x in waiting]], one)
