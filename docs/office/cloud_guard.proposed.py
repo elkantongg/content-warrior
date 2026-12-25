@@ -45,7 +45,7 @@ def granted(branch):
     if not n:
         return []
     task = json.loads(run("gh", "api", "repos/%s/issues/%s" % (REPO, n[1])))
-    if task["state"] != "open" or "cw:active" not in [x["name"] for x in task["labels"]] or not task["body"].startswith("Stream: office\n"):
+    if task["state"] != "open" or "cw:active" not in [x["name"] for x in task["labels"]] or (task["body"] or "x").splitlines()[0] != "Stream: office":
         return []
     files = json.loads(run("gh", "api", "-H", "Accept: application/vnd.github.raw+json", "repos/%s/contents/office/grants.json?ref=main" % REPO)).get(n[1], [])
     return [f for f in files if not re.search(NEVER, f)] if isinstance(files, list) else []
@@ -64,8 +64,10 @@ def edit(path, cwd):
 def push(command):
     """Only the branch that is checked out goes to GitHub, under its own name; and no closed file with it, however it was changed."""
     root, branch = project()
+    if branch == "main":
+        return "main changes only through a pull request"
     for rest in re.findall(PUSH, command):
-        words = [w for w in shlex.split(re.sub(r"\d?>\S*", " ", rest)) if w not in ("-u", "-q", "--set-upstream", "--quiet")]
+        words = [w for w in shlex.split(rest) if w not in ("-u", "-q", "--set-upstream", "--quiet")]
         if words[:1] != ["origin"] or words[1:] not in (["HEAD"], [branch], ["HEAD:" + branch]):
             return "use `git push -u origin HEAD`; other forms are not checked"
     if len(re.findall(PUSH, command)) != len(re.findall(r"\bgit\s+push\b", command)):
@@ -74,7 +76,7 @@ def push(command):
     try:
         base = run("git", "merge-base", main, "HEAD", where=root).strip()
     except subprocess.CalledProcessError:
-        return "run `git fetch origin main` first"
+        return "run `git fetch origin main` first, or `git fetch --unshallow origin main`"
     diff = ("git", "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z")
     names = [n for a in ((base,), ("--cached", base), (base, "HEAD")) for n in run(*diff, *a, where=root).split("\0")] + run("git", "ls-files", "-o", "-z", "--exclude-standard", where=root).split("\0")
     shut = {n for n in names if re.search(CLOSED, n)}
@@ -87,7 +89,8 @@ def judge(d):
     if d.get("tool_name") != "Bash":
         return edit(i.get("file_path") or i["notebook_path"], d.get("cwd") or os.getcwd())
     why = next((w for p, w in BAD if re.search(p, i["command"])), None)
-    return why or (push(i["command"]) if re.search(PUSH, i["command"]) else None)
+    said = re.sub(r"\d?>&\d|&?\d?>>?\s*[^\s;|&]+", " ", i["command"])  # where output goes says nothing about what is pushed
+    return why or (push(said) if re.search(PUSH, said) else None)
 
 
 def late(*_):
@@ -102,5 +105,5 @@ if os.environ.get("CLAUDE_CODE_REMOTE") == "true":
     except Exception as e:  # an error would let the call through
         why = "the guard could not decide (%s)" % type(e).__name__
     if why:
-        print("Refused: %s. Report it as blocked instead of working around it." % why, file=sys.stderr)
+        print("Refused: %s.%s" % (why, "" if re.match("(use|run) `", why) else " Report it as blocked instead of working around it."), file=sys.stderr)
         sys.exit(2)

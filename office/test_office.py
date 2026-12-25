@@ -221,7 +221,7 @@ jobs:
             ".github/workflows/cw-tests.yml": "629bab75ef6c2bcf",
             ".github/workflows/cw-watch.yml": "bea019d4b016e54d",
             ".claude/settings.json": "83e30b56103c9ed5",
-            ".claude/hooks/cloud_guard.py": "e1fb468da2baff9b",
+            ".claude/hooks/cloud_guard.py": "dde98f6c03eea985",
             "office/office.json": "04727ef4aea8aab4",
             "office/ruleset.json": "72dd2d3b844b9e9e",
             "office/ci/run.py": "de079663b50052be",
@@ -1754,7 +1754,7 @@ class Guard(unittest.TestCase):
                 self.assertEqual(self.ask("Bash", command=c), 2)
                 self.assertEqual(self.ask("Bash", remote="", command=c), 0)
         clean, _ = self.repo({})
-        for c in ["git push -u origin claude/cw-task-4", "git push origin HEAD:claude/cw-task-4", "git push -q origin HEAD 2>&1 | tail -3", "git add . && git commit -qm 'to push' && git push -u origin HEAD; git status",
+        for c in ["git push -u origin claude/cw-task-4", "git push origin HEAD:claude/cw-task-4", "git push -q origin HEAD 2>&1 | tail -3", "git push origin HEAD > /dev/null 2>&1", "git push origin HEAD &>x; ls", "git add . && git commit -qm 'to push' && git push -u origin HEAD; git status",
                   "gh pr create --draft --base main --title x", "gh pr view 3", "python3 office/control.py claim", "git merge-base main HEAD", "git stash push"]:
             with self.subTest(c):
                 self.assertEqual(self.ask("Bash", at=clean, command=c), 0)
@@ -1787,7 +1787,7 @@ class Guard(unittest.TestCase):
     def test_only_the_founders_grant_on_github_counts_and_only_while_the_task_runs(self):
         own = json.dumps({"4": ["office/control.py"]})
         for name, k in [("none", {"grants": {}}), ("empty", {"grants": ""}), ("broken", {"grants": "{"}), ("a list", {"grants": "[]"}), ("no files", {"grants": {"4": []}}), ("another task", {"grants": {"5": ["office/control.py"]}}),
-                        ("a text", {"grants": {"4": "office/control.py"}}), ("waiting", {"grants": own, "labels": ["cw:task", "cw:review"]}), ("closed", {"grants": own, "state": "closed"}), ("a product task", {"grants": own, "stream": "product"}),
+                        ("a text", {"grants": {"4": "office/control.py"}}), ("waiting", {"grants": own, "labels": ["cw:task", "cw:review"]}), ("closed", {"grants": own, "state": "closed"}), ("a product task", {"grants": own, "stream": "product\n\nStream: office"}),
                         ("no branch", {"grants": own, "branch": None}), ("GitHub fails", {"grants": own, "gh": "exit 1"})]:
             with self.subTest(name):
                 c, git = self.repo(**k)
@@ -1819,10 +1819,13 @@ class Guard(unittest.TestCase):
 
     def test_only_the_branch_that_was_looked_at_is_pushed(self):
         c, git = self.repo({"4": ["office/control.py"]})
-        for a in ["origin claude/x", "origin claude/cw-task-5", "origin HEAD:claude/cw-task-5", "origin claude/x:claude/cw-task-4", "--all", "--tags origin", "origin abc123:refs/heads/claude/cw-task-4", "https://github.com/a/b HEAD", "", "origin", "origin HEAD claude/x"]:
+        for a in ["origin claude/x", "origin claude/cw-task-5", "origin HEAD:claude/cw-task-5", "origin claude/x:claude/cw-task-4", "--all", "--tags origin", "origin abc123:refs/heads/claude/cw-task-4", "https://github.com/a/b HEAD", "", "origin", "origin HEAD claude/x", "-u origin HEAD 2>&1 claude/x", "origin HEAD >&2 --all", "origin HEAD > x claude/x"]:
             self.assertEqual(self.ask("Bash", at=c, command="git push " + a), 2, a)
         for x in ["git -C /elsewhere push origin HEAD", "git -c a.b=c push origin HEAD", "%s && git push origin claude/x" % self.PUSH]:
             self.assertEqual(self.ask("Bash", at=c, command=x), 2, x)
+        c2, _ = self.repo({}, branch="other")
+        subprocess.run(["git", "checkout", "-q", "main"], cwd=c2, check=True)
+        self.assertEqual(self.ask("Bash", at=c2, command=self.PUSH), 2)
         (c.parent / "main").write_text(json.dumps({"object": {"sha": "0" * 40}}))  # main moved on and is not here yet
         self.assertIn("git fetch origin main", self.ask("Bash", at=c, say=True, command=self.PUSH))
 
