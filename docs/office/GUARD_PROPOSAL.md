@@ -10,19 +10,22 @@ Both changes had ECHO's pass and the founder's approval before `main`. This way 
 **The change** (`docs/office/cloud_guard.proposed.py`, to become `.claude/hooks/cloud_guard.py`)
 | | Today | Proposed |
 |---|---|---|
-| Office files, editing tools | closed | closed, except files the founder lists for one task in `office/grants.json` on `main`, only on branch `claude/cw-task-<number>` |
+| Office files, editing tools | closed | closed, except files the founder lists for one task in `office/grants.json` on `main`; only on branch `claude/cw-task-<number>`, only for an `office` task, only while it is active. Both are asked of GitHub, not of the local copy |
 | `.github/`, `.claude/` with the guard, `office/office.json`, `ruleset.json`, `grants.json`, `office/ci/`, `docs/archive/`, `FOUNDER.md`, `CLAUDE.md`, `AGENTS.md` | closed | closed; no grant opens them |
-| Closed files changed by a shell command | not noticed | the push is refused |
-| Links and `..` in a path | read as written | followed to the real file |
-| An error inside the guard | the call goes through | refused |
+| Closed files changed by a shell command | not noticed | `git push` is refused while one is changed |
+| What may be pushed | every branch but `main` | the checked-out branch under its own name: `git push -u origin HEAD` |
+| Links, `..`, a repository inside the repository | read as written | followed to the real file |
+| An error or more than 7 seconds inside the guard | the call goes through | refused |
 | Force pushes, merging, repository controls, `CW-APPROVE` | refused | refused, unchanged |
 
-The first grant: #188 may change `office/control.py`, `office/jsread.py`, `office/test_office.py`, `docs/office/ACCEPTANCE.md`, `docs/office/CHARTER.md`. It is taken out after #188.
+**The first grant**, #188: `office/control.py`, `office/jsread.py`, `office/test_office.py`, `docs/office/ACCEPTANCE.md`, `docs/office/CHARTER.md`. For the founder to know: `control.py` holds the merge gate's code, `test_office.py` the recorded values of the guarded files and the guard's own tests, `CHARTER.md` the office's rules. #188 needs all three; the founder sees every changed line before `main`.
+The grant ends by itself when #188 is no longer active. Only the founder can add or remove a grant, on github.com.
 
 **Unchanged.** `main` is protected; `office/` is never low risk and the `office` stream never merges by itself, so each such change needs green tests, ECHO's pass for the exact commit and the founder's own comment. The gate runs the rules on `main`, never those of a pull request.
 
-**Limits.** The guard stops mistakes, not a determined agent: one shell command can still change, commit and push in one go, or push from elsewhere. What holds then is GitHub: nothing reaches `main` without the founder. All agents use the founder's account, so GitHub cannot tell them apart except by the approval rule.
+**Limits.** The guard stops mistakes, not a determined agent. Known ways past it: change, commit and push in one shell command or in a script; another folder's copy; a push written so that it is not recognised; writing through GitHub's interface; changing the guard's own file with a shell command, or a guard that cannot start; a run that takes the branch of another active task. What holds then is GitHub: nothing reaches `main` without the founder.
+All agents use the founder's account, so GitHub cannot tell them apart except by the approval rule. The guard refuses too much rather than too little: also a command that only mentions a `git push` in another form.
 
-**Order.** 1. ECHO and GHOST review the proposed text; `cw-tests` is red on purpose until step 2, because the installed guard is not yet the reviewed one. 2. The founder puts the text in place on github.com; no agent does it. 3. ACE removes the copy; ECHO checks the exact commit. 4. The founder approves and merges; #188 is queued again.
+**Order.** 1. ECHO and GHOST review the proposed text; `cw-tests` is red on purpose until step 2, because the installed guard is not yet the reviewed one. 2. The founder puts the text in place on github.com; no agent does it. 3. ACE's front desk removes the copy (one deletion, before the final check); ECHO checks the exact commit. 4. The founder approves and merges; #188 is queued again.
 
-**Checks of the proposed text before the review.** `CW_GUARD=docs/office/cloud_guard.proposed.py python3 -m unittest office.test_office.Guard`: 6 of 6. Against today's guard 3 of the 6 fail.
+**First review, `1857ab3`: not passed.** GHOST: fail; ECHO: change before it is installed. Found: the name of `main` could be moved locally to forge a grant; a repository inside the repository opened the guard's own file; only the checked-out folder was looked at, not the branch that is pushed; too slow a check let the call through; a text instead of a list counted; and the tests did not notice a grant committed on the branch. All repaired in the text above, each with a test.

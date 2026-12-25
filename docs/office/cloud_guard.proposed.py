@@ -1,10 +1,12 @@
 """PreToolUse guard for cloud runs only. It stops ordinary mistakes; branch rules and the merge gate on GitHub are the real barrier.
 
-Office files are closed. The founder opens single files for one task in office/grants.json on main; a run may then change exactly those, on that task's branch.
-What it cannot read or decide, it refuses."""
+Office files are closed. The founder opens single files for one task in office/grants.json on main; a run may then change exactly those, on that task's branch,
+while the task is being worked on. GitHub is asked for both, because names such as origin/main can be moved here. What it cannot read or decide in time, it refuses."""
 import json
 import os
 import re
+import shlex
+import signal
 import subprocess
 import sys
 
@@ -18,20 +20,35 @@ BAD = [
     (r"CW-APPROVE", "only the founder approves"),
 ]
 CLOSED = r"(^|/)(\.github|\.claude|office|docs/archive|docs/office)/|(^|/)(CLAUDE|AGENTS)\.md$"
-NEVER = r"^(\.github|\.claude|office/ci|docs/archive)/|^office/(office|ruleset|grants)\.json$|^docs/office/FOUNDER\.md$|(^|/)(CLAUDE|AGENTS)\.md$"  # no grant opens these
+NEVER = r"(^|/)(\.github|\.claude|office/ci|docs/archive)/|(^|/)office/((office|ruleset|grants)\.json|FOUNDER\.md)$|(^|/)(CLAUDE|AGENTS)\.md$"  # no grant opens these
 RULES = "office rules change only with the founder"
+REPO = "elkantongg/content-warrior"
+SECONDS = 7  # .claude/settings.json allows 10, and a call that is cut off there would go through
+PUSH = r"\bgit(?:\s+(?:-[Cc]\s*\S+|--?[\w-]+(?:=\S+)?))*\s+push\b([^\n;|&)]*)"
 
 
-def git(where, *a):
-    return subprocess.run(["git", "-C", where, *a], check=True, capture_output=True, text=True, timeout=4).stdout
+def run(*a, where=None):
+    return subprocess.run(a, cwd=where, check=True, capture_output=True, text=True, env={**os.environ, "GIT_NO_REPLACE_OBJECTS": "1"}).stdout
 
 
-def granted(root, name):
-    """Is this file open for the task whose branch is checked out? Only main counts, never the branch's own copy of the grants."""
-    branch = re.fullmatch(r"claude/cw-task-([1-9][0-9]*)", git(root, "symbolic-ref", "--short", "HEAD").strip())
-    if not branch or re.search(NEVER, name):
-        return False
-    return name in json.loads(git(root, "show", "refs/remotes/origin/main:office/grants.json")).get(branch[1], [])
+def project():
+    """The one folder this run works in, and its branch."""
+    root = os.path.realpath(os.environ["CLAUDE_PROJECT_DIR"])
+    if os.path.realpath(run("git", "rev-parse", "--show-toplevel", where=root).strip()) != root:
+        raise ValueError("not the repository's own folder")
+    return root, run("git", "symbolic-ref", "--short", "HEAD", where=root).strip()
+
+
+def granted(branch):
+    """The files the founder has opened for the task of this branch: from main on GitHub, and only while the task is active."""
+    n = re.fullmatch(r"claude/cw-task-([1-9][0-9]*)", branch)
+    if not n:
+        return []
+    task = json.loads(run("gh", "api", "repos/%s/issues/%s" % (REPO, n[1])))
+    if task["state"] != "open" or "cw:active" not in [x["name"] for x in task["labels"]] or not task["body"].startswith("Stream: office\n"):
+        return []
+    files = json.loads(run("gh", "api", "-H", "Accept: application/vnd.github.raw+json", "repos/%s/contents/office/grants.json?ref=main" % REPO)).get(n[1], [])
+    return [f for f in files if not re.search(NEVER, f)] if isinstance(files, list) else []
 
 
 def edit(path, cwd):
@@ -39,32 +56,48 @@ def edit(path, cwd):
     real = os.path.realpath(path)
     if not re.search(CLOSED, path) and not re.search(CLOSED, real):
         return None
-    where = os.path.dirname(real)
-    while not os.path.isdir(where):
-        where = os.path.dirname(where)
-    root = os.path.realpath(git(where, "rev-parse", "--show-toplevel").strip())
-    return None if granted(root, os.path.relpath(real, root)) else RULES
+    root, branch = project()
+    name = os.path.relpath(real, root)
+    return None if not re.search(NEVER, real) and name in granted(branch) else RULES
 
 
-def push(cwd):
-    """However a file was changed, by the editor or by a command: a closed one is not pushed."""
-    root = git(cwd, "rev-parse", "--show-toplevel").strip()
-    base = git(root, "merge-base", "refs/remotes/origin/main", "HEAD").strip()
-    names = git(root, "diff", "--name-only", "--no-renames", "-z", base) + git(root, "diff", "--name-only", "--no-renames", "-z", base, "HEAD") + git(root, "ls-files", "-o", "-z", "--exclude-standard")
-    shut = sorted({n for n in names.split("\0") if n and re.search(CLOSED, n) and not granted(root, n)})
+def push(command):
+    """Only the branch that is checked out goes to GitHub, under its own name; and no closed file with it, however it was changed."""
+    root, branch = project()
+    for rest in re.findall(PUSH, command):
+        words = [w for w in shlex.split(re.sub(r"\d?>\S*", " ", rest)) if w not in ("-u", "-q", "--set-upstream", "--quiet")]
+        if words[:1] != ["origin"] or words[1:] not in (["HEAD"], [branch], ["HEAD:" + branch]):
+            return "use `git push -u origin HEAD`; other forms are not checked"
+    if len(re.findall(PUSH, command)) != len(re.findall(r"\bgit\s+push\b", command)):
+        return "use `git push -u origin HEAD`, without options before `push`"
+    main = json.loads(run("gh", "api", "repos/%s/git/ref/heads/main" % REPO))["object"]["sha"]
+    try:
+        base = run("git", "merge-base", main, "HEAD", where=root).strip()
+    except subprocess.CalledProcessError:
+        return "run `git fetch origin main` first"
+    diff = ("git", "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z")
+    names = [n for a in ((base,), ("--cached", base), (base, "HEAD")) for n in run(*diff, *a, where=root).split("\0")] + run("git", "ls-files", "-o", "-z", "--exclude-standard", where=root).split("\0")
+    shut = {n for n in names if re.search(CLOSED, n)}
+    shut = sorted(shut - set(granted(branch))) if shut else []
     return "%s (%s)" % (RULES, ", ".join(shut[:3])) if shut else None
 
 
 def judge(d):
-    i, cwd = d.get("tool_input", {}), d.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    i = d.get("tool_input", {})
     if d.get("tool_name") != "Bash":
-        return edit(i.get("file_path") or i["notebook_path"], cwd)
+        return edit(i.get("file_path") or i["notebook_path"], d.get("cwd") or os.getcwd())
     why = next((w for p, w in BAD if re.search(p, i["command"])), None)
-    return why or (push(cwd) if re.search(r"\bgit\b[^|;&]*\spush\b", i["command"]) else None)
+    return why or (push(i["command"]) if re.search(PUSH, i["command"]) else None)
+
+
+def late(*_):
+    raise TimeoutError
 
 
 if os.environ.get("CLAUDE_CODE_REMOTE") == "true":
     try:
+        signal.signal(signal.SIGALRM, late)
+        signal.alarm(SECONDS)
         why = judge(json.load(sys.stdin))
     except Exception as e:  # an error would let the call through
         why = "the guard could not decide (%s)" % type(e).__name__
