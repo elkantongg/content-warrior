@@ -1,6 +1,9 @@
 """python3 -m unittest office/test_office.py  — decisions only; no network. The claim race uses two real clones of a local repository."""
 import argparse
+import ast
+import base64
 import contextlib
+import difflib
 import datetime as dt
 import hashlib
 import io
@@ -18,6 +21,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import control as O  # noqa: E402
+import jsread  # noqa: E402
 
 NOW = dt.datetime(2026, 12, 22, 12, 0, tzinfo=dt.timezone.utc)
 SHA = "a" * 40
@@ -506,6 +510,7 @@ class GitHub:
         self.left = 10**6
         self.pulls, self.calls, self.main, self.tested = [], [], "2026-12-20T09:00:00Z", "2026-12-20T10:05:00Z"
         self.switch, self.runs, self.timers = "on", [], []  # switch None: the setting cannot be read
+        self.events, self.blobs, self.author = {}, {}, None  # blobs: (path, commit) -> text; author: who writes comments, the founder unless a test says so
         self.real = O.run
 
     def labels(self, n):
@@ -534,6 +539,18 @@ class GitHub:
         m = re.fullmatch(r"issues/(\d+)(?:/(labels|comments))?(?:/([\w:]+))?(\?per_page=100)?", path)
         n = int(m[1]) if m else None
         if method == "GET":
+            if path == "issues?state=closed&labels=cw:task,cw:review&creator=%s&per_page=100" % O.FOUNDER:
+                return [i for i in self.issues.values() if i["state"] == "closed" and "cw:review" in [x["name"] for x in i["labels"]]]
+            e = re.fullmatch(r"issues/(\d+)/events\?per_page=100", path)
+            if e:
+                return self.events.get(int(e[1]), [])
+            if path == "compare/%s...%s?per_page=1" % ("b" * 40, SHA):
+                return {"merge_base_commit": {"sha": "m" * 40}}
+            c = re.fullmatch(r"contents/(.+)\?ref=(\w+)", path)
+            if c:
+                data = self.blobs[urllib.parse.unquote(c[1]), c[2]]
+                data = data if isinstance(data, bytes) else data.encode()
+                return {"type": "file", "encoding": "base64", "sha": blob(data), "size": len(data), "content": base64.encodebytes(data).decode()}
             if path.startswith("issues?state=open&labels=cw:task&creator=%s&" % O.FOUNDER):
                 return [i for i in self.issues.values() if i["state"] == "open"]  # an outsider's too: the code must not rely on the query
             if m and m[2] == "comments":
@@ -565,10 +582,13 @@ class GitHub:
             return []
         if method == "POST" and m and m[2] == "labels":
             self.issues[n]["labels"] += [{"name": x} for x in body["labels"]]
+            self.events.setdefault(n, []).extend({"event": "labeled", "label": {"name": x}} for x in body["labels"])
             return []
         if method == "POST" and m and m[2] == "comments":
-            return self.comments.setdefault(n, []).append({"user": {"login": O.FOUNDER}, "created_at": O.utcnow().isoformat(), "updated_at": O.utcnow().isoformat(), **body})
+            return self.comments.setdefault(n, []).append({"user": {"login": self.author or O.FOUNDER}, "created_at": O.utcnow().isoformat(), "updated_at": O.utcnow().isoformat(), **body})
         if method == "PATCH" and m and not m[2]:
+            if body.get("state") == "closed":
+                self.events.setdefault(n, []).append({"event": "closed"})
             return self.issues[n].update(body)
         if method == "POST" and path == "actions/workflows/cw-timer.yml/dispatches":
             return self.timers.append(body)
@@ -580,6 +600,164 @@ class GitHub:
         if method == "PUT" and path == "pulls/7/merge":
             return self.merges.append(body)
         raise AssertionError("GitHub was asked for %s %s" % (method, path))
+
+
+def blob(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def change(before, after, name="cw/web/app.js", status="modified"):
+    """A file of a pull request as GitHub lists it, with the whole texts the gate reads."""
+    patch = list(difflib.unified_diff(before.split("\n")[:-1], after.split("\n")[:-1], lineterm=""))[2:]
+    plus, minus = (sum(x.startswith(k) for x in patch) for k in "+-")
+    return {"filename": name, "status": status, "additions": plus, "deletions": minus, "patch": "\n".join(patch), "sha": blob(after.encode()), "before": before, "after": after}
+
+
+def listed(x):
+    return {k: v for k, v in x.items() if k not in ("before", "after")}
+
+
+# The two real false alarms, the lines of cw/web/app.js as they were in ff69396 (#185) and 5460e27 (#187), cut down to a small file that stands by itself.
+WORDS_185 = '''const brfSavedWords = hs => !hs.ok ? "Saved versions could not be read."  // #184: only what was just read
+  : hs.rows.length ? `Current: version ${hs.rows[0].version}, saved ${fmtDate(hs.rows[0].created_at)}` : "No brief saved yet.";
+'''
+BEFORE_185 = '''function briefForm(brandId, project, briefs) {
+  const scope = { brand: brandId, project: project.id };
+  const foot = h("span", { class: "small muted", text: !hist.ok ? "Saved versions could not be read." : latest ? `Current: version ${latest.version}, saved ${fmtDate(latest.created_at)}` : "No brief saved yet." });
+  return foot;
+}
+'''
+AFTER_185 = WORDS_185 + BEFORE_185.replace(BEFORE_185.split("\n")[2], '  const foot = h("span", { class: "small muted", text: brfSavedWords(hist) });')
+BEFORE_187 = AFTER_185
+AFTER_187 = BEFORE_187.replace(WORDS_185, WORDS_185 + '''const brfAddressWords = hs => !hs.ok ? ""  // #186: the ?saved=N sentence; after a failed read the line below says so alone
+  : hs.rows.length ? `The current saved version is ${hs.rows[0].version}.` : "No brief saved yet.";
+''')
+
+
+class Reader(unittest.TestCase):
+    def test_what_each_character_is(self):
+        for code, want in [("a='x//y';//z", "ccsssssscl" + "ll"), ('"\\"//";x', "ssssss" + "cc"), ("'a\\\nb'+1", "ssssss" + "cc"), ("'a\\\r\nb'", "sssssss"), ("a/*b*/c", "cbbbbbc"),
+                           ("x=/a\\/[/]b/g;y", "ccrrrrrrrrrrcc"), ("a/b//c", "ccclll"), ("(a)/b//c", "ccccclll"), ("`a${`b${1}`}c`//d", ""),
+                           ("//a\nb", "lllcc"), ("//a\rb", "lllcc"), ("//a\u2028b", "lllcc"), ("//a\u2029b", "lllcc"), ("return /'/", "cccccccrrr"), ("a.in/2//x", "cccccclll")]:
+            with self.subTest(code):
+                got, why = jsread.read(code)
+                if "`" in code:  # nested templates: what is code between them is what matters
+                    self.assertEqual((got[code.index("1")], got[-3:], got[0], got[code.index("b")], why), ("c", "lll", "t", "t", ""))
+                else:
+                    self.assertEqual((got, why), (want, ""))
+
+    def test_where_it_is_not_sure(self):
+        for code in ["a='x\n'", "a='x", "`x", "`${a`", "a=/x", "a=/x\n/", "a=/x/q", "/*x", "(a", "a)", "[a}", "x={}\n/a/.test(s)", "if (a) /x/.test(s)", "while (a) /x/.test(s)", "for (;;) /x/.test(s)",
+                     "for await (x of y) /x/.test(s)", "a = 1\n/2", "a\r/2", "a\u2028/2", "a\u2029/2", "a /*\n*/ / 2", "a /*\u2028*/ / 2", "a // b\n/2", "f(x)\n/2", "x[0]\n/2", '"s"\n/2', "`t`\n/2", "1\n/2", "/r/\n/2", "`${a\n/2}`", "a\n/= 2", "a++ /2", "a-- /2", "a++ /2/ 1", "a-- /2/ 1", "x = yield /2/", "a = of /2", "<!-- x", "x --> y", "#!x", "@a", "//# sourceURL=x", "//@ x", "/*# x */", "a\\u0062=1", "\u00e9=1",
+                     "a=1\x00", "a='\u202e'", "\ufeffa=1", "a='\u200b'", "// \u2066", "a\x0c=1", "a = 1 \u00a0"]:
+            with self.subTest(code=code):
+                got, why = jsread.read(code)
+                self.assertIsNone(got, code)
+                self.assertRegex(why, r", line \d+$")
+
+    def test_every_page_script_is_read_to_its_end_or_reported(self):
+        found = sorted((Path(O.__file__).parent.parent / "cw/web").glob("*.js"))
+        read = [jsread.read(p.read_bytes().decode()) for p in found]
+        for p, (got, why) in zip(found, read):
+            self.assertTrue(len(got) == len(p.read_bytes().decode()) if got is not None else why, p.name)
+        print("\npage scripts: %d, read to the end: %d, not sure: %s" % (len(found), sum(c is not None for c, _ in read), [p.name for p, (c, _) in zip(found, read) if c is None]))
+        self.assertTrue(found)
+
+
+class Rule(unittest.TestCase):
+    def why(self, *files):
+        return [x for x in O.risk(list(files)) if "touches" in x or "lines (limit" in x]
+
+    def added(self, line, before="const a = 1;\n", **k):
+        return self.why(change(before, before + line + "\n", **k))
+
+    def test_the_two_real_false_alarms_are_low_risk(self):
+        for before, after in ((BEFORE_185, AFTER_185), (BEFORE_187, AFTER_187)):
+            x = change(before, after)
+            self.assertEqual(O.risk([x]), [])
+            self.assertIn('touches ""  //', O.risk([listed(x)])[0])  # by the raw lines it is still the false alarm
+
+    def test_words_of_comments_touch_nothing(self):
+        for line in ["// fetch the list again", "x(); // see https://example.org/a", "/* approve: POST /api/x/approve */", 'y = "a";  // then fetch', "y = 'a' // b", "y = `a` /* b */ // c",
+                     '// an address like "//x.example"', "/* localStorage, innerHTML */ x = 1;", 'x("a") // "//b"', "/*\n  import the thing\n  eval(x)\n*/", 'x = "a"//b']:
+            with self.subTest(line):
+                self.assertEqual(self.added(line), [])
+
+    def test_what_a_comment_excuses(self):
+        """The rule itself, on one match: classes are of the line behind its sign."""
+        self.assertIn(O.ADDRESS, O.C["merge"]["risky"])
+        for name, pattern, classes, i, j, want in [
+            ("in a comment", "x", "ccllll", 3, 6, True), ("partly code", "x", "ccllll", 2, 6, False), ("the sign alone", "x", "llll", 0, 1, False), ("sign and code", "x", "cccccc", 0, 5, False),
+            ("sign and comment", "x", "bbbbbb", 0, 5, True), ("an address before a comment", O.ADDRESS, "sssccll", 3, 8, True), ("an address in text", O.ADDRESS, "sssss", 1, 4, False),
+            ("not where the comment begins", O.ADDRESS, "clll", 1, 5, False), ("another pattern at a comment", "x", "sssccll", 3, 8, False), ("a block comment", O.ADDRESS, "sccbb", 1, 6, False)]:
+            with self.subTest(name):
+                self.assertEqual(O.excused(pattern, classes, i, j), want)
+
+    def test_code_and_text_stay_consequential(self):
+        for line in ['u = "//x";', 'u = "// x.example";', 'u = "//\tx";', 'u = "  //x";', 'u = "//" +', 'u = "// " + v;', 'u = "// x@y";', "u = `//x`;", "u = `a ${`//x`} b`;", 'u = `${v ? `${"//y"}` : 1}`;',
+                     's = "/*"; fetch(u); // */', 's = "*/"; fetch(u);', "/['\"]/.test(s); u = '//x';", "/\\/\\//.test(s); fetch(u);", 'r = a / b / "//x";', "/* c */ fetch(u);", "// c\u2028fetch(u);",
+                     "// c\rfetch(u);", "x = 1; // c\u2029eval(v)", "// fetch \u0041\nf\\u0065 = 1;", "// fetch\nu = 'x", "u = '//x' // c", "x = /* c */ location;", "/* c */ import x from './a.js'",
+                     "  import x from './a.js'", '"//x" /* c */', 'x = api(/* c */ "u");', "// fetch" + " " * O.LONG]:
+            with self.subTest(line):
+                self.assertTrue(self.added(line))
+
+    def test_a_line_end_may_stand_for_a_semicolon(self):
+        """GHOST on 93f464f: JavaScript ends "var x" at the line end, so the "/" that follows opens a regular expression and what comes after it runs."""
+        inside = "function f(s, u, nav) {\n%s\n}\n"
+        for name, body in [("var", "var x\n/[/*]/.test(s); fetch(u) // */]"), ("let", "let x\n/[/*]/.test(s); fetch(u) // */]"), ("break to a label", "L: for (;;) { break L\n/[/*]/.test(s); fetch(u) // */]\n}"),
+                           ("continue to a label", "L: for (;;) { continue L\n/[/*]/.test(s); fetch(u) // */]\n}"), ("over several lines", "var x\n/[/*]/.test(s)\nfetch(u)\nlocalStorage.setItem(u, s)\n// */]"),
+                           ("a line end in a comment", "var x /*\n*/ /[/*]/.test(s); fetch(u) // */]"), ("another line end", "var x\u2028/[/*]/.test(s); fetch(u) // */]"),
+                           ("an address", 'var x\n/"/.test(s); nav("//evil.example/p")')]:
+            with self.subTest(name):
+                code = inside % body
+                self.assertIsNone(jsread.read(code)[0])
+                self.assertTrue(self.why(change(inside % "", code)))
+                self.assertTrue(self.why(change("", code, status="added")))
+
+    def test_every_risky_line_stays_consequential_beside_a_comment(self):
+        tree = ast.parse(Path(__file__).read_text())
+        old = next(x for x in ast.walk(tree) if isinstance(x, ast.FunctionDef) and x.name == "test_lines_that_reach_further_than_the_page_need_the_founder")
+        lines = ast.literal_eval(next(x for x in old.body if isinstance(x, ast.For)).iter)
+        self.assertGreater(len(lines), 40)
+        for line in lines:
+            for text in (line, "/* a note */ " + line, line + " // a note", line + " /* a note */"):
+                for before, after in (("x = 1;\n", "x = 1;\n" + text + "\n"), ("x = 1;\n" + text + "\n", "x = 1;\n")):  # added and removed
+                    with self.subTest(text, removed=len(after) < len(before)):
+                        self.assertTrue(self.why(change(before, after)))
+
+    def test_a_comment_mark_changes_lines_nobody_touched(self):
+        gap = "a = 1;\n" * 9
+        for name, before, after in [("opens code", "/*\n" + gap + "fetch(u);\n" + gap + "*/\n", gap + "fetch(u);\n" + gap),
+                                    ("takes code out", "x = 1;\n" + gap + "  state: 'approved',\n" + gap, "x = 1;\n/*\n" + gap + "  state: 'approved',\n" + gap + "*/\n"),
+                                    ("one mark", "// /*\n" + gap + "fetch(u);\n" + gap + "// */\n", "/*\n" + gap + "fetch(u);\n" + gap + "// */\n"),
+                                    ("into a template", "// x\n" + gap + 'u = "//h";\n', "x = `\n" + gap + 'u = "//h";`;\n')]:
+            with self.subTest(name):
+                self.assertTrue(self.why(change(before, after)))
+        most = O.C["merge"]["max_lines"]
+        many = "".join("a%d = 1;\n" % i for i in range(most))  # all different, so that the difference is only the two marks
+        self.assertEqual(self.why(change("/*\n" + many + "*/\n", many)), ["%d changed lines (limit %d)" % (most + 2, most)])
+
+    def test_what_does_not_fit_is_judged_raw(self):
+        x = change("a = 1;\n" * 20, "a = 1;\n" * 2 + "// fetch\n" + "a = 1;\n" * 16 + "// fetch\n" + "a = 1;\n" * 2)
+        self.assertEqual(O.risk([x]), [])
+        lines = x["after"].split("\n")
+        other = lambda side, i, text: "\n".join(x[side].split("\n")[:i] + [text] + x[side].split("\n")[i + 1:])
+        for name, k in [("no before", {"before": None}), ("no after", {"after": None}), ("another added line", {"after": other("after", 2, "// eval")}), ("another context line", {"after": other("after", 1, "b = 2;"), "before": other("before", 1, "b = 2;")}),
+                        ("another line between", {"after": other("after", 9, "b = 2;")}), ("a line more", {"after": "\n".join(lines) + "b\n"}), ("counts", {"additions": x["additions"] + 1}),
+                        ("a header that lies", {"patch": x["patch"].replace("@@ -1,", "@@ -2,", 1)}),
+                        ("a new side that lies", {"patch": x["patch"].replace(" +1,", " +2,", 1)}), ("a count that lies", {"patch": x["patch"].replace("-1,3 ", "-1,4 ", 1)}), ("a short hunk", {"patch": x["patch"].rsplit("\n", 1)[0]}), ("no hunk", {"patch": "+// fetch"}),
+                        ("another kind of line", {"patch": x["patch"] + "\n?"}), ("not sure after", {"after": x["after"] + "`\n", "before": x["before"] + "`\n"}), ("not sure before", {"before": x["before"] + "(\n"})]:
+            with self.subTest(name):
+                self.assertEqual(len(self.why({**x, **k})), 1)
+        x2 = change("a\nb\n", "a\nb\n// fetch\n")
+        self.assertEqual(O.risk([x2]), [])  # the next one: the difference shows another untouched line than the files have
+        self.assertEqual(len(self.why({**x2, "patch": x2["patch"].replace(" b", " d")})), 1)
+        self.assertEqual(O.risk([change("a\n", "a\nb\n")]), [])
+        self.assertEqual(O.risk([change("", "// fetch\n", status="added")]), [])
+        self.assertTrue(self.why(change("a {}\n", "a {}\n// fetch\n", "cw/web/style.css")))  # CSS has no such comment
+        self.assertEqual(self.why({**x, "before": x["before"] + "(\n"})[0], 'cw/web/app.js:3 touches "fetch" (\\bfetch\\b) in "// fetch" (not read as code: a bracket or template is left open, line 22)')
+        long = change("a\n", "a\nfetch(u); // " + "x" * 300 + "\n")
+        self.assertEqual(self.why(long), ['cw/web/app.js:2 touches "fetch" (\\bfetch\\b) in "%s"' % ("fetch(u); // " + "x" * 67)])
 
 
 class Commands(unittest.TestCase):
@@ -1061,6 +1239,210 @@ class Commands(unittest.TestCase):
         self.checked([f("cw/store.py", "modified")], [QA])  # the switch never replaces the founder
         self.do("gate", 7, CW_AUTOMERGE="#9 until " + at(2))
         self.assertEqual(self.hub.merges, [])
+
+    ONE = "#9 until 2026-12-20T12:00Z"
+    BOT = "github-actions[bot]"
+
+    def ready(self):
+        """A low-risk change of task 9 that may merge: ECHO's pass, green tests."""
+        self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
+
+    def at(self, hm, text, who=O.FOUNDER, **k):
+        day = "2026-12-20T%s:00Z" % hm
+        return {**said(text, who), "created_at": day, "updated_at": day, **k}
+
+    def gate7(self, switch=ONE):
+        before = len(self.hub.merges)
+        g = self.do("gate", 7, CW_AUTOMERGE=switch)[1]
+        return g, len(self.hub.merges) - before
+
+    def test_the_real_false_alarms_merge_in_the_stand_in(self):
+        for before, after in ((BEFORE_185, AFTER_185), (BEFORE_187, AFTER_187)):
+            x = change(before, after)
+            for readable in (True, False):
+                for passed in (True, False):
+                    with self.subTest(readable=readable, passed=passed):
+                        self.checked([listed(x)], [QA] if passed else [])
+                        self.hub.pr["base"]["sha"] = "b" * 40
+                        if readable:
+                            self.hub.blobs = {("cw/web/app.js", "m" * 40): before, ("cw/web/app.js", SHA): after}
+                        g, merged = self.gate7()
+                        self.assertEqual((g["risk"], merged), ("low" if readable else "consequential", int(readable and passed)), g["risk_reasons"])
+
+    def test_a_file_that_is_not_given_whole_stays_raw(self):
+        x = change(BEFORE_185, AFTER_185)
+        for name, wrong in [("another blob", {"sha": "0" * 40}), ("cut off", {"size": 1}), ("too large", {"encoding": "none", "content": ""}), ("no file", {"type": "symlink"}),
+                            ("no text", {"content": base64.b64encode(b"\xff").decode(), "size": 1, "sha": x["sha"]})]:
+            with self.subTest(name):
+                self.checked([listed(x)], [QA])
+                self.hub.pr["base"]["sha"] = "b" * 40
+                self.hub.blobs = {("cw/web/app.js", "m" * 40): BEFORE_185, ("cw/web/app.js", SHA): AFTER_185}
+                real = self.hub.call
+                self.hub.call = lambda method, path, body: {**real(method, path, body), **wrong} if path.startswith("contents/") and path.endswith(SHA) else real(method, path, body)
+                g, merged = self.gate7()
+                self.assertEqual((g["risk"], merged), ("consequential", 0))
+
+    def test_bytes_that_are_no_text_stay_raw(self):
+        """Read with replacement signs this file would fit the difference: it must not be read at all."""
+        old = b"// \xff\n" + b"".join(b"a%d = 1;\n" % i for i in range(9))
+        new = old + b"// fetch\n"
+        x = {**change(old.decode("utf-8", "replace"), new.decode("utf-8", "replace")), "sha": blob(new)}
+        self.checked([listed(x)], [QA])
+        self.hub.pr["base"]["sha"] = "b" * 40
+        self.hub.blobs = {("cw/web/app.js", "m" * 40): old, ("cw/web/app.js", SHA): new}
+        g, merged = self.gate7()
+        self.assertEqual((g["risk"], merged), ("consequential", 0))
+
+    def test_every_end_of_a_permission_for_one_task(self):
+        """One gate run of the stand-in for each way; afterwards the variable still holds the text, the labels and verdicts look fine again, and nothing merges."""
+        label = lambda n: {"event": "labeled", "label": {"name": n}}
+        result, fail, passed = self.at("10:31", "CW-RESULT review\n\nn"), "CW-QA FAIL " + "b" * 40, "CW-QA PASS " + SHA
+        merged_one = {"number": 6, "state": "closed", "merged_at": "2026-12-20T10:00:00Z", "merge_commit_sha": "d" * 40}
+
+        def told(hub):
+            hub.comments[9].append(self.at("10:31", "CW-NOTICE @x", self.BOT))
+
+        def verdicts(*some, handed=result):
+            def put(hub):
+                hub.comments = {7: list(some), 9: [handed]}
+            return put
+        ways = [("merged", lambda hub: hub.pulls.append({**hub.pr, **merged_one})),
+                ("blocked", lambda hub: hub.events.update({9: [label("cw:blocked"), label("cw:queued"), label("cw:review")]})),
+                ("closed", lambda hub: hub.events.update({9: [{"event": "closed"}, {"event": "reopened"}]})),
+                ("notice", told),
+                ("failed at the hand-off", verdicts(self.at("10:20", fail), self.at("10:25", fail), self.at("10:40", passed))),
+                ("failed after it", verdicts(self.at("10:30", passed), self.at("10:33", fail), self.at("10:34", passed))),
+                ("edited after it", verdicts(self.at("10:30", passed, updated_at="2026-12-20T10:33:00Z"), self.at("10:34", passed))),
+                ("failed on an earlier pull request", lambda hub: (hub.pulls.append({**hub.pr, "number": 6, "state": "closed"}),
+                                                                   hub.comments.update({6: [self.at("10:33", fail)]})))]
+        for name, happens in ways:
+            with self.subTest(name):
+                self.ready()
+                happens(self.hub)
+                if name == "merged":
+                    self.hub.pulls.reverse()  # the open one is still the one that is looked at
+                g, merged = self.gate7()
+                self.assertEqual((merged, bool(g.get("ended")) or g["state"] != "success"), (0, True), g)
+                self.assertEqual(self.gate7()[1], 0)  # and no later check revives it
+                if g.get("ended"):
+                    self.assertEqual((g["tell"], self.hub.calls[-1]), (True, ("watch", {"ref": "main"})))
+                    self.assertEqual(self.hub.statuses[-1]["description"], "not merged by the gate: %s" % g["ended"])  # no "ready" is left standing
+        self.ready()
+        self.later(hours=3)
+        self.assertEqual(self.gate7()[1], 0)
+
+    def test_a_fail_the_founder_was_told_of_stays_when_the_comment_goes(self):
+        self.ready()
+        self.hub.author = self.BOT
+        self.hub.comments[7].append(self.at("10:33", "CW-QA FAIL " + SHA))
+        self.later(minutes=1)
+        self.assertEqual(self.do("watch", CW_AUTOMERGE=self.ONE)[0], 0)
+        del self.hub.comments[7][-1]
+        self.assertEqual(self.gate7()[1], 0)
+
+    def test_what_does_not_end_a_permission(self):
+        for name, happens in [("nothing", lambda hub: None), ("failed once before the hand-off", lambda hub: hub.comments[7].insert(0, self.at("10:20", "CW-QA FAIL " + "b" * 40))),
+                              ("others' words", lambda hub: (hub.comments[9].append(self.at("10:32", "CW-NOTICE @x", "stranger")), hub.comments[7].append(self.at("10:33", "CW-QA FAIL " + "b" * 40, "stranger")))),
+                              ("other labels", lambda hub: hub.events.update({9: [{"event": "labeled", "label": {"name": "cw:review"}}, {"event": "mentioned"}]})),
+                              ("fail without a hand-off", lambda hub: hub.comments.update({9: [], 7: [self.at("10:20", "CW-QA FAIL " + "b" * 40), QA_AT]})),
+                              ("failed after a pass without a hand-off", lambda hub: hub.comments.update({9: [], 7: [QA_AT, self.at("10:32", "CW-QA FAIL " + "b" * 40)]}))]:
+            QA_AT = self.at("10:30", "CW-QA PASS " + SHA)
+            with self.subTest(name):
+                self.ready()
+                happens(self.hub)
+                self.assertEqual(self.gate7()[1], 1)
+        self.ready()
+        self.hub.events = {9: [{"event": "closed"}]}
+        self.assertEqual(self.gate7("on")[1], 1)  # "on" for every task has no such end
+
+    def test_records_and_time_are_read_again_right_before_the_merge(self):
+        """Between the first look of one command and the merge the time passes, or a record appears."""
+        for name, meanwhile in [("a notice", lambda: self.hub.comments[9].append(self.at("10:36", "CW-NOTICE @x", self.BOT))),
+                                ("blocked", lambda: self.hub.events.update({9: [{"event": "labeled", "label": {"name": "cw:blocked"}}]}))]:
+            with self.subTest(name):
+                self.ready()
+                real = O.gate
+
+                def slow(n):
+                    g = real(n)
+                    meanwhile()
+                    return g
+                with mock.patch.object(O, "gate", slow):
+                    g, merged = self.gate7()
+                self.assertEqual((g["auto_merge"], merged, bool(g["ended"])), (True, 0, True))
+        with self.subTest("time runs out while the records are read"):
+            self.ready()
+            real_over = O.over
+
+            def long_reading(n):
+                self.later(hours=2)
+                return real_over(n)
+            with mock.patch.object(O, "over", long_reading):
+                g, merged = self.gate7()
+            self.assertEqual((merged, g["ended"]), (0, "its time is over"))
+
+    def test_unreadable_records_stop_the_merge_and_the_founder_is_told(self):
+        for fails in ("issues/9/events", "pulls?"):
+            with self.subTest(fails):
+                self.ready()
+                self.hub.author = self.BOT
+                self.hub.fails = fails if fails != "pulls?" else None
+                if fails == "pulls?":
+                    real = O.gate
+
+                    def then_fail(n):
+                        g = real(n)
+                        self.hub.fails = "pulls?"
+                        return g
+                    with mock.patch.object(O, "gate", then_fail):
+                        g, merged = self.gate7()
+                else:
+                    g, merged = self.gate7()
+                self.assertEqual((merged, g["ended"], g["tell"]), (0, "GitHub's records cannot be read", True))
+                self.do("notify", 9, GITHUB_ACTIONS="true", CW_AUTOMERGE=self.ONE)
+                self.assertEqual(sum(c["body"].startswith("CW-NOTICE") for c in self.hub.comments[9]), 1)
+                self.hub.fails = None
+                self.assertEqual(self.gate7()[1], 0)  # told once: the permission is over
+
+    def test_after_a_merge_by_the_gate_the_founder_is_told_once(self):
+        mention = "CW-MERGED #7 as cccccccccccc\n\n@%s the gate merged this by itself." % O.FOUNDER
+        for who, want in ((self.BOT, mention), (O.FOUNDER, "CW-MERGED #7 as cccccccccccc")):
+            with self.subTest(who):
+                self.ready()
+                self.hub.author = self.BOT
+                if who == self.BOT:
+                    self.assertEqual(self.gate7()[1], 1)
+                self.merged()
+                self.hub.pr["merged_by"] = {"login": who}
+                self.hub.fails, self.hub.left = "issues/9/labels", 1  # the task is not moved the first time round: the next one says nothing again
+                with self.assertRaises(RuntimeError):
+                    self.do("watch", CW_AUTOMERGE=self.ONE)
+                self.do("watch", CW_AUTOMERGE=self.ONE)
+                self.do("watch", CW_AUTOMERGE=self.ONE)
+                self.assertEqual([c["body"] for c in self.hub.comments[9][1:]], [want])
+                self.assertEqual((self.hub.labels(9), self.gate7()[0].get("merged")), (["cw:done"], None))  # and the permission is over
+
+    def test_a_task_that_the_merge_itself_closed_is_still_reported(self):
+        """ECHO on 1c6c08a: "Closes #9" in the pull request makes GitHub close the task at the merge, before cw-watch looks."""
+        mention = "CW-MERGED #7 as cccccccccccc\n\n@%s the gate merged this by itself." % O.FOUNDER
+        for name, who, closed, want, label in [("the gate, just now", self.BOT, "10:36", [mention], "cw:done"), ("the founder", O.FOUNDER, "10:36", [], "cw:review"),
+                                               ("long ago", self.BOT, None, [], "cw:review")]:
+            with self.subTest(name):
+                self.ready()
+                self.hub.author = self.BOT
+                self.assertEqual(self.gate7()[1], 1)
+                self.merged()
+                self.hub.pr["merged_by"] = {"login": who}
+                self.hub.issues[9].update(state="closed", closed_at="2026-12-20T%s:00Z" % closed if closed else "2026-12-12T10:36:00Z")
+                self.hub.events[9] = [{"event": "closed"}]
+                if want:
+                    self.hub.fails, self.hub.left = "issues/9/labels", 1  # not moved the first time round: still told once only
+                    with self.assertRaises(RuntimeError):
+                        self.do("watch", CW_AUTOMERGE=self.ONE)
+                for later in ("off", self.ONE):  # switched off right after the merge: the founder is told all the same
+                    self.do("watch", CW_AUTOMERGE=later)
+                self.assertEqual([c["body"] for c in self.hub.comments[9][1:]], want)
+                self.assertEqual((self.hub.labels(9), self.hub.issues[9]["state"]), ([label], "closed"))
 
     def test_only_approved_streams_are_queued(self):
         with self.assertRaises(SystemExit) as e:
