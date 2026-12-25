@@ -26,6 +26,8 @@ REPO = "elkantongg/content-warrior"
 SECONDS = 7  # .claude/settings.json allows 10, and a call that is cut off there would go through
 PUSH = r"\bgit(?:\s+(?:-[Cc]\s*\S+|--?[\w-]+(?:=\S+)?))*\s+push\b([^\n;|&)]*)"
 
+OUTPUT = r"""(?:(?<!\S)\d)?>&\d|(?:&|(?<!\S)\d)?>>?[ \t]*[^\s;|&'"$()\\`]+"""  # where output goes says nothing about what is pushed
+
 
 def run(*a, where=None):
     return subprocess.run(a, cwd=where, check=True, capture_output=True, text=True, env={**os.environ, "GIT_NO_REPLACE_OBJECTS": "1"}).stdout
@@ -89,8 +91,10 @@ def judge(d):
     if d.get("tool_name") != "Bash":
         return edit(i.get("file_path") or i["notebook_path"], d.get("cwd") or os.getcwd())
     why = next((w for p, w in BAD if re.search(p, i["command"])), None)
-    said = re.sub(r"\d?>&\d|&?\d?>>?\s*[^\s;|&]+", " ", i["command"])  # where output goes says nothing about what is pushed
-    return why or (push(said) if re.search(PUSH, said) else None)
+    if why or not re.search(PUSH, i["command"]):
+        return why
+    said = re.sub(OUTPUT, " ", i["command"])
+    return push(said) if len(re.findall(PUSH, said)) == len(re.findall(PUSH, i["command"])) else "use `git push -u origin HEAD`; this form was not understood"
 
 
 def late(*_):

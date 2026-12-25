@@ -221,7 +221,7 @@ jobs:
             ".github/workflows/cw-tests.yml": "629bab75ef6c2bcf",
             ".github/workflows/cw-watch.yml": "bea019d4b016e54d",
             ".claude/settings.json": "83e30b56103c9ed5",
-            ".claude/hooks/cloud_guard.py": "dde98f6c03eea985",
+            ".claude/hooks/cloud_guard.py": "cbb94c89a4031601",
             "office/office.json": "04727ef4aea8aab4",
             "office/ruleset.json": "72dd2d3b844b9e9e",
             "office/ci/run.py": "de079663b50052be",
@@ -1775,6 +1775,9 @@ class Guard(unittest.TestCase):
             self.assertEqual(self.ask("Edit", at=c, file_path=str(c) + "/" + p), 2, p)
         (c / "cw/link").symlink_to(c / ".claude/hooks")
         self.assertEqual(self.ask("Write", at=c, file_path=str(c / "cw/link/cloud_guard.py")), 2)
+        task = json.loads((c.parent / "task").read_text())
+        (c.parent / "task").write_text(json.dumps({**task, "body": "Stream: office\r\n\r\nx"}))  # saved in a browser
+        self.assertEqual(self.ask("Edit", at=c, file_path=str(c / "office/control.py")), 0)
         inner = c / ".claude/hooks"  # a repository inside the repository opens nothing
         subprocess.run(["git", "init", "-qb", "claude/cw-task-4", str(inner)], check=True)
         for p in ("cloud_guard.py", "office/control.py"):
@@ -1819,15 +1822,20 @@ class Guard(unittest.TestCase):
 
     def test_only_the_branch_that_was_looked_at_is_pushed(self):
         c, git = self.repo({"4": ["office/control.py"]})
-        for a in ["origin claude/x", "origin claude/cw-task-5", "origin HEAD:claude/cw-task-5", "origin claude/x:claude/cw-task-4", "--all", "--tags origin", "origin abc123:refs/heads/claude/cw-task-4", "https://github.com/a/b HEAD", "", "origin", "origin HEAD claude/x", "-u origin HEAD 2>&1 claude/x", "origin HEAD >&2 --all", "origin HEAD > x claude/x"]:
+        for a in ["origin claude/x", "origin claude/cw-task-5", "origin HEAD:claude/cw-task-5", "origin claude/x:claude/cw-task-4", "--all", "--tags origin", "origin abc123:refs/heads/claude/cw-task-4", "https://github.com/a/b HEAD", "", "origin", "origin HEAD claude/x", "-u origin HEAD 2>&1 claude/x", "origin HEAD >&2 --all", "origin HEAD > x claude/x", "origin claude/cw-task-49>x", "origin HEAD >'a;b' claude/x", "origin HEAD >\\\nf claude/x"]:
             self.assertEqual(self.ask("Bash", at=c, command="git push " + a), 2, a)
-        for x in ["git -C /elsewhere push origin HEAD", "git -c a.b=c push origin HEAD", "%s && git push origin claude/x" % self.PUSH]:
+        for x in ["git -C /elsewhere push origin HEAD", "git -c a.b=c push origin HEAD", "%s && git push origin claude/x" % self.PUSH, "tee >(git push origin claude/x)", "echo > $(git push origin claude/x)", "# to >\ngit push origin claude/x", "sh <<E\n# <a@b>\ngit push origin claude/x\nE"]:
             self.assertEqual(self.ask("Bash", at=c, command=x), 2, x)
+        (c / "AGENTS.md").write_text("2\n")
+        for x in ["# to >\n%s", "# <a@b>\n%s", "tee >(%s)"]:
+            self.assertEqual(self.ask("Bash", at=c, command=x % self.PUSH), 2, x)
+        self.assertIn("Report it as blocked", self.ask("Bash", at=c, say=True, command=self.PUSH))
         c2, _ = self.repo({}, branch="other")
         subprocess.run(["git", "checkout", "-q", "main"], cwd=c2, check=True)
         self.assertEqual(self.ask("Bash", at=c2, command=self.PUSH), 2)
         (c.parent / "main").write_text(json.dumps({"object": {"sha": "0" * 40}}))  # main moved on and is not here yet
-        self.assertIn("git fetch origin main", self.ask("Bash", at=c, say=True, command=self.PUSH))
+        advice = self.ask("Bash", at=c, say=True, command=self.PUSH)
+        self.assertEqual(("git fetch origin main" in advice, "Report it as blocked" in advice), (True, False))
 
     def test_what_the_guard_cannot_decide_is_refused(self):
         for raw in ("", "{", "[]", '{"tool_name": "Bash", "tool_input": {}}', '{"tool_name": "Edit", "tool_input": {}}'):
