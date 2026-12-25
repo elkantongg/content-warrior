@@ -83,11 +83,12 @@ green together with the present `main`, and the gate's own word that it is low r
 | 13 | Comments naming risky words are low; every listed false negative stays consequential | met in tests |
 | 14 | Every line of the earlier risky-line test stays consequential, also beside a comment; present `cw/web/*.js` read or reported | met in tests; 16 scripts, 16 read to the end, 0 not sure |
 | 15 | Removing each safeguard once makes a test fail | met: 64 removals, 64 caught (local script, not kept in the repository) |
-| 16 | One stand-in gate run for each way of ending and the single notice, run by `cw-tests` | RUN16 |
+| 16 | One stand-in gate run for each way of ending and the single notice, run by `cw-tests` | met: `cw-tests` run 51766378285 on `291424f` (merged with `main` `0bf277a`), step `python3 -m unittest office/test_office.py`: 134 run, OK |
 - Found while building: a match could begin in front of a comment and hide the code behind it (`/* c */ import x`, also missed by the raw rule), so a line is also searched with its comments blanked. The reader alone gives no proof that a change is safe; GHOST's review and ECHO's own cases are separate.
 - Not seen live: the live end of a permission and the notice after a merge wait for the fourth trial.
 - This task's first start (claimed 2026-12-25 02:07:33, blocked 02:13:54): the cloud guard refused every edit under `office/` and `docs/office/` in cloud runs, the only paths this task may change. The founder merged #189 (`0bf277a`, 08:36:10), which opens single files for one task.
-- The guard in this run: no refusal up to this record. It checks the edit tools and each push; part of the changes to `control.py` and `test_office.py` was written by script from the shell, which only the push check covers. All are files the grant names.
+- This table was written after the local test runs and before the `cw-tests` run; its criteria are the issue's, which came first.
+- The guard in this run: it worked, with no refusal up to this record, the first push included. It checks the edit tools and each push; part of the changes to `control.py` and `test_office.py` was written by script from the shell, which only the push check covers. All are files the grant names.
 
 **Still open.** A2: the founder's own look at the page. A11: usage credits seen as off by the founder; GHOST's check of this change. A12: one task from the queue to `main` with no action by the founder. A13: an automatic merge while the computer sleeps or is off.
 **Fourth trial, conditions fixed on 2026-12-25 (to settle A12 and A13 together):** one new low-risk product task; a permission for that task alone; the founder's computer asleep or off from before the claim until the notice; no start by hand; and in the cloud: claim, commit, `cw-tests`, ECHO's pass, merge by the gate, task closed, one notice to the founder, permission ended.
