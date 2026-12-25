@@ -16,6 +16,7 @@ The claim is a branch whose commits only ever move forward. A push that is not a
 claim at once exactly one succeeds. Nothing is force-pushed.
 """
 import argparse
+import base64
 import datetime as dt
 import fnmatch
 import json
@@ -24,8 +25,12 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
 import uuid
 from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parent))  # last: nothing here may stand in for a module of Python's own
+import jsread  # noqa: E402
 
 C = json.loads((Path(__file__).parent / "office.json").read_text())
 LIM, REPO, FOUNDER = C["limits"], C["repo"], C["founder"]
@@ -228,9 +233,134 @@ def match(path, patterns):
     return any(fnmatch.fnmatchcase(path, p) and path.count("/") == p.count("/") for p in patterns)
 
 
+ADDRESS = "[\"'`]\\s*//"  # the pattern of merge.risky for an address without a scheme, in quotes
+LONG = 2000  # a longer line is judged raw
+
+
+def excused(pattern, classes, i, j):
+    """True when the match x[i:j] of a line with its sign is caused by comment text. classes: what each character behind the sign is."""
+    start = max(i, 1)  # the sign belongs to the difference, not to the file
+    if j <= start:
+        return False
+    if all(k in "lb" for k in classes[start - 1:j - 1]):
+        return True
+    p = j - 3  # where the match's "//" begins, in classes
+    return pattern == ADDRESS and p >= 0 and classes[p] == "l" and (p == 0 or classes[p - 1] != "l")
+
+
+def touched(x, classes):
+    """The first match of a risky pattern in a line of the difference that no comment explains, as (match, pattern), or None. classes None: raw.
+    A line read is also searched with its comments blanked, so that a comment in front cannot keep a pattern from the code behind it."""
+    bare = None if classes is None else x[:1] + "".join(" " if k in "lb" else c for c, k in zip(x[1:], classes))
+    for pattern in C["merge"]["risky"]:
+        r = re.compile(pattern)
+        if classes is None or len(x) > LONG:
+            m = r.search(x)
+        else:
+            m = next((m for m in (r.match(x, i) for i in range(len(x))) if m and not excused(pattern, classes, m.start(), m.end())), None) or r.search(bare)
+        if m:
+            return m, pattern
+
+
+def raw(patch):
+    """(sign, line number, line, None) for every added or removed line."""
+    old = new = 0
+    for x in patch.split("\n"):
+        head = re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)", x)
+        if head:
+            old, new = int(head[1]), int(head[2])
+            continue
+        if x.startswith(("+", "-")):
+            yield x[0], new if x[0] == "+" else old, x[1:], None
+        old, new = old + (not x.startswith("+")), new + (not x.startswith("-"))
+
+
+def classed(text):
+    """The lines of a whole file, each with what its characters are."""
+    if text is None:
+        raise ValueError("the whole file was not read")
+    classes, why = jsread.read(text)
+    if classes is None:
+        raise ValueError(why)
+    out, at = [], 0
+    for line in text.split("\n"):
+        out.append((line, classes[at:at + len(line)]))
+        at += len(line) + 1
+    return out[:-1] if text.split("\n")[-1] == "" else out
+
+
+def aligned(f):
+    """The lines of a script to judge, as (sign, number, line, classes), and how many untouched lines changed their meaning. An untouched line that is
+    now code, or no longer code, is judged in both versions. Raises ValueError unless the two whole files and the difference fit line for line."""
+    old, new = classed(f.get("before")), classed(f.get("after"))
+    rows, turned, o, n, signs = [], 0, 0, 0, {"+": 0, "-": 0}
+
+    def fits(ok):
+        if not ok:
+            raise ValueError("the difference does not fit the whole file")
+
+    def same():
+        nonlocal turned, o, n
+        fits(o < len(old) and n < len(new) and old[o][0] == new[n][0])
+        if old[o][1] != new[n][1]:
+            turned += 1
+            rows.extend([("-", o + 1, *old[o]), ("+", n + 1, *new[n])])
+        o, n = o + 1, n + 1
+
+    patch, i = f["patch"].split("\n"), 0
+    while i < len(patch):
+        head = re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", patch[i])
+        fits(head)
+        a, b, c, d = (int(x) if x is not None else 1 for x in head.groups())
+        a, c = a - bool(b), c - bool(d)  # a side without lines names the line before
+        fits(a >= o and c >= n and a - o == c - n)
+        while o < a:
+            same()
+        i += 1
+        while i < len(patch) and not patch[i].startswith("@@"):
+            sign, line, i = patch[i][:1], patch[i][1:], i + 1
+            if sign == " ":
+                fits(o < len(old) and old[o][0] == line)
+                same()
+                b, d = b - 1, d - 1
+            elif sign in ("+", "-"):
+                side, at = (new, n) if sign == "+" else (old, o)
+                fits(at < len(side) and side[at][0] == line)
+                rows.append((sign, at + 1, *side[at]))
+                signs[sign] += 1
+                o, n, b, d = o + (sign == "-"), n + (sign == "+"), b - (sign == "-"), d - (sign == "+")
+            else:
+                fits(sign == "\\")  # "No newline at end of file"
+        fits(not b and not d)
+    fits(len(old) - o == len(new) - n)
+    while o < len(old):
+        same()
+    fits((signs["+"], signs["-"]) == (f["additions"], f["deletions"]))
+    return rows, turned
+
+
+def reads(f):
+    """(the first reason to judge a product file's lines consequential, or None; how many untouched lines count as changed)."""
+    name, rows, turned, unsure = f["filename"], None, 0, ""
+    if name.endswith(".js"):  # CSS has no "//" comment: it stays raw, as everything else does
+        try:
+            rows, turned = aligned(f)
+        except ValueError as e:
+            unsure = " (not read as code: %s)" % e
+    for sign, number, line, classes in raw(f["patch"]) if rows is None else rows:
+        hit = touched(sign + line, classes)
+        if hit:
+            m, pattern = hit
+            at = max(0, m.start() - 31)
+            return '%s:%d touches "%s" (%s) in "%s"%s' % (name, number, m[0][:80], pattern, line[at:at + 80], unsure), turned
+    return None, turned
+
+
 def risk(files):
-    """Reasons why a change is consequential. An empty list means low risk. Anything not listed as low risk is consequential."""
+    """Reasons why a change is consequential. An empty list means low risk. Anything not listed as low risk is consequential.
+    A script under cw/ that comes with its whole text "before" and "after" is judged by what its lines are; without, by the raw lines."""
     M, why = C["merge"], []
+    read = {f["filename"]: reads(f) for f in files if f["filename"].startswith("cw/") and f.get("patch") is not None}
     for f in files:
         p = f["filename"]
         if f["status"] not in ("added", "modified"):
@@ -243,16 +373,16 @@ def risk(files):
         why.append("%d files (limit %d)" % (len(files), M["max_files"]))
     own = [f for f in files if not match(f["filename"], M["add_only"]) or f["status"] != "added"]  # new tests and new acceptance records are counted apart
     for some, limit, what in ((own, M["max_lines"], "changed lines"), ([f for f in files if f not in own], M["max_added"], "lines of new tests and records")):
-        lines = sum(f["additions"] + f["deletions"] for f in some)
+        lines = sum(f["additions"] + f["deletions"] + read.get(f["filename"], (None, 0))[1] for f in some)
         if lines > limit:
             why.append("%d %s (limit %d)" % (lines, what, limit))
     for f in files:
         if f["filename"].startswith("cw/"):
             if f.get("patch") is None:
                 why.append("%s cannot be read line by line" % f["filename"])
-            hit = next((m[0] for x in (f.get("patch") or "").split("\n") if x.startswith(("+", "-")) for r in M["risky"] for m in [re.search(r, x)] if m), None)
+            hit = read.get(f["filename"], (None, 0))[0]
             if hit:
-                why.append("%s touches %s" % (f["filename"], hit))
+                why.append(hit)
     return why
 
 
@@ -529,9 +659,13 @@ def cmd_beat(a):
     return {"ok": True}
 
 
+def task_pulls(n):
+    return [p for p in api("pulls?state=all&head=%s:claude/cw-task-%d&per_page=20" % (FOUNDER, n)) if p["user"]["login"] == FOUNDER and p["base"]["ref"] == "main"]
+
+
 def task_pull(n):
     """The pull request of a task's branch: the open one, else the last merged one."""
-    some = [p for p in api("pulls?state=all&head=%s:claude/cw-task-%d&per_page=20" % (FOUNDER, n)) if p["user"]["login"] == FOUNDER and p["base"]["ref"] == "main"]
+    some = task_pulls(n)
     return next((p for p in some if p["state"] == "open"), None) or max((p for p in some if p["merged_at"]), key=lambda p: p["merged_at"], default=None)
 
 
@@ -553,6 +687,41 @@ def automerge(n):
     return n == int(m[1]) and 0 < left <= 86400
 
 
+def ended(n):
+    """Why a permission for task n alone is over for good, or None. Nothing is stored and nothing is written to the variable: GitHub's records are
+    read each time, and what they show once they show ever after. Records that cannot be read raise RuntimeError."""
+    pulls = task_pulls(n)
+    if any(p["merged_at"] for p in pulls):
+        return "its change was merged"
+    for e in api("issues/%d/events?per_page=100" % n, pages=True):
+        if e["event"] == "closed" or e["event"] == "labeled" and e["label"]["name"] == "cw:blocked":
+            return "its task was blocked or closed"
+    talk = api("issues/%d/comments?per_page=100" % n, pages=True)
+    if any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-NOTICE") for c in talk):
+        return "the founder was told"
+    handed = next((stamp(c["created_at"]) for c in talk if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")), None)
+    if not handed:
+        return None  # before the hand-off QA may fail a commit and pass the next one
+    last = []
+    for p in pulls:
+        for c in api("issues/%d/comments?per_page=100" % p["number"], pages=True):
+            m = re.match(r"CW-QA (PASS|FAIL)\b", c["body"])
+            if not m or c["user"]["login"] != FOUNDER:
+                continue
+            at, edited = stamp(c["created_at"]), c["updated_at"] != c["created_at"] and stamp(c["updated_at"]) > handed
+            if edited or at > handed and m[1] == "FAIL":
+                return "QA failed it after the hand-off"
+            if at <= handed:
+                last.append((at, m[1] == "FAIL"))
+    if last and max(last)[1]:
+        return "QA's last verdict at the hand-off was a fail"
+
+
+def over(n):
+    """ended(n) where the permission names one task; "on" for every task has no such end."""
+    return ended(n) if os.environ.get("CW_AUTOMERGE") != "on" else None
+
+
 def merges_itself(n):
     """True while the open pull request of a task in review may still merge without the founder."""
     if n not in LOOKED:
@@ -564,8 +733,10 @@ def may_merge(n):
     if not automerge(n):
         return False
     p = task_pull(n)
-    if not p or p["merged_at"]:
-        return bool(p)
+    if p and p["merged_at"]:
+        return True
+    if not p or over(n):
+        return False
     result = [c for c in api("issues/%d/comments?per_page=100" % n, pages=True) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")]
     g = gate(p["number"])
     return g["risk"] == "low" and g["state"] != "failure" and bool(result) and (utcnow() - stamp(result[-1]["created_at"])).total_seconds() < 60 * C["merge"]["wait_min"]
@@ -589,7 +760,11 @@ def settle():
     def one(i):
         p = task_pull(i["number"])
         if p and p["merged_at"]:
-            comment(i["number"], "CW-MERGED #%d as %s" % (p["number"], p["merge_commit_sha"][:12]))
+            said_ = "CW-MERGED #%d as %s" % (p["number"], p["merge_commit_sha"][:12])
+            if not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith(said_) for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
+                if (api("pulls/%d" % p["number"]).get("merged_by") or {}).get("login") == "github-actions[bot]":  # the gate may not write here itself
+                    said_ += "\n\n@%s the gate merged this by itself." % FOUNDER
+                comment(i["number"], said_)
             move(i["number"], "cw:done")
             api("issues/%d" % i["number"], "PATCH", {"state": "closed"})
     each(tasks(issues(), "cw:review"), one)
@@ -701,6 +876,33 @@ def recover(a):
     return out
 
 
+def content(path, ref, blob=None):
+    """A file of one commit as text, only if GitHub gave all of it."""
+    d = api("contents/%s?ref=%s" % (urllib.parse.quote(path), ref))
+    if d["type"] != "file" or d["encoding"] != "base64" or blob and d["sha"] != blob:
+        raise ValueError(path)
+    data = base64.b64decode(d["content"])
+    if len(data) != d["size"]:
+        raise ValueError(path)
+    return data.decode("utf-8")
+
+
+def texts(pr, files):
+    """Adds the whole file before and after to each changed script of the product, read from GitHub as text; nothing of it is run or checked out.
+    A file that cannot be read exactly stays without, and is then judged by its raw lines."""
+    scripts = [f for f in files if f["filename"].startswith("cw/") and f["filename"].endswith(".js") and f["status"] in ("added", "modified") and f.get("patch") is not None]
+    if not scripts or len(files) > C["merge"]["max_files"]:
+        return files
+    for f in scripts:
+        try:
+            base = api("compare/%s...%s?per_page=1" % (pr["base"]["sha"], pr["head"]["sha"]))["merge_base_commit"]["sha"]  # the difference starts there
+            after = content(f["filename"], pr["head"]["sha"], f["sha"])
+            f.update(before="" if f["status"] == "added" else content(f["filename"], base), after=after)
+        except (RuntimeError, ValueError, KeyError, TypeError):
+            pass
+    return files
+
+
 def gate(n):
     for wait in (3, 3, 0):  # GitHub works out in the background whether a pull request fits main
         pr = api("pulls/%d" % n)
@@ -717,7 +919,7 @@ def gate(n):
     ctx = {"task": json.loads(r.stdout) if r and r.returncode == 0 else None, "history": lock_history(read_lock()[0]),
            "pushed": api("commits/%s" % pr["head"]["sha"])["commit"]["committer"]["date"], "main": max(newest),
            "tested": next((r["created_at"] for r in runs if ran and str(r["id"]) == ran[1] and (r["event"] == "pull_request" or r["display_title"] == "cw-tests with main: %d" % n)), None)}
-    return {**plan_gate(pr, api("pulls/%d/files?per_page=100" % n, pages=True), api("issues/%d/comments?per_page=100" % n, pages=True),
+    return {**plan_gate(pr, texts(pr, api("pulls/%d/files?per_page=100" % n, pages=True)), api("issues/%d/comments?per_page=100" % n, pages=True),
                         checks, ctx), "title": pr["title"], "branch": pr["head"]["ref"], "testing": any(r["status"] != "completed" for r in runs)}
 
 
@@ -743,6 +945,14 @@ def look(n, dry):
     if g["test_again"] and on and not g["testing"]:
         api("actions/workflows/cw-tests.yml/dispatches", "POST", {"ref": g["branch"], "inputs": {"pr": str(n)}})
     if g["auto_merge"] and on:
+        task = int(own[1])
+        try:  # read afresh, right before the merge: the time may have passed and the records may have changed since this command started
+            g["ended"] = over(task) or (None if automerge(task) else "its time is over")
+        except RuntimeError:
+            g["ended"] = "GitHub's records cannot be read"
+        if g["ended"]:
+            g["tell"] = True  # cw-watch looks whether the founder has been told
+            return g
         api("pulls/%d/merge" % n, "PUT", {"merge_method": "squash", "sha": g["sha"], "commit_title": "%s (#%d)" % (g["title"], n), "commit_message": ""})
         g["merged"] = True
         api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})  # it closes the task and starts the next one
