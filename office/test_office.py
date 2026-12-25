@@ -539,6 +539,8 @@ class GitHub:
         m = re.fullmatch(r"issues/(\d+)(?:/(labels|comments))?(?:/([\w:]+))?(\?per_page=100)?", path)
         n = int(m[1]) if m else None
         if method == "GET":
+            if path == "issues?state=closed&labels=cw:task,cw:review&creator=%s&per_page=100" % O.FOUNDER:
+                return [i for i in self.issues.values() if i["state"] == "closed" and "cw:review" in [x["name"] for x in i["labels"]]]
             e = re.fullmatch(r"issues/(\d+)/events\?per_page=100", path)
             if e:
                 return self.events.get(int(e[1]), [])
@@ -1324,6 +1326,7 @@ class Commands(unittest.TestCase):
                 self.assertEqual(self.gate7()[1], 0)  # and no later check revives it
                 if g.get("ended"):
                     self.assertEqual((g["tell"], self.hub.calls[-1]), (True, ("watch", {"ref": "main"})))
+                    self.assertEqual(self.hub.statuses[-1]["description"], "not merged by the gate: %s" % g["ended"])  # no "ready" is left standing
         self.ready()
         self.later(hours=3)
         self.assertEqual(self.gate7()[1], 0)
@@ -1418,6 +1421,28 @@ class Commands(unittest.TestCase):
                 self.do("watch", CW_AUTOMERGE=self.ONE)
                 self.assertEqual([c["body"] for c in self.hub.comments[9][1:]], [want])
                 self.assertEqual((self.hub.labels(9), self.gate7()[0].get("merged")), (["cw:done"], None))  # and the permission is over
+
+    def test_a_task_that_the_merge_itself_closed_is_still_reported(self):
+        """ECHO on 1c6c08a: "Closes #9" in the pull request makes GitHub close the task at the merge, before cw-watch looks."""
+        mention = "CW-MERGED #7 as cccccccccccc\n\n@%s the gate merged this by itself." % O.FOUNDER
+        for name, who, closed, want, label in [("the gate, just now", self.BOT, "10:36", [mention], "cw:done"), ("the founder", O.FOUNDER, "10:36", [], "cw:review"),
+                                               ("long ago", self.BOT, None, [], "cw:review")]:
+            with self.subTest(name):
+                self.ready()
+                self.hub.author = self.BOT
+                self.assertEqual(self.gate7()[1], 1)
+                self.merged()
+                self.hub.pr["merged_by"] = {"login": who}
+                self.hub.issues[9].update(state="closed", closed_at="2026-12-20T%s:00Z" % closed if closed else "2026-12-12T10:36:00Z")
+                self.hub.events[9] = [{"event": "closed"}]
+                if want:
+                    self.hub.fails, self.hub.left = "issues/9/labels", 1  # not moved the first time round: still told once only
+                    with self.assertRaises(RuntimeError):
+                        self.do("watch", CW_AUTOMERGE=self.ONE)
+                for _ in range(2):
+                    self.do("watch", CW_AUTOMERGE=self.ONE)
+                self.assertEqual([c["body"] for c in self.hub.comments[9][1:]], want)
+                self.assertEqual((self.hub.labels(9), self.hub.issues[9]["state"]), ([label], "closed"))
 
     def test_only_approved_streams_are_queued(self):
         with self.assertRaises(SystemExit) as e:

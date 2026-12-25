@@ -38,6 +38,7 @@ STATES = ("cw:queued", "cw:go", "cw:active", "cw:review", "cw:blocked", "cw:done
 TEAM = {"project-lead": "ACE", "developer": "NEO", "qa-engineer": "ECHO", "systems-architect": "ORION", "ui-ux-designer": "LUNA",
         "product-strategist": "NOVA", "security-cost-auditor": "GHOST", "operations": "PULSE"}
 STAGES = ("planning", "building", "testing", "checking", "recording")  # what the holder of the claim says it does; shown on the dashboard (office/board)
+CLOSED_DAYS = 7  # how long a task that a merge closed is still looked at: older ones are history
 PAUSE_MIN = 30  # the office "works again" after at least this long without a run
 RESULTS = {"review": "cw:review", "done": "cw:done", "blocked": "cw:blocked"}
 EMPTY = {"state": "free", "claims": [], "attempts": {}, "kicks": {}}
@@ -756,18 +757,26 @@ def each(items, do):
 
 
 def settle():
-    """A task in review whose pull request is on main is done. Nobody has to say so again."""
+    """A task in review whose pull request is on main is done. Nobody has to say so again. A pull request that says "Closes #N" closes its task at the
+    merge itself: such a task, closed lately and still marked as in review, is settled too where the gate merged, so that the founder is told."""
     def one(i):
         p = task_pull(i["number"])
-        if p and p["merged_at"]:
-            said_ = "CW-MERGED #%d as %s" % (p["number"], p["merge_commit_sha"][:12])
-            if not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith(said_) for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
-                if (api("pulls/%d" % p["number"]).get("merged_by") or {}).get("login") == "github-actions[bot]":  # the gate may not write here itself
-                    said_ += "\n\n@%s the gate merged this by itself." % FOUNDER
-                comment(i["number"], said_)
-            move(i["number"], "cw:done")
+        if not p or not p["merged_at"]:
+            return
+        closed = i.get("state") == "closed"
+        said_ = "CW-MERGED #%d as %s" % (p["number"], p["merge_commit_sha"][:12])
+        if not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith(said_) for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
+            gate_did = (api("pulls/%d" % p["number"]).get("merged_by") or {}).get("login") == "github-actions[bot]"  # the gate may not write here itself
+            if closed and not gate_did:
+                return  # the founder's own merge closed it: nothing more to say or do
+            comment(i["number"], said_ + ("\n\n@%s the gate merged this by itself." % FOUNDER if gate_did else ""))
+        move(i["number"], "cw:done")
+        if not closed:
             api("issues/%d" % i["number"], "PATCH", {"state": "closed"})
-    each(tasks(issues(), "cw:review"), one)
+    shut = api("issues?state=closed&labels=cw:task,cw:review&creator=%s&per_page=100" % FOUNDER, pages=True)
+    shut = [i for i in tasks(shut, "cw:review") if i.get("closed_at") and (utcnow() - stamp(i["closed_at"])).days < CLOSED_DAYS]
+    waiting = tasks(issues(), "cw:review")
+    each(waiting + [i for i in shut if i["number"] not in [x["number"] for x in waiting]], one)
 
 
 def cmd_finish(a):
@@ -952,6 +961,7 @@ def look(n, dry):
             g["ended"] = "GitHub's records cannot be read"
         if g["ended"]:
             g["tell"] = True  # cw-watch looks whether the founder has been told
+            api("statuses/" + g["sha"], "POST", {"state": g["state"], "context": "cw-gate", "description": ("not merged by the gate: %s" % g["ended"])[:140]})  # in place of "ready"
             return g
         api("pulls/%d/merge" % n, "PUT", {"merge_method": "squash", "sha": g["sha"], "commit_title": "%s (#%d)" % (g["title"], n), "commit_message": ""})
         g["merged"] = True
