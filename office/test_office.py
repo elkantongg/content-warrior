@@ -646,7 +646,7 @@ class Reader(unittest.TestCase):
 
     def test_where_it_is_not_sure(self):
         for code in ["a='x\n'", "a='x", "`x", "`${a`", "a=/x", "a=/x\n/", "a=/x/q", "/*x", "(a", "a)", "[a}", "x={}\n/a/.test(s)", "if (a) /x/.test(s)", "while (a) /x/.test(s)", "for (;;) /x/.test(s)",
-                     "for await (x of y) /x/.test(s)", "a++ /2", "a-- /2", "a++ /2/ 1", "a-- /2/ 1", "x = yield /2/", "a = of /2", "<!-- x", "x --> y", "#!x", "@a", "//# sourceURL=x", "//@ x", "/*# x */", "a\\u0062=1", "\u00e9=1",
+                     "for await (x of y) /x/.test(s)", "a = 1\n/2", "a\r/2", "a\u2028/2", "a\u2029/2", "a /*\n*/ / 2", "a /*\u2028*/ / 2", "a // b\n/2", "f(x)\n/2", "x[0]\n/2", '"s"\n/2', "`t`\n/2", "1\n/2", "/r/\n/2", "`${a\n/2}`", "a\n/= 2", "a++ /2", "a-- /2", "a++ /2/ 1", "a-- /2/ 1", "x = yield /2/", "a = of /2", "<!-- x", "x --> y", "#!x", "@a", "//# sourceURL=x", "//@ x", "/*# x */", "a\\u0062=1", "\u00e9=1",
                      "a=1\x00", "a='\u202e'", "\ufeffa=1", "a='\u200b'", "// \u2066", "a\x0c=1", "a = 1 \u00a0"]:
             with self.subTest(code=code):
                 got, why = jsread.read(code)
@@ -698,6 +698,19 @@ class Rule(unittest.TestCase):
                      "  import x from './a.js'", '"//x" /* c */', 'x = api(/* c */ "u");', "// fetch" + " " * O.LONG]:
             with self.subTest(line):
                 self.assertTrue(self.added(line))
+
+    def test_a_line_end_may_stand_for_a_semicolon(self):
+        """GHOST on 93f464f: JavaScript ends "var x" at the line end, so the "/" that follows opens a regular expression and what comes after it runs."""
+        inside = "function f(s, u, nav) {\n%s\n}\n"
+        for name, body in [("var", "var x\n/[/*]/.test(s); fetch(u) // */]"), ("let", "let x\n/[/*]/.test(s); fetch(u) // */]"), ("break to a label", "L: for (;;) { break L\n/[/*]/.test(s); fetch(u) // */]\n}"),
+                           ("continue to a label", "L: for (;;) { continue L\n/[/*]/.test(s); fetch(u) // */]\n}"), ("over several lines", "var x\n/[/*]/.test(s)\nfetch(u)\nlocalStorage.setItem(u, s)\n// */]"),
+                           ("a line end in a comment", "var x /*\n*/ /[/*]/.test(s); fetch(u) // */]"), ("another line end", "var x\u2028/[/*]/.test(s); fetch(u) // */]"),
+                           ("an address", 'var x\n/"/.test(s); nav("//evil.example/p")')]:
+            with self.subTest(name):
+                code = inside % body
+                self.assertIsNone(jsread.read(code)[0])
+                self.assertTrue(self.why(change(inside % "", code)))
+                self.assertTrue(self.why(change("", code, status="added")))
 
     def test_every_risky_line_stays_consequential_beside_a_comment(self):
         tree = ast.parse(Path(__file__).read_text())
@@ -1313,6 +1326,15 @@ class Commands(unittest.TestCase):
                     self.assertEqual((g["tell"], self.hub.calls[-1]), (True, ("watch", {"ref": "main"})))
         self.ready()
         self.later(hours=3)
+        self.assertEqual(self.gate7()[1], 0)
+
+    def test_a_fail_the_founder_was_told_of_stays_when_the_comment_goes(self):
+        self.ready()
+        self.hub.author = self.BOT
+        self.hub.comments[7].append(self.at("10:33", "CW-QA FAIL " + SHA))
+        self.later(minutes=1)
+        self.assertEqual(self.do("watch", CW_AUTOMERGE=self.ONE)[0], 0)
+        del self.hub.comments[7][-1]
         self.assertEqual(self.gate7()[1], 0)
 
     def test_what_does_not_end_a_permission(self):

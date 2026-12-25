@@ -92,24 +92,31 @@ def scan(text, out):
         if mark_ in text:
             raise Unsure("an HTML-like comment", text.index(mark_))
     # after: what a "/" would be next ("divide", "regex" or "unsure"); word: the last token if it was a name that is no property
-    stack, after, word, prop, i, n = [], "regex", None, False, 0, len(text)
+    # broke: a line has ended since the last token, so a semicolon may have been put there and a "/" may open a regular expression after all
+    stack, after, word, prop, broke, i, n = [], "regex", None, False, False, 0, len(text)
     while i < n:
         c, two = text[i], text[i:i + 2]
         if c in SPACE:
+            broke = broke or c in ENDS
             i += 1
-        elif two == "//":
+            continue
+        if two == "//":
             if text[i + 2:i + 3] in ("#", "@"):
                 raise Unsure("a tool comment", i)
             j = next((j for j in range(i + 2, n) if text[j] in ENDS), n)
             mark(i, j, "l")
             i = j
-        elif two == "/*":
+            continue
+        if two == "/*":
             end = text.find("*/", i + 2)
             if end < 0 or text[i + 2:i + 3] == "#":
                 raise Unsure("a block comment does not end, or is a tool comment", i)
             mark(i, end + 2, "b")
+            broke = broke or any(x in ENDS for x in text[i:end])
             i = end + 2
-        elif c in "\"'":
+            continue
+        ended, broke = broke, False
+        if c in "\"'":
             j = quoted(text, i)
             mark(i, j, "s")
             i, after, word, prop = j, "divide", None, False
@@ -120,7 +127,7 @@ def scan(text, out):
             j = regex(text, i)
             mark(i, j, "r")
             i, after, word, prop = j, "divide", None, False
-        elif c == "/" and after == "unsure":
+        elif c == "/" and (after == "unsure" or ended):
             raise Unsure("a / that may divide or start a regular expression", i)
         elif NUMBER.match(text, i):
             i, after, word, prop = NUMBER.match(text, i).end(), "divide", None, False
