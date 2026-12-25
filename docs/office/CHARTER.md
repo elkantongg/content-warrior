@@ -49,7 +49,7 @@ The office page opens such a chat in the browser with the message filled in when
 - Independent QA and GitHub checks come before every merge.
 
 - The office never needs the founder's computer (founder, 2026-12-25). Dispatch, work, tests, checks, merging, recovery and notices run in GitHub and in the cloud routine. No step may wait for a session, script or timer on that computer: a switch set for a while must end by itself,
-  and the office's own changes are queued as `office` tasks. Sessions there are a front desk that can be closed at any moment. The founder decides on github.com or by phone.
+  and the office's own changes are queued as `office` tasks. The cloud guard keeps office files closed: the founder opens single files for one task in `office/grants.json` on `main`; workflows, the guard, permissions, limits and the grants themselves no grant opens. Sessions there are a front desk that can be closed at any moment. The founder decides on github.com or by phone.
 
 ## Delivery (founder, 2026-12-24)
 **Team first.** Until the founder accepts the office (`docs/office/ACCEPTANCE.md`), no new product task starts. Deferred tasks carry `cw:held`; nothing starts them by itself. `control.py decide <issue> --result queued` puts one back, or on github.com `cw:queued` in place of `cw:held`.

@@ -221,7 +221,7 @@ jobs:
             ".github/workflows/cw-tests.yml": "629bab75ef6c2bcf",
             ".github/workflows/cw-watch.yml": "bea019d4b016e54d",
             ".claude/settings.json": "83e30b56103c9ed5",
-            ".claude/hooks/cloud_guard.py": "491d89090546bdbc",
+            ".claude/hooks/cloud_guard.py": "cbb94c89a4031601",
             "office/office.json": "04727ef4aea8aab4",
             "office/ruleset.json": "72dd2d3b844b9e9e",
             "office/ci/run.py": "de079663b50052be",
@@ -1718,10 +1718,34 @@ class Runner(unittest.TestCase):
 
 
 class Guard(unittest.TestCase):
-    def ask(self, tool, remote="true", **i):
-        r = subprocess.run([sys.executable, str(Path(O.__file__).parent.parent / ".claude/hooks/cloud_guard.py")], input=json.dumps({"tool_name": tool, "tool_input": i}),
-                           text=True, capture_output=True, env={**os.environ, "CLAUDE_CODE_REMOTE": remote})
-        return r.returncode
+    ROOT = Path(O.__file__).resolve().parent.parent
+    FILE = Path(os.environ.get("CW_GUARD") or ROOT / ".claude/hooks/cloud_guard.py").resolve()  # CW_GUARD: a proposed text, before the founder puts it in place
+    PUSH = "git push -u origin HEAD"
+
+    def ask(self, tool, remote="true", at=None, raw=None, say=False, **i):
+        """The guard's answer (2: refused). `at` is a folder from repo(): its GitHub is a small stand-in for the `gh` command."""
+        env = {**os.environ, "CLAUDE_CODE_REMOTE": remote, "CLAUDE_PROJECT_DIR": str(at or self.ROOT)}
+        if at:
+            env["PATH"] = "%s:%s" % (at.parent / "bin", env["PATH"])
+        r = subprocess.run([sys.executable, str(self.FILE)], input=raw if raw is not None else json.dumps({"tool_name": tool, "tool_input": i, "cwd": str(at or self.ROOT)}), text=True, capture_output=True, env=env)
+        return r.stderr if say else r.returncode
+
+    def repo(self, grants, branch="claude/cw-task-4", labels=("cw:task", "cw:active"), state="open", stream="office", gh=""):
+        """A clone on a task's branch, and what GitHub answers: these grants on main, this task, main's commit."""
+        d = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        sh = lambda *a, at="c": subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@localhost", *a], cwd=d / at, check=True, capture_output=True, text=True).stdout.strip()
+        for f in ("office/control.py", "office/office.json", "office/ruleset.json", "office/grants.json", "office/ci/run.py", ".claude/hooks/cloud_guard.py", "docs/archive/a.md", "cw/a.py", "AGENTS.md", "CLAUDE.md"):
+            (d / "r" / f).parent.mkdir(parents=True, exist_ok=True)
+            (d / "r" / f).write_text("1\n" * 9)
+        sh("init", "-qb", "main", at="r"), sh("add", ".", at="r"), sh("commit", "-qm", "m", at="r"), sh("clone", "-q", "r", "c", at=".")
+        sh("checkout", "-q", *(["-b", branch] if branch else ["--detach"]))
+        (d / "bin").mkdir()
+        for f, x in (("grants", grants if isinstance(grants, str) else json.dumps(grants)), ("main", json.dumps({"object": {"sha": sh("rev-parse", "HEAD")}})),
+                     ("task", json.dumps({"state": state, "labels": [{"name": x} for x in labels], "body": "Stream: %s\n\nx" % stream}))):
+            (d / f).write_text(x)
+        (d / "bin/gh").write_text('#!/bin/sh\n%s\nfor a; do :; done\ncase "$a" in */issues/4) cat "%s/task";; */contents/office/grants.json?ref=main) cat "%s/grants";; */git/ref/heads/main) cat "%s/main";; *) exit 1;; esac\n' % (gh, d, d, d))
+        (d / "bin/gh").chmod(0o755)
+        return d / "c", sh
 
     def test_cloud_only(self):
         for c in ["git push origin HEAD:main", "git push origin main", "git push --force origin claude/x", "git push -f", "git push origin +claude/x", "gh pr merge 3 --squash",
@@ -1729,14 +1753,99 @@ class Guard(unittest.TestCase):
             with self.subTest(c):
                 self.assertEqual(self.ask("Bash", command=c), 2)
                 self.assertEqual(self.ask("Bash", remote="", command=c), 0)
-        for c in ["git push -u origin claude/cw-task-4", "git push origin HEAD:claude/cw-task-4", "gh pr create --draft --base main --title x", "gh pr view 3", "python3 office/control.py claim", "git merge-base main HEAD"]:
+        clean, _ = self.repo({})
+        for c in ["git push -u origin claude/cw-task-4", "git push origin HEAD:claude/cw-task-4", "git push -q origin HEAD 2>&1 | tail -3", "git push origin HEAD > /dev/null 2>&1", "git push origin HEAD &>x; ls", "git add . && git commit -qm 'to push' && git push -u origin HEAD; git status",
+                  "gh pr create --draft --base main --title x", "gh pr view 3", "python3 office/control.py claim", "git merge-base main HEAD", "git stash push"]:
             with self.subTest(c):
-                self.assertEqual(self.ask("Bash", command=c), 0)
+                self.assertEqual(self.ask("Bash", at=clean, command=c), 0)
 
     def test_protected_files(self):
         for p in [".github/workflows/a.yml", "/home/user/content-warrior/office/office.json", "/x/.claude/settings.json", "/x/CLAUDE.md", "/x/docs/archive/a.md"]:
             self.assertEqual(self.ask("Edit", file_path=p), 2, p)
         self.assertEqual(self.ask("Write", file_path="/home/user/content-warrior/cw/web/office.js"), 0)
+
+    def test_a_grant_opens_only_its_files_on_its_branch(self):
+        every = ["office/control.py", "office/new.py", "docs/office/CHARTER.md", "office/office.json", "office/ruleset.json", "office/grants.json", "office/ci/run.py", ".claude/hooks/cloud_guard.py", ".claude/settings.json",
+                 ".github/workflows/a.yml", "AGENTS.md", "CLAUDE.md", "docs/office/FOUNDER.md", "docs/archive/a.md"]
+        c, git = self.repo({"4": every})
+        got = {p: self.ask("Edit", at=c, file_path=str(c / p)) for p in [*every, "office/other.py"]}
+        self.assertEqual([p for p in got if got[p] == 0], every[:3])  # the rest no grant opens
+        self.assertEqual(self.ask("Edit", at=c, file_path="office/control.py"), 0)
+        for p in ("office/../.claude/hooks/cloud_guard.py", "office/x/../office.json"):
+            self.assertEqual(self.ask("Edit", at=c, file_path=str(c) + "/" + p), 2, p)
+        (c / "cw/link").symlink_to(c / ".claude/hooks")
+        self.assertEqual(self.ask("Write", at=c, file_path=str(c / "cw/link/cloud_guard.py")), 2)
+        task = json.loads((c.parent / "task").read_text())
+        (c.parent / "task").write_text(json.dumps({**task, "body": "Stream: office\r\n\r\nx"}))  # saved in a browser
+        self.assertEqual(self.ask("Edit", at=c, file_path=str(c / "office/control.py")), 0)
+        inner = c / ".claude/hooks"  # a repository inside the repository opens nothing
+        subprocess.run(["git", "init", "-qb", "claude/cw-task-4", str(inner)], check=True)
+        for p in ("cloud_guard.py", "office/control.py"):
+            self.assertEqual(self.ask("Edit", at=c, file_path=str(inner / p)), 2, p)
+        for branch in ("claude/cw-task-5", "claude/cw-task-4-x", "office/x"):
+            git("checkout", "-qB", branch)
+            self.assertEqual(self.ask("Edit", at=c, file_path=str(c / "office/control.py")), 2, branch)
+        self.assertEqual(self.ask("Edit", at=c, file_path=str(c / "cw/a.py")), 0)
+
+    def test_only_the_founders_grant_on_github_counts_and_only_while_the_task_runs(self):
+        own = json.dumps({"4": ["office/control.py"]})
+        for name, k in [("none", {"grants": {}}), ("empty", {"grants": ""}), ("broken", {"grants": "{"}), ("a list", {"grants": "[]"}), ("no files", {"grants": {"4": []}}), ("another task", {"grants": {"5": ["office/control.py"]}}),
+                        ("a text", {"grants": {"4": "office/control.py"}}), ("waiting", {"grants": own, "labels": ["cw:task", "cw:review"]}), ("closed", {"grants": own, "state": "closed"}), ("a product task", {"grants": own, "stream": "product\n\nStream: office"}),
+                        ("no branch", {"grants": own, "branch": None}), ("GitHub fails", {"grants": own, "gh": "exit 1"})]:
+            with self.subTest(name):
+                c, git = self.repo(**k)
+                (c / "office/grants.json").write_text(own)  # a run cannot grant itself: neither in the file, nor in a commit, nor by moving the name of main
+                git("commit", "-qam", "x"), git("update-ref", "refs/remotes/origin/main", "HEAD")
+                self.assertEqual(self.ask("Edit", at=c, file_path=str(c / "office/control.py")), 2)
+                self.assertEqual(self.ask("Bash", at=c, command=self.PUSH), 2)
+
+    def test_a_closed_file_is_not_pushed_however_it_was_changed(self):
+        for name, want in [("office/control.py", 0), ("cw/a.py", 0), ("office/office.json", 2), (".claude/hooks/cloud_guard.py", 2), ("office/more.py", 2), ("AGENTS.md", 2)]:
+            c, git = self.repo({"4": ["office/control.py"]})
+            for stage in ("unstaged", "staged", "staged, the folder taken back", "committed", "committed, the folder taken back", "committed, all else taken back"):
+                with self.subTest(name + " " + stage):
+                    git("reset", "-q", "--hard", "origin/main"), git("clean", "-fdq")
+                    self.assertEqual(self.ask("Bash", at=c, command=self.PUSH), 0)
+                    (c / name).write_text("2\n")
+                    if stage != "unstaged":
+                        git("add", ".")
+                    if stage.startswith("committed"):
+                        git("commit", "-qm", "x")
+                    if stage.endswith("back"):
+                        (c / name).unlink() if name == "office/more.py" else (c / name).write_text("1\n" * 9)
+                    if "all else" in stage:
+                        git("add", "-A")
+                    self.assertEqual(self.ask("Bash", at=c, command=self.PUSH), want)
+        c, git = self.repo({})  # a closed file moved out of its place
+        git("mv", "office/office.json", "cw/o.json"), git("commit", "-qm", "x")
+        self.assertEqual(self.ask("Bash", at=c, command=self.PUSH), 2)
+
+    def test_only_the_branch_that_was_looked_at_is_pushed(self):
+        c, git = self.repo({"4": ["office/control.py"]})
+        for a in ["origin claude/x", "origin claude/cw-task-5", "origin HEAD:claude/cw-task-5", "origin claude/x:claude/cw-task-4", "--all", "--tags origin", "origin abc123:refs/heads/claude/cw-task-4", "https://github.com/a/b HEAD", "", "origin", "origin HEAD claude/x", "-u origin HEAD 2>&1 claude/x", "origin HEAD >&2 --all", "origin HEAD > x claude/x", "origin claude/cw-task-49>x", "origin HEAD >'a;b' claude/x", "origin HEAD >\\\nf claude/x"]:
+            self.assertEqual(self.ask("Bash", at=c, command="git push " + a), 2, a)
+        for x in ["git -C /elsewhere push origin HEAD", "git -c a.b=c push origin HEAD", "%s && git push origin claude/x" % self.PUSH, "tee >(git push origin claude/x)", "echo > $(git push origin claude/x)", "# to >\ngit push origin claude/x", "sh <<E\n# <a@b>\ngit push origin claude/x\nE"]:
+            self.assertEqual(self.ask("Bash", at=c, command=x), 2, x)
+        (c / "AGENTS.md").write_text("2\n")
+        for x in ["# to >\n%s", "# <a@b>\n%s", "tee >(%s)"]:
+            self.assertEqual(self.ask("Bash", at=c, command=x % self.PUSH), 2, x)
+        self.assertIn("Report it as blocked", self.ask("Bash", at=c, say=True, command=self.PUSH))
+        c2, _ = self.repo({}, branch="other")
+        subprocess.run(["git", "checkout", "-q", "main"], cwd=c2, check=True)
+        self.assertEqual(self.ask("Bash", at=c2, command=self.PUSH), 2)
+        (c.parent / "main").write_text(json.dumps({"object": {"sha": "0" * 40}}))  # main moved on and is not here yet
+        advice = self.ask("Bash", at=c, say=True, command=self.PUSH)
+        self.assertEqual(("git fetch origin main" in advice, "Report it as blocked" in advice), (True, False))
+
+    def test_what_the_guard_cannot_decide_is_refused(self):
+        for raw in ("", "{", "[]", '{"tool_name": "Bash", "tool_input": {}}', '{"tool_name": "Edit", "tool_input": {}}'):
+            self.assertEqual((self.ask("", raw=raw), self.ask("", raw=raw, remote="")), (2, 0), raw)
+        c, git = self.repo({"4": ["office/control.py"]}, gh="exec sleep 30")
+        began = dt.datetime.now()
+        self.assertIn("TimeoutError", self.ask("Edit", at=c, say=True, file_path=str(c / "office/control.py")))
+        self.assertLess((dt.datetime.now() - began).total_seconds(), 9)  # the hook is cut off after 10 seconds, and would then let the call through
+        (c / "office").rename(c / "x"), (c / ".git").rename(c / "g")
+        self.assertEqual(self.ask("Bash", at=c, command=self.PUSH), 2)
 
 
 if __name__ == "__main__":
