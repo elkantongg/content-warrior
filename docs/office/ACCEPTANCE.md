@@ -121,7 +121,8 @@ green together with the present `main`, and the gate's own word that it is low r
 **Still open.** Every other row of A1 to A13 has its proof above.
 - A2: the founder's own look at the page.
 - A3: one live end of a task seen on the page while it happens; #193 ran with nobody looking. The page read afterwards agreed with the records.
-- A11: usage credits seen as off by the founder (the app reported them disabled on 2026-12-26). GHOST found no key and no paid service in #175.
+- A11: usage credits seen as off by the founder (the app reported them disabled on 2026-12-26). GHOST found no key and no paid service in #175; ECHO found every workflow on GitHub's free standard machines and the repository public (#195).
+  Not met in one rare case: where the browser refuses storage and two tabs are open, the page makes 100 GitHub calls an hour instead of at most 60 (GHOST in #175, measured again by ECHO in #195). With storage, or with one tab, it makes 50. It costs nothing; GitHub then refuses readings for a while. Repair it or accept it as a limit: the founder's decision.
 - The founder's acceptance of the office as a whole.
 **Fourth trial, conditions fixed on 2026-12-25 (to settle A12 and A13 together):** one new low-risk product task; a permission for that task alone; the founder's computer asleep or off from before the claim until the notice; no start by hand; and in the cloud: claim, commit, `cw-tests`, ECHO's pass, merge by the gate, task closed, one notice to the founder, permission ended.
 
