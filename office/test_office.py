@@ -942,12 +942,86 @@ class Commands(unittest.TestCase):
         full = lock(at=ago(731), note="#3 done", claims=[ago(735)] * O.LIM["runs"][0][1])
         for name, history, queued, want in [
                 ("empty queue", [me, start(1), free, old], ago(2), "12 h 9 min without a task in the queue"),
-                ("late start", [me, start(1), free, old], ago(731), "12 h 10 min queued but not started: too many open reviews or a late check"),
+                ("late start", [me, start(1), free, old], ago(731), "12 h 10 min queued but not started: a late check"),
                 ("share used", [me, start(1), full, old], ago(800), "12 h 10 min queued but not started: the office's share of runs was used"),
                 ("nobody answered", [me, start(91, 2, "kick #4: x"), start(151, 1, "kick #4: x"), start(171), free, old], ago(171), "9 h 20 min without a task in the queue; 2 h 50 min until a cloud run answered 3 calls: allowance used up or a late start"),
                 ("queue time unknown", [me, start(1), free, old], None, None)]:
             with self.subTest(name):
                 self.assertEqual(O.resumed(history, queued)[0], "after a pause of 12 h 10 min" + (" (%s)" % want if want else ""))
+        self.assertIn("(12 h 10 min queued but not started: too many reviews were open)", O.resumed([me, start(1), free, old], ago(731), True)[0])
+
+    def test_the_notice_after_a_pause_uses_the_records(self):
+        """The newest queue label counts, and GitHub's own word that reviews were full, not a stranger's."""
+        for who, words in [("github-actions[bot]", "too many reviews were open"), ("stranger", "a late check")]:
+            with self.subTest(who):
+                self.world(issue(1, "cw:go"))
+                self.now = NOW
+                self.finish(self.do("claim")[1]["run"])
+                self.later(minutes=5)
+                self.hub.comments[1].append({"user": {"login": who}, "body": "CW-IDLE reviews", "created_at": self.now.isoformat()})
+                self.later(minutes=95)
+                self.hub.issues[2] = {"state": "open", **issue(2, "cw:go")}
+                at = lambda m: (self.now - dt.timedelta(minutes=m)).isoformat().replace("+00:00", "Z")
+                self.hub.events = {2: [{"event": "labeled", "label": {"name": "cw:queued"}, "created_at": at(m)} for m in (300, 90)] + [{"event": "labeled", "label": {"name": "cw:active"}, "created_at": at(0)}]}
+                self.do("claim")
+                self.do("notify", 2, GITHUB_ACTIONS="true")
+                self.assertEqual([c["body"] for c in self.hub.comments[2] if c["body"].startswith("CW-RESUME")],
+                                 ["CW-RESUME @%s the office works again, after a pause of 1 h 40 min (0 h 10 min without a task in the queue; 1 h 30 min queued but not started: %s). It took up this task." % (O.FOUNDER, words)])
+                O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"])
+
+    def test_notices_come_from_github_once_and_only_when_due(self):
+        bot = "github-actions[bot]"
+        put = lambda n, who, body: self.hub.comments.setdefault(n, []).append({"user": {"login": who}, "body": body, "created_at": self.now.isoformat()})
+        told = lambda n, word: sum(c["user"]["login"] == bot and c["body"].startswith(word) for c in self.hub.comments.get(n, []))
+        watch = lambda: self.do("watch")
+        with mock.patch.object(O, "comment", lambda n, body: put(n, bot, body)):
+            self.world(issue(1, "cw:go"))
+            r = self.do("claim")[1]["run"]
+            self.finish(r, "review")
+            with mock.patch.object(O, "merges_itself", lambda n: True):
+                watch()
+            self.assertEqual(told(1, "CW-IDLE"), 0)  # its change may still merge by itself
+            put(1, "stranger", "CW-IDLE empty"), put(1, O.FOUNDER, "CW-IDLE empty")
+            watch(), watch()
+            self.assertEqual(told(1, "CW-IDLE empty"), 1)  # others cannot silence it, and it is told once
+            q = [issue(n, "cw:review") for n in range(20, 20 + O.LIM["open_reviews"])] + [issue(30, "cw:queued")]
+            self.hub.issues.update({i["number"]: {"state": "open", **i} for i in q})
+            watch(), watch()
+            self.assertEqual((told(1, "CW-IDLE empty"), told(1, "CW-IDLE reviews")), (1, 1))  # another cause is told too
+            for i in q:
+                del self.hub.issues[i["number"]]
+            self.hub.issues[1] = {"state": "open", **issue(1, "cw:go")}
+            self.later(minutes=60)
+            self.finish(self.do("claim")[1]["run"], "review")
+            watch()
+            self.assertEqual(told(1, "CW-IDLE empty"), 2)  # the next pause is told again
+            # finished without a change to merge
+            z = lambda h: (self.now - dt.timedelta(hours=h)).isoformat().replace("+00:00", "Z")
+            for n, who, hours, by, want in [(41, O.FOUNDER, 1, None, 1), (42, "stranger", 1, None, 0), (43, O.FOUNDER, 25, None, 0), (44, O.FOUNDER, 23, "stranger", 1), (45, O.FOUNDER, 1, bot, 1)]:
+                self.hub.issues[n] = {**issue(n, "cw:done"), "state": "closed", "closed_at": z(hours)}
+                put(n, who, "CW-RESULT done")
+                if by:
+                    put(n, by, "CW-DONE @x")
+                watch()
+                self.assertEqual(told(n, "CW-DONE"), want, n)
+            # one notice in trouble does not stop the others
+            self.hub.issues[46] = {**issue(46, "cw:done"), "state": "closed", "closed_at": z(1)}
+            put(46, O.FOUNDER, "CW-RESULT done")
+            with mock.patch.object(O, "notify", side_effect=RuntimeError("GitHub")), self.assertRaises(RuntimeError):
+                watch()
+            self.assertEqual(told(46, "CW-DONE"), 1)
+
+    def test_an_unanswered_start_is_told_after_an_hour(self):
+        self.world(issue(1, "cw:queued"))
+        said_ = lambda: sum("No cloud run answered" in c["body"] for c in self.hub.comments.get(1, []))
+        at = []
+        for m in range(0, 181, 5):
+            self.do("watch")
+            at.append(said_())
+            self.later(minutes=5)
+        first = 5 * at.index(1)
+        self.assertTrue(55 <= first <= 65, first)
+        self.assertEqual(at[-1], 1)
 
     def test_a_standstill_is_told_once_with_its_cause(self):
         bot = lambda n, body: self.hub.comments.setdefault(n, []).append({"user": {"login": "github-actions[bot]"}, "body": body, "created_at": self.now.isoformat()})
@@ -965,7 +1039,7 @@ class Commands(unittest.TestCase):
                                    "CW-IDLE empty\n\n@%s the office stands still: no task is queued and 1 are on hold. It starts again when one is." % O.FOUNDER])
         q, most = issue(8, "cw:queued"), O.LIM["open_reviews"]
         full = lock(claims=[ago(1)] * O.LIM["runs"][0][1])
-        for name, state, todo, want in [("works", held(1, 5), [], None), ("starts", lock(), [q], None), ("called", lock(kicks={"8": {"n": 0, "at": ago(1)}}), [], None), ("goes", lock(), [issue(8, "cw:go")], None),
+        for name, state, todo, want in [("works", held(1, 5), [], None), ("starts", lock(), [q], None), ("called", lock(kicks={"8": {"n": 0, "at": ago(1)}}), [], None), ("goes", lock(), [issue(8, "cw:go")], None), ("called, then put on hold", lock(kicks={"8": {"n": 0, "at": ago(O.LIM["unclaimed_min"])}}), [issue(8, "cw:go", "cw:held")], "empty"),
                                         ("empty", lock(), [issue(8, "cw:blocked")], "empty"), ("share", full, [q], "share"), ("reviews", lock(), [q] + [issue(n, "cw:review") for n in range(20, 20 + most)], "reviews"),
                                         ("a stranger's", lock(), [issue(8, "cw:queued", who="stranger")], "empty")]:
             with self.subTest(name):
@@ -977,10 +1051,15 @@ class Commands(unittest.TestCase):
         say = lambda who, state, note="n": self.do("work", "--on", 196, "--agent", who, "--state", state, "--note", note)[1]["renewed"]
         self.assertEqual([say("qa-engineer", "reviewing"), say("developer", "working"), say("qa-engineer", "testing"), say("qa-engineer", "done"), say("qa-engineer", "reviewing")], [False, False, True, True, False])
         mine_ = [json.loads(c["body"][12:]) for c in self.hub.comments[196][2:]]
+        for c in self.hub.comments[196][2:]:  # what a cloud session adds to every comment
+            c["body"] += "\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_"
+        self.assertEqual((say("qa-engineer", "done"), len(self.hub.comments[196])), (True, 5))
         self.assertEqual([(w["agent"], w["state"]) for w in mine_], [("qa-engineer", "done"), ("developer", "working"), ("qa-engineer", "reviewing")])
         self.assertIsNone(O.read_lock()[0])  # the claim is never touched
         with self.assertRaises(SystemExit):
             say("developer", "working", "word " * (O.C["silent"]["beat_words"] + 1))
+        with self.assertRaises(SystemExit):
+            say("developer", "working", "for @somebody")
         for f in (Path(O.__file__).parent.parent / ".claude/agents").glob("*.md"):
             self.assertIn("control.py work --agent %s --on" % f.stem, f.read_text())
 
@@ -1228,6 +1307,14 @@ class Commands(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.do("gate", CW_AUTOMERGE="on")
         self.assertEqual(len(self.hub.merges), 1)
+
+    def test_a_run_without_a_number_looks_at_open_office_changes_too(self):
+        self.world()
+        of = lambda n, ref, **k: {"number": n, "state": "open", "user": {"login": O.FOUNDER}, "head": {"ref": ref}, "base": {"ref": "main"}, "merged_at": None, **k}
+        self.hub.pulls = [of(11, "office/x"), of(12, "office/y", user={"login": "stranger"}), of(13, "other"), of(14, "office/z")]
+        with mock.patch.object(O, "look", side_effect=lambda n, dry: {"n": n}) as seen:
+            self.do("gate")
+        self.assertEqual([c.args[0] for c in seen.call_args_list], [11, 14])
 
     def test_a_late_failure_is_told_and_nothing_calls_itself_in_circles(self):
         self.checked([f("docs/NEW_ACCEPTANCE.md")], [QA])
@@ -1643,6 +1730,8 @@ class Gate(unittest.TestCase):
         for c in [[], [said("CW-QA PASS " + "b" * 40)], [said("CW-QA PASS " + SHA, who="stranger")]]:
             self.assertEqual(self.gate(comments=c)["state"], "pending")
         self.assertEqual(self.gate(comments=[QA, said("CW-QA FAIL " + SHA)])["state"], "failure")
+        big = [f("cw/store.py", "modified")]
+        self.assertEqual(self.gate(big, [said("CW-APPROVE " + SHA[:12], app=None)])["state"], "pending")  # the founder's approval does not take the place of QA
         self.assertEqual(self.gate(checks=[])["state"], "pending")
         self.assertEqual(self.gate(checks=[check(slug="other")])["state"], "pending")
         self.assertEqual(self.gate(checks=[check(), check("failure", i=2)])["state"], "failure")
@@ -1715,7 +1804,7 @@ class Dashboard(unittest.TestCase):
         raw = {"lock": [{"sha": str(k), "html_url": "https://github.com/lock/%d" % k, "commit": {"message": s if isinstance(s, str) else json.dumps(s)}} for k, s in enumerate(states)],
                "issues": [{"state": "open", "html_url": "https://github.com/i/%d" % i["number"], "closed_at": None, **i} for i in issues],
                "pulls": [{"number": n, "title": "p", "html_url": "https://github.com/p/%d" % n, "head": {"ref": ref}, "state": "open", "draft": False, "created_at": z(ago(50)), "merged_at": None, "user": {"login": O.FOUNDER}, **k} for n, ref, k in pulls],
-               "comments": [{"created_at": z(ago(m)), "updated_at": z(ago(m)), "html_url": "https://github.com/c/%d" % n, "issue_url": "https://api.github.com/x/issues/%d" % n, "user": {"login": who}, "body": body} for n, m, who, body in comments],
+               "comments": [{"created_at": z(ago(m)), "updated_at": z(ago(m)), "html_url": "https://github.com/c/%d" % n, "issue_url": "https://api.github.com/x/issues/%d" % n, "user": {"login": who}, "body": body, **dict(*more)} for n, m, who, body, *more in comments],
                "runs": [{"event": e, "conclusion": c, "updated_at": z(ago(5))} for e, c in runs]}
         return self.js("return B.model(B.slim(d.raw,d.cfg),d.cfg,d.now,d.now-d.read*60000,d.sure)", raw=raw, read=read, sure=sure)
 
@@ -1785,7 +1874,8 @@ class Dashboard(unittest.TestCase):
         self.assertEqual((m["office"]["state"], m["office"]["title"], m["attention"], t["NEO"]["state"]), ("working", "Office work", [], "idle"))
         self.assertEqual(t["ECHO"]["last"]["at"], ago(3).replace("+00:00", "Z"))
         for name, comments, pulls, office, who, state in [
-                ("nobody recorded", [], pr, "unverified", "ACE", "unverified"), ("record grew old", [(196, 31, me, rec("developer", "working"))], pr, "unverified", "NEO", "unverified"), ("very old", [(196, 3000, me, rec("developer", "working"))], pr, "unverified", "NEO", "unverified"),
+                ("nobody recorded", [], pr, "unverified", "ACE", "unverified"), ("written in a cloud session", [(196, 3, me, rec("qa-engineer", "testing") + "\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_")], pr, "working", "ECHO", "testing"),
+                ("only another works", [(196, 3, me, rec("developer", "working"))], pr, "working", "ACE", "idle"), ("only another waits", [(196, 3, me, rec("security-cost-auditor", "waiting"))], pr, "waiting", "ACE", "idle"), ("only another, long ago", [(196, 40, me, rec("developer", "working"))], pr, "unverified", "ACE", "idle"), ("record grew old", [(196, 31, me, rec("developer", "working"))], pr, "unverified", "NEO", "unverified"), ("very old", [(196, 3000, me, rec("developer", "working"))], pr, "unverified", "NEO", "idle"), ("abandoned", [(196, 3000, me, rec("developer", "working"))], [], "idle", "NEO", "idle"),
                 ("dated ahead", [(196, -9, me, rec("developer", "working"))], pr, "unverified", "NEO", "unverified"), ("finished", [(196, 5, me, rec("developer", "done"))], [], "idle", "NEO", "completed"), ("finished long ago", [(196, 61, me, rec("developer", "done"))], [], "idle", "NEO", "idle"),
                 ("its change is merged", [(196, 5, me, rec("developer", "working"))], [(196, "office/x", {"state": "closed", "merged_at": ago(4)})], "idle", "NEO", "completed"), ("newest counts", [(196, 2, me, rec("developer", "done")), (196, 9, me, rec("developer", "working"))], [], "idle", "NEO", "completed"),
                 ("a stranger", [(196, 3, "stranger", rec("developer", "working"))], [], "idle", "NEO", "idle"), ("waits only", [(196, 3, me, rec("developer", "waiting"))], [], "waiting", "NEO", "waiting"),
@@ -1793,6 +1883,8 @@ class Dashboard(unittest.TestCase):
             with self.subTest(name):
                 m = look(comments, pulls)
                 self.assertEqual((m["office"]["state"], self.states(m)[who]), (office, state))
+        c = (196, 40, me, rec("developer", "working", at=ago(1)))  # the writer's own time counts for nothing, GitHub's does
+        self.assertEqual([self.states(look([(*c, more)]))["NEO"] for more in ({}, {"updated_at": ago(2)})], ["unverified", "working"])
         # beside a running task: the queue's record of a person comes first, the others are shown with theirs
         m = look([(196, 3, me, rec("security-cost-auditor", "reviewing")), (196, 3, me, rec("developer", "waiting"))], states=[held(4, 5) | {"agent": "developer", "note": "b", "stage": "building"}], todo=[issue(4, "cw:active")])
         self.assertEqual((m["office"]["title"], self.states(m)["NEO"], self.states(m)["GHOST"], self.states(m)["ACE"]), ("Working", "working", "reviewing", "waiting"))
@@ -1802,7 +1894,7 @@ class Dashboard(unittest.TestCase):
         rec = lambda state: "OFFICE-WORK " + json.dumps({"agent": "qa-engineer", "state": state, "note": "x"})
         pr = [(196, "office/x", {"head": {"ref": "office/x", "sha": SHA}})]
         for name, comments, asks in [("not checked", [], 0), ("being checked", [(196, 5, me, rec("reviewing"))], 0), ("passed, still at work", [(196, 5, me, "CW-QA PASS " + SHA), (196, 4, me, rec("reviewing"))], 0), ("passed", [(196, 5, me, "CW-QA PASS " + SHA), (196, 4, me, rec("done"))], 1),
-                                     ("an earlier commit passed", [(196, 5, me, "CW-QA PASS " + old)], 0), ("failed after a pass", [(196, 5, me, "CW-QA FAIL " + SHA), (196, 9, me, "CW-QA PASS " + SHA)], 0), ("a stranger's pass", [(196, 5, "stranger", "CW-QA PASS " + SHA)], 0),
+                                     ("an earlier commit passed", [(196, 5, me, "CW-QA PASS " + old)], 0), ("failed after a pass", [(196, 5, me, "CW-QA FAIL " + SHA), (196, 9, me, "CW-QA PASS " + SHA)], 0), ("failed, then passed, one commit", [(196, 5, me, "CW-QA PASS " + SHA), (196, 9, me, "CW-QA FAIL " + SHA)], 0), ("an earlier commit failed", [(196, 5, me, "CW-QA PASS " + SHA), (196, 9, me, "CW-QA FAIL " + old)], 1), ("an edited pass", [(196, 5, me, "CW-QA PASS " + SHA, {"updated_at": ago(4)})], 0), ("a stranger's pass", [(196, 5, "stranger", "CW-QA PASS " + SHA)], 0),
                                      ("passed, a record was forgotten", [(196, 5, me, "CW-QA PASS " + SHA), (196, 40, me, rec("reviewing"))], 1)]:
             with self.subTest(name):
                 self.assertEqual(len(self.show([lock(at=ago(600))], [], pr, comments)["attention"]), asks)
@@ -1940,13 +2032,25 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
           const all=ps.flatMap(api),worst=Math.max(...all.map(c=>all.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length));return [worst,new Set(ps.map(p=>p.text('source'))).size]""")
         self.assertEqual(r, [50, 1])  # three pages, also when they are looked at every minute, read once for all and show the same reading
         # storage refused, full, or without any way for tabs to speak: one, two or three tabs, and a reload every minute
-        for box, tabs, reload, want in [("{blocked:1}", 1, 0, 50), ("{blocked:1}", 2, 0, 50), ("{blocked:1}", 3, 0, 50), ("{blocked:1,tab:{}}", 1, 1, 50), ("{full:1}", 3, 0, 50), ("{blocked:1,mute:1}", 3, 0, 15), ("{blocked:1,mute:1,tab:{}}", 1, 1, 50)]:
+        for box, tabs, reload, want in [("{blocked:1}", 1, 0, 50), ("{blocked:1}", 2, 0, 50), ("{blocked:1}", 3, 0, 50), ("{blocked:1,tab:{}}", 1, 1, 50), ("{full:1}", 3, 0, 50), ("{blocked:1,mute:1}", 3, 0, 30), ("{blocked:1,mute:1,tab:{}}", 1, 1, 50), *[("{room:%d,tab:{}}" % n, 1, 1, 50) for n in (0, 30, 60, 130, 300, 500, 3000)], ("{room:60}", 3, 0, 50), ("{'office.try':'1',room:11,tab:{}}", 1, 1, 50)]:
             with self.subTest(box, tabs=tabs):
                 r = self.page("""const box=%s,gone=[];let ps=[];for(let i=0;i<%d;i++){ps.push(open(d.now,github,box));await ps[i].settle();}
                   for(let m=0;m<130;m++){await together(ps,1);if(%d){gone.push(...api(ps[0]));ps[0].close();ps=[open(ps[0].now(),github,box)];await ps[0].settle();}}
                   const all=[...gone,...ps.flatMap(api)];return [Math.max(...all.map(c=>all.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length)),ps.map(p=>p.text('banner')!=='Reading GitHub…'),/claude\\.ai/.test(ps[0].kept())]""" % (box, tabs, reload))
                 self.assertLessEqual(r[0], want)
                 self.assertEqual((all(r[1]), r[2]), (True, False))
+        # three tabs reloaded every minute, with room for a letter but not for a record, and with room for everything
+        for box in ("{room:30}", "{}"):
+            r = self.page("""const box=%s,tabs=[{},{},{}],gone=[];let t=d.now;const start=async i=>{box.tab=tabs[i];const p=open(t,github,box);await p.settle();return p};let ps=[];for(let i=0;i<3;i++)ps.push(await start(i));
+              for(let m=0;m<70;m++){await together(ps,1);t=ps[0].now();for(let i=0;i<3;i++){box.tab=tabs[i];gone.push(...api(ps[i]));ps[i].close();}ps=[];for(let i=0;i<3;i++)ps.push(await start(i));for(const p of ps)await p.seconds(2);for(const p of ps)p.set(t+2000);}
+              const all=[...gone,...ps.flatMap(api)];return Math.max(...all.map(c=>all.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length))""" % box)
+            self.assertEqual(r, 50, box)
+        # without storage and channel a tab reads again after half an hour, by itself or when it is reloaded
+        r = self.page("""const box={blocked:1,mute:1,tab:{}};let p=open(d.now,github,box);await p.settle();const n=[api(p).length];for(const m of [29,31]){p.close();const q=open(d.now+m*60000,github,box);await q.settle();n.push(api(q).length);}await p.pass(31);return [...n,api(p).length,p.text('source').includes('every 30 minutes')]""")
+        self.assertEqual(r, [5, 0, 5, 10, True])
+        # while another tab reads, a tab that is opened in the same instant does not
+        r = self.page("""const s={locks:{held:true}},p=open(d.now,github,s);await p.settle();const n=[api(p).length];s.locks.held=false;await p.pass(1);n.push(api(p).length,s.locks.held);return n""")
+        self.assertEqual(r, [0, 5, False])
         # a page that is closed while it reads: the next one says so and reads again after 40 seconds, not at once
         r = self.page("""const s={'office.attempt':JSON.stringify({at:d.now-20000})},p=open(d.now,github,s);await p.settle();const n=p.calls.length,t=p.text('banner');await p.pass(1);return [n,t,p.state()]""")
         self.assertEqual(r, [0, "Reading GitHub…", "working"])

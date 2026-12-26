@@ -40,10 +40,10 @@ const Board = (() => {
     } catch { return null; }
   }
 
-  // Work outside the queue: a comment that office/control.py `work` wrote and renews. Its time is GitHub's, not the writer's. Anything of another shape is left out.
+  // Work outside the queue: a comment that office/control.py `work` wrote and renews. Its time is GitHub's, not the writer's. Only the first line counts: a cloud session adds a footer. Anything of another shape is left out.
   function work(c) {
     try {
-      const w = JSON.parse(c.body.slice("OFFICE-WORK ".length));
+      const w = JSON.parse(c.body.split("\n")[0].slice("OFFICE-WORK ".length));
       return TEAM.some(t => t[0] === w.agent) && DOING.includes(w.state) && typeof w.note === "string" && parsed(c.updated_at) ? { agent: w.agent, state: w.state, note: line(w.note), n: +c.issue_url.split("/").pop(), at: c.updated_at, since: c.created_at, url: c.html_url } : null;
     } catch { return null; }
   }
@@ -60,24 +60,25 @@ const Board = (() => {
       work: raw.comments.filter(c => mine(c) && c.body.startsWith("OFFICE-WORK ")).map(work).filter(Boolean),
       since: raw.comments.length < 100 ? "" : raw.comments[raw.comments.length - 1].created_at,  // older comments were not read
       comments: raw.comments.filter(c => mine(c) || (c.user && c.user.login === BOT)).filter(c => /^CW-[A-Z]+\b/.test(c.body) || (c.user.login === BOT && /^@\S+ (recovery|this task is blocked)/.test(c.body)))
-        .map(c => ({ at: c.created_at, url: c.html_url, n: +c.issue_url.split("/").pop(), bot: c.user.login === BOT, body: line(c.body, 400) })),
+        .map(c => ({ at: c.created_at, url: c.html_url, n: +c.issue_url.split("/").pop(), bot: c.user.login === BOT, edited: !!c.updated_at && c.updated_at !== c.created_at, body: line(c.body, 400) })),
       runs: raw.runs.map(r => ({ event: r.event, conclusion: r.conclusion, at: r.updated_at }))};
   }
 
-  // The last record of each person on each task or pull request outside the queue. A closed one is over, whatever the record says.
-  function direct(d) {
+  // The last record of each person on each task or pull request outside the queue. A closed one is over, whatever the record says; one that nobody renewed for a day was abandoned.
+  function direct(d, now) {
     const last = {};
     for (const w of [...(d.work || [])].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) last[w.agent + w.n] = w;
     const shut = n => d.pulls.some(p => p.n === n && !p.open) || d.issues.some(i => i.n === n && !i.open);
-    return Object.values(last).map(w => shut(w.n) ? { ...w, state: "done" } : w).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    return Object.values(last).filter(w => shut(w.n) || w.state === "done" || mins(now, w.at) < RECENT).map(w => shut(w.n) ? { ...w, state: "done" } : w).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   }
   const fresh = (w, now) => w.state !== "done" && mins(now, w.at) < FRESH && mins(now, w.at) >= -SKEW;
 
-  // Is this the founder's turn? A pull request: ECHO's last verdict on its present commit is a pass and nobody is recorded at work on it.
+  // Is this the founder's turn? A pull request: ECHO passed its present commit, never failed it, and nobody is recorded at work on it.
   function ready(p, d, now) {
-    const said = d.comments.filter(c => !c.bot && c.n === p.n && /^CW-QA (PASS|FAIL)\b/.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+    const said = d.comments.filter(c => !c.bot && !c.edited && c.n === p.n && /^CW-QA (PASS|FAIL)\b/.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+    const failed = d.comments.some(c => { const f = /^CW-QA FAIL ([0-9a-f]{10,40})\b/.exec(c.body); return !c.bot && c.n === p.n && f && p.sha.startsWith(f[1]); });  // the gate refuses such a commit too
     const own = /^CW-QA PASS ([0-9a-f]{10,40})\b/.exec(said ? said.body : "");
-    return !!own && !!p.sha && p.sha.startsWith(own[1]) && !direct(d).some(w => w.n === p.n && fresh(w, now));
+    return !!own && !failed && !!p.sha && p.sha.startsWith(own[1]) && !direct(d, now).some(w => w.n === p.n && fresh(w, now));
   }
   // A task in review: GitHub's account asked the founder, or an hour went by, or its result is older than what was read. Before that the gate may still merge it.
   function asked(i, d, now) {
@@ -126,11 +127,12 @@ const Board = (() => {
   // What goes on beside the queue. Only where the queue itself says nothing is under way; a sign of work without a fresh record is unknown, not idle.
   function beside(o, d) {
     if (!["Idle", "Blocked"].includes(o.title)) return o;
-    const open = direct(d).filter(w => w.state !== "done"), now = open.filter(w => fresh(w, o.now)), busy = now.filter(w => !["waiting", "blocked"].includes(w.state));
+    o = { ...o, queue: { state: o.state, title: o.title } };  // ACE answers for the queue, not for what others do beside it
+    const open = direct(d, o.now).filter(w => w.state !== "done"), now = open.filter(w => fresh(w, o.now)), busy = now.filter(w => !["waiting", "blocked"].includes(w.state));
     const say = w => name(w.agent) + " " + w.state + " on #" + w.n;
     if (busy.length) return { ...o, state: "working", title: "Office work", text: "Outside the queue: " + busy.map(say).join(", ") + "." };
     if (now.length) return { ...o, state: "waiting", title: "Office work waits", text: "Outside the queue: " + now.map(say).join(", ") + "." };
-    const lost = d.pulls.find(p => p.open && p.ref.startsWith("office/") && !ready(p, d, o.now));
+    const lost = d.pulls.find(p => p.open && p.ref.startsWith("office/") && !ready(p, d, o.now) && !open.some(w => w.n === p.n));
     if (open.length) return { ...o, state: "unverified", title: "Unknown", text: say(open[0]) + ", last recorded " + ago(o.now, open[0].at) + ". Nobody can say whether it goes on.", lost };
     if (lost) return { ...o, state: "unverified", title: "Unknown", text: "Office pull request #" + lost.n + " is open and not ready, and nobody is recorded at work on it.", lost };
     return o;
@@ -144,7 +146,7 @@ const Board = (() => {
   }
 
   function team(d, o) {
-    const s = d.lock[0], held = s && s.state === "held", extra = direct(d), evidence = (find, text) => { const x = find[0]; return x ? { at: x.at, url: x.url, text: text(x) } : null; };
+    const s = d.lock[0], held = s && s.state === "held", extra = direct(d, o.now), evidence = (find, text) => { const x = find[0]; return x ? { at: x.at, url: x.url, text: text(x) } : null; };
     const by = re => d.comments.filter(c => !c.bot && re.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     const proof = {
       "project-lead": evidence(by(/^CW-RESULT /), c => "Result on #" + c.n + ": " + c.body.split(" ")[1]),
@@ -160,7 +162,8 @@ const Board = (() => {
       } else if (held && key === "project-lead") {
         state = o.state === "working" ? "waiting" : "unverified"; doing = "Task #" + s.issue; stage = "Waiting for " + name(s.agent);
       } else if (!held && key === "project-lead") {
-        state = o.state === "stalled" ? "unverified" : o.state; doing = o.go.length ? "Task #" + o.go[0].n : "No assignment"; stage = o.title;
+        const q = o.queue || o;
+        state = q.state === "stalled" ? "unverified" : q.state; doing = o.go.length ? "Task #" + o.go[0].n : "No assignment"; stage = q.title;
       } else if (last && last.issue && o.blocked.some(i => i.n === last.issue)) {
         state = "blocked"; doing = "Task #" + last.issue;
       }
@@ -205,7 +208,7 @@ const Board = (() => {
       ...(o.title === "Start not taken up" || o.title === "Interrupted" ? [item(o.title + (o.go[0] || o.active[0]).n, o.text, (o.go[0] || o.active[0]).url)] : []),
       ...o.blocked.map(i => item("blocked:" + i.n + again(i), "Task #" + i.n + " is blocked: " + i.title, i.url)),
       ...o.review.filter(i => asked(i, d, o.now)).map(i => { const p = pull(i, d); return item("review:" + i.n + again(i), "Task #" + i.n + " waits for your decision: " + i.title + (p ? " (pull request #" + p.n + ")" : ""), p ? p.url : i.url); }),
-      ...d.pulls.filter(p => p.open && !p.draft && p.ref.startsWith("office/") && ready(p, d, o.now)).map(p => item("pull:" + p.n + p.sha, "Office pull request #" + p.n + " passed its checks and waits for your decision: " + p.title, p.url)),
+      ...d.pulls.filter(p => p.open && !p.draft && p.ref.startsWith("office/") && ready(p, d, o.now)).map(p => item("pull:" + p.n + p.sha, "Office pull request #" + p.n + " passed ECHO's check and waits for your decision (merge only when cw-gate is green): " + p.title, p.url)),
       ...(o.off ? [item("off", "The office is switched off.", null)] : [])];
   }
 

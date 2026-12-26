@@ -213,9 +213,9 @@ def length(m):
     return "%d h %d min" % divmod(m, 60)
 
 
-def causes(idle, start, queued):
+def causes(idle, start, queued, full=False):
     """What a pause was made of, from the records only: idle holds the free states of the claim, newest first; queued is when GitHub last saw the task
-    queued. The allowance itself cannot be read, so a start that nobody answered names it as possible, not as fact."""
+    queued; full: GitHub's account wrote during the pause that too many reviews were open. The allowance itself cannot be read, so a start that nobody answered names it as possible, not as fact."""
     end, out = idle[-1]["at"], []
     calls = [s["at"] for s in idle if s.get("kicks")]
     ready = max(end, min(queued, start)) if queued else None
@@ -225,7 +225,7 @@ def causes(idle, start, queued):
         out.append("%s without a task in the queue" % length(span(end, ready)))
     if ready and span(ready, called or start) >= 5:
         why = spent(idle[-1], dt.datetime.fromisoformat(ready))
-        out.append("%s queued but not started: %s" % (length(span(ready, called or start)), "the office's share of runs was used" if why else "too many open reviews or a late check"))
+        out.append("%s queued but not started: %s" % (length(span(ready, called or start)), "the office's share of runs was used" if why else "too many reviews were open" if full else "a late check"))
     if called and span(called, start) >= 5:
         out.append("%s until a cloud run answered %d call%s: allowance used up or a late start" % (length(span(called, start)), len(calls), "" if len(calls) == 1 else "s"))
     return "; ".join(out)
@@ -233,7 +233,7 @@ def causes(idle, start, queued):
 
 def standstill(state, issues, now):
     """(kind, words) if nothing runs and nothing can start until the founder or time changes it, else None."""
-    if state["state"] == "held" or state.get("kicks") or tasks(issues, "cw:go") or tasks(issues, "cw:active"):
+    if state["state"] == "held" or any(minutes(now, k["at"]) < LIM["unclaimed_min"] for k in (state.get("kicks") or {}).values()) or tasks(issues, "cw:go") or tasks(issues, "cw:active"):
         return None
     queued, held_ = len(tasks(issues, "cw:queued")), len(tasks(issues, "cw:held"))
     if not queued:
@@ -244,7 +244,7 @@ def standstill(state, issues, now):
         return "reviews", "%d queued, but %s. Decide one of them and it goes on" % (queued, hold(state, issues, now))
 
 
-def resumed(history, queued=None):
+def resumed(history, queued=None, full=False):
     """(why, since when) if the run that now holds the claim ended a pause or a stall, else None. history: states of the claim, newest first."""
     if not history or history[0]["state"] != "held":
         return None
@@ -257,7 +257,7 @@ def resumed(history, queued=None):
     if any(s.get("note", "").startswith("restart ") for s in idle):
         return "after recovery", start
     gap = minutes(dt.datetime.fromisoformat(start), idle[-1]["at"])
-    parts = causes(idle, start, queued)
+    parts = causes(idle, start, queued, full)
     return ("after a pause of %s%s" % (length(gap), " (%s)" % parts if parts else ""), start) if gap >= PAUSE_MIN else None
 
 
@@ -701,12 +701,14 @@ def cmd_work(a):
     """A sign of life for work outside the queue: one comment for each piece of work, renewed in place. It never touches the claim. The page takes its time from GitHub.
     It does not begin with CW-, so that it starts no gate run."""
     a.note = " ".join(terse(a.note, C["silent"]["beat_words"]).split())
+    if "@" in a.note:
+        sys.exit("a note names nobody with @: GitHub would call that person")
     text = "OFFICE-WORK " + json.dumps({"agent": a.agent, "state": a.state, "note": a.note, "at": utcnow().isoformat()}, sort_keys=True)
     old = None
     for c in api("issues/%d/comments?per_page=100" % a.on, pages=True):
         if c["user"]["login"] == FOUNDER and c["body"].startswith("OFFICE-WORK "):
             try:
-                w = json.loads(c["body"][len("OFFICE-WORK "):])
+                w = json.loads(c["body"].split("\n")[0][len("OFFICE-WORK "):])  # GitHub access in a cloud session adds a footer below
                 old = c if w["agent"] == a.agent and w["state"] != "done" else None if w["agent"] == a.agent else old
             except (ValueError, KeyError, TypeError):
                 pass
@@ -867,7 +869,10 @@ def notify(only=None):
         again = None
         if s["state"] == "held" and s["issue"] == i["number"]:
             put = [e["created_at"].replace("Z", "+00:00") for e in api("issues/%d/events?per_page=100" % i["number"], pages=True) if e["event"] == "labeled" and e["label"]["name"] == "cw:queued"]
-            again = resumed(lock_history(tip), put[-1] if put else None)
+            past = lock_history(tip)
+            k = next((k for k, x in enumerate(past) if x["state"] == "held" and x["run"] != past[0]["run"]), None)
+            full = bool(k) and past[k - 1]["state"] == "free" and by_bot(past[k]["issue"], "CW-IDLE reviews", past[k - 1]["at"])
+            again = resumed(past, put[-1] if put else None, full)
         if again and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-RESUME") and minutes(dt.datetime.fromisoformat(c["created_at"].replace("Z", "+00:00")), again[1]) >= 0
                              for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
             comment(i["number"], "CW-RESUME @%s the office works again, %s. It took up this task." % (FOUNDER, again[0]))

@@ -8,20 +8,23 @@ const link = (url, text) => /^https:\/\/github\.com\//.test(url || "") ? el("a",
 const memory = {};  // what the browser refused to keep; it still holds while the page is open
 // Where the browser refuses storage, or it is full, the tabs tell each other about readings, and a tab keeps them over a reload in its own history entry, which no other site can write. Only public records go there.
 const CARRY = ["attempt", "snap", "seen", "told"];
-const refused = (() => { try { localStorage.setItem("office.try", "1"); return false; } catch { return true; } })();
+const refused = (() => { try { localStorage.setItem("office.try", "x".repeat(400)); localStorage.removeItem("office.try"); return false; } catch { return true; } })();  // room for a whole record of an attempt, not for one letter
 const line = (() => { try { return new BroadcastChannel("office"); } catch { return null; } })();
-const lone = refused && !line;  // nobody can say what other tabs read: then one reading per tab, and none by itself
-if (refused) try { const old = history.state.office; for (const k of CARRY) if (old[k] !== undefined) memory[k] = old[k]; } catch { /* a new tab */ }
+const lone = refused && !line;  // nobody can say what other tabs read: then each tab reads seldom
+try { const old = history.state.office; for (const k of CARRY) if (old[k] !== undefined) memory[k] = old[k]; } catch { /* a new tab */ }
+function keepsake() {
+  try { history.replaceState({ office: Object.fromEntries(CARRY.map(x => [x, memory[x]])) }, ""); } catch { /* the open page still knows */ }
+}
 function carry(k) {
   if (!CARRY.includes(k)) return;
-  try { history.replaceState({ office: Object.fromEntries(CARRY.map(x => [x, memory[x]])) }, ""); } catch { /* the open page still knows */ }
-  if (line && (k === "attempt" || k === "snap")) line.postMessage({ k, v: memory[k] });
+  keepsake();
+  if (line && memory[k] && (k === "attempt" || k === "snap")) line.postMessage({ k, v: memory[k] });
 }
 if (line) line.onmessage = e => {
   const { ask, k, v } = e.data || {};
   if (ask) { for (const x of ["snap", "attempt"]) if (memory[x]) line.postMessage({ k: x, v: memory[x] }); return; }
   if (!["attempt", "snap"].includes(k) || !v || !Number.isFinite(v.at) || v.at > Date.now() || (memory[k] && memory[k].at > v.at)) return;
-  memory[k] = v; if (k === "snap" || v.done) show();
+  memory[k] = v; keepsake(); if (k === "snap" || v.done) show();
 };
 const store = {
   get(k, d) {
@@ -29,8 +32,8 @@ const store = {
     try { kept = JSON.parse(localStorage.getItem("office." + k)); } catch { /* refused or not JSON */ }
     return (k in memory && !(kept && memory[k] && kept.at > memory[k].at) ? memory[k] : kept) ?? d;
   },
-  set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); delete memory[k]; } catch { memory[k] = v; carry(k); } } };
-const EVERY = 6 * 60000, GIVE_UP = 40000, HOUR = 3600000;
+  set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); if (k in memory) { delete memory[k]; if (CARRY.includes(k)) keepsake(); } } catch { memory[k] = v; carry(k); } } };
+const EVERY = (lone ? 30 : 6) * 60000, GIVE_UP = 40000, HOUR = 3600000;
 let shown = 0, drawn = 0, picked = "project-lead", seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "";  // seen: newest handover already walked; back: looking back at the records; said: the state a screen reader has heard
 
 const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  // a time ahead of the clock is worth nothing
@@ -68,9 +71,16 @@ async function read() {
   show();
 }
 
+// One tab at a time, where the browser can say so: tabs reloaded in the same instant do not all read. The others look again at their next tick.
+async function alone() {
+  let begun = false;
+  const go = () => { begun = true; const k = known(); return k.now >= k.next ? read() : undefined; };
+  try { await navigator.locks.request("office", { ifAvailable: true }, held => held ? go() : undefined); } catch (e) { if (begun) throw e; await go(); }
+}
+
 function tick() {
   const k = known();
-  if (k.now >= k.next && !(lone && k.attempt)) return read();
+  if (k.now >= k.next) return alone();
   if (k.now - drawn >= 60000 || (k.snap && k.snap.at !== shown)) show();
 }
 
@@ -85,7 +95,7 @@ function show() {
   drawn = now; shown = m ? snap.at : 0;
   const state = m ? m.office.title : trouble ? "Nothing can be shown: " + trouble + "." : "";
   if (state !== said) $("say").textContent = said = state;  // the banner's ages change every minute; only a new state is read out
-  $("source").textContent = (trouble ? trouble + ". " : "") + (m ? "GitHub read at " + clock(snap.at) + ". " : "") + (lone ? "This browser keeps nothing between tabs, so the page reads once. Reload it after " + clock(Math.max(next, now)) + " to read again." : "Next reading by itself at " + clock(Math.max(next, now)) + ", then every 6 minutes.");
+  $("source").textContent = (trouble ? trouble + ". " : "") + (m ? "GitHub read at " + clock(snap.at) + ". " : "") + (lone ? "This browser keeps nothing between tabs, so each tab reads seldom. " : "") + "Next reading by itself at " + clock(Math.max(next, now)) + ", then every " + EVERY / 60000 + " minutes.";
   if (!m) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…"));
     for (const [tag, ids] of [["li", ["attention", "queue", "timeline"]], ["p", ["team", "person", "done"]]]) for (const id of ids) $(id).replaceChildren(el(tag, {}, "Unknown"));
     return; }
