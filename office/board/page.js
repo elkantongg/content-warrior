@@ -6,15 +6,15 @@ const $ = id => document.getElementById(id);
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
 const link = (url, text) => /^https:\/\/github\.com\//.test(url || "") ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : el("span", {}, text);
 const memory = {};  // what the browser refused to keep; it still holds while the page is open
-// Where the browser refuses storage, or it is full, the tabs tell each other about readings, and a tab keeps them over a reload in its own name. Only public records go there.
+// Where the browser refuses storage, or it is full, the tabs tell each other about readings, and a tab keeps them over a reload in its own history entry, which no other site can write. Only public records go there.
 const CARRY = ["attempt", "snap", "seen", "told"];
 const refused = (() => { try { localStorage.setItem("office.try", "1"); return false; } catch { return true; } })();
 const line = (() => { try { return new BroadcastChannel("office"); } catch { return null; } })();
 const lone = refused && !line;  // nobody can say what other tabs read: then one reading per tab, and none by itself
-if (refused) try { const old = JSON.parse(window.name.replace(/^office:/, "")); for (const k of CARRY) if (old[k] !== undefined) memory[k] = old[k]; } catch { /* a new tab */ }
+if (refused) try { const old = history.state.office; for (const k of CARRY) if (old[k] !== undefined) memory[k] = old[k]; } catch { /* a new tab */ }
 function carry(k) {
   if (!CARRY.includes(k)) return;
-  try { window.name = "office:" + JSON.stringify(Object.fromEntries(CARRY.map(x => [x, memory[x]]))); } catch { /* the open page still knows */ }
+  try { history.replaceState({ office: Object.fromEntries(CARRY.map(x => [x, memory[x]])) }, ""); } catch { /* the open page still knows */ }
   if (line && (k === "attempt" || k === "snap")) line.postMessage({ k, v: memory[k] });
 }
 if (line) line.onmessage = e => {

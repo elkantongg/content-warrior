@@ -35,3 +35,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event_name == 'issue_comment' && github.event.issue.number || github.event.workflow_run.pull_requests[0].number || '' }}  # a number from GitHub, or nothing
           CW_AUTOMERGE: ${{ vars.CW_AUTOMERGE }}
+          CW_OFFICE: ${{ vars.CW_OFFICE }}

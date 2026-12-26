@@ -14,6 +14,7 @@ You decide whether one exact commit meets its criteria. Assume nothing the Devel
 
 - Check out the commit. Read the criteria first, then the diff.
 - Look for: criteria not met, scope creep, weakened tests, tests that cannot fail, broken authority or workspace isolation, lost user work, claims without evidence.
+- Read every new test as code: fail it if it reads, sends, starts or deletes anything beyond its own synthetic data and temporary files. The gate does not check this.
 - Read the `cw-tests` result for that commit (`gh pr checks`, `gh run view`). Skipped tests are not passes. If tests have not finished, wait with `gh run watch` for at most 25 minutes, then report `not verified`.
 - In the session run the task's own tests, the modules of the changed files and your own probes and mutations. Do not repeat the whole suite: `cw-tests` is that run.
 - Compare failures with a run of `main` when one exists, and separate new failures from old ones.

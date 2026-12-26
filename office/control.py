@@ -725,7 +725,7 @@ def automerge(n):
 
 
 def ended(n):
-    """Why a permission for task n alone is over for good, or None. Nothing is stored and nothing is written to the variable: GitHub's records are
+    """Why task n can never merge by itself again, or None. It holds for a permission for one task and for "on" alike. Nothing is stored and nothing is written to the variable: GitHub's records are
     read each time, and what they show once they show ever after. Records that cannot be read raise RuntimeError."""
     pulls = task_pulls(n)
     if any(p["merged_at"] for p in pulls):
@@ -754,11 +754,6 @@ def ended(n):
         return "QA's last verdict at the hand-off was a fail"
 
 
-def over(n):
-    """ended(n) where the permission names one task; "on" for every task has no such end."""
-    return ended(n) if os.environ.get("CW_AUTOMERGE") != "on" else None
-
-
 def merges_itself(n):
     """True while the open pull request of a task in review may still merge without the founder."""
     if n not in LOOKED:
@@ -772,7 +767,7 @@ def may_merge(n):
     p = task_pull(n)
     if p and p["merged_at"]:
         return True
-    if not p or over(n):
+    if not p or ended(n):
         return False
     result = [c for c in api("issues/%d/comments?per_page=100" % n, pages=True) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")]
     g = gate(p["number"])
@@ -1007,6 +1002,7 @@ def gate(n):
 def cmd_gate(a):
     if a.pr is None:  # every finished task that waits
         some = [task_pull(i["number"]) for i in tasks(issues(), "cw:review")]
+        some += [p for p in api("pulls?state=open&per_page=100", pages=True) if p["user"]["login"] == FOUNDER and p["head"]["ref"].startswith("office/")]  # this run may have displaced theirs
         return each([p["number"] for p in some if p and p["state"] == "open"], lambda n: look(n, a.dry))  # one in trouble must not stop the others
     g = look(a.pr, a.dry)
     if g.get("tell"):  # only after an event of this pull request, so that gate and cw-watch cannot call each other in turn
@@ -1020,7 +1016,7 @@ def look(n, dry):
         return g
     api("statuses/" + g["sha"], "POST", {"state": g["state"], "context": "cw-gate", "description": ("%s risk. %s" % (g["risk"], "; ".join(g["open"]) or "ready"))[:140]})
     own = re.fullmatch(r"claude/cw-task-(\d+)", g["branch"])
-    on = automerge(int(own[1]) if own else None)
+    on = automerge(int(own[1]) if own else None) and os.environ.get("CW_OFFICE") == "on"  # "stopping everything" stops merges too
     if on and g["state"] == "failure" and own:
         g["tell"] = True
     if g["test_again"] and on and not g["testing"]:
@@ -1028,7 +1024,7 @@ def look(n, dry):
     if g["auto_merge"] and on:
         task = int(own[1])
         try:  # read afresh, right before the merge: the time may have passed and the records may have changed since this command started
-            g["ended"] = over(task) or (None if automerge(task) else "its time is over")
+            g["ended"] = ended(task) or (None if automerge(task) else "its time is over")
         except RuntimeError:
             g["ended"] = "GitHub's records cannot be read"
         if g["ended"]:

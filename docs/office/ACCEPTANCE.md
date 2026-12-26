@@ -77,6 +77,8 @@ Read by the new code from the claim's history and GitHub's label events for all 
 - GitHub's own schedule is unreliable: set to every 30 minutes, it ran 9 times in 47 hours. Work under way does not depend on it (`cw-timer`).
 
 **Merge policy before it is switched on (F4), 2026-12-27.** The gate of this change read all 67 open pull requests with the switch taken as `on`, writing nothing: 67 consequential, none would merge. The variable stays `off` until the founder has merged this text.
+- GHOST on `5752734`: FAIL, code reading only. Medium: `on` skipped the ends of a permission (an edited or shortened fail, a notice to the founder); `CW_OFFICE` off did not stop merges; new tests are Python that merges after ECHO's reading alone. Low: a hand-off run could displace the status of an office change; a page opened by a hostile site could be handed a false state where storage is refused. All repaired except the tests: named as a known limit, and ECHO's instructions now demand reading them as code.
+- `cw-tests` on `5752734`: failed, 140 run, 1 error. A test of the recovery reached the new notices, which were not replaced by stand-ins; with a login on the Mac it read real GitHub and passed there. It wrote nothing. Corrected.
 
 **Trial of the automatic merge (the founder in chat, 2026-12-24: this one trial only, then off again).** Conditions fixed beforehand: `CW_AUTOMERGE` goes on only after ECHO's pass for the exact commit of #181, all required checks
 green together with the present `main`, and the gate's own word that it is low risk; no other pull request can merge; #181 merges by itself; the switch goes off; a consequential pull request that lacks only the founder's word stays open while the switch is on.

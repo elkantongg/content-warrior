@@ -222,7 +222,7 @@ jobs:
         approved = {
             ".github/workflows/cw-board.yml": "87fcda1461b34855",
             ".github/workflows/cw-timer.yml": "5055ede77f3ae6b1",
-            ".github/workflows/cw-gate.yml": "5f5be3a5157d086a",
+            ".github/workflows/cw-gate.yml": "ca261ca92961f883",
             ".github/workflows/cw-notice.yml": "e2bf2103705750fe",
             ".github/workflows/cw-tests.yml": "629bab75ef6c2bcf",
             ".github/workflows/cw-watch.yml": "bea019d4b016e54d",
@@ -426,7 +426,7 @@ print(json.dumps([t["comments"]] if m[2] else t["issue"]))
         A, calls = mock.patch.object, []
         with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": github}), A(O, "switch", return_value=None), A(O, "read_lock", return_value=("x", lock())), A(O, "issues", return_value=todo), \
                 A(O, "utcnow", return_value=NOW), A(O, "write_lock"), A(O, "move", side_effect=lambda n, x: calls.append((n, x))), \
-                A(O, "next_check", side_effect=lambda: calls.append("timer")), \
+                A(O, "next_check", side_effect=lambda: calls.append("timer")), A(O, "tell_finished"), A(O, "tell_standstill"), A(O, "settle"), \
                 A(O, "notify", side_effect=more.get("notify", lambda: calls.append("notice"))):
             try:
                 return O.cmd_watch(argparse.Namespace(dry=dry)), calls
@@ -575,6 +575,8 @@ class GitHub:
                 return {"commit": {"committer": {"date": "2026-12-20T10:00:00Z"}}}
             if path == "actions/workflows/cw-tests.yml/runs?head_sha=%s&per_page=20" % SHA:
                 return {"workflow_runs": [{"id": 55, "event": "pull_request", "display_title": "T", "status": "completed", "created_at": self.tested, **x} for x in self.tests]}
+            if path == "pulls?state=open&per_page=100":
+                return [x for x in self.pulls if x["state"] == "open"]
             if path == "pulls/7":
                 return self.pr
             if path == "pulls/7/files?per_page=100":
@@ -787,8 +789,8 @@ class Commands(unittest.TestCase):
 
     def do(self, *a, **env):
         """(exit code, answer). claim, beat and finish run in the cloud, watch and gate in GitHub Actions."""
-        env = {**({"GITHUB_ACTIONS": "true"} if a[0] in ("watch", "gate") else {"CLAUDE_CODE_REMOTE": "true"}), **env}
-        clean = {k: v for k, v in os.environ.items() if k not in ("GITHUB_ACTIONS", "CLAUDE_CODE_REMOTE", "CW_AUTOMERGE")}
+        env = {**({"GITHUB_ACTIONS": "true", "CW_OFFICE": "on"} if a[0] in ("watch", "gate") else {"CLAUDE_CODE_REMOTE": "true"}), **env}
+        clean = {k: v for k, v in os.environ.items() if k not in ("GITHUB_ACTIONS", "CLAUDE_CODE_REMOTE", "CW_AUTOMERGE", "CW_OFFICE")}
         out = io.StringIO()
         with mock.patch.dict(os.environ, {**clean, **env}, clear=True), mock.patch.object(sys, "argv", ["control.py", *map(str, a)]), contextlib.redirect_stdout(out):
             code = O.main()
@@ -1393,7 +1395,17 @@ class Commands(unittest.TestCase):
                 self.assertEqual(self.gate7()[1], 1)
         self.ready()
         self.hub.events = {9: [{"event": "closed"}]}
-        self.assertEqual(self.gate7("on")[1], 1)  # "on" for every task has no such end
+        self.assertEqual(self.gate7("on")[1], 0)  # "on" for every task ends the same way for this one
+        for change, office in [("nothing", "off"), ("nothing", None), ("a pass, then a fail that names no commit", "on"), ("a pass, then an edited fail", "on"), ("a notice", "on"), ("nothing", "on")]:
+            with self.subTest(change, office=office):
+                self.ready()
+                if "fail" in change:
+                    self.hub.comments[7].append(self.at("10:36", "CW-QA FAIL") | ({"updated_at": "2026-12-20T10:37:00Z"} if "edited" in change else {}))
+                if "notice" in change:
+                    self.hub.comments[9].append(self.at("10:36", "CW-NOTICE @x", self.BOT))
+                with mock.patch.object(O, "utcnow", lambda: self.now):
+                    self.do("gate", 7, CW_AUTOMERGE="on", CW_OFFICE=office or "")
+                self.assertEqual(len(self.hub.merges), int(change == "nothing" and office == "on"))
 
     def test_records_and_time_are_read_again_right_before_the_merge(self):
         """Between the first look of one command and the merge the time passes, or a record appears."""
@@ -1412,12 +1424,12 @@ class Commands(unittest.TestCase):
                 self.assertEqual((g["auto_merge"], merged, bool(g["ended"])), (True, 0, True))
         with self.subTest("time runs out while the records are read"):
             self.ready()
-            real_over = O.over
+            real_over = O.ended
 
             def long_reading(n):
                 self.later(hours=2)
                 return real_over(n)
-            with mock.patch.object(O, "over", long_reading):
+            with mock.patch.object(O, "ended", long_reading):
                 g, merged = self.gate7()
             self.assertEqual((merged, g["ended"]), (0, "its time is over"))
 
@@ -1873,9 +1885,9 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         # storage refused, full, or without any way for tabs to speak: one, two or three tabs, and a reload every minute
         for box, tabs, reload, want in [("{blocked:1}", 1, 0, 50), ("{blocked:1}", 2, 0, 50), ("{blocked:1}", 3, 0, 50), ("{blocked:1,tab:{}}", 1, 1, 50), ("{full:1}", 3, 0, 50), ("{blocked:1,mute:1}", 3, 0, 15), ("{blocked:1,mute:1,tab:{}}", 1, 1, 50)]:
             with self.subTest(box, tabs=tabs):
-                r = self.page("""const box=%s,gone=[];let ps=[];for(let i=0;i<%d;i++){ps.push(open(d.now,github,box));await ps[i].settle();}const names=ps.map(p=>p.name());
+                r = self.page("""const box=%s,gone=[];let ps=[];for(let i=0;i<%d;i++){ps.push(open(d.now,github,box));await ps[i].settle();}
                   for(let m=0;m<130;m++){await together(ps,1);if(%d){gone.push(...api(ps[0]));ps[0].close();ps=[open(ps[0].now(),github,box)];await ps[0].settle();}}
-                  const all=[...gone,...ps.flatMap(api)];return [Math.max(...all.map(c=>all.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length)),ps.map(p=>p.text('banner')!=='Reading GitHub…'),/claude\\.ai/.test(ps[0].name())]""" % (box, tabs, reload))
+                  const all=[...gone,...ps.flatMap(api)];return [Math.max(...all.map(c=>all.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length)),ps.map(p=>p.text('banner')!=='Reading GitHub…'),/claude\\.ai/.test(ps[0].kept())]""" % (box, tabs, reload))
                 self.assertLessEqual(r[0], want)
                 self.assertEqual((all(r[1]), r[2]), (True, False))
         # a page that is closed while it reads: the next one says so and reads again after 40 seconds, not at once
