@@ -37,6 +37,7 @@ LIM, REPO, FOUNDER = C["limits"], C["repo"], C["founder"]
 STATES = ("cw:queued", "cw:go", "cw:active", "cw:review", "cw:blocked", "cw:done", "cw:held")  # held: deferred by the founder, never started by itself
 TEAM = {"project-lead": "ACE", "developer": "NEO", "qa-engineer": "ECHO", "systems-architect": "ORION", "ui-ux-designer": "LUNA",
         "product-strategist": "NOVA", "security-cost-auditor": "GHOST", "operations": "PULSE"}
+DOING = ("working", "testing", "reviewing", "waiting", "blocked", "done")  # what somebody outside the queue is doing; shown on the dashboard
 STAGES = ("planning", "building", "testing", "checking", "recording")  # what the holder of the claim says it does; shown on the dashboard (office/board)
 CLOSED_DAYS = 7  # how long a task that a merge closed is still looked at: older ones are history
 PAUSE_MIN = 30  # the office "works again" after at least this long without a run
@@ -696,6 +697,26 @@ def cmd_beat(a):
     return {"ok": True}
 
 
+def cmd_work(a):
+    """A sign of life for work outside the queue: one comment for each piece of work, renewed in place. It never touches the claim. The page takes its time from GitHub.
+    It does not begin with CW-, so that it starts no gate run."""
+    a.note = " ".join(terse(a.note, C["silent"]["beat_words"]).split())
+    text = "OFFICE-WORK " + json.dumps({"agent": a.agent, "state": a.state, "note": a.note, "at": utcnow().isoformat()}, sort_keys=True)
+    old = None
+    for c in api("issues/%d/comments?per_page=100" % a.on, pages=True):
+        if c["user"]["login"] == FOUNDER and c["body"].startswith("OFFICE-WORK "):
+            try:
+                w = json.loads(c["body"][len("OFFICE-WORK "):])
+                old = c if w["agent"] == a.agent and w["state"] != "done" else None if w["agent"] == a.agent else old
+            except (ValueError, KeyError, TypeError):
+                pass
+    if old:
+        api("issues/comments/%d" % old["id"], "PATCH", {"body": text})
+    else:
+        comment(a.on, text)
+    return {"ok": True, "renewed": bool(old)}
+
+
 def task_pulls(n):
     return [p for p in api("pulls?state=all&head=%s:claude/cw-task-%d&per_page=20" % (FOUNDER, n)) if p["user"]["login"] == FOUNDER and p["base"]["ref"] == "main"]
 
@@ -1058,6 +1079,8 @@ def main():
     x.add_argument("--first", action="store_true", help="ahead of the rest of the queue, only when the founder asks")
     x = q.add_parser("beat")
     x.add_argument("--run", required=True), x.add_argument("--note", default="working"), x.add_argument("--agent", choices=TEAM, default="project-lead"), x.add_argument("--stage", choices=STAGES)
+    x = q.add_parser("work", help="work given directly, outside the queue: who does what on which issue or pull request")
+    x.add_argument("--on", type=int, required=True), x.add_argument("--agent", choices=TEAM, required=True), x.add_argument("--state", choices=DOING, required=True), x.add_argument("--note", required=True)
     x = q.add_parser("finish")
     x.add_argument("--run", required=True), x.add_argument("--result", choices=RESULTS, required=True), x.add_argument("--note", required=True)
     q.add_parser("notify").add_argument("issue", type=int)

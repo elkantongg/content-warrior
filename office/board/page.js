@@ -106,7 +106,7 @@ function show() {
   tell([...m.attention, ...m.resumed]);
 }
 
-const word = s => s === "quota" ? "quota-limited" : s;
+const word = s => ({ quota: "quota-limited", unverified: "unknown" })[s] || s;
 
 // The chosen person: duty, assignment, progress and proof.
 function person(m, ago) {
@@ -136,7 +136,7 @@ function place(m, snap) {
   $("moment").max = snap.data.lock.length;
   if (back) return;
   $("moment").value = snap.data.lock.length;
-  const s = snap.data.lock[0], id = JSON.stringify([s ? [s.at, s.url] : null, snap.data.issues.map(i => [i.n, i.open, i.labels])]);  // everything that may move somebody
+  const s = snap.data.lock[0], id = JSON.stringify([s ? [s.at, s.url] : null, snap.data.issues.map(i => [i.n, i.open, i.labels]), (snap.data.work || []).map(w => [w.agent, w.n, w.state, w.at])]);  // everything that may move somebody
   scene.show(m, { id, move: !returning, handovers: passed.filter(h => Date.now() - Date.parse(h.at) < 15 * 60000).map(h => [h.from, h.to]) });
   returning = false;
   if (last) { seen = Date.parse(last.at); store.set("seen", seen); }
@@ -187,7 +187,7 @@ $("talk").onclick = () => { const u = Board.chat($("who").value, $("words").valu
 $("words").oninput = () => { const over = $("words").value.trim().length - Board.LONGEST; $("talk").disabled = over > 0; $("long").textContent = over > 0 ? "Too long by " + over + " characters. Open the chat with a short message and paste the rest there." : ""; };
 $("save").onclick = () => { const u = Board.kept($("keep").value.trim()); if (u || !$("keep").value.trim()) { store.set("chat." + $("who").value, u || ""); chosen(); $("keepnote").textContent = u ? "Kept in this browser." : "Removed."; } else $("keepnote").textContent = "This is not the address of a Claude chat."; };
 $("alerts").onclick = async () => { await Notification.requestPermission(); alerts(); };
-$("places").append(...[["At the desk, screen on", "Working or testing, with a record from the last 30 minutes."], ["At the desk, screen off", "No assignment now; at work in the last day."], ["At the round table", "Waits for a colleague or for a run to start."],
+$("places").append(...[["At the desk, screen on", "Working, testing or reviewing, with a record from the last 30 minutes."], ["At the desk, screen off", "Completed its work, or no record of work now; at work in the last day."], ["At the round table", "Waits for a colleague or for a run to start."],
   ["At your desk", "Needs your decision. The papers on it are the things that wait."], ["Under the clock", "The office's share of runs is used up for now."], ["In the lounge", "No record in the last day."], ["Drawn in outline", "Nobody can say: the record is old or could not be read."],
   ["Walking across", "Passed the work to a colleague. Seen once per record, or in a replay."], ["Board on the wall", "Tasks queued, running, waiting for you and blocked."]].flatMap(([k, v]) => fact(k, v)));
 $("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => fact(word(k), v)));

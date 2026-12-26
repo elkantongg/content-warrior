@@ -77,6 +77,12 @@ Read by the new code from the claim's history and GitHub's label events for all 
 - Not avoidable: while the queue is empty by the founder's order, nothing runs. After acceptance ACE refills it from `PRODUCT.md`.
 - GitHub's own schedule is unreliable: set to every 30 minutes, it ran 9 times in 47 hours. Work under way does not depend on it (`cw-timer`).
 
+**Everybody idle while PR #196 was built and checked (F11), found by the founder on 2026-12-27.** The page read only the claim of the queue. Office changes, checks started by hand and subagents never touch it, so "idle" meant "nobody in the queue works" and said more than it knew. It also listed every open office change as a decision, while ECHO was still checking.
+- Repair: `control.py work` leaves and renews a record on the issue or pull request; the page reads it with the comments it reads anyway (still 5 calls). An open office change on which nobody is recorded shows as unknown.
+- Read with the new page code against GitHub at 19:21 UTC on 26 December: before a record "Unknown: #196 is open and not ready, and nobody is recorded at work on it"; after ACE's first record "ACE working on #196"; no decision listed.
+- Limit: a record is the worker's own statement with GitHub's time. Who does not record is not seen by name. The checks of #196 by GHOST and ECHO before this change left none.
+- GHOST on `5960338`: PASS for the repairs; asked for the full wording of the limit on new tests. Done in the charter.
+
 **Merge policy before it is switched on (F4), 2026-12-27.** The gate of this change read all 67 open pull requests with the switch taken as `on`, writing nothing: 67 consequential, none would merge. The variable stays `off` until the founder has merged this text.
 - GHOST on `5752734`: FAIL, code reading only. Medium: `on` skipped the ends of a permission (an edited or shortened fail, a notice to the founder); `CW_OFFICE` off did not stop merges; new tests are Python that merges after ECHO's reading alone. Low: a hand-off run could displace the status of an office change; a page opened by a hostile site could be handed a false state where storage is refused. All repaired except the tests: named as a known limit, and ECHO's instructions now demand reading them as code.
 - `cw-tests` on `5752734`: failed, 140 run, 1 error. A test of the recovery reached the new notices, which were not replaced by stand-ins; with a login on the Mac it read real GitHub and passed there. It wrote nothing. Corrected.

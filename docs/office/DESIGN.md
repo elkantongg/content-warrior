@@ -19,11 +19,11 @@ Owner: LUNA. Applies to `office/board` only, never to the product. Reference: th
 **Where people stand**
 | State | Place |
 |---|---|
-| working, testing | own desk, screen and lamp on, hands move |
+| working, testing, reviewing | own desk, screen and lamp on, hands move |
 | waiting | round table; at the founder's desk when the office waits for the founder |
 | blocked | founder's desk |
 | quota-limited | under the clock |
-| unverified, stalled | where seen last, dashed outline; own desk when the page is opened then |
-| idle | own desk, screen off, when at work in the last day; otherwise the lounge |
+| unknown (`unverified`), stalled | where seen last, dashed outline; own desk when the page is opened then |
+| completed, idle | own desk, screen off, when at work in the last day; otherwise the lounge |
 
 A handover is two records in a row of one run with different names: the first person walks to the second and back. Several in one reading are walked one after another. A day without work moves a person from desk to lounge without a walk, at the next record.

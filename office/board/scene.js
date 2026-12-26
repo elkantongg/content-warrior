@@ -22,13 +22,13 @@ const Scene = (() => {
     return m.team.map((a, k) => {
       const desk = { key: a.key, state: a.state, x: DESKS[a.key][0], y: DESKS[a.key][1] - 0.8, pose: "sit", spot: "desk", mark: "sure", screen: false };
       if (a.state === "working") return { ...desk, pose: "type", screen: true };
-      if (a.state === "testing") return { ...desk, pose: "check", screen: true };
+      if (a.state === "testing" || a.state === "reviewing") return { ...desk, pose: "check", screen: true };
       if (a.state === "unverified" || a.state === "stalled") return { ...desk, mark: "unsure" };
       const near = { ...desk, pose: "stand", x: YOU[0] - 1.9, y: YOU[1] + 0.7 + (k % 3) * 0.55, spot: "you" };
       if (a.state === "blocked") return near;
       if (a.state === "waiting") return m.office.title === "Waiting for you" ? near : { ...desk, pose: "stand", x: 8.1 + (k % 2), y: 5.3, spot: "meeting" };
       if (a.state === "quota") return { ...desk, pose: "stand", x: 13.4, y: 5.4, spot: "clock" };
-      if (a.recent) return desk;
+      if (a.recent || a.state === "completed") return desk;
       const n = sofa++, [x, y] = LOUNGE[n];
       return { ...desk, x, y, pose: n < SOFA ? "lounge" : "stand", spot: "lounge" };
     });
@@ -39,7 +39,7 @@ const Scene = (() => {
   function keep(s, home, same) {
     if (!home) return { ...s, walk: false };
     if (same || s.mark === "unsure") return { ...s, x: home.x, y: home.y, spot: home.spot, pose: home.spot === "desk" && s.spot === "desk" ? s.pose : home.pose === "type" || home.pose === "check" ? "sit" : home.pose, walk: false };
-    return { ...s, walk: !(s.state === "idle" && home.state === "idle") };
+    return { ...s, walk: !(["idle", "completed"].includes(s.state) && ["idle", "completed"].includes(home.state)) };
   }
 
   // From one spot to another along the aisles, never through furniture.
@@ -219,7 +219,7 @@ const Scene = (() => {
     function show(m, { handovers = [], move = true, when = null, id = null } = {}) {
       const spots = plan(m).map(s => id === null ? keep(s, person[s.key].home, false) : (person[s.key].seen = keep(s, person[s.key].seen, id === record))), walks = move && !still() && document.visibilityState !== "hidden";
       for (const s of spots) {
-        const p = person[s.key], word = s.state === "quota" ? "quota-limited" : s.state, here = p.home && p.home.x === s.x && p.home.y === s.y;
+        const p = person[s.key], word = ({ quota: "quota-limited", unverified: "unknown" })[s.state] || s.state, here = p.home && p.home.x === s.x && p.home.y === s.y;
         p.mark = s.mark; p.tag.className = "tag " + s.state; p.state.textContent = word; p.tag.setAttribute("aria-label", p.name + ": " + word);
         light[s.key].setAttribute("class", "mark " + (s.screen ? "on" : "")); lamp[s.key].setAttribute("class", "lamp " + (s.screen ? "on" : ""));
         p.home = s;
@@ -243,7 +243,7 @@ const Scene = (() => {
       const d = when || new Date(), hand = (a, r) => { const [cx, cy] = at(4.9, 0, 2.05); return mk("path", { class: "hand", d: "M" + cx + " " + cy + "l" + (Math.sin(a) * r * C).toFixed(1) + " " + (Math.sin(a) * r * 0.5 - Math.cos(a) * r).toFixed(1) }); };
       const round = Array.from({ length: 24 }, (_, k) => { const a = k * Math.PI / 12; return [4.9 + Math.sin(a) * 0.42, 0, 2.05 + Math.cos(a) * 0.42]; });
       clock.replaceChildren(face("dial", ...round), hand(d.getHours() * Math.PI / 6 + d.getMinutes() * Math.PI / 360, 9), hand(d.getMinutes() * Math.PI / 30, 14));
-      const tone = { working: "good", testing: "good", waiting: "info", idle: "", blocked: "bad", stalled: "bad" }[m.office.state] ?? "warn";
+      const tone = { working: "good", testing: "good", reviewing: "good", waiting: "info", idle: "", blocked: "bad", stalled: "bad" }[m.office.state] ?? "warn";
       pulse.forEach(c => c.setAttribute("class", "led " + tone));
       apart();
     }

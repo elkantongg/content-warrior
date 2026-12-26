@@ -591,7 +591,10 @@ class GitHub:
             self.events.setdefault(n, []).extend({"event": "labeled", "label": {"name": x}, "created_at": O.utcnow().isoformat()} for x in body["labels"])
             return []
         if method == "POST" and m and m[2] == "comments":
-            return self.comments.setdefault(n, []).append({"user": {"login": self.author or O.FOUNDER}, "created_at": O.utcnow().isoformat(), "updated_at": O.utcnow().isoformat(), **body})
+            return self.comments.setdefault(n, []).append({"id": 100 + sum(map(len, self.comments.values())), "user": {"login": self.author or O.FOUNDER}, "created_at": O.utcnow().isoformat(), "updated_at": O.utcnow().isoformat(), **body})
+        k = re.fullmatch(r"issues/comments/(\d+)", path)
+        if method == "PATCH" and k:
+            return next(c for some in self.comments.values() for c in some if c.get("id") == int(k[1])).update(body)
         if method == "PATCH" and m and not m[2]:
             if body.get("state") == "closed":
                 self.events.setdefault(n, []).append({"event": "closed"})
@@ -967,6 +970,19 @@ class Commands(unittest.TestCase):
                                         ("a stranger's", lock(), [issue(8, "cw:queued", who="stranger")], "empty")]:
             with self.subTest(name):
                 self.assertEqual((O.standstill(state, todo, NOW) or [None])[0], want)
+
+    def test_work_outside_the_queue_is_one_record_renewed_in_place(self):
+        self.world(issue(1, "cw:queued"))
+        self.hub.comments[196] = [{"id": 1, "user": {"login": "stranger"}, "body": 'OFFICE-WORK {"agent": "qa-engineer", "state": "working"}', "created_at": ago(1)}, {"id": 2, "user": {"login": O.FOUNDER}, "body": "OFFICE-WORK broken", "created_at": ago(1)}]
+        say = lambda who, state, note="n": self.do("work", "--on", 196, "--agent", who, "--state", state, "--note", note)[1]["renewed"]
+        self.assertEqual([say("qa-engineer", "reviewing"), say("developer", "working"), say("qa-engineer", "testing"), say("qa-engineer", "done"), say("qa-engineer", "reviewing")], [False, False, True, True, False])
+        mine_ = [json.loads(c["body"][12:]) for c in self.hub.comments[196][2:]]
+        self.assertEqual([(w["agent"], w["state"]) for w in mine_], [("qa-engineer", "done"), ("developer", "working"), ("qa-engineer", "reviewing")])
+        self.assertIsNone(O.read_lock()[0])  # the claim is never touched
+        with self.assertRaises(SystemExit):
+            say("developer", "working", "word " * (O.C["silent"]["beat_words"] + 1))
+        for f in (Path(O.__file__).parent.parent / ".claude/agents").glob("*.md"):
+            self.assertIn("control.py work --agent %s --on" % f.stem, f.read_text())
 
     def test_the_next_check_is_called_only_while_time_matters(self):
         most = O.LIM["open_reviews"]
@@ -1699,7 +1715,7 @@ class Dashboard(unittest.TestCase):
         raw = {"lock": [{"sha": str(k), "html_url": "https://github.com/lock/%d" % k, "commit": {"message": s if isinstance(s, str) else json.dumps(s)}} for k, s in enumerate(states)],
                "issues": [{"state": "open", "html_url": "https://github.com/i/%d" % i["number"], "closed_at": None, **i} for i in issues],
                "pulls": [{"number": n, "title": "p", "html_url": "https://github.com/p/%d" % n, "head": {"ref": ref}, "state": "open", "draft": False, "created_at": z(ago(50)), "merged_at": None, "user": {"login": O.FOUNDER}, **k} for n, ref, k in pulls],
-               "comments": [{"created_at": z(ago(m)), "html_url": "https://github.com/c/%d" % n, "issue_url": "https://api.github.com/x/issues/%d" % n, "user": {"login": who}, "body": body} for n, m, who, body in comments],
+               "comments": [{"created_at": z(ago(m)), "updated_at": z(ago(m)), "html_url": "https://github.com/c/%d" % n, "issue_url": "https://api.github.com/x/issues/%d" % n, "user": {"login": who}, "body": body} for n, m, who, body in comments],
                "runs": [{"event": e, "conclusion": c, "updated_at": z(ago(5))} for e, c in runs]}
         return self.js("return B.model(B.slim(d.raw,d.cfg),d.cfg,d.now,d.now-d.read*60000,d.sure)", raw=raw, read=read, sure=sure)
 
@@ -1716,7 +1732,7 @@ class Dashboard(unittest.TestCase):
         a = issue(4, "cw:active")
         neo = lambda idle, **k: held(4, idle) | {"agent": "developer", "note": "building it", **k}
         quiet = {x: "idle" for x in ("ORION", "LUNA", "NOVA", "GHOST", "PULSE")}
-        for idle, stage, office, person, lead in [(5, None, "working", "working", "waiting"), (5, "building", "working", "working", "waiting"), (29, "testing", "working", "testing", "waiting"), (5, "checking", "working", "testing", "waiting"),
+        for idle, stage, office, person, lead in [(5, None, "working", "working", "waiting"), (5, "building", "working", "working", "waiting"), (29, "testing", "working", "testing", "waiting"), (5, "checking", "working", "reviewing", "waiting"),
                                                   (31, "testing", "unverified", "unverified", "unverified"), (59, None, "unverified", "unverified", "unverified"), (60, "building", "stalled", "stalled", "unverified")]:
             with self.subTest(idle=idle, stage=stage):
                 m = self.show([neo(idle, **({"stage": stage} if stage else {}))], [a])
@@ -1730,7 +1746,7 @@ class Dashboard(unittest.TestCase):
                                                                        {**good, "agent": None}, {**good, "state": "busy"}, {**good, "claims": "x"}, {**good, "claims": ["x"]}, {**good, "stage": {}})]:
             with self.subTest(name):
                 m = self.show(states, todo)
-                self.assertEqual((m["office"]["state"], {"working", "testing"} & set(self.states(m).values())), ("unverified", set()))
+                self.assertEqual((m["office"]["state"], {"working", "testing", "reviewing"} & set(self.states(m).values())), ("unverified", set()))
         # claim and label that do not fit: reported only when two readings in a row show it
         for todo in (issue(4, "cw:review"), issue(4, "cw:active", state="closed")):
             self.assertEqual([self.show([good], [todo], sure=x)["office"]["title"] for x in (False, True)], ["Working", "Contradictory record"])
@@ -1756,6 +1772,47 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(self.show([lock(at=ago(1))], [q], runs=[("schedule", "success"), ("schedule", "skipped")])["office"]["title"], "About to start")
         m = self.show([lock(at=ago(1), note="#4 blocked"), held(4, 9) | {"agent": "developer", "note": "x"}], [issue(4, "cw:blocked")])
         self.assertEqual((self.states(m)["NEO"], self.states(m)["ECHO"]), ("blocked", "idle"))
+
+    def test_work_outside_the_queue_is_seen(self):
+        """The founder's finding of 27 December: everybody idle while an office change was built and checked."""
+        rec = lambda who, state, note="x", **k: "OFFICE-WORK " + json.dumps({"agent": who, "state": state, "note": note, **k})
+        pr, me = [(196, "office/continuous", {"head": {"ref": "office/continuous", "sha": SHA}})], O.FOUNDER
+        free = lock(at=ago(600), note="#4 review")
+        look = lambda comments, pulls=pr, states=(free,), todo=(): self.show(list(states), todo, pulls, comments)
+        m = look([(196, 3, me, rec("qa-engineer", "reviewing", "reading the commit")), (196, 9, me, rec("project-lead", "waiting")), (196, 12, me, rec("security-cost-auditor", "testing"))])
+        t = {a["call"]: a for a in m["team"]}
+        self.assertEqual([(t[x]["state"], t[x]["doing"], t[x]["stage"]) for x in ("ECHO", "ACE", "GHOST")], [("reviewing", "Office work on #196", "reviewing: reading the commit"), ("waiting", "Office work on #196", "waiting: x"), ("testing", "Office work on #196", "testing: x")])
+        self.assertEqual((m["office"]["state"], m["office"]["title"], m["attention"], t["NEO"]["state"]), ("working", "Office work", [], "idle"))
+        self.assertEqual(t["ECHO"]["last"]["at"], ago(3).replace("+00:00", "Z"))
+        for name, comments, pulls, office, who, state in [
+                ("nobody recorded", [], pr, "unverified", "ACE", "unverified"), ("record grew old", [(196, 31, me, rec("developer", "working"))], pr, "unverified", "NEO", "unverified"), ("very old", [(196, 3000, me, rec("developer", "working"))], pr, "unverified", "NEO", "unverified"),
+                ("dated ahead", [(196, -9, me, rec("developer", "working"))], pr, "unverified", "NEO", "unverified"), ("finished", [(196, 5, me, rec("developer", "done"))], [], "idle", "NEO", "completed"), ("finished long ago", [(196, 61, me, rec("developer", "done"))], [], "idle", "NEO", "idle"),
+                ("its change is merged", [(196, 5, me, rec("developer", "working"))], [(196, "office/x", {"state": "closed", "merged_at": ago(4)})], "idle", "NEO", "completed"), ("newest counts", [(196, 2, me, rec("developer", "done")), (196, 9, me, rec("developer", "working"))], [], "idle", "NEO", "completed"),
+                ("a stranger", [(196, 3, "stranger", rec("developer", "working"))], [], "idle", "NEO", "idle"), ("waits only", [(196, 3, me, rec("developer", "waiting"))], [], "waiting", "NEO", "waiting"),
+                *[("not a record: " + bad, [(196, 3, me, bad)], [], "idle", "NEO", "idle") for bad in ("OFFICE-WORK", "OFFICE-WORK {", "OFFICE-WORK null", rec("nobody", "working"), rec("developer", "asleep"), rec("developer", "working", 7))]]:
+            with self.subTest(name):
+                m = look(comments, pulls)
+                self.assertEqual((m["office"]["state"], self.states(m)[who]), (office, state))
+        # beside a running task: the queue's record of a person comes first, the others are shown with theirs
+        m = look([(196, 3, me, rec("security-cost-auditor", "reviewing")), (196, 3, me, rec("developer", "waiting"))], states=[held(4, 5) | {"agent": "developer", "note": "b", "stage": "building"}], todo=[issue(4, "cw:active")])
+        self.assertEqual((m["office"]["title"], self.states(m)["NEO"], self.states(m)["GHOST"], self.states(m)["ACE"]), ("Working", "working", "reviewing", "waiting"))
+
+    def test_the_founder_is_asked_only_when_it_is_the_founders_turn(self):
+        me, bot, old = O.FOUNDER, "github-actions[bot]", "b" * 40
+        rec = lambda state: "OFFICE-WORK " + json.dumps({"agent": "qa-engineer", "state": state, "note": "x"})
+        pr = [(196, "office/x", {"head": {"ref": "office/x", "sha": SHA}})]
+        for name, comments, asks in [("not checked", [], 0), ("being checked", [(196, 5, me, rec("reviewing"))], 0), ("passed, still at work", [(196, 5, me, "CW-QA PASS " + SHA), (196, 4, me, rec("reviewing"))], 0), ("passed", [(196, 5, me, "CW-QA PASS " + SHA), (196, 4, me, rec("done"))], 1),
+                                     ("an earlier commit passed", [(196, 5, me, "CW-QA PASS " + old)], 0), ("failed after a pass", [(196, 5, me, "CW-QA FAIL " + SHA), (196, 9, me, "CW-QA PASS " + SHA)], 0), ("a stranger's pass", [(196, 5, "stranger", "CW-QA PASS " + SHA)], 0),
+                                     ("passed, a record was forgotten", [(196, 5, me, "CW-QA PASS " + SHA), (196, 40, me, rec("reviewing"))], 1)]:
+            with self.subTest(name):
+                self.assertEqual(len(self.show([lock(at=ago(600))], [], pr, comments)["attention"]), asks)
+        for name, comments, asks, result in [("just handed over", [(4, 5, me, "CW-RESULT review")], 0, "with the merge gate"), ("GitHub asked", [(4, 5, me, "CW-RESULT review"), (4, 4, bot, "CW-NOTICE @x")], 1, "waits for you"), ("asked about an earlier result", [(4, 5, me, "CW-RESULT review"), (4, 9, bot, "CW-NOTICE @x")], 0, "with the merge gate"),
+                                             ("an hour without a word", [(4, 60, me, "CW-RESULT review")], 1, "waits for you"), ("too old to be read", [], 1, "waits for you"), ("a stranger asks", [(4, 5, me, "CW-RESULT review"), (4, 4, "stranger", "CW-NOTICE @x")], 0, "with the merge gate")]:
+            with self.subTest(name):
+                m = self.show([lock(at=ago(5))], [issue(4, "cw:review")], [], comments)
+                self.assertEqual((len(m["attention"]), m["done"][0]["result"]), (asks, result))
+        full = [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]
+        self.assertEqual(self.show([lock(at=ago(1))], full, [], [(i["number"], 5, me, "CW-RESULT review") for i in full])["office"]["title"], "Finished work is being merged")
 
     def test_evidence_and_results(self):
         states = [lock(note="#4 review"), held(4, 20) | {"agent": "qa-engineer", "note": "checking"}, held(4, 40) | {"agent": "developer", "note": "building"}, held(4, 60) | {"agent": "project-lead", "note": "claimed"}]
@@ -1839,7 +1896,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
             const g=(u,now)=>{const[k,x]=at(now+late),over=x>T-GAP-4000;hub.issues=[0,1,2,3,4,5,6].map(j=>({...task,number:100+j,state:j<k||(j===k&&over)?'closed':'open',labels:[{name:'cw:task'},{name:j<k||(j===k&&over)?'cw:done':j===k&&x>4000?'cw:active':'cw:queued'}]}));return github(u,now)};
             const box=how==='blocked'?{blocked:1}:{};let pages=[open(d.now,g,box)],gone=[];await pages[0].settle();if(how==='three')for(let i=0;i<2;i++){pages.push(open(d.now,g,box));await pages[i+1].settle();}
             const look=()=>pages.forEach(p=>{const t=p.ids.banner.kids[0].textContent,asks=p.text('attention');if(t==='Between two tasks')ends++;if(!['Working','Between two tasks','About to start'].includes(t)||asks!=='Nothing.')bad.push([beat,how,late,shift,t,asks])});
-            for(let m=0;m<180;m++){await together(pages,1);look();if(how==='reload'){gone.push(...api(pages[0]));pages=[open(pages[0].now(),g,box)];await pages[0].settle();look();}}
+            for(let m=0;m<180;m++){await together(pages,1);look();if(how==='reload'){gone.push(...api(pages[0]));pages[0].close();pages=[open(pages[0].now(),g,box)];await pages[0].settle();look();}}
             const calls=[...gone,...pages.flatMap(api)];most=Math.max(most,...calls.map(c=>calls.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length));n++}
           return [bad.slice(0,5),n,most,ends>0]""")
         self.assertEqual(r, [[], 336, 50, True])
@@ -1983,9 +2040,9 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         """ECHO's five cases of 24 December: each once walked people without a new record."""
         blocked = "hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 blocked'}),claim(z(20))];"
         three = "hub.issues=[5,6,7].map(n=>({...task,number:n,labels:[{name:'cw:task'},{name:'cw:review'}]}));hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 review'}),claim(z(20))];"
-        for name, code, minutes, plate in [("GitHub not readable", three + "const later=()=>{hub.fail=()=>'down';};", 25, "ACEunverified"), ("the same with a blocked task", blocked + "const later=()=>{hub.fail=()=>'down';};", 25, "ACEunverified"),
-                                           ("newest record unreadable", three + "const later=()=>{const old=hub.lock();hub.lock=()=>[{sha:'x',html_url:'x',commit:{message:'?'}},...old];};", 13, "ACEunverified"),
-                                           ("record grows old", "hub.lock=()=>[claim(z(3)),claim(z(5),{agent:ace})];const later=()=>{};", 40, "ACEunverified"), ("a day passes", three + "const later=()=>{};", 1500, None)]:
+        for name, code, minutes, plate in [("GitHub not readable", three + "const later=()=>{hub.fail=()=>'down';};", 25, "ACEunknown"), ("the same with a blocked task", blocked + "const later=()=>{hub.fail=()=>'down';};", 25, "ACEunknown"),
+                                           ("newest record unreadable", three + "const later=()=>{const old=hub.lock();hub.lock=()=>[{sha:'x',html_url:'x',commit:{message:'?'}},...old];};", 13, "ACEunknown"),
+                                           ("record grows old", "hub.lock=()=>[claim(z(3)),claim(z(5),{agent:ace})];const later=()=>{};", 40, "ACEunknown"), ("a day passes", three + "const later=()=>{};", 1500, None)]:
             with self.subTest(name):
                 r = self.page(self.ROOM + code + """const p=open(d.now,github);await p.settle();await p.seconds(20);const at=()=>JSON.stringify(Object.values(p.where()).map(w=>w.slice(0,2)));const a=at(),spots=spot(ace,p);later();let moved=0;
                   await p.pass(%d,()=>{if(at()!==a||p.frames.length||Object.values(p.where()).some(w=>w[2].includes('walk')))moved++;});return [moved,spot(ace,p)[3],spots[2]]""" % minutes)
@@ -2001,7 +2058,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         r = self.page(self.ROOM + """hub.issues=[5,6,7].map(n=>({...task,number:n,labels:[{name:'cw:task'},{name:'cw:review'}]}));hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 review'}),claim(z(20)),claim(z(30),{agent:ace,note:'claimed'})];
           const p=open(d.now,github);await p.settle();const at=()=>JSON.stringify(Object.values(p.where()));hub.fail=()=>'down';await p.pass(20);const a=at();p.ids.moment.value='1';p.ids.moment.oninput();const b=at();p.ids.live.onclick();
           const c=at();hub.fail=null;await p.pass(7);return [spot(ace,p)[3],a===b,a===c,JSON.parse(a)[0][3],p.frames.length]""")
-        self.assertEqual(r, ["ACEwaiting", False, True, "ACEunverified", 0])
+        self.assertEqual(r, ["ACEwaiting", False, True, "ACEunknown", 0])
 
     def test_keeping_a_place(self):
         r = subprocess.run(["node", "-e", """const S=require(process.argv[1]),s=(state,mark,spot,pose,x)=>({state,mark,spot,pose,x,y:1}),v=k=>[k.x,k.spot,k.pose,k.walk],desk=s('unverified','unsure','desk','sit',1);
@@ -2012,7 +2069,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
     def test_the_past_knows_nothing_of_todays_labels(self):
         r = self.page(self.ROOM + """hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 blocked'}),claim(z(20),{agent:echo}),claim(z(30))];
           const p=open(d.now,github);await p.settle();const a=spot(neo,p)[3];p.ids.moment.value='1';p.ids.moment.oninput();return [a,spot(neo,p)[3]]""")
-        self.assertEqual(r, ["NEOblocked", "NEOidle"])
+        self.assertEqual(r, ["NEOblocked", "NEOcompleted"])
 
     def test_several_handovers_are_walked_in_turn(self):
         r = self.page(self.ROOM + """hub.lock=()=>[claim(z(5),{agent:ace})];const p=open(d.now,github);await p.settle();const t=(now,s,more)=>claim(new Date(now-s*1000).toISOString(),more);
@@ -2047,10 +2104,10 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
           const out=[see()];const y=you();for(const n of [0,1,2,3]){p.ids.moment.value=String(n);p.ids.moment.oninput();out.push(see());}
           p.ids.moment.value='0';p.ids.moment.oninput();p.ids.play.onclick();const n1=p.text('play');await p.seconds(4);out.push(see());await p.seconds(5);out.push([p.ids.floor.className]);p.ids.play.onclick();const w=p.waits.length;p.ids.live.onclick();out.push([...see(),n1,w,p.waits.length]);p.ids.moment.value='1';p.ids.moment.oninput();out.push([y,you()]);return out""")
         self.assertEqual((r[0][0], r[0][1][:5]), ("", "Live."))
-        for k, words, neo, echo in [(1, "ACE took up task #4", "NEOidle", "ECHOidle"), (2, "NEO on #4: code", "NEOworking", "ECHOidle"), (3, "ECHO on #4 (checking): tests", "NEOidle", "ECHOtesting"), (4, "ACE handed over #4 review", "NEOidle", "ECHOidle")]:
+        for k, words, neo, echo in [(1, "ACE took up task #4", "NEOidle", "ECHOidle"), (2, "NEO on #4: code", "NEOworking", "ECHOidle"), (3, "ECHO on #4 (checking): tests", "NEOcompleted", "ECHOreviewing"), (4, "ACE handed over #4 review", "NEOcompleted", "ECHOcompleted")]:
             self.assertEqual((r[k][0], r[k][2], r[k][3]), ("past", neo, echo), words)
             self.assertTrue(r[k][1].startswith("Replay, not live. ") and r[k][1].endswith(words), r[k][1])
-        self.assertEqual((r[5][0], r[5][2:]), ("past", ["NEOidle", "ECHOtesting"]))
+        self.assertEqual((r[5][0], r[5][2:]), ("past", ["NEOcompleted", "ECHOreviewing"]))
         self.assertEqual(r[6], [""])  # at the end the page is live again
         self.assertEqual((r[7][0], r[7][1][:5], *r[7][4:]), ("", "Live.", "Pause", 1, 0))
         self.assertEqual(r[8], ["You1 decision waits", "Younot on record"])
@@ -2059,7 +2116,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3)),claim(z(40),{agent:echo,stage:'checking'})];hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:active'}]},{...task,number:5,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];
           const p=open(d.now,github);await p.settle();await p.seconds(20);p.ids.moment.value='0';p.ids.moment.oninput();const see=()=>[spot(neo,p)[3],spot(echo,p)[3],p.document.body.className];const a=see();await p.pass(7);const b=see();
           p.ids.live.onclick();return [a,b,p.frames.length,see()]""")
-        self.assertEqual(r, [["NEOidle", "ECHOtesting", "past"]] * 2 + [0, ["NEOworking", "ECHOidle", ""]])
+        self.assertEqual(r, [["NEOidle", "ECHOreviewing", "past"]] * 2 + [0, ["NEOworking", "ECHOcompleted", ""]])
         html, css = ((self.ROOT / x).read_text() for x in ("index.html", "board.css"))
         self.assertEqual(html.count('class="live-note"'), 3)
         self.assertIn(".past .live-note { display: block; }", css)
@@ -2109,7 +2166,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         r = self.page("""hub.lock=()=>[claim(z(5))];const p=open(d.now,github);await p.settle();p.ids.moment.value='0';p.ids.moment.oninput();
           hub.lock=now=>[claim(new Date(now-60000).toISOString(),{agent:'qa-engineer',stage:'checking'}),claim(z(5))];await p.pass(7);p.ids.live.onclick();
           return [Object.values(p.where()).filter(w=>w[2].includes('walk')).length,p.frames.length,p.where()['qa-engineer'][3]]""")
-        self.assertEqual(r, [0, 0, "ECHOtesting"])
+        self.assertEqual(r, [0, 0, "ECHOreviewing"])
         # a day passes with a replay in between: the records are the same, so everybody is where they were
         r = self.page("""hub.issues=[5,6,7].map(n=>({...task,number:n,labels:[{name:'cw:task'},{name:'cw:review'}]}));hub.lock=()=>[claim(z(3),{state:'free',agent:'project-lead',note:'#4 review'}),claim(z(20))];
           const p=open(d.now,github);await p.settle();await p.seconds(20);const at=()=>JSON.stringify(Object.values(p.where()).map(w=>w.slice(0,2))),a=at();
