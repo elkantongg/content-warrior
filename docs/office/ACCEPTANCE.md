@@ -92,6 +92,15 @@ green together with the present `main`, and the gate's own word that it is low r
 - This table was written after the local test runs and before the `cw-tests` run; its criteria are the issue's, which came first.
 - The guard in this run: it worked, with no refusal up to this record, the first push included. It checks the edit tools and each push; part of the changes to `control.py` and `test_office.py` was written by script from the shell, which only the push check covers. All are files the grant names.
 
+**Fourth trial, #191 (the founder in chat, 2026-12-26 Singapore time): not met.** Nothing was committed, tested by `cw-tests`, checked by ECHO or merged. All times UTC, 2026-12-25.
+- Before: variable `#191 until 2026-12-26T00:49Z` set 19:49:15; the gate's rule read it as true for 191 and false for 163–166. The founder's computer was switched off at 19:53 and started again at 05:14 the next day (its own log).
+- Run: queued by the founder from another device 19:57:47, started by the office 19:58:10, claimed 19:58:26, blocked 20:11:30, founder told 20:11:46. Nobody started a stage by hand. This is the first record of dispatch, claim, work and notice with the computer switched off, not only asleep.
+- Why: GitHub's copy in the cloud session was on no branch. NEO worked in a second folder (`git worktree`, `/home/user/cw-191`) and left the session's folder like that. The guard looks at the session's folder only, could not name its branch and refused the push (`CalledProcessError`). It did what it is built to do; nobody worked around it. #188 had pushed through the same guard because NEO happened to work in the session's folder; no instruction said so.
+- Reproduced with the guard of `main` in a throwaway repository: second folder refused with the same words; the same change in the session's folder on the task's branch allowed.
+- Repair: NEO's instructions name the one folder and the exact commands, also for a second start after ECHO; ACE's brief says it too. A test runs those very commands from the instruction file and asks the guard. The guard is unchanged.
+- Limit found: with the session's folder on a branch, a push from a second folder is let through although that folder was not looked at. The merge gate still sends office files to the founder. Closing it means changing the guard, which is the founder's decision.
+- Permission: ran out by itself at 00:49; no workflow used it. Set to `off` 05:32:39.
+
 **Still open.** A2: the founder's own look at the page. A11: usage credits seen as off by the founder; GHOST's check of this change. A12: one task from the queue to `main` with no action by the founder. A13: an automatic merge while the computer sleeps or is off.
 **Fourth trial, conditions fixed on 2026-12-25 (to settle A12 and A13 together):** one new low-risk product task; a permission for that task alone; the founder's computer asleep or off from before the claim until the notice; no start by hand; and in the cloud: claim, commit, `cw-tests`, ECHO's pass, merge by the gate, task closed, one notice to the founder, permission ended.
 

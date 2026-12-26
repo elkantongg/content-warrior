@@ -2219,6 +2219,25 @@ class Guard(unittest.TestCase):
         advice = self.ask("Bash", at=c, say=True, command=self.PUSH)
         self.assertEqual(("git fetch origin main" in advice, "Report it as blocked" in advice), (True, False))
 
+    def test_the_developers_instructions_lead_to_a_push_the_guard_can_check(self):
+        """The fourth trial (#191) stopped here: the session's folder was on no branch and the work was in a second one."""
+        said = (self.ROOT / ".claude/agents/developer.md").read_text()
+        steps = [re.search("`(%s)`" % x, said)[1].replace("task-N", "task-4") for x in ("git fetch -q origin main && git switch -C [^`]*", "git switch claude/cw-task-N", "git fetch -q origin claude/cw-task-N && [^`]*")]
+        c, git = self.repo({}, branch=None)
+        do = lambda x: subprocess.run(x, shell=True, cwd=c, check=True, capture_output=True)
+        git("worktree", "add", "-q", "-b", "claude/cw-task-4", "../w", "origin/main")
+        self.assertIn("could not decide", self.ask("Bash", at=c, say=True, command="cd ../w; git push -u origin claude/cw-task-4"))
+        git("worktree", "remove", "--force", "../w"), git("branch", "-qD", "claude/cw-task-4")
+        do(steps[0])
+        (c / "cw/a.py").write_text("2\n")
+        self.assertEqual(self.ask("Bash", at=c, command="git add . && git commit -qm x && " + self.PUSH), 0)
+        git("commit", "-qam", "x"), git("push", "-q", "-u", "origin", "HEAD")
+        git("switch", "-q", "--detach")  # as QA leaves it
+        self.assertEqual(self.ask("Bash", at=c, command=self.PUSH), 2)
+        for x in steps[1:]:
+            do(x)
+            self.assertEqual((self.ask("Bash", at=c, command=self.PUSH), git("log", "-1", "--format=%s")), (0, "x"), x)
+
     def test_what_the_guard_cannot_decide_is_refused(self):
         for raw in ("", "{", "[]", '{"tool_name": "Bash", "tool_input": {}}', '{"tool_name": "Edit", "tool_input": {}}'):
             self.assertEqual((self.ask("", raw=raw), self.ask("", raw=raw, remote="")), (2, 0), raw)
