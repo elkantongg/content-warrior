@@ -34,6 +34,21 @@ States: open, failed, technically verified (by ECHO or by GitHub's own record), 
 Chatting inside the page would need Anthropic's paid API or a server, which the founder excludes. The supported way at no extra cost is a chat in the founder's own Claude account: `claude.ai/code` accepts a filled-in first message and repository in its address,
 and an existing chat keeps its own address. So each employee has one button: it opens the kept chat, or a new one addressed to that employee. The message is sent by the founder, never by the page.
 
+## Final operational completion (founder, 2026-12-27)
+The founder does not accept the office yet: one successful trial shows that autonomous delivery is possible, not that it is dependable. A1 to A13 stay as they are; these come on top. Fixed before any of the work they judge. #163 to #166 stay on hold until the founder accepts.
+| # | Founder's objective | Passes when | Checked by |
+|---|---|---|---|
+| F1 | Every open criterion closed | Each of A1 to A13 has evidence that fits its own wording, or stands here as not met with the reason | ECHO |
+| F2 | Live task on the page | One published page, open from before a task is queued until after its end, shows the claim, at least two colleagues at work and the finished task; each state no later than 7 minutes after GitHub's record of it. The founder's own look (A2) is separate | page log against GitHub, ECHO |
+| F3 | GitHub limit | In a browser, with a stand-in for GitHub and one hour of page time: at most 60 calls an hour in all, with storage kept and refused, one tab and three tabs, and with a reload every minute | ECHO |
+| F4 | Ongoing merge policy | Written in the charter; `CW_AUTOMERGE` is `on` only after the founder merged that text. Before that, all open pull requests are read with the switch taken as `on`: none may merge. Every condition of the gate still has a test that fails without it. No rule, limit or founder's approval is loosened | ECHO, GHOST |
+| F5 | Continuous work | Three bounded tasks queued at once. For each: started by the office itself, claimed, `cw-tests` green, ECHO's pass, merged by `github-actions`, closed, founder told. Between them no dispatch, prompt, approval, label or merge by hand; the second and third start by themselves within 10 minutes of the merge before. A failed task is kept in the count and the row starts again at one | GitHub's records, ECHO |
+| F6 | The 12 h 10 min pause explained | Cause shown from the records, and told apart from: a start nobody answered, the share of runs used, too many open reviews, a real block. The notice after a pause names the cause. A standstill nobody can avoid is told to the founder once, with its cause | tests, one live notice, ECHO |
+| F7 | All eight at work | In one of the three tasks each of the eight has a record in the claim history and a result on GitHub in its own field; at least three state a founder decision or rule from the repository with its file; notes are records, not conversation | claim history, ECHO |
+| F8 | Notices arrive | GitHub writes a mention for a completion, a block, a recovery, a decision and a standstill; the founder has confirmed the arrival of each kind once | GitHub, founder |
+| F9 | Laptop and cost | The three tasks leave no step to the founder's computer; no paid service, key, paid runner or usage credits; plan use before and after is recorded | GHOST |
+| F10 | ChatGPT can read the records | One file lists public addresses of the authoritative records; each is read without a login and without running scripts, and contains the newest state. That ChatGPT itself opened them is claimed only if the founder saw it. No link from ChatGPT to Claude is claimed | ECHO, founder |
+
 ## Evidence
 | # | State | Evidence |
 |---|---|---|
