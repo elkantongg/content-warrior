@@ -64,6 +64,20 @@ The founder does not accept the office yet: one successful trial shows that auto
 | A8 | met, over two tasks | Decision: the e-mail for #161 on 2026-12-24, confirmed by the founder (`PILOT.md`, V5). Recovery and blocked: On #183: started again (comment 16:06:01 UTC), works again (16:06:49), blocked (17:07:17). The founder confirmed on 2026-12-25 that all three emails arrived, at 00:06, 00:07 and 01:07 Singapore time. The third kind, a decision (#184, comment at 17:30:37 UTC): arrival not yet confirmed separately |
 | A4 | met, with limits | The criterion asks the founder for one round with ACE and one with PULSE; both were reported. The rest of this row was not reported, is not asked for by the criterion and stays unproved. Founder's own report of 2026-12-25, not observed by anyone else: ACE and PULSE each answered in their role; both conversation addresses are saved in the office page; the saved address of PULSE opens the existing conversation again. Not reported: opening ACE's saved address again; the six other contacts (NEO, ECHO, ORION, LUNA, NOVA, GHOST); the saved addresses in another browser |
 
+**The pause of 12 h 10 min (F6), 2026-12-27.** Cause: an empty queue, by order of the founder, not a fault. The office was free from 20:11:32 on 25 December (#191 blocked; founder told 20:11:46). The next task was released by the founder at 08:20:57 and started at 08:21:18, 21 seconds later. #193 stood on hold before that, as did #163 to #166.
+Read by the new code from the claim's history and GitHub's label events for all 11 pauses of 30 minutes or more since 22 December; two further starts followed a drill:
+| Pause before | Length | Made of |
+|---|---|---|
+| #142 (22 Dec), #145, #161, #175, #178, #186, #188 (first start), #191, #193 | 5 h 33, 1 h 32, 7 h 57, 1 h 46, 0 h 44, 1 h 31, 6 h 46, 8 h 10, 12 h 10 | Nothing in the queue for all but at most a minute |
+| #154 (23 Dec) | 15 h 57 | 13 h 45 nothing queued; 2 h 11 queued but not started, before `cw-timer` existed (too many open reviews or a late check) |
+| #188 (second start) | 7 h 10 | 6 h 38 nothing queued; 31 min until the second call was answered. Why the first got no answer cannot be seen here |
+- No pause was made of the office's share of runs. Whether the plan's allowance ever refused a start cannot be read; only the 31 minutes could be that.
+- Avoidable and now changed: the notice said "pause" without a cause, which looked like a fault; an empty queue was told to nobody; a merge could wait up to 30 minutes for the next check after the hand-off (now looked at at once); a start without an answer was told after 140 minutes (now after 60).
+- Not avoidable: while the queue is empty by the founder's order, nothing runs. After acceptance ACE refills it from `PRODUCT.md`.
+- GitHub's own schedule is unreliable: set to every 30 minutes, it ran 9 times in 47 hours. Work under way does not depend on it (`cw-timer`).
+
+**Merge policy before it is switched on (F4), 2026-12-27.** The gate of this change read all 67 open pull requests with the switch taken as `on`, writing nothing: 67 consequential, none would merge. The variable stays `off` until the founder has merged this text.
+
 **Trial of the automatic merge (the founder in chat, 2026-12-24: this one trial only, then off again).** Conditions fixed beforehand: `CW_AUTOMERGE` goes on only after ECHO's pass for the exact commit of #181, all required checks
 green together with the present `main`, and the gate's own word that it is low risk; no other pull request can merge; #181 merges by itself; the switch goes off; a consequential pull request that lacks only the founder's word stays open while the switch is on.
 - Before the trial: all 68 open pull requests read by the gate without writing. All 68, #181 included, were consequential at that point; #181 only because its task #180 was not handed over yet. None could merge itself. GitHub's own auto-merge is off for the repository.

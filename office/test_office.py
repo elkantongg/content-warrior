@@ -171,6 +171,8 @@ jobs:
         self.assertIn("timeout-minutes: 10 ", tests)
         self.assertIn("select ${{ github.event_name != 'pull_request' && !inputs.pr && '--all' || '' }}", tests)
         for rule in ("github.event.issue.pull_request && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, 'CW-')",
+                     "(github.event_name == 'issues' && github.event.label.name == 'cw:review' && github.event.sender.login == github.repository_owner)",
+                     "PR: ${{ github.event_name == 'issue_comment' && github.event.issue.number || github.event.workflow_run.pull_requests[0].number || '' }}",  # a task's number is no pull request
                      "(github.event_name == 'workflow_run' && github.event.workflow_run.pull_requests[0]))\n"):  # a fork's run names no pull request
             self.assertIn(rule, gate)
 
@@ -220,7 +222,7 @@ jobs:
         approved = {
             ".github/workflows/cw-board.yml": "87fcda1461b34855",
             ".github/workflows/cw-timer.yml": "5055ede77f3ae6b1",
-            ".github/workflows/cw-gate.yml": "55811261e467d5e8",
+            ".github/workflows/cw-gate.yml": "5f5be3a5157d086a",
             ".github/workflows/cw-notice.yml": "e2bf2103705750fe",
             ".github/workflows/cw-tests.yml": "629bab75ef6c2bcf",
             ".github/workflows/cw-watch.yml": "bea019d4b016e54d",
@@ -541,6 +543,8 @@ class GitHub:
         if method == "GET":
             if path == "issues?state=closed&labels=cw:task,cw:review&creator=%s&per_page=100" % O.FOUNDER:
                 return [i for i in self.issues.values() if i["state"] == "closed" and "cw:review" in [x["name"] for x in i["labels"]]]
+            if path == "issues?state=closed&labels=cw:task,cw:done&creator=%s&sort=updated&per_page=50" % O.FOUNDER:
+                return [i for i in self.issues.values() if i["state"] == "closed" and "cw:done" in [x["name"] for x in i["labels"]]]
             e = re.fullmatch(r"issues/(\d+)/events\?per_page=100", path)
             if e:
                 return self.events.get(int(e[1]), [])
@@ -582,7 +586,7 @@ class GitHub:
             return []
         if method == "POST" and m and m[2] == "labels":
             self.issues[n]["labels"] += [{"name": x} for x in body["labels"]]
-            self.events.setdefault(n, []).extend({"event": "labeled", "label": {"name": x}} for x in body["labels"])
+            self.events.setdefault(n, []).extend({"event": "labeled", "label": {"name": x}, "created_at": O.utcnow().isoformat()} for x in body["labels"])
             return []
         if method == "POST" and m and m[2] == "comments":
             return self.comments.setdefault(n, []).append({"user": {"login": self.author or O.FOUNDER}, "created_at": O.utcnow().isoformat(), "updated_at": O.utcnow().isoformat(), **body})
@@ -837,7 +841,7 @@ class Commands(unittest.TestCase):
             self.later(minutes=O.LIM["stale_min"])
             self.assertEqual(self.do("watch")[1]["action"], "restart" if k < O.LIM["attempts"] else "block")
         self.assertEqual((self.hub.labels(1), self.do("claim")[0]), (["cw:blocked"], 3))
-        self.assertIn("@%s this task is blocked" % O.FOUNDER, self.hub.comments[1][-2]["body"] if self.hub.comments[1][-1]["body"].startswith("CW-NOTICE") else self.hub.comments[1][-1]["body"])
+        self.assertIn("@%s this task is blocked" % O.FOUNDER, [c["body"] for c in self.hub.comments[1] if not c["body"].startswith(("CW-NOTICE", "CW-IDLE"))][-1])
         self.hub.issues[1]["labels"][1]["name"] = "cw:go"  # the founder tries again: the count starts anew
         self.assertEqual(self.do("claim")[1]["attempt"], 1)
 
@@ -903,7 +907,7 @@ class Commands(unittest.TestCase):
         self.later(minutes=5)
         self.do("beat", "--run", r)
         self.do("notify", 3), self.do("notify", 2), self.do("watch")
-        self.assertEqual(told(2)[1:], ["CW-RESUME @%s the office works again, after a pause of 2 h 10 min. It took up this task." % O.FOUNDER])
+        self.assertEqual(told(2)[1:], ["CW-RESUME @%s the office works again, after a pause of 2 h 10 min%s. It took up this task." % (O.FOUNDER, "")])
         self.assertEqual((told(3), told(1)), ([], []))
         self.finish(r, "blocked")  # another active task does not hold the claim, and words of others do not silence the mention
         self.later(minutes=40)
@@ -925,6 +929,42 @@ class Commands(unittest.TestCase):
                 got = O.resumed(history)
                 self.assertEqual(got and got[0], want)
                 self.assertTrue(got is None or got[1] == ago(20))
+
+    def test_a_pause_names_its_cause(self):
+        """The twelve hours before #193, a late start, a start nobody answered, a used share: each is told apart."""
+        me, old = held(4, 1) | {"run": "new"}, held(3, 900) | {"run": "old"}
+        free, start = lock(at=ago(731), note="#3 blocked"), lambda m, n=0, why="start #4: x": lock(at=ago(m), note=why, kicks={"4": {"n": n, "at": ago(m)}})
+        full = lock(at=ago(731), note="#3 done", claims=[ago(735)] * O.LIM["runs"][0][1])
+        for name, history, queued, want in [
+                ("empty queue", [me, start(1), free, old], ago(2), "12 h 9 min without a task in the queue"),
+                ("late start", [me, start(1), free, old], ago(731), "12 h 10 min queued but not started: too many open reviews or a late check"),
+                ("share used", [me, start(1), full, old], ago(800), "12 h 10 min queued but not started: the office's share of runs was used"),
+                ("nobody answered", [me, start(91, 2, "kick #4: x"), start(151, 1, "kick #4: x"), start(171), free, old], ago(171), "9 h 20 min without a task in the queue; 2 h 50 min until a cloud run answered 3 calls: allowance used up or a late start"),
+                ("queue time unknown", [me, start(1), free, old], None, None)]:
+            with self.subTest(name):
+                self.assertEqual(O.resumed(history, queued)[0], "after a pause of 12 h 10 min" + (" (%s)" % want if want else ""))
+
+    def test_a_standstill_is_told_once_with_its_cause(self):
+        bot = lambda n, body: self.hub.comments.setdefault(n, []).append({"user": {"login": "github-actions[bot]"}, "body": body, "created_at": self.now.isoformat()})
+        self.world(issue(1, "cw:go"), issue(2, "cw:held"))
+        told = lambda n: [c["body"] for c in self.hub.comments.get(n, []) if c["body"].startswith(("CW-IDLE", "CW-DONE"))]
+        r = self.do("claim")[1]["run"]
+        with mock.patch.object(O, "comment", bot):
+            self.do("watch")
+            self.assertEqual(told(1), [])  # it works
+        self.finish(r, "done")
+        self.hub.issues[1]["closed_at"] = self.now.isoformat().replace("+00:00", "Z")
+        with mock.patch.object(O, "comment", bot):
+            self.do("watch"), self.do("watch")
+        self.assertEqual(told(1), ["CW-DONE @%s this task is finished. The result is in the comment above." % O.FOUNDER,
+                                   "CW-IDLE empty\n\n@%s the office stands still: no task is queued and 1 are on hold. It starts again when one is." % O.FOUNDER])
+        q, most = issue(8, "cw:queued"), O.LIM["open_reviews"]
+        full = lock(claims=[ago(1)] * O.LIM["runs"][0][1])
+        for name, state, todo, want in [("works", held(1, 5), [], None), ("starts", lock(), [q], None), ("called", lock(kicks={"8": {"n": 0, "at": ago(1)}}), [], None), ("goes", lock(), [issue(8, "cw:go")], None),
+                                        ("empty", lock(), [issue(8, "cw:blocked")], "empty"), ("share", full, [q], "share"), ("reviews", lock(), [q] + [issue(n, "cw:review") for n in range(20, 20 + most)], "reviews"),
+                                        ("a stranger's", lock(), [issue(8, "cw:queued", who="stranger")], "empty")]:
+            with self.subTest(name):
+                self.assertEqual((O.standstill(state, todo, NOW) or [None])[0], want)
 
     def test_the_next_check_is_called_only_while_time_matters(self):
         most = O.LIM["open_reviews"]
@@ -1030,7 +1070,7 @@ class Commands(unittest.TestCase):
             self.assertEqual(self.do("watch")[1]["action"], "none")
             self.later(minutes=1)
             self.assertEqual((self.do("watch")[1]["action"], self.hub.labels(1)), ("kick", ["cw:go"]))
-        self.assertEqual(len([c for c in self.hub.comments[1] if "recovery: not picked up" in c["body"]]), 1)
+        self.assertEqual(len([c for c in self.hub.comments[1] if "No cloud run answered 3 calls" in c["body"]]), 1)
 
     def test_waiting_reviews_stop_the_queue(self):
         most = O.LIM["open_reviews"]
@@ -1830,6 +1870,14 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         r = self.page("""const s={},ps=[];for(let i=0;i<3;i++){ps.push(open(d.now,github,s));await ps[i].settle();}await together(ps,130,async()=>{ps.forEach(p=>p.listeners.visibilitychange())});
           const all=ps.flatMap(api),worst=Math.max(...all.map(c=>all.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length));return [worst,new Set(ps.map(p=>p.text('source'))).size]""")
         self.assertEqual(r, [50, 1])  # three pages, also when they are looked at every minute, read once for all and show the same reading
+        # storage refused, full, or without any way for tabs to speak: one, two or three tabs, and a reload every minute
+        for box, tabs, reload, want in [("{blocked:1}", 1, 0, 50), ("{blocked:1}", 2, 0, 50), ("{blocked:1}", 3, 0, 50), ("{blocked:1,tab:{}}", 1, 1, 50), ("{full:1}", 3, 0, 50), ("{blocked:1,mute:1}", 3, 0, 15), ("{blocked:1,mute:1,tab:{}}", 1, 1, 50)]:
+            with self.subTest(box, tabs=tabs):
+                r = self.page("""const box=%s,gone=[];let ps=[];for(let i=0;i<%d;i++){ps.push(open(d.now,github,box));await ps[i].settle();}const names=ps.map(p=>p.name());
+                  for(let m=0;m<130;m++){await together(ps,1);if(%d){gone.push(...api(ps[0]));ps[0].close();ps=[open(ps[0].now(),github,box)];await ps[0].settle();}}
+                  const all=[...gone,...ps.flatMap(api)];return [Math.max(...all.map(c=>all.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length)),ps.map(p=>p.text('banner')!=='Reading GitHub…'),/claude\\.ai/.test(ps[0].name())]""" % (box, tabs, reload))
+                self.assertLessEqual(r[0], want)
+                self.assertEqual((all(r[1]), r[2]), (True, False))
         # a page that is closed while it reads: the next one says so and reads again after 40 seconds, not at once
         r = self.page("""const s={'office.attempt':JSON.stringify({at:d.now-20000})},p=open(d.now,github,s);await p.settle();const n=p.calls.length,t=p.text('banner');await p.pass(1);return [n,t,p.state()]""")
         self.assertEqual(r, [0, "Reading GitHub…", "working"])

@@ -208,7 +208,42 @@ def needs_notice(comments):
     return last is not None and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-NOTICE") for c in comments[last:])
 
 
-def resumed(history):
+def length(m):
+    return "%d h %d min" % divmod(m, 60)
+
+
+def causes(idle, start, queued):
+    """What a pause was made of, from the records only: idle holds the free states of the claim, newest first; queued is when GitHub last saw the task
+    queued. The allowance itself cannot be read, so a start that nobody answered names it as possible, not as fact."""
+    end, out = idle[-1]["at"], []
+    calls = [s["at"] for s in idle if s.get("kicks")]
+    ready = max(end, min(queued, start)) if queued else None
+    called = max(calls[-1], ready) if calls and ready else calls[-1] if calls else None
+    span = lambda a, b: minutes(dt.datetime.fromisoformat(b), a)
+    if ready and span(end, ready) >= 5:
+        out.append("%s without a task in the queue" % length(span(end, ready)))
+    if ready and span(ready, called or start) >= 5:
+        why = spent(idle[-1], dt.datetime.fromisoformat(ready))
+        out.append("%s queued but not started: %s" % (length(span(ready, called or start)), "the office's share of runs was used" if why else "too many open reviews or a late check"))
+    if called and span(called, start) >= 5:
+        out.append("%s until a cloud run answered %d call%s: allowance used up or a late start" % (length(span(called, start)), len(calls), "" if len(calls) == 1 else "s"))
+    return "; ".join(out)
+
+
+def standstill(state, issues, now):
+    """(kind, words) if nothing runs and nothing can start until the founder or time changes it, else None."""
+    if state["state"] == "held" or state.get("kicks") or tasks(issues, "cw:go") or tasks(issues, "cw:active"):
+        return None
+    queued, held_ = len(tasks(issues, "cw:queued")), len(tasks(issues, "cw:held"))
+    if not queued:
+        return "empty", "no task is queued%s. It starts again when one is" % (" and %d are on hold" % held_ if held_ else "")
+    if spent(state, now):
+        return "share", "%d queued, but the office's share of runs is used: %s. It goes on by itself" % (queued, spent(state, now))
+    if hold(state, issues, now):
+        return "reviews", "%d queued, but %s. Decide one of them and it goes on" % (queued, hold(state, issues, now))
+
+
+def resumed(history, queued=None):
     """(why, since when) if the run that now holds the claim ended a pause or a stall, else None. history: states of the claim, newest first."""
     if not history or history[0]["state"] != "held":
         return None
@@ -221,7 +256,8 @@ def resumed(history):
     if any(s.get("note", "").startswith("restart ") for s in idle):
         return "after recovery", start
     gap = minutes(dt.datetime.fromisoformat(start), idle[-1]["at"])
-    return ("after a pause of %d h %d min" % divmod(gap, 60), start) if gap >= PAUSE_MIN else None
+    parts = causes(idle, start, queued)
+    return ("after a pause of %s%s" % (length(gap), " (%s)" % parts if parts else ""), start) if gap >= PAUSE_MIN else None
 
 
 def goes_on(state, issues):
@@ -812,12 +848,44 @@ def notify(only=None):
 
     def works(i):
         tip, s = read_lock()
-        again = resumed(lock_history(tip)) if s["state"] == "held" and s["issue"] == i["number"] else None
+        again = None
+        if s["state"] == "held" and s["issue"] == i["number"]:
+            put = [e["created_at"].replace("Z", "+00:00") for e in api("issues/%d/events?per_page=100" % i["number"], pages=True) if e["event"] == "labeled" and e["label"]["name"] == "cw:queued"]
+            again = resumed(lock_history(tip), put[-1] if put else None)
         if again and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-RESUME") and minutes(dt.datetime.fromisoformat(c["created_at"].replace("Z", "+00:00")), again[1]) >= 0
                              for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
             comment(i["number"], "CW-RESUME @%s the office works again, %s. It took up this task." % (FOUNDER, again[0]))
 
     each([(waits, (i, "is blocked")) for i in tasks(todo, "cw:blocked")] + [(waits, (i, "waits for your decision")) for i in tasks(todo, "cw:review")] + [(works, i) for i in tasks(todo, "cw:active")], lambda t: t[0](t[1]))
+
+
+def by_bot(n, word, since=""):
+    """Has GitHub's own account already said this on the task, at or after a moment?"""
+    return any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith(word) and (not since or stamp(c["created_at"]) >= dt.datetime.fromisoformat(since))
+               for c in api("issues/%d/comments?per_page=100" % n, pages=True))
+
+
+def tell_finished():
+    """A task that ended as done without a change to merge is told once too. A merge has its own message (settle)."""
+    def one(i):
+        said_ = [c for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT ")]
+        if said_ and said_[-1]["body"].startswith("CW-RESULT done") and not by_bot(i["number"], "CW-DONE"):
+            comment(i["number"], "CW-DONE @%s this task is finished. The result is in the comment above." % FOUNDER)
+    shut = api("issues?state=closed&labels=cw:task,cw:done&creator=%s&sort=updated&per_page=50" % FOUNDER)
+    each([i for i in tasks(shut, "cw:done") if i.get("closed_at") and (utcnow() - stamp(i["closed_at"])).total_seconds() < 86400], one)
+
+
+def tell_standstill():
+    """Once per pause and cause, on the task that ran last: why the office stands still. Not while a finished change may still merge by itself."""
+    tip, s = read_lock()
+    todo = issues()
+    why = standstill(s, todo, utcnow())
+    if not why or any(merges_itself(i["number"]) for i in tasks(todo, "cw:review")):
+        return
+    past = lock_history(tip)
+    k = next((k for k, x in enumerate(past) if x["state"] == "held"), None)
+    if k and not by_bot(past[k]["issue"], "CW-IDLE %s" % why[0], past[k - 1]["at"]):
+        comment(past[k]["issue"], "CW-IDLE %s\n\n@%s the office stands still: %s." % (why[0], FOUNDER, why[1]))
 
 
 def cmd_notify(a):
@@ -837,7 +905,7 @@ def cmd_watch(a):
     out = recover(a)
     if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
         try:
-            notify()  # after recovery: a failed notice must not stop it
+            each([notify, tell_finished, tell_standstill], lambda do: do())  # after recovery: a failed notice must not stop it, nor the others
         finally:
             next_check()
         if any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review")):
@@ -882,8 +950,10 @@ def recover(a):
         comment(n, "@%s this task is blocked: %s. It will not be retried. Remove `cw:blocked` and add `cw:queued` to try again." % (FOUNDER, why))
     elif action not in ("note", "free"):
         move(n, "cw:go")
-        if action == "restart" or old + 1 == 3:
+        if action == "restart":
             comment(n, "@%s recovery: %s. The task was started again." % (FOUNDER, why))
+        elif old + 1 == 2:  # an hour without an answer
+            comment(n, "@%s recovery: %s. No cloud run answered 3 calls. Your plan's allowance is probably used up, or the scheduled task is off; neither can be read here. It is called again by itself, at no cost." % (FOUNDER, why))
     return out
 
 

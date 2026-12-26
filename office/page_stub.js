@@ -25,11 +25,12 @@ module.exports = function open(start, github, kept = {}) {
     get style() { return this.look ||= {}; }
   }
   for (const m of HTML.matchAll(/<(\w+)[^>]* id="([\w-]+)"/g)) ids[m[2]] = new Node(m[1]);
-  const body = new Node("body"), store = kept;
+  const body = new Node("body"), store = kept, bus = kept.bus ||= [];  // bus: what the tabs of one browser tell each other; kept.tab: a tab whose name outlives a reload
+  class Channel { constructor() { if (kept.mute) throw new Error("blocked"); bus.push(this); } postMessage(m) { for (const c of bus) if (c !== this && c.onmessage) c.onmessage({ data: JSON.parse(JSON.stringify(m)) }); } }
   class Clock extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } }
   const context = vm.createContext({
     Date: Clock, JSON, URL, AbortSignal: { timeout: () => NEVER }, console, encodeURIComponent, setTimeout: (f, ms) => { waits.push({ f, at: now + (ms || 0) }); return waits[waits.length - 1]; }, clearTimeout: w => { const i = waits.indexOf(w); if (i >= 0) waits.splice(i, 1); }, performance: { now: () => now }, requestAnimationFrame: f => { frames.push(f); return frames.length; }, setInterval: (f, every) => { timers.push({ f, every, at: now + every }); },
-    window: { open: (...a) => opened.push(a), matchMedia: q => ({ matches: q.includes("max-width") ? !!kept.narrow : !!kept.calm }), IntersectionObserver: 1 }, IntersectionObserver: class { constructor(f) { watched.push(f); } observe() {} }, localStorage: kept.blocked ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } } : { getItem: k => store[k] ?? null, setItem: (k, v) => { if (store.full) throw new Error("full"); store[k] = String(v); } },
+    BroadcastChannel: Channel, window: { name: kept.tab ? kept.tab.name || "" : "", open: (...a) => opened.push(a), matchMedia: q => ({ matches: q.includes("max-width") ? !!kept.narrow : !!kept.calm }), IntersectionObserver: 1 }, IntersectionObserver: class { constructor(f) { watched.push(f); } observe() {} }, localStorage: kept.blocked ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } } : { getItem: k => store[k] ?? null, setItem: (k, v) => { if (store.full) throw new Error("full"); store[k] = String(v); } },
     document: { title: "", body, visibilityState: "visible", get activeElement() { return active || body; }, getElementById: i => { if (!ids[i]) throw new Error("no element " + i); return ids[i]; }, createElement: t => new Node(t), createElementNS: (_, t) => new Node(t),
       querySelectorAll: () => Object.values(ids).flatMap(n => [...n.all("a"), ...n.all("button")]), addEventListener: (k, f) => { listeners[k] = f; } },
     fetch: async (url, options = {}) => {
@@ -40,10 +41,11 @@ module.exports = function open(start, github, kept = {}) {
     } });
   vm.runInContext("Math.random = () => 0", context);
   for (const c of CODE) c.runInContext(context);
+  const chan = () => vm.runInContext("line", context);
   const settle = async () => { for (let i = 0; i < 60; i++) await null; };
   return { frames, waits, watched, document: context.document, scene: () => vm.runInContext("scene", context), where: () => Object.fromEntries(Object.values(vm.runInContext("scene", context).person).map(p => [p.key, [+p.x.toFixed(2), +p.y.toFixed(2), p.node.className, p.tag.textContent]])),
     async seconds(n) { for (let t = 0; t < n * 20; t++) { now += 50; for (const f of frames.splice(0)) f(now); for (const w of waits.filter(w => w.at <= now)) { waits.splice(waits.indexOf(w), 1); w.f(); } await settle(); } },
-    focus: () => active, ids, calls, opened, scrolled, store, settle, listeners, text: i => ids[i].textContent, state: () => ids.banner.className, now: () => now,
+    focus: () => active, close: () => { bus.splice(0, bus.length, ...bus.filter(c => c !== chan())); if (kept.tab) kept.tab.name = context.window.name; }, name: () => context.window.name, ids, calls, opened, scrolled, store, settle, listeners, text: i => ids[i].textContent, state: () => ids.banner.className, now: () => now,
     due: end => Math.min(...timers.map(x => x.at).filter(at => at <= end)), set: t => { now = t; },
     async run() { for (const x of timers.filter(x => x.at <= now)) { x.at = now + x.every; x.f(); await settle(); } },
     async pass(minutes, each) { await module.exports.together([this], minutes, each); },

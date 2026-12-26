@@ -6,9 +6,30 @@ const $ = id => document.getElementById(id);
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
 const link = (url, text) => /^https:\/\/github\.com\//.test(url || "") ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : el("span", {}, text);
 const memory = {};  // what the browser refused to keep; it still holds while the page is open
+// Where the browser refuses storage, or it is full, the tabs tell each other about readings, and a tab keeps them over a reload in its own name. Only public records go there.
+const CARRY = ["attempt", "snap", "seen", "told"];
+const refused = (() => { try { localStorage.setItem("office.try", "1"); return false; } catch { return true; } })();
+const line = (() => { try { return new BroadcastChannel("office"); } catch { return null; } })();
+const lone = refused && !line;  // nobody can say what other tabs read: then one reading per tab, and none by itself
+if (refused) try { const old = JSON.parse(window.name.replace(/^office:/, "")); for (const k of CARRY) if (old[k] !== undefined) memory[k] = old[k]; } catch { /* a new tab */ }
+function carry(k) {
+  if (!CARRY.includes(k)) return;
+  try { window.name = "office:" + JSON.stringify(Object.fromEntries(CARRY.map(x => [x, memory[x]]))); } catch { /* the open page still knows */ }
+  if (line && (k === "attempt" || k === "snap")) line.postMessage({ k, v: memory[k] });
+}
+if (line) line.onmessage = e => {
+  const { ask, k, v } = e.data || {};
+  if (ask) { for (const x of ["snap", "attempt"]) if (memory[x]) line.postMessage({ k: x, v: memory[x] }); return; }
+  if (!["attempt", "snap"].includes(k) || !v || !Number.isFinite(v.at) || v.at > Date.now() || (memory[k] && memory[k].at > v.at)) return;
+  memory[k] = v; if (k === "snap" || v.done) show();
+};
 const store = {
-  get(k, d) { if (k in memory) return memory[k] ?? d; try { return JSON.parse(localStorage.getItem("office." + k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); delete memory[k]; } catch { memory[k] = v; } } };
+  get(k, d) {
+    let kept = null;
+    try { kept = JSON.parse(localStorage.getItem("office." + k)); } catch { /* refused or not JSON */ }
+    return (k in memory && !(kept && memory[k] && kept.at > memory[k].at) ? memory[k] : kept) ?? d;
+  },
+  set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); delete memory[k]; } catch { memory[k] = v; carry(k); } } };
 const EVERY = 6 * 60000, GIVE_UP = 40000, HOUR = 3600000;
 let shown = 0, drawn = 0, picked = "project-lead", seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "";  // seen: newest handover already walked; back: looking back at the records; said: the state a screen reader has heard
 
@@ -49,7 +70,7 @@ async function read() {
 
 function tick() {
   const k = known();
-  if (k.now >= k.next) return read();
+  if (k.now >= k.next && !(lone && k.attempt)) return read();
   if (k.now - drawn >= 60000 || (k.snap && k.snap.at !== shown)) show();
 }
 
@@ -64,7 +85,7 @@ function show() {
   drawn = now; shown = m ? snap.at : 0;
   const state = m ? m.office.title : trouble ? "Nothing can be shown: " + trouble + "." : "";
   if (state !== said) $("say").textContent = said = state;  // the banner's ages change every minute; only a new state is read out
-  $("source").textContent = (trouble ? trouble + ". " : "") + (m ? "GitHub read at " + clock(snap.at) + ". " : "") + "Next reading by itself at " + clock(Math.max(next, now)) + ", then every 6 minutes.";
+  $("source").textContent = (trouble ? trouble + ". " : "") + (m ? "GitHub read at " + clock(snap.at) + ". " : "") + (lone ? "This browser keeps nothing between tabs, so the page reads once. Reload it after " + clock(Math.max(next, now)) + " to read again." : "Next reading by itself at " + clock(Math.max(next, now)) + ", then every 6 minutes.");
   if (!m) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…"));
     for (const [tag, ids] of [["li", ["attention", "queue", "timeline"]], ["p", ["team", "person", "done"]]]) for (const id of ids) $(id).replaceChildren(el(tag, {}, "Unknown"));
     return; }
@@ -170,6 +191,7 @@ $("places").append(...[["At the desk, screen on", "Working or testing, with a re
   ["At your desk", "Needs your decision. The papers on it are the things that wait."], ["Under the clock", "The office's share of runs is used up for now."], ["In the lounge", "No record in the last day."], ["Drawn in outline", "Nobody can say: the record is old or could not be read."],
   ["Walking across", "Passed the work to a colleague. Seen once per record, or in a replay."], ["Board on the wall", "Tasks queued, running, waiting for you and blocked."]].flatMap(([k, v]) => fact(k, v)));
 $("words-mean").append(...Object.entries(Board.STATES).flatMap(([k, v]) => fact(word(k), v)));
-chosen(); alerts(); show(); tick();
+chosen(); alerts(); show();
+if (refused && line) { line.postMessage({ ask: true }); setTimeout(tick, 500 + Math.floor(Math.random() * 1000)); } else tick();  // first hears what other tabs know
 setInterval(tick, 15000 + Math.floor(Math.random() * 5000));  // looks whether a reading is due; two tabs opened together do not stay in step
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { show(); tick(); } else { stop(); if (scene) scene.settle(); } });
