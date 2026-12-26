@@ -7,6 +7,8 @@ virtual agency, specialists and Creative Partner are product features. Never mer
 code; founder data stays on v22). Conversation-first Creative Partner; user authority and provenance on every record. No model is connected. Resolve is the
 authoritative timeline.
 
+**Office, 2026-12-26.** The automatic path from queue to `main` passed its trial (#193, `docs/office/ACCEPTANCE.md`). Product tasks stay on hold until the founder accepts the office.
+
 **Status, 2026-12-24.** `main` holds the product code of `a9b7f0e` plus the merged backlog work (storage accounting, manual bridge, work package, project editing).
 - F4-D.4 built. Last full regression 1,071/1,072 at `c751c2b` (FAILED); corrected afterwards, targeted 60/60. No full rerun yet.
 - Stay FAILED: F4-B.1, Q12. Open: S1, S5, live validation, AI qualification. F4-E not started, not approved.

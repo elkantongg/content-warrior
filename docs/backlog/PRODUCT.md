@@ -15,7 +15,7 @@ Sources: `ORDER.md` (heads, functions, overlaps), `docs/FUNCTIONAL_GAP_AUDIT.md`
 | 1 | Brief revisions | #161, PR 168 | P7, D2 | `app` | 0 |
 | 2 | Conversation composer | #162 | CP1, CP2, CP9 | `partner` | – |
 | 3 | Agency routing | #163 | P3, D5 | `agency` | – |
-| 4 | Brand profile | #164 | P2 | `app` | 1 |
+| 4 | Brand profile; dropped rows done in #193 | #164 | P2 | `app` | 1 |
 | 5 | Creative Partner offers | #165 | CP3, CP5 | `partner` | 2 |
 | 6 | Specialist runs | #166 | P3, P13 | `agency` | 3 |
 | 7 | Office task cards | PR 72 | P13 | `office` | – |
