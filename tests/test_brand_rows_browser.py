@@ -57,8 +57,9 @@ class BrandRows(unittest.TestCase):
         return f"Fernhollow Teas {self.n} (fictional)"
 
     def go(self, hash_):
-        self.br.navigate(f"{self.server.origin}/{hash_}")
-        self.br.wait_route(hash_)
+        for h in ("#/brands", hash_):  # by way of the list, so a form left by an earlier test is never reused
+            self.br.navigate(f"{self.server.origin}/{h}")
+            self.br.wait_route(h)
         self.br.wait("document.querySelector('#brand-form')")
 
     def open_form(self, edit):

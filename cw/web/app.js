@@ -794,6 +794,12 @@ function readRows(wrap) {
   return [...wrap.children].map(row => { const o = {}; row.querySelectorAll("[data-k]").forEach(i => { o[i.dataset.k] = i.value; }); return o; });
 }
 
+// docs/BRAND_ROWS_ACCEPTANCE.md (#193): a row that holds its optional field and nothing required is left out by the save,
+// so the save is stopped and the row named instead. A new colour's lone "#" counts as nothing typed.
+function halfFilled(wrap, optional, needed) {
+  return readRows(wrap).findIndex(o => o[optional].trim() && needed.every(k => !o[k].trim() || (k === "hex" && o[k].trim() === "#")));
+}
+
 async function brandEditPage(id) {
   const b = id ? await api("GET", `/api/brands/${id}`) : { name: "", values: [], palette: [], typography: [], content_pillars: [] };
   const inputs = {};
@@ -807,8 +813,25 @@ async function brandEditPage(id) {
   const typo = listEditor("typography", b.typography, typeRow, () => ({}), 12);
   const pillars = listEditor("content_pillars", b.content_pillars, pillarRow, () => ({}), 12);
   const status = h("div", { "aria-live": "polite" });
+  const rowRules = [
+    [palette.wrap, "Colour palette", "role", { hex: "a colour code (#RRGGBB)", name: "a name" }],
+    [typo.wrap, "Typography", "notes", { role: "a role", family: "a typeface" }],
+    [pillars.wrap, "Content pillars", "description", { title: "a title" }],
+  ];
+  let gap = null;
   const form = h("form", { id: "brand-form", onsubmit: async e => {
     e.preventDefault();
+    gap?.remove();
+    status.replaceChildren();
+    for (const [wrap, label, optional, needs] of rowRules) {
+      const needed = Object.keys(needs), i = halfFilled(wrap, optional, needed);
+      if (i < 0) continue;
+      gap = errorBox(new Error(`Not saved. ${label}, row ${i + 1} is incomplete: it needs ${Object.values(needs).join(" and ")}. Complete the row or remove it.`));
+      gap.style.gridColumn = "1 / -1";
+      wrap.children[i].append(gap);  // inside the row: beside the field, and gone if the row is removed
+      wrap.children[i].querySelector(`[data-k=${needed[0]}]`).focus();
+      return;
+    }
     const body = {}; for (const k in inputs) body[k] = inputs[k].value;
     body.values = readRows(values.wrap).map(o => o.value).filter(x => x.trim());
     body.palette = readRows(palette.wrap).filter(o => o.name.trim() || o.hex.trim() !== "#").map(o => ({ ...o, hex: o.hex.trim() }));
