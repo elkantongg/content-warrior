@@ -92,6 +92,9 @@ The founder approved the final interface and functions and asks for three work p
 
 **Package A (#197), 2026-12-27.** Built from the approved layout, then changed to the founder's pictures. History from the real records: 36 entries on the first run. Checks and verdicts: on its pull request.
 
+**Package B (#198), 2026-12-27.** The private page exists in the founder's Claude account; its store answers to the owner alone (rule read back from the live page). Rules, failures, double sending and the hand-over are tested with stand-in answers; removed safeguards were noticed by the tests. GHOST failed `4167a6d` (an outcome could come from an app, not from the founder's hand) and passed the repair `aa04583`.
+Still open, only in the founder's own account: allowing the page to use Claude, one genuine round with each of the eight, one meeting, one live outcome, and whether the long address from the office page arrives whole.
+
 **The pause of 12 h 10 min (F6), 2026-12-27.** Cause: an empty queue, by order of the founder, not a fault. The office was free from 20:11:32 on 25 December (#191 blocked; founder told 20:11:46). The next task was released by the founder at 08:20:57 and started at 08:21:18, 21 seconds later. #193 stood on hold before that, as did #163 to #166.
 Read by the new code from the claim's history and GitHub's label events for all 11 pauses of 30 minutes or more since 22 December; two further starts followed a drill:
 | Pause before | Length | Made of |
