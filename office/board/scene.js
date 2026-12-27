@@ -219,7 +219,7 @@ const Scene = (() => {
     function show(m, { handovers = [], move = true, when = null, id = null } = {}) {
       const spots = plan(m).map(s => id === null ? keep(s, person[s.key].home, false) : (person[s.key].seen = keep(s, person[s.key].seen, id === record))), walks = move && !still() && document.visibilityState !== "hidden";
       for (const s of spots) {
-        const p = person[s.key], word = ({ quota: "quota-limited", unverified: "unknown" })[s.state] || s.state, here = p.home && p.home.x === s.x && p.home.y === s.y;
+        const p = person[s.key], word = ({ quota: "quota-limited", unverified: "unknown", idle: "resting" })[s.state] || s.state, here = p.home && p.home.x === s.x && p.home.y === s.y;
         p.mark = s.mark; p.tag.className = "tag " + s.state; p.state.textContent = word; p.tag.setAttribute("aria-label", p.name + ": " + word);
         light[s.key].setAttribute("class", "mark " + (s.screen ? "on" : "")); lamp[s.key].setAttribute("class", "lamp " + (s.screen ? "on" : ""));
         p.home = s;
@@ -240,9 +240,9 @@ const Scene = (() => {
       tray.replaceChildren(...Array.from({ length: Math.min(n, 6) }, (_, k) => box("paper", YOU[0] - 0.8, YOU[1] - 0.2, 0.78 + k * 0.06, 0.55, 0.42, 0.04)));
       const cols = [m.queue.length, m.office.active.length, m.office.review.length, m.office.blocked.length], paint = ["amber-t", "green-t", "teal-t", "red-t"];
       cards.replaceChildren(...cols.flatMap((c, k) => [onA("rule", 1.25 + k * 1.02, 0.8, 2.22, 0.05), ...Array.from({ length: Math.min(c, 4) }, (_, n) => onA(paint[k], 1.32 + k * 1.02, 0.62, 1.9 - n * 0.28, 0.2))]));
-      const d = when || new Date(), hand = (a, r) => { const [cx, cy] = at(4.9, 0, 2.05); return mk("path", { class: "hand", d: "M" + cx + " " + cy + "l" + (Math.sin(a) * r * C).toFixed(1) + " " + (Math.sin(a) * r * 0.5 - Math.cos(a) * r).toFixed(1) }); };
+      const d = new Date(+(when || Date.now()) + 8 * 3600000), hand = (a, r) => { const [cx, cy] = at(4.9, 0, 2.05); return mk("path", { class: "hand", d: "M" + cx + " " + cy + "l" + (Math.sin(a) * r * C).toFixed(1) + " " + (Math.sin(a) * r * 0.5 - Math.cos(a) * r).toFixed(1) }); };
       const round = Array.from({ length: 24 }, (_, k) => { const a = k * Math.PI / 12; return [4.9 + Math.sin(a) * 0.42, 0, 2.05 + Math.cos(a) * 0.42]; });
-      clock.replaceChildren(face("dial", ...round), hand(d.getHours() * Math.PI / 6 + d.getMinutes() * Math.PI / 360, 9), hand(d.getMinutes() * Math.PI / 30, 14));
+      clock.replaceChildren(face("dial", ...round), hand(d.getUTCHours() * Math.PI / 6 + d.getUTCMinutes() * Math.PI / 360, 9), hand(d.getUTCMinutes() * Math.PI / 30, 14));
       const tone = { working: "good", testing: "good", reviewing: "good", waiting: "info", idle: "", blocked: "bad", stalled: "bad" }[m.office.state] ?? "warn";
       pulse.forEach(c => c.setAttribute("class", "led " + tone));
       apart();

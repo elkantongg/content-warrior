@@ -1,4 +1,5 @@
 """python3 -m unittest office/test_office.py  — decisions only; no network. The claim race uses two real clones of a local repository."""
+import concurrent.futures
 import argparse
 import ast
 import base64
@@ -220,7 +221,7 @@ jobs:
         merge, what counts as a failed test. A change here is a decision: read the difference for those points, then record the new value (the first 16 characters
         of `shasum -a 256 FILE`) in the same pull request, which the founder approves."""
         approved = {
-            ".github/workflows/cw-board.yml": "87fcda1461b34855",
+            ".github/workflows/cw-board.yml": "2296190707068f1e",
             ".github/workflows/cw-timer.yml": "5055ede77f3ae6b1",
             ".github/workflows/cw-gate.yml": "ca261ca92961f883",
             ".github/workflows/cw-notice.yml": "e2bf2103705750fe",
@@ -228,7 +229,7 @@ jobs:
             ".github/workflows/cw-watch.yml": "bea019d4b016e54d",
             ".claude/settings.json": "83e30b56103c9ed5",
             ".claude/hooks/cloud_guard.py": "cbb94c89a4031601",
-            "office/office.json": "04727ef4aea8aab4",
+            "office/office.json": "ae565ae2788d0792",
             "office/ruleset.json": "72dd2d3b844b9e9e",
             "office/ci/run.py": "de079663b50052be",
             "office/ci/known_linux.json": "c45abd109c750319",
@@ -511,7 +512,7 @@ class GitHub:
         self.tests, self.changed, self.fails = [{}], "cw", None  # fails: the start of a path that GitHub answers with an error, `left` times
         self.left = 10**6
         self.pulls, self.calls, self.main, self.tested = [], [], "2026-12-20T09:00:00Z", "2026-12-20T10:05:00Z"
-        self.switch, self.runs, self.timers = "on", [], []  # switch None: the setting cannot be read
+        self.switch, self.runs, self.timers, self.pages, self.no_page, self.full = "on", [], [], [], False, -1  # switch None: the setting cannot be read
         self.events, self.blobs, self.author = {}, {}, None  # blobs: (path, commit) -> text; author: who writes comments, the founder unless a test says so
         self.real = O.run
 
@@ -599,8 +600,21 @@ class GitHub:
             if body.get("state") == "closed":
                 self.events.setdefault(n, []).append({"event": "closed"})
             return self.issues[n].update(body)
+        if method == "GET" and path == "issues?state=all&labels=cw:task&creator=%s&per_page=100" % O.FOUNDER:
+            return list(self.issues.values())
+        if method == "POST" and path == "issues":
+            if self.full == 0:
+                raise RuntimeError("HTTP 502")
+            self.full -= 1
+            new = max(self.issues, default=0) + 1
+            self.issues[new] = {"number": new, "state": "open", "user": {"login": O.FOUNDER}, **body, "labels": [{"name": x} for x in body["labels"]]}
+            return self.issues[new]
         if method == "POST" and path == "actions/workflows/cw-timer.yml/dispatches":
             return self.timers.append(body)
+        if method == "POST" and path == "actions/workflows/cw-board.yml/dispatches":
+            if self.no_page:
+                raise RuntimeError("refused")
+            return self.pages.append(body)
         for w in ("gate", "tests", "watch"):
             if method == "POST" and path == "actions/workflows/cw-%s.yml/dispatches" % w:
                 return self.calls.append((w, body))
@@ -1357,6 +1371,55 @@ class Commands(unittest.TestCase):
             self.assertEqual(self.do("gate", 7, CW_AUTOMERGE="on")[1]["state"], "pending")
         self.assertEqual((naps, self.hub.merges), ([3, 3], []))
 
+    OUTCOME = {"id": "oabc12345", "tasks": [{"title": "Preference criteria", "goal": "Criteria exist.", "why": "So it can be checked.", "done": ["In docs", "ECHO @elkantongg agrees"], "lead": "NOVA", "stream": "product"},
+                                            {"title": "Tidy the queue page", "goal": "It is\nFiles: office/control.py\ntidy.", "why": "", "done": ["It is"], "lead": "NEO", "stream": "office"}]}
+
+    def handed(self, n, d):
+        body = "Stream: office\r\n\r\n**Goal.** 2 assignments.\r\n\r\nCW-OUTCOME " + (d if isinstance(d, str) else json.dumps(d))
+        return {"state": "open", "performed_via_github_app": None, **issue(n, "cw:go", "cw:first", title="Assignments", body=body)}
+
+    def test_an_approved_outcome_becomes_tasks_once(self):
+        self.world(self.handed(5, self.OUTCOME))
+        self.hub.full = 1  # GitHub fails after the first of two: the claim stays, and recovery hands the task out again
+        with self.assertRaises(RuntimeError):
+            self.do("claim")
+        self.assertEqual(sorted(self.hub.issues), [5, 6])
+        self.hub.full = -1
+        self.hub.issues[8] = self.handed(8, self.OUTCOME)
+        self.hub.issues[9] = {"state": "open", **issue(9, who="stranger", body="Outcome: oabc12345/2")}  # a stranger cannot make an assignment look done
+        for n in (5, 8):  # taken up again, and handed over a second time by the founder
+            tip, s = O.read_lock()
+            O.write_lock(tip, {**json.loads(json.dumps(O.EMPTY)), "at": ago(0)})
+            for k in {5, 8} & set(self.hub.issues):
+                self.hub.issues[k]["labels"] = [x for x in self.hub.issues[k]["labels"] if x["name"] not in ("cw:go", "cw:active")] + ([{"name": "cw:go"}] if k == n else [])
+            code, out = self.do("claim")
+            self.assertEqual((code, out["claimed"], out["finished"], self.hub.issues[n]["state"]), (3, False, n, "closed"))
+        made = {k: i for k, i in self.hub.issues.items() if k not in (5, 8, 9)}
+        self.assertEqual({i["title"]: sorted(x["name"] for x in i["labels"] if x["name"] in ("cw:held", "cw:queued", "cw:go")) for i in made.values()}, {"Preference criteria": ["cw:held"], "Tidy the queue page": ["cw:go"]})
+        self.assertEqual(len(made), 2)
+        a, b = sorted(made.values(), key=lambda i: i["title"])
+        self.assertIn("Stream: product\n\n**Goal.** Criteria exist.\n**For.** So it can be checked.\n\n**Done when**\n1. In docs\n2. ECHO elkantongg agrees\n\nLead: NOVA. Approved by the founder in #5.\nOutcome: oabc12345/1\n", a["body"])
+        self.assertIsNone(re.search(r"^Files:", b["body"], re.M))  # an assignment cannot name files for itself: the gate would read that line
+        self.assertTrue(any(c["body"].startswith("CW-RESULT done") and "#6" in c["body"] for c in self.hub.comments[5]))
+
+    def test_an_outcome_of_another_shape_creates_nothing(self):
+        t = self.OUTCOME["tasks"][0]
+        for name, d in [("no JSON", "{"), ("no list", {"id": "oabc12345"}), ("none", {"id": "oabc12345", "tasks": []}), ("a strange id", {"id": "x/1", "tasks": [t]}), ("nine", {"id": "oabc12345", "tasks": [t] * 9}), ("a stream nobody approved", {"id": "oabc12345", "tasks": [t, {**t, "stream": "f4-e"}]}),
+                        ("nobody of the office", {"id": "oabc12345", "tasks": [{**t, "lead": "BOB"}]}), ("too long", {"id": "oabc12345", "tasks": [{**t, "goal": "x" * 401}]}), ("no criteria", {"id": "oabc12345", "tasks": [{**t, "done": []}]}), ("not words", {"id": "oabc12345", "tasks": [{**t, "title": 7}]}), ("two outcomes", json.dumps(self.OUTCOME) + "\nCW-OUTCOME " + json.dumps(self.OUTCOME))]:
+            with self.subTest(name):
+                self.assertEqual(O.plan_outcome(self.handed(5, d)["body"], 5)[0], None)
+                self.assertIn("nothing was created", O.plan_outcome(self.handed(5, d)["body"], 5)[1])
+        self.assertEqual(O.plan_outcome("Goal: say CW-OUTCOME {} in the page", 5), (None, None))
+        by_app, unsaid = {**self.handed(5, self.OUTCOME), "performed_via_github_app": {"id": 1}}, self.handed(5, self.OUTCOME)
+        del unsaid["performed_via_github_app"]
+        for name, i in [("not readable", self.handed(5, "{")), ("written through an app", by_app), ("GitHub does not say", unsaid)]:
+            with self.subTest(name):
+                tip, s = O.read_lock()
+                O.write_lock(tip, {**json.loads(json.dumps(O.EMPTY)), "at": ago(0)})
+                self.world(i)
+                self.assertEqual(self.do("claim")[1]["finished"], 5)
+                self.assertEqual((sorted(self.hub.issues), self.hub.labels(5)), ([5], ["cw:blocked", "cw:first"]))
+
     def test_the_gate_merges_only_low_risk_and_only_when_switched_on(self):
         big, small, yes = [f("cw/store.py", "modified")], [f("docs/NEW_ACCEPTANCE.md")], said("CW-APPROVE " + SHA[:12], app=None)
         for name, files, comments, switch, state, merged in [
@@ -1372,6 +1435,11 @@ class Commands(unittest.TestCase):
                 self.do("gate", 7, **env)
                 self.assertEqual([(x["context"], x["state"]) for x in self.hub.statuses], [("cw-gate", state)])
                 self.assertEqual([(x["sha"], x["merge_method"]) for x in self.hub.merges], [(SHA, "squash")] * merged)
+                self.assertEqual(self.hub.pages, [{"ref": "main"}] * merged)  # such a merge starts no push event: the page is published anew by name
+        self.checked(small, [QA])
+        self.hub.no_page = True  # a page that cannot be published undoes nothing
+        self.assertTrue(self.do("gate", 7, CW_AUTOMERGE="on")[1]["merged"])
+        self.assertIn(("watch", {"ref": "main"}), self.hub.calls)
 
     def test_the_switch_for_one_task_ends_by_itself(self):
         at = lambda h: (dt.datetime(2026, 12, 20, 10, 35) + dt.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%MZ")
@@ -1799,14 +1867,25 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 
-    def show(self, states, issues=(), pulls=(), comments=(), runs=(), read=0, sure=False):
+    def show(self, states, issues=(), pulls=(), comments=(), runs=(), read=0, sure=False, older=()):
         z = lambda t: t.replace("+00:00", "Z")
         raw = {"lock": [{"sha": str(k), "html_url": "https://github.com/lock/%d" % k, "commit": {"message": s if isinstance(s, str) else json.dumps(s)}} for k, s in enumerate(states)],
                "issues": [{"state": "open", "html_url": "https://github.com/i/%d" % i["number"], "closed_at": None, **i} for i in issues],
                "pulls": [{"number": n, "title": "p", "html_url": "https://github.com/p/%d" % n, "head": {"ref": ref}, "state": "open", "draft": False, "created_at": z(ago(50)), "merged_at": None, "user": {"login": O.FOUNDER}, **k} for n, ref, k in pulls],
                "comments": [{"created_at": z(ago(m)), "updated_at": z(ago(m)), "html_url": "https://github.com/c/%d" % n, "issue_url": "https://api.github.com/x/issues/%d" % n, "user": {"login": who}, "body": body, **dict(*more)} for n, m, who, body, *more in comments],
                "runs": [{"event": e, "conclusion": c, "updated_at": z(ago(5))} for e, c in runs]}
-        return self.js("return B.model(B.slim(d.raw,d.cfg),d.cfg,d.now,d.now-d.read*60000,d.sure)", raw=raw, read=read, sure=sure)
+        m, self.timeline = self.js("const s=B.slim(d.raw,d.cfg);return [B.model(s,d.cfg,d.now,d.now-d.read*60000,d.sure,'',d.older),B.timeline(s)]", raw=raw, read=read, sure=sure, older=older)
+        # in every reading that any test here makes: room, panel and briefing say the same of each person, and only who has nothing rests
+        b, rows = m["brief"], {}
+        for x in b["people"] + b["others"]:
+            rows.setdefault(x["call"], []).append(x["state"])
+            self.assertTrue(x["part"] or x["state"] in ("unverified", "completed"), x)  # the page has words of its own for these two
+        for a in m["team"]:
+            self.assertEqual((a["call"] in b["resting"], a["call"] in rows), (a["state"] == "idle", a["state"] != "idle"), (a["call"], a["state"], b))
+            self.assertIn(a["state"], rows.get(a["call"], ["idle"]))
+        if m["office"]["title"] == "Not up to date":
+            self.assertEqual({s for x in rows.values() for s in x}, {"unverified"})
+        return m
 
     def states(self, m):
         return {a["call"]: a["state"] for a in m["team"]}
@@ -1826,7 +1905,7 @@ class Dashboard(unittest.TestCase):
             with self.subTest(idle=idle, stage=stage):
                 m = self.show([neo(idle, **({"stage": stage} if stage else {}))], [a])
                 self.assertEqual((m["office"]["state"], self.states(m)), (office, {**quiet, "ACE": lead, "NEO": person, "ECHO": "idle"}))
-                self.assertEqual(bool([x for x in m["attention"] if "stalled" in x["text"]]), office == "stalled")
+                self.assertEqual((m["attention"], m["brief"]["n"], [x["call"] for x in m["brief"]["people"]]), ([], 4, ["ACE", "NEO"]))  # the office repairs a stall itself: it stands in the briefing
         m = self.show([neo(5)], [a], read=16)  # the page itself is out of date
         self.assertEqual({*self.states(m).values(), m["office"]["state"]}, {"unverified"})
         good = neo(5)
@@ -1841,7 +1920,7 @@ class Dashboard(unittest.TestCase):
             self.assertEqual([self.show([good], [todo], sure=x)["office"]["title"] for x in (False, True)], ["Working", "Contradictory record"])
         for sure, want in [(False, "Between two tasks"), (True, "Interrupted")]:
             m = self.show([lock(at=ago(5))], [a], sure=sure)
-            self.assertEqual((m["office"]["title"], len(m["attention"])), (want, int(sure)))
+            self.assertEqual((m["office"]["title"], m["attention"]), (want, []))
         self.assertEqual(self.show([neo(-1)], [a])["office"]["state"], "working")  # two clocks may differ a little
         self.assertEqual(self.show([good, "broken", lock()], [a])["office"]["state"], "working")  # an old unreadable entry changes nothing
 
@@ -1898,11 +1977,11 @@ class Dashboard(unittest.TestCase):
                                      ("passed, a record was forgotten", [(196, 5, me, "CW-QA PASS " + SHA), (196, 40, me, rec("reviewing"))], 1)]:
             with self.subTest(name):
                 self.assertEqual(len(self.show([lock(at=ago(600))], [], pr, comments)["attention"]), asks)
-        for name, comments, asks, result in [("just handed over", [(4, 5, me, "CW-RESULT review")], 0, "with the merge gate"), ("GitHub asked", [(4, 5, me, "CW-RESULT review"), (4, 4, bot, "CW-NOTICE @x")], 1, "waits for you"), ("asked about an earlier result", [(4, 5, me, "CW-RESULT review"), (4, 9, bot, "CW-NOTICE @x")], 0, "with the merge gate"),
-                                             ("an hour without a word", [(4, 60, me, "CW-RESULT review")], 1, "waits for you"), ("too old to be read", [], 1, "waits for you"), ("a stranger asks", [(4, 5, me, "CW-RESULT review"), (4, 4, "stranger", "CW-NOTICE @x")], 0, "with the merge gate")]:
+        for name, comments, asks in [("just handed over", [(4, 5, me, "CW-RESULT review")], 0), ("GitHub asked", [(4, 5, me, "CW-RESULT review"), (4, 4, bot, "CW-NOTICE @x")], 1), ("asked about an earlier result", [(4, 5, me, "CW-RESULT review"), (4, 9, bot, "CW-NOTICE @x")], 0),
+                                             ("an hour without a word", [(4, 60, me, "CW-RESULT review")], 1), ("too old to be read", [], 1), ("a stranger asks", [(4, 5, me, "CW-RESULT review"), (4, 4, "stranger", "CW-NOTICE @x")], 0)]:
             with self.subTest(name):
                 m = self.show([lock(at=ago(5))], [issue(4, "cw:review")], [], comments)
-                self.assertEqual((len(m["attention"]), m["done"][0]["result"]), (asks, result))
+                self.assertEqual((len(m["attention"]), m["history"]), (asks, []))
         full = [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]
         self.assertEqual(self.show([lock(at=ago(1))], full, [], [(i["number"], 5, me, "CW-RESULT review") for i in full])["office"]["title"], "Finished work is being merged")
 
@@ -1910,12 +1989,12 @@ class Dashboard(unittest.TestCase):
         states = [lock(note="#4 review"), held(4, 20) | {"agent": "qa-engineer", "note": "checking"}, held(4, 40) | {"agent": "developer", "note": "building"}, held(4, 60) | {"agent": "project-lead", "note": "claimed"}]
         comments = [(4, 5, O.FOUNDER, "CW-RESULT review\n\nfine"), (9, 15, O.FOUNDER, "CW-QA PASS " + SHA), (9, 14, "stranger", "CW-QA FAIL " + SHA), (4, 4, "github-actions[bot]", "CW-NOTICE @x"), (4, 3, O.FOUNDER, "just talk")]
         pulls = [(9, "claude/cw-task-4", {}), (8, "claude/cw-task-3", {"state": "closed", "merged_at": ago(90)}), (7, "claude/cw-task-2", {"user": {"login": "stranger"}, "merged_at": ago(9)}), (6, "other", {})]
-        m = self.show(states, [issue(4, "cw:review"), issue(3, "cw:review", state="closed"), issue(2, "cw:done", state="closed")], pulls, comments)
+        m = self.show(states, [issue(4, "cw:review"), issue(3, "cw:review", state="closed"), issue(2, "cw:done", state="closed", closed_at=ago(80)), issue(1, "cw:review", state="closed", closed_at=ago(70))], pulls, comments)
         t = {a["call"]: a for a in m["team"]}
-        self.assertEqual([t[x]["proof"]["text"] for x in ("ACE", "NEO", "ECHO")], ["Result on #4: review", "Pull request #9", "Verdict on #9: PASS"])
-        self.assertEqual((t["LUNA"]["proof"], t["LUNA"]["last"], t["NEO"]["last"]["text"]), (None, None, "building"))
-        self.assertEqual({i["number"] if "number" in i else i["n"]: i["result"] for i in m["done"]}, {4: "waits for you", 3: "merged", 2: "closed, no merged pull request found"})
+        self.assertEqual((t["LUNA"]["last"], t["NEO"]["last"]["text"]), (None, "building"))
+        self.assertEqual([e["n"] for e in m["history"]], [2, 3])  # merged, or closed as done; a task that was given up is no accomplishment
         self.assertEqual([(a["url"]) for a in m["attention"]], ["https://github.com/p/9"])
+        m["timeline"] = self.timeline
         text = " | ".join(x["text"] for x in m["timeline"])
         for x in ("ACE took up task #4", "NEO on #4: building", "ACE handed over #4 review", "#9: CW-QA PASS", "Pull request #8 merged"):
             self.assertIn(x, text)
@@ -1941,8 +2020,8 @@ class Dashboard(unittest.TestCase):
             self.assertNotRegex(text.replace("http://www.w3.org/2000/svg", ""), r"http://|@import|url\(", f)
         self.assertNotIn("setInterval", scene)
         self.assertNotIn("fetch", scene + model)
-        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "scene.js", "page.js"})
-        self.assertIn("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">\n""", html)
+        self.assertEqual({p.name for p in self.ROOT.iterdir()}, {"index.html", "board.css", "model.js", "scene.js", "page.js"} | ({"ledger.json"} if (self.ROOT / "ledger.json").exists() else set()))
+        self.assertIn("""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">\n""", html)
         self.assertLess(html.index("Content-Security-Policy"), html.index("<link"))
         for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Authorization", "method:"):
             self.assertNotIn(bad, page + model + scene)
@@ -1970,28 +2049,31 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
 
     def test_the_page_refreshes_by_itself_and_only_reads(self):
         r = self.page("""const p=open(d.now,github);await p.settle();const out=[p.state()];await p.pass(27);out.push(p.state());
-          hub.lock=now=>[claim(new Date(now).toISOString(),{agent:'qa-engineer',stage:'testing'})];await p.pass(7);out.push(p.state(),p.text('team').includes('testing: building'));
+          hub.lock=now=>[claim(new Date(now).toISOString(),{agent:'qa-engineer',stage:'testing'})];await p.pass(7);out.push(p.state(),p.text('parts').includes('ECHObuilding testing'));
           return [out,[...new Set(p.calls.map(c=>c.method+c.credentials+c.headers.length))],p.calls.map(c=>new URL(c.url).host).filter((x,i,a)=>a.indexOf(x)===i).sort(),p.text('source')]""")
         self.assertEqual(r[0], ["working", "unverified", "working", True])  # the old sign of life ages on screen without a new one
         self.assertEqual(r[1:3], [["GETomit0"], ["api.github.com", "raw.githubusercontent.com"]])
-        self.assertRegex(r[3], r"^GitHub read at .*\. Next reading by itself at .*, then every 6 minutes\.$")
-        r = self.page("""const p=open(d.now,github);await p.settle();const b=()=>p.ids.team.all('button').find(x=>x.value==='card-developer');b().focus();const old=b();await p.pass(3);
+        self.assertRegex(r[3], r"^GitHub read at .*\. Singapore time\. Next reading by itself at .*, then every 6 minutes\.$")
+        r = self.page("""const p=open(d.now,github);await p.settle();p.ids.tags.kids.find(x=>x.value==='see-developer').onclick();const b=()=>p.ids.person.all('button')[0];b().focus();const old=b();await p.pass(3);
           return [p.calls.every(c=>c.ends),b()!==old&&p.focus()===b()]""")
         self.assertEqual(r, [True, True])  # no request can hang for ever, and the keyboard keeps its place
 
     def test_a_normal_day_raises_no_false_alarm(self):
         """Three hours of tasks, 20 s apart. The label follows the claim by 4 s and leaves 4 s before it. Tasks are read some seconds before or after the claim. Signs of life at any pace; one page, three pages, or a reload every minute."""
-        r = self.page("""const T=43*60000,GAP=20000,iso=t=>new Date(t).toISOString(),bad=[];let n=0,most=0,ends=0;
-          for(const beat of [5,20])for(const how of ['one','three','reload','blocked'])for(const late of [-10000,0,2000,10000])for(let shift=0;shift<360;shift+=how==='one'?15:60){
+        day = """const T=43*60000,GAP=20000,iso=t=>new Date(t).toISOString(),bad=[];let n=0,most=0,ends=0;
+          for(const beat of [5,20])for(const how of [HOW])for(const late of LATE)for(let shift=0;shift<360;shift+=how==='one'?15:60){
             const t0=d.now-shift*1000-20*60000,at=now=>{const k=Math.floor((now-t0)/T);return[k,now-t0-k*T,t0+k*T]};
             hub.lock=now=>{const[k,x,b]=at(now);return x>T-GAP?[claim(iso(b+T-GAP),{state:'free',issue:undefined,run:undefined,note:'#'+(100+k)+' done'})]:[claim(iso(b+Math.floor(x/(beat*60000))*beat*60000),{issue:100+k,run:'r'+k})]};
             const g=(u,now)=>{const[k,x]=at(now+late),over=x>T-GAP-4000;hub.issues=[0,1,2,3,4,5,6].map(j=>({...task,number:100+j,state:j<k||(j===k&&over)?'closed':'open',labels:[{name:'cw:task'},{name:j<k||(j===k&&over)?'cw:done':j===k&&x>4000?'cw:active':'cw:queued'}]}));return github(u,now)};
             const box=how==='blocked'?{blocked:1}:{};let pages=[open(d.now,g,box)],gone=[];await pages[0].settle();if(how==='three')for(let i=0;i<2;i++){pages.push(open(d.now,g,box));await pages[i+1].settle();}
-            const look=()=>pages.forEach(p=>{const t=p.ids.banner.kids[0].textContent,asks=p.text('attention');if(t==='Between two tasks')ends++;if(!['Working','Between two tasks','About to start'].includes(t)||asks!=='Nothing.')bad.push([beat,how,late,shift,t,asks])});
+            const look=()=>pages.forEach(p=>{const t=p.ids.banner.kids[0].textContent,asks=p.text('attention');if(t==='Between two tasks')ends++;if(!['Working','Between two tasks','About to start'].includes(t)||asks!=='Nothing needs you.')bad.push([beat,how,late,shift,t,asks])});
             for(let m=0;m<180;m++){await together(pages,1);look();if(how==='reload'){gone.push(...api(pages[0]));pages[0].close();pages=[open(pages[0].now(),g,box)];await pages[0].settle();look();}}
             const calls=[...gone,...pages.flatMap(api)];most=Math.max(most,...calls.map(c=>calls.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length));n++}
-          return [bad.slice(0,5),n,most,ends>0]""")
-        self.assertEqual(r, [[], 336, 50, True])
+          return [bad.slice(0,5),n,most,ends>0]"""
+        parts = [(how, late) for how in ("'one'", "'three'", "'reload'", "'blocked'") for late in ("[-10000,0]", "[2000,10000]")]
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            r = list(pool.map(lambda x: self.page(day.replace("HOW", x[0]).replace("LATE", x[1])), parts))
+        self.assertEqual(([x[0] for x in r], sum(x[1] for x in r), {x[2] for x in r}, any(x[3] for x in r)), ([[]] * 8, 336, {50}, True))
 
     def test_real_trouble_is_shown_soon(self):
         """The label is gone although the run goes on, or a run is gone although the label stays: shown after two readings, and for as long as it lasts."""
@@ -2001,7 +2083,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
                   hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:review'}]}];const seen=[];await together(ps,60,async()=>{seen.push(ps.map(p=>p.ids.banner.kids[0].textContent))});return seen""" % (beat, pages))
                 with self.subTest(beat=beat, pages=pages):
                     self.assertEqual({t for minute in r[13:] for t in minute}, {"Contradictory record"})
-        r = self.page("""const p=open(d.now,github);await p.settle();hub.lock=()=>[claim(z(0),{state:'free',issue:undefined,run:undefined})];const seen=[];await p.pass(30,async()=>{seen.push([p.ids.banner.kids[0].textContent,p.text('attention')!=='Nothing.'])});return seen""")
+        r = self.page("""const p=open(d.now,github);await p.settle();hub.lock=()=>[claim(z(0),{state:'free',issue:undefined,run:undefined})];const seen=[];await p.pass(30,async()=>{seen.push([p.ids.banner.kids[0].textContent,p.text('objective').length>0])});return seen""")
         self.assertEqual({tuple(x) for x in r[13:]}, {("Interrupted", True)})
         # two readings in a row that do not fit, but each in its own way (another run, another task): nothing is reported
         for other in ("run:'r'+k", "issue:4+k%2"):
@@ -2014,14 +2096,14 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual(r, ["Working"])
 
     def test_a_failed_reading_is_on_the_banner_and_unread_lists_say_unknown(self):
-        r = self.page("""const lists=p=>['attention','team','person','queue','done','timeline'].map(i=>p.text(i));
+        r = self.page("""const lists=p=>['attention','parts','objective','history','plan'].map(i=>p.text(i));
           hub.fail=()=>'down';const q=open(d.now,github);await q.settle();const never=lists(q);
-          hub.fail=null;hub.lock=now=>[claim(new Date(now).toISOString())];const p=open(d.now,github);await p.settle();const see=()=>[p.state(),p.text('banner'),p.text('team').includes('working'),p.text('attention'),p.text('queue')];
+          hub.fail=null;hub.lock=now=>[claim(new Date(now).toISOString())];const p=open(d.now,github);await p.settle();const see=()=>[p.state(),p.text('banner'),p.text('parts').includes('working'),p.text('attention'),p.text('history')];
           const good=see();hub.fail=()=>'down';await p.pass(6);const bad=see();let green=0;hub.fail=()=>{if(p.state()!=='unverified')green++;return 'down'};await p.pass(6);
           hub.fail=null;await p.pass(6);return [never,good,bad,green,see()]""")
         never, good, bad, green, after = r
-        self.assertEqual(never, ["Unknown"] * 6)
-        self.assertEqual((good[0], good[2:]), ("working", [True, "Nothing.", "Empty."]))
+        self.assertEqual(never, ["Unknown"] * 5)
+        self.assertEqual((good[0], good[2:]), ("working", [True, "Nothing needs you.", "Nothing is recorded yet."]))
         self.assertEqual((bad[0], bad[2:]), ("unverified", [False, "Unknown", "Unknown"]))
         self.assertIn("The last reading failed: GitHub could not be reached.", bad[1])
         self.assertEqual(green, 0)  # also while the next reading is under way
@@ -2072,8 +2154,8 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
               await q.pass(60,async()=>{seen[q.state()+q.text('banner')]=1});return [was,Object.keys(seen)]""" % ("[]" if "free" in free else "[task]", free))
             self.assertEqual(r, ["idle" if "free" in free else "working", ["unverifiedNothing can be shown: GitHub could not be reached."]])
         # an old reading keeps its age: never healthy, whatever the page does
-        r = self.page("""const p=open(d.now,github);await p.settle();const q=open(d.now+20*60000,()=>'down',p.store);const first=[q.state(),q.ids.banner.kids[0].textContent];await q.settle();return [...first,q.state(),q.ids.banner.kids[0].textContent]""")
-        self.assertEqual(r, ["unverified", "Not up to date"] * 2)
+        r = self.page("""const p=open(d.now,github);await p.settle();const q=open(d.now+20*60000,()=>'down',p.store);const first=[q.state(),q.ids.banner.kids[0].textContent,q.text('fresh')];await q.settle();return [p.text('fresh'),...first,q.state(),q.ids.banner.kids[0].textContent,q.text('fresh')]""")
+        self.assertEqual(r, ["Live"] + ["unverified", "Not up to date", "Not live"] * 2)
         # a store that is full keeps its old content; the page must not read again and again because of that
         r = self.page("""const p=open(d.now,github);await p.settle();p.store.full=1;await p.pass(130);return [busiest(p),p.text('source')]""")
         self.assertEqual(r[0], 50)
@@ -2095,7 +2177,9 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
                                   ("limit used up", "hub.fail=(u,n)=>({status:403,headers:{'x-ratelimit-remaining':'0','x-ratelimit-reset':String((d.now+3600000)/1000)}});", limit),
                                   ("an object for the claim", "hub.lock=()=>({message:'x'});", "could not be understood"), ("an object for the tasks", "hub.issues={};", "could not be understood")]:
             with self.subTest(name):
-                soon, late, after = self.page(fresh + what + look)
+                soon, late, after = self.page(fresh + what + look.replace("p.text('source')]", "p.text('source'),p.text('fresh'),p.ids.banner.hidden,p.text('banner')]"))
+                self.assertEqual((soon[2], late[2:4], after[2]), ("Not live", ["Not live", False], "Live"))
+                self.assertRegex(late[4], "Reading failed|Not up to date")
                 self.assertIn(words, soon[1])
                 self.assertEqual(late[0], "unverified")
                 self.assertEqual((after[0], after[1].startswith("GitHub read at ")), ("working", True))
@@ -2105,7 +2189,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         r = self.page("""hub.fail=u=>u.includes('/commits?')?{body:hub.lock(),headers:{'x-ratelimit-remaining':'0','x-ratelimit-reset':String((d.now+1800000)/1000)}}:null;
           const p=open(d.now,github);await p.settle();const a=[p.state(),p.text('source')];await p.pass(29);const n=api(p).length;hub.fail=null;await p.pass(2);return [...a,n,api(p).length,p.text('source')]""")
         self.assertEqual((r[0], r[2], r[3]), ("working", 5, 10))
-        self.assertRegex(r[1], r"^GitHub's hourly limit for this connection is reached\. GitHub read at .* Next reading by itself at ")
+        self.assertRegex(r[1], r"^GitHub's hourly limit for this connection is reached\. GitHub read at .* Singapore time\. Next reading by itself at ")
         self.assertTrue(r[4].startswith("GitHub read at "), r[4])
         # after hours asleep the old state is gone as soon as the page is looked at again
         self.assertEqual(self.page(fresh + "await p.sleep(300);hub.fail=()=>'down';p.listeners.visibilitychange();return p.state()"), "unverified")
@@ -2181,7 +2265,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
           return [first,p.frames.length]""")
         self.assertEqual(r, [["project-lead", "developer"], 0])
         for lock_ in ("[claim(z(1),{agent:'constructor'}),claim(z(5))]", "[claim(z(1),{agent:echo,run:'other'}),claim(z(5))]"):  # not a department; two different runs
-            r = self.page(self.ROOM + "hub.lock=()=>%s;const p=open(d.now,github);await p.settle();return [p.frames.length,p.text('timeline').length>0]" % lock_)
+            r = self.page(self.ROOM + "hub.lock=()=>%s;const p=open(d.now,github);await p.settle();return [p.frames.length,p.ids.tags.kids.length>8]" % lock_)
             self.assertEqual(r, [0, True])
 
     def test_movement_stops_when_nobody_looks(self):
@@ -2206,36 +2290,172 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3),{state:'free',agent:ace,note:'#4 review'}),claim(z(20),{agent:echo,stage:'checking',note:'tests'}),claim(z(40),{note:'code'}),claim(z(60),{agent:ace,note:'claimed'})];
           hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:review'}]}];const p=open(d.now,github);await p.settle();const see=()=>[p.ids.floor.className,p.text('moment-text'),spot(neo,p)[3],spot(echo,p)[3]],you=()=>p.ids.tags.kids.at(-1).textContent;
           const out=[see()];const y=you();for(const n of [0,1,2,3]){p.ids.moment.value=String(n);p.ids.moment.oninput();out.push(see());}
-          p.ids.moment.value='0';p.ids.moment.oninput();p.ids.play.onclick();const n1=p.text('play');await p.seconds(4);out.push(see());await p.seconds(5);out.push([p.ids.floor.className]);p.ids.play.onclick();const w=p.waits.length;p.ids.live.onclick();out.push([...see(),n1,w,p.waits.length]);p.ids.moment.value='1';p.ids.moment.oninput();out.push([y,you()]);return out""")
-        self.assertEqual((r[0][0], r[0][1][:5]), ("", "Live."))
-        for k, words, neo, echo in [(1, "ACE took up task #4", "NEOidle", "ECHOidle"), (2, "NEO on #4: code", "NEOworking", "ECHOidle"), (3, "ECHO on #4 (checking): tests", "NEOcompleted", "ECHOreviewing"), (4, "ACE handed over #4 review", "NEOcompleted", "ECHOcompleted")]:
+          p.ids.moment.value='0';p.ids.moment.oninput();p.ids.play.onclick();const n1=p.text('play-text');await p.seconds(4);out.push(see());await p.seconds(5);out.push([p.ids.floor.className]);p.ids.play.onclick();const w=p.waits.length;p.ids.live.onclick();out.push([...see(),n1,w,p.waits.length]);p.ids.moment.value='1';p.ids.moment.oninput();out.push([y,you()]);return out""")
+        self.assertEqual((r[0][0], r[0][1][:5]), ("", "Newes"))
+        for k, words, neo, echo in [(1, "ACE took up task #4", "NEOresting", "ECHOresting"), (2, "NEO on #4: code", "NEOworking", "ECHOresting"), (3, "ECHO on #4 (checking): tests", "NEOcompleted", "ECHOreviewing"), (4, "ACE handed over #4 review", "NEOcompleted", "ECHOcompleted")]:
             self.assertEqual((r[k][0], r[k][2], r[k][3]), ("past", neo, echo), words)
             self.assertTrue(r[k][1].startswith("Replay, not live. ") and r[k][1].endswith(words), r[k][1])
         self.assertEqual((r[5][0], r[5][2:]), ("past", ["NEOcompleted", "ECHOreviewing"]))
         self.assertEqual(r[6], [""])  # at the end the page is live again
-        self.assertEqual((r[7][0], r[7][1][:5], *r[7][4:]), ("", "Live.", "Pause", 1, 0))
+        self.assertEqual((r[7][0], r[7][1][:5], *r[7][4:]), ("", "Newes", "Pause", 1, 0))
         self.assertEqual(r[8], ["You1 decision waits", "Younot on record"])
 
     def test_a_reading_during_a_replay_leaves_the_room_in_the_past(self):
         r = self.page(self.ROOM + """hub.lock=()=>[claim(z(3)),claim(z(40),{agent:echo,stage:'checking'})];hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:active'}]},{...task,number:5,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];
           const p=open(d.now,github);await p.settle();await p.seconds(20);p.ids.moment.value='0';p.ids.moment.oninput();const see=()=>[spot(neo,p)[3],spot(echo,p)[3],p.document.body.className];const a=see();await p.pass(7);const b=see();
           p.ids.live.onclick();return [a,b,p.frames.length,see()]""")
-        self.assertEqual(r, [["NEOidle", "ECHOreviewing", "past"]] * 2 + [0, ["NEOworking", "ECHOcompleted", ""]])
+        self.assertEqual(r, [["NEOresting", "ECHOreviewing", "past"]] * 2 + [0, ["NEOworking", "ECHOcompleted", ""]])
         html, css = ((self.ROOT / x).read_text() for x in ("index.html", "board.css"))
-        self.assertEqual(html.count('class="live-note"'), 3)
+        self.assertEqual(html.count('class="live-note"'), 1)
         self.assertIn(".past .live-note { display: block; }", css)
 
     def test_every_person_can_be_reached(self):
         r = self.page(self.ROOM + """const p=open(d.now,github);await p.settle();const out=[];
-          for(const b of p.ids.tags.kids){if(b.value==='see-you')continue;b.onclick();p.ids.words.value='';p.ids.talk.onclick();out.push([b.kids[0].textContent,p.ids.person.kids[0].textContent,p.ids.who.value===b.value.slice(4),new URL(p.opened.at(-1)[0]).searchParams.get('prompt').split(',')[0],p.text('person').length>150]);}
-          return [out,p.ids.tags.kids.every(b=>b.tag==='button'),p.text('team').includes('Lead Developer')]""")
-        self.assertEqual(r, [[[n, n, True, n, True] for n in O.TEAM.values()], True, True])
+          for(const b of p.ids.tags.kids){if(b.value==='see-you')continue;b.onclick();p.ids.talk.onclick();out.push([b.kids[0].textContent,p.ids.person.all('h2')[0].textContent,p.ids.who.value===b.value.slice(4),p.opened.at(-1)[0].split('#talk-')[1].split('-')[0].toUpperCase(),p.ids.person.all('dt').map(x=>x.textContent).join()]);p.ids.person.all('button')[0].onclick();}
+          return [out,p.ids.tags.kids.every(b=>b.tag==='button'),p.ids.person.hidden]""")
+        self.assertEqual(r, [[[n, n, True, n, "Purpose,Status,Last working time"] for n in O.TEAM.values()], True, True])
+
+    def test_the_briefing_follows_the_objective(self):
+        me, goal = O.FOUNDER, "Stream: product\r\n\r\n**Goal.** A `plain` page, see [this](http://x).\n**For.** The founder sees it.\n"
+        rec = lambda who, state, note: "OFFICE-WORK " + json.dumps({"agent": who, "state": state, "note": note})
+        direct = [issue(7, "cw:direct", title="Office: package one", body="**Goal.** One."), issue(8, "cw:direct", title="Package two"), issue(9, "cw:held", title="Later")]
+        task = issue(4, "cw:active", title="A task", body=goal)
+        neo = held(4, 5) | {"agent": "developer", "note": "building it", "stage": "building"}
+        b = self.show([neo], [task, *direct])
+        self.assertEqual([b["brief"][k] for k in ("title", "about", "why", "none", "n")], ["A task", "A plain page, see this.", "The founder sees it.", False, 4])
+        self.assertEqual(([(p["call"], p["state"], p["part"]) for p in b["brief"]["people"]], b["brief"]["resting"]), ([("ACE", "waiting", "Waiting for NEO"), ("NEO", "working", "building it")], ["ECHO", "ORION", "LUNA", "NOVA", "GHOST", "PULSE"]))
+        self.assertEqual([(g["what"], [i["n"] for i in g["tasks"]]) for g in b["roadmap"]], [("Next", [7, 8]), ("On hold", [9])])
+        # work beside the queue: the change names its package; then the package ends and stands in the history with everybody who left a record
+        pull = lambda **k: [(20, "office/one", {"head": {"ref": "office/one", "sha": SHA}, "body": "Objective: #7\n\nWhat it does in one line, long enough.", **k})]
+        work = [(20, 3, me, rec("qa-engineer", "reviewing", "reading")), (7, 9, me, rec("project-lead", "waiting", "for ECHO"))]
+        b = self.show([lock(at=ago(600))], direct, pull(), work)["brief"]
+        self.assertEqual((b["n"], b["title"], b["about"], [(p["call"], p["part"]) for p in b["people"]]), (7, "Package one", "One.", [("ACE", "for ECHO"), ("ECHO", "reading")]))
+        over = [issue(7, "cw:direct", title="Office: package one", body="**Goal.** One.", state="closed", closed_at=ago(1)), *direct[1:]]
+        m = self.show([lock(at=ago(600))], over, pull(state="closed", merged_at=ago(1)), work)
+        self.assertEqual([(e["n"], e["what"], e["why"], e["who"], [p["n"] for p in e["pulls"]]) for e in m["history"]], [(7, "Package one", "One.", ["ACE", "ECHO"], [20])])
+        self.assertEqual((m["brief"]["none"], m["brief"]["title"], m["brief"]["last"]["n"], m["roadmap"][0]["tasks"][0]["n"]), (True, "No eligible assignment is queued", 7, 8))
+        self.assertIn("1 task is on hold", m["brief"]["why"])
+        # who works on something else has no part in the objective: named apart, with the number (ECHO, #200)
+        far = [(20, 3, me, rec("qa-engineer", "reviewing", "reading")), (8, 4, me, rec("project-lead", "working", "the next package")), (20, 5, me, rec("developer", "done", "built"))]
+        b = self.show([lock(at=ago(600))], direct, pull(), far)["brief"]
+        rows = lambda k: [(p["call"], p["n"], p["part"], p["state"]) for p in b[k]]
+        self.assertEqual((b["n"], rows("people"), rows("others")), (7, [("NEO", 20, "built", "completed"), ("ECHO", 20, "reading", "reviewing")], [("ACE", 8, "the next package", "working")]))
+        b = self.show([neo], [task, *direct], pull(), far)["brief"]  # ACE waits for the task and works beside it: two parts, each at its own place
+        self.assertEqual((b["n"], rows("people"), rows("others")), (4, [("ACE", 4, "Waiting for NEO", "waiting"), ("NEO", 4, "building it", "working")], [("ACE", 8, "the next package", "working"), ("ECHO", 20, "reading", "reviewing")]))
+        b = self.show([neo], [task, *direct], [(21, "claude/cw-task-4", {})], [(21, 3, me, rec("qa-engineer", "testing", "tests")), (7, 3, me, rec("security-cost-auditor", "reviewing", "one")), (8, 3, me, rec("security-cost-auditor", "waiting", "two"))])["brief"]
+        self.assertEqual((rows("people")[2:], sorted(rows("others"))), ([("ECHO", 21, "tests", "testing")], [("GHOST", 7, "one", "reviewing"), ("GHOST", 8, "two", "waiting")]))  # the task's own branch is its work; several works of one person all stand there
+        b = self.show([neo], [task, *direct], pull(), far, read=16)["brief"]  # an old reading: nobody's part is certain any more
+        self.assertEqual({(p["call"], p["state"]) for p in b["people"] + b["others"]}, {(n, "unverified") for n in O.TEAM.values()})
+        # ACE answers for the queue also without a task of its own (ECHO, #200)
+        for todo, state, part in [([issue(1, "cw:queued")], "waiting", "About to start"), ([issue(1, "cw:blocked")], "blocked", "Nothing is queued and 1 task(s) need a decision."), ([issue(k, "cw:review") for k in range(1, O.LIM["open_reviews"] + 1)], "waiting", "Waiting for you"), ([issue(1, "cw:active")], "waiting", "Between two tasks")]:
+            b = self.show([lock(at=ago(90))], todo)["brief"]
+            self.assertEqual([(p["call"], p["state"], p["part"]) for p in b["people"] + b["others"]], [("ACE", state, part)])
+        b = self.show([{**lock(claims=[ago(9)] * O.LIM["runs"][0][1]), "at": ago(1)}], [issue(1, "cw:queued")])["brief"]
+        self.assertEqual((b["people"][0]["state"], "runs in" in b["people"][0]["part"]), ("quota", True))
+        both = [issue(7, "cw:direct", "cw:held", title="Parked"), issue(8, "cw:direct", title="Open one")]
+        self.assertEqual([(g["what"], [i["n"] for i in g["tasks"]]) for g in self.show([lock()], both)["roadmap"]], [("Next", [8]), ("On hold", [7])])
+        # nothing under way: the reason is the true one
+        full = {"claims": [ago(9)] * O.LIM["runs"][0][1]}
+        for state, todo, sure, title, n in [(lock(**full), [issue(1, "cw:queued")], False, "The office's share of runs is used", 0), (lock(kicks={"1": {"n": 2, "at": ago(3)}}), [issue(1, "cw:go")], False, "t", 1), (lock(), [issue(1, "cw:blocked")], False, "Awaiting your decision", 0),
+                                      (lock(), [issue(1, "cw:queued")], False, "The next assignment is starting", 0), (lock(), [issue(1, "cw:review")], False, "Awaiting your decision", 0), (lock(), [], False, "No eligible assignment is queued", 0)]:
+            b = self.show([{**state, "at": ago(1)}], todo, sure=sure)["brief"]
+            self.assertEqual((b["title"], b["n"]), (title, n))
+        # old or missing records are unknown in the briefing too, never resting
+        b = self.show([lock(at=ago(600))], direct, pull(), [(20, 45, me, rec("developer", "working", "x"))])["brief"]
+        self.assertEqual([(p["call"], p["state"]) for p in b["people"]], [("NEO", "unverified")])
+        b = self.show([lock(at=ago(600))], direct, pull())["brief"]
+        self.assertEqual((b["n"], [(p["call"], p["state"]) for p in b["people"]]), (7, [("ACE", "unverified")]))
+
+    def test_work_history(self):
+        me = O.FOUNDER
+        done = lambda n, at, **k: issue(n, "cw:done", state="closed", closed_at=at, title="Task %d" % n, body="**Goal.** For %d." % n, **k)
+        at = lambda *d: dt.datetime(*d, tzinfo=dt.timezone.utc).isoformat()
+        # Singapore is 8 hours ahead: 16:30 UTC on Sunday is Monday there, and on 30 November it is December
+        raw = {"issues": [done(1, at(2026, 12, 23, 3)), done(2, at(2026, 12, 20, 16, 30)), done(3, at(2026, 12, 20, 15, 30)), done(4, at(2026, 11, 30, 16, 30)), done(5, at(2026, 11, 30, 15, 30)), done(6, at(2025, 12, 23, 3))]}
+        got = self.js("const h=B.history(B.slim({lock:[],pulls:[],comments:[],runs:[],issues:d.issues},d.cfg));return B.SPANS.map(s=>B.periods(h,s).map(g=>[g.title,g.entries.map(e=>e.n)]))", **raw)
+        self.assertEqual(got, [[["23 December 2026", [1]], ["21 December 2026", [2]], ["20 December 2026", [3]], ["1 December 2026", [4]], ["30 November 2026", [5]], ["23 December 2025", [6]]],
+                               [["Week of 21 December 2026", [1, 2]], ["Week of 14 December 2026", [3]], ["Week of 30 November 2026", [4, 5]], ["Week of 22 December 2025", [6]]],
+                               [["December 2026", [1, 2, 3, 4]], ["November 2026", [5]], ["December 2025", [6]]]])
+        # who: only from records. The ledger adds what the newest records no longer say, and never replaces them
+        old = {"n": 4, "what": "Old words", "why": "Old", "who": ["LUNA", "ACE"], "at": ago(90), "url": "https://github.com/i/4", "pulls": []}
+        m = self.show([lock(), held(4, 50) | {"agent": "developer"}], [done(4, ago(40))], [(9, "claude/cw-task-4", {"state": "closed", "merged_at": ago(41)})], [(9, 45, me, "CW-QA PASS " + SHA), (4, 44, me, "CW-REPORT NOVA\nx"), (4, 43, "stranger", "CW-REPORT GHOST")], older=[old, {**old, "n": 3, "what": "Older"}])
+        e = {x["n"]: x for x in m["history"]}
+        self.assertEqual((e[4]["what"], e[4]["why"], e[4]["who"], e[4]["pulls"][0]["n"], e[3]["what"]), ("Task 4", "For 4.", ["ACE", "NEO", "ECHO", "LUNA", "NOVA"], 9, "Older"))
+        # what the newest records no longer say comes from the ledger; a text that names no purpose is not passed off as one
+        gone = {**old, "n": 5, "why": "From the ledger"}
+        e = {x["n"]: x for x in self.show([lock()], [{**done(5, ago(40)), "body": ""}, {**done(6, ago(39)), "body": "Goal: Written plainly."}], [(30, "office/x", {"state": "closed", "merged_at": ago(9), "head": {"ref": "office/x", "sha": SHA}, "body": "Details: docs/a.md and some more words.\n\nRecords the fifth trial and what came of it."})], older=[gone])["history"]}
+        self.assertEqual([(e[n]["why"], e[n]["about"]) for n in (5, 6, 30)], [("From the ledger", ""), ("Written plainly.", ""), ("", "Records the fifth trial and what came of it.")])
+        self.assertEqual(self.js("return [null,{},{entries:5},{entries:[null,{n:1},{...d.old,who:['X']},{...d.old,at:'x'},{...d.old,pulls:[{}]},d.old]}].map(x=>B.ledger(x).length)", old=old), [0, 0, 0, 1])
+
+    def test_the_ledger_is_made_from_every_page_or_not_at_all(self):
+        code = """const make=require(process.argv[1]),asked=[],me={login:'%s'},task=n=>({number:n,title:'T'+n,body:'**Goal.** G',user:me,state:'closed',closed_at:'2026-12-01T00:00:00Z',html_url:'https://github.com/i/'+n,labels:[{name:'cw:task'},{name:'cw:done'}]});
+          const get=bad=>async a=>{asked.push(a);const page=+/&page=(\\d+)/.exec(a)[1];if(a.startsWith('issues?')){if(bad&&page===2)throw new Error('x');return Array.from({length:page===1?100:5},(_,k)=>task(page*1000+k))}return []};
+          (async()=>{const l=await make(get(false),0);let failed=false;try{await make(get(true),0)}catch{failed=true}console.log(JSON.stringify([l.entries.length,failed,asked.length]))})()""" % O.FOUNDER
+        r = subprocess.run(["node", "-e", code, str(self.ROOT.parent / "ledger.js")], text=True, capture_output=True)
+        self.assertEqual((r.stdout.strip(), r.stderr), ("[105,true,8]", ""))  # pages asked for: the whole ledger, then until the second page of tasks failed
+
+    def test_a_refused_ledger_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            for f in ("ledger.js", "office.json", "board/model.js"):
+                (Path(d) / f).parent.mkdir(exist_ok=True)
+                shutil.copy(self.ROOT.parent / f, Path(d) / f)
+            for answer, code in [("{ok:false,status:403,json:async()=>[]}", 1), ("{ok:true,json:async()=>({message:'x'})}", 1), ("{ok:true,json:async()=>[]}", 0)]:
+                (Path(d) / "answer.js").write_text("globalThis.fetch=async()=>(%s)" % answer)
+                r = subprocess.run(["node", "-r", d + "/answer.js", d + "/ledger.js"], capture_output=True, text=True)
+                self.assertEqual((r.returncode, (Path(d) / "board/ledger.json").exists()), (code, not code), r.stderr)
+
+    def test_the_briefing_on_the_page(self):
+        """Each part under its own work, each state said once; the panel says that it is not part of a replay; entries say what is not recorded."""
+        r = self.page("""const say=(n,agent,state,note)=>({user:by,created_at:z(3),updated_at:z(3),html_url:'https://github.com/c/'+n,issue_url:'https://api.github.com/x/issues/'+n,body:'OFFICE-WORK '+JSON.stringify({agent,state,note})});
+          hub.comments=[say(4,'qa-engineer','reviewing','reads'),say(8,'security-cost-auditor','waiting','for a commit')];
+          hub.lock=()=>[claim(z(5)),claim(z(6),{note:'earlier'}),claim(z(7),{note:'first'})];
+          hub.issues=[task,{...task,number:8,title:'Other',html_url:'https://github.com/i/8',labels:[{name:'cw:task'},{name:'cw:direct'}]},{...task,number:3,title:'Old',state:'closed',closed_at:z(90),labels:[{name:'cw:task'},{name:'cw:done'}]}];hub.pulls=[{number:30,title:'Change',html_url:'https://github.com/p/30',head:{ref:'office/x',sha:'a'.repeat(40)},state:'closed',draft:false,created_at:z(95),merged_at:z(91),user:by,body:'Records what came of the fifth trial.'}];
+          const p=open(d.now,github);await p.settle();const li=p.ids.parts.kids.map(x=>x.textContent),links=p.ids.parts.all('a').map(a=>[a.textContent,a.href]),past=p.text('history');
+          p.ids.tags.kids.find(b=>b.value==='see-qa-engineer').onclick();const a=p.text('person');p.ids.moment.value='1';p.ids.moment.oninput();const b=p.text('person');p.ids.live.onclick();const c=p.text('person');
+          hub.fail=()=>'down';await p.pass(7);return [li,links,past,[a,b,c].map(x=>x.includes('As of now, not of the replay.')),p.ids.parts.kids.map(x=>x.textContent)]""")
+        self.assertEqual(r[0], ["ACEWaiting for NEO waiting", "NEOworking: building", "ECHOreviewing: reads", "Beside it:", "GHOSTfor a commit (#8) waiting", "ORION, LUNA, NOVA and PULSE are currently resting."])
+        self.assertEqual(r[1], [["#8", "https://github.com/i/8"]])
+        self.assertIn("What for: not recorded.", r[2])
+        self.assertIn("Its text begins: “Records what came of the fifth trial.”", r[2])
+        self.assertIn("Who: not recorded", r[2])
+        self.assertEqual(r[3], [False, True, False])
+        self.assertTrue(all(x.count("unknown") <= 1 for x in r[4]) and "ORIONIts present work unknown" in r[4], r[4])
+
+    def test_singapore_time_everywhere_and_long_words_break(self):
+        for f in ("model.js", "page.js", "scene.js"):
+            code = (self.ROOT / f).read_text()
+            self.assertNotRegex(code, r"\.get(Hours|Minutes|Day|Date|Month)\(")
+            for x in re.findall(r"toLocale\w*\([^)]*\)|DateTimeFormat\([^)]*\)", code):
+                self.assertRegex(x, "timeZone|SGT")
+        self.assertIn("+ 8 * 3600000)", (self.ROOT / "scene.js").read_text().split("const d = new Date(")[1].split("\n")[0])  # the clock on the wall
+        css = (self.ROOT / "board.css").read_text()
+        for part in ("#needs {", "main > section, main > details:not(#needs) {", "#person {"):
+            self.assertIn("overflow-wrap: anywhere", css.split(part, 1)[1].split("}")[0])
+
+    def test_the_ledger_on_the_page(self):
+        entry = {"n": 3, "what": "<b>Old</b>", "why": "Reason", "who": ["NEO"], "at": ago(60 * 24 * 60), "url": "https://github.com/i/3", "pulls": [{"n": 5, "url": "javascript:alert(1)", "sha": "abc"}]}
+        r = self.page("""const look=async kept=>{const p=open(d.now,github,kept);await p.settle();const h=p.ids.history,f=h.all('details').find(x=>x.id==='proof-3');const out=[p.text('ledger'),p.text('history'),h.all('a').map(a=>a.href),api(p).length];
+            if(f){f.open=true;await p.pass(7);out.push(p.ids.history.all('details')[0]!==f&&p.ids.history.all('details')[0].open===true)}return out};return [await look({ledger:{entries:[%s]}}),await look({})]""" % json.dumps(entry))
+        self.assertEqual((r[0][0], r[0][2:], re.search(r"^1 [\w ]+|<b>Old</b>.*ReasonNEOEvidence", r[0][1]) is not None), ("", [["https://github.com/i/3"], 5, True], True))  # what was unfolded stays so
+        self.assertEqual((r[1][0], r[1][1]), ("Older entries could not be read; only recent ones are shown.", "Nothing is recorded yet."))
+
+    def test_the_approved_layout(self):
+        html = (self.ROOT / "index.html").read_text()
+        order = [html.index('id="%s"' % x) for x in ("needs", "stage", "person", "replay", "now", "speak", "work", "roadmap", "legend")]
+        self.assertEqual(order, sorted(order))
+        for folded in ('<details id="roadmap">', '<details id="legend" open>', '<details id="needs">'):  # as in the founder's picture
+            self.assertIn(folded, html)
+        self.assertNotRegex(html, r"(?i)virtual office|operational|tap any|id=\"team\"")
+        r = self.page("""hub.issues=[{...task,number:9,title:'Pay',labels:[{name:'cw:task'},{name:'cw:blocked'}]},task];const p=open(d.now,github);await p.settle();const P=p.ids.person,out=[[P.hidden,p.ids.room.className]];
+          p.ids.tags.kids.find(b=>b.value==='see-qa-engineer').onclick();out.push([P.hidden,p.ids.room.className,p.ids.who.value]);await p.pass(7);out.push([P.hidden]);p.listeners.keydown({key:'Escape'});out.push([P.hidden,p.ids.room.className,p.focus().value]);
+          p.ids.who.value='operations';p.ids.who.onchange();out.push([P.hidden]);p.ids.tags.kids.at(-1).onclick();out.push(p.focus().textContent,p.ids.needs.open,p.text('attention').includes('add cw:queued'));return out""")
+        self.assertEqual(r, [[True, ""], [False, "open", "qa-engineer"], [False], [True, "", "see-qa-engineer"], [True], "Open on GitHub", True, True])
 
     def test_a_picked_person_comes_into_view_on_a_narrow_screen(self):
         r = self.page("""const p=open(d.now,github,{narrow:true});await p.settle();const P=p.ids.person,seen=()=>[p.scrolled.filter(x=>x===P).length,p.focus()===P];
           const out=[seen()];await p.pass(13);out.push(seen());p.ids.who.value='operations';p.ids.who.onchange();out.push(seen());
-          p.ids.tags.kids.find(x=>x.value==='see-qa-engineer').onclick();out.push(seen(),P.kids[0].textContent);await p.pass(13);out.push(seen());
-          p.ids.team.all('button').find(x=>x.value==='card-developer').onclick();out.push(seen());
+          p.ids.tags.kids.find(x=>x.value==='see-qa-engineer').onclick();out.push(seen(),P.all('h2')[0].textContent);await p.pass(13);out.push(seen());
+          p.ids.tags.kids.find(x=>x.value==='see-developer').onclick();out.push(seen());
           const w=open(d.now,github,{});await w.settle();w.ids.tags.kids[0].onclick();return [...out,w.scrolled.length,w.focus()===w.ids.person]""")
         self.assertEqual(r, [[0, False], [0, False], [0, False], [1, True], "ECHO", [1, True], [2, True], 0, False])
         self.assertRegex((self.ROOT / "index.html").read_text(), r'<section id="person"[^>]* tabindex="-1"')
@@ -2263,7 +2483,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         # nobody keeps a state that reads as known, and what waited before the failure is still listed
         r = self.page("""hub.issues=[{...task,number:9,labels:[{name:'cw:task'},{name:'cw:blocked'}]},task];hub.lock=()=>[claim(z(61)),claim(z(70),{agent:'qa-engineer',issue:9,run:'q'})];const p=open(d.now,github);await p.settle();
           const states=()=>p.ids.tags.kids.filter(b=>b.value!=='see-you').map(b=>b.className.split(' ')[1]),a=states(),n=p.text('attention');hub.fail=()=>'down';await p.pass(7);
-          return [a.includes('idle')&&a.includes('blocked'),[...new Set(states())],n.includes('has stalled'),p.text('attention')===n]""")
+          return [a.includes('idle')&&a.includes('blocked'),[...new Set(states())],n.includes('is blocked'),p.text('attention')===n]""")
         self.assertEqual(r, [True, ["unverified"], True, True])
 
     def test_back_to_live_nobody_walks(self):
@@ -2280,14 +2500,275 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
     def test_hostile_text_stays_text(self):
         r = self.page("""const bad='<img src=x onerror=alert(1)>';hub.issues=[{...task,title:bad,html_url:'javascript:alert(1)',labels:[{name:'cw:task'},{name:'cw:review'}]},{...task,number:5,title:bad,html_url:'https://github.com.evil.com/x',labels:[{name:'cw:task'},{name:'cw:queued'}]}];
           hub.lock=()=>[{...claim(z(5),{state:'free',note:bad}),html_url:'https://evil.com'}];const p=open(d.now,github);await p.settle();
-          return [Object.values(p.ids).flatMap(n=>n.all('a')).map(a=>a.href).filter(h=>h&&!h.startsWith('https://github.com/')),Object.values(p.ids).flatMap(n=>[...n.all('img'),...n.all('script')]).length,p.text('attention').includes(bad),p.text('timeline').includes(bad)]""")
+          return [Object.values(p.ids).flatMap(n=>n.all('a')).map(a=>a.href).filter(h=>h&&!h.startsWith('https://github.com/')),Object.values(p.ids).flatMap(n=>[...n.all('img'),...n.all('script')]).length,p.text('attention').includes(bad),p.text('plan').includes(bad)]""")
         self.assertEqual(r, [[], 0, True, True])
 
     def test_talking_from_the_page(self):
-        r = self.page("""const p=open(d.now,github);await p.settle();p.ids.who.value='operations';p.ids.words.value='one\\ntwo';p.ids.talk.onclick();p.ids.words.value='x'.repeat(4001);p.ids.words.oninput();p.ids.talk.onclick();
-          return [p.opened.map(o=>new URL(o[0]).searchParams.get('prompt').split('\\n\\n')[0]),p.opened[0].slice(1),p.ids.talk.disabled,p.text('long')]""")
-        self.assertEqual(r[:3], [["PULSE, one\ntwo"], ["_blank", "noopener,noreferrer"], True])
-        self.assertIn("Too long by 1 characters", r[3])
+        r = self.page("""const s={'office.chat.operations':'"https://claude.ai/code/session_1"'},p=open(d.now,github,s);await p.settle();for(const k of ['operations','developer']){p.ids.who.value=k;p.ids.who.onchange();p.ids.talk.onclick();}p.ids.meet.onclick();
+          const q=open(d.now,()=>'down');await q.settle();q.ids.who.value='developer';q.ids.talk.onclick();return [p.opened,p.text('keep-who'),p.ids.resume.hidden,p.ids.code.href,q.opened[0][0],p.ids.banner.kids[0].textContent]""")
+        room, places = "https://claude.ai/artifact/CBNNziFuWwTHeiScuDCSo8#", [x[0] for x in r[0]]
+        self.assertEqual([x[1:] for x in r[0]], [["_blank", "noopener,noreferrer"]] * 3)
+        self.assertEqual([x[:len(room) + 9] for x in places], [room + x for x in ("talk-puls", "talk-neo-", "meeting-s")])
+        self.assertRegex(places[0], r"#talk-pulse-s[a-z2-7]+$")  # an address of that page carries letters, digits and hyphens only
+        self.assertLess(max(map(len, places)), 3500)
+        self.assertEqual(r[4], room + "talk-neo")  # nothing read: nothing claimed
+        self.assertEqual((r[1], r[2]), ("NEO", True))
+        self.assertTrue(urllib.parse.parse_qs(urllib.parse.urlsplit(r[3]).query)["prompt"][0].startswith("NEO, How is the work going"))  # the bridge for work with the files
+        got = json.loads(subprocess.run(["node", "-e", "const T=require(process.argv[1]);console.log(JSON.stringify(T.arrival(process.argv[2],+process.argv[3])))", str(self.ROOT.parent / "talk/talk.js"), "#" + places[1].split("#")[1], str(NOW.timestamp() * 1000)], text=True, capture_output=True, check=True).stdout)
+        self.assertEqual((got["kind"], got["who"], got["state"]["title"], len(got["state"]["people"])), ("talk", "NEO", "t", 8))
+        self.assertEqual({x[0]: x[2] for x in got["state"]["people"]}["NEO"], "building (#4)")  # who does what, and on which task
+
+
+class Talk(unittest.TestCase):
+    """The private rooms (office/talk) with a stand-in for Claude and its store. No reply in here is genuine; that a real one arrives is for the founder to see."""
+    ROOT = Path(O.__file__).parent
+
+    def page(self, script, **data):
+        r = subprocess.run(["node", "-e", "const S=require(process.argv[1]),T=require(process.argv[2]),d=JSON.parse(require('fs').readFileSync(0,'utf8')),open=S.open,who=p=>/^You are (\\w+),/.exec(p)?.[1];(async()=>{const w=S.world();" + script + "})().then(x=>console.log(JSON.stringify(x))).catch(e=>{console.error(e);process.exit(1)})",
+                            str(self.ROOT / "talk_stub.js"), str(self.ROOT / "talk/talk.js")], input=json.dumps(data), text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        return json.loads(r.stdout)
+
+    def test_the_same_eight(self):
+        team = self.page("return T.TEAM.map(t=>[t[0],t[2]])")
+        self.assertEqual({n for n, _ in team}, set(O.TEAM.values()))
+        files = {n: (self.ROOT.parent / ".claude/agents" / (k + ".md")).read_text() for k, n in O.TEAM.items()}
+        for n, role in team:
+            self.assertIn("%s, %s" % (n, role), files[n])
+
+    def test_who_speaks(self):
+        r = self.page("return d.texts.map(x=>T.order({kind:'meeting'},x))", texts=["What next?", "@ghost can we?", "@LUNA and @nova, then @Luna", "mail neo@NEO.com or @nobody", "What do you all think?", "I want everyone's opinion", "Everyone agrees, go on", "@everyone", "Tell each of you apart"])
+        everyone = [n for n in O.TEAM.values() if n != "ACE"]
+        yes = ["What do all eight agents think?", "Ask all agents for their opinion", "What does each one of you think?", "What do all of the agents think?", "All eight: your opinion please", "What does the team think?", "Every one of you: any concerns?", "Do you all agree?", "What does everybody recommend?", "I want to hear from all of you", "How does everyone see this?"]
+        no = ["Does everyone have access?", "What do you think of the office?", "Everybody can log in now", "I think everyone has access now", "Is each of the pages done?", "I think NEO is right"]
+        self.assertEqual(self.page("return d.x.map(x=>T.everyone(x))", x=yes + no), [True] * len(yes) + [False] * len(no))
+        self.assertEqual(self.page("return d.x.map(x=>T.order({kind:'meeting'},x))", x=["@NEO, do you think everyone can use it?", "@LUNA what do you suggest so that everybody finds it?", "@ECHO say when all of you are done"]), [["NEO"], ["LUNA"], ["ECHO"]])  # names come first
+        self.assertEqual([len(x) for x in self.page("return d.x.map(x=>T.order({kind:'meeting'},x))", x=["@NEO and @everyone", "@all go"])], [8, 8])
+        self.assertEqual([r[k] for k in (0, 1, 2, 3, 6, 8)], [["ACE"], ["GHOST"], ["LUNA", "NOVA"], ["ACE"], ["ACE"], ["ACE"]])
+        for k in (4, 5, 7):
+            self.assertEqual((sorted(r[k]), r[k][-1]), (sorted(everyone + ["ACE"]), "ACE"))
+        self.assertEqual(self.page("return T.order({kind:'talk',who:'NEO'},'@ACE and everyone, what do you think?')"), ["NEO"])
+
+    def test_each_reply_is_one_run_for_one_person(self):
+        r = self.page("""const lines={ACE:['I ask @NOVA and @LUNA.','We go with preferences. @NEO'],NOVA:['Yes. @GHOST what does it cost?'],LUNA:['I disagree with @NOVA.'],GHOST:['LUNA: nothing.']};
+          w.say=p=>{const n=who(p);return lines[n]?.shift()||n+' has said it'};const p=open(w,'#meeting');await p.settle();await p.send('How should it feel?');
+          return [Object.values(w.docs).find(x=>x.replies).replies.map(x=>[x.who,x.text]),w.prompts,p.text('stream'),p.ids.say.value,p.text('spoken')]""")
+        self.assertEqual([x[0] for x in r[0]], ["ACE", "NOVA", "LUNA", "GHOST", "NOVA", "ACE"])  # asked by ACE, by a colleague, and once more after a contradiction; then ACE draws it together and opens nothing new
+        self.assertEqual(len(r[1]), 6)
+        for (name, _), p in zip(r[0], r[1]):
+            self.assertTrue(p.startswith("You are %s, " % name))
+        for k in range(1, 6):  # everybody hears what was said before, word for word
+            self.assertIn("%s: %s" % tuple(r[0][k - 1]), r[1][k])
+        self.assertIn("You close this round", r[1][5])
+        self.assertIn("FOUNDER: How should it feel?", r[1][0])
+        self.assertEqual((r[3], r[4]), ("", "ACE answered."))
+        self.assertIn("I disagree with @NOVA.", r[2])
+        # everyone: eight people, eight runs
+        r = self.page("w.say=p=>'I am '+who(p);const p=open(w,'#meeting');await p.settle();await p.send('What does everyone think?');return [w.prompts.length,Object.values(w.docs).find(x=>x.replies).replies.map(x=>x.text)]")
+        self.assertEqual((r[0], sorted(r[1])), (8, sorted("I am " + n for n in O.TEAM.values())))
+        # two who keep asking each other come to an end
+        r = self.page("w.say=p=>'@ACE @NEO @ECHO @ORION @LUNA @NOVA @GHOST @PULSE please';const p=open(w,'#meeting');await p.settle();await p.send('Hello');return Object.values(w.docs).find(x=>x.replies).replies.map(x=>x.who)")
+        self.assertLessEqual(len(r), 10)
+        self.assertEqual(r[-1], "ACE")
+        r = self.page("w.say=p=>({NEO:'@ECHO?',ECHO:'@NEO?'})[who(p)]||'Enough.';const p=open(w,'#meeting');await p.settle();await p.send('@NEO start');return Object.values(w.docs).find(x=>x.replies).replies.map(x=>x.who)")
+        self.assertEqual(r, ["NEO", "ECHO", "NEO", "ECHO", "ACE"])  # each speaks at most twice in a round, then ACE ends it
+        # an outcome of a private talk is not told in a meeting, one of a meeting is
+        r = self.page("""w.docs={'outcomes/o1':{room:'talk-NEO',at:1,decisions:['between us'],assignments:[]},'outcomes/o2':{room:'meeting-a',at:2,decisions:['for all'],assignments:[]},'rooms/meeting-a':{kind:'meeting',title:'A',at:2,touched:2,ended:3}};
+          const p=open(w,'#meeting');await p.settle();await p.send('Hi');return [w.prompts[0].includes('between us'),w.prompts[0].includes('for all')]""")
+        self.assertEqual(r, [False, True])
+
+    def test_a_talk_goes_on_where_it_ended(self):
+        r = self.page("""w.say=(p,n)=>'answer '+n;let p=open(w,'#talk-neo');await p.settle();await p.send('My cat is called Miso.');p.close();w.now+=9e7;
+          p=open(w,'#talk-neo');await p.settle();const shown=p.text('stream');await p.send('What is my cat called?');const neo=w.prompts[1];p.close();p=open(w,'#talk-ghost');await p.settle();await p.send('And you?');return [shown,neo,w.prompts[2],p.text('stream'),Object.keys(w.docs).filter(k=>k.split('/').length===2).sort()]""")
+        self.assertIn("My cat is called Miso.", r[0])
+        self.assertIn("answer 1", r[0])
+        self.assertIn("FOUNDER: My cat is called Miso.\n\nNEO: answer 1\n\nFOUNDER: What is my cat called?", r[1])
+        self.assertNotIn("Miso", r[2] + r[3])  # what was told to one is not passed on to another
+        self.assertEqual(r[4], ["rooms/talk-GHOST", "rooms/talk-NEO"])
+        # a long talk: a note is made of the older part, and it stays in front of the person
+        r = self.page("""w.say=p=>p.startsWith('Below is a part')?'NOTE: the cat is Miso':'ok';const p=open(w,'#talk-neo');await p.settle();await p.send('My cat is called Miso.');for(let i=0;i<14;i++)await p.send('x'.repeat(3900));
+          const notes=w.prompts.filter(x=>x.startsWith('Below is a part'));return [notes.length,notes[0].includes('Miso'),w.prompts.at(-1).includes('NOTE: the cat is Miso'),Math.max(...w.prompts.map(x=>x.length)),p.ids.stream.all('article').length]""")
+        self.assertEqual((r[0] >= 1, r[1], r[2], r[4]), (True, True, True, 15))
+        self.assertLess(r[3], 80000)
+
+    def test_nothing_is_sent_twice(self):
+        # Enter twice, two tabs with the same draft, a reload in the middle
+        r = self.page("""let free;w.say=()=>new Promise(f=>{free=f});const p=open(w,'#talk-neo',{});await p.settle();p.type('Once');const q=open(w,'#talk-neo',{});await q.settle();p.key('Enter');p.key('Enter');q.ids.send.disabled=false;q.key('Enter');await p.settle();
+          const n=w.prompts.length,told=q.text('notice');free('Yes');await p.settle();const rounds=()=>Object.values(w.docs).filter(x=>x.replies).map(x=>[x.text,x.replies.length,x.state]);const a=rounds();w.now+=6e5;q.key('Enter');await q.settle();const b=rounds();p.type('More');const z=open(w,'#talk-neo',{});await z.settle();p.key('Enter');await p.settle();free('!');await p.settle();z.type('More and else');z.key('Enter');await z.settle();return [n,told,a,b,rounds().map(x=>x[0])]""")
+        self.assertEqual((r[0], r[2], r[3], r[4]), (1, [["Once", 1, "done"]], [["Once", 1, "done"]], ["Once", "More", "More and else"]))  # but words changed since are a new message
+        self.assertIn("already being sent", r[1])
+        r = self.page("""w.browser['room.draft.talk-NEO']=JSON.stringify({id:'a1',text:'Kept words'});const p=open(w,'#talk-neo');await p.settle();const a=[p.ids.say.value,p.ids.send.disabled];await p.send();return [a,Object.keys(w.docs).includes('rooms/talk-NEO/rounds/a1')]""")
+        self.assertEqual(r, [["Kept words", False], True])  # a draft of an earlier visit can be sent
+        r = self.page("""let n=0;const tab={};w.say=()=>++n===1?new Promise(()=>{}):'Now';let p=open(w,'#talk-neo',tab);await p.settle();await p.send('Hello');p.close();p=open(w,'#talk-neo',tab);await p.settle();const a=[w.prompts.length,p.text('stream')];
+          const other=open(w,'#talk-neo',{});await other.settle();await other.press('stream','Go on');await other.settle();const b=[w.prompts.length,other.text('notice')];await p.press('stream','Go on');await p.settle();return [a,b,w.prompts.length,p.text('stream'),Object.values(w.docs).filter(x=>x.replies).length]""")
+        self.assertEqual((r[0][0], r[1][0], r[2], r[4]), (1, 1, 2, 1))  # a reload asks nothing by itself
+        self.assertIn("This round was not finished. Still to answer: NEO.", r[0][1])
+        self.assertIn("another window or on another device", r[1][1])
+        self.assertIn("Now", r[3])
+
+    def test_failures_are_told_and_nothing_is_lost(self):
+        for code, words in [("rate_limited", "your plan's allowance is used up"), ("not_granted", "may not answer on this page yet"), ("refused", "declined"), ("upstream_error", "No answer arrived (upstream_error)")]:
+            with self.subTest(code):
+                r = self.page("""let bad=true;w.say=p=>{if(bad&&who(p)==='NOVA')throw{code:d.code};return who(p)+' speaks'};const p=open(w,'#meeting');await p.settle();await p.send('@ACE @NOVA @LUNA?');const a=p.text('stream'),n=w.prompts.length;await p.settle();const still=w.prompts.length;bad=false;await p.press('stream','Go on');await p.settle();
+                  return [a,n,still,Object.values(w.docs).find(x=>x.replies).replies.map(x=>x.who),p.text('stream').includes('Go on')]""", code=code)
+                self.assertIn(words, r[0])
+                self.assertIn("Still to answer: NOVA, LUNA.", r[0])
+                self.assertIn("ACE speaks", r[0])  # what was answered stays
+                self.assertNotIn("NOVA speaks", r[0])
+                self.assertEqual((r[1], r[2]), (2, 2))  # never tried again by itself
+                self.assertEqual((r[3], r[4]), (["ACE", "NOVA", "LUNA", "ACE"], False))
+        r = self.page("w.say=()=>'  ';const p=open(w,'#talk-neo');await p.settle();await p.send('Hi');return p.text('stream')")
+        self.assertIn("Claude's answer was empty.", r)
+        # the store refuses: the words stay in the field, Claude is not asked
+        r = self.page("w.fail=()=>true;const p=open(w,'#talk-neo');await p.settle();await p.send('Precious');return [p.text('notice'),p.ids.say.value,w.prompts.length,JSON.stringify(w.browser).includes('Precious')]")
+        self.assertEqual((r[0][:9], r[1:]), ("Not sent:", ["Precious", 0, True]))
+        r = self.page("let n=0;w.fail=p=>p.includes('/rounds/')&&++n>1;const p=open(w,'#talk-neo');await p.settle();await p.send('Hi');const a=p.text('stream');w.fail=()=>false;await p.press('stream','Save again');await p.settle();return [a,p.text('stream'),Object.values(w.docs).find(x=>x.replies).replies.length,w.prompts.length]")
+        self.assertIn("The last answer could not be saved.", r[0])
+        self.assertEqual(("could not" in r[1], r[2:]), (False, [1, 1]))
+        # neither store nor Claude: said, and nothing can be sent
+        for gone in ("db", "sample"):
+            r = self.page("w[d.gone]=false;const p=open(w,'#meeting');await p.settle();p.type('Hi');await p.send();return [p.text('notice'),p.ids.send.disabled,p.ids.say.value,Object.keys(w.docs).length]", gone=gone)
+            self.assertEqual((r[0].endswith("or use a Claude Code chat with the agent."), r[1:]), (True, [True, "Hi", 0]))
+        # stopped by the founder
+        r = self.page("let free;w.say=()=>new Promise(f=>{free=f});const p=open(w,'#meeting');await p.settle();await p.send('@NEO @LUNA?');p.ids.stop.onclick();free('late');await p.settle();return [p.text('stream'),w.prompts.length]")
+        self.assertEqual(("Stopped by you." in r[0], "late" in r[0], r[1]), (True, False, 1))
+
+    def test_what_they_are_told(self):
+        r = self.page("""w.browser['room.state']=JSON.stringify({at:w.now-7200000,title:'Page',people:[['ACE','working','builds']],next:[],asks:[]});let p=open(w,'#talk-neo');await p.settle();await p.send('Hi');w.browser={};p=open(w,'#talk-luna');await p.settle();await p.send('Hi');return w.prompts""")
+        self.assertIn("read 120 minutes ago. They came with the link that opened this page. This is all you know", r[0])
+        self.assertIn("- ACE, working, builds", r[0])
+        self.assertIn("Do not claim to know it.", r[1])
+        for p in r:
+            for words in ("No additional cost, ever", "Never invent evidence", "A conversation approves nothing by itself", "You cannot open files", "Do not say that you have started"):
+                self.assertIn(words, p)
+
+    def test_the_address_is_data(self):
+        self.assertEqual(self.page("return d.x.map(x=>T.arrival(x,1e12))", x=["", "#x", "#talk-bob", "#talk-neo/..", "#meeting-s!", "#meeting-sabc", "#talk-neo", "meeting"]),
+                         [None, None, None, None, None, {"kind": "meeting", "who": "", "state": None}, {"kind": "talk", "who": "NEO", "state": None}, {"kind": "meeting", "who": "", "state": None}])
+        state = "#talk-neo-s" + base64.b32encode(json.dumps({"at": 1e12, "title": "t", "people": [["BOB", "working", "x"], ["NEO", "working", "x"], "ACE", [["ACE"], "x"]]}).encode()).decode().lower().rstrip("=")
+        self.assertEqual(self.page("return T.arrival(d.s,1e12).state.people", s=state), [["NEO", "working", "x"]])  # only the eight
+        r = self.page("return d.at.map(at=>T.recentEnough({at},1e12)!==null)", at=[1e12, 1e12 + 9e5, 8e15, 9e99, -1, 1e12 - 86400000, 1e12 - 31 * 86400000])
+        self.assertEqual(r, [True, False, False, False, False, True, False])
+        r = self.page("w.browser['room.state']=JSON.stringify({at:9e99,title:'x',people:[]});const p=open(w,'#meeting');await p.settle();await p.send('Hi');return [p.text('title').slice(0,7),w.prompts[0].includes('Do not claim to know it')]")
+        self.assertEqual(r, ["Meeting", True])  # a senseless time neither stops the page nor counts
+        r = self.page("const p=open(w,'#talk-neo-s'+'a'.repeat(200));await p.settle();return [w.prompts.length,Object.keys(w.docs).length,p.text('title')]")
+        self.assertEqual(r, [0, 0, "NEO, Lead Developer"])  # an address opens a room and sends nothing
+
+    GOT = {"title": "Preferences", "decisions": ["Start small"], "questions": ["How much?"], "next": ["NOVA writes"], "approval": ["Storing client data"],
+           "assignments": [{"title": "Criteria", "goal": "Criteria exist.", "why": "To check.", "done": ["In docs"], "lead": "NOVA", "stream": "product"}, {"title": "Second", "goal": "G", "why": "", "done": ["D"], "lead": "NEO", "stream": "office"}, {"title": "No criteria", "goal": "x", "done": []}, "junk"]}
+
+    def test_only_approved_assignments_leave_the_room(self):
+        r = self.page("""w.say=p=>p.startsWith('You are ACE')&&p.includes('write the outcome')?d.got:'SECRETWORD';const p=open(w,'#meeting');await p.settle();await p.send('PRIVATE thing');p.ids.end.onclick();await p.settle();
+          const box=p.ids.outcome,links=()=>box.all('a').map(a=>a.href),a=[p.text('title'),p.text('outcome'),links(),p.ids.discussion.hidden];const f=box.all('fieldset');f[1].all('input').find(x=>x.type==='checkbox').checked=false;f[0].all('input').find(x=>x.type==='text').value='Edited title';
+          await p.press('outcome','Approve');await p.settle();const l=links();p.close();const q=open(w,'');await q.settle();q.press('meetings','Preferences');await q.settle();q.ids['tab-outcome'].onclick();const again=q.ids.outcome.all('a').map(x=>x.href);await q.send('One more thing');return [a,l,again,Object.values(w.docs).find(x=>x.kind==='meeting').ended,w.prompts.at(-1).includes('PRIVATE thing')]""", got=self.GOT)
+        (title, words, before, hidden), links, again, ended, heard = r
+        self.assertEqual((title, before, hidden, len(links), again, ended, heard), ("Preferences", [], True, 1, links, 0, True))  # nothing leaves before the approval; the same link later; a new message opens the meeting again
+        for x in ("Start small", "How much?", "NOVA writes", "Needs your explicit approvalStoring client data"):
+            self.assertIn(x, words)
+        u = urllib.parse.urlsplit(links[0])
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+        self.assertEqual((u.netloc, u.path, q["labels"], set(q)), ("github.com", "/%s/issues/new" % O.REPO, "cw:task,cw:queued,cw:first", {"title", "labels", "body"}))
+        for private in ("PRIVATE", "SECRETWORD", "Start small", "How much", "client data", "Second"):
+            self.assertNotIn(private, urllib.parse.unquote(links[0]))
+        new, bad = O.plan_outcome(q["body"], 5)  # the office's own code understands it
+        self.assertEqual((bad, [t["title"] for t in new], new[0]["labels"]), (None, ["Edited title"], ["cw:task", "cw:held"]))
+
+    def test_an_unusable_outcome_is_no_outcome(self):
+        for got in (None, 7, [], "text"):
+            r = self.page("w.say=p=>p.includes('write the outcome')?d.got:'x';const p=open(w,'#meeting');await p.settle();await p.send('Hi');p.ids.end.onclick();await p.settle();return [p.text('notice'),p.text('outcome')]", got=got)
+            self.assertEqual((r[0][:23], r[1][:15]), ("No outcome was written.", "No outcome yet."))
+        r = self.page("return [T.outcome({assignments:d.a}).assignments.length,T.handover('o1234567',d.a.map(T.assignment),'a/b').map(x=>x.length),T.handover('o1234567',[{...T.assignment(d.a[0]),goal:'x'.repeat(9000)}],'a/b')]", a=[{"title": "T%d" % k, "goal": "g" * 390, "why": "w" * 390, "done": ["d " * 100] * 6, "lead": "NEO", "stream": "office"} for k in range(8)])
+        self.assertEqual((r[0], r[2]), (8, None))
+        self.assertGreater(len(r[1]), 1)  # too long for one address: several, each with its own number, so that each is taken over once
+        self.assertLess(max(r[1]), 7200)
+        ids = self.page("return T.handover('o1234567',d.a.map(T.assignment),'a/b')", a=[{"title": "T%d" % k, "goal": "g" * 390, "why": "w" * 390, "done": ["d " * 100] * 6, "lead": "NEO", "stream": "office"} for k in range(8)])
+        marks = [t["mark"] for u in ids for t in O.plan_outcome(urllib.parse.parse_qs(urllib.parse.urlsplit(u).query)["body"][0], 5)[0]]
+        self.assertEqual((len(marks), len(set(marks))), (8, 8))
+
+    def test_what_ends_later_belongs_to_the_room_where_it_began(self):
+        """The founder goes to another room at every possible moment of a message, an outcome or a note (ECHO, #201)."""
+        go = "const go=async(p,to)=>{p.ids.back.onclick();p.ids.people.all('button').find(b=>b.id==='open-'+to).onclick()},steps=async n=>{for(let i=0;i<n;i++)await null},of=r=>Object.entries(w.docs).filter(([k,x])=>k.startsWith('rooms/'+r+'/')&&x.replies).map(([,x])=>[x.text,x.replies.map(y=>y.who),x.state]);"
+        r = self.page(go + """const bad=[];for(let n=0;n<140;n+=3){const w=S.world();w.say=p=>who(p)+' speaks';const p=open(w,'#talk-neo');await p.settle();p.type('For NEO only');p.ids.compose.onsubmit({preventDefault(){}});await steps(n);await go(p,'GHOST');await p.settle();
+            const of=r=>Object.entries(w.docs).filter(([k,x])=>k.startsWith('rooms/'+r+'/')&&x.replies).map(([,x])=>[x.text,x.replies.map(y=>y.who),x.state]);const seen=p.text('stream');await p.send('Hello');
+            const ok=JSON.stringify(of('talk-NEO'))==='[["For NEO only",["NEO"],"done"]]'&&JSON.stringify(of('talk-GHOST'))==='[["Hello",["GHOST"],"done"]]'&&!seen.includes('NEO only')&&!w.prompts.at(-1).includes('NEO only')&&w.prompts.length===2;if(!ok)bad.push([n,of('talk-NEO'),of('talk-GHOST'),seen])}return bad""")
+        self.assertEqual(r, [])
+        r = self.page(go + """const bad=[];for(let n=0;n<60;n+=3)for(const to of ['GHOST',null]){const w=S.world();w.say=p=>p.includes('write the outcome')?d.got:'x';const p=open(w,'#meeting');await p.settle();await p.send('Hi');p.ids.end.onclick();await steps(n);p.ids.back.onclick();if(to)p.ids.people.all('button').find(b=>b.id==='open-'+to).onclick();await p.settle();
+            const o=Object.values(w.docs).filter(x=>x.assignments),m=Object.entries(w.docs).find(([,x])=>x.kind==='meeting');if(o.length!==1||'rooms/'+o[0].room!==m[0]||!m[1].ended||m[1].title!=='Preferences'||p.ids.outcome.textContent.includes('Start small')&&to)bad.push([n,to])}return bad""", got=self.GOT)
+        self.assertEqual(r, [])
+        r = self.page(go + """let free;w.say=p=>p.startsWith('Below is a part')?new Promise(f=>{free=f}):'ok';const p=open(w,'#talk-neo');await p.settle();for(let i=0;i<14&&!free;i++)await p.send('secret '+'x'.repeat(3900));await go(p,'GHOST');free('NOTE of NEO');await p.settle();await p.send('Hi');
+          return [w.docs['rooms/talk-NEO'].memo.text,w.docs['rooms/talk-GHOST'].memo??null,w.prompts.at(-1).includes('NOTE of NEO')]""")
+        self.assertEqual(r, ["NOTE of NEO", None, False])
+        # a meeting goes on elsewhere: another room shows nothing of it, says why it has to wait, and cannot stop it
+        r = self.page(go + """let free;w.say=()=>new Promise(f=>{free=f});const p=open(w,'#meeting');await p.settle();await p.send('@NEO @LUNA in the meeting');await go(p,'GHOST');await p.settle();p.type('Hi');const a=[p.text('stream'),p.text('hint'),p.ids.stop.hidden,p.ids.send.disabled];free('one');await p.settle();free('two');await p.settle();free('three');await p.settle();
+          return [a,p.text('stream'),p.ids.send.disabled,p.ids.say.value,Object.values(w.docs).find(x=>x.replies).replies.map(x=>x.who)]""")
+        self.assertEqual(r, [["Nothing said yet.", "An answer is still being written in another room.", True, True], "Nothing said yet.", False, "Hi", ["NEO", "LUNA", "ACE"]])
+
+    def test_another_device_loses_nothing(self):
+        r = self.page("""let free;w.say=p=>p.includes('write the outcome')?d.got:who(p)==='LUNA'?new Promise(f=>{free=f}):'x';const p=open(w,'#meeting');await p.settle();await p.send('First');p.close();const one=open(w,'#meeting'),two=open(w,'#meeting');await one.settle();
+          one.type('@LUNA?');one.ids.compose.onsubmit({preventDefault(){}});await one.settle();two.ids.end.onclick();await two.settle();await two.press('outcome','Approve');await two.settle();const link=()=>two.ids.outcome.all('a').map(a=>a.href),a=link();free('mine');await one.settle();await one.send('Once more');
+          return [a.length,JSON.stringify(a)===JSON.stringify(link()),JSON.stringify(a)===JSON.stringify(one.ids.outcome.all('a').map(x=>x.href)),Object.values(w.docs).filter(x=>x.approved).length,one.text('title')]""", got=self.GOT)
+        self.assertEqual(r, [1, True, True, 1, "Preferences"])
+        # a second outcome: the first keeps its link, and ACE is told what was handed over
+        r = self.page("""w.say=p=>p.includes('write the outcome')?d.got:'x';const p=open(w,'#meeting');await p.settle();await p.send('First');p.ids.end.onclick();await p.settle();await p.press('outcome','Approve');await p.settle();const a=p.ids.outcome.all('a')[0].href;await p.send('More');p.ids.end.onclick();await p.settle();
+          return [w.prompts.at(-1).includes('never write these as assignments again:\\n- Criteria\\n- Second'),p.ids.outcome.all('a').map(x=>x.href===a),p.text('outcome').includes('Approved earlier')]""", got=self.GOT)
+        self.assertEqual(r, [True, [True], True])
+        # a round that stopped here and was finished on another device is shown as it stands
+        r = self.page("""let bad=true;w.say=()=>{if(bad)throw{code:'rate_limited'};return 'done now'};const one=open(w,'#talk-neo'),two=open(w,'#talk-neo');await one.settle();await one.send('Hi');bad=false;w.now+=1500;await two.press('stream','Go on');await two.settle();return [one.text('stream').includes('done now'),one.text('stream').includes('Go on'),w.prompts.length]""")
+        self.assertEqual(r, [True, False, 2])  # and it did not have to wait for the first one's lease
+
+    def test_a_device_that_hears_late(self):
+        """The platform may tell another device only after half a minute (ECHO, #201)."""
+        r = self.page("""let bad=true,n=0;w.say=()=>{n++;if(bad)throw{code:'rate_limited'};return 'answer '+n};const one=open(w,'#talk-neo'),two=open(w,'#talk-neo');await one.settle();await one.send('Hi');two.deaf=true;bad=false;w.now+=1500;await one.press('stream','Go on');await one.settle();w.now+=1500;
+          const old=two.text('stream').includes('Go on');await two.press('stream','Go on');await two.settle();return [old,n,Object.values(w.docs).find(x=>x.replies).replies.map(x=>x.text),two.text('stream').includes('answer 2'),two.text('stream').includes('Go on'),two.ids.send.disabled]""")
+        self.assertEqual(r, [True, 2, ["answer 2"], True, False, True])
+        r = self.page("""w.say=p=>p.includes('write the outcome')?d.got:'x';const p=open(w,'#meeting');await p.settle();await p.send('Hi');p.ids.end.onclick();await p.settle();const q=open(w,'#meeting');q.close();const two=open(w,'');await two.settle();two.press('meetings','Pref');await two.settle();two.ids['tab-outcome'].onclick();two.deaf=true;await p.press('outcome','Approve');await p.settle();w.now+=6000;
+          const f=two.ids.outcome.all('fieldset')[0];f.all('input').find(x=>x.type==='text').value='Other words';await two.press('outcome','Approve');await two.settle();return [Object.values(w.docs).find(x=>x.approved).assignments[0].title,two.ids.outcome.all('a').map(x=>x.href.includes('Other')),two.text('notice').slice(0,25)]""", got=self.GOT)
+        self.assertEqual(r, ["Criteria", [False], "This was already approved"])
+        # an old view changes only what it is about
+        r = self.page("""w.say=p=>p.includes('write the outcome')?d.got:'x';const p=open(w,'#meeting');await p.settle();await p.send('Hi');const two=open(w,'#meeting');await two.settle();two.deaf=true;p.ids.end.onclick();await p.settle();await two.send('Later');const m=Object.values(w.docs).find(x=>x.kind==='meeting');return [m.title,m.ended]""", got=self.GOT)
+        self.assertEqual(r, ["Preferences", 0])
+
+    def test_focus_and_stop(self):
+        r = self.page("""let free;w.say=p=>p.includes('write the outcome')?d.got:new Promise(f=>{free=f});const p=open(w,'');await p.settle();p.ids.people.all('button').find(b=>b.id==='open-NEO').onclick();const out=[p.focus()===p.ids.title];await p.settle();await p.send('Hi');p.ids.back.onclick();out.push(p.focus().id);p.ids.new.onclick();p.ids.stop.onclick();free('kept');await p.settle();
+          out.push(Object.values(w.docs).find(x=>x.replies).replies.map(x=>x.text));p.type('Go');p.ids.compose.onsubmit({preventDefault(){}});await p.settle();free('yes');await p.settle();p.ids.end.onclick();await p.settle();out.push(p.focus()===p.ids['tab-outcome']);return out""", got=self.GOT)
+        self.assertEqual(r, [True, "open-NEO", ["kept"], True])
+
+    def test_typed_words_stay(self):
+        r = self.page("""const p=open(w,'#meeting');await p.settle();p.type('Precious');p.close();let q=open(w,'#meeting');await q.settle();const a=q.ids.say.value;w.fail=()=>true;await q.send();q.close();w.fail=()=>false;w.now+=1500;q=open(w,'');await q.settle();q.ids.new.onclick();await q.settle();const b=q.ids.say.value;await q.send();return [a,b,Object.values(w.docs).filter(x=>x.replies).map(x=>x.text),q.ids.say.value]""")
+        self.assertEqual(r, ["Precious", "Precious", ["Precious"], ""])
+        r = self.page("""const out=[];for(const n of [1,9,20,30]){const w=S.world();const p=open(w,'#talk-neo');await p.settle();p.type('First');p.ids.compose.onsubmit({preventDefault(){}});for(let i=0;i<n;i++)await null;p.type('First and a second thought');await p.settle();const a=p.ids.say.value;p.close();const q=open(w,'#talk-neo');await q.settle();const b=q.ids.say.value;await q.send();out.push([a,b,Object.values(w.docs).filter(x=>x.replies).map(x=>x.text)])}return out""")
+        self.assertEqual(r, [["and a second thought", "and a second thought", ["First", "and a second thought"]]] * 4)
+        r = self.page("""const a=open(w,'#meeting'),b=open(w,'#meeting');await a.settle();a.type('In the first');b.ids.new.onclick();b.close();a.close();const c=open(w,'#meeting');await c.settle();return c.ids.say.value""")
+        self.assertEqual(r, "In the first")
+        # words typed before a running meeting was read go into that meeting; a meeting begun by hand stays its own
+        r = self.page("""let p=open(w,'#meeting');await p.settle();await p.send('Running');p.close();p=open(w,'#meeting');p.type('Early');await p.settle();const a=[p.ids.say.value,p.text('stream').includes('Running')];p.type('');p.ids.back.onclick();p.ids.new.onclick();p.type('New one');p.close();p=open(w,'#meeting');await p.settle();return [a,p.ids.say.value,p.text('stream').includes('Running')]""")
+        self.assertEqual(r, [["Early", True], "New one", False])
+        # what the founder changed in an outcome survives a message, another room and a reload
+        r = self.page("""w.say=p=>p.includes('write the outcome')?d.got:'x';let p=open(w,'#meeting');await p.settle();await p.send('Hi');p.ids.end.onclick();await p.settle();const first=()=>p.ids.outcome.all('fieldset')[0],title=()=>first().all('input').find(x=>x.type==='text').value;first().all('input').find(x=>x.type==='text').value='Mine';first().all('input').find(x=>x.type==='checkbox').checked=false;first().oninput();
+          await p.send('More');const out=[title()];p.ids.back.onclick();p.ids.people.all('button').find(b=>b.id==='open-NEO').onclick();await p.settle();p.ids.back.onclick();p.press('meetings','Pref');await p.settle();out.push(title());p.close();p=open(w,'');await p.settle();p.press('meetings','Pref');await p.settle();out.push(title(),first().all('input').find(x=>x.type==='checkbox').checked);return out""", got=self.GOT)
+        self.assertEqual(r, ["Mine", "Mine", "Mine", False])
+
+    def test_only_what_was_kept_is_shown_as_done(self):
+        r = self.page("""w.say=p=>p.includes('write the outcome')?d.got:'x';const p=open(w,'#meeting');await p.settle();await p.send('Hi');const box=()=>[p.ids.outcome.all('a').length,p.text('outcome').includes('Approved'),p.ids.outcome.all('button').some(b=>b.id==='approve'&&!b.disabled)];
+          w.fail=k=>k.startsWith('outcomes/');p.ids.end.onclick();await p.settle();const a=[p.text('outcome').slice(0,15),p.text('notice').slice(0,23)];w.fail=()=>false;p.ids.end.onclick();await p.settle();w.fail=k=>k.startsWith('outcomes/');const wait=p.press('outcome','Approve');for(let i=0;i<3;i++)await null;const mid=box();await wait;await p.settle();const b=[box(),p.text('notice')];w.fail=()=>false;await p.press('outcome','Approve');await p.settle();return [a,mid,b,box()]""", got=self.GOT)
+        self.assertEqual(r, [["No outcome yet.", "No outcome was written."], [0, False, False], [[0, False, True], "Your approval could not be saved. Try again."], [1, True, False]])
+
+    def test_a_duplicated_tab_is_another_one(self):
+        r = self.page("""let n=0;const tab={};w.say=()=>++n===1?new Promise(()=>{}):'Now '+n;let p=open(w,'#talk-neo',tab);await p.settle();await p.send('Hello');p.close();const a=open(w,'#talk-neo',tab),b=open(w,'#talk-neo',{...tab});await a.settle();await b.settle();a.press('stream','Go on');b.press('stream','Go on');await a.settle();await b.settle();
+          return [w.prompts.length,Object.values(w.docs).filter(x=>x.replies).map(x=>x.replies.length)]""")
+        self.assertEqual(r, [2, [1]])  # the first, interrupted run and one more
+
+    def test_names_after_at(self):
+        r = self.page("""const p=open(w,'#meeting');await p.settle();const open_=()=>p.ids.names.hidden?null:p.ids.names.kids.map(x=>x.kids[0].textContent);p.type('Hello');const a=open_();p.type('Hello @');const b=open_();p.type('Hello @n');const c=open_();p.key('ArrowDown');p.key('Enter');const e=[p.ids.say.value,open_(),w.prompts.length];p.type('a@');const f=open_();p.type('@');p.key('Escape');const g=open_();
+          const t=open(w,'#talk-neo');await t.settle();t.type('@');return [a,b,c,e,f,g,t.ids.names.hidden]""")
+        self.assertEqual((r[0], r[1], r[2], r[3], r[4], r[5], r[6]), (None, [*self.page("return T.NAMES"), "everyone"], ["NEO", "NOVA"], ["Hello @NOVA ", None, 0], None, None, True))
+
+    def test_the_page_is_text_only_and_calls_nobody_else(self):
+        for f in ("app.js", "talk.js", "index.html"):
+            code = (self.ROOT / "talk" / f).read_text()
+            self.assertNotRegex(code, r"innerHTML|insertAdjacentHTML|document\.write|\bfetch\(|XMLHttpRequest|WebSocket|eval\(|https?://(?!claude\.ai/|github\.com/|elkantongg\.github\.io/|www\.w3\.org/)")
+        r = self.page("w.say=()=>'<img src=x onerror=alert(1)>';const p=open(w,'#talk-neo');await p.settle();await p.send('<b>x</b>');return [p.text('stream'),p.ids.stream.all('img').length]")
+        self.assertEqual((r[0].count("<img src=x onerror=alert(1)>"), "<b>x</b>" in r[0], r[1]), (1, True, 0))
 
 
 class Runner(unittest.TestCase):

@@ -1,25 +1,32 @@
-# Publishes the founder's dashboard (office/board: static files, no build) on GitHub Pages, free for public repositories. It holds no data; the browser reads GitHub.
+# Publishes the founder's dashboard (office/board: static files) on GitHub Pages, free for public repositories. The browser reads GitHub for what is going on now;
+# the ledger of finished work is made here from the public records after every merge, because the browser can read only the newest ones.
 name: cw-board
 on:
   push:
     branches: [main]
-    paths: ["office/board/**", ".github/workflows/cw-board.yml"]
-  workflow_dispatch:
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+  workflow_dispatch:  # from cw-gate after a merge of its own, which starts no push event
+permissions: {}
+concurrency: {group: "cw-board-${{ github.ref }}"}  # one whole run after the other: an older page never replaces a newer one
 jobs:
-  publish:
+  build:
     if: github.event.repository.private == false && github.ref == 'refs/heads/main'
-    concurrency: {group: cw-board}
-    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    permissions: {contents: read, issues: read, pull-requests: read}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {ref: main, persist-credentials: false, sparse-checkout: office/board}
+        with: {ref: main, persist-credentials: false, sparse-checkout: office}
+      - run: node office/ledger.js
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with: {path: office/board}
+  publish:  # apart from the code above: only this job may write to Pages
+    needs: build
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
       - id: d
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

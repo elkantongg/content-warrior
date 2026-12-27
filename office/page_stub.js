@@ -11,7 +11,7 @@ module.exports = function open(start, github, kept = {}) {
   class Node {
     constructor(tag) { this.tag = tag; this.kids = []; this.hidden = this.disabled = false; this.value = this.className = this.title = ""; }
     append(...k) { this.kids.push(...k); }
-    replaceChildren(...k) { if (active && [...this.all("a"), ...this.all("button")].includes(active)) active = null; this.kids = k; }
+    replaceChildren(...k) { if (active && ["a", "button", "summary"].some(k => this.all(k).includes(active))) active = null; this.kids = k; }
     set textContent(t) { this.kids = [String(t)]; }
     get textContent() { return this.kids.map(k => k instanceof Node ? k.textContent : String(k)).join(""); }
     all(tag) { return this.kids.filter(k => k instanceof Node).flatMap(k => [...(k.tag === tag ? [k] : []), ...k.all(tag)]); }
@@ -29,12 +29,13 @@ module.exports = function open(start, github, kept = {}) {
   class Channel { constructor() { if (kept.mute) throw new Error("blocked"); bus.push(this); } postMessage(m) { for (const c of bus) if (c !== this && c.onmessage) c.onmessage({ data: JSON.parse(JSON.stringify(m)) }); } }
   class Clock extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } }
   const context = vm.createContext({
-    Date: Clock, JSON, URL, AbortSignal: { timeout: () => NEVER }, console, encodeURIComponent, setTimeout: (f, ms) => { waits.push({ f, at: now + (ms || 0) }); return waits[waits.length - 1]; }, clearTimeout: w => { const i = waits.indexOf(w); if (i >= 0) waits.splice(i, 1); }, performance: { now: () => now }, requestAnimationFrame: f => { frames.push(f); return frames.length; }, setInterval: (f, every) => { timers.push({ f, every, at: now + every }); },
+    Date: Clock, JSON, URL, TextEncoder, AbortSignal: { timeout: () => NEVER }, console, encodeURIComponent, setTimeout: (f, ms) => { waits.push({ f, at: now + (ms || 0) }); return waits[waits.length - 1]; }, clearTimeout: w => { const i = waits.indexOf(w); if (i >= 0) waits.splice(i, 1); }, performance: { now: () => now }, requestAnimationFrame: f => { frames.push(f); return frames.length; }, setInterval: (f, every) => { timers.push({ f, every, at: now + every }); },
     navigator: kept.locks ? { locks: { request: async (name, o, f) => { if (kept.locks.held) return f(null); kept.locks.held = true; try { return await f({ name }); } finally { kept.locks.held = false; } } } } : {},
     BroadcastChannel: Channel, history: { state: kept.tab ? kept.tab.state || null : null, replaceState(s) { this.state = JSON.parse(JSON.stringify(s)); } }, window: { open: (...a) => opened.push(a), matchMedia: q => ({ matches: q.includes("max-width") ? !!kept.narrow : !!kept.calm }), IntersectionObserver: 1 }, IntersectionObserver: class { constructor(f) { watched.push(f); } observe() {} }, localStorage: kept.blocked ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } } : { getItem: k => store[k] ?? null, removeItem: k => { delete store[k]; }, setItem: (k, v) => { if (store.full || kept.room !== undefined && Object.entries(store).reduce((n, [x, y]) => n + (x !== k && typeof y === "string" ? x.length + y.length : 0), k.length + String(v).length) > kept.room) throw new Error("full"); store[k] = String(v); } },
     document: { title: "", body, visibilityState: "visible", get activeElement() { return active || body; }, getElementById: i => { if (!ids[i]) throw new Error("no element " + i); return ids[i]; }, createElement: t => new Node(t), createElementNS: (_, t) => new Node(t),
-      querySelectorAll: () => Object.values(ids).flatMap(n => [...n.all("a"), ...n.all("button")]), addEventListener: (k, f) => { listeners[k] = f; } },
+      querySelectorAll: q => Object.values(ids).flatMap(n => (q.includes("details") ? ["details"] : ["a", "button", "summary"]).flatMap(k => n.all(k))), addEventListener: (k, f) => { listeners[k] = f; } },
     fetch: async (url, options = {}) => {
+      if (url === "ledger.json") return { ok: !!kept.ledger, status: kept.ledger ? 200 : 404, headers: { get: () => null }, json: async () => JSON.parse(JSON.stringify(kept.ledger)) };  // beside the page: no call to GitHub
       calls.push({ at: now, url, method: options.method || "GET", headers: Object.keys(options.headers || {}), credentials: options.credentials, ends: options.signal instanceof AbortSignal });
       const a = github(url, now);
       if (a === "down") throw new TypeError("network");

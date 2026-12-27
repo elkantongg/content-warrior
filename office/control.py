@@ -157,6 +157,31 @@ def plan_decide(issue, result):
     return "cw:" + result, None
 
 
+def plan_outcome(body, n):
+    """The tasks of a meeting's outcome that the founder approved (office/talk), or the reason it is not taken over. Its text is data: only this shape becomes a task.
+    None: the task carries no outcome. A stream on hold (office.json) stays on hold until the founder has accepted the office."""
+    m = re.findall(r"^CW-OUTCOME (.+)$", (body or "").replace("\r", ""), re.M)
+    if not m:
+        return None, None
+    try:
+        d = json.loads(m[0])
+        if len(m) > 1 or not re.fullmatch(r"o[a-z0-9]{6,24}(-\d{1,2})?", d["id"]) or not 1 <= len(d["tasks"]) <= 8:
+            raise ValueError
+        out = []
+        for k, t in enumerate(d["tasks"], 1):
+            text = lambda x, most: " ".join(x.replace("@", "").split()) if 0 < len(x.strip()) <= most else 1 / 0
+            if t["stream"] not in C["streams"] or t["lead"] not in TEAM.values() or not 1 <= len(t["done"]) <= 6:
+                raise ValueError
+            mark = "Outcome: %s/%d" % (d["id"], k)
+            why = "**For.** %s\n" % text(t["why"], 400) if t.get("why") else ""
+            body = "Stream: %s\n\n**Goal.** %s\n%s\n**Done when**\n%s\n\nLead: %s. Approved by the founder in #%d.\n%s\n" % (
+                t["stream"], text(t["goal"], 400), why, "\n".join("%d. %s" % (j, text(x, 240)) for j, x in enumerate(t["done"], 1)), t["lead"], n, mark)
+            out.append({"title": text(t["title"], 90), "body": body, "mark": mark, "labels": ["cw:task", "cw:held" if t["stream"] in C["on_hold"] else "cw:queued"]})
+        return out, None
+    except (ValueError, KeyError, TypeError, AttributeError, ZeroDivisionError, IndexError):
+        return None, "the outcome does not have the shape that the meeting room writes; nothing was created"
+
+
 def plan_team(history, now):
     """One line per department from the claim's history, newest state first. It shows what the Lead recorded, not proof of the work itself."""
     out = []
@@ -672,7 +697,24 @@ def cmd_claim(a):
     move(i["number"], "cw:active")
     for k_, v in (("user.name", FOUNDER), ("user.email", "%s@users.noreply.github.com" % FOUNDER)):  # founder's rule: commits carry the founder's identity
         run("git", "config", k_, v)
+    new, bad = plan_outcome(i["body"], i["number"])
+    if new and i.get("performed_via_github_app", True) is not None:  # as with CW-APPROVE: what an app wrote is not the founder's own act
+        new, bad = None, "the outcome was not handed over by the founder on github.com; nothing was created"
+    if new or bad:
+        return take_over(i["number"], r, new, bad)
     return {"claimed": True, "issue": i["number"], "run": r, "attempt": k, "title": i["title"], "body": i["body"], "branch": "claude/cw-task-%s" % n}
+
+
+def take_over(n, r, new, bad):
+    """An approved outcome becomes tasks, each once, also when the same outcome is handed over again or a run stopped halfway. No model decides anything here."""
+    made = []
+    if new:
+        there = {m: i["number"] for i in api("issues?state=all&labels=cw:task&creator=%s&per_page=100" % FOUNDER, pages=True) if trusted(i) for m in re.findall(r"^Outcome: \S+$", (i["body"] or "").replace("\r", ""), re.M)}
+        for t in new:
+            made.append(there.get(t["mark"]) or api("issues", "POST", {k: t[k] for k in ("title", "body", "labels")})["number"])
+    note = bad or "Outcome taken over: %s. %s" % (", ".join("#%d" % x for x in made), "Tasks for %s wait on hold until the office is accepted." % " and ".join(C["on_hold"]) if any("cw:held" in t["labels"] for t in new) else "")
+    out = cmd_finish(argparse.Namespace(run=r, result="blocked" if bad else "done", note=note.strip()))
+    return {"claimed": False, "why": note.strip() + " This run is finished; the next task wakes its own.", **out}, 3
 
 
 def mine(r):
@@ -1060,6 +1102,10 @@ def look(n, dry):
         api("pulls/%d/merge" % n, "PUT", {"merge_method": "squash", "sha": g["sha"], "commit_title": "%s (#%d)" % (g["title"], n), "commit_message": ""})
         g["merged"] = True
         api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})  # it closes the task and starts the next one
+        try:
+            api("actions/workflows/cw-board.yml/dispatches", "POST", {"ref": "main"})  # a merge by GitHub's account starts no push event: the page's ledger would grow old
+        except RuntimeError as e:  # the merge stands; the next one publishes the page
+            g["page"] = str(e)[:200]
     return g
 
 
