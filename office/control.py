@@ -698,6 +698,8 @@ def cmd_claim(a):
     for k_, v in (("user.name", FOUNDER), ("user.email", "%s@users.noreply.github.com" % FOUNDER)):  # founder's rule: commits carry the founder's identity
         run("git", "config", k_, v)
     new, bad = plan_outcome(i["body"], i["number"])
+    if new and i.get("performed_via_github_app", True) is not None:  # as with CW-APPROVE: what an app wrote is not the founder's own act
+        new, bad = None, "the outcome was not handed over by the founder on github.com; nothing was created"
     if new or bad:
         return take_over(i["number"], r, new, bad)
     return {"claimed": True, "issue": i["number"], "run": r, "attempt": k, "title": i["title"], "body": i["body"], "branch": "claude/cw-task-%s" % n}

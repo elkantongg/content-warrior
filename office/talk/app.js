@@ -11,13 +11,13 @@ const TAB = (() => { try { return sessionStorage.tab ||= fresh(); } catch { retu
 
 let db = null, sample = null, rooms = null, room = null, rounds = [], loaded = false, mine = null, live = null, stop = null, tab = "talk", leave = null, writing = false, drawn = "", pick = -1, draft = null;
 // rooms: all rooms as stored; room: the open one; rounds: its rounds as stored; mine: the round this page is answering; live: the reply that is being written; leave: ends the subscription of the open room; draft: the number under which the words in the field will be sent, so that a second tab cannot send them again
-const here = Talk.arrival(location.hash);
+const here = Talk.arrival(location.hash, Date.now()), told = () => Talk.recentEnough(keep.get("state"), Date.now());
 if (here && here.state) keep.set("state", here.state);
 
 let blocked = "";  // why nothing can be sent on this page at all; it stays when another notice goes
 function notice(text) { text = text || blocked; $("notice").hidden = !text; $("notice").textContent = text; }
 const all = () => { const list = rounds.filter(r => !mine || r.id !== mine.id); return mine ? [...list, mine].sort((a, b) => a.at - b.at) : list; };
-const known = () => ({ now: Date.now(), state: keep.get("state"), decisions: (rooms || []).filter(r => r.kind === "meeting" && r.id !== room.id).flatMap(r => (r.outcomes || []).flatMap(o => o.decisions.map(d => DAY.format(o.at) + ": " + d))).slice(0, 15) });
+const known = () => ({ now: Date.now(), state: told(), decisions: (rooms || []).filter(r => r.kind === "meeting" && r.id !== room.id).flatMap(r => (r.outcomes || []).flatMap(o => o.decisions.map(d => DAY.format(o.at) + ": " + d))).slice(0, 15) });
 const ref = (...path) => db.doc(["rooms", room.id, ...path].join("/"));
 const stored = x => JSON.parse(JSON.stringify(x));
 
@@ -46,7 +46,7 @@ function open(r) {
   $("table").hidden = !m;
   $("who-title").textContent = m ? "Founder and all eight agents" : name + ", " + role;
   $("who-list").replaceChildren(el("ul", {}, ...Talk.TEAM.filter(t => m || t[0] === name).map(t => el("li", {}, el("b", {}, t[0]), " " + t[2] + ". ", chat(t[0])))),
-    el("p", {}, "Each reply is one run of Claude on your own plan. Here everybody can speak and remember, but not open files, start work or see what happens outside" + (keep.get("state") ? "; what they know of the office's present work is from " + when(keep.get("state").at) : "") + ". For work with the files use the Claude Code chat."));
+    el("p", {}, "Each reply is one run of Claude on your own plan. Here everybody can speak and remember, but not open files, start work or see what happens outside" + (told() ? "; what they know of the office's present work came with the link that opened this page, from " + when(told().at) : "") + ". For work with the files use the Claude Code chat."));
   $("say").placeholder = m ? "Speak to the team…" : "Speak to " + name + "…";
   draft = keep.get("draft." + room.id); $("say").value = draft && draft.text || "";
   $("hint").textContent = m ? "@ calls somebody by name" : "";
@@ -131,7 +131,7 @@ async function finish(round) {
     const old = Talk.condense([...before, round], at.memo);
     if (old) try { const memo = await ask(old.prompt); if (memo.text.trim()) await saveRoom({ memo: { text: memo.text.trim().slice(0, 8000), upto: old.upto } }); } catch (e) { if (e.code === "cancelled") throw e; /* without the note the participants are told that a part is missing */ }
     const heard = shows() ? room : at;
-    mine = await Talk.answer({ hold: () => claim(round.id), ask, save: async r => { if (!shows()) return db.doc("rooms/" + at.id + "/rounds/" + r.id).set(stored(r)); await save(["rounds", r.id])(r); }, now: () => Date.now(), known: () => shows() ? known() : { now: Date.now(), state: keep.get("state"), decisions: [] },
+    mine = await Talk.answer({ hold: () => claim(round.id), ask, save: async r => { if (!shows()) return db.doc("rooms/" + at.id + "/rounds/" + r.id).set(stored(r)); await save(["rounds", r.id])(r); }, now: () => Date.now(), known: () => shows() ? known() : { now: Date.now(), state: told(), decisions: [] },
       tell: (r, l) => { mine = r; live = l; if (shows()) { draw(); if (!l && r.replies.length) $("spoken").textContent = r.replies[r.replies.length - 1].who + " answered."; } } }, heard, before, round);
   } catch (e) { mine = { ...round, state: "stopped", trouble: Talk.trouble(e) }; }
   live = null; stop = null;

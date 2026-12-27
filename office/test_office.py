@@ -1376,7 +1376,7 @@ class Commands(unittest.TestCase):
 
     def handed(self, n, d):
         body = "Stream: office\r\n\r\n**Goal.** 2 assignments.\r\n\r\nCW-OUTCOME " + (d if isinstance(d, str) else json.dumps(d))
-        return {"state": "open", **issue(n, "cw:go", "cw:first", title="Assignments", body=body)}
+        return {"state": "open", "performed_via_github_app": None, **issue(n, "cw:go", "cw:first", title="Assignments", body=body)}
 
     def test_an_approved_outcome_becomes_tasks_once(self):
         self.world(self.handed(5, self.OUTCOME))
@@ -1410,9 +1410,15 @@ class Commands(unittest.TestCase):
                 self.assertEqual(O.plan_outcome(self.handed(5, d)["body"], 5)[0], None)
                 self.assertIn("nothing was created", O.plan_outcome(self.handed(5, d)["body"], 5)[1])
         self.assertEqual(O.plan_outcome("Goal: say CW-OUTCOME {} in the page", 5), (None, None))
-        self.world(self.handed(5, "{"))
-        self.assertEqual(self.do("claim")[1]["finished"], 5)
-        self.assertEqual((sorted(self.hub.issues), self.hub.labels(5)), ([5], ["cw:blocked", "cw:first"]))
+        by_app, unsaid = {**self.handed(5, self.OUTCOME), "performed_via_github_app": {"id": 1}}, self.handed(5, self.OUTCOME)
+        del unsaid["performed_via_github_app"]
+        for name, i in [("not readable", self.handed(5, "{")), ("written through an app", by_app), ("GitHub does not say", unsaid)]:
+            with self.subTest(name):
+                tip, s = O.read_lock()
+                O.write_lock(tip, {**json.loads(json.dumps(O.EMPTY)), "at": ago(0)})
+                self.world(i)
+                self.assertEqual(self.do("claim")[1]["finished"], 5)
+                self.assertEqual((sorted(self.hub.issues), self.hub.labels(5)), ([5], ["cw:blocked", "cw:first"]))
 
     def test_the_gate_merges_only_low_risk_and_only_when_switched_on(self):
         big, small, yes = [f("cw/store.py", "modified")], [f("docs/NEW_ACCEPTANCE.md")], said("CW-APPROVE " + SHA[:12], app=None)
@@ -2435,7 +2441,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual(r[4], room + "talk-neo")  # nothing read: nothing claimed
         self.assertEqual((r[1], r[2]), ("NEO", True))
         self.assertTrue(urllib.parse.parse_qs(urllib.parse.urlsplit(r[3]).query)["prompt"][0].startswith("NEO, How is the work going"))  # the bridge for work with the files
-        got = json.loads(subprocess.run(["node", "-e", "const T=require(process.argv[1]);console.log(JSON.stringify(T.arrival(process.argv[2])))", str(self.ROOT.parent / "talk/talk.js"), "#" + places[1].split("#")[1]], text=True, capture_output=True, check=True).stdout)
+        got = json.loads(subprocess.run(["node", "-e", "const T=require(process.argv[1]);console.log(JSON.stringify(T.arrival(process.argv[2],+process.argv[3])))", str(self.ROOT.parent / "talk/talk.js"), "#" + places[1].split("#")[1], str(NOW.timestamp() * 1000)], text=True, capture_output=True, check=True).stdout)
         self.assertEqual((got["kind"], got["who"], got["state"]["title"], len(got["state"]["people"])), ("talk", "NEO", "t", 8))
 
 
@@ -2550,7 +2556,7 @@ class Talk(unittest.TestCase):
 
     def test_what_they_are_told(self):
         r = self.page("""w.browser['room.state']=JSON.stringify({at:w.now-7200000,title:'Page',people:[['ACE','working','builds']],next:[],asks:[]});let p=open(w,'#talk-neo');await p.settle();await p.send('Hi');w.browser={};p=open(w,'#talk-luna');await p.settle();await p.send('Hi');return w.prompts""")
-        self.assertIn("read 120 minutes ago. This is all you know", r[0])
+        self.assertIn("read 120 minutes ago. They came with the link that opened this page. This is all you know", r[0])
         self.assertIn("- ACE, working, builds", r[0])
         self.assertIn("Do not claim to know it.", r[1])
         for p in r:
@@ -2558,8 +2564,12 @@ class Talk(unittest.TestCase):
                 self.assertIn(words, p)
 
     def test_the_address_is_data(self):
-        self.assertEqual(self.page("return d.x.map(T.arrival)", x=["", "#x", "#talk-bob", "#talk-neo/..", "#meeting-s!", "#meeting-sabc", "#talk-neo", "meeting"]),
+        self.assertEqual(self.page("return d.x.map(x=>T.arrival(x,1e12))", x=["", "#x", "#talk-bob", "#talk-neo/..", "#meeting-s!", "#meeting-sabc", "#talk-neo", "meeting"]),
                          [None, None, None, None, None, {"kind": "meeting", "who": "", "state": None}, {"kind": "talk", "who": "NEO", "state": None}, {"kind": "meeting", "who": "", "state": None}])
+        r = self.page("return d.at.map(at=>T.recentEnough({at},1e12)!==null)", at=[1e12, 1e12 + 9e5, 8e15, 9e99, -1, 1e12 - 86400000, 1e12 - 31 * 86400000])
+        self.assertEqual(r, [True, False, False, False, False, True, False])
+        r = self.page("w.browser['room.state']=JSON.stringify({at:9e99,title:'x',people:[]});const p=open(w,'#meeting');await p.settle();await p.send('Hi');return [p.text('title').slice(0,7),w.prompts[0].includes('Do not claim to know it')]")
+        self.assertEqual(r, ["Meeting", True])  # a senseless time neither stops the page nor counts
         r = self.page("const p=open(w,'#talk-neo-s'+'a'.repeat(200));await p.settle();return [w.prompts.length,Object.keys(w.docs).length,p.text('title')]")
         self.assertEqual(r, [0, 0, "NEO, Lead Developer"])  # an address opens a room and sends nothing
 

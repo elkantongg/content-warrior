@@ -30,13 +30,13 @@ A colleague may ask another one by `@NAME`. Nobody speaks more than twice in a r
 A message has its number before it is sent. It is stored first, then answered; the same number is never stored or asked a second time, whatever is pressed or reloaded and in however many tabs. One window at a time answers a round. After a failure or a reload the page says who has not answered and waits for "Go on".
 
 ## From the public page
-The address of the private page carries a short name (whom to talk to) and the office's public state packed into letters and digits. Nothing private travels that way. The private page treats it as data and sends nothing by itself.
+The address of the private page carries a short name (whom to talk to) and the office's public state packed into letters and digits. Nothing private travels that way. The private page treats it as data and sends nothing by itself. Anybody could make such a link, so the agents are told that this state came with the link and cannot be checked; a time that cannot be right is dropped.
 
 ## From a meeting to the queue
 1. "End meeting" (in a talk: "Write outcome") lets ACE write decisions, open questions, next steps, matters for approval and assignments. A new message opens the meeting again.
-2. The founder edits, ticks and approves the assignments once. Until then no link exists. Matters for approval stand apart and never become assignments.
+2. The founder edits, ticks and approves the assignments once. Until then no link exists. Matters for approval stand apart and have no tick box. That ACE sorts a matter there rests on its instruction, not on code; the founder's reading of each assignment, the charter and the gate stand behind it.
 3. One link opens GitHub's form with exactly the approved text; pressing Create there is the founder's own act. A very long list becomes two or more links.
-4. The issue is a task of the queue. The cloud run that claims it lets `control.py` check the text and create the tasks, each once, also after a second hand-over or a run that stopped halfway. No model decides there. Text of another shape creates nothing and blocks the task, which tells the founder.
+4. The issue is a task of the queue. The cloud run that claims it lets `control.py` check the text and create the tasks, each once, also after a second hand-over or a run that stopped halfway. No model decides there. Only an issue that the founder created on github.com counts, not one written through an app (as with `CW-APPROVE`, an agent that holds the founder's own login could not be told apart). Text of another shape creates nothing and blocks the task, which tells the founder.
 5. Streams under `on_hold` in `office.json` (now `product` and `backlog`) are created on hold until the founder accepts the office.
 
 ## Different from the picture, on purpose
