@@ -31,7 +31,8 @@ Standing rules of the founder:
   }
   function everyone(text) {
     if (/(^|[^\w@])@(everyone|all)\b/i.test(text)) return true;
-    return /\b(every(one|body)|(all|each|every one) of you|you all|the (whole|entire) (team|office|workforce))\b/i.test(text) && /\?|\b(opinions?|thinks?|thoughts?|views?|says?|feedback|suggest(ions?)?|ideas?|perspectives?|weigh in)\b/i.test(text);
+    const all = /\b(every(one|body)|every (agent|employee|participant|colleague|member)|(all|each|every)( single)?( one)? of (you|the (eight|agents|employees|participants|team))|(all|each)( the| of the)?( eight| 8)?( agents?| employees?| participants?| colleagues| of you)|all (eight|8)|you all|the (whole|entire) (team|office|workforce))\b/i, view = /\b(opinions?|thinks?|thoughts?|views?|says?|feedback|suggest(ions?)?|ideas?|perspectives?|recommend(ations?)?|prefers?|advice|advise|concerns?|weigh in)\b/i;
+    return (all.test(text) && (view.test(text) || (/\?/.test(text) && /\b(you all|of you)\b.*\b(agree|see|feel|want)\b/i.test(text)))) || /\bthe (team|office|workforce) (thinks?|says?|suggests?|recommends?|prefers?)\b.*\?/i.test(text);
   }
   function order(room, text) {
     if (room.kind === "talk") return [room.who];
@@ -90,7 +91,7 @@ Standing rules of the founder:
   const clean = (who, text) => String(text || "").trim().replace(new RegExp("^\\**" + who + "\\**\\s*:\\**\\s*", "i"), "").slice(0, 8000).trim();
 
   // ---------- one round: the founder's message and every reply to it ----------
-  const TROUBLE = { not_granted: "Claude may not answer on this page yet. Allow it when Claude asks, then press Go on.", rate_limited: "Claude takes no more questions at the moment: too many at once, or your plan's allowance is used up. Press Go on later.", session_expired: "Your sign-in to Claude has ended. Sign in again, then press Go on.", refused: "Claude declined to answer this.", empty_completion: "Claude's answer was empty.", cancelled: "Stopped by you.", busy: "This is being answered in another window or on another device.", storage: "The last answer could not be saved." };
+  const TROUBLE = { not_granted: "Claude may not answer on this page yet. Allow it when Claude asks, then press Go on.", rate_limited: "Claude takes no more questions at the moment: too many at once, or your plan's allowance is used up. Press Go on later.", session_expired: "Your sign-in to Claude has ended. Sign in again, then press Go on.", refused: "Claude declined to answer this.", empty_completion: "Claude's answer was empty.", cancelled: "Stopped by you.", busy: "This is being answered in another window or on another device. If nobody is, it can go on at most 5 minutes later.", storage: "The last answer could not be saved.", unkept: "The page's storage did not take it." };
   const trouble = e => TROUBLE[e && e.code] || "No answer arrived" + (e && e.code ? " (" + e.code + ")" : "") + ".";
   // io: hold() is true while nobody else answers this round; ask(prompt, live) is one run of Claude; save(round) keeps it; tell(round, live) shows it.
   async function answer(io, room, before, round) {
@@ -118,7 +119,7 @@ Standing rules of the founder:
 
   // ---------- the outcome ----------
   const text = (x, n) => typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, n) : "", texts = (x, n = 400) => (Array.isArray(x) ? x : []).map(y => text(y, n)).filter(Boolean).slice(0, 12);
-  const outcomePrompt = (room, rounds, known) => [`You are ACE, Project Lead & Chief of Staff of the Claude Project Office, and write the outcome of this ${room.kind === "meeting" ? "meeting" : "talk with " + room.who}.`, RULES, office(known.state, known.now), room.memo ? "Note of the earlier part:\n" + room.memo.text : "", "The conversation:\n\n" + said(recent(rounds, room.memo).rounds),
+  const outcomePrompt = (room, rounds, known, handed = []) => [`You are ACE, Project Lead & Chief of Staff of the Claude Project Office, and write the outcome of this ${room.kind === "meeting" ? "meeting" : "talk with " + room.who}.`, RULES, office(known.state, known.now), room.memo ? "Note of the earlier part:\n" + room.memo.text : "", "The conversation:\n\n" + said(recent(rounds, room.memo).rounds), list("Already approved and handed over from this room; never write these as assignments again:", handed),
     `Write only what was really said; an empty list is right when there was nothing. Something counts as decided only if the founder said so.
 - title: what it was about, at most 6 words.
 - decisions: what the founder decided.

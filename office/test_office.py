@@ -2539,6 +2539,9 @@ class Talk(unittest.TestCase):
     def test_who_speaks(self):
         r = self.page("return d.texts.map(x=>T.order({kind:'meeting'},x))", texts=["What next?", "@ghost can we?", "@LUNA and @nova, then @Luna", "mail neo@NEO.com or @nobody", "What do you all think?", "I want everyone's opinion", "Everyone agrees, go on", "@everyone", "Tell each of you apart"])
         everyone = [n for n in O.TEAM.values() if n != "ACE"]
+        yes = ["What do all eight agents think?", "Ask all agents for their opinion", "What does each one of you think?", "What do all of the agents think?", "All eight: your opinion please", "What does the team think?", "Every one of you: any concerns?", "Do you all agree?", "What does everybody recommend?"]
+        no = ["Does everyone have access?", "What do you think of the office?", "Everybody can log in now", "Is each of the pages done?", "I think NEO is right"]
+        self.assertEqual(self.page("return d.x.map(x=>T.everyone(x))", x=yes + no), [True] * len(yes) + [False] * len(no))
         self.assertEqual([r[k] for k in (0, 1, 2, 3, 6, 8)], [["ACE"], ["GHOST"], ["LUNA", "NOVA"], ["ACE"], ["ACE"], ["ACE"]])
         for k in (4, 5, 7):
             self.assertEqual((sorted(r[k]), r[k][-1]), (sorted(everyone + ["ACE"]), "ACE"))
@@ -2568,7 +2571,7 @@ class Talk(unittest.TestCase):
         r = self.page("w.say=p=>({NEO:'@ECHO?',ECHO:'@NEO?'})[who(p)]||'Enough.';const p=open(w,'#meeting');await p.settle();await p.send('@NEO start');return Object.values(w.docs).find(x=>x.replies).replies.map(x=>x.who)")
         self.assertEqual(r, ["NEO", "ECHO", "NEO", "ECHO", "ACE"])  # each speaks at most twice in a round, then ACE ends it
         # an outcome of a private talk is not told in a meeting, one of a meeting is
-        r = self.page("""w.docs={'rooms/talk-NEO':{kind:'talk',who:'NEO',at:1,touched:1,outcomes:[{at:1,decisions:['between us']}]},'rooms/meeting-a':{kind:'meeting',title:'A',at:2,touched:2,ended:3,outcomes:[{at:2,decisions:['for all']}]}};
+        r = self.page("""w.docs={'outcomes/o1':{room:'talk-NEO',at:1,decisions:['between us'],assignments:[]},'outcomes/o2':{room:'meeting-a',at:2,decisions:['for all'],assignments:[]},'rooms/meeting-a':{kind:'meeting',title:'A',at:2,touched:2,ended:3}};
           const p=open(w,'#meeting');await p.settle();await p.send('Hi');return [w.prompts[0].includes('between us'),w.prompts[0].includes('for all')]""")
         self.assertEqual(r, [False, True])
 
@@ -2640,6 +2643,8 @@ class Talk(unittest.TestCase):
     def test_the_address_is_data(self):
         self.assertEqual(self.page("return d.x.map(x=>T.arrival(x,1e12))", x=["", "#x", "#talk-bob", "#talk-neo/..", "#meeting-s!", "#meeting-sabc", "#talk-neo", "meeting"]),
                          [None, None, None, None, None, {"kind": "meeting", "who": "", "state": None}, {"kind": "talk", "who": "NEO", "state": None}, {"kind": "meeting", "who": "", "state": None}])
+        state = "#talk-neo-s" + base64.b32encode(json.dumps({"at": 1e12, "title": "t", "people": [["BOB", "working", "x"], ["NEO", "working", "x"], "ACE", [["ACE"], "x"]]}).encode()).decode().lower().rstrip("=")
+        self.assertEqual(self.page("return T.arrival(d.s,1e12).state.people", s=state), [["NEO", "working", "x"]])  # only the eight
         r = self.page("return d.at.map(at=>T.recentEnough({at},1e12)!==null)", at=[1e12, 1e12 + 9e5, 8e15, 9e99, -1, 1e12 - 86400000, 1e12 - 31 * 86400000])
         self.assertEqual(r, [True, False, False, False, False, True, False])
         r = self.page("w.browser['room.state']=JSON.stringify({at:9e99,title:'x',people:[]});const p=open(w,'#meeting');await p.settle();await p.send('Hi');return [p.text('title').slice(0,7),w.prompts[0].includes('Do not claim to know it')]")
@@ -2653,7 +2658,7 @@ class Talk(unittest.TestCase):
     def test_only_approved_assignments_leave_the_room(self):
         r = self.page("""w.say=p=>p.startsWith('You are ACE')&&p.includes('write the outcome')?d.got:'SECRETWORD';const p=open(w,'#meeting');await p.settle();await p.send('PRIVATE thing');p.ids.end.onclick();await p.settle();
           const box=p.ids.outcome,links=()=>box.all('a').map(a=>a.href),a=[p.text('title'),p.text('outcome'),links(),p.ids.discussion.hidden];const f=box.all('fieldset');f[1].all('input').find(x=>x.type==='checkbox').checked=false;f[0].all('input').find(x=>x.type==='text').value='Edited title';
-          await p.press('outcome','Approve');await p.settle();const l=links();p.close();const q=open(w,'');await q.settle();q.press('meetings','Preferences');await q.settle();q.ids['tab-outcome'].onclick();const again=q.ids.outcome.all('a').map(x=>x.href);await q.send('One more thing');return [a,l,again,Object.values(w.docs).find(x=>x.outcomes?.length).ended,w.prompts.at(-1).includes('PRIVATE thing')]""", got=self.GOT)
+          await p.press('outcome','Approve');await p.settle();const l=links();p.close();const q=open(w,'');await q.settle();q.press('meetings','Preferences');await q.settle();q.ids['tab-outcome'].onclick();const again=q.ids.outcome.all('a').map(x=>x.href);await q.send('One more thing');return [a,l,again,Object.values(w.docs).find(x=>x.kind==='meeting').ended,w.prompts.at(-1).includes('PRIVATE thing')]""", got=self.GOT)
         (title, words, before, hidden), links, again, ended, heard = r
         self.assertEqual((title, before, hidden, len(links), again, ended, heard), ("Preferences", [], True, 1, links, 0, True))  # nothing leaves before the approval; the same link later; a new message opens the meeting again
         for x in ("Start small", "How much?", "NOVA writes", "Needs your explicit approvalStoring client data"):
@@ -2677,6 +2682,60 @@ class Talk(unittest.TestCase):
         ids = self.page("return T.handover('o1234567',d.a.map(T.assignment),'a/b')", a=[{"title": "T%d" % k, "goal": "g" * 390, "why": "w" * 390, "done": ["d " * 100] * 6, "lead": "NEO", "stream": "office"} for k in range(8)])
         marks = [t["mark"] for u in ids for t in O.plan_outcome(urllib.parse.parse_qs(urllib.parse.urlsplit(u).query)["body"][0], 5)[0]]
         self.assertEqual((len(marks), len(set(marks))), (8, 8))
+
+    def test_what_ends_later_belongs_to_the_room_where_it_began(self):
+        """The founder goes to another room at every possible moment of a message, an outcome or a note (ECHO, #201)."""
+        go = "const go=async(p,to)=>{p.ids.back.onclick();p.ids.people.all('button').find(b=>b.id==='open-'+to).onclick()},steps=async n=>{for(let i=0;i<n;i++)await null},of=r=>Object.entries(w.docs).filter(([k,x])=>k.startsWith('rooms/'+r+'/')&&x.replies).map(([,x])=>[x.text,x.replies.map(y=>y.who),x.state]);"
+        r = self.page(go + """const bad=[];for(let n=0;n<140;n+=3){const w=S.world();w.say=p=>who(p)+' speaks';const p=open(w,'#talk-neo');await p.settle();p.type('For NEO only');p.ids.compose.onsubmit({preventDefault(){}});await steps(n);await go(p,'GHOST');await p.settle();
+            const of=r=>Object.entries(w.docs).filter(([k,x])=>k.startsWith('rooms/'+r+'/')&&x.replies).map(([,x])=>[x.text,x.replies.map(y=>y.who),x.state]);const seen=p.text('stream');await p.send('Hello');
+            const ok=JSON.stringify(of('talk-NEO'))==='[["For NEO only",["NEO"],"done"]]'&&JSON.stringify(of('talk-GHOST'))==='[["Hello",["GHOST"],"done"]]'&&!seen.includes('NEO only')&&!w.prompts.at(-1).includes('NEO only')&&w.prompts.length===2;if(!ok)bad.push([n,of('talk-NEO'),of('talk-GHOST'),seen])}return bad""")
+        self.assertEqual(r, [])
+        r = self.page(go + """const bad=[];for(let n=0;n<60;n+=3)for(const to of ['GHOST',null]){const w=S.world();w.say=p=>p.includes('write the outcome')?d.got:'x';const p=open(w,'#meeting');await p.settle();await p.send('Hi');p.ids.end.onclick();await steps(n);p.ids.back.onclick();if(to)p.ids.people.all('button').find(b=>b.id==='open-'+to).onclick();await p.settle();
+            const o=Object.values(w.docs).filter(x=>x.assignments),m=Object.entries(w.docs).find(([,x])=>x.kind==='meeting');if(o.length!==1||'rooms/'+o[0].room!==m[0]||!m[1].ended||m[1].title!=='Preferences'||p.ids.outcome.textContent.includes('Start small')&&to)bad.push([n,to])}return bad""", got=self.GOT)
+        self.assertEqual(r, [])
+        r = self.page(go + """let free;w.say=p=>p.startsWith('Below is a part')?new Promise(f=>{free=f}):'ok';const p=open(w,'#talk-neo');await p.settle();for(let i=0;i<14&&!free;i++)await p.send('secret '+'x'.repeat(3900));await go(p,'GHOST');free('NOTE of NEO');await p.settle();await p.send('Hi');
+          return [w.docs['rooms/talk-NEO'].memo.text,w.docs['rooms/talk-GHOST'].memo??null,w.prompts.at(-1).includes('NOTE of NEO')]""")
+        self.assertEqual(r, ["NOTE of NEO", None, False])
+        # a meeting goes on elsewhere: another room shows nothing of it, says why it has to wait, and cannot stop it
+        r = self.page(go + """let free;w.say=()=>new Promise(f=>{free=f});const p=open(w,'#meeting');await p.settle();await p.send('@NEO @LUNA in the meeting');await go(p,'GHOST');await p.settle();p.type('Hi');const a=[p.text('stream'),p.text('hint'),p.ids.stop.hidden,p.ids.send.disabled];free('one');await p.settle();free('two');await p.settle();free('three');await p.settle();
+          return [a,p.text('stream'),p.ids.send.disabled,p.ids.say.value,Object.values(w.docs).find(x=>x.replies).replies.map(x=>x.who)]""")
+        self.assertEqual(r, [["Nothing said yet.", "An answer is still being written in another room.", True, True], "Nothing said yet.", False, "Hi", ["NEO", "LUNA", "ACE"]])
+
+    def test_another_device_loses_nothing(self):
+        r = self.page("""let free;w.say=p=>p.includes('write the outcome')?d.got:who(p)==='LUNA'?new Promise(f=>{free=f}):'x';const p=open(w,'#meeting');await p.settle();await p.send('First');p.close();const one=open(w,'#meeting'),two=open(w,'#meeting');await one.settle();
+          one.type('@LUNA?');one.ids.compose.onsubmit({preventDefault(){}});await one.settle();two.ids.end.onclick();await two.settle();await two.press('outcome','Approve');await two.settle();const link=()=>two.ids.outcome.all('a').map(a=>a.href),a=link();free('mine');await one.settle();await one.send('Once more');
+          return [a.length,JSON.stringify(a)===JSON.stringify(link()),JSON.stringify(a)===JSON.stringify(one.ids.outcome.all('a').map(x=>x.href)),Object.values(w.docs).filter(x=>x.approved).length,one.text('title')]""", got=self.GOT)
+        self.assertEqual(r, [1, True, True, 1, "Preferences"])
+        # a second outcome: the first keeps its link, and ACE is told what was handed over
+        r = self.page("""w.say=p=>p.includes('write the outcome')?d.got:'x';const p=open(w,'#meeting');await p.settle();await p.send('First');p.ids.end.onclick();await p.settle();await p.press('outcome','Approve');await p.settle();const a=p.ids.outcome.all('a')[0].href;await p.send('More');p.ids.end.onclick();await p.settle();
+          return [w.prompts.at(-1).includes('never write these as assignments again:\\n- Criteria\\n- Second'),p.ids.outcome.all('a').map(x=>x.href===a),p.text('outcome').includes('Approved earlier')]""", got=self.GOT)
+        self.assertEqual(r, [True, [True], True])
+        # a round that stopped here and was finished on another device is shown as it stands
+        r = self.page("""let bad=true;w.say=()=>{if(bad)throw{code:'rate_limited'};return 'done now'};const one=open(w,'#talk-neo'),two=open(w,'#talk-neo');await one.settle();await one.send('Hi');bad=false;w.now+=1500;await two.press('stream','Go on');await two.settle();return [one.text('stream').includes('done now'),one.text('stream').includes('Go on'),w.prompts.length]""")
+        self.assertEqual(r, [True, False, 2])  # and it did not have to wait for the first one's lease
+
+    def test_typed_words_stay(self):
+        r = self.page("""const p=open(w,'#meeting');await p.settle();p.type('Precious');p.close();let q=open(w,'#meeting');await q.settle();const a=q.ids.say.value;w.fail=()=>true;await q.send();q.close();w.fail=()=>false;w.now+=1500;q=open(w,'');await q.settle();q.ids.new.onclick();await q.settle();const b=q.ids.say.value;await q.send();return [a,b,Object.values(w.docs).filter(x=>x.replies).map(x=>x.text),q.ids.say.value]""")
+        self.assertEqual(r, ["Precious", "Precious", ["Precious"], ""])
+        r = self.page("""const out=[];for(const n of [1,9,20,30]){const w=S.world();const p=open(w,'#talk-neo');await p.settle();p.type('First');p.ids.compose.onsubmit({preventDefault(){}});for(let i=0;i<n;i++)await null;p.type('First and a second thought');await p.settle();const a=p.ids.say.value;p.close();const q=open(w,'#talk-neo');await q.settle();const b=q.ids.say.value;await q.send();out.push([a,b,Object.values(w.docs).filter(x=>x.replies).map(x=>x.text)])}return out""")
+        self.assertEqual(r, [["and a second thought", "and a second thought", ["First", "and a second thought"]]] * 4)
+        # words typed before a running meeting was read go into that meeting; a meeting begun by hand stays its own
+        r = self.page("""let p=open(w,'#meeting');await p.settle();await p.send('Running');p.close();p=open(w,'#meeting');p.type('Early');await p.settle();const a=[p.ids.say.value,p.text('stream').includes('Running')];p.type('');p.ids.back.onclick();p.ids.new.onclick();p.type('New one');p.close();p=open(w,'#meeting');await p.settle();return [a,p.ids.say.value,p.text('stream').includes('Running')]""")
+        self.assertEqual(r, [["Early", True], "New one", False])
+        # what the founder changed in an outcome survives a message, another room and a reload
+        r = self.page("""w.say=p=>p.includes('write the outcome')?d.got:'x';let p=open(w,'#meeting');await p.settle();await p.send('Hi');p.ids.end.onclick();await p.settle();const first=()=>p.ids.outcome.all('fieldset')[0],title=()=>first().all('input').find(x=>x.type==='text').value;first().all('input').find(x=>x.type==='text').value='Mine';first().all('input').find(x=>x.type==='checkbox').checked=false;first().oninput();
+          await p.send('More');const out=[title()];p.ids.back.onclick();p.ids.people.all('button').find(b=>b.id==='open-NEO').onclick();await p.settle();p.ids.back.onclick();p.press('meetings','Pref');await p.settle();out.push(title());p.close();p=open(w,'');await p.settle();p.press('meetings','Pref');await p.settle();out.push(title(),first().all('input').find(x=>x.type==='checkbox').checked);return out""", got=self.GOT)
+        self.assertEqual(r, ["Mine", "Mine", "Mine", False])
+
+    def test_only_what_was_kept_is_shown_as_done(self):
+        r = self.page("""w.say=p=>p.includes('write the outcome')?d.got:'x';const p=open(w,'#meeting');await p.settle();await p.send('Hi');const box=()=>[p.ids.outcome.all('a').length,p.text('outcome').includes('Approved'),p.ids.outcome.all('button').some(b=>b.id==='approve'&&!b.disabled)];
+          w.fail=k=>k.startsWith('outcomes/');p.ids.end.onclick();await p.settle();const a=[p.text('outcome').slice(0,15),p.text('notice').slice(0,23)];w.fail=()=>false;p.ids.end.onclick();await p.settle();w.fail=k=>k.startsWith('outcomes/');const wait=p.press('outcome','Approve');for(let i=0;i<3;i++)await null;const mid=box();await wait;await p.settle();const b=[box(),p.text('notice')];w.fail=()=>false;await p.press('outcome','Approve');await p.settle();return [a,mid,b,box()]""", got=self.GOT)
+        self.assertEqual(r, [["No outcome yet.", "No outcome was written."], [0, False, False], [[0, False, True], "Your approval could not be saved. Try again."], [1, True, False]])
+
+    def test_a_duplicated_tab_is_another_one(self):
+        r = self.page("""let n=0;const tab={};w.say=()=>++n===1?new Promise(()=>{}):'Now '+n;let p=open(w,'#talk-neo',tab);await p.settle();await p.send('Hello');p.close();const a=open(w,'#talk-neo',tab),b=open(w,'#talk-neo',{...tab});await a.settle();await b.settle();a.press('stream','Go on');b.press('stream','Go on');await a.settle();await b.settle();
+          return [w.prompts.length,Object.values(w.docs).filter(x=>x.replies).map(x=>x.replies.length)]""")
+        self.assertEqual(r, [2, [1]])  # the first, interrupted run and one more
 
     def test_names_after_at(self):
         r = self.page("""const p=open(w,'#meeting');await p.settle();const open_=()=>p.ids.names.hidden?null:p.ids.names.kids.map(x=>x.kids[0].textContent);p.type('Hello');const a=open_();p.type('Hello @');const b=open_();p.type('Hello @n');const c=open_();p.key('ArrowDown');p.key('Enter');const e=[p.ids.say.value,open_(),w.prompts.length];p.type('a@');const f=open_();p.type('@');p.key('Escape');const g=open_();

@@ -21,13 +21,14 @@ Each reply is one run of Claude, asked for one employee only: that employee's ro
 |---|---|
 | a message in a talk | that employee only |
 | `@NAME`, one or several | those, in that order |
-| `@everyone`, or a question to all of them | all eight, ACE last |
+| `@everyone`, or a wish for the opinion of all of them (recognised by its words; `@everyone` is certain) | all eight, ACE last |
 | no name | ACE, who may ask up to four colleagues by `@NAME` |
 
 A colleague may ask another one by `@NAME`. Nobody speaks more than twice in a round, a round has at most ten replies, and ACE closes it when two or more others have spoken. Typing `@` opens the list of names.
 
 ## Never twice, never lost
 A message has its number before it is sent. It is stored first, then answered; the same number is never stored or asked a second time, whatever is pressed or reloaded and in however many tabs. One window at a time answers a round. After a failure or a reload the page says who has not answered and waits for "Go on".
+Whatever ends after a pause belongs to the room where it began, also when the founder is in another room by then. Another device changes only what it is about: rooms, rounds and outcomes are separate records, and only named fields are written. Something counts as kept or approved on the page only after the store confirmed it. Words not yet sent and changes to an outcome stay in this browser, also over a reload. A tab that the browser duplicated counts as another one.
 
 ## From the public page
 The address of the private page carries a short name (whom to talk to) and the office's public state packed into letters and digits. Nothing private travels that way. The private page treats it as data and sends nothing by itself. Anybody could make such a link, so the agents are told that this state came with the link and cannot be checked; a time that cannot be right is dropped.
@@ -35,7 +36,7 @@ The address of the private page carries a short name (whom to talk to) and the o
 ## From a meeting to the queue
 1. "End meeting" (in a talk: "Write outcome") lets ACE write decisions, open questions, next steps, matters for approval and assignments. A new message opens the meeting again.
 2. The founder edits, ticks and approves the assignments once. Until then no link exists. Matters for approval stand apart and have no tick box. That ACE sorts a matter there rests on its instruction, not on code; the founder's reading of each assignment, the charter and the gate stand behind it.
-3. One link opens GitHub's form with exactly the approved text; pressing Create there is the founder's own act. A very long list becomes two or more links.
+3. One link opens GitHub's form with exactly the approved text; pressing Create there is the founder's own act. A very long list becomes two or more links. A later outcome of the same room leaves the earlier link in place, and ACE is told what was handed over already.
 4. The issue is a task of the queue. The cloud run that claims it lets `control.py` check the text and create the tasks, each once, also after a second hand-over or a run that stopped halfway. No model decides there. Only an issue that the founder created on github.com counts, not one written through an app (as with `CW-APPROVE`, an agent that holds the founder's own login could not be told apart). GitHub names there who created the issue, not who edited it later: a line added afterwards to an issue of the founder would pass. Such tasks still meet every limit of the queue and the gate. Text of another shape creates nothing and blocks the task, which tells the founder.
 5. Streams under `on_hold` in `office.json` (now `product` and `backlog`) are created on hold until the founder accepts the office.
 
