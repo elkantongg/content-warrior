@@ -15,6 +15,7 @@ Queue with `python3 office/control.py add --stream office --title T --body-file 
 | 6 | Where the browser refuses storage and tabs cannot talk, a tab reads every 30 minutes: the 7 minutes of F2 cannot hold there | `EVERY` in `office/board/page.js` | 4.1, 4.2 |
 | 7 | Coming back from a replay draws the last reading but does not ask for a new one; the next tick (15 to 20 seconds) does, if one is due | `live` in `office/board/page.js` | 4.1 |
 | 8 | "Recovering" is no state of its own; the briefing says "Recovery is under way" from `stalled` and `Interrupted` | `STATES`, `CAUSE` | 4.3 |
+| 9 | Work shorter than the 6 minutes between two readings is never shown as it happens: NEO's repair of #218, 18:37 to 18:42 UTC, appeared only when finished | live log of the page, 18:31 to 19:14 UTC | 4.1, 4.3 |
 
 Call budget: 5 calls to GitHub's interface every 6 minutes are 50 an hour. At most 10 are left for a return from a hidden tab or a replay. The completion field of #218 lies in the claim record, which is already read, so it costs no call.
 
@@ -30,7 +31,7 @@ Call budget: 5 calls to GitHub's interface every 6 minutes are 50 an hour. At mo
 5. The real records of #204 are a permanent test: PULSE is never shown as completed.
 6. Room, panel and briefing agree on employee, task, state and last working time in every reading that a test makes.
 7. A return from a hidden tab or a replay asks for a reading when one is due. At most 60 GitHub calls in any hour: one and three tabs, reload every minute, storage kept and refused.
-8. Freshness and heartbeat limits stand on the page; where the browser keeps nothing, the page says that the 7 minutes do not hold.
+8. Work that began and ended between two readings is named with its times as past work, never as live. Freshness and heartbeat limits stand on the page; where the browser keeps nothing, the page says that the 7 minutes do not hold.
 9. ECHO and GHOST pass the exact commit. Needed changes to closed documents are listed, not made.
 
 **Lead:** NEO, on ORION's design; LUNA checks that the approved layout is kept.
