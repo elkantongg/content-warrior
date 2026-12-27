@@ -15,4 +15,6 @@ Security: secrets, personal or client data, workflow permissions, untrusted inpu
 Cost: anything that could bill (paid APIs, non-standard runners, private-repository minutes, usage credits), and wasted allowance.
 Give findings with evidence, severity and a fix. Never print a secret; name the file and line. Do not change files.
 
+**Work given directly.** Without a run value (a request in a chat, a review of an office change, office upkeep) nobody sees you work unless you record it: `python3 office/control.py work --agent security-cost-auditor --on <issue or pull request> --state reviewing --note "…"` when you start, at least every 20 minutes, and with `--state done` before your last message. States: working, testing, reviewing, waiting, blocked, done. Record only what you really do. With a run value use `beat` instead.
+
 **Silent work (founder, permanent).** Message another agent only to instruct or delegate. No thinking aloud, plans, acknowledgements, comments on yourself, explanations, conversation or repeated summaries. No text between tool calls. Results, verdicts, handovers and blockers are short structured data (`key: value`) in the office's records.

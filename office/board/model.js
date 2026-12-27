@@ -7,18 +7,21 @@ const Board = (() => {
     ["security-cost-auditor", "GHOST", "Security & Cost Auditor"], ["operations", "PULSE", "Operations Manager"]];
   const STATES = {
     working: "Recorded a sign of life in the last 30 minutes.",
-    testing: "The same, and the agent recorded that it is running tests or checks.",
+    testing: "The same, and the agent recorded that it is running tests.",
+    reviewing: "The same, and the agent recorded that it is checking somebody's work.",
     waiting: "Its next step depends on someone else: another agent, a cloud run starting, or you.",
-    idle: "Has no work now. Nothing is wrong.",
+    completed: "Finished its last piece of work within the last hour and has no new one.",
+    idle: "No record of work: none is under way that anybody wrote down.",
     blocked: "Its last task cannot continue without a decision.",
     quota: "Quota-limited: the office has used its own share of runs. The real allowance of your plan cannot be read here.",
-    unverified: "There is a claim of work but no recent proof: silent for over 30 minutes, a start that nobody took up, or GitHub could not be read.",
+    unverified: "Unknown. There is a sign of work but no recent proof: silent for over 30 minutes, a start that nobody took up, an open office change on which nobody is recorded, or GitHub could not be read.",
     stalled: "Silent for so long that recovery will restart or block the task."};
   const DUTY = {
     "project-lead": "Takes up each task, briefs the others, checks what they deliver and hands over the result. The only one who gives out work.", "developer": "Writes one task's change with its tests and opens the pull request.",
     "qa-engineer": "Checks each change independently against criteria fixed beforehand. Never repairs, only passes or fails.", "systems-architect": "Rules on architecture, scale and the order in which parts fit together, when a task depends on it.",
     "ui-ux-designer": "Owns the look and interaction of this office and checks how usable the product's pages are.", "product-strategist": "Keeps the work in line with your vision and requirements, and says what comes first.",
     "security-cost-auditor": "Watches security, exposure, spending and use of resources.", "operations": "Watches queue, runs, recovery and notices, and reports the facts."};
+  const DOING = ["working", "testing", "reviewing", "waiting", "blocked", "done"], LAST = 60;  // what `control.py work` may record; how long a finished piece is shown as completed
   const FRESH = 30, RECENT = 24 * 60, OLD_PAGE = 15, SKEW = 2, LONGEST = 4000, BOT = "github-actions[bot]";
   const name = k => (TEAM.find(t => t[0] === k) || [])[1] || "Unknown agent";
   const mins = (now, t) => (now - new Date(t).getTime()) / 60000;
@@ -37,6 +40,14 @@ const Board = (() => {
     } catch { return null; }
   }
 
+  // Work outside the queue: a comment that office/control.py `work` wrote and renews. Its time is GitHub's, not the writer's. Only the first line counts: a cloud session adds a footer. Anything of another shape is left out.
+  function work(c) {
+    try {
+      const w = JSON.parse(c.body.split("\n")[0].slice("OFFICE-WORK ".length));
+      return TEAM.some(t => t[0] === w.agent) && DOING.includes(w.state) && typeof w.note === "string" && parsed(c.updated_at) ? { agent: w.agent, state: w.state, note: line(w.note), n: +c.issue_url.split("/").pop(), at: c.updated_at, since: c.created_at, url: c.html_url } : null;
+    } catch { return null; }
+  }
+
   // Only what the page needs (it is also kept in the browser), and only from accounts that count: the founder's account (agents write through it) and GitHub's own.
   function slim(raw, cfg) {
     const mine = x => x.user && x.user.login === cfg.founder;
@@ -45,10 +56,34 @@ const Board = (() => {
       lock: lock.filter(Boolean), broken: lock.length > 0 && !lock[0],
       issues: raw.issues.filter(i => mine(i) && !i.pull_request).map(i => ({ n: i.number, title: i.title, url: i.html_url, open: i.state === "open", closed: i.closed_at, labels: i.labels.map(l => l.name) }))
         .filter(i => i.labels.includes("cw:task")),
-      pulls: raw.pulls.filter(p => mine(p) && /^(claude\/cw-task-|office\/)/.test(p.head.ref)).map(p => ({ n: p.number, title: p.title, url: p.html_url, ref: p.head.ref, open: p.state === "open", draft: p.draft, at: p.created_at, merged: p.merged_at })),
+      pulls: raw.pulls.filter(p => mine(p) && /^(claude\/cw-task-|office\/)/.test(p.head.ref)).map(p => ({ n: p.number, title: p.title, url: p.html_url, ref: p.head.ref, open: p.state === "open", draft: p.draft, at: p.created_at, merged: p.merged_at, sha: p.head.sha || "" })),
+      work: raw.comments.filter(c => mine(c) && c.body.startsWith("OFFICE-WORK ")).map(work).filter(Boolean),
+      since: raw.comments.length < 100 ? "" : raw.comments[raw.comments.length - 1].created_at,  // older comments were not read
       comments: raw.comments.filter(c => mine(c) || (c.user && c.user.login === BOT)).filter(c => /^CW-[A-Z]+\b/.test(c.body) || (c.user.login === BOT && /^@\S+ (recovery|this task is blocked)/.test(c.body)))
-        .map(c => ({ at: c.created_at, url: c.html_url, n: +c.issue_url.split("/").pop(), bot: c.user.login === BOT, body: line(c.body, 400) })),
+        .map(c => ({ at: c.created_at, url: c.html_url, n: +c.issue_url.split("/").pop(), bot: c.user.login === BOT, edited: !!c.updated_at && c.updated_at !== c.created_at, body: line(c.body, 400) })),
       runs: raw.runs.map(r => ({ event: r.event, conclusion: r.conclusion, at: r.updated_at }))};
+  }
+
+  // The last record of each person on each task or pull request outside the queue. A closed one is over, whatever the record says; one that nobody renewed for a day was abandoned.
+  function direct(d, now) {
+    const last = {};
+    for (const w of [...(d.work || [])].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) last[w.agent + w.n] = w;
+    const shut = n => d.pulls.some(p => p.n === n && !p.open) || d.issues.some(i => i.n === n && !i.open);
+    return Object.values(last).filter(w => shut(w.n) || w.state === "done" || mins(now, w.at) < RECENT).map(w => shut(w.n) ? { ...w, state: "done" } : w).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  }
+  const fresh = (w, now) => w.state !== "done" && mins(now, w.at) < FRESH && mins(now, w.at) >= -SKEW;
+
+  // Is this the founder's turn? A pull request: ECHO passed its present commit, never failed it, and nobody is recorded at work on it.
+  function ready(p, d, now) {
+    const said = d.comments.filter(c => !c.bot && !c.edited && c.n === p.n && /^CW-QA (PASS|FAIL)\b/.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+    const failed = d.comments.some(c => { const f = /^CW-QA FAIL ([0-9a-f]{10,40})\b/.exec(c.body); return !c.bot && c.n === p.n && f && p.sha.startsWith(f[1]); });  // the gate refuses such a commit too
+    const own = /^CW-QA PASS ([0-9a-f]{10,40})\b/.exec(said ? said.body : "");
+    return !!own && !failed && !!p.sha && p.sha.startsWith(own[1]) && !direct(d, now).some(w => w.n === p.n && fresh(w, now));
+  }
+  // A task in review: GitHub's account asked the founder, or an hour went by, or its result is older than what was read. Before that the gate may still merge it.
+  function asked(i, d, now) {
+    const own = d.comments.filter(c => c.n === i.n), result = own.filter(c => !c.bot && /^CW-RESULT review\b/.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+    return !result || mins(now, result.at) >= LAST || own.some(c => c.bot && /^CW-NOTICE\b/.test(c.body) && Date.parse(c.at) >= Date.parse(result.at));
   }
 
   const has = (i, label) => i.open && i.labels.includes(label);
@@ -82,10 +117,25 @@ const Board = (() => {
       return k && k.n > 0 ? say("unverified", "Start not taken up", "Task #" + go[0].n + " was called " + (k.n + 1) + " times without an answer. Your plan's allowance may be used up; that cannot be read here. It is tried again by itself.")
         : say("waiting", "Starting", "Task #" + go[0].n + " waits for a cloud run to take it up.");
     }
-    if (review.length >= L.open_reviews) return say("waiting", "Waiting for you", review.length + " tasks wait for your decision, so no new one starts.");
+    const yours = review.filter(i => asked(i, d, now)).length;
+    if (review.length >= L.open_reviews) return yours ? say("waiting", "Waiting for you", yours + " tasks wait for your decision, so no new one starts.") : say("waiting", "Finished work is being merged", review.length + " finished tasks are with the merge gate.");
     if (queued.length) return say("waiting", "About to start", "Task #" + queued[0].n + " is next. Recovery starts it at its next check.");
     if (blocked.length) return say("blocked", "Blocked", "Nothing is queued and " + blocked.length + " task(s) need a decision.");
-    return say("idle", "Idle", review.length ? "Nothing is queued. " + review.length + " task(s) wait for your decision." : "Nothing is queued.");
+    return say("idle", "Idle", yours ? "Nothing is queued. " + yours + " task(s) wait for your decision." : review.length ? "Nothing is queued. " + review.length + " finished task(s) are with the merge gate." : "Nothing is queued.");
+  }
+
+  // What goes on beside the queue. Only where the queue itself says nothing is under way; a sign of work without a fresh record is unknown, not idle.
+  function beside(o, d) {
+    if (!["Idle", "Blocked"].includes(o.title)) return o;
+    o = { ...o, queue: { state: o.state, title: o.title } };  // ACE answers for the queue, not for what others do beside it
+    const open = direct(d, o.now).filter(w => w.state !== "done"), now = open.filter(w => fresh(w, o.now)), busy = now.filter(w => !["waiting", "blocked"].includes(w.state));
+    const say = w => name(w.agent) + " " + w.state + " on #" + w.n;
+    if (busy.length) return { ...o, state: "working", title: "Office work", text: "Outside the queue: " + busy.map(say).join(", ") + "." };
+    if (now.length) return { ...o, state: "waiting", title: "Office work waits", text: "Outside the queue: " + now.map(say).join(", ") + "." };
+    const lost = d.pulls.find(p => p.open && p.ref.startsWith("office/") && !ready(p, d, o.now) && !open.some(w => w.n === p.n));
+    if (open.length) return { ...o, state: "unverified", title: "Unknown", text: say(open[0]) + ", last recorded " + ago(o.now, open[0].at) + ". Nobody can say whether it goes on.", lost };
+    if (lost) return { ...o, state: "unverified", title: "Unknown", text: "Office pull request #" + lost.n + " is open and not ready, and nobody is recorded at work on it.", lost };
+    return o;
   }
 
   // What does not fit together in one reading, or null. Labels and claim change seconds apart, so only the same misfit in two readings in a row is reported (`sure`).
@@ -96,36 +146,45 @@ const Board = (() => {
   }
 
   function team(d, o) {
-    const s = d.lock[0], held = s && s.state === "held", evidence = (find, text) => { const x = find[0]; return x ? { at: x.at, url: x.url, text: text(x) } : null; };
+    const s = d.lock[0], held = s && s.state === "held", extra = direct(d, o.now), evidence = (find, text) => { const x = find[0]; return x ? { at: x.at, url: x.url, text: text(x) } : null; };
     const by = re => d.comments.filter(c => !c.bot && re.test(c.body)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     const proof = {
       "project-lead": evidence(by(/^CW-RESULT /), c => "Result on #" + c.n + ": " + c.body.split(" ")[1]),
       "developer": evidence(d.pulls.filter(p => p.ref.startsWith("claude/")).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)), p => "Pull request #" + p.n),
       "qa-engineer": evidence(by(/^CW-QA (PASS|FAIL) /), c => "Verdict on #" + c.n + ": " + c.body.split(" ")[1])};
     return TEAM.map(([key, call, role]) => {
-      const last = d.lock.find(x => x.agent === key), now_ = held && s.agent === key;
+      const queue = d.lock.find(x => x.agent === key), now_ = held && s.agent === key, own = extra.filter(w => w.agent === key), on = own.filter(w => w.state !== "done").sort((a, b) => fresh(b, o.now) - fresh(a, o.now))[0];
+      const last = own[0] && (!queue || Date.parse(own[0].at) > Date.parse(queue.at)) ? own[0] : queue;
       let state = "idle", doing = "No assignment", stage = "–";
       if (now_) {
-        state = o.state === "working" ? (s.stage === "testing" || s.stage === "checking" ? "testing" : "working") : o.state;
+        state = o.state === "working" ? ({ testing: "testing", checking: "reviewing" }[s.stage] || "working") : o.state;
         doing = "Task #" + s.issue; stage = (s.stage ? s.stage + ": " : "") + line(s.note || "not reported");
       } else if (held && key === "project-lead") {
         state = o.state === "working" ? "waiting" : "unverified"; doing = "Task #" + s.issue; stage = "Waiting for " + name(s.agent);
       } else if (!held && key === "project-lead") {
-        state = o.state === "stalled" ? "unverified" : o.state; doing = o.go.length ? "Task #" + o.go[0].n : "No assignment"; stage = o.title;
+        const q = o.queue || o;
+        state = q.state === "stalled" ? "unverified" : q.state; doing = o.go.length ? "Task #" + o.go[0].n : "No assignment"; stage = q.title;
       } else if (last && last.issue && o.blocked.some(i => i.n === last.issue)) {
         state = "blocked"; doing = "Task #" + last.issue;
       }
+      if (!now_ && on && !(held && key === "project-lead" && !fresh(on, o.now))) {
+        state = fresh(on, o.now) ? on.state : "unverified"; doing = (held && key === "project-lead" ? "Task #" + s.issue + ", and " : "") + "Office work on #" + on.n; stage = on.state + ": " + on.note;
+      } else if (key === "project-lead" && !held && o.lost) {
+        state = "unverified"; doing = "Office pull request #" + o.lost.n; stage = "Nobody is recorded on it";
+      } else if (state === "idle" && !o.off && last && mins(o.now, last.at) < LAST && mins(o.now, last.at) >= -SKEW) {
+        state = "completed"; doing = "Finished: " + (last.n ? "office work on #" + last.n : last.issue ? "task #" + last.issue : "task " + (/^#\d+/.exec(last.note || "") || ["of the queue"])[0]); stage = line(last.note || "");
+      }
       if (o.title === "Not up to date" || o.title === "Reading failed") state = "unverified";
-      const tasks = [...new Set(d.lock.filter(x => x.agent === key && x.issue).map(x => x.issue))].filter(n => !(held && n === s.issue)).map(n => d.issues.find(i => i.n === n)).filter(i => i && result(i, d) !== "unfinished");
+      const tasks = [...new Set(d.lock.filter(x => x.agent === key && x.issue).map(x => x.issue))].filter(n => !(held && n === s.issue)).map(n => d.issues.find(i => i.n === n)).filter(i => i && result(i, d, o.now) !== "unfinished");
       return { key, call, role, duty: DUTY[key], recent: !!last && mins(o.now, last.at) < RECENT, state, doing, stage, last: last ? { at: last.at, url: last.url, text: line(last.note || "") } : null, proof: proof[key] || null, tasks };
     });
   }
 
   const pull = (i, d) => { const all = d.pulls.filter(p => p.ref === "claude/cw-task-" + i.n); return all.find(p => p.merged) || all[0] || null; };
-  function result(i, d) {
+  function result(i, d, now) {
     const p = pull(i, d);
     if (p && p.merged) return "merged";
-    if (i.open) return i.labels.includes("cw:review") ? "waits for you" : i.labels.includes("cw:blocked") ? "blocked" : "unfinished";
+    if (i.open) return i.labels.includes("cw:review") ? (asked(i, d, now) ? "waits for you" : "with the merge gate") : i.labels.includes("cw:blocked") ? "blocked" : "unfinished";
     return "closed, no merged pull request found";
   }
 
@@ -136,6 +195,7 @@ const Board = (() => {
       if (s.state === "held") out.push({ at: s.at, kind: "Recorded", url: s.url, text: s.note === "claimed" ? "ACE took up task #" + s.issue : name(s.agent) + " on #" + s.issue + (s.stage ? " (" + s.stage + ")" : "") + ": " + line(s.note) });
       else if (s.note && !(older && older.state === "free" && older.note === s.note)) out.push({ at: s.at, kind: "Recorded", url: s.url, text: /^#\d/.test(s.note) ? "ACE handed over " + line(s.note) : (s.note.startsWith("start ") ? "Queue: " : "Recovery: ") + line(s.note) });
     });
+    (d.work || []).forEach(w => out.push({ at: w.at, kind: "Recorded", url: w.url, text: name(w.agent) + " on #" + w.n + " (" + w.state + ", since " + new Date(w.since).toISOString().slice(11, 16) + " UTC): " + w.note }));
     d.comments.forEach(c => out.push({ at: c.at, kind: "GitHub", url: c.url, text: "#" + c.n + ": " + line(c.body) }));
     d.pulls.forEach(p => { out.push({ at: p.at, kind: "GitHub", url: p.url, text: "Pull request #" + p.n + " opened: " + line(p.title) }); if (p.merged) out.push({ at: p.merged, kind: "GitHub", url: p.url, text: "Pull request #" + p.n + " merged: " + line(p.title) }); });
     return out.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
@@ -147,8 +207,8 @@ const Board = (() => {
       ...(o.state === "stalled" ? [item("stalled:" + s.run + s.at, "Task #" + s.issue + " has stalled. Recovery handles it; nothing to do unless this stays.", s.url)] : []),
       ...(o.title === "Start not taken up" || o.title === "Interrupted" ? [item(o.title + (o.go[0] || o.active[0]).n, o.text, (o.go[0] || o.active[0]).url)] : []),
       ...o.blocked.map(i => item("blocked:" + i.n + again(i), "Task #" + i.n + " is blocked: " + i.title, i.url)),
-      ...o.review.map(i => { const p = pull(i, d); return item("review:" + i.n + again(i), "Task #" + i.n + " waits for your decision: " + i.title + (p ? " (pull request #" + p.n + ")" : ""), p ? p.url : i.url); }),
-      ...d.pulls.filter(p => p.open && !p.draft && p.ref.startsWith("office/")).map(p => item("pull:" + p.n, "Office pull request #" + p.n + " is open: " + p.title, p.url)),
+      ...o.review.filter(i => asked(i, d, o.now)).map(i => { const p = pull(i, d); return item("review:" + i.n + again(i), "Task #" + i.n + " waits for your decision: " + i.title + (p ? " (pull request #" + p.n + ")" : ""), p ? p.url : i.url); }),
+      ...d.pulls.filter(p => p.open && !p.draft && p.ref.startsWith("office/") && ready(p, d, o.now)).map(p => item("pull:" + p.n + p.sha, "Office pull request #" + p.n + " passed ECHO's check and waits for your decision (merge only when cw-gate is green): " + p.title, p.url)),
       ...(o.off ? [item("off", "The office is switched off.", null)] : [])];
   }
 
@@ -160,10 +220,10 @@ const Board = (() => {
 
   // readAt: when GitHub was read; sure: the reading before showed the same misfit; trouble: why the last reading failed.
   function model(d, cfg, now, readAt, sure = false, trouble = "") {
-    const read = office(d, cfg, now, readAt, sure), o = trouble ? failed(read, readAt, trouble) : read;
+    const read = beside(office(d, cfg, now, readAt, sure), d), o = trouble ? failed(read, readAt, trouble) : read;
     return { office: o, team: team(d, o), attention: attention(d, read), queue: [...o.go, ...o.queued], timeline: timeline(d).slice(0, 80),
       resumed: d.comments.filter(c => c.bot && /^CW-RESUME/.test(c.body)).map(c => ({ key: "resume:" + c.url, text: "The office works again on task #" + c.n + ".", url: c.url })),
-      done: d.issues.filter(i => !["unfinished", "blocked"].includes(result(i, d))).sort((a, b) => b.n - a.n).slice(0, 25).map(i => ({ ...i, result: result(i, d), pull: pull(i, d) })) };
+      done: d.issues.filter(i => !["unfinished", "blocked"].includes(result(i, d, now))).sort((a, b) => b.n - a.n).slice(0, 25).map(i => ({ ...i, result: result(i, d, now), pull: pull(i, d) })) };
   }
 
   // Who passed work on to whom: two records in a row of one run that name different agents. Oldest first; `since` leaves out what was already shown.
@@ -174,7 +234,7 @@ const Board = (() => {
 
   // The office at an earlier record, for looking back. Labels of that time are not known, so tasks and decisions stay out and only the records of the claim speak.
   function past(d, k, cfg) {
-    const s = d.lock[k], now = Date.parse(s.at), then = { ...d, lock: d.lock.slice(k), broken: false, issues: [], pulls: [], comments: [], runs: [] }, o = office(then, cfg, now, now, false);
+    const s = d.lock[k], now = Date.parse(s.at), then = { ...d, lock: d.lock.slice(k), broken: false, issues: [], pulls: [], comments: [], runs: [], work: [] }, o = office(then, cfg, now, now, false);
     if (s.state !== "held") Object.assign(o, { state: "idle", title: "Between tasks" });
     const own = timeline({ lock: d.lock.slice(k, k + 2), comments: [], pulls: [] }).filter(t => t.at === s.at)[0], before = d.lock[k + 1];
     const pass = before && before.state === "held" && s.state === "held" && before.run === s.run && before.agent !== s.agent ? [before.agent, s.agent] : null;

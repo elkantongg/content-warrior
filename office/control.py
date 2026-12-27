@@ -37,6 +37,7 @@ LIM, REPO, FOUNDER = C["limits"], C["repo"], C["founder"]
 STATES = ("cw:queued", "cw:go", "cw:active", "cw:review", "cw:blocked", "cw:done", "cw:held")  # held: deferred by the founder, never started by itself
 TEAM = {"project-lead": "ACE", "developer": "NEO", "qa-engineer": "ECHO", "systems-architect": "ORION", "ui-ux-designer": "LUNA",
         "product-strategist": "NOVA", "security-cost-auditor": "GHOST", "operations": "PULSE"}
+DOING = ("working", "testing", "reviewing", "waiting", "blocked", "done")  # what somebody outside the queue is doing; shown on the dashboard
 STAGES = ("planning", "building", "testing", "checking", "recording")  # what the holder of the claim says it does; shown on the dashboard (office/board)
 CLOSED_DAYS = 7  # how long a task that a merge closed is still looked at: older ones are history
 PAUSE_MIN = 30  # the office "works again" after at least this long without a run
@@ -208,7 +209,42 @@ def needs_notice(comments):
     return last is not None and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-NOTICE") for c in comments[last:])
 
 
-def resumed(history):
+def length(m):
+    return "%d h %d min" % divmod(m, 60)
+
+
+def causes(idle, start, queued, full=False):
+    """What a pause was made of, from the records only: idle holds the free states of the claim, newest first; queued is when GitHub last saw the task
+    queued; full: GitHub's account wrote during the pause that too many reviews were open. The allowance itself cannot be read, so a start that nobody answered names it as possible, not as fact."""
+    end, out = idle[-1]["at"], []
+    calls = [s["at"] for s in idle if s.get("kicks")]
+    ready = max(end, min(queued, start)) if queued else None
+    called = max(calls[-1], ready) if calls and ready else calls[-1] if calls else None
+    span = lambda a, b: minutes(dt.datetime.fromisoformat(b), a)
+    if ready and span(end, ready) >= 5:
+        out.append("%s without a task in the queue" % length(span(end, ready)))
+    if ready and span(ready, called or start) >= 5:
+        why = spent(idle[-1], dt.datetime.fromisoformat(ready))
+        out.append("%s queued but not started: %s" % (length(span(ready, called or start)), "the office's share of runs was used" if why else "too many reviews were open" if full else "a late check"))
+    if called and span(called, start) >= 5:
+        out.append("%s until a cloud run answered %d call%s: allowance used up or a late start" % (length(span(called, start)), len(calls), "" if len(calls) == 1 else "s"))
+    return "; ".join(out)
+
+
+def standstill(state, issues, now):
+    """(kind, words) if nothing runs and nothing can start until the founder or time changes it, else None."""
+    if state["state"] == "held" or any(minutes(now, k["at"]) < LIM["unclaimed_min"] for k in (state.get("kicks") or {}).values()) or tasks(issues, "cw:go") or tasks(issues, "cw:active"):
+        return None
+    queued, held_ = len(tasks(issues, "cw:queued")), len(tasks(issues, "cw:held"))
+    if not queued:
+        return "empty", "no task is queued%s. It starts again when one is" % (" and %d are on hold" % held_ if held_ else "")
+    if spent(state, now):
+        return "share", "%d queued, but the office's share of runs is used: %s. It goes on by itself" % (queued, spent(state, now))
+    if hold(state, issues, now):
+        return "reviews", "%d queued, but %s. Decide one of them and it goes on" % (queued, hold(state, issues, now))
+
+
+def resumed(history, queued=None, full=False):
     """(why, since when) if the run that now holds the claim ended a pause or a stall, else None. history: states of the claim, newest first."""
     if not history or history[0]["state"] != "held":
         return None
@@ -221,7 +257,8 @@ def resumed(history):
     if any(s.get("note", "").startswith("restart ") for s in idle):
         return "after recovery", start
     gap = minutes(dt.datetime.fromisoformat(start), idle[-1]["at"])
-    return ("after a pause of %d h %d min" % divmod(gap, 60), start) if gap >= PAUSE_MIN else None
+    parts = causes(idle, start, queued, full)
+    return ("after a pause of %s%s" % (length(gap), " (%s)" % parts if parts else ""), start) if gap >= PAUSE_MIN else None
 
 
 def goes_on(state, issues):
@@ -660,6 +697,28 @@ def cmd_beat(a):
     return {"ok": True}
 
 
+def cmd_work(a):
+    """A sign of life for work outside the queue: one comment for each piece of work, renewed in place. It never touches the claim. The page takes its time from GitHub.
+    It does not begin with CW-, so that it starts no gate run."""
+    a.note = " ".join(terse(a.note, C["silent"]["beat_words"]).split())
+    if "@" in a.note:
+        sys.exit("a note names nobody with @: GitHub would call that person")
+    text = "OFFICE-WORK " + json.dumps({"agent": a.agent, "state": a.state, "note": a.note, "at": utcnow().isoformat()}, sort_keys=True)
+    old = None
+    for c in api("issues/%d/comments?per_page=100" % a.on, pages=True):
+        if c["user"]["login"] == FOUNDER and c["body"].startswith("OFFICE-WORK "):
+            try:
+                w = json.loads(c["body"].split("\n")[0][len("OFFICE-WORK "):])  # GitHub access in a cloud session adds a footer below
+                old = c if w["agent"] == a.agent and w["state"] != "done" else None if w["agent"] == a.agent else old
+            except (ValueError, KeyError, TypeError):
+                pass
+    if old:
+        api("issues/comments/%d" % old["id"], "PATCH", {"body": text})
+    else:
+        comment(a.on, text)
+    return {"ok": True, "renewed": bool(old)}
+
+
 def task_pulls(n):
     return [p for p in api("pulls?state=all&head=%s:claude/cw-task-%d&per_page=20" % (FOUNDER, n)) if p["user"]["login"] == FOUNDER and p["base"]["ref"] == "main"]
 
@@ -689,7 +748,7 @@ def automerge(n):
 
 
 def ended(n):
-    """Why a permission for task n alone is over for good, or None. Nothing is stored and nothing is written to the variable: GitHub's records are
+    """Why task n can never merge by itself again, or None. It holds for a permission for one task and for "on" alike. Nothing is stored and nothing is written to the variable: GitHub's records are
     read each time, and what they show once they show ever after. Records that cannot be read raise RuntimeError."""
     pulls = task_pulls(n)
     if any(p["merged_at"] for p in pulls):
@@ -718,11 +777,6 @@ def ended(n):
         return "QA's last verdict at the hand-off was a fail"
 
 
-def over(n):
-    """ended(n) where the permission names one task; "on" for every task has no such end."""
-    return ended(n) if os.environ.get("CW_AUTOMERGE") != "on" else None
-
-
 def merges_itself(n):
     """True while the open pull request of a task in review may still merge without the founder."""
     if n not in LOOKED:
@@ -736,7 +790,7 @@ def may_merge(n):
     p = task_pull(n)
     if p and p["merged_at"]:
         return True
-    if not p or over(n):
+    if not p or ended(n):
         return False
     result = [c for c in api("issues/%d/comments?per_page=100" % n, pages=True) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT review")]
     g = gate(p["number"])
@@ -812,12 +866,47 @@ def notify(only=None):
 
     def works(i):
         tip, s = read_lock()
-        again = resumed(lock_history(tip)) if s["state"] == "held" and s["issue"] == i["number"] else None
+        again = None
+        if s["state"] == "held" and s["issue"] == i["number"]:
+            put = [e["created_at"].replace("Z", "+00:00") for e in api("issues/%d/events?per_page=100" % i["number"], pages=True) if e["event"] == "labeled" and e["label"]["name"] == "cw:queued"]
+            past = lock_history(tip)
+            k = next((k for k, x in enumerate(past) if x["state"] == "held" and x["run"] != past[0]["run"]), None)
+            full = bool(k) and past[k - 1]["state"] == "free" and by_bot(past[k]["issue"], "CW-IDLE reviews", past[k - 1]["at"])
+            again = resumed(past, put[-1] if put else None, full)
         if again and not any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-RESUME") and minutes(dt.datetime.fromisoformat(c["created_at"].replace("Z", "+00:00")), again[1]) >= 0
                              for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True)):
             comment(i["number"], "CW-RESUME @%s the office works again, %s. It took up this task." % (FOUNDER, again[0]))
 
     each([(waits, (i, "is blocked")) for i in tasks(todo, "cw:blocked")] + [(waits, (i, "waits for your decision")) for i in tasks(todo, "cw:review")] + [(works, i) for i in tasks(todo, "cw:active")], lambda t: t[0](t[1]))
+
+
+def by_bot(n, word, since=""):
+    """Has GitHub's own account already said this on the task, at or after a moment?"""
+    return any(c["user"]["login"] == "github-actions[bot]" and c["body"].startswith(word) and (not since or stamp(c["created_at"]) >= dt.datetime.fromisoformat(since))
+               for c in api("issues/%d/comments?per_page=100" % n, pages=True))
+
+
+def tell_finished():
+    """A task that ended as done without a change to merge is told once too. A merge has its own message (settle)."""
+    def one(i):
+        said_ = [c for c in api("issues/%d/comments?per_page=100" % i["number"], pages=True) if c["user"]["login"] == FOUNDER and c["body"].startswith("CW-RESULT ")]
+        if said_ and said_[-1]["body"].startswith("CW-RESULT done") and not by_bot(i["number"], "CW-DONE"):
+            comment(i["number"], "CW-DONE @%s this task is finished. The result is in the comment above." % FOUNDER)
+    shut = api("issues?state=closed&labels=cw:task,cw:done&creator=%s&sort=updated&per_page=50" % FOUNDER)
+    each([i for i in tasks(shut, "cw:done") if i.get("closed_at") and (utcnow() - stamp(i["closed_at"])).total_seconds() < 86400], one)
+
+
+def tell_standstill():
+    """Once per pause and cause, on the task that ran last: why the office stands still. Not while a finished change may still merge by itself."""
+    tip, s = read_lock()
+    todo = issues()
+    why = standstill(s, todo, utcnow())
+    if not why or any(merges_itself(i["number"]) for i in tasks(todo, "cw:review")):
+        return
+    past = lock_history(tip)
+    k = next((k for k, x in enumerate(past) if x["state"] == "held"), None)
+    if k and not by_bot(past[k]["issue"], "CW-IDLE %s" % why[0], past[k - 1]["at"]):
+        comment(past[k]["issue"], "CW-IDLE %s\n\n@%s the office stands still: %s." % (why[0], FOUNDER, why[1]))
 
 
 def cmd_notify(a):
@@ -837,7 +926,7 @@ def cmd_watch(a):
     out = recover(a)
     if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
         try:
-            notify()  # after recovery: a failed notice must not stop it
+            each([notify, tell_finished, tell_standstill], lambda do: do())  # after recovery: a failed notice must not stop it, nor the others
         finally:
             next_check()
         if any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review")):
@@ -882,8 +971,10 @@ def recover(a):
         comment(n, "@%s this task is blocked: %s. It will not be retried. Remove `cw:blocked` and add `cw:queued` to try again." % (FOUNDER, why))
     elif action not in ("note", "free"):
         move(n, "cw:go")
-        if action == "restart" or old + 1 == 3:
+        if action == "restart":
             comment(n, "@%s recovery: %s. The task was started again." % (FOUNDER, why))
+        elif old + 1 == 2:  # an hour without an answer
+            comment(n, "@%s recovery: %s. No cloud run answered 3 calls. Your plan's allowance is probably used up, or the scheduled task is off; neither can be read here. It is called again by itself, at no cost." % (FOUNDER, why))
     return out
 
 
@@ -937,6 +1028,7 @@ def gate(n):
 def cmd_gate(a):
     if a.pr is None:  # every finished task that waits
         some = [task_pull(i["number"]) for i in tasks(issues(), "cw:review")]
+        some += [p for p in api("pulls?state=open&per_page=100", pages=True) if p["user"]["login"] == FOUNDER and p["head"]["ref"].startswith("office/")]  # this run may have displaced theirs
         return each([p["number"] for p in some if p and p["state"] == "open"], lambda n: look(n, a.dry))  # one in trouble must not stop the others
     g = look(a.pr, a.dry)
     if g.get("tell"):  # only after an event of this pull request, so that gate and cw-watch cannot call each other in turn
@@ -950,7 +1042,7 @@ def look(n, dry):
         return g
     api("statuses/" + g["sha"], "POST", {"state": g["state"], "context": "cw-gate", "description": ("%s risk. %s" % (g["risk"], "; ".join(g["open"]) or "ready"))[:140]})
     own = re.fullmatch(r"claude/cw-task-(\d+)", g["branch"])
-    on = automerge(int(own[1]) if own else None)
+    on = automerge(int(own[1]) if own else None) and os.environ.get("CW_OFFICE") == "on"  # "stopping everything" stops merges too
     if on and g["state"] == "failure" and own:
         g["tell"] = True
     if g["test_again"] and on and not g["testing"]:
@@ -958,7 +1050,7 @@ def look(n, dry):
     if g["auto_merge"] and on:
         task = int(own[1])
         try:  # read afresh, right before the merge: the time may have passed and the records may have changed since this command started
-            g["ended"] = over(task) or (None if automerge(task) else "its time is over")
+            g["ended"] = ended(task) or (None if automerge(task) else "its time is over")
         except RuntimeError:
             g["ended"] = "GitHub's records cannot be read"
         if g["ended"]:
@@ -992,6 +1084,8 @@ def main():
     x.add_argument("--first", action="store_true", help="ahead of the rest of the queue, only when the founder asks")
     x = q.add_parser("beat")
     x.add_argument("--run", required=True), x.add_argument("--note", default="working"), x.add_argument("--agent", choices=TEAM, default="project-lead"), x.add_argument("--stage", choices=STAGES)
+    x = q.add_parser("work", help="work given directly, outside the queue: who does what on which issue or pull request")
+    x.add_argument("--on", type=int, required=True), x.add_argument("--agent", choices=TEAM, required=True), x.add_argument("--state", choices=DOING, required=True), x.add_argument("--note", required=True)
     x = q.add_parser("finish")
     x.add_argument("--run", required=True), x.add_argument("--result", choices=RESULTS, required=True), x.add_argument("--note", required=True)
     q.add_parser("notify").add_argument("issue", type=int)

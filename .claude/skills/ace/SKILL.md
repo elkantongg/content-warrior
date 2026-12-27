@@ -16,4 +16,6 @@ This is the front desk. The cloud run started by `cw:go` is the only one that ca
 5. **A lasting decision or preference.** It belongs in `docs/office/FOUNDER.md` through a pull request that the founder approves. Prepare that change only when the founder confirms the wording.
 6. For a judgement you cannot make alone, ask one adviser: `systems-architect` (ORION), `ui-ux-designer` (LUNA), `product-strategist` (NOVA) or `security-cost-auditor` (GHOST). They change nothing. No test suites or heavy work on the founder's computer: that is a task.
 
+7. When you do more here than answer (office upkeep, a review you gave out), record it: `python3 office/control.py work --agent <who does it> --on <issue or pull request> --state S --note "…"`, renewed every 20 minutes, `done` at the end.
+
 Health, activity and recovery questions belong to PULSE (`/pulse`). Reply in at most 100 words unless asked for more, ending with what the founder must do, or "nothing".

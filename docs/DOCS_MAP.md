@@ -2,6 +2,7 @@
 | File | Holds |
 |------|-------|
 | `docs/PROGRESS.md` | **Active** milestone, scope, decisions, blockers, next task. The authoritative status. |
+| `docs/office/RECORDS.md` | Public addresses of the office's records, for ChatGPT or any reader without a login. |
 | `docs/VIDEO_REQUIREMENTS.md` | **Authoritative** founder product requirements (D1–D8 adaptive delegation, P1–P14), video workflow requirements and the Resolve/CW source-of-truth contract. |
 | `docs/CAPABILITIES.md` | Capability registry: what is verified, how, maturity, limits. |
 | `docs/WORKSPACE_PROPOSAL.md` | Workspace plan: W1a–W1e and W1.5 built; proposed W2–W4 roadmap (§7). |
