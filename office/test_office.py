@@ -462,7 +462,7 @@ print(json.dumps([t["comments"]] if m[2] else t["issue"]))
         for first in (True, False):
             with tempfile.NamedTemporaryFile("w") as t, A(O, "api", side_effect=[[], {"number": 5}]) as api:
                 O.cmd_add(argparse.Namespace(stream="office", title="t", body_file=t.name, first=first))
-                self.assertEqual("cw:first" in api.call_args.args[2]["labels"], first)
+                self.assertEqual(api.call_args.args[2]["labels"], ["cw:task", "cw:queued"] + ["cw:first"] * first)
         with tempfile.NamedTemporaryFile("w") as t, A(O, "api", side_effect=[[], {"number": 5}]) as api, mock.patch.dict(O.C, on_hold=["product"]):
             O.cmd_add(argparse.Namespace(stream="product", title="t", body_file=t.name, first=False))  # whoever adds it: a stream on hold waits for the founder
             self.assertEqual(api.call_args.args[2]["labels"], ["cw:task", "cw:held"])

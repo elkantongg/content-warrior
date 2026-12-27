@@ -31,11 +31,11 @@ Approved by the founder on 2026-12-22. The Project Lead is the only dispatcher o
 
 ## Talking to ACE and PULSE
 In any Claude Code session on this repository the founder writes to a department by name, in ordinary words. Commands (`/ace`, `/pulse`, `/office`) work too but are never needed.
-The office page opens such a chat in the browser with the message filled in when a person is clicked, and can keep one permanent chat per person. Chatting inside the page would need a paid API (`docs/office/ACCEPTANCE.md`).
+The office page leads to one permanent conversation for each employee and to the boardroom (`docs/office/TALK.md`); a filled-in new chat is the way out when one was deleted. Chatting inside the page would need a paid API (`docs/office/ACCEPTANCE.md`).
 - **ACE**: direction, development, delegation, strategic decisions. **PULSE**: progress, health, agent activity, blockers, recovery.
 - **All eight departments**: `/office` shows them with their recorded activity; `/office luna …` (or any name) puts a question to one. Advisers answer directly;
   NEO and ECHO report on their work, and new work still goes through ACE's queue.
-- These sessions are a front desk, not a second dispatcher. They reach development only through `office/control.py`: ACE queues tasks (`add`) and records the
+- These sessions are a front desk, not a second dispatcher. They reach development only through `office/control.py`: ACE, or in a permanent conversation the employee spoken to, queues a task whose text the founder approved (`add`), and ACE records the
   founder's decision on a waiting task (`decide`); PULSE reads (`report`) and may run the same recovery as `cw-watch` (`watch`).
 - In code: only a cloud run can `claim`, and the claim lock admits one. `decide` works only outside the cloud and only on tasks in review, blocked or deferred.
   Without that computer the founder decides by label on github.com: take off `cw:review`, `cw:blocked` or `cw:held` and add `cw:queued`, or close the issue to end the task.

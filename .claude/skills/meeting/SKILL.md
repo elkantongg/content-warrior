@@ -33,6 +33,6 @@ When the founder ends the meeting or asks for the outcome, write: **Agreed decis
 
 Then ask which assignments go into the queue, and say that their text becomes public on GitHub. Silence or a general "good" is no approval; "approve 1 and 3" or "approve all" is. For each approved one, and with exactly the text shown, write `Goal`, `Done when` and `Lead` to a scratch file outside the repository and run
 `python3 office/control.py add --stream S --title T --body-file F`
-It starts by itself when its turn comes; tasks of a stream on hold wait until the founder has accepted the office. Report the numbers. The same title is never added twice.
+It starts by itself when its turn comes; a task of a stream on hold waits until the founder releases it. Report the numbers. The same title is never added twice.
 
 The conversation stays open: a later message goes on with the same meeting or starts a new one, with the decisions so far still known.
