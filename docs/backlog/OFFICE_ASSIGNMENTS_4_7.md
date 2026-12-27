@@ -4,7 +4,7 @@ Prepared by ACE on 2026-12-27 (UTC) for issue #199, whose text is authoritative 
 Queue with `python3 office/control.py add --stream office --title T --body-file F` once pull request #220 is on `main`; `A4` to `A6` stand for the numbers of the earlier ones.
 
 ## What the page does today (read and probed on `main` `2ea5ce1`)
-`office/board/model.js` was run with node on GitHub's real records, at 18:27 UTC. No page was opened.
+`office/board/model.js` was run with node on GitHub's real records, at 18:27 UTC. The published page, opened at 18:30 UTC, showed row 1 live.
 | # | Observed | Where | Criterion of #199 |
 |---|---|---|---|
 | 1 | Anybody whose last record is under 60 minutes old shows as "completed", without proof. Seen now for NEO, ORION and GHOST on #218, which is still running | `team` | 4.3 |
@@ -71,7 +71,7 @@ Depends on: #A4, #A5
 Files: none
 ```
 **Design point.** One task at a time means that a queued observer holds the claim and cannot watch another task begin. So ECHO observes from a cloud conversation outside the queue, recorded with `control.py work`, while the task of assignment 7 runs. #199 is the place of its report; this text is queued only if the founder prefers a task.
-**Needs.** The cloud environment refuses `elkantongg.github.io` (HTTP 403 of its proxy, seen again on 2026-12-27). The founder allows this one host, or a permitted independent observation replaces it.
+**Access.** The cloud environment refused `elkantongg.github.io` until the host was allowed on 2026-12-27 at 18:29 UTC; the published page then opened from this conversation. That ECHO's own session reaches it is to be checked first.
 
 ## Assignment 7: interruption and recovery
 ```
