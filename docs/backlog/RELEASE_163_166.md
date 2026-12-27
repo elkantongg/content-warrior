@@ -34,7 +34,7 @@ Checked on 2026-12-27 against `main` `2651705`. Nothing is built here. Layout an
 - Each source adds one browser test module and one acceptance record that are not on `main`; they are named below without their folder (`tests`, `docs`).
 - Merge: each source head conflicts with `main` in `docs/AGENT_HANDOVER.md` (`git merge-tree`), a file the issues say not to take.
 - Gate: each draft's product diff has added or removed lines matching `merge.risky` (#68: 2, #116: 7, #80: 10, #64: 13). Founder likely (GHOST). Page diffs
-  are 242 to 326 lines, under 400 (`git diff` from the merge base). GHOST reports nothing billable for `cw-tests` (public repository, standard runners).
+  are 241 to 325 lines, under 400 (`git diff --numstat` from the merge base). GHOST reports nothing billable for `cw-tests` (public repository, standard runners).
 
 ## #163 Agency routing
 Files: cw/web/agency.js
