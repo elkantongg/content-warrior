@@ -225,16 +225,25 @@ function alerts() {
   $("alertnote").textContent = { granted: "Alerts are on while this page is open.", denied: "This browser blocks alerts for this page.", missing: "This browser has no alerts." }[p] || "";
 }
 
-function chosen() { const u = Board.kept(store.get("chat." + $("who").value, "")); $("resume").hidden = !u; $("resume").href = u || ""; $("code").href = Board.chat($("who").value || "project-lead", "", REPO); $("keep").value = u || ""; $("keepnote").textContent = ""; $("keep-who").textContent = $("who").value ? Board.TEAM.find(x => x[0] === $("who").value)[1] : "this agent"; }
+function chosen() { $("code").href = Board.chat($("who").value || "project-lead", "", REPO); }
 
 $("who").append(...Board.TEAM.map(([key, call, role]) => el("option", { value: key, title: role }, call)));
 $("who").onchange = chosen;
 $("live").onclick = live; $("play").onclick = play; $("moment").oninput = () => { stop(); look(+$("moment").value, false); };
-// Talk and meetings happen on a private page in the founder's own Claude account (office/talk). It gets the name and the public state shown here, nothing else.
-const ROOMS = "https://claude.ai/artifact/CBNNziFuWwTHeiScuDCSo8", enter = where => window.open(ROOMS + "#" + where + (present ? "-" + Board.pack(present.m, present.at) : ""), "_blank", "noopener,noreferrer");
-$("talk").onclick = () => enter("talk-" + Board.TEAM.find(x => x[0] === $("who").value)[1].toLowerCase());
-$("meet").onclick = () => enter("meeting");
-$("save").onclick = () => { const u = Board.kept($("keep").value.trim()); if (u || !$("keep").value.trim()) { store.set("chat." + $("who").value, u || ""); chosen(); $("keepnote").textContent = u ? "Kept in this browser." : "Removed."; } else $("keepnote").textContent = "This is not the address of a Claude chat."; };
+// One permanent conversation for each employee and the boardroom, in the founder's own Claude account. The addresses open for nobody else. Nothing travels along.
+const CHATS = {
+  "project-lead": "session_01ToXH26sFcqaUjt1qGC6Ts7",
+  "developer": "session_01ToXH27Zt8cAQ7rtcVecUWQ",
+  "systems-architect": "session_01ToXH27tFBPSGf3BwN2RKnR",
+  "qa-engineer": "session_01ToXH29KKadbCXVheSRusyJ",
+  "ui-ux-designer": "session_01ToXH29rChUtP9GJ1d4Ttmg",
+  "product-strategist": "session_01ToXH27Kt22JntmLH1abcJi",
+  "security-cost-auditor": "session_01ToXH27uTMRbVJ6ap5LdRTZ",
+  "operations": "session_01ToXH2BGSWFBrgACay47rtE",
+  "boardroom": "session_01ToXH297zhQAAjpZSbwSv9R"
+}, enter = k => window.open("https://claude.ai/code/" + CHATS[k], "_blank", "noopener,noreferrer");
+$("talk").onclick = () => enter($("who").value);
+$("meet").onclick = () => enter("boardroom");
 $("alerts").onclick = async () => { await Notification.requestPermission(); alerts(); };
 $("places").append(...[["At the desk, screen on", "Working, testing or reviewing, with a record from the last 30 minutes."], ["At the desk, screen off", "Completed its work, or no record of work now; at work in the last day."], ["At the round table", "Waits for a colleague or for a run to start."],
   ["At your desk", "Needs your decision. The papers on it are the things that wait."], ["Under the clock", "The office's share of runs is used up for now."], ["In the lounge", "No record in the last day."], ["Drawn in outline", "Nobody can say: the record is old or could not be read."],

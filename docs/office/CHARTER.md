@@ -31,11 +31,11 @@ Approved by the founder on 2026-12-22. The Project Lead is the only dispatcher o
 
 ## Talking to ACE and PULSE
 In any Claude Code session on this repository the founder writes to a department by name, in ordinary words. Commands (`/ace`, `/pulse`, `/office`) work too but are never needed.
-The office page opens such a chat in the browser with the message filled in when a person is clicked, and can keep one permanent chat per person. Chatting inside the page would need a paid API (`docs/office/ACCEPTANCE.md`).
+The office page leads to one permanent conversation for each employee and to the boardroom (`docs/office/TALK.md`); a filled-in new chat is the way out when one was deleted. Chatting inside the page would need a paid API (`docs/office/ACCEPTANCE.md`).
 - **ACE**: direction, development, delegation, strategic decisions. **PULSE**: progress, health, agent activity, blockers, recovery.
 - **All eight departments**: `/office` shows them with their recorded activity; `/office luna …` (or any name) puts a question to one. Advisers answer directly;
   NEO and ECHO report on their work, and new work still goes through ACE's queue.
-- These sessions are a front desk, not a second dispatcher. They reach development only through `office/control.py`: ACE queues tasks (`add`) and records the
+- These sessions are a front desk, not a second dispatcher. They reach development only through `office/control.py`: ACE, or in a permanent conversation the employee spoken to, queues a task whose text the founder approved (`add`), and ACE records the
   founder's decision on a waiting task (`decide`); PULSE reads (`report`) and may run the same recovery as `cw-watch` (`watch`).
 - In code: only a cloud run can `claim`, and the claim lock admits one. `decide` works only outside the cloud and only on tasks in review, blocked or deferred.
   Without that computer the founder decides by label on github.com: take off `cw:review`, `cw:blocked` or `cw:held` and add `cw:queued`, or close the issue to end the task.
@@ -144,7 +144,7 @@ The founder never has to ask whether the agents work. `office/board` is a public
 - **Honest states.** Working, testing and reviewing need a record younger than 30 minutes. Older is unknown (`unverified`); from 60 minutes `stalled` for a queued task. `completed` is shown for an hour, then resting (`idle`): no record of work. A department without a record says so. `quota-limited` is the office's own share of runs;
   the real allowance cannot be read, so an unanswered start is `unverified` with that possible cause named.
 - **What it cannot see.** Chats of the founder with a department and QA started by hand appear only through what they write to GitHub. A record is the agent's own statement; the proof beside it is GitHub's.
-- **Talk and meetings.** They take place on a private page in the founder's Claude account, never on GitHub: `docs/office/TALK.md`. Agents answer there as advisers and start nothing. Assignments reach the queue only as text that the founder approved and handed over (`CW-OUTCOME`), and `control.py` turns them into tasks.
+- **Talk and meetings.** They take place in nine permanent conversations in the founder's Claude account, never on GitHub: `docs/office/TALK.md`. Agents advise there and carry out nothing. From there only assignments that the founder approved go into the queue, through `control.py add`. (ACE's own queueing from the backlog, Delivery, stays as it is.)
 - **Public.** It shows only what this public repository already shows. The chats are private to the founder's Claude account; nobody copies them into an issue, a comment or a file.
 
 ## Reports

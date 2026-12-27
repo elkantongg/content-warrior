@@ -2,7 +2,7 @@
 | File | Holds |
 |------|-------|
 | `docs/PROGRESS.md` | **Active** milestone, scope, decisions, blockers, next task. The authoritative status. |
-| `docs/office/TALK.md` | Private talk with the agents, the meeting room, and how an approved outcome reaches the queue. |
+| `docs/office/TALK.md` | Permanent conversations with the agents, the boardroom, and how an approved assignment reaches the queue. |
 | `docs/office/RECORDS.md` | Public addresses of the office's records, for ChatGPT or any reader without a login. |
 | `docs/VIDEO_REQUIREMENTS.md` | **Authoritative** founder product requirements (D1–D8 adaptive delegation, P1–P14), video workflow requirements and the Resolve/CW source-of-truth contract. |
 | `docs/CAPABILITIES.md` | Capability registry: what is verified, how, maturity, limits. |

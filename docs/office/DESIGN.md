@@ -15,7 +15,7 @@ Owner: LUNA. Applies to `office/board` only, never to the product. References: f
 | Talk to Agent, Call a meeting | Two cards |
 | Work History | Daily, weekly, monthly in Singapore time. What, what for, who, when; proof folded beneath |
 | Office Roadmap | Folded: next, queued, on hold |
-| How to read the office | Meaning of the states; places, alerts and kept chats folded |
+| How to read the office | Meaning of the states; places, alerts and conversations folded |
 
 Different from the picture, on purpose: the record's real times and words stand where the picture has samples; states the picture does not name (testing, waiting, completed, quota-limited, stalled) are explained too, because the office records them.
 
