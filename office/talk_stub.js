@@ -30,7 +30,7 @@ module.exports.open = (world, hash = "", tab = {}) => {
     waiting[p] = copy(d); tell(page); await step();
     const bad = world.fail(p, d); delete waiting[p];
     if (!bad) world.docs[p] = copy(d);
-    for (const x of world.pages) tell(x);
+    for (const x of world.pages) if (!x.deaf || x === page) tell(x);  // deaf: the news of other pages come late
     if (bad) throw { code: "unavailable" };
   };
   const query = (p, by, down) => ({ orderBy: (f, dir) => query(p, f, dir === "desc"), limit: () => query(p, by, down), onSnapshot(f) { const s = { read: () => inside(p, by, down), f }; step().then(() => { if (world.pages.includes(page) && !s.off) { subs.push(s); f({ docs: s.read(), metadata: { fromCache: false, hasPendingWrites: false } }); } }); return () => { s.off = true; if (subs.includes(s)) subs.splice(subs.indexOf(s), 1); }; } });
@@ -44,7 +44,7 @@ module.exports.open = (world, hash = "", tab = {}) => {
   const storage = box => new Proxy(box, { get: (_, k) => k === "getItem" ? x => box[x] ?? null : k === "setItem" ? (x, v) => { box[x] = String(v); } : k === "removeItem" ? x => { delete box[x]; } : box[k], set: (_, k, v) => { box[k] = String(v); return true; } });
   const context = vm.createContext({ Date: Clock, Intl, JSON, console, AbortController, TextDecoder, encodeURIComponent, navigator: { locks }, AbortSignal: { timeout: () => ({}) }, setTimeout: () => 0, clearTimeout: () => {}, location: { hash }, innerHeight: 900, scrollY: 0, scrollTo() {}, localStorage: storage(world.browser), sessionStorage: storage(tab), self: { claude: { use: async n => world[n] ? { db, sample }[n] : null } },
     document: { documentElement: { scrollHeight: 900 }, get activeElement() { return focused; }, getElementById: i => ids[i] || made(i), createElement: t => new Node(t), createElementNS: (_, t) => new Node(t) } });
-  const page = { ids, subs, waiting, focus: () => focused, text: i => ids[i].textContent, settle: async () => { for (let i = 0; i < 1500; i++) await null; },
+  const page = { ids, subs, waiting, focus: () => focused, hear() { page.deaf = false; tell(page); }, text: i => ids[i].textContent, settle: async () => { for (let i = 0; i < 1500; i++) await null; },
     type(t) { ids.say.value = t; ids.say.selectionStart = t.length; ids.say.oninput(); }, key(k) { ids.say.onkeydown({ key: k, preventDefault() {} }); },
     async send(t) { if (t) this.type(t); ids.send.disabled || ids.compose.onsubmit({ preventDefault() {} }); await this.settle(); }, close() { world.pages.splice(world.pages.indexOf(page), 1); subs.length = 0; for (const n of held) delete world.locks[n]; },
     press: (where, words) => { const b = ids[where].all("button").find(x => x.textContent.startsWith(words)); if (!b || b.disabled) throw new Error("no button " + words); return b.onclick(); } };

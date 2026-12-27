@@ -20,8 +20,8 @@ Each reply is one run of Claude, asked for one employee only: that employee's ro
 | The founder writes | Who answers |
 |---|---|
 | a message in a talk | that employee only |
-| `@NAME`, one or several | those, in that order |
-| `@everyone`, or a wish for the opinion of all of them (recognised by its words; `@everyone` is certain) | all eight, ACE last |
+| `@NAME`, one or several | those, in that order, also when "everyone" stands beside it |
+| `@everyone`, or without a name a wish for the opinion of all of them (recognised by its words; `@everyone` is certain) | all eight, ACE last |
 | no name | ACE, who may ask up to four colleagues by `@NAME` |
 
 A colleague may ask another one by `@NAME`. Nobody speaks more than twice in a round, a round has at most ten replies, and ACE closes it when two or more others have spoken. Typing `@` opens the list of names.

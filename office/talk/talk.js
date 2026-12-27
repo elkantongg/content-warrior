@@ -29,16 +29,16 @@ Standing rules of the founder:
     for (const m of String(text).matchAll(/(^|[^\w@])@([A-Za-z]+)\b/g)) { const n = m[2].toUpperCase(); if (NAMES.includes(n) && !found.includes(n)) found.push(n); }
     return found;
   }
-  function everyone(text) {
-    if (/(^|[^\w@])@(everyone|all)\b/i.test(text)) return true;
-    const all = /\b(every(one|body)|every (agent|employee|participant|colleague|member)|(all|each|every)( single)?( one)? of (you|the (eight|agents|employees|participants|team))|(all|each)( the| of the)?( eight| 8)?( agents?| employees?| participants?| colleagues| of you)|all (eight|8)|you all|the (whole|entire) (team|office|workforce))\b/i, view = /\b(opinions?|thinks?|thoughts?|views?|says?|feedback|suggest(ions?)?|ideas?|perspectives?|recommend(ations?)?|prefers?|advice|advise|concerns?|weigh in)\b/i;
-    return (all.test(text) && (view.test(text) || (/\?/.test(text) && /\b(you all|of you)\b.*\b(agree|see|feel|want)\b/i.test(text)))) || /\bthe (team|office|workforce) (thinks?|says?|suggests?|recommends?|prefers?)\b.*\?/i.test(text);
+  const called = text => /(^|[^\w@])@(everyone|all)\b/i.test(text);
+  function everyone(text) {  // recognised by its words; "I think everyone has access" is no question to all
+    text = String(text).replace(/\bI (think|say|suggest|recommend|prefer)\b/gi, "");
+    const all = /\b(every(one|body)|every (agent|employee|participant|colleague|member)|(all|each|every)( single)?( one)? of (you|the (eight|agents|employees|participants|team))|(all|each)( the| of the)?( eight| 8)?( agents?| employees?| participants?| colleagues| of you)|all (eight|8)|you all|the (whole|entire) (team|office|workforce))\b/i, view = /\b(opinions?|thinks?|thoughts?|views?|says?|feedback|suggest(ions?)?|ideas?|perspectives?|recommend(ations?)?|prefers?|advice|advise|concerns?|weigh in|hear from)\b/i;
+    return (all.test(text) && (view.test(text) || (/\?/.test(text) && /\b(you all|of you|how (do|does|would) every(one|body))\b.*\b(agree|see|feel|want)\b/i.test(text)))) || /\bthe (team|office|workforce) (thinks?|says?|suggests?|recommends?|prefers?)\b.*\?/i.test(text);
   }
   function order(room, text) {
     if (room.kind === "talk") return [room.who];
-    if (everyone(text)) return [...NAMES.slice(1), "ACE"];  // ACE last: contributes and draws it together
-    const named = mentions(text);
-    return named.length ? named : ["ACE"];
+    const named = mentions(text), whole = [...NAMES.slice(1), "ACE"];  // ACE last: contributes and draws it together
+    return called(text) ? whole : named.length ? named : everyone(text) ? whole : ["ACE"];  // names come before an incidental "everyone"
   }
   // After a reply: whom it asked, and whether ACE has to draw it together.
   function step(room, round, reply) {

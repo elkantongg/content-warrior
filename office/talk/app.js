@@ -52,10 +52,11 @@ const enter = r => { moved = true; open(r); $("title").focus(); };
 const talk = name => (rooms || []).find(r => r.id === "talk-" + name) || { id: "talk-" + name, kind: "talk", who: name };
 const face = name => el("span", { className: "face f-" + name, ariaHidden: "true" }, name[0]);
 // A meeting that nobody spoke in yet exists only here. Its number is kept, so that words typed in it are found again. byHand: the founder asked for a new one.
-const pending = () => { const p = keep.get("meeting"), d = p && keep.get("draft." + p.id); return d && d.text && !(rooms || []).some(r => r.id === p.id) ? p : null; };
+const begun = () => { const l = keep.get("meetings"); return Array.isArray(l) ? l.filter(m => m && typeof m.id === "string") : []; };
+const pending = () => begun().find(p => { const d = keep.get("draft." + p.id); return d && d.text && !(rooms || []).some(r => r.id === p.id); }) || null;
 function meeting(byHand = false) {
   const old = pending(); if (old) return old;
-  const m = { id: "meeting-" + fresh(), kind: "meeting", who: "", at: Date.now(), title: "Meeting of " + DAY.format(Date.now()), byHand }; keep.set("meeting", m); return m;
+  const m = { id: "meeting-" + fresh(), kind: "meeting", who: "", at: Date.now(), title: "Meeting of " + DAY.format(Date.now()), byHand }; keep.set("meetings", [m, ...begun().filter((x, k) => k < 5 || keep.get("draft." + x.id))].slice(0, 30)); return m;
 }
 
 function open(r) {
@@ -154,7 +155,20 @@ async function send() {
   if (claimed) await release(at.id, round.id);
   busy = null; draw();
 }
-async function go(r) { if (busy || !ready()) return; const stop = new AbortController(), at = room, before = all(); busy = { room: at.id, stop }; await finish(at, before, r, stop); }
+// Go on with a round, from what the store holds: another device may have answered it since, and this page may not have heard of it.
+async function go(r) {
+  if (busy || !ready()) return;
+  const stop = new AbortController(), at = room, before = all(); let trouble = "";
+  busy = { room: at.id, stop }; notice(""); draw();
+  try {
+    if (!(await claim(at.id, r.id))) throw { code: "busy" };
+    const s = await roundOf(at.id, r.id).get(), now = s.exists && s.data();
+    if (now && Array.isArray(now.replies) && Array.isArray(now.queue) && (!r.unsaved || now.replies.length >= r.replies.length)) r = { ...now, id: r.id };
+  } catch (e) { trouble = e.code === "busy" ? Talk.trouble(e) : "The page's storage did not answer. Press Go on again."; }
+  if (!trouble && (r.queue.length || r.unsaved)) return finish(at, before, r, stop);
+  if (trouble) { if (shows(at.id)) notice(trouble); } else { mine = { room: at.id, round: r, live: null }; await release(at.id, r.id); }  // nobody is missing any more: nobody is asked
+  busy = null; draw();
+}
 async function finish(at, before, round, stop) {
   const ask = asking(stop), tell = (r, live) => { mine = { room: at.id, round: r, live }; if (shows(at.id)) { draw(); if (!live && r.replies.length) $("spoken").textContent = r.replies[r.replies.length - 1].who + " answered."; } };
   before = before.filter(r => r.id !== round.id && r.at < round.at);
@@ -212,7 +226,11 @@ function outcome() {
     if (!links(o, chosen)) return notice("One assignment is too long to hand over. Shorten it.");
     notice("");
     keep.set("edit." + o.id, raw()); $("approve").disabled = true;
-    try { await change(o, { approved: Date.now(), assignments: list.map((a, k) => a.title ? a : { ...o.assignments[k], taken: false }) }); keep.set("edit." + o.id, null); } catch { notice("Your approval could not be saved. Try again."); if (shows(o.room) && $("approve")) $("approve").disabled = false; }
+    try {
+      const ref = db.doc("outcomes/" + o.id); if (!(await ref.acquire({ holder: await TAB, ttlMs: 5000 })).acquired) throw { code: "busy" };
+      const s = await ref.get(), there = s.exists && s.data();
+      if (there && there.approved) { outcomes.set(o.id, { ...there, id: o.id }); keep.set("edit." + o.id, null); notice("This was already approved in another window or on another device. That text counts."); return draw(); }
+      await change(o, { approved: Date.now(), assignments: list.map((a, k) => a.title ? a : { ...o.assignments[k], taken: false }) }); keep.set("edit." + o.id, null); } catch { notice("Your approval could not be saved. Try again."); if (shows(o.room) && $("approve")) $("approve").disabled = false; }
     draw();
   };
   const press = x => (x.approved ? links(x, x.assignments.filter(a => a.taken !== false)) || [] : []).map((u, k, us) => el("a", { className: "go", href: u, target: "_blank", rel: "noopener noreferrer", onclick: () => { if (!x.opened) change(x, { opened: Date.now() }).then(draw, () => {}); } }, "Create on GitHub" + (us.length > 1 ? " (" + (k + 1) + " of " + us.length + ")" : "")));
