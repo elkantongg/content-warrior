@@ -1,13 +1,13 @@
 # Release preparation for #163 to #166 (task #204)
 
-Checked on 2026-12-27 against `main` `1759420`. Nothing of the four tasks is built. "Text merge" means `git merge-file` of the source head's product file onto
+Checked on 2026-12-27 against `main` `1759420`. This task builds nothing; of the four, only the first extra criterion of #164 is on `main` (#194). "Text merge" means `git merge-file` of the source head's product file onto
 `main` from the merge base GitHub reports: it says nothing about whether the code works. No source draft test was run here.
 
 ## State
 - #163, #164, #165, #166 are open with labels `cw:task` and `cw:held` (GitHub issues).
 - Source pull requests #68, #116, #80, #64 are open drafts, not merged (GitHub pulls).
 - `cw-tests` runs 115, 114, 112, 111: success; 113: cancelled (GitHub Actions, `.github/workflows/cw-tests.yml`, as read on 2026-12-27 before this task's pull request).
-- PULSE's comment does not exist on GitHub: a cloud guard refused the command that posted it.
+- PULSE's comment does not exist on GitHub: a cloud guard refused the command that posted it (claim history, branch `claude/cw-lock`, commit `a1bceff`, 2026-12-27 11:29:51 UTC, note: "NOVA answers order of the four tasks; PULSE comment was refused by guard").
 
 ## Decisions and rules that apply
 - The four stay on hold until the founder accepts the office (`docs/office/ACCEPTANCE.md`, "Final operational completion"; `docs/backlog/PRODUCT.md`, "Deferred", 2026-12-24;
