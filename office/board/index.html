@@ -34,7 +34,7 @@
     <div id="latest"></div><p id="updated" class="quiet"></p></section>
   <section id="speak" aria-label="Talk to the office">
     <div class="card"><h2><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v8H7l-3 2.5V11H3z"/></svg>Talk to Agent</h2><select id="who" aria-label="Agent"></select><button id="talk">Open conversation</button></div>
-    <div class="card"><h2><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 8a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM1.5 13c0-2.5 1.5-4 4-4s4 1.5 4 4M11 8a1.8 1.8 0 1 0-1-3.3M11 9.5c2 0 3.5 1.2 3.5 3.5"/></svg>Call a meeting</h2><p id="meetnote" class="quiet">Opens when the meeting room is ready (<a href="https://github.com/elkantongg/content-warrior/issues/198" target="_blank" rel="noopener noreferrer">#198</a>).</p><button id="meet" disabled>Start meeting</button></div></section>
+    <div class="card"><h2><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 8a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM1.5 13c0-2.5 1.5-4 4-4s4 1.5 4 4M11 8a1.8 1.8 0 1 0-1-3.3M11 9.5c2 0 3.5 1.2 3.5 3.5"/></svg>Call a meeting</h2><p class="quiet">Discuss with the entire workforce.</p><button id="meet">Start meeting</button></div></section>
   <section id="work"><div class="head"><h2>Work History</h2><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5a6 6 0 1 1-1 4M3 2v3h3M8 5v3.5l2 1.5"/></svg></div>
     <div id="spans" role="group" aria-label="Order the history by"></div><p id="ledger" class="quiet"></p><div id="history"></div></section>
   <details id="roadmap"><summary><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 13.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM11.5 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 10l4-4"/></svg><span>Office Roadmap</span></summary><div id="plan"></div></details>
@@ -43,7 +43,8 @@
     <details id="more"><summary><span>Places, readings, alerts and permanent chats</span></summary><dl id="places"></dl>
       <p>Every position comes from a record on GitHub, read every 6 minutes. Nobody moves without one, and this page uses no AI. <span id="source"></span></p>
       <p class="bar"><button id="alerts">Turn on alerts in this browser</button> <span id="alertnote" class="quiet"></span></p>
-      <p class="bar"><label for="keep">Address of a permanent chat with <span id="keep-who"></span></label> <input id="keep" type="url" placeholder="https://claude.ai/code/…"> <button id="save">Keep</button> <a id="resume" class="button" target="_blank" rel="noopener noreferrer" hidden>Continue the kept chat</a> <span id="keepnote" class="quiet"></span></p></details></details>
+      <p>Talk and meetings open on a private page in your own Claude account. For questions about the files there is a Claude Code chat; it can be kept as a permanent one here.</p>
+      <p class="bar"><a id="code" class="button" target="_blank" rel="noopener noreferrer">New Claude Code chat</a> <label for="keep">Address of a permanent chat with <span id="keep-who"></span></label> <input id="keep" type="url" placeholder="https://claude.ai/code/…"> <button id="save">Keep</button> <a id="resume" class="button" target="_blank" rel="noopener noreferrer" hidden>Continue the kept chat</a> <span id="keepnote" class="quiet"></span></p></details></details>
   <footer>Content Warrior · Project Office</footer>
 </main>
 <noscript>This page needs JavaScript to read GitHub.</noscript>

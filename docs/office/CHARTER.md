@@ -144,7 +144,8 @@ The founder never has to ask whether the agents work. `office/board` is a public
 - **Honest states.** Working, testing and reviewing need a record younger than 30 minutes. Older is unknown (`unverified`); from 60 minutes `stalled` for a queued task. `completed` is shown for an hour, then resting (`idle`): no record of work. A department without a record says so. `quota-limited` is the office's own share of runs;
   the real allowance cannot be read, so an unanswered start is `unverified` with that possible cause named.
 - **What it cannot see.** Chats of the founder with a department and QA started by hand appear only through what they write to GitHub. A record is the agent's own statement; the proof beside it is GitHub's.
-- **Public.** It shows only what this public repository already shows. The chats are private to the founder's Claude account.
+- **Talk and meetings.** They take place on a private page in the founder's Claude account, never on GitHub: `docs/office/TALK.md`. Agents answer there as advisers and start nothing. Assignments reach the queue only as text that the founder approved and handed over (`CW-OUTCOME`), and `control.py` turns them into tasks.
+- **Public.** It shows only what this public repository already shows. The chats are private to the founder's Claude account; nobody copies them into an issue, a comment or a file.
 
 ## Reports
 The founder gets a push message when a run ends, and a GitHub mention when a task waits for a decision or is blocked, or when the office works again after 30 minutes without a run or after a stall (`cw-notice`, normally within minutes; `cw-watch` repeats a missed one), and when one is recovered.

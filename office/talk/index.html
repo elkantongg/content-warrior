@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Office: talk and meetings</title>
+<meta name="claude:search" content="Private meeting room of a software team of eight AI employees. The owner talks with one of them or calls a meeting, mentions people with @, and gets decisions, open questions and assignments as an outcome. A dark page with a round table and a conversation, like a video call without video.">
+<link rel="stylesheet" href="talk.css">
+</head>
+<body>
+<main>
+  <header><button id="back" aria-label="Back to all rooms"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button><div><p id="over" class="over">The Office</p><h1 id="title">Private rooms</h1></div><button id="end" hidden>End meeting</button></header>
+  <p id="notice" role="status" hidden></p>
+  <section id="home">
+    <h2>Talk to one</h2><ul id="people"></ul>
+    <div class="head"><h2>Meetings</h2><button id="new">Start meeting</button></div><ul id="meetings"></ul>
+    <p class="quiet">What is said here is kept in your own Claude account and nowhere else. <a href="https://elkantongg.github.io/content-warrior/" target="_blank" rel="noopener noreferrer">Office page</a></p>
+  </section>
+  <section id="room" hidden>
+    <div id="table"><svg id="board" viewBox="20 70 760 520" role="img" aria-label="Round table with the founder and all eight agents. ACE chairs."></svg></div>
+    <details id="who"><summary id="who-title">Founder and all eight agents</summary><div id="who-list"></div></details>
+    <div id="tabs" role="tablist" aria-label="Meeting"><button id="tab-talk" role="tab" aria-controls="discussion">Discussion</button><button id="tab-outcome" role="tab" aria-controls="outcome">Outcome</button></div>
+    <div id="discussion" role="tabpanel" aria-labelledby="tab-talk"><div id="stream"></div><p id="spoken" class="sr" aria-live="polite"></p>
+      <form id="compose"><ul id="names" role="listbox" aria-label="Agents" hidden></ul><textarea id="say" rows="2" maxlength="4000" aria-autocomplete="list" aria-controls="names"></textarea>
+        <div><span id="hint" class="quiet"></span><button type="button" id="stop" hidden>Stop</button><button id="send" aria-label="Send"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button></div></form></div>
+    <div id="outcome" role="tabpanel" aria-labelledby="tab-outcome" hidden></div>
+  </section>
+</main>
+<script src="talk.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -292,7 +292,14 @@ const Board = (() => {
     const p = call + ", " + text + "\n\n(The founder is speaking to " + call + " of the Claude Project Office. Follow .claude/skills/office/SKILL.md and answer as " + call + ". This chat is the front desk: do not claim or carry out office tasks here.)";
     return "https://claude.ai/code?prompt=" + encodeURIComponent(p) + "&repositories=" + encodeURIComponent(repo);
   }
+  // What the private rooms are told about the present: only what this public page shows, packed into letters and digits, because the address of that page carries nothing else.
+  function pack(m, at) {
+    const cut = (s, n) => line(s, n), b = m.brief, v = { at, title: cut(b.title, 120), why: cut(b.about, 200), people: m.team.map(a => [a.call, a.state === "idle" ? "resting" : a.state === "unverified" ? "unknown" : a.state, cut(a.stage || a.doing || "", 70)]), last: b.last ? cut(b.last.what, 100) : "", next: m.roadmap.filter(g => g.what !== "On hold").flatMap(g => g.tasks).slice(0, 4).map(t => cut(t.title, 80)), asks: m.attention.slice(0, 3).map(a => cut(a.text, 120)) };
+    const abc = "abcdefghijklmnopqrstuvwxyz234567"; let out = "", bits = 0, n = 0;
+    for (const x of new TextEncoder().encode(JSON.stringify(v))) { bits = bits << 8 | x; n += 8; while (n >= 5) { n -= 5; out += abc[bits >> n & 31]; } bits &= (1 << n) - 1; }
+    return "s" + out + (n ? abc[bits << 5 - n & 31] : "");
+  }
   const kept = u => { try { const x = new URL(u); return x.origin === "https://claude.ai" && /^\/(code|chat)\/[\w-]+$/.test(x.pathname) ? x.origin + x.pathname : null; } catch { return null; } };
-  return { TEAM, STATES, LONGEST, slim, misfit, model, handovers, past, history, ledger, periods, SPANS, timeline, chat, kept, ago };
+  return { TEAM, STATES, LONGEST, slim, misfit, model, handovers, past, history, ledger, periods, SPANS, timeline, chat, pack, kept, ago };
 })();
 if (typeof module !== "undefined") module.exports = Board;

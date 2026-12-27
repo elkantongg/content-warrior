@@ -35,7 +35,7 @@ const store = {
   },
   set(k, v) { try { localStorage.setItem("office." + k, JSON.stringify(v)); if (k in memory) { delete memory[k]; if (CARRY.includes(k)) keepsake(); } } catch { memory[k] = v; carry(k); } } };
 const EVERY = (lone ? 30 : 6) * 60000, GIVE_UP = 40000, HOUR = 3600000;
-let shown = 0, drawn = 0, picked = null, older = null, seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "";  // seen: newest handover already walked; back: looking back at the records; said: the state a screen reader has heard; older: accomplishments from the ledger beside this page, null while it could not be read
+let present = null, shown = 0, drawn = 0, picked = null, older = null, seen = store.get("seen", 0), scene = null, back = null, returning = false, said = "";  // seen: newest handover already walked; back: looking back at the records; said: the state a screen reader has heard; older: accomplishments from the ledger beside this page, null while it could not be read
 
 const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  // a time ahead of the clock is worth nothing
 // The last reading that can be shown, the last attempt, and when the next one is due.
@@ -98,7 +98,7 @@ function show() {
   const trouble = (attempt && attempt.trouble) || (attempt && attempt.until > now && next > now ? "GitHub's hourly limit for this connection is reached" : "");
   let m = null;
   if (snap) try { m = Board.model(snap.data, snap.cfg, now, snap.at, snap.sure, attempt && attempt.trouble, older || []); } catch { store.set("snap", null); }
-  drawn = now; shown = m ? snap.at : 0;
+  drawn = now; shown = m ? snap.at : 0; present = m && { m, at: snap.at };
   const state = m ? m.office.title : trouble ? "Nothing can be shown: " + trouble + "." : "";
   if (state !== said) $("say").textContent = said = state;  // the banner's ages change every minute; only a new state is read out
   $("source").textContent = (trouble ? trouble + ". " : "") + (m ? "GitHub read at " + clock(snap.at) + ". " : "") + (lone ? "This browser keeps nothing between tabs, so each tab reads seldom. " : "") + "Singapore time. Next reading by itself at " + clock(Math.max(next, now)) + ", then every " + EVERY / 60000 + " minutes.";
@@ -224,12 +224,15 @@ function alerts() {
   $("alertnote").textContent = { granted: "Alerts are on while this page is open.", denied: "This browser blocks alerts for this page.", missing: "This browser has no alerts." }[p] || "";
 }
 
-function chosen() { const u = Board.kept(store.get("chat." + $("who").value, "")); $("resume").hidden = !u; $("resume").href = u || ""; $("keep").value = u || ""; $("keepnote").textContent = ""; $("keep-who").textContent = $("who").value ? Board.TEAM.find(x => x[0] === $("who").value)[1] : "this agent"; }
+function chosen() { const u = Board.kept(store.get("chat." + $("who").value, "")); $("resume").hidden = !u; $("resume").href = u || ""; $("code").href = Board.chat($("who").value || "project-lead", "", REPO); $("keep").value = u || ""; $("keepnote").textContent = ""; $("keep-who").textContent = $("who").value ? Board.TEAM.find(x => x[0] === $("who").value)[1] : "this agent"; }
 
 $("who").append(...Board.TEAM.map(([key, call, role]) => el("option", { value: key, title: role }, call)));
 $("who").onchange = chosen;
 $("live").onclick = live; $("play").onclick = play; $("moment").oninput = () => { stop(); look(+$("moment").value, false); };
-$("talk").onclick = () => { const u = Board.kept(store.get("chat." + $("who").value, "")) || Board.chat($("who").value, "", REPO); if (u) window.open(u, "_blank", "noopener,noreferrer"); };
+// Talk and meetings happen on a private page in the founder's own Claude account (office/talk). It gets the name and the public state shown here, nothing else.
+const ROOMS = "https://claude.ai/artifact/CBNNziFuWwTHeiScuDCSo8", enter = where => window.open(ROOMS + "#" + where + (present ? "-" + Board.pack(present.m, present.at) : ""), "_blank", "noopener,noreferrer");
+$("talk").onclick = () => enter("talk-" + Board.TEAM.find(x => x[0] === $("who").value)[1].toLowerCase());
+$("meet").onclick = () => enter("meeting");
 $("save").onclick = () => { const u = Board.kept($("keep").value.trim()); if (u || !$("keep").value.trim()) { store.set("chat." + $("who").value, u || ""); chosen(); $("keepnote").textContent = u ? "Kept in this browser." : "Removed."; } else $("keepnote").textContent = "This is not the address of a Claude chat."; };
 $("alerts").onclick = async () => { await Notification.requestPermission(); alerts(); };
 $("places").append(...[["At the desk, screen on", "Working, testing or reviewing, with a record from the last 30 minutes."], ["At the desk, screen off", "Completed its work, or no record of work now; at work in the last day."], ["At the round table", "Waits for a colleague or for a run to start."],
