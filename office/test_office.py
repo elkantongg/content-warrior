@@ -2494,6 +2494,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertTrue(urllib.parse.parse_qs(urllib.parse.urlsplit(r[3]).query)["prompt"][0].startswith("NEO, How is the work going"))  # the bridge for work with the files
         got = json.loads(subprocess.run(["node", "-e", "const T=require(process.argv[1]);console.log(JSON.stringify(T.arrival(process.argv[2],+process.argv[3])))", str(self.ROOT.parent / "talk/talk.js"), "#" + places[1].split("#")[1], str(NOW.timestamp() * 1000)], text=True, capture_output=True, check=True).stdout)
         self.assertEqual((got["kind"], got["who"], got["state"]["title"], len(got["state"]["people"])), ("talk", "NEO", "t", 8))
+        self.assertEqual({x[0]: x[2] for x in got["state"]["people"]}["NEO"], "building (#4)")  # who does what, and on which task
 
 
 class Talk(unittest.TestCase):

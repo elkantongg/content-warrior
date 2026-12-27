@@ -298,7 +298,7 @@ const Board = (() => {
   }
   // What the private rooms are told about the present: only what this public page shows, packed into letters and digits, because the address of that page carries nothing else.
   function pack(m, at) {
-    const cut = (s, n) => line(s, n), b = m.brief, v = { at, title: cut(b.title, 120), why: cut(b.about, 200), people: m.team.map(a => [a.call, a.state === "idle" ? "resting" : a.state === "unverified" ? "unknown" : a.state, cut(a.stage || a.doing || "", 70)]), last: b.last ? cut(b.last.what, 100) : "", next: m.roadmap.filter(g => g.what !== "On hold").flatMap(g => g.tasks).slice(0, 4).map(t => cut(t.title, 80)), asks: m.attention.slice(0, 3).map(a => cut(a.text, 120)) };
+    const cut = (s, n) => line(s, n), b = m.brief, v = { at, title: cut(b.title, 120), why: cut(b.about, 200), people: m.team.map(a => [a.call, a.state === "idle" ? "resting" : a.state === "unverified" ? "unknown" : a.state, a.jobs.map(j => cut(j.part, 60) + (j.n ? " (#" + j.n + ")" : "")).join("; ") || "–"]), last: b.last ? cut(b.last.what, 100) : "", next: m.roadmap.filter(g => g.what !== "On hold").flatMap(g => g.tasks).slice(0, 4).map(t => cut(t.title, 80)), asks: m.attention.slice(0, 3).map(a => cut(a.text, 120)) };
     const abc = "abcdefghijklmnopqrstuvwxyz234567"; let out = "", bits = 0, n = 0;
     for (const x of new TextEncoder().encode(JSON.stringify(v))) { bits = bits << 8 | x; n += 8; while (n >= 5) { n -= 5; out += abc[bits >> n & 31]; } bits &= (1 << n) - 1; }
     return "s" + out + (n ? abc[bits << 5 - n & 31] : "");
