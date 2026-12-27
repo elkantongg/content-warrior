@@ -137,7 +137,7 @@ function briefing(b, people) {
   const role = call => people.find(a => a.call === call).role, row = a => el("li", {}, el("i", { className: "dot " + a.state }), el("b", { title: role(a.call) }, a.call), el("span", {}, ...(["working", "reviewing"].includes(a.state) ? [el("span", { className: "sr" }, word(a.state) + ": ")] : []), a.part && a.part !== "–" ? a.part : a.state === "completed" ? "Finished" : a.state === "unverified" ? "Its present work" : "No note",
     ...(b.others.includes(a) && a.n ? [" (", link(a.url, "#" + a.n), ")"] : []), ["working", "reviewing"].includes(a.state) ? null : el("em", {}, " " + word(a.state))));
   $("objective").replaceChildren(el("h3", {}, b.none ? b.title : link(b.url, b.title)), el("p", {}, [b.about, b.why].filter(Boolean).join(" ")));
-  fill("parts", ...b.people.map(row), ...(b.others.length ? [el("li", { className: "rest" }, b.none ? "On record:" : "On other work:"), ...b.others.map(row)] : []), b.resting.length ? el("li", { className: "rest" }, listed(b.resting) + (b.resting.length > 1 ? " are" : " is") + " currently resting.") : null);
+  fill("parts", ...b.people.map(row), ...(b.others.length ? [el("li", { className: "rest" }, b.none ? "On record:" : "Beside it:"), ...b.others.map(row)] : []), b.resting.length ? el("li", { className: "rest" }, listed(b.resting) + (b.resting.length > 1 ? " are" : " is") + " currently resting.") : null);
   $("latest").replaceChildren(el("p", { className: "quiet" }, "Latest accomplishment"), b.last ? el("p", { className: "tick" }, link(b.last.url, b.last.what), " ", el("span", { className: "quiet" }, when(b.last.at))) : el("p", {}, "None is recorded yet."));
 }
 
