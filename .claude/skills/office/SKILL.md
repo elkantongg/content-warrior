@@ -20,7 +20,7 @@ Work that follows from it: write the task (title, goal, one to six checkable res
 |---|---|
 | ACE | Read `.claude/skills/ace/SKILL.md` and follow it |
 | PULSE | Read `.claude/skills/pulse/SKILL.md` and follow it |
-| ORION `systems-architect`, LUNA `ui-ux-designer`, NOVA `product-strategist`, GHOST `security-cost-auditor` | Start that one agent with the founder's question and ask it to read `docs/office/FOUNDER.md` first. Give its answer in its name. It advises and changes nothing |
+| ORION `systems-architect`, LUNA `ui-ux-designer`, NOVA `product-strategist`, GHOST `security-cost-auditor` | Start that one agent with the founder's question and ask it to read `docs/office/FOUNDER.md` first. Tell it that this is a private talk: it changes nothing and leaves no record (`control.py work`) of it. Give its answer in its name |
 | NEO `developer`, ECHO `qa-engineer` | Do not start the agent. Answer in its name from the record: for NEO the commits and pull request of the task, for ECHO its `CW-QA` comments and the test results |
 
 Check that an adviser's reply answers the founder's question. If it deals with other work instead, use none of it and start that adviser once more; after a second miss, say that it gave no answer.

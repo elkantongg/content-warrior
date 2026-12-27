@@ -144,7 +144,7 @@ The founder never has to ask whether the agents work. `office/board` is a public
 - **Honest states.** Working, testing and reviewing need a record younger than 30 minutes. Older is unknown (`unverified`); from 60 minutes `stalled` for a queued task. `completed` is shown for an hour, then resting (`idle`): no record of work. A department without a record says so. `quota-limited` is the office's own share of runs;
   the real allowance cannot be read, so an unanswered start is `unverified` with that possible cause named.
 - **What it cannot see.** Chats of the founder with a department and QA started by hand appear only through what they write to GitHub. A record is the agent's own statement; the proof beside it is GitHub's.
-- **Talk and meetings.** They take place in nine permanent conversations in the founder's Claude account, never on GitHub: `docs/office/TALK.md`. Agents advise there and carry out nothing. Only assignments that the founder approved go into the queue, through `control.py add`.
+- **Talk and meetings.** They take place in nine permanent conversations in the founder's Claude account, never on GitHub: `docs/office/TALK.md`. Agents advise there and carry out nothing. From there only assignments that the founder approved go into the queue, through `control.py add`. (ACE's own queueing from the backlog, Delivery, stays as it is.)
 - **Public.** It shows only what this public repository already shows. The chats are private to the founder's Claude account; nobody copies them into an issue, a comment or a file.
 
 ## Reports
