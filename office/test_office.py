@@ -221,7 +221,7 @@ jobs:
         merge, what counts as a failed test. A change here is a decision: read the difference for those points, then record the new value (the first 16 characters
         of `shasum -a 256 FILE`) in the same pull request, which the founder approves."""
         approved = {
-            ".github/workflows/cw-board.yml": "e3235b044d383c29",
+            ".github/workflows/cw-board.yml": "2296190707068f1e",
             ".github/workflows/cw-timer.yml": "5055ede77f3ae6b1",
             ".github/workflows/cw-gate.yml": "ca261ca92961f883",
             ".github/workflows/cw-notice.yml": "e2bf2103705750fe",
@@ -512,7 +512,7 @@ class GitHub:
         self.tests, self.changed, self.fails = [{}], "cw", None  # fails: the start of a path that GitHub answers with an error, `left` times
         self.left = 10**6
         self.pulls, self.calls, self.main, self.tested = [], [], "2026-12-20T09:00:00Z", "2026-12-20T10:05:00Z"
-        self.switch, self.runs, self.timers = "on", [], []  # switch None: the setting cannot be read
+        self.switch, self.runs, self.timers, self.pages, self.no_page = "on", [], [], [], False  # switch None: the setting cannot be read
         self.events, self.blobs, self.author = {}, {}, None  # blobs: (path, commit) -> text; author: who writes comments, the founder unless a test says so
         self.real = O.run
 
@@ -602,6 +602,10 @@ class GitHub:
             return self.issues[n].update(body)
         if method == "POST" and path == "actions/workflows/cw-timer.yml/dispatches":
             return self.timers.append(body)
+        if method == "POST" and path == "actions/workflows/cw-board.yml/dispatches":
+            if self.no_page:
+                raise RuntimeError("refused")
+            return self.pages.append(body)
         for w in ("gate", "tests", "watch"):
             if method == "POST" and path == "actions/workflows/cw-%s.yml/dispatches" % w:
                 return self.calls.append((w, body))
@@ -1373,6 +1377,11 @@ class Commands(unittest.TestCase):
                 self.do("gate", 7, **env)
                 self.assertEqual([(x["context"], x["state"]) for x in self.hub.statuses], [("cw-gate", state)])
                 self.assertEqual([(x["sha"], x["merge_method"]) for x in self.hub.merges], [(SHA, "squash")] * merged)
+                self.assertEqual(self.hub.pages, [{"ref": "main"}] * merged)  # such a merge starts no push event: the page is published anew by name
+        self.checked(small, [QA])
+        self.hub.no_page = True  # a page that cannot be published undoes nothing
+        self.assertTrue(self.do("gate", 7, CW_AUTOMERGE="on")[1]["merged"])
+        self.assertIn(("watch", {"ref": "main"}), self.hub.calls)
 
     def test_the_switch_for_one_task_ends_by_itself(self):
         at = lambda h: (dt.datetime(2026, 12, 20, 10, 35) + dt.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%MZ")

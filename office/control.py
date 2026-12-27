@@ -1060,6 +1060,10 @@ def look(n, dry):
         api("pulls/%d/merge" % n, "PUT", {"merge_method": "squash", "sha": g["sha"], "commit_title": "%s (#%d)" % (g["title"], n), "commit_message": ""})
         g["merged"] = True
         api("actions/workflows/cw-watch.yml/dispatches", "POST", {"ref": "main"})  # it closes the task and starts the next one
+        try:
+            api("actions/workflows/cw-board.yml/dispatches", "POST", {"ref": "main"})  # a merge by GitHub's account starts no push event: the page's ledger would grow old
+        except RuntimeError as e:  # the merge stands; the next one publishes the page
+            g["page"] = str(e)[:200]
     return g
 
 

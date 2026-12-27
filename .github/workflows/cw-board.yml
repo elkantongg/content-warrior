@@ -4,18 +4,13 @@ name: cw-board
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-permissions:
-  contents: read
-  issues: read
-  pull-requests: read
-  pages: write
-  id-token: write
+  workflow_dispatch:  # from cw-gate after a merge of its own, which starts no push event
+permissions: {}
+concurrency: {group: "cw-board-${{ github.ref }}"}  # one whole run after the other: an older page never replaces a newer one
 jobs:
-  publish:
+  build:
     if: github.event.repository.private == false && github.ref == 'refs/heads/main'
-    concurrency: {group: cw-board}
-    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    permissions: {contents: read, issues: read, pull-requests: read}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,5 +21,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with: {path: office/board}
+  publish:  # apart from the code above: only this job may write to Pages
+    needs: build
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
       - id: d
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
