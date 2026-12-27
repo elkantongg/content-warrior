@@ -1,4 +1,6 @@
 # Docs map
+Left out: this map itself and `docs/archive/`.
+
 | File | Holds |
 |------|-------|
 | `docs/PROGRESS.md` | **Active** milestone, scope, decisions, blockers, next task. The authoritative status. |
@@ -43,6 +45,36 @@
 | `docs/FUNCTIONAL_GAP_AUDIT.md` | Current capability status against the authoritative requirements: verified / partial / missing / blocked. |
 | `docs/RUNTIME_CONTRACT.md` | Minimum future AI runtime contract and the recommended runtime decision. |
 | `docs/SPECIFICATION.md` | Founding spec v10.0 + v10.1 + v10.2 product vision amendment, verbatim. Reference only. |
+| `docs/AGENT_HANDOVER.md` | Retired 2026-12-22: nothing in it is an instruction; points to the archived full record and to current work and rules. |
+| `docs/BRAND_ROWS_ACCEPTANCE.md` | Half-filled brand rows are never dropped silently (#193): criteria R1–R7, results, known limits. |
+| `docs/BRIEF_REVISION_ACCEPTANCE.md` | Brief revision continuity: criteria before code, static source record, then corrections, runs, QA failure and fix under #161. |
+| `docs/BRIEF_SAVED_LINE_ACCEPTANCE.md` | Brief saved-versions line never falls behind the page (#186): criteria SL1–SL4, results, limits. |
+| `docs/BRIEF_SAVED_WORDS_ACCEPTANCE.md` | Brief form's words about saved versions (#184): criteria SW1–SW6, results, limit. |
+| `docs/COMPOSER_RESEND_ACCEPTANCE.md` | Sending the same words again after a lost answer (#180): defect, repair, criteria R1–R6, limits. |
+| `docs/CONVERSATION_COMPOSER_ACCEPTANCE.md` | Conversation composer continuity: criteria CC1 onward, amendment 1, port to `main` under #162 with results and limits. |
+| `docs/F2D1_ACCEPTANCE.md` | F2-D.1 context priority closeout: rules V1–V8, criteria X1–X12 (before code), amendment A1, results, limitations. |
+| `docs/F2E_EVALUATION_PLAN.md` | F2-E live evaluation plan: fixed scenarios, two transports, scoring, decision rule, and session 46 results (both fail Q1). |
+| `docs/F2E_HARNESS_ACCEPTANCE.md` | F2-E evaluation harness: integrated, bridge and blind-export criteria (before code), fixture results, integrity amendment. |
+| `docs/F2E_READINESS.md` | F2-E readiness before the live run: Groq facts, path coverage, payload measurements, caps, bridge steps, founder decisions, limitations. |
+| `docs/MANUAL_BRIDGE_CONTINUITY_ACCEPTANCE.md` | Manual bridge continuity (#154): server contract, criteria MB1–MB14, amendment, port results, QA correction, limits. |
+| `docs/PARALLEL_PACKAGE_FRESHNESS.md` | Fresh work-package view: criteria, a correction round, and issue #155's first execution, results and limits. |
+| `docs/PARALLEL_PROJECT_EDIT_GUARD.md` | Project editing without silent loss of typed changes (#156): criteria, dropped draft behaviour, what was run, limits. |
+| `docs/PARALLEL_STORAGE_ACCOUNTING.md` | Storage page accounting: audit, criteria, correction, issue #146 carry-over to `main`, run results, known limits. |
+| `docs/backlog/INVENTORY.md` | Draft pull request backlog of 2026-12-22: heads to review, shared product files, known points, audit by reading. |
+| `docs/backlog/NON_PRODUCT.md` | Reading audit of pull requests 1, 3, 5, 54 and 60 (audits and test tools), with recommendations (#147). |
+| `docs/backlog/ORDER.md` | Reconciliation order for the product heads (#148): order by step, overlaps, name clashes, dependencies, limits. |
+| `docs/backlog/PRODUCT.md` | Product backlog kept by ACE: ordered items, deferred rows, what waits for the founder, parallel-work assessment. |
+| `docs/backlog/PR_138.md` | Reading audit of pull request 138 (moodboard portfolio): user gain, requirement, defects, authored tests, recommendation. |
+| `docs/backlog/PR_44_45.md` | Comparison of pull requests 44 and 45 (storage accounting correction), by reading; recommends keeping 44. |
+| `docs/backlog/PR_7.md` | Read-only audit of pull request 7 (fresh work-package view): gain, defects, tests, recommendation to correct (#142). |
+| `docs/backlog/RELEASE_163_166.md` | Release preparation for held tasks #163 to #166 (#209): state, rules, order, per-task facts, unknowns. |
+| `docs/office/ACCEPTANCE.md` | Operational acceptance of the office: founder's criteria, order of work, final completion, approved office, evidence. |
+| `docs/office/CHARTER.md` | Development office charter: the two separate organisations, team, flow, limits, approved streams, merging, stopping. |
+| `docs/office/CONTEXT.md` | Short project context for agents: who builds what, product, office and status, backlog, tests. |
+| `docs/office/DESIGN.md` | Look and behaviour of the office page (`office/board` only, never the product). |
+| `docs/office/FOUNDER.md` | Index of what the founder wants: vision, requirements, preferences, constraints, standing decisions, with their sources. |
+| `docs/office/GUARD_PROPOSAL.md` | Proposal of 2026-12-25 for office maintenance in the cloud through the cloud guard; it says it waits for the founder. |
+| `docs/office/PILOT.md` | Office pilot of 2026-12-22 and later records: criteria, results, cloud test baseline, notices, dashboard and activity record. |
 | `experiments/NNN-*/README.md` | Per-experiment hypothesis, criteria (set before the run), results. |
 
 Add a doc only when it holds facts that live nowhere else.
