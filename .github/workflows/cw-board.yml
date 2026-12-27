@@ -1,12 +1,14 @@
-# Publishes the founder's dashboard (office/board: static files, no build) on GitHub Pages, free for public repositories. It holds no data; the browser reads GitHub.
+# Publishes the founder's dashboard (office/board: static files) on GitHub Pages, free for public repositories. The browser reads GitHub for what is going on now;
+# the ledger of finished work is made here from the public records after every merge, because the browser can read only the newest ones.
 name: cw-board
 on:
   push:
     branches: [main]
-    paths: ["office/board/**", ".github/workflows/cw-board.yml"]
   workflow_dispatch:
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
   pages: write
   id-token: write
 jobs:
@@ -18,7 +20,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {ref: main, persist-credentials: false, sparse-checkout: office/board}
+        with: {ref: main, persist-credentials: false, sparse-checkout: office}
+      - run: node office/ledger.js
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with: {path: office/board}
       - id: d

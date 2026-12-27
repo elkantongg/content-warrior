@@ -71,6 +71,7 @@ The founder approved the final interface and functions and asks for three work p
 | G15 | Three assignments in a row | F5 | C | GitHub's records, ECHO |
 | G16 | Independent check | ECHO and GHOST pass the final commit of each package, and C as a whole | A, B, C | their verdicts |
 | G17 | The approved layout | Order: attention, room with replay, Happening now, talk and meeting, Work history, roadmap folded, guide. The panel shows name, purpose, status and last working time only, opens at the right in 20 to 25% of the room's width, and closes. Gone: heading and badges at the top, counters, "Tap any agent", profile boxes | A | tests, ECHO |
+| G18 | The founder's pictures (added 2026-12-27, after G1 to G17 and before the check) | The page and the meeting room follow the two reference pictures in order, parts, wording and dark look; the room stays as it was, with its tables, chairs and layout. Every difference is listed in `DESIGN.md` or `TALK.md` with its reason | A, B | ECHO, founder |
 
 ## Evidence
 | # | State | Evidence |
@@ -86,6 +87,10 @@ The founder approved the final interface and functions and asks for three work p
 | A7 | met in the drill | #183, 2026-12-24 UTC, real limit of 60 minutes. Claimed 15:04:50, stopped on purpose at 15:05:00. Started again by the recovery at 16:05:57, claimed 16:06:14, stopped again at 16:06:22. Blocked at 17:07:14 and not started a third time. The claim history shows two claims, one after the other, never two holders. Limit of this proof: both runs stopped before any work, so it shows the restart and the block, not half-finished code being carried on |
 | A8 | met, over two tasks | Decision: the e-mail for #161 on 2026-12-24, confirmed by the founder (`PILOT.md`, V5). Recovery and blocked: On #183: started again (comment 16:06:01 UTC), works again (16:06:49), blocked (17:07:17). The founder confirmed on 2026-12-25 that all three emails arrived, at 00:06, 00:07 and 01:07 Singapore time. The third kind, a decision (#184, comment at 17:30:37 UTC): arrival not yet confirmed separately |
 | A4 | met, with limits | The criterion asks the founder for one round with ACE and one with PULSE; both were reported. The rest of this row was not reported, is not asked for by the criterion and stays unproved. Founder's own report of 2026-12-25, not observed by anyone else: ACE and PULSE each answered in their role; both conversation addresses are saved in the office page; the saved address of PULSE opens the existing conversation again. Not reported: opening ACE's saved address again; the six other contacts (NEO, ECHO, ORION, LUNA, NOVA, GHOST); the saved addresses in another browser |
+
+**Change #196 (F1, F4, F6, F8 to F11), 2026-12-27.** ECHO passed `a0eddd2` at 21:08:50 UTC on 26 December, with low remarks; GHOST passed it too. Merged by the founder at 04:59:27 UTC as `1acd21a`. First live notice of an empty queue: `CW-IDLE` on #193 at 04:59:51 UTC, 24 seconds later. The switch `CW_AUTOMERGE` stays off until the trial of package C.
+
+**Package A (#197), 2026-12-27.** Built from the approved layout, then changed to the founder's pictures. History from the real records: 36 entries on the first run. Checks and verdicts: on its pull request.
 
 **The pause of 12 h 10 min (F6), 2026-12-27.** Cause: an empty queue, by order of the founder, not a fault. The office was free from 20:11:32 on 25 December (#191 blocked; founder told 20:11:46). The next task was released by the founder at 08:20:57 and started at 08:21:18, 21 seconds later. #193 stood on hold before that, as did #163 to #166.
 Read by the new code from the claim's history and GitHub's label events for all 11 pauses of 30 minutes or more since 22 December; two further starts followed a drill:

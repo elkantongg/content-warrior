@@ -219,7 +219,7 @@ const Scene = (() => {
     function show(m, { handovers = [], move = true, when = null, id = null } = {}) {
       const spots = plan(m).map(s => id === null ? keep(s, person[s.key].home, false) : (person[s.key].seen = keep(s, person[s.key].seen, id === record))), walks = move && !still() && document.visibilityState !== "hidden";
       for (const s of spots) {
-        const p = person[s.key], word = ({ quota: "quota-limited", unverified: "unknown" })[s.state] || s.state, here = p.home && p.home.x === s.x && p.home.y === s.y;
+        const p = person[s.key], word = ({ quota: "quota-limited", unverified: "unknown", idle: "resting" })[s.state] || s.state, here = p.home && p.home.x === s.x && p.home.y === s.y;
         p.mark = s.mark; p.tag.className = "tag " + s.state; p.state.textContent = word; p.tag.setAttribute("aria-label", p.name + ": " + word);
         light[s.key].setAttribute("class", "mark " + (s.screen ? "on" : "")); lamp[s.key].setAttribute("class", "lamp " + (s.screen ? "on" : ""));
         p.home = s;
