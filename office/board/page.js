@@ -110,7 +110,7 @@ function show() {
   const ago = Board.ago, none = text => el("li", { className: "quiet" }, attempt && attempt.trouble ? "Unknown" : text), open = [...document.querySelectorAll("#history details")].filter(x => x.open).map(x => x.id);  // an empty list proves nothing after a failed reading
   $("banner").className = m.office.state; $("banner").hidden = m.office.state === "working";  // said in words only where the list of people does not say it already
   $("banner").replaceChildren(el("strong", {}, m.office.title), el("p", {}, m.office.text));
-  $("fresh").textContent = trouble ? "Not live" : "Live"; $("fresh").className = trouble ? "bad" : "";
+  const live = !trouble && !["Not up to date", "Reading failed"].includes(m.office.title); $("fresh").textContent = live ? "Live" : "Not live"; $("fresh").className = live ? "" : "bad";
   $("updated").textContent = "Updated " + (now - snap.at < 60000 ? "just now" : ago(now, snap.at)) + (trouble ? ". " + trouble + "." : "");
   document.title = (m.attention.length ? "(" + m.attention.length + ") " : "") + "Claude Project Office: " + m.office.title;
   $("needs").className = m.attention.length ? "waits" : "";
@@ -134,16 +134,16 @@ const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).j
 
 // What the office works on, who has which part, and the last thing it accomplished. The words come from the records.
 function briefing(b, people) {
-  const role = call => people.find(a => a.call === call).role, row = (a, state, ...text) => el("li", {}, el("i", { className: "dot " + state }), el("b", { title: role(a.call) }, a.call), el("span", {}, ...text));
+  const role = call => people.find(a => a.call === call).role, row = a => el("li", {}, el("i", { className: "dot " + a.state }), el("b", { title: role(a.call) }, a.call), el("span", {}, ...(["working", "reviewing"].includes(a.state) ? [el("span", { className: "sr" }, word(a.state) + ": ")] : []), a.part && a.part !== "–" ? a.part : a.state === "completed" ? "Finished" : a.state === "unverified" ? "Its present work" : "No note",
+    ...(b.others.includes(a) && a.n ? [" (", link(a.url, "#" + a.n), ")"] : []), ["working", "reviewing"].includes(a.state) ? null : el("em", {}, " " + word(a.state))));
   $("objective").replaceChildren(el("h3", {}, b.none ? b.title : link(b.url, b.title)), el("p", {}, [b.about, b.why].filter(Boolean).join(" ")));
-  fill("parts", ...b.people.map(a => row(a, a.state, el("span", { className: "sr" }, word(a.state) + ": "), a.part && a.part !== "–" ? a.part : a.doing, ["working", "reviewing"].includes(a.state) ? null : el("em", {}, " " + word(a.state)))),
-    ...b.finished.map(a => row(a, "completed", a.part || "Finished", el("em", {}, " completed"))), b.resting.length ? el("li", { className: "rest" }, listed(b.resting) + (b.resting.length > 1 ? " are" : " is") + " currently resting.") : null);
+  fill("parts", ...b.people.map(row), ...(b.others.length ? [el("li", { className: "rest" }, b.none ? "On record:" : "On other work:"), ...b.others.map(row)] : []), b.resting.length ? el("li", { className: "rest" }, listed(b.resting) + (b.resting.length > 1 ? " are" : " is") + " currently resting.") : null);
   $("latest").replaceChildren(el("p", { className: "quiet" }, "Latest accomplishment"), b.last ? el("p", { className: "tick" }, link(b.last.url, b.last.what), " ", el("span", { className: "quiet" }, when(b.last.at))) : el("p", {}, "None is recorded yet."));
 }
 
 // One entry answers: what, what for, who, when. The newest day, week or month is open, the others are one press away, and so is the proof.
 let span = Board.SPANS[0];
-const done = g => el("ul", {}, ...g.entries.map(e => el("li", { className: "tick" }, el("div", { className: "head" }, el("b", {}, e.what), when(e.at, span === "day")), el("p", {}, e.why || "What for: not recorded"), el("p", { className: "who" }, e.who.join(" · ") || "Who: not recorded"),
+const done = g => el("ul", {}, ...g.entries.map(e => el("li", { className: "tick" }, el("div", { className: "head" }, el("b", {}, e.what), when(e.at, span === "day")), el("p", {}, e.why || "What for: not recorded." + (e.about ? " Its text begins: “" + e.about + "”" : "")), el("p", { className: "who" }, e.who.join(" · ") || "Who: not recorded"),
   fold("proof-" + e.n, "Evidence", el("p", {}, link(e.url, "#" + e.n), ...e.pulls.filter(p => p.n !== e.n).flatMap(p => [", ", link(p.url, "pull request #" + p.n)]), ...e.pulls.filter(p => p.sha).flatMap(p => [", commit " + p.sha]))))));
 function past_work(entries, unread) {
   $("spans").replaceChildren(...Board.SPANS.map((s, k) => { const b = el("button", { id: "span-" + s, onclick: () => { span = s; show(); } }, ["Daily", "Weekly", "Monthly"][k]); b.setAttribute("aria-pressed", String(s === span)); return b; }));
@@ -155,7 +155,7 @@ function person(m) {
   const a = m && m.team.find(x => x.key === picked);
   $("person").hidden = !a; $("room").className = a ? "open" : "";
   if (!a) return $("person").replaceChildren();
-  $("person").replaceChildren(el("button", { id: "shut", title: "Close", onclick: () => close() }, "Close"), el("h2", {}, a.call), el("p", { className: "quiet" }, a.role), el("dl", {}, ...fact("Purpose", a.duty), ...fact("Status", el("span", { className: "state " + a.state }, word(a.state))),
+  fill("person", el("button", { id: "shut", title: "Close", onclick: () => close() }, "Close"), el("h2", {}, a.call), el("p", { className: "quiet" }, a.role), back ? el("p", { className: "now" }, "As of now, not of the replay.") : null, el("dl", {}, ...fact("Purpose", a.duty), ...fact("Status", el("span", { className: "state " + a.state }, word(a.state))),
     ...fact("Last working time", ...(a.last ? [when(a.last.at), " (" + Board.ago(Date.now(), a.last.at) + ")"] : ["Not recorded lately"]))));
 }
 function close() {
@@ -195,11 +195,12 @@ function look(n, move) {
   if (!snap || !scene) return;
   const all = snap.data.lock.length;
   if (n >= all) return live();
-  const p = Board.past(snap.data, all - 1 - n, snap.cfg);
+  const p = Board.past(snap.data, all - 1 - n, snap.cfg), begun = !back;
   back = { n, timer: back && back.timer };
   $("floor").className = document.body.className = "past"; $("live").setAttribute("aria-pressed", "false"); $("live").textContent = "Return to live"; $("moment").value = n;
   scene.show(p, { handovers: p.handover ? [p.handover] : [], move, when: new Date(p.at) });
   $("moment-text").textContent = "Replay, not live. " + DATES.format(new Date(p.at)) + " Singapore time: " + p.text;
+  if (begun && picked) show();  // the open panel says that it is not part of the replay
 }
 function stop() { if (back && back.timer) clearTimeout(back.timer); if (back) back.timer = 0; $("play-text").textContent = "Replay records"; }
 function live() { stop(); returning = !!back; back = null; $("floor").className = document.body.className = ""; $("live").setAttribute("aria-pressed", "true"); $("live").textContent = "Viewing now"; if (scene) scene.settle(); show(); }

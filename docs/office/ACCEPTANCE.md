@@ -90,7 +90,7 @@ The founder approved the final interface and functions and asks for three work p
 
 **Change #196 (F1, F4, F6, F8 to F11), 2026-12-27.** ECHO passed `a0eddd2` at 21:08:50 UTC on 26 December, with low remarks; GHOST passed it too. Merged by the founder at 04:59:27 UTC as `1acd21a`. First live notice of an empty queue: `CW-IDLE` on #193 at 04:59:51 UTC, 24 seconds later. The switch `CW_AUTOMERGE` stays off until the trial of package C.
 
-**Package A (#197), 2026-12-27.** Built from the approved layout, then changed to the founder's pictures. History from the real records: 36 entries on the first run. Checks and verdicts: on its pull request.
+**Package A (#197), 2026-12-27.** Built from the approved layout, then changed to the founder's pictures. History from the real records: 36 entries on the first run. GHOST failed `0f672ac` (the history was not rebuilt after automatic merges) and passed `8cebeb0`. ECHO failed `8cebeb0` (page too wide on phones with a decision open; people shown under an objective they did not work on; seven smaller findings); all nine repaired, each with a test. Further verdicts: on its pull request.
 
 **Package B (#198), 2026-12-27.** The private page exists in the founder's Claude account; its store answers to the owner alone (rule read back from the live page). Rules, failures, double sending and the hand-over are tested with stand-in answers; removed safeguards were noticed by the tests. GHOST failed `4167a6d` (an outcome could come from an app, not from the founder's hand) and passed the repair `aa04583`.
 Still open, only in the founder's own account: allowing the page to use Claude, one genuine round with each of the eight, one meeting, one live outcome, and whether the long address from the office page arrives whole.
