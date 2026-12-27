@@ -11,7 +11,7 @@ Owner: LUNA. Applies to `office/board` only, never to the product. References: f
 | Needs your attention | One line with the number, opens. Only what is the founder's: a decision, a block, the office switched off. What the office repairs itself is not here |
 | Room | The people. A press on a plate or a person opens the panel at the right (20 to 25% of the width; below the room on a phone): name, purpose, status, last working time. Close or Escape shuts it |
 | Replay | A slider over the recorded entries. "Viewing now", or "Return to live" while it replays |
-| Happening Now | Objective, what it is and what it is for, each participant's recorded part, who rests, latest accomplishment, age of the reading. Without an objective: the true reason |
+| Happening Now | Objective, what it is and what it is for, the part of each person recorded on it; others apart with their own number ("On other work"); who rests, latest accomplishment, age of the reading. Without an objective: the true reason |
 | Talk to Agent, Call a meeting | Two cards |
 | Work History | Daily, weekly, monthly in Singapore time. What, what for, who, when; proof folded beneath |
 | Office Roadmap | Folded: next, queued, on hold |
@@ -25,7 +25,7 @@ Different from the picture, on purpose: the record's real times and words stand 
 3. Uncertain is drawn as uncertain: dashed outline, never a normal person.
 4. Each person keeps one shape: hair, clothes and one object of the trade on the desk. Recognisable without reading.
 5. Name plates are real buttons over the drawing, so keyboard and screen readers reach everybody. The drawing itself is hidden from screen readers; the briefing and the panel say the same in words.
-6. Replay is always marked: dashed frame, amber text, "not live", one press back. The briefing stays live meanwhile and says so.
+6. Replay is always marked: dashed frame, amber text, "not live", one press back. The briefing stays live meanwhile and says so; an open panel says "As of now, not of the replay".
 7. No decorative gradients, glass, glow or emoji. One typeface of the system, small round corners as in the picture, thin lines.
 8. Plain words. No motion for people who ask the system for less.
 
