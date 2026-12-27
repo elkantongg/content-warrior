@@ -1,12 +1,13 @@
 """Deterministic controls of the development office: task claims, hand-offs, recovery and the merge gate. No model is called here.
 
   python3 office/control.py status
-  python3 office/control.py add --stream backlog --title T --body-file F     queue a task inside an approved stream
+  python3 office/control.py add --stream backlog --title T --body-file F     queue a task inside an approved stream; an incomplete one is refused
   python3 office/control.py report                                           the same for people: state, blockers, what waits for the founder
   python3 office/control.py decide N --result queued|done --note T            the founder's decision on a task in review or blocked
   python3 office/control.py claim                                            take the one task labelled cw:go (exit 3: stop, nothing to do)
   python3 office/control.py beat --run R --agent A --stage S --note N        keep the claim alive and record who works on what (exit 3: the claim was lost, stop writing)
-  python3 office/control.py finish --run R --result review|done|blocked --note N    release, then start the next task
+  python3 office/control.py finish --run R --result review|done|blocked --note N    check what was delivered, record it, release, then start the next task
+                          [--link URL] [--by AGENT] [--recorded-by AGENT]
   python3 office/control.py watch [--dry]                                    recovery, run by GitHub Actions
   python3 office/control.py notify N                                         mention the founder if task N waits, is blocked or ends a pause, run by GitHub Actions
   python3 office/control.py gate PR [--dry]                                  merge gate, run by GitHub Actions
@@ -43,6 +44,12 @@ CLOSED_DAYS = 7  # how long a task that a merge closed is still looked at: older
 PAUSE_MIN = 30  # the office "works again" after at least this long without a run
 RESULTS = {"review": "cw:review", "done": "cw:done", "blocked": "cw:blocked"}
 EMPTY = {"state": "free", "claims": [], "attempts": {}, "kicks": {}}
+
+
+# which files are closed to a run, and which no grant opens: copied from .claude/hooks/cloud_guard.py, which runs when imported and is not in the workflows' checkout
+CLOSED = r"(^|/)(\.github|\.claude|office|docs/archive|docs/office)/|(^|/)(CLAUDE|AGENTS)\.md$"
+NEVER = r"(^|/)(\.github|\.claude|office/ci|docs/archive)/|(^|/)office/((office|ruleset|grants)\.json|FOUNDER\.md)$|(^|/)(CLAUDE|AGENTS)\.md$"
+FIELD = r"(?:\*\*(Goal|For|Done when|Lead)[.:]?\*\*[.:]?|(Goal|For|Done when|Lead):)(.*)"  # a field of a task's body
 
 
 class Lost(Exception):
@@ -87,6 +94,61 @@ def hold(state, issues, now):
         return spent(state, now)
     if len(tasks(issues, "cw:review")) >= LIM["open_reviews"]:
         return "%d tasks wait for the founder" % LIM["open_reviews"]
+
+
+def brief(body):
+    """What a task's body says: goal (text), done (the listed results), lead (a name of the team), files ([] for none) and depends (task numbers).
+    None stands for what is missing or cannot be read."""
+    text = (body or "").replace("\r\n", "\n")
+    parts, key, waits = {}, None, []
+    for x in text.split("\n"):
+        m = re.match(FIELD, x)
+        if m:
+            key = m[1] or m[2]
+            parts.setdefault(key, []).append(m[3].strip())
+        elif re.match(r"(Files|Depends on|Stream):|#|\*\*", x):
+            key = None
+        elif key:
+            parts[key].append(x)
+        if re.match(r"[\s*_>-]*depends on[\s*_]*:", x, re.I):
+            waits.append(x)
+    items = (re.match(r"\s*(?:\d+[.)]|[-*+])\s+(.*)", x) for x in parts.get("Done when", []))
+    lead = re.match(r"[A-Za-z]*", " ".join(parts.get("Lead", [])).strip())[0]
+    named = re.findall(r"^Files: (.+)$", text, re.M)
+    files = [x.strip(" `\r") for x in named[0].split(",")] if len(named) == 1 else None
+    if files == ["none"]:
+        files = []
+    elif files and not all(x != "none" and not re.search(r"[\s*?\[\]\\]", x) and not {"", ".", ".."} & set(x.split("/")) for x in files):
+        files = None
+    one = re.fullmatch(r"Depends on: (#[1-9][0-9]*(?:, ?#[1-9][0-9]*)*)\s*", waits[0]) if len(waits) == 1 else None
+    return {"goal": " ".join(parts.get("Goal", [])).strip() or None, "done": [m[1] for m in items if m and re.sub(r"^\[[ xX]?\]", "", m[1]).strip()],
+            "lead": lead if lead in TEAM.values() else None, "files": files,
+            "depends": [int(x) for x in re.findall(r"[0-9]+", one[1])] if one else None if waits else []}
+
+
+def faults(body, n=None):
+    """Everything that is wrong with the body of task n itself, as (code, words). A stream on hold is no fault: its tasks are held."""
+    b, out = brief(body), []
+    stream = re.match(r"Stream: (\S+)", body or "")
+    stream = stream[1] if stream else None
+    if stream not in C["streams"]:
+        out.append(("stream", "its stream is not approved (office/office.json)"))
+    if not b["goal"]:
+        out.append(("goal", "it states no Goal"))
+    if not b["done"]:
+        out.append(("done", "Done when lists no checkable result"))
+    if not b["lead"]:
+        out.append(("lead", "Lead does not begin with a name of the team"))
+    if b["files"] is None:
+        out.append(("files", "it needs exactly one line `Files: a, b` with exact paths, or `Files: none`"))
+    if b["depends"] is None or n in b["depends"]:
+        out.append(("depends", "`Depends on: #12, #15` is one bare line and names other tasks"))
+    for f in b["files"] or []:
+        if re.search(NEVER, f):
+            out.append(("never:" + f, "no permission can open %s" % f))
+        elif re.search(CLOSED, f) and stream != "office":
+            out.append(("closed:" + f, "%s is closed outside the office stream" % f))
+    return out
 
 
 def plan_claim(state, issues, now):
@@ -162,12 +224,14 @@ def plan_team(history, now):
     out = []
     for k, name in TEAM.items():
         s = next((s for s in history if s.get("agent") == k), None)
+        d = next((s["completion"] for s in history if (s.get("completion") or {}).get("by") == k), None)  # older records have none
+        done = "; delivered #%s: %s (recorded by %s)" % (d["task"], d["link"], TEAM.get(d["recorded_by"], d["recorded_by"])) if d else ""
         if not s:
-            out.append("  %s (%s): no recorded activity" % (name, k))
+            out.append("  %s (%s): no recorded activity%s" % (name, k, done))
             continue
         busy = s is history[0] and s["state"] == "held" and minutes(now, s["at"]) < LIM["stale_min"]
-        out.append("  %s (%s): %s, %d min ago%s: %s" % (name, k, "working" if busy else "last recorded", minutes(now, s["at"]),
-                                                        ", #%s" % s["issue"] if s.get("issue") else "", s.get("note", "")))
+        out.append("  %s (%s): %s, %d min ago%s: %s%s" % (name, k, "working" if busy else "last recorded", minutes(now, s["at"]),
+                                                          ", #%s" % s["issue"] if s.get("issue") else "", s.get("note", ""), done))
     return out
 
 
@@ -177,9 +241,10 @@ def seen_switch(runs):
     return {"success": "on", "skipped": "off"}[r["conclusion"]] if r else None
 
 
-def plan_report(state, issues, closed, prs, switch, watch_at, now):
-    """Plain lines for the founder. States facts only; what cannot be read is called unknown."""
-    action, n, why = plan_watch(state, issues, now)
+def plan_report(state, issues, closed, prs, switch, watch_at, now, bad=None):
+    """Plain lines for the founder. States facts only; what cannot be read is called unknown. bad: the queued tasks that are refused, as vet gives them."""
+    bad = bad or {}
+    action, n, why = plan_watch(state, [i for i in issues if i["number"] not in bad], now)
     late = watch_at is None or minutes(now, watch_at) > 120
     review, blocked = tasks(issues, "cw:review"), tasks(issues, "cw:blocked")
     health = "OFF" if switch == "off" else "UNKNOWN" if switch is None else "NEEDS RECOVERY" if action in ("restart", "block", "free", "kick") else \
@@ -195,6 +260,9 @@ def plan_report(state, issues, closed, prs, switch, watch_at, now):
     for title, some in (("Queued", tasks(issues, "cw:go") + tasks(issues, "cw:queued")), ("Waiting for the founder", review), ("Blocked", blocked), ("Deferred by the founder", tasks(issues, "cw:held"))):
         out.append("%s: %d" % (title, len(some)))
         out += ["  #%d %s" % (i["number"], i["title"]) for i in some]
+    if bad:
+        out.append("Refused, not started: %d" % len(bad))
+        out += ["  #%d %s" % (n, "; ".join(w for _, w in bad[n])) for n in sorted(bad)]
     done = [i for i in tasks(closed, "cw:done") if minutes(now, i["closed_at"].replace("Z", "+00:00")) < 1440]
     out.append("Finished in 24 h: %d (finished is not accepted or merged)" % len(done))
     out += ["  #%d %s" % (i["number"], i["title"]) for i in done]
@@ -574,16 +642,70 @@ def comment(n, text):
     api("issues/%d/comments" % n, "POST", {"body": text})
 
 
+def grants_now():
+    """office/grants.json as it is on main, or None if it cannot be read."""
+    try:
+        d = json.loads(content("office/grants.json", "main"))
+        return d if isinstance(d, dict) else None
+    except (RuntimeError, ValueError, KeyError, TypeError):
+        return None
+
+
+def waits_for(n):
+    """Why dependency n is not finished, as [(code, words)]; [] when it is."""
+    try:
+        d = api("issues/%d" % n)
+        if not trusted(d) or "cw:task" not in names(d):
+            return [("dep:%d" % n, "#%d is not a task of the founder" % n)]
+        pulls = task_pulls(n) if d.get("state") == "closed" else []
+    except RuntimeError as e:
+        if "HTTP 404" in str(e):
+            return [("dep:%d" % n, "#%d does not exist" % n)]
+        return [("unread", "#%d cannot be read" % n)]
+    old = not re.search(r"^Files: ", d.get("body") or "", re.M)  # tasks from before every task named its files
+    if d.get("state") == "closed" and not any(p["state"] == "open" for p in pulls) and (
+            any(p["merged_at"] for p in pulls) or "cw:done" in names(d) and (brief(d.get("body"))["files"] == [] or old and not pulls)):
+        return []
+    return [("dep:%d" % n, "it depends on #%d, which is not finished and merged" % n)]
+
+
+def unmet(issue, grants):
+    """Everything that keeps a task from starting now, as (code, words). grants: of grants_now. The code "unread" says that GitHub did not answer."""
+    n, body = issue["number"], issue.get("body") or ""
+    out, b = faults(body, n), brief(body)
+    if b["files"] is not None:
+        if grants is None:
+            out.append(("unread", "office/grants.json on main cannot be read"))
+        else:
+            closed, opened = {f for f in b["files"] if re.search(CLOSED, f)}, grants.get(str(n), [])
+            if not isinstance(opened, list) or set(map(str, opened)) != closed:
+                out.append(("grant", "office/grants.json on main must open exactly %s for this task" % (", ".join(sorted(closed)) or "nothing")))
+    for d in b["depends"] or []:
+        if d != n:
+            out += waits_for(d)
+    return out
+
+
+def vet(todo):
+    """(the tasks without the queued ones that may not start, {number: why} for those). A refused task stays queued, and the next one is taken."""
+    some = tasks(todo, "cw:queued") + tasks(todo, "cw:go")
+    grants = grants_now() if some else {}
+    bad = {i["number"]: no for i in some for no in [unmet(i, grants)] if no}
+    return [i for i in todo if i["number"] not in bad], bad
+
+
 def start_next(done, label):
     tip, s = read_lock()
     # GitHub's list can lag a few seconds behind a label change: the task just finished counts by its new label, so a third review stops the queue
     todo = [{**i, "labels": [{"name": "cw:task"}, {"name": label}]} if i["number"] == done else i for i in issues()]
-    if s["state"] == "held" or tasks(todo, "cw:go") or tasks(todo, "cw:active"):
+    ok = todo if s["state"] == "held" else vet(todo)[0]
+    if s["state"] == "held" or tasks(ok, "cw:go") or tasks(ok, "cw:active"):
         return {"next": None, "why": "a task is already under way"}
-    action, n, why = plan_watch(s, todo, utcnow())
+    action, n, why = plan_watch(s, ok, utcnow())
     if action != "start":
         return {"next": None, "why": why}
     s["kicks"] = {str(n): {"n": 0, "at": utcnow().isoformat()}}
+    s.pop("completion", None)  # it belongs to the record of the finish
     write_lock(tip, s)
     move(n, "cw:go")
     return {"next": n, "why": why}
@@ -624,7 +746,8 @@ def cmd_report(a):
     sw, inferred = office_switch()
     if inferred:
         print("The switch cannot be read here; its value is taken from the last recovery run.")
-    print("\n".join(plan_report(s, issues(), closed, prs, sw, w[0]["updated_at"].replace("Z", "+00:00") if w else None, utcnow())
+    todo = issues()
+    print("\n".join(plan_report(s, todo, closed, prs, sw, w[0]["updated_at"].replace("Z", "+00:00") if w else None, utcnow(), vet(todo)[1])
                     + ["Departments:"] + plan_team(lock_history(tip), utcnow())))
 
 
@@ -643,10 +766,15 @@ def cmd_decide(a):
 def cmd_add(a):
     if a.stream not in C["streams"]:
         sys.exit("stream %r is not approved: only the founder adds streams (office/office.json)" % a.stream)
+    body = "Stream: %s\n\n%s" % (a.stream, Path(a.body_file).read_text())
+    no = faults(body)
+    if no:
+        sys.exit("the task is refused: " + "; ".join(w for _, w in no))
     if any(i["title"] == a.title for i in api("issues?state=all&labels=cw:task&creator=%s&per_page=100" % FOUNDER, pages=True)):
         sys.exit("a task with this title already exists")
-    body = "Stream: %s\n\n%s" % (a.stream, Path(a.body_file).read_text())
-    return {"issue": api("issues", "POST", {"title": a.title, "body": body, "labels": ["cw:task", "cw:held" if a.stream in C["on_hold"] else "cw:queued"] + (["cw:first"] if a.first else [])})["number"]}
+    n = api("issues", "POST", {"title": a.title, "body": body, "labels": ["cw:task", "cw:held" if a.stream in C["on_hold"] else "cw:queued"] + (["cw:first"] if a.first else [])})["number"]
+    waits = [w for _, w in unmet({"number": n, "body": body}, grants_now())]  # a grant or an open dependency may follow: it is queued and waits
+    return {"issue": n, **({"waits": waits} if waits else {})}
 
 
 def cmd_claim(a):
@@ -655,21 +783,31 @@ def cmd_claim(a):
         return {"claimed": False, "why": no}, 3
     tip, s = read_lock()
     todo = issues()
-    i, why = plan_claim(s, todo, utcnow())
-    if not i and plan_watch(s, todo, utcnow())[0] == "start":  # the queue stopped and no recovery run came: this run takes the next task itself
+    ok, bad = (todo, {}) if s["state"] == "held" else vet(todo)
+
+    def back():  # a refused task does not stay marked for a run
+        for x in tasks(todo, "cw:go"):
+            if x["number"] in bad:
+                move(x["number"], "cw:queued")
+    i, why = plan_claim(s, ok, utcnow())
+    if not i and plan_watch(s, ok, utcnow())[0] == "start":  # the queue stopped and no recovery run came: this run takes the next task itself
         if office_switch()[0] != "on":
             return {"claimed": False, "why": "the office is switched off or its switch cannot be read"}, 3
-        q = tasks(todo, "cw:queued")[0]
+        q = tasks(ok, "cw:queued")[0]
         i, why = plan_claim(s, [{**q, "labels": q["labels"] + [{"name": "cw:go"}]}], utcnow())  # every claim rule applies, the attempts limit included
     if not i:
-        return {"claimed": False, "why": why}, 3
+        back()
+        refused = ", ".join("#%d (%s)" % (n, " ".join(c for c, _ in bad[n])) for n in sorted(bad))
+        return {"claimed": False, "why": why + ("; refused: %s" % refused if refused else "")}, 3
     n = str(i["number"])
     r = uuid.uuid4().hex[:12]
     k = s["attempts"].get(n, 0) + 1
     s.update(state="held", issue=i["number"], run=r, agent="project-lead", note="claimed", claims=s["claims"] + [utcnow().isoformat()], attempts={**s["attempts"], n: k})
     s["kicks"].pop(n, None)
+    s.pop("completion", None)
     write_lock(tip, s)
     move(i["number"], "cw:active")
+    back()
     for k_, v in (("user.name", FOUNDER), ("user.email", "%s@users.noreply.github.com" % FOUNDER)):  # founder's rule: commits carry the founder's identity
         run("git", "config", k_, v)
     return {"claimed": True, "issue": i["number"], "run": r, "attempt": k, "title": i["title"], "body": i["body"], "branch": "claude/cw-task-%s" % n}
@@ -693,7 +831,9 @@ def cmd_beat(a):
     a.note = " ".join(terse(a.note, C["silent"]["beat_words"]).split())
     tip, s = mine(a.run)
     s.pop("stage", None)  # a stage that is not reported again is not known
-    write_lock(tip, {**s, "agent": a.agent, "note": a.note, **({"stage": a.stage} if a.stage else {})})
+    s.pop("recorded_by", None)
+    by = getattr(a, "recorded_by", None)
+    write_lock(tip, {**s, "agent": a.agent, "note": a.note, **({"stage": a.stage} if a.stage else {}), **({"recorded_by": by} if by else {})})
     return {"ok": True}
 
 
@@ -703,7 +843,8 @@ def cmd_work(a):
     a.note = " ".join(terse(a.note, C["silent"]["beat_words"]).split())
     if "@" in a.note:
         sys.exit("a note names nobody with @: GitHub would call that person")
-    text = "OFFICE-WORK " + json.dumps({"agent": a.agent, "state": a.state, "note": a.note, "at": utcnow().isoformat()}, sort_keys=True)
+    by = getattr(a, "recorded_by", None)
+    text = "OFFICE-WORK " + json.dumps({"agent": a.agent, "state": a.state, "note": a.note, "at": utcnow().isoformat(), **({"recorded_by": by} if by else {})}, sort_keys=True)
     old = None
     for c in api("issues/%d/comments?per_page=100" % a.on, pages=True):
         if c["user"]["login"] == FOUNDER and c["body"].startswith("OFFICE-WORK "):
@@ -835,16 +976,66 @@ def settle():
     each(waiting + [i for i in shut if i["number"] not in [x["number"] for x in waiting]], one)
 
 
+def delivered(n, link, since, result):
+    """(the link to what task n delivered, the agent its Lead names). Read from GitHub: without such a result this run records nothing and keeps the claim.
+    A pull request of the task's branch counts, merged where a task with files is done. Where nothing is to merge, the founder account's comment on the
+    task, written since the claim, counts."""
+    b = brief(api("issues/%d" % n).get("body"))
+    pulls = task_pulls(n)
+    pull = next((p for p in pulls if p["state"] == "open"), None) or max((p for p in pulls if p["merged_at"]), key=lambda p: p["merged_at"], default=None)
+    merged = result == "done" and b["files"] != []
+    fits = lambda p: bool(p["merged_at"]) if merged else p["state"] == "open" or bool(p["merged_at"])
+    by_comment = b["files"] == [] or not pull and (result == "review" or b["files"] is None)
+    counts = lambda c: c["user"]["login"] == FOUNDER and not c["body"].startswith(("CW-", "OFFICE-WORK")) and (not since or stamp(c["created_at"]) >= dt.datetime.fromisoformat(since))
+    url = "https://github.com/%s/" % REPO
+    how = "merge the pull request of claude/cw-task-%d first" % n if merged else "open the pull request of claude/cw-task-%d" % n
+    if by_comment:
+        how = "post a comment on #%d that says what was delivered (not beginning with CW- or OFFICE-WORK)" % n
+    no = "nothing delivered can be verified: %s, then finish again (--link takes its address)" % how
+    if link:
+        m = re.fullmatch(re.escape(url) + r"pull/([0-9]+)", link)
+        k = re.fullmatch(re.escape(url) + r"issues/%d#issuecomment-([0-9]+)" % n, link)
+        good = False
+        if m:
+            good = any(p["number"] == int(m[1]) and fits(p) for p in pulls)
+        elif k and by_comment:
+            try:
+                c = api("issues/comments/%s" % k[1])
+                good = c["issue_url"].endswith("/issues/%d" % n) and counts(c)
+            except RuntimeError as e:
+                if "HTTP 404" not in str(e):
+                    raise
+        if not good:
+            sys.exit("--link does not show a result of task #%d; %s" % (n, no))
+    elif pull and fits(pull):
+        link = url + "pull/%d" % pull["number"]
+    elif by_comment:
+        some = [c for c in api("issues/%d/comments?per_page=100" % n, pages=True) if counts(c)]
+        if not some:
+            sys.exit(no)
+        link = url + "issues/%d#issuecomment-%d" % (n, some[-1]["id"])
+    else:
+        sys.exit(no)
+    return link, next((k for k, v in TEAM.items() if v == b["lead"]), None)
+
+
 def cmd_finish(a):
     terse(a.note, C["silent"]["result_words"])
     tip, s = mine(a.run)
     n = s["issue"]
+    completion = None
+    if a.result != "blocked":  # checked before anything is written
+        link, lead = delivered(n, a.link, s["claims"][-1] if s["claims"] else None, a.result)
+        if not (a.by or lead):
+            sys.exit("task #%d names no readable Lead: say who did the work with --by" % n)
+        completion = {"task": n, "by": a.by or lead, "recorded_by": a.recorded_by, "link": link, "result": a.result}
     comment(n, "CW-RESULT %s\n\n%s" % (a.result, a.note))
     move(n, RESULTS[a.result])
     if a.result == "done":
         api("issues/%d" % n, "PATCH", {"state": "closed"})
     s["attempts"].pop(str(n), None)
-    write_lock(tip, {k: s[k] for k in ("claims", "attempts", "kicks")} | {"state": "free", "agent": "project-lead", "note": "#%d %s" % (n, a.result)})
+    write_lock(tip, {k: s[k] for k in ("claims", "attempts", "kicks")} | {"state": "free", "agent": "project-lead", "note": "#%d %s" % (n, a.result)}
+               | ({"completion": completion} if completion else {}))
     try:
         return {"finished": n, **start_next(n, RESULTS[a.result])}
     except Lost as e:
@@ -900,13 +1091,29 @@ def tell_standstill():
     """Once per pause and cause, on the task that ran last: why the office stands still. Not while a finished change may still merge by itself."""
     tip, s = read_lock()
     todo = issues()
-    why = standstill(s, todo, utcnow())
+    ok, bad = (todo, {}) if s["state"] == "held" else vet(todo)
+    why = standstill(s, ok, utcnow())
+    if bad and not tasks(ok, "cw:queued"):
+        return  # the queue is not empty: what keeps it is told on each refused task
     if not why or any(merges_itself(i["number"]) for i in tasks(todo, "cw:review")):
         return
     past = lock_history(tip)
     k = next((k for k, x in enumerate(past) if x["state"] == "held"), None)
     if k and not by_bot(past[k]["issue"], "CW-IDLE %s" % why[0], past[k - 1]["at"]):
         comment(past[k]["issue"], "CW-IDLE %s\n\n@%s the office stands still: %s." % (why[0], FOUNDER, why[1]))
+
+
+def tell_refused():
+    """A queued task that may not start is named on the task, once for each reason."""
+    bad = vet(issues())[1]
+
+    def one(n):
+        no = [(c, w) for c, w in bad[n] if c != "unread"]  # what only could not be read is not announced
+        told = {x for c in api("issues/%d/comments?per_page=100" % n, pages=True) if c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-REFUSED ")
+                for x in c["body"].split("\n")[0].split()[1:]}
+        if {c for c, _ in no} - told:
+            comment(n, "CW-REFUSED %s\n\n@%s this task is not started: %s." % (" ".join(c for c, _ in no), FOUNDER, "; ".join(w for _, w in no)))
+    each(sorted(bad), one)
 
 
 def cmd_notify(a):
@@ -926,7 +1133,7 @@ def cmd_watch(a):
     out = recover(a)
     if not a.dry and os.environ.get("GITHUB_ACTIONS") == "true":
         try:
-            each([notify, tell_finished, tell_standstill], lambda do: do())  # after recovery: a failed notice must not stop it, nor the others
+            each([notify, tell_finished, tell_refused, tell_standstill], lambda do: do())  # after recovery: a failed notice must not stop it, nor the others
         finally:
             next_check()
         if any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review")):
@@ -939,7 +1146,10 @@ def cmd_watch(a):
 def next_check():
     """While work is under way, start the timer that calls the next recovery check (cw-timer.yml), unless one is already waiting."""
     try:
-        on = goes_on(read_lock()[1], issues()) or any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review"))
+        s, todo = read_lock()[1], issues()
+        ok, bad = (todo, {}) if s["state"] == "held" else vet(todo)
+        unknown = any(all(c == "unread" for c, _ in no) for no in bad.values())  # it may start at the next look
+        on = unknown or goes_on(s, ok) or any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review"))
     except RuntimeError:
         on = True  # unknown: better one check too many
     if on and not api("actions/workflows/cw-timer.yml/runs?status=waiting&per_page=1")["workflow_runs"]:
@@ -954,10 +1164,16 @@ def recover(a):
     tip, s = read_lock()
     todo = issues()
     now = utcnow()
-    action, n, why = plan_watch(s, todo, now)
+    action, n, why = plan_watch(s, todo if s["state"] == "held" else vet(todo)[0], now)
     out = {"action": action, "issue": n, "why": why}
     if a.dry or action == "none":
         return out
+    if action == "restart":  # the same checks as before the first start
+        no = unmet(next(i for i in todo if i["number"] == n), grants_now())
+        if no:
+            write_lock(tip, {k: s[k] for k in ("claims", "attempts")} | {"kicks": {}, "state": "free", "note": "refused #%d: %s" % (n, " ".join(c for c, _ in no))})
+            move(n, "cw:queued")
+            return {"action": "requeue", "issue": n, "why": "; ".join(w for _, w in no), "next": start_next(n, "cw:queued")["next"]}
     free = {k: s[k] for k in ("claims", "attempts", "kicks")} | {"state": "free", "note": "%s #%d: %s" % (action, n, why)}
     old = s["kicks"].get(str(n), {"n": -1})["n"]
     free["kicks"] = {str(n): {"n": old + 1 if action == "kick" else 0, "at": now.isoformat()}}
@@ -1088,10 +1304,14 @@ def main():
     x.add_argument("--first", action="store_true", help="ahead of the rest of the queue, only when the founder asks")
     x = q.add_parser("beat")
     x.add_argument("--run", required=True), x.add_argument("--note", default="working"), x.add_argument("--agent", choices=TEAM, default="project-lead"), x.add_argument("--stage", choices=STAGES)
+    x.add_argument("--recorded-by", choices=TEAM, help="who records it for the agent")
     x = q.add_parser("work", help="work given directly, outside the queue: who does what on which issue or pull request")
     x.add_argument("--on", type=int, required=True), x.add_argument("--agent", choices=TEAM, required=True), x.add_argument("--state", choices=DOING, required=True), x.add_argument("--note", required=True)
+    x.add_argument("--recorded-by", choices=TEAM, help="who records it for the agent")
     x = q.add_parser("finish")
     x.add_argument("--run", required=True), x.add_argument("--result", choices=RESULTS, required=True), x.add_argument("--note", required=True)
+    x.add_argument("--link", help="the delivered result on GitHub"), x.add_argument("--by", choices=TEAM, help="who did the work; the task's Lead if not said")
+    x.add_argument("--recorded-by", choices=TEAM, default="project-lead")
     q.add_parser("notify").add_argument("issue", type=int)
     q.add_parser("watch").add_argument("--dry", action="store_true")
     x = q.add_parser("select")
