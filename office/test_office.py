@@ -593,6 +593,9 @@ class GitHub:
                 return [x for x in self.pulls if x["state"] == "open"]
             if path == "pulls/7":
                 return self.pr
+            one = re.fullmatch(r"pulls/(7[0-9])", path)
+            if one:
+                return next(x for x in self.pulls if x["number"] == int(one[1]))
             if path == "pulls/7/files?per_page=100":
                 return self.files
             if path == "commits/%s/check-runs?per_page=100" % SHA:
@@ -1689,7 +1692,7 @@ class Assignments(unittest.TestCase):
                                      ("no files", "Files: none", "", "files"), ("two files lines", "Files: none", "Files: none\nFiles: a", "files")]:
             with self.subTest(name):
                 self.assertEqual(self.codes(good.replace(old, new)), [code])
-        for bad in ("none, a.py", "/a.py", "a/", "../a.py", "a/../b", "./.github/x", "a//b", "cw/*.py", "a?.py", "a[1].py", "a b.py", "a.py,", "a.py and b.py"):
+        for bad in ("a@b.py", "@someone", "cw/a.py, x/@y", "none, a.py", "/a.py", "a/", "../a.py", "a/../b", "./.github/x", "a//b", "cw/*.py", "a?.py", "a[1].py", "a b.py", "a.py,", "a.py and b.py"):
             with self.subTest(files=bad):
                 self.assertEqual(self.codes(body(files=bad)), ["files"])
         for text in (body("cw/a.py, `tests/b.py`"), body().replace("\n", "\r\n"), body(lead="NEO, on ORION's design."),
@@ -1704,6 +1707,10 @@ class Assignments(unittest.TestCase):
             self.assertEqual(self.codes(body(path)), ["never:" + path], path)
         self.assertEqual(self.codes(body("office/control.py")), [])
         self.assertEqual(self.codes(body("office/control.py", stream="backlog")), ["closed:office/control.py"])
+        for folder in (".github", ".claude", "office/ci", "docs/archive", "office", "docs/office"):
+            for stream in ("office", "backlog"):
+                self.assertEqual(self.codes(body(folder, stream=stream)), ["never:" + folder], folder)
+        self.assertEqual(self.codes(body("cw/office.py, docs/a")), [])
         guard = (Path(O.__file__).parent.parent / ".claude/hooks/cloud_guard.py").read_text()
         for name in ("CLOSED", "NEVER"):
             self.assertIn('\n%s = r"%s"' % (name, getattr(O, name)), guard)
@@ -1746,8 +1753,13 @@ class Assignments(unittest.TestCase):
         it = self.task(2, "cw:queued", more="Depends on: #1\n")
         old = {**issue(1, "cw:done"), "state": "closed", "body": "Stream: office\n"}
         T = "2026-12-20T00:00:00Z"
-        for name, other, pulls, ok in [
-                ("merged", dep("closed", "cw:done"), [("closed", T)], True), ("merged and left in review", dep("closed", "cw:review"), [("closed", T)], True),
+        unfinished = [("closed %s, merged" % label, dep("closed", "cw:" + label), [("closed", T)], False) for label in ("blocked", "active", "queued", "go", "held")]
+        for name, other, pulls, ok in unfinished + [
+                ("merged", dep("closed", "cw:done"), [("closed", T)], True), ("the founder's merge closed it", dep("closed", "cw:review"), [("closed", T, O.FOUNDER)], True),
+                ("the gate merged, not settled yet", dep("closed", "cw:review"), [("closed", T, "github-actions[bot]")], False),
+                ("in review, put on hold", dep("closed", "cw:review", "cw:held"), [("closed", T, O.FOUNDER)], False),
+                ("in review, another open", dep("closed", "cw:review"), [("closed", T, O.FOUNDER), ("open", None)], False),
+                ("no label, merged", dep("closed"), [("closed", T, O.FOUNDER)], False),
                 ("not closed", dep("open", "cw:review"), [("closed", T)], False), ("another pull request open", dep("closed", "cw:done"), [("closed", T), ("open", None)], False),
                 ("done, never merged", dep("closed", "cw:done"), [], False), ("closed unmerged", dep("closed", "cw:done"), [("closed", None)], False),
                 ("changes nothing", dep("closed", "cw:done", files="none"), [], True), ("opened again", dep("open", "cw:done", files="none"), [], False),
@@ -1757,14 +1769,17 @@ class Assignments(unittest.TestCase):
                 ("no task", {**dep("closed", "cw:done", files="none"), "labels": [{"name": "cw:done"}]}, [], False), ("missing", None, [], False)]:
             with self.subTest(name):
                 self.world(*[other] if other else [])
-                for k, (state, merged) in enumerate(pulls):
+                for k, (state, merged, *by) in enumerate(pulls):
                     self.pull(1, 70 + k, state, merged)
+                    self.hub.pulls[-1]["merged_by"] = {"login": by[0]} if by else None
                 self.assertEqual([c for c, _ in O.unmet(it, {})], [] if ok else ["dep:1"])
         for fails in ("issues/1", "pulls?"):
             self.world(dep("closed", "cw:done"))
             self.hub.fails = fails
             self.assertEqual([c for c, _ in O.unmet(it, {})], ["unread"], fails)
-        for bad in ("Depends on: #1 and #3\n", "**Depends on:** #1\n", "Depends on: #1\nDepends on: #3\n", "Depends on: #2\n", "Depends on:\n"):
+        for fine in ("It depends on the founder, see #3.\n", "- Dependencies: no new ones\n", "Depends on nothing else\n"):
+            self.assertEqual(self.codes(body(more=fine), 2), [], fine)
+        for bad in ("Depends on #12\n", "1. Depends on: #12\n", "Dependencies: #12\n", "- [ ] depends upon #12\n", "## Dependencies\n- #12\n", "**Depends on** #12\n", "Depends on: #1 and #3\n", "**Depends on:** #1\n", "Depends on: #1\nDepends on: #3\n", "Depends on: #2\n", "Depends on:\n"):
             with self.subTest(bad):
                 self.assertEqual(self.codes(body(more=bad), 2), ["depends"])
         self.assertEqual(O.brief(body(more="Depends on: #12, #15\n"))["depends"], [12, 15])

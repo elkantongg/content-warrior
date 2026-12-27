@@ -49,6 +49,8 @@ EMPTY = {"state": "free", "claims": [], "attempts": {}, "kicks": {}}
 # which files are closed to a run, and which no grant opens: copied from .claude/hooks/cloud_guard.py, which runs when imported and is not in the workflows' checkout
 CLOSED = r"(^|/)(\.github|\.claude|office|docs/archive|docs/office)/|(^|/)(CLAUDE|AGENTS)\.md$"
 NEVER = r"(^|/)(\.github|\.claude|office/ci|docs/archive)/|(^|/)office/((office|ruleset|grants)\.json|FOUNDER\.md)$|(^|/)(CLAUDE|AGENTS)\.md$"
+# a line that declares what a task depends on, in any spelling: only the one bare form is read, the others are refused and never ignored
+DEPENDS = r"(?i)[\s*_>#+-]*(?:[0-9]+[.)]\s*)?[\s*_>-]*(?:\[[ x]?\]\s*)?(?:(?:depends\s+(?:up)?on\b(?:[\s*_]*:|.*#[0-9])|dependenc(?:y|ies)\b.*#[0-9])|(?:depends\s+(?:up)?on|dependencies)[\s*_:.]*$)"
 FIELD = r"(?:\*\*(Goal|For|Done when|Lead)[.:]?\*\*[.:]?|(Goal|For|Done when|Lead):)(.*)"  # a field of a task's body
 
 
@@ -110,7 +112,7 @@ def brief(body):
             key = None
         elif key:
             parts[key].append(x)
-        if re.match(r"[\s*_>-]*depends on[\s*_]*:", x, re.I):
+        if re.match(DEPENDS, x):
             waits.append(x)
     items = (re.match(r"\s*(?:\d+[.)]|[-*+])\s+(.*)", x) for x in parts.get("Done when", []))
     lead = re.match(r"[A-Za-z]*", " ".join(parts.get("Lead", [])).strip())[0]
@@ -118,7 +120,7 @@ def brief(body):
     files = [x.strip(" `\r") for x in named[0].split(",")] if len(named) == 1 else None
     if files == ["none"]:
         files = []
-    elif files and not all(x != "none" and not re.search(r"[\s*?\[\]\\]", x) and not {"", ".", ".."} & set(x.split("/")) for x in files):
+    elif files and not all(x != "none" and not re.search(r"[\s*?@\[\]\\]", x) and not {"", ".", ".."} & set(x.split("/")) for x in files):
         files = None
     one = re.fullmatch(r"Depends on: (#[1-9][0-9]*(?:, ?#[1-9][0-9]*)*)\s*", waits[0]) if len(waits) == 1 else None
     return {"goal": " ".join(parts.get("Goal", [])).strip() or None, "done": [m[1] for m in items if m and re.sub(r"^\[[ xX]?\]", "", m[1]).strip()],
@@ -144,8 +146,10 @@ def faults(body, n=None):
     if b["depends"] is None or n in b["depends"]:
         out.append(("depends", "`Depends on: #12, #15` is one bare line and names other tasks"))
     for f in b["files"] or []:
-        if re.search(NEVER, f):
+        if re.search(NEVER, f) or re.search(NEVER, f + "/"):  # a closed folder may be named without its "/"
             out.append(("never:" + f, "no permission can open %s" % f))
+        elif re.search(CLOSED, f + "/") and not re.search(CLOSED, f):
+            out.append(("never:" + f, "%s is a closed folder: name the files" % f))
         elif re.search(CLOSED, f) and stream != "office":
             out.append(("closed:" + f, "%s is closed outside the office stream" % f))
     return out
@@ -658,13 +662,17 @@ def waits_for(n):
         if not trusted(d) or "cw:task" not in names(d):
             return [("dep:%d" % n, "#%d is not a task of the founder" % n)]
         pulls = task_pulls(n) if d.get("state") == "closed" else []
+        merged = [p for p in pulls if p["merged_at"]]
+        # The founder's own merge of a task in review is the acceptance: where it closes the task, nothing sets cw:done (settle leaves it). The gate's merge is settled there.
+        accepted = names(d) & set(STATES) == {"cw:review"} and any(
+            (api("pulls/%d" % p["number"]).get("merged_by") or {}).get("login") == FOUNDER for p in merged)
     except RuntimeError as e:
         if "HTTP 404" in str(e):
             return [("dep:%d" % n, "#%d does not exist" % n)]
         return [("unread", "#%d cannot be read" % n)]
     old = not re.search(r"^Files: ", d.get("body") or "", re.M)  # tasks from before every task named its files
     if d.get("state") == "closed" and not any(p["state"] == "open" for p in pulls) and (
-            any(p["merged_at"] for p in pulls) or "cw:done" in names(d) and (brief(d.get("body"))["files"] == [] or old and not pulls)):
+            accepted or "cw:done" in names(d) and (merged or brief(d.get("body"))["files"] == [] or old and not pulls)):
         return []
     return [("dep:%d" % n, "it depends on #%d, which is not finished and merged" % n)]
 
