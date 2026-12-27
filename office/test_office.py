@@ -1817,6 +1817,16 @@ class Dashboard(unittest.TestCase):
                "comments": [{"created_at": z(ago(m)), "updated_at": z(ago(m)), "html_url": "https://github.com/c/%d" % n, "issue_url": "https://api.github.com/x/issues/%d" % n, "user": {"login": who}, "body": body, **dict(*more)} for n, m, who, body, *more in comments],
                "runs": [{"event": e, "conclusion": c, "updated_at": z(ago(5))} for e, c in runs]}
         m, self.timeline = self.js("const s=B.slim(d.raw,d.cfg);return [B.model(s,d.cfg,d.now,d.now-d.read*60000,d.sure,'',d.older),B.timeline(s)]", raw=raw, read=read, sure=sure, older=older)
+        # in every reading that any test here makes: room, panel and briefing say the same of each person, and only who has nothing rests
+        b, rows = m["brief"], {}
+        for x in b["people"] + b["others"]:
+            rows.setdefault(x["call"], []).append(x["state"])
+            self.assertTrue(x["part"] or x["state"] in ("unverified", "completed"), x)  # the page has words of its own for these two
+        for a in m["team"]:
+            self.assertEqual((a["call"] in b["resting"], a["call"] in rows), (a["state"] == "idle", a["state"] != "idle"), (a["call"], a["state"], b))
+            self.assertIn(a["state"], rows.get(a["call"], ["idle"]))
+        if m["office"]["title"] == "Not up to date":
+            self.assertEqual({s for x in rows.values() for s in x}, {"unverified"})
         return m
 
     def states(self, m):
@@ -2274,6 +2284,14 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual((b["n"], rows("people"), rows("others")), (7, [("NEO", 20, "built", "completed"), ("ECHO", 20, "reading", "reviewing")], [("ACE", 8, "the next package", "working")]))
         b = self.show([neo], [task, *direct], pull(), far)["brief"]  # ACE waits for the task and works beside it: two parts, each at its own place
         self.assertEqual((b["n"], rows("people"), rows("others")), (4, [("ACE", 4, "Waiting for NEO", "waiting"), ("NEO", 4, "building it", "working")], [("ACE", 8, "the next package", "working"), ("ECHO", 20, "reading", "reviewing")]))
+        b = self.show([neo], [task, *direct], [(21, "claude/cw-task-4", {})], [(21, 3, me, rec("qa-engineer", "testing", "tests")), (7, 3, me, rec("security-cost-auditor", "reviewing", "one")), (8, 3, me, rec("security-cost-auditor", "waiting", "two"))])["brief"]
+        self.assertEqual((rows("people")[2:], sorted(rows("others"))), ([("ECHO", 21, "tests", "testing")], [("GHOST", 7, "one", "reviewing"), ("GHOST", 8, "two", "waiting")]))  # the task's own branch is its work; several works of one person all stand there
+        # ACE answers for the queue also without a task of its own (ECHO, #200)
+        for todo, state, part in [([issue(1, "cw:queued")], "waiting", "About to start"), ([issue(1, "cw:blocked")], "blocked", "Nothing is queued and 1 task(s) need a decision."), ([issue(k, "cw:review") for k in range(1, O.LIM["open_reviews"] + 1)], "waiting", "Waiting for you"), ([issue(1, "cw:active")], "waiting", "Between two tasks")]:
+            b = self.show([lock(at=ago(90))], todo)["brief"]
+            self.assertEqual([(p["call"], p["state"], p["part"]) for p in b["people"] + b["others"]], [("ACE", state, part)])
+        b = self.show([{**lock(claims=[ago(9)] * O.LIM["runs"][0][1]), "at": ago(1)}], [issue(1, "cw:queued")])["brief"]
+        self.assertEqual((b["people"][0]["state"], "runs in" in b["people"][0]["part"]), ("quota", True))
         both = [issue(7, "cw:direct", "cw:held", title="Parked"), issue(8, "cw:direct", title="Open one")]
         self.assertEqual([(g["what"], [i["n"] for i in g["tasks"]]) for g in self.show([lock()], both)["roadmap"]], [("Next", [8]), ("On hold", [7])])
         # nothing under way: the reason is the true one
@@ -2331,13 +2349,14 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         r = self.page("""const say=(n,agent,state,note)=>({user:by,created_at:z(3),updated_at:z(3),html_url:'https://github.com/c/'+n,issue_url:'https://api.github.com/x/issues/'+n,body:'OFFICE-WORK '+JSON.stringify({agent,state,note})});
           hub.comments=[say(4,'qa-engineer','reviewing','reads'),say(8,'security-cost-auditor','waiting','for a commit')];
           hub.lock=()=>[claim(z(5)),claim(z(6),{note:'earlier'}),claim(z(7),{note:'first'})];
-          hub.issues=[task,{...task,number:8,title:'Other',html_url:'https://github.com/i/8',labels:[{name:'cw:task'},{name:'cw:direct'}]},{...task,number:3,title:'Old',state:'closed',closed_at:z(90),labels:[{name:'cw:task'},{name:'cw:done'}]}];
+          hub.issues=[task,{...task,number:8,title:'Other',html_url:'https://github.com/i/8',labels:[{name:'cw:task'},{name:'cw:direct'}]},{...task,number:3,title:'Old',state:'closed',closed_at:z(90),labels:[{name:'cw:task'},{name:'cw:done'}]}];hub.pulls=[{number:30,title:'Change',html_url:'https://github.com/p/30',head:{ref:'office/x',sha:'a'.repeat(40)},state:'closed',draft:false,created_at:z(95),merged_at:z(91),user:by,body:'Records what came of the fifth trial.'}];
           const p=open(d.now,github);await p.settle();const li=p.ids.parts.kids.map(x=>x.textContent),links=p.ids.parts.all('a').map(a=>[a.textContent,a.href]),past=p.text('history');
           p.ids.tags.kids.find(b=>b.value==='see-qa-engineer').onclick();const a=p.text('person');p.ids.moment.value='1';p.ids.moment.oninput();const b=p.text('person');p.ids.live.onclick();const c=p.text('person');
           hub.fail=()=>'down';await p.pass(7);return [li,links,past,[a,b,c].map(x=>x.includes('As of now, not of the replay.')),p.ids.parts.kids.map(x=>x.textContent)]""")
-        self.assertEqual(r[0], ["ACEWaiting for NEO waiting", "NEOworking: building", "ECHOreviewing: reads", "On other work:", "GHOSTfor a commit (#8) waiting", "ORION, LUNA, NOVA and PULSE are currently resting."])
+        self.assertEqual(r[0], ["ACEWaiting for NEO waiting", "NEOworking: building", "ECHOreviewing: reads", "Beside it:", "GHOSTfor a commit (#8) waiting", "ORION, LUNA, NOVA and PULSE are currently resting."])
         self.assertEqual(r[1], [["#8", "https://github.com/i/8"]])
         self.assertIn("What for: not recorded.", r[2])
+        self.assertIn("Its text begins: “Records what came of the fifth trial.”", r[2])
         self.assertIn("Who: not recorded", r[2])
         self.assertEqual(r[3], [False, True, False])
         self.assertTrue(all(x.count("unknown") <= 1 for x in r[4]) and "ORIONIts present work unknown" in r[4], r[4])
@@ -2348,6 +2367,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
             self.assertNotRegex(code, r"\.get(Hours|Minutes|Day|Date|Month)\(")
             for x in re.findall(r"toLocale\w*\([^)]*\)|DateTimeFormat\([^)]*\)", code):
                 self.assertRegex(x, "timeZone|SGT")
+        self.assertIn("+ 8 * 3600000)", (self.ROOT / "scene.js").read_text().split("const d = new Date(")[1].split("\n")[0])  # the clock on the wall
         css = (self.ROOT / "board.css").read_text()
         for part in ("#needs {", "main > section, main > details:not(#needs) {", "#person {"):
             self.assertIn("overflow-wrap: anywhere", css.split(part, 1)[1].split("}")[0])

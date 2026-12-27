@@ -132,7 +132,7 @@ const Board = (() => {
   // What goes on beside the queue. Only where the queue itself says nothing is under way; a sign of work without a fresh record is unknown, not idle.
   function beside(o, d) {
     if (!["Idle", "Blocked"].includes(o.title)) return o;
-    o = { ...o, queue: { state: o.state, title: o.title } };  // ACE answers for the queue, not for what others do beside it
+    o = { ...o, queue: { state: o.state, title: o.title, text: o.text } };  // ACE answers for the queue, not for what others do beside it
     const open = direct(d, o.now).filter(w => w.state !== "done"), now = open.filter(w => fresh(w, o.now)), busy = now.filter(w => !["waiting", "blocked"].includes(w.state));
     const say = w => name(w.agent) + " " + w.state + " on #" + w.n;
     if (busy.length) return { ...o, state: "working", title: "Office work", text: "Outside the queue: " + busy.map(say).join(", ") + "." };
@@ -223,13 +223,13 @@ const Board = (() => {
     const s = d.lock[0], find = n => { const p = d.pulls.find(p => p.n === n), i = d.issues.find(i => i.n === (p && p.goal ? p.goal : n)); return i || p || null; };
     const on = s && s.state === "held" && d.issues.find(i => i.n === s.issue), extra = direct(d, o.now).filter(w => w.state !== "done").sort((a, b) => fresh(b, o.now) - fresh(a, o.now))[0];
     const now = on || (extra && find(extra.n)) || (o.lost && find(o.lost.n)) || (o.go[0] || o.active[0]) || null;
-    const mine = n => !n || (!!now && (n === now.n || d.pulls.some(p => p.n === n && (p.goal === now.n || p.ref === "claude/cw-task-" + now.n))));
-    const rows = people.flatMap(a => a.jobs.length ? a.jobs.map(j => ({ call: a.call, ...j, url: ([...d.pulls, ...d.issues].find(x => x.n === j.n) || {}).url })) : a.state === "unverified" ? [{ call: a.call, state: a.state, part: "" }] : []);
+    const mine = ({ n, state }) => n ? !!now && (n === now.n || d.pulls.some(p => p.n === n && (p.goal === now.n || p.ref === "claude/cw-task-" + now.n))) : !now || state === "unverified";
+    const rows = people.flatMap(a => a.jobs.length ? a.jobs.map(j => ({ call: a.call, ...j, url: ([...d.pulls, ...d.issues].find(x => x.n === j.n) || {}).url })) : a.state === "idle" ? [] : [{ call: a.call, state: a.state, part: a.state === "unverified" ? "" : a.stage.toLowerCase() === (a.state === "quota" ? "quota-limited" : a.state) ? (o.queue || o).text : a.stage }]);  // ACE answers for the queue also without a task
     const held = d.issues.filter(i => has(i, "cw:held")).length, idle = o.title === "Idle";
     const cause = now ? "" : idle ? (wants.length ? "Awaiting your decision" : "No eligible assignment is queued") : CAUSE[o.title] || o.title;
     return { title: now ? now.title.replace(/^Office: (.)/, (_, c) => c.toUpperCase()) : cause, url: now ? now.url : null, n: now ? now.n : 0, about: now ? now.about : "", why: now ? now.why || "" : idle && held ? held + (held === 1 ? " task is" : " tasks are") + " on hold until you release " + (held === 1 ? "it" : "them") + "." : "", none: !now,
-      people: rows.filter(r => mine(r.n)), others: rows.filter(r => !mine(r.n)),  // whoever is recorded on something else has no part in this objective
-      resting: people.filter(a => !a.jobs.length && a.state !== "unverified").map(a => a.call), last: past[0] || null };
+      people: rows.filter(mine), others: rows.filter(r => !mine(r)),  // whoever is recorded on something else has no part in this objective
+      resting: people.filter(a => !a.jobs.length && a.state === "idle").map(a => a.call), last: past[0] || null };
   }
 
   // What comes next, in the queue's own order. Office packages worked on directly come before it.
