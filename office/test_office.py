@@ -2344,6 +2344,8 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual((b["n"], rows("people"), rows("others")), (4, [("ACE", 4, "Waiting for NEO", "waiting"), ("NEO", 4, "building it", "working")], [("ACE", 8, "the next package", "working"), ("ECHO", 20, "reading", "reviewing")]))
         b = self.show([neo], [task, *direct], [(21, "claude/cw-task-4", {})], [(21, 3, me, rec("qa-engineer", "testing", "tests")), (7, 3, me, rec("security-cost-auditor", "reviewing", "one")), (8, 3, me, rec("security-cost-auditor", "waiting", "two"))])["brief"]
         self.assertEqual((rows("people")[2:], sorted(rows("others"))), ([("ECHO", 21, "tests", "testing")], [("GHOST", 7, "one", "reviewing"), ("GHOST", 8, "two", "waiting")]))  # the task's own branch is its work; several works of one person all stand there
+        b = self.show([neo], [task, *direct], pull(), far, read=16)["brief"]  # an old reading: nobody's part is certain any more
+        self.assertEqual({(p["call"], p["state"]) for p in b["people"] + b["others"]}, {(n, "unverified") for n in O.TEAM.values()})
         # ACE answers for the queue also without a task of its own (ECHO, #200)
         for todo, state, part in [([issue(1, "cw:queued")], "waiting", "About to start"), ([issue(1, "cw:blocked")], "blocked", "Nothing is queued and 1 task(s) need a decision."), ([issue(k, "cw:review") for k in range(1, O.LIM["open_reviews"] + 1)], "waiting", "Waiting for you"), ([issue(1, "cw:active")], "waiting", "Between two tasks")]:
             b = self.show([lock(at=ago(90))], todo)["brief"]
