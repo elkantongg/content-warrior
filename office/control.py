@@ -51,9 +51,14 @@ CLOSED = r"(^|/)(\.github|\.claude|office|docs/archive|docs/office)/|(^|/)(CLAUD
 NEVER = r"(^|/)(\.github|\.claude|office/ci|docs/archive)/|(^|/)office/((office|ruleset|grants)\.json|FOUNDER\.md)$|(^|/)(CLAUDE|AGENTS)\.md$"
 # A line that declares what a task depends on, in any spelling: only the one bare form is read, the others are refused and never ignored. Each expression
 # is matched once from the start of a line or cell, and no two neighbouring parts of it take the same character: reading stays proportional to the length.
-MARK = r"(?:[\s*_>#+`~-]|[0-9]{1,9}[.)]|\[[ xX]?\])*"  # what may stand in front: quote, heading, list, box, bold, code
-KEY = r"(?i)(depends?(?:\s+(?:up)?on)?|dependenc(?:y|ies)(?:\s+on)?|dependent\s+on|blocked\s+by|requires|waits\s+(?:for|on))\b"
-NAMED = r"(?i)[\s:=|,(\[\u2013\u2014-]*(?:(?:the|issues?|tasks?|pr|pull request)\s+)?(?:#|https://github\.com/\S+/(?:issues|pull)/)[0-9]"
+UNSEEN = dict.fromkeys(map(ord, "\ufeff\u200b\u200c\u200d\u2060\u00ad"))  # characters that show as nothing
+MARKUP = r"<[^<>]*>|&[A-Za-z]{2,8};|(?<=\])\([^()\[\]]*\)"  # an HTML tag or entity, the address of a link
+MARK = r"(?:\[[ xX]?\]|[0-9]{1,9}[.)]|[A-Za-z][.)](?=\s)|[\W_])*"  # what may stand in front: any sign, bullet, bracket, list number or box
+KEY = (r"(?i)(depends?(?:[\s-]*(?:up)?on)?|dependenc(?:y|ies)(?:[\s-]*on)?|dependent[\s-]*on|blocked[\s-]*(?:by|on)|blockers?|pre-?requisites?"
+       r"|requires|needs|waits[\s-]*(?:for|on))(?!\w|-\w)")
+NAMED = (r"(?i)[\s:=|,(\[\u2013\u2014-]*(?:the\s+)?(?:(?:issues?|tasks?|prs?|pull requests?)\s*(?:(?:number|no\.?)\s*)?(?:#\s*)?|#|"
+         r"https://github\.com/\S+/(?:issues|pull)/)[0-9]")  # the words go straight to a task
+ONLY = r"(?i)(?:[\s#0-9,&+.;:=!?()\[\]'\"\u2013\u2014-]|and\b|the\b|issues?\b|tasks?\b|prs?\b|pull\b|requests?\b|https://github\.com/\S*(?!\S))*"  # nothing but numbers follows
 DELIVERY = "OFFICE-DELIVERY #%d run %s"  # the first line of a delivery by comment; not "CW-", which starts the gate
 UNREAD_MIN = 60  # after this long, something that could not be read is announced, and no timer waits for it
 FIELD = r"(?:\*\*(Goal|For|Done when|Lead)[.:]?\*\*[.:]?|(Goal|For|Done when|Lead):)(.*)"  # a field of a task's body
@@ -105,18 +110,27 @@ def hold(state, issues, now):
 
 def declares(line):
     """Does this line, or a cell of this table row, declare a dependency?"""
-    for cell in line.split("|"):
-        rest = cell[re.match(MARK, cell).end():].translate({ord(c): None for c in "*_`~"})
-        m = re.match(KEY, rest)
+    cells = [c[re.match(MARK, c).end():].translate(dict.fromkeys(map(ord, "*_`~")))
+             for c in re.sub(MARKUP, "", line.translate(UNSEEN)).split("|")]
+    for k, cell in enumerate(cells):
+        m = re.match(KEY, cell)
         if not m:
             continue
-        word, tail = m[1].lower(), rest[m.end():].lstrip()
-        depends = word.startswith("depend") and not word.startswith("dependent")
-        if re.match(NAMED, tail) or depends and re.match(r"[\s:.=()\[\]-]*$", tail):
+        word, tail = re.sub(r"[\s-]+", "", m[1].lower()), cell[m.end():].lstrip(" \t\r])}>\"'")
+        verb = word in ("requires", "needs")  # also said of things that are no task
+        alone = re.fullmatch(r"[\s:.=()\[\]-]*", tail)
+        named, only = re.match(NAMED, tail), re.fullmatch(ONLY, tail) and re.search(r"[0-9]", tail)
+        if named and (not verb or only or tail.startswith((":", "="))) or only and not verb:
             return True
+        if alone and word.startswith(("depend", "blocked", "pre")) and word != "dependenton":
+            return True
+        if alone and k + 1 < len(cells):  # a table row: the word in one cell, the task in the next
+            after = cells[k + 1].strip()
+            if re.match(NAMED, after) or re.fullmatch(ONLY, after) and re.search(r"[0-9]", after):
+                return True
         if word.startswith("depends") and (tail.startswith(":") or word.endswith("on") and re.search(r"#[0-9]", tail)):
             return True
-        if depends and (tail.startswith((":", "=", "-")) or word.endswith("on")) and re.search(r"#[0-9]", tail):
+        if word.startswith("depend") and (tail.startswith((":", "=", "-")) or word.endswith("on")) and word != "dependenton" and re.search(r"#[0-9]", tail):
             return True
     return False
 
@@ -733,8 +747,9 @@ def circle(n, depends):
     return walk(depends, {n})
 
 
-def unmet(issue, grants):
-    """Everything that keeps a task from starting now, as (code, words). grants: of grants_now. The code "unread" says that GitHub did not answer."""
+def unmet(issue, grants, seen=None):
+    """Everything that keeps a task from starting now, as (code, words). grants: of grants_now. The code "unread" says that GitHub did not answer.
+    seen: {dependency: waits_for} of this same look, so that each is read once."""
     n, body = issue["number"], issue.get("body") or ""
     out, b = faults(body, n), brief(body)
     if b["files"] is not None:
@@ -746,7 +761,11 @@ def unmet(issue, grants):
         elif closed:  # a task that needs no closed file does not wait for the permissions
             out.append(("grants", grants) if grants else ("unread", "office/grants.json on main cannot be read"))
     depends = [d for d in b["depends"] or [] if d != n]
-    waits = [x for d in depends for x in waits_for(d)]
+    seen = {} if seen is None else seen
+    for d in depends:
+        if d not in seen:
+            seen[d] = waits_for(d)
+    waits = [x for d in depends for x in seen[d]]
     out += waits
     if any(c.startswith("dep:") for c, _ in waits) and n not in b["depends"]:
         try:
@@ -760,8 +779,8 @@ def unmet(issue, grants):
 def vet(todo):
     """(the tasks without the queued ones that may not start, {number: why} for those). A refused task stays queued, and the next one is taken."""
     some = tasks(todo, "cw:queued") + tasks(todo, "cw:go")
-    grants = grants_now() if some else {}
-    bad = {i["number"]: no for i in some for no in [unmet(i, grants)] if no}
+    grants, seen = grants_now() if some else {}, {}
+    bad = {i["number"]: no for i in some for no in [unmet(i, grants, seen)] if no}
     return [i for i in todo if i["number"] not in bad], bad
 
 
@@ -865,9 +884,9 @@ def cmd_claim(a):
     todo = issues()
     ok, bad = (todo, {}) if s["state"] == "held" else vet(todo)
 
-    def back():  # a refused task does not stay marked for a run
+    def back():  # a refused task does not stay marked for a run; one that only could not be read here does, so that the calls for it back off
         for x in tasks(todo, "cw:go"):
-            if x["number"] in bad:
+            if any(c != "unread" for c, _ in bad.get(x["number"], [])):
                 move(x["number"], "cw:queued")
     i, why = plan_claim(s, ok, utcnow())
     if not i and plan_watch(s, ok, utcnow())[0] == "start":  # the queue stopped and no recovery run came: this run takes the next task itself
@@ -1064,7 +1083,7 @@ def settle():
 def delivered(n, link, since, run_, runs, result):
     """(the link to what task n delivered, the agent its Lead names). Read from GitHub: without such a result this run records nothing and keeps the claim.
     Only what was made since the first claim of the assignment counts: a pull request of the task's branch with a commit since, or merged since where the
-    task is done (a task with files is done only so). A comment counts only for a task that changes nothing, and only in the form of DELIVERY."""
+    task is done. A comment counts only for a task that changes nothing, and only in the form of DELIVERY."""
     b = brief(api("issues/%d" % n).get("body"))
     pulls = task_pulls(n)
     pull = next((p for p in pulls if p["state"] == "open"), None) or max((p for p in pulls if p["merged_at"]), key=lambda p: p["merged_at"], default=None)
@@ -1072,7 +1091,7 @@ def delivered(n, link, since, run_, runs, result):
     new = lambda t: not since or stamp(t) >= stamp(since)
 
     def fits(p):
-        if merged or result == "done" and p["merged_at"]:
+        if result == "done":  # also where nothing has to be merged: a pull request that is not on main delivers nothing yet
             return bool(p["merged_at"]) and new(p["merged_at"])
         return (p["state"] == "open" or bool(p["merged_at"])) and new(api("commits/%s" % p["head"]["sha"])["commit"]["committer"]["date"])
     by_comment = b["files"] == []

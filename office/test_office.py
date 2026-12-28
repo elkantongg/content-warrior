@@ -1930,6 +1930,42 @@ class Assignments(unittest.TestCase):
         self.assertEqual(self.finish(r)[0], 0)
         self.assertEqual(self.record()["link"], url)
 
+    def test_done_with_a_pull_request_needs_the_merge_also_where_nothing_changes(self):
+        r = self.claimed()
+        url = self.pull(1)
+        self.refused_finish(r)
+        self.refused_finish(r, "done", "--link", url, says="--link does not show")
+        self.assertEqual(self.finish(r, "review", "--link", url)[0], 0)
+        r = self.claimed()
+        url = self.pull(1, 72, "closed", self.now.isoformat())
+        self.assertEqual(self.finish(r, "done", "--link", url)[0], 0)
+
+    def test_an_open_pull_request_keeps_a_dependency_unfinished(self):
+        dep = {**issue(1, "cw:done"), "state": "closed", "body": body("cw/a.py")}
+        self.world(dep)
+        self.pull(1, 70)  # older than the merged one, and still open
+        self.pull(1, 71, "closed", "2026-12-20T00:00:00Z")
+        self.assertEqual([c for c, _ in O.unmet(self.task(2, "cw:queued", more="Depends on: #1\n"), {})], ["dep:1"])
+
+    def test_a_task_refused_here_only_for_a_read_error_is_called_ever_later(self):
+        """The cloud cannot read what the recovery check can: the task stays marked, so that the calls for it back off."""
+        self.world(self.task(1, "cw:go", more="Depends on: #9\n"), {**self.task(9, "cw:done", files="none"), "state": "closed"})
+        calls = []
+        for minute in (0, 20, 20, 20, 20):
+            self.later(minutes=minute)
+            self.hub.fails = "issues/9"
+            self.assertEqual((self.do("claim")[0], self.hub.labels(1)), (3, ["cw:go"]))
+            self.hub.fails = None
+            calls.append((self.do("watch")[1]["action"], O.read_lock()[1]["kicks"]["1"]["n"]))
+        self.assertEqual(calls, [("note", 0), ("kick", 1), ("none", 1), ("kick", 2), ("none", 2)])
+
+    def test_each_dependency_is_read_once_in_one_look(self):
+        waits = [self.task(n, "cw:queued", more="Depends on: #9\n") for n in (1, 2)]
+        self.world(*waits, {**self.task(9, "cw:done", files="none"), "state": "closed"})
+        with mock.patch.object(O, "waits_for", wraps=O.waits_for) as looked:
+            O.vet(waits)
+        self.assertEqual(looked.call_count, 1)
+
     def again(self):
         """The next run takes task 1, which waits as cw:go."""
         return self.do("claim")[1]["run"]
@@ -2165,12 +2201,17 @@ class Assignments(unittest.TestCase):
     def test_every_other_way_of_declaring_a_dependency_is_refused(self):
         for line in ("Depends: #3", "Depends #3", "Depend on #3", "`Depends on: #3`", "``Depends on: #3``", "| Depends on | #3 |", "| Depends: #3 | x |", "| x | Dependency: #3 |",
                      "| Dependencies |", "> Depends on: #3", "~~Depends on: #3~~", "**Depends:** #3", "Depends: nothing", "Dependency on #3", "Dependencies - #3",
-                     "Depends on task #3", "Depends on the issue #3", "Depends on [#3](u)", "Dependencies: see #3", "Depend on the work in #3", "Depends on https://github.com/o/r/issues/3", "Blocked by: #3", "Requires #3", "Waits for #3"):
+                     "Depends on task #3", "Depends on the issue #3", "Depends on [#3](u)", "Dependencies: see #3", "Depend on the work in #3",
+                     "depends_on: #3", "DependsOn: #3", "depends-on #3", "(Depends on: #3)", "\u2022 Depends on: #3", "\u2013 Depends on: #3", "<b>Depends on:</b> #3", "[Depends on]: #3",
+                     "[Depends on](u): #3", "Depends&nbsp;on: #3", "Blocked on #3", "blocked_by: #3", "BlockedBy: #3", "| Blocked by | #3 |", "| Requires | #3 |", "| x | Waits for | 3 |",
+                     "## Blocked by", "Depends on issue 3", "Depends on 3", "Blocked by issues 3 and 4", "\ufeffDepends on: #3", "Depends\u200b on: #3", "a) Depends on: #3",
+                     "\u201cDepends on\u201d: #3", "Prerequisite: #3", "Needs: #3", "Requires #3, #4.", "Requires: #3 first", "Blocked by #3 until it is merged", "Depends on https://github.com/o/r/issues/3", "Blocked by: #3", "Requires #3", "Waits for #3"):
             with self.subTest(line):
                 self.assertEqual(self.codes(body(more=line + "\n"), 2), ["depends"])
         for line in ("It depends on the founder, see #3.", "The order depends on #3 only in part.", "Depends on nothing else", "- Dependencies: no new ones",
                      "Dependencies were removed in #3.", "Dependency injection is not used (#3).", "Depending on the result, see #3.", "Blocked by the guard since #3.",
-                     "Requires the founder's approval (#3).", "| Field | Value |", "Dependent files stay as they are, see #3."):
+                     "Requires the founder's approval (#3).", "| Field | Value |", "Dependency-free: see #3", "Requires #3 as background reading only.",
+                     "Needs 3 screenshots.", "| Needs | 3 screenshots |", "## Blockers", "Depends on 3 things", "The task requires Python 3.", "Dependent files stay as they are, see #3."):
             with self.subTest(line):
                 self.assertEqual(self.codes(body(more=line + "\n"), 2), [])
 
@@ -2180,6 +2221,9 @@ class Assignments(unittest.TestCase):
         for start in ("Depends", "Depends on", "Depends on:", "Depends on: #1", "Depends on: #", "Dependencies:", "Blocked by", "Depends on https://github.com/",
                       "Files:", "Files: ", "Stream:", "**Goal", "**Done when**\n", "**Done when**\n1. ", "**Done when**\n- [", "**Lead:**", "Lead:"):
             lines += [start + c * n for c in " -0#,"]
+        for start in ("Depends on issue", "Depends on issue #", "Requires #3", "Requires: #", "| Requires |", "Blocked on", "[Depends on](", "Depends on https://github.com/x"):
+            lines += [start + c * n for c in " -0#(a"]
+        lines += [c * n for c in ("<", "&", "]", "\ufeff")] + [c * (n // len(c)) for c in ("<a", "](", "&a", "a) ", "#3 ", "and ", "https://github.com/ ")]
         lines += ["Depends on: #" + "1" * n, "Depends on: #1, #" + "1" * n, "Depends on https://github.com/" + "/" * n, "Files: " + "a, " * (n // 3), "Depends" + " " * n + "on #1"]
         for line in lines:
             with self.subTest(line[:30]):
