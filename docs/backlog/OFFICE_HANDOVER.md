@@ -1,11 +1,11 @@
 # Office handover, night of 27 to 28 December 2026
 
-Kept by ACE for the founder. Times in Singapore time. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`. Written 02:30, last checked 14:07 on 28 December.
+Kept by ACE for the founder. Times in Singapore time. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`. Written 02:30, last checked 23:20 on 28 December.
 
 ## Where it stands
 | Item | State | Proof |
 |---|---|---|
-| #218 assignment validation, completion record | **Blocked** at commit `081b0a211a4c624aef4710c653404f72d9b2b87a`, pull request #220, not merged. The founder's last repair met added criteria 1, 2, 3, 5 and 6; ECHO failed it twice, the second time on added criterion 4 only. GHOST failed the first version and passed this one. `cw-tests` success, office tests 189 of 189 | comments and checks on #220 |
+| #218 assignment validation, completion record | **Blocked** at commit `57d2344b5c7a7259aa5ff673e14877ce07f7a8a7`, pull request #220, not merged. New criterion 4 met; ECHO found no wrong behaviour in the code, but failed the commit because one guard in `delivered` has no test. GHOST passed. `cw-tests` success, office tests 204 of 204. Earlier fails: `7d5eeed`, `d919b8f`, `081b0a2`, `6c9f0ab` | comments and checks on #220 |
 | Happening Now (assignment 4) | Not built. Faults located on real records; task text ready | `docs/backlog/OFFICE_ASSIGNMENTS_4_7.md` |
 | Preventive QA (5), published page (6), recovery drill (7) | Not started. Task texts ready | same |
 | Final acceptance #199, pull request #217 | Draft; waits for 4 to 7 | #217 |
@@ -20,7 +20,7 @@ Kept by ACE for the founder. Times in Singapore time. Authoritative: issue #199,
 Assignment 4 needs #218 merged (#199). That merge is consequential, so it needs the founder. Its files are closed until `office/grants.json` on `main` opens them, which only the founder can do. 5 to 7 depend on 4. No independent office work is left that would not touch the same files.
 
 ## Founder, in this order
-1. #218: the founder replaced added criterion 4 on 28 December with one fixed dependency line (`Depends on: none` or `Depends on: #N, #M`). ECHO and GHOST agreed to the text before any code; it is the newest long comment on #218. The two earlier fails stay on record. To start the one run: on github.com take off `cw:blocked`, add `cw:queued`.
+1. #218 needs one more test, no change of `office/control.py`. The run's instructions are the newest comment on #218; they include a full sweep for further untested guards, so that the next check does not find another one. To start it: on github.com take off `cw:blocked`, add `cw:queued`. Merging `57d2344` as it is: the gate refuses a commit that ECHO failed.
    After new passes of ECHO and GHOST the founder approves and merges #220 in the words that `cw-gate` shows for the new commit. #163 to #166 then need a dependency line and a `Files:` line before they are released.
 2. Tell ACE. ACE queues assignment 4 and gives the exact entry for `office/grants.json`; the task waits by itself until that entry is on `main`.
 3. Merge that entry. Assignment 4 then starts by itself.
