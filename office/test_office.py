@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import urllib.parse
 from pathlib import Path
@@ -523,6 +524,7 @@ class GitHub:
         self.left = 10**6
         self.pulls, self.calls, self.main, self.tested = [], [], "2026-12-20T09:00:00Z", "2026-12-20T10:05:00Z"
         self.switch, self.runs, self.timers, self.pages, self.no_page, self.full = "on", [], [], [], False, -1  # switch None: the setting cannot be read
+        self.committed = {}
         self.events, self.blobs, self.author = {}, {("office/grants.json", "main"): "{}"}, None  # blobs: (path, commit) -> text; author: who writes comments, the founder unless a test says so
         self.real = O.run
 
@@ -585,6 +587,8 @@ class GitHub:
                 return [x for x in self.pulls if x["head"]["ref"] == "claude/cw-task-" + p[1]]
             if re.fullmatch(r"commits\?sha=main&path=(cw|tests|autoeval|office/ci)&per_page=1", path):
                 return [{"commit": {"committer": {"date": self.main if "=%s&" % self.changed in path else "2026-12-01T00:00:00Z"}}}]
+            if path.startswith("commits/head") and "/" not in path[len("commits/"):]:
+                return {"commit": {"committer": {"date": self.committed[path[len("commits/"):]]}}}
             if path == "commits/" + SHA:
                 return {"commit": {"committer": {"date": "2026-12-20T10:00:00Z"}}}
             if path == "actions/workflows/cw-tests.yml/runs?head_sha=%s&per_page=20" % SHA:
@@ -840,10 +844,14 @@ class Commands(unittest.TestCase):
                      "issue_url": "https://api.github.com/repos/%s/issues/%d" % (O.REPO, n)})
         return "https://github.com/%s/issues/%d#issuecomment-%d" % (O.REPO, n, i)
 
+    def delivery(self, n, run_, text="Delivered.", who=O.FOUNDER):
+        """The one form of a comment that counts, for a task that changes nothing."""
+        return self.deliver(n, O.DELIVERY % (n, run_) + "\n\n" + text, who)
+
     def finish(self, run_, result="done"):
         s = O.read_lock()[1]
         if result != "blocked" and s["state"] == "held" and s["run"] == run_:  # there is something to show for it
-            self.deliver(s["issue"])
+            self.delivery(s["issue"], run_)
         return self.do("finish", "--run", run_, "--result", result, "--note", "n")
 
     def test_only_the_run_that_holds_the_claim_can_write(self):
@@ -1174,7 +1182,7 @@ class Commands(unittest.TestCase):
                 O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"])
         self.world(issue(1, "cw:go"), issue(2, "cw:queued"))
         r = self.do("claim")[1]["run"]
-        self.deliver(1)
+        self.delivery(1, r)
         self.assertIsNone(overtaken("finish", "--run", r, "--result", "done", "--note", "n")[1]["next"])
         self.assertEqual((O.read_lock()[1]["run"], self.hub.labels(2)), ("other", ["cw:queued"]))
 
@@ -1654,7 +1662,7 @@ class Commands(unittest.TestCase):
 
 class Assignments(unittest.TestCase):
     """Issue #218: an assignment is checked before it starts, and done is recorded only with proof."""
-    setUp, world, do, later, deliver = Commands.setUp, Commands.world, Commands.do, Commands.later, Commands.deliver
+    setUp, world, do, later, deliver, delivery = Commands.setUp, Commands.world, Commands.do, Commands.later, Commands.deliver, Commands.delivery
 
     def task(self, n, *labels, **k):
         return {**issue(n, *labels), "body": body(**k)}
@@ -1672,8 +1680,10 @@ class Assignments(unittest.TestCase):
         self.assertIn(says, str(e.exception))
         self.assertEqual((O.read_lock(), json.dumps(self.hub.issues), json.dumps(self.hub.comments)), before)  # nothing written, the claim stays
 
-    def pull(self, n, number=70, state="open", merged=None, who=O.FOUNDER):
-        p = {"number": number, "state": state, "merged_at": merged, "user": {"login": who}, "base": {"ref": "main"}, "head": {"ref": "claude/cw-task-%d" % n}}
+    def pull(self, n, number=70, state="open", merged=None, who=O.FOUNDER, commit=None):
+        head = "head%d" % number
+        self.hub.committed[head] = commit or self.now.isoformat()
+        p = {"number": number, "state": state, "merged_at": merged, "user": {"login": who}, "base": {"ref": "main"}, "head": {"ref": "claude/cw-task-%d" % n, "sha": head}}
         self.hub.pulls.append(p)
         return "https://github.com/%s/pull/%d" % (O.REPO, number)
 
@@ -1746,7 +1756,7 @@ class Assignments(unittest.TestCase):
         self.assertEqual(self.do("claim")[1]["issue"], 5)
         for broken in ("[]", "{"):
             self.hub.blobs["office/grants.json", "main"] = broken
-            self.assertIsNone(O.grants_now())
+            self.assertIsInstance(O.grants_now(), str)
 
     def test_a_dependency_is_finished_and_merged(self):
         dep = lambda state, *labels, files="cw/a.py": {**issue(1, *labels), "state": state, "body": body(files)}
@@ -1772,7 +1782,7 @@ class Assignments(unittest.TestCase):
                 for k, (state, merged, *by) in enumerate(pulls):
                     self.pull(1, 70 + k, state, merged)
                     self.hub.pulls[-1]["merged_by"] = {"login": by[0]} if by else None
-                self.assertEqual([c for c, _ in O.unmet(it, {})], [] if ok else ["dep:1"])
+                self.assertEqual([c for c, _ in O.unmet(it, {})], [] if ok else ["gone:1" if name in ("a stranger's", "no task", "missing") else "dep:1"])
         for fails in ("issues/1", "pulls?"):
             self.world(dep("closed", "cw:done"))
             self.hub.fails = fails
@@ -1799,7 +1809,7 @@ class Assignments(unittest.TestCase):
         """After a finish and in recovery; a task refused at a restart goes back and the next one starts."""
         self.world(self.task(1, "cw:go"), self.task(2, "cw:queued", files="x/"), self.task(3, "cw:queued"))
         r = self.do("claim")[1]["run"]
-        self.deliver(1)
+        self.delivery(1, r)
         self.assertEqual(self.finish(r)[1]["next"], 3)
         self.assertEqual(self.hub.labels(2), ["cw:queued"])
         self.world(self.task(2, "cw:queued", files="x/"), self.task(3, "cw:queued"))
@@ -1868,39 +1878,111 @@ class Assignments(unittest.TestCase):
 
     def test_done_is_recorded_only_with_a_result_on_github(self):
         r = self.claimed()
-        self.refused_finish(r, says="post a comment on #1")
+        line = "OFFICE-DELIVERY #1 run " + r
+        self.refused_finish(r, says="first line is exactly `%s`" % line)
         self.refused_finish(r, "review")
-        for text, who in [("Delivered.", "stranger"), ("CW-DECISION x", O.FOUNDER), ("OFFICE-WORK {}", O.FOUNDER)]:
-            self.deliver(1, text, who)
+        for text, who in [(line + "\nDelivered.", "stranger"), ("Delivered.", O.FOUNDER), ("CW-DECISION x", O.FOUNDER), ("OFFICE-WORK {}", O.FOUNDER),
+                          ("Delivered.\n" + line, O.FOUNDER), (line, O.FOUNDER), (line + "\n\n---\n_Generated by [Claude Code](x)_", O.FOUNDER),
+                          (line + " and more\nx", O.FOUNDER), ("OFFICE-DELIVERY #2 run %s\nx" % r, O.FOUNDER), ("OFFICE-DELIVERY #1 run 000000000000\nx", O.FOUNDER)]:
+            said_ = self.deliver(1, text, who)
+            self.refused_finish(r, "done", "--link", said_, says="--link does not show")
         self.later(minutes=-1)
-        self.deliver(1, "from before the claim")
+        self.delivery(1, r, "from before the claim")
         self.later(minutes=2)
         self.refused_finish(r)
-        link = self.deliver(1)
+        self.refused_finish(r, "review")
+        link = self.delivery(1, r, "Delivered.\r\n\r\n---\n_Generated by [Claude Code](x)_")
+        self.deliver(1, "an ordinary comment")
         self.assertEqual(self.finish(r)[0], 0)
         self.assertEqual(self.record(), {"task": 1, "by": "developer", "recorded_by": "project-lead", "link": link, "result": "done"})
+        self.assertFalse(O.DELIVERY.startswith("CW-"))  # cw-gate starts on a comment that begins so
 
     def test_files_are_done_only_when_merged_and_reviewed_with_a_pull_request(self):
         r = self.claimed("cw/a.py")
-        said_ = self.deliver(1)
+        said_ = self.delivery(1, r)
         self.refused_finish(r, says="merge the pull request")
+        self.refused_finish(r, "review", says="open the pull request")  # a comment is never a delivery of files
         self.refused_finish(r, "done", "--link", said_, says="--link does not show")
+        self.refused_finish(r, "review", "--link", said_, says="--link does not show")
         url = self.pull(1, state="closed")
         self.refused_finish(r, "review", "--link", url, says="--link does not show")
         url = self.pull(1, 71)
         self.refused_finish(r)
         self.refused_finish(r, "done", "--link", url, says="--link does not show")
-        self.refused_finish(r, "review", "--link", said_, says="--link does not show")  # there is a pull request to show
         self.assertEqual(self.finish(r, "review")[0], 0)
         self.assertEqual((self.record()["link"], self.record()["result"]), (url, "review"))
         r = self.claimed("cw/a.py")
-        url = self.pull(1, 72, "closed", "2026-12-22T00:00:00Z")
+        url = self.pull(1, 72, "closed", self.now.isoformat())
         self.assertEqual(self.finish(r)[0], 0)
         self.assertEqual(self.record()["link"], url)
 
+    def test_a_delivery_from_before_the_assignment_does_not_count(self):
+        before = (NOW - dt.timedelta(minutes=1)).isoformat()
+        r = self.claimed("cw/a.py")
+        old = self.pull(1, commit=before)
+        self.refused_finish(r, "review")
+        self.refused_finish(r, "review", "--link", old, says="--link does not show")
+        self.hub.pulls.clear()
+        self.pull(1, 71, "closed", before, commit=self.now.isoformat())
+        self.refused_finish(r)  # done: the merge itself is from before
+        self.hub.pulls.clear()
+        url = self.pull(1, 72, "closed", self.now.isoformat(), commit=before)
+        self.assertEqual(self.finish(r)[0], 0)
+        self.assertEqual(self.record()["link"], url)
+
+    def again(self):
+        """The next run takes task 1, which waits as cw:go."""
+        return self.do("claim")[1]["run"]
+
+    def test_a_restarted_run_counts_what_its_first_attempt_delivered(self):
+        r = self.claimed("cw/a.py")
+        self.later(minutes=1)
+        url = self.pull(1)
+        self.later(minutes=O.LIM["stale_min"])
+        self.assertEqual(self.do("watch")[1]["action"], "restart")
+        r2 = self.again()
+        self.assertNotEqual(r, r2)
+        self.assertEqual(self.finish(r2, "review")[0], 0)
+        self.assertEqual(self.record()["link"], url)
+        r = self.claimed()
+        self.delivery(1, r)  # the first run's line
+        self.later(minutes=O.LIM["stale_min"])
+        self.do("watch")
+        r2 = self.again()
+        self.assertEqual(self.do("finish", "--run", r2, "--result", "done", "--note", "n")[0], 0)
+
+    def test_a_task_queued_again_starts_a_new_assignment(self):
+        for how in ("hand-off", "block", "recovery"):
+            with self.subTest(how):
+                r = self.claimed("cw/a.py")
+                self.pull(1, 70 + len(how))
+                if how == "recovery":  # two silent runs: recovery blocks the task
+                    self.later(minutes=O.LIM["stale_min"])
+                    self.do("watch")
+                    self.again()
+                    self.later(minutes=O.LIM["stale_min"])
+                    self.assertEqual(self.do("watch")[1]["action"], "block")
+                else:
+                    self.finish(r, "review" if how == "hand-off" else "blocked")
+                self.assertNotIn("1", O.read_lock()[1]["assigned"])
+                self.later(minutes=5)
+                self.hub.issues[1]["labels"] = [{"name": "cw:task"}, {"name": "cw:go"}]
+                self.hub.issues[1]["state"] = "open"
+                self.refused_finish(self.again(), "review")
+
+    def test_a_finish_that_stopped_half_way_does_not_keep_the_assignment(self):
+        r = self.claimed("cw/a.py")
+        self.pull(1)
+        with mock.patch.object(O, "move", side_effect=RuntimeError("HTTP 502")), self.assertRaises(RuntimeError):
+            self.finish(r, "review")  # CW-RESULT is written, the claim is not released
+        self.later(minutes=O.LIM["stale_min"])
+        self.hub.issues[1]["labels"] = [{"name": "cw:task"}, {"name": "cw:queued"}]
+        self.assertEqual(self.do("watch")[1]["action"], "free")
+        self.refused_finish(self.again(), "review")
+
     def test_a_given_link_belongs_to_the_task(self):
         r = self.claimed()
-        other = self.deliver(2)
+        other = self.delivery(2, r)
         self.pull(2, 80)
         for link in (other, other.replace("/issues/2#", "/issues/1#"), "https://github.com/%s/pull/80" % O.REPO, "https://github.com/%s/issues/1#issuecomment-5555" % O.REPO, "https://example.com/pull/1"):
             with self.subTest(link):
@@ -1914,22 +1996,19 @@ class Assignments(unittest.TestCase):
                         return real(method, path, data)
                     self.hub.call = absent
                 self.refused_finish(r, "done", "--link", link, says="--link does not show")
-        first = self.deliver(1)
-        self.deliver(1, "a later note")
+        first = self.delivery(1, r)
+        self.delivery(1, r, "a later note")
         self.assertEqual(self.finish(r, "done", "--link", first)[0], 0)
         self.assertEqual(self.record()["link"], first)
-        r = self.claimed("cw/a.py")
-        said_ = self.deliver(1)  # a task with files, in review without a pull request: the comment is the result
-        self.assertEqual(self.finish(r, "review", "--link", said_)[0], 0)
 
     def test_both_names_are_kept(self):
         r = self.claimed(lead="ECHO")
-        self.deliver(1)
+        self.delivery(1, r)
         self.finish(r, "done", "--by", "operations", "--recorded-by", "qa-engineer")
         self.assertEqual((self.record()["by"], self.record()["recorded_by"]), ("operations", "qa-engineer"))
         r = self.claimed(lead="ECHO")
         self.hub.issues[1]["body"] = body(lead="nobody")
-        self.deliver(1)
+        self.delivery(1, r)
         self.refused_finish(r, says="--by")
         self.assertEqual(self.finish(r, "done", "--by", "developer")[0], 0)
         r = self.claimed()
@@ -1939,7 +2018,7 @@ class Assignments(unittest.TestCase):
     def test_the_record_of_a_finish_is_not_carried_over(self):
         self.world(self.task(1, "cw:go"), self.task(2, "cw:queued"))
         r = self.do("claim")[1]["run"]
-        self.deliver(1)
+        self.delivery(1, r)
         self.assertEqual(self.finish(r)[1]["next"], 2)
         history = O.lock_history(O.read_lock()[0])
         self.assertEqual(["completion" in s for s in history[:2]], [False, True])  # start_next, then finish
@@ -1965,6 +2044,149 @@ class Assignments(unittest.TestCase):
         self.assertIn("  NEO (developer): last recorded, 90 min ago, #3: building; delivered #4: L (recorded by ACE)", out)
         self.assertNotIn("delivered", "".join(O.plan_team([older], NOW)))
         self.assertIn("  NEO (developer): no recorded activity; delivered #4: L (recorded by ACE)", O.plan_team([lock(completion=done)], NOW))
+
+
+    def told(self, n, word):
+        return [c["body"] for c in self.hub.comments.get(n, []) if c["body"].startswith(word) and c["user"]["login"] == "github-actions[bot]"]
+
+    def watch(self, times=2):
+        with mock.patch.object(O, "comment", lambda n, text: self.deliver(n, text, "github-actions[bot]")):
+            for _ in range(times):
+                self.do("watch")
+
+    def test_broken_permissions_are_announced_once_and_stop_only_the_tasks_that_need_them(self):
+        for name, blob_ in (("missing", None), ("not JSON", "{"), ("not an object", "[]")):
+            with self.subTest(name):
+                O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"], ok=True)
+                self.world(self.task(1, "cw:queued", files="office/control.py"))
+                if blob_ is None:
+                    real = self.hub.call
+
+                    def absent(method, path, data, real=real):
+                        if path.startswith("contents/"):
+                            raise RuntimeError("Not Found (HTTP 404)")
+                        return real(method, path, data)
+                    self.hub.call = absent
+                else:
+                    self.hub.blobs["office/grants.json", "main"] = blob_
+                self.watch()
+                self.assertEqual([x.split("\n")[0] for x in self.told(1, "CW-REFUSED")], ["CW-REFUSED grants"])
+                self.assertEqual(self.hub.timers, [])
+                self.world(self.task(1, "cw:queued", files="office/control.py"), self.task(2, "cw:queued"))
+                self.hub.blobs["office/grants.json", "main"] = blob_ or "{"
+                self.assertEqual(self.do("claim")[1]["issue"], 2)
+
+    def test_a_dependency_that_can_never_be_met_is_announced_once_and_keeps_no_timer(self):
+        real = lambda: self.hub.call
+
+        def deleted(call):
+            def f_(method, path, data):
+                if path == "issues/9":
+                    raise RuntimeError("This issue was deleted (HTTP 410)")
+                return call(method, path, data)
+            return f_
+        waits = lambda n, d: self.task(n, "cw:queued", more="Depends on: #%d\n" % d)
+        for name, found, code in (("404", [waits(1, 9)], "gone:9"), ("410", [waits(1, 9), self.task(9, "cw:held")], "gone:9"),
+                                  ("no task", [waits(1, 9), {**self.task(9), "labels": []}], "gone:9"),
+                                  ("circle", [waits(1, 2), waits(2, 1)], "dep:2 circle:1"), ("circle further on", [waits(1, 2), waits(2, 3), waits(3, 2)], "dep:2 circle:1")):
+            with self.subTest(name):
+                self.world(*found, self.task(5, "cw:held"))
+                if name == "410":
+                    self.hub.call = deleted(real())
+                self.watch()
+                self.assertEqual([x.split("\n")[0] for x in self.told(1, "CW-REFUSED")], ["CW-REFUSED " + code])
+                self.assertEqual(self.hub.timers, [])
+        self.world(waits(1, 2), waits(2, 3), self.task(3, "cw:queued"))  # a chain is no circle
+        self.assertEqual([c for c, _ in O.unmet(self.hub.issues[1], {})], ["dep:2"])
+        self.assertEqual(self.do("claim")[1]["issue"], 3)
+
+    def test_a_passing_read_error_is_tried_again_and_announced_once_after_an_hour(self):
+        self.world(self.task(1, "cw:queued", more="Depends on: #9\n"), self.task(9, "cw:held"))
+        self.hub.fails = "issues/9"
+        self.watch()
+        self.assertEqual((self.hub.comments, self.hub.timers, list(O.read_lock()[1]["unread"])), ({}, [{"ref": "main"}], ["1"]))
+        written = O.read_lock()[0]
+        self.later(minutes=59)
+        self.watch(1)
+        self.assertEqual((self.hub.comments, O.read_lock()[0]), ({}, written))  # nothing new, nothing written
+        self.later(minutes=1)
+        self.hub.timers.clear()
+        self.watch()
+        self.assertEqual((len(self.told(1, "CW-UNREAD")), self.hub.timers), (1, []))
+        self.assertIn("@" + O.FOUNDER, self.told(1, "CW-UNREAD")[0])
+        self.assertIn("#9 cannot be read", self.told(1, "CW-UNREAD")[0])
+        self.hub.fails = None
+        self.watch(1)
+        self.assertEqual(O.read_lock()[1]["unread"], {})
+        self.later(minutes=1)
+        self.hub.fails = "issues/9"  # a new incident has its own hour
+        self.watch()
+        self.assertEqual(len(self.told(1, "CW-UNREAD")), 1)
+        self.later(minutes=60)
+        self.watch()
+        self.assertEqual(len(self.told(1, "CW-UNREAD")), 2)
+
+    def test_what_cannot_be_read_is_not_written_down_while_a_run_holds_the_claim(self):
+        self.world(self.task(1, "cw:queued", more="Depends on: #9\n"), self.task(9, "cw:held"))
+        O.write_lock(None, held(8, 0))
+        before = O.read_lock()
+        self.hub.fails = "issues/9"
+        with mock.patch.object(O, "comment") as sent:
+            O.tell_refused()
+        sent.assert_not_called()
+        self.assertEqual(O.read_lock(), before)
+
+    def test_a_record_that_repeats_a_call_is_no_second_call(self):
+        kicks = {"2": {"n": 0, "at": ago(20)}}
+        idle = [lock(at=ago(10), kicks=kicks), lock(at=ago(30), kicks=kicks), lock(at=ago(60))]
+        self.assertIn("answered 1 call:", O.causes(idle, ago(0), ago(60)))
+
+    def test_add_refuses_a_dependency_that_is_not_there_before_it_creates_anything(self):
+        self.world({**self.task(1), "labels": []})
+        for number in (1, 9):
+            Path("body").write_text(body(more="Depends on: #%d\n" % number).split("\n", 2)[2])
+            with self.assertRaises(SystemExit) as e:
+                self.do("add", "--stream", "office", "--title", "new", "--body-file", "body")
+            self.assertIn("#%d, which does not exist or is not a task" % number, str(e.exception))
+        self.hub.fails = "issues/9"
+        with self.assertRaises(RuntimeError):
+            self.do("add", "--stream", "office", "--title", "new", "--body-file", "body")
+        self.assertEqual(list(self.hub.issues), [1])
+
+    def test_a_dependency_counts_as_merged_only_by_its_latest_pull_request(self):
+        dep = {**issue(1, "cw:done"), "state": "closed", "body": body("cw/a.py")}
+        it = self.task(2, "cw:queued", more="Depends on: #1\n")
+        for later_, ok in ((None, False), ("2026-12-21T00:00:00Z", True)):
+            self.world(dep)
+            self.pull(1, 70, "closed", "2026-12-20T00:00:00Z")
+            self.pull(1, 71, "closed", later_)
+            self.assertEqual([c for c, _ in O.unmet(it, {})], [] if ok else ["dep:1"])
+
+    def test_every_other_way_of_declaring_a_dependency_is_refused(self):
+        for line in ("Depends: #3", "Depends #3", "Depend on #3", "`Depends on: #3`", "``Depends on: #3``", "| Depends on | #3 |", "| Depends: #3 | x |", "| x | Dependency: #3 |",
+                     "| Dependencies |", "> Depends on: #3", "~~Depends on: #3~~", "**Depends:** #3", "Depends: nothing", "Dependency on #3", "Dependencies - #3",
+                     "Depends on task #3", "Depends on the issue #3", "Depends on [#3](u)", "Dependencies: see #3", "Depend on the work in #3", "Depends on https://github.com/o/r/issues/3", "Blocked by: #3", "Requires #3", "Waits for #3"):
+            with self.subTest(line):
+                self.assertEqual(self.codes(body(more=line + "\n"), 2), ["depends"])
+        for line in ("It depends on the founder, see #3.", "The order depends on #3 only in part.", "Depends on nothing else", "- Dependencies: no new ones",
+                     "Dependencies were removed in #3.", "Dependency injection is not used (#3).", "Depending on the result, see #3.", "Blocked by the guard since #3.",
+                     "Requires the founder's approval (#3).", "| Field | Value |", "Dependent files stay as they are, see #3."):
+            with self.subTest(line):
+                self.assertEqual(self.codes(body(more=line + "\n"), 2), [])
+
+    def test_a_long_line_is_read_in_under_a_second(self):
+        n = 65536
+        lines = [c * n for c in " -0|*#`>[(."] + ["1." * (n // 2), "- " * (n // 2), "[ ]" * (n // 3), "| " * (n // 2), "- " + " " * n, "1. " + "-" * n]
+        for start in ("Depends", "Depends on", "Depends on:", "Depends on: #1", "Depends on: #", "Dependencies:", "Blocked by", "Depends on https://github.com/",
+                      "Files:", "Files: ", "Stream:", "**Goal", "**Done when**\n", "**Done when**\n1. ", "**Done when**\n- [", "**Lead:**", "Lead:"):
+            lines += [start + c * n for c in " -0#,"]
+        lines += ["Depends on: #" + "1" * n, "Depends on: #1, #" + "1" * n, "Depends on https://github.com/" + "/" * n, "Files: " + "a, " * (n // 3), "Depends" + " " * n + "on #1"]
+        for line in lines:
+            with self.subTest(line[:30]):
+                text = body().replace("Files: none\n", "") + line + "\n"
+                start = time.perf_counter()
+                O.brief(text), O.faults(text, 2)
+                self.assertLess(time.perf_counter() - start, 1)
 
 
 def f(name, status="added", n=10):
