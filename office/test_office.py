@@ -1714,6 +1714,54 @@ class Assignments(unittest.TestCase):
         with mock.patch.dict(O.C, on_hold=["office"]):
             self.assertEqual(self.codes(body()), [])
 
+    def test_blank_fields_are_no_goal_and_no_result(self):
+        for name, old, new, code in [("blank goal and a blank line", "**Goal.** g\n", "**Goal.** \n\n", "goal"), ("empty box and a space", "1. d", "- [ ] ", "done"),
+                                     ("box without a space in it", "1. d", "- []", "done"), ("number against the word", "1. d", "1.d", "done"),
+                                     ("files inside a sentence", "Files: none", "See Files: none", "files"),
+                                     ("goal inside a sentence", "**Goal.** g", "See **Goal.** g", "goal")]:
+            with self.subTest(name):
+                self.assertEqual(self.codes(body().replace(old, new)), [code])
+
+    def test_a_lead_on_the_next_line_and_an_empty_files_line_are_read(self):
+        self.assertEqual(self.codes(body().replace("**Lead:** NEO", "**Lead:**\nNEO")), [])
+        self.assertEqual(self.codes(body() + "Files: \n"), [])  # a line that names nothing is not a second Files line
+
+    def test_a_number_sign_inside_a_line_does_not_end_done_when(self):
+        self.assertEqual(self.codes(body().replace("1. d", "For #3, Files: and **this**:\n1. d")), [])
+
+    def test_closed_paths_are_closed_at_any_depth(self):
+        for path in ("cw/.github/x.yml", "cw/CLAUDE.md"):
+            self.assertEqual(self.codes(body(path)), ["never:" + path], path)
+        for folder in ("cw/.claude", "cw/docs/office"):
+            self.assertEqual(self.codes(body(folder)), ["never:" + folder], folder)
+        self.assertEqual(self.codes(body("cw/office/a.py", stream="backlog")), ["closed:cw/office/a.py"])
+
+    def test_a_task_without_a_body_is_read_as_empty(self):
+        """GitHub gives null for an issue without a body."""
+        self.assertEqual((O.brief(None), O.faults(None)), (O.brief(""), O.faults("")))
+        self.assertIsNone(O.brief(None)["goal"])
+        self.world({**issue(1, "cw:done"), "state": "closed", "body": None})
+        self.assertEqual(O.waits_for(1), ([], []))  # from before every task named its files
+        self.world({**issue(1, "cw:queued"), "body": None})
+        self.assertEqual([c for c, _ in O.waits_for(1)[0]], ["dep:1", "unready:1"])
+
+    def test_files_mentioned_in_a_sentence_leave_a_task_from_before(self):
+        self.world({**issue(1, "cw:done"), "state": "closed", "body": "Stream: office\nNo Files: line yet.\n"})
+        self.assertEqual(O.waits_for(1), ([], []))
+
+    def test_a_merge_without_a_named_merger_is_not_the_founders_acceptance(self):
+        self.world({**issue(1, "cw:review"), "state": "closed", "body": body("cw/a.py")})
+        self.pull(1, state="closed", merged="2026-12-20T00:00:00Z")
+        self.hub.pulls[-1]["merged_by"] = None
+        self.assertEqual([c for c, _ in O.waits_for(1)[0]], ["dep:1"])
+
+    def test_review_takes_a_pull_request_that_is_merged_already(self):
+        r = self.claimed("cw/a.py")
+        self.pull(1, 70, "closed")  # an earlier one, closed without a merge
+        url = self.pull(1, 71, "closed", self.now.isoformat())
+        self.assertEqual(self.finish(r, "review")[0], 0)
+        self.assertEqual((self.record()["link"], self.record()["result"]), (url, "review"))
+
     def test_files_no_permission_can_open_are_refused(self):
         for path in (".github/workflows/x.yml", ".claude/agents/developer.md", "office/office.json", "office/grants.json", "office/ci/run.py", "CLAUDE.md", "docs/archive/a.md"):
             self.assertEqual(self.codes(body(path)), ["never:" + path], path)
