@@ -20,21 +20,36 @@ Queue with `python3 office/control.py add --stream office --title T --body-file 
 Call budget: 5 calls to GitHub's interface every 6 minutes are 50 an hour. At most 10 are left for a return from a hidden tab or a replay. The completion field of #218 lies in the claim record, which is already read, so it costs no call.
 
 ## Assignment 4: Happening Now shows only what the records prove
+ECHO and GHOST read this text before any code, asked for changes and agreed. Design, measurements and test cases: `docs/backlog/OFFICE_A4_DESIGN.md`.
 ```
-**Goal.** Happening Now, the room and the agent panel show recorded activity only, with the age of every source, and never old, missing or unverified activity as live.
-**For.** The founder can trust the page without asking anybody.
+**Goal.** Happening Now, the room and the agent panel show recorded activity only, from one status rule, with the age of every source, and as soon as the call limit allows.
+**For.** The founder can trust the page at one look, without asking anybody.
 **Done when**
-1. All of "Assignment 4", points 1 to 4, in #199 hold; each has a test that fails without it.
-2. "Live" is shown only while the last successful reading is at most 7 minutes old and nothing failed. The page names last successful reading, next due reading and, for each employee, time, age, task and evidence link of the latest record.
-3. "Completed" needs the completion record of #218 or a delivery on GitHub that belongs to this employee and task: its own `CW-REPORT`, a `CW-QA` or `CW-SECURITY` verdict, or the task's pull request. Without it the page says that the record ended without proof.
-4. A blocked task marks as blocked only whoever the record holds responsible. No record is shown as unknown, not as resting. Recovering is a state of its own.
-5. The real records of #204 are a permanent test: PULSE is never shown as completed.
-6. Room, panel and briefing agree on employee, task, state and last working time in every reading that a test makes.
-7. A return from a hidden tab or a replay asks for a reading when one is due. At most 60 GitHub calls in any hour: one and three tabs, reload every minute, storage kept and refused.
-8. Work that began and ended between two readings is named with its times as past work, never as live. Freshness and heartbeat limits stand on the page; where the browser keeps nothing, the page says that the 7 minutes do not hold.
-9. ECHO and GHOST pass the exact commit. Needed changes to closed documents are listed, not made.
+1. *One rule.* One function in `office/board/model.js` gives each employee's status; room, panel and briefing use nothing else. The room agrees on the state; panel and briefing agree also on task, reason and time.
+2. *Own evidence.* The function looks at each employee's own newest record of the present assignment (since `assigned` in the claim record, else since the claim), not only at the newest holder. Two employees at work at once are both shown. Records of an earlier assignment or attempt are past work and never the present state.
+3. *States,* first match wins. A claim record is present only while the claim is held for that task; afterwards it is past work. A delivery counts only if dated at or after the present assignment's `assigned.since`, where there is one; a task pull request dates from its merge, else its opening. While a run is held, ACE, without a newer own record or delivery, is waiting for the holder.
+   a. a source it needs (claim, tasks, pull requests, comments) failed or was read more than 7 minutes ago; the claim, or that employee's own record, is dated in the future; or two full readings show the claim contradicting the task's labels or state: unknown, with the reason;
+   b. own delivery newer than own last record: completed, with its link, for 60 minutes. A delivery is an own `CW-REPORT`, a QA or security verdict, the completion record of #218, or for the Lead the task's pull request when it is merged, or open without a QA fail on its head. A fail verdict counts as the checker's delivery only until the maker has a newer record; from then, while the checker has no record newer than the maker's, the checker is waiting for the maker;
+   c. the employee is the Lead of an open blocked task (ACE where none is named) and has no own record under 30 minutes on other work: blocked, with reason and who acts; nobody else is blocked by that task;
+   d. own record under 30 minutes: working, testing, reviewing, waiting or blocked as recorded; a maker followed by a checker's record waits for that checker;
+   e. from a recovery record until the new run's first note other than "claimed": ACE and the last holder before it are recovering;
+   f. own record of 30 to 60 minutes that is not done: unknown; a holder silent for 60 minutes or more: stalled;
+   g. named, in a task that is open and labelled go, active or review, in its `Lead` line or in its "… pass the exact commit" line, without a delivery for the present commit: waiting, with whom for and the next action, marked as planned;
+   h. every source fresh and complete, and nothing of the above: available, "no assignment recorded";
+   i. otherwise unknown.
+   Resting is not shown until a record for it exists. The office's own limit of runs is shown as waiting, with that reason. A record that ended without proof is called so.
+4. *The real cases.* Permanent tests from real records: #204 (PULSE's refused report is never completed; only the Lead is blocked), and #218 on 28 December at 14:36:30 UTC (ECHO testing while GHOST wrote later). ECHO's 44 cases in `docs/backlog/OFFICE_A4_DESIGN.md` are tests, with the results that follow from point 3.
+5. *Speed.* The claim record is read every 3 minutes; tasks, pull requests and comments every 6 minutes, or at once when task, holder or state changed, at most twice an hour early; the switch every 30 minutes, an exception to the 7 minutes of #199 that the founder approves with this text; the page shows the age of the switch reading. In a visible tab with calls left and storage kept, a state still current at the next reading is shown within 7 minutes of its recorded time. A due reading starts within 2 seconds while the page is visible, and at once on return from a hidden tab or a replay. Comments are read by last change; where that list does not reach back 24 hours, nobody is shown as available.
+6. *Limit.* Every call to api.github.com is noted before it is sent, and tabs that share storage or a channel send none beyond 58 in any 60 minutes together. Tested over one hour of page time: one and three tabs, a reload every minute, storage kept and refused, returns, failed and refused readings. GitHub's own reset time is kept. Where the browser keeps nothing and its tabs cannot talk, each tab reads when opened and every 30 minutes, is never "Live", and the page says that more than six such tabs, or twelve newly opened in an hour, pass the limit.
+7. *Honest clock.* The header says Live only while claim, tasks, pull requests and comments were each read successfully at most 7 minutes ago. Otherwise Delayed, Unverified or Disconnected with the reason. A reading of the claim alone refreshes only the claim's age, clears no failure of the others and counts for no contradiction check. Last and next reading stand once. The page says that it reads every few minutes and is not second by second, and names the limits of 7, 30 and 60 minutes.
+8. *Short work.* Claim records that began and ended between two readings are listed with their times as past, never as present.
+9. *Words.* Every state shows its word in all three places, also without colour. Panel: purpose, state with reason and next action, task link, last working time with age and evidence link. What no record says is "not recorded".
+10. *Layout.* The whole section `#work` stands after the guide and directly before the footer, on desktop and phone; its controls, folds and links work as before and keep the keyboard focus. No sideways scrolling at 390 and 360 px. The look stays.
+11. *Safety.* Text only, links only through `link()` to github.com, the content policy not widened, no new key in the browser's storage, stored readings checked for shape and age, no further conversation address. No new service, key or cost.
+12. *Tests that change.* Existing tests that expect "completed" without proof or "resting" for no record are rewritten to point 3 and each is named in the pull request; no other assertion is weakened. Each rule has a test that fails without it.
+13. NEO measures the delay from record to screen for at least ten real changes and gives fetching and drawing separately. ECHO and GHOST pass the exact commit. Needed changes to closed documents are listed, not made.
 
-**Lead:** NEO, on ORION's design; LUNA checks that the approved layout is kept.
+**Lead:** NEO, on ORION's design in `docs/backlog/OFFICE_A4_DESIGN.md`. While NEO builds, LUNA reviews words and layout, PULSE compares records with the page and GHOST prepares the limit tests, at the same time and without changing files; they record with `control.py work`. ACE gives the run value only to NEO, then to ECHO. For this task only, the founder's approval of this text sets this in place of the rule in `project-lead.md` that every agent gets the run value and a `beat`. ECHO checks after the hand-in, not in NEO's folder at the same time.
 Depends on: #218
 Files: office/board/model.js, office/board/page.js, office/board/scene.js, office/board/index.html, office/board/board.css, office/page_stub.js, office/test_office.py
 ```
@@ -45,9 +60,9 @@ Files: office/board/model.js, office/board/page.js, office/board/scene.js, offic
 **For.** The faults found so far cannot come back unnoticed.
 **Done when**
 1. All of "Assignment 5" in #199 holds.
-2. Stand-in answers cover: refused, rate-limited, slow, partial and unreadable reading; stale, missing and future-dated records; records out of order; a report refused by the guard.
+2. Stand-in answers cover: refused, rate-limited, slow, partial and unreadable reading; stale, missing, contradictory and future-dated records; records out of order; two employees at once; handover and return after a fail; a report refused by the guard.
 3. A refused or absent report never counts as a delivery, on the page or in `control.py finish`.
-4. For each new test ECHO names the removed rule that makes it fail.
+4. NEO removes each rule of the status function and of the reading limit once, in a throwaway copy; each removal fails a test. The list stands in the pull request before ECHO begins, so that one check is enough.
 5. The four repeated causes of #215 each have a check here or a stated reason why none is possible in these files.
 6. The guard is unchanged. A defect found in other files is reported, and the task finishes as `blocked` if it breaks a criterion.
 7. ECHO and GHOST pass the exact commit.
