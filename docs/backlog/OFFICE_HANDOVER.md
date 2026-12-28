@@ -1,11 +1,11 @@
 # Office handover, night of 27 to 28 December 2026
 
-Kept by ACE for the founder. Times in Singapore time. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`. Written 02:30, last checked 03:14.
+Kept by ACE for the founder. Times in Singapore time. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`. Written 02:30, last checked 12:14.
 
 ## Where it stands
 | Item | State | Proof |
 |---|---|---|
-| #218 assignment validation, completion record | Ready for the founder: pull request #220, commit `8331d09834266b9ea68c7228be614cc56a232af2`. ECHO failed `7d5eeed` (a closed, blocked task with a merged change counted as a finished dependency); NEO repaired it; ECHO and GHOST passed `8331d09`. `cw-tests` success, office tests 172 of 172. Not merged | comments and checks on #220 |
+| #218 assignment validation, completion record | Passed, but the founder ordered one last repair before the merge (28 December): pull request #220, commit `8331d09834266b9ea68c7228be614cc56a232af2`. ECHO failed `7d5eeed` (a closed, blocked task with a merged change counted as a finished dependency); NEO repaired it; ECHO and GHOST passed `8331d09`. `cw-tests` success, office tests 172 of 172. Not merged | comments and checks on #220 |
 | Happening Now (assignment 4) | Not built. Faults located on real records; task text ready | `docs/backlog/OFFICE_ASSIGNMENTS_4_7.md` |
 | Preventive QA (5), published page (6), recovery drill (7) | Not started. Task texts ready | same |
 | Final acceptance #199, pull request #217 | Draft; waits for 4 to 7 | #217 |
@@ -20,7 +20,7 @@ Kept by ACE for the founder. Times in Singapore time. Authoritative: issue #199,
 Assignment 4 needs #218 merged (#199). That merge is consequential, so it needs the founder. Its files are closed until `office/grants.json` on `main` opens them, which only the founder can do. 5 to 7 depend on 4. No independent office work is left that would not touch the same files.
 
 ## Founder, in this order
-1. Pull request #220: write the approval comment on github.com, in the words that `cw-gate` shows there, for commit `8331d09834266b9ea68c7228be614cc56a232af2`, and merge. A newer commit would need a new check.
+1. Put #218 back in the queue on github.com: take off `cw:review`, add `cw:queued`. The founder ordered one last repair on 28 December; its criteria are the newest comment on #218. A conversation cannot do it: the cloud guard opens the two files only while the task is active, and ACE may not set labels. Then, after new passes of ECHO and GHOST, approve and merge #220 in the words that `cw-gate` shows for the new commit.
 2. Tell ACE. ACE queues assignment 4 and gives the exact entry for `office/grants.json`; the task waits by itself until that entry is on `main`.
 3. Merge that entry. Assignment 4 then starts by itself.
 4. Only the founder can give: own look at the page (A2), arrival of the decision notice (A8), usage credits off (A11), one real round with each employee, one meeting and one assignment approved there (G4 to G6), the look against the pictures (G18).
