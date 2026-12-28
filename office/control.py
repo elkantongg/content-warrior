@@ -26,6 +26,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 import urllib.parse
 import uuid
 from pathlib import Path
@@ -49,16 +50,14 @@ EMPTY = {"state": "free", "claims": [], "attempts": {}, "kicks": {}}
 # which files are closed to a run, and which no grant opens: copied from .claude/hooks/cloud_guard.py, which runs when imported and is not in the workflows' checkout
 CLOSED = r"(^|/)(\.github|\.claude|office|docs/archive|docs/office)/|(^|/)(CLAUDE|AGENTS)\.md$"
 NEVER = r"(^|/)(\.github|\.claude|office/ci|docs/archive)/|(^|/)office/((office|ruleset|grants)\.json|FOUNDER\.md)$|(^|/)(CLAUDE|AGENTS)\.md$"
-# A line that declares what a task depends on, in any spelling: only the one bare form is read, the others are refused and never ignored. Each expression
-# is matched once from the start of a line or cell, and no two neighbouring parts of it take the same character: reading stays proportional to the length.
-UNSEEN = dict.fromkeys(map(ord, "\ufeff\u200b\u200c\u200d\u2060\u00ad"))  # characters that show as nothing
-MARKUP = r"<[^<>]*>|&[A-Za-z]{2,8};|(?<=\])\([^()\[\]]*\)"  # an HTML tag or entity, the address of a link
-MARK = r"(?:\[[ xX]?\]|[0-9]{1,9}[.)]|[A-Za-z][.)](?=\s)|[\W_])*"  # what may stand in front: any sign, bullet, bracket, list number or box
-KEY = (r"(?i)(depends?(?:[\s-]*(?:up)?on)?|dependenc(?:y|ies)(?:[\s-]*on)?|dependent[\s-]*on|blocked[\s-]*(?:by|on)|blockers?|pre-?requisites?"
-       r"|requires|needs|waits[\s-]*(?:for|on))(?!\w|-\w)")
-NAMED = (r"(?i)[\s:=|,(\[\u2013\u2014-]*(?:the\s+)?(?:(?:issues?|tasks?|prs?|pull requests?)\s*(?:(?:number|no\.?)\s*)?(?:#\s*)?|#|"
-         r"https://github\.com/\S+/(?:issues|pull)/)[0-9]")  # the words go straight to a task
-ONLY = r"(?i)(?:[\s#0-9,&+.;:=!?()\[\]'\"\u2013\u2014-]|and\b|the\b|issues?\b|tasks?\b|prs?\b|pull\b|requests?\b|https://github\.com/\S*(?!\S))*"  # nothing but numbers follows
+# The one line that declares what a task depends on, and what counts as such a line (declares). No other wording is looked for.
+FORM = "`Depends on: none`, `Depends on: #12` or `Depends on: #12, #15`"
+ITEM = r"(?:none|#[1-9][0-9]{0,8})"
+LINE = r"Depends on: %s(?:, %s)* *" % (ITEM, ITEM)
+TAG = r"</?[^\W\d_][^>]*(>?)"  # an HTML tag; without its ">" it is none, and the match still takes the rest, so that reading stays linear
+ENTITY = r"&(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+);"
+BOXES = r"(?:\[[x ]\]|[\W\d_])*"  # everything before the first letter that is not the x of a box
+CHAIN = 50  # how many tasks are followed along the dependencies of one task
 DELIVERY = "OFFICE-DELIVERY #%d run %s"  # the first line of a delivery by comment; not "CW-", which starts the gate
 UNREAD_MIN = 60  # after this long, something that could not be read is announced, and no timer waits for it
 FIELD = r"(?:\*\*(Goal|For|Done when|Lead)[.:]?\*\*[.:]?|(Goal|For|Done when|Lead):)(.*)"  # a field of a task's body
@@ -109,37 +108,48 @@ def hold(state, issues, now):
 
 
 def declares(line):
-    """Does this line, or a cell of this table row, declare a dependency?"""
-    cells = [c[re.match(MARK, c).end():].translate(dict.fromkeys(map(ord, "*_`~")))
-             for c in re.sub(MARKUP, "", line.translate(UNSEEN)).split("|")]
-    for k, cell in enumerate(cells):
-        m = re.match(KEY, cell)
-        if not m:
-            continue
-        word, tail = re.sub(r"[\s-]+", "", m[1].lower()), cell[m.end():].lstrip(" \t\r])}>\"'")
-        verb = word in ("requires", "needs")  # also said of things that are no task
-        alone = re.fullmatch(r"[\s:.=()\[\]-]*", tail)
-        named, only = re.match(NAMED, tail), re.fullmatch(ONLY, tail) and re.search(r"[0-9]", tail)
-        if named and (not verb or only or tail.startswith((":", "="))) or only and not verb:
-            return True
-        if alone and word.startswith(("depend", "blocked", "pre")) and word != "dependenton":
-            return True
-        if alone and k + 1 < len(cells):  # a table row: the word in one cell, the task in the next
-            after = cells[k + 1].strip()
-            if re.match(NAMED, after) or re.fullmatch(ONLY, after) and re.search(r"[0-9]", after):
-                return True
-        if word.startswith("depends") and (tail.startswith(":") or word.endswith("on") and re.search(r"#[0-9]", tail)):
-            return True
-        if word.startswith("depend") and (tail.startswith((":", "=", "-")) or word.endswith("on")) and word != "dependenton" and re.search(r"#[0-9]", tail):
-            return True
-    return False
+    """Is this a dependency line? It is judged as written and without HTML tags and entities."""
+    def begins(text):
+        text = unicodedata.normalize("NFKC", text).lower()
+        k = re.match(BOXES, text).end()
+        key = re.sub(r"[^a-z0-9#]+", "", text[:k].replace("[x]", "").replace("[ ]", "") + text[k:]).lstrip("0123456789")
+        return key.startswith("depend") or "dependson#" in key
+    bare = re.sub(ENTITY, "", re.sub(TAG, lambda m: "" if m[1] else m[0], line))
+    return begins(line) or bare != line and begins(bare)
+
+
+def why_not(words, line=None):
+    """A dependency refusal: task and line numbers and fixed words only, never text of a body."""
+    return "%s%s (the one dependency line, alone: %s)" % ("line %d: " % line if line else "", words, FORM)
+
+
+def declared(body):
+    """The dependency line of a body: (what is wrong with it, as [(code, words)], {task number: line number})."""
+    lines = [(k, x) for k, x in enumerate((body or "").splitlines(), 1) if declares(x)]
+    wrong, numbers = {}, {}
+    for k, x in lines:
+        items = x.rstrip(" ")[len("Depends on: "):].split(", ") if re.fullmatch(LINE, x) else []
+        named = [int(v[1:]) for v in items if v != "none"]
+        for n in named:
+            numbers.setdefault(n, k)
+        for code, is_so in (("form", not items or len(items) > 1 and "none" in items and not named), ("mixed", named and "none" in items),
+                            ("twice", len(named) != len(set(named))), ("long", len(named) > 20)):
+            if is_so:
+                wrong.setdefault(code, []).append(k)
+    said_ = {"form": "not in the format", "mixed": "`none` stands together with numbers", "twice": "the same number stands twice", "long": "more than 20 numbers"}
+    out = [] if lines else [("depends:missing", why_not("it has no dependency line"))]
+    listed = lambda some: ", ".join(map(str, some[:20])) + (" and more" if len(some) > 20 else "")
+    if len(lines) > 1:
+        out.append(("depends:many", why_not("it has more than one dependency line: lines %s" % listed([k for k, _ in lines]))))
+    out += [("depends:" + c, why_not("line %s: %s" % (listed(some), said_[c]))) for c, some in wrong.items()]
+    return out, numbers
 
 
 def brief(body):
     """What a task's body says: goal (text), done (the listed results), lead (a name of the team), files ([] for none) and depends (task numbers).
-    None stands for what is missing or cannot be read."""
+    None stands for what is missing or cannot be read. dependency: of declared."""
     text = (body or "").replace("\r\n", "\n")
-    parts, key, waits = {}, None, []
+    parts, key = {}, None
     for x in text.split("\n"):
         m = re.match(FIELD, x)
         if m:
@@ -149,8 +159,6 @@ def brief(body):
             key = None
         elif key:
             parts[key].append(x)
-        if declares(x):
-            waits.append(x)
     items = (re.match(r"\s*(?:\d+[.)]|[-*+])\s+(.*)", x) for x in parts.get("Done when", []))
     lead = re.match(r"[A-Za-z]*", " ".join(parts.get("Lead", [])).strip())[0]
     named = re.findall(r"^Files: (.+)$", text, re.M)
@@ -159,10 +167,10 @@ def brief(body):
         files = []
     elif files and not all(x != "none" and not re.search(r"[\s*?@\[\]\\]", x) and not {"", ".", ".."} & set(x.split("/")) for x in files):
         files = None
-    one = re.fullmatch(r"Depends on: (#[1-9][0-9]{0,8}(?:, ?#[1-9][0-9]{0,8})*)\s*", waits[0]) if len(waits) == 1 else None
+    wrong, numbers = declared(body)
     return {"goal": " ".join(parts.get("Goal", [])).strip() or None, "done": [m[1] for m in items if m and re.sub(r"^\[[ xX]?\]", "", m[1]).strip()],
             "lead": lead if lead in TEAM.values() else None, "files": files,
-            "depends": [int(x) for x in re.findall(r"[0-9]+", one[1])] if one else None if waits else []}
+            "depends": None if wrong else list(numbers), "dependency": (wrong, numbers)}
 
 
 def faults(body, n=None):
@@ -180,8 +188,10 @@ def faults(body, n=None):
         out.append(("lead", "Lead does not begin with a name of the team"))
     if b["files"] is None:
         out.append(("files", "it needs exactly one line `Files: a, b` with exact paths, or `Files: none`"))
-    if b["depends"] is None or n in b["depends"]:
-        out.append(("depends", "`Depends on: #12, #15` is one bare line and names other tasks"))
+    wrong, numbers = b["dependency"]
+    out += wrong
+    if n in numbers:
+        out.append(("depends:self", why_not("the task names itself", numbers[n])))
     for f in b["files"] or []:
         if re.search(NEVER, f) or re.search(NEVER, f + "/"):  # a closed folder may be named without its "/"
             out.append(("never:" + f, "no permission can open %s" % f))
@@ -282,9 +292,10 @@ def seen_switch(runs):
     return {"success": "on", "skipped": "off"}[r["conclusion"]] if r else None
 
 
-def plan_report(state, issues, closed, prs, switch, watch_at, now, bad=None):
-    """Plain lines for the founder. States facts only; what cannot be read is called unknown. bad: the queued tasks that are refused, as vet gives them."""
-    bad = bad or {}
+def plan_report(state, issues, closed, prs, switch, watch_at, now, bad=None, later=None):
+    """Plain lines for the founder. States facts only; what cannot be read is called unknown. bad: the queued tasks that are refused, as vet gives them.
+    later: the held ones whose dependencies would have them refused."""
+    bad, later = bad or {}, later or {}
     action, n, why = plan_watch(state, [i for i in issues if i["number"] not in bad], now)
     late = watch_at is None or minutes(now, watch_at) > 120
     review, blocked = tasks(issues, "cw:review"), tasks(issues, "cw:blocked")
@@ -304,6 +315,9 @@ def plan_report(state, issues, closed, prs, switch, watch_at, now, bad=None):
     if bad:
         out.append("Refused, not started: %d" % len(bad))
         out += ["  #%d %s" % (n, "; ".join(w for _, w in bad[n])) for n in sorted(bad)]
+    if later:
+        out.append("Held, would be refused: %d" % len(later))
+        out += ["  #%d %s" % (n, "; ".join(w for _, w in later[n])) for n in sorted(later)]
     done = [i for i in tasks(closed, "cw:done") if minutes(now, i["closed_at"].replace("Z", "+00:00")) < 1440]
     out.append("Finished in 24 h: %d (finished is not accepted or merged)" % len(done))
     out += ["  #%d %s" % (i["number"], i["title"]) for i in done]
@@ -711,45 +725,66 @@ def other_task(n):
 
 
 def waits_for(n):
-    """Why dependency n is not finished, as [(code, words)]; [] when it is."""
+    """Reads task n as a dependency: (why it holds a task back, as [(code, words)]; the numbers it waits for itself). Both empty when it is finished."""
     try:
         d = other_task(n)
         if not d:
-            return [("gone:%d" % n, "it depends on #%d, which does not exist or is not a task of the founder" % n)]
+            return [("gone:%d" % n, "it depends, directly or through others, on #%d, which does not exist or is not a task of the founder" % n)], []
         pulls = task_pulls(n) if d.get("state") == "closed" else []
         latest = max(pulls, key=lambda p: p["number"], default=None)
         merged = bool(latest and latest["merged_at"])  # an earlier merge says nothing about the pull request that came after it
         # The founder's own merge of a task in review is the acceptance: where it closes the task, nothing sets cw:done (settle leaves it). The gate's merge is settled there.
         accepted = names(d) & set(STATES) == {"cw:review"} and merged and (api("pulls/%d" % latest["number"]).get("merged_by") or {}).get("login") == FOUNDER
     except RuntimeError:
-        return [("unread", "#%d cannot be read" % n)]
+        return [("unread", "#%d cannot be read" % n)], []
     old = not re.search(r"^Files: ", d.get("body") or "", re.M)  # tasks from before every task named its files
     if d.get("state") == "closed" and not any(p["state"] == "open" for p in pulls) and (
             accepted or "cw:done" in names(d) and (merged or brief(d.get("body"))["files"] == [] or old and not pulls)):
-        return []
-    return [("dep:%d" % n, "it depends on #%d, which is not finished and merged" % n)]
+        return [], []
+    wrong, numbers = declared(d.get("body"))
+    out = [("dep:%d" % n, "it depends on #%d, which is not finished and merged" % n)]
+    if wrong:  # what it waits for is unknown, never taken for none
+        out.append(("unready:%d" % n, "#%d is not finished and does not pass the rule for the dependency line" % n))
+    return out, [] if wrong else list(numbers)
 
 
-def circle(n, depends):
-    """Do the unfinished tasks behind `depends` lead back to task n, or to one another?"""
-    seen = set()
+def along(n, numbers, look):
+    """What the chains behind the dependencies of task n hold against it, as [(code, words)]. numbers: {dependency: line}. look: {task: waits_for} of
+    this same look, so that each is read once."""
+    found, met, path = {}, set(), {n}
 
-    def walk(some, path):
-        for d in some:
-            if d in path:
-                return True
-            if d not in seen:
-                seen.add(d)
-                i = other_task(d)
-                if i and i.get("state") != "closed" and walk(brief(i.get("body"))["depends"] or [], path | {d}):
-                    return True
-        return False
-    return walk(depends, {n})
+    def add(code, words, line):
+        found.setdefault(words if code == "unread" else code, (code, why_not(words, line)))
+
+    def walk(d, line, direct):
+        if d in path:
+            if d != n or not direct:  # a task that names itself is told so by faults
+                add("circle:%s" % n, "its dependencies close a circle: none of them can start", line)
+            return
+        new = d not in met
+        if new:
+            if len(met) >= CHAIN:
+                return add("chain", "its chains of dependencies hold more than %d tasks" % CHAIN, line)
+            met.add(d)
+            if d not in look:
+                look[d] = waits_for(d)
+        why, more = look[d]
+        for code, words in why:
+            if direct or not code.startswith("dep:"):
+                add(code, words, line)
+        if new:
+            path.add(d)
+            for x in more:
+                walk(x, line, False)
+            path.remove(d)
+    for d, line in numbers.items():
+        walk(d, line, True)
+    return list(found.values())
 
 
-def unmet(issue, grants, seen=None):
+def unmet(issue, grants, look=None):
     """Everything that keeps a task from starting now, as (code, words). grants: of grants_now. The code "unread" says that GitHub did not answer.
-    seen: {dependency: waits_for} of this same look, so that each is read once."""
+    look: of along."""
     n, body = issue["number"], issue.get("body") or ""
     out, b = faults(body, n), brief(body)
     if b["files"] is not None:
@@ -760,35 +795,22 @@ def unmet(issue, grants, seen=None):
                 out.append(("grant", "office/grants.json on main must open exactly %s for this task" % (", ".join(sorted(closed)) or "nothing")))
         elif closed:  # a task that needs no closed file does not wait for the permissions
             out.append(("grants", grants) if grants else ("unread", "office/grants.json on main cannot be read"))
-    depends = [d for d in b["depends"] or [] if d != n]
-    seen = {} if seen is None else seen
-    for d in depends:
-        if d not in seen:
-            seen[d] = waits_for(d)
-    waits = [x for d in depends for x in seen[d]]
-    out += waits
-    if any(c.startswith("dep:") for c, _ in waits) and n not in b["depends"]:
-        try:
-            if circle(n, depends):
-                out.append(("circle:%d" % n, "its dependencies close a circle: none of them can start"))
-        except RuntimeError:
-            out.append(("unread", "its dependencies cannot be read"))
-    return out
+    return out + along(n, b["dependency"][1], {} if look is None else look)
 
 
-def vet(todo):
+def vet(todo, look=None):
     """(the tasks without the queued ones that may not start, {number: why} for those). A refused task stays queued, and the next one is taken."""
     some = tasks(todo, "cw:queued") + tasks(todo, "cw:go")
-    grants, seen = grants_now() if some else {}, {}
-    bad = {i["number"]: no for i in some for no in [unmet(i, grants, seen)] if no}
+    grants, look = grants_now() if some else {}, {} if look is None else look
+    bad = {i["number"]: no for i in some for no in [unmet(i, grants, look)] if no}
     return [i for i in todo if i["number"] not in bad], bad
 
 
-def start_next(done, label):
+def start_next(done, label, look=None):
     tip, s = read_lock()
     # GitHub's list can lag a few seconds behind a label change: the task just finished counts by its new label, so a third review stops the queue
     todo = [{**i, "labels": [{"name": "cw:task"}, {"name": label}]} if i["number"] == done else i for i in issues()]
-    ok = todo if s["state"] == "held" else vet(todo)[0]
+    ok = todo if s["state"] == "held" else vet(todo, look)[0]
     if s["state"] == "held" or tasks(ok, "cw:go") or tasks(ok, "cw:active"):
         return {"next": None, "why": "a task is already under way"}
     action, n, why = plan_watch(s, ok, utcnow())
@@ -825,6 +847,17 @@ def office_switch():
     return seen_switch(sorted(old, key=lambda r: r["created_at"], reverse=True)), True
 
 
+def held_back(todo, look):
+    """{number: why} for the held tasks whose dependencies do not pass. Only the report reads them for this; nothing is written."""
+    out = {}
+    for i in tasks(todo, "cw:held"):
+        n, body = i["number"], i.get("body")
+        no = [x for x in faults(body, n) if x[0].startswith("depends:")] + [x for x in along(n, brief(body)["dependency"][1], look) if not x[0].startswith("dep:")]
+        if no:
+            out[n] = no
+    return out
+
+
 def cmd_report(a):
     tip, s = read_lock()
     prs = [p for p in api("pulls?state=open&per_page=100", pages=True) if p["user"]["login"] == FOUNDER and re.match(r"claude/cw-task-|office/", p["head"]["ref"])]
@@ -836,8 +869,9 @@ def cmd_report(a):
     sw, inferred = office_switch()
     if inferred:
         print("The switch cannot be read here; its value is taken from the last recovery run.")
-    todo = issues()
-    print("\n".join(plan_report(s, todo, closed, prs, sw, w[0]["updated_at"].replace("Z", "+00:00") if w else None, utcnow(), vet(todo)[1])
+    todo, look = issues(), {}
+    bad = vet(todo, look)[1]
+    print("\n".join(plan_report(s, todo, closed, prs, sw, w[0]["updated_at"].replace("Z", "+00:00") if w else None, utcnow(), bad, held_back(todo, look))
                     + ["Departments:"] + plan_team(lock_history(tip), utcnow())))
 
 
@@ -857,16 +891,18 @@ def cmd_add(a):
     if a.stream not in C["streams"]:
         sys.exit("stream %r is not approved: only the founder adds streams (office/office.json)" % a.stream)
     body = "Stream: %s\n\n%s" % (a.stream, Path(a.body_file).read_text())
-    no = faults(body)
-    if no:
-        sys.exit("the task is refused: " + "; ".join(w for _, w in no))
-    for d in brief(body)["depends"]:
-        if not other_task(d):  # one that cannot be read just now stops the command too: nothing is created
-            sys.exit("the task is refused: it depends on #%d, which does not exist or is not a task of the founder" % d)
+    look = {}
+    no = faults(body) + along(None, brief(body)["dependency"][1], look)
+    refused = [w for c, w in no if c != "unread" and not c.startswith("dep:")]  # an unfinished dependency is waited for
+    if refused:
+        sys.exit("the task is refused: " + "; ".join(refused))
+    unread = [w for c, w in no if c == "unread"]
+    if unread:
+        raise RuntimeError("; ".join(unread))  # nothing is created
     if any(i["title"] == a.title for i in api("issues?state=all&labels=cw:task&creator=%s&per_page=100" % FOUNDER, pages=True)):
         sys.exit("a task with this title already exists")
     n = api("issues", "POST", {"title": a.title, "body": body, "labels": ["cw:task", "cw:held" if a.stream in C["on_hold"] else "cw:queued"] + (["cw:first"] if a.first else [])})["number"]
-    waits = [w for _, w in unmet({"number": n, "body": body}, grants_now())]  # a grant or an open dependency may follow: it is queued and waits
+    waits = [w for _, w in unmet({"number": n, "body": body}, grants_now(), look)]  # a grant or an open dependency may follow: it is queued and waits
     return {"issue": n, **({"waits": waits} if waits else {})}
 
 
@@ -1241,7 +1277,8 @@ def tell_refused():
         no = [(c, w) for c, w in bad[n] if c != "unread"]
         told = {x for c in api("issues/%d/comments?per_page=100" % n, pages=True) if c["user"]["login"] == "github-actions[bot]" and c["body"].startswith("CW-REFUSED ")
                 for x in c["body"].split("\n")[0].split()[1:]}
-        if {c for c, _ in no} - told:
+        if {c for c, _ in no} - told:  # a dependency reason already told is not told again beside a new one
+            no = [(c, w) for c, w in no if c not in told or not (c == "chain" or c.startswith(("depends:", "gone:", "circle:", "dep:", "unready:")))]
             comment(n, "CW-REFUSED %s\n\n@%s this task is not started: %s." % (" ".join(c for c, _ in no), FOUNDER, "; ".join(w for _, w in no)))
         at = since.get(str(n))
         if at and minutes(utcnow(), at) >= UNREAD_MIN and not by_bot(n, "CW-UNREAD", at):
@@ -1283,7 +1320,7 @@ def next_check():
         s, todo = read_lock()[1], issues()
         ok, bad = (todo, {}) if s["state"] == "held" else vet(todo)
         since = s.get("unread", {})  # it may start at the next look, for a while
-        unknown = any(all(c == "unread" for c, _ in no) and (str(n) not in since or minutes(utcnow(), since[str(n)]) < UNREAD_MIN) for n, no in bad.items())
+        unknown = any(any(c == "unread" for c, _ in no) and all(c == "unread" or c.startswith("dep:") for c, _ in no) and (str(n) not in since or minutes(utcnow(), since[str(n)]) < UNREAD_MIN) for n, no in bad.items())
         on = unknown or goes_on(s, ok) or any(merges_itself(i["number"]) for i in tasks(issues(), "cw:review"))
     except RuntimeError:
         on = True  # unknown: better one check too many
@@ -1299,17 +1336,18 @@ def recover(a):
     tip, s = read_lock()
     todo = issues()
     now = utcnow()
-    action, n, why = plan_watch(s, todo if s["state"] == "held" else vet(todo)[0], now)
+    look = {}
+    action, n, why = plan_watch(s, todo if s["state"] == "held" else vet(todo, look)[0], now)
     out = {"action": action, "issue": n, "why": why}
     if a.dry or action == "none":
         return out
     if action == "restart":  # the same checks as before the first start
-        no = unmet(next(i for i in todo if i["number"] == n), grants_now())
+        no = unmet(next(i for i in todo if i["number"] == n), grants_now(), look)
         if no:
             write_lock(tip, {k: s[k] for k in ("claims", "attempts", "assigned", "unread") if k in s}
                        | {"kicks": {}, "state": "free", "note": "refused #%d: %s" % (n, " ".join(c for c, _ in no))})
             move(n, "cw:queued")
-            return {"action": "requeue", "issue": n, "why": "; ".join(w for _, w in no), "next": start_next(n, "cw:queued")["next"]}
+            return {"action": "requeue", "issue": n, "why": "; ".join(w for _, w in no), "next": start_next(n, "cw:queued", look)["next"]}
     free = {k: s[k] for k in ("claims", "attempts", "kicks", "assigned", "unread") if k in s} | {"state": "free", "note": "%s #%d: %s" % (action, n, why)}
     old = s["kicks"].get(str(n), {"n": -1})["n"]
     free["kicks"] = {str(n): {"n": old + 1 if action == "kick" else 0, "at": now.isoformat()}}
@@ -1435,7 +1473,7 @@ def main():
     q.add_parser("claim")
     x = q.add_parser("decide")
     x.add_argument("issue", type=int), x.add_argument("--result", choices=("queued", "done"), required=True), x.add_argument("--note", required=True)
-    x = q.add_parser("add")
+    x = q.add_parser("add", description="The body of the task holds exactly one dependency line, alone, from the first column: %s." % FORM)
     for f in ("--stream", "--title", "--body-file"):
         x.add_argument(f, required=True)
     x.add_argument("--first", action="store_true", help="ahead of the rest of the queue, only when the founder asks")

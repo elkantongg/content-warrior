@@ -33,8 +33,9 @@ def ago(m):
     return (NOW - dt.timedelta(minutes=m)).isoformat()
 
 
-def body(files="none", stream="office", lead="NEO", more=""):
-    return "Stream: %s\n\n**Goal.** g\n**Done when**\n1. d\n\n**Lead:** %s\n%sFiles: %s\n" % (stream, lead, more, files)
+def body(files="none", stream="office", lead="NEO", more="", deps="none"):
+    line = "" if deps is None else "Depends on: %s\n" % deps
+    return "Stream: %s\n\n**Goal.** g\n**Done when**\n1. d\n\n**Lead:** %s\n%s%sFiles: %s\n" % (stream, lead, line, more, files)
 
 
 def issue(n, *labels, who=O.FOUNDER, **k):
@@ -1693,7 +1694,7 @@ class Assignments(unittest.TestCase):
 
     def test_an_incomplete_body_is_refused_with_every_reason(self):
         self.assertEqual(self.codes(body()), [])
-        self.assertEqual(self.codes(""), ["stream", "goal", "done", "lead", "files"])
+        self.assertEqual(self.codes(""), ["stream", "goal", "done", "lead", "files", "depends:missing"])
         good = body()
         for name, old, new, code in [("no goal", "**Goal.** g", "", "goal"), ("empty goal", "**Goal.** g", "**Goal.**", "goal"), ("goal in prose", "**Goal.** g", "Goal is g", "goal"),
                                      ("no done", "**Done when**\n1. d", "", "done"), ("no item", "1. d", "it works", "done"), ("empty item", "1. d", "1. \n- [ ]", "done"),
@@ -1706,7 +1707,8 @@ class Assignments(unittest.TestCase):
             with self.subTest(files=bad):
                 self.assertEqual(self.codes(body(files=bad)), ["files"])
         for text in (body("cw/a.py, `tests/b.py`"), body().replace("\n", "\r\n"), body(lead="NEO, on ORION's design."),
-                     "Stream: office\nGoal: g\nDone when:\n- [ ] d\nLead: ECHO\nFiles: none", "Stream: office\n**Goal:**\ng\n**Done when:**\n\n2) d\n**Lead**: NEO\nFiles: none"):
+                     "Stream: office\nGoal: g\nDone when:\n- [ ] d\nLead: ECHO\nDepends on: none\nFiles: none",
+                     "Stream: office\n**Goal:**\ng\n**Done when:**\n\n2) d\n**Lead**: NEO\nDepends on: none\nFiles: none"):
             with self.subTest(text):
                 self.assertEqual(self.codes(text), [])
         with mock.patch.dict(O.C, on_hold=["office"]):
@@ -1737,7 +1739,7 @@ class Assignments(unittest.TestCase):
         self.assertEqual(list(self.hub.issues), [1])
         written = body().split("\n", 2)[2]
         self.assertEqual(add(written), {"issue": 2})
-        got = add(written.replace("Files: none", "Depends on: #1\nFiles: office/control.py"), "other")
+        got = add(written.replace("Depends on: none", "Depends on: #1").replace("Files: none", "Files: office/control.py"), "other")
         self.assertEqual((got["issue"], self.hub.labels(3), len(got["waits"])), (3, ["cw:queued"], 2))
         self.assertIn("grants.json", got["waits"][0])
         self.assertIn("#1", got["waits"][1])
@@ -1760,8 +1762,9 @@ class Assignments(unittest.TestCase):
 
     def test_a_dependency_is_finished_and_merged(self):
         dep = lambda state, *labels, files="cw/a.py": {**issue(1, *labels), "state": state, "body": body(files)}
-        it = self.task(2, "cw:queued", more="Depends on: #1\n")
+        it = self.task(2, "cw:queued", deps="#1")
         old = {**issue(1, "cw:done"), "state": "closed", "body": "Stream: office\n"}
+        lined = {**old, "body": "Stream: office\nDepends on: none\n"}  # an unfinished one needs the line
         T = "2026-12-20T00:00:00Z"
         unfinished = [("closed %s, merged" % label, dep("closed", "cw:" + label), [("closed", T)], False) for label in ("blocked", "active", "queued", "go", "held")]
         for name, other, pulls, ok in unfinished + [
@@ -1774,7 +1777,7 @@ class Assignments(unittest.TestCase):
                 ("done, never merged", dep("closed", "cw:done"), [], False), ("closed unmerged", dep("closed", "cw:done"), [("closed", None)], False),
                 ("changes nothing", dep("closed", "cw:done", files="none"), [], True), ("opened again", dep("open", "cw:done", files="none"), [], False),
                 ("closed, not done", dep("closed", "cw:blocked", files="none"), [], False),
-                ("from before", old, [], True), ("from before, pull request unmerged", old, [("closed", None)], False),
+                ("from before", old, [], True), ("from before, pull request unmerged", lined, [("closed", None)], False),
                 ("a stranger's", {**dep("closed", "cw:done", files="none"), "user": {"login": "stranger"}}, [], False),
                 ("no task", {**dep("closed", "cw:done", files="none"), "labels": [{"name": "cw:done"}]}, [], False), ("missing", None, [], False)]:
             with self.subTest(name):
@@ -1787,12 +1790,7 @@ class Assignments(unittest.TestCase):
             self.world(dep("closed", "cw:done"))
             self.hub.fails = fails
             self.assertEqual([c for c, _ in O.unmet(it, {})], ["unread"], fails)
-        for fine in ("It depends on the founder, see #3.\n", "- Dependencies: no new ones\n", "Depends on nothing else\n"):
-            self.assertEqual(self.codes(body(more=fine), 2), [], fine)
-        for bad in ("Depends on #12\n", "1. Depends on: #12\n", "Dependencies: #12\n", "- [ ] depends upon #12\n", "## Dependencies\n- #12\n", "**Depends on** #12\n", "Depends on: #1 and #3\n", "**Depends on:** #1\n", "Depends on: #1\nDepends on: #3\n", "Depends on: #2\n", "Depends on:\n"):
-            with self.subTest(bad):
-                self.assertEqual(self.codes(body(more=bad), 2), ["depends"])
-        self.assertEqual(O.brief(body(more="Depends on: #12, #15\n"))["depends"], [12, 15])
+        self.assertEqual(O.brief(body(deps="#12, #15"))["depends"], [12, 15])
 
     def test_a_claim_takes_the_next_valid_task_and_a_refused_one_costs_nothing(self):
         self.world(self.task(1, "cw:go", files="x/"), self.task(2, "cw:queued", files="x/"), self.task(3, "cw:queued"))
@@ -1838,7 +1836,7 @@ class Assignments(unittest.TestCase):
             self.do("watch"), self.do("watch")
             self.assertEqual([x.split("\n")[0] for x in told()][2:], ["CW-REFUSED lead files"])
         self.assertFalse(O.needs_notice(self.hub.comments[1]))
-        self.world(self.task(1, "cw:queued", more="Depends on: #9\n"))
+        self.world(self.task(1, "cw:queued", deps="#9"))
         self.hub.fails = "issues/9"
         with mock.patch.object(O, "comment") as sent:
             O.tell_refused()
@@ -1854,7 +1852,7 @@ class Assignments(unittest.TestCase):
             self.do("watch"), self.do("watch")
         self.assertEqual(self.hub.timers, [])
         self.assertEqual([c["body"] for c in self.hub.comments.get(8, []) if c["body"].startswith("CW-IDLE")], [])
-        self.world(self.task(1, "cw:queued", more="Depends on: #9\n"))
+        self.world(self.task(1, "cw:queued", deps="#9"))
         self.hub.fails = "issues/9"  # it may start at the next look
         self.do("watch")
         self.assertEqual(self.hub.timers, [{"ref": "main"}])
@@ -1945,11 +1943,11 @@ class Assignments(unittest.TestCase):
         self.world(dep)
         self.pull(1, 70)  # older than the merged one, and still open
         self.pull(1, 71, "closed", "2026-12-20T00:00:00Z")
-        self.assertEqual([c for c, _ in O.unmet(self.task(2, "cw:queued", more="Depends on: #1\n"), {})], ["dep:1"])
+        self.assertEqual([c for c, _ in O.unmet(self.task(2, "cw:queued", deps="#1"), {})], ["dep:1"])
 
     def test_a_task_refused_here_only_for_a_read_error_is_called_ever_later(self):
         """The cloud cannot read what the recovery check can: the task stays marked, so that the calls for it back off."""
-        self.world(self.task(1, "cw:go", more="Depends on: #9\n"), {**self.task(9, "cw:done", files="none"), "state": "closed"})
+        self.world(self.task(1, "cw:go", deps="#9"), {**self.task(9, "cw:done", files="none"), "state": "closed"})
         calls = []
         for minute in (0, 20, 20, 20, 20):
             self.later(minutes=minute)
@@ -1960,7 +1958,7 @@ class Assignments(unittest.TestCase):
         self.assertEqual(calls, [("note", 0), ("kick", 1), ("none", 1), ("kick", 2), ("none", 2)])
 
     def test_each_dependency_is_read_once_in_one_look(self):
-        waits = [self.task(n, "cw:queued", more="Depends on: #9\n") for n in (1, 2)]
+        waits = [self.task(n, "cw:queued", deps="#9") for n in (1, 2)]
         self.world(*waits, {**self.task(9, "cw:done", files="none"), "state": "closed"})
         with mock.patch.object(O, "waits_for", wraps=O.waits_for) as looked:
             O.vet(waits)
@@ -2121,7 +2119,7 @@ class Assignments(unittest.TestCase):
                     raise RuntimeError("This issue was deleted (HTTP 410)")
                 return call(method, path, data)
             return f_
-        waits = lambda n, d: self.task(n, "cw:queued", more="Depends on: #%d\n" % d)
+        waits = lambda n, d: self.task(n, "cw:queued", deps="#%d" % d)
         for name, found, code in (("404", [waits(1, 9)], "gone:9"), ("410", [waits(1, 9), self.task(9, "cw:held")], "gone:9"),
                                   ("no task", [waits(1, 9), {**self.task(9), "labels": []}], "gone:9"),
                                   ("circle", [waits(1, 2), waits(2, 1)], "dep:2 circle:1"), ("circle further on", [waits(1, 2), waits(2, 3), waits(3, 2)], "dep:2 circle:1")):
@@ -2137,7 +2135,7 @@ class Assignments(unittest.TestCase):
         self.assertEqual(self.do("claim")[1]["issue"], 3)
 
     def test_a_passing_read_error_is_tried_again_and_announced_once_after_an_hour(self):
-        self.world(self.task(1, "cw:queued", more="Depends on: #9\n"), self.task(9, "cw:held"))
+        self.world(self.task(1, "cw:queued", deps="#9"), self.task(9, "cw:held"))
         self.hub.fails = "issues/9"
         self.watch()
         self.assertEqual((self.hub.comments, self.hub.timers, list(O.read_lock()[1]["unread"])), ({}, [{"ref": "main"}], ["1"]))
@@ -2163,7 +2161,7 @@ class Assignments(unittest.TestCase):
         self.assertEqual(len(self.told(1, "CW-UNREAD")), 2)
 
     def test_what_cannot_be_read_is_not_written_down_while_a_run_holds_the_claim(self):
-        self.world(self.task(1, "cw:queued", more="Depends on: #9\n"), self.task(9, "cw:held"))
+        self.world(self.task(1, "cw:queued", deps="#9"), self.task(9, "cw:held"))
         O.write_lock(None, held(8, 0))
         before = O.read_lock()
         self.hub.fails = "issues/9"
@@ -2180,7 +2178,7 @@ class Assignments(unittest.TestCase):
     def test_add_refuses_a_dependency_that_is_not_there_before_it_creates_anything(self):
         self.world({**self.task(1), "labels": []})
         for number in (1, 9):
-            Path("body").write_text(body(more="Depends on: #%d\n" % number).split("\n", 2)[2])
+            Path("body").write_text(body(deps="#%d" % number).split("\n", 2)[2])
             with self.assertRaises(SystemExit) as e:
                 self.do("add", "--stream", "office", "--title", "new", "--body-file", "body")
             self.assertIn("#%d, which does not exist or is not a task" % number, str(e.exception))
@@ -2191,29 +2189,227 @@ class Assignments(unittest.TestCase):
 
     def test_a_dependency_counts_as_merged_only_by_its_latest_pull_request(self):
         dep = {**issue(1, "cw:done"), "state": "closed", "body": body("cw/a.py")}
-        it = self.task(2, "cw:queued", more="Depends on: #1\n")
+        it = self.task(2, "cw:queued", deps="#1")
         for later_, ok in ((None, False), ("2026-12-21T00:00:00Z", True)):
             self.world(dep)
             self.pull(1, 70, "closed", "2026-12-20T00:00:00Z")
             self.pull(1, 71, "closed", later_)
             self.assertEqual([c for c, _ in O.unmet(it, {})], [] if ok else ["dep:1"])
 
-    def test_every_other_way_of_declaring_a_dependency_is_refused(self):
-        for line in ("Depends: #3", "Depends #3", "Depend on #3", "`Depends on: #3`", "``Depends on: #3``", "| Depends on | #3 |", "| Depends: #3 | x |", "| x | Dependency: #3 |",
-                     "| Dependencies |", "> Depends on: #3", "~~Depends on: #3~~", "**Depends:** #3", "Depends: nothing", "Dependency on #3", "Dependencies - #3",
-                     "Depends on task #3", "Depends on the issue #3", "Depends on [#3](u)", "Dependencies: see #3", "Depend on the work in #3",
-                     "depends_on: #3", "DependsOn: #3", "depends-on #3", "(Depends on: #3)", "\u2022 Depends on: #3", "\u2013 Depends on: #3", "<b>Depends on:</b> #3", "[Depends on]: #3",
-                     "[Depends on](u): #3", "Depends&nbsp;on: #3", "Blocked on #3", "blocked_by: #3", "BlockedBy: #3", "| Blocked by | #3 |", "| Requires | #3 |", "| x | Waits for | 3 |",
-                     "## Blocked by", "Depends on issue 3", "Depends on 3", "Blocked by issues 3 and 4", "\ufeffDepends on: #3", "Depends\u200b on: #3", "a) Depends on: #3",
-                     "\u201cDepends on\u201d: #3", "Prerequisite: #3", "Needs: #3", "Requires #3, #4.", "Requires: #3 first", "Blocked by #3 until it is merged", "Depends on https://github.com/o/r/issues/3", "Blocked by: #3", "Requires #3", "Waits for #3"):
+    # ---------- the one dependency line (added criterion 4 of #218) ----------
+    def whys(self, text, n=None):
+        return "; ".join(w for _, w in O.faults(text, n))
+
+    def got(self, deps="#1", *more, n=20):
+        """What keeps task n from starting, with the dependencies given."""
+        return [c for c, _ in O.unmet(self.task(n, "cw:queued", deps=deps), {}, *more)]
+
+    def refused_add(self, text):
+        Path("body").write_text(text.split("\n", 2)[2])
+        before = list(self.hub.issues)
+        with self.assertRaises(SystemExit) as e:
+            self.do("add", "--stream", "office", "--title", "new", "--body-file", "body")
+        self.assertEqual(list(self.hub.issues), before)
+        return str(e.exception)
+
+    def test_the_accepted_forms_of_the_dependency_line(self):
+        most = ", ".join("#%d" % k for k in range(1, 21))
+        for line, numbers in (("Depends on: none", []), ("Depends on: #12", [12]), ("Depends on: #12, #15", [12, 15]), ("Depends on: #999999999   ", [999999999]),
+                              ("Depends on: " + most, list(range(1, 21)))):
+            for end in ("\n", "\r\n", "\r", "\u2028"):
+                with self.subTest(line=line, end=end):
+                    text = body(deps=None, more="x" + end + line + end + "y\n")
+                    self.assertEqual((self.codes(text, 30), O.brief(text)["depends"]), ([], numbers))
+        self.assertEqual(self.codes(body(deps=None, more="```\nDepends on: none\n```\n")), [])
+
+    def test_a_line_outside_the_format_is_refused_with_its_number(self):
+        for deps in ("#012", "#0", "#1234567890", "#1,#2", "#1,  #2", "#1, #2,", "1", "#1 and #2", "None", "none.", "none, none", "#1\t", "", "#1 (first)", "#\uff11"):
+            with self.subTest(deps):
+                text = body(deps=deps)
+                self.assertEqual((self.codes(text), O.brief(text)["depends"]), (["depends:form"], None))
+        line = body().split("\n").index("Depends on: none") + 1
+        for text, code in ((body(deps="none, #3"), "mixed"), (body(deps="#3, none"), "mixed"), (body(deps="#3, #3"), "twice"),
+                           (body(deps=", ".join("#%d" % k for k in range(1, 22))), "long"), (body(deps=" none"), "form")):
+            with self.subTest(text):
+                self.assertEqual(self.codes(text), ["depends:" + code])
+                self.assertIn("line %d" % line, self.whys(text))
+                self.assertIn(O.FORM, self.whys(text))
+        self.assertEqual(self.codes(body(deps=None)), ["depends:missing"])
+        self.assertIn(O.FORM, self.whys(body(deps=None)))
+        for second in ("Depends on: none", "Depends on: #3"):
+            text = body(more=second + "\n")
+            self.assertEqual(self.codes(text), ["depends:many"])
+            self.assertIn("lines %d, %d" % (line, line + 1), self.whys(text))
+        self.assertEqual(self.codes(body(deps="#7"), 7), ["depends:self"])
+        self.assertIn("line %d: the task names itself" % line, self.whys(body(deps="#7"), 7))
+        secret = body(deps=None, more="Depends on the zebra\n")
+        self.assertNotIn("zebra", self.whys(secret))
+
+    def test_what_is_a_dependency_line(self):
+        for line in ("depends on: none", "- Depends on: #3", "* [x] Depends on: #3", "[ ] [X] depends on: #3", "a) Depends on: #3", "| Depends on | #3 |", "| x | Depends on | #3 |",
+                     "`Depends on: #3`", "**Depends on:** #3", "<b>Depends on:</b> #3", "Depends&nbsp;on: #3", "Depends<!>&#160;on #3", "x) De<i>pend</i>s on #3", "<Depends on: #3>", "- [x] Depends: #3", "[ ] [X] Dependencies", "[x] [ ] Depend",
+                     "De&shy;pends: #3", "<b>Dep</b>ends", "Depends_on: #3", "Depends: #3", "Dependencies: #3", "Dependency-free", "Also depends on #3",
+                     "\uff24\uff45\uff50\uff45\uff4e\uff44\uff53: #3", "Also depends on \uff03\uff13", "3. Depends #3", "> depend", "Depending on the result, see #3."):
             with self.subTest(line):
-                self.assertEqual(self.codes(body(more=line + "\n"), 2), ["depends"])
-        for line in ("It depends on the founder, see #3.", "The order depends on #3 only in part.", "Depends on nothing else", "- Dependencies: no new ones",
-                     "Dependencies were removed in #3.", "Dependency injection is not used (#3).", "Depending on the result, see #3.", "Blocked by the guard since #3.",
-                     "Requires the founder's approval (#3).", "| Field | Value |", "Dependency-free: see #3", "Requires #3 as background reading only.",
-                     "Needs 3 screenshots.", "| Needs | 3 screenshots |", "## Blockers", "Depends on 3 things", "The task requires Python 3.", "Dependent files stay as they are, see #3."):
+                self.assertTrue(O.declares(line))
+                self.assertEqual(self.codes(body(more=line + "\n")), ["depends:many", "depends:form"])
+        for text in (body(deps=None, more="x\rDepends_on: #3\n"), body(deps=None, more="```\n  Depends on: #3\n```\n")):
+            self.assertEqual(self.codes(text), ["depends:form"])
+        for line in ("Requires #3", "Blocked by: #3", "Waits for #3", "It depends on the founder, see #3.", "Also depends on 3", "D\u0435pends on: #3", "Independent", "| x | Depends | #3 |",
+                     "e\u0301 [x] y", "", "Stream: office"):
             with self.subTest(line):
-                self.assertEqual(self.codes(body(more=line + "\n"), 2), [])
+                self.assertFalse(O.declares(line))
+
+    def test_add_and_every_start_refuse_each_fault_of_the_chain(self):
+        closed = lambda n, **k: {**self.task(n, "cw:done", **k), "state": "closed"}
+        wait = lambda n, deps, **k: self.task(n, "cw:held", deps=deps, **k)
+        stranger = {**wait(9, "none"), "user": {"login": "stranger"}}
+        for name, found, code, says in (
+                ("missing", [], "gone:1", "#1, which does not exist"),
+                ("a stranger's", [{**stranger, "number": 1}], "gone:1", "#1, which"),
+                ("further along", [wait(1, "#9")], "dep:1 gone:9", "#9, which does not exist"),
+                ("circle", [wait(1, "#2"), wait(2, "#1")], "dep:1 circle:20", "circle"),
+                ("chain task names itself", [wait(1, "#1")], "dep:1 circle:20", "circle"),
+                ("circle past the first", [wait(1, "#2"), wait(2, "#3"), wait(3, "#2")], "dep:1 circle:20", "circle"),
+                ("unfinished without the line", [wait(1, None)], "dep:1 unready:1", "#1 is not finished"),
+                ("unfinished further along", [wait(1, "#2"), wait(2, None)], "dep:1 unready:2", "#2 is not finished"),
+                ("unfinished, wrong line", [wait(1, "#2, x")], "dep:1 unready:1", "#1 is not finished"),
+                ("closed, never merged, without the line", [closed(1, deps=None, files="cw/a.py")], "dep:1 unready:1", "#1 is not finished")):
+            with self.subTest(name):
+                self.world(*found)
+                self.assertEqual(" ".join(self.got()), code)
+                why = self.refused_add(body(deps="#1"))
+                self.assertIn(says, why)
+                self.assertIn("line ", why)
+                self.assertIn(O.FORM, why)
+        self.world()
+        for deps, word in ((None, "no dependency line"), ("none, #3", "together with numbers"), ("#3, #3", "twice"), ("x", "not in the format")):
+            self.assertIn(word, self.refused_add(body(deps=deps)))
+        for n, deps in enumerate((None, "x", "none, #3", "#3, #3", "#1"), 1):
+            self.world(self.task(1, "cw:go", deps=deps))
+            O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"], ok=True)
+            self.assertEqual(self.do("claim")[0], 3, deps)
+            self.assertEqual((self.do("watch")[1]["action"], O.read_lock()[0]), ("none", None), deps)  # no run, no attempt
+        self.world(wait(1, "none"), closed(2, deps=None))  # finished needs no line; unfinished with it is only waited for
+        self.assertEqual(self.got("#1, #2"), ["dep:1"])
+        Path("body").write_text(body(deps="#1").split("\n", 2)[2])
+        self.assertEqual(self.do("add", "--stream", "office", "--title", "waits", "--body-file", "body")[1]["issue"], 3)
+
+    def test_a_restart_runs_the_same_dependency_checks(self):
+        self.world(self.task(1, "cw:go"))
+        self.do("claim")
+        self.hub.issues[1]["body"] = body(deps=None)
+        self.later(minutes=O.LIM["stale_min"])
+        got = self.do("watch")[1]
+        self.assertEqual((got["action"], self.hub.labels(1), O.read_lock()[1]["state"]), ("requeue", ["cw:queued"], "free"))
+        self.world(self.task(1, "cw:go"), self.task(2, "cw:queued", deps=None), self.task(3, "cw:queued"))  # the next one after a finish
+        O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"])
+        r = self.do("claim")[1]["run"]
+        self.delivery(1, r)
+        self.assertEqual(self.finish(r)[1]["next"], 3)
+
+    def test_chains_are_followed_to_fifty_tasks(self):
+        chain = lambda k: [self.task(n, "cw:held", deps="#%d" % (n + 1) if n < k else "none") for n in range(1, k + 1)]
+        self.world(*chain(50))
+        self.assertEqual(self.got(n=200), ["dep:1"])
+        self.world(*chain(51))
+        with mock.patch.object(O, "waits_for", wraps=O.waits_for) as looked:
+            self.assertEqual(self.got(n=200), ["dep:1", "chain"])
+        self.assertEqual(looked.call_count, 50)
+        self.assertIn("more than 50", self.refused_add(body(deps="#1")))
+
+    def test_one_look_reads_each_task_once_in_add_report_and_restart(self):
+        reads = []
+
+        def read(call):
+            def f_(method, path, data):
+                if path == "issues/9":
+                    reads.append(path)
+                return call(method, path, data)
+            return f_
+        self.world(self.task(9, "cw:held"), self.task(8, "cw:held", deps="#9"), self.task(1, "cw:go", deps="none"))
+        self.hub.call = read(self.hub.call)
+        Path("body").write_text(body(deps="#8, #9").split("\n", 2)[2])
+        self.do("add", "--stream", "office", "--title", "new", "--body-file", "body")
+        self.assertEqual(len(reads), 1)
+        self.hub.issues[2] = {**self.task(2, "cw:held", deps="#9"), "state": "open"}
+        reads.clear()
+        self.report()
+        self.assertEqual(len(reads), 1)
+        O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"], ok=True)
+        self.world(self.task(9, "cw:held"), self.task(1, "cw:go"), self.task(2, "cw:queued", deps="#9"))
+        self.do("claim")
+        self.hub.issues[1]["body"] = body(deps="#9")
+        self.later(minutes=O.LIM["stale_min"])
+        reads.clear()
+        self.hub.call = read(self.hub.call)
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            self.assertEqual(O.recover(mock.Mock(dry=False))["action"], "requeue")
+        self.assertEqual(len(reads), 1)
+
+    def report(self):
+        """The text of the report, with the stand-in as GitHub."""
+        real, out = O.api, io.StringIO()
+        api = lambda path, *a, **k: {"workflow_runs": []} if path.startswith("actions/") else real(path, *a, **k)
+        with contextlib.redirect_stdout(out), mock.patch.object(O, "api", api), mock.patch.object(O, "office_switch", return_value=("on", False)):
+            O.cmd_report(None)
+        return out.getvalue()
+
+    def test_an_unreadable_task_further_along_stops_the_start_and_uses_nothing(self):
+        self.world(self.task(1, "cw:queued", deps="#8"), self.task(8, "cw:held", deps="#9"), self.task(9, "cw:held"))
+        self.hub.fails = "issues/9"
+        self.assertEqual(self.got(n=1, deps="#8"), ["dep:8", "unread"])
+        self.assertEqual((self.do("claim")[0], O.read_lock()[0]), (3, None))
+        Path("body").write_text(body(deps="#8").split("\n", 2)[2])
+        with self.assertRaises(RuntimeError) as e:
+            self.do("add", "--stream", "office", "--title", "new", "--body-file", "body")
+        self.assertIn("#9 cannot be read", str(e.exception))
+        self.assertEqual(list(self.hub.issues), [1, 8, 9])
+        self.watch()
+        self.assertEqual(self.hub.timers, [{"ref": "main"}])
+
+    def test_tasks_without_the_line_are_named_queued_and_held(self):
+        self.world(self.task(1, "cw:queued", deps=None), self.task(2, "cw:held", deps=None), self.task(3, "cw:held", deps="#9"), self.task(4, "cw:held"),
+                   self.task(5, "cw:held", deps="#4"), self.task(6, "cw:held", deps="#6"))
+        before = json.dumps(self.hub.issues)
+        said_ = self.report()
+        self.assertIn("Refused, not started: 1\n  #1 it has no dependency line", said_)
+        held_ = said_.split("Held, would be refused: 3\n")[1].split("\n")[:3]
+        self.assertEqual([x.split()[0] for x in held_], ["#2", "#3", "#6"])
+        self.assertIn("no dependency line", held_[0])
+        self.assertIn("#9, which does not exist", held_[1])
+        self.assertIn("names itself", held_[2])
+        self.assertEqual((json.dumps(self.hub.issues), self.hub.comments, self.hub.timers, O.read_lock()[0]), (before, {}, [], None))
+        self.hub.fails = "issues/9"
+        self.assertIn("#9 cannot be read", O.held_back(list(self.hub.issues.values()), {})[3][0][1])
+        self.hub.fails = None
+        self.watch()
+        self.assertEqual((list(self.hub.comments), [x.split("\n")[0] for x in self.told(1, "CW-REFUSED")]), ([1], ["CW-REFUSED depends:missing"]))
+
+    def test_a_dependency_reason_is_told_once_beside_a_new_one(self):
+        self.world(self.task(1, "cw:queued", deps=None))
+        self.watch()
+        self.hub.issues[1]["body"] = body(deps=None, lead="nobody")
+        self.watch()
+        told = self.told(1, "CW-REFUSED")
+        self.assertEqual([x.split("\n")[0] for x in told], ["CW-REFUSED depends:missing", "CW-REFUSED lead"])
+        self.assertNotIn("dependency line", told[1])
+
+    def test_the_help_of_add_shows_the_line(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), mock.patch.object(sys, "argv", ["control.py", "add", "--help"]), mock.patch.dict(os.environ, {"COLUMNS": "300"}):
+            with self.assertRaises(SystemExit):
+                O.main()
+        self.assertIn(O.FORM, out.getvalue())
+
+    def test_any_long_body_is_read_in_under_two_seconds(self):
+        n = 65536
+        for text in ("<" * n, "&" * n, "<a" * (n // 2), "&a" * (n // 2), "&#" * (n // 2), "[" * n, "\u0301\u0316" * (n // 2), "a" + "\u0316\u0301" * (n // 2),
+                     "\u0345\u0316" * (n // 2), "\ufdfa" * n, "Depends\n" * (n // 8), "\n" * n, "#" * n, "e\u0301" * (n // 2)):
+            with self.subTest(ascii(text[:12])):
+                start = time.perf_counter()
+                O.brief(text), O.faults(text, 2)
+                self.assertLess(time.perf_counter() - start, 2)
 
     def test_a_long_line_is_read_in_under_a_second(self):
         n = 65536
