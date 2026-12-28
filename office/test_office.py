@@ -1985,6 +1985,60 @@ class Assignments(unittest.TestCase):
         r2 = self.again()
         self.assertEqual(self.do("finish", "--run", r2, "--result", "done", "--note", "n")[0], 0)
 
+    def restarted(self, *earlier):
+        """Task 1 delivers in its first run, recovery restarts it, the second run finishes. earlier: (moment, text, author) of comments on it."""
+        self.world(self.task(1, "cw:go", files="cw/a.py"))
+        O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"], ok=True)
+        for when, text, who in earlier:
+            if when == "before":
+                self.deliver(1, text, who)
+                self.later(minutes=5)
+        self.do("claim")
+        self.later(minutes=1)
+        url = self.pull(1)
+        for when, text, who in earlier:
+            if when == "during":
+                self.deliver(1, text, who)
+        self.later(minutes=O.LIM["stale_min"])
+        self.assertEqual(self.do("watch")[1]["action"], "restart")
+        self.assertEqual(self.finish(self.again(), "review")[0], 0)
+        self.assertEqual(self.record()["link"], url)
+
+    def test_an_earlier_hand_off_does_not_end_the_present_assignment(self):
+        for text in ("CW-RESULT review\n\nn", "CW-DECISION queued\n\nn"):
+            with self.subTest(text):
+                self.restarted(("before", text, O.FOUNDER))
+
+    def test_a_strangers_result_or_decision_starts_no_new_assignment(self):
+        for text in ("CW-RESULT done\n\nn", "CW-DECISION queued\n\nn"):
+            with self.subTest(text):
+                self.restarted(("during", text, "stranger"))
+
+    def test_a_link_to_a_delivery_posted_on_another_task_is_refused(self):
+        r = self.claimed()
+        elsewhere = self.deliver(2, O.DELIVERY % (1, r) + "\n\nDelivered.")  # the right line, on the wrong task
+        self.refused_finish(r, "done", "--link", elsewhere.replace("/issues/2#", "/issues/1#"), says="--link does not show")
+
+    def test_recovery_and_finish_keep_what_could_not_be_read(self):
+        since = {"1": ago(90)}
+        for name, state, broken, action in (("restart", held(8, O.LIM["stale_min"]), False, "restart"), ("requeue", held(8, O.LIM["stale_min"]), True, "requeue"),
+                                            ("a call", lock(), False, "kick")):
+            with self.subTest(name):
+                self.world(self.task(8, "cw:active" if state["state"] == "held" else "cw:go", deps=None if broken else "none"))
+                O.run("git", "push", "-q", "origin", ":refs/heads/" + O.C["lock_branch"], ok=True)
+                O.write_lock(None, {**state, "unread": since, **({} if state["state"] == "held" else {"kicks": {"8": {"n": 0, "at": ago(O.LIM["stale_min"])}}})})
+                self.later(minutes=O.LIM["stale_min"])  # writing the claim is a sign of life
+                with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+                    got = O.recover(mock.Mock(dry=False))
+                got = got[0] if isinstance(got, tuple) else got
+                self.assertEqual((got["action"], O.read_lock()[1].get("unread")), (action, since))
+        r = self.claimed()
+        tip, s = O.read_lock()
+        O.write_lock(tip, {**s, "unread": since})
+        self.delivery(1, r)
+        self.finish(r)
+        self.assertEqual(O.read_lock()[1].get("unread"), since)
+
     def test_a_task_queued_again_starts_a_new_assignment(self):
         for how in ("hand-off", "block", "recovery"):
             with self.subTest(how):
