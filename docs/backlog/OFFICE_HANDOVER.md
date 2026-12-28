@@ -20,10 +20,8 @@ Kept by ACE for the founder. Times in Singapore time. Authoritative: issue #199,
 Assignment 4 needs #218 merged (#199). That merge is consequential, so it needs the founder. Its files are closed until `office/grants.json` on `main` opens them, which only the founder can do. 5 to 7 depend on 4. No independent office work is left that would not touch the same files.
 
 ## Founder, in this order
-1. Decide on #218. Added criterion 4, written by ACE, asked that every wording of a dependency be recognised. Free text has no end of wordings, so no parser can meet it: the criterion was wrong, and the two fails stay on record.
-   **Recommended:** a new criterion in its place: every task carries exactly one line `Depends on: #N` or `Depends on: none`, as `Files:` already works; without it the task is refused. Then no wording can be overlooked, and most of the guessing code goes. It needs one more run by the founder's order: ACE writes the criterion on #218, the founder replaces `cw:blocked` with `cw:queued`.
-   Merging `081b0a2` as it is: the gate refuses a commit that ECHO failed.
-   After new passes of ECHO and GHOST the founder approves and merges #220 in the words that `cw-gate` shows for the new commit.
+1. #218: the founder replaced added criterion 4 on 28 December with one fixed dependency line (`Depends on: none` or `Depends on: #N, #M`). ECHO and GHOST agreed to the text before any code; it is the newest long comment on #218. The two earlier fails stay on record. To start the one run: on github.com take off `cw:blocked`, add `cw:queued`.
+   After new passes of ECHO and GHOST the founder approves and merges #220 in the words that `cw-gate` shows for the new commit. #163 to #166 then need a dependency line and a `Files:` line before they are released.
 2. Tell ACE. ACE queues assignment 4 and gives the exact entry for `office/grants.json`; the task waits by itself until that entry is on `main`.
 3. Merge that entry. Assignment 4 then starts by itself.
 4. Only the founder can give: own look at the page (A2), arrival of the decision notice (A8), usage credits off (A11), one real round with each employee, one meeting and one assignment approved there (G4 to G6), the look against the pictures (G18).
