@@ -1,15 +1,9 @@
 {
-  "221": [
+  "227": [
     "office/board/model.js",
     "office/board/page.js",
-    "office/board/scene.js",
-    "office/board/index.html",
     "office/board/board.css",
     "office/page_stub.js",
     "office/test_office.py"
-  ],
-  "222": [
-    "office/test_office.py",
-    "office/page_stub.js"
   ]
 }
