@@ -3120,10 +3120,18 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         r = self.page("""const p=open(d.now,github);await p.settle();const q=open(d.now+20*60000,()=>'down',p.store);const first=[q.state(),q.ids.banner.kids[0].textContent,q.text('fresh')];await q.settle();return [p.text('fresh'),...first,q.state(),q.ids.banner.kids[0].textContent,q.text('fresh')]""")
         self.assertEqual(r, ["Live", "unverified", "Not up to date", "Delayed", "unverified", "Not up to date", "Disconnected"])
         # a stored reading with a part of another shape is read anew; it never stops the page
-        for bad in ("short=[null]", "short=[{}]", "short=[{call:'NEO',n:4,from:'x',to:'y'}]", "short=7", "times.sw=null", "times.sw=d.now+9e6"):
+        for bad in ("short=[null]", "short=[{}]", "short=[{call:'NEO',n:4,from:'x',to:'y'}]", "short=7", "times.sw=null", "times.sw=d.now+9e6", "data.lock=[{}]", "data.lock=[7]", "data.lock=[null]", "data.lock=[{at:'y'}]"):
             with self.subTest(bad):
                 r = self.page("""const a=open(d.now,github);await a.settle();const x=JSON.parse(a.store['office.snap']);x.%s;const p=open(d.now+4*60000,github,{'office.snap':JSON.stringify(x),'office.told':'7'});await p.settle();await p.pass(1);return [p.state(),p.text('fresh'),api(p).length>0]""" % bad)
                 self.assertEqual(r, ["working", "Live", True])
+        # with GitHub away only the stored reading could be shown: one whose switch has no read time is not
+        r = self.page("""const a=open(d.now,github);await a.settle();const x=JSON.parse(a.store['office.snap']);x.times.sw=null;const p=open(d.now+60000,()=>'down',{'office.snap':JSON.stringify(x)});await p.settle();return [p.state(),p.text('banner')]""")
+        self.assertEqual(r, ["unverified", "Nothing can be shown: GitHub could not be reached."])
+        # alerts allowed and something to report: a stored list of what was told that is no list is replaced, without an alert
+        r = self.page("""const said=[];Object.prototype.Notification=class{static permission='granted';constructor(){said.push(1)}};hub.issues=[{...task,labels:[{name:'cw:task'},{name:'cw:blocked'}]}];
+          const p=open(d.now,github,{'office.told':'7'});await p.settle();return [p.text('count'),said.length,Array.isArray(JSON.parse(p.store['office.told']))]""")
+        self.assertEqual(r[1:], [0, True])
+        self.assertRegex(r[0], "^[1-9]")
         # a store that is full keeps its old content; the page must not read again and again because of that
         r = self.page("""const p=open(d.now,github);await p.settle();p.store.full=1;await p.pass(130);return [busiest(p),p.text('source')]""")
         self.assertEqual(r[0], 52)
