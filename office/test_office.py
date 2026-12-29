@@ -3339,7 +3339,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
                 self.assertEqual(r, ["Live", "working", 5, False])
 
     def test_a_stored_value_that_fails_the_replay_is_thrown_away(self):
-        r = self.page("""hub.lock=()=>[claim(z(1)),claim(z(2),{agent:'qa-engineer'}),claim(z(5))];""" + self.GOOD + """const s=snap();s.data.lock[2].note=odd;const p=await see({'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify(att())});
+        r = self.page("""hub.lock=()=>[claim(z(1)),claim(z(2),{agent:'qa-engineer'}),claim(z(5))];""" + self.GOOD + """const s=snap();s.data.lock[2].note='claimed';s.data.lock[2].issue=odd;const p=await see({'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify(att())});
           p.ids.moment.value='0';p.ids.moment.oninput();await p.pass(1);return [p.state(),p.text('fresh'),p.store['office.snap'].includes('toString'),api(p).length]""")
         self.assertEqual(r, ["working", "Live", False, 5])
 
@@ -3366,6 +3366,8 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
             with self.subTest(bad):
                 r = self.page(self.GOOD + "const s=snap(),t=att();" + bad + ";const p=await see({'office.snap':JSON.stringify(s),'office.attempt':JSON.stringify(t)});return [p.text('fresh'),api(p).length]")
                 self.assertEqual(r, ["Live", 5])
+        r = self.page(self.GOOD + "const p=await see({'office.snap':'{','office.attempt':JSON.stringify(att())});return [p.text('fresh'),api(p).length]")  # checking it throws
+        self.assertEqual(r, ["Live", 5])
         for key, bad in (("seen", "'x'"), ("told", "7"), ("told", "[7]")):
             with self.subTest(key + bad):
                 r = self.page(self.GOOD + "const p=await see({'office.snap':JSON.stringify(snap()),'office.attempt':JSON.stringify(att()),'office.%s':JSON.stringify(%s)});return api(p).length" % (key, bad))
@@ -3392,10 +3394,10 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
 
     def test_what_is_thrown_away_leaves_memory_and_history_entry_too(self):
         r = self.page(self.GOOD + """const s=snap();s.data.issues[0].url=odd;const out=[];
-          for(const box of [{blocked:1,tab:{state:{office:{snap:s,attempt:att(),seen:0,told:[]}}}},{room:0,tab:{state:{office:{snap:s,attempt:att()}}}}]){
+          for(const box of [{blocked:1,tab:{state:{office:{snap:s,attempt:att(),seen:0,told:[]}}}},{room:0,tab:{state:{office:{snap:s,attempt:att()}}}},{tab:{state:{office:{snap:s,attempt:att()}}}}]){
             const p=open(d.now+60000,()=>'down',box);await p.settle();await p.pass(2);out.push(p.kept().includes('toString'));}
           return out""")
-        self.assertEqual(r, [False, False])
+        self.assertEqual(r, [False, False, False])
 
     def test_after_a_discard_one_tab_reads_at_most_once_at_once(self):
         r = self.page(self.GOOD + """const s=snap();s.data.issues[0].url=odd;const out=[];
@@ -3413,8 +3415,9 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         r = self.page(self.GOOD + """const s=snap();s.data.issues[0].title='kept';const keep=JSON.stringify(s);const out=[];
           for(const answer of ['down',{status:500},{status:403,headers:{'x-ratelimit-remaining':'0'}},{text:1},{body:{}}]){
             const p=open(d.now+7*60000,(u)=>u.startsWith('https://raw.')?github(u,0):answer,{'office.snap':keep,'office.attempt':JSON.stringify(att())});await p.settle();await p.pass(2);out.push([p.store['office.snap']===keep,p.text('parts').includes('NEO')]);}
-          const bad=snap();bad.data.lock[0].state=odd;const p=open(d.now+7*60000,()=>'down',{'office.snap':JSON.stringify(bad),'office.attempt':JSON.stringify(att())});await p.settle();out.push(p.store['office.snap']===JSON.stringify(bad));return out""")
-        self.assertEqual(r, [[True, True]] * 5 + [True])
+          const bad=snap();bad.data.lock[0].state=odd;const p=open(d.now+7*60000,()=>'down',{'office.snap':JSON.stringify(bad),'office.attempt':JSON.stringify(att())});await p.settle();out.push(p.store['office.snap']===JSON.stringify(bad));
+          const u=snap();u.data.issues[0].url=odd;const q=open(d.now+7*60000,()=>'down',{'office.snap':JSON.stringify(u),'office.attempt':JSON.stringify(att())});await q.settle();out.push(q.store['office.snap']===undefined);return out""")
+        self.assertEqual(r, [[True, True]] * 5 + [True, True])  # a value that fails the drawing is thrown away all the same
 
     def test_records_of_others_never_reach_the_page(self):
         r = self.page("""const who={login:'stranger'},t='STRANGE';hub.issues.push({...task,number:66,title:t,user:who},{...task,number:67,title:t,user:null});
