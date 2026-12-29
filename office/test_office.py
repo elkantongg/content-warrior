@@ -2865,7 +2865,6 @@ class Select(unittest.TestCase):
                 os.chdir(here)
 
 
-@unittest.skipUnless(shutil.which("node") or os.environ.get("GITHUB_ACTIONS"), "node is not installed")
 def traced(test, team, raw):
     """No row says more than a record shows: its link and its time are those of one record that was read, and "completed" points at a delivery."""
     records, delivery = set(), set()
@@ -2892,6 +2891,7 @@ def traced(test, team, raw):
             test.assertIn((a["url"], a["at"]), delivery, a)
 
 
+@unittest.skipUnless(shutil.which("node") or os.environ.get("GITHUB_ACTIONS"), "node is not installed")
 class Dashboard(unittest.TestCase):
     """office/board/model.js with GitHub's own shapes: every state comes from a record, and nothing is shown as active without a recent one."""
     ROOT = Path(O.__file__).parent / "board"
@@ -3907,6 +3907,7 @@ class Reading(unittest.TestCase):
         self.assertEqual(r, [True, True])
 
 
+@unittest.skipUnless(shutil.which("node") or os.environ.get("GITHUB_ACTIONS"), "node is not installed")
 class Proof(unittest.TestCase):
     """#222: the page claims no more than the records prove, also when GitHub answers badly, late or out of order."""
     ROOT = Dashboard.ROOT
