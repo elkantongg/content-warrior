@@ -3483,6 +3483,322 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
             self.assertRegex(x, r"^https://claude\.ai/code/session_\w{20,40}$")  # nothing travels along
         self.assertTrue(urllib.parse.parse_qs(urllib.parse.urlsplit(r[1]).query)["prompt"][0].startswith("PULSE, How is the work going"))  # the way out when a conversation was removed
 
+BOARD_BODY = "**Goal.** g\n\n**Lead:** NEO\n1. ECHO and GHOST pass the exact commit."
+
+
+class Status(unittest.TestCase):
+    """#221 point 3: the one rule for what an employee does, on constructed records (cases 1 to 44 of docs/backlog/OFFICE_A4_DESIGN.md) and on real ones (#204, #218)."""
+    ROOT = Dashboard.ROOT
+    js = Dashboard.js
+
+    # q: a claim record; free: a released one; w: work beside the queue; say: a comment. Times are minutes before NOW.
+    def q(self, agent, m, stage=None, n=218, note="x", **k):
+        return {"state": "held", "issue": n, "run": "r1", "agent": agent, "note": note, "at": ago(m), "claims": [], "attempts": {str(n): 1}, "kicks": {}, **({"stage": stage} if stage else {}), **k}
+
+    def free(self, m, note="#1 review", **k):
+        return {"state": "free", "agent": "project-lead", "note": note, "at": ago(m), "claims": [], "attempts": {}, "kicks": {}, **k}
+
+    def task(self, n, label, body=BOARD_BODY, **k):
+        return {"number": n, "title": "Task %d" % n, "state": "open", "body": body, "labels": [{"name": "cw:task"}, {"name": "cw:" + label}], **k}
+
+    def w(self, n, m, agent, state, note="x"):
+        return (n, m, "OFFICE-WORK " + json.dumps({"agent": agent, "state": state, "note": note}))
+
+    def pr(self, n, ref, **k):
+        return (n, ref, k)
+
+    def read(self, lock=None, issues=(), pulls=(), comments=(), read=0, sure=False, trouble=""):
+        z = lambda t: t.replace("+00:00", "Z")
+        raw = {"lock": [{"html_url": "https://github.com/lock/%d" % k, "commit": {"message": s if isinstance(s, str) else json.dumps(s)}} for k, s in enumerate([self.free(600)] if lock is None else lock)],
+               "issues": [{"html_url": "https://github.com/i/%d" % i["number"], "closed_at": None, "user": {"login": O.FOUNDER}, **i} for i in issues],
+               "pulls": [{"number": n, "title": "p", "html_url": "https://github.com/p/%d" % n, "head": {"ref": ref, "sha": k.get("sha", SHA)}, "state": k.get("state", "open"), "draft": False, "created_at": z(ago(50)), "merged_at": k.get("merged"), "user": {"login": O.FOUNDER}} for n, ref, k in pulls],
+               "comments": [{"created_at": z(ago(m)), "updated_at": z(ago(m)), "html_url": "https://github.com/c/%d-%d" % (n, k), "issue_url": "https://api.github.com/x/issues/%d" % n, "user": {"login": O.FOUNDER}, "body": body} for k, (n, m, body) in enumerate(comments)], "runs": []}
+        m = self.js("return B.model(B.slim(d.raw,d.cfg),d.cfg,d.now,d.now-d.read*60000,d.sure,d.trouble)", raw=raw, read=read, sure=sure, trouble=trouble)
+        return {a["call"]: a for a in m["team"]}
+
+    def states(self, t, *who):
+        return {x: t[x]["state"] for x in who or t}
+
+    def everybody(self, state, t):
+        self.assertEqual({a["state"] for a in t.values()}, {state}, {k: a["why"] for k, a in t.items()})
+
+    def age(self, a):
+        return round((NOW - dt.datetime.fromisoformat(a["at"].replace("Z", "+00:00"))).total_seconds() / 60)
+
+    def test_design_cases_1_to_15(self):
+        t218, neo = [self.task(218, "active")], self.q("developer", 5, "building", note="building it")
+        pull, office = [self.pr(220, "claude/cw-task-218")], [self.pr(196, "office/x")]
+        w, st = self.w, self.states
+        self.assertEqual(st(self.read(pulls=office, comments=[w(196, 5, "developer", "working")]), "NEO"), {"NEO": "working"})  # 1
+        self.assertEqual(st(self.read([self.q("developer", 35, "building")], t218), "NEO"), {"NEO": "unverified"})  # 2
+        self.assertEqual(st(self.read(pulls=office, comments=[w(196, 40, "developer", "working")]), "NEO"), {"NEO": "unverified"})  # 3
+        t = self.read(comments=[(9, 1 + k / 100, "CW-NOTE x") for k in range(100)])  # 4
+        self.assertEqual((t["NEO"]["state"], [k for k, a in t.items() if a["state"] == "available"]), ("unverified", []))
+        for lock in (None, [self.free(299), self.q("qa-engineer", 300, n=215)]):  # 5, 6
+            t = self.read(lock, pulls=office, comments=[w(196, 3, "qa-engineer", "testing", "mutations")])
+            self.assertEqual((t["ECHO"]["state"], self.age(t["ECHO"]), t["ECHO"]["why"]), ("testing", 3, "mutations"))
+        t = self.read([self.q("qa-engineer", 3, "testing")], t218, comments=[w(218, 30, "qa-engineer", "done")])  # 7
+        self.assertEqual((t["ECHO"]["state"], self.age(t["ECHO"]), t["ECHO"]["n"]), ("testing", 3, 218))
+        self.assertEqual(st(self.read(pulls=office, comments=[w(196, 31, "qa-engineer", "testing")]), "ECHO"), {"ECHO": "unverified"})  # 8
+        for lock, pulls, whom in [([neo], [], "NEO"), ([self.q("project-lead", 4, "planning")], pull, "ACE")]:  # 9, 10
+            t = self.read(lock, t218, pulls)
+            self.assertEqual([(t[x]["state"], t[x]["why"], t[x]["n"], t[x]["planned"]) for x in ("ECHO", "GHOST")], [("waiting", "Waiting for " + whom, 218, True)] * 2)
+        t = self.read([self.q("project-lead", 2), self.q("qa-engineer", 6, "checking")], t218, pull, [(220, 4, "CW-QA PASS " + SHA)])  # 11
+        self.assertEqual((st(t, "ECHO", "GHOST"), t["ECHO"]["url"]), ({"ECHO": "completed", "GHOST": "waiting"}, "https://github.com/c/220-0"))
+        t = self.read(pulls=office, comments=[w(196, 5, "developer", "working"), w(196, 5, "qa-engineer", "waiting", "for NEO's commit")])  # 12
+        self.assertEqual(st(t, "ECHO", "NEO"), {"ECHO": "waiting", "NEO": "working"})
+        t = self.read([self.q("developer", 5, "building", attempts={"218": 2}, assigned={"218": {"since": ago(50), "runs": ["r0", "r1"]}}), self.free(20, "#218 blocked"), self.q("qa-engineer", 40, "checking", run="r0")], t218, pull, [(220, 35, "CW-QA FAIL " + SHA)])  # 13
+        self.assertEqual(st(t, "ECHO", "NEO"), {"ECHO": "waiting", "NEO": "working"})
+        t = self.read([neo], t218, comments=[w(196, 40, "developer", "done", "old work")])  # 14
+        self.assertEqual((t["NEO"]["state"], t["NEO"]["n"], t["NEO"]["also"]), ("working", 218, []))
+        done = {"task": 215, "by": "developer", "link": "https://github.com/p/215", "result": "done"}
+        t = self.read([self.q("project-lead", 2, note="claimed"), self.free(30, "#215 done", completion=done)], t218)  # 15
+        self.assertEqual((st(t, "NEO", "ACE"), t["NEO"]["n"]), ({"NEO": "waiting", "ACE": "working"}, 218))
+
+    def test_design_cases_16_to_30(self):
+        t218, pull = [self.task(218, "active")], [self.pr(220, "claude/cw-task-218")]
+        st = self.states
+        for who, stage, state in [("developer", "building", "working"), ("developer", "testing", "testing"), ("qa-engineer", "checking", "reviewing")]:  # 16-18
+            t = self.read([self.q(who, 5, stage)], t218)
+            self.assertEqual((t[O.TEAM[who]]["state"], t["ACE"]["state"], t["ACE"]["why"]), (state, "waiting", "Waiting for " + O.TEAM[who]))
+        for m in (5, 25 * 60):  # 19, 20
+            self.everybody("available", self.read([self.free(m)]))
+        done = {"task": 218, "by": "developer", "link": "https://github.com/p/220", "result": "done"}
+        t = self.read([self.free(10, "#218 done", completion=done)], [self.task(218, "done", state="closed")])  # 21
+        self.assertEqual((t["NEO"]["state"], t["NEO"]["url"]), ("completed", "https://github.com/p/220"))
+        t = self.read([self.free(5, "#218 done"), self.q("operations", 20)], [self.task(218, "review")], comments=[(218, 15, "CW-REPORT PULSE queue: 4")])  # 22
+        self.assertEqual((t["PULSE"]["state"], t["PULSE"]["url"]), ("completed", "https://github.com/c/218-0"))
+        t = self.read(pulls=[self.pr(196, "office/x")], comments=[self.w(196, 5, "qa-engineer", "done")])  # 23
+        self.assertEqual((t["ECHO"]["state"], t["ECHO"]["why"]), ("available", "no assignment recorded; #196 ended without proof"))
+        t = self.read([self.free(5, "#218 blocked"), self.q("project-lead", 6), self.q("qa-engineer", 8, "checking"), self.q("developer", 20, "building")], [self.task(218, "blocked")])  # 24
+        self.assertEqual([k for k, a in t.items() if a["state"] == "blocked"], ["NEO"])
+        self.assertEqual(t["NEO"]["next"], "you (the founder) decide")
+        t = self.read([self.free(2, "restart #218: no sign of life for 61 min", attempts={"218": 1}), self.q("developer", 63, "building")], [self.task(218, "go")])  # 25
+        self.assertEqual(st(t, "ACE", "NEO"), {"ACE": "recovering", "NEO": "recovering"})
+        for m, state in [(61, "stalled"), (45, "unverified")]:  # 26, 27
+            self.assertEqual(st(self.read([self.q("developer", m, "building")], t218), "NEO"), {"NEO": state})
+        t = self.read([self.q("qa-engineer", 2, "checking"), self.q("developer", 5, "building")], t218, pull)  # 28
+        self.assertEqual((st(t, "ECHO", "NEO", "GHOST"), t["NEO"]["why"]), ({"ECHO": "reviewing", "NEO": "waiting", "GHOST": "waiting"}, "Waiting for ECHO"))
+        t = self.read([self.q("developer", 2, "building"), self.q("qa-engineer", 6, "checking")], t218, pull, [(220, 4, "CW-QA FAIL " + SHA)])  # 29
+        self.assertEqual((st(t, "NEO", "ECHO"), t["ECHO"]["why"]), ({"NEO": "working", "ECHO": "waiting"}, "Waiting for NEO"))
+        t = self.read([self.q("developer", 5, "building")], t218, [self.pr(196, "office/x")], [self.w(196, 4, "security-cost-auditor", "reviewing")])  # 30
+        self.assertEqual((st(t, "NEO", "GHOST"), t["NEO"]["n"], t["GHOST"]["n"]), ({"NEO": "working", "GHOST": "reviewing"}, 218, 196))
+
+    def test_design_cases_31_to_44(self):
+        t218, neo, office = [self.task(218, "active")], self.q("developer", 5, "building"), [self.pr(196, "office/x")]
+        st, w = self.states, self.w
+        self.everybody("unverified", self.read([neo], t218, read=8))  # 31
+        self.everybody("unverified", self.read([], t218))  # 32
+        self.everybody("unverified", self.read([neo], [self.task(218, "review", state="closed")], sure=True))  # 33
+        t = self.read([neo], t218, comments=[w(218, 2, "developer", "done")])  # 34
+        self.assertEqual((t["NEO"]["state"], t["NEO"]["planned"]), ("waiting", True))
+        self.everybody("unverified", self.read([self.q("developer", -3, "building")], t218))  # 35
+        self.assertEqual(st(self.read(pulls=office, comments=[w(196, -9, "developer", "working")]), "NEO"), {"NEO": "unverified"})  # 36
+        self.assertEqual(st(self.read([self.free(5), self.q("operations", 20)], comments=[(218, -9, "CW-REPORT PULSE done")]), "PULSE"), {"PULSE": "unverified"})  # 37
+        t = self.read(pulls=office, comments=[w(196, 2, "developer", "done"), w(196, 9, "developer", "working")])  # 38
+        self.assertEqual((t["NEO"]["state"], "without proof" in t["NEO"]["why"]), ("available", True))
+        lock = [self.free(10, "#204 blocked"), self.q("project-lead", 11, "recording", 204), self.q("qa-engineer", 12, "checking", 204), self.q("product-strategist", 28, "planning", 204, note="PULSE comment was refused by guard"), self.q("operations", 29, "planning", 204)]
+        t = self.read(lock, [self.task(204, "blocked")], comments=[(204, 27, "CW-REPORT NOVA order")])  # 39, 40
+        self.assertEqual((st(t, "PULSE", "ECHO", "NOVA", "NEO"), [k for k, a in t.items() if a["state"] == "blocked"]), ({"PULSE": "available", "ECHO": "available", "NOVA": "completed", "NEO": "blocked"}, ["NEO"]))
+        self.everybody("unverified", self.read([neo], t218, trouble="GitHub could not be reached"))  # 41
+        self.everybody("unverified", self.read([neo], t218, read=12, trouble="GitHub's hourly limit for this connection is reached"))  # 42
+        self.everybody("unverified", self.read([{"state": "busy"}, neo], t218))  # 43
+        self.assertEqual(st(self.read([neo], t218), "NEO"), {"NEO": "working"})  # 44
+
+    def test_real_records_of_204(self):
+        """#204, 27 December: the claim history, the comments and the task's own words (no Lead line, so ACE answers for it). PULSE's report was refused by a guard and never posted."""
+        day = lambda t: (dt.datetime.fromisoformat("2026-12-27T%s+00:00" % t) - NOW).total_seconds() / -60
+        now = day("11:46:00")
+        at = lambda t: day(t) - now
+        lock = [self.free(at("11:45:51"), "#204 blocked")] + [self.q(a, at(t), s, 204, note=x) for t, a, s, x in [
+            ("11:45:42", "project-lead", "recording", "Second QA fail; recording task as blocked"), ("11:45:26", "qa-engineer", "checking", "posting second verdict on PR 207"), ("11:41:52", "developer", "building", "two lines corrected and pushed to 207"),
+            ("11:33:20", "security-cost-auditor", "planning", "posting GHOST report on #204"), ("11:29:51", "product-strategist", "planning", "NOVA answers order of the four tasks; PULSE comment was refused by guard"),
+            ("11:29:13", "operations", "planning", "collecting queue, held tasks, PRs, cw-tests runs"), ("11:28:50", "project-lead", None, "claimed")]]
+        comments = [(204, at(t), "CW-REPORT " + x) for t, x in [("11:30:08", "NOVA"), ("11:31:40", "ORION"), ("11:32:35", "LUNA"), ("11:33:27", "GHOST"), ("11:39:46", "DASHBOARD")]] + [
+            (207, at("11:41:10"), "CW-QA FAIL 835a3d7b069a9f605593bf5265d0b7bcfa592d2b"), (207, at("11:45:28"), "CW-QA FAIL fef8feb7f6580df2c126ab4ccb1ad3206bb05641"), (204, at("11:45:45"), "CW-RESULT blocked")]
+        task = self.task(204, "blocked", body="**Goal.** Prepare the release of the four tasks on hold.\n**Work.** One new document, written by NEO from the reports below.")
+        t = self.read(lock, [task], [self.pr(207, "claude/cw-task-204", sha="fef8feb7f6580df2c126ab4ccb1ad3206bb05641")], comments)
+        self.assertEqual(self.states(t), {"ACE": "blocked", "NEO": "available", "ECHO": "completed", "ORION": "completed", "LUNA": "completed", "NOVA": "completed", "GHOST": "completed", "PULSE": "available"})
+        self.assertIn("#204 ended without proof", t["PULSE"]["why"])
+
+    def test_real_records_of_218_at_14_36_30(self):
+        """28 December: ECHO was testing while GHOST had written later. Before, only the newest holder was at work and ECHO showed an old time."""
+        now = dt.datetime.fromisoformat("2026-12-28T14:36:30+00:00")
+        at = lambda t: (now - dt.datetime.fromisoformat("2026-12-28T%s+00:00" % t)).total_seconds() / 60
+        claims = ["2026-12-27T17:42:30+00:00", "2026-12-28T04:19:59+00:00", "2026-12-28T14:03:52+00:00"]
+        lock = [self.q(a, at(t), s, note=x, run="824ae086b15a", claims=[ago((now - dt.datetime.fromisoformat(c)).total_seconds() / 60) for c in claims]) for t, a, s, x in [
+            ("14:36:24", "security-cost-auditor", "checking", "verdict 6c9f0ab"), ("14:35:37", "security-cost-auditor", "checking", "probing 6c9f0ab"), ("14:33:15", "qa-engineer", "testing", "claim confirmed from the repository; reading tests and probing"),
+            ("14:31:04", "developer", "recording", "Commit 6c9f0ab pushed, pull request 220 text updated"), ("14:03:52", "project-lead", None, "claimed")]]
+        comments = [(220, at("14:36:27"), "CW-SECURITY PASS 6c9f0abcb1d704c847b4cd296499cd6d5fa91a4c")]
+        t = self.read(lock, [self.task(218, "active")], [self.pr(220, "claude/cw-task-218", sha="6c9f0abcb1d704c847b4cd296499cd6d5fa91a4c")], comments)
+        self.assertEqual((self.states(t, "ECHO", "GHOST", "NEO", "ACE"), round((NOW - dt.datetime.fromisoformat(t["ECHO"]["at"].replace("Z", "+00:00"))).total_seconds() / 60, 2)),
+                         ({"ECHO": "testing", "GHOST": "reviewing", "NEO": "waiting", "ACE": "waiting"}, round(at("14:33:15"), 2)))
+
+    # One test for each rule of #221 point 12: it fails when the rule is taken out.
+    def test_rule_2_each_employees_own_newest_record(self):
+        t = self.read([self.q("security-cost-auditor", 1, "checking"), self.q("qa-engineer", 3, "testing")], [self.task(218, "active")])
+        self.assertEqual(self.states(t, "ECHO", "GHOST"), {"ECHO": "testing", "GHOST": "reviewing"})
+        t = self.read([self.q("developer", 5, "building"), self.q("qa-engineer", 9, "testing", run="r0")], [self.task(218, "active")])  # an earlier attempt is past work
+        self.assertEqual(t["ECHO"]["state"], "waiting")
+
+    def test_rule_3a_nothing_is_said_without_sound_sources(self):
+        lock, task = [self.q("developer", 5, "building")], [self.task(218, "active")]
+        for name, k in [("failed", {"trouble": "x"}), ("old", {"read": 7.1}), ("unreadable", {"lock": ["?", *lock]}), ("missing", {"lock": []}), ("claim ahead", {"lock": [self.q("developer", -5)]}), ("contradiction", {"sure": True})]:
+            with self.subTest(name):
+                self.everybody("unverified", self.read(**{"lock": lock, "issues": task, **k}))
+        self.assertEqual(self.read(lock, task, read=6.9)["NEO"]["state"], "working")
+        self.assertEqual(self.read(comments=[self.w(196, -5, "operations", "working")])["PULSE"]["state"], "unverified")
+
+    def test_rule_3b_a_delivery_is_completed(self):
+        t = self.read(comments=[(9, 59, "CW-REPORT LUNA seen")])
+        self.assertEqual((t["LUNA"]["state"], t["LUNA"]["url"]), ("completed", "https://github.com/c/9-0"))
+        t = self.read([self.free(600)], [self.task(218, "review")], [self.pr(220, "claude/cw-task-218", merged=ago(5), state="closed")])
+        self.assertEqual(t["NEO"]["state"], "completed")  # the Lead's: the merged pull request
+        t = self.read([self.q("developer", 5, "building")], [self.task(218, "active")], [self.pr(220, "claude/cw-task-218")])
+        self.assertEqual(t["NEO"]["state"], "working")  # an open one proves nothing
+        t = self.read([self.q("developer", 5, "building", assigned={"218": {"since": ago(8), "runs": ["r1"]}})], [self.task(218, "active")], comments=[(218, 9, "CW-QA PASS " + SHA)])
+        self.assertEqual(t["ECHO"]["state"], "waiting")  # from before the present assignment
+        t = self.read([self.q("developer", 30, "building")], [self.task(218, "active")], comments=[(196, 2, "CW-REPORT ECHO elsewhere")])
+        self.assertEqual(t["ECHO"]["state"], "waiting")  # named in the held task: a delivery elsewhere is past work
+        t = self.read([self.free(600)], comments=[(218, 9, "GHOST FAIL " + SHA)])
+        self.assertEqual(t["GHOST"]["state"], "completed")
+
+    def test_rule_3b_completed_ends_after_60_minutes(self):
+        self.assertEqual([self.read(comments=[(9, m, "CW-REPORT LUNA seen")])["LUNA"]["state"] for m in (59, 61)], ["completed", "available"])
+
+    def test_rule_3c_the_lead_of_a_blocked_task(self):
+        t = self.read(issues=[self.task(218, "blocked")])
+        self.assertEqual((t["NEO"]["state"], t["NEO"]["n"]), ("blocked", 218))
+        self.assertEqual(self.read(issues=[self.task(218, "blocked", body="x")])["ACE"]["state"], "blocked")
+        t = self.read(issues=[self.task(218, "blocked")], comments=[self.w(196, 5, "developer", "working")])
+        self.assertEqual(t["NEO"]["state"], "working")  # other work, recorded under 30 minutes ago
+
+    def test_rule_3c_only_the_lead_is_blocked(self):
+        t = self.read([self.free(40, "#218 blocked"), self.q("qa-engineer", 41, "checking"), self.q("developer", 50)], [self.task(218, "blocked")])
+        self.assertEqual([k for k, a in t.items() if a["state"] == "blocked"], ["NEO"])
+
+    def test_rule_3d_a_fresh_record_is_shown_as_written(self):
+        for state in ("working", "testing", "reviewing", "waiting", "blocked"):
+            self.assertEqual(self.read(comments=[self.w(196, 29, "operations", state)])["PULSE"]["state"], state)
+        t = self.read([self.q("qa-engineer", 2, "checking"), self.q("developer", 5)], [self.task(218, "active")])
+        self.assertEqual((t["NEO"]["state"], t["NEO"]["why"]), ("waiting", "Waiting for ECHO"))
+
+    def test_rule_3e_recovery(self):
+        lock = [self.free(2, "restart #218: silent", attempts={"218": 1}), self.q("developer", 10, "building")]
+        task = [self.task(218, "go")]
+        self.assertEqual(self.states(self.read(lock, task), "ACE", "NEO"), {"ACE": "recovering", "NEO": "recovering"})
+        taken = [self.q("project-lead", 1, note="claimed", run="r2"), *lock[:1], self.q("developer", 70, "building")]
+        self.assertEqual(self.states(self.read(taken, task), "ACE", "NEO"), {"ACE": "recovering", "NEO": "recovering"})
+        going = [self.q("project-lead", 1, note="briefing NEO", run="r2"), *taken]
+        self.assertEqual(self.read(going, task)["ACE"]["state"], "working")
+
+    def test_rule_3f_silence(self):
+        task = [self.task(218, "active")]
+        self.assertEqual([self.read([self.q("developer", m)], task)["NEO"]["state"] for m in (29, 31, 59, 60)], ["working", "unverified", "unverified", "stalled"])
+        self.assertEqual(self.read([self.q("developer", 45), self.q("qa-engineer", 45)], task)["ECHO"]["state"], "unverified")
+
+    def test_rule_3g_a_planned_part(self):
+        for label in ("go", "active", "review"):
+            t = self.read(issues=[self.task(218, label)], pulls=[self.pr(220, "claude/cw-task-218")])
+            self.assertEqual(self.states(t, "NEO", "ECHO", "GHOST", "ORION"), {"NEO": "waiting", "ECHO": "waiting", "GHOST": "waiting", "ORION": "available"})
+            self.assertTrue(t["ECHO"]["planned"] and t["ECHO"]["next"])
+        t = self.read(issues=[self.task(218, "review")], pulls=[self.pr(220, "claude/cw-task-218")], comments=[(220, 90, "CW-QA PASS " + SHA), (220, 90, "GHOST PASS " + "b" * 40)])
+        self.assertEqual(self.states(t, "ECHO", "GHOST"), {"ECHO": "available", "GHOST": "waiting"})  # for the present commit
+
+    def test_rule_3h_available(self):
+        self.everybody("available", self.read())
+        self.assertEqual({a["why"] for a in self.read().values()}, {"no assignment recorded"})
+
+    def test_rule_3i_otherwise_unknown(self):
+        self.everybody("unverified", self.read(comments=[(9, 60, "CW-NOTE x")] * 100))
+        t = self.read(comments=[(9, 25 * 60, "CW-NOTE x")] * 100)
+        self.everybody("available", t)
+
+
+class Reading(unittest.TestCase):
+    """#221 points 5 to 8: when the page reads, how many calls it sends, what it calls live, and what it lists as past."""
+    ROOT = Dashboard.ROOT
+    page = Dashboard.page
+
+    def test_the_claim_every_3_minutes_the_rest_every_6_the_switch_every_30(self):
+        r = self.page("""const p=open(d.now,github);await p.settle();await p.pass(60);const t=x=>api(p).filter(c=>c.url.includes(x)).map(c=>c.at-d.now);
+          return [t('/commits?'),t('/issues?'),t('/pulls?'),t('/issues/comments?sort=updated&direction=desc'),t('/runs?')]""")
+        gaps = [{b - a for a, b in zip(x, x[1:])} for x in r]
+        for found, every in zip(gaps, (3, 6, 6, 6, 30)):
+            self.assertTrue(found and all(every * 60000 <= g <= every * 60000 + 2000 for g in found), (every, found))  # due, and begun within 2 seconds
+
+    def test_a_change_is_read_in_full_at_once_at_most_twice_an_hour(self):
+        r = self.page("""let n=0;hub.lock=now=>[claim(new Date(now).toISOString(),{issue:4+(n++),run:'r'+n})];const p=open(d.now,github);await p.settle();await p.pass(59);
+          const at=x=>api(p).filter(c=>c.url.includes(x)).map(c=>Math.round((c.at-d.now)/60000));return [at('/issues?'),api(p).length]""")
+        self.assertEqual(r[0][:3], [0, 3, 6])  # at once after the change that the claim alone showed
+        self.assertLessEqual(len(r[0]), 12)
+        self.assertLessEqual(r[1], 58)
+
+    def test_the_stop_at_58_calls(self):
+        seed = """const log=(n,at)=>Array.from({length:n},(_,i)=>at+'/other/'+i),s={'office.attempt':JSON.stringify({at:d.now-7*60000,done:true,log:[%s]})},p=open(d.now,github,s);await p.settle();const a=api(p).length;"""
+        for entries, sent in [("...log(57,d.now-60000)", 1), ("...log(58,d.now-60000)", 0), ("...log(70,d.now-60000)", 0), ("...log(58,d.now-3600000)", 5), ("...log(99,d.now+7200000),7,null,'junk'", 5)]:
+            with self.subTest(entries):
+                r = self.page(seed % entries + "return [a,p.text('source')+p.text('banner'),JSON.parse(p.store['office.attempt']).log.length]")
+                self.assertEqual(r[0], sent)
+                if sent < 5:
+                    self.assertIn("own limit of 58 calls an hour", r[1])
+                self.assertLessEqual(r[2], max(58, 70))
+        r = self.page(seed % "...log(58,d.now-60000)" + "await p.pass(58);const b=api(p).length;await p.pass(2);return [b,api(p).length>0,p.text('fresh')]")
+        self.assertEqual(r, [0, True, "Live"])  # a slot frees, and the page reads again
+
+    def test_one_hour_of_returns_failures_and_refusals_stays_within_58(self):
+        for name, box, tabs, fail in [("returns", "{}", 1, "null"), ("down", "{}", 2, "'down'"), ("500", "{}", 1, "{status:500}"), ("refused", "{}", 1, "{status:403}"), ("reset kept", "{}", 2, "{status:403,headers:{'x-ratelimit-remaining':'0','x-ratelimit-reset':String((now+600000)/1000)}}"),
+                                      ("late channel", "{blocked:1,lag:100}", 3, "null"), ("late channel, locks", "{blocked:1,lag:100,locks:{}}", 3, "null")]:
+            with self.subTest(name):
+                r = self.page("""let n=0;hub.lock=now=>[claim(new Date(now).toISOString(),{issue:4+(n%%3),run:'r'+(n++)})];const box=%s,ps=[];for(let i=0;i<%d;i++){ps.push(open(d.now,github,box));await ps[i].settle();}
+                  let k=0;hub.fail=(u,now)=>u.startsWith('https://api.')&&++k%%3===0?%s:null;
+                  for(let m=0;m<60;m++){await together(ps,1);for(const p of ps){p.document.visibilityState='hidden';p.listeners.visibilitychange();p.document.visibilityState='visible';p.listeners.visibilitychange();p.ids.moment.value='0';p.ids.moment.oninput();p.ids.live.onclick();await p.seconds(1);}}
+                  const all=ps.flatMap(api);return Math.max(...all.map(c=>all.filter(x=>x.at>c.at-3600000&&x.at<=c.at).length))""" % (box, tabs, fail))
+                self.assertLessEqual(r, 58)
+
+    def test_a_reading_of_the_claim_alone_clears_no_failure_and_no_reset_time(self):
+        r = self.page("""const p=open(d.now,github);await p.settle();hub.fail=u=>u.includes('/pulls?')?{status:500}:null;await p.pass(7);const a=[p.text('fresh'),api(p).length];hub.fail=null;await p.pass(3);
+          const b=[p.text('fresh'),p.state(),api(p).length-a[1]];await p.pass(3);return [a[0],...b,p.text('fresh')]""")
+        self.assertEqual(r, ["Disconnected", "Disconnected", "unverified", 1, "Live"])
+        r = self.page("""hub.fail=u=>u.includes('/runs?')?{body:{workflow_runs:[]},headers:{'x-ratelimit-remaining':'0','x-ratelimit-reset':String((d.now+1200000)/1000)}}:null;
+          const p=open(d.now,github);await p.settle();hub.fail=null;await p.pass(19);const a=api(p).length;await p.pass(2);return [a,api(p).length>a]""")
+        self.assertEqual(r, [5, True])
+
+    def test_live_only_while_read_in_the_last_7_minutes(self):
+        r = self.page("""const s={locks:{}},p=open(d.now,github,s);await p.seconds(1);s.locks.held=true;const see=()=>[p.text('fresh'),p.state()];await p.pass(7);const a=see();await p.pass(1);return [a,see(),p.text('source')]""")
+        self.assertEqual(r[:2], [["Live", "working"], ["Delayed", "unverified"]])
+        self.assertIn("GitHub was last read 7 min ago", r[2])
+        r = self.page("""hub.lock=()=>['?'].map(x=>({sha:'x',html_url:'x',commit:{message:x}}));const p=open(d.now,github);await p.settle();return [p.text('fresh'),p.text('source')]""")
+        self.assertEqual((r[0], r[1].startswith("Unreadable record. ")), ("Unverified", True))
+        r = self.page("""const p=open(d.now,github,{blocked:1,mute:1});await p.settle();return [p.text('fresh'),p.text('source')]""")
+        self.assertNotEqual(r[0], "Live")
+        self.assertIn("More than six such tabs, or twelve newly opened in an hour, pass GitHub's limit.", r[1])
+        html = (self.ROOT / "index.html").read_text()
+        for words in ("Read every few minutes, not second by second.", "7 minutes", "over 30 minutes", "60 minutes"):
+            self.assertIn(words, html)
+
+    def test_short_work_is_listed_as_past_only(self):
+        r = self.page("""const p=open(d.now,github);await p.settle();const free=(at,note)=>claim(at,{state:'free',issue:undefined,run:undefined,agent:'project-lead',note});
+          const list=[free(new Date(d.now+60000).toISOString(),'#4 review'),claim(new Date(d.now+45000).toISOString(),{agent:'qa-engineer',note:'checked'}),claim(new Date(d.now+30000).toISOString(),{agent:'qa-engineer',note:'checking',stage:'checking'}),claim(z(5))];
+          hub.lock=()=>list;hub.issues=[];await p.pass(4);const a=p.text('short'),echo=p.ids.tags.kids.find(b=>b.value==='see-qa-engineer').textContent,links=p.ids.short.all('a').map(x=>x.textContent);
+          await p.pass(13);const b=p.text('short');await p.pass(60);return [a,echo,links,b===a,p.text('short')]""")
+        self.assertRegex(r[0], r"^Past: began and ended between two readingsECHO on #4, .+ to .+")
+        self.assertNotRegex(r[1], "working|reviewing|testing")
+        self.assertEqual((r[2], r[3], r[4]), (["#4"], True, ""))
+
+    def test_the_panel_names_purpose_reason_next_action_task_and_evidence(self):
+        r = self.page("""const p=open(d.now,github);await p.settle();const see=k=>{p.ids.tags.kids.find(b=>b.value==='see-'+k).onclick();const x=p.ids.person;return [x.all('dt').map(e=>e.textContent),x.all('dd').map(e=>e.textContent),x.all('a').map(a=>a.href)]};
+          return [see('developer'),see('operations')]""")
+        self.assertEqual(r[0][0], ["Purpose", "Status", "Next action", "Task", "Last working time"])
+        self.assertRegex(r[0][1][1], r"^working: building .*(AM|PM)$")
+        self.assertEqual((r[0][1][2:4], r[0][2]), (["Not recorded", "#4"], ["https://github.com/i/4", "https://github.com/lock/" + r[0][2][1].rsplit("/", 1)[1]]))
+        self.assertEqual(r[1][1][1:], ["available: no assignment recorded", "Not recorded", "Not recorded", "Not recorded"])
+
+    def test_the_keyboard_keeps_the_same_link_of_two(self):
+        r = self.page("""const p=open(d.now,github);await p.settle();const get=()=>p.ids.parts.all('a')[1];get().focus();const old=get();await p.pass(4);return [get()!==old,p.focus()===get()]""")
+        self.assertEqual(r, [True, True])
+
+
 class Runner(unittest.TestCase):
     def test_outcome(self):
         sys.path.insert(0, str(Path(__file__).resolve().parent / "ci"))

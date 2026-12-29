@@ -162,9 +162,9 @@ async function alone() {
 // A due reading starts within 2 seconds: the last wait before it is timed on its own.
 function tick() {
   const k = known();
+  if (k.now - drawn >= 60000 || (k.snap && k.snap.at !== shown)) show();  // also while a reading is due and another tab has it: ages go on
   if (k.now >= k.next) return alone();
   if (!soon && k.next - k.now < 20000) soon = setTimeout(() => { soon = 0; tick(); }, k.next - k.now + 100);
-  if (k.now - drawn >= 60000 || (k.snap && k.snap.at !== shown)) show();
 }
 
 const SGT = { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit" }, HOURS = new Intl.DateTimeFormat("en-US", SGT), DAYS = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Singapore", day: "numeric", month: "short" }), DATES = { format: d => DAYS.format(d) + ", " + HOURS.format(d) };  // made once: making one for each time is slow
