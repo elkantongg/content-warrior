@@ -3,7 +3,7 @@
 Kept by ACE. Night of 29 to 30 December. Times are Singapore time. Authoritative: GitHub's records, issue #199, `docs/office/ACCEPTANCE.md`.
 
 ## In short
-The office is not ready for acceptance. ECHO's count over 43 criteria: 21 pass, 8 fail, 14 unverified (`office_night_2026-12-30/matrix.md`). The page repair that three of the fails wait for is built and passed ECHO; it waits for the founder.
+The office is not ready for acceptance. ECHO's count over 43 criteria: 21 pass, 8 fail, 14 unverified (`office_night_2026-12-30/matrix.md`). The page repair (#229) is built and passed ECHO. GHOST failed it on one low point, the page's size; the founder decides.
 
 ## Pull requests
 | Change | State | Exact commit | Verdicts and tests |
@@ -11,15 +11,15 @@ The office is not ready for acceptance. ECHO's count over 43 criteria: 21 pass, 
 | [#225](https://github.com/elkantongg/content-warrior/pull/225) Happening Now | merged 22:39 as `6dcc5af` | `6cb2fda34156` | ECHO pass; GHOST fail, three low findings accepted by the founder; 254 of 254 |
 | [#226](https://github.com/elkantongg/content-warrior/pull/226) preventive checks | merged 00:00 as `0f5d55a` | `1d410bb12bb4` | ECHO and GHOST pass; 267 of 267 |
 | [#228](https://github.com/elkantongg/content-warrior/pull/228) permission for #227 | merged 02:32 as `d866f23` | `0928072a23d3` | ECHO and GHOST pass |
-| [#229](https://github.com/elkantongg/content-warrior/pull/229) true reason, stored values | **waits for the founder** | `68f3fd533138` | ECHO failed `f360c23`, passed this commit; 289 of 289; `cw-tests` success. GHOST: the run reported a pass without a posted verdict; ACE sent it back, check running since 04:24 |
+| [#229](https://github.com/elkantongg/content-warrior/pull/229) true reason, stored values | **waits for the founder** | `68f3fd533138` | ECHO failed `f360c23`, passed this commit; 289 of 289; `cw-tests` success. GHOST **fail**, low: page with its published history file 151,452 bytes, limit 150,000; security, privacy, calls and cost pass ([verdict](https://github.com/elkantongg/content-warrior/pull/229#issuecomment-8198891397)). The run's hand-off said "ECHO and GHOST pass"; no verdict of GHOST had been posted, so ACE had it checked again |
 | [#217](https://github.com/elkantongg/content-warrior/pull/217) evidence | draft | `c8b187d808d9` | not checked; assignment 10 takes it over |
 
 ## What each did
 | Who | Result |
 |---|---|
-| NEO | #227 built and repaired once (#229); before it 33 fault cases that fail on the old page (`office_a8_trial/`); an unpublished draft for F6 and G1 |
+| NEO | #227 built and repaired once (#229); before it 33 fault cases that fail on the old page (`office_a8_trial/`); an unpublished trial for F6, G1, F11 and the size |
 | ECHO | Comparison of the published page with the records ([#199](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8193952221)); verdicts on #228 and #229; acceptance matrix; five screen widths |
-| GHOST | Verdict on #228; audit of cost and privacy (`office_night_2026-12-30/ghost.md`) |
+| GHOST | Verdicts on #228 and #229; audit of cost and privacy (`office_night_2026-12-30/ghost.md`) |
 | ORION | Recovery, handoffs, concurrency (`orion.md`): found the wrong cause in a notice (F6) |
 | LUNA | Page at five widths (`luna.md`): found that work beside the queue was not named as the objective |
 | NOVA | Founder's workflow and readiness, given to ACE; results below |
@@ -45,8 +45,9 @@ The office is not ready for acceptance. ECHO's count over 43 criteria: 21 pass, 
 ## What is missing for acceptance
 | Criteria | State | Next step, who |
 |---|---|---|
-| G2, G8 | fail, repaired in #229 | founder merges; ECHO observes the new page |
-| F6, G1, F11 | fail | a small repair, drafted and tried by NEO; the founder decides |
+| G2, G8 | fail, repaired in #229 | founder decides on #229; ECHO observes the new page |
+| A11, size of the page | would fail with #229 (139,119 bytes before it) | the same small repair: NEO's trial has 143,365 bytes, comments shortened only. The history file grows with each merge (about 440 bytes an entry) and will need a bound later |
+| F6, G1, F11 | fail | the small repair, tried by NEO on `68f3fd5` (293 of 293, not independently checked, not published); the founder decides |
 | F2, assignment 7 point 4 | open | second drill (assignment 9), after the repairs |
 | A4, G17 | fail by their wording: the founder replaced both rules later (permanent conversations; Work History last, two more lines in the panel) | founder confirms in words |
 | G12 | fail: ACE pushed the texts of 8 to 10 to this public branch some minutes before the founder approved them. No private content. Drafts now stay outside the repository until approved | founder decides on this case |
