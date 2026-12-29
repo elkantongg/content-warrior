@@ -1,13 +1,13 @@
 # Office handover, morning of 29 December 2026
 
-Kept by ACE for the founder. Written 02:55 Singapore time, last checked 22:45 on 29 December. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`.
+Kept by ACE for the founder. Written 02:55 Singapore time, last checked 23:50 on 29 December. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`.
 
 ## Where it stands
 | Item | State | Proof |
 |---|---|---|
 | #218 assignment validation, completion record (pull request #220) | **Done.** Approved and merged by the founder at 17:21 on 29 December as `b466208`. Commit `2f2176a73b48f05404c2bab6f9efe35b4d2c4a35`: ECHO passed, GHOST passed, `cw-tests` success, office tests 225 of 225; `office/control.py` the same as at `57d2344` | comments on #218 and #220 |
 | Happening Now (assignment 4, #221, pull request #225) | **Merged by the founder at 22:39 on 29 December as `6dcc5af`, published.** Commit `6cb2fda34156f4858f980817d836d75b34477d88`: ECHO passed, `cw-tests` success, office tests 254 of 254. GHOST failed it for three low findings (F4 to F6); the founder accepted them. Earlier: `952549a` both failed; `68a5fdc` and `81e2248` ECHO passed, GHOST failed (F2, F3, both repaired) | comments on #225 |
-| Preventive QA (5, #222) | Running since 22:40 on 29 December | #222 |
+| Preventive QA (5, #222, pull request #226) | **Passed, waits for the founder's approval and merge.** Commit `1d410bb12bb4817d3a60c63ae30250b451260906`: ECHO and GHOST passed, `cw-tests` success, office tests 267 of 267. Earlier `c561fb7`: ECHO failed it (a skip guard moved by mistake), repaired in the same run | comments on #226 |
 | Published page (6), recovery drill (7, #223) | Not started. #223 is queued and waits for #222; ECHO watches the page for 6 while it runs | `docs/backlog/OFFICE_ASSIGNMENTS_4_7.md` |
 | Final acceptance #199, pull request #217 | Draft, waits for 4 to 7 | #217 |
 | #163 to #166 | On hold | their labels |
@@ -30,7 +30,9 @@ The founder replaced ACE's open demand ("every condition") by a closed list on 2
    Two faults of the new page, seen by the founder at 22:53 and reproduced by ACE with the old page's stored values; for one later page task together with F4 to F6:
    (1) where the stored reading cannot be used but its time is recent, the page shows "Unknown" and waits up to 6 minutes for the next due reading instead of reading at once. It happens once in each browser that had the old page open, and recovers by itself (tried: Live with 5 calls once the reading was due). ECHO and GHOST did not find it.
    (2) in that state "Unknown" stands one letter under the other, because the row falls into the narrow first column of `#parts`.
-   Next for the founder: approve and merge the pull request of #222 when it has passed.
+   For the same later page task, from GHOST on #226 (low): more stored values stop the page (`data.lock.1.agent`, `.2.agent`, `office.seen`), and then the banner can stay "Live" without a reading; the text of #226 says "every stored part" and shows less. Separate: the job `plan` of `cw-tests` took 200 of its 300 seconds; raising the limit is a workflow change for the founder.
+   Observed by ACE on the published page during #222 (22:41 to 23:43, one cloud browser, not ECHO's verdict): Live until 23:02, then "Disconnected" with the reason until 23:31, because GitHub refused the free hourly limit of the cloud's address after 24 calls of the page, fewer than the page's own 58; it recovered by itself. Seven of 26 claim records were seen under their own text, 101 to 266 seconds late, median 148; 19 were not, most of them replaced or written in the gap.
+   Next for the founder: with #222 on `cw:review`, approve and merge #226 in the words `cw-gate` shows. That starts #223.
 3. That entry also accepts the text of assignment 4 with its exceptions: a change must still be current at the next reading, in a visible tab with storage and calls left; the office switch is read every 30 minutes; only NEO, then ECHO, write the claim.
 4. Merge 4, then 5, when each has passed and stands on `cw:review`. Later, only the founder: own look at the page (A2), arrival of the decision notice (A8), usage credits off (A11), one real round with each employee, a meeting and an assignment approved there (G4 to G6), the look against the pictures (G18).
 
@@ -50,7 +52,8 @@ Limits: one task at a time; NEO and ECHO cannot share a folder. Smallest further
 | 29 Dec 02:47 | 09:44 | 6 h 57 min | founder's decision on the closed list, label by hand |
 | 10:09 | 18:25 | 8 h 16 min | until 17:21 the merge of #220, then the permission #224 |
 | 20:21 | 21:23 | 1 h 2 min | #221 blocked, label by hand |
-| 22:15 | 22:40 | 25 min | decision on F4 to F6 | The standstill was noticed and reported by the office within a minute. Recovery from an interruption was not tested.
+| 22:15 | 22:40 | 25 min | decision on F4 to F6 |
+| 23:35 | open | | approval and merge of #226 | The standstill was noticed and reported by the office within a minute. Recovery from an interruption was not tested.
 
 ## Date
 **Target 31 December 2026: possible, at risk.** 4 is merged. It needs 5 merged on 30 December, 6 and 7 on 30 or 31 December, then the final evidence and the founder's own checks, without a further fail. Each fail or merge that waits costs half a day to a day; 1 or 2 January is then more likely. An estimate, not a measurement.
