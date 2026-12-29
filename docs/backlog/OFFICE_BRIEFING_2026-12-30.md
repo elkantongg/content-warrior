@@ -1,0 +1,66 @@
+# Founder's briefing, 30 December 2026, 10:00 Singapore time
+
+Kept by ACE. Night of 29 to 30 December. Times are Singapore time. Authoritative: GitHub's records, issue #199, `docs/office/ACCEPTANCE.md`.
+
+## In short
+The office is not ready for acceptance. ECHO's count over 43 criteria: 21 pass, 8 fail, 14 unverified (`office_night_2026-12-30/matrix.md`). The page repair that three of the fails wait for is built and passed ECHO; it waits for the founder.
+
+## Pull requests
+| Change | State | Exact commit | Verdicts and tests |
+|---|---|---|---|
+| [#225](https://github.com/elkantongg/content-warrior/pull/225) Happening Now | merged 22:39 as `6dcc5af` | `6cb2fda34156` | ECHO pass; GHOST fail, three low findings accepted by the founder; 254 of 254 |
+| [#226](https://github.com/elkantongg/content-warrior/pull/226) preventive checks | merged 00:00 as `0f5d55a` | `1d410bb12bb4` | ECHO and GHOST pass; 267 of 267 |
+| [#228](https://github.com/elkantongg/content-warrior/pull/228) permission for #227 | merged 02:32 as `d866f23` | `0928072a23d3` | ECHO and GHOST pass |
+| [#229](https://github.com/elkantongg/content-warrior/pull/229) true reason, stored values | **waits for the founder** | `68f3fd533138` | ECHO failed `f360c23`, passed this commit; 289 of 289; `cw-tests` success. GHOST: the run reported a pass without a posted verdict; ACE sent it back, check running since 04:24 |
+| [#217](https://github.com/elkantongg/content-warrior/pull/217) evidence | draft | `c8b187d808d9` | not checked; assignment 10 takes it over |
+
+## What each did
+| Who | Result |
+|---|---|
+| NEO | #227 built and repaired once (#229); before it 33 fault cases that fail on the old page (`office_a8_trial/`); an unpublished draft for F6 and G1 |
+| ECHO | Comparison of the published page with the records ([#199](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8193952221)); verdicts on #228 and #229; acceptance matrix; five screen widths |
+| GHOST | Verdict on #228; audit of cost and privacy (`office_night_2026-12-30/ghost.md`) |
+| ORION | Recovery, handoffs, concurrency (`orion.md`): found the wrong cause in a notice (F6) |
+| LUNA | Page at five widths (`luna.md`): found that work beside the queue was not named as the objective |
+| NOVA | Founder's workflow and readiness, given to ACE; results below |
+| PULSE | Facts on runs and pauses (`pulse.md`); first version was wrong and was sent back |
+| ACE | Ordering, checks of these reports, assignments 8 to 10 |
+
+## Parallel work
+- **Observed:** from 02:20 seven employees worked in seven separate runs beside each other (records on #199, #227, #228, with different results; NOVA has no tool for records, ACE wrote its record). In the run of #227 ECHO and GHOST checked `f360c23` at the same time from 03:11 (claim history); the page showed ECHO testing and GHOST reviewing at 03:14.
+- **Not possible:** two tasks of the queue at once. One claim, one run. ORION advises against changing this now: time was lost by an empty queue and by waiting for merges, not by the single claim.
+- All records are written through one account. They prove order and time, not who worked.
+
+## Page: freshness and lag
+- Published page of `6dcc5af`, recorded from 02:19 to 03:59 without reloading: "Live" throughout, no failed answer reached it. 76 answers came through a helper, because the cloud's address had used up GitHub's free hourly limit; a visitor without that helper would have seen "Disconnected" for a time.
+- Lag during #227: 19 of 32 records shown, median 108 seconds, longest 191. The other 13 were replaced before the next reading, or fall under the fault below. For work beside the queue the longest lag was 349 seconds.
+- Delay cannot fall to zero on a free static page: the claim is read every 3 minutes, the rest every 6, to stay under 60 calls an hour.
+- **Wrong states seen:** NEO, holder of #227, as waiting from 02:35 to 02:44, because an older finished record hid the claim; ACE's preparation caused the double record, the page's rule let it through. ECHO as available two minutes after its pass at 03:58. "Nothing needs you" while GitHub asked for a permission (repaired in #229).
+
+## Recovery and autonomy
+- Drill #223: interrupted after part 1, silent for 61 minutes, restarted by itself at 01:03, ended at 01:13; each part once, never two holders. ECHO: points 1 to 3 met, point 4 not (the renewed work of 92 seconds was not shown).
+- #227 started 26 seconds after the merge of its permission and ran to its hand-off without a hand in 86 minutes, one failed check included.
+- Limits found by ORION: a double execution or delivery is unlikely, not impossible; a run held the claim 23 % of the last 54 hours; each long pause ended by a merge or a label of the founder's account.
+
+## What is missing for acceptance
+| Criteria | State | Next step, who |
+|---|---|---|
+| G2, G8 | fail, repaired in #229 | founder merges; ECHO observes the new page |
+| F6, G1, F11 | fail | a small repair, drafted and tried by NEO; the founder decides |
+| F2, assignment 7 point 4 | open | second drill (assignment 9), after the repairs |
+| A4, G17 | fail by their wording: the founder replaced both rules later (permanent conversations; Work History last, two more lines in the panel) | founder confirms in words |
+| G12 | fail: ACE pushed the texts of 8 to 10 to this public branch some minutes before the founder approved them. No private content. Drafts now stay outside the repository until approved | founder decides on this case |
+| A2, A11, F8, G4, G5, G6, G14, G18 | unverified, only the founder can | about 35 minutes, list below |
+| F1, F10, G9, G10, G16 | unverified | ECHO and GHOST with the final evidence (assignment 10) |
+
+**Estimate:** 31 December is possible only if #229 and the small repair are merged on 30 December, the drill passes the same day and the founder's checks are done on the 31st. With one more fail: 1 or 2 January.
+
+## Founder's own checks (NOVA, about 35 minutes)
+1. A2: open the page in Chrome, open one person by click and one by keyboard.
+2. A11: Claude settings, usage credits are off.
+3. F8: one notice of completion and one of standstill arrived.
+4. G4: one short round with each of the eight. G5: one meeting. G6: approve one wanted assignment there. G14: one of these with the computer off.
+5. G18: page beside the reference pictures.
+
+## Before product work starts again
+#163 to #166 stay on hold. They have no dependency line and the queue would refuse them; ACE prepares the lines after acceptance. NOVA found the hand-written permission file the most avoidable step for the founder.
