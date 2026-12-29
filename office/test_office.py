@@ -4273,7 +4273,7 @@ class Proof(unittest.TestCase):
     KNOWN = set()
 
     def test_no_other_stored_value_stops_the_page(self):
-        r = self.page("""hub.pulls=[{number:68,title:'p',user:by,html_url:'https://github.com/p/68',state:'open',draft:false,created_at:z(9),merged_at:null,head:{ref:'claude/cw-task-4',sha:'a'.repeat(40)}}];
+        code = """hub.pulls=[{number:68,title:'p',user:by,html_url:'https://github.com/p/68',state:'open',draft:false,created_at:z(9),merged_at:null,head:{ref:'claude/cw-task-4',sha:'a'.repeat(40)}}];
           hub.comments=['CW-QA PASS '+'a'.repeat(40),'OFFICE-WORK {"agent":"operations","state":"working","note":"n"}'].map(body=>({user:by,created_at:z(3),updated_at:z(3),html_url:'https://github.com/c/1',issue_url:'https://api.github.com/x/issues/4',body}));
           const list=[claim(z(1),{state:'free',issue:undefined,run:undefined,note:'#4 review',agent:'project-lead'}),claim(z(2),{agent:'qa-engineer'}),claim(z(5))];
           hub.lock=()=>[claim(z(8))];const a=open(d.now-240000,github);await a.settle();hub.lock=()=>list;await a.pass(4);
@@ -4282,13 +4282,16 @@ class Proof(unittest.TestCase):
           const paths=(x,pre)=>x&&typeof x==='object'?Object.keys(x).filter(k=>!Array.isArray(x)||k==='0').flatMap(k=>[pre.concat(k),...paths(x[k],pre.concat(k))]):[];
           const odd={toString:1,valueOf:1},bad=new Set();let n=0;
           for(const key of ['snap','attempt'])for(const path of paths(good[key],[]))for(const v of [null,7,'x',[null],{},odd,[odd]]){
-            const x=JSON.parse(JSON.stringify(good));let o=x[key];for(const k of path.slice(0,-1))o=o[k];o[path.at(-1)]=v;n++;threw=0;
+            if(n++%4!==PART)continue;const x=JSON.parse(JSON.stringify(good));let o=x[key];for(const k of path.slice(0,-1))o=o[k];o[path.at(-1)]=v;threw=0;
             const unread=key==='attempt'&&path.join('.')==='log'&&v!==null&&!Array.isArray(v);  // calls that cannot be read count as used up (#227 point 4): no call for an hour
             try{const p=open(a.now()+60000,github,{'office.snap':JSON.stringify(x.snap),'office.attempt':JSON.stringify(x.attempt)});await p.settle();await p.pass(8);if(unread){if(api(p).length)bad.add('called while used up');await p.pass(55);}await new Promise(setImmediate);
               if(threw||p.text('fresh')!=='Live')bad.add(key+' '+path.join('.'))}catch(e){bad.add(key+' '+path.join('.'))}}
-          return [n,good.snap.short.length,good.snap.data.work.length,[...bad].sort()]""")
-        self.assertTrue(r[0] > 300 and r[1] and r[2], r[:3])  # there is something in each list to alter
-        self.assertEqual(sorted(set(r[3]) - self.KNOWN), [])
+          return [n,good.snap.short.length,good.snap.data.work.length,[...bad]]"""
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:  # every fourth value in each: the plan job has four minutes
+            parts = list(pool.map(lambda k: self.page(code.replace("PART", str(k))), range(4)))
+        for r in parts:
+            self.assertTrue(r[0] > 300 and r[1] and r[2], r[:3])  # there is something in each list to alter
+        self.assertEqual(sorted({x for r in parts for x in r[3]} - self.KNOWN), [])
 
 
 class Runner(unittest.TestCase):

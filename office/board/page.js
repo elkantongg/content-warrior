@@ -62,16 +62,20 @@ function written(k, v, now) {
   return plain_(v) && ["at", "claim", "full", "sw", "until"].every(x => v[x] === undefined || Number.isFinite(v[x])) && (v.log === undefined || list(v.log, e => typeof e === "string" && CALL.test(e)))
     && (v.early === undefined || list(v.early, Number.isFinite)) && !(v.at === undefined && v.until > now + HOUR);
 }
+const usable = {};  // the stored text of each key that passed: it is walked once, not at every look
 function unfit(now) {
   return KEYS.some(k => {
     try {
       let raw = null;
       try { raw = localStorage.getItem("office." + k); } catch { /* refused: nothing is kept there */ }
+      if (raw !== null && raw === usable[k] && !(k in memory)) return false;
       // the record of attempts holds the noted calls: anything but a plain object, stored or in memory, loses them
       if (k === "attempt" && ((k in memory && !plain_(memory[k])) || (raw !== null && !plain_(JSON.parse(raw))))) return true;
       if (raw !== null && !(k in memory)) JSON.parse(raw);
       const v = store.get(k, null);
-      return v !== null && !written(k, v, now);
+      if (v !== null && !written(k, v, now)) return true;
+      usable[k] = raw;
+      return false;
     } catch { return true; }
   });
 }
@@ -111,7 +115,7 @@ const note = patch => { store.set("attempt", { ...record_(store.get("attempt", n
 function known() {
   const now = Date.now();
   if (unfit(now)) discard();
-  const raw = store.get("attempt", null), stored = past(raw, now), snap = store.get("snap", null);
+  const raw = store.get("attempt", null), stored = past(raw, now), snap = past(store.get("snap", null), now);
   const lost = stored && !stored.done && now - stored.at > GIVE_UP;  // the page that began it was closed
   const attempt = stored && lost ? { ...stored, trouble: { ...record_(stored.trouble), full: "The last reading did not finish" } } : stored;
   const t = k => attempt ? when_(attempt[k], now) || attempt.at : 0, troubles = [record_(attempt && attempt.trouble).full, record_(attempt && attempt.trouble).claim].filter(x => typeof x === "string");  // the switch is none of the four sources
