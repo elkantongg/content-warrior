@@ -3120,7 +3120,8 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         r = self.page("""const p=open(d.now,github);await p.settle();const q=open(d.now+20*60000,()=>'down',p.store);const first=[q.state(),q.ids.banner.kids[0].textContent,q.text('fresh')];await q.settle();return [p.text('fresh'),...first,q.state(),q.ids.banner.kids[0].textContent,q.text('fresh')]""")
         self.assertEqual(r, ["Live", "unverified", "Not up to date", "Delayed", "unverified", "Not up to date", "Disconnected"])
         # a stored reading with a part of another shape is read anew; it never stops the page
-        for bad in ("short=[null]", "short=[{}]", "short=[{call:'NEO',n:4,from:'x',to:'y'}]", "short=7", "times.sw=null", "times.sw=d.now+9e6", "data.lock=[{}]", "data.lock=[7]", "data.lock=[null]", "data.lock=[{at:'y'}]"):
+        for bad in ("short=[null]", "short=[{}]", "short=[{call:'NEO',n:4,from:'x',to:'y'}]", "short=7", "times.sw=null", "times.sw=d.now+9e6", "data.lock=[{}]", "data.lock=[7]", "data.lock=[null]", "data.lock=[{at:'y'}]",
+                    "data.lock=[{at:{toString:1,valueOf:1}}]", "short=[{call:'NEO',n:4,from:{toString:1,valueOf:1},to:'2026-01-01T00:00:00Z'}]", "short=[{call:'NEO',n:4,from:'2026-01-01T00:00:00Z',to:{toString:1,valueOf:1}}]"):
             with self.subTest(bad):
                 r = self.page("""const a=open(d.now,github);await a.settle();const x=JSON.parse(a.store['office.snap']);x.%s;const p=open(d.now+4*60000,github,{'office.snap':JSON.stringify(x),'office.told':'7'});await p.settle();await p.pass(1);return [p.state(),p.text('fresh'),api(p).length>0]""" % bad)
                 self.assertEqual(r, ["working", "Live", True])

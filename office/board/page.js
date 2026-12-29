@@ -45,8 +45,8 @@ let present = null, shown = 0, drawn = 0, picked = null, older = null, seen = st
 const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  // a time ahead of the clock is worth nothing
 const when_ = (t, now) => Number.isFinite(t) && t <= now ? t : 0;
 // A stored reading is used only in the shape this page writes, with no time ahead of the clock.
-const passed_ = x => !!x && typeof x.call === "string" && Number.isInteger(x.n) && Number.isFinite(Date.parse(x.from)) && Number.isFinite(Date.parse(x.to));
-const sound = (x, now) => !!past(x, now) && !!x.cfg && !!x.data && ["lock", "issues", "pulls", "comments", "work", "runs"].every(k => Array.isArray(x.data[k])) && x.data.lock.every(r => !!r && Number.isFinite(Date.parse(r.at))) && !!x.times && when_(x.times.claim, now) > 0 && when_(x.times.full, now) > 0 && when_(x.times.sw, now) > 0 && Array.isArray(x.short) && x.short.every(passed_);
+const passed_ = x => !!x && typeof x.call === "string" && Number.isInteger(x.n) && typeof x.from === "string" && Number.isFinite(Date.parse(x.from)) && typeof x.to === "string" && Number.isFinite(Date.parse(x.to));
+const sound = (x, now) => !!past(x, now) && !!x.cfg && !!x.data && ["lock", "issues", "pulls", "comments", "work", "runs"].every(k => Array.isArray(x.data[k])) && x.data.lock.every(r => !!r && typeof r.at === "string" && Number.isFinite(Date.parse(r.at))) && !!x.times && when_(x.times.claim, now) > 0 && when_(x.times.full, now) > 0 && when_(x.times.sw, now) > 0 && Array.isArray(x.short) && x.short.every(passed_);
 
 // Every call noted in the last hour, by this tab or any other that shares storage or a channel.
 function log() {
