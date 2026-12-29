@@ -62,7 +62,7 @@ function known() {
   const now = Date.now(), stored = past(store.get("attempt", null), now), found = store.get("snap", null), snap = sound(found, now) ? found : null;
   const lost = stored && !stored.done && now - stored.at > GIVE_UP;  // the page that began it was closed
   const attempt = stored && lost ? { ...stored, trouble: { ...stored.trouble, full: "The last reading did not finish" } } : stored;
-  const t = k => when_(attempt && attempt[k], now), troubles = Object.values((attempt && attempt.trouble) || {}).filter(x => typeof x === "string");
+  const t = k => attempt ? when_(attempt[k], now) || attempt.at : 0, troubles = Object.values((attempt && attempt.trouble) || {}).filter(x => typeof x === "string");
   const due = { full: t("full") + (lone ? ALONE : FULL), claim: snap && !lone ? t("claim") + CLAIM : Infinity, sw: snap && !lone ? t("sw") + SWITCH : Infinity };
   const until = Math.min(attempt && Number.isFinite(attempt.until) ? attempt.until : 0, attempt ? attempt.at + HOUR : 0);
   let next = !attempt ? now : lost ? attempt.at + GIVE_UP : Math.max(Math.min(due.full, due.claim, due.sw), until);
@@ -120,7 +120,9 @@ async function read() {
         rest = await some(REST);
       }
       if (full) { const [issues, pulls, comments] = rest, f = slim({ issues, pulls, comments }); data = { ...data, issues: f.issues, pulls: f.pulls, work: f.work, comments: f.comments, since: f.since }; }
-      const misfit = full ? Board.misfit(data) : before.misfit, sure = full ? !!misfit && !!before && before.misfit === misfit : !!before && before.sure && Board.misfit(data) === misfit;
+      // The reading of the claim alone counts for no contradiction check. Another claim than the one then seen ends what the last full reading found.
+      const claimed = x => x ? [x.state, x.run, x.issue].join(" ") : "", prior = before && claimed(before.data.lock[0]) === claimed(data.lock[0]) ? before.misfit : null;
+      const misfit = full ? Board.misfit(data) : prior, sure = full ? !!misfit && prior === misfit : !!before && before.sure && !!prior && Board.misfit(data) === prior;
       const times = { claim: claim ? at : before.times.claim, full: full ? at : before.times.full, sw: sw ? at : before.times.sw };
       const passed = claim && before ? Board.between(data, before.times.claim) : [], seen_ = new Set(passed.map(x => x.url));
       const short = [...passed, ...(before ? before.short : []).filter(x => !seen_.has(x.url))].filter(x => Date.parse(x.to) > at - HOUR).slice(0, 8);
@@ -226,9 +228,15 @@ const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).j
 
 // What the office works on, who has which part, and the last thing it accomplished. The words come from the records.
 const shownWord = x => Board.word(x.state) + (x.planned ? ", planned" : "");
+// The reason behind the word, without saying the word twice: "waiting for NEO", "working: building".
+function reason(x, text) {
+  if (!text || text === Board.word(x.state)) return [];
+  const own = new RegExp("^" + Board.word(x.state) + " (?=for )", "i");
+  return own.test(text) ? [" " + text.replace(own, "")] : [": " + text];
+}
 function briefing(b, people) {
   const role = call => people.find(a => a.call === call).role, task = x => x.n ? [" (", link(x.url, "#" + x.n), ")"] : [];
-  const row = a => el("li", {}, el("i", { className: "dot " + a.state }), el("b", { title: role(a.call) }, a.call), el("span", {}, el("em", { className: "state " + a.state }, shownWord(a)), ...(a.part && a.part !== Board.word(a.state) ? [" · " + a.part] : []), ...task(a),
+  const row = a => el("li", {}, el("i", { className: "dot " + a.state }), el("b", { title: role(a.call) }, a.call), el("span", {}, el("em", { className: "state " + a.state }, shownWord(a)), ...reason(a, a.part), ...task(a),
     ...(a.at ? [" ", when(a.at)] : [])));
   $("objective").replaceChildren(el("h3", {}, b.none ? b.title : link(b.url, b.title)), ...(b.about ? [el("p", {}, b.about)] : []), el("p", {}, b.none && b.why ? b.why : "Purpose: " + (b.why && b.why !== b.about ? b.why : "not recorded")));
   fill("parts", ...b.people.map(row), ...(b.others.length ? [el("li", { className: "rest" }, b.none ? "On record:" : "Beside it:"), ...b.others.map(row)] : []), b.free.length ? el("li", { className: "rest" }, listed(b.free) + (b.free.length > 1 ? " are" : " is") + " available: no assignment recorded.") : null);
@@ -249,10 +257,10 @@ function person(m) {
   const a = m && m.team.find(x => x.key === picked);
   $("person").hidden = !a; $("room").className = a ? "open" : "";
   if (!a) return $("person").replaceChildren();
-  const url = n => (m.brief.people.concat(m.brief.others).find(x => x.n === n) || {}).url, none = "Not recorded";
+  const address = n => (m.brief.people.concat(m.brief.others).find(x => x.n === n) || {}).url, none = "Not recorded";
   fill("person", el("button", { id: "shut", title: "Close", onclick: () => close() }, "Close"), el("h2", {}, a.call), el("p", { className: "quiet" }, a.role), back ? el("p", { className: "now" }, "As of now, not of the replay.") : null, el("dl", {}, ...fact("Purpose", a.duty),
-    ...fact("Status", el("span", { className: "state " + a.state }, shownWord(a)), " · " + a.why, ...(a.at ? [" ", when(a.at)] : [])), ...fact("Next action", a.next || none), ...fact("Task", a.n ? link(url(a.n), "#" + a.n) : none),
-    ...a.also.flatMap(x => fact("Also", Board.word(x.state) + " · " + x.why + " (", link(x.url, "#" + x.n), ")")),
+    ...fact("Status", el("span", { className: "state " + a.state }, shownWord(a)), ...reason(a, a.why), ...(a.at ? [" ", when(a.at)] : [])), ...fact("Next action", a.next || none), ...fact("Task", a.n ? link(address(a.n), "#" + a.n) : none),
+    ...a.also.flatMap(x => fact("Also", Board.word(x.state), ...reason(x, x.why), " (", link(x.url, "#" + x.n), ")")),
     ...fact("Last working time", ...(a.last ? [when(a.last.at), " (" + Board.ago(Date.now(), a.last.at) + ") ", link(a.last.url, "Evidence")] : [none]))));
 }
 function close() {
