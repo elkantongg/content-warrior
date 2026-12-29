@@ -1,6 +1,6 @@
 # Office assignments 8 to 10: from ECHO's fails to the final evidence
 
-Prepared by ACE on 30 December 2026 (Singapore time) for issue #199. Proposed, not queued: the founder decides. No criterion of #199 or `docs/office/ACCEPTANCE.md` is changed.
+Prepared by ACE on 30 December 2026 (Singapore time) for issue #199. The founder approved the texts on 30 December; 8 is #227. No criterion of #199 or `docs/office/ACCEPTANCE.md` is changed.
 Reason: ECHO's comparison of the published page with GitHub's records ([#199](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8193952221)): assignment 6 and G2 fail, F2 and G1 open, assignment 7 meets points 1 to 3 and fails point 4. ECHO and GHOST read the texts below before any code; their changes are in them.
 
 | Found | Where | Goes to |

@@ -10,7 +10,7 @@ Kept by ACE for the founder. Written 02:55 Singapore time, last checked 01:50 on
 | Preventive QA (5, #222, pull request #226) | **Merged by the founder at 00:00 on 30 December as `0f5d55a`.** Commit `1d410bb12bb4817d3a60c63ae30250b451260906`: ECHO and GHOST passed, `cw-tests` success, office tests 267 of 267. Earlier `c561fb7`: ECHO failed it (a skip guard moved by mistake), repaired in the same run | comments on #226 |
 | Recovery drill (7, #223) | **Ended by itself as done at 01:13 on 30 December.** Interrupted after part 1, 61 minutes silent, restarted 01:03, each part once, never two holders. ECHO: points 1 to 3 met, point 4 not (renewed work of 92 seconds was never shown) | #223, comparison on #199 |
 | Published page (6) | **ECHO: fail.** States of all eight agreed 296 times out of 296, longest lag in the drill 178 seconds, replay passed. The page gave no true reason for a standstill twice (G2 fail); F2 and G1 open | [#199](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8193952221) |
-| Repair, second drill, final evidence (8 to 10) | Texts ready, checked by ECHO and GHOST, not queued: the founder decides | `docs/backlog/OFFICE_ASSIGNMENTS_8_10.md` |
+| Repair, second drill, final evidence (8 to 10) | Texts approved by the founder on 30 December. 8 is queued as #227 and waits for its permission; 9 is queued once 8 is published and ECHO watches; 10 follows | `docs/backlog/OFFICE_ASSIGNMENTS_8_10.md` |
 | Final acceptance #199, pull request #217 | Draft, waits for 4 to 7 | #217 |
 | #163 to #166 | On hold | their labels |
 
@@ -34,7 +34,10 @@ The founder replaced ACE's open demand ("every condition") by a closed list on 2
    (2) in that state "Unknown" stands one letter under the other, because the row falls into the narrow first column of `#parts`.
    For the same later page task, from GHOST on #226 (low): more stored values stop the page (`data.lock.1.agent`, `.2.agent`, `office.seen`), and then the banner can stay "Live" without a reading; the text of #226 says "every stored part" and shows less. Separate: the job `plan` of `cw-tests` took 200 of its 300 seconds; raising the limit is a workflow change for the founder.
    Observed by ACE on the published page during #222 (22:41 to 23:43, one cloud browser, not ECHO's verdict): Live until 23:02, then "Disconnected" with the reason until 23:31, because GitHub refused the free hourly limit of the cloud's address after 24 calls of the page, fewer than the page's own 58; it recovered by itself. Seven of 26 claim records were seen under their own text, 101 to 266 seconds late, median 148; 19 were not, most of them replaced or written in the gap.
-   Next for the founder: approve the texts of 8 to 10. ACE then queues 8 and gives the one line for `office/grants.json`.
+   Next for the founder: replace the content of `office/grants.json` by the entry below, on a new branch with a pull request. After ECHO and GHOST have passed it, approve and merge; #227 then starts by itself.
+```json
+{"227": ["office/board/model.js", "office/board/page.js", "office/board/board.css", "office/page_stub.js", "office/test_office.py"]}
+```
 3. That entry also accepts the text of assignment 4 with its exceptions: a change must still be current at the next reading, in a visible tab with storage and calls left; the office switch is read every 30 minutes; only NEO, then ECHO, write the claim.
 4. Merge 4, then 5, when each has passed and stands on `cw:review`. Later, only the founder: own look at the page (A2), arrival of the decision notice (A8), usage credits off (A11), one real round with each employee, a meeting and an assignment approved there (G4 to G6), the look against the pictures (G18).
 
@@ -56,7 +59,7 @@ Limits: one task at a time; NEO and ECHO cannot share a folder. Smallest further
 | 20:21 | 21:23 | 1 h 2 min | #221 blocked, label by hand |
 | 22:15 | 22:40 | 25 min | decision on F4 to F6 |
 | 23:35 | 00:01 | 26 min | approval and merge of #226 |
-| 01:13 | open | | queue empty; 8 to 10 wait for the founder's approval | The standstill was noticed and reported by the office within a minute. Recovery from an interruption was not tested.
+| 01:13 | open | | approval of the texts, then the permission for #227 | The standstill was noticed and reported by the office within a minute. Recovery from an interruption was not tested.
 
 ## Date
 **Target 31 December 2026: possible, at risk.** 4 and 5 are merged. It needs 8 merged and the second drill (9) ended on 30 December, then 10 and the founder's own checks on 31 December, without a further fail. Each fail or merge that waits costs half a day to a day; 1 or 2 January is then more likely. An estimate, not a measurement.
