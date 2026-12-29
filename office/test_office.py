@@ -3119,6 +3119,11 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         # an old reading keeps its age: never healthy, whatever the page does
         r = self.page("""const p=open(d.now,github);await p.settle();const q=open(d.now+20*60000,()=>'down',p.store);const first=[q.state(),q.ids.banner.kids[0].textContent,q.text('fresh')];await q.settle();return [p.text('fresh'),...first,q.state(),q.ids.banner.kids[0].textContent,q.text('fresh')]""")
         self.assertEqual(r, ["Live", "unverified", "Not up to date", "Delayed", "unverified", "Not up to date", "Disconnected"])
+        # a stored reading with a part of another shape is read anew; it never stops the page
+        for bad in ("short=[null]", "short=[{}]", "short=[{call:'NEO',n:4,from:'x',to:'y'}]", "short=7", "times.sw=null", "times.sw=d.now+9e6"):
+            with self.subTest(bad):
+                r = self.page("""const a=open(d.now,github);await a.settle();const x=JSON.parse(a.store['office.snap']);x.%s;const p=open(d.now+4*60000,github,{'office.snap':JSON.stringify(x),'office.told':'7'});await p.settle();await p.pass(1);return [p.state(),p.text('fresh'),api(p).length>0]""" % bad)
+                self.assertEqual(r, ["working", "Live", True])
         # a store that is full keeps its old content; the page must not read again and again because of that
         r = self.page("""const p=open(d.now,github);await p.settle();p.store.full=1;await p.pass(130);return [busiest(p),p.text('source')]""")
         self.assertEqual(r[0], 52)
@@ -3305,7 +3310,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         far = [(20, 3, me, rec("qa-engineer", "reviewing", "reading")), (8, 4, me, rec("project-lead", "working", "the next package")), (20, 5, me, rec("developer", "done", "built"))]
         b = self.show([lock(at=ago(600))], direct, pull(), far)["brief"]
         rows = lambda k: [(p["call"], p["n"], p["part"], p["state"]) for p in b[k]]
-        self.assertEqual((b["n"], rows("people"), rows("others")), (7, [("NEO", 20, "no assignment recorded; #20 ended without proof", "available"), ("ECHO", 20, "reading", "reviewing")], [("ACE", 8, "the next package", "working")]))
+        self.assertEqual((b["n"], rows("people"), rows("others")), (7, [("NEO", 20, "no assignment recorded; ended without proof", "available"), ("ECHO", 20, "reading", "reviewing")], [("ACE", 8, "the next package", "working")]))
         b = self.show([neo], [task, *direct], pull(), far)["brief"]  # ACE's own record is newer than the holder's: at work beside the task, not waiting (#221 point 3)
         self.assertEqual((b["n"], rows("people"), rows("others")), (4, [("NEO", 4, "building it", "working")], [("ACE", 8, "the next package", "working"), ("ECHO", 20, "reading", "reviewing")]))
         b = self.show([neo], [task, *direct], [(21, "claude/cw-task-4", {})], [(21, 3, me, rec("qa-engineer", "testing", "tests")), (7, 3, me, rec("security-cost-auditor", "reviewing", "one")), (8, 3, me, rec("security-cost-auditor", "waiting", "two"))])["brief"]
@@ -3313,7 +3318,7 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         b = self.show([neo], [task, *direct], pull(), far, read=16)["brief"]  # an old reading: nobody's part is certain any more
         self.assertEqual({(p["call"], p["state"]) for p in b["people"] + b["others"]}, {(n, "unverified") for n in O.TEAM.values()})
         # the queue's own state gives nobody a part: only a record or a task's text does (#221 point 3; before, ACE answered for the queue)
-        for todo, want in [([issue(1, "cw:queued")], []), ([issue(1, "cw:blocked")], [("NEO", "blocked", "#1 is blocked")]),
+        for todo, want in [([issue(1, "cw:queued")], []), ([issue(1, "cw:blocked")], [("NEO", "blocked", "waits for a decision")]),
                            ([issue(k, "cw:review") for k in range(1, O.LIM["open_reviews"] + 1)], [("NEO", "waiting", "Waiting for you (the founder)")]), ([issue(1, "cw:active")], [("NEO", "waiting", "Waiting for ACE")])]:
             b = self.show([lock(at=ago(90))], todo)["brief"]
             self.assertEqual([(p["call"], p["state"], p["part"]) for p in b["people"] + b["others"]], want)
@@ -3569,7 +3574,7 @@ class Status(unittest.TestCase):
         t = self.read([self.free(5, "#218 done"), self.q("operations", 20)], [self.task(218, "review")], comments=[(218, 15, "CW-REPORT PULSE queue: 4")])  # 22
         self.assertEqual((t["PULSE"]["state"], t["PULSE"]["url"]), ("completed", "https://github.com/c/218-0"))
         t = self.read(pulls=[self.pr(196, "office/x")], comments=[self.w(196, 5, "qa-engineer", "done")])  # 23
-        self.assertEqual((t["ECHO"]["state"], t["ECHO"]["why"]), ("available", "no assignment recorded; #196 ended without proof"))
+        self.assertEqual((t["ECHO"]["state"], t["ECHO"]["why"]), ("available", "no assignment recorded; ended without proof"))
         t = self.read([self.free(5, "#218 blocked"), self.q("project-lead", 6), self.q("qa-engineer", 8, "checking"), self.q("developer", 20, "building")], [self.task(218, "blocked")])  # 24
         self.assertEqual([k for k, a in t.items() if a["state"] == "blocked"], ["NEO"])
         self.assertEqual(t["NEO"]["next"], "you (the founder) decide")
@@ -3619,7 +3624,7 @@ class Status(unittest.TestCase):
         task = self.task(204, "blocked", body="**Goal.** Prepare the release of the four tasks on hold.\n**Work.** One new document, written by NEO from the reports below.")
         t = self.read(lock, [task], [self.pr(207, "claude/cw-task-204", sha="fef8feb7f6580df2c126ab4ccb1ad3206bb05641")], comments)
         self.assertEqual(self.states(t), {"ACE": "blocked", "NEO": "available", "ECHO": "completed", "ORION": "completed", "LUNA": "completed", "NOVA": "completed", "GHOST": "completed", "PULSE": "available"})
-        self.assertIn("#204 ended without proof", t["PULSE"]["why"])
+        self.assertIn("ended without proof", t["PULSE"]["why"])
 
     def test_real_records_of_218_at_14_36_30(self):
         """28 December: ECHO was testing while GHOST had written later. Before, only the newest holder was at work and ECHO showed an old time."""
@@ -3780,6 +3785,21 @@ class Reading(unittest.TestCase):
     def test_what_the_earlier_page_stored_is_read_again(self):
         r = self.page("""const s={'office.attempt':JSON.stringify({at:d.now-7*60000,done:true,trouble:'GitHub could not be reached',until:0}),'office.snap':JSON.stringify({at:d.now-7*60000,cfg:{},data:{lock:[]}})},p=open(d.now,github,s);await p.settle();return [p.text('fresh'),p.state()]""")
         self.assertEqual(r, ["Live", "working"])
+
+    def test_a_reading_of_the_claim_alone_does_not_move_the_time_of_the_rest(self):
+        r = self.page("""const p=open(d.now,github);await p.settle();hub.fail=u=>/\\/(issues|pulls)/.test(u)?{status:500}:null;await p.pass(16);hub.fail=null;return p.text('source')""")
+        self.assertIn("GitHub read at 8:00 PM, the claim alone ", r)
+        self.assertIn("Office switch read 16 min ago", r)  # the full readings at 6 and 12 minutes failed
+
+    def test_no_row_says_its_task_twice(self):
+        r = self.page("""hub.issues=[task,{...task,number:9,body:'**Lead:** LUNA',labels:[{name:'cw:task'},{name:'cw:blocked'}]},{...task,number:7,body:'**Lead:** NOVA\\nECHO pass the exact commit.'}];
+          hub.comments=[{user:by,created_at:z(3),updated_at:z(3),html_url:'https://github.com/c/1',issue_url:'https://api.github.com/x/issues/7',body:'CW-REPORT PULSE seen'}];
+          const p=open(d.now,github);await p.settle();return p.ids.parts.kids.map(x=>x.textContent)""")
+        rows = {x.split(" ")[0]: x for x in r}
+        self.assertTrue(any("(#9)" in x for x in r) and any("(#7)" in x for x in r), r)
+        for x in r:
+            self.assertLessEqual(len(re.findall(r"#\d+", x)), 1, rows)
+        self.assertTrue(any("waiting for " in x and ", planned (#7)" in x for x in r), r)
 
     def test_short_work_is_listed_as_past_only(self):
         r = self.page("""const p=open(d.now,github);await p.settle();const free=(at,note)=>claim(at,{state:'free',issue:undefined,run:undefined,agent:'project-lead',note});

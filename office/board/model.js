@@ -211,7 +211,7 @@ const Board = (() => {
     // b. delivered
     const makes = (who, n) => { const i = issue(n); return i && i.lead ? who === i.lead : !CHECKERS.includes(who) && who !== LEAD; };
     if (mine && later(mine.at, last) && age(mine.at) < LAST && !(mine.fail && records.some(r => r.tn === mine.tn && makes(r.agent, mine.tn) && at(r.at) > at(mine.at))))
-      return say("completed", "delivered on #" + mine.n, from(mine));
+      return say("completed", "delivered", from(mine));
     const verdict = counting.find(m => m.verdict);
     if (verdict && verdict.fail) {
       const maker = records.find(r => !r.past && r.tn === verdict.tn && makes(r.agent, verdict.tn) && at(r.at) > at(verdict.at));
@@ -220,16 +220,16 @@ const Board = (() => {
     const fresh = own && own.state !== "done" && age(own.at) < FRESH;
     // c. only the Lead of a blocked task; ACE where none is named
     const block = d.issues.find(i => i.open && i.labels.includes("cw:blocked") && (i.lead || LEAD) === key);
-    if (block && !(fresh && own.tn !== block.n)) return say("blocked", "#" + block.n + " is blocked", { next: "you (the founder) decide", n: block.n, url: block.url });
+    if (block && !(fresh && own.tn !== block.n)) return say("blocked", "waits for a decision", { next: "you (the founder) decide", n: block.n, url: block.url });
     // d. a fresh record of their own
     if (fresh && !(recovering && own.note === "claimed")) {
       const check = !CHECKERS.includes(key) && key !== LEAD && records.find(r => !r.past && r.tn === own.tn && CHECKERS.includes(r.agent) && !["done", "waiting", "blocked"].includes(r.state) && at(r.at) > at(own.at));
       return check ? say("waiting", "Waiting for " + name(check.agent), from(own)) : say(own.state, own.note, from(own));
     }
     // e. recovery
-    if (recovering) return say("recovering", "#" + c.recovery.n + " is restarted", { next: "a new run takes it up", n: c.recovery.n, at: s.at, url: s.url });
+    if (recovering) return say("recovering", "the run is restarted", { next: "a new run takes it up", n: c.recovery.n, at: s.at, url: s.url });
     // f. silent
-    if (held && s.agent === key && age(s.at) >= cfg.limits.stale_min) return say("stalled", "no sign of life on #" + s.issue, { next: "recovery restarts it once, then blocks it", n: s.issue, at: s.at, url: s.url });
+    if (held && s.agent === key && age(s.at) >= cfg.limits.stale_min) return say("stalled", "no sign of life", { next: "recovery restarts it once, then blocks it", n: s.issue, at: s.at, url: s.url });
     if (own && own.state !== "done" && age(own.at) >= FRESH && age(own.at) <= cfg.limits.stale_min) return say("unverified", "the last record is over " + FRESH + " minutes old", from(own));
     // the office's own limit of runs: no employee is named by it, so ACE answers for it
     const labelled = l => d.issues.filter(i => i.open && i.labels.includes(l));
@@ -246,7 +246,7 @@ const Board = (() => {
       return say("waiting", "Waiting for " + whom, { next: leads ? (review ? "your decision" : "build") : "check the pull request", n: i.n, url: i.url, planned: true });
     }
     // h, i. nothing recorded
-    const ended = last && (last.state === "done" || last.past) && !made.some(m => m.by === key && m.tn === last.tn) ? "; #" + last.n + " ended without proof" : "";
+    const ended = last && (last.state === "done" || last.past) && !made.some(m => m.by === key && m.tn === last.tn) ? "; ended without proof" : "";
     const more = ended ? from(last) : {};
     if (c.partial) return say("unverified", "only the claim's records are known for that moment" + ended, more);
     if (d.since && age(d.since) < RECENT) return say("unverified", "comments do not reach back 24 hours" + ended, more);

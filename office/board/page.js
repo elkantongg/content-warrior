@@ -45,7 +45,8 @@ let present = null, shown = 0, drawn = 0, picked = null, older = null, seen = st
 const past = (x, now) => x && Number.isFinite(x.at) && x.at <= now ? x : null;  // a time ahead of the clock is worth nothing
 const when_ = (t, now) => Number.isFinite(t) && t <= now ? t : 0;
 // A stored reading is used only in the shape this page writes, with no time ahead of the clock.
-const sound = (x, now) => !!past(x, now) && !!x.cfg && !!x.data && ["lock", "issues", "pulls", "comments", "work", "runs"].every(k => Array.isArray(x.data[k])) && !!x.times && when_(x.times.claim, now) > 0 && when_(x.times.full, now) > 0 && Array.isArray(x.short);
+const passed_ = x => !!x && typeof x.call === "string" && Number.isInteger(x.n) && Number.isFinite(Date.parse(x.from)) && Number.isFinite(Date.parse(x.to));
+const sound = (x, now) => !!past(x, now) && !!x.cfg && !!x.data && ["lock", "issues", "pulls", "comments", "work", "runs"].every(k => Array.isArray(x.data[k])) && !!x.times && when_(x.times.claim, now) > 0 && when_(x.times.full, now) > 0 && when_(x.times.sw, now) > 0 && Array.isArray(x.short) && x.short.every(passed_);
 
 // Every call noted in the last hour, by this tab or any other that shares storage or a channel.
 function log() {
@@ -186,7 +187,7 @@ function show() {
   const [mark, reason] = trouble ? ["Disconnected", trouble] : !m ? ["Reading", ""] : now - readAt > LIVE ? ["Delayed", "GitHub was last read " + Board.ago(now, readAt)] : odd ? ["Unverified", m.office.title]
     : lone ? ["Delayed", "This tab reads every 30 minutes"] : ["Live", ""];
   $("fresh").textContent = mark; $("fresh").className = mark === "Live" ? "" : "bad";
-  $("source").textContent = (reason ? reason + ". " : "") + (m ? "GitHub read at " + clock(snap.at) + ". Office switch read " + Board.ago(now, snap.times.sw) + ". " : "")
+  $("source").textContent = (reason ? reason + ". " : "") + (m ? "GitHub read at " + clock(snap.times.full) + (snap.times.claim > snap.times.full ? ", the claim alone " + Board.ago(now, snap.times.claim) : "") + ". Office switch read " + Board.ago(now, snap.times.sw) + ". " : "")
     + (lone ? "This browser keeps nothing between tabs, so each tab reads when opened and every 30 minutes. More than six such tabs, or twelve newly opened in an hour, pass GitHub's limit. " : "")
     + "Singapore time. Next reading by itself at " + clock(Math.max(next, now)) + ", then every " + (lone ? "30 minutes." : "3 minutes for the claim and 6 for the rest.");
   if (!m) { $("banner").className = "unverified"; $("banner").replaceChildren(el("p", {}, trouble ? "Nothing can be shown: " + trouble + "." : "Reading GitHub…"));
@@ -228,7 +229,6 @@ const fold = (id, title, ...kids) => el("details", { id }, el("summary", { id: i
 const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
 
 // What the office works on, who has which part, and the last thing it accomplished. The words come from the records.
-const shownWord = x => Board.word(x.state) + (x.planned ? ", planned" : "");
 // The reason behind the word, without saying the word twice: "waiting for NEO", "working: building".
 function reason(x, text) {
   if (!text || text === Board.word(x.state)) return [];
@@ -237,7 +237,7 @@ function reason(x, text) {
 }
 function briefing(b, people) {
   const role = call => people.find(a => a.call === call).role, task = x => x.n ? [" (", link(x.url, "#" + x.n), ")"] : [];
-  const row = a => el("li", {}, el("i", { className: "dot " + a.state }), el("b", { title: role(a.call) }, a.call), el("span", {}, el("em", { className: "state " + a.state }, shownWord(a)), ...reason(a, a.part), ...task(a),
+  const row = a => el("li", {}, el("i", { className: "dot " + a.state }), el("b", { title: role(a.call) }, a.call), el("span", {}, el("em", { className: "state " + a.state }, Board.word(a.state)), ...reason(a, a.part), ...(a.planned ? [", planned"] : []), ...task(a),
     ...(a.at ? [" ", when(a.at)] : [])));
   $("objective").replaceChildren(el("h3", {}, b.none ? b.title : link(b.url, b.title)), ...(b.about ? [el("p", {}, b.about)] : []), el("p", {}, b.none && b.why ? b.why : "Purpose: " + (b.why && b.why !== b.about ? b.why : "not recorded")));
   fill("parts", ...b.people.map(row), ...(b.others.length ? [el("li", { className: "rest" }, b.none ? "On record:" : "Beside it:"), ...b.others.map(row)] : []), b.free.length ? el("li", { className: "rest" }, listed(b.free) + (b.free.length > 1 ? " are" : " is") + " available: no assignment recorded.") : null);
@@ -260,7 +260,7 @@ function person(m) {
   if (!a) return $("person").replaceChildren();
   const address = n => (m.brief.people.concat(m.brief.others).find(x => x.n === n) || {}).url, none = "Not recorded";
   fill("person", el("button", { id: "shut", title: "Close", onclick: () => close() }, "Close"), el("h2", {}, a.call), el("p", { className: "quiet" }, a.role), back ? el("p", { className: "now" }, "As of now, not of the replay.") : null, el("dl", {}, ...fact("Purpose", a.duty),
-    ...fact("Status", el("span", { className: "state " + a.state }, shownWord(a)), ...reason(a, a.why), ...(a.at ? [" ", when(a.at)] : [])), ...fact("Next action", a.next || none), ...fact("Task", a.n ? link(address(a.n), "#" + a.n) : none),
+    ...fact("Status", el("span", { className: "state " + a.state }, Board.word(a.state)), ...reason(a, a.why), ...(a.planned ? [", planned"] : []), ...(a.at ? [" ", when(a.at)] : [])), ...fact("Next action", a.next || none), ...fact("Task", a.n ? link(address(a.n), "#" + a.n) : none),
     ...a.also.flatMap(x => fact("Also", Board.word(x.state), ...reason(x, x.why), " (", link(x.url, "#" + x.n), ")")),
     ...fact("Last working time", ...(a.last ? [when(a.last.at), " (" + Board.ago(Date.now(), a.last.at) + ") ", link(a.last.url, "Evidence")] : [none]))));
 }
@@ -321,7 +321,7 @@ function play() {
 function tell(items) {
   const known = store.get("told", null);
   store.set("told", items.map(i => i.key));
-  if (!known || !("Notification" in window) || Notification.permission !== "granted") return;
+  if (!Array.isArray(known) || !("Notification" in window) || Notification.permission !== "granted") return;
   for (const i of items.filter(i => !known.includes(i.key)).slice(0, 4)) try { new Notification("Claude Project Office", { body: i.text, tag: i.key }); } catch { /* some phones refuse; GitHub's mention still arrives */ }
 }
 
