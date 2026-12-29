@@ -29,7 +29,7 @@ Alternative: queue it with the old instruction. Stricter, with a real chance of 
 Merging `b4f9093` as it is does not work: the gate refuses a commit that ECHO failed.
 
 ## Founder's steps, in order
-1. Answer ACE "approve the closed list". ACE posts it on #218. Only then, on github.com: take `cw:blocked` off #218 and add `cw:queued`.
+1. Closed list approved by the founder on 29 December and posted on #218. On github.com: take `cw:blocked` off #218 and add `cw:queued`.
 2. After both passes: approve and merge #220 in the words that `cw-gate` shows.
 3. ACE queues 4 to 7 and gives **one** entry for `office/grants.json` that opens the files of 4 and 5 together. Merge it; 4 then starts by itself.
 4. With the text of assignment 4, agree to two exceptions: the office switch is read every 30 minutes, not every 7; only NEO, then ECHO, write the claim during parallel work.
