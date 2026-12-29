@@ -29,21 +29,24 @@
   </section>
   <section id="now"><p class="live-note">Shows the office now, not the replay.</p>
     <div class="head"><h2>Happening Now</h2><span id="fresh"></span></div>
+    <p id="source" class="quiet"></p>
+    <p class="quiet">Read every few minutes, not second by second. Live means read in the last 7 minutes; a record over 30 minutes old is unknown; a holder silent for 60 minutes is stalled.</p>
     <div id="objective"></div><ul id="parts"></ul>
     <div id="banner"><p>Reading GitHub…</p></div>
-    <div id="latest"></div><p id="updated" class="quiet"></p></section>
+    <div id="short"></div>
+    <div id="latest"></div></section>
   <section id="speak" aria-label="Talk to the office">
     <div class="card"><h2><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v8H7l-3 2.5V11H3z"/></svg>Talk to Agent</h2><select id="who" aria-label="Agent"></select><button id="talk">Open conversation</button></div>
     <div class="card"><h2><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 8a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM1.5 13c0-2.5 1.5-4 4-4s4 1.5 4 4M11 8a1.8 1.8 0 1 0-1-3.3M11 9.5c2 0 3.5 1.2 3.5 3.5"/></svg>Call a meeting</h2><p class="quiet">Discuss with the entire workforce.</p><button id="meet">Start meeting</button></div></section>
-  <section id="work"><div class="head"><h2>Work History</h2><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5a6 6 0 1 1-1 4M3 2v3h3M8 5v3.5l2 1.5"/></svg></div>
-    <div id="spans" role="group" aria-label="Order the history by"></div><p id="ledger" class="quiet"></p><div id="history"></div></section>
   <details id="roadmap"><summary><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 13.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM11.5 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 10l4-4"/></svg><span>Office Roadmap</span></summary><div id="plan"></div></details>
   <details id="legend" open><summary><span>How to read the office</span></summary>
     <dl id="words-mean"></dl><p>Use replay records to revisit past activity. Select an agent to inspect their information.</p>
     <details id="more"><summary><span>Places, readings, alerts and conversations</span></summary><dl id="places"></dl>
-      <p>Every position comes from a record on GitHub, read every 6 minutes. Nobody moves without one, and this page uses no AI. <span id="source"></span></p>
+      <p>Every position comes from a record on GitHub, read every few minutes. Nobody moves without one, and this page uses no AI.</p>
       <p class="bar"><button id="alerts">Turn on alerts in this browser</button> <span id="alertnote" class="quiet"></span></p>
       <p>Every employee has one permanent conversation in your own Claude account, and the boardroom is one too. Only you can open them. If one was deleted: <a id="code" target="_blank" rel="noopener noreferrer">start a new chat with the chosen agent</a>.</p></details></details>
+  <section id="work"><div class="head"><h2>Work History</h2><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5a6 6 0 1 1-1 4M3 2v3h3M8 5v3.5l2 1.5"/></svg></div>
+    <div id="spans" role="group" aria-label="Order the history by"></div><p id="ledger" class="quiet"></p><div id="history"></div></section>
   <footer>Content Warrior · Project Office</footer>
 </main>
 <noscript>This page needs JavaScript to read GitHub.</noscript>

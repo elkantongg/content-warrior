@@ -9,20 +9,23 @@ const Board = (() => {
     working: "Actively executing an assignment: a record from the last 30 minutes says so.",
     testing: "Running tests, by a record from the last 30 minutes.",
     reviewing: "Conducting independent verification.",
-    waiting: "The next step depends on another agent, a cloud run starting, or you.",
-    completed: "Finished an assignment within the last hour.",
-    idle: "No active assignment is recorded.",
+    waiting: "The next step depends on another agent, a cloud run starting, or you. Marked planned where only the task's text names the part.",
+    completed: "Delivered proof of finished work within the last hour.",
+    available: "Every record was read just now, and none gives an assignment.",
+    recovering: "A run was restarted by recovery and has not reported yet.",
     blocked: "Unable to continue assigned work without a decision.",
     quota: "The office has used its own share of runs. The plan's real allowance cannot be read here.",
-    unverified: "Current activity cannot be verified: silent for over 30 minutes, nobody recorded on open work, or GitHub could not be read.",
+    unverified: "Current activity cannot be verified: silent for over 30 minutes, records not read in the last 7 minutes, or not enough of them.",
     stalled: "Silent for so long that recovery will restart or block the task."};
+  const WORDS = { quota: "quota-limited", unverified: "unknown", idle: "idle" }, word = s => WORDS[s] || s;  // one word for each state, in the room, the panel, the briefing and the legend
   const DUTY = {
     "project-lead": "Takes up each task, briefs the others, checks what they deliver and hands over the result. The only one who gives out work.", "developer": "Writes one task's change with its tests and opens the pull request.",
     "qa-engineer": "Checks each change independently against criteria fixed beforehand. Never repairs, only passes or fails.", "systems-architect": "Rules on architecture, scale and the order in which parts fit together, when a task depends on it.",
     "ui-ux-designer": "Owns the look and interaction of this office and checks how usable the product's pages are.", "product-strategist": "Keeps the work in line with your vision and requirements, and says what comes first.",
     "security-cost-auditor": "Watches security, exposure, spending and use of resources.", "operations": "Watches queue, runs, recovery and notices, and reports the facts."};
   const DOING = ["working", "testing", "reviewing", "waiting", "blocked", "done"], LAST = 60;  // what `control.py work` may record; how long a finished piece is shown as completed
-  const FRESH = 30, RECENT = 24 * 60, OLD_PAGE = 15, SKEW = 2, LONGEST = 4000, BOT = "github-actions[bot]";
+  const FRESH = 30, RECENT = 24 * 60, OLD_PAGE = 7, SKEW = 2, LONGEST = 4000, BOT = "github-actions[bot]";
+  const CHECKERS = ["qa-engineer", "security-cost-auditor"], LEAD = "project-lead", STAGES = { testing: "testing", checking: "reviewing" };
   const name = k => (TEAM.find(t => t[0] === k) || [])[1] || "Unknown agent";
   const mins = (now, t) => (now - new Date(t).getTime()) / 60000;
   const parsed = t => typeof t === "string" && Number.isFinite(Date.parse(t));
@@ -51,6 +54,12 @@ const Board = (() => {
   // What a task or pull request is about and what it is for, in the words of its own text. Only the founder's account writes these.
   const part = (body, words) => { const m = new RegExp("^(?:\\*\\*(?:" + words + ")\\.?\\*\\*[ .:]*|(?:" + words + "): +)(\\S.*)$", "m").exec(String(body || "").replace(/\r/g, "")); return m ? plain(m[1]) : ""; };
   const plain = s => line(String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, ""), 260);
+  // Who a task's text names: its Lead line, and those in front of "pass the exact commit".
+  const call = w => (TEAM.find(t => t[1] === w) || [])[0];
+  function named(body) {
+    const b = String(body || "").replace(/\r/g, ""), lead = /^(?:\*\*Lead:?\*\*|Lead:) *([A-Z]+)/m.exec(b), pass = /([^.\n]*)\bpass(?:es)? the exact commit/.exec(b);
+    return { lead: (lead && call(lead[1])) || "", checkers: pass ? (pass[1].match(/\b[A-Z]{3,}\b/g) || []).map(call).filter(Boolean) : [] };
+  }
   const opening = body => plain(String(body || "").split(/\r?\n/).find(x => x.length > 30 && /^[A-Za-z*`]/.test(x) && !/^(Objective: #|Stream: |Files: |Details: )/.test(x)) || "");
 
   // Only what the page needs (it is also kept in the browser), and only from accounts that count: the founder's account (agents write through it) and GitHub's own.
@@ -59,12 +68,12 @@ const Board = (() => {
     const lock = raw.lock.map(record);
     return {
       lock: lock.filter(Boolean), broken: lock.length > 0 && !lock[0],
-      issues: raw.issues.filter(i => mine(i) && !i.pull_request).map(i => ({ n: i.number, title: i.title, url: i.html_url, open: i.state === "open", closed: i.closed_at, labels: i.labels.map(l => l.name), about: part(i.body, "Goal|Scope|The defect"), why: part(i.body, "For|Why") }))
+      issues: raw.issues.filter(i => mine(i) && !i.pull_request).map(i => ({ n: i.number, title: i.title, url: i.html_url, open: i.state === "open", closed: i.closed_at, labels: i.labels.map(l => l.name), about: part(i.body, "Goal|Scope|The defect"), why: part(i.body, "For|Why"), ...named(i.body) }))
         .filter(i => i.labels.includes("cw:task")),
       pulls: raw.pulls.filter(p => mine(p) && /^(claude\/cw-task-|office\/)/.test(p.head.ref)).map(p => ({ n: p.number, title: p.title, url: p.html_url, ref: p.head.ref, open: p.state === "open", draft: p.draft, at: p.created_at, merged: p.merged_at, sha: p.head.sha || "", about: opening(p.body), why: part(p.body, "For|Why|Goal"), goal: +(/^Objective: #(\d+)\s*$/m.exec(String(p.body || "").replace(/\r/g, "")) || [0, 0])[1] })),
       work: raw.comments.filter(c => mine(c) && c.body.startsWith("OFFICE-WORK ")).map(work).filter(Boolean),
-      since: raw.comments.length < 100 ? "" : raw.comments[raw.comments.length - 1].created_at,  // older comments were not read
-      comments: raw.comments.filter(c => mine(c) || (c.user && c.user.login === BOT)).filter(c => /^CW-[A-Z]+\b/.test(c.body) || (c.user.login === BOT && /^@\S+ (recovery|this task is blocked)/.test(c.body)))
+      since: raw.comments.length < 100 ? "" : raw.comments[raw.comments.length - 1].updated_at,  // the list is ordered by last change: what changed before this was not read
+      comments: raw.comments.filter(c => mine(c) || (c.user && c.user.login === BOT)).filter(c => /^(CW-[A-Z]+|GHOST (PASS|FAIL))\b/.test(c.body) || (c.user.login === BOT && /^@\S+ (recovery|this task is blocked)/.test(c.body)))
         .map(c => ({ at: c.created_at, url: c.html_url, n: +c.issue_url.split("/").pop(), bot: c.user.login === BOT, edited: !!c.updated_at && c.updated_at !== c.created_at, body: line(c.body, 400) })),
       runs: raw.runs.map(r => ({ event: r.event, conclusion: r.conclusion, at: r.updated_at }))};
   }
@@ -150,34 +159,111 @@ const Board = (() => {
     return [s.state, s.run || s.at, on.n, on.open, ...on.labels].join(" ");
   }
 
-  function team(d, o) {
-    const s = d.lock[0], held = s && s.state === "held", extra = direct(d, o.now);
-    return TEAM.map(([key, call, role]) => {
-      const queue = d.lock.find(x => x.agent === key), now_ = held && s.agent === key, own = extra.filter(w => w.agent === key), on = own.filter(w => w.state !== "done").sort((a, b) => fresh(b, o.now) - fresh(a, o.now))[0];
-      const last = own[0] && (!queue || Date.parse(own[0].at) > Date.parse(queue.at)) ? own[0] : queue;
-      let state = "idle", doing = "No assignment", stage = "–", jobs = [];  // jobs: on which task or pull request, each with its own part
-      if (now_) {
-        state = o.state === "working" ? ({ testing: "testing", checking: "reviewing" }[s.stage] || "working") : o.state;
-        doing = "Task #" + s.issue; stage = (s.stage ? s.stage + ": " : "") + line(s.note || "not reported"); jobs.push({ n: s.issue, state, part: line(s.note || "not reported") });
-      } else if (held && key === "project-lead") {
-        state = o.state === "working" ? "waiting" : "unverified"; doing = "Task #" + s.issue; stage = "Waiting for " + name(s.agent); jobs.push({ n: s.issue, state, part: stage });
-      } else if (!held && key === "project-lead") {
-        const q = o.queue || o;
-        state = q.state === "stalled" ? "unverified" : q.state; doing = o.go.length ? "Task #" + o.go[0].n : "No assignment"; stage = q.title; if (o.go.length) jobs.push({ n: o.go[0].n, state, part: stage });
-      } else if (last && last.issue && o.blocked.some(i => i.n === last.issue)) {
-        state = "blocked"; doing = "Task #" + last.issue; jobs.push({ n: last.issue, state, part: line(last.note || "") });
-      }
-      if (!now_ && on && !(held && key === "project-lead" && !fresh(on, o.now))) {
-        state = fresh(on, o.now) ? on.state : "unverified"; doing = (held && key === "project-lead" ? "Task #" + s.issue + ", and " : "") + "Office work on #" + on.n; stage = on.state + ": " + on.note;
-        if (!held || key !== "project-lead") jobs = [];
-        const now = own.filter(w => fresh(w, o.now)); for (const w of now.length ? now : [on]) jobs.push({ n: w.n, state: now.length ? w.state : "unverified", part: w.note });
-      } else if (key === "project-lead" && !held && o.lost) {
-        state = "unverified"; doing = "Office pull request #" + o.lost.n; stage = "Nobody is recorded on it"; jobs = [{ n: o.lost.n, state, part: stage }];
-      } else if (state === "idle" && !o.off && last && mins(o.now, last.at) < LAST && mins(o.now, last.at) >= -SKEW) {
-        state = "completed"; doing = "Finished: " + (last.n ? "office work on #" + last.n : last.issue ? "task #" + last.issue : "task " + (/^#\d+/.exec(last.note || "") || ["of the queue"])[0]); stage = line(last.note || ""); jobs = [{ n: last.n || last.issue || +(/^#(\d+)/.exec(last.note || "") || [0, 0])[1], state, part: stage }];
-      }
-      if (o.title === "Not up to date" || o.title === "Reading failed") { state = "unverified"; jobs = jobs.map(j => ({ ...j, state })); }
-      return { key, call, role, duty: DUTY[key], recent: !!last && mins(o.now, last.at) < RECENT, state, doing, stage, jobs, last: last ? { at: last.at, url: last.url, text: line(last.note || "") } : null };
+  // The one rule for what an employee does (#221, point 3). Room, panel and briefing take nothing else. First match wins.
+  // c: what the records say, made once for all eight by facts().
+  function facts(d, cfg, now, readAt, sure, trouble, partial) {
+    const s = d.lock[0] || {}, held = s.state === "held", at = t => Date.parse(t);
+    const task = n => { const p = d.pulls.find(p => p.n === n && p.ref.startsWith("claude/cw-task-")); return p ? +p.ref.slice(15) || n : n; };
+    const since = n => { const a = (s.assigned || {})[n]; return a && parsed(a.since) ? a.since : ""; };
+    const claimed = (s.claims || []).slice(-1)[0] || "";
+    // Where the present assignment of a task began: its record in the claim, else the claim; after a restart the latest claim.
+    const start = n => !held || s.issue !== n ? since(n) : (s.attempts || {})[n] > 1 ? claimed : since(n) || claimed;
+    const after = (a, b) => !b || at(a) >= at(b);
+    const shut = n => d.pulls.some(p => p.n === n && !p.open) || d.issues.some(i => i.n === n && !i.open);
+    const records = [
+      ...d.lock.filter(r => r.state === "held").map(r => ({ agent: r.agent, n: r.issue, tn: r.issue, at: r.at, url: r.url, note: line(r.note), state: STAGES[r.stage] || "working", queue: true, past: !(held && r.issue === s.issue && r.run === s.run) })),
+      ...(d.work || []).map(w => ({ ...w, tn: task(w.n), state: shut(w.n) ? "done" : w.state, past: !after(w.at, start(task(w.n))) }))].sort((a, b) => at(b.at) - at(a.at));
+    const made = [], add = (by, n, when, url, more) => { if (TEAM.some(t => t[0] === by) && parsed(when) && after(when, since(n))) made.push({ by, n, tn: n, at: when, url, ...more }); };
+    for (const c of d.comments.filter(c => !c.bot)) {
+      const report = /^CW-REPORT ([A-Z]+)\b/.exec(c.body), verdict = /^(CW-QA|GHOST) (PASS|FAIL) ([0-9a-f]{10,40})\b/.exec(c.body);
+      if (report) add(call(report[1]), task(c.n), c.at, c.url);
+      if (verdict) add(verdict[1] === "GHOST" ? "security-cost-auditor" : "qa-engineer", task(c.n), c.at, c.url, { verdict: true, fail: verdict[2] === "FAIL", sha: verdict[3] });
+    }
+    for (const r of d.lock) if (r.completion && Number.isInteger(r.completion.task)) add(r.completion.by, r.completion.task, r.at, r.completion.link);
+    for (const p of d.pulls) {  // the Lead's: the task's pull request, merged or named by the completion record; open alone it proves nothing
+      if (!p.ref.startsWith("claude/cw-task-") || !(p.merged || d.lock.some(r => r.completion && r.completion.link === p.url))) continue;
+      const i = d.issues.find(i => i.n === +p.ref.slice(15));
+      if (i && i.lead) add(i.lead, i.n, p.merged || p.at, p.url);
+    }
+    made.sort((a, b) => at(b.at) - at(a.at));
+    const r = d.lock.findIndex(x => x.state === "free" && /^restart #\d+/.test(x.note || ""));
+    const over = r < 0 || d.lock.slice(0, r).some(x => x.state === "held" ? x.note !== "claimed" : /^(#\d|block |free |refused )/.test(x.note || ""));
+    const recovery = over ? null : { n: +/#(\d+)/.exec(d.lock[r].note)[1], holder: (d.lock.slice(r).find(x => x.state === "held") || {}).agent };
+    const age = t => mins(now, t), ahead = t => age(t) < -SKEW;
+    const bad = trouble ? "the last reading failed: " + trouble : (now - readAt) / 60000 > OLD_PAGE ? "GitHub was last read more than " + OLD_PAGE + " minutes ago" : d.broken || !d.lock[0] ? "the claim cannot be read"
+      : ahead(s.at) ? "the claim is dated in the future" : sure && held ? "the claim is held for a task that is closed or not active" : "";
+    return { d, cfg, now, s, held, records, made, recovery, bad, partial, age, ahead, after, task };
+  }
+
+  function status(key, c) {
+    const { d, cfg, s, held, records, made, age, ahead } = c, at = t => Date.parse(t), later = (a, b) => !b || at(a) > at(b.at);
+    const last = records.find(r => r.agent === key), own = records.find(r => r.agent === key && !r.past);
+    const issue = n => d.issues.find(i => i.n === n), say = (state, why, more = {}) => ({ state, why, next: "", n: 0, at: "", url: "", planned: false, ...more });
+    const from = r => r ? { n: r.n, at: r.at, url: r.url } : {};
+    const names = i => !!i && (i.lead === key || (i.checkers || []).includes(key)), part = held && names(issue(s.issue));
+    const counting = made.filter(m => m.by === key && !(part && m.tn !== s.issue)), mine = counting[0];  // on a task that names them, a delivery elsewhere is past work
+    // a. nothing can be said
+    if (c.bad) return say("unverified", c.bad, from(last));
+    if (last && ahead(last.at)) return say("unverified", "own record is dated in the future", from(last));
+    if (mine && ahead(mine.at)) return say("unverified", "own delivery is dated in the future", from(mine));
+    const recovering = !!c.recovery && (key === LEAD || key === c.recovery.holder);
+    if (key === LEAD && held && s.agent !== key && !recovering && !(own && at(own.at) > at(s.at)) && !(mine && at(mine.at) > at(s.at))) return say("waiting", "Waiting for " + name(s.agent), { n: s.issue, at: s.at, url: s.url });
+    // b. delivered
+    const makes = (who, n) => { const i = issue(n); return i && i.lead ? who === i.lead : !CHECKERS.includes(who) && who !== LEAD; };
+    if (mine && later(mine.at, last) && age(mine.at) < LAST && !(mine.fail && records.some(r => r.tn === mine.tn && makes(r.agent, mine.tn) && at(r.at) > at(mine.at))))
+      return say("completed", "delivered on #" + mine.n, from(mine));
+    const verdict = counting.find(m => m.verdict);
+    if (verdict && verdict.fail) {
+      const maker = records.find(r => !r.past && r.tn === verdict.tn && makes(r.agent, verdict.tn) && at(r.at) > at(verdict.at));
+      if (maker && !(last && at(last.at) > at(maker.at))) return say("waiting", "Waiting for " + name(maker.agent), { next: "check the repair", ...from(maker) });
+    }
+    const fresh = own && own.state !== "done" && age(own.at) < FRESH;
+    // c. only the Lead of a blocked task; ACE where none is named
+    const block = d.issues.find(i => i.open && i.labels.includes("cw:blocked") && (i.lead || LEAD) === key);
+    if (block && !(fresh && own.tn !== block.n)) return say("blocked", "#" + block.n + " is blocked", { next: "you (the founder) decide", n: block.n, url: block.url });
+    // d. a fresh record of their own
+    if (fresh && !(recovering && own.note === "claimed")) {
+      const check = !CHECKERS.includes(key) && key !== LEAD && records.find(r => !r.past && r.tn === own.tn && CHECKERS.includes(r.agent) && !["done", "waiting", "blocked"].includes(r.state) && at(r.at) > at(own.at));
+      return check ? say("waiting", "Waiting for " + name(check.agent), from(own)) : say(own.state, own.note, from(own));
+    }
+    // e. recovery
+    if (recovering) return say("recovering", "#" + c.recovery.n + " is restarted", { next: "a new run takes it up", n: c.recovery.n, at: s.at, url: s.url });
+    // f. silent
+    if (held && s.agent === key && age(s.at) >= cfg.limits.stale_min) return say("stalled", "no sign of life on #" + s.issue, { next: "recovery restarts it once, then blocks it", n: s.issue, at: s.at, url: s.url });
+    if (own && own.state !== "done" && age(own.at) >= FRESH && age(own.at) <= cfg.limits.stale_min) return say("unverified", "the last record is over " + FRESH + " minutes old", from(own));
+    // the office's own limit of runs: no employee is named by it, so ACE answers for it
+    const labelled = l => d.issues.filter(i => i.open && i.labels.includes(l));
+    if (key === LEAD && !held && (labelled("cw:go").length || labelled("cw:queued").length)) {
+      const full = cfg.limits.runs.map(([h, n]) => [h, n, (s.claims || []).filter(t => age(t) < h * 60).sort()]).filter(([, n, x]) => x.length >= n).map(([h, n, x]) => [at(x[x.length - n]) + h * 3600000, h, n]).sort((a, b) => b[0] - a[0])[0];
+      if (full) return say("quota", "the office's limit of " + full[2] + " runs in " + full[1] + " hours is used", { next: "next start from " + new Date(full[0]).toLocaleString("en-GB", { timeZone: "Asia/Singapore", dateStyle: "medium", timeStyle: "short" }) + " Singapore time" });
+    }
+    // g. a part that the task's text plans
+    const todo = ["cw:active", "cw:go", "cw:review"].flatMap(labelled).filter(names).sort((a, b) => (held && b.n === s.issue) - (held && a.n === s.issue));
+    for (const i of todo) {
+      const p = d.pulls.find(p => p.ref === "claude/cw-task-" + i.n && (p.open || p.merged)), leads = i.lead === key, review = i.labels.includes("cw:review");
+      if (made.some(m => m.by === key && m.tn === i.n && (leads || !p || (!!m.sha && p.sha.startsWith(m.sha))))) continue;
+      const whom = held && s.issue === i.n && s.agent !== key ? name(s.agent) : !leads ? name(i.lead || LEAD) : review ? "you (the founder)" : key === LEAD ? "a run to start" : name(LEAD);
+      return say("waiting", "Waiting for " + whom, { next: leads ? (review ? "your decision" : "build") : "check the pull request", n: i.n, url: i.url, planned: true });
+    }
+    // h, i. nothing recorded
+    const ended = last && (last.state === "done" || last.past) && !made.some(m => m.by === key && m.tn === last.tn) ? "; #" + last.n + " ended without proof" : "";
+    const more = ended ? from(last) : {};
+    if (c.partial) return say("unverified", "only the claim's records are known for that moment" + ended, more);
+    if (d.since && age(d.since) < RECENT) return say("unverified", "comments do not reach back 24 hours" + ended, more);
+    return say("available", "no assignment recorded" + ended, { ...more, ended: !!ended });
+  }
+
+  function team(c) {
+    const { d } = c;
+    return TEAM.map(([key, who, role]) => {
+      const x = status(key, c), records = c.records.filter(r => r.agent === key), last = records[0], proof = c.made.find(m => m.by === key);
+      const at = proof && (!last || Date.parse(proof.at) > Date.parse(last.at)) ? proof : last;  // last working time: a record or a delivery, whichever is newer
+      // Further work of their own that a fresh record shows, beside what the rule named.
+      const also = c.bad ? [] : records.filter((r, k) => !r.queue && !r.past && r.state !== "done" && r.n !== x.n && c.age(r.at) < FRESH && c.age(r.at) >= -SKEW && records.findIndex(o => o.n === r.n) === k)
+        .map(r => ({ n: r.n, state: r.state, why: r.note, at: r.at, url: r.url }));
+      const shown = records.find(r => r.n === x.n && !r.queue), doing = !x.n ? "No assignment" : (d.issues.some(i => i.n === x.n) ? "Task #" : "Office work on #") + x.n;
+      return { key, call: who, role, duty: DUTY[key], recent: !!at && mins(c.now, at.at) < RECENT, ...x, doing, stage: shown && x.state === shown.state ? shown.state + ": " + shown.note : x.why, also,
+        last: at ? { at: at.at, url: at.url, text: line(at.note || "") } : null };
     });
   }
 
@@ -224,12 +310,27 @@ const Board = (() => {
     const on = s && s.state === "held" && d.issues.find(i => i.n === s.issue), extra = direct(d, o.now).filter(w => w.state !== "done").sort((a, b) => fresh(b, o.now) - fresh(a, o.now))[0];
     const now = on || (extra && find(extra.n)) || (o.lost && find(o.lost.n)) || (o.go[0] || o.active[0]) || null;
     const mine = ({ n, state }) => n ? !!now && (n === now.n || d.pulls.some(p => p.n === n && (p.goal === now.n || p.ref === "claude/cw-task-" + now.n))) : !now || state === "unverified";
-    const rows = people.flatMap(a => a.jobs.length ? a.jobs.map(j => ({ call: a.call, ...j, url: ([...d.pulls, ...d.issues].find(x => x.n === j.n) || {}).url })) : a.state === "idle" ? [] : [{ call: a.call, state: a.state, part: a.state === "unverified" ? "" : a.stage.toLowerCase() === (a.state === "quota" ? "quota-limited" : a.state) ? (o.queue || o).text : a.stage }]);  // ACE answers for the queue also without a task
+    const url = n => ([...d.pulls, ...d.issues].find(x => x.n === n) || {}).url, free = a => a.state === "available" && !a.ended;
+    const rows = people.flatMap(a => free(a) && !a.also.length ? [] : [a, ...a.also].map(x => ({ call: a.call, state: x.state, part: x.why, n: x.n, url: url(x.n), at: x.at, proof: x.url, next: x.next || "", planned: !!x.planned })));
     const held = d.issues.filter(i => has(i, "cw:held")).length, idle = o.title === "Idle";
     const cause = now ? "" : idle ? (wants.length ? "Awaiting your decision" : "No eligible assignment is queued") : CAUSE[o.title] || o.title;
     return { title: now ? now.title.replace(/^Office: (.)/, (_, c) => c.toUpperCase()) : cause, url: now ? now.url : null, n: now ? now.n : 0, about: now ? now.about : "", why: now ? now.why || "" : idle && held ? held + (held === 1 ? " task is" : " tasks are") + " on hold until you release " + (held === 1 ? "it" : "them") + "." : "", none: !now,
       people: rows.filter(mine), others: rows.filter(r => !mine(r)),  // whoever is recorded on something else has no part in this objective
-      resting: people.filter(a => !a.jobs.length && a.state === "idle").map(a => a.call), last: past[0] || null };
+      free: people.filter(a => free(a) && !a.also.length).map(a => a.call), last: past[0] || null };
+  }
+
+  // Stretches of the claim that began and ended between two readings: past, never present. since: the reading before.
+  function between(d, since) {
+    const out = [], same = (a, b) => !!a && !!b && a.state === "held" && b.state === "held" && a.run === b.run && a.agent === b.agent && a.issue === b.issue;
+    for (let k = 1; k < d.lock.length; k++) {
+      if (d.lock[k].state !== "held" || same(d.lock[k - 1], d.lock[k])) continue;  // the newest of an ended stretch
+      let first = k;
+      while (same(d.lock[first + 1], d.lock[k])) first++;
+      const from = d.lock[first].at;
+      if (Date.parse(from) > since) out.push({ call: name(d.lock[k].agent), n: d.lock[k].issue, from, to: d.lock[k - 1].at, url: d.lock[k].url });
+      k = first;
+    }
+    return out;
   }
 
   // What comes next, in the queue's own order. Office packages worked on directly come before it.
@@ -270,7 +371,7 @@ const Board = (() => {
 
   // readAt: when GitHub was read; sure: the reading before showed the same misfit; trouble: why the last reading failed.
   function model(d, cfg, now, readAt, sure = false, trouble = "", older = []) {
-    const read = beside(office(d, cfg, now, readAt, sure), d), o = trouble ? failed(read, readAt, trouble) : read, people = team(d, o), wants = attention(d, read), done = history(d, older), present = brief(d, o, people, wants, done);
+    const read = beside(office(d, cfg, now, readAt, sure), d), o = trouble ? failed(read, readAt, trouble) : read, people = team(facts(d, cfg, now, readAt, sure, trouble, false)), wants = attention(d, read), done = history(d, older), present = brief(d, o, people, wants, done);
     return { office: o, team: people, attention: wants, queue: [...o.go, ...o.queued], brief: present, history: done, roadmap: roadmap(d, o, present),
       resumed: d.comments.filter(c => c.bot && /^CW-RESUME/.test(c.body)).map(c => ({ key: "resume:" + c.url, text: "The office works again on task #" + c.n + ".", url: c.url })) };
   }
@@ -287,7 +388,7 @@ const Board = (() => {
     if (s.state !== "held") Object.assign(o, { state: "idle", title: "Between tasks" });
     const own = timeline({ lock: d.lock.slice(k, k + 2), comments: [], pulls: [] }).filter(t => t.at === s.at)[0], before = d.lock[k + 1];
     const pass = before && before.state === "held" && s.state === "held" && before.run === s.run && before.agent !== s.agent ? [before.agent, s.agent] : null;
-    return { office: o, team: team(then, o), attention: null, queue: [], at: s.at, text: own ? own.text : s.state === "held" ? "Task #" + s.issue : "Between tasks", handover: pass };
+    return { office: o, team: team(facts(then, cfg, now, now, false, "", true)), attention: null, queue: [], at: s.at, text: own ? own.text : s.state === "held" ? "Task #" + s.issue : "Between tasks", handover: pass };
   }
 
   function chat(key, words, repo) {
@@ -296,6 +397,6 @@ const Board = (() => {
     const p = call + ", " + text + "\n\n(The founder is speaking to " + call + " of the Claude Project Office. Follow .claude/skills/office/SKILL.md and answer as " + call + ". This chat is the front desk: do not claim or carry out office tasks here.)";
     return "https://claude.ai/code?prompt=" + encodeURIComponent(p) + "&repositories=" + encodeURIComponent(repo);
   }
-  return { TEAM, STATES, LONGEST, slim, misfit, model, handovers, past, history, ledger, periods, SPANS, timeline, chat, ago };
+  return { TEAM, STATES, LONGEST, word, slim, misfit, model, between, handovers, past, history, ledger, periods, SPANS, timeline, chat, ago };
 })();
 if (typeof module !== "undefined") module.exports = Board;
