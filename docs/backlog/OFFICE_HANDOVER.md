@@ -27,6 +27,9 @@ The founder replaced ACE's open demand ("every condition") by a closed list on 2
 1. #220 is merged. Assignments 4, 5 and 7 are queued as #221, #222 and #223; they wait as intended.
 2. Permission #224 is merged. #221 started by itself 25 seconds later.
    #225 is merged with F4 to F6 accepted as known and low: a value forged on purpose in the browser's own storage stops the page until that storage is cleared. This waived GHOST's pass in point 13 for this commit; the fail stays on record. A repair of the whole class is described on #221 for a later task; #222 may not change `office/board/page.js`.
+   Two faults of the new page, seen by the founder at 22:53 and reproduced by ACE with the old page's stored values; for one later page task together with F4 to F6:
+   (1) where the stored reading cannot be used but its time is recent, the page shows "Unknown" and waits up to 6 minutes for the next due reading instead of reading at once. It happens once in each browser that had the old page open, and recovers by itself (tried: Live with 5 calls once the reading was due). ECHO and GHOST did not find it.
+   (2) in that state "Unknown" stands one letter under the other, because the row falls into the narrow first column of `#parts`.
    Next for the founder: approve and merge the pull request of #222 when it has passed.
 3. That entry also accepts the text of assignment 4 with its exceptions: a change must still be current at the next reading, in a visible tab with storage and calls left; the office switch is read every 30 minutes; only NEO, then ECHO, write the claim.
 4. Merge 4, then 5, when each has passed and stands on `cw:review`. Later, only the founder: own look at the page (A2), arrival of the decision notice (A8), usage credits off (A11), one real round with each employee, a meeting and an assignment approved there (G4 to G6), the look against the pictures (G18).
