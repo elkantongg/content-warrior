@@ -1716,11 +1716,16 @@ class Assignments(unittest.TestCase):
 
     def test_blank_fields_are_no_goal_and_no_result(self):
         for name, old, new, code in [("blank goal and a blank line", "**Goal.** g\n", "**Goal.** \n\n", "goal"), ("empty box and a space", "1. d", "- [ ] ", "done"),
-                                     ("box without a space in it", "1. d", "- []", "done"), ("number against the word", "1. d", "1.d", "done"),
+                                     ("box without a space in it", "1. d", "- []", "done"), ("ticked box alone", "1. d", "- [x]", "done"), ("number against the word", "1. d", "1.d", "done"),
                                      ("files inside a sentence", "Files: none", "See Files: none", "files"),
                                      ("goal inside a sentence", "**Goal.** g", "See **Goal.** g", "goal")]:
             with self.subTest(name):
                 self.assertEqual(self.codes(body().replace(old, new)), [code])
+
+    def test_a_result_may_use_another_bullet_or_be_indented(self):
+        for line in ("* d", "+ d", "  - d"):
+            with self.subTest(line):
+                self.assertEqual(O.brief(body().replace("1. d", line))["done"], ["d"])
 
     def test_a_lead_on_the_next_line_and_an_empty_files_line_are_read(self):
         self.assertEqual(self.codes(body().replace("**Lead:** NEO", "**Lead:**\nNEO")), [])
@@ -1761,6 +1766,13 @@ class Assignments(unittest.TestCase):
         url = self.pull(1, 71, "closed", self.now.isoformat())
         self.assertEqual(self.finish(r, "review")[0], 0)
         self.assertEqual((self.record()["link"], self.record()["result"]), (url, "review"))
+
+    def test_done_takes_the_latest_of_two_merged_pull_requests(self):
+        r = self.claimed("cw/a.py")
+        self.pull(1, 70, "closed", (self.now - dt.timedelta(days=1)).isoformat())  # from before the claim, listed first
+        url = self.pull(1, 71, "closed", self.now.isoformat())
+        self.assertEqual(self.finish(r)[0], 0)
+        self.assertEqual((self.record()["link"], self.record()["result"]), (url, "done"))
 
     def test_files_no_permission_can_open_are_refused(self):
         for path in (".github/workflows/x.yml", ".claude/agents/developer.md", "office/office.json", "office/grants.json", "office/ci/run.py", "CLAUDE.md", "docs/archive/a.md"):
