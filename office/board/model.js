@@ -185,8 +185,8 @@ const Board = (() => {
       return "Nothing is queued. " + (held ? held + (held === 1 ? " task is" : " tasks are") + " on hold until you release " + (held === 1 ? "it" : "them") + ". " : "No task is on hold. ")
         + (waits.length ? "Waiting for your decision: " + several(waits) + "." : "No decision waits for you.");
     };
-    if (review.length >= L.open_reviews) return yours ? say("waiting", "Waiting for you", queued.length ? yours + " tasks wait for your decision, so no new one starts." : nothing())
-      : say("waiting", "Finished work is being merged", (queued.length ? "" : nothing() + " ") + review.length + " finished tasks are with the merge gate.");
+    if (review.length >= L.open_reviews) return { ...(yours ? say("waiting", "Waiting for you", queued.length ? yours + " tasks wait for your decision, so no new one starts." : nothing())
+      : say("waiting", "Finished work is being merged", (queued.length ? "" : nothing() + " ") + review.length + " finished tasks are with the merge gate.")), empty: !queued.length };
     if (queued.length) {
       const next = queued.find(i => !holdback(i, d));
       return next ? say("waiting", "About to start", "Task #" + next.n + " is next. Recovery starts it at its next check.")
@@ -198,7 +198,14 @@ const Board = (() => {
 
   // What goes on beside the queue. Only where the queue itself says nothing is under way; a sign of work without a fresh record is unknown, not idle.
   const EMPTY = ["Idle", "Blocked"], QUEUE = [...EMPTY, "About to start", "Queued task waits"];
+  // An open office pull request that nobody is recorded on: beside an empty queue it follows as second fact, and the state is unknown.
+  const lone = (d, now, open) => d.pulls.find(p => p.open && p.ref.startsWith("office/") && !ready(p, d, now) && !open.some(w => w.n === p.n));
+  const noted = p => p ? "Office pull request #" + p.n + " is open and not ready, and nobody is recorded at work on it." : "";
   function beside(o, d) {
+    if (o.empty) {  // the review limit with nothing queued: the title stays, so that the room still shows who waits for the founder
+      const note = noted(lone(d, o.now, direct(d, o.now).filter(w => w.state !== "done")));
+      return note ? { ...o, queue: { state: o.state, title: o.title, text: o.text }, state: "unverified", text: o.text + " " + note, note } : o;
+    }
     if (!QUEUE.includes(o.title)) return o;
     const empty = EMPTY.includes(o.title);
     o = { ...o, queue: { state: o.state, title: o.title, text: o.text } };  // ACE answers for the queue, not for what others do beside it
@@ -207,8 +214,7 @@ const Board = (() => {
     if (busy.length) return { ...o, state: "working", title: "Office work", text: "Outside the queue: " + busy.map(say).join(", ") + "." };
     if (now.length) return { ...o, state: "waiting", title: "Office work waits", text: "Outside the queue: " + now.map(say).join(", ") + "." };
     if (!empty) return o;
-    const lost = d.pulls.find(p => p.open && p.ref.startsWith("office/") && !ready(p, d, o.now) && !open.some(w => w.n === p.n));
-    const note = lost ? "Office pull request #" + lost.n + " is open and not ready, and nobody is recorded at work on it." : "";
+    const lost = lone(d, o.now, open), note = noted(lost);
     if (open.length) return { ...o, state: "unverified", title: "Unknown", text: say(open[0]) + ", last recorded " + ago(o.now, open[0].at) + ". Nobody can say whether it goes on.", stale: true };
     if (lost) return { ...o, state: "unverified", title: "Unknown", text: o.text + " " + note, note };
     return o;
@@ -379,9 +385,9 @@ const Board = (() => {
     const url = n => ([...d.pulls, ...d.issues].find(x => x.n === n) || {}).url, free = a => a.state === "available" && !a.ended;
     const rows = people.flatMap(a => free(a) && !a.also.length ? [] : [a, ...a.also].map(x => ({ call: a.call, state: x.state, part: x.why, n: x.n, url: url(x.n) || (x.n ? x.url : undefined), at: x.at, proof: x.url, next: x.next || "", planned: !!x.planned })));
     const word = o.note ? o.queue.title : o.title, cause = now ? "" : word === "Idle" ? (wants.length ? "Awaiting your decision" : "No eligible assignment is queued") : CAUSE[word] || word;
-    const reason = QUEUE.includes(word) ? (o.queue || o).text : "";  // the queue's reason; beside other work it follows as second fact
+    const reason = o.empty || QUEUE.includes(word) ? (o.queue || o).text : "";  // the queue's reason; beside other work it follows as second fact
     return { title: now ? now.title.replace(/^Office: (.)/, (_, c) => c.toUpperCase()) : cause, url: now ? now.url : null, n: now ? now.n : 0, about: now ? now.about : "", why: now ? now.why || "" : reason, none: !now,
-      then: works.length ? (o.queue || o).text : o.note || "",
+      then: [works.length ? (o.queue || o).text : "", o.note].filter(Boolean).join(" "),
       people: rows.filter(mine), others: rows.filter(r => !mine(r)),  // whoever is recorded on something else has no part in this objective
       free: people.filter(a => free(a) && !a.also.length).map(a => a.call), last: past[0] || null };
   }

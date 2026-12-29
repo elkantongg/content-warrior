@@ -3176,7 +3176,12 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
     def test_what_the_browser_keeps_is_not_trusted(self):
         j = json.dumps
         now = NOW.timestamp() * 1000
-        for name, kept in [("junk", {"snap": "7", "attempt": "\"x\""}), ("not JSON", {"snap": "{", "attempt": "{"}), ("ahead of the clock", {"snap": j({"at": now + 9e5}), "attempt": j({"at": now + 9e5, "done": True, "until": now + 9e9})}),
+        # a record of attempts that is none: its noted calls cannot be read and count as used up (#227 point 4): no call for an hour
+        for name, kept in [("junk", {"snap": "7", "attempt": "\"x\""}), ("not JSON", {"snap": "{", "attempt": "{"})]:
+            with self.subTest(name):
+                r = self.page("const s=%s,p=open(d.now,github,s);await p.settle();await p.pass(58);const a=api(p).length;await p.pass(5);return [a,p.text('fresh')]" % j({"office." + k: v for k, v in kept.items()}))
+                self.assertEqual(r, [0, "Live"])
+        for name, kept in [("ahead of the clock", {"snap": j({"at": now + 9e5}), "attempt": j({"at": now + 9e5, "done": True, "until": now + 9e9})}),
                            ("a wait that is no time", {"attempt": j({"at": now - 4e5, "done": True, "until": "x"})}), ("no time", {"snap": j({"data": {}}), "attempt": j({"done": True})}), ("broken reading", {"snap": j({"at": now - 1000, "data": {"lock": 5}, "cfg": {}}), "attempt": j({"at": now - 4e5, "done": True})})]:
             with self.subTest(name):
                 r = self.page("const s=%s,p=open(d.now,github,s);await p.settle();return [p.state(),api(p).length]" % j({"office." + k: v for k, v in kept.items()}))
@@ -3287,6 +3292,19 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         self.assertEqual((said[1], said[3]), (want, want))
         self.assertEqual(self.queue([], lock_=[lock(at=ago(600))])[1][1], "Nothing is queued. No task is on hold. No decision waits for you.")
 
+    def test_an_open_office_pull_request_follows_at_the_review_limit_too(self):
+        reviews = [issue(n, "cw:review") for n in range(5, 5 + O.LIM["open_reviews"])]
+        pulls = [(196, "office/x", {"head": {"ref": "office/x", "sha": SHA}})]
+        note = "Office pull request #196 is open and not ready, and nobody is recorded at work on it."
+        for title, comments in [("Waiting for you", []), ("Finished work is being merged", [(i["number"], 5, O.FOUNDER, "CW-RESULT review") for i in reviews])]:
+            with self.subTest(title):
+                m, said = self.queue(reviews, pulls, comments, lock_=[lock(at=ago(600))])
+                self.assertEqual((m["office"]["state"], said[0], m["brief"]["n"], m["brief"]["then"]), ("unverified", title, 0, note))
+                self.assertTrue(said[1].startswith("Nothing is queued.") and said[1].endswith(note), said)
+                self.assertTrue(said[3].startswith("Nothing is queued."), said)
+                m, said = self.queue(reviews, comments=comments, lock_=[lock(at=ago(600))])  # no such pull request: as before
+                self.assertEqual((m["office"]["state"], said[1].startswith("Nothing is queued."), m["brief"]["then"]), ("waiting", True, ""))
+
     def test_an_open_office_pull_request_without_a_record_follows_and_is_not_the_objective(self):
         m, said = self.queue([], [(196, "office/x", {"head": {"ref": "office/x", "sha": SHA}})], lock_=[lock(at=ago(600))])
         note = "Office pull request #196 is open and not ready, and nobody is recorded at work on it."
@@ -3388,6 +3406,15 @@ const api=p=>p.calls.filter(c=>c.url.startsWith('https://api.github.com/')), bus
         for log, sent in [("'x'", 0), ("7", 0), ("[...%s,7,{}]" % (calls % 56), 0), ("[...%s,7]" % (calls % 50), 5)]:  # what cannot be read counts as used
             with self.subTest(log):
                 self.assertEqual(self.page(seed % (log, "0", 1))[0], sent)
+        whole = "JSON.stringify({at:d.now-60000,done:true,log:%s})" % (calls % 52)  # a real record, cut off
+        for attempt in ("'{'", "'\"x\"'", "'7'", "'[1]'", "'null'", whole + ".slice(0,-9)"):
+            with self.subTest(attempt):
+                r = self.page("""const s={'office.attempt':%s},p=open(d.now,github,s);await p.settle();await p.pass(58);const a=api(p).length;await p.pass(5);return [a,p.text('fresh')]""" % attempt)
+                self.assertEqual(r, [0, "Live"])
+        for attempt in ("7", "null", "'x'", "[1]"):  # the same in memory, here restored from the history entry
+            with self.subTest("memory " + attempt):
+                r = self.page("""const p=open(d.now,github,{blocked:1,tab:{state:{office:{attempt:%s}}}});await p.seconds(3);await p.pass(58);return api(p).length""" % attempt)
+                self.assertEqual(r, 0)
         r = self.page(seed % ("[]", "d.now+20*60000", 18))
         self.assertEqual((r[0], r[2]), (0, 0))  # GitHub's hold stays
         self.assertGreater(self.page(seed % ("[]", "d.now+20*60000", 25))[2], 0)

@@ -49,6 +49,7 @@ const when_ = (t, now) => Number.isFinite(t) && t <= now ? t : 0;
 // What the browser keeps is used only with its lists and times in the form this page writes, and with no time of a reading ahead of the clock.
 const text_ = x => x === undefined || x === null || typeof x === "string", list = (x, ok) => Array.isArray(x) && x.every(ok), words = x => list(x, w => typeof w === "string"), record_ = x => x && typeof x === "object" ? x : {};
 const CALL = /^\d+\/[^/]*\/[^/]*$/;  // one noted call: "time/tab/number"
+const plain_ = x => !!x && typeof x === "object" && !Array.isArray(x);
 const passed_ = x => !!x && typeof x.call === "string" && Number.isInteger(x.n) && typeof x.from === "string" && Number.isFinite(Date.parse(x.from)) && typeof x.to === "string" && Number.isFinite(Date.parse(x.to));
 const sound = (x, now) => !!past(x, now) && !!x.cfg && !!x.data && ["lock", "issues", "pulls", "comments", "work", "runs"].every(k => Array.isArray(x.data[k])) && x.data.lock.every(r => !!r && typeof r.at === "string" && Number.isFinite(Date.parse(r.at)) && (r.claims === undefined || words(r.claims)))
   && x.data.issues.every(i => !!i && text_(i.closed) && text_(i.updated) && words(i.labels) && (i.checkers === undefined || words(i.checkers)) && (i.depends === null || list(i.depends, Number.isInteger)) && (i.files === null || words(i.files)))
@@ -58,7 +59,7 @@ function written(k, v, now) {
   if (k === "snap") return sound(v, now);
   if (k === "seen") return Number.isFinite(v);
   if (k === "told") return words(v);
-  return !!v && typeof v === "object" && !Array.isArray(v) && ["at", "claim", "full", "sw", "until"].every(x => v[x] === undefined || Number.isFinite(v[x])) && (v.log === undefined || list(v.log, e => typeof e === "string" && CALL.test(e)))
+  return plain_(v) && ["at", "claim", "full", "sw", "until"].every(x => v[x] === undefined || Number.isFinite(v[x])) && (v.log === undefined || list(v.log, e => typeof e === "string" && CALL.test(e)))
     && (v.early === undefined || list(v.early, Number.isFinite)) && !(v.at === undefined && v.until > now + HOUR);
 }
 function unfit(now) {
@@ -66,6 +67,8 @@ function unfit(now) {
     try {
       let raw = null;
       try { raw = localStorage.getItem("office." + k); } catch { /* refused: nothing is kept there */ }
+      // the record of attempts holds the noted calls: anything but a plain object, stored or in memory, loses them
+      if (k === "attempt" && ((k in memory && !plain_(memory[k])) || (raw !== null && !plain_(JSON.parse(raw))))) return true;
       if (raw !== null && !(k in memory)) JSON.parse(raw);
       const v = store.get(k, null);
       return v !== null && !written(k, v, now);
@@ -76,10 +79,12 @@ function unfit(now) {
 // What cannot be used is thrown away, from storage, memory and history entry. The noted calls and GitHub's hold stay; calls that cannot be read count as made just now.
 // The first time in an opening, the next reading is due at once; after that the usual schedule holds, so that a value that fails again and again cannot make the page read again and again.
 function discard(hold = 0) {
-  const now = Date.now(), found = [memory.attempt];
-  try { found.push(JSON.parse(localStorage.getItem("office.attempt"))); } catch { /* none, refused or not JSON */ }
-  let lost = 0;
-  for (const a of found.filter(a => a && typeof a === "object")) {
+  const now = Date.now(), found = "attempt" in memory ? [memory.attempt] : [];
+  let raw = null;
+  try { raw = localStorage.getItem("office.attempt"); } catch { /* refused: nothing is kept there */ }
+  if (raw !== null) try { found.push(JSON.parse(raw)); } catch { found.push(raw); }  // not JSON: a text, no record
+  let lost = found.every(plain_) ? 0 : CAP;  // a record that is none: which calls it noted cannot be read
+  for (const a of found.filter(plain_)) {
     if (a.log !== undefined && a.log !== null) lost = Math.max(lost, Array.isArray(a.log) ? a.log.filter(e => !(typeof e === "string" && CALL.test(e))).length : CAP);
     if (Number.isFinite(a.until) && !(Number.isFinite(a.at) && a.at > now)) hold = Math.max(hold, Math.min(a.until, (Number.isFinite(a.at) ? a.at : now) + HOUR));
   }
