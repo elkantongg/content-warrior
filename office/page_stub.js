@@ -3,7 +3,9 @@
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const BOARD = path.join(__dirname, "board"), HTML = fs.readFileSync(path.join(BOARD, "index.html"), "utf8");
 const CODE = ["model.js", "scene.js", "page.js"].map(f => new vm.Script(fs.readFileSync(path.join(BOARD, f), "utf8"), { filename: f }));
-const NEVER = new AbortController().signal;  // a real one would keep each closed page in memory until its 20 seconds are over
+// One signal for each time limit, never fired: a real one would keep each closed page in memory until its time is over. An answer that takes longer than the limit fails, as with the real one.
+const LIMITS = new Map(), MS = new WeakMap();
+const limit = ms => { if (!LIMITS.has(ms)) { const s = new AbortController().signal; LIMITS.set(ms, s); MS.set(s, ms); } return LIMITS.get(ms); };
 
 module.exports = function open(start, github, kept = {}) {
   let now = start, active = null;
@@ -30,7 +32,7 @@ module.exports = function open(start, github, kept = {}) {
   class Channel { constructor() { if (kept.mute) throw new Error("blocked"); bus.push(this); } postMessage(m) { const data = JSON.stringify(m), to = bus.filter(c => c !== this); for (const c of to) { const give = () => c.onmessage && c.onmessage({ data: JSON.parse(data) }); if (kept.lag) c.later(give, kept.lag); else give(); } } }
   class Clock extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } }
   const context = vm.createContext({
-    Date: Clock, JSON, URL, TextEncoder, AbortSignal: { timeout: () => NEVER }, console, crypto: { randomUUID: () => "tab" + String(kept.tabs = (kept.tabs || 0) + 1).padStart(5, "0") }, encodeURIComponent, setTimeout: (f, ms) => { waits.push({ f, at: now + (ms || 0) }); return waits[waits.length - 1]; }, clearTimeout: w => { const i = waits.indexOf(w); if (i >= 0) waits.splice(i, 1); }, performance: { now: () => now }, requestAnimationFrame: f => { frames.push(f); return frames.length; }, setInterval: (f, every) => { timers.push({ f, every, at: now + every }); },
+    Date: Clock, JSON, URL, TextEncoder, AbortSignal: { timeout: limit }, console, crypto: { randomUUID: () => "tab" + String(kept.tabs = (kept.tabs || 0) + 1).padStart(5, "0") }, encodeURIComponent, setTimeout: (f, ms) => { waits.push({ f, at: now + (ms || 0) }); return waits[waits.length - 1]; }, clearTimeout: w => { const i = waits.indexOf(w); if (i >= 0) waits.splice(i, 1); }, performance: { now: () => now }, requestAnimationFrame: f => { frames.push(f); return frames.length; }, setInterval: (f, every) => { timers.push({ f, every, at: now + every }); },
     navigator: kept.locks ? { locks: { request: async (name, o, f) => { if (kept.locks.held) return f(null); kept.locks.held = true; try { return await f({ name }); } finally { kept.locks.held = false; } } } } : {},
     BroadcastChannel: Channel, history: { state: kept.tab ? kept.tab.state || null : null, replaceState(s) { this.state = JSON.parse(JSON.stringify(s)); } }, window: { open: (...a) => opened.push(a), matchMedia: q => ({ matches: q.includes("max-width") ? !!kept.narrow : !!kept.calm }), IntersectionObserver: 1 }, IntersectionObserver: class { constructor(f) { watched.push(f); } observe() {} }, localStorage: kept.blocked ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } } : { getItem: k => store[k] ?? null, removeItem: k => { delete store[k]; }, setItem: (k, v) => { if (store.full || kept.room !== undefined && Object.entries(store).reduce((n, [x, y]) => n + (x !== k && typeof y === "string" ? x.length + y.length : 0), k.length + String(v).length) > kept.room) throw new Error("full"); store[k] = String(v); } },
     document: { title: "", body, visibilityState: "visible", get activeElement() { return active || body; }, getElementById: i => { if (!ids[i]) throw new Error("no element " + i); return ids[i]; }, createElement: t => new Node(t), createElementNS: (_, t) => new Node(t),
@@ -39,6 +41,11 @@ module.exports = function open(start, github, kept = {}) {
       if (url === "ledger.json") return { ok: !!kept.ledger, status: kept.ledger ? 200 : 404, headers: { get: () => null }, json: async () => JSON.parse(JSON.stringify(kept.ledger)) };  // beside the page: no call to GitHub
       calls.push({ at: now, url, method: options.method || "GET", headers: Object.keys(options.headers || {}), credentials: options.credentials, ends: options.signal instanceof AbortSignal });
       const a = github(url, now);
+      if (a.slow) {  // a.slow: the answer takes so many milliseconds of page time; `pass` and `seconds` move it on
+        const most = MS.get(options.signal) ?? Infinity;
+        await new Promise(done => waits.push({ f: done, at: now + Math.min(a.slow, most) }));
+        if (a.slow > most) throw new TypeError("timed out");
+      }
       if (a === "down") throw new TypeError("network");
       return { ok: a.status === undefined || a.status < 300, status: a.status || 200, headers: { get: k => (a.headers || {})[k] ?? null }, json: async () => { if (a.text) throw new SyntaxError("not JSON"); return JSON.parse(JSON.stringify(a.body)); } };
     } });
