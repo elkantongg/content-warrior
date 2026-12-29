@@ -62,7 +62,7 @@ Left out: this map itself and `docs/archive/`.
 | `docs/PARALLEL_STORAGE_ACCOUNTING.md` | Storage page accounting: audit, criteria, correction, issue #146 carry-over to `main`, run results, known limits. |
 | `docs/backlog/INVENTORY.md` | Draft pull request backlog of 2026-12-22: heads to review, shared product files, known points, audit by reading. |
 | `docs/backlog/NON_PRODUCT.md` | Reading audit of pull requests 1, 3, 5, 54 and 60 (audits and test tools), with recommendations (#147). |
-| `docs/backlog/OFFICE_A4_DESIGN.md` | Design, measured delays, test cases and proof of parallel work for office assignment 4 (#199). |
+| `docs/backlog/OFFICE_A4_DESIGN.md` | Design, measured delays, test cases, trial draft (`office_a4_trial/`) and proof of parallel work for office assignment 4 (#199). |
 | `docs/backlog/OFFICE_ASSIGNMENTS_4_7.md` | Ready task texts for office assignments 4 to 7 (#199), gaps found on the page, permissions needed. |
 | `docs/backlog/OFFICE_HANDOVER.md` | ACE's handover to the founder of 28 December 2026: state, proof, founder's steps, estimate. |
 | `docs/backlog/ORDER.md` | Reconciliation order for the product heads (#148): order by step, overlaps, name clashes, dependencies, limits. |

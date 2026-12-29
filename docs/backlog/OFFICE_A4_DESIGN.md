@@ -34,7 +34,7 @@ Of 154 recorded stages since 24 December 129 lasted under 6 minutes, the median 
 |---|---|---|
 | 1 | w(NEO,working,5) | NEO working |
 | 2, 3 | q(NEO,35); w(NEO,working,40) with an open pull request | NEO unknown |
-| 4 | 100 newer comments hide NEO's record | NEO unknown |
+| 4 | 100 newer comments hide NEO's record | NEO unknown, and nobody available |
 | 5, 6 | w(ECHO,testing,3); the same with a claim record of 300 minutes | ECHO testing, time 3 |
 | 7 | q(ECHO,3,testing), older "done" | ECHO testing |
 | 8 | w(ECHO,testing,31) | ECHO unknown |
@@ -55,13 +55,16 @@ Of 154 recorded stages since 24 December 129 lasted under 6 minutes, the median 
 | 30 | q(NEO) and w(GHOST) on another matter | both at work |
 | 31, 32 | reading 8 minutes old; no claim record | all unknown |
 | 33 | claim on a closed task in two readings | unknown |
-| 34 | w(done) against a newer q of the same person | working |
+| 34 | w(done) against a newer q of the same person | NEO waiting, marked planned |
 | 35–37 | claim, work record or comment dated in the future | unknown; not completed |
 | 38 | "done" of 2 minutes listed before "working" of 9 | available |
 | 39, 40 | #204 with PULSE's refused report | PULSE and ECHO neither completed by it nor blocked; NOVA completed; NEO blocked |
 | 41–43 | failed or refused reading; unreadable newest record | all unknown |
 | 44 | reading works again | NEO working |
 | 45–50 | hidden tab; replay; three tabs with reloads; storage refused; panel; Work History last | on the page, by browser test |
+
+## Trial of the rules, 29 December
+Before any build NEO wrote point 3 of the task as one function (81 lines, `docs/backlog/office_a4_trial/status.js`) and ran the 44 cases on it: first 43, after a correction of the text 44 of 44. A draft on constructed records, not the page and not a verified result. For the build: `slim` in `office/board/model.js` must keep the task's Lead and checkers, the change time of comments, a read time and failure for each source, and comments that begin with `GHOST PASS` or `GHOST FAIL`.
 
 ## What the present records cannot prove
 Rest; who reviews (read from the task's text instead); the exact moment of a handover; the next action where nobody wrote it; the plan's real allowance; work that nobody recorded. New record fields would need `office/control.py` and are not part of assignment 4.
