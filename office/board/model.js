@@ -17,7 +17,7 @@ const Board = (() => {
     quota: "The office has used its own share of runs. The plan's real allowance cannot be read here.",
     unverified: "Current activity cannot be verified: silent for over 30 minutes, records not read in the last 7 minutes, or not enough of them.",
     stalled: "Silent for so long that recovery will restart or block the task."};
-  const WORDS = { quota: "quota-limited", unverified: "unknown", idle: "idle" }, word = s => WORDS[s] || s;  // one word for each state, in the room, the panel, the briefing and the legend
+  const WORDS = { quota: "quota-limited", unverified: "unknown" }, word = s => WORDS[s] || s;  // one word for each state, in the room, the panel, the briefing and the legend
   const DUTY = {
     "project-lead": "Takes up each task, briefs the others, checks what they deliver and hands over the result. The only one who gives out work.", "developer": "Writes one task's change with its tests and opens the pull request.",
     "qa-engineer": "Checks each change independently against criteria fixed beforehand. Never repairs, only passes or fails.", "systems-architect": "Rules on architecture, scale and the order in which parts fit together, when a task depends on it.",
@@ -327,7 +327,8 @@ const Board = (() => {
       let first = k;
       while (same(d.lock[first + 1], d.lock[k])) first++;
       const from = d.lock[first].at;
-      if (Date.parse(from) > since) out.push({ call: name(d.lock[k].agent), n: d.lock[k].issue, from, to: d.lock[k - 1].at, url: d.lock[k].url });
+      const goes = d.lock[0].state === "held" && d.lock[k].run === d.lock[0].run;  // of the run that holds the claim: still its present work
+      if (!goes && Date.parse(from) > since) out.push({ call: name(d.lock[k].agent), n: d.lock[k].issue, from, to: d.lock[k - 1].at, url: d.lock[k].url });
       k = first;
     }
     return out;

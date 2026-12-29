@@ -55,14 +55,15 @@ function log() {
   for (const e of sent) { const t = parseInt(e, 10); if (!(t > now - HOUR && t <= now + 60000)) sent.delete(e); }
   return [...sent].sort();
 }
-const note = patch => { const old = store.get("attempt", null); store.set("attempt", { ...(old && typeof old === "object" ? old : {}), ...patch, log: log() }); };
+const record_ = x => x && typeof x === "object" ? x : {};  // what an earlier page stored may have another shape
+const note = patch => { store.set("attempt", { ...record_(store.get("attempt", null)), ...patch, log: log() }); };
 
 // The last reading that can be shown, the last attempt, and when the next one is due.
 function known() {
   const now = Date.now(), stored = past(store.get("attempt", null), now), found = store.get("snap", null), snap = sound(found, now) ? found : null;
   const lost = stored && !stored.done && now - stored.at > GIVE_UP;  // the page that began it was closed
-  const attempt = stored && lost ? { ...stored, trouble: { ...stored.trouble, full: "The last reading did not finish" } } : stored;
-  const t = k => attempt ? when_(attempt[k], now) || attempt.at : 0, troubles = Object.values((attempt && attempt.trouble) || {}).filter(x => typeof x === "string");
+  const attempt = stored && lost ? { ...stored, trouble: { ...record_(stored.trouble), full: "The last reading did not finish" } } : stored;
+  const t = k => attempt ? when_(attempt[k], now) || attempt.at : 0, troubles = [record_(attempt && attempt.trouble).full, record_(attempt && attempt.trouble).claim].filter(x => typeof x === "string");  // the switch is none of the four sources
   const due = { full: t("full") + (lone ? ALONE : FULL), claim: snap && !lone ? t("claim") + CLAIM : Infinity, sw: snap && !lone ? t("sw") + SWITCH : Infinity };
   const until = Math.min(attempt && Number.isFinite(attempt.until) ? attempt.until : 0, attempt ? attempt.at + HOUR : 0);
   let next = !attempt ? now : lost ? attempt.at + GIVE_UP : Math.max(Math.min(due.full, due.claim, due.sw), until);
@@ -93,7 +94,7 @@ async function read() {
   let full = !before || at >= due.full, claim = full || at >= due.claim;
   const sw = !before || at >= due.sw || (full && at - before.times.sw >= SWITCH);
   if (!full && !claim && !sw) return;
-  const kept = last && last.trouble, hold = last && Number.isFinite(last.until) && last.until > at ? last.until : 0;  // a failure stays on show until a reading succeeds
+  const kept = record_(last && last.trouble), hold = last && Number.isFinite(last.until) && last.until > at ? last.until : 0;  // a failure stays on show until a reading succeeds
   let early = ((last && Array.isArray(last.early)) ? last.early : []).filter(t => t > at - HOUR && t <= at), until = hold;
   note({ at, done: false, trouble: kept, ...(claim ? { claim: at } : {}), ...(full ? { full: at } : {}), ...(sw ? { sw: at } : {}) });
   const some = async urls => {

@@ -3777,6 +3777,10 @@ class Reading(unittest.TestCase):
         for words in ("Read every few minutes, not second by second.", "7 minutes", "over 30 minutes", "60 minutes"):
             self.assertIn(words, html)
 
+    def test_what_the_earlier_page_stored_is_read_again(self):
+        r = self.page("""const s={'office.attempt':JSON.stringify({at:d.now-7*60000,done:true,trouble:'GitHub could not be reached',until:0}),'office.snap':JSON.stringify({at:d.now-7*60000,cfg:{},data:{lock:[]}})},p=open(d.now,github,s);await p.settle();return [p.text('fresh'),p.state()]""")
+        self.assertEqual(r, ["Live", "working"])
+
     def test_short_work_is_listed_as_past_only(self):
         r = self.page("""const p=open(d.now,github);await p.settle();const free=(at,note)=>claim(at,{state:'free',issue:undefined,run:undefined,agent:'project-lead',note});
           const list=[free(new Date(d.now+60000).toISOString(),'#4 review'),claim(new Date(d.now+45000).toISOString(),{agent:'qa-engineer',note:'checked'}),claim(new Date(d.now+30000).toISOString(),{agent:'qa-engineer',note:'checking',stage:'checking'}),claim(z(5))];
