@@ -1,12 +1,12 @@
 # Office handover, morning of 29 December 2026
 
-Kept by ACE for the founder. Written 02:55 Singapore time, last checked 20:35 on 29 December. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`.
+Kept by ACE for the founder. Written 02:55 Singapore time, last checked 22:40 on 29 December. Authoritative: issue #199, `docs/office/ACCEPTANCE.md`.
 
 ## Where it stands
 | Item | State | Proof |
 |---|---|---|
 | #218 assignment validation, completion record (pull request #220) | **Done.** Approved and merged by the founder at 17:21 on 29 December as `b466208`. Commit `2f2176a73b48f05404c2bab6f9efe35b4d2c4a35`: ECHO passed, GHOST passed, `cw-tests` success, office tests 225 of 225; `office/control.py` the same as at `57d2344` | comments on #218 and #220 |
-| Happening Now (assignment 4, #221, pull request #225) | **Built, blocked, not merged.** Commit `68a5fdc3a53fccf30c951feb89ed6055abee651d`: ECHO passed, `cw-tests` success, office tests 254 of 254; GHOST failed it for one low finding (F2). Earlier `952549a`: both failed | comments on #225 |
+| Happening Now (assignment 4, #221, pull request #225) | **Built, blocked, not merged.** Commit `6cb2fda34156f4858f980817d836d75b34477d88`: ECHO passed, `cw-tests` success, office tests 254 of 254; GHOST failed it for three low findings (F4 to F6). Earlier: `952549a` both failed; `68a5fdc` and `81e2248` ECHO passed, GHOST failed (F2, F3, both repaired) | comments on #225 |
 | Preventive QA (5), published page (6), recovery drill (7) | Not started, texts ready | same |
 | Final acceptance #199, pull request #217 | Draft, waits for 4 to 7 | #217 |
 | #163 to #166 | On hold | their labels |
@@ -25,9 +25,9 @@ The founder replaced ACE's open demand ("every condition") by a closed list on 2
 ## Founder's steps, in order
 1. #220 is merged. Assignments 4, 5 and 7 are queued as #221, #222 and #223; they wait as intended.
 2. Permission #224 is merged. #221 started by itself 25 seconds later.
-   **Now:** on github.com take `cw:blocked` off #221 and add `cw:queued`. The run makes the one-line repair of F2 with its tests; the instructions stand on #221.
-   F2: a damaged reading kept in the browser stops the page until that storage is cleared. Only a page of the same address could write one; no data leaks. The published page has the same fault today.
-   Not recommended: accepting F2 and merging `68a5fdc`. Point 13 asks for GHOST's pass, and merged while `cw:blocked` #222 and #223 would wait for ever.
+   **Now, one decision.** F4 to F6: a value forged on purpose in the browser's own storage stops the page until that storage is cleared. The page never writes such a value; only somebody who already controls a page at the same address could. No data, script or cost is exposed, and the published page can be stopped in the same way through other fields. GHOST calls acceptance defensible and leaves it to the founder.
+   - **Recommended: accept the three as known, low.** On #221 replace `cw:blocked` by `cw:review`, then approve and merge #225 in the words `cw-gate` shows. The label comes first: tried on the rules of `main` with stand-in answers, #222 starts after a merge from `cw:review` and waits for ever after one from `cw:blocked`. This waives GHOST's pass in point 13 for this commit; the fail stays on record.
+   - Or repair: replace `cw:blocked` by `cw:queued`. Instructions for one repair of the whole class stand on #221. About an hour, then approval and merge.
 3. That entry also accepts the text of assignment 4 with its exceptions: a change must still be current at the next reading, in a visible tab with storage and calls left; the office switch is read every 30 minutes; only NEO, then ECHO, write the claim.
 4. Merge 4, then 5, when each has passed and stands on `cw:review`. Later, only the founder: own look at the page (A2), arrival of the decision notice (A8), usage credits off (A11), one real round with each employee, a meeting and an assignment approved there (G4 to G6), the look against the pictures (G18).
 
@@ -46,7 +46,8 @@ Limits: one task at a time; NEO and ECHO cannot share a folder. Smallest further
 | 22:53 | 29 Dec 00:11 | 1 h 18 min | #218 blocked, label by hand |
 | 29 Dec 02:47 | 09:44 | 6 h 57 min | founder's decision on the closed list, label by hand |
 | 10:09 | 18:25 | 8 h 16 min | until 17:21 the merge of #220, then the permission #224 |
-| 20:21 | open | | #221 blocked, label by hand |
+| 20:21 | 21:23 | 1 h 2 min | #221 blocked, label by hand |
+| 22:15 | open | | #221 blocked, decision above |
 #222 and #223 wait for #221. The standstill was noticed and reported by the office within a minute. Recovery from an interruption was not tested.
 
 ## Date
