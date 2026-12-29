@@ -24,7 +24,7 @@ The founder replaced ACE's open demand ("every condition") by a closed list on 2
 
 ## Founder's steps, in order
 1. #220 is merged. Assignments 4, 5 and 7 are queued as #221, #222 and #223; they wait as intended.
-2. Permission: one pull request of the founder that replaces `office/grants.json` by the entry for 221 and 222. The new rules, run on that text, open #221 and keep #222 waiting for it. ECHO checks the exact commit, then the founder approves and merges it, as with #219. #221 starts by itself.
+2. Permission: the founder's pull request #224, commit `793d9749843a5ce478498db20fde37abe295513d`. ECHO and GHOST passed it, `cw-tests` success. The founder approves and merges it, as with #219; #221 then starts by itself.
 3. That entry also accepts the text of assignment 4 with its exceptions: a change must still be current at the next reading, in a visible tab with storage and calls left; the office switch is read every 30 minutes; only NEO, then ECHO, write the claim.
 4. Merge 4, then 5, when each has passed and stands on `cw:review`. Later, only the founder: own look at the page (A2), arrival of the decision notice (A8), usage credits off (A11), one real round with each employee, a meeting and an assignment approved there (G4 to G6), the look against the pictures (G18).
 
