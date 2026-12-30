@@ -75,6 +75,7 @@ The founder approved the final interface and functions and asks for three work p
 | G19 | Conversations in Claude itself (founder, 2026-12-27; written before the trial) | Talks and meetings may run as ordinary Claude conversations; G4, G5, G6, G9, G10, G12 to G14 then hold there. Eight permanent cloud conversations, one for each employee, and one boardroom, apart from technical and checking sessions; the page leads to each. **The trial of the boardroom passes only if** its log shows (a) for a question to everybody, eight answers of which seven come from separate runs of the right agent type, given word for word; (b) a question with two names answered by these two only; (c) one employee answering another's words, and the same run continued, which still knows what it said before; (d) ACE's summary with agreement, disagreement and what the founder must decide; (e) an outcome with all its parts and no task made before an approval; (f) nothing of the meeting on GitHub. A failed trial keeps the private meeting room of #201 | B | the session's log, ECHO |
 
 ## Evidence
+First the record as pull request #217 wrote it (27 December); then, from "Where each criterion stands", the reading of 30 December.
 | # | State | Evidence |
 |---|---|---|
 | A1 | met in the run | #175, 2026-12-24 12:35–12:58 UTC: a record in the claim history and a result for each of the eight; ECHO found two sampled points per report true |
@@ -98,7 +99,23 @@ GHOST and ECHO passed `d79d357`; merged as #201.
 **Boardroom in Claude (G19), 2026-12-27.** The founder allowed Claude's own conversations in place of a page. Trial in one cloud conversation (10:41 to 10:43 UTC) with questions written by the lead's session, not by the founder: (a) seven colleagues answered from seven runs, given word for word, ACE as eighth; (b) a question to GHOST and ECHO was answered by these two; (c) ORION withdrew its view after LUNA's words, NEO checked NOVA's claim in the code, and ECHO's and GHOST's runs were continued; (d) summary with the disagreement and the founder's choice; (e) outcome with all its parts, nothing added; it noticed that both tasks exist already; (f) no issue, comment or branch on GitHub in that time. PULSE's first answer added little. The page of #201 is retired with its code. The nine permanent conversations exist since 10:49 UTC; each introduced itself as the right employee, and the boardroom as ACE with the seven others.
 One test, `test_a_normal_day_raises_no_false_alarm`, failed once on the lead's computer while others ran beside it, its output was not kept, and passed in every later run (six); ECHO could not provoke it in 12 runs. Later another long test (`test_the_page_stays_within_githubs_hour`) failed once in the same way of running, and this time the output was kept: Node.js 24.13.0 on the lead's computer itself crashed (signal 11), the page gave no wrong result; three repeats passed. That the first failure had the same cause is likely, not proven.
 **Package B, second part (#202).** GHOST passed `2c23477` with four low points. ECHO failed it: ACE's own skill let a task become public without the founder's yes, against the new rules; the charter still described the removed chat form; no test noticed an `add` that held every task. All repaired. The permanent conversations of G19 replace the filled-in chat of A4.
+ECHO and GHOST passed `d11d733`; merged by the founder as #202. The nine addresses were read from the live page by pressing each button.
 Still open: one genuine round of the founder with each of the eight, one meeting, one assignment approved there.
+
+**Three assignments in a row (F5, F7, F9, F11.5, G15), 2026-12-27. Times in UTC.** `CW_AUTOMERGE` on since 11:20:16, under the policy the founder merged with #196.
+*Attempt 1, not met:* #203, #204, #205, released together at 11:20. #203 reached ECHO's pass by itself in 8 minutes, but the gate asked for the founder: the lead had left the `Files:` line out of the task texts. #204 failed twice at ECHO and was blocked: PULSE had no report (the cloud guard refuses every command that holds the founder's approval marker) and the document claimed too much. #205, its text corrected before it started, went from claim to `main` in 7 minutes.
+*Attempt 2, met:* #209, #210, #211, released together at 12:33.
+| Task | Claimed | ECHO | Merged by `github-actions` | Next one claimed |
+|---|---|---|---|---|
+| #209 release sheet, all eight | 12:34:02 | fail `be25cdb`, pass `af1bf54` | 12:55:24, #212 | 12:55:22 |
+| #210 test of the offers | 12:55:22 | pass `e2a9713` | 13:04:31, #213 | 13:04:27 |
+| #211 docs map | 13:04:27 | pass `c3fe6ca` | 13:11:25, #214 | queue empty; founder told 13:12 |
+Nobody dispatched, prompted, approved, labelled or merged anything of the row by hand. In between the founder merged #206, which belongs to attempt 1. A next task is claimed when the one before is handed over, seconds before its merge.
+F7: in #209 all eight have a claim record and a report; NOVA, ORION and GHOST name a rule or decision with its file. NOVA has no tool for posting, so ACE posted its text and said so.
+F9: plan before the first release: week 17%; after attempt 2: 5 hours 35%, week 22%, other work of the founder's account included. Usage credits off both times. The office's own share is used up until 16:20 (6 runs in 5 hours).
+F11.5: ECHO compared all eight with the records in each of #203, #205, #209, #210, #211: eight match, with two remarks: advisers of a blocked task show as blocked although their own part is done, and NEO shows as finished while ECHO checks. In #204 it found one difference: PULSE shown as finished without a report. ECHO used the published files on GitHub's answers, because its network refuses the page itself; the lead read the published page at 11:21 and 13:15.
+Found on the way: a confirmation of an offer is sent twice by a double click (goes into #165).
+Still open: F2, a log of the published page during a live task.
 
 **The pause of 12 h 10 min (F6), 2026-12-27.** Cause: an empty queue, by order of the founder, not a fault. The office was free from 20:11:32 on 25 December (#191 blocked; founder told 20:11:46). The next task was released by the founder at 08:20:57 and started at 08:21:18, 21 seconds later. #193 stood on hold before that, as did #163 to #166.
 Read by the new code from the claim's history and GitHub's label events for all 11 pauses of 30 minutes or more since 22 December; two further starts followed a drill:
@@ -205,3 +222,139 @@ green together with the present `main`, and the gate's own word that it is low r
 
 **Failed or weak in the live run.** The page's first reading of GitHub failed once (cause not found; the next succeeded). #168 was reported as tested with the present `main` while GitHub had handed the test run a merge with
 an older one (`8ac034c`), and one test machine hung for an hour during an installation. Since then the test run merges the present `main` itself. GHOST: strangers could start or displace office runs; closed in the same change.
+
+## Where each criterion stands (read from GitHub on 2026-12-30)
+This table replaces the older "Still open" lines above as the present reading; those lines stay as written then. Result is the last recorded verdict or record. Where a repair was merged afterwards and nobody judged the criterion again, the old result stands and the line says so.
+Evidence kinds: **live** = seen on the real system or page; **stand-in** = test or probe with a made-up GitHub or stand-in answers; **record** = what the repository or GitHub records, nothing observed for this line; **unknown** = no record.
+Count: 16 met, 7 not met, 13 open, 7 only the founder's (43). Nothing here is the founder's acceptance.
+
+| # | Result | Evidence kind | Proof | Note |
+|---|---|---|---|---|
+| A1 | met | record | [#175, table below](https://github.com/elkantongg/content-warrior/issues/175) | eight claim records and results |
+| A2 | only the founder's | unknown | [#231 delivery](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219752377) | founder's own look not recorded |
+| A3 | open | live; stand-in | [ECHO, first comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8193952221) | no live start-to-end with all states |
+| A4 | met | record (founder's own report, observed by nobody else) | [main, A4 row](https://github.com/elkantongg/content-warrior/blob/513a557b77d5a85e68e4f06880a5fcb56cbc4888/docs/office/ACCEPTANCE.md?plain=1#L90) | with the limits of that row; G19 conversations have since replaced the filled-in chat |
+| A5 | met | record | [#175](https://github.com/elkantongg/content-warrior/issues/175) |  |
+| A6 | met | live | [#181](https://github.com/elkantongg/content-warrior/pull/181) | #181 merged itself, #182 stayed open; see the trials below |
+| A7 | met | live | [#183](https://github.com/elkantongg/content-warrior/issues/183) | #183 stopped before any work; later drills #223 and #231 below |
+| A8 | met | record (founder's confirmation) | [main, A8 row](https://github.com/elkantongg/content-warrior/blob/513a557b77d5a85e68e4f06880a5fcb56cbc4888/docs/office/ACCEPTANCE.md?plain=1#L89) | arrival of the third kind on #184 and of the drill notices not recorded |
+| A9 | met | record | [#175](https://github.com/elkantongg/content-warrior/issues/175) |  |
+| A10 | met | record; stand-in | [main, A10 row](https://github.com/elkantongg/content-warrior/blob/513a557b77d5a85e68e4f06880a5fcb56cbc4888/docs/office/ACCEPTANCE.md?plain=1#L86) |  |
+| A11 | not met | live (size fetch); unknown (usage credits) | [GHOST, #231](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219735276) | last verdict: 151,877 bytes against 150,000 (under 153,600). Size repair merged in #234, passed on the branch, not re-judged; usage credits are the founder's to read |
+| A12 | met | live | [#193](https://github.com/elkantongg/content-warrior/issues/193) | fifth trial |
+| A13 | met | live | [#193](https://github.com/elkantongg/content-warrior/issues/193) | computer switched off, founder's own power log |
+| F1 | open | record | [ECHO, #231](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219606105) | A2 and A3 have no final evidence |
+| F2 | open | live | [#231 delivery](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219752377) | NEO held the claim under 4 minutes; lags below |
+| F3 | open | stand-in | [ECHO #196](https://github.com/elkantongg/content-warrior/pull/196#issuecomment-8103321025) | no full browser measurement of the present page |
+| F4 | open | record; stand-in | [ECHO on F4](https://github.com/elkantongg/content-warrior/pull/196#issuecomment-8101979754) | findings repaired ([next verdict](https://github.com/elkantongg/content-warrior/pull/196#issuecomment-8103321025)); gate code changed since |
+| F5 | met | live | [#217 text](https://github.com/elkantongg/content-warrior/blob/c8b187d808d92d0afbf69c899aaa3d3f6a5e0ae9/docs/office/ACCEPTANCE.md) | attempt 2 (#209 to #211); attempt 1 not met |
+| F6 | not met | live | [#231 delivery](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219752377) | notice named the wrong cause ([#230](https://github.com/elkantongg/content-warrior/issues/230)). Repair merged in #234, stand-in tests only, not re-judged |
+| F7 | met | live | [#217 text](https://github.com/elkantongg/content-warrior/blob/c8b187d808d92d0afbf69c899aaa3d3f6a5e0ae9/docs/office/ACCEPTANCE.md) | #209 |
+| F8 | only the founder's | live; unknown | [main, A8 row](https://github.com/elkantongg/content-warrior/blob/513a557b77d5a85e68e4f06880a5fcb56cbc4888/docs/office/ACCEPTANCE.md?plain=1#L89) | arrival of completion and standstill notices not confirmed |
+| F9 | open | record; unknown | [GHOST, #231](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219735276) | the #217 text records it as met; GHOST: that record was not on main and usage credits are not checkable |
+| F10 | open | record | [ECHO #196](https://github.com/elkantongg/content-warrior/pull/196#issuecomment-8101979754) | later address, dashboard and freshness not covered |
+| F11 | not met | live | [#230](https://github.com/elkantongg/content-warrior/issues/230) | holder's state overridden; fault not reproduced in #231. Repair merged in #234, stand-in tests only, not re-judged |
+| G1 | not met | live | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | repair merged in #234, stand-in tests only, not re-judged |
+| G2 | not met | live; stand-in | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | live check failed (D1); repair merged in #234 after it, not re-judged |
+| G3 | met | live; stand-in | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | replay pass at 12:45 UTC on 30 December, after the merge of #229; predates the merge of #234 |
+| G4 | only the founder's | unknown | [main, still open](https://github.com/elkantongg/content-warrior/blob/513a557b77d5a85e68e4f06880a5fcb56cbc4888/docs/office/ACCEPTANCE.md?plain=1#L101) | one genuine round with each of the eight not on record |
+| G5 | only the founder's | unknown | [main, still open](https://github.com/elkantongg/content-warrior/blob/513a557b77d5a85e68e4f06880a5fcb56cbc4888/docs/office/ACCEPTANCE.md?plain=1#L101) | no meeting of the founder on record |
+| G6 | only the founder's | unknown | [main, still open](https://github.com/elkantongg/content-warrior/blob/513a557b77d5a85e68e4f06880a5fcb56cbc4888/docs/office/ACCEPTANCE.md?plain=1#L101) | no assignment approved in a meeting |
+| G7 | met | record | [ECHO #200](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8113042472) | [repairs](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8114140392); "Met except findings 4 and 5" (inside a verdict that failed), both repaired; no comparison with today's entries |
+| G8 | not met | live; record | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | met on [#200](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8113042472); failed live (D1); repair merged in #234, not re-judged |
+| G9 | open | stand-in | [ECHO #201](https://github.com/elkantongg/content-warrior/pull/201#issuecomment-8115080021) | nothing for the Claude conversations |
+| G10 | open | stand-in | [ECHO #201](https://github.com/elkantongg/content-warrior/pull/201#issuecomment-8115080021) | the same |
+| G11 | open | stand-in | [ECHO #200](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8113042472) | page changed since; no real screen reader tried |
+| G12 | open | record | [GHOST, #231](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219735276) | no test; rests on instructions |
+| G13 | only the founder's | record; stand-in; unknown | [GHOST, #231](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219735276) | repository side holds; usage credits setting |
+| G14 | open | record | [#231 delivery](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219752377) | design states it; no verdict |
+| G15 | met | live | [#217 text](https://github.com/elkantongg/content-warrior/blob/c8b187d808d92d0afbf69c899aaa3d3f6a5e0ae9/docs/office/ACCEPTANCE.md) | as F5 |
+| G16 | open | record | [#231 delivery](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219752377) | no ECHO and GHOST pass of C as a whole |
+| G17 | not met | record | [founder, 28 December](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8152893104) | layout and panel follow the founder's later direction; criterion unchanged |
+| G18 | only the founder's | unknown | [ECHO #200](https://github.com/elkantongg/content-warrior/pull/200#issuecomment-8114604718) | pictures left to the founder |
+| G19 | met | record | [ECHO #202](https://github.com/elkantongg/content-warrior/pull/202#issuecomment-8118752976) | trial log (a) to (f), confirmed inside a verdict that failed on other points; G4 to G6 judged in their own rows |
+
+### What only the founder can confirm
+| Criterion | Step |
+|---|---|
+| A2 | Open the published page in Chrome, open one person by click and one by keyboard, and say what you saw |
+| A8 | The row stands as met. Still unrecorded: say whether the notice of #184 ([#184](https://github.com/elkantongg/content-warrior/issues/184)) and the recovery notices of [#223](https://github.com/elkantongg/content-warrior/issues/223#issuecomment-8193244355) and [#231](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219246575) arrived |
+| A11 (credits) | Open the usage setting of your Claude account and say whether usage credits and auto-reload are off; decide which KB "150 KB" means (150,000 or 153,600 bytes) |
+| G4 | Talk once with each of the eight in their conversations; say that each round was done (not its words) |
+| G5 | Hold one meeting in the boardroom |
+| G6 | In a meeting, end it and approve one assignment; check that it appears in the queue |
+| G18 | Compare the page and the boardroom with your two reference pictures and accept or name the differences |
+
+Also yours by the #231 results: F8 (confirm that a completion notice and a standstill notice arrived), G13 (the same credits setting as A11) and the acceptance of the office as a whole. By GHOST on #231, F9 closes with your confirmation that no usage credits were on for 2026-12-27 and with this record on `main`.
+
+### ECHO's two comparisons of the published page (times Singapore, 29 and 30 December)
+Both are live observation with a limit ECHO states: answers came directly and through a helper when GitHub refused the shared address, so they do not prove what a visitor without login gets within the hourly limit.
+
+**First** ([comment](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8193952221); drill #223 and task #222). assignment_6 fail (D1, D2); F2 open ("no lag over 180 s seen; in the drill only ACE was seen at work"); G1 open; G2 fail; assignment_7 fail (points 1 to 3 pass, point 4 unmet: renewed work not seen); replay pass. Room, panel, briefing: 37 panel passes, 296 comparisons, 0 state and 0 task mismatches.
+- D1 (23:37:33 to 00:01:32): "About to start. Task #223 is next" although #223 depended on #222, which waited for the founder's approval.
+- D2 (from 01:13:45): "Unknown. Office pull request #217 is open and not ready..." while GitHub's record said nothing queued, 4 on hold; "no eligible task" not given.
+- D3 (small): "This happens during long tests" although no record named a long test.
+- Lags, counted here from its two tables: drill #223, 9 values, longest 178 s; #222, 7 values, longest 266 s (shown time +-60 s; the two longest, 266 and 247 s, were first shown at 23:31:33, when an outage of GitHub's hourly limit ended). The report's own F2 line says none over 180 s; both figures are under 7 minutes. Records not seen at all are listed there as "not shown"; in the drill, renewed work of 92 s fell between two readings.
+
+**Second** ([comment](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754); drill #231). assignment_6 fail (D1, D2); F2 open; G1 fail (D2); G2 fail (D1); G8 fail (D1: #230 missing under "Needs your attention"); assignment_7 open (points 1 to 3 and 5 pass; point 4 open by point 3 of #231); replay pass on a separate opening.
+- D1 (from 19:45:40, still at 20:45): "Task #230 is next" although it was refused for a missing permission; a later comment on #230 made the page treat the refusal as out of date.
+- D2 (19:51:41 to 20:03:41): ECHO "available" while its record "reviewing on #199" was 13 minutes old; a newer finished record on other work decided.
+- Lags: 20 values, median 64 s, longest 305 s. 41 panel passes, 328 comparisons, the room's word stood in panel and briefing in all; one contradicting second row (D2). Page calls: 106, at most 55 in any 60 minutes.
+- Limits it states: from 20:12 the page showed Disconnected (a gap in the observer); recovery from it unknown; records of 20:18, 20:38 and 20:44 not shown.
+
+Before both comparisons, NEO measured 11 real claim records for point 13 of #221 on the built page of #225 (branch, headless Chrome, requests forwarded through curl; not reproduced by ECHO): median 111.1 s, longest 181.3 s ([#225](https://github.com/elkantongg/content-warrior/pull/225)). These figures were not measured again after the rework ([#221 result](https://github.com/elkantongg/content-warrior/issues/221#issuecomment-8188388187)).
+No later comparison of the published page is on record after #234 was merged (the [last record on #199](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8224374622) is ECHO watching for #230; no result was posted by the time of this reading).
+
+### Results of the tasks
+| Task | Pull request, merged commit | Approved commit and verdicts | Result on record |
+|---|---|---|---|
+| [#218](https://github.com/elkantongg/content-warrior/issues/218) assignment checks | [#220](https://github.com/elkantongg/content-warrior/pull/220), `b466208`, 29 Dec 09:21 UTC | `2f2176a`: [ECHO pass](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8171345471), [GHOST pass](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8171326647); [founder approved](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8180728151) | office tests 225/225, `cw-tests` success. Open low: delivery, `--by` not authenticated; several reads per watch; unread timer can exceed 60 minutes |
+| [#221](https://github.com/elkantongg/content-warrior/issues/221) records only | [#225](https://github.com/elkantongg/content-warrior/pull/225), `6dcc5af`, 29 Dec 14:39 UTC | `6cb2fda`: [ECHO pass](https://github.com/elkantongg/content-warrior/pull/225#issuecomment-8188062655), [GHOST FAIL F4 to F6](https://github.com/elkantongg/content-warrior/pull/225#issuecomment-8188382536); [founder approved](https://github.com/elkantongg/content-warrior/pull/225#issuecomment-8189066503) | 254/254, `cw-tests` green; point 13 not measured again after the rework |
+| [#222](https://github.com/elkantongg/content-warrior/issues/222) preventive checks | [#226](https://github.com/elkantongg/content-warrior/pull/226), `0f5d55a`, 29 Dec 16:00 UTC | `1d410bb`: [ECHO pass](https://github.com/elkantongg/content-warrior/pull/226#issuecomment-8190451015), [GHOST pass](https://github.com/elkantongg/content-warrior/pull/226#issuecomment-8190703222); [founder approved](https://github.com/elkantongg/content-warrior/pull/226#issuecomment-8191184009) | 267/267. 47 of 48 removals fail a test, the other accepted by ECHO. GHOST's low findings 1 to 3 (stored values list incomplete; page stays "Live" without calls; `cw-tests` job near its time limit) |
+| [#223](https://github.com/elkantongg/content-warrior/issues/223) drill | no commit (`Files: none`) | [result](https://github.com/elkantongg/content-warrior/issues/223#issuecomment-8193519986); judged in ECHO's first comparison | Part 1 [here](https://github.com/elkantongg/content-warrior/issues/223#issuecomment-8191473326), restart after 61 minutes, part 2 [here](https://github.com/elkantongg/content-warrior/issues/223#issuecomment-8193516645), two claims, never two holders. Point 4 (renewed work seen) unmet. Found: the charter allows only new documents as low risk, `risk()` also passes changed `docs/*.md`; not fixed |
+| [#227](https://github.com/elkantongg/content-warrior/issues/227) true reason | [#229](https://github.com/elkantongg/content-warrior/pull/229), `513a557`, 30 Dec 10:16 UTC | `68f3fd5`: [ECHO pass](https://github.com/elkantongg/content-warrior/pull/229#issuecomment-8198086459), [GHOST FAIL size](https://github.com/elkantongg/content-warrior/pull/229#issuecomment-8198891397); [founder approved](https://github.com/elkantongg/content-warrior/pull/229#issuecomment-8217594019) | 289/289, `cw-tests` job plan 203 s of 240. The [hand-off](https://github.com/elkantongg/content-warrior/issues/227#issuecomment-8198093772) said "ECHO and GHOST pass"; GHOST's comment says no GHOST verdict stood then |
+| [#231](https://github.com/elkantongg/content-warrior/issues/231) second drill | no commit (`Files: none`) | [NEO](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219508544), [ECHO](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219606105), [GHOST](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219735276), [delivery](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219752377) | 29 criteria: 3 met, 5 not met, 14 open, 7 the founder's. ECHO: 23 links ok, 6 rows with a claim that does not hold. NEO 3 min 23 s, ECHO 4 min 8 s in the claim history. ECHO and GHOST ran as general agents (needed the Write tool) |
+| [#230](https://github.com/elkantongg/content-warrior/issues/230) notices, holder, size | [#234](https://github.com/elkantongg/content-warrior/pull/234), `ae3e355`, 30 Dec 15:51 UTC | `19b32f0`: [ECHO pass](https://github.com/elkantongg/content-warrior/pull/234#issuecomment-8226003844), [GHOST pass](https://github.com/elkantongg/content-warrior/pull/234#issuecomment-8225893272); [founder approved](https://github.com/elkantongg/content-warrior/pull/234#issuecomment-8226273068) | 297/297, `cw-tests` green. Page plus ledger 143,706 bytes (room 6,294); the size test leaves 294 bytes of page growth and `ledger.json` grows. Not checked on the live page |
+
+### Every fail and unmet result on record (none removed)
+| Where | Subject | What failed |
+|---|---|---|
+| #199 | [F5, attempt 1](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8119445446), [result](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8120404100) | not met: #203 needed the founder (no `Files:` line), #204 blocked after two ECHO fails |
+| #199 | [observation of 28 December](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8134951553) | page and GitHub differed (a read-only observation, not a verdict) |
+| #199 | [first comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8193952221) | assignment_6, G2 and assignment_7 fail |
+| #199 | [second comparison](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8221314754) | assignment_6, G1, G2, G8 fail |
+| #199 | work records of 29 December: [systems architect](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8195423103), [UI design](https://github.com/elkantongg/content-warrior/issues/199#issuecomment-8195422737) | "F6 fail"; "verdict: not ready" (one line each, no commit named) |
+| #218 / #220 | `7d5eeed` | [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8127601511): a closed, blocked dependency counted as finished (GHOST passed) |
+| #218 / #220 | `d919b8f` | [GHOST FAIL](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8139805914): runs could be woken without end; [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8140138518): added criteria 1, 4, 5 |
+| #218 / #220 | `081b0a2` | [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8140625675): criterion 4; [task blocked](https://github.com/elkantongg/content-warrior/issues/218#issuecomment-8140631188) |
+| #218 / #220 | revised criterion 4, before code | [ECHO asked for a change](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8144533110); [GHOST: CHANGE, 5 points](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8144533540) |
+| #218 / #220 | `6c9f0ab` | [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8153945630): three guards without a test (GHOST passed) |
+| #218 / #220 | `57d2344` | [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8154196513): one guard without a test; [task blocked](https://github.com/elkantongg/content-warrior/issues/218#issuecomment-8154202063) |
+| #218 / #220 | `1aa2872` | [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8158672168): removals that no test noticed |
+| #218 / #220 | `b4f9093` | [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/220#issuecomment-8160672067): two untested conditions; [task blocked](https://github.com/elkantongg/content-warrior/issues/218#issuecomment-8160681329). That hand-off says "GHOST PASS"; no GHOST comment for this commit was found on #220 |
+| #221 | [refused](https://github.com/elkantongg/content-warrior/issues/221#issuecomment-8180790666) before the start | missing permission |
+| #221 / #225 | `952549a` | [GHOST FAIL F1](https://github.com/elkantongg/content-warrior/pull/225#issuecomment-8184725639); [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/225#issuecomment-8184777438): points 7, 9, 11 |
+| #221 / #225 | `68a5fdc` | [GHOST FAIL F2](https://github.com/elkantongg/content-warrior/pull/225#issuecomment-8185246075) (ECHO passed); [task blocked](https://github.com/elkantongg/content-warrior/issues/221#issuecomment-8185295231) |
+| #221 / #225 | `81e2248` | [GHOST FAIL F3](https://github.com/elkantongg/content-warrior/pull/225#issuecomment-8187798142) (ECHO passed) |
+| #221 / #225 | `6cb2fda` | [GHOST FAIL F4 to F6](https://github.com/elkantongg/content-warrior/pull/225#issuecomment-8188382536) (ECHO passed); [task blocked](https://github.com/elkantongg/content-warrior/issues/221#issuecomment-8188388187) |
+| #222 / #226 | [refused](https://github.com/elkantongg/content-warrior/issues/222#issuecomment-8180791223) before the start | missing permission and unfinished #221 |
+| #222 / #226 | `c561fb7` | [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/226#issuecomment-8190041643): a test guard moved off its class |
+| #223 | [refused](https://github.com/elkantongg/content-warrior/issues/223#issuecomment-8180791730) before the start; drill point 4 | unfinished #221, #222; renewed work not seen on the page |
+| #227 | [refused](https://github.com/elkantongg/content-warrior/issues/227#issuecomment-8194601165) before the start | missing permission |
+| #227 / #229 | `f360c23` | [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/229#issuecomment-8197269034): points 2 and 4 |
+| #227 / #229 | `68f3fd5` | [GHOST FAIL](https://github.com/elkantongg/content-warrior/pull/229#issuecomment-8198891397): page with ledger 151,452 bytes over 150,000 |
+| #231 | criteria judged | A11, F6, F11, G1, G17 not met; F2 and point 4 of assignment 7 open ([delivery](https://github.com/elkantongg/content-warrior/issues/231#issuecomment-8219752377)) |
+| #230 | [refused](https://github.com/elkantongg/content-warrior/issues/230#issuecomment-8217694043) before the start | missing permission |
+| #230 / #234 | `c4f35ab` | [ECHO FAIL](https://github.com/elkantongg/content-warrior/pull/234#issuecomment-8225481373): a refusal returned after a start (GHOST passed) |
+
+### The three findings the founder accepted on #225
+The founder approved and merged `6cb2fda` with GHOST's fail standing. All three are low and need a deliberate writer of the same web origin; the page never writes these shapes (GHOST). Recorded acceptance is the approval of the commit; no separate text of acceptance was found.
+- F4: a stored `short[].url` of an unreadable form stops the page at load.
+- F5: a stored `attempt.early` of that form stops every reading (0 calls in 90 minutes, page stays Delayed).
+- F6: a stored `lock[0].state` or `.run` of that form makes every reading fail (Disconnected).
+
+Later: point 4 of #227 covers these values; ECHO ([pass](https://github.com/elkantongg/content-warrior/pull/229#issuecomment-8198086459)) and GHOST ([stored values pass](https://github.com/elkantongg/content-warrior/pull/229#issuecomment-8198891397)) checked it on `68f3fd5`, merged in #229 (stand-in probes; not tried on the published page).
+
+### The changed criterion of #218
+- Added criterion 4 of 28 December ([first wording](https://github.com/elkantongg/content-warrior/issues/218#issuecomment-8138826059)) asked that every other form of a dependency line be refused. It failed on `d919b8f` and `081b0a2`. The founder [replaced it on 28 December](https://github.com/elkantongg/content-warrior/issues/218#issuecomment-8144584058) with one fixed line `Depends on:` read by one rule (a to g), after ECHO and GHOST had read it before any code. Both failed verdicts stay.
+- The demand of [28 December 15:21 UTC](https://github.com/elkantongg/content-warrior/issues/218#issuecomment-8154979179) that every condition of six functions be held by a test was replaced on [29 December](https://github.com/elkantongg/content-warrior/issues/218#issuecomment-8169975826) by a closed list of tests, after the fail on `b4f9093`; a further untested condition without wrong behaviour is no reason to fail.
